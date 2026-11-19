@@ -738,3 +738,16 @@ Confirmed on 2026-11-19. The user selected MIT for the original code in the runt
 Keep upstream licenses and notices for copied libraries, sources, and assets.
 Include the MIT license in the runtime SDK and IDE distribution.
 This selection does not change the license of the SpaceTime source snapshot.
+
+## GitHub Pages isolation implementation
+
+Confirmed on 2026-11-19. The user observed the deployed SharedArrayBuffer error and requested isolation support.
+BetterRascal registers a service worker within its own deployment directory.
+The worker supplies COOP and COEP headers for same-origin responses. It uses network responses without an offline cache.
+The first unisolated visit reloads once after the worker takes control. Startup waits before creating an editor session.
+An already isolated host starts directly. Worker updates do not force a running REPL to reload.
+Verify the repository URL prefix, first visits, reloads, worker execution, interruption, resources, and Content frames before deployment.
+
+The Pages server check passes first and repeat visits, worker updates, interruption, lazy module loading, project resource reads, and a Salix Counter frame.
+Runtime 0.1.1 adds anonymous CORS defaults for application scripts and stylesheets. Explicit crossorigin attributes remain unchanged.
+All 2,353 Wasm checks, the extracted SDK check, and 12 application document checks pass for this release.

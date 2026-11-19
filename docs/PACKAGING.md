@@ -13,7 +13,7 @@ Build the core archive:
 python3 scripts/package.py
 ```
 
-The output is `dist/runtime/` and `dist/archives/rascal-wasm-runtime-0.1.0.tar.gz`.
+The output is `dist/runtime/` and `dist/archives/rascal-wasm-runtime-0.1.1.tar.gz`.
 The runtime enables static Content and interactive Content support.
 It does not include Salix or SpaceTime library sources or assets by default.
 The standard library is embedded in Wasm. The archive also retains its source and notices.
@@ -75,8 +75,8 @@ The runtime requires `crossOriginIsolated` and `SharedArrayBuffer`.
 Interruption and synchronous resource reads use this shared memory.
 Use the supplied development servers to set the headers locally.
 GitHub Pages does not provide direct control of these headers.
-A service worker is a candidate for Pages isolation. It remains unimplemented and unverified.
-No Pages deployment is included in this packaging step.
+BetterRascal supplies an isolation service worker for GitHub Pages. A first visit reloads once before editor startup.
+See its `docs/GITHUB_PAGES.md` for deployment and browser requirements.
 
 ## Source and reference records
 

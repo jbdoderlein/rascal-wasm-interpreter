@@ -2,7 +2,7 @@
 
 D28 starts private packaging and moves the IDE to the separate `../BetterRascal` repository.
 The runtime archive and optional library packs use owned source snapshots.
-See [packaging](PACKAGING.md). Pages isolation remains pending.
+See [packaging](PACKAGING.md). BetterRascal implements Pages isolation with a service worker.
 
 Updated: 2026-11-19.
 Status: Rust and the initial direction are approved. Detailed architecture choices remain open.

@@ -13,7 +13,8 @@ async function main(){
  const server=http.createServer((req,res)=>{
   const url=new URL(req.url,'http://localhost');requests.push(url.pathname);
   res.setHeader('Cross-Origin-Opener-Policy','same-origin');res.setHeader('Cross-Origin-Embedder-Policy','require-corp');
-  res.setHeader('Cross-Origin-Resource-Policy','cross-origin');res.setHeader('Access-Control-Allow-Origin','*');
+  if(!url.pathname.startsWith('/assets/'))res.setHeader('Cross-Origin-Resource-Policy','cross-origin');
+  res.setHeader('Access-Control-Allow-Origin','*');
   if(url.pathname==='/'){res.setHeader('Content-Type','text/html');res.end('<!doctype html><main style="height:700px"></main>');return;}
   if(routes[url.pathname]){res.setHeader('Content-Type',routes[url.pathname][0]);res.end(routes[url.pathname][1]);return;}
   if(url.pathname.startsWith('/browser/')){

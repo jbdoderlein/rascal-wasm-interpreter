@@ -136,3 +136,7 @@ The build scripts include them. Every Wasm host must now supply `host.read_resou
 the worker implements it through `resource_result_resize` and a separate result buffer.
 Directory operations, writes, and OPFS are not implemented.
 See [D21](../docs/PROJECT_RESOURCES.md) for supported text encodings, errors, and checks.
+
+Application document scripts and stylesheets use anonymous CORS unless they specify a `crossorigin` attribute.
+This permits opaque Salix frames to load assets under COEP require-corp on GitHub Pages.
+Asset hosts must supply suitable CORS response headers.

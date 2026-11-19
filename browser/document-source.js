@@ -23,6 +23,10 @@ export function applicationDocument(html, { nonce, applicationId, assetBaseURL =
   if (!['http:','https:'].includes(documentBase.protocol)) throw new Error('The document base must use HTTP or HTTPS.');
   baseElement.href = documentBase.href;
   for (const element of parsed.querySelectorAll('[src],link[href]')) {
+    // Opaque application frames need CORS requests under COEP require-corp.
+    if (!element.hasAttribute('crossorigin') && (element.localName === 'script' || element.localName === 'link' && element.rel === 'stylesheet')) {
+      element.setAttribute('crossorigin', 'anonymous');
+    }
     for (const name of ['src','href']) {
       if (!element.hasAttribute(name) || name === 'href' && element.localName !== 'link') continue;
       const url = new URL(element.getAttribute(name), documentBase);
