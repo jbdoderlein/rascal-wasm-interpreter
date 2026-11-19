@@ -1,0 +1,584 @@
+[
+  {
+    "name": "import-util-Maybe",
+    "command": "import util::Maybe;",
+    "expected": "void",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "import-util-Math",
+    "command": "import util::Math;",
+    "expected": "void",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "import-Type",
+    "command": "import Type;",
+    "expected": "void",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "maybe-empty",
+    "command": "Maybe[int] missing=nothing();",
+    "expected": "nothing()",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "maybe-present",
+    "command": "Maybe[int] present=just(3);",
+    "expected": "just(3)",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "maybe-match",
+    "command": "just(int n):=present && n==3;",
+    "expected": "true",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "maybe-val",
+    "command": "present.val==3 && missing is nothing && present is just;",
+    "expected": "true",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "maybe-generic",
+    "command": "[nothing(),just(3)]==[missing,present];",
+    "expected": "true",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "maybe-wrong",
+    "command": "Maybe[str] wrong=just(3);",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expectedError": "UnexpectedType",
+    "referenceDiagnostic": {
+      "name": "maybe-wrong",
+      "class": "org.rascalmpl.interpreter.staticErrors.UnexpectedType",
+      "message": "Expected Maybe[str], but got Maybe[int]\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+      "location": "|test:///repl/maybe-wrong|(11,13,<1,11>,<1,24>)"
+    },
+    "nativeSpan": [
+      17,
+      7
+    ]
+  },
+  {
+    "name": "maybe-reimport",
+    "command": "import util::Maybe;",
+    "expected": "void",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "maybe-qualified",
+    "command": "util::Maybe::just(3)==just(3) && util::Maybe::nothing()==nothing();",
+    "expected": "true",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "maybe-qualified-type",
+    "command": "util::Maybe::Maybe[int] q=just(4);",
+    "expected": "just(4)",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "maybe-keys",
+    "command": "(just(3):7)[present]==7 && {nothing(),nothing()}=={nothing()};",
+    "expected": "true",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "maybe-reify",
+    "command": "#Maybe[int] == #util::Maybe::Maybe[int];",
+    "expected": "true",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "maybe-closure",
+    "command": "(bool(){Maybe[int(int)] box=just(int(int n){return n+1;});return box.val(3)==4;})();",
+    "expected": "true",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "math-min",
+    "command": "min(3,7)==3 && min(7,3)==3 && min(-5,-9)==-9 && min(3,3)==3;",
+    "expected": "true",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "math-max",
+    "command": "max(3,7)==7 && max(7,3)==7 && max(-5,-9)==-5;",
+    "expected": "true",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "math-big",
+    "command": "min(999999999999999999999999,999999999999999999999998)==999999999999999999999998;",
+    "expected": "true",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "math-qualified",
+    "command": "util::Math::min(3,7)==3 && util::Math::max(3,7)==7;",
+    "expected": "true",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "math-num",
+    "command": "(bool(){num n=7; num m=3;return min(n,m)==3 && max(n,m)==7;})();",
+    "expected": "true",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "math-value",
+    "command": "(value(){value n=3;return min(n,7);})();",
+    "expected": "3",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "math-invalid",
+    "command": "min(\"a\",\"b\");",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expectedError": "Throw",
+    "nativeError": "CallFailed",
+    "referenceDiagnostic": {
+      "name": "math-invalid",
+      "class": "org.rascalmpl.exceptions.Throw",
+      "message": "|test:///repl/math-invalid|:1,0: CallFailed([\"a\",\"b\"])",
+      "exceptionValue": "CallFailed([\"a\",\"b\"])",
+      "location": "|test:///repl/math-invalid|(0,12,<1,0>,<1,12>)"
+    },
+    "nativeSpan": [
+      0,
+      12
+    ]
+  },
+  {
+    "name": "math-arity",
+    "command": "min(1);",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expectedError": "Throw",
+    "nativeError": "CallFailed",
+    "referenceDiagnostic": {
+      "name": "math-arity",
+      "class": "org.rascalmpl.exceptions.Throw",
+      "message": "|test:///repl/math-arity|:1,0: CallFailed([1])",
+      "exceptionValue": "CallFailed([1])",
+      "location": "|test:///repl/math-arity|(0,6,<1,0>,<1,6>)"
+    },
+    "nativeSpan": [
+      0,
+      6
+    ]
+  },
+  {
+    "name": "typeof-int",
+    "command": "typeOf(1);",
+    "expected": "int()",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "typeof-bool",
+    "command": "typeOf(true);",
+    "expected": "bool()",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "typeof-str",
+    "command": "typeOf(\"x\");",
+    "expected": "str()",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "typeof-list",
+    "command": "typeOf([1,2]);",
+    "expected": "list(int())",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "typeof-set",
+    "command": "typeOf({1,2});",
+    "expected": "set(int())",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "typeof-map",
+    "command": "typeOf((\"a\":1));",
+    "expected": "map(str(),int())",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "typeof-tuple",
+    "command": "typeOf(<1,\"x\">);",
+    "expected": "tuple([int(),str()])",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "typeof-node",
+    "command": "typeOf(\"object\"(1,k=\"x\"));",
+    "expected": "node()",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "typeof-static",
+    "command": "(bool(){value v=3;return typeOf(v)==(#int).symbol;})();",
+    "expected": "true",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "typeof-labels",
+    "command": "(value(){tuple[int x,str y] t=<1,\"x\">;return typeOf(t);})();",
+    "expected": "tuple([int(),str()])",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "typeof-empty",
+    "command": "typeOf([]);",
+    "expected": "list(void())",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "declare",
+    "command": "data Term=leaf(int number)|branch(Term left,Term right);",
+    "expected": "void",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "typeof-adt",
+    "command": "typeOf(leaf(1));",
+    "expected": "adt(\"Term\",[])",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "typeof-adt-nested",
+    "command": "typeOf([leaf(1)]);",
+    "expected": "list(adt(\"Term\",[]))",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "typeof-generic-declare",
+    "command": "data Box[&T]=box(&T item);",
+    "expected": "void",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "typeof-generic",
+    "command": "typeOf(box([1,2]));",
+    "expected": "adt(\"Box\",[list(int())])",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "typeof-adtkw-declare",
+    "command": "data K=k(int n,str name=\"default\");",
+    "expected": "void",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "typeof-adtkw",
+    "command": "typeOf(k(1,name=\"explicit\"));",
+    "expected": "adt(\"K\",[])",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "typeof-function-declare",
+    "command": "int inc(int n)=n+1;",
+    "expected": "int inc(int);",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "typeof-function",
+    "command": "typeOf(inc);",
+    "expected": "func(int(),[int()],[])",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "typeof-functionkw-declare",
+    "command": "int keyed(int n,int k=0)=n+k;",
+    "expected": "int keyed(int, int k= ...);",
+    "freshSession": false,
+    "category": "reference-observation",
+    "nativeExpected": "int keyed(int);",
+    "presentationNote": "The existing REPL signature display omits keyword parameters."
+  },
+  {
+    "name": "typeof-functionkw",
+    "command": "typeOf(keyed);",
+    "expected": "func(int(),[int()],[int()])",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "typeof-reified",
+    "command": "typeOf(#list[int]);",
+    "expected": "reified(list(int()))",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "cast-int",
+    "command": "typeCast(#int,3)==3;",
+    "expected": "true",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "cast-value",
+    "command": "typeCast(#value,3)==3;",
+    "expected": "true",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "cast-num",
+    "command": "typeCast(#num,3)==3;",
+    "expected": "true",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "cast-list",
+    "command": "typeCast(#list[int],[1,2])==[1,2];",
+    "expected": "true",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "cast-tuple",
+    "command": "typeCast(#tuple[int x,str y],<1,\"x\">)==<1,\"x\">;",
+    "expected": "true",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "cast-node",
+    "command": "typeCast(#node,leaf(1))==leaf(1);",
+    "expected": "true",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "cast-adt",
+    "command": "typeCast(#Term,leaf(1))==leaf(1);",
+    "expected": "true",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "cast-maybe",
+    "command": "typeCast(#Maybe[int],just(3))==just(3);",
+    "expected": "true",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "cast-function",
+    "command": "typeCast(#int(int),inc)==inc;",
+    "expected": "true",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "cast-labeled-access",
+    "command": "typeCast(#tuple[int first,int second],<1,2>).first==1;",
+    "expected": "true",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "cast-typed-value",
+    "command": "(bool(){value v=inc;int(int) f=typeCast(#int(int),v);return f(3)==4;})();",
+    "expected": "true",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "cast-wrong",
+    "command": "typeCast(#str,3);",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expectedError": "Throw",
+    "referenceDiagnostic": {
+      "name": "cast-wrong",
+      "class": "org.rascalmpl.exceptions.Throw",
+      "message": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/Type.rsc:308,8: typeCastException(\n  int(),\n  type(\n    str(),\n    ()))",
+      "exceptionValue": "typeCastException(int(),type(str(),()))",
+      "location": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/Type.rsc|(12562,33,<308,8>,<308,41>)"
+    },
+    "nativeMessage": "typeCastException(int(),type(str(),()))",
+    "nativeSpan": [
+      0,
+      16
+    ]
+  },
+  {
+    "name": "cast-wrong-list",
+    "command": "typeCast(#list[int],[\"x\"]);",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expectedError": "Throw",
+    "referenceDiagnostic": {
+      "name": "cast-wrong-list",
+      "class": "org.rascalmpl.exceptions.Throw",
+      "message": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/Type.rsc:308,8: typeCastException(\n  list(str()),\n  type(\n    list(int()),\n    ()))",
+      "exceptionValue": "typeCastException(list(str()),type(list(int()),()))",
+      "location": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/Type.rsc|(12562,33,<308,8>,<308,41>)"
+    },
+    "nativeMessage": "typeCastException(list(str()),type(list(int()),()))",
+    "nativeSpan": [
+      0,
+      26
+    ]
+  },
+  {
+    "name": "cast-failure-value",
+    "command": "(bool(){try {typeCast(#str,3);}catch typeCastException(Symbol from,type[value] to):return from==(#int).symbol && to==#str;return false;})();",
+    "expected": "true",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "cast-fn-param",
+    "command": "(bool(){int apply(int(int) f)=f(3);value v=inc;return apply(typeCast(#int(int),v))==4;})();",
+    "expected": "true",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "typeof-constructor",
+    "command": "typeOf(just);",
+    "expected": "func(adt(\"Maybe\",[parameter(\"A\",value())]),[label(\"val\",parameter(\"A\",value()))],[])",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "typeof-kw-constructor",
+    "command": "typeOf(k);",
+    "expected": "func(adt(\"K\",[]),[label(\"n\",int())],[label(\"name\",str())])",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "typeof-keyword-function-list",
+    "command": "typeOf([keyed]);",
+    "expected": "list(func(int(),[int()],[int()]))",
+    "freshSession": false,
+    "category": "reference-observation",
+    "implementationStatus": "unsupported",
+    "nativeError": "UnsupportedOperation"
+  },
+  {
+    "name": "math-dynamic-result",
+    "command": "(bool(){value n=3;num m=7;return min(n,m)/2==1;})();",
+    "expected": "false",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "cast-keyword-function",
+    "command": "typeCast(#int(int),keyed)(3)==3;",
+    "expected": "true",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "typeof-void-declare",
+    "command": "void nothingToReturn() {return;}",
+    "expected": "void nothingToReturn();"
+  },
+  {
+    "name": "typeof-void",
+    "command": "typeOf(nothingToReturn());",
+    "expectedError": "UninitializedPatternMatch",
+    "referenceDiagnostic": {
+      "name": "typeof-void",
+      "class": "org.rascalmpl.interpreter.staticErrors.UninitializedPatternMatch",
+      "message": "The argument is of the type 'void'\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UninitializedPatternMatch|",
+      "location": "|test:///repl/typeof-void|(7,17,<1,7>,<1,24>)"
+    },
+    "nativeSpan": [
+      7,
+      17
+    ]
+  },
+  {
+    "name": "math-static-num",
+    "command": "(bool(){value n=3;num m=7;num result=min(n,m);return result==3;})();",
+    "expected": "true"
+  },
+  {
+    "name": "typeof-maybe-value",
+    "command": "(value(){value v=3;return typeOf(just(v));})();",
+    "category": "reference-observation",
+    "expected": "adt(\"Maybe\",[int()])"
+  },
+  {
+    "name": "typeof-maybe-widened-list",
+    "command": "(value(){list[value] vs=[1,2];return typeOf(just(vs));})();",
+    "category": "reference-observation",
+    "expected": "adt(\"Maybe\",[list(int())])"
+  },
+  {
+    "name": "cast-maybe-value",
+    "command": "(bool(){value v=3;return typeCast(#Maybe[int],just(v))==just(3);})();",
+    "category": "reference-observation",
+    "expected": "true"
+  },
+  {
+    "name": "typeof-common-declare",
+    "command": "data Common(str origin=\"local\")=common(int n, bool flag=false);",
+    "expected": "void"
+  },
+  {
+    "name": "typeof-common-constructor",
+    "command": "typeOf(common);",
+    "expected": "func(adt(\"Common\",[]),[label(\"n\",int())],[label(\"flag\",bool())])"
+  },
+  {
+    "name": "typeof-common-value",
+    "command": "typeOf(common(1,origin=\"source\"));",
+    "expected": "adt(\"Common\",[])"
+  }
+]

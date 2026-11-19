@@ -1,0 +1,28 @@
+{
+  "salixSource": "salix-core/src/main/rascal/salix/Node.rsc",
+  "salixSourceSha256": "6b5429c9bf76bdd6ea9c1cf38089d7a3e2a0a1ce1fb05d55b08b22f1b8f8ede3",
+  "salixSourceChanged": false,
+  "wrapper": "experiments/reference/tags-modules/TagsNode.rsc",
+  "wrapperChanged": false,
+  "tagFixture": "experiments/reference/tags-modules/TagsFixture.rsc",
+  "tagFixtureRemovedLines": [
+    "@Flag\n",
+    "@x=missingModuleTagName\n"
+  ],
+  "moduleAdaptation": "Move each selected local function declaration into a module. Keep its tags and body unchanged. Call the same f()==7 expression.",
+  "moduleAdaptedCases": [
+    "tags-doc",
+    "tags-license",
+    "tags-contributor",
+    "tags-synopsis",
+    "tags-exercise",
+    "tags-empty",
+    "tags-whitespace",
+    "tags-nested",
+    "tags-escaped-braces",
+    "tags-backslash",
+    "tags-multiline",
+    "tags-duplicate",
+    "tags-spaced"
+  ]
+}

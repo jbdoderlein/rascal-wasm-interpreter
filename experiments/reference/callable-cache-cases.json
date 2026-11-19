@@ -1,0 +1,283 @@
+[
+  {
+    "name": "callable-cache-native-setup-0",
+    "command": "int f(int n)=n+1;",
+    "expected": "int f(int);",
+    "freshSession": true,
+    "category": "setup"
+  },
+  {
+    "name": "callable-cache-native-setup-1",
+    "command": "int(int) first=int(int n){return n+1;};",
+    "expected": "int (int);",
+    "freshSession": false,
+    "category": "setup"
+  },
+  {
+    "name": "callable-cache-native-setup-2",
+    "command": "int(int) same=int ( int n ) { /* layout */ return n + 1; };",
+    "expected": "int (int);",
+    "freshSession": false,
+    "category": "setup"
+  },
+  {
+    "name": "callable-cache-native-setup-3",
+    "command": "int(int) different=int(int m){return m+1;};",
+    "expected": "int (int);",
+    "freshSession": false,
+    "category": "setup"
+  },
+  {
+    "name": "callable-cache-native-setup-4",
+    "command": "int(int) bracketed=int(int n){return (n+1);};",
+    "expected": "int (int);",
+    "freshSession": false,
+    "category": "setup"
+  },
+  {
+    "name": "callable-cache-native-setup-5",
+    "command": "int(int) make(int n)=int(int x){return n+x;};",
+    "expected": "int (int) make(int);",
+    "freshSession": false,
+    "category": "setup"
+  },
+  {
+    "name": "callable-cache-native-setup-6",
+    "command": "int(int) a=make(3);",
+    "expected": "int (int);",
+    "freshSession": false,
+    "category": "setup"
+  },
+  {
+    "name": "callable-cache-native-setup-7",
+    "command": "int(int) b=make(3);",
+    "expected": "int (int);",
+    "freshSession": false,
+    "category": "setup"
+  },
+  {
+    "name": "callable-cache-native-check-0",
+    "command": "f==f;",
+    "expected": "true",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-cache-native-check-1",
+    "command": "first==same;",
+    "expected": "false",
+    "freshSession": false,
+    "category": "reference-observation",
+    "semanticNote": "The native test initially inspected for this task expected true. The pinned JVM compares anonymous closure object identity.",
+    "nativeExpectedAtCapture": "true"
+  },
+  {
+    "name": "callable-cache-native-check-2",
+    "command": "first!=different;",
+    "expected": "true",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-cache-native-check-3",
+    "command": "first!=bracketed;",
+    "expected": "true",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-cache-native-check-4",
+    "command": "a!=b;",
+    "expected": "true",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-cache-native-check-5",
+    "command": "[first]==[same];",
+    "expected": "true",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-cache-native-check-6",
+    "command": "{first,same}=={first};",
+    "expected": "true",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-cache-native-check-7",
+    "command": "(first:7)[same]==7;",
+    "expected": "true",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-cache-native-check-8",
+    "command": "([f,first]:9)[[f,same]]==9;",
+    "expected": "true",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-cache-native-check-9",
+    "command": "first!=1;",
+    "expected": "true",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-cache-native-check-10",
+    "command": "1!=first;",
+    "freshSession": false,
+    "category": "expected-language-error",
+    "expectedError": "UnsupportedOperation",
+    "semanticNote": "The native test initially inspected for this task expected true. The pinned JVM raises UnsupportedOperation.",
+    "expectedDiagnostic": {
+      "message": "inequality not supported on int and int (int)\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+      "location": "|test:///repl/callable-cache-native-check-10|(3,5,<1,3>,<1,8>)"
+    },
+    "nativeExpectedAtCapture": "true"
+  },
+  {
+    "name": "callable-cache-native-check-11",
+    "command": "first!=f;",
+    "expected": "true",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-cache-native-capture-0",
+    "command": "int captured=2;",
+    "expected": "2",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-cache-native-capture-1",
+    "command": "int() read=int(){return captured;};",
+    "expected": "int ();",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-cache-native-capture-2",
+    "command": "map[value,int] handlers=(read:1);",
+    "expected": "(function(|test:///repl/callable-cache-native-capture-1|(11,23,<1,11>,<1,34>)):1)",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-cache-native-capture-3",
+    "command": "captured=9;",
+    "expected": "9",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-cache-native-capture-4",
+    "command": "handlers[read]==1 && read()==9;",
+    "expected": "true",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-cache-salix-import",
+    "command": "import SalixEncoding;",
+    "expected": "void",
+    "freshSession": true,
+    "category": "setup"
+  },
+  {
+    "name": "callable-cache-salix-step-0",
+    "command": "int add(int n,int x)=n+x;",
+    "expected": "int add(int, int);",
+    "freshSession": false,
+    "category": "setup"
+  },
+  {
+    "name": "callable-cache-salix-step-1",
+    "command": "switchTo(\"counter\");",
+    "expected": "void",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-cache-salix-step-2",
+    "command": "int(int) first=partial(add,3);",
+    "expected": "int (int);",
+    "freshSession": false,
+    "category": "setup"
+  },
+  {
+    "name": "callable-cache-salix-step-3",
+    "command": "int(int) same=partial(add,3);",
+    "expected": "int (int);",
+    "freshSession": false,
+    "category": "setup"
+  },
+  {
+    "name": "callable-cache-salix-step-4",
+    "command": "int(int) other=partial(add,4);",
+    "expected": "int (int);",
+    "freshSession": false,
+    "category": "setup"
+  },
+  {
+    "name": "callable-cache-salix-step-5",
+    "command": "first==same && first!=other && first(7)==10 && other(7)==11;",
+    "expected": "true",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-cache-salix-step-6",
+    "command": "switchFrom(\"counter\");",
+    "expected": "void",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-cache-salix-step-7",
+    "command": "switchTo(\"other\");",
+    "expected": "void",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-cache-salix-step-8",
+    "command": "int(int) isolated=partial(add,3);",
+    "expected": "int (int);",
+    "freshSession": false,
+    "category": "setup"
+  },
+  {
+    "name": "callable-cache-salix-step-9",
+    "command": "isolated!=first;",
+    "expected": "true",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-cache-salix-step-10",
+    "command": "switchFrom(\"other\");",
+    "expected": "void",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-cache-salix-step-11",
+    "command": "switchTo(\"counter\");",
+    "expected": "void",
+    "freshSession": false,
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-cache-salix-step-12",
+    "command": "partial(add,3)==first && partial(add,4)==other;",
+    "expected": "true",
+    "freshSession": false,
+    "category": "reference-observation"
+  }
+]

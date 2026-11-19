@@ -1,0 +1,1007 @@
+[
+  {
+    "name": "stdlib-list-import",
+    "command": "import List;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "referenceEnvironment": {
+      "java": "openjdk version \"11.0.33\" 2026-10-20 LTS\nOpenJDK Runtime Environment Corretto-11.0.33.0.10 (build 11.0.33+10-LTS)\nOpenJDK 64-Bit Server VM Corretto-11.0.33.0.10 (build 11.0.33+10-LTS, mixed mode)",
+      "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+      "referenceChanges": "",
+      "runCommand": [
+        "/usr/lib/jvm/java-11-amazon-corretto/bin/java",
+        "-Xmx2g",
+        "-cp",
+        "/home/jbdod/CWI/rascal-wasm-interpreter/experiments/reference/build:/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes:/home/jbdod/.m2/repository/org/rascalmpl/typepal/0.17.3/typepal-0.17.3.jar:/home/jbdod/.m2/repository/junit/junit/4.13.2/junit-4.13.2.jar:/home/jbdod/.m2/repository/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar:/home/jbdod/.m2/repository/io/usethesource/vallang/1.1.1/vallang-1.1.1.jar:/home/jbdod/.m2/repository/io/usethesource/capsule/0.7.2/capsule-0.7.2.jar:/home/jbdod/.m2/repository/com/github/ben-manes/caffeine/caffeine/3.1.1/caffeine-3.1.1.jar:/home/jbdod/.m2/repository/org/checkerframework/checker-qual/3.53.1/checker-qual-3.53.1.jar:/home/jbdod/.m2/repository/org/apache/commons/commons-math/2.2/commons-math-2.2.jar:/home/jbdod/.m2/repository/org/apache/commons/commons-compress/1.28.0/commons-compress-1.28.0.jar:/home/jbdod/.m2/repository/commons-io/commons-io/2.20.0/commons-io-2.20.0.jar:/home/jbdod/.m2/repository/org/apache/commons/commons-lang3/3.18.0/commons-lang3-3.18.0.jar:/home/jbdod/.m2/repository/com/github/luben/zstd-jni/1.5.7-9/zstd-jni-1.5.7-9.jar:/home/jbdod/.m2/repository/org/tukaani/xz/1.12/xz-1.12.jar:/home/jbdod/.m2/repository/commons-codec/commons-codec/1.22.0/commons-codec-1.22.0.jar:/home/jbdod/.m2/repository/com/google/code/gson/gson/2.14.0/gson-2.14.0.jar:/home/jbdod/.m2/repository/com/google/errorprone/error_prone_annotations/2.48.0/error_prone_annotations-2.48.0.jar:/home/jbdod/.m2/repository/org/jline/jline-reader/3.29.0/jline-reader-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jline-terminal/3.29.0/jline-terminal-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jline-native/3.29.0/jline-native-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jline-terminal-jni/3.29.0/jline-terminal-jni-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jline-style/3.29.0/jline-style-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jline-console/3.29.0/jline-console-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jline-builtins/3.29.0/jline-builtins-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jansi-core/3.29.0/jansi-core-3.29.0.jar:/home/jbdod/.m2/repository/org/yaml/snakeyaml/2.6/snakeyaml-2.6.jar:/home/jbdod/.m2/repository/org/jsoup/jsoup/1.23.2/jsoup-1.23.2.jar:/home/jbdod/.m2/repository/org/jdom/jdom2/2.0.6.1/jdom2-2.0.6.1.jar:/home/jbdod/.m2/repository/org/nanohttpd/nanohttpd/2.3.1/nanohttpd-2.3.1.jar:/home/jbdod/.m2/repository/com/ibm/icu/icu4j/78.3/icu4j-78.3.jar:/home/jbdod/.m2/repository/org/apache/maven/maven-model/3.9.16/maven-model-3.9.16.jar:/home/jbdod/.m2/repository/org/codehaus/plexus/plexus-utils/3.6.1/plexus-utils-3.6.1.jar:/home/jbdod/.m2/repository/org/apache/maven/maven-model-builder/3.9.16/maven-model-builder-3.9.16.jar:/home/jbdod/.m2/repository/org/codehaus/plexus/plexus-interpolation/1.29/plexus-interpolation-1.29.jar:/home/jbdod/.m2/repository/javax/inject/javax.inject/1/javax.inject-1.jar:/home/jbdod/.m2/repository/org/apache/maven/maven-artifact/3.9.16/maven-artifact-3.9.16.jar:/home/jbdod/.m2/repository/org/apache/maven/maven-builder-support/3.9.16/maven-builder-support-3.9.16.jar:/home/jbdod/.m2/repository/org/ow2/asm/asm/9.9.1/asm-9.9.1.jar:/home/jbdod/.m2/repository/org/apache/maven/maven-repository-metadata/3.9.16/maven-repository-metadata-3.9.16.jar:/home/jbdod/.m2/repository/org/apache/maven/maven-settings/3.9.16/maven-settings-3.9.16.jar:/home/jbdod/.m2/repository/engineering/swat/java-watch/0.9.7/java-watch-0.9.7.jar:/home/jbdod/.m2/repository/org/apache/logging/log4j/log4j-api/2.25.3/log4j-api-2.25.3.jar:/home/jbdod/.m2/repository/org/eclipse/lsp4j/org.eclipse.lsp4j.debug/1.0.0/org.eclipse.lsp4j.debug-1.0.0.jar:/home/jbdod/.m2/repository/org/eclipse/lsp4j/org.eclipse.lsp4j.jsonrpc.debug/1.0.0/org.eclipse.lsp4j.jsonrpc.debug-1.0.0.jar:/home/jbdod/.m2/repository/org/eclipse/lsp4j/org.eclipse.lsp4j.jsonrpc/1.0.0/org.eclipse.lsp4j.jsonrpc-1.0.0.jar",
+        "ReferenceProbe",
+        "/home/jbdod/CWI/rascal-wasm-interpreter/experiments/reference/stdlib-cases.json",
+        "/home/jbdod/CWI/rascal-wasm-interpreter/experiments/reference/modules",
+        "/home/jbdod/CWI/rascal-wasm-interpreter/experiments/reference/stdlib-results.json",
+        "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes",
+        "/home/jbdod/CWI/rascal-wasm-interpreter/examples"
+      ],
+      "reusedProbe": "experiments/reference/build/ReferenceProbe.class",
+      "classpathFile": "experiments/reference/build/classpath.txt",
+      "librarySourceMatchesBuildResources": true
+    }
+  },
+  {
+    "name": "stdlib-list-size",
+    "command": "size([1,2]) == 2 && size([]) == 0 && List::size([1]) == 1;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-isEmpty",
+    "command": "isEmpty([]) && !isEmpty([\"a\"]);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-reverse",
+    "command": "reverse([1,2,3]) == [3,2,1] && reverse([]) == [] && reverse([\"a\",\"b\"]) == [\"b\",\"a\"];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-head",
+    "command": "head([1,2]) == 1 && head([\"a\"]) == \"a\" && getFirstFrom([1,2]) == 1 && getFirstFrom([\"a\"]) == \"a\" && last([1,2]) == 2 && last([\"a\"]) == \"a\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-head-n",
+    "command": "head([1,2,3],2) == [1,2] && head([],0) == [] && head([1],1) == [1];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-tail",
+    "command": "tail([1,2,3]) == [2,3] && tail([\"a\"]) == [];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-tail-n",
+    "command": "tail([1,2,3],2) == [2,3] && tail([],0) == [] && tail([1],1) == [1];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-callFailed-fallback",
+    "command": "size(1) ? 7;",
+    "expected": "7",
+    "actual": "7",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-prefix",
+    "command": "prefix([1,2,3]) == [1,2] && prefix([]) == [] && prefix([1]) == [];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-elementAt",
+    "command": "elementAt([1,2],0) == 1 && elementAt([\"a\",\"b\"],-1) == \"b\" && elementAt([1,2],-2) == 1;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-delete",
+    "command": "delete([1,2,3],1) == [1,3] && delete([\"a\"],0) == [];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-insertAt",
+    "command": "insertAt([1,2],1,3) == [1,3,2] && insertAt([1],1,2) == [1,2] && insertAt([],0,\"a\") == [\"a\"];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-take",
+    "command": "take(2,[1,2,3]) == [1,2] && take(0,[1]) == [] && take(8,[1]) == [1] && take(2,[]) == [];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-drop",
+    "command": "drop(2,[1,2,3]) == [3] && drop(0,[1]) == [1] && drop(8,[1]) == [] && drop(2,[]) == [];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-slice",
+    "command": "slice([1,2,3],1,2) == [2,3] && slice([1],1,0) == [] && slice([],0,0) == [];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-index",
+    "command": "index([\"a\",\"b\"]) == [0,1] && index([]) == [];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-indexOf",
+    "command": "indexOf([1,2,1],1) == 0 && indexOf([],1) == -1 && indexOf([1],\"1\") == -1;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-lastIndexOf",
+    "command": "lastIndexOf([1,2,1],1) == 2 && lastIndexOf([],1) == -1 && lastIndexOf([\"1\"],1) == -1;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-concat",
+    "command": "concat([[1],[],[2,3]]) == [1,2,3] && concat([]) == [];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-toSet",
+    "command": "toSet([1,2,1]) == {1,2} && toSet([]) == {} && toSet([1,\"1\"]) == {1,\"1\"};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-headTail",
+    "command": "headTail([1,2,3]) == <1,[2,3]> && headTail([\"a\"]) == <\"a\",[]> && pop([1,2]) == <1,[2]>;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-callFailed-definedness",
+    "command": "size(1)?;",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-push",
+    "command": "push(1,[2]) == [1,2] && push(\"a\",[]) == [\"a\"];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-remove",
+    "command": "remove([1,2,3],1) == [1,3] && remove([1],4) == [1] && remove([1],-1) == [1] && remove([],0) == [];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-intercalate",
+    "command": "intercalate(\"/\",[1,2]) == \"1/2\" && intercalate(\",\",[\"a\",\"b\"]) == \"a,b\" && intercalate(\",\",[]) == \"\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-intersperse",
+    "command": "intersperse(0,[1,2,3]) == [1,0,2,0,3] && intersperse(\",\",[\"a\"]) == [\"a\"] && intersperse(0,[]) == [];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-distribution",
+    "command": "distribution([1,2,1]) == (1:2,2:1) && distribution([]) == () && distribution([1,\"1\"]) == (1:1,\"1\":1);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-dup",
+    "command": "dup([2,1,2,3,1]) == [2,1,3] && dup([]) == [] && dup([1,\"1\",1]) == [1,\"1\"];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-split",
+    "command": "split([1,2,3,4,5]) == <[1,2],[3,4,5]> && split([]) == <[],[]> && split([1]) == <[],[1]>;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-mapper",
+    "command": "mapper([1,2],int(int x){return x+1;}) == [2,3] && mapper([],int(int x){return x+1;}) == [] && mapper([\"a\"],str(str x){return x+\"!\";}) == [\"a!\"];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-reducer",
+    "command": "reducer([1,2,3],int(int a,int b){return a*10+b;},0) == 123 && reducer([],int(int a,int b){return a+b;},7) == 7;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-min",
+    "command": "min([3,1,2]) == 1 && min([\"b\",\"a\"]) == \"a\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-max",
+    "command": "max([3,1,2]) == 3 && max([\"b\",\"a\"]) == \"b\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-sum",
+    "command": "sum([1,2,3]) == 6;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-sort",
+    "command": "sort([3,1,2,1]) == [1,1,2,3] && sort([\"b\",\"a\"]) == [\"a\",\"b\"] && sort([]) == [];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-head-empty",
+    "command": "head([]);",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/List.rsc:167,31: EmptyList()",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "EmptyList"
+  },
+  {
+    "name": "stdlib-list-tail-empty",
+    "command": "tail([]);",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/List.rsc:716,37: EmptyList()",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "EmptyList"
+  },
+  {
+    "name": "stdlib-list-last-empty",
+    "command": "last([]);",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/List.rsc:291,0: EmptyList()",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "EmptyList"
+  },
+  {
+    "name": "stdlib-list-head-n-large",
+    "command": "head([1],2);",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/List.rsc:170,0: IndexOutOfBounds(1)",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "IndexOutOfBounds"
+  },
+  {
+    "name": "stdlib-list-tail-n-large",
+    "command": "tail([1],2);",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/List.rsc:718,0: IndexOutOfBounds(1)",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "IndexOutOfBounds"
+  },
+  {
+    "name": "stdlib-list-elementAt-empty",
+    "command": "elementAt([],0);",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/List.rsc:98,0: EmptyList()",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "EmptyList"
+  },
+  {
+    "name": "stdlib-list-elementAt-bounds",
+    "command": "elementAt([1],-2);",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/List.rsc:98,0: IndexOutOfBounds(-2)",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "IndexOutOfBounds"
+  },
+  {
+    "name": "stdlib-list-delete-bounds",
+    "command": "delete([1],1);",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/List.rsc:38,0: IndexOutOfBounds(1)",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "IndexOutOfBounds"
+  },
+  {
+    "name": "stdlib-list-insertAt-bounds",
+    "command": "insertAt([1],-1,2);",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/List.rsc:231,0: IndexOutOfBounds(-1)",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "IndexOutOfBounds"
+  },
+  {
+    "name": "stdlib-list-slice-bounds",
+    "command": "slice([1,2],1,2);",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/List.rsc:549,0: IndexOutOfBounds(3)",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "IndexOutOfBounds"
+  },
+  {
+    "name": "stdlib-list-min-empty",
+    "command": "min([]);",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/List.rsc:406,31: EmptyList()",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "EmptyList"
+  },
+  {
+    "name": "stdlib-list-max-empty",
+    "command": "max([]);",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/List.rsc:350,30: EmptyList()",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "EmptyList"
+  },
+  {
+    "name": "stdlib-list-sum-empty",
+    "command": "sum([]);",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/List.rsc:688,39: EmptyList()",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "EmptyList"
+  },
+  {
+    "name": "stdlib-list-sum-string",
+    "command": "sum([\"a\",\"b\"]);",
+    "expected": "Throw",
+    "actual": "|test:///repl/stdlib-list-sum-string|:1,0: CallFailed([[\"a\",\"b\"]])",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "CallFailed"
+  },
+  {
+    "name": "stdlib-list-static-value",
+    "command": "(int(){value xs=[1];return size(xs);})();",
+    "expected": "Throw",
+    "actual": "|test:///repl/stdlib-list-static-value|:1,27: CallFailed([[1]])",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "CallFailed"
+  },
+  {
+    "name": "stdlib-list-static-index",
+    "command": "(list[int](){value n=1;return take(n,[1,2]);})();",
+    "expected": "Throw",
+    "actual": "|test:///repl/stdlib-list-static-index|:1,30: CallFailed([\n    1,\n    [1,2]\n  ])",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "CallFailed"
+  },
+  {
+    "name": "stdlib-list-map-transitive-unqualified",
+    "command": "size((1:2));",
+    "expected": "Throw",
+    "actual": "|test:///repl/stdlib-list-map-transitive-unqualified|:1,0: CallFailed([(1:2)])",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "CallFailed",
+    "coverage": "import-constraint"
+  },
+  {
+    "name": "stdlib-list-map-transitive-qualified",
+    "command": "Map::size((1:2)) == 1;",
+    "expected": "UndeclaredModule",
+    "actual": "Undeclared module: Map\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredModule|",
+    "error": "UndeclaredModule",
+    "errorLocation": "|test:///repl/stdlib-list-map-transitive-qualified|(0,9,<1,0>,<1,9>)",
+    "category": "reference-observation",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "coverage": "import-constraint"
+  },
+  {
+    "name": "stdlib-list-labels-native",
+    "command": "(bool(){list[tuple[int x]] xs=[<1>];return List::reverse(xs)[0].x == 1 && head(xs).x == 1 && elementAt(xs,0).x == 1 && tail(xs,1)[0].x == 1;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-labels-mapper",
+    "command": "(bool(){xs=mapper([1],tuple[int x](int n){return <n>;});return xs[0].x == 1;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-mapper-overlap-value-elements",
+    "command": "(list[int](){list[value] xs=[1];return mapper(xs,int(int n){return n+1;});})();",
+    "expected": "[2]",
+    "actual": "[2]",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-mapper-overlap-wrong-element",
+    "command": "(list[int](){list[value] xs=[\"a\"];return mapper(xs,int(int n){return n+1;});})();",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/List.rsc:338,46: CallFailed([\"a\"])",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "CallFailed"
+  },
+  {
+    "name": "stdlib-list-mapper-disjoint-parameter",
+    "command": "mapper([1],str(str s){return s+\"!\";});",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/List.rsc:338,46: CallFailed([1])",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "CallFailed"
+  },
+  {
+    "name": "stdlib-list-mapper-wide-parameter-return",
+    "command": "(int(){xs=mapper([1],value(value v){return v;});return head(xs);})();",
+    "expected": "UnexpectedType",
+    "actual": "Expected int, but got value\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/stdlib-list-mapper-wide-parameter-return|(55,9,<1,55>,<1,64>)",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-reducer-wide-unit",
+    "command": "(value(){value unit=0;return reducer([1,2],int(int a,int b){return a+b;},unit);})();",
+    "expected": "3",
+    "actual": "3",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-reducer-narrow-unit",
+    "command": "(value(){list[value] xs=[1,2];return reducer(xs,int(int a,int b){return a+b;},0);})();",
+    "expected": "3",
+    "actual": "3",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-reverse-empty-labelled-boundary",
+    "command": "(bool(){list[tuple[int x]] xs=[];return (bool(list[tuple[int x]] ys){return isEmpty(ys);})(reverse(xs));})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-push-insertAt-labels",
+    "command": "(tuple[bool,bool,bool](){list[tuple[int x]] xs=[<1>];tuple[int x] v=<2>;return <push(v,xs)[0].x == 2,insertAt(xs,1,v)[1].x == 2,insertAt(xs,0,<2>)[0] has x>;})();",
+    "expected": "<true,true,false>",
+    "actual": "<true,true,false>",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-direct-static-value-int",
+    "command": "(int(){value v=1;int f(int n)=n+1;return f(v);})();",
+    "expected": "2",
+    "actual": "2",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-direct-static-value-string",
+    "command": "(int(){value v=\"a\";int f(int n)=n+1;return f(v);})();",
+    "expected": "Throw",
+    "actual": "|test:///repl/stdlib-list-direct-static-value-string|:1,43: CallFailed([\"a\"])",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "CallFailed"
+  },
+  {
+    "name": "stdlib-map-import",
+    "command": "import Map;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-map-size",
+    "command": "size((1:\"a\",2:\"b\")) == 2 && size(()) == 0 && Map::size((1:2)) == 1;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-map-isEmpty",
+    "command": "isEmpty(()) && !isEmpty((1:2));",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-map-delete",
+    "command": "delete((1:\"a\",2:\"b\"),1) == (2:\"b\") && delete((1:2),3) == (1:2) && delete((),1) == () && delete((1:2),\"1\") == (1:2);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-map-domain",
+    "command": "domain((1:\"a\",\"1\":\"b\")) == {1,\"1\"} && domain(()) == {};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-map-range",
+    "command": "range((1:\"a\",2:\"a\")) == {\"a\"} && range(()) == {};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-map-domainR-domainX",
+    "command": "domainR((1:\"a\",2:\"b\"),{1}) == (1:\"a\") && domainX((1:\"a\",2:\"b\"),{1}) == (2:\"b\") && domainR((),{}) == () && domainX((1:2),{}) == (1:2);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-map-rangeR-rangeX",
+    "command": "rangeR((1:\"a\",2:\"b\"),{\"a\"}) == (1:\"a\") && rangeX((1:\"a\",2:\"b\"),{\"a\"}) == (2:\"b\") && rangeR((),{}) == () && rangeX((1:2),{}) == (1:2);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-map-invert",
+    "command": "invert((\"a\":1,\"b\":1)) == (1:{\"a\",\"b\"}) && invert(()) == ();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-map-invertUnique",
+    "command": "invertUnique((\"a\":1,\"b\":2)) == (1:\"a\",2:\"b\") && invertUnique(()) == ();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-map-toList",
+    "command": "(bool(){xs=toList((1:\"a\",2:\"b\"));return (0 | it+1 | t <- xs) == 2 && {t | t <- xs} == {<1,\"a\">,<2,\"b\">} && toList(()) == [];})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-map-mapper",
+    "command": "mapper((1:\"a\",2:\"b\"),int(int k){return k+1;},str(str v){return v+\"!\";}) == (2:\"a!\",3:\"b!\") && mapper((),int(int k){return k;},str(str v){return v;}) == ();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-map-invertUnique-duplicate",
+    "command": "invertUnique((\"a\":1,\"b\":1));",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/Map.rsc:109,0: MultipleKey(1,\"b\",\"a\")",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "MultipleKey"
+  },
+  {
+    "name": "stdlib-map-static-value",
+    "command": "(int(){value m=(1:2);return size(m);})();",
+    "expected": "Throw",
+    "actual": "|test:///repl/stdlib-map-static-value|:1,28: CallFailed([(1:2)])",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "CallFailed"
+  },
+  {
+    "name": "stdlib-map-mapper-signature",
+    "command": "mapper((1:2),int(int x){return x+1;});",
+    "expected": "Throw",
+    "actual": "|test:///repl/stdlib-map-mapper-signature|:1,0: CallFailed([\n    (1:2),\n    function(|test:///repl/stdlib-map-mapper-signature|(13,23,<1,13>,<1,36>))\n  ])",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "CallFailed",
+    "coverage": "unsupported-signature"
+  },
+  {
+    "name": "stdlib-map-labels-mapper",
+    "command": "(bool(){m=mapper((1:2),int(int k){return k;},tuple[int x](int n){return <n>;});return m[1].x == 2;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-map-mapper-collisions",
+    "command": "(bool(){m=mapper((1:10,2:20),int(int k){return 0;},int(int v){return v;});return size(m) == 1 && (m == (0:10) || m == (0:20)) && mapper((1:10,2:20),int(int k){return 0;},int(int v){return 7;}) == (0:7);})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-map-delete-labels",
+    "command": "(tuple[bool,bool](){map[int,tuple[int x]] m=(1:<1>,2:<2>);return <delete(m,1)[2] has x,delete(m,\"1\")[1] has x>;})();",
+    "expected": "<true,true>",
+    "actual": "<true,true>",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-map-restrict-broad-key-type",
+    "command": "(map[int,str](){map[int,str] m=(1:\"a\",2:\"b\");set[value] keys={1};return domainR(m,keys);})() == (1:\"a\");",
+    "expected": "UnexpectedType",
+    "actual": "Expected map[int, str], but got map[value, str]\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/stdlib-map-restrict-broad-key-type|(72,16,<1,72>,<1,88>)",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-set-import",
+    "command": "import Set;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-set-size",
+    "command": "size({1,1,2}) == 2 && size({}) == 0 && Set::size({1}) == 1;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-set-isEmpty",
+    "command": "isEmpty({}) && !isEmpty({\"a\"});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-set-toList",
+    "command": "(bool(){xs=toList({1,\"1\"});return (0 | it+1 | x <- xs) == 2 && {x | x <- xs} == {1,\"1\"} && toList({}) == [];})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-set-union",
+    "command": "union({{1,2},{2,3},{}}) == {1,2,3} && union({}) == {};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-set-mapper",
+    "command": "mapper({1,2},int(int x){return 0;}) == {0} && mapper({},int(int x){return x;}) == {} && mapper({\"a\"},str(str x){return x+\"!\";}) == {\"a!\"};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-set-reducer",
+    "command": "reducer({1,2,3},int(int a,int b){return a+b;},0) == 6 && reducer({},int(int a,int b){return a+b;},7) == 7;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-set-min",
+    "command": "min({3,1,2}) == 1 && min({\"b\",\"a\"}) == \"a\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-set-max",
+    "command": "max({3,1,2}) == 3 && max({\"b\",\"a\"}) == \"b\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-set-sum",
+    "command": "sum({1,2,3}) == 6;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-set-sort",
+    "command": "sort({3,1,2}) == [1,2,3] && sort({\"b\",\"a\"}) == [\"a\",\"b\"] && sort({}) == [];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-set-min-empty",
+    "command": "min({});",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/Set.rsc:353,0: EmptySet()",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "EmptySet"
+  },
+  {
+    "name": "stdlib-set-sum-empty",
+    "command": "sum({});",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/Set.rsc:253,7: ArithmeticException(\"For the empty set it is not possible to decide the correct precision to return.\\n\\nIf you want to call sum on empty set, use sum({0.000}+st) or sum({0r} +st) or sum({0}+st) \\nto make the set non-empty and indicate the required precision for the sum of the empty set \\n\\t\\t\")",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "ArithmeticException"
+  },
+  {
+    "name": "stdlib-set-static-value",
+    "command": "(int(){value s={1};return size(s);})();",
+    "expected": "Throw",
+    "actual": "|test:///repl/stdlib-set-static-value|:1,26: CallFailed([{1}])",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "CallFailed"
+  },
+  {
+    "name": "stdlib-set-list-transitive-unqualified",
+    "command": "reverse([1,2]);",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: reverse\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|test:///repl/stdlib-set-list-transitive-unqualified|(0,7,<1,0>,<1,7>)",
+    "category": "reference-observation",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "coverage": "import-constraint"
+  },
+  {
+    "name": "stdlib-set-list-transitive-qualified",
+    "command": "List::reverse([1,2]) == [2,1];",
+    "expected": "UndeclaredModule",
+    "actual": "Undeclared module: List\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredModule|",
+    "error": "UndeclaredModule",
+    "errorLocation": "|test:///repl/stdlib-set-list-transitive-qualified|(0,13,<1,0>,<1,13>)",
+    "category": "reference-observation",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "coverage": "import-constraint"
+  },
+  {
+    "name": "stdlib-set-labels-mapper",
+    "command": "(bool(){xs=toList(mapper({1},tuple[int x](int n){return <n>;}));return xs[0].x == 1;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  }
+]

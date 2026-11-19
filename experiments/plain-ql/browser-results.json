@@ -1,0 +1,28 @@
+{
+  "status": "mounted",
+  "messages": [
+    {
+      "id": 6,
+      "maps": "",
+      "type": "nothing"
+    },
+    {
+      "id": 11,
+      "maps": "",
+      "type": "string",
+      "value": "120"
+    },
+    {
+      "id": 9,
+      "maps": "",
+      "type": "string",
+      "value": "20"
+    }
+  ],
+  "disposed": [
+    "recorded"
+  ],
+  "computed": "100",
+  "browser": "157.0.8103.78",
+  "scope": "Frame rendering and events against recorded JVM replies. This is not a running Wasm QL app."
+}

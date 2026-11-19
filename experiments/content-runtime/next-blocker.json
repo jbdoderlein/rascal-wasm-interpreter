@@ -1,0 +1,11 @@
+{
+  "characters": 6066,
+  "diagnostic": null,
+  "elapsed_ms": 14945.659324,
+  "module": {
+    "name": "salix::App",
+    "reloaded": true
+  },
+  "polls": 9347681,
+  "source": "salix-core/src/main/rascal/salix/App.rsc"
+}

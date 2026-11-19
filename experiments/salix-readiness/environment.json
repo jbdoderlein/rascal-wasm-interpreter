@@ -1,0 +1,21 @@
+{
+  "executed": "2026-11-08",
+  "rascalRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+  "salixRevision": "3a803dfd11ede584201f43a741a9ef56b62da5c2",
+  "salixDeclaredRascal": "0.43.0",
+  "testedRascal": "0.43.2-SNAPSHOT",
+  "jvmCounterCycle": "boot, begin, ten increments, three decrements, boot readback: 7",
+  "jvmScope": "Original Counter and Salix modules through a probe wrapper. No HTTP server or browser client.",
+  "wasmScope": "Isolated language probes. These do not execute a Salix app.",
+  "wasmSha256": "afa945efc5a2babf77804356cb0baf313f7afcf66cc4108ae5f80ce405ea598a",
+  "referenceCheckoutsClean": true,
+  "jvmChecks": 3,
+  "wasmProbes": 14,
+  "fileHashes": {
+    "cases.json": "4c2cc261f6d617d2939663a40d67e9c62281ceac80244021495bd245052c2107",
+    "SalixReadiness.rsc": "ef4a6403042816d12eec38a2e9f1afc950d164662893a7dfa9664fd6cbd00c50",
+    "jvm-results.json": "fa05fdd2e2e05c742aa17ed714ea347f2971d8569e4c9b33c86ed2f1980f8e08",
+    "wasm-results.json": "39ba3da125c3e523854e9d83346c79df91da3a980dcb0d349b8105c1bcca429f",
+    "probe.cjs": "68e114f33fb16d49bb49398f4204d541722ca8644eeb9bb8bed6a3e7ce08a7f9"
+  }
+}

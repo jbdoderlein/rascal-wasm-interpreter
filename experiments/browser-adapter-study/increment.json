@@ -1,0 +1,25 @@
+{
+  "subs": [],
+  "patch": {
+    "pos": -1,
+    "edits": [],
+    "patches": [
+      {
+        "pos": 2,
+        "edits": [],
+        "patches": [
+          {
+            "pos": 0,
+            "edits": [
+              {
+                "type": "setText",
+                "contents": "1"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "commands": []
+}

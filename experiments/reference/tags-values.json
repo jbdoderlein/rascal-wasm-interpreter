@@ -1,0 +1,136 @@
+[
+  {
+    "name": "tags-doc",
+    "tags": {
+      "doc": "\"hello\""
+    },
+    "passed": true
+  },
+  {
+    "name": "tags-license",
+    "tags": {
+      "license": "\"BSD\""
+    },
+    "passed": true
+  },
+  {
+    "name": "tags-contributor",
+    "tags": {
+      "contributor": "\"A\""
+    },
+    "passed": true
+  },
+  {
+    "name": "tags-synopsis",
+    "tags": {
+      "synopsis": "\"S\""
+    },
+    "passed": true
+  },
+  {
+    "name": "tags-exercise",
+    "tags": {
+      "exercise": "\"E\""
+    },
+    "passed": true
+  },
+  {
+    "name": "tags-flag",
+    "tags": {
+      "Flag": "\"\""
+    },
+    "passed": true
+  },
+  {
+    "name": "tags-expression",
+    "tags": {
+      "x": "3"
+    },
+    "passed": true
+  },
+  {
+    "name": "tags-empty",
+    "tags": {
+      "doc": "\"\""
+    },
+    "passed": true
+  },
+  {
+    "name": "tags-whitespace",
+    "tags": {
+      "doc": "\" \\n\\t \""
+    },
+    "passed": true
+  },
+  {
+    "name": "tags-nested",
+    "tags": {
+      "doc": "\"a {b {c}} d\""
+    },
+    "passed": true
+  },
+  {
+    "name": "tags-escaped-braces",
+    "tags": {
+      "doc": "\"a \\\\{b\\\\} c\""
+    },
+    "passed": true
+  },
+  {
+    "name": "tags-backslash",
+    "tags": {
+      "doc": "\"a\\\\nb\\\\\\\\c\""
+    },
+    "passed": true
+  },
+  {
+    "name": "tags-multiline",
+    "tags": {
+      "doc": "\"first\\nsecond\\nthird\""
+    },
+    "passed": true
+  },
+  {
+    "name": "tags-all-tags",
+    "tags": {
+      "doc": "\"D\"",
+      "license": "\"L\"",
+      "contributor": "\"C\"",
+      "synopsis": "\"S\"",
+      "exercise": "\"E\"",
+      "Flag": "\"\"",
+      "x": "3"
+    },
+    "passed": true
+  },
+  {
+    "name": "tags-duplicate",
+    "tags": {
+      "doc": "\"last\""
+    },
+    "passed": true
+  },
+  {
+    "name": "tags-spaced",
+    "tags": {
+      "doc": "\" spaced \""
+    },
+    "passed": true
+  },
+  {
+    "name": "tags-identity-redeclaration",
+    "valueClass": "org.rascalmpl.interpreter.result.RascalFunction",
+    "differentTagEquals": false,
+    "sameTagEquals": false,
+    "sameTagSameObject": false,
+    "differentTagListEquals": false,
+    "sameTagListEquals": false,
+    "differentTagMapKey": false,
+    "sameTagMapKey": false,
+    "differentTagValueClass": "org.rascalmpl.interpreter.result.OverloadedFunction",
+    "sameTagValueClass": "org.rascalmpl.interpreter.result.OverloadedFunction",
+    "differentTagCandidateCount": 2,
+    "sameTagCandidateCount": 2,
+    "passed": true
+  }
+]

@@ -1,0 +1,126 @@
+{
+  "evaluateMs": 7120.710195,
+  "polls": 57021084,
+  "requests": [
+    {
+      "ms": 32.22642,
+      "path": "/",
+      "polls": 119224,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "response": {
+          "body": "<html ><head ><title >SpaceTime</title><link rel=\"stylesheet\" href=\"/spacetime/spacetime.css\"></link><script type=\"text/javascript\" src=\"/spacetime/layout.js\"></script><script type=\"text/javascript\" src=\"/salix/salix.js\"></script><script >document.addEventListener(\"DOMContentLoaded\", function() {\n  window.$salix = new Salix(\"QL\");\n  $salix.start();\n});</script></head><body ><div class=\"st-app\"><div class=\"st-header\"><h1 >SpaceTime</h1><span class=\"st-sub\">interactive state-space explorer</span></div><div class=\"st-top\"><div class=\"st-panel\"><div class=\"st-panel-head\"><button class=\"st-toggle\" data-st-toggle=\"\" title=\"Collapse / expand\">\u25be</button><h2 >Application</h2><span class=\"st-badge\">#0, live</span><button >Edit model</button><span class=\"st-status\">running</span><button >Pause</button></div><div class=\"st-panel-body\"><table style=\"border: solid 1px; border-collapse: collapse\"><thead ><tr ><th >Question</th><th >Value</th></tr></thead><tbody ><tr ><td >\"Did you dfkkjbuy a house in 2010?\"</td><td ><input type=\"checkbox\"></input></td></tr><tr ><td >\"Did dnter a loan?\"</td><td ><input type=\"checkbox\"></input></td></tr><tr ><td >\"Did you sell a house in 2010?\"</td><td ><input type=\"checkbox\"></input></td></tr></tbody></table></div></div><div class=\"st-gutter\" data-st-gutter=\"col\"></div><div class=\"st-panel\"><div class=\"st-panel-head\"><button class=\"st-toggle\" data-st-toggle=\"\" title=\"Collapse / expand\">\u25be</button><h2 >Source code</h2></div><div class=\"st-panel-body st-flush\"><textarea class=\"st-code\" spellcheck=\"false\"></textarea></div></div></div><div class=\"st-gutter\" data-st-gutter=\"row\"></div><div class=\"st-panel st-trace\"><div class=\"st-panel-head\"><button class=\"st-toggle\" data-st-toggle=\"\" title=\"Collapse / expand\">\u25be</button><h2 >Trace</h2><span class=\"st-badge\">leaf state</span></div><div class=\"st-panel-body st-flush\"><div class=\"salix-alien\" id=\"trace\" onclick=\"var cy_trace = cytoscape({container: document.getElementById('cyto_trace')});\n$salix.registerAlien('trace', edits => $cytopatch_trace(cy_trace, edits));\"><script src=\"https://cdn.jsdelivr.net/npm/cytoscape@3.23.0/dist/cytoscape.umd.js\"></script><script >window.$cystate_trace = {graph: [], nodes: [], cystyle: [], nodeclasses: [], positions: [], labels: [], boxes: [], parents: [], highlight: \"\", handler: '{\"name\":\"targetValue\",\"handle\":{\"id\":12,\"maps\":[]}}'};\nfunction $cytorender_trace(cy, S, relayout) {\n  var ncls = {}, seen = {}, g = {elements: []};\n  var col = {}, lane = {}, lbl = {}, par = {};\n  for (const r of S.nodeclasses) { (ncls[r[0]] = ncls[r[0]] || []).push(r[1]); }\n  for (const r of S.positions) { col[r[0]] = r[1]; lane[r[0]] = r[2]; }\n  for (const r of (S.labels || [])) { lbl[r[0]] = r[1]; }\n  for (const r of (S.parents || [])) { par[r[0]] = r[1]; }\n  // boxes (compound nodes) go first, so that their content can refer to them\n  for (const b of (S.boxes || [])) {\n    seen[b[0]] = true;\n    let data = {id: b[0], label: b[1]};\n    if (b[2]) { data.parent = b[2]; }\n    g.elements.push({data: data, classes: 'box'});\n  }\n  function node(id) {\n    if (seen[id]) return;\n    seen[id] = true;\n    let data = {id: id, label: (id in lbl) ? lbl[id] : id};\n    if (id in col) { data.col = col[id]; data.lane = lane[id]; }\n    if (id in par) { data.parent = par[id]; }\n    g.elements.push({data: data, classes: (ncls[id] || []).join(' ')});\n  }\n  for (const n of S.nodes) { node(n); }\n  for (const t of S.graph) {\n    let a = t[0], label = t[1], b = t[2];\n    node(a); node(b);\n    g.elements.push({data: {id: 'e' + a + '_' + b, source: a, target: b, label: label}});\n  }\n  g.style = S.cystyle.map(s => ({selector: s.selector, style: s.style}));\n  cy.json(g);\n  cy.nodes().removeClass('current');\n  if (S.highlight) { cy.getElementById(S.highlight).addClass('current'); }\n  // The column and lane of each node are graph information from Rascal; the preset\n  // layout turns them into geometry. It runs on every render so positions always\n  // match the data, but only refits the viewport when the graph itself changed.\n  // Not animated: a click should show its result at once.\n  cy.maxZoom(2);\n  cy.layout({name: 'preset',\n             positions: n => ({x: (n.data('col') || 0) * 80, y: (n.data('lane') || 0) * 60}),\n             fit: relayout, padding: 24, animate: false}).run();\n}\nfunction $cytopatch_trace(cy, patch) {\n  var S = window.$cystate_trace;\n  if (!S.bound) {\n    // bind once: cy.on is a delegated core listener, it survives cy.json()\n    // re-binding per patch would send one selectState per past render.\n    // The handler is read at click time: it arrives as an extra, because salix\n    // never patches inside an alien, so this script keeps its first rendering.\n    S.bound = true;\n    cy.on('click', 'node', function(evt){\n       // a box is not a state: clicking it selects nothing\n       if (evt.target.hasClass('box')) { return; }\n       $salix.send(JSON.parse(S.handler), {target: {value: evt.target.id()}});\n    });\n  }\n  var relayout = false;\n  for (const e of (patch.edits || [])) {\n    if (e.type === 'setExtra') {\n      S[e.name] = e.extra;\n      if (['graph', 'nodes', 'positions', 'boxes', 'parents'].includes(e.name)) { relayout = true; }\n    }\n  }\n  $cytorender_trace(cy, S, relayout);\n}</script><div style=\"width: 100%; height: 100%; min-height: 100%\" id=\"cyto_trace\"></div></div></div></div></div></body></html>",
+          "header": {},
+          "mimeType": "text/html",
+          "status": "ok"
+        }
+      }
+    },
+    {
+      "ms": 16.232243,
+      "path": "/QL/init",
+      "polls": 42546,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "response": {
+          "body": "{\"commands\":[],\"subs\":[],\"patch\":{\"pos\":-1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":3,\"edits\":[{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":1,\"maps\":[]}},\"name\":\"click\"}]},{\"pos\":5,\"edits\":[{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":2,\"maps\":[]}},\"name\":\"click\"}]}]},{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setProp\",\"name\":\"checked\",\"val\":\"\"},{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":5,\"maps\":[6]}},\"name\":\"click\"}]}]}]},{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setProp\",\"name\":\"checked\",\"val\":\"\"},{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":8,\"maps\":[6]}},\"name\":\"click\"}]}]}]},{\"pos\":2,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setProp\",\"name\":\"checked\",\"val\":\"\"},{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":10,\"maps\":[6]}},\"name\":\"click\"}]}]}]}]}]}]}]},{\"pos\":2,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setProp\",\"name\":\"value\",\"val\":\"form \\\"Tax Office example\\\" { \\n  \\\"Did you dfkkjbuy a house in 2010?\\\"\\n    hasBoughtHouse: boolean\\n  \\n  \\\"Did dnter a loan?\\\"\\n    hasMaintLoan: boolean\\n    \\n  \\\"Did you sell a house in 2010?\\\"\\n    hasoldHouse: boolean \\n\\n   \\n  if (hasoldHouse) {\\n    \\\"What was the selling price?\\\"\\n      sellingPrice: integer\\n    \\\"Private debts for the sold house:\\\"\\n      privateDebt: integer\\n    \\\"Value residue:\\\"\\n      valueResidue: integer = sellingPrice - privateDebt\\n      \\n  }\\n}\"},{\"type\":\"setEvent\",\"handler\":{\"name\":\"targetValue\",\"handle\":{\"id\":11,\"maps\":[]}},\"name\":\"input\"}]}]}]}]},{\"pos\":3,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setExtra\",\"extra\":[],\"name\":\"graph\"},{\"type\":\"setExtra\",\"extra\":[\"0\"],\"name\":\"nodes\"},{\"type\":\"setExtra\",\"extra\":[{\"selector\":\"node\",\"style\":{\"label\":\"data(label)\",\"text-valign\":\"center\",\"text-halign\":\"center\",\"font-size\":\"11px\",\"font-weight\":\"600\",\"color\":\"#1c2430\",\"width\":\"30px\",\"height\":\"30px\",\"background-color\":\"#ffffff\",\"border-width\":\"2px\",\"border-color\":\"#c6d6e4\"}},{\"selector\":\"node.safe\",\"style\":{\"background-color\":\"#eef7f1\"}},{\"selector\":\"edge\",\"style\":{\"label\":\"data(label)\",\"curve-style\":\"bezier\",\"width\":\"2px\",\"line-color\":\"#c6d6e4\",\"target-arrow-color\":\"#c6d6e4\",\"target-arrow-shape\":\"triangle\",\"arrow-scale\":\"0.9\",\"font-size\":\"9px\",\"color\":\"#6b7686\",\"text-background-color\":\"#ffffff\",\"text-background-opacity\":\"1\",\"text-background-padding\":\"2px\"}},{\"selector\":\"node.migrated\",\"style\":{\"background-color\":\"#f7e9c9\",\"border-color\":\"#d99a2b\"}},{\"selector\":\"node.inlinemigrated\",\"style\":{\"background-color\":\"#fffaf0\",\"border-color\":\"#d99a2b\"}},{\"selector\":\"node.stateedited\",\"style\":{\"background-color\":\"#ece4f7\",\"border-color\":\"#7d55c7\"}},{\"selector\":\"node.inlinestateedited\",\"style\":{\"background-color\":\"#faf7fe\",\"border-color\":\"#7d55c7\"}},{\"selector\":\"node.draft\",\"style\":{\"background-color\":\"#ffffff\",\"border-color\":\"#9aa7b8\",\"border-style\":\"dashed\",\"color\":\"#6b7686\",\"opacity\":\"0.75\"}},{\"selector\":\"node.draftmigrated\",\"style\":{\"background-color\":\"#fdf3e0\",\"border-color\":\"#d99a2b\",\"border-style\":\"dashed\",\"border-width\":\"3px\",\"color\":\"#8a6d3b\",\"opacity\":\"0.9\"}},{\"selector\":\"node.head\",\"style\":{\"border-color\":\"#2e9d5b\",\"border-width\":\"4px\",\"border-style\":\"solid\",\"opacity\":\"1\"}},{\"selector\":\"node.compared\",\"style\":{\"border-color\":\"#023963\",\"border-width\":\"4px\",\"border-style\":\"double\",\"opacity\":\"1\"}},{\"selector\":\"node.current\",\"style\":{\"background-color\":\"#023963\",\"border-color\":\"#e2574c\",\"border-width\":\"3px\",\"color\":\"#ffffff\"}},{\"selector\":\"node:selected\",\"style\":{\"border-color\":\"#6b7686\"}},{\"selector\":\"node.group\",\"style\":{\"color\":\"#1c2430\",\"shape\":\"round-rectangle\",\"width\":\"40px\",\"border-width\":\"3px\",\"border-style\":\"double\",\"text-valign\":\"bottom\",\"text-margin-y\":\"4px\",\"font-weight\":\"500\",\"font-size\":\"10px\",\"text-wrap\":\"ellipsis\",\"text-max-width\":\"76px\"}},{\"selector\":\"node.box\",\"style\":{\"shape\":\"round-rectangle\",\"background-color\":\"#023963\",\"background-opacity\":\"0.04\",\"border-width\":\"1px\",\"border-style\":\"dashed\",\"border-color\":\"#9aa7b8\",\"padding\":\"10px\",\"text-valign\":\"top\",\"text-halign\":\"center\",\"font-size\":\"10px\",\"font-weight\":\"500\",\"color\":\"#6b7686\"}}],\"name\":\"cystyle\"},{\"type\":\"setExtra\",\"extra\":[[\"0\",\"safe\"],[\"0\",\"head\"]],\"name\":\"nodeclasses\"},{\"type\":\"setExtra\",\"extra\":[[\"0\",0,0]],\"name\":\"positions\"},{\"type\":\"setExtra\",\"extra\":[],\"name\":\"labels\"},{\"type\":\"setExtra\",\"extra\":[],\"name\":\"boxes\"},{\"type\":\"setExtra\",\"extra\":[],\"name\":\"parents\"},{\"type\":\"setExtra\",\"extra\":\"0\",\"name\":\"highlight\"},{\"type\":\"setExtra\",\"extra\":\"{\\\"name\\\":\\\"targetValue\\\",\\\"handle\\\":{\\\"id\\\":12,\\\"maps\\\":[]}}\",\"name\":\"handler\"}]}]}]}]}]}}",
+          "header": {},
+          "mimeType": "application/json",
+          "status": "ok"
+        }
+      }
+    },
+    {
+      "ms": 18.192317,
+      "path": "/QL/msg",
+      "polls": 46579,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "response": {
+          "body": "{\"commands\":[],\"subs\":[],\"patch\":{\"pos\":-1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":2,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"#1, live\"}]}]}]},{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setProp\",\"name\":\"checked\",\"val\":\"true\"},{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":13,\"maps\":[6]}},\"name\":\"click\"}]}]}]}]}]}]}]}]},{\"pos\":3,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setExtra\",\"extra\":[[\"0\",\"\",\"1\"]],\"name\":\"graph\"},{\"type\":\"setExtra\",\"extra\":[\"1\",\"0\"],\"name\":\"nodes\"},{\"type\":\"setExtra\",\"extra\":[[\"0\",\"safe\"],[\"1\",\"safe\"],[\"1\",\"head\"]],\"name\":\"nodeclasses\"},{\"type\":\"setExtra\",\"extra\":[[\"0\",0,0],[\"1\",1,0]],\"name\":\"positions\"},{\"type\":\"setExtra\",\"extra\":\"1\",\"name\":\"highlight\"}]}]}]}]}]}}",
+          "header": {},
+          "mimeType": "application/json",
+          "status": "ok"
+        }
+      }
+    },
+    {
+      "ms": 17.762564,
+      "path": "/QL/msg",
+      "polls": 43485,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "response": {
+          "body": "{\"commands\":[],\"subs\":[],\"patch\":{\"pos\":-1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"appendNode\",\"html\":{\"type\":\"element\",\"attrs\":{\"class\":\"st-status\"},\"events\":{},\"kids\":[{\"type\":\"txt\",\"contents\":\"running\"}],\"props\":{},\"tagName\":\"span\"}},{\"type\":\"appendNode\",\"html\":{\"type\":\"element\",\"attrs\":{},\"events\":{\"click\":{\"name\":\"succeed\",\"handle\":{\"id\":2,\"maps\":[]}}},\"kids\":[{\"type\":\"txt\",\"contents\":\"Pause\"}],\"props\":{},\"tagName\":\"button\"}}],\"patches\":[{\"pos\":2,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"#0, live at #1\"}]}]},{\"pos\":3,\"edits\":[{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":14,\"maps\":[]}},\"name\":\"click\"}],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"Go live\"}]}]},{\"pos\":4,\"edits\":[{\"type\":\"replace\",\"html\":{\"type\":\"element\",\"attrs\":{},\"events\":{\"click\":{\"name\":\"succeed\",\"handle\":{\"id\":15,\"maps\":[]}}},\"kids\":[{\"type\":\"txt\",\"contents\":\"Resume here\"}],\"props\":{},\"tagName\":\"button\"}}]},{\"pos\":5,\"edits\":[{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":1,\"maps\":[]}},\"name\":\"click\"}],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"Edit model\"}]}]}]},{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setProp\",\"name\":\"checked\",\"val\":\"\"},{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":5,\"maps\":[16]}},\"name\":\"click\"}]}]}]},{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":8,\"maps\":[16]}},\"name\":\"click\"}]}]}]},{\"pos\":2,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":10,\"maps\":[16]}},\"name\":\"click\"}]}]}]}]}]}]}]}]},{\"pos\":3,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":2,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"has successors\"}]}]}]},{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setExtra\",\"extra\":\"0\",\"name\":\"highlight\"}]}]}]}]}]}}",
+          "header": {},
+          "mimeType": "application/json",
+          "status": "ok"
+        }
+      }
+    },
+    {
+      "ms": 17.026603,
+      "path": "/QL/msg",
+      "polls": 42482,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "response": {
+          "body": "{\"commands\":[],\"subs\":[],\"patch\":{\"pos\":-1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"removeNode\"},{\"type\":\"removeNode\"}],\"patches\":[{\"pos\":2,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"#1, live\"}]}]},{\"pos\":3,\"edits\":[{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":1,\"maps\":[]}},\"name\":\"click\"}],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"Edit model\"}]}]},{\"pos\":4,\"edits\":[{\"type\":\"replace\",\"html\":{\"type\":\"element\",\"attrs\":{\"class\":\"st-status\"},\"events\":{},\"kids\":[{\"type\":\"txt\",\"contents\":\"running\"}],\"props\":{},\"tagName\":\"span\"}}]},{\"pos\":5,\"edits\":[{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":2,\"maps\":[]}},\"name\":\"click\"}],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"Pause\"}]}]}]},{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setProp\",\"name\":\"checked\",\"val\":\"true\"},{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":13,\"maps\":[6]}},\"name\":\"click\"}]}]}]},{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":8,\"maps\":[6]}},\"name\":\"click\"}]}]}]},{\"pos\":2,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":10,\"maps\":[6]}},\"name\":\"click\"}]}]}]}]}]}]}]}]},{\"pos\":3,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":2,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"leaf state\"}]}]}]},{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setExtra\",\"extra\":\"1\",\"name\":\"highlight\"}]}]}]}]}]}}",
+          "header": {},
+          "mimeType": "application/json",
+          "status": "ok"
+        }
+      }
+    },
+    {
+      "ms": 16.376986,
+      "path": "/QL/msg",
+      "polls": 42239,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "response": {
+          "body": "{\"commands\":[],\"subs\":[],\"patch\":{\"pos\":-1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":4,\"edits\":[{\"type\":\"setAttr\",\"name\":\"class\",\"val\":\"st-status paused\"}],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"paused\"}]}]},{\"pos\":5,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"Run\"}]}]}]}]}]}]}]}}",
+          "header": {},
+          "mimeType": "application/json",
+          "status": "ok"
+        }
+      }
+    },
+    {
+      "ms": 16.708869,
+      "path": "/QL/msg",
+      "polls": 42275,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "response": {
+          "body": "{\"commands\":[],\"subs\":[],\"patch\":{\"pos\":-1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":4,\"edits\":[{\"type\":\"setAttr\",\"name\":\"class\",\"val\":\"st-status\"}],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"running\"}]}]},{\"pos\":5,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"Pause\"}]}]}]}]}]}]}]}}",
+          "header": {},
+          "mimeType": "application/json",
+          "status": "ok"
+        }
+      }
+    }
+  ],
+  "result": {
+    "diagnostic": null,
+    "module": {
+      "name": "browser::SpacetimeQL",
+      "reloaded": true
+    },
+    "output": "",
+    "preview": {
+      "applicationId": "QL",
+      "handle": "p1",
+      "title": "QL"
+    },
+    "value": "content(\"QL\",Response _handle(Request);)"
+  },
+  "sessionMs": 3.945229
+}

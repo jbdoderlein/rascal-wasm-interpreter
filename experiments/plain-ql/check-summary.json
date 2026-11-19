@@ -1,0 +1,21 @@
+{
+  "native_all_features": {
+    "passed": 493,
+    "scope": "Full suite before final focused additions."
+  },
+  "native_final_integration": {
+    "passed": 28,
+    "suites": [
+      "concrete_syntax",
+      "grammar_module",
+      "module_extensions",
+      "runtime_grammar"
+    ]
+  },
+  "grammar_bridge_unit": 18,
+  "betterrascal_wasm": 1603,
+  "terminal_wasm": 2322,
+  "jvm_ql_observations": 29,
+  "jvm_grammar_observations": 16,
+  "browser": "Chromium standalone: real Wasm calculation, rapid input, hide/restore, isolation, and disposal passed."
+}

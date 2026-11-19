@@ -1,0 +1,67 @@
+[
+  {
+    "name": "capture-duplicate",
+    "class": "org.rascalmpl.interpreter.staticErrors.RedeclaredVariable",
+    "message": "Redeclared variable: x\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/RedeclaredVariable|",
+    "location": "|test:///repl/capture-duplicate|(15,12,<1,15>,<1,27>)"
+  },
+  {
+    "name": "capture-mismatch-type",
+    "class": "org.rascalmpl.interpreter.staticErrors.UnexpectedType",
+    "message": "Expected str, but got int\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "location": "|test:///repl/capture-mismatch-type|(7,1,<1,7>,<1,8>)"
+  },
+  {
+    "name": "capture-dynamic-type",
+    "class": "org.rascalmpl.interpreter.staticErrors.UnexpectedType",
+    "message": "Expected str, but got value\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "location": "|test:///repl/capture-dynamic-type|(32,1,<1,32>,<1,33>)"
+  },
+  {
+    "name": "interpolation-undefined",
+    "class": "org.rascalmpl.interpreter.staticErrors.UndeclaredVariable",
+    "message": "Undeclared variable: missing\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "location": "|test:///repl/interpolation-undefined|(30,3,<1,30>,<1,33>)"
+  },
+  {
+    "name": "interpolation-uninitialized",
+    "class": "org.rascalmpl.interpreter.staticErrors.UninitializedVariable",
+    "message": "Uninitialized variable: missing\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UninitializedVariable|",
+    "location": "|test:///repl/interpolation-uninitialized|(42,3,<1,42>,<1,45>)"
+  },
+  {
+    "name": "syntax-error",
+    "class": "org.rascalmpl.interpreter.staticErrors.SyntaxError",
+    "message": "Parse error in Illegal character range near index 3\n[a-\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/SyntaxError|",
+    "location": "|test:///repl/syntax-error|(9,5,<1,9>,<1,14>)"
+  },
+  {
+    "name": "syntax-error-quantifier",
+    "class": "org.rascalmpl.interpreter.staticErrors.SyntaxError",
+    "message": "Parse error in Illegal repetition range near index 5\na{2,1}\n     ^\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/SyntaxError|",
+    "location": "|test:///repl/syntax-error-quantifier|(12,3,<1,12>,<1,15>)"
+  },
+  {
+    "name": "standalone-regex",
+    "class": "org.rascalmpl.interpreter.staticErrors.SyntaxError",
+    "message": "Parse error in regular expression. They are only allowed in a pattern (left of <- and := or in a case statement).\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/SyntaxError|",
+    "location": "|test:///repl/standalone-regex|(0,5,<1,0>,<1,5>)"
+  },
+  {
+    "name": "empty-raw-regex",
+    "class": "org.rascalmpl.parser.gtd.exception.ParseError",
+    "message": "Parse error"
+  },
+  {
+    "name": "escape-rust-unicode",
+    "class": "org.rascalmpl.interpreter.staticErrors.SyntaxError",
+    "message": "Parse error in Illegal Unicode escape sequence near index 2\n\\u{0041}\n  ^\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/SyntaxError|",
+    "location": "|test:///repl/escape-rust-unicode|(14,3,<1,14>,<1,17>)"
+  },
+  {
+    "name": "class-backspace",
+    "class": "org.rascalmpl.interpreter.staticErrors.SyntaxError",
+    "message": "Parse error in Illegal/unsupported escape sequence near index 2\n[\\b]\n  ^\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/SyntaxError|",
+    "location": "|test:///repl/class-backspace|(10,4,<1,10>,<1,14>)"
+  }
+]

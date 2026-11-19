@@ -1,0 +1,517 @@
+{
+  "groups": [
+    {
+      "cases": [
+        {
+          "name": "node-import",
+          "code": "import Node;",
+          "value": null
+        },
+        {
+          "name": "node-adt",
+          "code": "data NodeRef = nr(int child, int kw=7) | leaf(int child);",
+          "value": null
+        },
+        {
+          "name": "node-mixed",
+          "code": "getChildren(\"f\"(1,\"x\",[true],k=2)) == [1,\"x\",[true]] && arity(\"f\"(1,k=2))==1;",
+          "value": "true"
+        },
+        {
+          "name": "node-keywords",
+          "code": "getKeywordParameters(\"f\"(1,a=2,b=\"x\")) == (\"a\":2,\"b\":\"x\");",
+          "value": "true"
+        },
+        {
+          "name": "node-keyword-order",
+          "code": "\"f\"(a=1,b=2) == \"f\"(b=2,a=1);",
+          "value": "true"
+        },
+        {
+          "name": "node-keyword-equality",
+          "code": "\"f\"(a=1) != \"f\"(a=2) && \"f\"() != \"f\"(a=1);",
+          "value": "true"
+        },
+        {
+          "name": "node-names",
+          "code": "getName(\"a b::c\\\"\\\\\\n\"()) == \"a b::c\\\"\\\\\\n\";",
+          "value": "true"
+        },
+        {
+          "name": "node-pattern-adt-unknown-quoted",
+          "code": "\"nr\"(1,unknown=_) := nr(1);",
+          "error": "UndeclaredField",
+          "referenceLocation": "|test:///repl/node-adt|(36,1,<1,36>,<1,37>)"
+        },
+        {
+          "name": "node-dynamic-name",
+          "code": "(str(){return \"f\";})()(1,k=2) == \"f\"(1,k=2);",
+          "value": "true"
+        },
+        {
+          "name": "node-escaped-keyword",
+          "code": "\"object\"(\\type=\"modified\").\\type == \"modified\";",
+          "value": "true"
+        },
+        {
+          "name": "node-read",
+          "code": "\"f\"(k=1).k == 1;",
+          "value": "true"
+        },
+        {
+          "name": "node-has-is",
+          "code": "\"f\"(k=1) has k && !(\"f\"() has k) && \"f\"() is f && !(\"f\"() is g);",
+          "value": "true"
+        },
+        {
+          "name": "node-defined",
+          "code": "\"f\"(k=1).k? && !(\"f\"().k?);",
+          "value": "true"
+        },
+        {
+          "name": "node-functional-update",
+          "code": "\"f\"(1,k=2)[k=\"x\"] == \"f\"(1,k=\"x\");",
+          "value": "true"
+        },
+        {
+          "name": "node-functional-add",
+          "code": "\"f\"()[k=3] == \"f\"(k=3);",
+          "value": "true"
+        },
+        {
+          "name": "node-assignment",
+          "code": "(bool(){node n=\"f\"(1,k=2);node old=n;n.k=\"x\";n.extra=true;return n==\"f\"(1,k=\"x\",extra=true) && old==\"f\"(1,k=2);})();",
+          "error": "UndeclaredField",
+          "referenceLocation": "|test:///repl/node-assignment|(37,3,<1,37>,<1,40>)"
+        },
+        {
+          "name": "node-value-read",
+          "code": "(bool(){value n=\"f\"(k=1);return n.k==1;})();",
+          "error": "UnsupportedOperation",
+          "referenceLocation": "|test:///repl/node-value-read|(32,1,<1,32>,<1,33>)"
+        },
+        {
+          "name": "node-value-has-is",
+          "code": "(bool(){value n=\"f\"(k=1);return n has k && n is f;})();",
+          "error": "UnsupportedOperation",
+          "referenceLocation": "|test:///repl/node-value-has-is|(32,1,<1,32>,<1,33>)"
+        },
+        {
+          "name": "node-value-index",
+          "code": "(bool(){value n=\"f\"(1);return n[0]==1;})();",
+          "error": "UnsupportedOperation",
+          "referenceLocation": "|test:///repl/node-value-index|(32,1,<1,32>,<1,33>)"
+        },
+        {
+          "name": "node-index",
+          "code": "\"f\"(10,20,k=30)[0]==10 && \"f\"(10,20,k=30)[-1]==20;",
+          "value": "true"
+        },
+        {
+          "name": "node-index-defined",
+          "code": "\"f\"(10)[-1]? && !(\"f\"(10)[1]?) && !(\"f\"(10)[-2]?);",
+          "value": "true"
+        },
+        {
+          "name": "node-slice",
+          "code": "\"f\"(0,1,2,3,k=9)[1..3]==[1,2];",
+          "value": "true"
+        },
+        {
+          "name": "node-slice-negative",
+          "code": "\"f\"(0,1,2,3)[-2..]==[2,3];",
+          "value": "true"
+        },
+        {
+          "name": "node-slice-reverse",
+          "code": "\"f\"(0,1,2,3)[-1,-2..]==[3,2,1,0];",
+          "value": "true"
+        },
+        {
+          "name": "node-slice-step",
+          "code": "\"f\"(0,1,2,3,4)[0,2..]==[0,2,4];",
+          "value": "true"
+        },
+        {
+          "name": "node-slice-empty",
+          "code": "\"f\"(0,1)[1..1]==[];",
+          "value": "true"
+        },
+        {
+          "name": "node-index-update",
+          "code": "(bool(){node n=\"f\"(1,2,k=3);n[-1]=true;return n==\"f\"(1,true,k=3);})();",
+          "error": "UnsupportedOperation",
+          "referenceLimit": "ClassCastException"
+        },
+        {
+          "name": "node-slice-update",
+          "code": "(bool(){node n=\"f\"(0,1,2,3,k=9);node old=n;n[1..3]=[8];return n==\"f\"(0,8,8,3,k=9) && old==\"f\"(0,1,2,3,k=9);})();",
+          "value": "true"
+        },
+        {
+          "name": "node-index-out",
+          "code": "\"f\"()[0];",
+          "error": "IndexOutOfBounds",
+          "referenceLocation": "|test:///repl/node-index-out|(6,1,<1,6>,<1,7>)"
+        },
+        {
+          "name": "node-index-negative-out",
+          "code": "\"f\"(1)[-2];",
+          "error": "IndexOutOfBounds",
+          "referenceLocation": "|test:///repl/node-index-negative-out|(8,1,<1,8>,<1,9>)"
+        },
+        {
+          "name": "node-index-type",
+          "code": "\"f\"(1)[\"k\"];",
+          "error": "UnexpectedType",
+          "referenceLocation": "|test:///repl/node-index-type|(7,3,<1,7>,<1,10>)"
+        },
+        {
+          "name": "node-missing-field",
+          "code": "\"f\"().missing;",
+          "error": "NoSuchField",
+          "referenceLocation": "|test:///repl/node-missing-field|(0,5,<1,0>,<1,5>)"
+        },
+        {
+          "name": "node-missing-keyword-pattern",
+          "code": "\"f\"(missing=_) := \"f\"();",
+          "value": "false"
+        },
+        {
+          "name": "node-adt-equal",
+          "code": "\"nr\"(1)==nr(1);",
+          "value": "false"
+        },
+        {
+          "name": "node-adt-equal-explicit",
+          "code": "\"nr\"(1,kw=7)==nr(1,kw=7);",
+          "value": "false"
+        },
+        {
+          "name": "node-adt-match-string",
+          "code": "\"nr\"(int x) := nr(1);",
+          "value": "true"
+        },
+        {
+          "name": "node-adt-match-typed",
+          "code": "leaf(int n) := \"leaf\"(3);",
+          "value": "true"
+        },
+        {
+          "name": "node-typed-node",
+          "code": "node n := \"f\"();",
+          "value": "true"
+        },
+        {
+          "name": "node-typed-adt",
+          "code": "NodeRef n := \"nr\"(1);",
+          "value": "false"
+        },
+        {
+          "name": "node-pattern-positional",
+          "code": "\"f\"(int x,_) := \"f\"(1,true,k=2);",
+          "value": "true"
+        },
+        {
+          "name": "node-pattern-keyword",
+          "code": "\"f\"(int x,k=str s) := \"f\"(1,k=\"yes\",extra=3);",
+          "value": "true"
+        },
+        {
+          "name": "node-pattern-wrong-keyword",
+          "code": "\"f\"(k=int x) := \"f\"(k=\"yes\");",
+          "value": "false"
+        },
+        {
+          "name": "node-pattern-arity",
+          "code": "\"f\"(_) := \"f\"(1,2);",
+          "value": "false"
+        },
+        {
+          "name": "node-pattern-rest",
+          "code": "\"f\"(*xs) := \"f\"(1,2);",
+          "value": "false"
+        },
+        {
+          "name": "node-pattern-name-variable",
+          "code": "str name(int x) := \"f\"(1);",
+          "value": "true"
+        },
+        {
+          "name": "node-pattern-fschange",
+          "code": "(bool(){node n=\"object\"(root=\"object\"(kind=\"directory\",name=\"root\"),\\type=\"modified\",changedHandle=\"object\"(kind=\"file\",name=\"f\"),extra=3);if(\"object\"(root=node r,\\type=str t,changedHandle=node c):=n)return r.kind==\"directory\" && t==\"modified\" && c.name==\"f\";return false;})();",
+          "value": "true"
+        },
+        {
+          "name": "node-pattern-varprefix",
+          "code": "(bool(){if(n:\"f\"(int x):=\"f\"(1,k=2))return n==\"f\"(1,k=2) && x==1;return false;})();",
+          "value": "true"
+        },
+        {
+          "name": "node-visit-default",
+          "code": "( visit(\"f\"(1,k=2)){case int x => x+10}) == \"f\"(11,k=12);",
+          "value": "true"
+        },
+        {
+          "name": "node-visit-bottom-up",
+          "code": "(bottom-up visit(\"f\"(1,k=2)){case int x => x+10}) == \"f\"(11,k=12);",
+          "value": "true"
+        },
+        {
+          "name": "node-visit-top-down",
+          "code": "(top-down visit(\"f\"(1,k=2)){case int x => x+10}) == \"f\"(11,k=12);",
+          "value": "true"
+        },
+        {
+          "name": "node-visit-bottom-up-break",
+          "code": "(bottom-up-break visit(\"f\"(1,k=2)){case int x => x+10}) == \"f\"(11,k=12);",
+          "value": "true"
+        },
+        {
+          "name": "node-visit-top-down-break",
+          "code": "(top-down-break visit(\"f\"(1,k=2)){case int x => x+10}) == \"f\"(11,k=12);",
+          "value": "true"
+        },
+        {
+          "name": "node-visit-innermost",
+          "code": "(innermost visit(\"f\"(1,k=2)){case int x => x+10 when x<10}) == \"f\"(11,k=12);",
+          "value": "true"
+        },
+        {
+          "name": "node-visit-outermost",
+          "code": "(outermost visit(\"f\"(1,k=2)){case int x => x+10 when x<10}) == \"f\"(11,k=12);",
+          "value": "true"
+        },
+        {
+          "name": "node-visit-order",
+          "code": "(bool(){list[int] seen=[];visit(\"f\"(1,k=2)){case int x:seen+=x;}return seen==[1,2];})();",
+          "value": "true"
+        },
+        {
+          "name": "node-visit-name",
+          "code": "(bool(){int count=0;visit(\"f\"(k=\"v\")){case str s:count+=1;}return count==1;})();",
+          "value": "true"
+        },
+        {
+          "name": "node-value-is",
+          "code": "(bool(){value n=\"f\"();return n is f;})();",
+          "error": "UnsupportedOperation",
+          "referenceLocation": "|test:///repl/node-value-is|(29,1,<1,29>,<1,30>)"
+        },
+        {
+          "name": "node-pattern-adt-unknown-typed",
+          "code": "nr(1,unknown=_) := nr(1);",
+          "error": "UndeclaredField",
+          "referenceLocation": "|test:///repl/node-adt|(36,1,<1,36>,<1,37>)"
+        },
+        {
+          "name": "node-adt-node-fields",
+          "code": "(bool(){node n=nr(1);return n.child==1 && !(n has kw) && !n.kw?;})();",
+          "value": "true"
+        },
+        {
+          "name": "node-adt-default",
+          "code": "(bool(){NodeRef n=nr(1);return n.kw==7;})();",
+          "value": "true"
+        },
+        {
+          "name": "node-adt-unknown-keyword",
+          "code": "getKeywordParameters(nr(1,unknown=2))==(\"unknown\":2);",
+          "value": "true"
+        },
+        {
+          "name": "node-adt-node-missing-default",
+          "code": "(value(){node n=nr(1);return n.kw;})();",
+          "error": "NoSuchField",
+          "referenceLocation": "|test:///repl/node-adt-node-missing-default|(29,1,<1,29>,<1,30>)"
+        },
+        {
+          "name": "node-slice-update-reverse",
+          "code": "(bool(){node n=\"f\"(0,1,2,3,4,k=9);n[4..1]=[8,7];return n==\"f\"(0,1,8,7,8,k=9);})();",
+          "value": "true"
+        },
+        {
+          "name": "node-slice-step-update",
+          "code": "(bool(){node n=\"f\"(0,1,2,3,4,k=9);n[0,2..4]=[8];return n==\"f\"(8,1,8,3,4,k=9);})();",
+          "value": "true"
+        },
+        {
+          "name": "node-slice-step-reverse-update",
+          "code": "(bool(){node n=\"f\"(0,1,2,3,4,k=9);n[4,2..0]=[8];return n==\"f\"(0,1,8,3,8,k=9);})();",
+          "value": "true"
+        },
+        {
+          "name": "node-slice-update-empty-bounds",
+          "code": "(bool(){node n=\"f\"(0,1,2,k=9);n[1..1]=[8];return n==\"f\"(0,1,8,2,k=9);})();",
+          "value": "true"
+        },
+        {
+          "name": "node-slice-update-empty-replacement",
+          "code": "(bool(){node n=\"f\"(0,1,2,k=9);n[0..2]=[];return n==\"f\"(2,k=9);})();",
+          "error": "IndexOutOfBounds",
+          "referenceLocation": "|test:///repl/node-slice-update-empty-replacement|(35,1,<1,35>,<1,36>)"
+        },
+        {
+          "name": "node-slice-update-zero-step",
+          "code": "(bool(){node n=\"f\"(0,1,2,k=9);n[1,1..2]=[8];return n==\"f\"(0,8,2,k=9);})();",
+          "value": "true"
+        },
+        {
+          "name": "node-pattern-identifier",
+          "code": "foo(int n) := \"foo\"(3);",
+          "value": "true"
+        },
+        {
+          "name": "node-pattern-bound-identifier",
+          "code": "(bool(){str foo=\"bar\";return foo(int n) := \"foo\"(3);})();",
+          "value": "true"
+        },
+        {
+          "name": "node-pattern-adt-default",
+          "code": "(bool(){node subject=nr(1);return \"nr\"(int n,kw=7) := subject;})();",
+          "value": "true"
+        },
+        {
+          "name": "node-pattern-general-default",
+          "code": "\"nr\"(int n,kw=7) := \"nr\"(1);",
+          "value": "false"
+        },
+        {
+          "name": "node-adt-undefined-keyword",
+          "code": "nr(1)[unknown=2];",
+          "error": "NoSuchField",
+          "referenceLocation": "|test:///repl/node-adt-undefined-keyword|(14,1,<1,14>,<1,15>)"
+        },
+        {
+          "name": "node-list-append-scalar",
+          "code": "[1]+2==[1,2] && 0+[1]==[0,1]",
+          "value": "true"
+        },
+        {
+          "name": "node-list-append-node",
+          "code": "[1]+\"f\"(2)==[1,\"f\"(2)] && \"f\"()+[1]==[\"f\"(),1]",
+          "value": "true"
+        },
+        {
+          "name": "node-list-append-value",
+          "code": "(bool(){value n=\"f\"(2);return [1]+n==[1,\"f\"(2)] && n+[1]==[\"f\"(2),1];})();",
+          "value": "true"
+        },
+        {
+          "name": "node-list-append-value-list",
+          "code": "(bool(){value xs=[2,3];return [1]+xs==[1,[2,3]] && xs+[1]==[[2,3],1];})();",
+          "value": "true"
+        },
+        {
+          "name": "node-list-append-value-callable",
+          "code": "(bool(){value f=int(int n){return n;};return ([1]+f)[1]==f;})();",
+          "value": "true"
+        },
+        {
+          "name": "node-pattern-name-binding",
+          "code": "(bool(){return str name(int x):=\"f\"(1) && name==\"f\" && x==1;})();",
+          "value": "true"
+        },
+        {
+          "name": "node-pattern-splice-single",
+          "code": "(bool(){return \"f\"(*xs):=\"f\"(1) && xs==1;})();",
+          "value": "true"
+        },
+        {
+          "name": "node-pattern-splice-list",
+          "code": "(bool(){return \"f\"(*xs):=\"f\"([1,2]) && xs==[1,2];})();",
+          "value": "true"
+        },
+        {
+          "name": "node-pattern-name-before-default",
+          "code": "!(\"other\"(1,unknown=_):=nr(1));",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "ta-visit-order-default",
+          "code": "(value(){list[int] seen=[]; visit(\"r\"(\"a\"(1),2)) {case int i: seen += [i];} return seen;})();",
+          "value": "[1,2]"
+        },
+        {
+          "name": "ta-visit-order-top",
+          "code": "(value(){list[int] seen=[]; top-down visit(\"r\"(1,2)) {case int i: seen += [i]; case node n: seen += [0];} return seen;})();",
+          "value": "[0,1,2]"
+        },
+        {
+          "name": "ta-visit-order-bottom",
+          "code": "(value(){list[int] seen=[]; bottom-up visit(\"r\"(1,2)) {case int i: seen += [i]; case node n: seen += [0];} return seen;})();",
+          "value": "[1,2,0]"
+        },
+        {
+          "name": "ta-visit-top-break-action-match",
+          "code": "(value(){list[int] r=[]; top-down-break visit(\"r\"(1,2)) {case node n: r+=[0]; case int i: r+=[i];} return r;})();",
+          "value": "[0]"
+        },
+        {
+          "name": "ta-visit-bottom-break-action-match",
+          "code": "(value(){list[int] r=[]; bottom-up-break visit(\"r\"(1,2)) {case node n: r+=[0]; case int i: r+=[i];} return r;})();",
+          "value": "[1,2]"
+        },
+        {
+          "name": "ta-visit-top-replacement-children",
+          "code": "(top-down visit(\"a\"(1)){case \"a\"(int i)=>\"b\"(2) case int i=>i+10}) == \"b\"(12);",
+          "value": "true"
+        },
+        {
+          "name": "ta-visit-bottom-replacement-children",
+          "code": "(visit(\"a\"(1)){case \"a\"(int i)=>\"b\"(2) case int i=>i+10}) == \"b\"(2);",
+          "value": "true"
+        },
+        {
+          "name": "ta-visit-node-explicit-keyword",
+          "code": "(visit(\"n\"(1,kw=2)){case int i=>i+1}) == \"n\"(2,kw=3);",
+          "value": "true"
+        },
+        {
+          "name": "ta-visit-fixedpoint-order-innermost",
+          "code": "(value(){list[int] seen=[]; innermost visit(\"a\"(\"b\"(\"z\"()))) {case \"a\"(node x): {seen+=[1]; insert x;} case \"b\"(node x): {seen+=[2]; insert x;}} return seen;})();",
+          "value": "[2,1]"
+        },
+        {
+          "name": "ta-visit-fixedpoint-order-outermost",
+          "code": "(value(){list[int] seen=[]; outermost visit(\"a\"(\"b\"(\"z\"()))) {case \"a\"(node x): {seen+=[1]; insert x;} case \"b\"(node x): {seen+=[2]; insert x;}} return seen;})();",
+          "value": "[1,2]"
+        }
+      ]
+    }
+  ],
+  "unsupported": [
+    {
+      "name": "node-empty",
+      "reason": "Additional Node library exports remain unsupported."
+    },
+    {
+      "name": "node-library-make",
+      "reason": "Additional Node library exports remain unsupported."
+    },
+    {
+      "name": "node-library-set",
+      "reason": "Additional Node library exports remain unsupported."
+    },
+    {
+      "name": "node-library-unset",
+      "reason": "Additional Node library exports remain unsupported."
+    },
+    {
+      "name": "node-library-unset-missing",
+      "reason": "Additional Node library exports remain unsupported."
+    },
+    {
+      "name": "node-library-unset-all",
+      "reason": "Additional Node library exports remain unsupported."
+    },
+    {
+      "name": "node-library-unset-rec",
+      "reason": "Additional Node library exports remain unsupported."
+    }
+  ]
+}

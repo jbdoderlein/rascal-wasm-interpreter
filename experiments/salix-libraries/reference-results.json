@@ -1,0 +1,610 @@
+[
+  {
+    "name": "import-util-Maybe",
+    "command": "import util::Maybe;",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "import-util-Math",
+    "command": "import util::Math;",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "import-Type",
+    "command": "import Type;",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "maybe-empty",
+    "command": "Maybe[int] missing\u003dnothing();",
+    "expected": "nothing()",
+    "actual": "nothing()",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "maybe-present",
+    "command": "Maybe[int] present\u003djust(3);",
+    "expected": "just(3)",
+    "actual": "just(3)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "maybe-match",
+    "command": "just(int n):\u003dpresent \u0026\u0026 n\u003d\u003d3;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "maybe-val",
+    "command": "present.val\u003d\u003d3 \u0026\u0026 missing is nothing \u0026\u0026 present is just;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "maybe-generic",
+    "command": "[nothing(),just(3)]\u003d\u003d[missing,present];",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "maybe-wrong",
+    "command": "Maybe[str] wrong\u003djust(3);",
+    "expected": "UnexpectedType",
+    "actual": "Expected Maybe[str], but got Maybe[int]\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/maybe-wrong|(11,13,\u003c1,11\u003e,\u003c1,24\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "maybe-reimport",
+    "command": "import util::Maybe;",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "maybe-qualified",
+    "command": "util::Maybe::just(3)\u003d\u003djust(3) \u0026\u0026 util::Maybe::nothing()\u003d\u003dnothing();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "maybe-qualified-type",
+    "command": "util::Maybe::Maybe[int] q\u003djust(4);",
+    "expected": "just(4)",
+    "actual": "just(4)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "maybe-keys",
+    "command": "(just(3):7)[present]\u003d\u003d7 \u0026\u0026 {nothing(),nothing()}\u003d\u003d{nothing()};",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "maybe-reify",
+    "command": "#Maybe[int] \u003d\u003d #util::Maybe::Maybe[int];",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "maybe-closure",
+    "command": "(bool(){Maybe[int(int)] box\u003djust(int(int n){return n+1;});return box.val(3)\u003d\u003d4;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "math-min",
+    "command": "min(3,7)\u003d\u003d3 \u0026\u0026 min(7,3)\u003d\u003d3 \u0026\u0026 min(-5,-9)\u003d\u003d-9 \u0026\u0026 min(3,3)\u003d\u003d3;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "math-max",
+    "command": "max(3,7)\u003d\u003d7 \u0026\u0026 max(7,3)\u003d\u003d7 \u0026\u0026 max(-5,-9)\u003d\u003d-5;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "math-big",
+    "command": "min(999999999999999999999999,999999999999999999999998)\u003d\u003d999999999999999999999998;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "math-qualified",
+    "command": "util::Math::min(3,7)\u003d\u003d3 \u0026\u0026 util::Math::max(3,7)\u003d\u003d7;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "math-num",
+    "command": "(bool(){num n\u003d7; num m\u003d3;return min(n,m)\u003d\u003d3 \u0026\u0026 max(n,m)\u003d\u003d7;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "math-value",
+    "command": "(value(){value n\u003d3;return min(n,7);})();",
+    "expected": "3",
+    "actual": "3",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "math-invalid",
+    "command": "min(\"a\",\"b\");",
+    "expected": "Throw",
+    "actual": "|test:///repl/math-invalid|:1,0: CallFailed([\"a\",\"b\"])",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "math-arity",
+    "command": "min(1);",
+    "expected": "Throw",
+    "actual": "|test:///repl/math-arity|:1,0: CallFailed([1])",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typeof-int",
+    "command": "typeOf(1);",
+    "expected": "int()",
+    "actual": "int()",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typeof-bool",
+    "command": "typeOf(true);",
+    "expected": "bool()",
+    "actual": "bool()",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typeof-str",
+    "command": "typeOf(\"x\");",
+    "expected": "str()",
+    "actual": "str()",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typeof-list",
+    "command": "typeOf([1,2]);",
+    "expected": "list(int())",
+    "actual": "list(int())",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typeof-set",
+    "command": "typeOf({1,2});",
+    "expected": "set(int())",
+    "actual": "set(int())",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typeof-map",
+    "command": "typeOf((\"a\":1));",
+    "expected": "map(str(),int())",
+    "actual": "map(str(),int())",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typeof-tuple",
+    "command": "typeOf(\u003c1,\"x\"\u003e);",
+    "expected": "tuple([int(),str()])",
+    "actual": "tuple([int(),str()])",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typeof-node",
+    "command": "typeOf(\"object\"(1,k\u003d\"x\"));",
+    "expected": "node()",
+    "actual": "node()",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typeof-static",
+    "command": "(bool(){value v\u003d3;return typeOf(v)\u003d\u003d(#int).symbol;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typeof-labels",
+    "command": "(value(){tuple[int x,str y] t\u003d\u003c1,\"x\"\u003e;return typeOf(t);})();",
+    "expected": "tuple([int(),str()])",
+    "actual": "tuple([int(),str()])",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typeof-empty",
+    "command": "typeOf([]);",
+    "expected": "list(void())",
+    "actual": "list(void())",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "declare",
+    "command": "data Term\u003dleaf(int number)|branch(Term left,Term right);",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typeof-adt",
+    "command": "typeOf(leaf(1));",
+    "expected": "adt(\"Term\",[])",
+    "actual": "adt(\"Term\",[])",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typeof-adt-nested",
+    "command": "typeOf([leaf(1)]);",
+    "expected": "list(adt(\"Term\",[]))",
+    "actual": "list(adt(\"Term\",[]))",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typeof-generic-declare",
+    "command": "data Box[\u0026T]\u003dbox(\u0026T item);",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typeof-generic",
+    "command": "typeOf(box([1,2]));",
+    "expected": "adt(\"Box\",[list(int())])",
+    "actual": "adt(\"Box\",[list(int())])",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typeof-adtkw-declare",
+    "command": "data K\u003dk(int n,str name\u003d\"default\");",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typeof-adtkw",
+    "command": "typeOf(k(1,name\u003d\"explicit\"));",
+    "expected": "adt(\"K\",[])",
+    "actual": "adt(\"K\",[])",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typeof-function-declare",
+    "command": "int inc(int n)\u003dn+1;",
+    "expected": "int inc(int);",
+    "actual": "int inc(int);",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typeof-function",
+    "command": "typeOf(inc);",
+    "expected": "func(int(),[int()],[])",
+    "actual": "func(int(),[int()],[])",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typeof-functionkw-declare",
+    "command": "int keyed(int n,int k\u003d0)\u003dn+k;",
+    "expected": "int keyed(int, int k\u003d ...);",
+    "actual": "int keyed(int, int k\u003d ...);",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typeof-functionkw",
+    "command": "typeOf(keyed);",
+    "expected": "func(int(),[int()],[int()])",
+    "actual": "func(int(),[int()],[int()])",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typeof-reified",
+    "command": "typeOf(#list[int]);",
+    "expected": "reified(list(int()))",
+    "actual": "reified(list(int()))",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "cast-int",
+    "command": "typeCast(#int,3)\u003d\u003d3;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "cast-value",
+    "command": "typeCast(#value,3)\u003d\u003d3;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "cast-num",
+    "command": "typeCast(#num,3)\u003d\u003d3;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "cast-list",
+    "command": "typeCast(#list[int],[1,2])\u003d\u003d[1,2];",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "cast-tuple",
+    "command": "typeCast(#tuple[int x,str y],\u003c1,\"x\"\u003e)\u003d\u003d\u003c1,\"x\"\u003e;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "cast-node",
+    "command": "typeCast(#node,leaf(1))\u003d\u003dleaf(1);",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "cast-adt",
+    "command": "typeCast(#Term,leaf(1))\u003d\u003dleaf(1);",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "cast-maybe",
+    "command": "typeCast(#Maybe[int],just(3))\u003d\u003djust(3);",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "cast-function",
+    "command": "typeCast(#int(int),inc)\u003d\u003dinc;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "cast-labeled-access",
+    "command": "typeCast(#tuple[int first,int second],\u003c1,2\u003e).first\u003d\u003d1;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "cast-typed-value",
+    "command": "(bool(){value v\u003dinc;int(int) f\u003dtypeCast(#int(int),v);return f(3)\u003d\u003d4;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "cast-wrong",
+    "command": "typeCast(#str,3);",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/Type.rsc:308,8: typeCastException(\n  int(),\n  type(\n    str(),\n    ()))",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "cast-wrong-list",
+    "command": "typeCast(#list[int],[\"x\"]);",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/Type.rsc:308,8: typeCastException(\n  list(str()),\n  type(\n    list(int()),\n    ()))",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "cast-failure-value",
+    "command": "(bool(){try {typeCast(#str,3);}catch typeCastException(Symbol from,type[value] to):return from\u003d\u003d(#int).symbol \u0026\u0026 to\u003d\u003d#str;return false;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "cast-fn-param",
+    "command": "(bool(){int apply(int(int) f)\u003df(3);value v\u003dinc;return apply(typeCast(#int(int),v))\u003d\u003d4;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typeof-constructor",
+    "command": "typeOf(just);",
+    "expected": "func(adt(\"Maybe\",[parameter(\"A\",value())]),[label(\"val\",parameter(\"A\",value()))],[])",
+    "actual": "func(adt(\"Maybe\",[parameter(\"A\",value())]),[label(\"val\",parameter(\"A\",value()))],[])",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typeof-kw-constructor",
+    "command": "typeOf(k);",
+    "expected": "func(adt(\"K\",[]),[label(\"n\",int())],[label(\"name\",str())])",
+    "actual": "func(adt(\"K\",[]),[label(\"n\",int())],[label(\"name\",str())])",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typeof-keyword-function-list",
+    "command": "typeOf([keyed]);",
+    "expected": "list(func(int(),[int()],[int()]))",
+    "actual": "list(func(int(),[int()],[int()]))",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "math-dynamic-result",
+    "command": "(bool(){value n\u003d3;num m\u003d7;return min(n,m)/2\u003d\u003d1;})();",
+    "expected": "false",
+    "actual": "false",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "cast-keyword-function",
+    "command": "typeCast(#int(int),keyed)(3)\u003d\u003d3;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typeof-void-declare",
+    "command": "void nothingToReturn() {return;}",
+    "expected": "void nothingToReturn();",
+    "actual": "void nothingToReturn();",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "typeof-void",
+    "command": "typeOf(nothingToReturn());",
+    "expected": "UninitializedPatternMatch",
+    "actual": "The argument is of the type \u0027void\u0027\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UninitializedPatternMatch|",
+    "error": "UninitializedPatternMatch",
+    "errorLocation": "|test:///repl/typeof-void|(7,17,\u003c1,7\u003e,\u003c1,24\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "math-static-num",
+    "command": "(bool(){value n\u003d3;num m\u003d7;num result\u003dmin(n,m);return result\u003d\u003d3;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "typeof-maybe-value",
+    "command": "(value(){value v\u003d3;return typeOf(just(v));})();",
+    "expected": "adt(\"Maybe\",[int()])",
+    "actual": "adt(\"Maybe\",[int()])",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typeof-maybe-widened-list",
+    "command": "(value(){list[value] vs\u003d[1,2];return typeOf(just(vs));})();",
+    "expected": "adt(\"Maybe\",[list(int())])",
+    "actual": "adt(\"Maybe\",[list(int())])",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "cast-maybe-value",
+    "command": "(bool(){value v\u003d3;return typeCast(#Maybe[int],just(v))\u003d\u003djust(3);})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typeof-common-declare",
+    "command": "data Common(str origin\u003d\"local\")\u003dcommon(int n, bool flag\u003dfalse);",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "typeof-common-constructor",
+    "command": "typeOf(common);",
+    "expected": "func(adt(\"Common\",[]),[label(\"n\",int())],[label(\"flag\",bool())])",
+    "actual": "func(adt(\"Common\",[]),[label(\"n\",int())],[label(\"flag\",bool())])",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "typeof-common-value",
+    "command": "typeOf(common(1,origin\u003d\"source\"));",
+    "expected": "adt(\"Common\",[])",
+    "actual": "adt(\"Common\",[])",
+    "category": "acceptance",
+    "passed": true
+  }
+]

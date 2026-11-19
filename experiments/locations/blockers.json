@@ -1,0 +1,50 @@
+{
+  "diff": {
+    "characters": 7107,
+    "diagnostic": {
+      "kind": "ModuleImport",
+      "location": {
+        "begin": {
+          "column": 0,
+          "line": 30
+        },
+        "end": {
+          "column": 0,
+          "line": 31
+        },
+        "length": 18,
+        "offset": 995,
+        "source": "rascal/src/org/rascalmpl/library/vis/Text.rsc"
+      },
+      "message": "Module \"ParseTree\" has no supplied source."
+    },
+    "elapsed_ms": 5121.079087,
+    "module": null,
+    "polls": 4003180,
+    "source": "salix-core/src/main/rascal/salix/Diff.rsc"
+  },
+  "app": {
+    "characters": 6066,
+    "diagnostic": {
+      "kind": "UnsupportedSyntax",
+      "location": {
+        "begin": {
+          "column": 7,
+          "line": 146
+        },
+        "end": {
+          "column": 8,
+          "line": 146
+        },
+        "length": 1,
+        "offset": 4538,
+        "source": "salix-core/src/main/rascal/salix/App.rsc"
+      },
+      "message": "The module is incomplete, invalid, or outside the supported module syntax."
+    },
+    "elapsed_ms": 3518.006927,
+    "module": null,
+    "polls": 1641212,
+    "source": "salix-core/src/main/rascal/salix/App.rsc"
+  }
+}

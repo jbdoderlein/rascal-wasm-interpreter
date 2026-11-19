@@ -1,0 +1,2 @@
+module MixedA
+extend MixedB;

@@ -1,0 +1,217 @@
+[
+  {
+    "name": "node-pattern-adt-unknown-quoted",
+    "command": "\"nr\"(1,unknown\u003d_) :\u003d nr(1);",
+    "class": "org.rascalmpl.interpreter.staticErrors.UndeclaredField",
+    "classOrigin": "file:/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/",
+    "message": "Undeclared field: unknown for NodeRef \u003d nr(int child)\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredField|",
+    "location": "|test:///repl/node-adt|(36,1,\u003c1,36\u003e,\u003c1,37\u003e)",
+    "frames": [
+      "node-adt.?(/repl/node-adt:1)",
+      "org.rascalmpl.interpreter.result.ConstructorFunction.computeDefaultKeywordParameter(ConstructorFunction.java:180)",
+      "org.rascalmpl.interpreter.matching.NodePattern.initMatch(NodePattern.java:182)",
+      "org.rascalmpl.interpreter.matching.MatchResult.init(MatchResult.java:54)"
+    ]
+  },
+  {
+    "name": "node-assignment",
+    "command": "(bool(){node n\u003d\"f\"(1,k\u003d2);node old\u003dn;n.k\u003d\"x\";n.extra\u003dtrue;return n\u003d\u003d\"f\"(1,k\u003d\"x\",extra\u003dtrue) \u0026\u0026 old\u003d\u003d\"f\"(1,k\u003d2);})();",
+    "class": "org.rascalmpl.interpreter.staticErrors.UndeclaredField",
+    "classOrigin": "file:/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/",
+    "message": "Undeclared field: k for node\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredField|",
+    "location": "|test:///repl/node-assignment|(37,3,\u003c1,37\u003e,\u003c1,40\u003e)",
+    "frames": [
+      "node-assignment.?(/repl/node-assignment:1)",
+      "org.rascalmpl.semantics.dynamic.Assignable$FieldAccess.assignment(Assignable.java:336)",
+      "org.rascalmpl.semantics.dynamic.Statement$Assignment.interpret(Statement.java:226)",
+      "org.rascalmpl.interpreter.result.RascalFunction.runBody(RascalFunction.java:427)"
+    ]
+  },
+  {
+    "name": "node-value-read",
+    "command": "(bool(){value n\u003d\"f\"(k\u003d1);return n.k\u003d\u003d1;})();",
+    "class": "org.rascalmpl.interpreter.staticErrors.UnsupportedOperation",
+    "classOrigin": "file:/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/",
+    "message": "field access not supported on value at |test:///repl/node-value-read|(32,1,\u003c1,32\u003e,\u003c1,33\u003e)\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+    "location": "|test:///repl/node-value-read|(32,1,\u003c1,32\u003e,\u003c1,33\u003e)",
+    "frames": [
+      "node-value-read.?(/repl/node-value-read:1)",
+      "org.rascalmpl.interpreter.result.Result.undefinedError(Result.java:176)",
+      "org.rascalmpl.interpreter.result.Result.fieldAccess(Result.java:279)",
+      "org.rascalmpl.semantics.dynamic.Expression$FieldAccess.interpret(Expression.java:874)"
+    ]
+  },
+  {
+    "name": "node-value-has-is",
+    "command": "(bool(){value n\u003d\"f\"(k\u003d1);return n has k \u0026\u0026 n is f;})();",
+    "class": "org.rascalmpl.interpreter.staticErrors.UnsupportedOperation",
+    "classOrigin": "file:/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/",
+    "message": "has not supported on value and value\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+    "location": "|test:///repl/node-value-has-is|(32,1,\u003c1,32\u003e,\u003c1,33\u003e)",
+    "frames": [
+      "node-value-has-is.?(/repl/node-value-has-is:1)",
+      "org.rascalmpl.interpreter.result.Result.undefinedError(Result.java:180)",
+      "org.rascalmpl.interpreter.result.Result.has(Result.java:1035)",
+      "org.rascalmpl.semantics.dynamic.Expression$Has.interpret(Expression.java:1172)"
+    ]
+  },
+  {
+    "name": "node-value-index",
+    "command": "(bool(){value n\u003d\"f\"(1);return n[0]\u003d\u003d1;})();",
+    "class": "org.rascalmpl.interpreter.staticErrors.UnsupportedOperation",
+    "classOrigin": "file:/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/",
+    "message": "subscript not supported on value at |test:///repl/node-value-index|(32,1,\u003c1,32\u003e,\u003c1,33\u003e)\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+    "location": "|test:///repl/node-value-index|(32,1,\u003c1,32\u003e,\u003c1,33\u003e)",
+    "frames": [
+      "node-value-index.?(/repl/node-value-index:1)",
+      "org.rascalmpl.interpreter.result.Result.undefinedError(Result.java:176)",
+      "org.rascalmpl.interpreter.result.Result.subscript(Result.java:291)",
+      "org.rascalmpl.semantics.dynamic.Expression$Subscript.interpret(Expression.java:2649)"
+    ]
+  },
+  {
+    "name": "node-index-update",
+    "command": "(bool(){node n\u003d\"f\"(1,2,k\u003d3);n[-1]\u003dtrue;return n\u003d\u003d\"f\"(1,true,k\u003d3);})();",
+    "class": "java.lang.ClassCastException",
+    "classOrigin": "JDK module java.base",
+    "message": "class io.usethesource.vallang.impl.fields.NodeWithKeywordParametersFacade cannot be cast to class io.usethesource.vallang.IConstructor (io.usethesource.vallang.impl.fields.NodeWithKeywordParametersFacade and io.usethesource.vallang.IConstructor are in unnamed module of loader \u0027app\u0027)",
+    "frames": [
+      "org.rascalmpl.semantics.dynamic.Assignable$Subscript.assignment(Assignable.java:507)",
+      "org.rascalmpl.semantics.dynamic.Statement$Assignment.interpret(Statement.java:226)",
+      "org.rascalmpl.interpreter.result.RascalFunction.runBody(RascalFunction.java:427)",
+      "org.rascalmpl.interpreter.result.RascalFunction.call(RascalFunction.java:319)"
+    ]
+  },
+  {
+    "name": "node-index-out",
+    "command": "\"f\"()[0];",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "classOrigin": "file:/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/",
+    "message": "|test:///repl/node-index-out|:1,6: IndexOutOfBounds(0)",
+    "exceptionValue": "IndexOutOfBounds(0)",
+    "location": "|test:///repl/node-index-out|(6,1,\u003c1,6\u003e,\u003c1,7\u003e)",
+    "frames": [
+      "org.rascalmpl.interpreter.control_exceptions.ControlException.reallyFillInStackTrace(ControlException.java:42)",
+      "org.rascalmpl.exceptions.Throw.fillInStackTrace(Throw.java:137)",
+      "java.base/java.lang.Throwable.\u003cinit\u003e(Throwable.java:270)",
+      "java.base/java.lang.Exception.\u003cinit\u003e(Exception.java:66)"
+    ]
+  },
+  {
+    "name": "node-index-negative-out",
+    "command": "\"f\"(1)[-2];",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "classOrigin": "file:/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/",
+    "message": "|test:///repl/node-index-negative-out|:1,8: IndexOutOfBounds(-2)",
+    "exceptionValue": "IndexOutOfBounds(-2)",
+    "location": "|test:///repl/node-index-negative-out|(8,1,\u003c1,8\u003e,\u003c1,9\u003e)",
+    "frames": [
+      "org.rascalmpl.interpreter.control_exceptions.ControlException.reallyFillInStackTrace(ControlException.java:42)",
+      "org.rascalmpl.exceptions.Throw.fillInStackTrace(Throw.java:137)",
+      "java.base/java.lang.Throwable.\u003cinit\u003e(Throwable.java:270)",
+      "java.base/java.lang.Exception.\u003cinit\u003e(Exception.java:66)"
+    ]
+  },
+  {
+    "name": "node-index-type",
+    "command": "\"f\"(1)[\"k\"];",
+    "class": "org.rascalmpl.interpreter.staticErrors.UnexpectedType",
+    "classOrigin": "file:/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/",
+    "message": "Expected int, but got str\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "location": "|test:///repl/node-index-type|(7,3,\u003c1,7\u003e,\u003c1,10\u003e)",
+    "frames": [
+      "node-index-type.?(/repl/node-index-type:1)",
+      "org.rascalmpl.interpreter.result.NodeResult.subscript(NodeResult.java:144)",
+      "org.rascalmpl.semantics.dynamic.Expression$Subscript.interpret(Expression.java:2649)",
+      "org.rascalmpl.semantics.dynamic.Statement$Expression.interpret(Statement.java:389)"
+    ]
+  },
+  {
+    "name": "node-missing-field",
+    "command": "\"f\"().missing;",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "classOrigin": "file:/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/",
+    "message": "|test:///repl/node-missing-field|:1,0: NoSuchField(\"missing\")",
+    "exceptionValue": "NoSuchField(\"missing\")",
+    "location": "|test:///repl/node-missing-field|(0,5,\u003c1,0\u003e,\u003c1,5\u003e)",
+    "frames": [
+      "org.rascalmpl.interpreter.control_exceptions.ControlException.reallyFillInStackTrace(ControlException.java:42)",
+      "org.rascalmpl.exceptions.Throw.fillInStackTrace(Throw.java:137)",
+      "java.base/java.lang.Throwable.\u003cinit\u003e(Throwable.java:270)",
+      "java.base/java.lang.Exception.\u003cinit\u003e(Exception.java:66)"
+    ]
+  },
+  {
+    "name": "node-value-is",
+    "command": "(bool(){value n\u003d\"f\"();return n is f;})();",
+    "class": "org.rascalmpl.interpreter.staticErrors.UnsupportedOperation",
+    "classOrigin": "file:/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/",
+    "message": "is not supported on value and value\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+    "location": "|test:///repl/node-value-is|(29,1,\u003c1,29\u003e,\u003c1,30\u003e)",
+    "frames": [
+      "node-value-is.?(/repl/node-value-is:1)",
+      "org.rascalmpl.interpreter.result.Result.undefinedError(Result.java:180)",
+      "org.rascalmpl.interpreter.result.Result.is(Result.java:1031)",
+      "org.rascalmpl.semantics.dynamic.Expression$Is.interpret(Expression.java:1357)"
+    ]
+  },
+  {
+    "name": "node-pattern-adt-unknown-typed",
+    "command": "nr(1,unknown\u003d_) :\u003d nr(1);",
+    "class": "org.rascalmpl.interpreter.staticErrors.UndeclaredField",
+    "classOrigin": "file:/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/",
+    "message": "Undeclared field: unknown for NodeRef \u003d nr(int child)\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredField|",
+    "location": "|test:///repl/node-adt|(36,1,\u003c1,36\u003e,\u003c1,37\u003e)",
+    "frames": [
+      "node-adt.?(/repl/node-adt:1)",
+      "org.rascalmpl.interpreter.result.ConstructorFunction.computeDefaultKeywordParameter(ConstructorFunction.java:180)",
+      "org.rascalmpl.interpreter.matching.NodePattern.initMatch(NodePattern.java:182)",
+      "org.rascalmpl.interpreter.matching.MatchResult.init(MatchResult.java:54)"
+    ]
+  },
+  {
+    "name": "node-adt-node-missing-default",
+    "command": "(value(){node n\u003dnr(1);return n.kw;})();",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "classOrigin": "file:/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/",
+    "message": "|test:///repl/node-adt-node-missing-default|:1,29: NoSuchField(\"kw\")",
+    "exceptionValue": "NoSuchField(\"kw\")",
+    "location": "|test:///repl/node-adt-node-missing-default|(29,1,\u003c1,29\u003e,\u003c1,30\u003e)",
+    "frames": [
+      "org.rascalmpl.interpreter.control_exceptions.ControlException.reallyFillInStackTrace(ControlException.java:42)",
+      "org.rascalmpl.exceptions.Throw.fillInStackTrace(Throw.java:137)",
+      "java.base/java.lang.Throwable.\u003cinit\u003e(Throwable.java:270)",
+      "java.base/java.lang.Exception.\u003cinit\u003e(Exception.java:66)"
+    ]
+  },
+  {
+    "name": "node-slice-update-empty-replacement",
+    "command": "(bool(){node n\u003d\"f\"(0,1,2,k\u003d9);n[0..2]\u003d[];return n\u003d\u003d\"f\"(2,k\u003d9);})();",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "classOrigin": "file:/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/",
+    "message": "|test:///repl/node-slice-update-empty-replacement|:1,35: IndexOutOfBounds(0)",
+    "exceptionValue": "IndexOutOfBounds(0)",
+    "location": "|test:///repl/node-slice-update-empty-replacement|(35,1,\u003c1,35\u003e,\u003c1,36\u003e)",
+    "frames": [
+      "org.rascalmpl.interpreter.control_exceptions.ControlException.reallyFillInStackTrace(ControlException.java:42)",
+      "org.rascalmpl.exceptions.Throw.fillInStackTrace(Throw.java:137)",
+      "java.base/java.lang.Throwable.\u003cinit\u003e(Throwable.java:270)",
+      "java.base/java.lang.Exception.\u003cinit\u003e(Exception.java:66)"
+    ]
+  },
+  {
+    "name": "node-adt-undefined-keyword",
+    "command": "nr(1)[unknown\u003d2];",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "classOrigin": "file:/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/",
+    "message": "|test:///repl/node-adt-undefined-keyword|:1,14: NoSuchField(\"unknown\")",
+    "exceptionValue": "NoSuchField(\"unknown\")",
+    "location": "|test:///repl/node-adt-undefined-keyword|(14,1,\u003c1,14\u003e,\u003c1,15\u003e)",
+    "frames": [
+      "org.rascalmpl.interpreter.control_exceptions.ControlException.reallyFillInStackTrace(ControlException.java:42)",
+      "org.rascalmpl.exceptions.Throw.fillInStackTrace(Throw.java:137)",
+      "java.base/java.lang.Throwable.\u003cinit\u003e(Throwable.java:270)",
+      "java.base/java.lang.Exception.\u003cinit\u003e(Exception.java:66)"
+    ]
+  }
+]

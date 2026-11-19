@@ -1,0 +1,897 @@
+[
+  {
+    "name": "import-fixture",
+    "command": "import ContentRuntimeFixture;",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "import-content",
+    "command": "import Content;",
+    "expected": "void",
+    "actual": "void",
+    "category": "setup",
+    "passed": true
+  },
+  {
+    "name": "get-path",
+    "command": "get(\"/x\").path;",
+    "expected": "\"/x\"",
+    "actual": "\"/x\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "get-headers-default",
+    "command": "get(\"/x\").headers \u003d\u003d ();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "get-parameters-default",
+    "command": "get(\"/x\").parameters \u003d\u003d ();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "get-uploads-default",
+    "command": "get(\"/x\").uploads \u003d\u003d ();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "get-keywords",
+    "command": "get(\"/x\",headers\u003d(\"h\":\"v\"),parameters\u003d(\"q\":\"s\"),uploads\u003d(\"f\":\"u\")).headers[\"h\"] \u003d\u003d \"v\" \u0026\u0026 get(\"/x\",parameters\u003d(\"q\":\"s\")).parameters[\"q\"] \u003d\u003d \"s\" \u0026\u0026 get(\"/x\",uploads\u003d(\"f\":\"u\")).uploads[\"f\"] \u003d\u003d \"u\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "delete-path",
+    "command": "delete(\"/x\").path;",
+    "expected": "\"/x\"",
+    "actual": "\"/x\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "delete-headers-default",
+    "command": "delete(\"/x\").headers \u003d\u003d ();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "delete-parameters-default",
+    "command": "delete(\"/x\").parameters \u003d\u003d ();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "delete-uploads-default",
+    "command": "delete(\"/x\").uploads \u003d\u003d ();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "delete-keywords",
+    "command": "delete(\"/x\",headers\u003d(\"h\":\"v\"),parameters\u003d(\"q\":\"s\"),uploads\u003d(\"f\":\"u\")).headers[\"h\"] \u003d\u003d \"v\" \u0026\u0026 delete(\"/x\",parameters\u003d(\"q\":\"s\")).parameters[\"q\"] \u003d\u003d \"s\" \u0026\u0026 delete(\"/x\",uploads\u003d(\"f\":\"u\")).uploads[\"f\"] \u003d\u003d \"u\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "head-path",
+    "command": "head(\"/x\").path;",
+    "expected": "\"/x\"",
+    "actual": "\"/x\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "head-headers-default",
+    "command": "head(\"/x\").headers \u003d\u003d ();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "head-parameters-default",
+    "command": "head(\"/x\").parameters \u003d\u003d ();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "head-uploads-default",
+    "command": "head(\"/x\").uploads \u003d\u003d ();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "head-keywords",
+    "command": "head(\"/x\",headers\u003d(\"h\":\"v\"),parameters\u003d(\"q\":\"s\"),uploads\u003d(\"f\":\"u\")).headers[\"h\"] \u003d\u003d \"v\" \u0026\u0026 head(\"/x\",parameters\u003d(\"q\":\"s\")).parameters[\"q\"] \u003d\u003d \"s\" \u0026\u0026 head(\"/x\",uploads\u003d(\"f\":\"u\")).uploads[\"f\"] \u003d\u003d \"u\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "body-alias-call",
+    "command": "(value(){ Body b\u003dbodyValue(42); return b(#int); })();",
+    "expected": "42",
+    "actual": "42",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "post-body-call",
+    "command": "post(\"/x\",bodyValue(42)).content(#value);",
+    "expected": "42",
+    "actual": "42",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "post-path",
+    "command": "post(\"/x\",bodyValue(42)).path;",
+    "expected": "\"/x\"",
+    "actual": "\"/x\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "post-defaults",
+    "command": "(bool(){Request r\u003dpost(\"/x\",bodyValue(42));return r.headers\u003d\u003d() \u0026\u0026 r.parameters\u003d\u003d() \u0026\u0026 r.uploads\u003d\u003d();})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "post-keywords",
+    "command": "(bool(){Request r\u003dpost(\"/x\",bodyValue(\"body\"),headers\u003d(\"h\":\"v\"),parameters\u003d(\"q\":\"s\"),uploads\u003d(\"f\":\"u\"));return r.headers[\"h\"]\u003d\u003d\"v\" \u0026\u0026 r.parameters[\"q\"]\u003d\u003d\"s\" \u0026\u0026 r.uploads[\"f\"]\u003d\u003d\"u\";})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "post-callback-response",
+    "command": "echoBody(post(\"/x\",bodyValue(42))).val;",
+    "expected": "42",
+    "actual": "42",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "put-body-call",
+    "command": "put(\"/x\",bodyValue(42)).content(#value);",
+    "expected": "42",
+    "actual": "42",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "put-path",
+    "command": "put(\"/x\",bodyValue(42)).path;",
+    "expected": "\"/x\"",
+    "actual": "\"/x\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "put-defaults",
+    "command": "(bool(){Request r\u003dput(\"/x\",bodyValue(42));return r.headers\u003d\u003d() \u0026\u0026 r.parameters\u003d\u003d() \u0026\u0026 r.uploads\u003d\u003d();})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "put-keywords",
+    "command": "(bool(){Request r\u003dput(\"/x\",bodyValue(\"body\"),headers\u003d(\"h\":\"v\"),parameters\u003d(\"q\":\"s\"),uploads\u003d(\"f\":\"u\"));return r.headers[\"h\"]\u003d\u003d\"v\" \u0026\u0026 r.parameters[\"q\"]\u003d\u003d\"s\" \u0026\u0026 r.uploads[\"f\"]\u003d\u003d\"u\";})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "put-callback-response",
+    "command": "echoBody(put(\"/x\",bodyValue(42))).val;",
+    "expected": "42",
+    "actual": "42",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "request-update",
+    "command": "(bool(){Request r\u003dget(\"/before\");r.path\u003d\"/after\";r.headers\u003d(\"a\":\"b\");return r.path\u003d\u003d\"/after\" \u0026\u0026 r.headers[\"a\"]\u003d\u003d\"b\";})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "static-response-field",
+    "command": "content(plain(\"text\")).response.content;",
+    "expected": "\"text\"",
+    "actual": "\"text\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "static-title-default",
+    "command": "content(plain(\"text\")).title;",
+    "expected": "\"*static content*\"",
+    "actual": "\"*static content*\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "dynamic-id",
+    "command": "content(\"counter\",capturedReply).id;",
+    "expected": "\"counter\"",
+    "actual": "\"counter\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "dynamic-title-default",
+    "command": "content(\"counter\",capturedReply).title;",
+    "expected": "\"counter\"",
+    "actual": "\"counter\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "static-view-default",
+    "command": "content(plain(\"text\")).viewColumn;",
+    "expected": "1",
+    "actual": "1",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "static-keyword-values",
+    "command": "content(plain(\"text\"),title\u003d\"T\",viewColumn\u003dbesideViewColumn()).title \u003d\u003d \"T\" \u0026\u0026 content(plain(\"text\"),viewColumn\u003dbesideViewColumn()).viewColumn \u003d\u003d -2;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "static-keyword-update",
+    "command": "(bool(){Content c\u003dcontent(plain(\"text\"));c.title\u003d\"new\";c.viewColumn\u003d9;return c.title\u003d\u003d\"new\" \u0026\u0026 c.viewColumn\u003d\u003d9;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "dynamic-view-default",
+    "command": "content(\"counter\",capturedReply).viewColumn;",
+    "expected": "1",
+    "actual": "1",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "dynamic-keyword-values",
+    "command": "content(\"counter\",capturedReply,title\u003d\"T\",viewColumn\u003dbesideViewColumn()).title \u003d\u003d \"T\" \u0026\u0026 content(\"counter\",capturedReply,viewColumn\u003dbesideViewColumn()).viewColumn \u003d\u003d -2;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "dynamic-keyword-update",
+    "command": "(bool(){Content c\u003dcontent(\"counter\",capturedReply);c.title\u003d\"new\";c.viewColumn\u003d9;return c.title\u003d\u003d\"new\" \u0026\u0026 c.viewColumn\u003d\u003d9;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "dynamic-id-update-default",
+    "command": "(str(){Content c\u003dcontent(\"before\",capturedReply);c.id\u003d\"after\";return c.title;})();",
+    "expected": "\"after\"",
+    "actual": "\"after\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "callback-direct",
+    "command": "content(\"counter\",capturedReply).callback(get(\"/a\")).content;",
+    "expected": "\"1:/a\"",
+    "actual": "\"1:/a\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "callback-captured-module-change",
+    "command": "(str(){Content c\u003dcontent(\"counter\",capturedReply);setCaptured(7);return c.callback(head(\"/b\")).content;})();",
+    "expected": "\"7:/b\"",
+    "actual": "\"7:/b\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "callback-captured-local-change",
+    "command": "(str(){int n\u003d2;Content c\u003dcontent(\"local\",Response(Request r){return plain(\"\u003cn\u003e:\u003cr.path\u003e\");});n\u003d9;return c.callback(delete(\"/c\")).content;})();",
+    "expected": "\"9:/c\"",
+    "actual": "\"9:/c\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "callback-replacement",
+    "command": "(str(){Content c\u003dcontent(\"counter\",capturedReply);c.callback\u003dResponse(Request r){return plain(\"replacement\");};return c.callback(get(\"/\")).content;})();",
+    "expected": "\"replacement\"",
+    "actual": "\"replacement\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "response-html",
+    "command": "response(\"html\").mimeType;",
+    "expected": "\"text/html\"",
+    "actual": "\"text/html\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "response-header-keyword",
+    "command": "response(\"html\",header\u003d(\"x\":\"y\")).header[\"x\"];",
+    "expected": "\"y\"",
+    "actual": "\"y\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "response-error-header",
+    "command": "response(notFound(),\"missing\",header\u003d(\"x\":\"y\")) \u003d\u003d response(notFound(),\"text/plain\",(\"x\":\"y\"),\"missing\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "plain-wrapper",
+    "command": "plain(\"text\") \u003d\u003d response(ok(),\"text/plain\",(),\"text\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "html-wrapper",
+    "command": "html(\"html\").response \u003d\u003d response(\"html\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "plainText-wrapper",
+    "command": "plainText(\"text\").response \u003d\u003d plain(\"text\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "file-constructor",
+    "command": "fileResponse(|file:///not-read.txt|,\"custom\",(\"x\":\"y\")).file \u003d\u003d |file:///not-read.txt|;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "file-known-mime",
+    "command": "response(|file:///not-read.png|).mimeType;",
+    "expected": "\"image/png\"",
+    "actual": "\"image/png\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "file-unknown-mime",
+    "command": "response(|file:///not-read.unknown|).mimeType;",
+    "expected": "\"text/plain\"",
+    "actual": "\"text/plain\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "file-header-keyword",
+    "command": "response(|file:///not-read.txt|,header\u003d(\"x\":\"y\")).header[\"x\"];",
+    "expected": "\"y\"",
+    "actual": "\"y\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "file-wrapper",
+    "command": "file(|file:///not-read.txt|).response \u003d\u003d response(|file:///not-read.txt|);",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-fields",
+    "command": "(bool(){Response r\u003djsonResponse(created(),(\"x\":\"y\"),[1,2]);return r.status\u003d\u003dcreated() \u0026\u0026 r.header[\"x\"]\u003d\u003d\"y\" \u0026\u0026 r.val\u003d\u003d[1,2];})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-date-default",
+    "command": "jsonResponse(ok(),(),42).dateTimeFormat;",
+    "expected": "\"yyyy-MM-dd\\\u0027T\\\u0027HH:mm:ss\\\u0027Z\\\u0027\"",
+    "actual": "\"yyyy-MM-dd\\\u0027T\\\u0027HH:mm:ss\\\u0027Z\\\u0027\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-date-default-value",
+    "command": "jsonResponse(ok(),(),42).dateTimeFormat \u003d\u003d \"yyyy-MM-dd\\\u0027T\\\u0027HH:mm:ss\\\u0027Z\\\u0027\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-flag-defaults",
+    "command": "(bool(){Response r\u003djsonResponse(ok(),(),42);return !r.explicitConstructorNames \u0026\u0026 !r.explicitDataTypes \u0026\u0026 r.dateTimeAsInt \u0026\u0026 !r.rationalsAsString \u0026\u0026 r.fileLocationsAsPathOnly;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-keywords-update",
+    "command": "(bool(){Response r\u003djsonResponse(ok(),(),42,explicitConstructorNames\u003dtrue,explicitDataTypes\u003dtrue,dateTimeAsInt\u003dfalse,rationalsAsString\u003dtrue,fileLocationsAsPathOnly\u003dfalse,dateTimeFormat\u003d\"custom\");return r.explicitConstructorNames \u0026\u0026 r.explicitDataTypes \u0026\u0026 !r.dateTimeAsInt \u0026\u0026 r.rationalsAsString \u0026\u0026 !r.fileLocationsAsPathOnly \u0026\u0026 r.dateTimeFormat\u003d\u003d\"custom\";})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-formatter-call",
+    "command": "jsonResponse(ok(),(),42,formatter\u003dstr(value v){return \"formatted\";}).formatter(42);",
+    "expected": "\"formatted\"",
+    "actual": "\"formatted\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "response-value-fields",
+    "command": "(bool(){Response r\u003dresponse([1,2],header\u003d(\"x\":\"y\"));return r.status\u003d\u003dok() \u0026\u0026 r.header[\"x\"]\u003d\u003d\"y\" \u0026\u0026 r.val\u003d\u003d[1,2] \u0026\u0026 r.dateTimeAsInt;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "response-value-formatter",
+    "command": "response(42,str(value v){return \"custom\";},header\u003d(\"x\":\"y\")).formatter(42);",
+    "expected": "\"custom\"",
+    "actual": "\"custom\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "view-alias",
+    "command": "(int(){ViewColumn v\u003d3;return v;})();",
+    "expected": "3",
+    "actual": "3",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "view-active",
+    "command": "activeViewColumn();",
+    "expected": "-1",
+    "actual": "-1",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "view-beside",
+    "command": "besideViewColumn();",
+    "expected": "-2",
+    "actual": "-2",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "view-normal-1",
+    "command": "normalViewColumn(1);",
+    "expected": "1",
+    "actual": "1",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "view-normal-9",
+    "command": "normalViewColumn(9);",
+    "expected": "9",
+    "actual": "9",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "view-normal-0",
+    "command": "normalViewColumn(0);",
+    "expected": "Throw",
+    "actual": "|test:///repl/view-normal-0|:1,0: CallFailed([0])",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "view-normal-10",
+    "command": "normalViewColumn(10);",
+    "expected": "Throw",
+    "actual": "|test:///repl/view-normal-10|:1,0: CallFailed([10])",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "view-normal-wrong-type",
+    "command": "normalViewColumn(\"1\");",
+    "expected": "Throw",
+    "actual": "|test:///repl/view-normal-wrong-type|:1,0: CallFailed([\"1\"])",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "view-normal-minus1",
+    "command": "normalViewColumn(-1);",
+    "expected": "Throw",
+    "actual": "|test:///repl/view-normal-minus1|:1,0: CallFailed([-1])",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "view-keyword-unchecked",
+    "command": "content(plain(\"x\"),viewColumn\u003d99).viewColumn;",
+    "expected": "99",
+    "actual": "99",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "pattern-static",
+    "command": "content(response(ok(),\"text/plain\",map[str,str] h,\"x\")) :\u003d content(plain(\"x\")) \u0026\u0026 h \u003d\u003d ();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "pattern-dynamic",
+    "command": "content(str id,Response(Request) cb) :\u003d content(\"d\",capturedReply) \u0026\u0026 cb(get(\"/p\")).content \u003d\u003d \"7:/p\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "pattern-get",
+    "command": "get(str path) :\u003d get(\"/p\") \u0026\u0026 path \u003d\u003d \"/p\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "pattern-post",
+    "command": "post(str path,Body body) :\u003d post(\"/p\",bodyValue(42)) \u0026\u0026 body(#value)\u003d\u003d42;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "pattern-put",
+    "command": "put(str path,Body body) :\u003d put(\"/p\",bodyValue(\"x\")) \u0026\u0026 body(#value)\u003d\u003d\"x\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "pattern-file",
+    "command": "fileResponse(loc f,str mime,map[str,str] h) :\u003d response(|file:///not-read.txt|) \u0026\u0026 mime\u003d\u003d\"text/plain\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "pattern-json",
+    "command": "jsonResponse(ok(),map[str,str] h,value v) :\u003d response(42) \u0026\u0026 v\u003d\u003d42;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "native-signatures",
+    "command": "nativeSignatures();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "missing-static-id",
+    "command": "content(plain(\"x\")).id;",
+    "expected": "Throw",
+    "actual": "|test:///repl/missing-static-id|:1,0: NoSuchField(\"id\")",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "missing-static-callback",
+    "command": "content(plain(\"x\")).callback;",
+    "expected": "Throw",
+    "actual": "|test:///repl/missing-static-callback|:1,0: NoSuchField(\"callback\")",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "missing-dynamic-response",
+    "command": "content(\"d\",capturedReply).response;",
+    "expected": "Throw",
+    "actual": "|test:///repl/missing-dynamic-response|:1,0: NoSuchField(\"response\")",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "missing-get-content",
+    "command": "get(\"/\").content;",
+    "expected": "Throw",
+    "actual": "|test:///repl/missing-get-content|:1,0: NoSuchField(\"content\")",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "missing-response-file",
+    "command": "plain(\"x\").file;",
+    "expected": "Throw",
+    "actual": "|test:///repl/missing-response-file|:1,0: NoSuchField(\"file\")",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "missing-file-status",
+    "command": "fileResponse(|file:///not-read|,\"text/plain\",()).status;",
+    "expected": "Throw",
+    "actual": "|test:///repl/missing-file-status|:1,0: NoSuchField(\"status\")",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "missing-json-content",
+    "command": "response(42).content;",
+    "expected": "Throw",
+    "actual": "|test:///repl/missing-json-content|:1,0: NoSuchField(\"content\")",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "qualified-head-value",
+    "command": "Content::head;",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: Content::head\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|test:///repl/qualified-head-value|(0,13,\u003c1,0\u003e,\u003c1,13\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "qualified-get-call",
+    "command": "Content::get(\"/\").path\u003d\u003d\"/\";",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: Content::get\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|test:///repl/qualified-get-call|(0,12,\u003c1,0\u003e,\u003c1,12\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typed-get",
+    "command": "(bool(){Request(str) make\u003dget;return make(\"/\").path\u003d\u003d\"/\";})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typed-plain",
+    "command": "(bool(){Response(str) make\u003dplain;return make(\"x\").content\u003d\u003d\"x\";})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typed-post",
+    "command": "(bool(){Request(str,Body) make\u003dpost;return make(\"/\",value(type[value] t){return 3;}).content(#int)\u003d\u003d3;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typed-fileResponse",
+    "command": "(bool(){Response(loc,str,map[str,str]) make\u003dfileResponse;return make(|file:///x|,\"custom\",()).mimeType\u003d\u003d\"custom\";})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typed-jsonResponse",
+    "command": "(bool(){Response(Status,map[str,str],value) make\u003djsonResponse;return make(ok(),(),3).val\u003d\u003d3;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typed-html",
+    "command": "(bool(){Content(str) make\u003dhtml;return make(\"x\").response.content\u003d\u003d\"x\";})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typed-plainText",
+    "command": "(bool(){Content(str) make\u003dplainText;return make(\"x\").response.mimeType\u003d\u003d\"text/plain\";})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typed-file",
+    "command": "(bool(){Content(loc) make\u003dfile;return make(|file:///x.txt|).response.mimeType\u003d\u003d\"text/plain\";})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typed-normal-view",
+    "command": "(bool(){ViewColumn(int) column\u003dnormalViewColumn;return column(9)\u003d\u003d9;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typed-active-view",
+    "command": "(bool(){ViewColumn() column\u003dactiveViewColumn;return column()\u003d\u003d-1;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typed-status",
+    "command": "(bool(){Status() make\u003dok;return make()\u003d\u003dok();})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typed-head",
+    "command": "(bool(){Request(str) make\u003dhead;return make(\"/\").path\u003d\u003d\"/\";})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typed-delete",
+    "command": "(bool(){Request(str) make\u003ddelete;return make(\"/\").path\u003d\u003d\"/\";})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "mime-global-mutation",
+    "command": "(bool(){mimeTypes[\"txt\"]\u003d\"custom/type\";bool changed\u003dresponse(|file:///x.txt|).mimeType\u003d\u003d\"custom/type\";mimeTypes[\"txt\"]\u003d\"text/plain\";return changed;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "mime-local-copy",
+    "command": "(bool(){map[str,str] local\u003dmimeTypes;local[\"txt\"]\u003d\"custom/type\";return local[\"txt\"]\u003d\u003d\"custom/type\" \u0026\u0026 response(|file:///x.txt|).mimeType\u003d\u003d\"text/plain\";})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "fresh-reimport-fixture",
+    "command": "import ContentRuntimeFixture;",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "fresh-import-content",
+    "command": "import Content;",
+    "expected": "void",
+    "actual": "void",
+    "category": "setup",
+    "passed": true
+  },
+  {
+    "name": "fresh-module-state",
+    "command": "content(\"fresh\",capturedReply).callback(get(\"/\")).content;",
+    "expected": "\"1:/\"",
+    "actual": "\"1:/\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "catch-missing-content-field",
+    "command": "(bool(){try{content(plain(\"x\")).callback;}catch NoSuchField(str name):return name\u003d\u003d\"callback\";return false;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "catch-view-failure",
+    "command": "(bool(){try{normalViewColumn(0);}catch CallFailed(list[value] args):return args\u003d\u003d[0];return false;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  }
+]

@@ -1,0 +1,81 @@
+{
+  "bytes": 6308678,
+  "observations": [
+    {
+      "name": "description",
+      "passed": true
+    },
+    {
+      "name": "description-value",
+      "passed": true
+    },
+    {
+      "name": "map",
+      "passed": true
+    },
+    {
+      "name": "map-empty-left",
+      "passed": true
+    },
+    {
+      "name": "map-empty-right",
+      "passed": true
+    },
+    {
+      "name": "map-precedence",
+      "passed": true
+    },
+    {
+      "name": "map-left-assoc",
+      "passed": true
+    },
+    {
+      "name": "relation",
+      "passed": true
+    },
+    {
+      "name": "relation-duplicates",
+      "passed": true
+    },
+    {
+      "name": "list-relation",
+      "passed": true
+    },
+    {
+      "name": "relation-empty",
+      "passed": true
+    },
+    {
+      "name": "list-empty",
+      "passed": true
+    },
+    {
+      "name": "relation-different-key-types",
+      "passed": true
+    },
+    {
+      "name": "map-different-key-types",
+      "passed": true
+    },
+    {
+      "name": "arity",
+      "passed": true
+    },
+    {
+      "name": "mixed",
+      "passed": true
+    },
+    {
+      "name": "numeric-key",
+      "passed": true
+    },
+    {
+      "name": "numeric-relation",
+      "passed": true
+    },
+    {
+      "name": "declared-value",
+      "passed": true
+    }
+  ]
+}

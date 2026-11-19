@@ -1,0 +1,43 @@
+[
+  {
+    "characters": 15071,
+    "diagnostic": null,
+    "elapsed_ms": 932.6775250000001,
+    "module": {
+      "name": "salix::Core",
+      "reloaded": true
+    },
+    "polls": 3424245,
+    "source": "salix-core/src/main/rascal/salix/Core.rsc",
+    "maximum_rss_kib": 324724,
+    "command": [
+      "/usr/bin/time",
+      "-v",
+      "target/release/examples/module_parse_probe",
+      "salix-core/src/main/rascal/salix/Core.rsc",
+      "salix-core/src/main/rascal/salix/Node.rsc"
+    ],
+    "source_sha256": "357b8ce17ab828d2594dcc00d119ab6202198ddd644b33fe4ceb07f7db1c07e1"
+  },
+  {
+    "characters": 15053,
+    "diagnostic": null,
+    "elapsed_ms": 1896.517136,
+    "module": {
+      "name": "salix::HTML",
+      "reloaded": true
+    },
+    "polls": 6412041,
+    "source": "salix-core/src/main/rascal/salix/HTML.rsc",
+    "maximum_rss_kib": 644704,
+    "command": [
+      "/usr/bin/time",
+      "-v",
+      "target/release/examples/module_parse_probe",
+      "salix-core/src/main/rascal/salix/HTML.rsc",
+      "salix-core/src/main/rascal/salix/Node.rsc",
+      "salix-core/src/main/rascal/salix/Core.rsc"
+    ],
+    "source_sha256": "cacc6eed9e5333e7baf6fd3ae3af32da2a3ea2efa31e91aaaddefdd060b35081"
+  }
+]

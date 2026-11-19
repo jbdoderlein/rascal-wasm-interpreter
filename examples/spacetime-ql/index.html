@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SpaceTime QL</title>
+<style>html,body{margin:0;width:100%;height:100%;overflow:hidden}pre{white-space:pre-wrap;padding:1rem}</style>
+<body>
+<script type="module">
+import { launchSalix } from './runtime/content-host.js';
+try {
+  globalThis.application = await launchSalix({
+    target: document.body,
+    wasmURL: new URL('./rascal_wasm_interpreter.wasm', import.meta.url),
+    entryModule: 'browser::SpacetimeQL',
+    moduleRoots: ['./src/', './lib/'],
+    projectRoots: { spacetime: './project/' },
+    assetRoots: {
+      '/salix/': './assets/salix/',
+      '/spacetime/': './assets/spacetime/',
+      'https://cdn.jsdelivr.net/npm/cytoscape@3.23.0/dist/': './assets/cytoscape/',
+    },
+    expression: 'main();',
+  });
+} catch (error) {
+  const message = document.createElement('pre');
+  message.textContent = `Cannot start the application: ${error.message}`;
+  document.body.append(message);
+}
+</script>
+</body>
+</html>

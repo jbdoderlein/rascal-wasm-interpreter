@@ -1,0 +1,759 @@
+{
+  "readyMs": 7277.764735,
+  "eventTimes": [
+    {
+      "index": 0,
+      "checked": true,
+      "ms": 171.84393699999964
+    },
+    {
+      "index": 0,
+      "checked": false,
+      "ms": 133.40468099999998
+    },
+    {
+      "index": 2,
+      "checked": true,
+      "ms": 116.70100199999979
+    },
+    {
+      "index": 2,
+      "checked": false,
+      "ms": 133.441194
+    }
+  ],
+  "rows": [
+    {
+      "phase": "wasm-load-and-instantiate",
+      "ms": 19.984999999403954,
+      "observedMs": 271.131969
+    },
+    {
+      "phase": "content_request",
+      "ms": 26.405000001192093,
+      "checkpoints": 0,
+      "heapBytes": 4653056,
+      "observedMs": 296.71219600000006
+    },
+    {
+      "phase": "module_prepare",
+      "ms": 214.00999999046326,
+      "checkpoints": 1995366,
+      "heapBytes": 129368064,
+      "moduleCount": 1,
+      "missing": [
+        "spacetime::demo::ql::App"
+      ],
+      "code": "main();",
+      "observedMs": 515.2509610000001
+    },
+    {
+      "phase": "module_prepare",
+      "ms": 125.93000000715256,
+      "checkpoints": 1381952,
+      "heapBytes": 129368064,
+      "moduleCount": 2,
+      "missing": [
+        "spacetime::demo::ql::QL",
+        "salix::App",
+        "salix::Core",
+        "salix::HTML",
+        "spacetime::demo::ql::Base",
+        "spacetime::demo::Demo",
+        "spacetime::App",
+        "spacetime::core::Contract",
+        "spacetime::VM"
+      ],
+      "code": "main();",
+      "observedMs": 645.7651070000001
+    },
+    {
+      "phase": "module_prepare",
+      "ms": 2325.2000000029802,
+      "checkpoints": 19512428,
+      "heapBytes": 676986880,
+      "moduleCount": 11,
+      "missing": [
+        "spacetime::view::TraceCache",
+        "spacetime::view::Step",
+        "spacetime::core::Exception",
+        "spacetime::core::Replay",
+        "spacetime::core::Trace",
+        "salix::Node",
+        "spacetime::view::View",
+        "salix::Index",
+        "salix::Diff",
+        "spacetime::lib::holes::SalixHole",
+        "spacetime::lib::holes::Hole"
+      ],
+      "code": "main();",
+      "observedMs": 3003.963739
+    },
+    {
+      "phase": "module_prepare",
+      "ms": 3498.1150000095367,
+      "checkpoints": 27374009,
+      "heapBytes": 676986880,
+      "moduleCount": 22,
+      "missing": [
+        "spacetime::view::Layout",
+        "salix::util::LCS",
+        "spacetime::view::Cyto"
+      ],
+      "code": "main();",
+      "observedMs": 6536.7696639999995
+    },
+    {
+      "phase": "module_prepare",
+      "ms": 598.6000000089407,
+      "checkpoints": 5912039,
+      "heapBytes": 676986880,
+      "moduleCount": 25,
+      "missing": [],
+      "code": "main();",
+      "observedMs": 7154.527552
+    },
+    {
+      "phase": "repl_evaluate",
+      "ms": 109.09999999403954,
+      "checkpoints": 251903,
+      "heapBytes": 676986880,
+      "moduleCount": 25,
+      "code": "main();",
+      "observedMs": 7260.906719
+    },
+    {
+      "phase": "content_request",
+      "ms": 65.90999999642372,
+      "checkpoints": 119224,
+      "heapBytes": 676986880,
+      "path": "/",
+      "parameters": {},
+      "observedMs": 7327.732555
+    },
+    {
+      "phase": "content_request",
+      "ms": 33.09000000357628,
+      "checkpoints": 42546,
+      "heapBytes": 676986880,
+      "path": "/QL/init",
+      "parameters": {},
+      "observedMs": 7423.469025
+    },
+    {
+      "phase": "content_request",
+      "ms": 28.95499999821186,
+      "checkpoints": 46579,
+      "heapBytes": 676986880,
+      "path": "/QL/msg",
+      "parameters": {
+        "payload": "{\"id\":5,\"maps\":\"6\",\"type\":\"nothing\"}"
+      },
+      "observedMs": 7633.304543
+    },
+    {
+      "phase": "content_request",
+      "ms": 25.32499998807907,
+      "checkpoints": 46639,
+      "heapBytes": 676986880,
+      "path": "/QL/msg",
+      "parameters": {
+        "payload": "{\"id\":13,\"maps\":\"6\",\"type\":\"nothing\"}"
+      },
+      "observedMs": 7762.828238
+    },
+    {
+      "phase": "content_request",
+      "ms": 29.989999994635582,
+      "checkpoints": 53804,
+      "heapBytes": 676986880,
+      "path": "/QL/msg",
+      "parameters": {
+        "payload": "{\"id\":10,\"maps\":\"6\",\"type\":\"nothing\"}"
+      },
+      "observedMs": 7901.335358
+    },
+    {
+      "phase": "content_request",
+      "ms": 26.41500000655651,
+      "checkpoints": 49395,
+      "heapBytes": 676986880,
+      "path": "/QL/msg",
+      "parameters": {
+        "payload": "{\"id\":14,\"maps\":\"6\",\"type\":\"nothing\"}"
+      },
+      "observedMs": 8014.050396
+    }
+  ],
+  "network": [
+    {
+      "url": "/",
+      "startTime": 1795034533183.428,
+      "domainLookupStart": -1,
+      "domainLookupEnd": -1,
+      "connectStart": -1,
+      "secureConnectionStart": -1,
+      "connectEnd": -1,
+      "requestStart": 0.467,
+      "responseStart": 2.948,
+      "responseEnd": 9.577
+    },
+    {
+      "url": "/runtime/content-host.js",
+      "startTime": 1795034533204.986,
+      "domainLookupStart": 0.386,
+      "domainLookupEnd": 0.397,
+      "connectStart": 0.397,
+      "secureConnectionStart": -1,
+      "connectEnd": 0.501,
+      "requestStart": 0.563,
+      "responseStart": 1.401,
+      "responseEnd": 9.634
+    },
+    {
+      "url": "/runtime/document-source.js",
+      "startTime": 1795034533208.935,
+      "domainLookupStart": 0.141,
+      "domainLookupEnd": 0.149,
+      "connectStart": 0.149,
+      "secureConnectionStart": -1,
+      "connectEnd": 0.258,
+      "requestStart": 0.305,
+      "responseStart": 0.922,
+      "responseEnd": 2.217
+    },
+    {
+      "url": "/runtime/runtime-client.js",
+      "startTime": 1795034533209.002,
+      "domainLookupStart": 0.158,
+      "domainLookupEnd": 0.16,
+      "connectStart": 0.16,
+      "secureConnectionStart": -1,
+      "connectEnd": 0.195,
+      "requestStart": 0.269,
+      "responseStart": 1.389,
+      "responseEnd": 2.796
+    },
+    {
+      "url": "/runtime/frame-bootstrap.js",
+      "startTime": 1795034533211.742,
+      "domainLookupStart": 0.146,
+      "domainLookupEnd": 0.154,
+      "connectStart": 0.154,
+      "secureConnectionStart": -1,
+      "connectEnd": 0.366,
+      "requestStart": 0.417,
+      "responseStart": 1.097,
+      "responseEnd": 2.265
+    },
+    {
+      "url": "/runtime/resource-host.js",
+      "startTime": 1795034533212.043,
+      "domainLookupStart": 0.219,
+      "domainLookupEnd": 0.225,
+      "connectStart": 0.225,
+      "secureConnectionStart": -1,
+      "connectEnd": 0.291,
+      "requestStart": 0.333,
+      "responseStart": 0.899,
+      "responseEnd": 2.403
+    },
+    {
+      "url": "/runtime/resource-protocol.js",
+      "startTime": 1795034533214.939,
+      "domainLookupStart": 0.112,
+      "domainLookupEnd": 0.116,
+      "connectStart": 0.116,
+      "secureConnectionStart": -1,
+      "connectEnd": 0.164,
+      "requestStart": 0.189,
+      "responseStart": 0.673,
+      "responseEnd": 1.599
+    },
+    {
+      "url": "/runtime/resource-io.js",
+      "startTime": 1795034533218.0122,
+      "domainLookupStart": -1,
+      "domainLookupEnd": -1,
+      "connectStart": -1,
+      "secureConnectionStart": -1,
+      "connectEnd": -1,
+      "requestStart": 18.249,
+      "responseStart": 18.249,
+      "responseEnd": 18.249
+    },
+    {
+      "url": "/runtime/runtime-worker.js",
+      "startTime": 1795034533219.5159,
+      "domainLookupStart": -1,
+      "domainLookupEnd": -1,
+      "connectStart": -1,
+      "secureConnectionStart": -1,
+      "connectEnd": -1,
+      "requestStart": -1,
+      "responseStart": 12.557,
+      "responseEnd": 17.268
+    },
+    {
+      "url": "/runtime/resource-protocol.js",
+      "startTime": 1795034533240.865,
+      "domainLookupStart": 0.254,
+      "domainLookupEnd": 0.267,
+      "connectStart": 0.267,
+      "secureConnectionStart": -1,
+      "connectEnd": 0.521,
+      "requestStart": 0.599,
+      "responseStart": 1.539,
+      "responseEnd": 6.635
+    },
+    {
+      "url": "/runtime/module-loader.js",
+      "startTime": 1795034533240.9558,
+      "domainLookupStart": 0.321,
+      "domainLookupEnd": 0.325,
+      "connectStart": 0.325,
+      "secureConnectionStart": -1,
+      "connectEnd": 0.438,
+      "requestStart": 0.553,
+      "responseStart": 1.838,
+      "responseEnd": 7.167
+    },
+    {
+      "url": "/runtime/resource-host.js",
+      "startTime": 1795034533241.017,
+      "domainLookupStart": 0.334,
+      "domainLookupEnd": 0.336,
+      "connectStart": 0.336,
+      "secureConnectionStart": -1,
+      "connectEnd": 0.385,
+      "requestStart": 0.516,
+      "responseStart": 2.44,
+      "responseEnd": 7.706
+    },
+    {
+      "url": "/runtime/resource-protocol.js",
+      "startTime": 1795034533246.0051,
+      "domainLookupStart": 0.092,
+      "domainLookupEnd": 0.099,
+      "connectStart": 0.099,
+      "secureConnectionStart": -1,
+      "connectEnd": 0.157,
+      "requestStart": 0.192,
+      "responseStart": 0.74,
+      "responseEnd": 2.45
+    },
+    {
+      "url": "/rascal_wasm_interpreter.wasm",
+      "startTime": 1795034533248.453,
+      "domainLookupStart": 0.08,
+      "domainLookupEnd": 0.086,
+      "connectStart": 0.086,
+      "secureConnectionStart": -1,
+      "connectEnd": 0.13,
+      "requestStart": 0.16,
+      "responseStart": 0.546,
+      "responseEnd": 8.029
+    },
+    {
+      "url": "/src/browser/SpacetimeQL.rsc",
+      "startTime": 1795034533296.9539,
+      "domainLookupStart": 0.132,
+      "domainLookupEnd": 0.141,
+      "connectStart": 0.141,
+      "secureConnectionStart": -1,
+      "connectEnd": 0.251,
+      "requestStart": 0.3,
+      "responseStart": 1.048,
+      "responseEnd": 2.206
+    },
+    {
+      "url": "/src/spacetime/demo/ql/App.rsc",
+      "startTime": 1795034533514.4631,
+      "domainLookupStart": 0.157,
+      "domainLookupEnd": 0.168,
+      "connectStart": 0.168,
+      "secureConnectionStart": -1,
+      "connectEnd": 0.276,
+      "requestStart": 0.331,
+      "responseStart": 1.532,
+      "responseEnd": 2.822
+    },
+    {
+      "url": "/src/spacetime/demo/ql/QL.rsc",
+      "startTime": 1795034533645.606,
+      "domainLookupStart": 0.443,
+      "domainLookupEnd": 0.458,
+      "connectStart": 0.458,
+      "secureConnectionStart": -1,
+      "connectEnd": 0.629,
+      "requestStart": 0.734,
+      "responseStart": 1.781,
+      "responseEnd": 4.58
+    },
+    {
+      "url": "/lib/salix/App.rsc",
+      "startTime": 1795034533654.3328,
+      "domainLookupStart": 0.143,
+      "domainLookupEnd": 0.151,
+      "connectStart": 0.151,
+      "secureConnectionStart": -1,
+      "connectEnd": 0.248,
+      "requestStart": 0.317,
+      "responseStart": 1.089,
+      "responseEnd": 2.418
+    },
+    {
+      "url": "/lib/salix/Core.rsc",
+      "startTime": 1795034533659.2642,
+      "domainLookupStart": 0.081,
+      "domainLookupEnd": 0.086,
+      "connectStart": 0.086,
+      "secureConnectionStart": -1,
+      "connectEnd": 0.137,
+      "requestStart": 0.175,
+      "responseStart": 0.733,
+      "responseEnd": 1.85
+    },
+    {
+      "url": "/lib/salix/HTML.rsc",
+      "startTime": 1795034533663.46,
+      "domainLookupStart": 0.087,
+      "domainLookupEnd": 0.091,
+      "connectStart": 0.091,
+      "secureConnectionStart": -1,
+      "connectEnd": 0.134,
+      "requestStart": 0.165,
+      "responseStart": 0.512,
+      "responseEnd": 1.22
+    },
+    {
+      "url": "/src/spacetime/demo/ql/Base.rsc",
+      "startTime": 1795034533665.421,
+      "domainLookupStart": 0.162,
+      "domainLookupEnd": 0.171,
+      "connectStart": 0.171,
+      "secureConnectionStart": -1,
+      "connectEnd": 0.282,
+      "requestStart": 0.344,
+      "responseStart": 0.917,
+      "responseEnd": 2.006
+    },
+    {
+      "url": "/src/spacetime/demo/Demo.rsc",
+      "startTime": 1795034533667.9182,
+      "domainLookupStart": 0.112,
+      "domainLookupEnd": 0.118,
+      "connectStart": 0.118,
+      "secureConnectionStart": -1,
+      "connectEnd": 0.187,
+      "requestStart": 0.226,
+      "responseStart": 0.619,
+      "responseEnd": 1.632
+    },
+    {
+      "url": "/src/spacetime/App.rsc",
+      "startTime": 1795034533669.9531,
+      "domainLookupStart": 0.134,
+      "domainLookupEnd": 0.143,
+      "connectStart": 0.143,
+      "secureConnectionStart": -1,
+      "connectEnd": 0.246,
+      "requestStart": 0.297,
+      "responseStart": 0.765,
+      "responseEnd": 1.733
+    },
+    {
+      "url": "/src/spacetime/core/Contract.rsc",
+      "startTime": 1795034533672.2861,
+      "domainLookupStart": 0.146,
+      "domainLookupEnd": 0.152,
+      "connectStart": 0.152,
+      "secureConnectionStart": -1,
+      "connectEnd": 0.233,
+      "requestStart": 0.281,
+      "responseStart": 0.753,
+      "responseEnd": 1.889
+    },
+    {
+      "url": "/src/spacetime/VM.rsc",
+      "startTime": 1795034533674.624,
+      "domainLookupStart": 0.133,
+      "domainLookupEnd": 0.139,
+      "connectStart": 0.139,
+      "secureConnectionStart": -1,
+      "connectEnd": 0.23,
+      "requestStart": 0.279,
+      "responseStart": 0.707,
+      "responseEnd": 1.694
+    },
+    {
+      "url": "/src/salix/App.rsc",
+      "startTime": 1795034533650.717,
+      "domainLookupStart": 0.148,
+      "domainLookupEnd": 0.159,
+      "connectStart": 0.159,
+      "secureConnectionStart": -1,
+      "connectEnd": 0.252,
+      "requestStart": 0.321,
+      "responseStart": 1.254,
+      "responseEnd": 3.487
+    },
+    {
+      "url": "/src/salix/Core.rsc",
+      "startTime": 1795034533657.1108,
+      "domainLookupStart": 0.11,
+      "domainLookupEnd": 0.116,
+      "connectStart": 0.116,
+      "secureConnectionStart": -1,
+      "connectEnd": 0.187,
+      "requestStart": 0.24,
+      "responseStart": 0.835,
+      "responseEnd": 1.586
+    },
+    {
+      "url": "/src/salix/HTML.rsc",
+      "startTime": 1795034533661.501,
+      "domainLookupStart": 0.078,
+      "domainLookupEnd": 0.082,
+      "connectStart": 0.082,
+      "secureConnectionStart": -1,
+      "connectEnd": 0.133,
+      "requestStart": 0.169,
+      "responseStart": 0.703,
+      "responseEnd": 1.667
+    },
+    {
+      "url": "/src/spacetime/view/TraceCache.rsc",
+      "startTime": 1795034536003.2183,
+      "domainLookupStart": 0.191,
+      "domainLookupEnd": 0.244,
+      "connectStart": 0.244,
+      "secureConnectionStart": -1,
+      "connectEnd": 0.378,
+      "requestStart": 0.453,
+      "responseStart": 1.203,
+      "responseEnd": 3.515
+    },
+    {
+      "url": "/src/spacetime/view/Step.rsc",
+      "startTime": 1795034536007.2449,
+      "domainLookupStart": 0.273,
+      "domainLookupEnd": 0.284,
+      "connectStart": 0.284,
+      "secureConnectionStart": -1,
+      "connectEnd": 0.407,
+      "requestStart": 0.471,
+      "responseStart": 1.15,
+      "responseEnd": 2.697
+    },
+    {
+      "url": "/src/spacetime/core/Exception.rsc",
+      "startTime": 1795034536010.164,
+      "domainLookupStart": 0.141,
+      "domainLookupEnd": 0.149,
+      "connectStart": 0.149,
+      "secureConnectionStart": -1,
+      "connectEnd": 0.223,
+      "requestStart": 0.272,
+      "responseStart": 0.771,
+      "responseEnd": 1.912
+    },
+    {
+      "url": "/src/spacetime/core/Replay.rsc",
+      "startTime": 1795034536012.76,
+      "domainLookupStart": 0.24,
+      "domainLookupEnd": 0.244,
+      "connectStart": 0.244,
+      "secureConnectionStart": -1,
+      "connectEnd": 0.294,
+      "requestStart": 0.323,
+      "responseStart": 0.781,
+      "responseEnd": 2.118
+    },
+    {
+      "url": "/src/spacetime/core/Trace.rsc",
+      "startTime": 1795034536015.475,
+      "domainLookupStart": 0.145,
+      "domainLookupEnd": 0.152,
+      "connectStart": 0.152,
+      "secureConnectionStart": -1,
+      "connectEnd": 0.236,
+      "requestStart": 0.289,
+      "responseStart": 0.757,
+      "responseEnd": 2.122
+    },
+    {
+      "url": "/lib/salix/Node.rsc",
+      "startTime": 1795034536019.732,
+      "domainLookupStart": 0.208,
+      "domainLookupEnd": 0.213,
+      "connectStart": 0.213,
+      "secureConnectionStart": -1,
+      "connectEnd": 0.278,
+      "requestStart": 0.314,
+      "responseStart": 0.761,
+      "responseEnd": 1.82
+    },
+    {
+      "url": "/src/spacetime/view/View.rsc",
+      "startTime": 1795034536021.918,
+      "domainLookupStart": 0.114,
+      "domainLookupEnd": 0.119,
+      "connectStart": 0.119,
+      "secureConnectionStart": -1,
+      "connectEnd": 0.174,
+      "requestStart": 0.206,
+      "responseStart": 0.664,
+      "responseEnd": 1.701
+    },
+    {
+      "url": "/lib/salix/Index.rsc",
+      "startTime": 1795034536025.948,
+      "domainLookupStart": 0.13,
+      "domainLookupEnd": 0.136,
+      "connectStart": 0.136,
+      "secureConnectionStart": -1,
+      "connectEnd": 0.214,
+      "requestStart": 0.262,
+      "responseStart": 0.677,
+      "responseEnd": 1.614
+    },
+    {
+      "url": "/lib/salix/Diff.rsc",
+      "startTime": 1795034536029.937,
+      "domainLookupStart": 0.127,
+      "domainLookupEnd": 0.133,
+      "connectStart": 0.133,
+      "secureConnectionStart": -1,
+      "connectEnd": 0.2,
+      "requestStart": 0.244,
+      "responseStart": 0.652,
+      "responseEnd": 1.569
+    },
+    {
+      "url": "/src/spacetime/lib/holes/SalixHole.rsc",
+      "startTime": 1795034536031.931,
+      "domainLookupStart": 0.119,
+      "domainLookupEnd": 0.125,
+      "connectStart": 0.125,
+      "secureConnectionStart": -1,
+      "connectEnd": 0.191,
+      "requestStart": 0.235,
+      "responseStart": 0.696,
+      "responseEnd": 1.629
+    },
+    {
+      "url": "/src/spacetime/lib/holes/Hole.rsc",
+      "startTime": 1795034536034.01,
+      "domainLookupStart": 0.126,
+      "domainLookupEnd": 0.132,
+      "connectStart": 0.132,
+      "secureConnectionStart": -1,
+      "connectEnd": 0.204,
+      "requestStart": 0.25,
+      "responseStart": 0.704,
+      "responseEnd": 1.627
+    },
+    {
+      "url": "/src/salix/Node.rsc",
+      "startTime": 1795034536017.6719,
+      "domainLookupStart": 0.139,
+      "domainLookupEnd": 0.146,
+      "connectStart": 0.146,
+      "secureConnectionStart": -1,
+      "connectEnd": 0.217,
+      "requestStart": 0.28,
+      "responseStart": 0.667,
+      "responseEnd": 1.647
+    },
+    {
+      "url": "/src/salix/Index.rsc",
+      "startTime": 1795034536023.969,
+      "domainLookupStart": 0.094,
+      "domainLookupEnd": 0.099,
+      "connectStart": 0.099,
+      "secureConnectionStart": -1,
+      "connectEnd": 0.153,
+      "requestStart": 0.186,
+      "responseStart": 0.704,
+      "responseEnd": 1.669
+    },
+    {
+      "url": "/src/salix/Diff.rsc",
+      "startTime": 1795034536028.0671,
+      "domainLookupStart": 0.126,
+      "domainLookupEnd": 0.132,
+      "connectStart": 0.132,
+      "secureConnectionStart": -1,
+      "connectEnd": 0.203,
+      "requestStart": 0.25,
+      "responseStart": 0.677,
+      "responseEnd": 1.667
+    },
+    {
+      "url": "/src/spacetime/view/Layout.rsc",
+      "startTime": 1795034539536.548,
+      "domainLookupStart": 0.221,
+      "domainLookupEnd": 0.299,
+      "connectStart": 0.299,
+      "secureConnectionStart": -1,
+      "connectEnd": 0.434,
+      "requestStart": 0.518,
+      "responseStart": 1.51,
+      "responseEnd": 4.605
+    },
+    {
+      "url": "/lib/salix/util/LCS.rsc",
+      "startTime": 1795034539545.215,
+      "domainLookupStart": 0.418,
+      "domainLookupEnd": 0.43,
+      "connectStart": 0.43,
+      "secureConnectionStart": -1,
+      "connectEnd": 0.596,
+      "requestStart": 0.686,
+      "responseStart": 1.374,
+      "responseEnd": 3.949
+    },
+    {
+      "url": "/src/spacetime/view/Cyto.rsc",
+      "startTime": 1795034539549.148,
+      "domainLookupStart": 0.111,
+      "domainLookupEnd": 0.118,
+      "connectStart": 0.118,
+      "secureConnectionStart": -1,
+      "connectEnd": 0.178,
+      "requestStart": 0.216,
+      "responseStart": 0.816,
+      "responseEnd": 2.42
+    },
+    {
+      "url": "/project/src/main/rascal/spacetime/demo/ql/tax.myql",
+      "startTime": 1795034540247.049,
+      "domainLookupStart": 0.38,
+      "domainLookupEnd": 0.393,
+      "connectStart": 0.393,
+      "secureConnectionStart": -1,
+      "connectEnd": 0.511,
+      "requestStart": 0.581,
+      "responseStart": 1.593,
+      "responseEnd": 3.754
+    },
+    {
+      "url": "/src/salix/util/LCS.rsc",
+      "startTime": 1795034539541.6812,
+      "domainLookupStart": 0.287,
+      "domainLookupEnd": 0.293,
+      "connectStart": 0.293,
+      "secureConnectionStart": -1,
+      "connectEnd": 0.353,
+      "requestStart": 0.393,
+      "responseStart": 0.915,
+      "responseEnd": 3.082
+    }
+  ],
+  "errors": [],
+  "browser": "157.0.8103.78",
+  "wasmBytes": 6312582,
+  "scope": "Cold browser context. Production Wasm. Worker exchange timers. Instrumentation changes JavaScript only.",
+  "sampling": true
+}

@@ -1,0 +1,860 @@
+[
+  {
+    "name": "real-zero",
+    "command": "0.0;",
+    "expected": "0.0",
+    "actual": "0.0",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-negative-zero",
+    "command": "-0.00;",
+    "expected": "0.00",
+    "actual": "0.00",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-whole",
+    "command": "1.;",
+    "expected": "1.",
+    "actual": "1.",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-suffix",
+    "command": "1d;",
+    "expected": "1.",
+    "actual": "1.",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-suffix-D",
+    "command": "1D;",
+    "expected": "1.",
+    "actual": "1.",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-half",
+    "command": ".5;",
+    "expected": "0.5",
+    "actual": "0.5",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-exponent",
+    "command": "1e2;",
+    "expected": "1E+2",
+    "actual": "1E+2",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-small",
+    "command": "0.000001;",
+    "expected": "0.000001",
+    "actual": "0.000001",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-tiny",
+    "command": "0.0000001;",
+    "expected": "1E-7",
+    "actual": "1E-7",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-scaled-exponent",
+    "command": "1.20e+4;",
+    "expected": "1.20E+4",
+    "actual": "1.20E+4",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-big",
+    "command": "123456789012345678901234567890.123456789;",
+    "expected": "123456789012345678901234567890.123456789",
+    "actual": "123456789012345678901234567890.123456789",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-zero-exp",
+    "command": "0e20;",
+    "expected": "0E+20",
+    "actual": "0E+20",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-zero-tiny",
+    "command": "0.0000000;",
+    "expected": "0E-7",
+    "actual": "0E-7",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-add",
+    "command": "1.20+2.3;",
+    "expected": "3.50",
+    "actual": "3.50",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-sub",
+    "command": "1.00-2.0;",
+    "expected": "-1.00",
+    "actual": "-1.00",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-mul",
+    "command": "1.20*2.00;",
+    "expected": "2.4000",
+    "actual": "2.4000",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-divide",
+    "command": "1.0/3.0;",
+    "expected": "0.3333333333",
+    "actual": "0.3333333333",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-divide-scale",
+    "command": "1.00/2.0;",
+    "expected": "0.5",
+    "actual": "0.5",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-divide-zero",
+    "command": "1.0/0.0;",
+    "expected": "Throw",
+    "actual": "|test:///repl/real-divide-zero|:1,4: ArithmeticException(\"Division by zero\")",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-neg",
+    "command": "-(1.20);",
+    "expected": "-1.20",
+    "actual": "-1.20",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-mixed-add",
+    "command": "1+0.50;",
+    "expected": "1.50",
+    "actual": "1.50",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-mixed-sub",
+    "command": "1-0.50;",
+    "expected": "0.50",
+    "actual": "0.50",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-mixed-sub-reverse",
+    "command": "0.50-1;",
+    "expected": "-0.50",
+    "actual": "-0.50",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-mixed-mul",
+    "command": "2*1.20;",
+    "expected": "2.40",
+    "actual": "2.40",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-mixed-div",
+    "command": "1/2.0;",
+    "expected": "0.5",
+    "actual": "0.5",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-mixed-div-reverse",
+    "command": "2.0/4;",
+    "expected": "0.5",
+    "actual": "0.5",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-eq",
+    "command": "1.0\u003d\u003d1.00;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-int-eq",
+    "command": "1\u003d\u003d1.0;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-real-eq-int",
+    "command": "1.0\u003d\u003d1;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-list-eq",
+    "command": "[1.0]\u003d\u003d[1.00];",
+    "expected": "false",
+    "actual": "false",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-list-int-eq",
+    "command": "[1]\u003d\u003d[1.0];",
+    "expected": "false",
+    "actual": "false",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-set-eq",
+    "command": "{1.0}\u003d\u003d{1.00};",
+    "expected": "false",
+    "actual": "false",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-set-size",
+    "command": "{1.0,1.00}\u003d\u003d{1.0};",
+    "expected": "false",
+    "actual": "false",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-map-key",
+    "command": "((1.0:7)[1.00] ? 9);",
+    "expected": "9",
+    "actual": "9",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-contains",
+    "command": "1.0 in [1.00];",
+    "expected": "false",
+    "actual": "false",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-match",
+    "command": "1.0:\u003d1.00;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-match-int",
+    "command": "real n:\u003d1;",
+    "expected": "UnexpectedType",
+    "actual": "Expected real, but got int\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/real-match-int|(8,1,\u003c1,8\u003e,\u003c1,9\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-compare",
+    "command": "1.2\u003c1.3 \u0026\u0026 2\u003e1.9 \u0026\u0026 1.0\u003e\u003d1;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-value-eq",
+    "command": "(bool(){value a\u003d1.0;value b\u003d1.00;return a\u003d\u003db;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-num-eq",
+    "command": "(bool(){num a\u003d1.0;num b\u003d1.00;return a\u003d\u003db;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-num-div",
+    "command": "(num(){num a\u003d3;num b\u003d2;return a/b;})();",
+    "expected": "1.5",
+    "actual": "1.5",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-num-int-div",
+    "command": "(num(){num a\u003d3;return a/2;})();",
+    "expected": "1.5",
+    "actual": "1.5",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-num-mod",
+    "command": "(num(){num a\u003d3;return a%2;})();",
+    "expected": "UnsupportedOperation",
+    "actual": "remainder not supported on num and int\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+    "error": "UnsupportedOperation",
+    "errorLocation": "|test:///repl/real-num-mod|(24,1,\u003c1,24\u003e,\u003c1,25\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-remainder",
+    "command": "2.5 % 1.2;",
+    "expected": "UnsupportedOperation",
+    "actual": "remainder not supported on real and real\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+    "error": "UnsupportedOperation",
+    "errorLocation": "|test:///repl/real-remainder|(6,3,\u003c1,6\u003e,\u003c1,9\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-suffix-f",
+    "command": "1f;",
+    "expected": "NumberFormatException",
+    "actual": "Character f is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark.",
+    "error": "NumberFormatException",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-suffix-F",
+    "command": "1F;",
+    "expected": "NumberFormatException",
+    "actual": "Character F is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark.",
+    "error": "NumberFormatException",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-decl",
+    "command": "real r\u003d1.20;",
+    "expected": "1.20",
+    "actual": "1.20",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-num-decl",
+    "command": "num n\u003d1.25;",
+    "expected": "1.25",
+    "actual": "1.25",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-bad-assign",
+    "command": "real nope\u003d1;",
+    "expected": "UnexpectedType",
+    "actual": "Expected real, but got int\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/real-bad-assign|(5,6,\u003c1,5\u003e,\u003c1,11\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-function",
+    "command": "real twice(real x)\u003dx*2;",
+    "expected": "real twice(real);",
+    "actual": "real twice(real);",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-function-call",
+    "command": "twice(.5);",
+    "expected": "1.0",
+    "actual": "1.0",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-function-int",
+    "command": "twice(1);",
+    "expected": "Throw",
+    "actual": "|test:///repl/real-function-int|:1,0: CallFailed([1])",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-higher-order",
+    "command": "(bool(){real(real) f\u003dreal(real x){return x+.5;};return f(.5)\u003d\u003d1.0;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-type-import",
+    "command": "import Type;",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-type-of",
+    "command": "typeOf(1.2)\u003d\u003d(#real).symbol;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-type-bounds",
+    "command": "#real !\u003d #int \u0026\u0026 #list[real] !\u003d #list[num];",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-cast",
+    "command": "(bool(){value x\u003d1.25;return typeCast(#real,x)\u003d\u003d1.25;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-int-cast",
+    "command": "typeCast(#real,1);",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/Type.rsc:308,8: typeCastException(\n  int(),\n  type(\n    real(),\n    ()))",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-generic",
+    "command": "\u0026T \u003c: num numericIdentity(\u0026T \u003c: num x)\u003dx;",
+    "expected": "\u0026T\u003c:num numericIdentity(\u0026T\u003c:num);",
+    "actual": "\u0026T\u003c:num numericIdentity(\u0026T\u003c:num);",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-generic-call",
+    "command": "numericIdentity(1.25)\u003d\u003d1.25;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-math-import",
+    "command": "import util::Math;",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-min",
+    "command": "min(1.20,2.30);",
+    "expected": "1.20",
+    "actual": "1.20",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-max",
+    "command": "max(1,2.5);",
+    "expected": "2.5",
+    "actual": "2.5",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-math-precision",
+    "command": "precision(1.200);",
+    "expected": "4",
+    "actual": "4",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-json-import",
+    "command": "import lang::json::IO;",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-json-read",
+    "command": "parseJSON(#real,\"1.20\");",
+    "expected": "1.20",
+    "actual": "1.20",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-json-value",
+    "command": "typeOf(parseJSON(#value,\"1.5\"))\u003d\u003d(#real).symbol;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-json-null",
+    "command": "parseJSON(#real,\"null\");",
+    "expected": "-1.0",
+    "actual": "-1.0",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-json-str",
+    "command": "parseJSON(#real,\"\\\"1.25\\\"\");",
+    "expected": "1.25",
+    "actual": "1.25",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-json-write",
+    "command": "asJSON(1.20);",
+    "expected": "\"1.20\"",
+    "actual": "\"1.20\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-json-write-exp",
+    "command": "asJSON(1e-8);",
+    "expected": "\"1E-8\"",
+    "actual": "\"1E-8\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-json-write-big",
+    "command": "asJSON(123456789012345678901234567890.12345);",
+    "expected": "\"123456789012345678901234567890.12345\"",
+    "actual": "\"123456789012345678901234567890.12345\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-json-read-int",
+    "command": "parseJSON(#real,\"3\");",
+    "expected": "3.",
+    "actual": "3.",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-math-nump",
+    "command": "import util::Math;",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-precision-default",
+    "command": "arbPrecision();",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: arbPrecision\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|test:///repl/real-precision-default|(0,12,\u003c1,0\u003e,\u003c1,12\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-declare-common",
+    "command": "data Meter\u003dmeter(real amount);",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-field",
+    "command": "meter(1.25).amount\u003d\u003d1.25;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-list-common",
+    "command": "(bool(){list[num] xs\u003d[1,1.5];return [real q\u003c-xs]\u003d\u003d[1.5];})();",
+    "expected": "false",
+    "actual": "false",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-json-tuple",
+    "command": "parseJSON(#tuple[real x,real y],\"[1.25,2.5]\").x\u003d\u003d1.25;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-salix-decode",
+    "command": "(bool(){real(real) f\u003dreal(real x){return x+0.5;};value stored\u003df;if(real(real) g:\u003dstored)return g(1.25)\u003d\u003d1.75;return false;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "real-typed-v-real",
+    "command": "(bool(){value lhs\u003d1.0;real rhs\u003d1.00;return lhs\u003d\u003drhs;})();",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "real-typed-v-int",
+    "command": "(bool(){value lhs\u003d1;real rhs\u003d1.0;return lhs\u003d\u003drhs;})();",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "real-typed-num-int",
+    "command": "(bool(){num lhs\u003d1;real rhs\u003d1.0;return lhs\u003d\u003drhs;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "real-typeof-num-div",
+    "command": "typeOf((num(){num lhs\u003d3;num rhs\u003d2;return lhs/rhs;})());",
+    "expected": "real()",
+    "actual": "real()",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "real-min-tie",
+    "command": "min(1.0,1.00);",
+    "expected": "1.00",
+    "actual": "1.00",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "real-json-whole",
+    "command": "asJSON(3.);",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/lang/json/IO.rsc:182,0: Java(\"IllegalArgumentException\",\"String created by class org.rascalmpl.library.lang.json.internal.JsonValueWriter$RascalNumber is not a valid JSON number: 3.\")",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "real-json-tiny",
+    "command": "asJSON(0.0000001);",
+    "expected": "\"1E-7\"",
+    "actual": "\"1E-7\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "real-high-precision-division",
+    "command": "1.234567890123456789/3.0;",
+    "expected": "0.411522630041152263",
+    "actual": "0.411522630041152263",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "real-exact-division-trailing",
+    "command": "1.0000/2.0;",
+    "expected": "0.500",
+    "actual": "0.500",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "real-mixed-large-left",
+    "command": "12345678901234567890+1.5;",
+    "expected": "12345678901234567891.5",
+    "actual": "12345678901234567891.5",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "real-mixed-large-right",
+    "command": "1.5+12345678901234567890;",
+    "expected": "12345678901234567891.5",
+    "actual": "12345678901234567891.5",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "real-num-large",
+    "command": "(num(){num amount\u003d1.5;return amount+12345678901234567890;})();",
+    "expected": "12345678901234567891.5",
+    "actual": "12345678901234567891.5",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "real-num-large-reverse",
+    "command": "(num(){num amount\u003d1.5;return 12345678901234567890+amount;})();",
+    "expected": "12345678901234567891.5",
+    "actual": "12345678901234567891.5",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "real-large-eq-left",
+    "command": "100000000000000000001\u003d\u003d1.0E20;",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "real-large-eq-right",
+    "command": "1.0E20\u003d\u003d100000000000000000001;",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "real-large-less-left",
+    "command": "100000000000000000001\u003c1.0E20;",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "real-large-less-right",
+    "command": "1.0E20\u003c100000000000000000001;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "real-large-le-left",
+    "command": "100000000000000000001\u003c\u003d1.0E20;",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "real-large-le-right",
+    "command": "1.0E20\u003c\u003d100000000000000000001;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "real-literal-range",
+    "command": "[0..3]\u003d\u003d[0,1,2];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "real-sci-dot",
+    "command": "1.e2;",
+    "expected": "Ambiguous",
+    "actual": "Ambiguous code (internal error), 1.e2",
+    "error": "Ambiguous",
+    "errorLocation": "|test:///repl/real-sci-dot|(0,4,\u003c1,0\u003e,\u003c1,4\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "real-plus-leading",
+    "command": "parseJSON(#real,\"\\\"+1.20\\\"\");",
+    "expected": "1.20",
+    "actual": "1.20",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "real-precision-max",
+    "command": "1.1234567890123456789012345/3.0;",
+    "expected": "0.37448559633744855963374483",
+    "actual": "0.37448559633744855963374483",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "real-zero-div-scaled",
+    "command": "0.00/2.0;",
+    "expected": "0.0",
+    "actual": "0.0",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "real-typed-generator",
+    "command": "[amount | real amount \u003c- [1,1.5]]\u003d\u003d[1.5];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  }
+]

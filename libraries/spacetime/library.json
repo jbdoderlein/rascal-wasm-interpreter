@@ -1,0 +1,11 @@
+{
+  "name": "spacetime",
+  "version": "0.1.0",
+  "dependencies": ["salix"],
+  "moduleRoot": "src/",
+  "assetRoots": {
+    "/spacetime/": "assets/spacetime/",
+    "https://cdn.jsdelivr.net/npm/cytoscape@3.23.0/dist/": "assets/cytoscape/"
+  },
+  "projectRoots": { "spacetime": "project/" }
+}

@@ -1,0 +1,116 @@
+[
+  {
+    "name": "description",
+    "command": "import Description;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "description-value",
+    "command": "documented()==7;",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "map",
+    "command": "((1:2,3:4,5:9) o (2:\"a\",4:\"b\")) == (1:\"a\",3:\"b\");",
+    "expected": "true",
+    "freshSession": true
+  },
+  {
+    "name": "map-empty-left",
+    "command": "(() o (2:3)) == ();",
+    "expected": "true",
+    "freshSession": true
+  },
+  {
+    "name": "map-empty-right",
+    "command": "((1:2) o ()) == ();",
+    "expected": "true",
+    "freshSession": true
+  },
+  {
+    "name": "map-precedence",
+    "command": "((1:2) + (3:4) o (4:5)) == (1:2,3:5);",
+    "expected": "true",
+    "freshSession": true
+  },
+  {
+    "name": "map-left-assoc",
+    "command": "((1:2) o (2:3) o (3:4)) == (1:4);",
+    "expected": "true",
+    "freshSession": true
+  },
+  {
+    "name": "relation",
+    "command": "({<1,2>,<3,2>} o {<2,4>,<2,5>}) == {<1,4>,<1,5>,<3,4>,<3,5>};",
+    "expected": "true",
+    "freshSession": true
+  },
+  {
+    "name": "relation-duplicates",
+    "command": "({<1,2>,<1,3>} o {<2,4>,<3,4>}) == {<1,4>};",
+    "expected": "true",
+    "freshSession": true
+  },
+  {
+    "name": "list-relation",
+    "command": "([<1,2>,<1,2>,<3,2>] o [<2,4>,<2,5>]) == [<1,4>,<1,5>,<1,4>,<1,5>,<3,4>,<3,5>];",
+    "expected": "true",
+    "freshSession": true
+  },
+  {
+    "name": "relation-empty",
+    "command": "({} o {<2,3>}) == {} && ({<1,2>} o {}) == {};",
+    "expected": "true",
+    "freshSession": true
+  },
+  {
+    "name": "list-empty",
+    "command": "([] o [<2,3>]) == [] && ([<1,2>] o []) == [];",
+    "expected": "true",
+    "freshSession": true
+  },
+  {
+    "name": "relation-different-key-types",
+    "command": "({<1,2>} o {<\"2\",3>}) == {};",
+    "expected": "true",
+    "freshSession": true
+  },
+  {
+    "name": "map-different-key-types",
+    "command": "(1:2) o (\"2\":3);",
+    "freshSession": true,
+    "expectedError": "UnsupportedOperation"
+  },
+  {
+    "name": "arity",
+    "command": "{<1,2,3>} o {<3,4>};",
+    "freshSession": true,
+    "expectedError": "Arity"
+  },
+  {
+    "name": "mixed",
+    "command": "{<1,2>} o [<2,3>];",
+    "freshSession": true,
+    "expectedError": "UnsupportedOperation"
+  },
+  {
+    "name": "numeric-key",
+    "command": "((1:2) o (2.0:3)) == ();",
+    "freshSession": true,
+    "expectedError": "UnsupportedOperation"
+  },
+  {
+    "name": "numeric-relation",
+    "command": "({<1,2>} o {<2.0,3>}) == {};",
+    "expected": "true",
+    "freshSession": true
+  },
+  {
+    "name": "declared-value",
+    "command": "(bool(){value m=(1:2); m o (2:3); return true;})();",
+    "freshSession": true,
+    "expectedError": "UnsupportedOperation"
+  }
+]

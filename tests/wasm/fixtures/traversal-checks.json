@@ -1,0 +1,1055 @@
+{
+  "groups": [
+    {
+      "name": "traversal-accumulation",
+      "active": "workspace:///traversal/Fixtures.rsc",
+      "modules": [
+        {
+          "source": "workspace:///traversal/Fixtures.rsc",
+          "code": "module traversal::Fixtures\n\nint defaultCalls = 0;\nint nextDefault() { defaultCalls += 1; return 7; }\ndata TravTree = leaf(int n) | branch(TravTree left, TravTree right);\ndata Kw = kw(int positional, int extra = nextDefault());\ndata Html = text(str contents) | element(str tagName, list[Html] kids = [], map[str,str] attrs = (), map[str,str] events = (), map[str,str] props = ());\n\nHtml bareHtml(Html n) {\n  return visit(n) {\n    case h:element(str tagName) => element(tagName, kids=h.kids, attrs=h.attrs)\n  };\n}\n\nlist[tuple[str,str,str]] diffMap(map[str,str] old, map[str,str] fresh) {\n  edits = for (str k <- old) {\n    if (k in fresh) {\n      if (fresh[k] != old[k]) append <\"set\", k, fresh[k]>;\n    }\n    else append <\"remove\", k, \"\">;\n  };\n  edits += [<\"set\", k, fresh[k]> | str k <- fresh, k notin old];\n  return edits;\n}\n\nint earlyReturn() {\n  collected = for (int i <- [1,2,3]) {\n    append i;\n    if (i == 2) return 42;\n  };\n  return 0;\n}\n\nvoid emit(int n) { append n; }\nvoid emitOuter(int n) { append outer: n; }\n\nint readDefaultCalls() = defaultCalls;\nvoid resetDefaultCalls() { defaultCalls = 0; }\n"
+        }
+      ],
+      "cases": [
+        {
+          "name": "ta-import",
+          "code": "",
+          "value": null
+        },
+        {
+          "name": "ta-type-import",
+          "code": "import Type;",
+          "value": null
+        },
+        {
+          "name": "ta-map-keys",
+          "code": "{k | k <- (1:\"one\",2:\"two\")} == {1,2};",
+          "value": "true"
+        },
+        {
+          "name": "ta-map-values-not-enumerated",
+          "code": "{v | v <- (\"key\":99)} == {\"key\"};",
+          "value": "true"
+        },
+        {
+          "name": "ta-map-list-comprehension",
+          "code": "{k | k <- [k | k <- (1:10,2:20)]} == {1,2};",
+          "value": "true"
+        },
+        {
+          "name": "ta-map-map-comprehension",
+          "code": "(k:k+1 | int k <- (1:10,2:20)) == (1:2,2:3);",
+          "value": "true"
+        },
+        {
+          "name": "ta-map-typed-filter",
+          "code": "{k | int k <- (1:10,\"x\":20,2:30)} == {1,2};",
+          "value": "true"
+        },
+        {
+          "name": "ta-map-incompatible-filter",
+          "code": "[s | str s <- (1:10)];",
+          "errorKinds": [
+            "UnexpectedType"
+          ],
+          "referenceLocation": "|test:///repl/ta-map-incompatible-filter|(17,2,<1,17>,<1,19>)"
+        },
+        {
+          "name": "ta-map-empty",
+          "code": "[k | int k <- ()] == [];",
+          "value": "true"
+        },
+        {
+          "name": "ta-map-any",
+          "code": "any(int k <- (1:10,2:20), k == 2);",
+          "value": "true"
+        },
+        {
+          "name": "ta-map-all",
+          "code": "all(int k <- (1:10,2:20), k > 0);",
+          "value": "true"
+        },
+        {
+          "name": "ta-map-all-empty",
+          "code": "all(int k <- (), k > 0);",
+          "value": "false"
+        },
+        {
+          "name": "ta-map-any-empty",
+          "code": "!any(int k <- (), k > 0);",
+          "value": "true"
+        },
+        {
+          "name": "ta-map-for",
+          "code": "(bool(){set[int] seen={}; for(int k <- (1:10,2:20)) seen += {k}; return seen=={1,2};})();",
+          "value": "true"
+        },
+        {
+          "name": "ta-map-snapshot",
+          "code": "(bool(){map[int,int] m=(1:10,2:20); set[int] seen={}; for(int k <- m) {seen += {k}; m=(99:99);} return seen=={1,2} && m==(99:99);})();",
+          "value": "true"
+        },
+        {
+          "name": "ta-map-source-once",
+          "code": "(bool(){int calls=0; map[int,int] source(){calls+=1; return (1:10,2:20);} r=[k | k <- source()]; return calls==1 && {k | k<-r}=={1,2};})();",
+          "value": "true"
+        },
+        {
+          "name": "ta-map-product",
+          "code": "{<a,b> | a <- (1:0,2:0), b <- (3:0)} == {<1,3>,<2,3>};",
+          "value": "true"
+        },
+        {
+          "name": "ta-map-tuple-pattern",
+          "code": "{a | <int a,int b> <- (<1,2>:0,<3,4>:0), b>2} == {3};",
+          "value": "true"
+        },
+        {
+          "name": "ta-append-for",
+          "code": "{for(int i <- [1,2,3]) append i;} == [1,2,3];",
+          "value": "true"
+        },
+        {
+          "name": "ta-append-while",
+          "code": "(value(){int i=3; return while(i>0){append i; i-=1;};})();",
+          "value": "[3,2,1]"
+        },
+        {
+          "name": "ta-append-do",
+          "code": "(value(){int i=0; return do {append i; i+=1;} while(i<2);})();",
+          "value": "[0,1]"
+        },
+        {
+          "name": "ta-append-empty",
+          "code": "{for(int i <- []) append i;} == [];",
+          "value": "true"
+        },
+        {
+          "name": "ta-append-no-append",
+          "code": "{for(int i <- [1,2]) {i+1;}} == [];",
+          "value": "true"
+        },
+        {
+          "name": "ta-append-block",
+          "code": "{append 1; append 2;}",
+          "errorKinds": [
+            "UnguardedAppend"
+          ],
+          "referenceLocation": "|test:///repl/ta-append-block|(1,9,<1,1>,<1,10>)"
+        },
+        {
+          "name": "ta-append-labeled-block",
+          "code": "outer: {append outer: 1;}",
+          "errorKinds": [
+            "UnguardedAppend"
+          ],
+          "referenceLocation": "|test:///repl/ta-append-labeled-block|(8,16,<1,8>,<1,24>)"
+        },
+        {
+          "name": "ta-append-mixed",
+          "code": "{for(int i <- [1]) {append 1; append \"x\";}} == [1,\"x\"];",
+          "value": "true"
+        },
+        {
+          "name": "ta-append-list-single",
+          "code": "{for(int i <- [1]) append [1,2];} == [[1,2]];",
+          "value": "true"
+        },
+        {
+          "name": "ta-append-splice",
+          "code": "({for(int i <- [1]) append *[1,2];});",
+          "referenceLimit": "UnsupportedOperationException",
+          "errorKinds": [
+            "UnsupportedOperation",
+            "UnsupportedSyntax"
+          ]
+        },
+        {
+          "name": "ta-append-explicit-outer",
+          "code": "{outer: for(int i <- [1,2]) {for(int j <- [3,4]) append outer: <i,j>;}} == [<1,3>,<1,4>,<2,3>,<2,4>];",
+          "value": "true"
+        },
+        {
+          "name": "ta-append-nested-unlabeled",
+          "code": "{for(int i <- [1,2]) {for(int j <- [3,4]) append j;}} == [];",
+          "value": "true"
+        },
+        {
+          "name": "ta-append-nested-result",
+          "code": "{for(int i <- [1,2]) append for(int j <- [3,4]) append j;} == [[3,4],[3,4]];",
+          "value": "true"
+        },
+        {
+          "name": "ta-append-shadow-label",
+          "code": "{outer: for(int i <- [1]) {outer: for(int j <- [2]) append outer: j;}} == [];",
+          "value": "true"
+        },
+        {
+          "name": "ta-append-break",
+          "code": "{for(int i <- [1,2,3]) {append i; if(i==2) break;}} == [1,2];",
+          "value": "true"
+        },
+        {
+          "name": "ta-append-continue",
+          "code": "{for(int i <- [1,2,3]) {if(i==2) continue; append i;}} == [1,3];",
+          "value": "true"
+        },
+        {
+          "name": "ta-append-fail-preserves",
+          "code": "{for(int i <- [1,2]) {append i; fail;}} == [1,2];",
+          "value": "true"
+        },
+        {
+          "name": "ta-append-fail-before",
+          "code": "{for(int i <- [1,2]) {if(i==1) fail; append i;}} == [1,2];",
+          "value": "true"
+        },
+        {
+          "name": "ta-append-labeled-break",
+          "code": "{outer: for(int i <- [1,2]) {append i; break outer;}} == [1];",
+          "value": "true"
+        },
+        {
+          "name": "ta-append-labeled-continue",
+          "code": "{outer: for(int i <- [1,2]) {append i; continue outer;}} == [1,2];",
+          "value": "true"
+        },
+        {
+          "name": "ta-append-labeled-fail",
+          "code": "{outer: for(int i <- [1,2]) {append i; fail outer;}} == [1,2];",
+          "value": "true"
+        },
+        {
+          "name": "ta-append-return",
+          "code": "earlyReturn() == 42;",
+          "value": "true"
+        },
+        {
+          "name": "ta-append-top",
+          "code": "append 1;",
+          "errorKinds": [
+            "UnguardedAppend"
+          ],
+          "referenceLocation": "|test:///repl/ta-append-top|(0,9,<1,0>,<1,9>)"
+        },
+        {
+          "name": "ta-append-unknown-label",
+          "code": "for(int i <- [1]) append absent: i;",
+          "errorKinds": [
+            "UnguardedAppend"
+          ],
+          "referenceLocation": "|test:///repl/ta-append-unknown-label|(18,17,<1,18>,<1,35>)"
+        },
+        {
+          "name": "ta-append-expired-label",
+          "code": "{ outer: for(int i <- [1]) append i; append outer: 2; }",
+          "errorKinds": [
+            "UnguardedAppend"
+          ],
+          "referenceLocation": "|test:///repl/ta-append-expired-label|(37,16,<1,37>,<1,53>)"
+        },
+        {
+          "name": "ta-append-generator-scope",
+          "code": "{ for(int hidden <- [1]) append hidden; hidden; }",
+          "errorKinds": [
+            "UndeclaredVariable"
+          ],
+          "referenceLocation": "|test:///repl/ta-append-generator-scope|(40,6,<1,40>,<1,46>)"
+        },
+        {
+          "name": "ta-append-closure-dynamic",
+          "code": "{for(int i <- [1,2]) emit(i);} == [1,2];",
+          "errorKinds": [
+            "UnguardedAppend"
+          ],
+          "referenceLocation": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/reference/modules/traversal/Fixtures.rsc|(967,9,<34,19>,<34,28>)"
+        },
+        {
+          "name": "ta-append-closure-label",
+          "code": "{outer: for(int i <- [1,2]) emitOuter(i);} == [1,2];",
+          "errorKinds": [
+            "UnguardedAppend"
+          ],
+          "referenceLocation": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/reference/modules/traversal/Fixtures.rsc|(1003,16,<35,24>,<35,40>)"
+        },
+        {
+          "name": "ta-append-closure-no-accumulator",
+          "code": "emit(1);",
+          "errorKinds": [
+            "UnguardedAppend"
+          ],
+          "referenceLocation": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/reference/modules/traversal/Fixtures.rsc|(967,9,<34,19>,<34,28>)"
+        },
+        {
+          "name": "ta-visit-default",
+          "code": "(visit([1,2,3]) {case list[int] xs => [(0 | it+x | int x <- xs)] case int i => i+100});",
+          "value": "[306]"
+        },
+        {
+          "name": "ta-visit-bottom-up",
+          "code": "(bottom-up visit([1,2,3]) {case list[int] xs => [(0 | it+x | int x <- xs)] case int i => i+100});",
+          "value": "[306]"
+        },
+        {
+          "name": "ta-visit-top-down",
+          "code": "(top-down visit([1,2,3]) {case list[int] xs => [(0 | it+x | int x <- xs)] case int i => i+100});",
+          "value": "[106]"
+        },
+        {
+          "name": "ta-visit-bottom-up-break",
+          "code": "(bottom-up-break visit([1,2,3]) {case list[int] xs => [(0 | it+x | int x <- xs)] case int i => i+100});",
+          "value": "[101,102,103]"
+        },
+        {
+          "name": "ta-visit-top-down-break",
+          "code": "(top-down-break visit([1,2,3]) {case list[int] xs => [(0 | it+x | int x <- xs)] case int i => i+100});",
+          "value": "[6]"
+        },
+        {
+          "name": "ta-visit-innermost",
+          "code": "(innermost visit([3]) {case int i => i-1 when i>0});",
+          "value": "[0]"
+        },
+        {
+          "name": "ta-visit-outermost",
+          "code": "(outermost visit([3]) {case int i => i-1 when i>0});",
+          "value": "[0]"
+        },
+        {
+          "name": "ta-visit-arrow-guard",
+          "code": "visit([1,2,3]) {case int i => i+10 when i>1} == [1,12,13];",
+          "value": "true"
+        },
+        {
+          "name": "ta-visit-statement",
+          "code": "(bool(){int n=0; x=visit([1,2]) {case int i: n+=i;}; return n==3 && x==[1,2];})();",
+          "value": "true"
+        },
+        {
+          "name": "ta-visit-insert",
+          "code": "visit([1,2]) {case int i: insert i+1;} == [2,3];",
+          "value": "true"
+        },
+        {
+          "name": "ta-visit-insert-stops-action",
+          "code": "(bool(){int n=0; x=visit([1]) {case int i: {insert i+1; n+=1;}}; return x==[2] && n==0;})();",
+          "value": "true"
+        },
+        {
+          "name": "ta-visit-fail-next-case",
+          "code": "visit([1,2]) {case int i: fail; case int j => j+10} == [11,12];",
+          "value": "true"
+        },
+        {
+          "name": "ta-visit-fail-side-effect",
+          "code": "(bool(){int n=0; x=visit([1]) {case int i: {n+=1; fail;} case int j => j+1}; return n==1 && x==[2];})();",
+          "value": "true"
+        },
+        {
+          "name": "ta-visit-list-backtracking",
+          "code": "visit([1,2,3]) {case [*int a,int x,*int b] => [x] when x==2} == [2];",
+          "value": "true"
+        },
+        {
+          "name": "ta-visit-set-pattern",
+          "code": "(visit({1,2}) {case {int x,*int rest} => {x} when x==2} == {2});",
+          "value": "true"
+        },
+        {
+          "name": "ta-visit-constructor-pattern",
+          "code": "visit(branch(leaf(1),leaf(2))) {case leaf(int i) => leaf(i+1)} == branch(leaf(2),leaf(3));",
+          "value": "true"
+        },
+        {
+          "name": "ta-visit-default-case",
+          "code": "(value(){int n=0; visit([1,2]) {case 1: n+=10; default: n+=1;} return n;})();",
+          "value": "12"
+        },
+        {
+          "name": "ta-visit-first-case",
+          "code": "visit(1) {case int i => 2 case int i => 3} == 2;",
+          "value": "true"
+        },
+        {
+          "name": "ta-visit-action-first-case",
+          "code": "(value(){int n=0; visit(1) {case int i: n+=1; case int j: n+=100;} return n;})();",
+          "value": "1"
+        },
+        {
+          "name": "ta-visit-tuple",
+          "code": "visit(<1,[2]>) {case int i => i+1} == <2,[3]>;",
+          "value": "true"
+        },
+        {
+          "name": "ta-visit-map-key-value",
+          "code": "visit((1:2)) {case int i => i+1} == (2:3);",
+          "value": "true"
+        },
+        {
+          "name": "ta-visit-map-collision",
+          "code": "visit((1:7,2:7)) {case 1 => 0 case 2 => 0} == (0:7);",
+          "value": "true"
+        },
+        {
+          "name": "ta-visit-map-collision-different",
+          "code": "(bool(){r=visit((1:7,2:8)) {case 1 => 0 case 2 => 0}; return r==(0:7) || r==(0:8);})();",
+          "value": "true"
+        },
+        {
+          "name": "ta-visit-set-dedupe",
+          "code": "(visit({1,2}) {case int i => 0} == {0});",
+          "value": "true"
+        },
+        {
+          "name": "ta-visit-original",
+          "code": "(bool(){list[int] a=[1,2]; b=visit(a){case int i=>i+1}; return a==[1,2] && b==[2,3];})();",
+          "value": "true"
+        },
+        {
+          "name": "ta-visit-positional-keyword",
+          "code": "visit(kw(1,extra=2)) {case int i => i+10} == kw(11,extra=12);",
+          "value": "true"
+        },
+        {
+          "name": "ta-visit-lazy-default",
+          "code": "(value(){resetDefaultCalls(); Kw x=kw(1); int before=readDefaultCalls(); y=visit(x){case int i=>i+1}; int after=readDefaultCalls(); return <before,after,y.positional,y.extra,readDefaultCalls()>;})();",
+          "value": "<0,0,2,7,1>"
+        },
+        {
+          "name": "ta-visit-explicit-keyword-count",
+          "code": "(value(){resetDefaultCalls(); y=visit(kw(1,extra=2)){case int i=>i+1}; return <y.positional,y.extra,readDefaultCalls()>;})();",
+          "value": "<2,3,0>"
+        },
+        {
+          "name": "ta-visit-reified-identity",
+          "code": "visit(#list[int]) {case 999 => 0} == #list[int];",
+          "value": "true"
+        },
+        {
+          "name": "ta-visit-reified-symbol",
+          "code": "(bool(){int n=0; visit(#list[int]) {case node x: n+=1;} return n>0;})();",
+          "value": "true"
+        },
+        {
+          "name": "ta-visit-replacement-wrong-type",
+          "code": "(visit([1]) {case int i => \"bad\"});",
+          "errorKinds": [
+            "UnexpectedType"
+          ],
+          "referenceLocation": "|test:///repl/ta-visit-replacement-wrong-type|(1,32,<1,1>,<1,33>)"
+        },
+        {
+          "name": "ta-visit-root-wrong-type",
+          "code": "(visit(1) {case int i => \"bad\"});",
+          "errorKinds": [
+            "UnexpectedType"
+          ],
+          "referenceLocation": "|test:///repl/ta-visit-root-wrong-type|(1,30,<1,1>,<1,31>)"
+        },
+        {
+          "name": "ta-visit-directed-wrong-type",
+          "code": "(top-down visit(1) {case int i => \"bad\"});",
+          "errorKinds": [
+            "UnexpectedType"
+          ],
+          "referenceLocation": "|test:///repl/ta-visit-directed-wrong-type|(1,39,<1,1>,<1,40>)"
+        },
+        {
+          "name": "ta-visit-field-wrong-type",
+          "code": "(visit(leaf(1)) {case int i => \"bad\"});",
+          "errorKinds": [
+            "UnexpectedType"
+          ],
+          "referenceLocation": "|test:///repl/ta-visit-field-wrong-type|(1,36,<1,1>,<1,37>)"
+        },
+        {
+          "name": "ta-insert-without-visit",
+          "code": "insert 2;",
+          "errorKinds": [
+            "UnguardedInsert"
+          ],
+          "referenceLocation": "|test:///repl/ta-insert-without-visit|(0,9,<1,0>,<1,9>)"
+        },
+        {
+          "name": "ta-visit-pattern-scope",
+          "code": "{ visit(1) {case int hidden: ;} hidden; }",
+          "errorKinds": [
+            "UndeclaredVariable"
+          ],
+          "referenceLocation": "|test:///repl/ta-visit-pattern-scope|(32,6,<1,32>,<1,38>)"
+        },
+        {
+          "name": "ta-visit-return",
+          "code": "(int(){visit([1,2]) {case 1: return 42;} return 0;})() == 42;",
+          "value": "true"
+        },
+        {
+          "name": "ta-salix-bare-html",
+          "code": "(bool(){Html x=element(\"div\",kids=[element(\"span\",events=(\"click\":\"h\"),props=(\"p\":\"v\"))],attrs=(\"id\":\"x\"),events=(\"click\":\"h\")); Html y=bareHtml(x); return y==element(\"div\",kids=[element(\"span\",kids=[],attrs=())],attrs=(\"id\":\"x\")) && x.events==(\"click\":\"h\");})();",
+          "value": "true"
+        },
+        {
+          "name": "ta-salix-diff-map",
+          "code": "{e | e <- diffMap((\"keep\":\"a\",\"change\":\"b\",\"gone\":\"c\"),(\"keep\":\"a\",\"change\":\"B\",\"new\":\"N\"))} == {<\"set\",\"change\",\"B\">,<\"remove\",\"gone\",\"\">,<\"set\",\"new\",\"N\">};",
+          "value": "true"
+        },
+        {
+          "name": "ta-salix-diff-empty",
+          "code": "diffMap((),()) == [];",
+          "value": "true"
+        },
+        {
+          "name": "ta-salix-diff-addition-order",
+          "code": "diffMap((\"gone\":\"x\"),(\"new\":\"y\")) == [<\"remove\",\"gone\",\"\">,<\"set\",\"new\",\"y\">];",
+          "value": "true"
+        },
+        {
+          "name": "ta-closure-captured-during",
+          "code": "(bool(){void() f=void(){;}; r=for(int i <- [1]) {f=void(){append 9;}; f();}; return r==[9];})();",
+          "value": "true"
+        },
+        {
+          "name": "ta-closure-captured-after",
+          "code": "(value(){void() f=void(){;}; r=for(int i <- [1]) {f=void(){append 9;}; append 1;}; f(); return r;})();",
+          "referenceLimit": "UnsupportedOperationException",
+          "errorKinds": [
+            "UnsupportedOperation",
+            "UnsupportedSyntax"
+          ]
+        },
+        {
+          "name": "ta-closure-captured-empty-after",
+          "code": "(value(){void() f=void(){;}; r=for(int i <- [1]) {f=void(){append 9;};}; f(); return r;})();",
+          "value": "[]"
+        },
+        {
+          "name": "ta-closure-captured-other-loop",
+          "code": "(value(){void() f=void(){;}; r=for(int i <- [1]) {f=void(){append 9;}; append 1;}; s=for(int j <- [2]) f(); return <r,s>;})();",
+          "referenceLimit": "UnsupportedOperationException",
+          "errorKinds": [
+            "UnsupportedOperation",
+            "UnsupportedSyntax"
+          ]
+        },
+        {
+          "name": "ta-for-unlabeled-break-skips-labeled",
+          "code": "(value(){return for(int i <- [1,2]) {inner: for(int j <- [3,4]) {append i; break;}};})();",
+          "referenceLimit": "NullPointerException",
+          "errorKinds": [
+            "UnsupportedOperation",
+            "UnsupportedSyntax"
+          ]
+        },
+        {
+          "name": "ta-for-unlabeled-continue-skips-labeled",
+          "code": "(value(){int n=0; for(int i <- [1,2]) {inner: for(int j <- [3,4]) {n+=1; continue;} n+=100;} return n;})();",
+          "referenceLimit": "NullPointerException",
+          "errorKinds": [
+            "UnsupportedOperation",
+            "UnsupportedSyntax"
+          ]
+        },
+        {
+          "name": "ta-for-labeled-break-unhandled",
+          "code": "named: for(int i <- [1]) break;",
+          "referenceLimit": "NullPointerException",
+          "errorKinds": [
+            "UnsupportedOperation",
+            "UnsupportedSyntax"
+          ]
+        },
+        {
+          "name": "ta-while-break-wrong-label",
+          "code": "(value(){int n=0; return while(n<2) {n+=1; append n; break missing;};})();",
+          "referenceLimit": "BreakException",
+          "errorKinds": [
+            "UnexpectedControlFlow"
+          ]
+        },
+        {
+          "name": "ta-do-break-wrong-label",
+          "code": "(value(){int n=0; return do {n+=1; append n; break missing;} while(n<2);})();",
+          "value": "[1]"
+        },
+        {
+          "name": "ta-visit-insert-unknown-label",
+          "code": "(visit([1]) {case int i: insert absent: i+1;}) == [2];",
+          "value": "true"
+        },
+        {
+          "name": "ta-visit-insert-nested-label",
+          "code": "(visit([1]) {case int i: insert absent: (visit(i){case 1=>2});}) == [2];",
+          "value": "true"
+        },
+        {
+          "name": "ta-import-callable-check",
+          "code": "earlyReturn() == 42 && diffMap((),()) == [];",
+          "value": "true"
+        },
+        {
+          "name": "ta-append-empty-block-inside",
+          "code": "(value(){return for(int i <- [1]) {{;} append i;};})() == [1];",
+          "value": "true"
+        },
+        {
+          "name": "ta-append-block-inside",
+          "code": "(value(){return for(int i <- [1]) {{append 2;} append 3;};})() == [2,3];",
+          "value": "true"
+        },
+        {
+          "name": "ta-append-labeled-block-inside",
+          "code": "(value(){return outer: for(int i <- [1]) {b: {append outer: 2;} append 3;};})() == [2,3];",
+          "value": "true"
+        },
+        {
+          "name": "ta-append-block-label-not-accumulator",
+          "code": "for(int i <- [1]) {b: {append b: 2;}}",
+          "errorKinds": [
+            "UnguardedAppend"
+          ],
+          "referenceLocation": "|test:///repl/ta-append-block-label-not-accumulator|(23,12,<1,23>,<1,35>)"
+        },
+        {
+          "name": "ta-append-empty-block-value",
+          "code": "(value(){return for(int i <- [1]) {b:{;} append i;};})() == [1];",
+          "value": "true"
+        },
+        {
+          "name": "ta-append-last-block-value",
+          "code": "{1; 2;} == 2;",
+          "value": "true"
+        },
+        {
+          "name": "ta-append-closure-captured-label-during",
+          "code": "(value(){return outer: for(int i <- [1]) {void f(){append outer: 4;} f();};})() == [4];",
+          "value": "true"
+        },
+        {
+          "name": "ta-append-closure-captured-inner-target",
+          "code": "(value(){return outer: for(int i <- [1]) {void f(){append 4;} inner: for(int j <- [2]) f();};})() == [4];",
+          "value": "true"
+        },
+        {
+          "name": "ta-append-closure-function-return",
+          "code": "(bool(){int() f=int(){return 0;}; r=for(int i <- [1]) {f=int(){append 9; return 2;}; append f();}; return r==[9,2];})();",
+          "value": "true"
+        },
+        {
+          "name": "ta-append-empty-finalized-repeat",
+          "code": "(bool(){int n=0; void() f=void(){;}; r=for(int i <- [1]) {f=void(){append 9; n+=1;};}; f(); f(); return r==[] && n==2;})();",
+          "value": "true"
+        },
+        {
+          "name": "ta-for-unlabeled-fail-in-labeled",
+          "code": "named: for(int i <- [1,2]) {fail;}",
+          "value": "[]"
+        },
+        {
+          "name": "ta-for-continue-wrong-label",
+          "code": "for(int i <- [1]) continue absent;",
+          "referenceLimit": "ContinueException",
+          "errorKinds": [
+            "UnexpectedControlFlow"
+          ]
+        },
+        {
+          "name": "ta-for-break-wrong-label",
+          "code": "for(int i <- [1]) break absent;",
+          "referenceLimit": "BreakException",
+          "errorKinds": [
+            "UnexpectedControlFlow"
+          ]
+        },
+        {
+          "name": "ta-while-unlabeled-break-in-labeled",
+          "code": "(value(){return named: while(true) {append 1; break;};})();",
+          "referenceLimit": "NullPointerException",
+          "errorKinds": [
+            "UnsupportedOperation",
+            "UnsupportedSyntax"
+          ]
+        },
+        {
+          "name": "ta-do-continue-wrong-label",
+          "code": "(value(){int n=0; return do {n+=1; append n; continue missing;} while(n<2);})() == [1,2];",
+          "value": "true"
+        },
+        {
+          "name": "ta-while-continue-wrong-label",
+          "code": "(value(){int n=0; return while(n<2) {n+=1; append n; continue missing;};})();",
+          "referenceLimit": "ContinueException",
+          "errorKinds": [
+            "UnexpectedControlFlow"
+          ]
+        },
+        {
+          "name": "ta-visit-insert-wrong-type",
+          "code": "(visit(1) {case int i: insert \"bad\";});",
+          "errorKinds": [
+            "UnexpectedType"
+          ],
+          "referenceLocation": "|test:///repl/ta-visit-insert-wrong-type|(1,36,<1,1>,<1,37>)"
+        },
+        {
+          "name": "ta-visit-positional-keyword-order",
+          "code": "(value(){list[int] r=[]; visit(kw(1,extra=2)){case int i:r+=[i];} return r;})();",
+          "value": "[1,2]"
+        },
+        {
+          "name": "ta-visit-default-insert",
+          "code": "(visit([1]){case int i=>i+1 default: insert [9];}) == [9];",
+          "referenceLimit": "NullPointerException",
+          "errorKinds": [
+            "UnsupportedOperation",
+            "UnsupportedSyntax"
+          ]
+        },
+        {
+          "name": "ta-visit-guard-backtracking-action",
+          "code": "(value(){int n=0; visit([1,2,3]) {case [*int a,int x,*int b]: {if(x!=2) fail; n=x;}} return n;})();",
+          "value": "1"
+        },
+        {
+          "name": "ta-visit-reified-symbol-rewrite",
+          "code": "(visit(#list[int]){case \\int()=>\\str()}) == #list[str];",
+          "value": "false"
+        },
+        {
+          "name": "ta-visit-replacement-same-adt",
+          "code": "(visit(leaf(1)){case leaf(int i)=>branch(leaf(i),leaf(i))}) == branch(leaf(1),leaf(1));",
+          "value": "true"
+        },
+        {
+          "name": "ta-visit-replacement-broad-value",
+          "code": "(value(){value x=1; return visit(x){case int i=>\"bad\"};})();",
+          "errorKinds": [
+            "UnexpectedType"
+          ],
+          "referenceLocation": "|test:///repl/ta-visit-replacement-broad-value|(27,27,<1,27>,<1,54>)"
+        },
+        {
+          "name": "ta-visit-action-pattern-retry",
+          "code": "(value(){int n=0; visit([1,2,3]){case [*int a,int x,*int b]: {n+=1; fail;}} return n;})();",
+          "value": "3"
+        },
+        {
+          "name": "ta-visit-action-closure-scope",
+          "code": "(value(){int() f=int(){return 0;}; visit([7]){case int i:f=int(){return i;};} return f();})();",
+          "value": "7"
+        },
+        {
+          "name": "ta-append-error-stack-restored",
+          "code": "(value(){return for(int i <- [4]) append i;})();",
+          "value": "[4]"
+        },
+        {
+          "name": "ta-visit-broad-pattern-directed-root",
+          "code": "(top-down visit(1){case value v=>\"bad\"});",
+          "value": "\"bad\""
+        },
+        {
+          "name": "ta-visit-broad-pattern-value-root",
+          "code": "(value(){value x=1; return visit(x){case value v=>\"bad\"};})();",
+          "value": "\"bad\""
+        },
+        {
+          "name": "ta-visit-result-default-static",
+          "code": "(value(){value x=leaf(1); y=visit(x){case 99=>0}; return y.n;})();",
+          "errorKinds": [
+            "UnsupportedOperation"
+          ],
+          "referenceLocation": "|test:///repl/ta-visit-result-default-static|(57,1,<1,57>,<1,58>)"
+        },
+        {
+          "name": "ta-visit-result-directed-static",
+          "code": "(value(){value x=leaf(1); y=bottom-up visit(x){case 99=>0}; return y.n;})();",
+          "value": "1"
+        },
+        {
+          "name": "ta-visit-map-pair-order",
+          "code": "(value(){list[int] r=[]; visit((1:2)){case int i:r+=[i];} return r;})();",
+          "value": "[1,2]"
+        },
+        {
+          "name": "ta-visit-default-fail",
+          "code": "(value(){int n=0; visit(1){case int i:{n+=1;fail;} default:n+=10;} return n;})();",
+          "value": "11"
+        },
+        {
+          "name": "ta-template-if-hidden-accumulator",
+          "code": "(value(){return for(i<-[1]){str s=\"<if(true){ append 9;>x<}>\";append s;};})()",
+          "value": "[\"x\"]"
+        },
+        {
+          "name": "ta-template-for-hidden-accumulator",
+          "code": "(value(){return for(i<-[1]){str s=\"<for(j<-[2]) { append 9;>x<}>\";append s;};})()",
+          "value": "[\"x\"]"
+        },
+        {
+          "name": "ta-template-if-explicit-outer",
+          "code": "(value(){return out: for(i<-[1]){str s=\"<if(true){ append out: 9;>x<}>\";append s;};})()",
+          "value": "[9,\"x\"]"
+        }
+      ]
+    },
+    {
+      "name": "traversal-accumulation-edge",
+      "active": "workspace:///traversal/Edges.rsc",
+      "modules": [
+        {
+          "source": "workspace:///traversal/Edges.rsc",
+          "code": "module traversal::Edges\n\ndata EdgeBox[&T] = edgeBox(&T item, &T extra = item);\n"
+        }
+      ],
+      "cases": [
+        {
+          "name": "ta-edge-import",
+          "code": "",
+          "value": null
+        },
+        {
+          "name": "ta-edge-type-import",
+          "code": "import Type;",
+          "value": null
+        },
+        {
+          "name": "ta-edge-named-fail-unknown",
+          "code": "(visit([1]){case int i: fail absent; case int i=>i+1}) == [2];",
+          "value": "true"
+        },
+        {
+          "name": "ta-edge-named-fail-current",
+          "code": "(value(){int n=0; here: visit([1]){case int i: fail here; case int i:n+=1;} return n;})();",
+          "value": "1"
+        },
+        {
+          "name": "ta-edge-named-fail-default",
+          "code": "(value(){int n=0; here: visit([1]){case int i: fail absent; default:n+=1;} return n;})();",
+          "value": "2"
+        },
+        {
+          "name": "ta-edge-top-set-to-map",
+          "code": "(top-down visit({1}){case value x=>(2:3) when x=={1}});",
+          "referenceLimit": "ClassCastException",
+          "errorKinds": [
+            "UnsupportedOperation",
+            "UnsupportedSyntax"
+          ]
+        },
+        {
+          "name": "ta-edge-generic-keyword",
+          "code": "(value(){return bottom-up visit(edgeBox(1,extra=2)){case value x=>\"s\" when x==2};})();",
+          "value": "edgeBox(1,extra=\"s\")"
+        },
+        {
+          "name": "ta-edge-generic-positional-original",
+          "code": "(bool(){x=edgeBox(1); r=bottom-up visit(x){case value v=>\"s\" when v==1}; return x==edgeBox(1) && r==edgeBox(\"s\");})();",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "name": "UpstreamAccumulating",
+      "active": "workspace:///UpstreamAccumulating.rsc",
+      "modules": [
+        {
+          "source": "workspace:///UpstreamAccumulating.rsc",
+          "code": "module traversal::UpstreamAccumulating\n\t\n bool testForWithNoAppend(){\n    return { for(x <- [1,2,3]) { ; } } == [];\n}\n\n bool testForWithAppend() {\n\treturn {for (x <- [1,2,3]) append x; } == [1,2,3];\n}\n\n bool testForWithAppendAfterSomethingElse() {\n\treturn { for (x <- [1,2,3]) { x += 1; append x; }} == [2,3,4];\n}\n\n bool testForWithAppendAndLabel() {\n\treturn { y: for (x <- [1,2,3]) { append y: x; }} == [1,2,3];\n}\n\n bool testForWithAppendAndLabelOuter() {\n\treturn { y: for (_ <- [1,2,3]) { for (i <- [1,2,3]) append y: i; }} == [1,2,3,1,2,3,1,2,3];\n}\n\n bool testForWithAppendAndLabelOuterAndInner() {\n    // unused label for testing purposes\n\treturn { y: for (_ <- [1,2,3]) { z: for (i <- [1,2,3]) append y: i; }} == [1,2,3,1,2,3,1,2,3];\n}\n\t\n bool testNestedAppend() {\n\treturn { for (_ <- [1,2,3]) append for (i <- [1,2,3]) append i; } == [[1,2,3],[1,2,3],[1,2,3]];\n}\n\n bool testSimpleNestedFor() {\n\treturn {for (_ <- [1,2,3]) append for (y <- [1,2,3]) append y; } == [[1,2,3],[1,2,3],[1,2,3]];\n}\n\t\t\n bool testWhileWithNoAppend() {\n\treturn  {x = 3; while (x > 0) {x -= 1; }} == [];\n}\n\n bool testWhileWithAppend() {\n\treturn {x = 3; while (x > 0) { append x; x -= 1; }}  == [3,2,1];\n}\n\n bool testDoWhileWithNoAppend() {\n\treturn { x = 3; do { x -= 1; } while (x > 0);}  == [];\n}\n\t\n bool testDoWhileWithAppend() {\n\treturn {x = 3; do { append x; x -= 1; } while (x > 0);} == [3,2,1];\n}\n"
+        }
+      ],
+      "cases": [
+        {
+          "name": "ta-upstream-testForWithNoAppend",
+          "code": "testForWithNoAppend();",
+          "value": "true"
+        },
+        {
+          "name": "ta-upstream-testForWithAppend",
+          "code": "testForWithAppend();",
+          "value": "true"
+        },
+        {
+          "name": "ta-upstream-testForWithAppendAfterSomethingElse",
+          "code": "testForWithAppendAfterSomethingElse();",
+          "value": "true"
+        },
+        {
+          "name": "ta-upstream-testForWithAppendAndLabel",
+          "code": "testForWithAppendAndLabel();",
+          "value": "true"
+        },
+        {
+          "name": "ta-upstream-testForWithAppendAndLabelOuter",
+          "code": "testForWithAppendAndLabelOuter();",
+          "value": "true"
+        },
+        {
+          "name": "ta-upstream-testForWithAppendAndLabelOuterAndInner",
+          "code": "testForWithAppendAndLabelOuterAndInner();",
+          "value": "true"
+        },
+        {
+          "name": "ta-upstream-testNestedAppend",
+          "code": "testNestedAppend();",
+          "value": "true"
+        },
+        {
+          "name": "ta-upstream-testSimpleNestedFor",
+          "code": "testSimpleNestedFor();",
+          "value": "true"
+        },
+        {
+          "name": "ta-upstream-testWhileWithNoAppend",
+          "code": "testWhileWithNoAppend();",
+          "value": "true"
+        },
+        {
+          "name": "ta-upstream-testWhileWithAppend",
+          "code": "testWhileWithAppend();",
+          "value": "true"
+        },
+        {
+          "name": "ta-upstream-testDoWhileWithNoAppend",
+          "code": "testDoWhileWithNoAppend();",
+          "value": "true"
+        },
+        {
+          "name": "ta-upstream-testDoWhileWithAppend",
+          "code": "testDoWhileWithAppend();",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "name": "UpstreamVisits",
+      "active": "workspace:///UpstreamVisits.rsc",
+      "modules": [
+        {
+          "source": "workspace:///UpstreamVisits.rsc",
+          "code": "/*\n@license{\n  Copyright (c) 2009-2015 CWI\n  All rights reserved. This program and the accompanying materials\n  are made available under the terms of the Eclipse Public License v1.0\n  which accompanies this distribution, and is available at\n  http://www.eclipse.org/legal/epl-v10.html\n}\n@contributor{Jurgen J. Vinju - Jurgen.Vinju@cwi.nl - CWI}\n@contributor{Paul Klint - Paul.Klint@cwi.nl - CWI}\n@contributor{Bert Lisser - Bert.Lisser@cwi.nl - CWI}\n@contributor{Tijs van der Storm - Tijs.van.der.Storm@cwi.nl}\n\n*/\nmodule traversal::UpstreamVisits\ndata ABCD = a(int x, int y) | b(int x, int y) | c(int x, int y) | d(int x, int y);\n\nbool visit1a() {\n\treturn visit([1,2,3]) {\n\t\t\t\tcase list[int] l => [ ( 0 | it + i | int i <- l) ]\n\t\t\t\tcase int i => i + 100\n\t\t\t}\n\t\t\t== [306]\n\t\t\t;\n}\n\nbool visit2a(){\n\treturn top-down visit([1,2,3]) {\n\t\t\t\tcase list[int] l => [ ( 0 | it + i | int i <- l) ]\n\t\t\t\tcase int i => i + 100\n\t\t\t}\n\t\t\t== [106];\n}\n\nbool visit3a() {\n\treturn visit([1,2,3]) {\n\t\t\t\tcase list[int] l: insert [ ( 0 | it + i | int i <- l) ];\n\t\t\t\tcase int i: { i = i + 100; insert i; i = i + 200; }\n\t\t\t}\n\t\t\t== [306];\n}\n\nbool visit4a() {\n\treturn top-down visit([1,2,3]) {\n\t\t\t\tcase list[int] l: insert [ ( 0 | it + i | int i <- l) ];\n\t\t\t\tcase int i: { i = i + 100; insert i; i = i + 200; }\n\t\t\t}\n\t\t\t== [106];\n}\n\nbool visit14() {\n\treturn bottom-up-break visit({ [ a(1,1) ], [ b(2,2) ], [ c(3,3) ] }) {\n\t\t\t\tcase set[list[ABCD]] s => s + { [ d(5,5) ] }  // should not match\n\t\t\t\tcase list[ABCD] l => l + [ d(4,4) ]           // should match only for [ c(3,3) ]\n\t\t\t\tcase a(int x, int y) => a(x + 1000, y + 1000) // should match\n\t\t\t\tcase b(int x, int y) => b(x + 1000, y + 1000) // should not match\n\t\t\t\tcase 2 => 102\n\t\t\t} // { [ b(102,102) ], [ c(3,3), d(4,4) ], [ a(1001,1001) ] }\n\t\t\t==\n\t\t\t{\t[b(102,102)],\n  \t\t\t\t[a(1001,1001)],\n  \t\t\t\t[c(3,3), d(4,4)]\n\t\t\t}\n\t\t\t;\n}\n"
+        }
+      ],
+      "cases": [
+        {
+          "name": "ta-upstream-visit1a",
+          "code": "visit1a();",
+          "value": "true"
+        },
+        {
+          "name": "ta-upstream-visit2a",
+          "code": "visit2a();",
+          "value": "true"
+        },
+        {
+          "name": "ta-upstream-visit3a",
+          "code": "visit3a();",
+          "value": "true"
+        },
+        {
+          "name": "ta-upstream-visit4a",
+          "code": "visit4a();",
+          "value": "true"
+        },
+        {
+          "name": "ta-upstream-visit14",
+          "code": "visit14();",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "name": "fatal-reference-limit",
+      "cases": [
+        {
+          "name": "ta-visit-broad-pattern-default-root",
+          "code": "(visit(1){case value v=>\"bad\"});",
+          "referenceLimit": "ImplementationError",
+          "errorKinds": [
+            "UnexpectedType"
+          ]
+        }
+      ]
+    }
+  ],
+  "excluded": [
+    {
+      "name": "ta-append-empty-type",
+      "reason": "Existing runtime limit: general nodes, locations, or typeOf."
+    },
+    {
+      "name": "ta-append-type",
+      "reason": "Existing runtime limit: general nodes, locations, or typeOf."
+    },
+    {
+      "name": "ta-visit-order-default",
+      "reason": "Existing runtime limit: general nodes, locations, or typeOf."
+    },
+    {
+      "name": "ta-visit-order-top",
+      "reason": "Existing runtime limit: general nodes, locations, or typeOf."
+    },
+    {
+      "name": "ta-visit-order-bottom",
+      "reason": "Existing runtime limit: general nodes, locations, or typeOf."
+    },
+    {
+      "name": "ta-visit-location-atomic",
+      "reason": "Existing runtime limit: general nodes, locations, or typeOf."
+    },
+    {
+      "name": "ta-visit-top-break-action-match",
+      "reason": "Existing runtime limit: general nodes, locations, or typeOf."
+    },
+    {
+      "name": "ta-visit-bottom-break-action-match",
+      "reason": "Existing runtime limit: general nodes, locations, or typeOf."
+    },
+    {
+      "name": "ta-visit-top-replacement-children",
+      "reason": "Existing runtime limit: general nodes, locations, or typeOf."
+    },
+    {
+      "name": "ta-visit-bottom-replacement-children",
+      "reason": "Existing runtime limit: general nodes, locations, or typeOf."
+    },
+    {
+      "name": "ta-visit-node-explicit-keyword",
+      "reason": "Existing runtime limit: general nodes, locations, or typeOf."
+    },
+    {
+      "name": "ta-visit-reified-rewrite-details",
+      "reason": "Existing runtime limit: general nodes, locations, or typeOf."
+    },
+    {
+      "name": "ta-visit-fixedpoint-order-innermost",
+      "reason": "Existing runtime limit: general nodes, locations, or typeOf."
+    },
+    {
+      "name": "ta-visit-fixedpoint-order-outermost",
+      "reason": "Existing runtime limit: general nodes, locations, or typeOf."
+    },
+    {
+      "name": "ta-edge-top-list-to-node",
+      "reason": "Existing runtime limit: general nodes, locations, or typeOf."
+    },
+    {
+      "name": "ta-edge-top-node-to-list",
+      "reason": "Existing runtime limit: general nodes, locations, or typeOf."
+    },
+    {
+      "name": "ta-edge-top-break-list-to-node",
+      "reason": "Existing runtime limit: general nodes, locations, or typeOf."
+    },
+    {
+      "name": "ta-edge-generic-positional",
+      "reason": "Existing runtime limit: general nodes, locations, or typeOf."
+    },
+    {
+      "name": "ta-edge-generic-keyword-type",
+      "reason": "Existing runtime limit: general nodes, locations, or typeOf."
+    },
+    {
+      "name": "ta-edge-generic-default-value",
+      "reason": "Existing runtime limit: general nodes, locations, or typeOf."
+    }
+  ]
+}

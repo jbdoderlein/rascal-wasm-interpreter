@@ -1,0 +1,364 @@
+[
+  {
+    "name": "evaluator-huge-integer-arithmetic",
+    "command": "[9223372036854775808 + 1, 9223372036854775808 * 9223372036854775808, 9223372036854775808 - 1]",
+    "expected": "[9223372036854775809,85070591730234615865843651857942052864,9223372036854775807]",
+    "freshSession": true
+  },
+  {
+    "name": "evaluator-signed-integer-division",
+    "command": "[-7 / 3, 7 / -3, -7 / -3]",
+    "expected": "[-2,-2,2]"
+  },
+  {
+    "name": "evaluator-signed-integer-remainder",
+    "command": "[-7 % 3, 7 % -3, -7 % -3]",
+    "expected": "[-1,1,-1]"
+  },
+  {
+    "name": "evaluator-integer-zero-division",
+    "command": "1 / 0",
+    "expectedError": "Throw"
+  },
+  {
+    "name": "evaluator-boolean-short-circuit",
+    "command": "[false && (1 / 0 == 0), true || (1 / 0 == 0)]",
+    "expected": "[false,true]"
+  },
+  {
+    "name": "evaluator-integer-comparisons",
+    "command": "[1 < 2, 2 <= 2, 3 > 2, 3 >= 3, 2 == 2, 2 != 3, 9223372036854775808 > 9223372036854775807]",
+    "expected": "[true,true,true,true,true,true,true]"
+  },
+  {
+    "name": "evaluator-typed-declaration",
+    "command": "int evaluatorCounter = 4;",
+    "expected": "4"
+  },
+  {
+    "name": "evaluator-typed-assignment",
+    "command": "evaluatorCounter = 9;",
+    "expected": "9"
+  },
+  {
+    "name": "evaluator-typed-add-assignment",
+    "command": "evaluatorCounter += 3;",
+    "expected": "12"
+  },
+  {
+    "name": "evaluator-duplicate-declaration",
+    "command": "int evaluatorCounter = 99;",
+    "expectedError": "RedeclaredVariable"
+  },
+  {
+    "name": "evaluator-square-declaration",
+    "command": "int square(int n) = n * n;",
+    "expected": "int square(int);"
+  },
+  {
+    "name": "evaluator-square-call",
+    "command": "square(12)",
+    "expected": "144"
+  },
+  {
+    "name": "evaluator-factorial-declaration",
+    "command": "int factorial(int n) = n <= 1 ? 1 : n * factorial(n - 1);",
+    "expected": "int factorial(int);"
+  },
+  {
+    "name": "evaluator-factorial-call",
+    "command": "factorial(10)",
+    "expected": "3628800"
+  },
+  {
+    "name": "evaluator-typed-parameter-mismatch",
+    "command": "square(\"hello\")",
+    "expectedError": "Throw"
+  },
+  {
+    "name": "evaluator-io-import",
+    "command": "import IO;",
+    "expected": "void"
+  },
+  {
+    "name": "evaluator-println-integer",
+    "command": "println(42);",
+    "expected": "void"
+  },
+  {
+    "name": "evaluator-println-string",
+    "command": "println(\"hello\");",
+    "expected": "void"
+  },
+  {
+    "name": "evaluator-typed-assignment-mismatch",
+    "command": "evaluatorCounter = \"hello\";",
+    "expectedError": "UnexpectedType"
+  },
+  {
+    "name": "evaluator-string-display-escapes",
+    "command": "\"\\<\\>\\\"\\\\\\n\\t\"",
+    "expected": "\"\\<\\>\\\"\\\\\\n\\t\""
+  },
+  {
+    "name": "repl-arithmetic",
+    "command": "1 + 2 * 3",
+    "expected": "7",
+    "freshSession": true
+  },
+  {
+    "name": "repl-declaration",
+    "command": "int counter = 4;",
+    "expected": "4"
+  },
+  {
+    "name": "repl-assignment",
+    "command": "counter += 3;",
+    "expected": "7"
+  },
+  {
+    "name": "repl-state",
+    "command": "counter",
+    "expected": "7"
+  },
+  {
+    "name": "repl-syntax-error",
+    "command": "int = ;",
+    "expectedError": "ParseError"
+  },
+  {
+    "name": "reference-ambiguous-malformed-command",
+    "command": "1 + * 2",
+    "expectedError": "Ambiguous",
+    "category": "reference-issue"
+  },
+  {
+    "name": "repl-after-error",
+    "command": "counter + 1",
+    "expected": "8"
+  },
+  {
+    "name": "module-import",
+    "command": "import Feasibility::Grammar;",
+    "expected": "void"
+  },
+  {
+    "name": "module-function",
+    "command": "answer()",
+    "expected": "42"
+  },
+  {
+    "name": "precedence",
+    "command": "precedence()",
+    "expected": "true"
+  },
+  {
+    "name": "associativity",
+    "command": "associativity()",
+    "expected": "true"
+  },
+  {
+    "name": "layoutAndYield",
+    "command": "layoutAndYield()",
+    "expected": "true"
+  },
+  {
+    "name": "lexicalBoundary",
+    "command": "lexicalBoundary()",
+    "expected": "true"
+  },
+  {
+    "name": "ambiguityAllowed",
+    "command": "ambiguityAllowed()",
+    "expected": "true"
+  },
+  {
+    "name": "ambiguityRejected",
+    "command": "ambiguityRejected()",
+    "expected": "true"
+  },
+  {
+    "name": "emptyInput",
+    "command": "emptyInput()",
+    "expected": "true"
+  },
+  {
+    "name": "nullableRecursion",
+    "command": "nullableRecursion()",
+    "expected": "true"
+  },
+  {
+    "name": "mutualRecursion",
+    "command": "mutualRecursion()",
+    "expected": "true"
+  },
+  {
+    "name": "cyclicForest",
+    "command": "cyclicForest()",
+    "expected": "true"
+  },
+  {
+    "name": "invalidLocation",
+    "command": "invalidLocation()",
+    "expected": "true"
+  },
+  {
+    "name": "treeLocation",
+    "command": "treeLocation()",
+    "expected": "true"
+  },
+  {
+    "name": "quotationSourceEquality",
+    "command": "quotationSourceEquality()",
+    "expected": "false",
+    "category": "reference-observation"
+  },
+  {
+    "name": "quotation",
+    "command": "quotation()",
+    "expected": "true"
+  },
+  {
+    "name": "typedHole",
+    "command": "typedHole()",
+    "expected": "true"
+  },
+  {
+    "name": "concreteMatch",
+    "command": "concreteMatch()",
+    "expected": "true"
+  },
+  {
+    "name": "transform",
+    "command": "transform()",
+    "expected": "true"
+  },
+  {
+    "name": "lexicalFollow",
+    "command": "lexicalFollow()",
+    "expected": "true"
+  },
+  {
+    "name": "unicodeLocation",
+    "command": "unicodeLocation()",
+    "expected": "true"
+  },
+  {
+    "name": "unicodeError",
+    "command": "unicodeError()",
+    "expected": "true"
+  },
+  {
+    "name": "runtime-grammar-declaration",
+    "command": "syntax Fresh = fresh: \"fresh\";",
+    "expected": "void"
+  },
+  {
+    "name": "runtime-grammar-parse",
+    "command": "parse(#Fresh, \"fresh\") is fresh",
+    "expected": "true"
+  },
+  {
+    "name": "binaryCycleEmpty",
+    "command": "binaryCycleEmpty()",
+    "expected": "true"
+  },
+  {
+    "name": "binaryCycleA",
+    "command": "binaryCycleA()",
+    "expected": "true"
+  },
+  {
+    "name": "emptyAlternatives",
+    "command": "emptyAlternatives()",
+    "expected": "true"
+  },
+  {
+    "name": "rightAssociativity",
+    "command": "rightAssociativity()",
+    "expected": "true"
+  },
+  {
+    "name": "nonAssocChainRejected",
+    "command": "nonAssocChainRejected()",
+    "expected": "true"
+  },
+  {
+    "name": "nonAssocParentheses",
+    "command": "nonAssocParentheses()",
+    "expected": "true"
+  },
+  {
+    "name": "explicitExclusion",
+    "command": "explicitExclusion()",
+    "expected": "true"
+  },
+  {
+    "name": "exclusionSharedSpan",
+    "command": "exclusionSharedSpan()",
+    "expected": "true"
+  },
+  {
+    "name": "priorityParentheses",
+    "command": "priorityParentheses()",
+    "expected": "true"
+  },
+  {
+    "name": "keywordExclusion",
+    "command": "keywordExclusion()",
+    "expected": "true"
+  },
+  {
+    "name": "positiveFollowCondition",
+    "command": "positiveFollowCondition()",
+    "expected": "true"
+  },
+  {
+    "name": "negativeFollowCondition",
+    "command": "negativeFollowCondition()",
+    "expected": "true"
+  },
+  {
+    "name": "positivePrecedeCondition",
+    "command": "positivePrecedeCondition()",
+    "expected": "true"
+  },
+  {
+    "name": "negativePrecedeCondition",
+    "command": "negativePrecedeCondition()",
+    "expected": "true"
+  },
+  {
+    "name": "shared-expression-parse-api",
+    "command": "import ParseTree;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "shared-expression-module-import",
+    "command": "import Example::Expressions;",
+    "expected": "void"
+  },
+  {
+    "name": "shared-expression-module-priority",
+    "command": "parse(#Example::Expressions::Expr, \"1 + 2 * 3\") is add",
+    "expected": "true"
+  },
+  {
+    "name": "evaluator-implicit-declaration-observation",
+    "command": "implicitVariableProbe = 1;",
+    "expected": "1",
+    "freshSession": true,
+    "category": "reference-observation"
+  },
+  {
+    "name": "evaluator-empty-while",
+    "command": "while(false) {;}",
+    "expected": "[]"
+  },
+  {
+    "name": "evaluator-block-value",
+    "command": "{ int inside=2; inside+3; }",
+    "expected": "5"
+  }
+]

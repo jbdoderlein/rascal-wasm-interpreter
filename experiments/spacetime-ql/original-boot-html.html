@@ -1,0 +1,69 @@
+<html ><head ><title >SpaceTime</title><link href="/spacetime/spacetime.css" rel="stylesheet"></link><script src="/spacetime/layout.js" type="text/javascript"></script><script src="/salix/salix.js" type="text/javascript"></script><script >document.addEventListener("DOMContentLoaded", function() {
+  window.$salix = new Salix("QL");
+  $salix.start();
+});</script></head><body ><div class="st-app"><div class="st-header"><h1 >SpaceTime</h1><span class="st-sub">interactive state-space explorer</span><div class="st-image"><input type="text"></input><button >Save image</button><select ><option selected="true">— saved images —</option><option >heavy.img (231 kB)</option><option >simplexe.img (22 kB)</option><option >test.img (8 kB)</option></select><button disabled="true">Load image</button></div></div><div class="st-top"><div class="st-panel"><div class="st-panel-head"><button data-st-toggle="" class="st-toggle" title="Collapse / expand">▾</button><h2 >Application</h2><span class="st-badge">#0, live</span><button >Edit model</button><span class="st-status">running</span><button >Pause</button></div><div class="st-panel-body"><table style="border: solid 1px; border-collapse: collapse"><thead ><tr ><th >Question</th><th >Value</th></tr></thead><tbody ><tr ><td >"Did you dfkkjbuy a house in 2010?"</td><td ><input type="checkbox"></input></td></tr><tr ><td >"Did dnter a loan?"</td><td ><input type="checkbox"></input></td></tr><tr ><td >"Did you sell a house in 2010?"</td><td ><input type="checkbox"></input></td></tr></tbody></table></div></div><div data-st-gutter="col" class="st-gutter"></div><div class="st-panel"><div class="st-panel-head"><button data-st-toggle="" class="st-toggle" title="Collapse / expand">▾</button><h2 >Source code</h2></div><div class="st-panel-body st-flush"><textarea spellcheck="false" class="st-code"></textarea></div></div></div><div data-st-gutter="row" class="st-gutter"></div><div class="st-panel st-trace"><div class="st-panel-head"><button data-st-toggle="" class="st-toggle" title="Collapse / expand">▾</button><h2 >Trace</h2><span class="st-badge">leaf state</span></div><div class="st-panel-body st-flush"><div onclick="var cy_trace = cytoscape({container: document.getElementById('cyto_trace')});
+$salix.registerAlien('trace', edits => $cytopatch_trace(cy_trace, edits));" class="salix-alien" id="trace"><script src="https://cdn.jsdelivr.net/npm/cytoscape@3.23.0/dist/cytoscape.umd.js"></script><script >window.$cystate_trace = {graph: [], nodes: [], cystyle: [], nodeclasses: [], positions: [], labels: [], boxes: [], parents: [], highlight: "", handler: '{"name":"targetValue","handle":{"id":16,"maps":[]}}'};
+function $cytorender_trace(cy, S, relayout) {
+  var ncls = {}, seen = {}, g = {elements: []};
+  var col = {}, lane = {}, lbl = {}, par = {};
+  for (const r of S.nodeclasses) { (ncls[r[0]] = ncls[r[0]] || []).push(r[1]); }
+  for (const r of S.positions) { col[r[0]] = r[1]; lane[r[0]] = r[2]; }
+  for (const r of (S.labels || [])) { lbl[r[0]] = r[1]; }
+  for (const r of (S.parents || [])) { par[r[0]] = r[1]; }
+  // boxes (compound nodes) go first, so that their content can refer to them
+  for (const b of (S.boxes || [])) {
+    seen[b[0]] = true;
+    let data = {id: b[0], label: b[1]};
+    if (b[2]) { data.parent = b[2]; }
+    g.elements.push({data: data, classes: 'box'});
+  }
+  function node(id) {
+    if (seen[id]) return;
+    seen[id] = true;
+    let data = {id: id, label: (id in lbl) ? lbl[id] : id};
+    if (id in col) { data.col = col[id]; data.lane = lane[id]; }
+    if (id in par) { data.parent = par[id]; }
+    g.elements.push({data: data, classes: (ncls[id] || []).join(' ')});
+  }
+  for (const n of S.nodes) { node(n); }
+  for (const t of S.graph) {
+    let a = t[0], label = t[1], b = t[2];
+    node(a); node(b);
+    g.elements.push({data: {id: 'e' + a + '_' + b, source: a, target: b, label: label}});
+  }
+  g.style = S.cystyle.map(s => ({selector: s.selector, style: s.style}));
+  cy.json(g);
+  cy.nodes().removeClass('current');
+  if (S.highlight) { cy.getElementById(S.highlight).addClass('current'); }
+  // The column and lane of each node are graph information from Rascal; the preset
+  // layout turns them into geometry. It runs on every render so positions always
+  // match the data, but only refits the viewport when the graph itself changed.
+  // Not animated: a click should show its result at once.
+  cy.maxZoom(2);
+  cy.layout({name: 'preset',
+             positions: n => ({x: (n.data('col') || 0) * 80, y: (n.data('lane') || 0) * 60}),
+             fit: relayout, padding: 24, animate: false}).run();
+}
+function $cytopatch_trace(cy, patch) {
+  var S = window.$cystate_trace;
+  if (!S.bound) {
+    // bind once: cy.on is a delegated core listener, it survives cy.json()
+    // re-binding per patch would send one selectState per past render.
+    // The handler is read at click time: it arrives as an extra, because salix
+    // never patches inside an alien, so this script keeps its first rendering.
+    S.bound = true;
+    cy.on('click', 'node', function(evt){
+       // a box is not a state: clicking it selects nothing
+       if (evt.target.hasClass('box')) { return; }
+       $salix.send(JSON.parse(S.handler), {target: {value: evt.target.id()}});
+    });
+  }
+  var relayout = false;
+  for (const e of (patch.edits || [])) {
+    if (e.type === 'setExtra') {
+      S[e.name] = e.extra;
+      if (['graph', 'nodes', 'positions', 'boxes', 'parents'].includes(e.name)) { relayout = true; }
+    }
+  }
+  $cytorender_trace(cy, S, relayout);
+}</script><div style="min-height: 100%; width: 100%; height: 100%" id="cyto_trace"></div></div></div></div></div></body></html>

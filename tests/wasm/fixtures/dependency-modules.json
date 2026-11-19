@@ -1,0 +1,106 @@
+[
+  {
+    "source": "workspace:///deps/CycleA.rsc",
+    "code": "module deps::CycleA\nimport deps::CycleB;\nimport deps::State;\nint a() = 1;\nint fromB() = b();\npublic int initialA = b();\nint markedA = mark(\"cycle-a\");\nlist[str] cycleTrace() = history();\n"
+  },
+  {
+    "source": "workspace:///deps/CycleB.rsc",
+    "code": "module deps::CycleB\nimport deps::CycleA;\nimport deps::State;\nint b() = 2;\nint fromA() = a();\nint markedB = mark(\"cycle-b\");\n"
+  },
+  {
+    "source": "workspace:///deps/CycleEarlyA.rsc",
+    "code": "module deps::CycleEarlyA\nimport deps::CycleEarlyB;\nint earlyA() = 1;\nint throughB() = earlyB();\n"
+  },
+  {
+    "source": "workspace:///deps/CycleEarlyB.rsc",
+    "code": "module deps::CycleEarlyB\nimport deps::CycleEarlyA;\nint earlyB() = 2;\npublic int earlyValue = earlyA();\n"
+  },
+  {
+    "source": "workspace:///deps/Diamond.rsc",
+    "code": "module deps::Diamond\nimport deps::Left;\nimport deps::Right;\nimport deps::State;\nint initializedDiamond = mark(\"diamond\");\nbool diamond() = left() == 7 && right() == 7;\nlist[str] trace() = history();\n"
+  },
+  {
+    "source": "workspace:///deps/ExtendA.rsc",
+    "code": "module deps::ExtendA\nimport deps::Shared;\ndata Message = first(int n);\nMessage makeFirst() = first(1);\nbool acceptsFirst(Message m) = m is first;\n"
+  },
+  {
+    "source": "workspace:///deps/ExtendB.rsc",
+    "code": "module deps::ExtendB\nimport deps::Shared;\ndata Message = second(str text);\nMessage makeSecond() = second(\"x\");\nbool acceptsSecond(Message m) = m is second;\n"
+  },
+  {
+    "source": "workspace:///deps/Leaf.rsc",
+    "code": "module deps::Leaf\nimport deps::State;\nint initialized = mark(\"leaf\");\npublic int exposed() = 7;\nprivate int hidden() = 9;\npublic int internalHidden() = hidden();\n"
+  },
+  {
+    "source": "workspace:///deps/Left.rsc",
+    "code": "module deps::Left\nimport deps::Leaf;\nimport deps::State;\nint initializedLeft = mark(\"left\");\nint left() = exposed();\n"
+  },
+  {
+    "source": "workspace:///deps/Mismatch.rsc",
+    "code": "module deps::DifferentName\nint mismatchValue() = 1;\n"
+  },
+  {
+    "source": "workspace:///deps/OverloadA.rsc",
+    "code": "module deps::OverloadA\nstr choose(int n) = \"int\";\nstr same(int n) = \"a\";\n"
+  },
+  {
+    "source": "workspace:///deps/OverloadB.rsc",
+    "code": "module deps::OverloadB\nstr choose(str s) = \"str\";\nstr same(int n) = \"b\";\n"
+  },
+  {
+    "source": "workspace:///deps/OverloadReverse.rsc",
+    "code": "module deps::OverloadReverse\nimport deps::OverloadB;\nimport deps::OverloadA;\nstr reversedCall() = same(1);\n"
+  },
+  {
+    "source": "workspace:///deps/OverloadUse.rsc",
+    "code": "module deps::OverloadUse\nimport deps::OverloadA;\nimport deps::OverloadB;\nbool calls() = choose(1) == \"int\" && choose(\"x\") == \"str\";\nstr sameCall() = same(1);\n"
+  },
+  {
+    "source": "workspace:///deps/Right.rsc",
+    "code": "module deps::Right\nimport deps::Leaf;\nimport deps::State;\nint initializedRight = mark(\"right\");\nint right() = exposed();\n"
+  },
+  {
+    "source": "workspace:///deps/Shared.rsc",
+    "code": "module deps::Shared\nimport Type;\ndata Message;\nMessage echo(Message m) = m;\ntype[Message] sharedType() = #Message;\n"
+  },
+  {
+    "source": "workspace:///deps/State.rsc",
+    "code": "module deps::State\nlist[str] events = [];\nint mark(str name) { events += [name]; return 1; }\nlist[str] history() = events;\n"
+  },
+  {
+    "source": "workspace:///deps/TypeBridge.rsc",
+    "code": "module deps::TypeBridge\nimport deps::TypeLeaf;\nbool bridgeUsesTypes() { LeafAlias n = 1; LeafADT v = makeLeaf(); return n == 1 && v is leafValue; }\n"
+  },
+  {
+    "source": "workspace:///deps/TypeIsolated.rsc",
+    "code": "module deps::TypeIsolated\nbool isolatedAlias() { UnrelatedAlias s = \"x\"; return s == \"x\"; }\nbool isolatedQualifiedAlias() { deps::TypeUnrelated::UnrelatedAlias s = \"x\"; return s == \"x\"; }\nbool isolatedADT() = #UnrelatedADT == #UnrelatedADT;\nbool isolatedQualifiedADT() = #deps::TypeUnrelated::UnrelatedADT == #deps::TypeUnrelated::UnrelatedADT;\n"
+  },
+  {
+    "source": "workspace:///deps/TypeLeaf.rsc",
+    "code": "module deps::TypeLeaf\nalias LeafAlias = int;\nalias LeafList[&T] = list[&T];\ndata LeafADT = leafValue(int n);\nLeafADT makeLeaf() = leafValue(1);\npublic int leafPublic = 3;\n"
+  },
+  {
+    "source": "workspace:///deps/TypeUnrelated.rsc",
+    "code": "module deps::TypeUnrelated\nalias UnrelatedAlias = str;\ndata UnrelatedADT = unrelatedValue();\n"
+  },
+  {
+    "source": "workspace:///deps/Types.rsc",
+    "code": "module deps::Types\nimport Type;\nalias Count = int;\nalias Sequence[&T] = list[&T];\ndata Box[&T] = box(&T item);\ndata Recursive = end() | next(Recursive tail);\n"
+  },
+  {
+    "source": "workspace:///deps/UnrelatedA.rsc",
+    "code": "module deps::UnrelatedA\nimport Type;\ndata Coin = coin(int n);\nCoin coinA() = coin(1);\nbool acceptA(Coin c) = c == coin(1);\ntype[Coin] coinTypeA() = #Coin;\n"
+  },
+  {
+    "source": "workspace:///deps/UnrelatedB.rsc",
+    "code": "module deps::UnrelatedB\nimport Type;\ndata Coin = coin(int n);\nCoin coinB() = coin(1);\nbool acceptB(Coin c) = c == coin(1);\ntype[Coin] coinTypeB() = #Coin;\n"
+  },
+  {
+    "source": "workspace:///deps/UnrelatedC.rsc",
+    "code": "module deps::UnrelatedC\nimport Type;\ndata Coin = other(str text);\nCoin coinC() = other(\"x\");\ntype[Coin] coinTypeC() = #Coin;\n"
+  },
+  {
+    "source": "workspace:///deps/UseShared.rsc",
+    "code": "module deps::UseShared\nimport deps::Shared;\nimport deps::ExtendA;\nimport deps::ExtendB;\nimport Type;\nbool sharedIdentity() = echo(makeFirst()) == first(1) && echo(makeSecond()) == second(\"x\");\nbool sharedPatterns() = Message m := makeFirst() && acceptsFirst(m) && !acceptsSecond(m);\ntype[Message] combinedType() = #Message;\nbool sameReified() = sharedType() == #Message;"
+  }
+]

@@ -1,0 +1,418 @@
+{
+  "sourceSha256": "9f6aa500b0bba6486d884a04a3e9126de28d273455fb1529e27740a78a709afc",
+  "moduleImport": {
+    "status": "passed"
+  },
+  "tests": [
+    {
+      "name": "integerLiterals",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "realLiterals",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "rationalLiterals",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "arithmetic",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "comparisons",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "booleanOperators",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "shortCircuit",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "datesAndTimes",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "locations",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "stringEscapes",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "stringMargin",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "interpolation",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "templateIf",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "templateIfElse",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "templateFor",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "templateWhile",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "templateDoWhile",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "listOperations",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "rangesAndSlices",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "setOperations",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "mapOperations",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "tupleOperations",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "relationOperations",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "listRelationOperations",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "nodesAndConstructors",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "definedness",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "comprehensions",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "quantifiers",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "reducers",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "nestedGenerators",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "scalarPatterns",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "repeatedPatternVariables",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "listPatterns",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "suffixPattern",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "setPatterns",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "typedMapPattern",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "constructorPatterns",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "becomesPatterns",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "antiPatterns",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "descendantPatterns",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "regularExpressionPatterns",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "regularExpressionEnumeration",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "listPatternBacktracking",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "functionDispatch",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "functionArguments",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "higherOrderFunctions",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "genericFunctions",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "closuresAndScope",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "globalAssignment",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "blockExpressions",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "arithmeticAssignment",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "collectionAssignment",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "sliceAssignment",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "destructuringAssignment",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "assertionsAndConditions",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "loopsAndLabels",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "failAndBacktracking",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "accumulatingStatements",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "solveFixedPoint",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "switchCases",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "exceptionsAndFinally",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "runtimeErrors",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "visitDefault",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "visitTopDown",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "visitBottomUp",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "visitTopDownBreak",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "visitBottomUpBreak",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "visitInnermost",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "visitOutermost",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "visitActions",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "reifiedTypes",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "inlineParsing",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "concreteSyntax",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "concreteRewrite",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "regularSyntaxSymbols",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "lexicalSyntaxSymbols",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "heterogeneousValues",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "escapedIdentifiers",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "grammarLookaround",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "grammarRestrictions",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "grammarAssociativity",
+      "value": "true",
+      "status": "passed"
+    },
+    {
+      "name": "grammarStartAndBracket",
+      "value": "true",
+      "status": "passed"
+    }
+  ]
+}

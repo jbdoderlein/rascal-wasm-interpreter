@@ -1,0 +1,149 @@
+[
+  {
+    "name": "setup-type",
+    "command": "import Type;",
+    "expected": "void",
+    "actual": "void",
+    "category": "setup",
+    "passed": true
+  },
+  {
+    "name": "setup-local-adt",
+    "command": "data TSBox[&T] = tsBox(&T item);",
+    "expected": "void",
+    "actual": "void",
+    "category": "setup",
+    "passed": true
+  },
+  {
+    "name": "bool-dynamic-symbol",
+    "command": "<typeOf(false) == #bool.symbol, subtype(typeOf(false), #bool.symbol), subtype(#bool, #bool)>;",
+    "expected": "<true,true,true>",
+    "actual": "<true,true,true>",
+    "category": "comparison",
+    "passed": true
+  },
+  {
+    "name": "int-num-symbol-and-type",
+    "command": "<subtype(#int.symbol, #num.symbol), subtype(#int, #num)>;",
+    "expected": "<true,true>",
+    "actual": "<true,true>",
+    "category": "comparison",
+    "passed": true
+  },
+  {
+    "name": "real-not-int",
+    "command": "<subtype(#real.symbol, #int.symbol), subtype(#real, #int)>;",
+    "expected": "<false,false>",
+    "actual": "<false,false>",
+    "category": "comparison",
+    "passed": true
+  },
+  {
+    "name": "list-bottom",
+    "command": "subtype(#list[void], #list[int]);",
+    "expected": "true",
+    "actual": "true",
+    "category": "comparison",
+    "passed": true
+  },
+  {
+    "name": "set-covariance",
+    "command": "<subtype(#set[int], #set[num]), subtype(#set[num], #set[int])>;",
+    "expected": "<true,false>",
+    "actual": "<true,false>",
+    "category": "comparison",
+    "passed": true
+  },
+  {
+    "name": "map-covariance",
+    "command": "<subtype(#map[int,int], #map[num,int]), subtype(#map[int,int], #map[int,num]), subtype(#map[num,num], #map[int,int])>;",
+    "expected": "<true,true,false>",
+    "actual": "<true,true,false>",
+    "category": "comparison",
+    "passed": true
+  },
+  {
+    "name": "tuple-labels",
+    "command": "<subtype(#tuple[int left,str right], #tuple[int x,str y]), subtype(#tuple[int,str], #tuple[int x,str y])>;",
+    "expected": "<true,true>",
+    "actual": "<true,true>",
+    "category": "comparison",
+    "passed": true
+  },
+  {
+    "name": "adt-covariance",
+    "command": "<subtype(#TSBox[int], #TSBox[value]), subtype(#TSBox[value], #TSBox[int])>;",
+    "expected": "<true,false>",
+    "actual": "<true,false>",
+    "category": "comparison",
+    "passed": true
+  },
+  {
+    "name": "function-parameter-overlap",
+    "command": "<subtype(#int(int), #int(num)), subtype(#int(num), #int(int)), subtype(#int(tuple[int,value]), #int(tuple[value,int])), subtype(#int(int), #int(str))>;",
+    "expected": "<true,true,true,false>",
+    "actual": "<true,true,true,false>",
+    "category": "comparison",
+    "passed": true
+  },
+  {
+    "name": "function-result-and-arity",
+    "command": "<subtype(#int(int), #num(int)), subtype(#num(int), #int(int)), subtype(#int(int), #int(int,int))>;",
+    "expected": "<true,false,false>",
+    "actual": "<true,false,false>",
+    "category": "comparison",
+    "passed": true
+  },
+  {
+    "name": "bound-parameter-symbol",
+    "command": "<subtype(parameter(\"T\", #num.symbol), #num.symbol), subtype(parameter(\"T\", #num.symbol), #int.symbol), subtype(#int.symbol, parameter(\"T\", #num.symbol))>;",
+    "expected": "<true,true,true>",
+    "actual": "<true,true,true>",
+    "category": "comparison",
+    "passed": true
+  },
+  {
+    "name": "invalid-integer-arguments",
+    "command": "subtype(1, 2);",
+    "expected": "Throw",
+    "actual": "|test:///repl/invalid-integer-arguments|:1,0: CallFailed([1,2])",
+    "error": "Throw",
+    "category": "comparison",
+    "passed": true
+  },
+  {
+    "name": "mixed-symbol-type",
+    "command": "subtype(#bool.symbol, #bool);",
+    "expected": "Throw",
+    "actual": "|test:///repl/mixed-symbol-type|:1,0: CallFailed([\n    bool(),\n    type(\n      bool(),\n      ())\n  ])",
+    "error": "Throw",
+    "category": "comparison",
+    "passed": true
+  },
+  {
+    "name": "mixed-type-symbol",
+    "command": "subtype(#bool, #bool.symbol);",
+    "expected": "Throw",
+    "actual": "|test:///repl/mixed-type-symbol|:1,0: CallFailed([\n    type(\n      bool(),\n      ()),\n    bool()\n  ])",
+    "error": "Throw",
+    "category": "comparison",
+    "passed": true
+  },
+  {
+    "name": "reference-only-datetime",
+    "command": "<subtype(#datetime.symbol, #value.symbol), subtype(#datetime, #int)>;",
+    "expected": "<true,false>",
+    "actual": "<true,false>",
+    "category": "reference-only",
+    "passed": true
+  },
+  {
+    "name": "reference-only-constructor-symbol",
+    "command": "subtype(\\cons(#TSBox[int].symbol, \"tsBox\", [#int.symbol]), #TSBox[int].symbol);",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-only",
+    "passed": true
+  }
+]

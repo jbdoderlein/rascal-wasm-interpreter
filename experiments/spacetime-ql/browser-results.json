@@ -1,0 +1,17 @@
+{
+  "status": "mounted",
+  "graph": {
+    "nodes": [
+      "0"
+    ],
+    "classes": [
+      "head",
+      "safe",
+      "current"
+    ],
+    "client": true
+  },
+  "browser": "157.0.8103.78",
+  "scope": "Original Salix client, CSS, layout, and Cytoscape against JVM boot/init replies. The node click receives an explicit test-only no-change reply. No Wasm QL execution.",
+  "passed": true
+}

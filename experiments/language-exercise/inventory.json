@@ -1,0 +1,1915 @@
+{
+  "source": "modules/lang/rascal/tests/functionality/LanguageExercise.rsc",
+  "sha256": "9f6aa500b0bba6486d884a04a3e9126de28d273455fb1529e27740a78a709afc",
+  "module": "lang::rascal::tests::functionality::LanguageExercise",
+  "declarations": [
+    {
+      "id": "decl-000",
+      "name": "ExerciseLayout",
+      "kind": "grammar",
+      "offset": 217,
+      "length": 36,
+      "line": 5,
+      "source": "layout ExerciseLayout \u003d [\\ \\t\\n\\r]*;",
+      "command": "layout ExerciseLayout \u003d [\\ \\t\\n\\r]*;",
+      "test": false
+    },
+    {
+      "id": "decl-001",
+      "name": "ExerciseKeyword",
+      "kind": "grammar",
+      "offset": 254,
+      "length": 40,
+      "line": 6,
+      "source": "keyword ExerciseKeyword \u003d \"if\" | \"else\";",
+      "command": "keyword ExerciseKeyword \u003d \"if\" | \"else\";",
+      "test": false
+    },
+    {
+      "id": "decl-002",
+      "name": "ExerciseName",
+      "kind": "grammar",
+      "offset": 295,
+      "length": 58,
+      "line": 7,
+      "source": "lexical ExerciseName \u003d [a-z]+ !\u003e\u003e [a-z] \\ ExerciseKeyword;",
+      "command": "lexical ExerciseName \u003d [a-z]+ !\u003e\u003e [a-z] \\ ExerciseKeyword;",
+      "test": false
+    },
+    {
+      "id": "decl-003",
+      "name": "ExerciseInteger",
+      "kind": "grammar",
+      "offset": 354,
+      "length": 43,
+      "line": 8,
+      "source": "lexical ExerciseInteger \u003d [0-9]+ !\u003e\u003e [0-9];",
+      "command": "lexical ExerciseInteger \u003d [0-9]+ !\u003e\u003e [0-9];",
+      "test": false
+    },
+    {
+      "id": "decl-004",
+      "name": "ExerciseExpression",
+      "kind": "grammar",
+      "offset": 398,
+      "length": 287,
+      "line": 9,
+      "source": "start syntax ExerciseExpression\n  \u003d number: ExerciseInteger number\n  | name: ExerciseName name\n  | bracket bracketed: \"(\" ExerciseExpression inner \")\"\n  \u003e left multiply: ExerciseExpression lhs \"*\" ExerciseExpression rhs\n  \u003e left add: ExerciseExpression lhs \"+\" ExerciseExpression rhs\n  ;",
+      "command": "start syntax ExerciseExpression\n  \u003d number: ExerciseInteger number\n  | name: ExerciseName name\n  | bracket bracketed: \"(\" ExerciseExpression inner \")\"\n  \u003e left multiply: ExerciseExpression lhs \"*\" ExerciseExpression rhs\n  \u003e left add: ExerciseExpression lhs \"+\" ExerciseExpression rhs\n  ;",
+      "test": false
+    },
+    {
+      "id": "decl-005",
+      "name": "ExerciseSequence",
+      "kind": "grammar",
+      "offset": 686,
+      "length": 65,
+      "line": 16,
+      "source": "syntax ExerciseSequence[\u0026Element] \u003d sequence: \u0026Element* elements;",
+      "command": "syntax ExerciseSequence[\u0026Element] \u003d sequence: \u0026Element* elements;",
+      "test": false
+    },
+    {
+      "id": "decl-006",
+      "name": "ExerciseIntegerSequence",
+      "kind": "grammar",
+      "offset": 752,
+      "length": 67,
+      "line": 17,
+      "source": "syntax ExerciseIntegerSequence \u003d ExerciseSequence[ExerciseInteger];",
+      "command": "syntax ExerciseIntegerSequence \u003d ExerciseSequence[ExerciseInteger];",
+      "test": false
+    },
+    {
+      "id": "decl-007",
+      "name": "ExerciseRegulars",
+      "kind": "grammar",
+      "offset": 820,
+      "length": 97,
+      "line": 18,
+      "source": "syntax ExerciseRegulars \u003d regulars: \"items\" {ExerciseInteger \",\"}* values \";\" ExerciseName? tail;",
+      "command": "syntax ExerciseRegulars \u003d regulars: \"items\" {ExerciseInteger \",\"}* values \";\" ExerciseName? tail;",
+      "test": false
+    },
+    {
+      "id": "decl-008",
+      "name": "ExercisePlus",
+      "kind": "grammar",
+      "offset": 918,
+      "length": 52,
+      "line": 19,
+      "source": "syntax ExercisePlus \u003d plus: ExerciseInteger+ values;",
+      "command": "syntax ExercisePlus \u003d plus: ExerciseInteger+ values;",
+      "test": false
+    },
+    {
+      "id": "decl-009",
+      "name": "ExerciseSeparatedPlus",
+      "kind": "grammar",
+      "offset": 971,
+      "length": 67,
+      "line": 20,
+      "source": "syntax ExerciseSeparatedPlus \u003d plus: {ExerciseInteger \",\"}+ values;",
+      "command": "syntax ExerciseSeparatedPlus \u003d plus: {ExerciseInteger \",\"}+ values;",
+      "test": false
+    },
+    {
+      "id": "decl-010",
+      "name": "ExerciseAlternative",
+      "kind": "grammar",
+      "offset": 1039,
+      "length": 54,
+      "line": 21,
+      "source": "syntax ExerciseAlternative \u003d (\"a\" | \"b\") (\"c\" \"d\") ();",
+      "command": "syntax ExerciseAlternative \u003d (\"a\" | \"b\") (\"c\" \"d\") ();",
+      "test": false
+    },
+    {
+      "id": "decl-011",
+      "name": "ExerciseInsensitive",
+      "kind": "grammar",
+      "offset": 1094,
+      "length": 38,
+      "line": 22,
+      "source": "lexical ExerciseInsensitive \u003d \u0027hello\u0027;",
+      "command": "lexical ExerciseInsensitive \u003d \u0027hello\u0027;",
+      "test": false
+    },
+    {
+      "id": "decl-012",
+      "name": "ExerciseClass",
+      "kind": "grammar",
+      "offset": 1133,
+      "length": 40,
+      "line": 23,
+      "source": "lexical ExerciseClass \u003d [a-z] - [aeiou];",
+      "command": "lexical ExerciseClass \u003d [a-z] - [aeiou];",
+      "test": false
+    },
+    {
+      "id": "decl-013",
+      "name": "ExerciseFollow",
+      "kind": "grammar",
+      "offset": 1174,
+      "length": 36,
+      "line": 24,
+      "source": "lexical ExerciseFollow \u003d \"a\" \u003e\u003e \"b\";",
+      "command": "lexical ExerciseFollow \u003d \"a\" \u003e\u003e \"b\";",
+      "test": false
+    },
+    {
+      "id": "decl-014",
+      "name": "ExerciseNotFollow",
+      "kind": "grammar",
+      "offset": 1211,
+      "length": 40,
+      "line": 25,
+      "source": "lexical ExerciseNotFollow \u003d \"a\" !\u003e\u003e \"b\";",
+      "command": "lexical ExerciseNotFollow \u003d \"a\" !\u003e\u003e \"b\";",
+      "test": false
+    },
+    {
+      "id": "decl-015",
+      "name": "ExercisePrecede",
+      "kind": "grammar",
+      "offset": 1252,
+      "length": 37,
+      "line": 26,
+      "source": "lexical ExercisePrecede \u003d \"a\" \u003c\u003c \"b\";",
+      "command": "lexical ExercisePrecede \u003d \"a\" \u003c\u003c \"b\";",
+      "test": false
+    },
+    {
+      "id": "decl-016",
+      "name": "ExerciseNotPrecede",
+      "kind": "grammar",
+      "offset": 1290,
+      "length": 41,
+      "line": 27,
+      "source": "lexical ExerciseNotPrecede \u003d \"a\" !\u003c\u003c \"b\";",
+      "command": "lexical ExerciseNotPrecede \u003d \"a\" !\u003c\u003c \"b\";",
+      "test": false
+    },
+    {
+      "id": "decl-017",
+      "name": "ExerciseDifference",
+      "kind": "grammar",
+      "offset": 1332,
+      "length": 43,
+      "line": 28,
+      "source": "lexical ExerciseDifference \u003d [a-z]+ \\ \"if\";",
+      "command": "lexical ExerciseDifference \u003d [a-z]+ \\ \"if\";",
+      "test": false
+    },
+    {
+      "id": "decl-018",
+      "name": "ExerciseRestricted",
+      "kind": "grammar",
+      "offset": 1376,
+      "length": 51,
+      "line": 29,
+      "source": "syntax ExerciseRestricted \u003d ExerciseExpression!add;",
+      "command": "syntax ExerciseRestricted \u003d ExerciseExpression!add;",
+      "test": false
+    },
+    {
+      "id": "decl-019",
+      "name": "ExerciseLine",
+      "kind": "grammar",
+      "offset": 1428,
+      "length": 29,
+      "line": 30,
+      "source": "lexical ExerciseLine \u003d ^ \"x\";",
+      "command": "lexical ExerciseLine \u003d ^ \"x\";",
+      "test": false
+    },
+    {
+      "id": "decl-020",
+      "name": "ExerciseLineEnd",
+      "kind": "grammar",
+      "offset": 1458,
+      "length": 32,
+      "line": 31,
+      "source": "lexical ExerciseLineEnd \u003d \"x\" $;",
+      "command": "lexical ExerciseLineEnd \u003d \"x\" $;",
+      "test": false
+    },
+    {
+      "id": "decl-021",
+      "name": "ExerciseColumn",
+      "kind": "grammar",
+      "offset": 1491,
+      "length": 33,
+      "line": 32,
+      "source": "lexical ExerciseColumn \u003d \"x\" @ 0;",
+      "command": "lexical ExerciseColumn \u003d \"x\" @ 0;",
+      "test": false
+    },
+    {
+      "id": "decl-022",
+      "name": "ExerciseFollowPair",
+      "kind": "grammar",
+      "offset": 1525,
+      "length": 47,
+      "line": 33,
+      "source": "syntax ExerciseFollowPair \u003d ExerciseFollow \"b\";",
+      "command": "syntax ExerciseFollowPair \u003d ExerciseFollow \"b\";",
+      "test": false
+    },
+    {
+      "id": "decl-023",
+      "name": "ExerciseNotFollowPair",
+      "kind": "grammar",
+      "offset": 1573,
+      "length": 61,
+      "line": 34,
+      "source": "syntax ExerciseNotFollowPair \u003d ExerciseNotFollow (\"b\" | \"c\");",
+      "command": "syntax ExerciseNotFollowPair \u003d ExerciseNotFollow (\"b\" | \"c\");",
+      "test": false
+    },
+    {
+      "id": "decl-024",
+      "name": "ExercisePrecedePair",
+      "kind": "grammar",
+      "offset": 1635,
+      "length": 49,
+      "line": 35,
+      "source": "syntax ExercisePrecedePair \u003d \"a\" ExercisePrecede;",
+      "command": "syntax ExercisePrecedePair \u003d \"a\" ExercisePrecede;",
+      "test": false
+    },
+    {
+      "id": "decl-025",
+      "name": "ExerciseNotPrecedePair",
+      "kind": "grammar",
+      "offset": 1685,
+      "length": 63,
+      "line": 36,
+      "source": "syntax ExerciseNotPrecedePair \u003d (\"a\" | \"c\") ExerciseNotPrecede;",
+      "command": "syntax ExerciseNotPrecedePair \u003d (\"a\" | \"c\") ExerciseNotPrecede;",
+      "test": false
+    },
+    {
+      "id": "decl-026",
+      "name": "ExerciseAssociative",
+      "kind": "grammar",
+      "offset": 1749,
+      "length": 318,
+      "line": 37,
+      "source": "syntax ExerciseAssociative \u003d atom: \"x\"\n  \u003e right power: ExerciseAssociative base \"^\" ExerciseAssociative exponent\n  \u003e non-assoc compare: ExerciseAssociative \"\u003d\" ExerciseAssociative\n  \u003e assoc (left plus: ExerciseAssociative \"+\" ExerciseAssociative\n         | left minus: ExerciseAssociative \"-\" ExerciseAssociative)\n  ;",
+      "command": "syntax ExerciseAssociative \u003d atom: \"x\"\n  \u003e right power: ExerciseAssociative base \"^\" ExerciseAssociative exponent\n  \u003e non-assoc compare: ExerciseAssociative \"\u003d\" ExerciseAssociative\n  \u003e assoc (left plus: ExerciseAssociative \"+\" ExerciseAssociative\n         | left minus: ExerciseAssociative \"-\" ExerciseAssociative)\n  ;",
+      "test": false
+    },
+    {
+      "id": "decl-027",
+      "name": "Numbers",
+      "kind": "alias",
+      "offset": 6542,
+      "length": 26,
+      "line": 116,
+      "source": "alias Numbers \u003d list[int];",
+      "command": "alias Numbers \u003d list[int];",
+      "test": false
+    },
+    {
+      "id": "decl-028",
+      "name": "PairOf",
+      "kind": "alias",
+      "offset": 6569,
+      "length": 46,
+      "line": 117,
+      "source": "alias PairOf[\u0026T] \u003d tuple[\u0026T first, \u0026T second];",
+      "command": "alias PairOf[\u0026T] \u003d tuple[\u0026T first, \u0026T second];",
+      "test": false
+    },
+    {
+      "id": "decl-029",
+      "name": "Box",
+      "kind": "data",
+      "offset": 6616,
+      "length": 28,
+      "line": 118,
+      "source": "data Box[\u0026T] \u003d box(\u0026T item);",
+      "command": "data Box[\u0026T] \u003d box(\u0026T item);",
+      "test": false
+    },
+    {
+      "id": "decl-030",
+      "name": "Term",
+      "kind": "data",
+      "offset": 6645,
+      "length": 102,
+      "line": 119,
+      "source": "data Term(str origin \u003d \"local\")\n  \u003d leaf(int number)\n  | branch(Term left, Term right)\n  | empty()\n  ;",
+      "command": "data Term(str origin \u003d \"local\")\n  \u003d leaf(int number)\n  | branch(Term left, Term right)\n  | empty()\n  ;",
+      "test": false
+    },
+    {
+      "id": "decl-031",
+      "name": "Marker",
+      "kind": "data",
+      "offset": 6748,
+      "length": 12,
+      "line": 124,
+      "source": "data Marker;",
+      "command": "data Marker;",
+      "test": false
+    },
+    {
+      "id": "decl-032",
+      "name": "Marker",
+      "kind": "data",
+      "offset": 6761,
+      "length": 23,
+      "line": 125,
+      "source": "data Marker \u003d marker();",
+      "command": "data Marker \u003d marker();",
+      "test": false
+    },
+    {
+      "id": "decl-033",
+      "name": "Problem",
+      "kind": "data",
+      "offset": 6785,
+      "length": 35,
+      "line": 126,
+      "source": "data Problem \u003d problem(str reason);",
+      "command": "data Problem \u003d problem(str reason);",
+      "test": false
+    },
+    {
+      "id": "decl-034",
+      "name": "increment",
+      "kind": "function",
+      "offset": 6821,
+      "length": 66,
+      "line": 127,
+      "source": "@exercise{A tagged function.}\npublic int increment(int n) \u003d n + 1;",
+      "command": "@exercise{A tagged function.}\npublic int increment(int n) \u003d n + 1;",
+      "test": false
+    },
+    {
+      "id": "decl-035",
+      "name": "doubleNumber",
+      "kind": "function",
+      "offset": 6888,
+      "length": 40,
+      "line": 129,
+      "source": "private int doubleNumber(int n) \u003d n * 2;",
+      "command": "private int doubleNumber(int n) \u003d n * 2;",
+      "test": false
+    },
+    {
+      "id": "decl-036",
+      "name": "globalCounter",
+      "kind": "variable",
+      "offset": 6929,
+      "length": 22,
+      "line": 130,
+      "source": "int globalCounter \u003d 0;",
+      "command": "int globalCounter \u003d 0;",
+      "test": false
+    },
+    {
+      "id": "decl-037",
+      "name": "uninitializedGlobal",
+      "kind": "variable",
+      "offset": 6952,
+      "length": 24,
+      "line": 131,
+      "source": "int uninitializedGlobal;",
+      "command": "int uninitializedGlobal;",
+      "test": false
+    },
+    {
+      "id": "decl-038",
+      "name": "identity",
+      "kind": "function",
+      "offset": 6978,
+      "length": 22,
+      "line": 133,
+      "source": "\u0026T identity(\u0026T x) \u003d x;",
+      "command": "\u0026T identity(\u0026T x) \u003d x;",
+      "test": false
+    },
+    {
+      "id": "decl-039",
+      "name": "boundedIdentity",
+      "kind": "function",
+      "offset": 7001,
+      "length": 43,
+      "line": 134,
+      "source": "\u0026T \u003c: num boundedIdentity(\u0026T \u003c: num x) \u003d x;",
+      "command": "\u0026T \u003c: num boundedIdentity(\u0026T \u003c: num x) \u003d x;",
+      "test": false
+    },
+    {
+      "id": "decl-040",
+      "name": "factorial",
+      "kind": "function",
+      "offset": 7045,
+      "length": 21,
+      "line": 135,
+      "source": "int factorial(0) \u003d 1;",
+      "command": "int factorial(0) \u003d 1;",
+      "test": false
+    },
+    {
+      "id": "decl-041",
+      "name": "factorial",
+      "kind": "function",
+      "offset": 7067,
+      "length": 52,
+      "line": 136,
+      "source": "default int factorial(int n) \u003d n * factorial(n - 1);",
+      "command": "default int factorial(int n) \u003d n * factorial(n - 1);",
+      "test": false
+    },
+    {
+      "id": "decl-042",
+      "name": "classify",
+      "kind": "function",
+      "offset": 7120,
+      "length": 32,
+      "line": 137,
+      "source": "str classify(int _) \u003d \"integer\";",
+      "command": "str classify(int _) \u003d \"integer\";",
+      "test": false
+    },
+    {
+      "id": "decl-043",
+      "name": "classify",
+      "kind": "function",
+      "offset": 7153,
+      "length": 31,
+      "line": 138,
+      "source": "str classify(str _) \u003d \"string\";",
+      "command": "str classify(str _) \u003d \"string\";",
+      "test": false
+    },
+    {
+      "id": "decl-044",
+      "name": "positive",
+      "kind": "function",
+      "offset": 7185,
+      "length": 44,
+      "line": 139,
+      "source": "str positive(int n) \u003d \"positive\" when n \u003e 0;",
+      "command": "str positive(int n) \u003d \"positive\" when n \u003e 0;",
+      "test": false
+    },
+    {
+      "id": "decl-045",
+      "name": "positive",
+      "kind": "function",
+      "offset": 7230,
+      "length": 38,
+      "line": 140,
+      "source": "default str positive(int _) \u003d \"other\";",
+      "command": "default str positive(int _) \u003d \"other\";",
+      "test": false
+    },
+    {
+      "id": "decl-046",
+      "name": "rejectOne",
+      "kind": "function",
+      "offset": 7269,
+      "length": 36,
+      "line": 141,
+      "source": "str rejectOne(1) { fail rejectOne; }",
+      "command": "str rejectOne(1) { fail rejectOne; }",
+      "test": false
+    },
+    {
+      "id": "decl-047",
+      "name": "rejectOne",
+      "kind": "function",
+      "offset": 7306,
+      "length": 41,
+      "line": 142,
+      "source": "default str rejectOne(int _) \u003d \"default\";",
+      "command": "default str rejectOne(int _) \u003d \"default\";",
+      "test": false
+    },
+    {
+      "id": "decl-048",
+      "name": "sumArguments",
+      "kind": "function",
+      "offset": 7348,
+      "length": 76,
+      "line": 143,
+      "source": "int sumArguments(int xs..., int initial \u003d 0) \u003d (initial | it + x | x \u003c- xs);",
+      "command": "int sumArguments(int xs..., int initial \u003d 0) \u003d (initial | it + x | x \u003c- xs);",
+      "test": false
+    },
+    {
+      "id": "decl-049",
+      "name": "apply",
+      "kind": "function",
+      "offset": 7425,
+      "length": 37,
+      "line": 144,
+      "source": "int apply(int (int) f, int x) \u003d f(x);",
+      "command": "int apply(int (int) f, int x) \u003d f(x);",
+      "test": false
+    },
+    {
+      "id": "decl-050",
+      "name": "adder",
+      "kind": "function",
+      "offset": 7463,
+      "length": 55,
+      "line": 145,
+      "source": "int (int) adder(int n) \u003d int (int x) { return n + x; };",
+      "command": "int (int) adder(int n) \u003d int (int x) { return n + x; };",
+      "test": false
+    },
+    {
+      "id": "decl-051",
+      "name": "setCounter",
+      "kind": "function",
+      "offset": 7519,
+      "length": 53,
+      "line": 146,
+      "source": "void setCounter(int n) { globalCounter \u003d n; return; }",
+      "command": "void setCounter(int n) { globalCounter \u003d n; return; }",
+      "test": false
+    },
+    {
+      "id": "decl-052",
+      "name": "divideChecked",
+      "kind": "function",
+      "offset": 7573,
+      "length": 103,
+      "line": 147,
+      "source": "int divideChecked(int n, int d) throws Problem {\n  if (d \u003d\u003d 0) throw problem(\"zero\");\n  return n / d;\n}",
+      "command": "int divideChecked(int n, int d) throws Problem {\n  if (d \u003d\u003d 0) throw problem(\"zero\");\n  return n / d;\n}",
+      "test": false
+    },
+    {
+      "id": "decl-053",
+      "name": "integerLiterals",
+      "kind": "function",
+      "offset": 7713,
+      "length": 65,
+      "line": 153,
+      "source": "test bool integerLiterals() \u003d 42 \u003d\u003d 0x2A \u0026\u0026 42 \u003d\u003d 052 \u0026\u0026 -42 \u003c 0;",
+      "command": "bool integerLiterals() \u003d 42 \u003d\u003d 0x2A \u0026\u0026 42 \u003d\u003d 052 \u0026\u0026 -42 \u003c 0;",
+      "test": true
+    },
+    {
+      "id": "decl-054",
+      "name": "realLiterals",
+      "kind": "function",
+      "offset": 7779,
+      "length": 86,
+      "line": 154,
+      "source": "test bool realLiterals() \u003d 1d \u003d\u003d 1.0 \u0026\u0026 1D \u003d\u003d 1. \u0026\u0026 .5 \u003d\u003d 5e-1\n  \u0026\u0026 1.25e+2D \u003d\u003d 125.0;",
+      "command": "bool realLiterals() \u003d 1d \u003d\u003d 1.0 \u0026\u0026 1D \u003d\u003d 1. \u0026\u0026 .5 \u003d\u003d 5e-1\n  \u0026\u0026 1.25e+2D \u003d\u003d 125.0;",
+      "test": true
+    },
+    {
+      "id": "decl-055",
+      "name": "rationalLiterals",
+      "kind": "function",
+      "offset": 7866,
+      "length": 55,
+      "line": 156,
+      "source": "test bool rationalLiterals() \u003d 2r4 \u003d\u003d 1r2 \u0026\u0026 3r \u003d\u003d 3r1;",
+      "command": "bool rationalLiterals() \u003d 2r4 \u003d\u003d 1r2 \u0026\u0026 3r \u003d\u003d 3r1;",
+      "test": true
+    },
+    {
+      "id": "decl-056",
+      "name": "arithmetic",
+      "kind": "function",
+      "offset": 7922,
+      "length": 128,
+      "line": 157,
+      "source": "test bool arithmetic() \u003d 2 + 3 * 4 \u003d\u003d 14 \u0026\u0026 7 / 2 \u003d\u003d 3\n  \u0026\u0026 7 % 3 \u003d\u003d 1 \u0026\u0026 -7 mod 3 \u003d\u003d 2 \u0026\u0026 1r2 + 1r3 \u003d\u003d 5r6\n  \u0026\u0026 1 + 0.5 \u003d\u003d 1.5;",
+      "command": "bool arithmetic() \u003d 2 + 3 * 4 \u003d\u003d 14 \u0026\u0026 7 / 2 \u003d\u003d 3\n  \u0026\u0026 7 % 3 \u003d\u003d 1 \u0026\u0026 -7 mod 3 \u003d\u003d 2 \u0026\u0026 1r2 + 1r3 \u003d\u003d 5r6\n  \u0026\u0026 1 + 0.5 \u003d\u003d 1.5;",
+      "test": true
+    },
+    {
+      "id": "decl-057",
+      "name": "comparisons",
+      "kind": "function",
+      "offset": 8051,
+      "length": 85,
+      "line": 160,
+      "source": "test bool comparisons() \u003d 1 \u003c 2 \u0026\u0026 2 \u003e 1 \u0026\u0026 2 \u003c\u003d 2 \u0026\u0026 3 \u003e\u003d 2\n  \u0026\u0026 1 !\u003d 2 \u0026\u0026 1 \u003d\u003d 1.0;",
+      "command": "bool comparisons() \u003d 1 \u003c 2 \u0026\u0026 2 \u003e 1 \u0026\u0026 2 \u003c\u003d 2 \u0026\u0026 3 \u003e\u003d 2\n  \u0026\u0026 1 !\u003d 2 \u0026\u0026 1 \u003d\u003d 1.0;",
+      "test": true
+    },
+    {
+      "id": "decl-058",
+      "name": "booleanOperators",
+      "kind": "function",
+      "offset": 8137,
+      "length": 128,
+      "line": 162,
+      "source": "test bool booleanOperators() \u003d !false \u0026\u0026 (false || true)\n  \u0026\u0026 (false \u003d\u003d\u003e false) \u0026\u0026 (true \u003c\u003d\u003d\u003e true)\n  \u0026\u0026 (true ? 10 : 20) \u003d\u003d 10;",
+      "command": "bool booleanOperators() \u003d !false \u0026\u0026 (false || true)\n  \u0026\u0026 (false \u003d\u003d\u003e false) \u0026\u0026 (true \u003c\u003d\u003d\u003e true)\n  \u0026\u0026 (true ? 10 : 20) \u003d\u003d 10;",
+      "test": true
+    },
+    {
+      "id": "decl-059",
+      "name": "shortCircuit",
+      "kind": "function",
+      "offset": 8266,
+      "length": 78,
+      "line": 165,
+      "source": "test bool shortCircuit() \u003d !(false \u0026\u0026 [1][9] \u003d\u003d 0)\n  \u0026\u0026 (true || [1][9] \u003d\u003d 0);",
+      "command": "bool shortCircuit() \u003d !(false \u0026\u0026 [1][9] \u003d\u003d 0)\n  \u0026\u0026 (true || [1][9] \u003d\u003d 0);",
+      "test": true
+    },
+    {
+      "id": "decl-060",
+      "name": "datesAndTimes",
+      "kind": "function",
+      "offset": 8345,
+      "length": 284,
+      "line": 167,
+      "source": "test bool datesAndTimes() {\n  datetime date \u003d $2024-02-29$;\n  datetime stamp \u003d $2024-02-29T12:34:56.789+00:00$;\n  return date.year \u003d\u003d 2024 \u0026\u0026 date.month \u003d\u003d 2 \u0026\u0026 date.day \u003d\u003d 29\n    \u0026\u0026 stamp.hour \u003d\u003d 12 \u0026\u0026 stamp.minute \u003d\u003d 34 \u0026\u0026 stamp.second \u003d\u003d 56\n    \u0026\u0026 stamp.timezoneOffsetHours \u003d\u003d 0;\n}",
+      "command": "bool datesAndTimes() {\n  datetime date \u003d $2024-02-29$;\n  datetime stamp \u003d $2024-02-29T12:34:56.789+00:00$;\n  return date.year \u003d\u003d 2024 \u0026\u0026 date.month \u003d\u003d 2 \u0026\u0026 date.day \u003d\u003d 29\n    \u0026\u0026 stamp.hour \u003d\u003d 12 \u0026\u0026 stamp.minute \u003d\u003d 34 \u0026\u0026 stamp.second \u003d\u003d 56\n    \u0026\u0026 stamp.timezoneOffsetHours \u003d\u003d 0;\n}",
+      "test": true
+    },
+    {
+      "id": "decl-061",
+      "name": "locations",
+      "kind": "function",
+      "offset": 8630,
+      "length": 371,
+      "line": 174,
+      "source": "test bool locations() {\n  str scheme \u003d \"memory\", part \u003d \"example\";\n  loc base \u003d |\u003cscheme\u003e:///\u003cpart\u003e/file.rsc|;\n  loc region \u003d base(3, 4, \u003c1, 3\u003e, \u003c1, 7\u003e);\n  return base.scheme \u003d\u003d \"memory\" \u0026\u0026 base.path \u003d\u003d \"/example/file.rsc\"\n    \u0026\u0026 region.offset \u003d\u003d 3 \u0026\u0026 region.length \u003d\u003d 4\n    \u0026\u0026 region.begin \u003d\u003d \u003c1, 3\u003e \u0026\u0026 region.end \u003d\u003d \u003c1, 7\u003e\n    \u0026\u0026 base[path\u003d\"/other\"].path \u003d\u003d \"/other\";\n}",
+      "command": "bool locations() {\n  str scheme \u003d \"memory\", part \u003d \"example\";\n  loc base \u003d |\u003cscheme\u003e:///\u003cpart\u003e/file.rsc|;\n  loc region \u003d base(3, 4, \u003c1, 3\u003e, \u003c1, 7\u003e);\n  return base.scheme \u003d\u003d \"memory\" \u0026\u0026 base.path \u003d\u003d \"/example/file.rsc\"\n    \u0026\u0026 region.offset \u003d\u003d 3 \u0026\u0026 region.length \u003d\u003d 4\n    \u0026\u0026 region.begin \u003d\u003d \u003c1, 3\u003e \u0026\u0026 region.end \u003d\u003d \u003c1, 7\u003e\n    \u0026\u0026 base[path\u003d\"/other\"].path \u003d\u003d \"/other\";\n}",
+      "test": true
+    },
+    {
+      "id": "decl-062",
+      "name": "stringEscapes",
+      "kind": "function",
+      "offset": 9059,
+      "length": 92,
+      "line": 185,
+      "source": "test bool stringEscapes() \u003d \"\\u0041\\U000042\\a43\" \u003d\u003d \"ABC\"\n  \u0026\u0026 \"\\\"\\\u0027\\\\\\\u003c\\\u003e\\b\\f\\n\\r\\t\" !\u003d \"\";",
+      "command": "bool stringEscapes() \u003d \"\\u0041\\U000042\\a43\" \u003d\u003d \"ABC\"\n  \u0026\u0026 \"\\\"\\\u0027\\\\\\\u003c\\\u003e\\b\\f\\n\\r\\t\" !\u003d \"\";",
+      "test": true
+    },
+    {
+      "id": "decl-063",
+      "name": "stringMargin",
+      "kind": "function",
+      "offset": 9152,
+      "length": 64,
+      "line": 187,
+      "source": "test bool stringMargin() \u003d \"first\n  \u0027second\" \u003d\u003d \"first\\nsecond\";",
+      "command": "bool stringMargin() \u003d \"first\n  \u0027second\" \u003d\u003d \"first\\nsecond\";",
+      "test": true
+    },
+    {
+      "id": "decl-064",
+      "name": "interpolation",
+      "kind": "function",
+      "offset": 9217,
+      "length": 57,
+      "line": 189,
+      "source": "test bool interpolation() \u003d \"value\u003d\u003c1 + 2\u003e\" \u003d\u003d \"value\u003d3\";",
+      "command": "bool interpolation() \u003d \"value\u003d\u003c1 + 2\u003e\" \u003d\u003d \"value\u003d3\";",
+      "test": true
+    },
+    {
+      "id": "decl-065",
+      "name": "templateIf",
+      "kind": "function",
+      "offset": 9275,
+      "length": 56,
+      "line": 190,
+      "source": "test bool templateIf() \u003d \"\u003cif (true) {\u003eyes\u003c}\u003e\" \u003d\u003d \"yes\";",
+      "command": "bool templateIf() \u003d \"\u003cif (true) {\u003eyes\u003c}\u003e\" \u003d\u003d \"yes\";",
+      "test": true
+    },
+    {
+      "id": "decl-066",
+      "name": "templateIfElse",
+      "kind": "function",
+      "offset": 9332,
+      "length": 72,
+      "line": 191,
+      "source": "test bool templateIfElse() \u003d \"\u003cif (false) {\u003eyes\u003c} else {\u003eno\u003c}\u003e\" \u003d\u003d \"no\";",
+      "command": "bool templateIfElse() \u003d \"\u003cif (false) {\u003eyes\u003c} else {\u003eno\u003c}\u003e\" \u003d\u003d \"no\";",
+      "test": true
+    },
+    {
+      "id": "decl-067",
+      "name": "templateFor",
+      "kind": "function",
+      "offset": 9405,
+      "length": 67,
+      "line": 192,
+      "source": "test bool templateFor() \u003d \"\u003cfor (x \u003c- [1, 2]) {\u003ev\u003cx\u003e\u003c}\u003e\" \u003d\u003d \"v1v2\";",
+      "command": "bool templateFor() \u003d \"\u003cfor (x \u003c- [1, 2]) {\u003ev\u003cx\u003e\u003c}\u003e\" \u003d\u003d \"v1v2\";",
+      "test": true
+    },
+    {
+      "id": "decl-068",
+      "name": "templateWhile",
+      "kind": "function",
+      "offset": 9473,
+      "length": 93,
+      "line": 193,
+      "source": "test bool templateWhile() {\n  int n \u003d 2;\n  return \"\u003cwhile (n \u003e 0) {\u003ex\u003c n -\u003d 1; }\u003e\" \u003d\u003d \"xx\";\n}",
+      "command": "bool templateWhile() {\n  int n \u003d 2;\n  return \"\u003cwhile (n \u003e 0) {\u003ex\u003c n -\u003d 1; }\u003e\" \u003d\u003d \"xx\";\n}",
+      "test": true
+    },
+    {
+      "id": "decl-069",
+      "name": "templateDoWhile",
+      "kind": "function",
+      "offset": 9567,
+      "length": 102,
+      "line": 197,
+      "source": "test bool templateDoWhile() {\n  int n \u003d 2;\n  return \"\u003cdo { n -\u003d 1;\u003ex\u003cn\u003e\u003c} while (n \u003e 0)\u003e\" \u003d\u003d \"x1x0\";\n}",
+      "command": "bool templateDoWhile() {\n  int n \u003d 2;\n  return \"\u003cdo { n -\u003d 1;\u003ex\u003cn\u003e\u003c} while (n \u003e 0)\u003e\" \u003d\u003d \"x1x0\";\n}",
+      "test": true
+    },
+    {
+      "id": "decl-070",
+      "name": "listOperations",
+      "kind": "function",
+      "offset": 9733,
+      "length": 153,
+      "line": 203,
+      "source": "test bool listOperations() \u003d [1, 2] + [3] \u003d\u003d [1, 2, 3]\n  \u0026\u0026 [1, 2, 1] - [1] \u003d\u003d [2, 1]\n  \u0026\u0026 ([1, 2] \u0026 [2, 3]) \u003d\u003d [2]\n  \u0026\u0026 [0, *[1, 2], 3] \u003d\u003d [0, 1, 2, 3];",
+      "command": "bool listOperations() \u003d [1, 2] + [3] \u003d\u003d [1, 2, 3]\n  \u0026\u0026 [1, 2, 1] - [1] \u003d\u003d [2, 1]\n  \u0026\u0026 ([1, 2] \u0026 [2, 3]) \u003d\u003d [2]\n  \u0026\u0026 [0, *[1, 2], 3] \u003d\u003d [0, 1, 2, 3];",
+      "test": true
+    },
+    {
+      "id": "decl-071",
+      "name": "rangesAndSlices",
+      "kind": "function",
+      "offset": 9887,
+      "length": 294,
+      "line": 207,
+      "source": "test bool rangesAndSlices() {\n  Numbers xs \u003d [0..6];\n  return xs \u003d\u003d [0, 1, 2, 3, 4, 5] \u0026\u0026 [0, 2..7] \u003d\u003d [0, 2, 4, 6]\n    \u0026\u0026 [3..0] \u003d\u003d [3, 2, 1] \u0026\u0026 xs[-1] \u003d\u003d 5\n    \u0026\u0026 xs[1..4] \u003d\u003d [1, 2, 3] \u0026\u0026 xs[..2] \u003d\u003d [0, 1]\n    \u0026\u0026 xs[4..] \u003d\u003d [4, 5] \u0026\u0026 xs[0, 2..6] \u003d\u003d [0, 2, 4]\n    \u0026\u0026 \"abcdef\"[1..4] \u003d\u003d \"bcd\";\n}",
+      "command": "bool rangesAndSlices() {\n  Numbers xs \u003d [0..6];\n  return xs \u003d\u003d [0, 1, 2, 3, 4, 5] \u0026\u0026 [0, 2..7] \u003d\u003d [0, 2, 4, 6]\n    \u0026\u0026 [3..0] \u003d\u003d [3, 2, 1] \u0026\u0026 xs[-1] \u003d\u003d 5\n    \u0026\u0026 xs[1..4] \u003d\u003d [1, 2, 3] \u0026\u0026 xs[..2] \u003d\u003d [0, 1]\n    \u0026\u0026 xs[4..] \u003d\u003d [4, 5] \u0026\u0026 xs[0, 2..6] \u003d\u003d [0, 2, 4]\n    \u0026\u0026 \"abcdef\"[1..4] \u003d\u003d \"bcd\";\n}",
+      "test": true
+    },
+    {
+      "id": "decl-072",
+      "name": "setOperations",
+      "kind": "function",
+      "offset": 10182,
+      "length": 217,
+      "line": 215,
+      "source": "test bool setOperations() \u003d {1, 1, 2} \u003d\u003d {1, 2}\n  \u0026\u0026 {1, 2} + {2, 3} \u003d\u003d {1, 2, 3}\n  \u0026\u0026 {1, 2} - {2} \u003d\u003d {1} \u0026\u0026 ({1, 2} \u0026 {2, 3}) \u003d\u003d {2}\n  \u0026\u0026 {0, *{1, 2}} \u003d\u003d {0, 1, 2} \u0026\u0026 1 in {1, 2} \u0026\u0026 3 notin {1, 2}\n  \u0026\u0026 {1} \u003c {1, 2};",
+      "command": "bool setOperations() \u003d {1, 1, 2} \u003d\u003d {1, 2}\n  \u0026\u0026 {1, 2} + {2, 3} \u003d\u003d {1, 2, 3}\n  \u0026\u0026 {1, 2} - {2} \u003d\u003d {1} \u0026\u0026 ({1, 2} \u0026 {2, 3}) \u003d\u003d {2}\n  \u0026\u0026 {0, *{1, 2}} \u003d\u003d {0, 1, 2} \u0026\u0026 1 in {1, 2} \u0026\u0026 3 notin {1, 2}\n  \u0026\u0026 {1} \u003c {1, 2};",
+      "test": true
+    },
+    {
+      "id": "decl-073",
+      "name": "mapOperations",
+      "kind": "function",
+      "offset": 10400,
+      "length": 245,
+      "line": 220,
+      "source": "test bool mapOperations() {\n  map[str key, int amount] m \u003d (\"a\": 1, \"b\": 2);\n  return m[\"a\"] \u003d\u003d 1 \u0026\u0026 \"a\" in m \u0026\u0026 \"c\" notin m\n    \u0026\u0026 m + (\"b\": 3) \u003d\u003d (\"a\": 1, \"b\": 3)\n    \u0026\u0026 m - (\"a\": 1) \u003d\u003d (\"b\": 2)\n    \u0026\u0026 (m \u0026 (\"a\": 1)) \u003d\u003d (\"a\": 1) \u0026\u0026 () \u003d\u003d ();\n}",
+      "command": "bool mapOperations() {\n  map[str key, int amount] m \u003d (\"a\": 1, \"b\": 2);\n  return m[\"a\"] \u003d\u003d 1 \u0026\u0026 \"a\" in m \u0026\u0026 \"c\" notin m\n    \u0026\u0026 m + (\"b\": 3) \u003d\u003d (\"a\": 1, \"b\": 3)\n    \u0026\u0026 m - (\"a\": 1) \u003d\u003d (\"b\": 2)\n    \u0026\u0026 (m \u0026 (\"a\": 1)) \u003d\u003d (\"a\": 1) \u0026\u0026 () \u003d\u003d ();\n}",
+      "test": true
+    },
+    {
+      "id": "decl-074",
+      "name": "tupleOperations",
+      "kind": "function",
+      "offset": 10646,
+      "length": 187,
+      "line": 227,
+      "source": "test bool tupleOperations() {\n  PairOf[int] p \u003d \u003c1, 2\u003e;\n  return p.first \u003d\u003d 1 \u0026\u0026 p[1] \u003d\u003d 2 \u0026\u0026 p has second\n    \u0026\u0026 p[first\u003d3] \u003d\u003d \u003c3, 2\u003e \u0026\u0026 p\u003csecond, first\u003e \u003d\u003d \u003c2, 1\u003e\n    \u0026\u0026 p\u003c0, 1\u003e \u003d\u003d p;\n}",
+      "command": "bool tupleOperations() {\n  PairOf[int] p \u003d \u003c1, 2\u003e;\n  return p.first \u003d\u003d 1 \u0026\u0026 p[1] \u003d\u003d 2 \u0026\u0026 p has second\n    \u0026\u0026 p[first\u003d3] \u003d\u003d \u003c3, 2\u003e \u0026\u0026 p\u003csecond, first\u003e \u003d\u003d \u003c2, 1\u003e\n    \u0026\u0026 p\u003c0, 1\u003e \u003d\u003d p;\n}",
+      "test": true
+    },
+    {
+      "id": "decl-075",
+      "name": "relationOperations",
+      "kind": "function",
+      "offset": 10834,
+      "length": 346,
+      "line": 233,
+      "source": "test bool relationOperations() {\n  rel[int source, int target] r \u003d {\u003c1, 2\u003e, \u003c2, 3\u003e};\n  return r[1] \u003d\u003d {2} \u0026\u0026 r\u003csource\u003e \u003d\u003d {1, 2}\n    \u0026\u0026 (r o r) \u003d\u003d {\u003c1, 3\u003e} \u0026\u0026 r+ \u003d\u003d {\u003c1, 2\u003e, \u003c2, 3\u003e, \u003c1, 3\u003e}\n    \u0026\u0026 r* \u003d\u003d {\u003c1, 1\u003e, \u003c2, 2\u003e, \u003c3, 3\u003e, \u003c1, 2\u003e, \u003c2, 3\u003e, \u003c1, 3\u003e}\n    \u0026\u0026 ({1, 2} * {3}) \u003d\u003d {\u003c1, 3\u003e, \u003c2, 3\u003e}\n    \u0026\u0026 ({\u003c1, 2\u003e} join {\u003c3, 4\u003e}) \u003d\u003d {\u003c1, 2, 3, 4\u003e};\n}",
+      "command": "bool relationOperations() {\n  rel[int source, int target] r \u003d {\u003c1, 2\u003e, \u003c2, 3\u003e};\n  return r[1] \u003d\u003d {2} \u0026\u0026 r\u003csource\u003e \u003d\u003d {1, 2}\n    \u0026\u0026 (r o r) \u003d\u003d {\u003c1, 3\u003e} \u0026\u0026 r+ \u003d\u003d {\u003c1, 2\u003e, \u003c2, 3\u003e, \u003c1, 3\u003e}\n    \u0026\u0026 r* \u003d\u003d {\u003c1, 1\u003e, \u003c2, 2\u003e, \u003c3, 3\u003e, \u003c1, 2\u003e, \u003c2, 3\u003e, \u003c1, 3\u003e}\n    \u0026\u0026 ({1, 2} * {3}) \u003d\u003d {\u003c1, 3\u003e, \u003c2, 3\u003e}\n    \u0026\u0026 ({\u003c1, 2\u003e} join {\u003c3, 4\u003e}) \u003d\u003d {\u003c1, 2, 3, 4\u003e};\n}",
+      "test": true
+    },
+    {
+      "id": "decl-076",
+      "name": "listRelationOperations",
+      "kind": "function",
+      "offset": 11181,
+      "length": 210,
+      "line": 241,
+      "source": "test bool listRelationOperations() {\n  lrel[int source, str target] r \u003d [\u003c1, \"a\"\u003e, \u003c1, \"b\"\u003e, \u003c2, \"c\"\u003e];\n  return r[{1}] \u003d\u003d [\"a\", \"b\"] \u0026\u0026 r\u003ctarget\u003e \u003d\u003d [\"a\", \"b\", \"c\"]\n    \u0026\u0026 ([1, 2] * [3]) \u003d\u003d [\u003c1, 3\u003e, \u003c2, 3\u003e];\n}",
+      "command": "bool listRelationOperations() {\n  lrel[int source, str target] r \u003d [\u003c1, \"a\"\u003e, \u003c1, \"b\"\u003e, \u003c2, \"c\"\u003e];\n  return r[{1}] \u003d\u003d [\"a\", \"b\"] \u0026\u0026 r\u003ctarget\u003e \u003d\u003d [\"a\", \"b\", \"c\"]\n    \u0026\u0026 ([1, 2] * [3]) \u003d\u003d [\u003c1, 3\u003e, \u003c2, 3\u003e];\n}",
+      "test": true
+    },
+    {
+      "id": "decl-077",
+      "name": "nodesAndConstructors",
+      "kind": "function",
+      "offset": 11392,
+      "length": 410,
+      "line": 246,
+      "source": "test bool nodesAndConstructors() {\n  Term t \u003d branch(leaf(1), empty(), origin\u003d\"input\");\n  node n \u003d \"sample\"(1, \"x\");\n  n \u003d n[active\u003dtrue];\n  return t is branch \u0026\u0026 t has left \u0026\u0026 t.left.number \u003d\u003d 1\n    \u0026\u0026 t.origin \u003d\u003d \"input\" \u0026\u0026 leaf(0).origin \u003d\u003d \"local\"\n    \u0026\u0026 t[origin\u003d\"changed\"].origin \u003d\u003d \"changed\"\n    \u0026\u0026 n[0] \u003d\u003d 1 \u0026\u0026 n.active \u003d\u003d true \u0026\u0026 n has active\n    \u0026\u0026 box(\"text\").item \u003d\u003d \"text\" \u0026\u0026 marker() is marker;\n}",
+      "command": "bool nodesAndConstructors() {\n  Term t \u003d branch(leaf(1), empty(), origin\u003d\"input\");\n  node n \u003d \"sample\"(1, \"x\");\n  n \u003d n[active\u003dtrue];\n  return t is branch \u0026\u0026 t has left \u0026\u0026 t.left.number \u003d\u003d 1\n    \u0026\u0026 t.origin \u003d\u003d \"input\" \u0026\u0026 leaf(0).origin \u003d\u003d \"local\"\n    \u0026\u0026 t[origin\u003d\"changed\"].origin \u003d\u003d \"changed\"\n    \u0026\u0026 n[0] \u003d\u003d 1 \u0026\u0026 n.active \u003d\u003d true \u0026\u0026 n has active\n    \u0026\u0026 box(\"text\").item \u003d\u003d \"text\" \u0026\u0026 marker() is marker;\n}",
+      "test": true
+    },
+    {
+      "id": "decl-078",
+      "name": "definedness",
+      "kind": "function",
+      "offset": 11803,
+      "length": 151,
+      "line": 256,
+      "source": "test bool definedness() {\n  map[str, int] m \u003d (\"yes\": 1);\n  return m[\"yes\"]? \u0026\u0026 !m[\"no\"]? \u0026\u0026 (m[\"no\"] ? 7) \u003d\u003d 7\n    \u0026\u0026 ![0][8]? \u0026\u0026 ([0][8] ? 9) \u003d\u003d 9;\n}",
+      "command": "bool definedness() {\n  map[str, int] m \u003d (\"yes\": 1);\n  return m[\"yes\"]? \u0026\u0026 !m[\"no\"]? \u0026\u0026 (m[\"no\"] ? 7) \u003d\u003d 7\n    \u0026\u0026 ![0][8]? \u0026\u0026 ([0][8] ? 9) \u003d\u003d 9;\n}",
+      "test": true
+    },
+    {
+      "id": "decl-079",
+      "name": "comprehensions",
+      "kind": "function",
+      "offset": 12031,
+      "length": 202,
+      "line": 263,
+      "source": "test bool comprehensions() \u003d [x * x | x \u003c- [1..5], x % 2 \u003d\u003d 0] \u003d\u003d [4, 16]\n  \u0026\u0026 {x % 2 | x \u003c- [0..4]} \u003d\u003d {0, 1}\n  \u0026\u0026 (x: x * x | x \u003c- [1..3]) \u003d\u003d (1: 1, 2: 4)\n  \u0026\u0026 [x, -x | x \u003c- [1, 2]] \u003d\u003d [1, -1, 2, -2];",
+      "command": "bool comprehensions() \u003d [x * x | x \u003c- [1..5], x % 2 \u003d\u003d 0] \u003d\u003d [4, 16]\n  \u0026\u0026 {x % 2 | x \u003c- [0..4]} \u003d\u003d {0, 1}\n  \u0026\u0026 (x: x * x | x \u003c- [1..3]) \u003d\u003d (1: 1, 2: 4)\n  \u0026\u0026 [x, -x | x \u003c- [1, 2]] \u003d\u003d [1, -1, 2, -2];",
+      "test": true
+    },
+    {
+      "id": "decl-080",
+      "name": "quantifiers",
+      "kind": "function",
+      "offset": 12301,
+      "length": 134,
+      "line": 268,
+      "source": "test bool quantifiers() \u003d any(x \u003c- [1, 2, 3], x \u003e 2)\n  \u0026\u0026 all(x \u003c- [1, 2, 3], x \u003e 0) \u0026\u0026 !all(x \u003c- [], false)\n  \u0026\u0026 !any(x \u003c- [], true);",
+      "command": "bool quantifiers() \u003d any(x \u003c- [1, 2, 3], x \u003e 2)\n  \u0026\u0026 all(x \u003c- [1, 2, 3], x \u003e 0) \u0026\u0026 !all(x \u003c- [], false)\n  \u0026\u0026 !any(x \u003c- [], true);",
+      "test": true
+    },
+    {
+      "id": "decl-081",
+      "name": "reducers",
+      "kind": "function",
+      "offset": 12436,
+      "length": 94,
+      "line": 271,
+      "source": "test bool reducers() \u003d (0 | it + x | x \u003c- [1..5]) \u003d\u003d 10\n  \u0026\u0026 (1 | it * x | x \u003c- [1..5]) \u003d\u003d 24;",
+      "command": "bool reducers() \u003d (0 | it + x | x \u003c- [1..5]) \u003d\u003d 10\n  \u0026\u0026 (1 | it * x | x \u003c- [1..5]) \u003d\u003d 24;",
+      "test": true
+    },
+    {
+      "id": "decl-082",
+      "name": "nestedGenerators",
+      "kind": "function",
+      "offset": 12531,
+      "length": 101,
+      "line": 273,
+      "source": "test bool nestedGenerators() \u003d [\u003cx, y\u003e | x \u003c- [1, 2], y \u003c- [3, 4], x + y \u003d\u003d 5]\n  \u003d\u003d [\u003c1, 4\u003e, \u003c2, 3\u003e];",
+      "command": "bool nestedGenerators() \u003d [\u003cx, y\u003e | x \u003c- [1, 2], y \u003c- [3, 4], x + y \u003d\u003d 5]\n  \u003d\u003d [\u003c1, 4\u003e, \u003c2, 3\u003e];",
+      "test": true
+    },
+    {
+      "id": "decl-083",
+      "name": "scalarPatterns",
+      "kind": "function",
+      "offset": 12700,
+      "length": 116,
+      "line": 277,
+      "source": "test bool scalarPatterns() \u003d \u003cint n, str s, _\u003e :\u003d \u003c3, \"x\", true\u003e\n  \u0026\u0026 n \u003d\u003d 3 \u0026\u0026 s \u003d\u003d \"x\" \u0026\u0026 [-1] :\u003d [-1] \u0026\u0026 2 !:\u003d 3;",
+      "command": "bool scalarPatterns() \u003d \u003cint n, str s, _\u003e :\u003d \u003c3, \"x\", true\u003e\n  \u0026\u0026 n \u003d\u003d 3 \u0026\u0026 s \u003d\u003d \"x\" \u0026\u0026 [-1] :\u003d [-1] \u0026\u0026 2 !:\u003d 3;",
+      "test": true
+    },
+    {
+      "id": "decl-084",
+      "name": "repeatedPatternVariables",
+      "kind": "function",
+      "offset": 12817,
+      "length": 79,
+      "line": 279,
+      "source": "test bool repeatedPatternVariables() \u003d \u003cx, x\u003e :\u003d \u003c3, 3\u003e \u0026\u0026 !(\u003cy, y\u003e :\u003d \u003c3, 4\u003e);",
+      "command": "bool repeatedPatternVariables() \u003d \u003cx, x\u003e :\u003d \u003c3, 3\u003e \u0026\u0026 !(\u003cy, y\u003e :\u003d \u003c3, 4\u003e);",
+      "test": true
+    },
+    {
+      "id": "decl-085",
+      "name": "listPatterns",
+      "kind": "function",
+      "offset": 12897,
+      "length": 85,
+      "line": 280,
+      "source": "test bool listPatterns() \u003d [1, *int middle, 4] :\u003d [1, 2, 3, 4]\n  \u0026\u0026 middle \u003d\u003d [2, 3];",
+      "command": "bool listPatterns() \u003d [1, *int middle, 4] :\u003d [1, 2, 3, 4]\n  \u0026\u0026 middle \u003d\u003d [2, 3];",
+      "test": true
+    },
+    {
+      "id": "decl-086",
+      "name": "suffixPattern",
+      "kind": "function",
+      "offset": 12983,
+      "length": 70,
+      "line": 282,
+      "source": "test bool suffixPattern() \u003d [1, rest*] :\u003d [1, 2, 3] \u0026\u0026 rest \u003d\u003d [2, 3];",
+      "command": "bool suffixPattern() \u003d [1, rest*] :\u003d [1, 2, 3] \u0026\u0026 rest \u003d\u003d [2, 3];",
+      "test": true
+    },
+    {
+      "id": "decl-087",
+      "name": "setPatterns",
+      "kind": "function",
+      "offset": 13054,
+      "length": 114,
+      "line": 283,
+      "source": "test bool setPatterns() \u003d {1, int other, *int rest} :\u003d {1, 2, 3}\n  \u0026\u0026 other in {2, 3} \u0026\u0026 rest \u003d\u003d {2, 3} - {other};",
+      "command": "bool setPatterns() \u003d {1, int other, *int rest} :\u003d {1, 2, 3}\n  \u0026\u0026 other in {2, 3} \u0026\u0026 rest \u003d\u003d {2, 3} - {other};",
+      "test": true
+    },
+    {
+      "id": "decl-088",
+      "name": "typedMapPattern",
+      "kind": "function",
+      "offset": 13169,
+      "length": 73,
+      "line": 285,
+      "source": "test bool typedMapPattern() \u003d map[str, int] m :\u003d (\"x\": 3) \u0026\u0026 m[\"x\"] \u003d\u003d 3;",
+      "command": "bool typedMapPattern() \u003d map[str, int] m :\u003d (\"x\": 3) \u0026\u0026 m[\"x\"] \u003d\u003d 3;",
+      "test": true
+    },
+    {
+      "id": "decl-089",
+      "name": "constructorPatterns",
+      "kind": "function",
+      "offset": 13243,
+      "length": 174,
+      "line": 286,
+      "source": "test bool constructorPatterns() \u003d branch(leaf(int n), Term r, origin\u003dstr source)\n  :\u003d branch(leaf(3), empty(), origin\u003d\"test\")\n  \u0026\u0026 n \u003d\u003d 3 \u0026\u0026 r \u003d\u003d empty() \u0026\u0026 source \u003d\u003d \"test\";",
+      "command": "bool constructorPatterns() \u003d branch(leaf(int n), Term r, origin\u003dstr source)\n  :\u003d branch(leaf(3), empty(), origin\u003d\"test\")\n  \u0026\u0026 n \u003d\u003d 3 \u0026\u0026 r \u003d\u003d empty() \u0026\u0026 source \u003d\u003d \"test\";",
+      "test": true
+    },
+    {
+      "id": "decl-090",
+      "name": "becomesPatterns",
+      "kind": "function",
+      "offset": 13418,
+      "length": 127,
+      "line": 289,
+      "source": "test bool becomesPatterns() \u003d whole: [int n] :\u003d [3] \u0026\u0026 whole \u003d\u003d [3] \u0026\u0026 n \u003d\u003d 3\n  \u0026\u0026 Term term: leaf(int k) :\u003d leaf(4) \u0026\u0026 k \u003d\u003d 4;",
+      "command": "bool becomesPatterns() \u003d whole: [int n] :\u003d [3] \u0026\u0026 whole \u003d\u003d [3] \u0026\u0026 n \u003d\u003d 3\n  \u0026\u0026 Term term: leaf(int k) :\u003d leaf(4) \u0026\u0026 k \u003d\u003d 4;",
+      "test": true
+    },
+    {
+      "id": "decl-091",
+      "name": "antiPatterns",
+      "kind": "function",
+      "offset": 13546,
+      "length": 68,
+      "line": 291,
+      "source": "test bool antiPatterns() \u003d !leaf(0) :\u003d leaf(1) \u0026\u0026 ![1, 2] :\u003d [1, 3];",
+      "command": "bool antiPatterns() \u003d !leaf(0) :\u003d leaf(1) \u0026\u0026 ![1, 2] :\u003d [1, 3];",
+      "test": true
+    },
+    {
+      "id": "decl-092",
+      "name": "descendantPatterns",
+      "kind": "function",
+      "offset": 13615,
+      "length": 84,
+      "line": 292,
+      "source": "test bool descendantPatterns() \u003d /leaf(int n) :\u003d branch(empty(), leaf(7)) \u0026\u0026 n \u003d\u003d 7;",
+      "command": "bool descendantPatterns() \u003d /leaf(int n) :\u003d branch(empty(), leaf(7)) \u0026\u0026 n \u003d\u003d 7;",
+      "test": true
+    },
+    {
+      "id": "decl-093",
+      "name": "regularExpressionPatterns",
+      "kind": "function",
+      "offset": 13700,
+      "length": 144,
+      "line": 293,
+      "source": "test bool regularExpressionPatterns() \u003d /^\u003cword:[a-z]+\u003e-\u003cdigits:[0-9]+\u003e$/ :\u003d \"item-42\"\n  \u0026\u0026 word \u003d\u003d \"item\" \u0026\u0026 digits \u003d\u003d \"42\" \u0026\u0026 /abc/i :\u003d \"ABC\";",
+      "command": "bool regularExpressionPatterns() \u003d /^\u003cword:[a-z]+\u003e-\u003cdigits:[0-9]+\u003e$/ :\u003d \"item-42\"\n  \u0026\u0026 word \u003d\u003d \"item\" \u0026\u0026 digits \u003d\u003d \"42\" \u0026\u0026 /abc/i :\u003d \"ABC\";",
+      "test": true
+    },
+    {
+      "id": "decl-094",
+      "name": "regularExpressionEnumeration",
+      "kind": "function",
+      "offset": 13845,
+      "length": 93,
+      "line": 295,
+      "source": "test bool regularExpressionEnumeration() \u003d [digit | /\u003cdigit:[0-9]\u003e/ :\u003d \"a1b2\"] \u003d\u003d [\"1\", \"2\"];",
+      "command": "bool regularExpressionEnumeration() \u003d [digit | /\u003cdigit:[0-9]\u003e/ :\u003d \"a1b2\"] \u003d\u003d [\"1\", \"2\"];",
+      "test": true
+    },
+    {
+      "id": "decl-095",
+      "name": "listPatternBacktracking",
+      "kind": "function",
+      "offset": 13939,
+      "length": 142,
+      "line": 296,
+      "source": "test bool listPatternBacktracking() \u003d [\u003cprefix, suffix\u003e | [*int prefix, *int suffix] :\u003d [1, 2]]\n  \u003d\u003d [\u003c[], [1, 2]\u003e, \u003c[1], [2]\u003e, \u003c[1, 2], []\u003e];",
+      "command": "bool listPatternBacktracking() \u003d [\u003cprefix, suffix\u003e | [*int prefix, *int suffix] :\u003d [1, 2]]\n  \u003d\u003d [\u003c[], [1, 2]\u003e, \u003c[1], [2]\u003e, \u003c[1, 2], []\u003e];",
+      "test": true
+    },
+    {
+      "id": "decl-096",
+      "name": "functionDispatch",
+      "kind": "function",
+      "offset": 14154,
+      "length": 196,
+      "line": 300,
+      "source": "test bool functionDispatch() \u003d factorial(5) \u003d\u003d 120 \u0026\u0026 classify(1) \u003d\u003d \"integer\"\n  \u0026\u0026 classify(\"x\") \u003d\u003d \"string\" \u0026\u0026 positive(1) \u003d\u003d \"positive\"\n  \u0026\u0026 positive(0) \u003d\u003d \"other\" \u0026\u0026 rejectOne(1) \u003d\u003d \"default\";",
+      "command": "bool functionDispatch() \u003d factorial(5) \u003d\u003d 120 \u0026\u0026 classify(1) \u003d\u003d \"integer\"\n  \u0026\u0026 classify(\"x\") \u003d\u003d \"string\" \u0026\u0026 positive(1) \u003d\u003d \"positive\"\n  \u0026\u0026 positive(0) \u003d\u003d \"other\" \u0026\u0026 rejectOne(1) \u003d\u003d \"default\";",
+      "test": true
+    },
+    {
+      "id": "decl-097",
+      "name": "functionArguments",
+      "kind": "function",
+      "offset": 14351,
+      "length": 124,
+      "line": 303,
+      "source": "test bool functionArguments() \u003d sumArguments() \u003d\u003d 0 \u0026\u0026 sumArguments(1, 2, 3) \u003d\u003d 6\n  \u0026\u0026 sumArguments(1, 2, initial\u003d10) \u003d\u003d 13;",
+      "command": "bool functionArguments() \u003d sumArguments() \u003d\u003d 0 \u0026\u0026 sumArguments(1, 2, 3) \u003d\u003d 6\n  \u0026\u0026 sumArguments(1, 2, initial\u003d10) \u003d\u003d 13;",
+      "test": true
+    },
+    {
+      "id": "decl-098",
+      "name": "higherOrderFunctions",
+      "kind": "function",
+      "offset": 14476,
+      "length": 120,
+      "line": 305,
+      "source": "test bool higherOrderFunctions() \u003d apply(increment, 3) \u003d\u003d 4\n  \u0026\u0026 (increment o doubleNumber)(3) \u003d\u003d 7 \u0026\u0026 adder(5)(3) \u003d\u003d 8;",
+      "command": "bool higherOrderFunctions() \u003d apply(increment, 3) \u003d\u003d 4\n  \u0026\u0026 (increment o doubleNumber)(3) \u003d\u003d 7 \u0026\u0026 adder(5)(3) \u003d\u003d 8;",
+      "test": true
+    },
+    {
+      "id": "decl-099",
+      "name": "genericFunctions",
+      "kind": "function",
+      "offset": 14597,
+      "length": 115,
+      "line": 307,
+      "source": "test bool genericFunctions() \u003d identity([1, 2]) \u003d\u003d [1, 2]\n  \u0026\u0026 identity(\"x\") \u003d\u003d \"x\" \u0026\u0026 boundedIdentity(1r2) \u003d\u003d 1r2;",
+      "command": "bool genericFunctions() \u003d identity([1, 2]) \u003d\u003d [1, 2]\n  \u0026\u0026 identity(\"x\") \u003d\u003d \"x\" \u0026\u0026 boundedIdentity(1r2) \u003d\u003d 1r2;",
+      "test": true
+    },
+    {
+      "id": "decl-100",
+      "name": "closuresAndScope",
+      "kind": "function",
+      "offset": 14713,
+      "length": 251,
+      "line": 309,
+      "source": "test bool closuresAndScope() {\n  int captured \u003d 3;\n  int local(int n) \u003d n + captured;\n  int (int) f \u003d int (int n) { return local(n); };\n  void () action \u003d () { captured +\u003d 1; };\n  action();\n  inferred \u003d f(2);\n  return inferred \u003d\u003d 6 \u0026\u0026 captured \u003d\u003d 4;\n}",
+      "command": "bool closuresAndScope() {\n  int captured \u003d 3;\n  int local(int n) \u003d n + captured;\n  int (int) f \u003d int (int n) { return local(n); };\n  void () action \u003d () { captured +\u003d 1; };\n  action();\n  inferred \u003d f(2);\n  return inferred \u003d\u003d 6 \u0026\u0026 captured \u003d\u003d 4;\n}",
+      "test": true
+    },
+    {
+      "id": "decl-101",
+      "name": "globalAssignment",
+      "kind": "function",
+      "offset": 14965,
+      "length": 166,
+      "line": 318,
+      "source": "test bool globalAssignment() {\n  setCounter(3);\n  bool ok \u003d globalCounter \u003d\u003d 3;\n  setCounter(0);\n  uninitializedGlobal \u003d 9;\n  return ok \u0026\u0026 uninitializedGlobal \u003d\u003d 9;\n}",
+      "command": "bool globalAssignment() {\n  setCounter(3);\n  bool ok \u003d globalCounter \u003d\u003d 3;\n  setCounter(0);\n  uninitializedGlobal \u003d 9;\n  return ok \u0026\u0026 uninitializedGlobal \u003d\u003d 9;\n}",
+      "test": true
+    },
+    {
+      "id": "decl-102",
+      "name": "blockExpressions",
+      "kind": "function",
+      "offset": 15132,
+      "length": 146,
+      "line": 325,
+      "source": "test bool blockExpressions() {\n  int x;\n  x \u003d { int local \u003d 2; local + 3; };\n  int y;\n  y \u003d if (x \u003d\u003d 5) 10; else 20;\n  return x \u003d\u003d 5 \u0026\u0026 y \u003d\u003d 10;\n}",
+      "command": "bool blockExpressions() {\n  int x;\n  x \u003d { int local \u003d 2; local + 3; };\n  int y;\n  y \u003d if (x \u003d\u003d 5) 10; else 20;\n  return x \u003d\u003d 5 \u0026\u0026 y \u003d\u003d 10;\n}",
+      "test": true
+    },
+    {
+      "id": "decl-103",
+      "name": "arithmeticAssignment",
+      "kind": "function",
+      "offset": 15341,
+      "length": 106,
+      "line": 334,
+      "source": "test bool arithmeticAssignment() {\n  int n \u003d 8;\n  n +\u003d 2;\n  n -\u003d 1;\n  n *\u003d 2;\n  n /\u003d 3;\n  return n \u003d\u003d 6;\n}",
+      "command": "bool arithmeticAssignment() {\n  int n \u003d 8;\n  n +\u003d 2;\n  n -\u003d 1;\n  n *\u003d 2;\n  n /\u003d 3;\n  return n \u003d\u003d 6;\n}",
+      "test": true
+    },
+    {
+      "id": "decl-104",
+      "name": "collectionAssignment",
+      "kind": "function",
+      "offset": 15448,
+      "length": 286,
+      "line": 342,
+      "source": "test bool collectionAssignment() {\n  set[int] s \u003d {1, 2, 3};\n  s \u0026\u003d {2, 3};\n  list[int] xs \u003d [1, 2];\n  xs +\u003d [3];\n  xs[0] \u003d 9;\n  map[str, int] m \u003d (\"a\": 1);\n  m[\"a\"] ?\u003d 99;\n  m[\"b\"] ?\u003d 2;\n  m[\"c\"] ? 0 +\u003d 3;\n  return s \u003d\u003d {2, 3} \u0026\u0026 xs \u003d\u003d [9, 2, 3]\n    \u0026\u0026 m \u003d\u003d (\"a\": 1, \"b\": 2, \"c\": 3);\n}",
+      "command": "bool collectionAssignment() {\n  set[int] s \u003d {1, 2, 3};\n  s \u0026\u003d {2, 3};\n  list[int] xs \u003d [1, 2];\n  xs +\u003d [3];\n  xs[0] \u003d 9;\n  map[str, int] m \u003d (\"a\": 1);\n  m[\"a\"] ?\u003d 99;\n  m[\"b\"] ?\u003d 2;\n  m[\"c\"] ? 0 +\u003d 3;\n  return s \u003d\u003d {2, 3} \u0026\u0026 xs \u003d\u003d [9, 2, 3]\n    \u0026\u0026 m \u003d\u003d (\"a\": 1, \"b\": 2, \"c\": 3);\n}",
+      "test": true
+    },
+    {
+      "id": "decl-105",
+      "name": "sliceAssignment",
+      "kind": "function",
+      "offset": 15735,
+      "length": 145,
+      "line": 355,
+      "source": "test bool sliceAssignment() {\n  list[int] xs \u003d [0, 1, 2, 3, 4];\n  xs[1..3] \u003d [8, 9];\n  xs[0, 2..5] \u003d [5, 6, 7];\n  return xs \u003d\u003d [5, 8, 6, 3, 7];\n}",
+      "command": "bool sliceAssignment() {\n  list[int] xs \u003d [0, 1, 2, 3, 4];\n  xs[1..3] \u003d [8, 9];\n  xs[0, 2..5] \u003d [5, 6, 7];\n  return xs \u003d\u003d [5, 8, 6, 3, 7];\n}",
+      "test": true
+    },
+    {
+      "id": "decl-106",
+      "name": "destructuringAssignment",
+      "kind": "function",
+      "offset": 15881,
+      "length": 274,
+      "line": 361,
+      "source": "test bool destructuringAssignment() {\n  int a, b;\n  \u003ca, b\u003e \u003d \u003c2, 3\u003e;\n  leaf(a) \u003d leaf(7);\n  Term t \u003d branch(leaf(a), leaf(b));\n  t.left.number +\u003d 1;\n  tuple[int first, int second] p \u003d \u003ca, b\u003e;\n  p.first \u003d 10;\n  return a \u003d\u003d 7 \u0026\u0026 b \u003d\u003d 3 \u0026\u0026 t.left.number \u003d\u003d 8 \u0026\u0026 p \u003d\u003d \u003c10, 3\u003e;\n}",
+      "command": "bool destructuringAssignment() {\n  int a, b;\n  \u003ca, b\u003e \u003d \u003c2, 3\u003e;\n  leaf(a) \u003d leaf(7);\n  Term t \u003d branch(leaf(a), leaf(b));\n  t.left.number +\u003d 1;\n  tuple[int first, int second] p \u003d \u003ca, b\u003e;\n  p.first \u003d 10;\n  return a \u003d\u003d 7 \u0026\u0026 b \u003d\u003d 3 \u0026\u0026 t.left.number \u003d\u003d 8 \u0026\u0026 p \u003d\u003d \u003c10, 3\u003e;\n}",
+      "test": true
+    },
+    {
+      "id": "decl-107",
+      "name": "assertionsAndConditions",
+      "kind": "function",
+      "offset": 16212,
+      "length": 192,
+      "line": 373,
+      "source": "test bool assertionsAndConditions() {\n  assert true;\n  assert 2 + 2 \u003d\u003d 4 : \"Arithmetic failed\";\n  int n \u003d 0;\n  if (true) n \u003d 1;\n  if (int x :\u003d 3, x \u003e 2) n +\u003d x; else n \u003d -1;\n  return n \u003d\u003d 4;\n}",
+      "command": "bool assertionsAndConditions() {\n  assert true;\n  assert 2 + 2 \u003d\u003d 4 : \"Arithmetic failed\";\n  int n \u003d 0;\n  if (true) n \u003d 1;\n  if (int x :\u003d 3, x \u003e 2) n +\u003d x; else n \u003d -1;\n  return n \u003d\u003d 4;\n}",
+      "test": true
+    },
+    {
+      "id": "decl-108",
+      "name": "loopsAndLabels",
+      "kind": "function",
+      "offset": 16405,
+      "length": 376,
+      "line": 381,
+      "source": "test bool loopsAndLabels() {\n  int total \u003d 0;\n  outer: for (x \u003c- [1..5]) {\n    if (x \u003d\u003d 2) continue outer;\n    for (y \u003c- [1..5]) {\n      if (y \u003d\u003d 3) break;\n      total +\u003d x;\n    }\n    if (x \u003d\u003d 3) break outer;\n  }\n  int n \u003d 0;\n  loop: while (n \u003c 4) {\n    n +\u003d 1;\n    if (n \u003c 4) continue loop;\n    break loop;\n  }\n  do { n -\u003d 1; } while (n \u003e 2);\n  return total \u003d\u003d 8 \u0026\u0026 n \u003d\u003d 2;\n}",
+      "command": "bool loopsAndLabels() {\n  int total \u003d 0;\n  outer: for (x \u003c- [1..5]) {\n    if (x \u003d\u003d 2) continue outer;\n    for (y \u003c- [1..5]) {\n      if (y \u003d\u003d 3) break;\n      total +\u003d x;\n    }\n    if (x \u003d\u003d 3) break outer;\n  }\n  int n \u003d 0;\n  loop: while (n \u003c 4) {\n    n +\u003d 1;\n    if (n \u003c 4) continue loop;\n    break loop;\n  }\n  do { n -\u003d 1; } while (n \u003e 2);\n  return total \u003d\u003d 8 \u0026\u0026 n \u003d\u003d 2;\n}",
+      "test": true
+    },
+    {
+      "id": "decl-109",
+      "name": "failAndBacktracking",
+      "kind": "function",
+      "offset": 16782,
+      "length": 272,
+      "line": 400,
+      "source": "test bool failAndBacktracking() {\n  int selected \u003d 0;\n  choice: if (x \u003c- [1, 2, 3]) {\n    if (x \u003c 3) fail choice;\n    selected \u003d x;\n  }\n  int count \u003d 0;\n  items: for (x \u003c- [1, 2, 3]) {\n    if (x \u003d\u003d 2) fail items;\n    count +\u003d 1;\n  }\n  return selected \u003d\u003d 3 \u0026\u0026 count \u003d\u003d 2;\n}",
+      "command": "bool failAndBacktracking() {\n  int selected \u003d 0;\n  choice: if (x \u003c- [1, 2, 3]) {\n    if (x \u003c 3) fail choice;\n    selected \u003d x;\n  }\n  int count \u003d 0;\n  items: for (x \u003c- [1, 2, 3]) {\n    if (x \u003d\u003d 2) fail items;\n    count +\u003d 1;\n  }\n  return selected \u003d\u003d 3 \u0026\u0026 count \u003d\u003d 2;\n}",
+      "test": true
+    },
+    {
+      "id": "decl-110",
+      "name": "accumulatingStatements",
+      "kind": "function",
+      "offset": 17055,
+      "length": 209,
+      "line": 413,
+      "source": "test bool accumulatingStatements() {\n  list[int] xs;\n  xs \u003d result: for (x \u003c- [1..4]) {\n    for (y \u003c- [0]) append result: x + y;\n  }\n  return xs \u003d\u003d [1, 2, 3] \u0026\u0026 { for (x \u003c- [1, 2]) append x * 2; } \u003d\u003d [2, 4];\n}",
+      "command": "bool accumulatingStatements() {\n  list[int] xs;\n  xs \u003d result: for (x \u003c- [1..4]) {\n    for (y \u003c- [0]) append result: x + y;\n  }\n  return xs \u003d\u003d [1, 2, 3] \u0026\u0026 { for (x \u003c- [1, 2]) append x * 2; } \u003d\u003d [2, 4];\n}",
+      "test": true
+    },
+    {
+      "id": "decl-111",
+      "name": "solveFixedPoint",
+      "kind": "function",
+      "offset": 17265,
+      "length": 229,
+      "line": 420,
+      "source": "test bool solveFixedPoint() {\n  rel[int, int] r \u003d {\u003c1, 2\u003e, \u003c2, 3\u003e, \u003c3, 4\u003e};\n  rel[int, int] closure \u003d r;\n  solve (closure) closure +\u003d closure o r;\n  int n \u003d 0;\n  solve (n; 5) if (n \u003c 2) n +\u003d 1;\n  return closure \u003d\u003d r+ \u0026\u0026 n \u003d\u003d 2;\n}",
+      "command": "bool solveFixedPoint() {\n  rel[int, int] r \u003d {\u003c1, 2\u003e, \u003c2, 3\u003e, \u003c3, 4\u003e};\n  rel[int, int] closure \u003d r;\n  solve (closure) closure +\u003d closure o r;\n  int n \u003d 0;\n  solve (n; 5) if (n \u003c 2) n +\u003d 1;\n  return closure \u003d\u003d r+ \u0026\u0026 n \u003d\u003d 2;\n}",
+      "test": true
+    },
+    {
+      "id": "decl-112",
+      "name": "switchCases",
+      "kind": "function",
+      "offset": 17495,
+      "length": 265,
+      "line": 428,
+      "source": "test bool switchCases() {\n  int result \u003d 0;\n  switch (leaf(4)) {\n    case leaf(0): result \u003d -1;\n    case leaf(int n): result \u003d n;\n    default: result \u003d -2;\n  }\n  switch (\"other\") {\n    case \"known\": result \u003d -3;\n    default: result +\u003d 1;\n  }\n  return result \u003d\u003d 5;\n}",
+      "command": "bool switchCases() {\n  int result \u003d 0;\n  switch (leaf(4)) {\n    case leaf(0): result \u003d -1;\n    case leaf(int n): result \u003d n;\n    default: result \u003d -2;\n  }\n  switch (\"other\") {\n    case \"known\": result \u003d -3;\n    default: result +\u003d 1;\n  }\n  return result \u003d\u003d 5;\n}",
+      "test": true
+    },
+    {
+      "id": "decl-113",
+      "name": "exceptionsAndFinally",
+      "kind": "function",
+      "offset": 17761,
+      "length": 370,
+      "line": 441,
+      "source": "test bool exceptionsAndFinally() {\n  int result \u003d 0;\n  try { divideChecked(1, 0); }\n  catch problem(str message): { if (message \u003d\u003d \"zero\") result \u003d 1; }\n  catch: result \u003d -1;\n  finally { result +\u003d 2; }\n  try { throw 7; }\n  catch str _: result \u003d -2;\n  catch int n: result +\u003d n;\n  try { throw [1]; } catch: result +\u003d 1;\n  return result \u003d\u003d 11 \u0026\u0026 divideChecked(7, 2) \u003d\u003d 3;\n}",
+      "command": "bool exceptionsAndFinally() {\n  int result \u003d 0;\n  try { divideChecked(1, 0); }\n  catch problem(str message): { if (message \u003d\u003d \"zero\") result \u003d 1; }\n  catch: result \u003d -1;\n  finally { result +\u003d 2; }\n  try { throw 7; }\n  catch str _: result \u003d -2;\n  catch int n: result +\u003d n;\n  try { throw [1]; } catch: result +\u003d 1;\n  return result \u003d\u003d 11 \u0026\u0026 divideChecked(7, 2) \u003d\u003d 3;\n}",
+      "test": true
+    },
+    {
+      "id": "decl-114",
+      "name": "runtimeErrors",
+      "kind": "function",
+      "offset": 18132,
+      "length": 209,
+      "line": 453,
+      "source": "test bool runtimeErrors() {\n  int caught \u003d 0;\n  try { [1][5]; } catch: caught +\u003d 1;\n  try { 1 / 0; } catch: caught +\u003d 1;\n  try { assert false : \"Expected failure\"; } catch: caught +\u003d 1;\n  return caught \u003d\u003d 3;\n}",
+      "command": "bool runtimeErrors() {\n  int caught \u003d 0;\n  try { [1][5]; } catch: caught +\u003d 1;\n  try { 1 / 0; } catch: caught +\u003d 1;\n  try { assert false : \"Expected failure\"; } catch: caught +\u003d 1;\n  return caught \u003d\u003d 3;\n}",
+      "test": true
+    },
+    {
+      "id": "decl-115",
+      "name": "visitDefault",
+      "kind": "function",
+      "offset": 18410,
+      "length": 76,
+      "line": 462,
+      "source": "test bool visitDefault() \u003d visit ([1, 2]) { case int n \u003d\u003e n + 1 } \u003d\u003d [2, 3];",
+      "command": "bool visitDefault() \u003d visit ([1, 2]) { case int n \u003d\u003e n + 1 } \u003d\u003d [2, 3];",
+      "test": true
+    },
+    {
+      "id": "decl-116",
+      "name": "visitTopDown",
+      "kind": "function",
+      "offset": 18487,
+      "length": 135,
+      "line": 463,
+      "source": "test bool visitTopDown() \u003d top-down visit (branch(leaf(1), empty())) {\n  case leaf(int n) \u003d\u003e leaf(n + 1)\n} \u003d\u003d branch(leaf(2), empty());",
+      "command": "bool visitTopDown() \u003d top-down visit (branch(leaf(1), empty())) {\n  case leaf(int n) \u003d\u003e leaf(n + 1)\n} \u003d\u003d branch(leaf(2), empty());",
+      "test": true
+    },
+    {
+      "id": "decl-117",
+      "name": "visitBottomUp",
+      "kind": "function",
+      "offset": 18623,
+      "length": 137,
+      "line": 466,
+      "source": "test bool visitBottomUp() \u003d bottom-up visit (branch(leaf(1), empty())) {\n  case leaf(int n) \u003d\u003e leaf(n + 1)\n} \u003d\u003d branch(leaf(2), empty());",
+      "command": "bool visitBottomUp() \u003d bottom-up visit (branch(leaf(1), empty())) {\n  case leaf(int n) \u003d\u003e leaf(n + 1)\n} \u003d\u003d branch(leaf(2), empty());",
+      "test": true
+    },
+    {
+      "id": "decl-118",
+      "name": "visitTopDownBreak",
+      "kind": "function",
+      "offset": 18761,
+      "length": 170,
+      "line": 469,
+      "source": "test bool visitTopDownBreak() \u003d top-down-break visit (branch(leaf(1), empty())) {\n  case branch(Term _, Term _) \u003d\u003e leaf(0)\n  case leaf(int n) \u003d\u003e leaf(n + 1)\n} \u003d\u003d leaf(0);",
+      "command": "bool visitTopDownBreak() \u003d top-down-break visit (branch(leaf(1), empty())) {\n  case branch(Term _, Term _) \u003d\u003e leaf(0)\n  case leaf(int n) \u003d\u003e leaf(n + 1)\n} \u003d\u003d leaf(0);",
+      "test": true
+    },
+    {
+      "id": "decl-119",
+      "name": "visitBottomUpBreak",
+      "kind": "function",
+      "offset": 18932,
+      "length": 189,
+      "line": 473,
+      "source": "test bool visitBottomUpBreak() \u003d bottom-up-break visit (branch(leaf(1), empty())) {\n  case leaf(int n) \u003d\u003e leaf(n + 1)\n  case branch(Term _, Term _) \u003d\u003e leaf(0)\n} \u003d\u003d branch(leaf(2), empty());",
+      "command": "bool visitBottomUpBreak() \u003d bottom-up-break visit (branch(leaf(1), empty())) {\n  case leaf(int n) \u003d\u003e leaf(n + 1)\n  case branch(Term _, Term _) \u003d\u003e leaf(0)\n} \u003d\u003d branch(leaf(2), empty());",
+      "test": true
+    },
+    {
+      "id": "decl-120",
+      "name": "visitInnermost",
+      "kind": "function",
+      "offset": 19122,
+      "length": 115,
+      "line": 477,
+      "source": "test bool visitInnermost() \u003d innermost visit (leaf(3)) {\n  case leaf(int n) \u003d\u003e leaf(n - 1) when n \u003e 0\n} \u003d\u003d leaf(0);",
+      "command": "bool visitInnermost() \u003d innermost visit (leaf(3)) {\n  case leaf(int n) \u003d\u003e leaf(n - 1) when n \u003e 0\n} \u003d\u003d leaf(0);",
+      "test": true
+    },
+    {
+      "id": "decl-121",
+      "name": "visitOutermost",
+      "kind": "function",
+      "offset": 19238,
+      "length": 115,
+      "line": 480,
+      "source": "test bool visitOutermost() \u003d outermost visit (leaf(3)) {\n  case leaf(int n) \u003d\u003e leaf(n - 1) when n \u003e 0\n} \u003d\u003d leaf(0);",
+      "command": "bool visitOutermost() \u003d outermost visit (leaf(3)) {\n  case leaf(int n) \u003d\u003e leaf(n - 1) when n \u003e 0\n} \u003d\u003d leaf(0);",
+      "test": true
+    },
+    {
+      "id": "decl-122",
+      "name": "visitActions",
+      "kind": "function",
+      "offset": 19354,
+      "length": 215,
+      "line": 483,
+      "source": "test bool visitActions() {\n  int total \u003d 0;\n  list[int] result \u003d rewrite: visit ([1, 2, 3]) {\n    case int n: {\n      total +\u003d n;\n      insert rewrite: n * 2;\n    }\n  };\n  return total \u003d\u003d 6 \u0026\u0026 result \u003d\u003d [2, 4, 6];\n}",
+      "command": "bool visitActions() {\n  int total \u003d 0;\n  list[int] result \u003d rewrite: visit ([1, 2, 3]) {\n    case int n: {\n      total +\u003d n;\n      insert rewrite: n * 2;\n    }\n  };\n  return total \u003d\u003d 6 \u0026\u0026 result \u003d\u003d [2, 4, 6];\n}",
+      "test": true
+    },
+    {
+      "id": "decl-123",
+      "name": "reifiedTypes",
+      "kind": "function",
+      "offset": 19652,
+      "length": 224,
+      "line": 495,
+      "source": "test bool reifiedTypes() {\n  type[list[int]] t \u003d #list[int];\n  return type[list[int]] bound :\u003d t\n    \u0026\u0026 type(bound.symbol, bound.definitions) \u003d\u003d t \u0026\u0026 t \u003d\u003d #Numbers\n    \u0026\u0026 #Box[int] !\u003d #Box[str] \u0026\u0026 #int (int) !\u003d #str (int);\n}",
+      "command": "bool reifiedTypes() {\n  type[list[int]] t \u003d #list[int];\n  return type[list[int]] bound :\u003d t\n    \u0026\u0026 type(bound.symbol, bound.definitions) \u003d\u003d t \u0026\u0026 t \u003d\u003d #Numbers\n    \u0026\u0026 #Box[int] !\u003d #Box[str] \u0026\u0026 #int (int) !\u003d #str (int);\n}",
+      "test": true
+    },
+    {
+      "id": "decl-124",
+      "name": "inlineParsing",
+      "kind": "function",
+      "offset": 19878,
+      "length": 188,
+      "line": 502,
+      "source": "test bool inlineParsing() {\n  ExerciseExpression expression \u003d [ExerciseExpression] \"1 + 2 * 3\";\n  return expression is add \u0026\u0026 expression.rhs is multiply\n    \u0026\u0026 \"\u003cexpression.lhs\u003e\" \u003d\u003d \"1\";\n}",
+      "command": "bool inlineParsing() {\n  ExerciseExpression expression \u003d [ExerciseExpression] \"1 + 2 * 3\";\n  return expression is add \u0026\u0026 expression.rhs is multiply\n    \u0026\u0026 \"\u003cexpression.lhs\u003e\" \u003d\u003d \"1\";\n}",
+      "test": true
+    },
+    {
+      "id": "decl-125",
+      "name": "concreteSyntax",
+      "kind": "function",
+      "offset": 20067,
+      "length": 349,
+      "line": 507,
+      "source": "test bool concreteSyntax() {\n  ExerciseExpression firstExpression \u003d (ExerciseExpression) `1`;\n  ExerciseExpression expression \u003d (ExerciseExpression) `\u003cExerciseExpression firstExpression\u003e + 2`;\n  return (ExerciseExpression) `\u003cExerciseExpression lhs\u003e + \u003cExerciseExpression rhs\u003e` :\u003d expression\n    \u0026\u0026 \"\u003clhs\u003e\" \u003d\u003d \"\u003cfirstExpression\u003e\" \u0026\u0026 \"\u003crhs\u003e\" \u003d\u003d \"2\";\n}",
+      "command": "bool concreteSyntax() {\n  ExerciseExpression firstExpression \u003d (ExerciseExpression) `1`;\n  ExerciseExpression expression \u003d (ExerciseExpression) `\u003cExerciseExpression firstExpression\u003e + 2`;\n  return (ExerciseExpression) `\u003cExerciseExpression lhs\u003e + \u003cExerciseExpression rhs\u003e` :\u003d expression\n    \u0026\u0026 \"\u003clhs\u003e\" \u003d\u003d \"\u003cfirstExpression\u003e\" \u0026\u0026 \"\u003crhs\u003e\" \u003d\u003d \"2\";\n}",
+      "test": true
+    },
+    {
+      "id": "decl-126",
+      "name": "concreteRewrite",
+      "kind": "function",
+      "offset": 20417,
+      "length": 247,
+      "line": 513,
+      "source": "test bool concreteRewrite() {\n  ExerciseExpression expression \u003d (ExerciseExpression) `1 + 0`;\n  ExerciseExpression result \u003d visit (expression) {\n    case (ExerciseExpression) `\u003cExerciseExpression lhs\u003e + 0` \u003d\u003e lhs\n  };\n  return \"\u003cresult\u003e\" \u003d\u003d \"1\";\n}",
+      "command": "bool concreteRewrite() {\n  ExerciseExpression expression \u003d (ExerciseExpression) `1 + 0`;\n  ExerciseExpression result \u003d visit (expression) {\n    case (ExerciseExpression) `\u003cExerciseExpression lhs\u003e + 0` \u003d\u003e lhs\n  };\n  return \"\u003cresult\u003e\" \u003d\u003d \"1\";\n}",
+      "test": true
+    },
+    {
+      "id": "decl-127",
+      "name": "regularSyntaxSymbols",
+      "kind": "function",
+      "offset": 20665,
+      "length": 346,
+      "line": 520,
+      "source": "test bool regularSyntaxSymbols() \u003d \"\u003c([ExerciseRegulars] \"items 1,2; tail\").values\u003e\" \u003d\u003d \"1,2\"\n  \u0026\u0026 \"\u003c[ExerciseRegulars] \"items ;\"\u003e\" \u003d\u003d \"items ;\"\n  \u0026\u0026 \"\u003c([ExercisePlus] \"1 2\").values\u003e\" \u003d\u003d \"1 2\"\n  \u0026\u0026 \"\u003c([ExerciseSeparatedPlus] \"1,2\").values\u003e\" \u003d\u003d \"1,2\"\n  \u0026\u0026 \"\u003c[ExerciseAlternative] \"acd\"\u003e\" \u003d\u003d \"acd\"\n  \u0026\u0026 \"\u003c[ExerciseIntegerSequence] \"1 2\"\u003e\" \u003d\u003d \"1 2\";",
+      "command": "bool regularSyntaxSymbols() \u003d \"\u003c([ExerciseRegulars] \"items 1,2; tail\").values\u003e\" \u003d\u003d \"1,2\"\n  \u0026\u0026 \"\u003c[ExerciseRegulars] \"items ;\"\u003e\" \u003d\u003d \"items ;\"\n  \u0026\u0026 \"\u003c([ExercisePlus] \"1 2\").values\u003e\" \u003d\u003d \"1 2\"\n  \u0026\u0026 \"\u003c([ExerciseSeparatedPlus] \"1,2\").values\u003e\" \u003d\u003d \"1,2\"\n  \u0026\u0026 \"\u003c[ExerciseAlternative] \"acd\"\u003e\" \u003d\u003d \"acd\"\n  \u0026\u0026 \"\u003c[ExerciseIntegerSequence] \"1 2\"\u003e\" \u003d\u003d \"1 2\";",
+      "test": true
+    },
+    {
+      "id": "decl-128",
+      "name": "lexicalSyntaxSymbols",
+      "kind": "function",
+      "offset": 21012,
+      "length": 273,
+      "line": 526,
+      "source": "test bool lexicalSyntaxSymbols() \u003d \"\u003c[ExerciseInsensitive] \"HeLLo\"\u003e\" \u003d\u003d \"HeLLo\"\n  \u0026\u0026 \"\u003c[ExerciseClass] \"b\"\u003e\" \u003d\u003d \"b\"\n  \u0026\u0026 \"\u003c[ExerciseDifference] \"item\"\u003e\" \u003d\u003d \"item\"\n  \u0026\u0026 \"\u003c[ExerciseLine] \"x\"\u003e\" \u003d\u003d \"x\"\n  \u0026\u0026 \"\u003c[ExerciseLineEnd] \"x\"\u003e\" \u003d\u003d \"x\"\n  \u0026\u0026 \"\u003c[ExerciseColumn] \"x\"\u003e\" \u003d\u003d \"x\";",
+      "command": "bool lexicalSyntaxSymbols() \u003d \"\u003c[ExerciseInsensitive] \"HeLLo\"\u003e\" \u003d\u003d \"HeLLo\"\n  \u0026\u0026 \"\u003c[ExerciseClass] \"b\"\u003e\" \u003d\u003d \"b\"\n  \u0026\u0026 \"\u003c[ExerciseDifference] \"item\"\u003e\" \u003d\u003d \"item\"\n  \u0026\u0026 \"\u003c[ExerciseLine] \"x\"\u003e\" \u003d\u003d \"x\"\n  \u0026\u0026 \"\u003c[ExerciseLineEnd] \"x\"\u003e\" \u003d\u003d \"x\"\n  \u0026\u0026 \"\u003c[ExerciseColumn] \"x\"\u003e\" \u003d\u003d \"x\";",
+      "test": true
+    },
+    {
+      "id": "decl-129",
+      "name": "heterogeneousValues",
+      "kind": "function",
+      "offset": 21287,
+      "length": 213,
+      "line": 533,
+      "source": "test bool heterogeneousValues() {\n  list[value] mixed \u003d [1, \"text\", true, leaf(2)];\n  num promoted \u003d 1r2 + 0.5;\n  return mixed[0] \u003d\u003d 1 \u0026\u0026 mixed[1] \u003d\u003d \"text\" \u0026\u0026 promoted \u003d\u003d 1.0\n    \u0026\u0026 [n | int n \u003c- mixed] \u003d\u003d [1];\n}",
+      "command": "bool heterogeneousValues() {\n  list[value] mixed \u003d [1, \"text\", true, leaf(2)];\n  num promoted \u003d 1r2 + 0.5;\n  return mixed[0] \u003d\u003d 1 \u0026\u0026 mixed[1] \u003d\u003d \"text\" \u0026\u0026 promoted \u003d\u003d 1.0\n    \u0026\u0026 [n | int n \u003c- mixed] \u003d\u003d [1];\n}",
+      "test": true
+    },
+    {
+      "id": "decl-130",
+      "name": "escapedIdentifiers",
+      "kind": "function",
+      "offset": 21502,
+      "length": 101,
+      "line": 540,
+      "source": "test bool escapedIdentifiers() {\n  int \\if \u003d 3, \\with-hyphen \u003d 4;\n  return \\if + \\with-hyphen \u003d\u003d 7;\n}",
+      "command": "bool escapedIdentifiers() {\n  int \\if \u003d 3, \\with-hyphen \u003d 4;\n  return \\if + \\with-hyphen \u003d\u003d 7;\n}",
+      "test": true
+    },
+    {
+      "id": "decl-131",
+      "name": "grammarLookaround",
+      "kind": "function",
+      "offset": 21604,
+      "length": 207,
+      "line": 544,
+      "source": "test bool grammarLookaround() \u003d \"\u003c[ExerciseFollowPair] \"ab\"\u003e\" \u003d\u003d \"ab\"\n  \u0026\u0026 \"\u003c[ExerciseNotFollowPair] \"ac\"\u003e\" \u003d\u003d \"ac\"\n  \u0026\u0026 \"\u003c[ExercisePrecedePair] \"ab\"\u003e\" \u003d\u003d \"ab\"\n  \u0026\u0026 \"\u003c[ExerciseNotPrecedePair] \"cb\"\u003e\" \u003d\u003d \"cb\";",
+      "command": "bool grammarLookaround() \u003d \"\u003c[ExerciseFollowPair] \"ab\"\u003e\" \u003d\u003d \"ab\"\n  \u0026\u0026 \"\u003c[ExerciseNotFollowPair] \"ac\"\u003e\" \u003d\u003d \"ac\"\n  \u0026\u0026 \"\u003c[ExercisePrecedePair] \"ab\"\u003e\" \u003d\u003d \"ab\"\n  \u0026\u0026 \"\u003c[ExerciseNotPrecedePair] \"cb\"\u003e\" \u003d\u003d \"cb\";",
+      "test": true
+    },
+    {
+      "id": "decl-132",
+      "name": "grammarRestrictions",
+      "kind": "function",
+      "offset": 21812,
+      "length": 353,
+      "line": 548,
+      "source": "test bool grammarRestrictions() {\n  int rejected \u003d 0;\n  try { [ExerciseNotFollowPair] \"ab\"; } catch: rejected +\u003d 1;\n  try { [ExerciseNotPrecedePair] \"ab\"; } catch: rejected +\u003d 1;\n  try { [ExerciseName] \"if\"; } catch: rejected +\u003d 1;\n  try { [ExerciseClass] \"a\"; } catch: rejected +\u003d 1;\n  return rejected \u003d\u003d 4 \u0026\u0026 \"\u003c[ExerciseRestricted] \"1*2\"\u003e\" \u003d\u003d \"1*2\";\n}",
+      "command": "bool grammarRestrictions() {\n  int rejected \u003d 0;\n  try { [ExerciseNotFollowPair] \"ab\"; } catch: rejected +\u003d 1;\n  try { [ExerciseNotPrecedePair] \"ab\"; } catch: rejected +\u003d 1;\n  try { [ExerciseName] \"if\"; } catch: rejected +\u003d 1;\n  try { [ExerciseClass] \"a\"; } catch: rejected +\u003d 1;\n  return rejected \u003d\u003d 4 \u0026\u0026 \"\u003c[ExerciseRestricted] \"1*2\"\u003e\" \u003d\u003d \"1*2\";\n}",
+      "test": true
+    },
+    {
+      "id": "decl-133",
+      "name": "grammarAssociativity",
+      "kind": "function",
+      "offset": 22166,
+      "length": 398,
+      "line": 556,
+      "source": "test bool grammarAssociativity() {\n  ExerciseExpression leftTree \u003d [ExerciseExpression] \"1+2+3\";\n  ExerciseAssociative rightTree \u003d [ExerciseAssociative] \"x^x^x\";\n  int rejected \u003d 0;\n  try { [ExerciseAssociative] \"x\u003dx\u003dx\"; } catch: rejected +\u003d 1;\n  return leftTree.lhs is add \u0026\u0026 rightTree is power \u0026\u0026 rightTree.exponent is power \u0026\u0026 rejected \u003d\u003d 1\n    \u0026\u0026 \"\u003c[ExerciseAssociative] \"x+x-x\"\u003e\" \u003d\u003d \"x+x-x\";\n}",
+      "command": "bool grammarAssociativity() {\n  ExerciseExpression leftTree \u003d [ExerciseExpression] \"1+2+3\";\n  ExerciseAssociative rightTree \u003d [ExerciseAssociative] \"x^x^x\";\n  int rejected \u003d 0;\n  try { [ExerciseAssociative] \"x\u003dx\u003dx\"; } catch: rejected +\u003d 1;\n  return leftTree.lhs is add \u0026\u0026 rightTree is power \u0026\u0026 rightTree.exponent is power \u0026\u0026 rejected \u003d\u003d 1\n    \u0026\u0026 \"\u003c[ExerciseAssociative] \"x+x-x\"\u003e\" \u003d\u003d \"x+x-x\";\n}",
+      "test": true
+    },
+    {
+      "id": "decl-134",
+      "name": "grammarStartAndBracket",
+      "kind": "function",
+      "offset": 22565,
+      "length": 147,
+      "line": 564,
+      "source": "test bool grammarStartAndBracket() \u003d \"\u003c[start[ExerciseExpression]] \" 1 + 2 \"\u003e\" \u003d\u003d \" 1 + 2 \"\n  \u0026\u0026 ([ExerciseExpression] \"(1+2)*3\").lhs is bracketed;",
+      "command": "bool grammarStartAndBracket() \u003d \"\u003c[start[ExerciseExpression]] \" 1 + 2 \"\u003e\" \u003d\u003d \" 1 + 2 \"\n  \u0026\u0026 ([ExerciseExpression] \"(1+2)*3\").lhs is bracketed;",
+      "test": true
+    },
+    {
+      "id": "decl-135",
+      "name": "main",
+      "kind": "function",
+      "offset": 22771,
+      "length": 4090,
+      "line": 568,
+      "source": "int main(list[str] args) {\n  assert integerLiterals() : \"integerLiterals\";\n  assert realLiterals() : \"realLiterals\";\n  assert rationalLiterals() : \"rationalLiterals\";\n  assert arithmetic() : \"arithmetic\";\n  assert comparisons() : \"comparisons\";\n  assert booleanOperators() : \"booleanOperators\";\n  assert shortCircuit() : \"shortCircuit\";\n  assert datesAndTimes() : \"datesAndTimes\";\n  assert locations() : \"locations\";\n  assert stringEscapes() : \"stringEscapes\";\n  assert stringMargin() : \"stringMargin\";\n  assert interpolation() : \"interpolation\";\n  assert templateIf() : \"templateIf\";\n  assert templateIfElse() : \"templateIfElse\";\n  assert templateFor() : \"templateFor\";\n  assert templateWhile() : \"templateWhile\";\n  assert templateDoWhile() : \"templateDoWhile\";\n  assert listOperations() : \"listOperations\";\n  assert rangesAndSlices() : \"rangesAndSlices\";\n  assert setOperations() : \"setOperations\";\n  assert mapOperations() : \"mapOperations\";\n  assert tupleOperations() : \"tupleOperations\";\n  assert relationOperations() : \"relationOperations\";\n  assert listRelationOperations() : \"listRelationOperations\";\n  assert nodesAndConstructors() : \"nodesAndConstructors\";\n  assert definedness() : \"definedness\";\n  assert comprehensions() : \"comprehensions\";\n  assert quantifiers() : \"quantifiers\";\n  assert reducers() : \"reducers\";\n  assert nestedGenerators() : \"nestedGenerators\";\n  assert scalarPatterns() : \"scalarPatterns\";\n  assert repeatedPatternVariables() : \"repeatedPatternVariables\";\n  assert listPatterns() : \"listPatterns\";\n  assert suffixPattern() : \"suffixPattern\";\n  assert setPatterns() : \"setPatterns\";\n  assert typedMapPattern() : \"typedMapPattern\";\n  assert constructorPatterns() : \"constructorPatterns\";\n  assert becomesPatterns() : \"becomesPatterns\";\n  assert antiPatterns() : \"antiPatterns\";\n  assert descendantPatterns() : \"descendantPatterns\";\n  assert regularExpressionPatterns() : \"regularExpressionPatterns\";\n  assert regularExpressionEnumeration() : \"regularExpressionEnumeration\";\n  assert listPatternBacktracking() : \"listPatternBacktracking\";\n  assert functionDispatch() : \"functionDispatch\";\n  assert functionArguments() : \"functionArguments\";\n  assert higherOrderFunctions() : \"higherOrderFunctions\";\n  assert genericFunctions() : \"genericFunctions\";\n  assert closuresAndScope() : \"closuresAndScope\";\n  assert globalAssignment() : \"globalAssignment\";\n  assert blockExpressions() : \"blockExpressions\";\n  assert arithmeticAssignment() : \"arithmeticAssignment\";\n  assert collectionAssignment() : \"collectionAssignment\";\n  assert sliceAssignment() : \"sliceAssignment\";\n  assert destructuringAssignment() : \"destructuringAssignment\";\n  assert assertionsAndConditions() : \"assertionsAndConditions\";\n  assert loopsAndLabels() : \"loopsAndLabels\";\n  assert failAndBacktracking() : \"failAndBacktracking\";\n  assert accumulatingStatements() : \"accumulatingStatements\";\n  assert solveFixedPoint() : \"solveFixedPoint\";\n  assert switchCases() : \"switchCases\";\n  assert exceptionsAndFinally() : \"exceptionsAndFinally\";\n  assert runtimeErrors() : \"runtimeErrors\";\n  assert visitDefault() : \"visitDefault\";\n  assert visitTopDown() : \"visitTopDown\";\n  assert visitBottomUp() : \"visitBottomUp\";\n  assert visitTopDownBreak() : \"visitTopDownBreak\";\n  assert visitBottomUpBreak() : \"visitBottomUpBreak\";\n  assert visitInnermost() : \"visitInnermost\";\n  assert visitOutermost() : \"visitOutermost\";\n  assert visitActions() : \"visitActions\";\n  assert reifiedTypes() : \"reifiedTypes\";\n  assert inlineParsing() : \"inlineParsing\";\n  assert concreteSyntax() : \"concreteSyntax\";\n  assert concreteRewrite() : \"concreteRewrite\";\n  assert regularSyntaxSymbols() : \"regularSyntaxSymbols\";\n  assert lexicalSyntaxSymbols() : \"lexicalSyntaxSymbols\";\n  assert heterogeneousValues() : \"heterogeneousValues\";\n  assert escapedIdentifiers() : \"escapedIdentifiers\";\n  assert grammarLookaround() : \"grammarLookaround\";\n  assert grammarRestrictions() : \"grammarRestrictions\";\n  assert grammarAssociativity() : \"grammarAssociativity\";\n  assert grammarStartAndBracket() : \"grammarStartAndBracket\";\n  return 0;\n}",
+      "command": "int main(list[str] args) {\n  assert integerLiterals() : \"integerLiterals\";\n  assert realLiterals() : \"realLiterals\";\n  assert rationalLiterals() : \"rationalLiterals\";\n  assert arithmetic() : \"arithmetic\";\n  assert comparisons() : \"comparisons\";\n  assert booleanOperators() : \"booleanOperators\";\n  assert shortCircuit() : \"shortCircuit\";\n  assert datesAndTimes() : \"datesAndTimes\";\n  assert locations() : \"locations\";\n  assert stringEscapes() : \"stringEscapes\";\n  assert stringMargin() : \"stringMargin\";\n  assert interpolation() : \"interpolation\";\n  assert templateIf() : \"templateIf\";\n  assert templateIfElse() : \"templateIfElse\";\n  assert templateFor() : \"templateFor\";\n  assert templateWhile() : \"templateWhile\";\n  assert templateDoWhile() : \"templateDoWhile\";\n  assert listOperations() : \"listOperations\";\n  assert rangesAndSlices() : \"rangesAndSlices\";\n  assert setOperations() : \"setOperations\";\n  assert mapOperations() : \"mapOperations\";\n  assert tupleOperations() : \"tupleOperations\";\n  assert relationOperations() : \"relationOperations\";\n  assert listRelationOperations() : \"listRelationOperations\";\n  assert nodesAndConstructors() : \"nodesAndConstructors\";\n  assert definedness() : \"definedness\";\n  assert comprehensions() : \"comprehensions\";\n  assert quantifiers() : \"quantifiers\";\n  assert reducers() : \"reducers\";\n  assert nestedGenerators() : \"nestedGenerators\";\n  assert scalarPatterns() : \"scalarPatterns\";\n  assert repeatedPatternVariables() : \"repeatedPatternVariables\";\n  assert listPatterns() : \"listPatterns\";\n  assert suffixPattern() : \"suffixPattern\";\n  assert setPatterns() : \"setPatterns\";\n  assert typedMapPattern() : \"typedMapPattern\";\n  assert constructorPatterns() : \"constructorPatterns\";\n  assert becomesPatterns() : \"becomesPatterns\";\n  assert antiPatterns() : \"antiPatterns\";\n  assert descendantPatterns() : \"descendantPatterns\";\n  assert regularExpressionPatterns() : \"regularExpressionPatterns\";\n  assert regularExpressionEnumeration() : \"regularExpressionEnumeration\";\n  assert listPatternBacktracking() : \"listPatternBacktracking\";\n  assert functionDispatch() : \"functionDispatch\";\n  assert functionArguments() : \"functionArguments\";\n  assert higherOrderFunctions() : \"higherOrderFunctions\";\n  assert genericFunctions() : \"genericFunctions\";\n  assert closuresAndScope() : \"closuresAndScope\";\n  assert globalAssignment() : \"globalAssignment\";\n  assert blockExpressions() : \"blockExpressions\";\n  assert arithmeticAssignment() : \"arithmeticAssignment\";\n  assert collectionAssignment() : \"collectionAssignment\";\n  assert sliceAssignment() : \"sliceAssignment\";\n  assert destructuringAssignment() : \"destructuringAssignment\";\n  assert assertionsAndConditions() : \"assertionsAndConditions\";\n  assert loopsAndLabels() : \"loopsAndLabels\";\n  assert failAndBacktracking() : \"failAndBacktracking\";\n  assert accumulatingStatements() : \"accumulatingStatements\";\n  assert solveFixedPoint() : \"solveFixedPoint\";\n  assert switchCases() : \"switchCases\";\n  assert exceptionsAndFinally() : \"exceptionsAndFinally\";\n  assert runtimeErrors() : \"runtimeErrors\";\n  assert visitDefault() : \"visitDefault\";\n  assert visitTopDown() : \"visitTopDown\";\n  assert visitBottomUp() : \"visitBottomUp\";\n  assert visitTopDownBreak() : \"visitTopDownBreak\";\n  assert visitBottomUpBreak() : \"visitBottomUpBreak\";\n  assert visitInnermost() : \"visitInnermost\";\n  assert visitOutermost() : \"visitOutermost\";\n  assert visitActions() : \"visitActions\";\n  assert reifiedTypes() : \"reifiedTypes\";\n  assert inlineParsing() : \"inlineParsing\";\n  assert concreteSyntax() : \"concreteSyntax\";\n  assert concreteRewrite() : \"concreteRewrite\";\n  assert regularSyntaxSymbols() : \"regularSyntaxSymbols\";\n  assert lexicalSyntaxSymbols() : \"lexicalSyntaxSymbols\";\n  assert heterogeneousValues() : \"heterogeneousValues\";\n  assert escapedIdentifiers() : \"escapedIdentifiers\";\n  assert grammarLookaround() : \"grammarLookaround\";\n  assert grammarRestrictions() : \"grammarRestrictions\";\n  assert grammarAssociativity() : \"grammarAssociativity\";\n  assert grammarStartAndBracket() : \"grammarStartAndBracket\";\n  return 0;\n}",
+      "test": false
+    }
+  ],
+  "tests": [
+    {
+      "name": "integerLiterals",
+      "declaration": "decl-053",
+      "line": 153
+    },
+    {
+      "name": "realLiterals",
+      "declaration": "decl-054",
+      "line": 154
+    },
+    {
+      "name": "rationalLiterals",
+      "declaration": "decl-055",
+      "line": 156
+    },
+    {
+      "name": "arithmetic",
+      "declaration": "decl-056",
+      "line": 157
+    },
+    {
+      "name": "comparisons",
+      "declaration": "decl-057",
+      "line": 160
+    },
+    {
+      "name": "booleanOperators",
+      "declaration": "decl-058",
+      "line": 162
+    },
+    {
+      "name": "shortCircuit",
+      "declaration": "decl-059",
+      "line": 165
+    },
+    {
+      "name": "datesAndTimes",
+      "declaration": "decl-060",
+      "line": 167
+    },
+    {
+      "name": "locations",
+      "declaration": "decl-061",
+      "line": 174
+    },
+    {
+      "name": "stringEscapes",
+      "declaration": "decl-062",
+      "line": 185
+    },
+    {
+      "name": "stringMargin",
+      "declaration": "decl-063",
+      "line": 187
+    },
+    {
+      "name": "interpolation",
+      "declaration": "decl-064",
+      "line": 189
+    },
+    {
+      "name": "templateIf",
+      "declaration": "decl-065",
+      "line": 190
+    },
+    {
+      "name": "templateIfElse",
+      "declaration": "decl-066",
+      "line": 191
+    },
+    {
+      "name": "templateFor",
+      "declaration": "decl-067",
+      "line": 192
+    },
+    {
+      "name": "templateWhile",
+      "declaration": "decl-068",
+      "line": 193
+    },
+    {
+      "name": "templateDoWhile",
+      "declaration": "decl-069",
+      "line": 197
+    },
+    {
+      "name": "listOperations",
+      "declaration": "decl-070",
+      "line": 203
+    },
+    {
+      "name": "rangesAndSlices",
+      "declaration": "decl-071",
+      "line": 207
+    },
+    {
+      "name": "setOperations",
+      "declaration": "decl-072",
+      "line": 215
+    },
+    {
+      "name": "mapOperations",
+      "declaration": "decl-073",
+      "line": 220
+    },
+    {
+      "name": "tupleOperations",
+      "declaration": "decl-074",
+      "line": 227
+    },
+    {
+      "name": "relationOperations",
+      "declaration": "decl-075",
+      "line": 233
+    },
+    {
+      "name": "listRelationOperations",
+      "declaration": "decl-076",
+      "line": 241
+    },
+    {
+      "name": "nodesAndConstructors",
+      "declaration": "decl-077",
+      "line": 246
+    },
+    {
+      "name": "definedness",
+      "declaration": "decl-078",
+      "line": 256
+    },
+    {
+      "name": "comprehensions",
+      "declaration": "decl-079",
+      "line": 263
+    },
+    {
+      "name": "quantifiers",
+      "declaration": "decl-080",
+      "line": 268
+    },
+    {
+      "name": "reducers",
+      "declaration": "decl-081",
+      "line": 271
+    },
+    {
+      "name": "nestedGenerators",
+      "declaration": "decl-082",
+      "line": 273
+    },
+    {
+      "name": "scalarPatterns",
+      "declaration": "decl-083",
+      "line": 277
+    },
+    {
+      "name": "repeatedPatternVariables",
+      "declaration": "decl-084",
+      "line": 279
+    },
+    {
+      "name": "listPatterns",
+      "declaration": "decl-085",
+      "line": 280
+    },
+    {
+      "name": "suffixPattern",
+      "declaration": "decl-086",
+      "line": 282
+    },
+    {
+      "name": "setPatterns",
+      "declaration": "decl-087",
+      "line": 283
+    },
+    {
+      "name": "typedMapPattern",
+      "declaration": "decl-088",
+      "line": 285
+    },
+    {
+      "name": "constructorPatterns",
+      "declaration": "decl-089",
+      "line": 286
+    },
+    {
+      "name": "becomesPatterns",
+      "declaration": "decl-090",
+      "line": 289
+    },
+    {
+      "name": "antiPatterns",
+      "declaration": "decl-091",
+      "line": 291
+    },
+    {
+      "name": "descendantPatterns",
+      "declaration": "decl-092",
+      "line": 292
+    },
+    {
+      "name": "regularExpressionPatterns",
+      "declaration": "decl-093",
+      "line": 293
+    },
+    {
+      "name": "regularExpressionEnumeration",
+      "declaration": "decl-094",
+      "line": 295
+    },
+    {
+      "name": "listPatternBacktracking",
+      "declaration": "decl-095",
+      "line": 296
+    },
+    {
+      "name": "functionDispatch",
+      "declaration": "decl-096",
+      "line": 300
+    },
+    {
+      "name": "functionArguments",
+      "declaration": "decl-097",
+      "line": 303
+    },
+    {
+      "name": "higherOrderFunctions",
+      "declaration": "decl-098",
+      "line": 305
+    },
+    {
+      "name": "genericFunctions",
+      "declaration": "decl-099",
+      "line": 307
+    },
+    {
+      "name": "closuresAndScope",
+      "declaration": "decl-100",
+      "line": 309
+    },
+    {
+      "name": "globalAssignment",
+      "declaration": "decl-101",
+      "line": 318
+    },
+    {
+      "name": "blockExpressions",
+      "declaration": "decl-102",
+      "line": 325
+    },
+    {
+      "name": "arithmeticAssignment",
+      "declaration": "decl-103",
+      "line": 334
+    },
+    {
+      "name": "collectionAssignment",
+      "declaration": "decl-104",
+      "line": 342
+    },
+    {
+      "name": "sliceAssignment",
+      "declaration": "decl-105",
+      "line": 355
+    },
+    {
+      "name": "destructuringAssignment",
+      "declaration": "decl-106",
+      "line": 361
+    },
+    {
+      "name": "assertionsAndConditions",
+      "declaration": "decl-107",
+      "line": 373
+    },
+    {
+      "name": "loopsAndLabels",
+      "declaration": "decl-108",
+      "line": 381
+    },
+    {
+      "name": "failAndBacktracking",
+      "declaration": "decl-109",
+      "line": 400
+    },
+    {
+      "name": "accumulatingStatements",
+      "declaration": "decl-110",
+      "line": 413
+    },
+    {
+      "name": "solveFixedPoint",
+      "declaration": "decl-111",
+      "line": 420
+    },
+    {
+      "name": "switchCases",
+      "declaration": "decl-112",
+      "line": 428
+    },
+    {
+      "name": "exceptionsAndFinally",
+      "declaration": "decl-113",
+      "line": 441
+    },
+    {
+      "name": "runtimeErrors",
+      "declaration": "decl-114",
+      "line": 453
+    },
+    {
+      "name": "visitDefault",
+      "declaration": "decl-115",
+      "line": 462
+    },
+    {
+      "name": "visitTopDown",
+      "declaration": "decl-116",
+      "line": 463
+    },
+    {
+      "name": "visitBottomUp",
+      "declaration": "decl-117",
+      "line": 466
+    },
+    {
+      "name": "visitTopDownBreak",
+      "declaration": "decl-118",
+      "line": 469
+    },
+    {
+      "name": "visitBottomUpBreak",
+      "declaration": "decl-119",
+      "line": 473
+    },
+    {
+      "name": "visitInnermost",
+      "declaration": "decl-120",
+      "line": 477
+    },
+    {
+      "name": "visitOutermost",
+      "declaration": "decl-121",
+      "line": 480
+    },
+    {
+      "name": "visitActions",
+      "declaration": "decl-122",
+      "line": 483
+    },
+    {
+      "name": "reifiedTypes",
+      "declaration": "decl-123",
+      "line": 495
+    },
+    {
+      "name": "inlineParsing",
+      "declaration": "decl-124",
+      "line": 502
+    },
+    {
+      "name": "concreteSyntax",
+      "declaration": "decl-125",
+      "line": 507
+    },
+    {
+      "name": "concreteRewrite",
+      "declaration": "decl-126",
+      "line": 513
+    },
+    {
+      "name": "regularSyntaxSymbols",
+      "declaration": "decl-127",
+      "line": 520
+    },
+    {
+      "name": "lexicalSyntaxSymbols",
+      "declaration": "decl-128",
+      "line": 526
+    },
+    {
+      "name": "heterogeneousValues",
+      "declaration": "decl-129",
+      "line": 533
+    },
+    {
+      "name": "escapedIdentifiers",
+      "declaration": "decl-130",
+      "line": 540
+    },
+    {
+      "name": "grammarLookaround",
+      "declaration": "decl-131",
+      "line": 544
+    },
+    {
+      "name": "grammarRestrictions",
+      "declaration": "decl-132",
+      "line": 548
+    },
+    {
+      "name": "grammarAssociativity",
+      "declaration": "decl-133",
+      "line": 556
+    },
+    {
+      "name": "grammarStartAndBracket",
+      "declaration": "decl-134",
+      "line": 564
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+[
+  {
+    "passed": true,
+    "command": "import Content;",
+    "name": "content"
+  },
+  {
+    "passed": true,
+    "command": "import lang::json::IO;",
+    "name": "json"
+  },
+  {
+    "passed": true,
+    "command": "import browser::SpacetimeQL;",
+    "name": "module"
+  },
+  {
+    "passed": true,
+    "command": "Content ql\u003dmain();",
+    "name": "factory"
+  },
+  {
+    "passed": true,
+    "command": "ql.callback(get(\"/\")).content;",
+    "name": "boot-html"
+  },
+  {
+    "passed": true,
+    "command": "asJSON(ql.callback(get(\"/QL/init\")).val);",
+    "name": "init-json"
+  }
+]

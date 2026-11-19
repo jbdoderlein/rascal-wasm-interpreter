@@ -1,0 +1,706 @@
+[
+  {
+    "name": "collection-list-import",
+    "command": "import List;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-sort-ascending",
+    "command": "sort([3,1,2],bool(int a,int b){return a\u003cb;})\u003d\u003d[1,2,3];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-sort-descending",
+    "command": "sort([3,1,2],bool(int a,int b){return a\u003eb;})\u003d\u003d[3,2,1];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-sort-empty",
+    "command": "sort([],bool(int a,int b){return a\u003cb;})\u003d\u003d[];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-sort-single",
+    "command": "sort([4],bool(int a,int b){return a\u003cb;})\u003d\u003d[4];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-sort-duplicates",
+    "command": "sort([2,1,2,1],bool(int a,int b){return a\u003cb;})\u003d\u003d[1,1,2,2];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-sort-strings",
+    "command": "sort([\"c\",\"a\",\"b\"],bool(str a,str b){return a\u003cb;})\u003d\u003d[\"a\",\"b\",\"c\"];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-sort-supertype",
+    "command": "sort([2,1],bool(value a,value b){return a\u003cb;})\u003d\u003d[1,2];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-sort-labels",
+    "command": "(bool(){list[tuple[int x]] xs\u003d[\u003c2\u003e,\u003c1\u003e];return sort(xs,bool(tuple[int x] a,tuple[int x] b){return a.x\u003cb.x;})[0].x\u003d\u003d1;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-sort-capture",
+    "command": "(bool(){int direction\u003d-1;return sort([1,3,2],bool(int a,int b){return direction*a\u003cdirection*b;})\u003d\u003d[3,2,1];})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-take-prefix",
+    "command": "takeWhile([1,2,3,1],bool(int x){return x\u003c3;})\u003d\u003d[1,2];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-take-empty",
+    "command": "takeWhile([],bool(int x){return true;})\u003d\u003d[];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-take-none",
+    "command": "takeWhile([1,2],bool(int x){return false;})\u003d\u003d[];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-take-all",
+    "command": "takeWhile([1,2],bool(int x){return true;})\u003d\u003d[1,2];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-take-stops",
+    "command": "(bool(){int calls\u003d0;list[int] xs\u003dtakeWhile([1,2,3,4],bool(int x){calls+\u003d1;return x\u003c3;});return xs\u003d\u003d[1,2] \u0026\u0026 calls\u003d\u003d3;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-take-capture",
+    "command": "(bool(){int limit\u003d3;return takeWhile([1,2,3],bool(int x){return x\u003climit;})\u003d\u003d[1,2];})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-take-labels",
+    "command": "(bool(){list[tuple[int x]] xs\u003d[\u003c1\u003e,\u003c2\u003e];return takeWhile(xs,bool(tuple[int x] p){return p.x\u003c2;})[0].x\u003d\u003d1;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-merge-basic",
+    "command": "merge([1,3,5],[2,4])\u003d\u003d[1,2,3,4,5];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-merge-empty-left",
+    "command": "merge([],[2,4])\u003d\u003d[2,4];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-merge-empty-right",
+    "command": "merge([2,4],[])\u003d\u003d[2,4];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-merge-empty",
+    "command": "merge([],[])\u003d\u003d[];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-merge-duplicates",
+    "command": "merge([1,2],[1,2])\u003d\u003d[1,1,2,2];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-merge-strings",
+    "command": "merge([\"a\",\"c\"],[\"b\"])\u003d\u003d[\"a\",\"b\",\"c\"];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-merge-callback",
+    "command": "merge([5,3,1],[4,2],bool(int a,int b){return a\u003e\u003db;})\u003d\u003d[5,4,3,2,1];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-merge-callback-empty",
+    "command": "merge([],[],bool(int a,int b){return a\u003c\u003db;})\u003d\u003d[];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-merge-labels",
+    "command": "(bool(){list[tuple[int x]] a\u003d[\u003c1\u003e];list[tuple[int x]] b\u003d[\u003c2\u003e];return merge(a,b,bool(tuple[int x] p,tuple[int x] q){return p.x\u003c\u003dq.x;})[1].x\u003d\u003d2;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-mix-even",
+    "command": "mix([1,2],[3,4])\u003d\u003d[1,3,2,4];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-mix-left-long",
+    "command": "mix([1,2,3],[4])\u003d\u003d[1,4,2,3];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-mix-right-long",
+    "command": "mix([1],[2,3,4])\u003d\u003d[1,2,3,4];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-mix-empty",
+    "command": "mix([],[])\u003d\u003d[];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-mix-empty-left",
+    "command": "mix([],[1,2])\u003d\u003d[1,2];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-mix-empty-right",
+    "command": "mix([1,2],[])\u003d\u003d[1,2];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-mix-heterogeneous",
+    "command": "mix([1,2],[\"a\"])\u003d\u003d[1,\"a\",2];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-uptill-zero",
+    "command": "upTill(0)\u003d\u003d[];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-uptill-one",
+    "command": "upTill(1)\u003d\u003d[0];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-uptill-five",
+    "command": "upTill(5)\u003d\u003d[0,1,2,3,4];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-map-group",
+    "command": "toMap([\u003c1,10\u003e,\u003c2,20\u003e,\u003c1,11\u003e])\u003d\u003d(1:[10,11],2:[20]);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-map-duplicates",
+    "command": "toMap([\u003c1,10\u003e,\u003c1,10\u003e])\u003d\u003d(1:[10,10]);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-map-empty",
+    "command": "toMap([])\u003d\u003d();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-map-strings",
+    "command": "toMap([\u003c\"a\",1\u003e,\u003c\"b\",2\u003e])\u003d\u003d(\"a\":[1],\"b\":[2]);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-map-unique",
+    "command": "toMapUnique([\u003c1,10\u003e,\u003c2,20\u003e])\u003d\u003d(1:10,2:20);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-map-unique-empty",
+    "command": "toMapUnique([])\u003d\u003d();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-map-nested-labels",
+    "command": "(bool(){list[tuple[int k,tuple[int x] v]] xs\u003d[\u003c1,\u003c4\u003e\u003e];return toMap(xs)[1][0].x\u003d\u003d4 \u0026\u0026 toMapUnique(xs)[1].x\u003d\u003d4;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-map-unique-duplicate",
+    "command": "toMapUnique([\u003c1,10\u003e,\u003c1,20\u003e]);",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/List.rsc:801,0: MultipleKey(1,10,20)",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-map-unique-same",
+    "command": "toMapUnique([\u003c1,10\u003e,\u003c1,10\u003e]);",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/List.rsc:801,0: MultipleKey(1,10,10)",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-sort-result-error",
+    "command": "sort([1,2],int(int a,int b){return a-b;});",
+    "expected": "Throw",
+    "actual": "|test:///repl/collection-sort-result-error|:1,0: CallFailed([\n    [1,2],\n    function(|test:///repl/collection-sort-result-error|(11,29,\u003c1,11\u003e,\u003c1,40\u003e))\n  ])",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-take-result-error",
+    "command": "takeWhile([],int(int x){return x;});",
+    "expected": "Throw",
+    "actual": "|test:///repl/collection-take-result-error|:1,0: CallFailed([\n    [],\n    function(|test:///repl/collection-take-result-error|(13,21,\u003c1,13\u003e,\u003c1,34\u003e))\n  ])",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-sort-parameter-error",
+    "command": "sort([1,2],bool(str a,str b){return a\u003cb;});",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/List.rsc:595,0: CallFailed([2,2])",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-map-pair-error",
+    "command": "toMap([\u003c1,2,3\u003e]);",
+    "expected": "Throw",
+    "actual": "|test:///repl/collection-map-pair-error|:1,0: CallFailed([[\u003c1,2,3\u003e]])",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-merge-result-error",
+    "command": "merge([1],[2],int(int a,int b){return a;});",
+    "expected": "Throw",
+    "actual": "|test:///repl/collection-merge-result-error|:1,0: CallFailed([\n    [1],\n    [2],\n    function(|test:///repl/collection-merge-result-error|(14,27,\u003c1,14\u003e,\u003c1,41\u003e))\n  ])",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-set-import",
+    "command": "import Set;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-set-sort",
+    "command": "sort({3,1,2},bool(int a,int b){return a\u003cb;})\u003d\u003d[1,2,3];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-set-sort-reverse",
+    "command": "sort({3,1,2},bool(int a,int b){return a\u003eb;})\u003d\u003d[3,2,1];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-set-sort-empty",
+    "command": "sort({},bool(int a,int b){return a\u003cb;})\u003d\u003d[];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-set-sort-single",
+    "command": "sort({1},bool(int a,int b){return a\u003cb;})\u003d\u003d[1];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-set-sort-capture",
+    "command": "(bool(){int direction\u003d-1;return sort({1,2,3},bool(int a,int b){return direction*a\u003cdirection*b;})\u003d\u003d[3,2,1];})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-power-empty",
+    "command": "power({})\u003d\u003d{{}};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-power-single",
+    "command": "power({1})\u003d\u003d{{},{1}};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-power-pair",
+    "command": "power({1,2})\u003d\u003d{{},{1},{2},{1,2}};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-power-duplicate",
+    "command": "power({1,1})\u003d\u003d{{},{1}};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-power-strings",
+    "command": "power({\"a\",\"b\"})\u003d\u003d{{},{\"a\"},{\"b\"},{\"a\",\"b\"}};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-power1-empty",
+    "command": "power1({})\u003d\u003d{};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-power1-single",
+    "command": "power1({1})\u003d\u003d{{1}};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-power1-pair",
+    "command": "power1({1,2})\u003d\u003d{{1},{2},{1,2}};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-power-size",
+    "command": "size(power({1,2,3,4}))\u003d\u003d16;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-power1-size",
+    "command": "size(power1({1,2,3,4}))\u003d\u003d15;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-power-labels",
+    "command": "(bool(){set[tuple[int x]] xs\u003d{\u003c1\u003e};return power1(xs)\u003d\u003d{{\u003c1\u003e}};})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-set-sort-wrong-result",
+    "command": "sort({},int(int a,int b){return a;});",
+    "expected": "Throw",
+    "actual": "|test:///repl/collection-set-sort-wrong-result|:1,0: CallFailed([\n    {},\n    function(|test:///repl/collection-set-sort-wrong-result|(8,27,\u003c1,8\u003e,\u003c1,35\u003e))\n  ])",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-set-sort-callback-error",
+    "command": "sort({1,2},bool(int a,int b){return 1/0\u003d\u003d0;});",
+    "expected": "Throw",
+    "actual": "|test:///repl/collection-set-sort-callback-error|:1,38: ArithmeticException(\"/ by zero\")",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-power-wrong-arity",
+    "command": "power({1},{2});",
+    "expected": "Throw",
+    "actual": "|test:///repl/collection-power-wrong-arity|:1,0: CallFailed([\n    {1},\n    {2}\n  ])",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-set-sort-narrow-runtime",
+    "command": "(bool(){set[value] xs\u003d{1,2};return sort(xs,bool(int a,int b){return a\u003cb;})\u003d\u003d[1,2];})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-list-second-import",
+    "command": "import List;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-sort-narrow-runtime",
+    "command": "(bool(){list[value] xs\u003d[2,1];return sort(xs,bool(int a,int b){return a\u003cb;})\u003d\u003d[1,2];})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-sort-callback-error",
+    "command": "sort([1,2],bool(int a,int b){return 1/0\u003d\u003d0;});",
+    "expected": "Throw",
+    "actual": "|test:///repl/collection-sort-callback-error|:1,38: ArithmeticException(\"/ by zero\")",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-take-callback-error",
+    "command": "takeWhile([1],bool(int x){return 1/0\u003d\u003d0;});",
+    "expected": "Throw",
+    "actual": "|test:///repl/collection-take-callback-error|:1,35: ArithmeticException(\"/ by zero\")",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-take-narrow-runtime",
+    "command": "(bool(){list[value] xs\u003d[1,2];return takeWhile(xs,bool(int x){return x\u003c2;})\u003d\u003d[1];})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-merge-narrow-runtime",
+    "command": "(bool(){list[value] xs\u003d[1];return merge(xs,[2],bool(int a,int b){return a\u003c\u003db;})\u003d\u003d[1,2];})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-sort-empty-wrong-parameters",
+    "command": "sort([],bool(str a,str b){return a\u003cb;})\u003d\u003d[];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-take-empty-wrong-parameters",
+    "command": "takeWhile([],bool(str a){return true;})\u003d\u003d[];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-take-narrow-parameter-failure",
+    "command": "(bool(){list[value] xs\u003d[\"a\"];takeWhile(xs,bool(int x){return x\u003c2;});return true;})();",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/List.rsc:774,31: CallFailed([\"a\"])",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-merge-callback-error",
+    "command": "merge([1],[2],bool(int a,int b){return 1/0\u003d\u003d0;});",
+    "expected": "Throw",
+    "actual": "|test:///repl/collection-merge-callback-error|:1,41: ArithmeticException(\"/ by zero\")",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-merge-tie-left",
+    "command": "merge([\u003c1,\"l\"\u003e],[\u003c1,\"r\"\u003e],bool(tuple[int,str] a,tuple[int,str] b){return a[0]\u003c\u003db[0];})\u003d\u003d[\u003c1,\"l\"\u003e,\u003c1,\"r\"\u003e];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-sort-reflexive-list-import",
+    "command": "import List;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-sort-reflexive-list",
+    "command": "sort([1],bool(int a,int b){return true;});",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/List.rsc:595,0: IllegalArgument(function(|test:///repl/collection-sort-reflexive-list|(9,31,\u003c1,9\u003e,\u003c1,40\u003e)),\"A reflexive comparator can not be used for sorting. At least one element is less than itself: org.rascalmpl.library.Prelude$Less@75b25825\")",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-sort-reflexive-set-import",
+    "command": "import Set;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collection-sort-reflexive-set",
+    "command": "sort({1},bool(int a,int b){return true;});",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/Set.rsc:486,0: IllegalArgument(function(|test:///repl/collection-sort-reflexive-set|(9,31,\u003c1,9\u003e,\u003c1,40\u003e)),\"A reflexive comparator can not be used for sorting. At least one element is less than itself: org.rascalmpl.library.Prelude$Less@607fbe09\")",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  }
+]

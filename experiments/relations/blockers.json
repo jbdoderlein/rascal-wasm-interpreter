@@ -1,0 +1,80 @@
+[
+  {
+    "command": [
+      "cargo",
+      "run",
+      "--quiet",
+      "--example",
+      "module_parse_probe",
+      "--",
+      "/home/jbdod/CWI/rascal-wasm-interpreter/salix-core/src/main/rascal/salix/Diff.rsc",
+      "/home/jbdod/CWI/rascal-wasm-interpreter/salix-core/src/main/rascal/salix/Node.rsc",
+      "/home/jbdod/CWI/rascal-wasm-interpreter/salix-core/src/main/rascal/salix/util/LCS.rsc",
+      "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/src/org/rascalmpl/library/vis/Text.rsc"
+    ],
+    "result": {
+      "characters": 7107,
+      "diagnostic": {
+        "kind": "UnsupportedSyntax",
+        "location": {
+          "begin": {
+            "column": 19,
+            "line": 52
+          },
+          "end": {
+            "column": 20,
+            "line": 52
+          },
+          "length": 1,
+          "offset": 2460,
+          "source": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/src/org/rascalmpl/library/vis/Text.rsc"
+        },
+        "message": "The module is incomplete, invalid, or outside the supported module syntax."
+      },
+      "elapsed_ms": 3291.191483,
+      "module": null,
+      "polls": 2369607,
+      "source": "/home/jbdod/CWI/rascal-wasm-interpreter/salix-core/src/main/rascal/salix/Diff.rsc"
+    }
+  },
+  {
+    "command": [
+      "cargo",
+      "run",
+      "--quiet",
+      "--example",
+      "module_parse_probe",
+      "--",
+      "/home/jbdod/CWI/rascal-wasm-interpreter/salix-core/src/main/rascal/salix/App.rsc",
+      "/home/jbdod/CWI/rascal-wasm-interpreter/salix-core/src/main/rascal/salix/Node.rsc",
+      "/home/jbdod/CWI/rascal-wasm-interpreter/salix-core/src/main/rascal/salix/Core.rsc",
+      "/home/jbdod/CWI/rascal-wasm-interpreter/salix-core/src/main/rascal/salix/Diff.rsc",
+      "/home/jbdod/CWI/rascal-wasm-interpreter/salix-core/src/main/rascal/salix/util/LCS.rsc",
+      "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/src/org/rascalmpl/library/vis/Text.rsc"
+    ],
+    "result": {
+      "characters": 6066,
+      "diagnostic": {
+        "kind": "UnsupportedSyntax",
+        "location": {
+          "begin": {
+            "column": 36,
+            "line": 133
+          },
+          "end": {
+            "column": 37,
+            "line": 133
+          },
+          "length": 1,
+          "offset": 4124,
+          "source": "/home/jbdod/CWI/rascal-wasm-interpreter/salix-core/src/main/rascal/salix/App.rsc"
+        },
+        "message": "The module is incomplete, invalid, or outside the supported module syntax."
+      },
+      "elapsed_ms": 2825.533377,
+      "module": null,
+      "polls": 1484439,
+      "source": "/home/jbdod/CWI/rascal-wasm-interpreter/salix-core/src/main/rascal/salix/App.rsc"
+    }
+  }
+]

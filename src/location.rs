@@ -1,0 +1,628 @@
+//! Owned Rascal location values. Reference: SourceLocationResult and vallang 1.1.1.
+use crate::{command::Type, value::Value};
+use num_traits::ToPrimitive;
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct SourceLocationValue {
+    scheme: String,
+    authority: Option<String>,
+    path: Option<String>,
+    query: Option<String>,
+    fragment: Option<String>,
+    region: Option<Region>,
+}
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct Region {
+    offset: i32,
+    length: i32,
+    lines: Option<((i32, i32), (i32, i32))>,
+}
+#[derive(Debug)]
+pub(crate) struct LocationError {
+    pub kind: &'static str,
+    pub message: String,
+}
+fn error(kind: &'static str, message: impl Into<String>) -> LocationError {
+    LocationError {
+        kind,
+        message: message.into(),
+    }
+}
+fn nonempty(s: String) -> Option<String> {
+    (!s.is_empty()).then_some(s)
+}
+fn decode(s: &str) -> Result<String, LocationError> {
+    let mut bytes = Vec::new();
+    let mut input = s.bytes();
+    while let Some(b) = input.next() {
+        if b == b'%' {
+            let digit = |b: Option<u8>| b.and_then(|b| (b as char).to_digit(16));
+            let a = digit(input.next());
+            let b = digit(input.next());
+            let (Some(a), Some(b)) = (a, b) else {
+                return Err(error(
+                    "MalFormedURI",
+                    "The URI contains an invalid percent escape.",
+                ));
+            };
+            bytes.push((a * 16 + b) as u8);
+        } else {
+            bytes.push(b);
+        }
+    }
+    String::from_utf8(bytes).map_err(|_| {
+        error(
+            "UnsupportedOperation",
+            "URI escapes with invalid UTF-8 are not supported.",
+        )
+    })
+}
+fn encode(s: &str, part: &str) -> String {
+    let mut result = String::new();
+    for b in s.bytes() {
+        if b.is_ascii_alphanumeric()
+            || b"-._~!$&'()*+,;=".contains(&b)
+            || match part {
+                "authority" => b"[]:@".contains(&b),
+                "path" => b"/:@".contains(&b),
+                _ => b"/?:@".contains(&b),
+            }
+        {
+            result.push(b as char);
+        } else {
+            result.push_str(&format!("%{b:02X}"));
+        }
+    }
+    result
+}
+fn position(value: &Value, update: bool) -> Result<(i32, i32), LocationError> {
+    let Value::Tuple(xs) = value else {
+        return Err(error(
+            "UnexpectedType",
+            "A line position requires tuple[int,int].",
+        ));
+    };
+    if xs.len() != 2 {
+        return Err(error(
+            "UnexpectedType",
+            "A line position requires tuple[int,int].",
+        ));
+    }
+    let (Value::Integer(a), Value::Integer(b)) = (&xs[0], &xs[1]) else {
+        return Err(error(
+            "UnexpectedType",
+            "A line position requires tuple[int,int].",
+        ));
+    };
+    let converted = if update {
+        (Some(update_integer(a)?), Some(update_integer(b)?))
+    } else {
+        (a.to_i32(), b.to_i32())
+    };
+    let (Some(a), Some(b)) = converted else {
+        return Err(error(
+            "IllegalArgument",
+            "The line position exceeds the signed 32-bit range.",
+        ));
+    };
+    if a < 0 || b < 0 {
+        return Err(error(
+            "IllegalArgument",
+            "Line positions must be nonnegative.",
+        ));
+    }
+    Ok((a, b))
+}
+fn update_integer(n: &num_bigint::BigInt) -> Result<i32, LocationError> {
+    n.to_i32()
+        .ok_or_else(|| error("ArithmeticException", "BigInteger out of int range"))
+}
+fn int_value(value: &Value) -> Result<i32, LocationError> {
+    let Value::Integer(n) = value else {
+        return Err(error("UnexpectedType", "This location field requires int."));
+    };
+    n.to_i32().ok_or_else(|| {
+        error(
+            "NumberFormatException",
+            "The integer exceeds the signed 32-bit range.",
+        )
+    })
+}
+fn int(n: i32) -> Value {
+    Value::Integer(n.into())
+}
+fn pair((a, b): (i32, i32)) -> Value {
+    Value::Tuple(vec![int(a), int(b)].into())
+}
+fn pair_type() -> Type {
+    Type::Tuple(vec![
+        Type::Label(Box::new(Type::Int), "line".into()),
+        Type::Label(Box::new(Type::Int), "column".into()),
+    ])
+}
+impl SourceLocationValue {
+    pub fn parse(uri: &str) -> Result<Self, LocationError> {
+        if uri.chars().any(|c| {
+            c.is_control()
+                || c.is_whitespace()
+                || matches!(c, '"' | '<' | '>' | '\\' | '|' | '{' | '}' | '^' | '`')
+        }) {
+            return Err(error(
+                "MalFormedURI",
+                "The URI contains an invalid character.",
+            ));
+        }
+        if uri.matches('#').count() > 1 || uri.ends_with("://") {
+            return Err(error(
+                "MalFormedURI",
+                "The URI is incomplete or contains a second fragment marker.",
+            ));
+        }
+        let Some((scheme, rest)) = uri.split_once("://") else {
+            return Err(error(
+                "MalFormedURI",
+                "A location requires a hierarchical URI with a scheme.",
+            ));
+        };
+        let (rest, fragment) = rest
+            .split_once('#')
+            .map_or((rest, None), |(a, b)| (a, Some(b)));
+        let (rest, query) = rest
+            .split_once('?')
+            .map_or((rest, None), |(a, b)| (a, Some(b)));
+        let (authority, path) = rest
+            .find('/')
+            .map_or((rest, ""), |i| (&rest[..i], &rest[i..]));
+        let host = authority.rsplit_once('@').map_or(authority, |(_, h)| h);
+        if host.contains(['[', ']']) {
+            let valid = host.strip_prefix('[').and_then(|h| h.split_once(']'));
+            let Some((address, suffix)) = valid else {
+                return Err(error(
+                    "MalFormedURI",
+                    "The URI authority has invalid brackets.",
+                ));
+            };
+            if address.contains('%') {
+                return Err(error(
+                    "UnsupportedOperation",
+                    "IPv6 zone identifiers are not supported.",
+                ));
+            }
+            if address.parse::<std::net::Ipv6Addr>().is_err()
+                || !(suffix.is_empty()
+                    || suffix
+                        .strip_prefix(':')
+                        .is_some_and(|p| p.bytes().all(|b| b.is_ascii_digit())))
+            {
+                return Err(error("MalFormedURI", "The IPv6 authority is invalid."));
+            }
+        }
+        Self::parts(
+            scheme.into(),
+            decode(authority)?,
+            decode(path)?,
+            query.map(decode).transpose()?,
+            fragment.map(decode).transpose()?,
+        )
+    }
+    fn parts(
+        scheme: String,
+        authority: String,
+        path: String,
+        query: Option<String>,
+        fragment: Option<String>,
+    ) -> Result<Self, LocationError> {
+        if !scheme
+            .as_bytes()
+            .first()
+            .is_some_and(u8::is_ascii_alphabetic)
+            || !scheme
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b"+-.".contains(&b))
+        {
+            return Err(error("MalFormedURI", "The URI scheme is invalid."));
+        }
+        let authority = if let Some((user, host)) = authority.rsplit_once('@') {
+            format!("{user}@{}", host.to_lowercase())
+        } else {
+            authority.to_lowercase()
+        };
+        let mut normalized = String::new();
+        if !path.is_empty() && !path.starts_with('/') {
+            normalized.push('/');
+        }
+        for c in path.chars() {
+            if c != '/' || !normalized.ends_with('/') {
+                normalized.push(c);
+            }
+        }
+        if normalized == "/" {
+            normalized.clear();
+        }
+        Ok(Self {
+            scheme: scheme.to_ascii_lowercase(),
+            authority: nonempty(authority),
+            path: nonempty(normalized),
+            query: query.and_then(nonempty),
+            fragment: fragment.and_then(nonempty),
+            region: None,
+        })
+    }
+    pub fn uri(&self) -> String {
+        let mut s = format!(
+            "{}://{}",
+            self.scheme,
+            encode(self.authority.as_deref().unwrap_or(""), "authority")
+        );
+        if let Some(path) = &self.path {
+            s.push_str(&encode(path, "path"));
+        } else if self.authority.is_none() {
+            s.push('/');
+        }
+        if let Some(query) = &self.query {
+            s.push('?');
+            s.push_str(&encode(query, "query"));
+        }
+        if let Some(fragment) = &self.fragment {
+            s.push('#');
+            s.push_str(&encode(fragment, "fragment"));
+        }
+        s
+    }
+    pub fn display(&self) -> String {
+        let mut s = format!("|{}|", self.uri());
+        if let Some(r) = &self.region {
+            s.push_str(&format!("({},{})", r.offset, r.length));
+            if let Some(((a, b), (c, d))) = r.lines {
+                s.pop();
+                s.push_str(&format!(",<{a},{b}>,<{c},{d}>)"));
+            }
+        }
+        s
+    }
+    fn validate_region(&self) -> Result<(), LocationError> {
+        if let Some(r) = &self.region {
+            if r.offset < 0 || r.length < 0 {
+                return Err(error(
+                    "IllegalArgument",
+                    "Offset and length must be nonnegative.",
+                ));
+            }
+            if let Some((a, b)) = r.lines {
+                if a.0 < 0
+                    || a.1 < 0
+                    || b.0 < 0
+                    || b.1 < 0
+                    || b.0 < a.0
+                    || (a.0 == b.0 && b.1 < a.1)
+                {
+                    return Err(error("IllegalArgument", "The line range is invalid."));
+                }
+            }
+        }
+        Ok(())
+    }
+    pub fn call(&self, args: &[Value]) -> Result<Self, LocationError> {
+        if args.len() != 2 && args.len() != 4 {
+            return Err(error(
+                "SyntaxError",
+                "A location call requires two or four arguments.",
+            ));
+        }
+        let offset = int_value(&args[0])?;
+        let length = int_value(&args[1])?;
+        let lines = if args.len() == 4 {
+            Some((position(&args[2], false)?, position(&args[3], false)?))
+        } else {
+            None
+        };
+        let mut result = self.clone();
+        result.region = Some(Region {
+            offset,
+            length,
+            lines,
+        });
+        result.validate_region()?;
+        Ok(result)
+    }
+    pub fn defined(&self, name: &str) -> Result<bool, LocationError> {
+        Ok(match name {
+            "scheme" | "authority" | "path" | "query" | "fragment" | "uri" | "top"
+            | "extension" | "params" => true,
+            "offset" | "length" => self.region.is_some(),
+            "begin" | "end" => self.region.as_ref().is_some_and(|r| r.lines.is_some()),
+            "parent" | "file" => self.path.is_some(),
+            "host" | "user" | "port" => self.host_scheme()?,
+            "ls" => {
+                return Err(error(
+                    "UnsupportedOperation",
+                    "Directory access requires a location resolver.",
+                ))
+            }
+            _ => false,
+        })
+    }
+    fn host_scheme(&self) -> Result<bool, LocationError> {
+        match self.scheme.as_str() {
+            "http" | "https" => Ok(true),
+            "memory" | "file" | "test" | "tmp" | "unknown" | "browser" => Ok(false),
+            _ => Err(error(
+                "UnsupportedOperation",
+                "Host fields for this scheme are not supported.",
+            )),
+        }
+    }
+    pub fn read(&self, name: &str) -> Result<(Value, Type), LocationError> {
+        let path = self.path.as_deref().unwrap_or("/");
+        let string = match name {
+            "scheme" => self.scheme.clone(),
+            "authority" => self.authority.clone().unwrap_or_default(),
+            "path" => path.into(),
+            "query" => self.query.clone().unwrap_or_default(),
+            "fragment" => self.fragment.clone().unwrap_or_default(),
+            "uri" => self.uri(),
+            "top" => {
+                let mut top = self.clone();
+                top.region = None;
+                return Ok((Value::Location(Box::new(top)), Type::Loc));
+            }
+            "offset" | "length" => {
+                let r = self.region.as_ref().ok_or_else(|| {
+                    error(
+                        "UnavailableInformation",
+                        "This location has no offset and length.",
+                    )
+                })?;
+                return Ok((
+                    int(if name == "offset" { r.offset } else { r.length }),
+                    Type::Int,
+                ));
+            }
+            "begin" | "end" => {
+                let lines = self.region.as_ref().and_then(|r| r.lines).ok_or_else(|| {
+                    error(
+                        "UnavailableInformation",
+                        "This location has no line positions.",
+                    )
+                })?;
+                return Ok((
+                    pair(if name == "begin" { lines.0 } else { lines.1 }),
+                    pair_type(),
+                ));
+            }
+            "file" => path
+                .trim_end_matches('/')
+                .rsplit('/')
+                .next()
+                .unwrap_or("")
+                .into(),
+            "extension" => path
+                .rsplit('/')
+                .next()
+                .and_then(|s| s.rsplit_once('.'))
+                .map_or("", |(_, ext)| ext)
+                .into(),
+            "parent" => {
+                if self.path.is_none() {
+                    return Err(error("NoParent", "The location has no parent."));
+                }
+                let path = path.strip_suffix('/').unwrap_or(path);
+                let parent = path.rsplit_once('/').map_or("", |(p, _)| p);
+                let parent = if self.scheme == "file"
+                    && parent.starts_with('/')
+                    && !parent[1..].contains('/')
+                    && parent.ends_with(':')
+                {
+                    format!("{parent}/")
+                } else {
+                    parent.into()
+                };
+                return self
+                    .update("path", &Value::String(parent))
+                    .map(|l| (Value::Location(Box::new(l)), Type::Loc));
+            }
+            "host" | "user" | "port" => {
+                if !self.host_scheme()? {
+                    return Err(error(
+                        "UndeclaredField",
+                        "This scheme does not support host fields.",
+                    ));
+                }
+                let authority = self.authority.as_deref().unwrap_or("");
+                let (user, host) = authority
+                    .rsplit_once('@')
+                    .map_or(("", authority), |(u, h)| (u, h));
+                let (host, port) = if host.starts_with('[') {
+                    let close = host.find(']').ok_or_else(|| {
+                        error("UnsupportedOperation", "The host format is not supported.")
+                    })?;
+                    (
+                        &host[..=close],
+                        host[close + 1..].strip_prefix(':').unwrap_or(""),
+                    )
+                } else {
+                    host.rsplit_once(':').unwrap_or((host, ""))
+                };
+                if host.is_empty()
+                    || (!host.starts_with('[')
+                        && !host
+                            .bytes()
+                            .all(|b| b.is_ascii_alphanumeric() || b".-".contains(&b)))
+                {
+                    return Err(error(
+                        "UnsupportedOperation",
+                        "This host authority is not supported.",
+                    ));
+                }
+                let number = if port.is_empty() {
+                    -1
+                } else {
+                    port.parse::<i32>().map_err(|_| {
+                        error(
+                            "UnsupportedOperation",
+                            "This port spelling is not supported.",
+                        )
+                    })?
+                };
+                if name == "port" {
+                    return Ok((int(number), Type::Int));
+                }
+                if name == "user" {
+                    user.into()
+                } else {
+                    host.into()
+                }
+            }
+            "params" | "ls" => {
+                return Err(error(
+                    "UnsupportedOperation",
+                    "This location operation is not supported yet.",
+                ))
+            }
+            _ => {
+                return Err(error(
+                    "UndeclaredField",
+                    format!("Location field {name:?} is not declared."),
+                ))
+            }
+        };
+        Ok((Value::String(string), Type::Str))
+    }
+    pub fn update(&self, name: &str, value: &Value) -> Result<Self, LocationError> {
+        let mut result = self.clone();
+        match name {
+            "offset" | "length" => {
+                let Value::Integer(n) = value else {
+                    return Err(error("UnexpectedType", "This location field requires int."));
+                };
+                let n = update_integer(n)?;
+                let r = result.region.get_or_insert(Region {
+                    offset: 0,
+                    length: 0,
+                    lines: None,
+                });
+                if name == "offset" {
+                    r.offset = n;
+                } else {
+                    r.length = n;
+                }
+            }
+            "begin" | "end" => {
+                let p = position(value, true)?;
+                let r = result.region.as_mut().ok_or_else(|| {
+                    error(
+                        "InvalidUseOfLocation",
+                        "Line positions require offset and length.",
+                    )
+                })?;
+                let lines = r.lines.get_or_insert((p, p));
+                if name == "begin" {
+                    lines.0 = p;
+                } else {
+                    lines.1 = p;
+                }
+            }
+            "top" if matches!(value, Value::Location(_)) => {
+                let Value::Location(top) = value else {
+                    unreachable!()
+                };
+                result = (**top).clone();
+                result.region = self.region.clone();
+            }
+            "uri" | "top" => {
+                let Value::String(uri) = value else {
+                    return Err(error(
+                        "UnexpectedType",
+                        "This location field requires str or loc.",
+                    ));
+                };
+                result = Self::parse(uri)?;
+                result.region = self.region.clone();
+            }
+            "scheme" | "authority" | "path" | "query" | "fragment" | "file" | "parent"
+            | "extension" => {
+                let Value::String(s) = value else {
+                    return Err(error("UnexpectedType", "This location field requires str."));
+                };
+                let path = self.path.as_deref().unwrap_or("/");
+                match name {
+                    "scheme" => result.scheme = s.clone(),
+                    "authority" => result.authority = Some(s.clone()),
+                    "path" => result.path = Some(s.clone()),
+                    "query" => result.query = Some(s.clone()),
+                    "fragment" => result.fragment = Some(s.clone()),
+                    "file" => {
+                        let trailing = path.ends_with('/');
+                        let base = path
+                            .trim_end_matches('/')
+                            .rsplit_once('/')
+                            .map_or("", |(p, _)| p);
+                        result.path =
+                            Some(format!("{base}/{s}{}", if trailing { "/" } else { "" }));
+                    }
+                    "parent" => {
+                        let file = path.rsplit_once('/').map_or("", |(_, f)| f);
+                        result.path = Some(format!("{s}/{file}"));
+                    }
+                    "extension" => {
+                        let slash = path.rfind('/').unwrap_or(0);
+                        let dot = path[slash..].rfind('.').map(|i| i + slash);
+                        let base = dot.map_or(path, |i| &path[..i]);
+                        result.path = Some(if s.is_empty() {
+                            base.into()
+                        } else {
+                            format!("{base}.{s}")
+                        });
+                    }
+                    _ => unreachable!(),
+                }
+                let region = result.region.take();
+                result = Self::parts(
+                    result.scheme,
+                    result.authority.unwrap_or_default(),
+                    result.path.unwrap_or_default(),
+                    result.query,
+                    result.fragment,
+                )?;
+                result.region = region;
+            }
+            "host" | "user" | "port" | "ls" | "params" => {
+                return Err(error(
+                    "UnsupportedOperation",
+                    "This location update is not supported yet.",
+                ))
+            }
+            _ => {
+                return Err(error(
+                    "UndeclaredField",
+                    format!("Location field {name:?} is not declared."),
+                ))
+            }
+        }
+        result.validate_region()?;
+        Ok(result)
+    }
+    pub fn less_equal(&self, other: &Self) -> (bool, bool) {
+        use std::cmp::Ordering;
+        match format!("|{}|", self.uri()).cmp(&format!("|{}|", other.uri())) {
+            Ordering::Less => return (true, false),
+            Ordering::Greater => return (false, false),
+            _ => (),
+        }
+        match (&self.region, &other.region) {
+            (None, _) => (false, true),
+            (Some(_), None) => (false, false),
+            (Some(a), Some(b)) => {
+                if a.offset == b.offset {
+                    (a.length < b.length, a.length == b.length)
+                } else {
+                    (
+                        b.offset < a.offset
+                            && b.offset.wrapping_add(b.length) >= a.offset.wrapping_add(a.length),
+                        false,
+                    )
+                }
+            }
+        }
+    }
+}

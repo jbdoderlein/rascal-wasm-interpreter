@@ -1,0 +1,17 @@
+{"name":"factorial-20","status":"ok","category":"upstream-kernel","batch":1000,"setupMs":592.388717,"actual":"true","samplesMs":[59.126786,48.002216,37.083692,30.99448,30.065139]}
+{"name":"fibonacci-15","status":"ok","category":"upstream-kernel","batch":5,"setupMs":29.060958,"actual":"true","samplesMs":[22.511193,17.578956,16.699366,19.243305,16.995822]}
+{"name":"fibonacci-20","status":"ok","category":"upstream-kernel","batch":1,"setupMs":18.247419,"actual":"true","samplesMs":[24.878375,28.688677,24.176349,29.398695,21.834923]}
+{"name":"reverse-32","status":"ok","category":"upstream-kernel","batch":100,"setupMs":36.775482,"actual":"true","samplesMs":[45.923345,44.275925,46.2605,38.102176,39.19853]}
+{"name":"reverse-48","status":"ok","category":"upstream-kernel","batch":100,"setupMs":19.571732,"actual":"true","samplesMs":[42.084768,42.749043,38.145939,41.737875,41.106504]}
+{"name":"visit-count-127-nodes","status":"ok","category":"upstream-kernel","batch":10,"setupMs":94.542539,"actual":"true","samplesMs":[5.670142,1.845189,6.45547,5.463006,5.647146]}
+{"name":"visit-rewrite-and-count-511-nodes","status":"ok","category":"upstream-combination","batch":2,"setupMs":52.523838,"actual":"true","samplesMs":[9.617617,10.415092,10.425408,10.617465,7.695208]}
+{"name":"visit-two-swaps-511-nodes","status":"ok","category":"upstream-combination","batch":2,"setupMs":45.251202,"actual":"true","samplesMs":[11.657774,11.968652,10.603166,13.671486,14.321592]}
+{"name":"sort-descending-1000","status":"ok","category":"stdlib-supplement","batch":1,"setupMs":1052.774956,"actual":"true","samplesMs":[95.887435,85.20464,83.088863,89.743564,84.118846]}
+{"name":"sort-descending-4000","status":"ok","category":"stdlib-supplement","batch":1,"setupMs":662.670795,"actual":"true","samplesMs":[156.484618,126.65683,120.700725,118.98741,114.431236]}
+{"name":"sort-ordered-4000","status":"ok","category":"stdlib-supplement","batch":1,"setupMs":485.180437,"actual":"true","samplesMs":[122.660347,115.366104,142.957951,117.768376,126.960212]}
+{"name":"sort-duplicates-4000","status":"ok","category":"stdlib-supplement","batch":1,"setupMs":405.322792,"actual":"true","samplesMs":[110.874689,117.060865,108.160111,108.222382,115.324162]}
+{"name":"shortest-chain-100","status":"ok","category":"stdlib-supplement","batch":1,"setupMs":324.802144,"actual":"true","samplesMs":[3.701423,0.444302,0.410935,4.950425,0.362489]}
+{"name":"shortest-chain-500","status":"ok","category":"stdlib-supplement","batch":1,"setupMs":277.556198,"actual":"true","samplesMs":[1.001479,5.408972,1.046332,3.598434,0.94326]}
+{"name":"shortest-chain-2000","status":"ok","category":"stdlib-supplement","batch":1,"setupMs":333.445996,"actual":"true","samplesMs":[5.445471,5.833322,5.60425,5.16669,2.311992]}
+{"name":"factorial-original-overloads","status":"ok","category":"coverage-only","batch":1,"setupMs":13.679474,"actual":"true","samplesMs":[]}
+{"name":"reverse-original-size-100","status":"ok","category":"coverage-only","batch":1,"setupMs":6.33332,"actual":"true","samplesMs":[]}

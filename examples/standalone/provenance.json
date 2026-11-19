@@ -1,0 +1,19 @@
+{
+  "description": "Owned snapshots of the prepared example. Preserve source text and notices.",
+  "revisions": {
+    "rascal": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "salix": "3a803dfd11ede584201f43a741a9ef56b62da5c2"
+  },
+  "adaptations": "The snapshot retains the archived Counter check module and virtual source URIs. The standalone build excludes the check module.",
+  "files": [
+    {
+      "file": "modules.json",
+      "origin": "experiments/content-runtime/counter-source.json",
+      "sha256": "8549c993ed1f40634239d2d044c0b53671e5adbeb2d9fc857d6644cce18feefa"
+    }
+  ],
+  "origins": {
+    "rascal": "https://github.com/jbdoderlein/rascal",
+    "salix": "https://github.com/jbdoderlein/salix-core"
+  }
+}

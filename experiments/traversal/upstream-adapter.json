@@ -1,0 +1,14 @@
+{
+  "adaptation": "Only selected declarations and module wrappers; test modifiers removed; function bodies unchanged.",
+  "original_sha256": {
+    "rascal/src/org/rascalmpl/library/lang/rascal/tests/functionality/Accumulating.rsc": "d3ab91390312f117a14201f5cb15f9255071c7b0e383bfbd8ecfdc8bc19e8fce",
+    "rascal/src/org/rascalmpl/library/lang/rascal/tests/functionality/Visit1.rsc": "efd522b5f1ed2df642ea927c01eceba7e166fe3740c503e543f6b4f87a137e9c"
+  },
+  "selected_visits": [
+    "visit1a",
+    "visit2a",
+    "visit3a",
+    "visit4a",
+    "visit14"
+  ]
+}

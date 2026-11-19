@@ -1,0 +1,7 @@
+{
+  "boot_html_equal_ignoring_attribute_order": true,
+  "init_json_equal": true,
+  "show_json_equal": true,
+  "price_json_equal": true,
+  "debt_json_equal": true
+}

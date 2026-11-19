@@ -1,0 +1,26 @@
+[
+  {
+    "name": "salix-reference-import",
+    "command": "import SalixReadiness;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "salix-counter-cycle",
+    "command": "counterCycle();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "salix-function-map-key",
+    "command": "{ int (int) f\u003dint(int x){return x;}; map[value,int] handles\u003d(f:1); handles[f]; }",
+    "expected": "1",
+    "actual": "1",
+    "category": "acceptance",
+    "passed": true
+  }
+]

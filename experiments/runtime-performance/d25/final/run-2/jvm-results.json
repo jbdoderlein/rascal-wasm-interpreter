@@ -1,0 +1,69 @@
+{
+  "sessionMs": 20.8643,
+  "setup": [
+    {
+      "ms": 1972.821229,
+      "code": "import Content;"
+    },
+    {
+      "ms": 41.732173,
+      "code": "import lang::json::IO;"
+    },
+    {
+      "ms": 2862.039004,
+      "code": "import browser::SpacetimeQL;"
+    },
+    {
+      "ms": 7.681011,
+      "code": "Content ql\u003dmain();"
+    },
+    {
+      "ms": 1.003893,
+      "code": "Response currentResponse\u003dplain(\"\");"
+    }
+  ],
+  "requests": [
+    {
+      "ms": 147.152144,
+      "path": "/",
+      "artifact": "reference-0.html",
+      "passed": true
+    },
+    {
+      "ms": 58.173552,
+      "path": "/QL/init",
+      "artifact": "reference-1.json",
+      "passed": true
+    },
+    {
+      "ms": 115.501347,
+      "path": "/QL/msg",
+      "artifact": "reference-2.json",
+      "passed": true
+    },
+    {
+      "ms": 54.556683,
+      "path": "/QL/msg",
+      "artifact": "reference-3.json",
+      "passed": true
+    },
+    {
+      "ms": 51.394176,
+      "path": "/QL/msg",
+      "artifact": "reference-4.json",
+      "passed": true
+    },
+    {
+      "ms": 37.979369,
+      "path": "/QL/msg",
+      "artifact": "reference-5.json",
+      "passed": true
+    },
+    {
+      "ms": 21.701886,
+      "path": "/QL/msg",
+      "artifact": "reference-6.json",
+      "passed": true
+    }
+  ]
+}

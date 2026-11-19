@@ -1,0 +1,17 @@
+[
+  {
+    "name": "import-source",
+    "command": "import RelationSources;",
+    "expected": "void"
+  },
+  {
+    "name": "lcsDiff",
+    "command": "lcsDiff();",
+    "expected": "true"
+  },
+  {
+    "name": "indexDocument",
+    "command": "indexDocument();",
+    "expected": "true"
+  }
+]

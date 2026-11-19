@@ -1,0 +1,155 @@
+{
+  "active": "test:///EvaluatorStack.rsc",
+  "modules": [
+    {
+      "source": "test:///EvaluatorStack.rsc",
+      "code": "module EvaluatorStack\n\npublic int n=777;\nint ordinary(int n)=n==0 ? 0 : 1+ordinary(n-1);\npublic int(int) recursiveClosure=int(int n){return n==0 ? 0 : 1+recursiveClosure(n-1);};\nint withDefault(int n,int step=n+1)=n==0 ? step : step+withDefault(n-1);\nint defaultValue(int n)=n+1;\nint calledDefault(int n,int step=defaultValue(n))=n==0 ? step : step+calledDefault(n-1);\nint keywordExplicit(int n,int step=1)=n==0 ? step : step+keywordExplicit(n-1,step=step);\n&T generic(int n,&T item)=n==0 ? item : generic(n-1,item);\nint pattern([])=0;\nint pattern([int head,*int tail])=head+pattern(tail);\ndata Packet=packet(int number,int score=number+1);\nint constructorDefault(int n)=n==0 ? packet(n).score : 1+constructorDefault(n-1);\n\npublic int() read=int(){return -1;};\nint retainAndDescend(int n){\n  int captured=n;\n  read=int(){return captured;};\n  captured+=1;\n  return retainAndDescend(n+1);\n}\nint retainAndSpin(int n){\n  int captured=0;\n  if(n>0) return retainAndSpin(n-1);\n  read=int(){return captured;};\n  while(true){captured+=1;}\n  return captured;\n}\nlist[int()] makePair(){\n  int captured=0;\n  return [int(){return captured;},int(){captured+=1;return 1/(captured-1);}];\n}\n\nlist[value] nestedCollection(int n)=n==0 ? [] : [nestedCollection(n-1)];\nint loopBlock(int n){\n  int local=n;\n  while(local>0){\n    { int next=local-1; return 1+loopBlock(next); }\n  }\n  return 0;\n}\n"
+    }
+  ],
+  "cases": [
+    {
+      "name": "loop-block-48-load",
+      "command": "0;",
+      "source": "test:///repl/loop-block-48-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "loop-block-48",
+      "command": "loopBlock(47);",
+      "source": "test:///repl/loop-block-48",
+      "expected": "47",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "loop-block-48-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/loop-block-48-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "loop-block-48-global",
+      "command": "n;",
+      "source": "test:///repl/loop-block-48-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "loop-block-64-load",
+      "command": "0;",
+      "source": "test:///repl/loop-block-64-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "loop-block-64",
+      "command": "loopBlock(63);",
+      "source": "test:///repl/loop-block-64",
+      "expected": "63",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "loop-block-64-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/loop-block-64-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "loop-block-64-global",
+      "command": "n;",
+      "source": "test:///repl/loop-block-64-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "loop-block-128-load",
+      "command": "0;",
+      "source": "test:///repl/loop-block-128-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "loop-block-128",
+      "command": "loopBlock(127);",
+      "source": "test:///repl/loop-block-128",
+      "expected": null,
+      "error": "ResourceLimit",
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "loop-block-128-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/loop-block-128-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "loop-block-128-global",
+      "command": "n;",
+      "source": "test:///repl/loop-block-128-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "loop-block-256-load",
+      "command": "0;",
+      "source": "test:///repl/loop-block-256-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "loop-block-256",
+      "command": "loopBlock(255);",
+      "source": "test:///repl/loop-block-256",
+      "expected": null,
+      "error": "ResourceLimit",
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "loop-block-256-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/loop-block-256-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "loop-block-256-global",
+      "command": "n;",
+      "source": "test:///repl/loop-block-256-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+[package]
+name = "rascal-runtime-profile"
+version = "0.0.0"
+edition = "2021"
+publish = false
+[workspace]
+[dependencies]
+rascal-wasm-interpreter = { path = "../../../..", features = ["browser-salix"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+[profile.release]
+debug = 1

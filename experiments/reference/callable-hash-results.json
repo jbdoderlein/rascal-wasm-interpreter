@@ -1,0 +1,17 @@
+{
+  "class": "org.rascalmpl.interpreter.result.OverloadedFunction",
+  "hashDeclaringClass": "java.lang.Object",
+  "reversedJavaEquals": true,
+  "sameOrderJavaEquals": true,
+  "reversedHashEqual": false,
+  "sameOrderHashEqual": false,
+  "hashMatchesObjectIdentity": true,
+  "reversedListContains": true,
+  "reversedListEquals": false,
+  "sameOrderListEquals": false,
+  "aliasListEquals": true,
+  "reversedSetContains": false,
+  "reversedMapContainsKey": false,
+  "aliasMapContainsKey": true,
+  "scope": "One JVM process. Identity hash collisions are possible in other processes."
+}

@@ -1,0 +1,9 @@
+{
+  "active": "test:///RegexRoutes.rsc",
+  "modules": [
+    {
+      "source": "test:///RegexRoutes.rsc",
+      "code": "module RegexRoutes\n\ndata Request = get(str path);\n\ntuple[str,str] resource(Request request) {\n  if (get(/^\\/salix\\/<rest:.*?>\\.<ext:[^.]*>$/) := request) return <rest,ext>;\n  return <\"\",\"\">;\n}\n\ntuple[str,str] extension(Request request) {\n  if (get(path:/\\.<ext:[^.]*>$/) := request) return <path,ext>;\n  return <\"\",\"\">;\n}\n\nstr() capture() {\n  if (/<word:[a-z]+>/ := \"retained\") return str(){return word;};\n  return str(){return \"miss\";};\n}\n\nstr() held = str(){return \"unset\";};\nvoid remember(){held=capture();return;}\nstr retainedValue()=held();\n"
+    }
+  ]
+}

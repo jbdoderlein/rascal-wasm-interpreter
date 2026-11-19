@@ -1,0 +1,547 @@
+[
+  {
+    "name": "integerLiterals",
+    "dependencies": [],
+    "feature": "hexadecimal and octal integer literals"
+  },
+  {
+    "name": "realLiterals",
+    "dependencies": [],
+    "feature": "real literals"
+  },
+  {
+    "name": "rationalLiterals",
+    "dependencies": [],
+    "feature": "rational literals"
+  },
+  {
+    "name": "arithmetic",
+    "dependencies": [],
+    "feature": "mixed numeric arithmetic and mod"
+  },
+  {
+    "name": "comparisons",
+    "dependencies": [],
+    "feature": "numeric comparison and promotion"
+  },
+  {
+    "name": "booleanOperators",
+    "dependencies": [],
+    "feature": "implication and equivalence"
+  },
+  {
+    "name": "shortCircuit",
+    "dependencies": [],
+    "feature": "lazy Boolean evaluation"
+  },
+  {
+    "name": "datesAndTimes",
+    "dependencies": [],
+    "feature": "datesAndTimes"
+  },
+  {
+    "name": "locations",
+    "dependencies": [],
+    "feature": "locations"
+  },
+  {
+    "name": "stringEscapes",
+    "dependencies": [],
+    "feature": "string escapes"
+  },
+  {
+    "name": "stringMargin",
+    "dependencies": [],
+    "feature": "stringMargin"
+  },
+  {
+    "name": "interpolation",
+    "dependencies": [],
+    "feature": "interpolation"
+  },
+  {
+    "name": "templateIf",
+    "dependencies": [],
+    "feature": "templateIf"
+  },
+  {
+    "name": "templateIfElse",
+    "dependencies": [],
+    "feature": "templateIfElse"
+  },
+  {
+    "name": "templateFor",
+    "dependencies": [],
+    "feature": "templateFor"
+  },
+  {
+    "name": "templateWhile",
+    "dependencies": [],
+    "feature": "templateWhile"
+  },
+  {
+    "name": "templateDoWhile",
+    "dependencies": [],
+    "feature": "templateDoWhile"
+  },
+  {
+    "name": "listOperations",
+    "dependencies": [],
+    "feature": "listOperations"
+  },
+  {
+    "name": "rangesAndSlices",
+    "dependencies": [
+      "Numbers"
+    ],
+    "feature": "rangesAndSlices"
+  },
+  {
+    "name": "setOperations",
+    "dependencies": [],
+    "feature": "setOperations"
+  },
+  {
+    "name": "mapOperations",
+    "dependencies": [],
+    "feature": "mapOperations"
+  },
+  {
+    "name": "tupleOperations",
+    "dependencies": [
+      "PairOf"
+    ],
+    "feature": "tupleOperations"
+  },
+  {
+    "name": "relationOperations",
+    "dependencies": [],
+    "feature": "relationOperations"
+  },
+  {
+    "name": "listRelationOperations",
+    "dependencies": [],
+    "feature": "listRelationOperations"
+  },
+  {
+    "name": "nodesAndConstructors",
+    "dependencies": [
+      "Box",
+      "Term",
+      "Marker"
+    ],
+    "feature": "nodesAndConstructors"
+  },
+  {
+    "name": "definedness",
+    "dependencies": [],
+    "feature": "definedness"
+  },
+  {
+    "name": "comprehensions",
+    "dependencies": [],
+    "feature": "comprehensions"
+  },
+  {
+    "name": "quantifiers",
+    "dependencies": [],
+    "feature": "quantifiers"
+  },
+  {
+    "name": "reducers",
+    "dependencies": [],
+    "feature": "reducers"
+  },
+  {
+    "name": "nestedGenerators",
+    "dependencies": [],
+    "feature": "nestedGenerators"
+  },
+  {
+    "name": "scalarPatterns",
+    "dependencies": [],
+    "feature": "scalarPatterns"
+  },
+  {
+    "name": "repeatedPatternVariables",
+    "dependencies": [],
+    "feature": "repeatedPatternVariables"
+  },
+  {
+    "name": "listPatterns",
+    "dependencies": [],
+    "feature": "listPatterns"
+  },
+  {
+    "name": "suffixPattern",
+    "dependencies": [],
+    "feature": "suffixPattern"
+  },
+  {
+    "name": "setPatterns",
+    "dependencies": [],
+    "feature": "setPatterns"
+  },
+  {
+    "name": "typedMapPattern",
+    "dependencies": [],
+    "feature": "typedMapPattern"
+  },
+  {
+    "name": "constructorPatterns",
+    "dependencies": [
+      "Term"
+    ],
+    "feature": "constructorPatterns"
+  },
+  {
+    "name": "becomesPatterns",
+    "dependencies": [
+      "Term"
+    ],
+    "feature": "becomesPatterns"
+  },
+  {
+    "name": "antiPatterns",
+    "dependencies": [
+      "Term"
+    ],
+    "feature": "antiPatterns"
+  },
+  {
+    "name": "descendantPatterns",
+    "dependencies": [
+      "Term"
+    ],
+    "feature": "descendantPatterns"
+  },
+  {
+    "name": "regularExpressionPatterns",
+    "dependencies": [],
+    "feature": "regularExpressionPatterns"
+  },
+  {
+    "name": "regularExpressionEnumeration",
+    "dependencies": [],
+    "feature": "regularExpressionEnumeration"
+  },
+  {
+    "name": "listPatternBacktracking",
+    "dependencies": [],
+    "feature": "listPatternBacktracking"
+  },
+  {
+    "name": "functionDispatch",
+    "dependencies": [
+      "factorial",
+      "classify",
+      "positive",
+      "rejectOne"
+    ],
+    "feature": "functionDispatch"
+  },
+  {
+    "name": "functionArguments",
+    "dependencies": [
+      "sumArguments"
+    ],
+    "feature": "functionArguments"
+  },
+  {
+    "name": "higherOrderFunctions",
+    "dependencies": [
+      "increment",
+      "doubleNumber",
+      "apply",
+      "adder"
+    ],
+    "feature": "higherOrderFunctions"
+  },
+  {
+    "name": "genericFunctions",
+    "dependencies": [
+      "identity",
+      "boundedIdentity"
+    ],
+    "feature": "genericFunctions"
+  },
+  {
+    "name": "closuresAndScope",
+    "dependencies": [],
+    "feature": "captured variables and untyped void closure syntax"
+  },
+  {
+    "name": "globalAssignment",
+    "dependencies": [
+      "globalCounter",
+      "uninitializedGlobal",
+      "setCounter"
+    ],
+    "feature": "global and uninitialized-variable assignment"
+  },
+  {
+    "name": "blockExpressions",
+    "dependencies": [],
+    "feature": "blockExpressions"
+  },
+  {
+    "name": "arithmeticAssignment",
+    "dependencies": [],
+    "feature": "arithmetic compound assignment"
+  },
+  {
+    "name": "collectionAssignment",
+    "dependencies": [],
+    "feature": "collectionAssignment"
+  },
+  {
+    "name": "sliceAssignment",
+    "dependencies": [],
+    "feature": "sliceAssignment"
+  },
+  {
+    "name": "destructuringAssignment",
+    "dependencies": [
+      "Term"
+    ],
+    "feature": "destructuringAssignment"
+  },
+  {
+    "name": "assertionsAndConditions",
+    "dependencies": [],
+    "feature": "assertionsAndConditions"
+  },
+  {
+    "name": "loopsAndLabels",
+    "dependencies": [],
+    "feature": "loopsAndLabels"
+  },
+  {
+    "name": "failAndBacktracking",
+    "dependencies": [],
+    "feature": "failAndBacktracking"
+  },
+  {
+    "name": "accumulatingStatements",
+    "dependencies": [],
+    "feature": "accumulatingStatements"
+  },
+  {
+    "name": "solveFixedPoint",
+    "dependencies": [],
+    "feature": "solveFixedPoint"
+  },
+  {
+    "name": "switchCases",
+    "dependencies": [
+      "Term"
+    ],
+    "feature": "switchCases"
+  },
+  {
+    "name": "exceptionsAndFinally",
+    "dependencies": [
+      "Problem",
+      "divideChecked"
+    ],
+    "feature": "exceptionsAndFinally"
+  },
+  {
+    "name": "runtimeErrors",
+    "dependencies": [],
+    "feature": "runtimeErrors"
+  },
+  {
+    "name": "visitDefault",
+    "dependencies": [],
+    "feature": "visitDefault"
+  },
+  {
+    "name": "visitTopDown",
+    "dependencies": [
+      "Term"
+    ],
+    "feature": "visitTopDown"
+  },
+  {
+    "name": "visitBottomUp",
+    "dependencies": [
+      "Term"
+    ],
+    "feature": "visitBottomUp"
+  },
+  {
+    "name": "visitTopDownBreak",
+    "dependencies": [
+      "Term"
+    ],
+    "feature": "visitTopDownBreak"
+  },
+  {
+    "name": "visitBottomUpBreak",
+    "dependencies": [
+      "Term"
+    ],
+    "feature": "visitBottomUpBreak"
+  },
+  {
+    "name": "visitInnermost",
+    "dependencies": [
+      "Term"
+    ],
+    "feature": "visitInnermost"
+  },
+  {
+    "name": "visitOutermost",
+    "dependencies": [
+      "Term"
+    ],
+    "feature": "visitOutermost"
+  },
+  {
+    "name": "visitActions",
+    "dependencies": [],
+    "feature": "visitActions"
+  },
+  {
+    "name": "reifiedTypes",
+    "dependencies": [
+      "Numbers",
+      "Box"
+    ],
+    "feature": "reifiedTypes"
+  },
+  {
+    "name": "inlineParsing",
+    "dependencies": [
+      "ExerciseLayout",
+      "ExerciseKeyword",
+      "ExerciseName",
+      "ExerciseInteger",
+      "ExerciseExpression"
+    ],
+    "feature": "inlineParsing"
+  },
+  {
+    "name": "concreteSyntax",
+    "dependencies": [
+      "ExerciseLayout",
+      "ExerciseKeyword",
+      "ExerciseName",
+      "ExerciseInteger",
+      "ExerciseExpression"
+    ],
+    "feature": "concreteSyntax"
+  },
+  {
+    "name": "concreteRewrite",
+    "dependencies": [
+      "ExerciseLayout",
+      "ExerciseKeyword",
+      "ExerciseName",
+      "ExerciseInteger",
+      "ExerciseExpression"
+    ],
+    "feature": "concreteRewrite"
+  },
+  {
+    "name": "regularSyntaxSymbols",
+    "dependencies": [
+      "ExerciseLayout",
+      "ExerciseKeyword",
+      "ExerciseName",
+      "ExerciseInteger",
+      "ExerciseExpression",
+      "ExerciseSequence",
+      "ExerciseIntegerSequence",
+      "ExerciseRegulars",
+      "ExercisePlus",
+      "ExerciseSeparatedPlus",
+      "ExerciseAlternative"
+    ],
+    "feature": "regularSyntaxSymbols"
+  },
+  {
+    "name": "lexicalSyntaxSymbols",
+    "dependencies": [
+      "ExerciseInsensitive",
+      "ExerciseClass",
+      "ExerciseDifference",
+      "ExerciseLine",
+      "ExerciseLineEnd",
+      "ExerciseColumn"
+    ],
+    "feature": "lexicalSyntaxSymbols"
+  },
+  {
+    "name": "heterogeneousValues",
+    "dependencies": [
+      "Term"
+    ],
+    "feature": "heterogeneousValues"
+  },
+  {
+    "name": "escapedIdentifiers",
+    "dependencies": [],
+    "feature": "escapedIdentifiers"
+  },
+  {
+    "name": "grammarLookaround",
+    "dependencies": [
+      "ExerciseLayout",
+      "ExerciseFollow",
+      "ExerciseNotFollow",
+      "ExercisePrecede",
+      "ExerciseNotPrecede",
+      "ExerciseFollowPair",
+      "ExerciseNotFollowPair",
+      "ExercisePrecedePair",
+      "ExerciseNotPrecedePair"
+    ],
+    "feature": "grammarLookaround"
+  },
+  {
+    "name": "grammarRestrictions",
+    "dependencies": [
+      "ExerciseLayout",
+      "ExerciseKeyword",
+      "ExerciseName",
+      "ExerciseInteger",
+      "ExerciseExpression",
+      "ExerciseFollow",
+      "ExerciseNotFollow",
+      "ExercisePrecede",
+      "ExerciseNotPrecede",
+      "ExerciseFollowPair",
+      "ExerciseNotFollowPair",
+      "ExercisePrecedePair",
+      "ExerciseNotPrecedePair",
+      "ExerciseClass",
+      "ExerciseRestricted"
+    ],
+    "feature": "grammarRestrictions"
+  },
+  {
+    "name": "grammarAssociativity",
+    "dependencies": [
+      "ExerciseLayout",
+      "ExerciseKeyword",
+      "ExerciseName",
+      "ExerciseInteger",
+      "ExerciseExpression",
+      "ExerciseAssociative"
+    ],
+    "feature": "grammarAssociativity"
+  },
+  {
+    "name": "grammarStartAndBracket",
+    "dependencies": [
+      "ExerciseLayout",
+      "ExerciseKeyword",
+      "ExerciseName",
+      "ExerciseInteger",
+      "ExerciseExpression"
+    ],
+    "feature": "grammarStartAndBracket"
+  }
+]

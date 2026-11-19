@@ -1,0 +1,87 @@
+{
+  "run": 3,
+  "instrumented": false,
+  "rows": [
+    {
+      "path": "/QL/msg",
+      "parameters": {
+        "payload": "{\"id\":5,\"maps\":\"6\",\"type\":\"nothing\"}"
+      },
+      "totalMs": 47.474999994039536,
+      "events": [],
+      "result": {
+        "response": {
+          "status": "ok",
+          "mimeType": "application/json",
+          "header": {},
+          "body": "{\"commands\":[],\"subs\":[],\"patch\":{\"pos\":-1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":2,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"#1, live\"}]}]}]},{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setProp\",\"name\":\"checked\",\"val\":\"true\"},{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":13,\"maps\":[6]}},\"name\":\"click\"}]}]}]}]}]}]}]}]},{\"pos\":3,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setExtra\",\"extra\":[[\"0\",\"\",\"1\"]],\"name\":\"graph\"},{\"type\":\"setExtra\",\"extra\":[\"1\",\"0\"],\"name\":\"nodes\"},{\"type\":\"setExtra\",\"extra\":[[\"0\",\"safe\"],[\"1\",\"safe\"],[\"1\",\"head\"]],\"name\":\"nodeclasses\"},{\"type\":\"setExtra\",\"extra\":[[\"0\",0,0],[\"1\",1,0]],\"name\":\"positions\"},{\"type\":\"setExtra\",\"extra\":\"1\",\"name\":\"highlight\"}]}]}]}]}]}}"
+        },
+        "output": "",
+        "diagnostic": null
+      },
+      "checkbox": 0,
+      "checked": true
+    },
+    {
+      "path": "/QL/msg",
+      "parameters": {
+        "payload": "{\"id\":13,\"maps\":\"6\",\"type\":\"nothing\"}"
+      },
+      "totalMs": 46.59000000357628,
+      "events": [],
+      "result": {
+        "response": {
+          "status": "ok",
+          "mimeType": "application/json",
+          "header": {},
+          "body": "{\"commands\":[],\"subs\":[],\"patch\":{\"pos\":-1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":2,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"#2, live\"}]}]}]},{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setProp\",\"name\":\"checked\",\"val\":\"\"},{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":5,\"maps\":[6]}},\"name\":\"click\"}]}]}]}]}]}]}]}]},{\"pos\":3,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setExtra\",\"extra\":[[\"0\",\"\",\"1\"],[\"1\",\"\",\"2\"]],\"name\":\"graph\"},{\"type\":\"setExtra\",\"extra\":[\"2\",\"0\"],\"name\":\"nodes\"},{\"type\":\"setExtra\",\"extra\":[[\"0\",\"safe\"],[\"1\",\"safe\"],[\"2\",\"safe\"],[\"2\",\"head\"]],\"name\":\"nodeclasses\"},{\"type\":\"setExtra\",\"extra\":[[\"0\",0,0],[\"1\",1,0],[\"2\",2,0]],\"name\":\"positions\"},{\"type\":\"setExtra\",\"extra\":\"2\",\"name\":\"highlight\"}]}]}]}]}]}}"
+        },
+        "output": "",
+        "diagnostic": null
+      },
+      "checkbox": 0,
+      "checked": false
+    },
+    {
+      "path": "/QL/msg",
+      "parameters": {
+        "payload": "{\"id\":10,\"maps\":\"6\",\"type\":\"nothing\"}"
+      },
+      "totalMs": 63.685000002384186,
+      "events": [],
+      "result": {
+        "response": {
+          "status": "ok",
+          "mimeType": "application/json",
+          "header": {},
+          "body": "{\"commands\":[],\"subs\":[],\"patch\":{\"pos\":-1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":2,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"#3, live\"}]}]}]},{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[{\"type\":\"appendNode\",\"html\":{\"type\":\"element\",\"attrs\":{},\"events\":{},\"kids\":[{\"type\":\"element\",\"attrs\":{},\"events\":{},\"kids\":[{\"type\":\"txt\",\"contents\":\"\\\"Private debts for the sold house:\\\"\"}],\"props\":{},\"tagName\":\"td\"},{\"type\":\"element\",\"attrs\":{},\"events\":{},\"kids\":[{\"type\":\"element\",\"attrs\":{\"type\":\"number\"},\"events\":{\"input\":{\"name\":\"targetValue\",\"handle\":{\"id\":16,\"maps\":[6]}}},\"kids\":[],\"props\":{\"value\":\"0\"},\"tagName\":\"input\"}],\"props\":{},\"tagName\":\"td\"}],\"props\":{},\"tagName\":\"tr\"}},{\"type\":\"appendNode\",\"html\":{\"type\":\"element\",\"attrs\":{},\"events\":{},\"kids\":[{\"type\":\"element\",\"attrs\":{},\"events\":{},\"kids\":[{\"type\":\"txt\",\"contents\":\"\\\"What was the selling price?\\\"\"}],\"props\":{},\"tagName\":\"td\"},{\"type\":\"element\",\"attrs\":{},\"events\":{},\"kids\":[{\"type\":\"element\",\"attrs\":{\"type\":\"number\"},\"events\":{\"input\":{\"name\":\"targetValue\",\"handle\":{\"id\":18,\"maps\":[6]}}},\"kids\":[],\"props\":{\"value\":\"0\"},\"tagName\":\"input\"}],\"props\":{},\"tagName\":\"td\"}],\"props\":{},\"tagName\":\"tr\"}},{\"type\":\"appendNode\",\"html\":{\"type\":\"element\",\"attrs\":{},\"events\":{},\"kids\":[{\"type\":\"element\",\"attrs\":{},\"events\":{},\"kids\":[{\"type\":\"txt\",\"contents\":\"\\\"Value residue:\\\"\"}],\"props\":{},\"tagName\":\"td\"},{\"type\":\"element\",\"attrs\":{},\"events\":{},\"kids\":[{\"type\":\"element\",\"attrs\":{\"type\":\"number\"},\"events\":{\"input\":{\"name\":\"targetValue\",\"handle\":{\"id\":20,\"maps\":[6]}}},\"kids\":[],\"props\":{\"value\":\"0\"},\"tagName\":\"input\"}],\"props\":{},\"tagName\":\"td\"}],\"props\":{},\"tagName\":\"tr\"}}],\"patches\":[{\"pos\":2,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setProp\",\"name\":\"checked\",\"val\":\"true\"},{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":14,\"maps\":[6]}},\"name\":\"click\"}]}]}]}]}]}]}]}]},{\"pos\":3,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setExtra\",\"extra\":[[\"0\",\"\",\"1\"],[\"1\",\"\",\"2\"],[\"2\",\"\",\"3\"]],\"name\":\"graph\"},{\"type\":\"setExtra\",\"extra\":[\"3\",\"0\"],\"name\":\"nodes\"},{\"type\":\"setExtra\",\"extra\":[[\"0\",\"safe\"],[\"1\",\"safe\"],[\"2\",\"safe\"],[\"3\",\"safe\"],[\"3\",\"head\"]],\"name\":\"nodeclasses\"},{\"type\":\"setExtra\",\"extra\":[[\"0\",0,0],[\"1\",1,0],[\"2\",2,0],[\"3\",3,0]],\"name\":\"positions\"},{\"type\":\"setExtra\",\"extra\":\"3\",\"name\":\"highlight\"}]}]}]}]}]}}"
+        },
+        "output": "",
+        "diagnostic": null
+      },
+      "checkbox": 2,
+      "checked": true
+    },
+    {
+      "path": "/QL/msg",
+      "parameters": {
+        "payload": "{\"id\":14,\"maps\":\"6\",\"type\":\"nothing\"}"
+      },
+      "totalMs": 59.95000000298023,
+      "events": [],
+      "result": {
+        "response": {
+          "status": "ok",
+          "mimeType": "application/json",
+          "header": {},
+          "body": "{\"commands\":[],\"subs\":[],\"patch\":{\"pos\":-1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":2,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"#4, live\"}]}]}]},{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[{\"type\":\"removeNode\"},{\"type\":\"removeNode\"},{\"type\":\"removeNode\"}],\"patches\":[{\"pos\":2,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setProp\",\"name\":\"checked\",\"val\":\"\"},{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":10,\"maps\":[6]}},\"name\":\"click\"}]}]}]}]}]}]}]}]},{\"pos\":3,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setExtra\",\"extra\":[[\"0\",\"\",\"1\"],[\"1\",\"\",\"2\"],[\"2\",\"\",\"3\"],[\"3\",\"\",\"4\"]],\"name\":\"graph\"},{\"type\":\"setExtra\",\"extra\":[\"4\",\"0\"],\"name\":\"nodes\"},{\"type\":\"setExtra\",\"extra\":[[\"0\",\"safe\"],[\"1\",\"safe\"],[\"2\",\"safe\"],[\"3\",\"safe\"],[\"4\",\"safe\"],[\"4\",\"head\"]],\"name\":\"nodeclasses\"},{\"type\":\"setExtra\",\"extra\":[[\"0\",0,0],[\"1\",1,0],[\"2\",2,0],[\"3\",3,0],[\"4\",4,0]],\"name\":\"positions\"},{\"type\":\"setExtra\",\"extra\":\"4\",\"name\":\"highlight\"}]}]}]}]}]}}"
+        },
+        "output": "",
+        "diagnostic": null
+      },
+      "checkbox": 2,
+      "checked": false
+    }
+  ],
+  "errors": []
+}

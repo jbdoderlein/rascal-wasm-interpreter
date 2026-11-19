@@ -1,0 +1,728 @@
+[
+  {
+    "name": "json-import",
+    "command": "import lang::json::IO;",
+    "expected": "void",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-int",
+    "command": "parseJSON(#int,\"42\");",
+    "expected": "42",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-big",
+    "command": "parseJSON(#int,\"123456789012345678901234567890\");",
+    "expected": "123456789012345678901234567890",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-int-string",
+    "command": "parseJSON(#int,\"\\\"42\\\"\");",
+    "expected": "42",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-num",
+    "command": "parseJSON(#num,\"3\");",
+    "expected": "3",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-bool",
+    "command": "parseJSON(#bool,\"true\");",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-bool-string",
+    "command": "parseJSON(#bool,\"\\\"true\\\"\");",
+    "category": "reference-observation",
+    "expectedError": "Throw",
+    "nativeError": "ParseError",
+    "nativeSpan": [
+      0,
+      27
+    ]
+  },
+  {
+    "name": "json-str",
+    "command": "parseJSON(#str,\"\\\"hello 🌍\\\"\");",
+    "expected": "\"hello 🌍\"",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-str-number",
+    "command": "parseJSON(#str,\"42\");",
+    "expected": "\"42\"",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-str-bool",
+    "command": "parseJSON(#str,\"true\");",
+    "category": "reference-observation",
+    "expectedError": "Throw",
+    "nativeError": "ParseError",
+    "nativeSpan": [
+      0,
+      22
+    ]
+  },
+  {
+    "name": "json-null-int",
+    "command": "parseJSON(#int,\"null\");",
+    "expected": "-1",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-null-bool",
+    "command": "parseJSON(#bool,\"null\");",
+    "expected": "false",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-null-str",
+    "command": "parseJSON(#str,\"null\");",
+    "expected": "\"\"",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-null-value",
+    "command": "parseJSON(#value,\"null\");",
+    "expected": "\"null\"()",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-null-node",
+    "command": "parseJSON(#node,\"null\");",
+    "expected": "\"null\"()",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-null-list",
+    "command": "parseJSON(#list[int],\"null\");",
+    "expected": "[]",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-null-set",
+    "command": "parseJSON(#set[int],\"null\");",
+    "expected": "{}",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-null-map",
+    "command": "parseJSON(#map[str,int],\"null\");",
+    "expected": "()",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-list",
+    "command": "parseJSON(#list[int],\"[1,\\\"2\\\",null]\");",
+    "expected": "[1,2,-1]",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-set",
+    "command": "parseJSON(#set[int],\"[1,2,1]\") == {1,2};",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-tuple",
+    "command": "parseJSON(#tuple[int count,str name],\"[3,\\\"x\\\"]\");",
+    "expected": "<3,\"x\">",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-map",
+    "command": "parseJSON(#map[str,int],\"{\\\"a\\\":1,\\\"b\\\":2}\") == (\"a\":1,\"b\":2);",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-map-pairs",
+    "command": "parseJSON(#map[int,str],\"[[1,\\\"a\\\"],[2,\\\"b\\\"]]\") == (1:\"a\",2:\"b\");",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-map-empty",
+    "command": "parseJSON(#map[int,int],\"{}\");",
+    "expected": "()",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-map-duplicate",
+    "command": "parseJSON(#map[str,int],\"{\\\"a\\\":1,\\\"a\\\":2}\") == (\"a\":2);",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-node",
+    "command": "parseJSON(#node,\"{\\\"x\\\":1,\\\"child\\\":{\\\"n\\\":2}}\") == \"object\"(x=1,child=\"object\"(n=2));",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-value",
+    "command": "parseJSON(#value,\"{\\\"x\\\":1}\") == \"object\"(x=1);",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-form",
+    "command": "parseJSON(#map[str,value],\"{\\\"field\\\":\\\"text\\\",\\\"checked\\\":true,\\\"count\\\":2,\\\"nested\\\":{\\\"ok\\\":true},\\\"empty\\\":null}\") == (\"field\":\"text\",\"checked\":true,\"count\":2,\"nested\":\"object\"(ok=true),\"empty\":\"null\"());",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-node-name",
+    "command": "parseJSON(#node,\"{\\\"_name\\\":\\\"sample\\\",\\\"__arg2\\\":2,\\\"__arg10\\\":10,\\\"__arg0\\\":0,\\\"active\\\":true}\") == \"sample\"(0,10,2,active=true);",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-node-null-name",
+    "command": "parseJSON(#node,\"{\\\"_name\\\":null}\");",
+    "expected": "\"\"()",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-node-duplicate",
+    "command": "parseJSON(#node,\"{\\\"x\\\":1,\\\"x\\\":2}\") == \"object\"(x=2);",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-trailing",
+    "command": "parseJSON(#int,\"3 4\");",
+    "expected": "3",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-trailing-text",
+    "command": "parseJSON(#int,\"3 junk\");",
+    "expected": "3",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-leading-comment",
+    "command": "parseJSON(#int,\"/* hi */3\");",
+    "expected": "3",
+    "category": "reference-observation",
+    "implementationStatus": "unsupported",
+    "nativeError": "UnsupportedOperation",
+    "nativeSpan": [
+      0,
+      27
+    ]
+  },
+  {
+    "name": "json-single-quotes",
+    "command": "parseJSON(#str,\"\\'hello\\'\");",
+    "category": "reference-observation",
+    "implementationStatus": "unsupported",
+    "nativeError": "UnsupportedOperation",
+    "expected": "\"hello\"",
+    "nativeSpan": [
+      0,
+      27
+    ]
+  },
+  {
+    "name": "json-leading-zero",
+    "command": "parseJSON(#int,\"01\");",
+    "expected": "1",
+    "category": "reference-observation",
+    "implementationStatus": "unsupported",
+    "nativeError": "UnsupportedOperation",
+    "nativeSpan": [
+      0,
+      20
+    ]
+  },
+  {
+    "name": "json-str-escape",
+    "command": "parseJSON(#str,\"\\\"a\\\\\\\\b\\\\n\\\\t\\\\\\\"/\\\"\");",
+    "expected": "\"a\\\\b\\n\\t\\\"/\"",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-decimal",
+    "command": "parseJSON(#value,\"1.5\");",
+    "expected": "1.5",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-exponent",
+    "command": "parseJSON(#value,\"1e2\");",
+    "expected": "1E+2",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-bad-syntax",
+    "command": "parseJSON(#value,\"{\\\"x\\\":\");",
+    "category": "reference-observation",
+    "expectedError": "Throw",
+    "nativeError": "ParseError",
+    "nativeSpan": [
+      0,
+      27
+    ]
+  },
+  {
+    "name": "json-wrong-type",
+    "command": "parseJSON(#int,\"true\");",
+    "category": "reference-observation",
+    "expectedError": "Throw",
+    "nativeError": "ParseError",
+    "nativeSpan": [
+      0,
+      22
+    ]
+  },
+  {
+    "name": "json-wrong-tuple",
+    "command": "parseJSON(#tuple[int,int],\"[1]\");",
+    "category": "reference-observation",
+    "expectedError": "Throw",
+    "nativeError": "ParseError",
+    "nativeSpan": [
+      0,
+      32
+    ]
+  },
+  {
+    "name": "json-bad-map",
+    "command": "parseJSON(#map[int,int],\"{\\\"x\\\":1}\");",
+    "category": "reference-observation",
+    "expectedError": "Throw",
+    "nativeError": "ParseError",
+    "nativeSpan": [
+      0,
+      36
+    ]
+  },
+  {
+    "name": "json-bad-int",
+    "command": "parseJSON(#int,\"\\\"a\\\"\");",
+    "category": "reference-observation",
+    "expectedError": "Throw",
+    "nativeError": "ParseError",
+    "nativeSpan": [
+      0,
+      23
+    ]
+  },
+  {
+    "name": "json-duplicate-type",
+    "command": "parseJSON(#map[str,int],\"{\\\"a\\\":true,\\\"a\\\":2}\");",
+    "category": "reference-observation",
+    "expectedError": "Throw",
+    "nativeError": "ParseError",
+    "nativeSpan": [
+      0,
+      47
+    ]
+  },
+  {
+    "name": "json-tuple-field",
+    "command": "parseJSON(#tuple[int count,str name],\"[3,\\\"x\\\"]\").count==3;",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-write-int",
+    "command": "asJSON(42);",
+    "expected": "\"42\"",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-write-big",
+    "command": "asJSON(123456789012345678901234567890);",
+    "expected": "\"123456789012345678901234567890\"",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-write-str",
+    "command": "asJSON(\"hello 🌍\n\");",
+    "expected": "\"\\\"hello 🌍\\\\n\\\"\"",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-write-list",
+    "command": "asJSON([1,true,\"x\"]);",
+    "expected": "\"[1,true,\\\"x\\\"]\"",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-write-tuple",
+    "command": "asJSON(<1,\"x\">);",
+    "expected": "\"[1,\\\"x\\\"]\"",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-write-map",
+    "command": "asJSON((\"key\":3));",
+    "expected": "\"{\\\"key\\\":3}\"",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-write-map-pairs",
+    "command": "asJSON((1:\"a\"));",
+    "expected": "\"[[1,\\\"a\\\"]]\"",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-write-empty-map",
+    "command": "asJSON(());",
+    "expected": "\"{}\"",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-write-node",
+    "command": "asJSON(\"sample\"(1,active=true));",
+    "expected": "\"{\\\"_name\\\":\\\"sample\\\",\\\"__arg0\\\":1,\\\"active\\\":true}\"",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-write-origin",
+    "command": "asJSON(\"object\"(src=\"removed\",keep=1));",
+    "expected": "\"{\\\"_name\\\":\\\"object\\\",\\\"keep\\\":1}\"",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-write-origin-both",
+    "command": "asJSON(\"object\"(src=\"keep\",\\rascal-src=\"removed\"));",
+    "expected": "\"{\\\"_name\\\":\\\"object\\\",\\\"src\\\":\\\"keep\\\"}\"",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-data",
+    "command": "data JsonTerm=leaf(int n)|empty()|item(str text,bool enabled=false);",
+    "expected": "void",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-write-adt",
+    "command": "asJSON(leaf(3));",
+    "expected": "\"{\\\"n\\\":3}\"",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-write-enum",
+    "command": "asJSON(empty());",
+    "expected": "\"\\\"empty\\\"\"",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-write-default",
+    "command": "asJSON(item(\"x\"));",
+    "expected": "\"{\\\"text\\\":\\\"x\\\"}\"",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-write-keyword",
+    "command": "parseJSON(#node,asJSON(item(\"x\",enabled=true))).enabled==true;",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-write-explicit",
+    "command": "parseJSON(#map[str,value],asJSON(leaf(3),explicitConstructorNames=true))==(\"_constructor\":\"leaf\",\"n\":3);",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-write-explicit-type",
+    "command": "parseJSON(#map[str,value],asJSON(leaf(3),explicitDataTypes=true))==(\"_constructor\":\"leaf\",\"_type\":\"JsonTerm\",\"n\":3);",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-write-indent",
+    "command": "asJSON([1,2],indent=2);",
+    "expected": "\"[\\n  1,\\n  2\\n]\"",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-write-negative-indent",
+    "command": "asJSON([1,2],indent=-1);",
+    "expected": "\"[1,2]\"",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-write-indent-nine",
+    "command": "asJSON([1,2],indent=9);",
+    "expected": "\"[1,2]\"",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-write-html",
+    "command": "asJSON(\"\\<\\>&=\\'\");",
+    "category": "reference-observation",
+    "expected": "\"\\\"\\<\\>&=\\'\\\"\""
+  },
+  {
+    "name": "json-write-function",
+    "command": "asJSON(int(int n){return n;});",
+    "category": "reference-observation",
+    "expectedError": "Throw",
+    "nativeError": "IO",
+    "nativeSpan": [
+      0,
+      29
+    ]
+  },
+  {
+    "name": "json-nulls-option",
+    "command": "parseJSON(#int,\"null\",nulls=(#int:7));",
+    "expected": "7",
+    "category": "reference-observation",
+    "implementationStatus": "unsupported",
+    "nativeError": "UnsupportedOperation",
+    "nativeSpan": [
+      0,
+      37
+    ]
+  },
+  {
+    "name": "json-lenient",
+    "command": "parseJSON(#map[str,int],\"{x:1}\",lenient=true);",
+    "expected": "(\"x\":1)",
+    "category": "reference-observation",
+    "implementationStatus": "unsupported",
+    "nativeError": "UnsupportedOperation",
+    "nativeSpan": [
+      0,
+      45
+    ]
+  },
+  {
+    "name": "json-origin-option",
+    "command": "parseJSON(#node,\"{\\\"x\\\":1}\",trackOrigins=true) has src;",
+    "expected": "true",
+    "category": "reference-observation",
+    "implementationStatus": "unsupported",
+    "nativeError": "UnsupportedOperation",
+    "nativeSpan": [
+      0,
+      46
+    ]
+  },
+  {
+    "name": "json-parse-adt",
+    "command": "parseJSON(#JsonTerm,\"{\\\"n\\\":3}\")==leaf(3);",
+    "category": "reference-observation",
+    "expectedError": "Throw",
+    "implementationStatus": "unsupported",
+    "nativeError": "UnsupportedOperation",
+    "nativeSpan": [
+      0,
+      32
+    ]
+  },
+  {
+    "name": "json-qualified",
+    "command": "lang::json::IO::parseJSON(#int,lang::json::IO::asJSON(3))==3;",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-wrong-arity",
+    "command": "asJSON();",
+    "category": "reference-observation",
+    "expectedError": "Throw",
+    "nativeError": "CallFailed",
+    "nativeSpan": [
+      0,
+      8
+    ]
+  },
+  {
+    "name": "json-wrong-keyword",
+    "command": "asJSON(3,unknown=true);",
+    "expected": "\"3\"",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-wrong-option-type",
+    "command": "asJSON(3,indent=\"x\");",
+    "category": "reference-observation",
+    "expectedError": "UnexpectedType"
+  },
+  {
+    "name": "json-scalar-result",
+    "command": "(bool(){value raw=3;int n=parseJSON(#int,asJSON(raw));return n==3;})();",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-write-set",
+    "command": "parseJSON(#set[int],asJSON({1,3,2}))=={1,2,3};",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-write-big-roundtrip",
+    "command": "parseJSON(#int,asJSON(123456789012345678901234567890))==123456789012345678901234567890;",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-write-origin-keep",
+    "command": "parseJSON(#node,asJSON(\"object\"(src=\"kept\"),dropOrigins=false)).src==\"kept\";",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-write-enum-type",
+    "command": "parseJSON(#map[str,value],asJSON(empty(),explicitDataTypes=true))==(\"_constructor\":\"empty\",\"_type\":\"JsonTerm\");",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-write-line-separators",
+    "command": "asJSON(\"\\u2028\\u2029\");",
+    "expected": "\"\\\"\\\\u2028\\\\u2029\\\"\"",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-map-pair-duplicate",
+    "command": "parseJSON(#map[int,str],\"[[1,\\\"a\\\"],[1,\\\"b\\\"]]\")== (1:\"b\");",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-fallback",
+    "command": "(parseJSON(#int,\"true\") ? 7)==7;",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-defined",
+    "command": "!parseJSON(#int,\"true\")?;",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-bool-unknown",
+    "command": "parseJSON(#bool,\"\\\"wrong\\\"\");",
+    "category": "reference-observation",
+    "expectedError": "Throw",
+    "nativeError": "ParseError",
+    "nativeSpan": [
+      0,
+      28
+    ]
+  },
+  {
+    "name": "json-node-null-arg",
+    "command": "parseJSON(#node,\"{\\\"__arg0\\\":null}\")==\"object\"(\"null\"());",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-trailing-invalid",
+    "command": "parseJSON(#int,\"3{\");",
+    "expected": "3",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-maybe-import",
+    "command": "import util::Maybe;",
+    "expected": "void",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-write-maybe",
+    "command": "asJSON(just(3));",
+    "category": "reference-observation",
+    "expectedError": "Throw",
+    "nativeError": "UnsupportedOperation",
+    "implementationStatus": "reference-failure",
+    "nativeSpan": [
+      0,
+      15
+    ]
+  },
+  {
+    "name": "json-write-nothing",
+    "command": "asJSON(nothing());",
+    "category": "reference-observation",
+    "expectedError": "Throw",
+    "nativeError": "UnsupportedOperation",
+    "implementationStatus": "reference-failure",
+    "nativeSpan": [
+      0,
+      17
+    ]
+  },
+  {
+    "name": "json-no-kwargs-type",
+    "command": "asJSON(3,explicitConstructorNames=1);",
+    "category": "reference-observation",
+    "expectedError": "UnexpectedType"
+  },
+  {
+    "name": "json-json-dynamic-decimal",
+    "command": "parseJSON(#int,\"1.0\");",
+    "category": "reference-observation",
+    "expectedError": "Throw",
+    "nativeError": "ParseError",
+    "nativeSpan": [
+      0,
+      21
+    ]
+  },
+  {
+    "name": "json-parenthesized-function-type",
+    "command": "#(int(int))==#int(int);",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-nested-type-brackets",
+    "command": "#((list[(int)]))==#list[int];",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-parenthesized-function-binding",
+    "command": "(bool(){(int(int)) f=int(int x){return x+1;};return f(3)==4;})();",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "json-import-form",
+    "command": "import SalixForm;",
+    "expected": "void",
+    "category": "reference-observation",
+    "workspace": {
+      "active": "workspace:///SalixForm.rsc",
+      "modules": [
+        {
+          "source": "workspace:///SalixForm.rsc",
+          "code": "// Core excerpts: Copyright (c) 2017, Tijs van der Storm (CWI).\n// License: BSD-2-Clause. See LICENSE.salix in the fixture directory.\nmodule SalixForm\nimport lang::json::IO;\nimport Type;\ndata Msg = submitted(map[str,value] fields) | wrapped(Msg inner);\ndata Handle = handle(int id, list[int] maps=[]);\nalias Encoding = tuple[int id, map[int,value] from, map[value,int] to, map[int,value] closures];\nEncoding state=<0,(),(),()>;\nprivate &U _decode(int funcId, type[&U] _) = d\n  when\n    &U d := state.from[funcId];\n    \nprivate default &U _decode(int funcId, type[&U] t) { \n  throw \"No corresponding function found with <funcId> and type <t>\\n(<state>)\"; \n}\n\n\n&T decode(Handle h, type[&T] t) = decode(h.id, t); \n\n&T decode(int funcId, type[&T] t) = _decode(funcId, t); \n\n\nMsg parseMsg(\"formData\", Handle h, map[str, value] p)\n  = applyMaps(h, decode(h, t)(parseJSON(#map[str,value], pl)))\n  when \n    type[Msg(map[str,value])] t := #Msg(map[str,value]),\n    str pl := p[\"payload\"]; // work-around on dispatch bug with java functions\n\nMsg applyMaps(Handle h, Msg msg) = ( msg | decode(m, #(Msg(Msg)))(it) | int m <- h.maps );\n\n\n\n\nbool checkFormEvent() {\n  state.from[1]=submitted;\n  state.from[2]=wrapped;\n  map[str,value] fields=(\"name\":\"Ada\",\"count\":3,\"checked\":true);\n  return parseMsg(\"formData\",handle(1,maps=[2]),(\"payload\":asJSON(fields)))\n    == wrapped(submitted(fields));\n}\n"
+        }
+      ]
+    }
+  },
+  {
+    "name": "json-form-event",
+    "command": "checkFormEvent();",
+    "expected": "true",
+    "category": "reference-observation",
+    "workspace": {
+      "active": "workspace:///SalixForm.rsc",
+      "modules": [
+        {
+          "source": "workspace:///SalixForm.rsc",
+          "code": "// Core excerpts: Copyright (c) 2017, Tijs van der Storm (CWI).\n// License: BSD-2-Clause. See LICENSE.salix in the fixture directory.\nmodule SalixForm\nimport lang::json::IO;\nimport Type;\ndata Msg = submitted(map[str,value] fields) | wrapped(Msg inner);\ndata Handle = handle(int id, list[int] maps=[]);\nalias Encoding = tuple[int id, map[int,value] from, map[value,int] to, map[int,value] closures];\nEncoding state=<0,(),(),()>;\nprivate &U _decode(int funcId, type[&U] _) = d\n  when\n    &U d := state.from[funcId];\n    \nprivate default &U _decode(int funcId, type[&U] t) { \n  throw \"No corresponding function found with <funcId> and type <t>\\n(<state>)\"; \n}\n\n\n&T decode(Handle h, type[&T] t) = decode(h.id, t); \n\n&T decode(int funcId, type[&T] t) = _decode(funcId, t); \n\n\nMsg parseMsg(\"formData\", Handle h, map[str, value] p)\n  = applyMaps(h, decode(h, t)(parseJSON(#map[str,value], pl)))\n  when \n    type[Msg(map[str,value])] t := #Msg(map[str,value]),\n    str pl := p[\"payload\"]; // work-around on dispatch bug with java functions\n\nMsg applyMaps(Handle h, Msg msg) = ( msg | decode(m, #(Msg(Msg)))(it) | int m <- h.maps );\n\n\n\n\nbool checkFormEvent() {\n  state.from[1]=submitted;\n  state.from[2]=wrapped;\n  map[str,value] fields=(\"name\":\"Ada\",\"count\":3,\"checked\":true);\n  return parseMsg(\"formData\",handle(1,maps=[2]),(\"payload\":asJSON(fields)))\n    == wrapped(submitted(fields));\n}\n"
+        }
+      ]
+    }
+  }
+]

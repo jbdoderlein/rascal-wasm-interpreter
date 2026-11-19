@@ -1,0 +1,32 @@
+{
+  "steps": [
+    {
+      "name": "boot",
+      "status": "passed",
+      "reference": "DOM comparison in browser"
+    },
+    {
+      "name": "init",
+      "status": "passed",
+      "reference": "equal JSON object"
+    },
+    {
+      "name": "show",
+      "status": "passed",
+      "reference": "equal JSON object"
+    },
+    {
+      "name": "price",
+      "status": "passed",
+      "reference": "equal JSON object"
+    },
+    {
+      "name": "debt",
+      "status": "passed",
+      "reference": "equal JSON object"
+    }
+  ],
+  "dynamicModule": "passed without a new Wasm instance",
+  "node": "v24.11.1",
+  "bytes": 3742044
+}

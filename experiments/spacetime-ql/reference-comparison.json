@@ -1,0 +1,11 @@
+{
+  "boot_html_equal": false,
+  "initial_json_equal": false,
+  "saved_images_removed": true,
+  "project_input_files": [
+    "src/main/rascal/spacetime/demo/ql/tax.myql"
+  ],
+  "collected_closure_equal": true,
+  "source_modules": 33,
+  "scope": "Boot and initialization only. No browser event or QL edit executed."
+}

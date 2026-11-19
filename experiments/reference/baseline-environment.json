@@ -1,0 +1,13 @@
+{
+  "date_utc": "2026-11-06T21:22:19.493340+00:00",
+  "reference_revision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+  "reference_changes": "",
+  "java": "openjdk version \"11.0.33\" 2026-10-20 LTS\nOpenJDK Runtime Environment Corretto-11.0.33.0.10 (build 11.0.33+10-LTS)\nOpenJDK 64-Bit Server VM Corretto-11.0.33.0.10 (build 11.0.33+10-LTS, mixed mode)",
+  "maven": "Apache Maven 3.9.16 (2bdd9fddda4b155ebf8000e807eb73fd829a51d5)\nMaven home: /usr/share/java/maven\nJava version: 11.0.33, vendor: Amazon.com Inc., runtime: /usr/lib/jvm/java-11-amazon-corretto\nDefault locale: en, platform encoding: UTF-8\nOS name: \"linux\", version: \"7.2.14-arch1-1\", arch: \"amd64\", family: \"unix\"",
+  "inputs_sha256": {
+    "cases.json": "ae61e0135e8e81718b465892d1f87e4814def08ce692ece06c7b778ccc27ff7a",
+    "ReferenceProbe.java": "5dbc399dd4bcceed707addbceba6c040c7381feaacb17f26092172cb6f93b305",
+    "modules/Feasibility/Grammar.rsc": "b51c6f80665d5e58c8e2564b7bf00e41d8ddb1ef2ca563b329ace6ca8000d5ef",
+    "../../examples/Example/Expressions.rsc": "902d07d5e5c60ff31b8d52f4f82b3cf54d3930b5664b7c32fcd3a1a67258ad23"
+  }
+}

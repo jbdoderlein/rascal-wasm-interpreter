@@ -1,0 +1,14 @@
+==2625720== Callgrind, a call-graph generating cache profiler
+==2625720== Copyright (C) 2002-2017, and GNU GPL'd, by Josef Weidendorfer et al.
+==2625720== Using Valgrind-3.25.1 and LibVEX; rerun with -h for copyright info
+==2625720== Command: /home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile answer /home/jbdod/CWI/rascal-wasm-interpreter/examples/spacetime-ql/generated/native-workspace.json /home/jbdod/CWI/rascal-wasm-interpreter/experiments/spacetime-ql/events/requests.json
+==2625720== 
+==2625720== For interactive control, run 'callgrind_control -h'.
+==2625720== brk segment overflow in thread #1: can't grow to 0x504e000
+==2625720== (see section Limitations in user manual)
+==2625720== NOTE: further instances of this message will not be shown
+==2625720== 
+==2625720== Events    : Ir
+==2625720== Collected : 700799949
+==2625720== 
+==2625720== I   refs:      700,799,949

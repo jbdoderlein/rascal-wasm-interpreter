@@ -1,0 +1,34 @@
+[
+  {
+    "name": "import-study",
+    "command": "import BrowserAdapterStudy;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "document",
+    "command": "documentJSON();",
+    "expected": "\"{\\\"body\\\":\\\"\\\u003chtml \\\u003e\\\u003chead \\\u003e\\\u003ctitle \\\u003eCounter\\\u003c/title\\\u003e\\\u003cscript src\u003d\\\\\\\"/salix/salix.js\\\\\\\" type\u003d\\\\\\\"text/javascript\\\\\\\"\\\u003e\\\u003c/script\\\u003e\\\u003cscript \\\u003edocument.addEventListener(\\\\\\\"DOMContentLoaded\\\\\\\", function() {\\\\n  window.$salix \u003d new Salix(\\\\\\\"root\\\\\\\");\\\\n  $salix.start();\\\\n});\\\u003c/script\\\u003e\\\u003c/head\\\u003e\\\u003cbody \\\u003e\\\u003ch2 \\\u003eMy first counter app in Rascal\\\u003c/h2\\\u003e\\\u003cbutton \\\u003e+\\\u003c/button\\\u003e\\\u003cspan \\\u003e0\\\u003c/span\\\u003e\\\u003cbutton \\\u003e-\\\u003c/button\\\u003e\\\u003c/body\\\u003e\\\u003c/html\\\u003e\\\",\\\"mimeType\\\":\\\"text/html\\\",\\\"status\\\":\\\"ok\\\"}\"",
+    "actual": "\"{\\\"body\\\":\\\"\\\u003chtml \\\u003e\\\u003chead \\\u003e\\\u003ctitle \\\u003eCounter\\\u003c/title\\\u003e\\\u003cscript src\u003d\\\\\\\"/salix/salix.js\\\\\\\" type\u003d\\\\\\\"text/javascript\\\\\\\"\\\u003e\\\u003c/script\\\u003e\\\u003cscript \\\u003edocument.addEventListener(\\\\\\\"DOMContentLoaded\\\\\\\", function() {\\\\n  window.$salix \u003d new Salix(\\\\\\\"root\\\\\\\");\\\\n  $salix.start();\\\\n});\\\u003c/script\\\u003e\\\u003c/head\\\u003e\\\u003cbody \\\u003e\\\u003ch2 \\\u003eMy first counter app in Rascal\\\u003c/h2\\\u003e\\\u003cbutton \\\u003e+\\\u003c/button\\\u003e\\\u003cspan \\\u003e0\\\u003c/span\\\u003e\\\u003cbutton \\\u003e-\\\u003c/button\\\u003e\\\u003c/body\\\u003e\\\u003c/html\\\u003e\\\",\\\"mimeType\\\":\\\"text/html\\\",\\\"status\\\":\\\"ok\\\"}\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "initial",
+    "command": "initialJSON();",
+    "expected": "\"{\\\"subs\\\":[],\\\"patch\\\":{\\\"pos\\\":-1,\\\"edits\\\":[],\\\"patches\\\":[{\\\"pos\\\":1,\\\"edits\\\":[{\\\"type\\\":\\\"setEvent\\\",\\\"handler\\\":{\\\"name\\\":\\\"succeed\\\",\\\"handle\\\":{\\\"id\\\":1,\\\"maps\\\":[]}},\\\"name\\\":\\\"click\\\"}]},{\\\"pos\\\":3,\\\"edits\\\":[{\\\"type\\\":\\\"setEvent\\\",\\\"handler\\\":{\\\"name\\\":\\\"succeed\\\",\\\"handle\\\":{\\\"id\\\":2,\\\"maps\\\":[]}},\\\"name\\\":\\\"click\\\"}]}]},\\\"commands\\\":[]}\"",
+    "actual": "\"{\\\"subs\\\":[],\\\"patch\\\":{\\\"pos\\\":-1,\\\"edits\\\":[],\\\"patches\\\":[{\\\"pos\\\":1,\\\"edits\\\":[{\\\"type\\\":\\\"setEvent\\\",\\\"handler\\\":{\\\"name\\\":\\\"succeed\\\",\\\"handle\\\":{\\\"id\\\":1,\\\"maps\\\":[]}},\\\"name\\\":\\\"click\\\"}]},{\\\"pos\\\":3,\\\"edits\\\":[{\\\"type\\\":\\\"setEvent\\\",\\\"handler\\\":{\\\"name\\\":\\\"succeed\\\",\\\"handle\\\":{\\\"id\\\":2,\\\"maps\\\":[]}},\\\"name\\\":\\\"click\\\"}]}]},\\\"commands\\\":[]}\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "increment",
+    "command": "incrementJSON();",
+    "expected": "\"{\\\"subs\\\":[],\\\"patch\\\":{\\\"pos\\\":-1,\\\"edits\\\":[],\\\"patches\\\":[{\\\"pos\\\":2,\\\"edits\\\":[],\\\"patches\\\":[{\\\"pos\\\":0,\\\"edits\\\":[{\\\"type\\\":\\\"setText\\\",\\\"contents\\\":\\\"1\\\"}]}]}]},\\\"commands\\\":[]}\"",
+    "actual": "\"{\\\"subs\\\":[],\\\"patch\\\":{\\\"pos\\\":-1,\\\"edits\\\":[],\\\"patches\\\":[{\\\"pos\\\":2,\\\"edits\\\":[],\\\"patches\\\":[{\\\"pos\\\":0,\\\"edits\\\":[{\\\"type\\\":\\\"setText\\\",\\\"contents\\\":\\\"1\\\"}]}]}]},\\\"commands\\\":[]}\"",
+    "category": "acceptance",
+    "passed": true
+  }
+]

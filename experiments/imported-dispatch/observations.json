@@ -1,0 +1,248 @@
+[
+  {
+    "name": "load-suite",
+    "command": "import IDSuite;",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "shape-initial",
+    "command": "shapeInitial();",
+    "expected": "<103,103,13>",
+    "actual": "<103,103,13>",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "shape-mutation",
+    "command": "shapeMutation();",
+    "expected": "<20,122,122>",
+    "actual": "<20,122,122>",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "shape-qualified",
+    "command": "shapeQualified();",
+    "expected": "<13,13,13>",
+    "actual": "<13,13,13>",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "shape-retained",
+    "command": "shapeRetained();",
+    "expected": "<122,122,13>",
+    "actual": "<122,122,13>",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "retained-after-mutation",
+    "command": "retainedMutation();",
+    "expected": "<142,14,142,14>",
+    "actual": "<142,14,142,14>",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "reverse-extension-order",
+    "command": "reverseShape();",
+    "expected": "<1003,1003,14>",
+    "actual": "<1003,1003,14>",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "pure-extension-control",
+    "command": "pureExtend();",
+    "expected": "<103,30,132>",
+    "actual": "<103,30,132>",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "import-defining-environment",
+    "command": "importEnvironment();",
+    "expected": "<14,502>",
+    "actual": "<14,502>",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "imports-xy-same-formals",
+    "command": "xy();",
+    "expected": "102",
+    "actual": "102",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "imports-yx-same-formals",
+    "command": "yx();",
+    "expected": "102",
+    "actual": "102",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "imports-distinct-formals",
+    "command": "distinct();",
+    "expected": "<\"X:a\",\"Y:bool\">",
+    "actual": "<\"X:a\",\"Y:bool\">",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "imports-qualified",
+    "command": "qualified();",
+    "expected": "<102,202>",
+    "actual": "<102,202>",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "imports-retained",
+    "command": "retainedImports();",
+    "expected": "<102,102>",
+    "actual": "<102,102>",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "imports-local-shadow",
+    "command": "importShadow();",
+    "expected": "<102,902>",
+    "actual": "<102,902>",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "local-versus-import",
+    "command": "localCollision();",
+    "expected": "<302,\"X:a\">",
+    "actual": "<302,\"X:a\">",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "local-retained",
+    "command": "retainedLocal();",
+    "expected": "302",
+    "actual": "302",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "local-shadow",
+    "command": "localShadow();",
+    "expected": "<302,902>",
+    "actual": "<302,902>",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "extend-import-overloaded-values",
+    "command": "extendedOverload();",
+    "expected": "<102,102,<102,902>>",
+    "actual": "<102,102,<102,902>>",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "patterns-xy",
+    "command": "xyPatterns();",
+    "expected": "<\"X:zero\",\"Y:one\",\"Y:default\">",
+    "actual": "<\"X:zero\",\"Y:one\",\"Y:default\">",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "patterns-yx",
+    "command": "yxPatterns();",
+    "expected": "<\"X:zero\",\"Y:one\",\"Y:default\">",
+    "actual": "<\"X:zero\",\"Y:one\",\"Y:default\">",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "patterns-extend-import",
+    "command": "extendPatterns();",
+    "expected": "<\"X:zero\",\"Y:one\",\"Y:default\">",
+    "actual": "<\"X:zero\",\"Y:one\",\"Y:default\">",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "fail-across-modules",
+    "command": "failFallback();",
+    "expected": "<\"Y:fallback\",\"Y:fallback\">",
+    "actual": "<\"Y:fallback\",\"Y:fallback\">",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "overload-wrong-type",
+    "command": "badOverload();",
+    "expected": "Throw",
+    "actual": "${ROOT}/experiments/imported-dispatch/fixtures/IDXY.rsc:11,14: CallFailed([[1]])",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "constructor-symbol-overloads",
+    "command": "ctorValues();",
+    "expected": "<token(2),token(\"a\")>",
+    "actual": "<token(2),token(\"a\")>",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "constructor-retained",
+    "command": "ctorRetained();",
+    "expected": "token(7)",
+    "actual": "token(7)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "constructor-wrong-type",
+    "command": "badCtor();",
+    "expected": "Throw",
+    "actual": "${ROOT}/experiments/imported-dispatch/fixtures/IDCtor.rsc:6,20: CallFailed([true])",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "qualified-unavailable-module",
+    "command": "IDX::f(2);",
+    "expected": "UndeclaredModule",
+    "actual": "Undeclared module: IDX\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredModule|",
+    "error": "UndeclaredModule",
+    "errorLocation": "|test:///repl/qualified-unavailable-module|(0,6,<1,0>,<1,6>)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "narrow-overloaded-value",
+    "command": "narrowOverload();",
+    "expected": "UnexpectedType",
+    "actual": "Expected int (int), but got value (value)\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|file://${ROOT}/experiments/imported-dispatch/fixtures/IDXY.rsc|(393,22,<12,0>,<12,22>)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "shape-after-errors",
+    "command": "shapeInitial();",
+    "expected": "<142,142,14>",
+    "actual": "<142,142,14>",
+    "category": "reference-observation",
+    "passed": true
+  }
+]

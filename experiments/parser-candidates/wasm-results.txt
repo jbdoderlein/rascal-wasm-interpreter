@@ -1,0 +1,16 @@
+candidate=0 case=0 expected=1 actual=1
+candidate=0 case=1 expected=2 actual=5
+candidate=0 case=2 expected=1 actual=1
+candidate=0 case=3 expected=0 actual=0
+candidate=0 case=4 expected=1 actual=2
+candidate=0 case=6 expected=1 actual=1
+candidate=0 ambiguous distinct=2
+candidate=1 case=0 expected=1 actual=1
+candidate=1 case=1 expected=2 actual=2
+candidate=1 case=2 expected=1 actual=1
+candidate=1 case=3 expected=0 actual=0
+candidate=1 case=4 expected=1 actual=1
+candidate=1 case=6 expected=1 actual=1
+candidate=1 ambiguous distinct=2
+Omnitool empty alternatives: confirmed trap in a separate instance.
+Exported smoke completed. Semantic count failures=2. Zero imports. Wasm bytes=323062. Node=v24.11.1.

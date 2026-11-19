@@ -1,0 +1,152 @@
+//! Value-carrying exceptions and catch/finally evaluation through the existing matcher.
+use super::*;
+use crate::command::CatchHandler;
+
+impl Evaluator<'_> {
+    pub(super) fn thrown(&self, value: Value, span: Span) -> ExecutionError {
+        ExecutionError::Thrown(Box::new(ThrownValue {
+            diagnostic: Diagnostic::at(&self.source, span, "Throw", value.display()),
+            value,
+        }))
+    }
+    pub(super) fn runtime_error(
+        &self,
+        span: Span,
+        kind: &str,
+        message: impl Into<String>,
+        fields: Vec<Value>,
+    ) -> ExecutionError {
+        let value = Value::Data {
+            datatype: "RuntimeException".into(),
+            constructor: kind.into(),
+            arguments: vec![],
+            fields: fields.into(),
+            keywords: BTreeMap::new().into(),
+            declaration: None,
+        };
+        ExecutionError::Thrown(Box::new(ThrownValue {
+            value,
+            diagnostic: Diagnostic::at(&self.source, span, kind, message),
+        }))
+    }
+    fn catch_value(
+        &mut self,
+        value: Value,
+        handlers: &[CatchHandler],
+    ) -> Result<Option<Flow>, ExecutionError> {
+        let parent = self.scope;
+        for handler in handlers {
+            self.check(handler.body.span)?;
+            let Some(pattern) = &handler.pattern else {
+                return self.control_stmt(&handler.body).map(Some);
+            };
+            let (resolved, _) = self.resolved_pattern(pattern)?;
+            let mut matcher =
+                super::patterns::Matcher::new(resolved, TypedValue::plain(value.clone()));
+            while let Some(bindings) = self.matcher_next(&mut matcher)? {
+                self.scope = self.session.scopes.allocate(parent);
+                self.install_matches(&bindings);
+                let result = self.control_stmt(&handler.body);
+                self.scope = parent;
+                match result {
+                    Ok(Flow::Fail(_)) => continue,
+                    Err(ExecutionError::Transfer(flow)) if matches!(*flow, Flow::Fail(_)) => {
+                        continue
+                    }
+                    Ok(Flow::Value(_)) => {
+                        return Ok(Some(Flow::Value(TypedValue::plain(Value::Void))))
+                    }
+                    other => return other.map(Some),
+                }
+            }
+        }
+        Ok(None)
+    }
+    pub(super) fn try_statement(
+        &mut self,
+        body: &Stmt,
+        handlers: &[CatchHandler],
+        finally: Option<&Stmt>,
+    ) -> Result<Flow, ExecutionError> {
+        if self.active_tries >= 8 {
+            return Err(self.error(
+                body.span,
+                "ResourceLimit",
+                "The evaluator permits at most eight active try statements.",
+            ));
+        }
+        self.active_tries += 1;
+        let result = (|| {
+            let outcome = match self.control_stmt(body) {
+                Err(ExecutionError::Thrown(exception)) => {
+                    match self.catch_value(exception.value.clone(), handlers) {
+                        Ok(Some(flow)) => Ok(flow),
+                        Ok(None) => Err(ExecutionError::Thrown(exception)),
+                        Err(error) => Err(error),
+                    }
+                }
+                Err(error) if Self::runtime_failure(&error) => Err(self.error(
+                    body.span,
+                    "UnsupportedOperation",
+                    "Catching this native runtime failure is not supported yet.",
+                )),
+                other => other,
+            };
+            let stop = matches!(&outcome,Err(ExecutionError::Diagnostic(d)) if matches!(d.kind.as_str(),"Interrupted"|"ResourceLimit"));
+            if let Some(finally) = finally {
+                let cleanup = self.control_stmt(finally);
+                if stop {
+                    return outcome;
+                }
+                if !matches!(cleanup, Ok(Flow::Value(_))) {
+                    return cleanup;
+                }
+            }
+            outcome
+        })();
+        self.active_tries -= 1;
+        result
+    }
+}
+
+pub(super) fn runtime_schema() -> crate::fields::Datatype {
+    use crate::fields::{ConstructorFields, Datatype};
+    let entries = [
+        ("NoSuchField", vec![(Type::Str, "name")]),
+        (
+            "CallFailed",
+            vec![(Type::List(Box::new(Type::Value)), "arguments")],
+        ),
+        ("IndexOutOfBounds", vec![(Type::Int, "index")]),
+        ("ArithmeticException", vec![(Type::Str, "message")]),
+        ("NoSuchKey", vec![(Type::Value, "key")]),
+        ("EmptyList", vec![]),
+        ("EmptySet", vec![]),
+        ("UnavailableInformation", vec![]),
+        ("IO", vec![(Type::Str, "message")]),
+        ("PathNotFound", vec![(Type::Loc, "location")]),
+        ("ParseError", vec![(Type::Loc, "location")]),
+        ("Java", vec![(Type::Str, "class"), (Type::Str, "message")]),
+    ];
+    Datatype {
+        native_origin: None,
+        overloads: BTreeMap::new(),
+        reification_incomplete: true,
+        parameters: vec![],
+        constructors: entries
+            .into_iter()
+            .map(|(name, fields)| {
+                (
+                    name.into(),
+                    ConstructorFields {
+                        positional: fields
+                            .into_iter()
+                            .map(|(ty, name)| (ty, name.into()))
+                            .collect(),
+                        keywords: vec![],
+                    },
+                )
+            })
+            .collect(),
+    }
+}

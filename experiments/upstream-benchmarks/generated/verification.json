@@ -1,0 +1,72 @@
+{
+  "date_utc": "2026-11-18T14:40:11.939934+00:00",
+  "reference_revision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+  "reference_changes": "",
+  "java": "openjdk version \"11.0.33\" 2026-10-20 LTS\nOpenJDK Runtime Environment Corretto-11.0.33.0.10 (build 11.0.33+10-LTS)\nOpenJDK 64-Bit Server VM Corretto-11.0.33.0.10 (build 11.0.33+10-LTS, mixed mode)",
+  "reference_probe_sha256": "a2e7a30ee31b190f354b19befd6a959b50e9273b5a5b5e9b09b30935bcdf58fd",
+  "reference_evaluator_sha256": "e4af0e94d45a63ffb676ba519dac831a1ccb85197034eda95b49f78253ad0234",
+  "reference_classpath_sha256": "29b717cc6fac95e6b2aa4a86782750676bb522a1aaee8496ac57aa3dff92b801",
+  "jvm_prepared_passed": 49,
+  "jvm_bubble_passed": 5,
+  "deterministic_preparation": true,
+  "check_mode_passed": true,
+  "byte_checks": [
+    {
+      "module": "Factorial::Core",
+      "edit_reconstruction": true,
+      "module_source_matches_jvm_file": true,
+      "no_imports": true
+    },
+    {
+      "module": "Factorial::Factorial",
+      "edit_reconstruction": true,
+      "module_source_matches_jvm_file": true,
+      "no_imports": true
+    },
+    {
+      "module": "Fibonacci::Fibonacci",
+      "edit_reconstruction": true,
+      "module_source_matches_jvm_file": true,
+      "no_imports": true
+    },
+    {
+      "module": "Reverse::Reverse",
+      "edit_reconstruction": true,
+      "module_source_matches_jvm_file": true,
+      "no_imports": true
+    },
+    {
+      "module": "Visiting::visiting",
+      "edit_reconstruction": true,
+      "module_source_matches_jvm_file": true,
+      "no_imports": true
+    }
+  ],
+  "source_hashes": {
+    "experiments/upstream-benchmarks/prepare.py": "1a7e9819cbd713195ad53fbe259dd224cd4aec40e93ae260c4a04edcac7017e6",
+    "experiments/upstream-benchmarks/catalog.json": "ef7ab7bf8f1f217d7efa93dd74a81897428f23cff9049b64ae1fd34aa2689fdd",
+    "experiments/upstream-benchmarks/README-sources.md": "c0a015e08e1a3e9e7b45cabca1fbc5849d0c12b3ae60678b513734c2e333efd7",
+    "experiments/upstream-benchmarks/generated/modules.json": "5a831f9f7527fa937ecfabddcdac21a3f6c0e3c1af166f3d9c06fb4f9d871a52",
+    "experiments/upstream-benchmarks/generated/LICENSE.rascal": "84c81705b841dec84a49c76dcc95ba27918d8b28437cc40e54f26e7869b97ae7",
+    "experiments/upstream-benchmarks/generated/modules/Factorial/Core.rsc": "62062446922e05c7d2fd25a9f49a6c5dbc0df781a637a1fbfefc42e7a0b47766",
+    "experiments/upstream-benchmarks/generated/modules/Factorial/Factorial.rsc": "ccf0a4484e3db6e4e373c0955e5b3d705819abf28969efa47357dd9a0aebdc5c",
+    "experiments/upstream-benchmarks/generated/modules/Fibonacci/Fibonacci.rsc": "bf8ca5d2b5e320b7a4566de772ef0c76c77bfa8a403e275976fe36b17a3704ec",
+    "experiments/upstream-benchmarks/generated/modules/Reverse/Reverse.rsc": "83993778db18402d234b4f6062af8e1118cb8431acdebb1b038a7574a3f1a5ba",
+    "experiments/upstream-benchmarks/generated/modules/Visiting/visiting.rsc": "1c7f318d0678da94b170a758855e40bc4ad6cfccf547125a7122cd4a83a6d62c"
+  },
+  "evidence_sha256": {
+    "jvm-bubble-cases.json": "4f46763e1718aebe5f267867fce2cf7b417847536b378e1fe2ce5094be9cdddf",
+    "jvm-bubble-command.json": "80572223e8b857f75dca4e3ba3b27b657f21be5e336dd8c9bbd8118d0a1bb442",
+    "jvm-bubble-results.json": "e22571649200b4500a266a0a1718bc9ef470185ba3da6840a5ecd683b59cbaa8",
+    "jvm-prepared-cases.json": "e01025b3e89f7b18f9805543b949306cad27f160c81da75f5f364a755a32d7e6",
+    "jvm-prepared-command.json": "7009e0ccb7231eb6d680ebe725299cc2e2f603e9345788065478e8235e205a4f",
+    "jvm-prepared-results.json": "eb385a5d8b2c2fe8101e9474d9cdc7e588818ebebe02e65a897f8bf4f7c21c5c"
+  },
+  "native_evidence_sha256": "8536297a364174d31c830376826ce2c109535500fdedf85e81654b4f4f15458d",
+  "limits": [
+    "The native release probe was not rebuilt.",
+    "Wasm execution remains unverified in this task.",
+    "No benchmark timing measurement was made.",
+    "Depth-6 and depth-8 tree cases remain for the coordinating harness."
+  ]
+}

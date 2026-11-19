@@ -1,0 +1,60 @@
+{
+  "scope": "Isolated opaque-frame capability probe. Recorded JVM boot/init from the proposed source specimens. Graph edits are explicit test data. No Wasm application or Content callback is executed.",
+  "browser": "157.0.8103.78",
+  "checks": [
+    {
+      "name": "real-cytoscape-and-initial-state",
+      "passed": true
+    },
+    {
+      "name": "opaque-frame-and-blocked-document-scripts",
+      "passed": true
+    },
+    {
+      "name": "stylesheet-and-structured-inline-style",
+      "passed": true
+    },
+    {
+      "name": "panel-toggle-stays-local",
+      "passed": true
+    },
+    {
+      "name": "gutter-drag-and-reset-stay-local",
+      "passed": true
+    },
+    {
+      "name": "real-canvas-click-uses-content-message-shape",
+      "passed": true
+    },
+    {
+      "name": "captured-widget-queue-and-latest-handler",
+      "passed": true
+    },
+    {
+      "name": "real-graph-update-parents-positions-and-highlight",
+      "passed": true
+    },
+    {
+      "name": "non-topology-edits-preserve-viewport",
+      "passed": true
+    },
+    {
+      "name": "box-clicks-and-repeated-patches-add-no-listeners",
+      "passed": true
+    },
+    {
+      "name": "disposal-destroys-renderer",
+      "passed": true
+    },
+    {
+      "name": "no-external-assets-or-page-errors",
+      "passed": true
+    }
+  ],
+  "requests": [
+    "/",
+    "/favicon.ico"
+  ],
+  "errors": [],
+  "passed": true
+}

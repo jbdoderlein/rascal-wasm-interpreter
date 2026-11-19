@@ -1,0 +1,20 @@
+{
+  "firstAnswerInstructions": 700799936,
+  "firstAnswerFocus": [
+    {
+      "line": "220,981,807 (31.53%)  *  /home/jbdod/CWI/rascal-wasm-interpreter/src/session/modules.rs:<rascal_wasm_interpreter::session::modules::ModuleEnvironment as core::clone::Clone>::clone",
+      "instructions": 220981807,
+      "percent": 31.53
+    },
+    {
+      "line": "161,331,304 (23.02%)  *  /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::session::modules::ModuleEnvironment> [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]",
+      "instructions": 161331304,
+      "percent": 23.02
+    }
+  ],
+  "peakUsefulHeapBytes": 960406367,
+  "peakExtraHeapBytes": 5791177,
+  "largestStateTableResizeBranchBytes": 882523528,
+  "stateTableResizePercent": 91.89,
+  "scope": "Callgrind instruction counts for the first answer only. Massif useful live heap during the full sequence. Inclusive recursive rows can exceed 100%; do not sum overlapping entries."
+}

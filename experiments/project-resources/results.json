@@ -1,0 +1,671 @@
+{
+  "scope": "Independent Chromium probe. Synchronous JavaScript host-call simulation. No Rust or Wasm integration. No production interface selected.",
+  "channel": {
+    "payloadBytes": 4096,
+    "headerBytes": 16,
+    "interruptBytes": 4,
+    "lifetime": "One fixed-size shared response buffer per read."
+  },
+  "limits": {
+    "hostCallMs": 8000,
+    "waitPollMs": 50,
+    "testWaitMs": 10000,
+    "interruptMs": 500,
+    "maximumFileBytes": 2097152
+  },
+  "checks": [
+    {
+      "name": "isolation-and-no-preload",
+      "passed": true
+    },
+    {
+      "name": "small",
+      "passed": true,
+      "type": "result",
+      "id": 1,
+      "chunks": 1,
+      "sharedBytes": 4112,
+      "local": {
+        "id": 1,
+        "value": 17
+      },
+      "session": {
+        "before": 1,
+        "after": 1
+      },
+      "elapsedMs": 504.5400000065565,
+      "length": 97,
+      "exact": true,
+      "pageTicksDuringWait": 10,
+      "clickDuringWait": true
+    },
+    {
+      "name": "large",
+      "passed": true,
+      "type": "result",
+      "id": 2,
+      "chunks": 257,
+      "sharedBytes": 4112,
+      "local": {
+        "id": 2,
+        "value": 34
+      },
+      "session": {
+        "before": 2,
+        "after": 2
+      },
+      "elapsedMs": 541.5100000053644,
+      "length": 1048613,
+      "exact": true,
+      "pageTicksDuringWait": 11,
+      "clickDuringWait": true
+    },
+    {
+      "name": "http-404",
+      "passed": true,
+      "type": "result",
+      "id": 3,
+      "error": "HTTP404",
+      "local": {
+        "id": 3,
+        "value": 51
+      },
+      "session": {
+        "before": 3,
+        "after": 2
+      },
+      "elapsedMs": 1.8849999904632568,
+      "exact": false
+    },
+    {
+      "name": "http-500",
+      "passed": true,
+      "type": "result",
+      "id": 4,
+      "error": "HTTP500",
+      "local": {
+        "id": 4,
+        "value": 68
+      },
+      "session": {
+        "before": 4,
+        "after": 2
+      },
+      "elapsedMs": 1.719999998807907,
+      "exact": false
+    },
+    {
+      "name": "network-failure",
+      "passed": true,
+      "type": "result",
+      "id": 5,
+      "error": "FetchFailed",
+      "local": {
+        "id": 5,
+        "value": 85
+      },
+      "session": {
+        "before": 5,
+        "after": 2
+      },
+      "elapsedMs": 4.045000001788139,
+      "exact": false
+    },
+    {
+      "name": "interrupt-during-headers",
+      "passed": true,
+      "wakeMs": 0.06999999284744263,
+      "abortMs": 0.3499999940395355,
+      "type": "result",
+      "id": 6,
+      "error": "Interrupted",
+      "local": {
+        "id": 6,
+        "value": 102
+      },
+      "session": {
+        "before": 6,
+        "after": 2
+      },
+      "elapsedMs": 3.2549999952316284,
+      "exact": false,
+      "fetchAbortObserved": true,
+      "lateInjectionRejectedDuringNextRead": true,
+      "next": {
+        "type": "result",
+        "id": 7,
+        "chunks": 1,
+        "sharedBytes": 4112,
+        "local": {
+          "id": 7,
+          "value": 119
+        },
+        "session": {
+          "before": 7,
+          "after": 3
+        },
+        "elapsedMs": 502.41499999165535,
+        "length": 97,
+        "exact": true
+      }
+    },
+    {
+      "name": "interrupt-during-body",
+      "passed": true,
+      "wakeMs": 0.10499998927116394,
+      "abortMs": 0.12999999523162842,
+      "type": "result",
+      "id": 8,
+      "error": "Interrupted",
+      "local": {
+        "id": 8,
+        "value": 136
+      },
+      "session": {
+        "before": 8,
+        "after": 3
+      },
+      "elapsedMs": 5.780000001192093,
+      "exact": false,
+      "fetchAbortObserved": true,
+      "lateInjectionRejectedDuringNextRead": true,
+      "next": {
+        "type": "result",
+        "id": 9,
+        "chunks": 1,
+        "sharedBytes": 4112,
+        "local": {
+          "id": 9,
+          "value": 153
+        },
+        "session": {
+          "before": 9,
+          "after": 4
+        },
+        "elapsedMs": 502.68000000715256,
+        "length": 97,
+        "exact": true
+      }
+    },
+    {
+      "name": "server-observed-abort-and-late-response-attempts",
+      "passed": true
+    }
+  ],
+  "browser": "157.0.8103.78",
+  "passed": true,
+  "events": [
+    {
+      "type": "ready",
+      "at": 37.83500000834465
+    },
+    {
+      "type": "ready",
+      "at": 37.92000000178814
+    },
+    {
+      "type": "waiting",
+      "id": 1,
+      "at": 45.49000000953674
+    },
+    {
+      "type": "headers",
+      "id": 1,
+      "status": 200,
+      "at": 548.6550000011921
+    },
+    {
+      "type": "first-chunk",
+      "id": 1,
+      "length": 97,
+      "at": 549.3250000029802
+    },
+    {
+      "type": "result",
+      "id": 1,
+      "chunks": 1,
+      "sharedBytes": 4112,
+      "local": {
+        "id": 1,
+        "value": 17
+      },
+      "session": {
+        "before": 1,
+        "after": 1
+      },
+      "elapsedMs": 504.5400000065565,
+      "at": 549.8350000083447
+    },
+    {
+      "type": "waiting",
+      "id": 2,
+      "at": 573.1550000011921
+    },
+    {
+      "type": "headers",
+      "id": 2,
+      "status": 200,
+      "at": 1109.0250000059605
+    },
+    {
+      "type": "first-chunk",
+      "id": 2,
+      "length": 4096,
+      "at": 1109.9350000023842
+    },
+    {
+      "type": "result",
+      "id": 2,
+      "chunks": 257,
+      "sharedBytes": 4112,
+      "local": {
+        "id": 2,
+        "value": 34
+      },
+      "session": {
+        "before": 2,
+        "after": 2
+      },
+      "elapsedMs": 541.5100000053644,
+      "at": 1115.1300000101328
+    },
+    {
+      "type": "waiting",
+      "id": 3,
+      "at": 1166.0250000059605
+    },
+    {
+      "type": "headers",
+      "id": 3,
+      "status": 404,
+      "at": 1167.4650000035763
+    },
+    {
+      "type": "cancel-io",
+      "id": 3,
+      "at": 1167.6599999964237
+    },
+    {
+      "type": "result",
+      "id": 3,
+      "error": "HTTP404",
+      "local": {
+        "id": 3,
+        "value": 51
+      },
+      "session": {
+        "before": 3,
+        "after": 2
+      },
+      "elapsedMs": 1.8849999904632568,
+      "at": 1167.7400000095367
+    },
+    {
+      "type": "cancel-received",
+      "id": 3,
+      "at": 1167.7550000101328
+    },
+    {
+      "type": "waiting",
+      "id": 4,
+      "at": 1187.9300000071526
+    },
+    {
+      "type": "headers",
+      "id": 4,
+      "status": 500,
+      "at": 1189.530000001192
+    },
+    {
+      "type": "cancel-io",
+      "id": 4,
+      "at": 1189.6050000041723
+    },
+    {
+      "type": "result",
+      "id": 4,
+      "error": "HTTP500",
+      "local": {
+        "id": 4,
+        "value": 68
+      },
+      "session": {
+        "before": 4,
+        "after": 2
+      },
+      "elapsedMs": 1.719999998807907,
+      "at": 1189.6599999964237
+    },
+    {
+      "type": "cancel-received",
+      "id": 4,
+      "at": 1189.9300000071526
+    },
+    {
+      "type": "waiting",
+      "id": 5,
+      "at": 1192.6000000089407
+    },
+    {
+      "type": "fetch-error",
+      "id": 5,
+      "message": "Failed to fetch",
+      "at": 1196.6200000047684
+    },
+    {
+      "type": "cancel-io",
+      "id": 5,
+      "at": 1196.6500000059605
+    },
+    {
+      "type": "result",
+      "id": 5,
+      "error": "FetchFailed",
+      "local": {
+        "id": 5,
+        "value": 85
+      },
+      "session": {
+        "before": 5,
+        "after": 2
+      },
+      "elapsedMs": 4.045000001788139,
+      "at": 1196.6800000071526
+    },
+    {
+      "type": "cancel-received",
+      "id": 5,
+      "at": 1196.719999998808
+    },
+    {
+      "type": "waiting",
+      "id": 6,
+      "at": 1201.094999998808
+    },
+    {
+      "type": "cancel-io",
+      "id": 6,
+      "at": 1204.2999999970198
+    },
+    {
+      "type": "result",
+      "id": 6,
+      "error": "Interrupted",
+      "local": {
+        "id": 6,
+        "value": 102
+      },
+      "session": {
+        "before": 6,
+        "after": 2
+      },
+      "elapsedMs": 3.2549999952316284,
+      "at": 1204.3100000023842
+    },
+    {
+      "type": "cancel-received",
+      "id": 6,
+      "at": 1204.5550000071526
+    },
+    {
+      "type": "aborted",
+      "id": 6,
+      "signalAborted": true,
+      "at": 1204.5900000035763
+    },
+    {
+      "type": "cancel-received",
+      "id": 6,
+      "at": 1204.6450000107288
+    },
+    {
+      "type": "waiting",
+      "id": 7,
+      "at": 1210.0750000029802
+    },
+    {
+      "type": "late",
+      "id": 6,
+      "accepted": false,
+      "at": 1354.9150000065565
+    },
+    {
+      "type": "headers",
+      "id": 7,
+      "status": 200,
+      "at": 1712.155000001192
+    },
+    {
+      "type": "first-chunk",
+      "id": 7,
+      "length": 97,
+      "at": 1712.3050000071526
+    },
+    {
+      "type": "result",
+      "id": 7,
+      "chunks": 1,
+      "sharedBytes": 4112,
+      "local": {
+        "id": 7,
+        "value": 119
+      },
+      "session": {
+        "before": 7,
+        "after": 3
+      },
+      "elapsedMs": 502.41499999165535,
+      "at": 1712.6599999964237
+    },
+    {
+      "type": "waiting",
+      "id": 8,
+      "at": 1720.5700000077486
+    },
+    {
+      "type": "headers",
+      "id": 8,
+      "status": 200,
+      "at": 1722.3850000053644
+    },
+    {
+      "type": "first-chunk",
+      "id": 8,
+      "length": 13,
+      "at": 1722.4500000029802
+    },
+    {
+      "type": "cancel-io",
+      "id": 8,
+      "at": 1726.1700000017881
+    },
+    {
+      "type": "result",
+      "id": 8,
+      "error": "Interrupted",
+      "local": {
+        "id": 8,
+        "value": 136
+      },
+      "session": {
+        "before": 8,
+        "after": 3
+      },
+      "elapsedMs": 5.780000001192093,
+      "at": 1726.2049999982119
+    },
+    {
+      "type": "cancel-received",
+      "id": 8,
+      "at": 1726.219999998808
+    },
+    {
+      "type": "aborted",
+      "id": 8,
+      "signalAborted": true,
+      "at": 1726.2300000041723
+    },
+    {
+      "type": "cancel-received",
+      "id": 8,
+      "at": 1726.5
+    },
+    {
+      "type": "waiting",
+      "id": 9,
+      "at": 1732.5400000065565
+    },
+    {
+      "type": "late",
+      "id": 8,
+      "accepted": false,
+      "at": 1876.4200000017881
+    },
+    {
+      "type": "headers",
+      "id": 9,
+      "status": 200,
+      "at": 2234.7150000035763
+    },
+    {
+      "type": "first-chunk",
+      "id": 9,
+      "length": 97,
+      "at": 2234.9650000035763
+    },
+    {
+      "type": "result",
+      "id": 9,
+      "chunks": 1,
+      "sharedBytes": 4112,
+      "local": {
+        "id": 9,
+        "value": 153
+      },
+      "session": {
+        "before": 9,
+        "after": 4
+      },
+      "elapsedMs": 502.68000000715256,
+      "at": 2235.2300000041723
+    }
+  ],
+  "requests": [
+    {
+      "path": "/",
+      "at": 1794941223135,
+      "closedAt": 1794941223137,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/protocol.js",
+      "at": 1794941223149,
+      "closedAt": 1794941223149,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/io.js",
+      "at": 1794941223155,
+      "closedAt": 1794941223156,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/interpreter.js",
+      "at": 1794941223159,
+      "closedAt": 1794941223159,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/favicon.ico",
+      "at": 1794941223160,
+      "closedAt": 1794941223160,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/protocol.js",
+      "at": 1794941223165,
+      "closedAt": 1794941223165,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/protocol.js",
+      "at": 1794941223166,
+      "closedAt": 1794941223166,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/data/small",
+      "at": 1794941223179,
+      "closedAt": 1794941223679,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/data/large",
+      "at": 1794941223706,
+      "closedAt": 1794941224240,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/data/404",
+      "at": 1794941224299,
+      "closedAt": 1794941224299,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/data/500",
+      "at": 1794941224321,
+      "closedAt": 1794941224321,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/data/network",
+      "at": 1794941224325,
+      "closedAt": 1794941224327,
+      "closedBeforeEnd": true
+    },
+    {
+      "path": "/data/network",
+      "at": 1794941224327,
+      "closedAt": 1794941224327,
+      "closedBeforeEnd": true
+    },
+    {
+      "path": "/data/network",
+      "at": 1794941224327,
+      "closedAt": 1794941224328,
+      "closedBeforeEnd": true
+    },
+    {
+      "path": "/data/cancel-headers",
+      "at": 1794941224334,
+      "closedAt": 1794941224337,
+      "closedBeforeEnd": true,
+      "lateServerAttempt": true
+    },
+    {
+      "path": "/data/next-headers",
+      "at": 1794941224343,
+      "closedAt": 1794941224843,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/data/cancel-body",
+      "at": 1794941224853,
+      "closedAt": 1794941224859,
+      "closedBeforeEnd": true,
+      "lateServerAttempt": true
+    },
+    {
+      "path": "/data/next-body",
+      "at": 1794941224865,
+      "closedAt": 1794941225366,
+      "closedBeforeEnd": false
+    }
+  ],
+  "cleanup": {
+    "browserClosed": true,
+    "serverClosed": true,
+    "pendingServerTimers": 0
+  },
+  "recordedAt": "2026-11-17T18:47:06.715Z"
+}

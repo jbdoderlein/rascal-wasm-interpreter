@@ -1,0 +1,137 @@
+{
+  "bytes": 6308678,
+  "observations": [
+    {
+      "name": "import",
+      "passed": true
+    },
+    {
+      "name": "exceptions",
+      "passed": true
+    },
+    {
+      "name": "index",
+      "passed": true
+    },
+    {
+      "name": "empty-index",
+      "passed": true
+    },
+    {
+      "name": "numeric-keys",
+      "passed": true
+    },
+    {
+      "name": "carrier",
+      "passed": true
+    },
+    {
+      "name": "carrier-three",
+      "passed": true
+    },
+    {
+      "name": "domain",
+      "passed": true
+    },
+    {
+      "name": "domain-three",
+      "passed": true
+    },
+    {
+      "name": "range",
+      "passed": true
+    },
+    {
+      "name": "range-three",
+      "passed": true
+    },
+    {
+      "name": "invert",
+      "passed": true
+    },
+    {
+      "name": "invert-five",
+      "passed": true
+    },
+    {
+      "name": "empty",
+      "passed": true
+    },
+    {
+      "name": "ident",
+      "passed": true
+    },
+    {
+      "name": "labels",
+      "passed": true
+    },
+    {
+      "name": "qualified",
+      "passed": true
+    },
+    {
+      "name": "declared-value",
+      "passed": true
+    },
+    {
+      "name": "bad-arity",
+      "passed": true
+    },
+    {
+      "name": "bad-kind",
+      "passed": true
+    },
+    {
+      "name": "bad-rows",
+      "passed": true
+    },
+    {
+      "name": "map-import",
+      "passed": true
+    },
+    {
+      "name": "list-import",
+      "passed": true
+    },
+    {
+      "name": "lrel-import",
+      "passed": true
+    },
+    {
+      "name": "shared-names",
+      "passed": true
+    },
+    {
+      "name": "qualified-kind",
+      "passed": true
+    },
+    {
+      "name": "carrier-restrict",
+      "passed": true
+    },
+    {
+      "name": "carrier-exclude",
+      "passed": true
+    },
+    {
+      "name": "carrier-restrict-three",
+      "passed": true
+    },
+    {
+      "name": "carrier-exclude-five",
+      "passed": true
+    },
+    {
+      "name": "carrier-empty",
+      "passed": true
+    },
+    {
+      "name": "carrier-numeric",
+      "passed": true
+    },
+    {
+      "name": "carrier-types",
+      "passed": true
+    }
+  ]
+}

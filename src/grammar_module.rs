@@ -1,0 +1,1186 @@
+//! Prepare a restricted Rascal grammar module through the shared parser engine.
+
+use std::collections::BTreeMap;
+use std::fmt;
+
+use crate::{
+    Associativity, Condition, Grammar, GrammarBuilder, GrammarError, Location, NodeId, Nonterminal,
+    ParseError, ParseErrorKind, ParseForest, Span, Symbol,
+};
+
+pub(crate) const RASCAL_KEYWORDS: &[&str] = &[
+    "alias",
+    "all",
+    "anno",
+    "any",
+    "append",
+    "assert",
+    "assoc",
+    "bag",
+    "bool",
+    "bracket",
+    "break",
+    "case",
+    "catch",
+    "continue",
+    "data",
+    "datetime",
+    "default",
+    "dynamic",
+    "else",
+    "extend",
+    "fail",
+    "false",
+    "filter",
+    "finally",
+    "for",
+    "if",
+    "import",
+    "in",
+    "insert",
+    "int",
+    "it",
+    "join",
+    "keyword",
+    "layout",
+    "lexical",
+    "list",
+    "loc",
+    "lrel",
+    "map",
+    "mod",
+    "module",
+    "node",
+    "non-assoc",
+    "notin",
+    "num",
+    "o",
+    "one",
+    "private",
+    "public",
+    "rat",
+    "real",
+    "rel",
+    "return",
+    "set",
+    "solve",
+    "start",
+    "str",
+    "switch",
+    "syntax",
+    "tag",
+    "test",
+    "throw",
+    "throws",
+    "true",
+    "try",
+    "tuple",
+    "type",
+    "value",
+    "visit",
+    "void",
+    "while",
+];
+
+#[derive(Debug)]
+pub enum GrammarModuleError {
+    Parse(ParseError),
+    AmbiguousSource(Location),
+    Definition { message: String, location: Location },
+    InvalidGrammar(GrammarError),
+    UnknownNonterminal(String),
+}
+
+impl fmt::Display for GrammarModuleError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Parse(error) => error.fmt(f),
+            Self::AmbiguousSource(location) => write!(
+                f,
+                "Ambiguous grammar source at {}:{}.",
+                location.source, location.offset
+            ),
+            Self::Definition { message, location } => {
+                write!(f, "{message} At {}:{}.", location.source, location.offset)
+            }
+            Self::InvalidGrammar(error) => error.fmt(f),
+            Self::UnknownNonterminal(name) => {
+                write!(f, "Nonterminal {name:?} is not defined in this module.")
+            }
+        }
+    }
+}
+
+impl std::error::Error for GrammarModuleError {}
+
+/// A prepared grammar module. This is not an executable Rascal module.
+#[derive(Debug)]
+pub struct GrammarModule {
+    name: String,
+    grammar: Grammar,
+    symbols: BTreeMap<String, Nonterminal>,
+    pub(crate) declarations: Vec<Declaration>,
+    pub(crate) kinds: BTreeMap<String, String>,
+}
+
+impl GrammarModule {
+    pub(crate) fn symbol_name(&self, nt: Nonterminal) -> &str {
+        self.symbols
+            .iter()
+            .find(|(_, value)| **value == nt)
+            .map(|(name, _)| name.as_str())
+            .unwrap()
+    }
+
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+    pub fn grammar(&self) -> &Grammar {
+        &self.grammar
+    }
+
+    /// Parse text with a declared nonterminal. Retain the internal ambiguity forest.
+    pub fn parse(
+        &self,
+        nonterminal: &str,
+        source: impl Into<String>,
+        input: impl Into<String>,
+    ) -> Result<ParseForest, GrammarModuleError> {
+        self.parse_with_interrupt(nonterminal, source, input, &|| false)
+    }
+
+    /// Stop at a parser checkpoint when the host requests interruption.
+    pub fn parse_with_interrupt(
+        &self,
+        nonterminal: &str,
+        source: impl Into<String>,
+        input: impl Into<String>,
+        interrupt: &dyn Fn() -> bool,
+    ) -> Result<ParseForest, GrammarModuleError> {
+        let symbol = self
+            .symbols
+            .get(nonterminal)
+            .copied()
+            .ok_or_else(|| GrammarModuleError::UnknownNonterminal(nonterminal.into()))?;
+        self.grammar
+            .parse_start(symbol, source, input, interrupt)
+            .map_err(GrammarModuleError::Parse)
+    }
+}
+
+/// Support syntax, lexical, and one layout declaration, with flat priority levels.
+/// This function does not accept imports, fields, concrete fragments, or function declarations.
+pub fn prepare_grammar_module(
+    source: impl Into<String>,
+    text: impl Into<String>,
+) -> Result<GrammarModule, GrammarModuleError> {
+    prepare_grammar_module_with_interrupt(source, text, &|| false)
+}
+
+/// Stop at source parser and lowering checkpoints when the host requests interruption.
+pub fn prepare_grammar_module_with_interrupt(
+    source: impl Into<String>,
+    text: impl Into<String>,
+    interrupt: &dyn Fn() -> bool,
+) -> Result<GrammarModule, GrammarModuleError> {
+    let meta = declaration_grammar();
+    let forest = meta
+        .parse_with_interrupt(source, text, interrupt)
+        .map_err(GrammarModuleError::Parse)?;
+    if forest.has_ambiguity() {
+        return Err(GrammarModuleError::AmbiguousSource(
+            forest
+                .source()
+                .location(forest.node(forest.root()).span)
+                .unwrap(),
+        ));
+    }
+    Reader {
+        grammar: &meta,
+        forest: &forest,
+        interrupt,
+    }
+    .prepare()
+}
+
+// All declaration syntax uses this engine. There is no separate hand-written recognizer.
+fn declaration_grammar() -> Grammar {
+    let mut b = GrammarBuilder::new();
+    let (_, module) = add_declaration_syntax(&mut b);
+    b.build(module)
+        .expect("The fixed declaration grammar is valid.")
+}
+
+/// Add declaration syntax. Return the declaration and module nonterminals, in that order.
+pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, Nonterminal) {
+    let names = [
+        "Module",
+        "QName",
+        "Decls",
+        "Decl",
+        "Levels",
+        "Alts",
+        "Prod",
+        "Mod",
+        "Label",
+        "Seq",
+        "Atom",
+        "Primary",
+        "Repeat",
+        "Conditions",
+        "Condition",
+        "NonterminalToken",
+        "Nonterminal",
+        "FieldToken",
+        "FieldWord",
+        "Field",
+        "Assoc",
+        "GrammarTags",
+        "GrammarTag",
+        "GrammarTagValue",
+        "GrammarTagChars",
+        "NameToken",
+        "StringToken",
+        "ClassToken",
+        "Name",
+        "Word",
+        "Tail",
+        "String",
+        "StringChars",
+        "Class",
+        "ClassChars",
+        "W",
+        "Comment",
+        "Line",
+    ];
+    let nt: BTreeMap<_, _> = names
+        .iter()
+        .map(|name| (*name, b.nonterminal(format!("$grammarModule{name}"))))
+        .collect();
+    let n = |name| Symbol::Nonterminal(nt[name]);
+    let l = |text: &str| Symbol::literal(text);
+    let letters = vec![('a', 'z'), ('A', 'Z'), ('_', '_')];
+    let name_chars = vec![('a', 'z'), ('A', 'Z'), ('0', '9'), ('_', '_')];
+    b.production(
+        nt["Word"],
+        "word",
+        vec![Symbol::CharClass(letters), n("Tail")],
+    );
+    b.production(nt["Tail"], "empty", vec![]);
+    b.production(
+        nt["Tail"],
+        "tail",
+        vec![Symbol::CharClass(name_chars.clone()), n("Tail")],
+    );
+    let nonterminal = b.production(
+        nt["Nonterminal"],
+        "nonterminal",
+        vec![Symbol::CharClass(vec![('A', 'Z')]), n("Tail")],
+    );
+    b.condition(nonterminal, 1, Condition::NotFollow(name_chars.clone()));
+    let field = b.production(
+        nt["FieldWord"],
+        "field",
+        vec![Symbol::CharClass(vec![('a', 'z')]), n("Tail")],
+    );
+    b.condition(field, 1, Condition::NotFollow(name_chars.clone()));
+    b.production(
+        nt["NonterminalToken"],
+        "token",
+        vec![n("Nonterminal"), n("W")],
+    );
+    b.production(nt["FieldToken"], "token", vec![n("FieldWord"), n("W")]);
+    b.production(nt["Field"], "empty", vec![]);
+    b.production(nt["Field"], "field", vec![n("FieldToken")]);
+    let name = b.production(nt["Name"], "name", vec![n("Word")]);
+    b.condition(name, 0, Condition::NotFollow(name_chars.clone()));
+    // Keyword spellings follow Rascal.rsc. Modifier words are reserved in this subset.
+    for word in RASCAL_KEYWORDS.iter().copied().chain(["left", "right"]) {
+        b.condition(name, 0, Condition::Exclude(word.into()));
+    }
+    for (token, raw) in [
+        ("NameToken", "Name"),
+        ("StringToken", "String"),
+        ("ClassToken", "Class"),
+    ] {
+        b.production(nt[token], "token", vec![n(raw), n("W")]);
+    }
+    b.production(nt["W"], "empty", vec![]);
+    b.production(
+        nt["W"],
+        "space",
+        vec![
+            Symbol::CharClass(vec![(' ', ' '), ('\t', '\n'), ('\r', '\r')]),
+            n("W"),
+        ],
+    );
+    b.production(nt["W"], "comment", vec![n("Comment"), n("W")]);
+    b.production(nt["Line"], "empty", vec![]);
+    let line_chars = vec![('\0', '\t'), ('\u{b}', '\u{c}'), ('\u{e}', '\u{10ffff}')];
+    b.production(
+        nt["Line"],
+        "line",
+        vec![Symbol::CharClass(line_chars.clone()), n("Line")],
+    );
+    let comment = b.production(nt["Comment"], "comment", vec![l("//"), n("Line")]);
+    b.condition(comment, 1, Condition::NotFollow(line_chars));
+    b.production(
+        nt["String"],
+        "string",
+        vec![l("\""), n("StringChars"), l("\"")],
+    );
+    b.production(nt["StringChars"], "empty", vec![]);
+    b.production(
+        nt["StringChars"],
+        "plain",
+        vec![
+            Symbol::CharClass(vec![
+                ('\0', '\t'),
+                ('\u{b}', '\u{c}'),
+                ('\u{e}', '!'),
+                ('#', '['),
+                (']', '\u{10ffff}'),
+            ]),
+            n("StringChars"),
+        ],
+    );
+    b.production(
+        nt["StringChars"],
+        "escape",
+        vec![
+            l("\\"),
+            Symbol::CharClass(vec![('\0', '\u{10ffff}')]),
+            n("StringChars"),
+        ],
+    );
+    b.production(nt["Class"], "class", vec![l("["), n("ClassChars"), l("]")]);
+    b.production(nt["ClassChars"], "empty", vec![]);
+    b.production(
+        nt["ClassChars"],
+        "plain",
+        vec![
+            Symbol::CharClass(vec![('\0', '['), ('^', '\u{10ffff}')]),
+            n("ClassChars"),
+        ],
+    );
+    b.production(
+        nt["ClassChars"],
+        "escape",
+        vec![
+            l("\\"),
+            Symbol::CharClass(vec![('\0', '\u{10ffff}')]),
+            n("ClassChars"),
+        ],
+    );
+    let module = b.production(
+        nt["Module"],
+        "module",
+        vec![n("W"), l("module"), n("W"), n("QName"), n("Decls")],
+    );
+    b.condition(module, 1, Condition::NotFollow(name_chars.clone()));
+    b.production(nt["QName"], "single", vec![n("NameToken")]);
+    b.production(
+        nt["QName"],
+        "qualified",
+        vec![n("QName"), l("::"), n("W"), n("NameToken")],
+    );
+    b.production(nt["Decls"], "empty", vec![]);
+    b.production(nt["Decls"], "declarations", vec![n("Decl"), n("Decls")]);
+    for kind in ["syntax", "lexical", "layout"] {
+        let id = b.production(
+            nt["Decl"],
+            kind,
+            vec![
+                l(kind),
+                n("W"),
+                n("NameToken"),
+                l("="),
+                n("W"),
+                n("Levels"),
+                l(";"),
+                n("W"),
+            ],
+        );
+        b.condition(id, 0, Condition::NotFollow(name_chars.clone()));
+    }
+    let start = b.production(
+        nt["Decl"],
+        "start",
+        vec![
+            l("start"),
+            n("W"),
+            l("syntax"),
+            n("W"),
+            n("NameToken"),
+            l("="),
+            n("W"),
+            n("Levels"),
+            l(";"),
+            n("W"),
+        ],
+    );
+    b.condition(start, 0, Condition::NotFollow(name_chars.clone()));
+    b.condition(start, 2, Condition::NotFollow(name_chars.clone()));
+    b.production(nt["Levels"], "one", vec![n("Alts")]);
+    let priority = b.production(
+        nt["Levels"],
+        "levels",
+        vec![n("Levels"), l(">"), n("W"), n("Alts")],
+    );
+    b.condition(priority, 1, Condition::NotFollow(vec![('>', '>')]));
+    b.production(nt["Alts"], "one", vec![n("Prod")]);
+    let alternative = b.production(
+        nt["Alts"],
+        "alternatives",
+        vec![n("Alts"), l("|"), n("W"), n("Prod")],
+    );
+    b.condition(alternative, 1, Condition::NotFollow(vec![('|', '|')]));
+    b.production(
+        nt["Prod"],
+        "production",
+        vec![n("GrammarTags"), n("Mod"), n("Label"), n("Seq")],
+    );
+    b.production(nt["GrammarTags"], "empty", vec![]);
+    b.production(
+        nt["GrammarTags"],
+        "tags",
+        vec![n("GrammarTag"), n("GrammarTags")],
+    );
+    b.production(
+        nt["GrammarTag"],
+        "tag",
+        vec![l("@"), n("NameToken"), n("GrammarTagValue")],
+    );
+    b.production(nt["GrammarTagValue"], "empty", vec![]);
+    b.production(
+        nt["GrammarTagValue"],
+        "string",
+        vec![l("="), n("W"), n("StringToken")],
+    );
+    b.production(
+        nt["GrammarTagValue"],
+        "contents",
+        vec![l("{"), n("GrammarTagChars"), l("}"), n("W")],
+    );
+    b.production(nt["GrammarTagChars"], "empty", vec![]);
+    b.production(
+        nt["GrammarTagChars"],
+        "chars",
+        vec![
+            n("GrammarTagChars"),
+            Symbol::CharClass(vec![('\0', 'z'), ('|', '|'), ('~', '\u{10ffff}')]),
+        ],
+    );
+    b.production(
+        nt["GrammarTagChars"],
+        "nested",
+        vec![n("GrammarTagChars"), l("{"), n("GrammarTagChars"), l("}")],
+    );
+    b.production(nt["Mod"], "empty", vec![]);
+    b.production(
+        nt["Prod"],
+        "group",
+        vec![n("Assoc"), l("("), n("W"), n("Alts"), l(")"), n("W")],
+    );
+    for modifier in ["left", "right", "non-assoc", "bracket"] {
+        let id = b.production(nt["Mod"], modifier, vec![l(modifier), n("W")]);
+        b.condition(id, 0, Condition::NotFollow(name_chars.clone()));
+        if modifier != "bracket" {
+            let assoc = b.production(nt["Assoc"], modifier, vec![l(modifier), n("W")]);
+            b.condition(assoc, 0, Condition::NotFollow(name_chars.clone()));
+        }
+    }
+    b.production(nt["Label"], "empty", vec![]);
+    b.production(nt["Label"], "label", vec![n("NameToken"), l(":"), n("W")]);
+    b.production(nt["Seq"], "empty", vec![]);
+    b.production(nt["Seq"], "sequence", vec![n("Atom"), n("Seq")]);
+    b.production(
+        nt["Atom"],
+        "atom",
+        vec![n("Primary"), n("Repeat"), n("Field"), n("Conditions")],
+    );
+    for raw in ["NameToken", "StringToken", "ClassToken"] {
+        b.production(
+            nt["Primary"],
+            raw,
+            vec![n(if raw == "NameToken" {
+                "NonterminalToken"
+            } else {
+                raw
+            })],
+        );
+    }
+    b.production(
+        nt["Primary"],
+        "complement",
+        vec![l("!"), n("W"), n("ClassToken")],
+    );
+    b.production(nt["Primary"], "empty", vec![l("("), n("W"), l(")"), n("W")]);
+    b.production(
+        nt["Atom"],
+        "precede",
+        vec![n("ClassToken"), l("!<<"), n("W"), n("Atom")],
+    );
+    b.production(nt["Repeat"], "empty", vec![]);
+    for op in ["*", "+", "?"] {
+        b.production(nt["Repeat"], op, vec![l(op), n("W")]);
+    }
+    b.production(nt["Conditions"], "empty", vec![]);
+    b.production(
+        nt["Conditions"],
+        "conditions",
+        vec![n("Condition"), n("Conditions")],
+    );
+    for op in ["!>>", ">>"] {
+        b.production(nt["Condition"], op, vec![l(op), n("W"), n("ClassToken")]);
+        b.production(
+            nt["Condition"],
+            format!("{op}text"),
+            vec![l(op), n("W"), n("StringToken")],
+        );
+    }
+    b.production(nt["Condition"], "endline", vec![l("$"), n("W")]);
+    b.production(
+        nt["Condition"],
+        "exclude",
+        vec![l("\\"), n("W"), n("StringToken")],
+    );
+    (nt["Decl"], nt["Module"])
+}
+
+struct Reader<'a> {
+    grammar: &'a Grammar,
+    forest: &'a ParseForest,
+    interrupt: &'a dyn Fn() -> bool,
+}
+
+#[derive(Clone, Debug)]
+pub(crate) struct Atom {
+    pub(crate) symbol: Symbol,
+    pub(crate) empty: bool,
+    pub(crate) repeat: String,
+    pub(crate) field: String,
+    pub(crate) conditions: Vec<Condition>,
+}
+#[derive(Clone, Debug)]
+pub(crate) struct Rule {
+    pub(crate) label: String,
+    pub(crate) tags: Vec<(String, Option<String>)>,
+    pub(crate) modifier: String,
+    pub(crate) group: Option<usize>,
+    pub(crate) atoms: Vec<Atom>,
+}
+#[derive(Clone, Debug)]
+pub(crate) struct Declaration {
+    pub(crate) kind: String,
+    pub(crate) name: String,
+    pub(crate) levels: Vec<Vec<Rule>>,
+    pub(crate) location: Location,
+    node: NodeId,
+}
+
+impl Reader<'_> {
+    fn label(&self, node: NodeId) -> &str {
+        &self
+            .grammar
+            .production(self.forest.node(node).alternatives()[0].production)
+            .label
+    }
+    fn children(&self, node: NodeId) -> &[NodeId] {
+        &self.forest.node(node).alternatives()[0].children
+    }
+    fn text(&self, node: NodeId) -> &str {
+        self.forest
+            .source()
+            .slice(self.forest.node(node).span)
+            .unwrap()
+    }
+    fn token(&self, node: NodeId) -> &str {
+        self.text(self.children(node)[0])
+    }
+    fn error(&self, node: NodeId, message: impl Into<String>) -> GrammarModuleError {
+        GrammarModuleError::Definition {
+            message: message.into(),
+            location: self
+                .forest
+                .source()
+                .location(self.forest.node(node).span)
+                .unwrap(),
+        }
+    }
+
+    fn check_interrupt(&self, node: NodeId) -> Result<(), GrammarModuleError> {
+        if !(self.interrupt)() {
+            return Ok(());
+        }
+        let offset = self.forest.node(node).span.start;
+        Err(GrammarModuleError::Parse(ParseError {
+            kind: ParseErrorKind::Interrupted,
+            location: self
+                .forest
+                .source()
+                .location(Span {
+                    start: offset,
+                    end: offset,
+                })
+                .unwrap(),
+            expected: Vec::new(),
+        }))
+    }
+
+    fn prepare(&self) -> Result<GrammarModule, GrammarModuleError> {
+        self.check_interrupt(self.forest.root())?;
+        let root = self.children(self.forest.root());
+        let name = self.qualified_name(root[3])?;
+        let mut builder = GrammarBuilder::new();
+        let mut symbols = BTreeMap::new();
+        let mut definitions = Vec::new();
+        let mut kinds = BTreeMap::new();
+        let mut cursor = root[4];
+        while self.label(cursor) != "empty" {
+            self.check_interrupt(cursor)?;
+            let declaration = self.children(cursor)[0];
+            let children = self.children(declaration);
+            let kind = self.label(declaration).to_owned();
+            let name_node = if kind == "start" {
+                children[4]
+            } else {
+                children[2]
+            };
+            let name = self.token(name_node).to_owned();
+            let symbol = builder.nonterminal(&name);
+            let normalized_kind = if kind == "start" { "syntax" } else { &kind };
+            if let Some(previous) = kinds.insert(name.clone(), normalized_kind.to_owned()) {
+                if previous != normalized_kind {
+                    return Err(self.error(
+                        declaration,
+                        "A nonterminal has incompatible declaration kinds.",
+                    ));
+                }
+            }
+            symbols.insert(name, symbol);
+            definitions.push((kind, declaration));
+            cursor = self.children(cursor)[1];
+        }
+        if definitions.is_empty() {
+            return Err(self.error(
+                self.forest.root(),
+                "The module has no grammar declarations.",
+            ));
+        }
+        let mut declarations = Vec::new();
+        for (kind, node) in definitions {
+            self.check_interrupt(node)?;
+            let children = self.children(node);
+            let (name, levels) = if kind == "start" {
+                (self.token(children[4]), children[7])
+            } else {
+                (self.token(children[2]), children[5])
+            };
+            let mut levels_nodes = Vec::new();
+            self.collect(levels, "levels", 0, 3, &mut levels_nodes)?;
+            let mut levels = Vec::new();
+            for level in levels_nodes {
+                self.check_interrupt(level)?;
+                let mut production_nodes = Vec::new();
+                self.collect(level, "alternatives", 0, 3, &mut production_nodes)?;
+                let mut rules = Vec::new();
+                for production in production_nodes {
+                    self.check_interrupt(production)?;
+                    self.rules(production, &symbols, &mut rules)?;
+                }
+                levels.push(rules);
+            }
+            declarations.push(Declaration {
+                kind,
+                name: name.into(),
+                levels,
+                location: self
+                    .forest
+                    .source()
+                    .location(self.forest.node(node).span)
+                    .unwrap(),
+                node,
+            });
+        }
+        let layouts: Vec<_> = declarations
+            .iter()
+            .filter(|declaration| declaration.kind == "layout")
+            .collect();
+        if layouts.len() > 1 {
+            return Err(self.error(
+                layouts[1].node,
+                "The initial subset accepts one layout declaration.",
+            ));
+        }
+        let layout = layouts
+            .first()
+            .map(|declaration| symbols[&declaration.name]);
+        let start = declarations
+            .iter()
+            .find(|declaration| declaration.kind == "start")
+            .unwrap_or(&declarations[0]);
+        let start_symbol = symbols[&start.name];
+        let mut helper = 0;
+        let retained_declarations = declarations.clone();
+        for declaration in declarations {
+            let mut groups: BTreeMap<usize, (Associativity, Vec<crate::ProductionId>)> =
+                BTreeMap::new();
+            self.check_interrupt(declaration.node)?;
+            let mut levels = Vec::new();
+            let ordered = declaration.levels.len() > 1;
+            let syntax = declaration.kind == "syntax" || declaration.kind == "start";
+            for level in declaration.levels {
+                self.check_interrupt(declaration.node)?;
+                let mut productions = Vec::new();
+                for rule in level {
+                    self.check_interrupt(declaration.node)?;
+                    let mut sequence = Vec::new();
+                    let mut conditions = Vec::new();
+                    if (ordered || !rule.modifier.is_empty())
+                        && rule.atoms.iter().any(|atom| {
+                            !atom.repeat.is_empty()
+                                && atom.symbol == Symbol::Nonterminal(symbols[&declaration.name])
+                        })
+                    {
+                        return Err(self.error(
+                            declaration.node,
+                            "Priority on repeated recursive symbols is not supported.",
+                        ));
+                    }
+                    for atom in rule.atoms {
+                        self.check_interrupt(declaration.node)?;
+                        if !sequence.is_empty() && syntax {
+                            if let Some(layout) = layout {
+                                let explicit_layout = Symbol::Nonterminal(layout);
+                                if sequence.last() != Some(&explicit_layout)
+                                    && !(atom.repeat.is_empty() && atom.symbol == explicit_layout)
+                                {
+                                    sequence.push(explicit_layout);
+                                }
+                            }
+                        }
+                        let symbol = if atom.repeat.is_empty() {
+                            atom.symbol
+                        } else {
+                            let repeat = fresh(&mut builder, &mut helper);
+                            match atom.repeat.as_str() {
+                                "?" => {
+                                    builder.production(repeat, "$empty", vec![]);
+                                    builder.production(repeat, "$one", vec![atom.symbol]);
+                                }
+                                "*" | "+" => {
+                                    let nonempty = if atom.repeat == "*" {
+                                        builder.production(repeat, "$empty", vec![]);
+                                        let nonempty = fresh(&mut builder, &mut helper);
+                                        builder.production(repeat, "$some", vec![nonempty.into()]);
+                                        nonempty
+                                    } else {
+                                        repeat
+                                    };
+                                    builder.production(nonempty, "$one", vec![atom.symbol.clone()]);
+                                    let mut body = vec![atom.symbol];
+                                    if syntax {
+                                        if let Some(layout) = layout {
+                                            body.push(layout.into());
+                                        }
+                                    }
+                                    body.push(nonempty.into());
+                                    builder.production(nonempty, "$more", body);
+                                }
+                                _ => unreachable!(),
+                            }
+                            repeat.into()
+                        };
+                        let position = sequence.len();
+                        sequence.push(symbol);
+                        for condition in atom.conditions {
+                            self.check_interrupt(declaration.node)?;
+                            conditions.push((position, condition));
+                        }
+                    }
+                    let production =
+                        builder.production(symbols[&declaration.name], rule.label, sequence);
+                    for (position, condition) in conditions {
+                        self.check_interrupt(declaration.node)?;
+                        builder.condition(production, position, condition);
+                    }
+                    let assoc = match rule.modifier.as_str() {
+                        "left" => Some(Associativity::Left),
+                        "right" => Some(Associativity::Right),
+                        "non-assoc" => Some(Associativity::NonAssoc),
+                        _ => None,
+                    };
+                    if let Some(assoc) = assoc {
+                        if let Some(group) = rule.group {
+                            groups
+                                .entry(group)
+                                .or_insert((assoc, vec![]))
+                                .1
+                                .push(production);
+                        } else {
+                            builder.associativity(assoc, &[production]);
+                        }
+                    }
+                    productions.push(production);
+                }
+                levels.push(productions);
+            }
+            for (_, (assoc, productions)) in groups {
+                builder.associativity(assoc, &productions);
+            }
+            for (index, higher) in levels.iter().enumerate() {
+                for lower in &levels[index + 1..] {
+                    for &high in higher {
+                        for &low in lower {
+                            self.check_interrupt(declaration.node)?;
+                            builder.priority(high, low);
+                        }
+                    }
+                }
+            }
+        }
+        self.check_interrupt(self.forest.root())?;
+        // Grammar validation and relation closure run without internal checkpoints.
+        let grammar = builder.build(start_symbol);
+        self.check_interrupt(self.forest.root())?;
+        let grammar = grammar.map_err(GrammarModuleError::InvalidGrammar)?;
+        Ok(GrammarModule {
+            name,
+            grammar,
+            symbols,
+            declarations: retained_declarations,
+            kinds,
+        })
+    }
+
+    fn qualified_name(&self, node: NodeId) -> Result<String, GrammarModuleError> {
+        self.check_interrupt(node)?;
+        let children = self.children(node);
+        if self.label(node) == "qualified" {
+            Ok(format!(
+                "{}::{}",
+                self.qualified_name(children[0])?,
+                self.token(children[3])
+            ))
+        } else {
+            Ok(self.token(children[0]).to_owned())
+        }
+    }
+
+    fn collect(
+        &self,
+        node: NodeId,
+        recursive: &str,
+        left: usize,
+        right: usize,
+        result: &mut Vec<NodeId>,
+    ) -> Result<(), GrammarModuleError> {
+        self.check_interrupt(node)?;
+        let children = self.children(node);
+        if self.label(node) == recursive {
+            self.collect(children[left], recursive, left, right, result)?;
+            result.push(children[right]);
+        } else {
+            result.push(children[0]);
+        }
+        Ok(())
+    }
+
+    fn rules(
+        &self,
+        node: NodeId,
+        symbols: &BTreeMap<String, Nonterminal>,
+        result: &mut Vec<Rule>,
+    ) -> Result<(), GrammarModuleError> {
+        self.check_interrupt(node)?;
+        if self.label(node) != "group" {
+            result.push(self.rule(node, symbols)?);
+            return Ok(());
+        }
+        let children = self.children(node);
+        let modifier = self.label(children[0]).to_owned();
+        let mut nodes = vec![];
+        self.collect(children[3], "alternatives", 0, 3, &mut nodes)?;
+        for production in nodes {
+            if self.label(production) == "group" {
+                return Err(
+                    self.error(production, "Nested associativity groups are not supported.")
+                );
+            }
+            let mut rule = self.rule(production, symbols)?;
+            if !rule.modifier.is_empty() {
+                return Err(self.error(
+                    production,
+                    "Modifiers inside associativity groups are not supported.",
+                ));
+            }
+            rule.modifier = modifier.clone();
+            rule.group = Some(node.0);
+            result.push(rule);
+        }
+        Ok(())
+    }
+
+    fn rule(
+        &self,
+        node: NodeId,
+        symbols: &BTreeMap<String, Nonterminal>,
+    ) -> Result<Rule, GrammarModuleError> {
+        let children = self.children(node);
+        let mut tags = Vec::new();
+        let mut cursor = children[0];
+        while self.label(cursor) != "empty" {
+            let tag = self.children(self.children(cursor)[0]);
+            let name = self.token(tag[1]).to_owned();
+            let value = tag[2];
+            let value = match self.label(value) {
+                "empty" => None,
+                "string" => Some(
+                    self.decode(self.children(value)[2], false)?
+                        .into_iter()
+                        .map(|(c, _)| c)
+                        .collect(),
+                ),
+                "contents" => Some(self.text(self.children(value)[1]).to_owned()),
+                _ => unreachable!(),
+            };
+            tags.push((name, value));
+            cursor = self.children(cursor)[1];
+        }
+        let modifier = self.label(children[1]);
+        let label = if self.label(children[2]) == "empty" {
+            String::new()
+        } else {
+            self.token(self.children(children[2])[0]).into()
+        };
+        let mut atoms = Vec::new();
+        let mut sequence = children[3];
+        while self.label(sequence) != "empty" {
+            self.check_interrupt(sequence)?;
+            let mut atom = self.children(sequence)[0];
+            let mut prefix_conditions = Vec::new();
+            while self.label(atom) == "precede" {
+                let children = self.children(atom);
+                prefix_conditions.push(Condition::NotPrecede(self.class(children[0])?));
+                atom = children[3];
+            }
+            let children = self.children(atom);
+            let primary = self.children(children[0])[0];
+            let symbol = match self.label(children[0]) {
+                "NameToken" => {
+                    let name = self.token(primary);
+                    symbols
+                        .get(name)
+                        .copied()
+                        .map(Symbol::from)
+                        .ok_or_else(|| {
+                            self.error(primary, format!("Nonterminal {name:?} is not declared."))
+                        })?
+                }
+                "StringToken" => Symbol::Literal(
+                    self.decode(primary, false)?
+                        .into_iter()
+                        .map(|(character, _)| character)
+                        .collect(),
+                ),
+                "ClassToken" => Symbol::CharClass(self.class(primary)?),
+                "complement" => Symbol::CharClass(
+                    complement_class(self.class(self.children(children[0])[2])?)
+                        .map_err(|message| self.error(primary, message))?,
+                ),
+                "empty" => Symbol::Literal(String::new()),
+                _ => unreachable!(),
+            };
+            let repeat = match self.label(children[1]) {
+                "empty" => "",
+                value => value,
+            }
+            .to_owned();
+            let mut conditions = prefix_conditions;
+            let field = if self.label(children[2]) == "empty" {
+                String::new()
+            } else {
+                self.token(self.children(children[2])[0]).to_owned()
+            };
+            let mut cursor = children[3];
+            while self.label(cursor) != "empty" {
+                self.check_interrupt(cursor)?;
+                let condition = self.children(cursor)[0];
+                if self.label(condition) == "endline" {
+                    conditions.push(Condition::EndLine);
+                    cursor = self.children(cursor)[1];
+                    continue;
+                }
+                let operand = self.children(condition)[2];
+                conditions.push(match self.label(condition) {
+                    "!>>" => Condition::NotFollow(self.class(operand)?),
+                    "!>>text" => Condition::NotFollowText(
+                        self.decode(operand, false)?
+                            .into_iter()
+                            .map(|(c, _)| c)
+                            .collect(),
+                    ),
+                    ">>text" => Condition::FollowText(
+                        self.decode(operand, false)?
+                            .into_iter()
+                            .map(|(c, _)| c)
+                            .collect(),
+                    ),
+                    ">>" => Condition::Follow(self.class(operand)?),
+                    "exclude" => Condition::Exclude(
+                        self.decode(operand, false)?
+                            .into_iter()
+                            .map(|(character, _)| character)
+                            .collect(),
+                    ),
+                    _ => unreachable!(),
+                });
+                cursor = self.children(cursor)[1];
+            }
+            atoms.push(Atom {
+                empty: self.label(children[0]) == "empty",
+                symbol,
+                repeat,
+                field,
+                conditions,
+            });
+            sequence = self.children(sequence)[1];
+        }
+        Ok(Rule {
+            label,
+            tags,
+            group: None,
+            modifier: if modifier == "empty" {
+                String::new()
+            } else {
+                modifier.into()
+            },
+            atoms,
+        })
+    }
+
+    fn decode(&self, token: NodeId, class: bool) -> Result<Vec<(char, bool)>, GrammarModuleError> {
+        let text = self.token(token);
+        let text = &text[1..text.len() - 1];
+        let mut characters = text.chars();
+        let mut result = Vec::new();
+        while let Some(character) = characters.next() {
+            self.check_interrupt(token)?;
+            if character != '\\' {
+                if !class && matches!(character, '\'' | '<' | '>') {
+                    return Err(
+                        self.error(token, "Escape the quote or angle bracket in the string.")
+                    );
+                }
+                if !class || !character.is_whitespace() {
+                    result.push((character, false));
+                }
+                continue;
+            }
+            let Some(escape) = characters.next() else {
+                return Err(self.error(token, "Incomplete escape."));
+            };
+            let decoded = match escape {
+                'n' => '\n',
+                'r' => '\r',
+                't' => '\t',
+                'b' => '\u{8}',
+                'f' => '\u{c}',
+                '\'' => '\'',
+                '\\' => '\\',
+                '"' => '"',
+                '<' | '>' => escape,
+                ' ' | '[' | ']' | '-' if class => escape,
+                'a' | 'u' | 'U' => {
+                    let count = match escape {
+                        'a' => 2,
+                        'u' => 4,
+                        _ => 6,
+                    };
+                    let digits: String = characters.by_ref().take(count).collect();
+                    if digits.len() != count
+                        || !digits
+                            .chars()
+                            .all(|character| character.is_ascii_hexdigit())
+                    {
+                        return Err(self.error(token, "Invalid Unicode escape."));
+                    }
+                    let value = u32::from_str_radix(&digits, 16).unwrap();
+                    if escape == 'a' && value > 127 {
+                        return Err(self.error(token, "ASCII escape exceeds 127."));
+                    }
+                    char::from_u32(value).ok_or_else(|| {
+                        self.error(token, "The escape is not a Unicode scalar value.")
+                    })?
+                }
+                _ => return Err(self.error(token, format!("Unsupported escape \\{escape}."))),
+            };
+            result.push((decoded, true));
+        }
+        Ok(result)
+    }
+
+    fn class(&self, token: NodeId) -> Result<Vec<(char, char)>, GrammarModuleError> {
+        let characters = self.decode(token, true)?;
+        if characters.contains(&('[', false)) {
+            return Err(self.error(token, "Nested character classes are not supported."));
+        }
+        let mut ranges = Vec::new();
+        let mut index = 0;
+        while index < characters.len() {
+            self.check_interrupt(token)?;
+            let check = |value: (char, bool)| {
+                if !value.1 && matches!(value.0, '-' | '"' | '\'' | '<' | '>') {
+                    Err(self.error(
+                        token,
+                        "Escape the special character in the character class.",
+                    ))
+                } else {
+                    Ok(())
+                }
+            };
+            check(characters[index])?;
+            if index + 2 < characters.len() && characters[index + 1] == ('-', false) {
+                check(characters[index + 2])?;
+                ranges.push((characters[index].0, characters[index + 2].0));
+                index += 3;
+            } else {
+                ranges.push((characters[index].0, characters[index].0));
+                index += 1;
+            }
+        }
+        Ok(ranges)
+    }
+}
+
+fn fresh(builder: &mut GrammarBuilder, index: &mut usize) -> Nonterminal {
+    let name = format!("$repeat{index}");
+    *index += 1;
+    builder.nonterminal(name)
+}
+
+fn complement_class(mut ranges: Vec<(char, char)>) -> Result<Vec<(char, char)>, &'static str> {
+    ranges.sort_unstable();
+    let mut result = Vec::new();
+    let mut cursor = 0u32;
+    let scalar = |n| {
+        char::from_u32(n)
+            .ok_or("Complement boundaries at UTF-16 surrogate code points are not supported.")
+    };
+    for (a, b) in ranges {
+        let a = a as u32;
+        let b = b as u32;
+        if b < cursor {
+            continue;
+        }
+        if cursor < a {
+            result.push((scalar(cursor)?, scalar(a - 1)?));
+        }
+        cursor = cursor.max(b.saturating_add(1));
+    }
+    if cursor <= 0x10ffff {
+        result.push((scalar(cursor)?, scalar(0x10ffff)?));
+    }
+    Ok(result)
+}

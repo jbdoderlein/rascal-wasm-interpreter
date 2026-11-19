@@ -1,0 +1,7 @@
+{"checkpoints":456726,"elapsedMs":572.366295,"name":"loop-block-48-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":6292,"elapsedMs":6.7800899999999995,"name":"loop-block-48","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"47"}}
+{"checkpoints":5298,"elapsedMs":5.7351149999999995,"name":"loop-block-48-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":2.44861,"name":"loop-block-48-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456726,"elapsedMs":569.0259920000001,"name":"loop-block-64-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":456726,"elapsedMs":585.978333,"name":"loop-block-128-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":456726,"elapsedMs":572.022108,"name":"loop-block-256-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}

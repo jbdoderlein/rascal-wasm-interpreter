@@ -1,0 +1,163 @@
+[
+  {
+    "name": "typed-value-arithmetic",
+    "command": "(int(){value v=1;return v+2;})();",
+    "freshSession": true,
+    "category": "reference-observation",
+    "expectedError": "UnsupportedOperation"
+  },
+  {
+    "name": "typed-value-negative",
+    "command": "(int(){value v=1;return -v;})();",
+    "freshSession": true,
+    "category": "reference-observation",
+    "expectedError": "UnsupportedOperation"
+  },
+  {
+    "name": "typed-value-not",
+    "command": "(bool(){value v=true;return !v;})();",
+    "freshSession": true,
+    "category": "reference-observation",
+    "expectedError": "UnexpectedType"
+  },
+  {
+    "name": "typed-value-condition",
+    "command": "(int(){value v=true;return v ? 1 : 2;})();",
+    "freshSession": true,
+    "category": "reference-observation",
+    "expectedError": "UnexpectedType"
+  },
+  {
+    "name": "typed-value-call",
+    "command": "(int(){value f=int(int x){return x;};return f(1);})();",
+    "freshSession": true,
+    "category": "reference-observation",
+    "expectedError": "UnsupportedOperation"
+  },
+  {
+    "name": "typed-value-index",
+    "command": "(value(){value xs=[1];return xs[0];})();",
+    "freshSession": true,
+    "category": "reference-observation",
+    "expectedError": "UnsupportedOperation"
+  },
+  {
+    "name": "typed-value-generator",
+    "command": "(list[value](){value xs=[1];return [x | x <- xs];})();",
+    "freshSession": true,
+    "category": "reference-observation",
+    "expectedError": "NotEnumerable"
+  },
+  {
+    "name": "typed-list-concat-labelled-left",
+    "command": "(bool(){list[tuple[int x]] a=[<1>];r=a+[<2>];return r[0] has x;})();",
+    "freshSession": true,
+    "category": "reference-observation",
+    "expected": "false"
+  },
+  {
+    "name": "typed-list-concat-labelled-right",
+    "command": "(bool(){list[tuple[int x]] a=[<1>];r=[<2>]+a;return r[0] has x;})();",
+    "freshSession": true,
+    "category": "reference-observation",
+    "expected": "true"
+  },
+  {
+    "name": "typed-list-subtract-labels",
+    "command": "(bool(){list[tuple[int x]] a=[<1>,<2>];r=a-[<1>];return r[0] has x;})();",
+    "freshSession": true,
+    "category": "reference-observation",
+    "expected": "true"
+  },
+  {
+    "name": "typed-map-intersect-labels",
+    "command": "(bool(){map[int,tuple[int x]] a=(1:<1>,2:<2>);r=a&(2:<2>);return r[2] has x;})();",
+    "freshSession": true,
+    "category": "reference-observation",
+    "expected": "true"
+  },
+  {
+    "name": "typed-data-first",
+    "command": "data TypedP = typedP(int n);",
+    "freshSession": true,
+    "category": "reference-observation",
+    "expected": "void"
+  },
+  {
+    "name": "typed-data-second",
+    "command": "data TypedQ = typedQ();",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expected": "void"
+  },
+  {
+    "name": "typed-data-join",
+    "command": "[x is typedP | x <- [typedP(1),typedQ()]];",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expected": "[true,false]"
+  },
+  {
+    "name": "typed-node-read",
+    "command": "(tuple[int,bool,int](){node n=typedP(1);return <n.n,n has n,n[0]>;})();",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expectedError": "UnexpectedType"
+  },
+  {
+    "name": "typed-node-read-broad-field",
+    "command": "(tuple[int,bool,value](){node n=typedP(1);return <n.n,n has n,n[0]>;})();",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expected": "<1,true,1>"
+  },
+  {
+    "name": "typed-adt-index-result",
+    "command": "(int(){TypedP p=typedP(1);return p[0]+1;})();",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expectedError": "UnsupportedOperation"
+  },
+  {
+    "name": "typed-adt-key-definedness",
+    "command": "<typedP(1)[0]?,typedP(1)[1]?>;",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expected": "<true,false>"
+  },
+  {
+    "name": "typed-value-slice",
+    "command": "(value(){value xs=[1];return xs[..];})();",
+    "freshSession": true,
+    "category": "reference-observation",
+    "expectedError": "UnsupportedOperation"
+  },
+  {
+    "name": "typed-value-splice",
+    "command": "(list[value](){value xs=[1,2];return [*xs];})();",
+    "freshSession": true,
+    "category": "reference-observation",
+    "expected": "[[1,2]]"
+  },
+  {
+    "name": "typed-empty-splice",
+    "command": "(bool(){list[value] empty=[];r=[*empty,<1>];return r[0] has x;})();",
+    "freshSession": true,
+    "category": "reference-observation",
+    "expectedError": "UnsupportedOperation"
+  },
+  {
+    "name": "typed-value-index-key",
+    "command": "(int(){value i=0;return [1][i];})();",
+    "freshSession": true,
+    "category": "reference-observation",
+    "expectedError": "UnexpectedType"
+  },
+  {
+    "name": "typed-value-range-bound",
+    "command": "(list[int](){value i=0;return [i..2];})();",
+    "freshSession": true,
+    "category": "reference-observation",
+    "expectedError": "UnsupportedOperation"
+  }
+]

@@ -1,0 +1,4 @@
+PASS borrowed-callable-declare
+PASS borrowed-callable-call
+PASS borrowed-generic-declare
+PASS borrowed-generic-call

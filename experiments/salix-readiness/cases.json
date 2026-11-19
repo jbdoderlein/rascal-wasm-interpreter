@@ -1,0 +1,19 @@
+[
+  {
+    "name": "salix-reference-import",
+    "command": "import SalixReadiness;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "salix-counter-cycle",
+    "command": "counterCycle();",
+    "expected": "true"
+  },
+  {
+    "name": "salix-function-map-key",
+    "command": "{ int (int) f=int(int x){return x;}; map[value,int] handles=(f:1); handles[f]; }",
+    "expected": "1",
+    "freshSession": true
+  }
+]

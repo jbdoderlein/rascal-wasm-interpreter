@@ -1,0 +1,580 @@
+[
+  {
+    "name": "evaluator-huge-integer-arithmetic",
+    "command": "[9223372036854775808 + 1, 9223372036854775808 * 9223372036854775808, 9223372036854775808 - 1]",
+    "expected": "[9223372036854775809,85070591730234615865843651857942052864,9223372036854775807]",
+    "actual": "[9223372036854775809,85070591730234615865843651857942052864,9223372036854775807]",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "evaluator-signed-integer-division",
+    "command": "[-7 / 3, 7 / -3, -7 / -3]",
+    "expected": "[-2,-2,2]",
+    "actual": "[-2,-2,2]",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "evaluator-signed-integer-remainder",
+    "command": "[-7 % 3, 7 % -3, -7 % -3]",
+    "expected": "[-1,1,-1]",
+    "actual": "[-1,1,-1]",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "evaluator-integer-zero-division",
+    "command": "1 / 0",
+    "expected": "Throw",
+    "actual": "|test:///repl/evaluator-integer-zero-division|:1,4: ArithmeticException(\"/ by zero\")",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "evaluator-boolean-short-circuit",
+    "command": "[false && (1 / 0 == 0), true || (1 / 0 == 0)]",
+    "expected": "[false,true]",
+    "actual": "[false,true]",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "evaluator-integer-comparisons",
+    "command": "[1 < 2, 2 <= 2, 3 > 2, 3 >= 3, 2 == 2, 2 != 3, 9223372036854775808 > 9223372036854775807]",
+    "expected": "[true,true,true,true,true,true,true]",
+    "actual": "[true,true,true,true,true,true,true]",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "evaluator-typed-declaration",
+    "command": "int evaluatorCounter = 4;",
+    "expected": "4",
+    "actual": "4",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "evaluator-typed-assignment",
+    "command": "evaluatorCounter = 9;",
+    "expected": "9",
+    "actual": "9",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "evaluator-typed-add-assignment",
+    "command": "evaluatorCounter += 3;",
+    "expected": "12",
+    "actual": "12",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "evaluator-duplicate-declaration",
+    "command": "int evaluatorCounter = 99;",
+    "expected": "RedeclaredVariable",
+    "actual": "Redeclared variable: evaluatorCounter\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/RedeclaredVariable|",
+    "error": "RedeclaredVariable",
+    "errorLocation": "|test:///repl/evaluator-duplicate-declaration|(4,21,<1,4>,<1,25>)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "evaluator-square-declaration",
+    "command": "int square(int n) = n * n;",
+    "expected": "int square(int);",
+    "actual": "int square(int);",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "evaluator-square-call",
+    "command": "square(12)",
+    "expected": "144",
+    "actual": "144",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "evaluator-factorial-declaration",
+    "command": "int factorial(int n) = n <= 1 ? 1 : n * factorial(n - 1);",
+    "expected": "int factorial(int);",
+    "actual": "int factorial(int);",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "evaluator-factorial-call",
+    "command": "factorial(10)",
+    "expected": "3628800",
+    "actual": "3628800",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "evaluator-typed-parameter-mismatch",
+    "command": "square(\"hello\")",
+    "expected": "Throw",
+    "actual": "|test:///repl/evaluator-typed-parameter-mismatch|:1,0: CallFailed([\"hello\"])",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "evaluator-io-import",
+    "command": "import IO;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "evaluator-println-integer",
+    "command": "println(42);",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "evaluator-println-string",
+    "command": "println(\"hello\");",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "evaluator-typed-assignment-mismatch",
+    "command": "evaluatorCounter = \"hello\";",
+    "expected": "UnexpectedType",
+    "actual": "Expected int, but got str\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/evaluator-typed-assignment-mismatch|(19,7,<1,19>,<1,26>)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "evaluator-string-display-escapes",
+    "command": "\"\\<\\>\\\"\\\\\\n\\t\"",
+    "expected": "\"\\<\\>\\\"\\\\\\n\\t\"",
+    "actual": "\"\\<\\>\\\"\\\\\\n\\t\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "repl-arithmetic",
+    "command": "1 + 2 * 3",
+    "expected": "7",
+    "actual": "7",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "repl-declaration",
+    "command": "int counter = 4;",
+    "expected": "4",
+    "actual": "4",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "repl-assignment",
+    "command": "counter += 3;",
+    "expected": "7",
+    "actual": "7",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "repl-state",
+    "command": "counter",
+    "expected": "7",
+    "actual": "7",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "repl-syntax-error",
+    "command": "int = ;",
+    "expected": "ParseError",
+    "actual": "Parse error",
+    "error": "ParseError",
+    "errorLocation": "|test:///repl/repl-syntax-error|(4,1,<1,4>,<1,5>)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "reference-ambiguous-malformed-command",
+    "command": "1 + * 2",
+    "expected": "Ambiguous",
+    "actual": "Ambiguous code (internal error), 1 + * 2",
+    "error": "Ambiguous",
+    "errorLocation": "|test:///repl/reference-ambiguous-malformed-command|(0,7,<1,0>,<1,7>)",
+    "category": "reference-issue",
+    "passed": true
+  },
+  {
+    "name": "repl-after-error",
+    "command": "counter + 1",
+    "expected": "8",
+    "actual": "8",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "module-import",
+    "command": "import Feasibility::Grammar;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "module-function",
+    "command": "answer()",
+    "expected": "42",
+    "actual": "42",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "precedence",
+    "command": "precedence()",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "associativity",
+    "command": "associativity()",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "layoutAndYield",
+    "command": "layoutAndYield()",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "lexicalBoundary",
+    "command": "lexicalBoundary()",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "ambiguityAllowed",
+    "command": "ambiguityAllowed()",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "ambiguityRejected",
+    "command": "ambiguityRejected()",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "emptyInput",
+    "command": "emptyInput()",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "nullableRecursion",
+    "command": "nullableRecursion()",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "mutualRecursion",
+    "command": "mutualRecursion()",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "cyclicForest",
+    "command": "cyclicForest()",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "invalidLocation",
+    "command": "invalidLocation()",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "treeLocation",
+    "command": "treeLocation()",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "quotationSourceEquality",
+    "command": "quotationSourceEquality()",
+    "expected": "false",
+    "actual": "false",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "quotation",
+    "command": "quotation()",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "typedHole",
+    "command": "typedHole()",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "concreteMatch",
+    "command": "concreteMatch()",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "transform",
+    "command": "transform()",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "lexicalFollow",
+    "command": "lexicalFollow()",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unicodeLocation",
+    "command": "unicodeLocation()",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unicodeError",
+    "command": "unicodeError()",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "runtime-grammar-declaration",
+    "command": "syntax Fresh = fresh: \"fresh\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "runtime-grammar-parse",
+    "command": "parse(#Fresh, \"fresh\") is fresh",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "binaryCycleEmpty",
+    "command": "binaryCycleEmpty()",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "binaryCycleA",
+    "command": "binaryCycleA()",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "emptyAlternatives",
+    "command": "emptyAlternatives()",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "rightAssociativity",
+    "command": "rightAssociativity()",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "nonAssocChainRejected",
+    "command": "nonAssocChainRejected()",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "nonAssocParentheses",
+    "command": "nonAssocParentheses()",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "explicitExclusion",
+    "command": "explicitExclusion()",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "exclusionSharedSpan",
+    "command": "exclusionSharedSpan()",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "priorityParentheses",
+    "command": "priorityParentheses()",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "keywordExclusion",
+    "command": "keywordExclusion()",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "positiveFollowCondition",
+    "command": "positiveFollowCondition()",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "negativeFollowCondition",
+    "command": "negativeFollowCondition()",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "positivePrecedeCondition",
+    "command": "positivePrecedeCondition()",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "negativePrecedeCondition",
+    "command": "negativePrecedeCondition()",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "shared-expression-parse-api",
+    "command": "import ParseTree;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "shared-expression-module-import",
+    "command": "import Example::Expressions;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "shared-expression-module-priority",
+    "command": "parse(#Example::Expressions::Expr, \"1 + 2 * 3\") is add",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "evaluator-implicit-declaration-observation",
+    "command": "implicitVariableProbe = 1;",
+    "expected": "1",
+    "actual": "1",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "evaluator-empty-while",
+    "command": "while(false) {;}",
+    "expected": "[]",
+    "actual": "[]",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "evaluator-block-value",
+    "command": "{ int inside=2; inside+3; }",
+    "expected": "5",
+    "actual": "5",
+    "category": "acceptance",
+    "passed": true
+  }
+]

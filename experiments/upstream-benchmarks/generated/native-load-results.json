@@ -1,0 +1,92 @@
+{
+  "binary": "/home/jbdod/CWI/rascal-wasm-interpreter/target/release/examples/performance_probe",
+  "binary_sha256": "a8865735fb7c9ec68b4d0ae194ef049625c2efab8ca406c3f91d066821887b10",
+  "build_status": "Existing release executable. No rebuild was performed. The coordinating harness must verify the current source build.",
+  "observations": [
+    {
+      "module": "Factorial::Factorial",
+      "command": [
+        "/home/jbdod/CWI/rascal-wasm-interpreter/target/release/examples/performance_probe",
+        "/home/jbdod/CWI/rascal-wasm-interpreter/experiments/upstream-benchmarks/generated/native-load-Factorial.json",
+        "fac(20) == 2432902008176640000;"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "output": {
+        "evaluateMs": 15.255896,
+        "polls": 137721,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedSyntax",
+            "location": {
+              "begin": {
+                "column": 23,
+                "line": 43
+              },
+              "end": {
+                "column": 24,
+                "line": 43
+              },
+              "length": 1,
+              "offset": 906,
+              "source": "benchmark:///Factorial/Factorial.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "module": null,
+          "output": "",
+          "value": null
+        },
+        "sessionMs": 4.15104
+      }
+    },
+    {
+      "module": "Reverse::Reverse",
+      "command": [
+        "/home/jbdod/CWI/rascal-wasm-interpreter/target/release/examples/performance_probe",
+        "/home/jbdod/CWI/rascal-wasm-interpreter/experiments/upstream-benchmarks/generated/native-load-Reverse.json",
+        "rev([1,2,3]) == [3,2,1];"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "output": {
+        "evaluateMs": 15.104842999999999,
+        "polls": 149156,
+        "result": {
+          "diagnostic": null,
+          "module": {
+            "name": "Reverse::Reverse",
+            "reloaded": true
+          },
+          "output": "",
+          "value": "true"
+        },
+        "sessionMs": 4.028552
+      }
+    },
+    {
+      "module": "Factorial::Core",
+      "command": [
+        "/home/jbdod/CWI/rascal-wasm-interpreter/target/release/examples/performance_probe",
+        "/home/jbdod/CWI/rascal-wasm-interpreter/experiments/upstream-benchmarks/generated/native-load-Core.json",
+        "fac(20) == 2432902008176640000;"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "output": {
+        "evaluateMs": 15.274744,
+        "polls": 123511,
+        "result": {
+          "diagnostic": null,
+          "module": {
+            "name": "Factorial::Core",
+            "reloaded": true
+          },
+          "output": "",
+          "value": "true"
+        },
+        "sessionMs": 5.7173490000000005
+      }
+    }
+  ]
+}

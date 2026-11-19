@@ -1,0 +1,52 @@
+//! A Rust runtime for the selected Rascal subset.
+//!
+//! This increment prepares a restricted grammar-module syntax and retains shared parse forests.
+//! It evaluates basic values, closures, collections, data constructors, and statements in persistent sessions.
+
+mod collections;
+mod command;
+mod decimal;
+mod diagnostic;
+mod fields;
+mod forest;
+mod generics;
+mod grammar;
+mod grammar_module;
+mod grammar_values;
+mod location;
+mod parser;
+mod reification;
+mod resources;
+mod restrictions;
+mod scopes;
+mod session;
+mod shared;
+mod source;
+mod standard_library;
+mod standard_native;
+mod text_value;
+mod types;
+mod value;
+#[cfg(target_arch = "wasm32")]
+mod wasm;
+
+pub use forest::{Alternative, ForestNode, NodeId, NodeKind, ParseForest};
+pub use grammar::{
+    Grammar, GrammarBuilder, GrammarError, Nonterminal, Production, ProductionId, Symbol,
+};
+pub use grammar_module::{
+    prepare_grammar_module, prepare_grammar_module_with_interrupt, GrammarModule,
+    GrammarModuleError,
+};
+pub use parser::{Expected, ParseError, ParseErrorKind};
+#[cfg(not(target_arch = "wasm32"))]
+pub use resources::ProjectFileReader;
+pub use resources::{ResourceError, ResourceReader, ResourceRequest, MAX_RESOURCE_BYTES};
+pub use restrictions::{Associativity, Condition};
+pub use source::{Location, Position, Source, Span};
+
+pub use diagnostic::Diagnostic;
+pub use session::{
+    ContentPreview, ContentResponse, ContentResult, Display, Evaluation, MissingModule,
+    ModulePreparation, ModuleSource, ModuleStatus, Session, WorkspaceEvaluation,
+};

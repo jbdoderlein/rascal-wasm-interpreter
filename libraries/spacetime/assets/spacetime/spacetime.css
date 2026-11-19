@@ -1,0 +1,256 @@
+:root {
+  --st-bg: #f5f6f8;
+  --st-panel: #ffffff;
+  --st-border: #e1e4e8;
+  --st-ink: #1f2328;
+  --st-muted: #6b7280;
+  --st-error: #de0000fd;
+  --st-live: #2e9d5b;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--st-bg);
+  color: var(--st-ink);
+  font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* layout: a title bar, then application and source side by side, then the trace,
+   with a drag handle between the zones (see layout.js). Zones are `flex: 1 1 0` with
+   `min-*: 0`, so a wide view or a long source line cannot push the page past the
+   window; dragging a handle gives the zone before it a fixed basis instead. */
+.st-app {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+}
+.st-header { flex: 0 0 auto; display: flex; align-items: baseline; gap: 10px; padding: 0 4px 8px; }
+.st-header h1 { margin: 0; font-size: 16px; font-weight: 600; }
+.st-header .st-sub { color: var(--st-muted); font-size: 12px; }
+.st-top {
+  flex: 1 1 0;
+  display: flex;
+  min-height: 0;
+  min-width: 0;
+}
+.st-top > .st-panel, .st-app > .st-trace { flex: 1 1 0; }
+
+/* drag handles; double-click one to go back to an even split */
+.st-gutter { flex: 0 0 8px; position: relative; }
+.st-gutter::after {
+  content: "";
+  position: absolute;
+  border-radius: 2px;
+  background: var(--st-border);
+  opacity: 0;
+  transition: opacity .15s;
+}
+.st-gutter:hover::after { opacity: 1; }
+.st-gutter[data-st-gutter="col"] { cursor: col-resize; }
+.st-gutter[data-st-gutter="col"]::after { top: 40%; bottom: 40%; left: 3px; width: 2px; }
+.st-gutter[data-st-gutter="row"] { cursor: row-resize; }
+.st-gutter[data-st-gutter="row"]::after { left: 40%; right: 40%; top: 3px; height: 2px; }
+/* while dragging, keep the cursor and don't let the views underneath grab the mouse */
+body.st-dragging-col { cursor: col-resize; user-select: none; }
+body.st-dragging-row { cursor: row-resize; user-select: none; }
+body.st-dragging-col .st-panel, body.st-dragging-row .st-panel { pointer-events: none; }
+
+/* collapsed panels keep only their title bar; a handle next to one has nothing to do */
+.st-panel.st-collapsed { flex: 0 0 auto !important; }
+.st-collapsed > .st-panel-body { display: none; }
+.st-collapsed > .st-panel-head { border-bottom: 0; }
+.st-gutter:has(+ .st-collapsed), .st-collapsed + .st-gutter { visibility: hidden; }
+/* a zone with a dragged size takes the room a collapsed neighbour gives up */
+.st-top:has(~ .st-collapsed), .st-panel:has(~ .st-collapsed) { flex-grow: 1 !important; }
+/* side by side, a collapsed panel becomes a narrow strip with its title written down it */
+.st-top > .st-collapsed > .st-panel-head {
+  writing-mode: vertical-rl;
+  height: 100%;
+  min-height: 0;
+  padding: 10px 6px;
+}
+.st-top > .st-collapsed > .st-panel-head > :not(h2):not(.st-toggle) { display: none; }
+
+.st-app .st-toggle {
+  margin: 0;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--st-muted);
+  font-size: 11px;
+  line-height: 1;
+  transition: transform .15s;
+}
+.st-app .st-toggle:hover { color: var(--st-ink); }
+.st-collapsed > .st-panel-head > .st-toggle { transform: rotate(-90deg); }
+.st-top > .st-collapsed > .st-panel-head > .st-toggle { transform: none; }
+
+/* panels: title on the left, every control grouped on the right */
+.st-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  background: var(--st-panel);
+  border: 1px solid var(--st-border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.st-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--st-border);
+}
+.st-panel-head h2 { margin: 0 auto 0 0; font-size: 13px; font-weight: 600; }
+.st-panel-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  padding: 10px;
+}
+.st-panel-body.st-flush { padding: 0; overflow: hidden; }
+.st-badge { color: var(--st-muted); font-size: 12px; white-space: nowrap; }
+
+.st-badge-error { color: var(--st-error); font-size: 12px; white-space: nowrap; }
+
+/* run state: a status to read, next to the button that changes it */
+.st-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--st-live);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.st-status::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.st-status.paused { color: var(--st-muted); }
+
+/* source editor, optionally split with the aligned state's source */
+.st-code {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  resize: none;
+  border: 0;
+  outline: none;
+  padding: 10px;
+  background: var(--st-panel);
+  color: var(--st-ink);
+  font: 12.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  tab-size: 2;
+}
+.st-code[readonly] { background: var(--st-bg); color: var(--st-muted); }
+.st-split { display: flex; width: 100%; height: 100%; min-height: 0; }
+.st-split > .st-half {
+  flex: 1 1 50%;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.st-split > .st-half + .st-half { border-left: 1px solid var(--st-border); }
+.st-half-label {
+  flex: 0 0 auto;
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--st-border);
+  color: var(--st-muted);
+  font-size: 12px;
+}
+
+/* state edit: the model of the selected state, above the application's view */
+.st-state-edit {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--st-border);
+}
+.st-state-edit .st-half-label { border-bottom: 0; padding: 4px 0 0; }
+.st-state-edit .st-code {
+  height: 8em;
+  min-height: 4em;
+  resize: vertical;
+  border: 1px solid var(--st-border);
+  border-radius: 4px;
+}
+
+.st-trace .salix-alien, .st-trace .salix-alien div { height: 100%; width: 100%; }
+.st-trace .salix-alien { flex: 1 1 auto; min-height: 0; }
+
+/* buttons, including the ones a DSL's own view renders */
+.st-app button {
+  font: inherit;
+  font-size: 13px;
+  padding: 4px 10px;
+  margin: 0 6px 10px 0;
+  border-radius: 4px;
+  border: 1px solid var(--st-border);
+  background: var(--st-panel);
+  color: var(--st-ink);
+  cursor: pointer;
+}
+.st-app button:hover { border-color: var(--st-muted); }
+.st-panel-head button { margin: 0; }
+
+/* the itlogo demo's view */
+.st-app svg { display: block; width: 100%; height: auto; }
+.logo-toolbar { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.logo-readout {
+  margin-left: auto;
+  padding-bottom: 10px;
+  color: var(--st-muted);
+  font: 11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.logo-canvas {
+  flex: 1 1 auto;
+  min-height: 120px;
+  width: 100%;
+  border: 1px solid var(--st-border);
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--st-panel);
+}
+.logo-canvas svg { width: 100%; height: 100%; }
+
+/* Logo compare view: one row per slider, before (red) | after (green) | change */
+.logo-compare { display: flex; flex-direction: column; gap: 8px; min-height: 0; flex: 1 1 auto; }
+.logo-sliders {
+  display: grid;
+  grid-template-columns: auto 1fr 1fr auto;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: 12px;
+}
+.logo-sliders > .logo-before, .logo-sliders > .logo-after { font-weight: 600; }
+.logo-before { color: #630a02; }
+.logo-after { color: #146302; }
+.logo-name { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.logo-cell { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.logo-cell input[type="range"] { flex: 1 1 auto; min-width: 0; }
+.logo-cell.logo-before input { accent-color: #630a02; }
+.logo-cell.logo-after input { accent-color: #146302; }
+.logo-bound { color: var(--st-muted); font-size: 11px; }
+.logo-value { min-width: 2.5em; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.logo-none { color: var(--st-muted); justify-content: center; }
+.logo-change { font-size: 11px; white-space: nowrap; }
+.logo-added { color: #146302; }
+.logo-removed { color: #630a02; }
+.logo-changed { color: #9a6700; }

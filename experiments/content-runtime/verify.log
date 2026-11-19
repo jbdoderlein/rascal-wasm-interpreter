@@ -1,0 +1,113 @@
+import-fixture  void
+import-content  void
+get-path  "/x"
+get-headers-default  true
+get-parameters-default  true
+get-uploads-default  true
+get-keywords  true
+delete-path  "/x"
+delete-headers-default  true
+delete-parameters-default  true
+delete-uploads-default  true
+delete-keywords  true
+head-path  "/x"
+head-headers-default  true
+head-parameters-default  true
+head-uploads-default  true
+head-keywords  true
+body-alias-call  42
+post-body-call  42
+post-path  "/x"
+post-defaults  true
+post-keywords  true
+post-callback-response  42
+put-body-call  42
+put-path  "/x"
+put-defaults  true
+put-keywords  true
+put-callback-response  42
+request-update  true
+static-response-field  "text"
+static-title-default  "*static content*"
+dynamic-id  "counter"
+dynamic-title-default  "counter"
+static-view-default  1
+static-keyword-values  true
+static-keyword-update  true
+dynamic-view-default  1
+dynamic-keyword-values  true
+dynamic-keyword-update  true
+dynamic-id-update-default  "after"
+callback-direct  "1:/a"
+callback-captured-module-change  "7:/b"
+callback-captured-local-change  "9:/c"
+callback-replacement  "replacement"
+response-html  "text/html"
+response-header-keyword  "y"
+response-error-header  true
+plain-wrapper  true
+html-wrapper  true
+plainText-wrapper  true
+file-constructor  true
+file-known-mime  "image/png"
+file-unknown-mime  "text/plain"
+file-header-keyword  "y"
+file-wrapper  true
+json-fields  true
+json-date-default  "yyyy-MM-dd\'T\'HH:mm:ss\'Z\'"
+json-date-default-value  true
+json-flag-defaults  true
+json-keywords-update  true
+json-formatter-call  "formatted"
+response-value-fields  true
+response-value-formatter  "custom"
+view-alias  3
+view-active  -1
+view-beside  -2
+view-normal-1  1
+view-normal-9  9
+view-normal-0 Throw |test:///repl/view-normal-0|:1,0: CallFailed([0])
+view-normal-10 Throw |test:///repl/view-normal-10|:1,0: CallFailed([10])
+view-normal-wrong-type Throw |test:///repl/view-normal-wrong-type|:1,0: CallFailed(["1"])
+view-normal-minus1 Throw |test:///repl/view-normal-minus1|:1,0: CallFailed([-1])
+view-keyword-unchecked  99
+pattern-static  true
+pattern-dynamic  true
+pattern-get  true
+pattern-post  true
+pattern-put  true
+pattern-file  true
+pattern-json  true
+native-signatures  true
+missing-static-id Throw |test:///repl/missing-static-id|:1,0: NoSuchField("id")
+missing-static-callback Throw |test:///repl/missing-static-callback|:1,0: NoSuchField("callback")
+missing-dynamic-response Throw |test:///repl/missing-dynamic-response|:1,0: NoSuchField("response")
+missing-get-content Throw |test:///repl/missing-get-content|:1,0: NoSuchField("content")
+missing-response-file Throw |test:///repl/missing-response-file|:1,0: NoSuchField("file")
+missing-file-status Throw |test:///repl/missing-file-status|:1,0: NoSuchField("status")
+missing-json-content Throw |test:///repl/missing-json-content|:1,0: NoSuchField("content")
+qualified-head-value UndeclaredVariable Undeclared variable: Content::head
+Advice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|
+qualified-get-call UndeclaredVariable Undeclared variable: Content::get
+Advice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|
+typed-get  true
+typed-plain  true
+typed-post  true
+typed-fileResponse  true
+typed-jsonResponse  true
+typed-html  true
+typed-plainText  true
+typed-file  true
+typed-normal-view  true
+typed-active-view  true
+typed-status  true
+typed-head  true
+typed-delete  true
+mime-global-mutation  true
+mime-local-copy  true
+fresh-reimport-fixture  void
+fresh-import-content  void
+fresh-module-state  "1:/"
+catch-missing-content-field  true
+catch-view-failure  true
+Exact diagnostic observations: 13

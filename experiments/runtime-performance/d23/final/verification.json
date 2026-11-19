@@ -1,0 +1,224 @@
+{
+  "nativeTests": 540,
+  "terminalWasmChecks": 2345,
+  "betterRascalWasmChecks": 1625,
+  "stack": {
+    "d23-final-debug": {
+      "observations": 250,
+      "passed": true
+    },
+    "d23-final-release": {
+      "observations": 250,
+      "passed": true
+    },
+    "d23-final-wasm": {
+      "observations": 250,
+      "passed": true
+    }
+  },
+  "nativeJvmComparison": {
+    "runs": [
+      {
+        "run": 1,
+        "nativeFactoryMs": 5606.108058,
+        "nativeFirstAnswerMs": 85.882873,
+        "jvmFirstAnswerMs": 57.796194,
+        "nativeRequestsMs": [
+          93.611287,
+          77.431348,
+          85.882873,
+          73.532703,
+          71.638967,
+          71.715706,
+          70.508749
+        ],
+        "jvmRequestsMs": [
+          127.023638,
+          34.807526,
+          57.796194,
+          25.503965,
+          23.651641,
+          20.366124,
+          19.513675
+        ]
+      },
+      {
+        "run": 2,
+        "nativeFactoryMs": 5661.513246,
+        "nativeFirstAnswerMs": 84.725741,
+        "jvmFirstAnswerMs": 82.379081,
+        "nativeRequestsMs": [
+          91.180548,
+          76.056539,
+          84.725741,
+          71.83263,
+          70.101029,
+          69.24139799999999,
+          70.761854
+        ],
+        "jvmRequestsMs": [
+          104.852414,
+          42.382283,
+          82.379081,
+          35.002368,
+          29.258318,
+          23.962599,
+          29.461213
+        ]
+      },
+      {
+        "run": 3,
+        "nativeFactoryMs": 5694.380106,
+        "nativeFirstAnswerMs": 85.797259,
+        "jvmFirstAnswerMs": 83.577654,
+        "nativeRequestsMs": [
+          95.942809,
+          77.283907,
+          85.797259,
+          72.491307,
+          70.48615,
+          69.712933,
+          69.335881
+        ],
+        "jvmRequestsMs": [
+          106.139201,
+          43.890018,
+          83.577654,
+          35.678745,
+          33.528939,
+          38.283282,
+          27.706285
+        ]
+      }
+    ],
+    "nativeMedianMs": 85.797259,
+    "jvmMedianMs": 82.379081,
+    "scope": "Fresh native release and JVM processes. Same first answer, boot, and initialization. JSON serialization included. Native then JVM per batch. No concurrent project benchmark."
+  },
+  "browserStartupMs": 7246.864624000001,
+  "baselineBrowserStartupMs": 62976.238667,
+  "browserCallbackMs": [
+    94.01499998569489,
+    93.31499999761581,
+    114.43000000715256,
+    106.38000001013279
+  ],
+  "peakLinearMemoryBytes": 676986880,
+  "artifactHashes": {
+    "web/rascal_wasm_interpreter.wasm": "5a97a0ea4279fd2cb26792f788c39a371059a9f17d2648aef46ec92adaacec8f",
+    "betterrascal/src/rascal_wasm_interpreter.wasm": "5a97a0ea4279fd2cb26792f788c39a371059a9f17d2648aef46ec92adaacec8f",
+    "examples/standalone/dist/rascal_wasm_interpreter.wasm": "5a97a0ea4279fd2cb26792f788c39a371059a9f17d2648aef46ec92adaacec8f",
+    "examples/spacetime-ql/dist/rascal_wasm_interpreter.wasm": "5a97a0ea4279fd2cb26792f788c39a371059a9f17d2648aef46ec92adaacec8f",
+    "examples/plain-ql/dist/rascal_wasm_interpreter.wasm": "5a97a0ea4279fd2cb26792f788c39a371059a9f17d2648aef46ec92adaacec8f"
+  },
+  "sourceHashes": {
+    "src/parser.rs": "ce8f7e7f9c45b1fee70652945a8b5dd01232ad4d6261b6b6655706b59adff475",
+    "src/command.rs": "e46319efa31bc6729b0ab5d62d36d0510c8ef9f8c4c8a7e425dbab3ec86da715",
+    "src/shared.rs": "9b6e98d08a576cce35ffaa0649fd470a6736b0dde20bacfe68817225229c56b2",
+    "src/value.rs": "76d5c013aa5e337a635e4cf5e6939055d03e348caf6c2051a537e83bbb6d9bef",
+    "src/session/modules.rs": "679a52cb1ecc34e80196f9d563c279bd399d8af29f55455f080afbe7a6c4ca70",
+    "src/session/functions.rs": "41142a204445a04283b5d642f1144c4435072ee4617b1d1b7240a4bb092eb9bf",
+    "src/session/runtime_grammar.rs": "c336f63834b0cb0cfd32b7b19afe07b71e7e3f7454117f7175488dfd1310a361",
+    "src/session/patterns.rs": "f855f164eb8596ac7769d58b428bd36c606238368bf901b0925122feeda46175"
+  },
+  "spaceTimeReplyComparison": {
+    "rascalRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "salixRevision": "3a803dfd11ede584201f43a741a9ef56b62da5c2",
+    "runtimeSources": {
+      "src/session/functions.rs": "41142a204445a04283b5d642f1144c4435072ee4617b1d1b7240a4bb092eb9bf",
+      "src/session/declarations.rs": "1dd656b437f16b09faa1a8333dff6dde441549d25279f01dcab9547f73ea2fb0",
+      "src/collections.rs": "a4ef92aebe746d9747bdc08638abe68e3512c3e6e38b7264be5e8853f5395c9c",
+      "browser/content-host.js": "4f55f9e97cd185ed93be283e986ecbaeb3aa401641b9ffa5e69ef2dc82dd9bbf",
+      "browser/frame-bootstrap.js": "3c841e55ad02f1058d384f9560ed06f21bc6ba3a420483e76f42f0905b3d93c9",
+      "browser/document-source.js": "e17c312058c7882e3a5734a1153b5ae1bf3b6a1e84897be552bdc037ac4f084b"
+    },
+    "scope": "Boot, initialization, answer, trace selection, go live, pause, and run. Browser rows cover events after initialization.",
+    "observations": [
+      {
+        "index": 0,
+        "path": "/",
+        "nativeMatches": true,
+        "browserMatches": null
+      },
+      {
+        "index": 1,
+        "path": "/QL/init",
+        "nativeMatches": true,
+        "browserMatches": null
+      },
+      {
+        "index": 2,
+        "path": "/QL/msg",
+        "nativeMatches": true,
+        "browserMatches": true
+      },
+      {
+        "index": 3,
+        "path": "/QL/msg",
+        "nativeMatches": true,
+        "browserMatches": true
+      },
+      {
+        "index": 4,
+        "path": "/QL/msg",
+        "nativeMatches": true,
+        "browserMatches": true
+      },
+      {
+        "index": 5,
+        "path": "/QL/msg",
+        "nativeMatches": true,
+        "browserMatches": true
+      },
+      {
+        "index": 6,
+        "path": "/QL/msg",
+        "nativeMatches": true,
+        "browserMatches": true
+      }
+    ],
+    "requestsSha256": "49d7fabc7c06e9c68b8f8cb7c9abf1ed404d1a41ce8e5d20cc0511610221729b",
+    "wasmSha256": "5a97a0ea4279fd2cb26792f788c39a371059a9f17d2648aef46ec92adaacec8f",
+    "passed": true
+  },
+  "limits": [
+    "First-time parsing still dominates startup.",
+    "Map and set lookup still use linear searches.",
+    "Peak Wasm linear memory remains about 646 MiB for this flow."
+  ],
+  "passed": true,
+  "comparisonCommands": [
+    [
+      "cargo",
+      "run",
+      "--release",
+      "--quiet",
+      "--locked",
+      "--features",
+      "browser-salix",
+      "--example",
+      "performance_probe",
+      "--",
+      "/home/jbdod/CWI/rascal-wasm-interpreter/examples/spacetime-ql/generated/native-workspace.json",
+      "main();",
+      "--requests",
+      "/home/jbdod/CWI/rascal-wasm-interpreter/experiments/spacetime-ql/events/requests.json"
+    ],
+    [
+      "java",
+      "-Xmx2g",
+      "-cp",
+      "/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/build:/home/jbdod/CWI/rascal-wasm-interpreter/experiments/reference/build:/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes:/home/jbdod/.m2/repository/org/rascalmpl/typepal/0.17.3/typepal-0.17.3.jar:/home/jbdod/.m2/repository/junit/junit/4.13.2/junit-4.13.2.jar:/home/jbdod/.m2/repository/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar:/home/jbdod/.m2/repository/io/usethesource/vallang/1.1.1/vallang-1.1.1.jar:/home/jbdod/.m2/repository/io/usethesource/capsule/0.7.2/capsule-0.7.2.jar:/home/jbdod/.m2/repository/com/github/ben-manes/caffeine/caffeine/3.1.1/caffeine-3.1.1.jar:/home/jbdod/.m2/repository/org/checkerframework/checker-qual/3.53.1/checker-qual-3.53.1.jar:/home/jbdod/.m2/repository/org/apache/commons/commons-math/2.2/commons-math-2.2.jar:/home/jbdod/.m2/repository/org/apache/commons/commons-compress/1.28.0/commons-compress-1.28.0.jar:/home/jbdod/.m2/repository/commons-io/commons-io/2.20.0/commons-io-2.20.0.jar:/home/jbdod/.m2/repository/org/apache/commons/commons-lang3/3.18.0/commons-lang3-3.18.0.jar:/home/jbdod/.m2/repository/com/github/luben/zstd-jni/1.5.7-9/zstd-jni-1.5.7-9.jar:/home/jbdod/.m2/repository/org/tukaani/xz/1.12/xz-1.12.jar:/home/jbdod/.m2/repository/commons-codec/commons-codec/1.22.0/commons-codec-1.22.0.jar:/home/jbdod/.m2/repository/com/google/code/gson/gson/2.14.0/gson-2.14.0.jar:/home/jbdod/.m2/repository/com/google/errorprone/error_prone_annotations/2.48.0/error_prone_annotations-2.48.0.jar:/home/jbdod/.m2/repository/org/jline/jline-reader/3.29.0/jline-reader-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jline-terminal/3.29.0/jline-terminal-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jline-native/3.29.0/jline-native-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jline-terminal-jni/3.29.0/jline-terminal-jni-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jline-style/3.29.0/jline-style-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jline-console/3.29.0/jline-console-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jline-builtins/3.29.0/jline-builtins-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jansi-core/3.29.0/jansi-core-3.29.0.jar:/home/jbdod/.m2/repository/org/yaml/snakeyaml/2.6/snakeyaml-2.6.jar:/home/jbdod/.m2/repository/org/jsoup/jsoup/1.23.2/jsoup-1.23.2.jar:/home/jbdod/.m2/repository/org/jdom/jdom2/2.0.6.1/jdom2-2.0.6.1.jar:/home/jbdod/.m2/repository/org/nanohttpd/nanohttpd/2.3.1/nanohttpd-2.3.1.jar:/home/jbdod/.m2/repository/com/ibm/icu/icu4j/78.3/icu4j-78.3.jar:/home/jbdod/.m2/repository/org/apache/maven/maven-model/3.9.16/maven-model-3.9.16.jar:/home/jbdod/.m2/repository/org/codehaus/plexus/plexus-utils/3.6.1/plexus-utils-3.6.1.jar:/home/jbdod/.m2/repository/org/apache/maven/maven-model-builder/3.9.16/maven-model-builder-3.9.16.jar:/home/jbdod/.m2/repository/org/codehaus/plexus/plexus-interpolation/1.29/plexus-interpolation-1.29.jar:/home/jbdod/.m2/repository/javax/inject/javax.inject/1/javax.inject-1.jar:/home/jbdod/.m2/repository/org/apache/maven/maven-artifact/3.9.16/maven-artifact-3.9.16.jar:/home/jbdod/.m2/repository/org/apache/maven/maven-builder-support/3.9.16/maven-builder-support-3.9.16.jar:/home/jbdod/.m2/repository/org/ow2/asm/asm/9.9.1/asm-9.9.1.jar:/home/jbdod/.m2/repository/org/apache/maven/maven-repository-metadata/3.9.16/maven-repository-metadata-3.9.16.jar:/home/jbdod/.m2/repository/org/apache/maven/maven-settings/3.9.16/maven-settings-3.9.16.jar:/home/jbdod/.m2/repository/engineering/swat/java-watch/0.9.7/java-watch-0.9.7.jar:/home/jbdod/.m2/repository/org/apache/logging/log4j/log4j-api/2.25.3/log4j-api-2.25.3.jar:/home/jbdod/.m2/repository/org/eclipse/lsp4j/org.eclipse.lsp4j.debug/1.0.0/org.eclipse.lsp4j.debug-1.0.0.jar:/home/jbdod/.m2/repository/org/eclipse/lsp4j/org.eclipse.lsp4j.jsonrpc.debug/1.0.0/org.eclipse.lsp4j.jsonrpc.debug-1.0.0.jar:/home/jbdod/.m2/repository/org/eclipse/lsp4j/org.eclipse.lsp4j.jsonrpc/1.0.0/org.eclipse.lsp4j.jsonrpc-1.0.0.jar",
+      "PerformanceProbe",
+      "/home/jbdod/CWI/rascal-wasm-interpreter",
+      "/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/d23/final/run-3"
+    ]
+  ],
+  "regressionCommands": [
+    "cargo test --release --locked --all-features --no-fail-fast",
+    "BROWSER_SALIX_EXPECTED=1 node scripts/repl-wasm-smoke.cjs",
+    "BROWSER_SALIX_EXPECTED=1 node betterrascal/tests/wasm.cjs",
+    "node experiments/spacetime-ql/standalone.cjs",
+    "python3 experiments/spacetime-ql/events/run.py --backend compare"
+  ]
+}

@@ -1,0 +1,266 @@
+[
+  {
+    "name": "import",
+    "command": "import Relation;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "exceptions",
+    "command": "import Exception;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "index",
+    "command": "index({\u003c1,2\u003e,\u003c1,3\u003e,\u003c4,3\u003e}) \u003d\u003d (1:{2,3},4:{3});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "empty-index",
+    "command": "index({}) \u003d\u003d ();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "numeric-keys",
+    "command": "index({\u003c1,2\u003e,\u003c1.0,3\u003e}) \u003d\u003d (1:{2},1.0:{3});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "carrier",
+    "command": "carrier({\u003c1,2\u003e,\u003c2,3\u003e}) \u003d\u003d {1,2,3};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "carrier-three",
+    "command": "carrier({\u003c1,\"x\",true\u003e}) \u003d\u003d {1,\"x\",true};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "domain",
+    "command": "domain({\u003c1,2\u003e,\u003c1,3\u003e,\u003c4,2\u003e}) \u003d\u003d {1,4};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "domain-three",
+    "command": "domain({\u003c1,2,3\u003e,\u003c4,5,6\u003e}) \u003d\u003d {1,4};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "range",
+    "command": "range({\u003c1,2\u003e,\u003c3,2\u003e}) \u003d\u003d {2};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "range-three",
+    "command": "range({\u003c1,2,3\u003e,\u003c4,5,6\u003e}) \u003d\u003d {\u003c2,3\u003e,\u003c5,6\u003e};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "invert",
+    "command": "invert({\u003c1,2\u003e,\u003c3,4\u003e}) \u003d\u003d {\u003c2,1\u003e,\u003c4,3\u003e};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "invert-five",
+    "command": "invert({\u003c1,2,3,4,5\u003e}) \u003d\u003d {\u003c5,4,3,2,1\u003e};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "empty",
+    "command": "carrier({})\u003d\u003d{} \u0026\u0026 domain({})\u003d\u003d{} \u0026\u0026 range({})\u003d\u003d{} \u0026\u0026 invert({})\u003d\u003d{};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "ident",
+    "command": "ident({1,2})\u003d\u003d{\u003c1,1\u003e,\u003c2,2\u003e} \u0026\u0026 ident({})\u003d\u003d{};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "labels",
+    "command": "(bool(){rel[int source,int target] r\u003d{\u003c1,2\u003e}; return domain(r)\u003d\u003d{1} \u0026\u0026 index(r)\u003d\u003d(1:{2});})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "qualified",
+    "command": "Relation::index({\u003c1,2\u003e})\u003d\u003d(1:{2}) \u0026\u0026 Relation::range({\u003c1,2\u003e})\u003d\u003d{2};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "declared-value",
+    "command": "(bool(){value r\u003d{\u003c1,2\u003e};try{index(r);}catch CallFailed(_):return true;return false;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "bad-arity",
+    "command": "(bool(){try{index({\u003c1,2,3\u003e});}catch CallFailed(_):return true;return false;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "bad-kind",
+    "command": "(bool(){try{index([\u003c1,2\u003e]);}catch CallFailed(_):return true;return false;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "bad-rows",
+    "command": "(bool(){try{carrier({1,2});}catch CallFailed(_):return true;return false;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "map-import",
+    "command": "import Map;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "list-import",
+    "command": "import List;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "lrel-import",
+    "command": "import ListRelation;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "shared-names",
+    "command": "domain((1:2))\u003d\u003d{1} \u0026\u0026 range((1:2))\u003d\u003d{2} \u0026\u0026 invert((1:2))\u003d\u003d(2:{1}) \u0026\u0026 carrier([\u003c1,2\u003e,\u003c3,4\u003e])\u003d\u003d[1,2,3,4] \u0026\u0026 carrier({\u003c1,2\u003e})\u003d\u003d{1,2} \u0026\u0026 index([7,8])\u003d\u003d[0,1] \u0026\u0026 Relation::index({\u003c1,2\u003e})\u003d\u003d(1:{2});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "qualified-kind",
+    "command": "(bool(){try{Relation::domain((1:2));}catch CallFailed(_):return true;return false;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "carrier-restrict",
+    "command": "carrierR({\u003c1,2\u003e,\u003c2,3\u003e,\u003c4,5\u003e},{1,2,3})\u003d\u003d{\u003c1,2\u003e,\u003c2,3\u003e};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "carrier-exclude",
+    "command": "carrierX({\u003c1,2\u003e,\u003c2,3\u003e,\u003c4,5\u003e},{2})\u003d\u003d{\u003c4,5\u003e};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "carrier-restrict-three",
+    "command": "carrierR({\u003c1,2,3\u003e,\u003c1,2,4\u003e},{1,2,3})\u003d\u003d{\u003c1,2,3\u003e};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "carrier-exclude-five",
+    "command": "carrierX({\u003c1,2,3,4,5\u003e,\u003c6,7,8,9,10\u003e},{1,10})\u003d\u003d{};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "carrier-empty",
+    "command": "carrierR({},{1})\u003d\u003d{} \u0026\u0026 carrierX({\u003c1,2\u003e},{})\u003d\u003d{\u003c1,2\u003e};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "carrier-numeric",
+    "command": "carrierR({\u003c1,2\u003e},{1.0,2.0})\u003d\u003d{};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "carrier-types",
+    "command": "(bool(){try{carrierR({\u003c1,2\u003e},[1,2]);}catch CallFailed(_):return true;return false;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  }
+]

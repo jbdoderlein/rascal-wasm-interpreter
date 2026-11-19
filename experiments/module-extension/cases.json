@@ -1,0 +1,134 @@
+[
+  {
+    "name": "load-app",
+    "command": "import App;",
+    "freshSession": true,
+    "expected": "void"
+  },
+  {
+    "name": "dynamic-dispatch",
+    "command": "inherited(3);",
+    "freshSession": false,
+    "expected": "19"
+  },
+  {
+    "name": "private-internal",
+    "command": "access();",
+    "freshSession": false,
+    "expected": "7"
+  },
+  {
+    "name": "increment-copy",
+    "command": "increment();",
+    "freshSession": false,
+    "expected": "2"
+  },
+  {
+    "name": "load-base",
+    "command": "import Base;",
+    "freshSession": false,
+    "expected": "void"
+  },
+  {
+    "name": "base-isolated",
+    "command": "Base::count;",
+    "freshSession": false,
+    "expected": "1"
+  },
+  {
+    "name": "app-updated",
+    "command": "App::count;",
+    "freshSession": false,
+    "expected": "2"
+  },
+  {
+    "name": "base-dispatch",
+    "command": "Base::inherited(3);",
+    "freshSession": false,
+    "expected": "23"
+  },
+  {
+    "name": "private-outside",
+    "command": "App::hidden();",
+    "freshSession": false,
+    "expected": "7"
+  },
+  {
+    "name": "private-variable",
+    "command": "App::secret;",
+    "freshSession": false,
+    "expected": "7"
+  },
+  {
+    "name": "unqualified-private",
+    "command": "secret;",
+    "expectedError": "UndeclaredVariable",
+    "freshSession": false
+  },
+  {
+    "name": "load-diamond",
+    "command": "import Diamond;",
+    "freshSession": true,
+    "expected": "void"
+  },
+  {
+    "name": "diamond-left",
+    "command": "Diamond::left();",
+    "freshSession": false,
+    "expected": "19"
+  },
+  {
+    "name": "diamond-right",
+    "command": "Diamond::right();",
+    "freshSession": false,
+    "expected": "22"
+  },
+  {
+    "name": "cycle",
+    "freshSession": true,
+    "expectedError": "CyclicExtend",
+    "load": "CycleA"
+  },
+  {
+    "name": "mixed-cycle",
+    "freshSession": true,
+    "expectedError": "CyclicImportExtend",
+    "load": "MixedB"
+  },
+  {
+    "name": "self-cycle",
+    "freshSession": true,
+    "expectedError": "CyclicExtend",
+    "load": "Self"
+  },
+  {
+    "name": "grammar",
+    "command": "import GrammarApp;",
+    "freshSession": true,
+    "expected": "void"
+  },
+  {
+    "name": "grammar-union",
+    "command": "GrammarApp::accepts();",
+    "freshSession": false,
+    "expected": "true"
+  },
+  {
+    "name": "types",
+    "command": "import UseApp;",
+    "freshSession": true,
+    "expected": "void"
+  },
+  {
+    "name": "inherited-alias",
+    "command": "identity(4);",
+    "freshSession": false,
+    "expected": "4"
+  },
+  {
+    "name": "mixed-initialized",
+    "load": "MixedA",
+    "expected": "loaded",
+    "freshSession": true
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "name": "rascal-wasm-runtime-checks",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "test": "BROWSER_CONTENT_EXPECTED=1 BROWSER_SALIX_EXPECTED=1 node scripts/repl-wasm-smoke.cjs dist/runtime/rascal_wasm_interpreter.wasm",
+    "test:package": "node tests/package.cjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.0"
+  }
+}

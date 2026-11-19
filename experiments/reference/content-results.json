@@ -1,0 +1,250 @@
+[
+  {
+    "name": "content-import",
+    "command": "import Content;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Content.rsc:37-120"
+    ],
+    "referenceEnvironment": {
+      "java": "openjdk version \"11.0.33\" 2026-10-20 LTS\nOpenJDK Runtime Environment Corretto-11.0.33.0.10 (build 11.0.33+10-LTS)\nOpenJDK 64-Bit Server VM Corretto-11.0.33.0.10 (build 11.0.33+10-LTS, mixed mode)",
+      "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+      "referenceChanges": "",
+      "runCommand": [
+        "/usr/lib/jvm/java-11-amazon-corretto/bin/java",
+        "-Xmx2g",
+        "-cp",
+        "/home/jbdod/CWI/rascal-wasm-interpreter/experiments/reference/build:/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes:/home/jbdod/.m2/repository/org/rascalmpl/typepal/0.17.3/typepal-0.17.3.jar:/home/jbdod/.m2/repository/junit/junit/4.13.2/junit-4.13.2.jar:/home/jbdod/.m2/repository/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar:/home/jbdod/.m2/repository/io/usethesource/vallang/1.1.1/vallang-1.1.1.jar:/home/jbdod/.m2/repository/io/usethesource/capsule/0.7.2/capsule-0.7.2.jar:/home/jbdod/.m2/repository/com/github/ben-manes/caffeine/caffeine/3.1.1/caffeine-3.1.1.jar:/home/jbdod/.m2/repository/org/checkerframework/checker-qual/3.53.1/checker-qual-3.53.1.jar:/home/jbdod/.m2/repository/org/apache/commons/commons-math/2.2/commons-math-2.2.jar:/home/jbdod/.m2/repository/org/apache/commons/commons-compress/1.28.0/commons-compress-1.28.0.jar:/home/jbdod/.m2/repository/commons-io/commons-io/2.20.0/commons-io-2.20.0.jar:/home/jbdod/.m2/repository/org/apache/commons/commons-lang3/3.18.0/commons-lang3-3.18.0.jar:/home/jbdod/.m2/repository/com/github/luben/zstd-jni/1.5.7-9/zstd-jni-1.5.7-9.jar:/home/jbdod/.m2/repository/org/tukaani/xz/1.12/xz-1.12.jar:/home/jbdod/.m2/repository/commons-codec/commons-codec/1.22.0/commons-codec-1.22.0.jar:/home/jbdod/.m2/repository/com/google/code/gson/gson/2.14.0/gson-2.14.0.jar:/home/jbdod/.m2/repository/com/google/errorprone/error_prone_annotations/2.48.0/error_prone_annotations-2.48.0.jar:/home/jbdod/.m2/repository/org/jline/jline-reader/3.29.0/jline-reader-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jline-terminal/3.29.0/jline-terminal-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jline-native/3.29.0/jline-native-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jline-terminal-jni/3.29.0/jline-terminal-jni-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jline-style/3.29.0/jline-style-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jline-console/3.29.0/jline-console-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jline-builtins/3.29.0/jline-builtins-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jansi-core/3.29.0/jansi-core-3.29.0.jar:/home/jbdod/.m2/repository/org/yaml/snakeyaml/2.6/snakeyaml-2.6.jar:/home/jbdod/.m2/repository/org/jsoup/jsoup/1.23.2/jsoup-1.23.2.jar:/home/jbdod/.m2/repository/org/jdom/jdom2/2.0.6.1/jdom2-2.0.6.1.jar:/home/jbdod/.m2/repository/org/nanohttpd/nanohttpd/2.3.1/nanohttpd-2.3.1.jar:/home/jbdod/.m2/repository/com/ibm/icu/icu4j/78.3/icu4j-78.3.jar:/home/jbdod/.m2/repository/org/apache/maven/maven-model/3.9.16/maven-model-3.9.16.jar:/home/jbdod/.m2/repository/org/codehaus/plexus/plexus-utils/3.6.1/plexus-utils-3.6.1.jar:/home/jbdod/.m2/repository/org/apache/maven/maven-model-builder/3.9.16/maven-model-builder-3.9.16.jar:/home/jbdod/.m2/repository/org/codehaus/plexus/plexus-interpolation/1.29/plexus-interpolation-1.29.jar:/home/jbdod/.m2/repository/javax/inject/javax.inject/1/javax.inject-1.jar:/home/jbdod/.m2/repository/org/apache/maven/maven-artifact/3.9.16/maven-artifact-3.9.16.jar:/home/jbdod/.m2/repository/org/apache/maven/maven-builder-support/3.9.16/maven-builder-support-3.9.16.jar:/home/jbdod/.m2/repository/org/ow2/asm/asm/9.9.1/asm-9.9.1.jar:/home/jbdod/.m2/repository/org/apache/maven/maven-repository-metadata/3.9.16/maven-repository-metadata-3.9.16.jar:/home/jbdod/.m2/repository/org/apache/maven/maven-settings/3.9.16/maven-settings-3.9.16.jar:/home/jbdod/.m2/repository/engineering/swat/java-watch/0.9.7/java-watch-0.9.7.jar:/home/jbdod/.m2/repository/org/apache/logging/log4j/log4j-api/2.25.3/log4j-api-2.25.3.jar:/home/jbdod/.m2/repository/org/eclipse/lsp4j/org.eclipse.lsp4j.debug/1.0.0/org.eclipse.lsp4j.debug-1.0.0.jar:/home/jbdod/.m2/repository/org/eclipse/lsp4j/org.eclipse.lsp4j.jsonrpc.debug/1.0.0/org.eclipse.lsp4j.jsonrpc.debug-1.0.0.jar:/home/jbdod/.m2/repository/org/eclipse/lsp4j/org.eclipse.lsp4j.jsonrpc/1.0.0/org.eclipse.lsp4j.jsonrpc-1.0.0.jar",
+        "ReferenceProbe",
+        "/home/jbdod/CWI/rascal-wasm-interpreter/experiments/reference/content-cases.json",
+        "/home/jbdod/CWI/rascal-wasm-interpreter/experiments/reference/modules",
+        "/home/jbdod/CWI/rascal-wasm-interpreter/experiments/reference/content-results.json",
+        "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes",
+        "/home/jbdod/CWI/rascal-wasm-interpreter/examples"
+      ],
+      "probeClassMajorVersion": 55,
+      "probeSource": "experiments/reference/ReferenceProbe.java",
+      "probeReuse": "Used the existing Java 11 class. No reference source or build files changed."
+    }
+  },
+  {
+    "name": "content-import-again",
+    "command": "import Content;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Content.rsc:37-120"
+    ]
+  },
+  {
+    "name": "content-html",
+    "command": "html(\"hello\")",
+    "expected": "content(response(ok(),\"text/html\",(),\"hello\"))",
+    "actual": "content(response(ok(),\"text/html\",(),\"hello\"))",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Content.rsc:37-120"
+    ]
+  },
+  {
+    "name": "content-text",
+    "command": "plainText(\"hello\")",
+    "expected": "content(response(ok(),\"text/plain\",(),\"hello\"))",
+    "actual": "content(response(ok(),\"text/plain\",(),\"hello\"))",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Content.rsc:37-120"
+    ]
+  },
+  {
+    "name": "content-qualified",
+    "command": "Content::html(\"hello\")",
+    "expected": "content(response(ok(),\"text/html\",(),\"hello\"))",
+    "actual": "content(response(ok(),\"text/html\",(),\"hello\"))",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Content.rsc:37-120"
+    ]
+  },
+  {
+    "name": "content-binding",
+    "command": "Content c = html(\"hello\");",
+    "expected": "content(response(ok(),\"text/html\",(),\"hello\"))",
+    "actual": "content(response(ok(),\"text/html\",(),\"hello\"))",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Content.rsc:37-120"
+    ]
+  },
+  {
+    "name": "content-response-field",
+    "command": "c.response",
+    "expected": "response(ok(),\"text/html\",(),\"hello\")",
+    "actual": "response(ok(),\"text/html\",(),\"hello\")",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Content.rsc:37-120"
+    ]
+  },
+  {
+    "name": "content-mime-field",
+    "command": "c.response.mimeType",
+    "expected": "\"text/html\"",
+    "actual": "\"text/html\"",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Content.rsc:37-120"
+    ]
+  },
+  {
+    "name": "content-string-field",
+    "command": "c.response.content",
+    "expected": "\"hello\"",
+    "actual": "\"hello\"",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Content.rsc:37-120"
+    ]
+  },
+  {
+    "name": "content-header-field",
+    "command": "c.response.header",
+    "expected": "()",
+    "actual": "()",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Content.rsc:37-120"
+    ]
+  },
+  {
+    "name": "content-status-field",
+    "command": "c.response.status",
+    "expected": "ok()",
+    "actual": "ok()",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Content.rsc:37-120"
+    ]
+  },
+  {
+    "name": "content-plain-response",
+    "command": "plain(\"hello\")",
+    "expected": "response(ok(),\"text/plain\",(),\"hello\")",
+    "actual": "response(ok(),\"text/plain\",(),\"hello\")",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Content.rsc:37-120"
+    ]
+  },
+  {
+    "name": "content-response-helper",
+    "command": "response(\"hello\")",
+    "expected": "response(ok(),\"text/html\",(),\"hello\")",
+    "actual": "response(ok(),\"text/html\",(),\"hello\")",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Content.rsc:37-120"
+    ]
+  },
+  {
+    "name": "content-error-response",
+    "command": "response(notFound(), \"missing\")",
+    "expected": "response(notFound(),\"text/plain\",(),\"missing\")",
+    "actual": "response(notFound(),\"text/plain\",(),\"missing\")",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Content.rsc:37-120"
+    ]
+  },
+  {
+    "name": "content-explicit-response",
+    "command": "content(response(created(), \"text/plain\", (\"x\":\"y\"), \"body\"))",
+    "expected": "content(response(created(),\"text/plain\",(\"x\":\"y\"),\"body\"))",
+    "actual": "content(response(created(),\"text/plain\",(\"x\":\"y\"),\"body\"))",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Content.rsc:37-120"
+    ]
+  },
+  {
+    "name": "content-other-mime",
+    "command": "content(response(ok(), \"application/json\", (), \"{}\"))",
+    "expected": "content(response(ok(),\"application/json\",(),\"{}\"))",
+    "actual": "content(response(ok(),\"application/json\",(),\"{}\"))",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Content.rsc:37-120"
+    ]
+  },
+  {
+    "name": "content-update",
+    "command": "c.response.content = \"changed\";",
+    "expected": "content(response(ok(),\"text/html\",(),\"changed\"))",
+    "actual": "content(response(ok(),\"text/html\",(),\"changed\"))",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Content.rsc:37-120"
+    ]
+  },
+  {
+    "name": "content-after-update",
+    "command": "c.response.content",
+    "expected": "\"changed\"",
+    "actual": "\"changed\"",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Content.rsc:37-120"
+    ]
+  },
+  {
+    "name": "content-statuses",
+    "command": "[ok(),created(),accepted(),noContent(),partialContent(),redirect(),notModified(),badRequest(),unauthorized(),forbidden(),notFound(),rangeNotSatisfiable(),internalError()]",
+    "expected": "[ok(),created(),accepted(),noContent(),partialContent(),redirect(),notModified(),badRequest(),unauthorized(),forbidden(),notFound(),rangeNotSatisfiable(),internalError()]",
+    "actual": "[ok(),created(),accepted(),noContent(),partialContent(),redirect(),notModified(),badRequest(),unauthorized(),forbidden(),notFound(),rangeNotSatisfiable(),internalError()]",
+    "category": "acceptance",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Content.rsc:37-120"
+    ]
+  }
+]

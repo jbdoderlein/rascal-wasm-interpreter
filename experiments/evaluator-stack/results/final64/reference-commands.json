@@ -1,0 +1,889 @@
+[
+  {
+    "name": "ordinary-32-load-import",
+    "command": "import EvaluatorStack;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "ordinary-32-load",
+    "command": "0;",
+    "expected": "0"
+  },
+  {
+    "name": "ordinary-32",
+    "command": "ordinary(31);",
+    "expected": "31"
+  },
+  {
+    "name": "ordinary-32-recover",
+    "command": "ordinary(3);",
+    "expected": "3"
+  },
+  {
+    "name": "ordinary-32-global",
+    "command": "n;",
+    "expected": "777"
+  },
+  {
+    "name": "nested-collection-32-load-import",
+    "command": "import EvaluatorStack;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "nested-collection-32-load",
+    "command": "0;",
+    "expected": "0"
+  },
+  {
+    "name": "nested-collection-32",
+    "command": "nestedCollection(31);",
+    "expected": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]"
+  },
+  {
+    "name": "nested-collection-32-recover",
+    "command": "ordinary(3);",
+    "expected": "3"
+  },
+  {
+    "name": "nested-collection-32-global",
+    "command": "n;",
+    "expected": "777"
+  },
+  {
+    "name": "loop-block-32-load-import",
+    "command": "import EvaluatorStack;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "loop-block-32-load",
+    "command": "0;",
+    "expected": "0"
+  },
+  {
+    "name": "loop-block-32",
+    "command": "loopBlock(31);",
+    "expected": "31"
+  },
+  {
+    "name": "loop-block-32-recover",
+    "command": "ordinary(3);",
+    "expected": "3"
+  },
+  {
+    "name": "loop-block-32-global",
+    "command": "n;",
+    "expected": "777"
+  },
+  {
+    "name": "closure-32-load-import",
+    "command": "import EvaluatorStack;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "closure-32-load",
+    "command": "0;",
+    "expected": "0"
+  },
+  {
+    "name": "closure-32",
+    "command": "recursiveClosure(31);",
+    "expected": "31"
+  },
+  {
+    "name": "closure-32-recover",
+    "command": "ordinary(3);",
+    "expected": "3"
+  },
+  {
+    "name": "closure-32-global",
+    "command": "n;",
+    "expected": "777"
+  },
+  {
+    "name": "keyword-32-load-import",
+    "command": "import EvaluatorStack;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "keyword-32-load",
+    "command": "0;",
+    "expected": "0"
+  },
+  {
+    "name": "keyword-32",
+    "command": "withDefault(31);",
+    "expected": "528"
+  },
+  {
+    "name": "keyword-32-recover",
+    "command": "ordinary(3);",
+    "expected": "3"
+  },
+  {
+    "name": "keyword-32-global",
+    "command": "n;",
+    "expected": "777"
+  },
+  {
+    "name": "called-default-32-load-import",
+    "command": "import EvaluatorStack;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "called-default-32-load",
+    "command": "0;",
+    "expected": "0"
+  },
+  {
+    "name": "called-default-32",
+    "command": "calledDefault(31);",
+    "expected": "528"
+  },
+  {
+    "name": "called-default-32-recover",
+    "command": "ordinary(3);",
+    "expected": "3"
+  },
+  {
+    "name": "called-default-32-global",
+    "command": "n;",
+    "expected": "777"
+  },
+  {
+    "name": "keyword-explicit-32-load-import",
+    "command": "import EvaluatorStack;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "keyword-explicit-32-load",
+    "command": "0;",
+    "expected": "0"
+  },
+  {
+    "name": "keyword-explicit-32",
+    "command": "keywordExplicit(31,step=2);",
+    "expected": "64"
+  },
+  {
+    "name": "keyword-explicit-32-recover",
+    "command": "ordinary(3);",
+    "expected": "3"
+  },
+  {
+    "name": "keyword-explicit-32-global",
+    "command": "n;",
+    "expected": "777"
+  },
+  {
+    "name": "generic-int-32-load-import",
+    "command": "import EvaluatorStack;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "generic-int-32-load",
+    "command": "0;",
+    "expected": "0"
+  },
+  {
+    "name": "generic-int-32",
+    "command": "generic(31,42);",
+    "expected": "42"
+  },
+  {
+    "name": "generic-int-32-recover",
+    "command": "ordinary(3);",
+    "expected": "3"
+  },
+  {
+    "name": "generic-int-32-global",
+    "command": "n;",
+    "expected": "777"
+  },
+  {
+    "name": "generic-str-32-load-import",
+    "command": "import EvaluatorStack;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "generic-str-32-load",
+    "command": "0;",
+    "expected": "0"
+  },
+  {
+    "name": "generic-str-32",
+    "command": "generic(31,\"kept\");",
+    "expected": "\"kept\""
+  },
+  {
+    "name": "generic-str-32-recover",
+    "command": "ordinary(3);",
+    "expected": "3"
+  },
+  {
+    "name": "generic-str-32-global",
+    "command": "n;",
+    "expected": "777"
+  },
+  {
+    "name": "pattern-32-load-import",
+    "command": "import EvaluatorStack;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "pattern-32-load",
+    "command": "0;",
+    "expected": "0"
+  },
+  {
+    "name": "pattern-32",
+    "command": "pattern([1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]);",
+    "expected": "31"
+  },
+  {
+    "name": "pattern-32-recover",
+    "command": "ordinary(3);",
+    "expected": "3"
+  },
+  {
+    "name": "pattern-32-global",
+    "command": "n;",
+    "expected": "777"
+  },
+  {
+    "name": "constructor-default-32-load-import",
+    "command": "import EvaluatorStack;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "constructor-default-32-load",
+    "command": "0;",
+    "expected": "0"
+  },
+  {
+    "name": "constructor-default-32",
+    "command": "constructorDefault(31);",
+    "expected": "32"
+  },
+  {
+    "name": "constructor-default-32-recover",
+    "command": "ordinary(3);",
+    "expected": "3"
+  },
+  {
+    "name": "constructor-default-32-global",
+    "command": "n;",
+    "expected": "777"
+  },
+  {
+    "name": "ordinary-48-load-import",
+    "command": "import EvaluatorStack;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "ordinary-48-load",
+    "command": "0;",
+    "expected": "0"
+  },
+  {
+    "name": "ordinary-48",
+    "command": "ordinary(47);",
+    "expected": "47"
+  },
+  {
+    "name": "ordinary-48-recover",
+    "command": "ordinary(3);",
+    "expected": "3"
+  },
+  {
+    "name": "ordinary-48-global",
+    "command": "n;",
+    "expected": "777"
+  },
+  {
+    "name": "nested-collection-48-load-import",
+    "command": "import EvaluatorStack;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "nested-collection-48-load",
+    "command": "0;",
+    "expected": "0"
+  },
+  {
+    "name": "nested-collection-48",
+    "command": "nestedCollection(47);",
+    "expected": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]"
+  },
+  {
+    "name": "nested-collection-48-recover",
+    "command": "ordinary(3);",
+    "expected": "3"
+  },
+  {
+    "name": "nested-collection-48-global",
+    "command": "n;",
+    "expected": "777"
+  },
+  {
+    "name": "loop-block-48-load-import",
+    "command": "import EvaluatorStack;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "loop-block-48-load",
+    "command": "0;",
+    "expected": "0"
+  },
+  {
+    "name": "loop-block-48",
+    "command": "loopBlock(47);",
+    "expected": "47"
+  },
+  {
+    "name": "loop-block-48-recover",
+    "command": "ordinary(3);",
+    "expected": "3"
+  },
+  {
+    "name": "loop-block-48-global",
+    "command": "n;",
+    "expected": "777"
+  },
+  {
+    "name": "closure-48-load-import",
+    "command": "import EvaluatorStack;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "closure-48-load",
+    "command": "0;",
+    "expected": "0"
+  },
+  {
+    "name": "closure-48",
+    "command": "recursiveClosure(47);",
+    "expected": "47"
+  },
+  {
+    "name": "closure-48-recover",
+    "command": "ordinary(3);",
+    "expected": "3"
+  },
+  {
+    "name": "closure-48-global",
+    "command": "n;",
+    "expected": "777"
+  },
+  {
+    "name": "keyword-48-load-import",
+    "command": "import EvaluatorStack;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "keyword-48-load",
+    "command": "0;",
+    "expected": "0"
+  },
+  {
+    "name": "keyword-48",
+    "command": "withDefault(47);",
+    "expected": "1176"
+  },
+  {
+    "name": "keyword-48-recover",
+    "command": "ordinary(3);",
+    "expected": "3"
+  },
+  {
+    "name": "keyword-48-global",
+    "command": "n;",
+    "expected": "777"
+  },
+  {
+    "name": "called-default-48-load-import",
+    "command": "import EvaluatorStack;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "called-default-48-load",
+    "command": "0;",
+    "expected": "0"
+  },
+  {
+    "name": "called-default-48",
+    "command": "calledDefault(47);",
+    "expected": "1176"
+  },
+  {
+    "name": "called-default-48-recover",
+    "command": "ordinary(3);",
+    "expected": "3"
+  },
+  {
+    "name": "called-default-48-global",
+    "command": "n;",
+    "expected": "777"
+  },
+  {
+    "name": "keyword-explicit-48-load-import",
+    "command": "import EvaluatorStack;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "keyword-explicit-48-load",
+    "command": "0;",
+    "expected": "0"
+  },
+  {
+    "name": "keyword-explicit-48",
+    "command": "keywordExplicit(47,step=2);",
+    "expected": "96"
+  },
+  {
+    "name": "keyword-explicit-48-recover",
+    "command": "ordinary(3);",
+    "expected": "3"
+  },
+  {
+    "name": "keyword-explicit-48-global",
+    "command": "n;",
+    "expected": "777"
+  },
+  {
+    "name": "generic-int-48-load-import",
+    "command": "import EvaluatorStack;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "generic-int-48-load",
+    "command": "0;",
+    "expected": "0"
+  },
+  {
+    "name": "generic-int-48",
+    "command": "generic(47,42);",
+    "expected": "42"
+  },
+  {
+    "name": "generic-int-48-recover",
+    "command": "ordinary(3);",
+    "expected": "3"
+  },
+  {
+    "name": "generic-int-48-global",
+    "command": "n;",
+    "expected": "777"
+  },
+  {
+    "name": "generic-str-48-load-import",
+    "command": "import EvaluatorStack;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "generic-str-48-load",
+    "command": "0;",
+    "expected": "0"
+  },
+  {
+    "name": "generic-str-48",
+    "command": "generic(47,\"kept\");",
+    "expected": "\"kept\""
+  },
+  {
+    "name": "generic-str-48-recover",
+    "command": "ordinary(3);",
+    "expected": "3"
+  },
+  {
+    "name": "generic-str-48-global",
+    "command": "n;",
+    "expected": "777"
+  },
+  {
+    "name": "pattern-48-load-import",
+    "command": "import EvaluatorStack;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "pattern-48-load",
+    "command": "0;",
+    "expected": "0"
+  },
+  {
+    "name": "pattern-48",
+    "command": "pattern([1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]);",
+    "expected": "47"
+  },
+  {
+    "name": "pattern-48-recover",
+    "command": "ordinary(3);",
+    "expected": "3"
+  },
+  {
+    "name": "pattern-48-global",
+    "command": "n;",
+    "expected": "777"
+  },
+  {
+    "name": "constructor-default-48-load-import",
+    "command": "import EvaluatorStack;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "constructor-default-48-load",
+    "command": "0;",
+    "expected": "0"
+  },
+  {
+    "name": "constructor-default-48",
+    "command": "constructorDefault(47);",
+    "expected": "48"
+  },
+  {
+    "name": "constructor-default-48-recover",
+    "command": "ordinary(3);",
+    "expected": "3"
+  },
+  {
+    "name": "constructor-default-48-global",
+    "command": "n;",
+    "expected": "777"
+  },
+  {
+    "name": "ordinary-64-load-import",
+    "command": "import EvaluatorStack;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "ordinary-64-load",
+    "command": "0;",
+    "expected": "0"
+  },
+  {
+    "name": "ordinary-64",
+    "command": "ordinary(63);",
+    "expected": "63"
+  },
+  {
+    "name": "ordinary-64-recover",
+    "command": "ordinary(3);",
+    "expected": "3"
+  },
+  {
+    "name": "ordinary-64-global",
+    "command": "n;",
+    "expected": "777"
+  },
+  {
+    "name": "nested-collection-64-load-import",
+    "command": "import EvaluatorStack;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "nested-collection-64-load",
+    "command": "0;",
+    "expected": "0"
+  },
+  {
+    "name": "nested-collection-64",
+    "command": "nestedCollection(63);",
+    "expected": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]"
+  },
+  {
+    "name": "nested-collection-64-recover",
+    "command": "ordinary(3);",
+    "expected": "3"
+  },
+  {
+    "name": "nested-collection-64-global",
+    "command": "n;",
+    "expected": "777"
+  },
+  {
+    "name": "loop-block-64-load-import",
+    "command": "import EvaluatorStack;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "loop-block-64-load",
+    "command": "0;",
+    "expected": "0"
+  },
+  {
+    "name": "loop-block-64",
+    "command": "loopBlock(63);",
+    "expected": "63"
+  },
+  {
+    "name": "loop-block-64-recover",
+    "command": "ordinary(3);",
+    "expected": "3"
+  },
+  {
+    "name": "loop-block-64-global",
+    "command": "n;",
+    "expected": "777"
+  },
+  {
+    "name": "closure-64-load-import",
+    "command": "import EvaluatorStack;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "closure-64-load",
+    "command": "0;",
+    "expected": "0"
+  },
+  {
+    "name": "closure-64",
+    "command": "recursiveClosure(63);",
+    "expected": "63"
+  },
+  {
+    "name": "closure-64-recover",
+    "command": "ordinary(3);",
+    "expected": "3"
+  },
+  {
+    "name": "closure-64-global",
+    "command": "n;",
+    "expected": "777"
+  },
+  {
+    "name": "keyword-64-load-import",
+    "command": "import EvaluatorStack;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "keyword-64-load",
+    "command": "0;",
+    "expected": "0"
+  },
+  {
+    "name": "keyword-64",
+    "command": "withDefault(63);",
+    "expected": "2080"
+  },
+  {
+    "name": "keyword-64-recover",
+    "command": "ordinary(3);",
+    "expected": "3"
+  },
+  {
+    "name": "keyword-64-global",
+    "command": "n;",
+    "expected": "777"
+  },
+  {
+    "name": "called-default-64-load-import",
+    "command": "import EvaluatorStack;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "called-default-64-load",
+    "command": "0;",
+    "expected": "0"
+  },
+  {
+    "name": "called-default-64",
+    "command": "calledDefault(63);",
+    "expected": "2080"
+  },
+  {
+    "name": "called-default-64-recover",
+    "command": "ordinary(3);",
+    "expected": "3"
+  },
+  {
+    "name": "called-default-64-global",
+    "command": "n;",
+    "expected": "777"
+  },
+  {
+    "name": "keyword-explicit-64-load-import",
+    "command": "import EvaluatorStack;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "keyword-explicit-64-load",
+    "command": "0;",
+    "expected": "0"
+  },
+  {
+    "name": "keyword-explicit-64",
+    "command": "keywordExplicit(63,step=2);",
+    "expected": "128"
+  },
+  {
+    "name": "keyword-explicit-64-recover",
+    "command": "ordinary(3);",
+    "expected": "3"
+  },
+  {
+    "name": "keyword-explicit-64-global",
+    "command": "n;",
+    "expected": "777"
+  },
+  {
+    "name": "generic-int-64-load-import",
+    "command": "import EvaluatorStack;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "generic-int-64-load",
+    "command": "0;",
+    "expected": "0"
+  },
+  {
+    "name": "generic-int-64",
+    "command": "generic(63,42);",
+    "expected": "42"
+  },
+  {
+    "name": "generic-int-64-recover",
+    "command": "ordinary(3);",
+    "expected": "3"
+  },
+  {
+    "name": "generic-int-64-global",
+    "command": "n;",
+    "expected": "777"
+  },
+  {
+    "name": "generic-str-64-load-import",
+    "command": "import EvaluatorStack;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "generic-str-64-load",
+    "command": "0;",
+    "expected": "0"
+  },
+  {
+    "name": "generic-str-64",
+    "command": "generic(63,\"kept\");",
+    "expected": "\"kept\""
+  },
+  {
+    "name": "generic-str-64-recover",
+    "command": "ordinary(3);",
+    "expected": "3"
+  },
+  {
+    "name": "generic-str-64-global",
+    "command": "n;",
+    "expected": "777"
+  },
+  {
+    "name": "pattern-64-load-import",
+    "command": "import EvaluatorStack;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "pattern-64-load",
+    "command": "0;",
+    "expected": "0"
+  },
+  {
+    "name": "pattern-64",
+    "command": "pattern([1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]);",
+    "expected": "63"
+  },
+  {
+    "name": "pattern-64-recover",
+    "command": "ordinary(3);",
+    "expected": "3"
+  },
+  {
+    "name": "pattern-64-global",
+    "command": "n;",
+    "expected": "777"
+  },
+  {
+    "name": "constructor-default-64-load-import",
+    "command": "import EvaluatorStack;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "constructor-default-64-load",
+    "command": "0;",
+    "expected": "0"
+  },
+  {
+    "name": "constructor-default-64",
+    "command": "constructorDefault(63);",
+    "expected": "64"
+  },
+  {
+    "name": "constructor-default-64-recover",
+    "command": "ordinary(3);",
+    "expected": "3"
+  },
+  {
+    "name": "constructor-default-64-global",
+    "command": "n;",
+    "expected": "777"
+  },
+  {
+    "name": "pair-setup",
+    "command": "list[int()] pair=makePair();"
+  },
+  {
+    "name": "pair-error",
+    "command": "pair[1]();",
+    "expectedError": "Throw"
+  },
+  {
+    "name": "pair-captured",
+    "command": "pair[0]();",
+    "expected": "1"
+  },
+  {
+    "name": "pair-recover",
+    "command": "pair[1]();",
+    "expected": "1"
+  },
+  {
+    "name": "pair-retained",
+    "command": "pair[0]();",
+    "expected": "2"
+  },
+  {
+    "name": "missing",
+    "command": "captured;",
+    "expectedError": "UndeclaredVariable"
+  }
+]

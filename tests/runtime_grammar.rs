@@ -1,0 +1,143 @@
+use rascal_wasm_interpreter::{ModuleSource, Session};
+
+fn ok(session: &mut Session, code: &str) -> Option<String> {
+    let result = session.evaluate("test:///grammar-repl", code);
+    assert!(result.diagnostic.is_none(), "{code}: {result:?}");
+    result.value
+}
+
+#[test]
+fn direct_declarations_and_retained_parser_values() {
+    let mut session = Session::new();
+    ok(&mut session, "import ParseTree;");
+    ok(&mut session, "lexical IntegerLiteral = [0-9]+;");
+    ok(&mut session, "start syntax Exp = number: IntegerLiteral;");
+    ok(&mut session, "oldType = #Exp;");
+    ok(&mut session, "oldParser = parser(oldType);");
+    ok(&mut session, "oldTree = parse(oldType,\"123\");");
+    ok(&mut session, "syntax Exp = other: \"x\";");
+    assert_eq!(ok(&mut session, "oldType != #Exp;"), Some("true".into()));
+    assert_eq!(
+        ok(&mut session, "oldType.symbol == (#Exp).symbol;"),
+        Some("true".into())
+    );
+    ok(&mut session, "oldParser(\"12\",|memory:///old|);");
+    assert!(session
+        .evaluate("test:///grammar-repl", "oldParser(\"x\",|memory:///old|);")
+        .diagnostic
+        .is_some());
+    ok(&mut session, "parse(#Exp,\"x\");");
+    assert_eq!(ok(&mut session, "oldTree.src.offset;"), Some("0".into()));
+    assert_eq!(ok(&mut session, "oldTree.src.length;"), Some("3".into()));
+}
+
+#[test]
+fn new_grammar_module_loads_in_the_existing_session() {
+    let mut session = Session::new();
+    ok(&mut session, "int retained=7;");
+    let sources = vec![
+        ModuleSource {
+            source: "workspace:///Main.rsc".into(),
+            code: "module Main".into(),
+        },
+        ModuleSource {
+            source: "workspace:///MyLanguage.rsc".into(),
+            code: "module MyLanguage lexical Digits=[0-9]+; start syntax Number=Digits;".into(),
+        },
+    ];
+    for code in [
+        "import MyLanguage;",
+        "import ParseTree;",
+        "parse(#Number,\"123\");",
+        "retained;",
+    ] {
+        let response = session.evaluate_workspace_with_interrupt(
+            "test:///dynamic-grammar",
+            code,
+            &sources[0].source,
+            &sources,
+            &|| false,
+        );
+        assert!(response.result.diagnostic.is_none(), "{code}: {response:?}");
+        if code == "retained;" {
+            assert_eq!(response.result.value.as_deref(), Some("7"));
+        }
+    }
+}
+
+#[test]
+fn failed_and_interrupted_declarations_preserve_the_grammar() {
+    let mut session = Session::new();
+    ok(&mut session, "import ParseTree;");
+    ok(&mut session, "syntax Exp=\"a\";");
+    assert!(session
+        .evaluate("test:///bad-grammar", "syntax Exp=Unknown;")
+        .diagnostic
+        .is_some());
+    let interrupted = session.evaluate_with_interrupt(
+        "test:///interrupted-grammar",
+        "syntax Exp=\"b\";",
+        &|| true,
+    );
+    assert_eq!(interrupted.diagnostic.unwrap().kind, "Interrupted");
+    ok(&mut session, "parse(#Exp,\"a\");");
+    assert!(session
+        .evaluate("test:///bad-input", "parse(#Exp,\"b\");")
+        .diagnostic
+        .is_some());
+    session.reset();
+    assert_eq!(
+        session
+            .evaluate("test:///reset", "#Exp;")
+            .diagnostic
+            .unwrap()
+            .kind,
+        "UndeclaredType"
+    );
+}
+
+#[test]
+fn lexical_reification_uses_the_nominal_sort_and_native_names_remain_callable() {
+    let mut session = Session::new();
+    ok(&mut session, "import ParseTree;");
+    ok(&mut session, "lexical Digits=[0-9]+;");
+    assert_eq!(
+        ok(&mut session, "(#Digits).symbol==sort(\"Digits\");"),
+        Some("true".into())
+    );
+    ok(&mut session, "Digits d=parse(#Digits,\"12\");");
+    assert_eq!(ok(&mut session, "\"<d>\"==\"12\";"), Some("true".into()));
+    ok(&mut session, "import List;");
+    assert_eq!(ok(&mut session, "sort([3,1,2]);"), Some("[1,2,3]".into()));
+    assert_eq!(
+        ok(&mut session, "sort(\"Digits\")==Symbol::sort(\"Digits\");"),
+        Some("true".into())
+    );
+}
+
+#[test]
+fn grammar_diagnostics_use_the_dependency_source_and_original_span() {
+    let mut session = Session::new();
+    let code = "module Bad\nsyntax Broken = Missing;";
+    let sources = vec![
+        ModuleSource {
+            source: "workspace:///Main.rsc".into(),
+            code: "module Main import Bad;".into(),
+        },
+        ModuleSource {
+            source: "workspace:///Bad.rsc".into(),
+            code: code.into(),
+        },
+    ];
+    let response = session.evaluate_workspace_with_interrupt(
+        "test:///load",
+        "",
+        &sources[0].source,
+        &sources,
+        &|| false,
+    );
+    let error = response.result.diagnostic.unwrap();
+    assert_eq!(error.location.source, "workspace:///Bad.rsc");
+    assert_eq!(error.location.offset, code.find("Missing").unwrap());
+    assert_eq!(error.location.length, 7);
+}

@@ -1,0 +1,481 @@
+[
+  {
+    "name": "import-source",
+    "command": "import ExceptionChecks;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "typedCatch",
+    "command": "typedCatch();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "defaultCatch",
+    "command": "defaultCatch();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "constructorCatch",
+    "command": "constructorCatch();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "orderedCatch",
+    "command": "orderedCatch();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "nestedCatch",
+    "command": "nestedCatch();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "handlerThrows",
+    "command": "handlerThrows();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "returnFinally",
+    "command": "returnFinally();",
+    "expected": "4",
+    "actual": "4",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "overrideReturn",
+    "command": "overrideReturn();",
+    "expected": "8",
+    "actual": "8",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "overrideThrow",
+    "command": "overrideThrow();",
+    "expected": "8",
+    "actual": "8",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "throwFinally",
+    "command": "throwFinally();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "normalFinally",
+    "command": "normalFinally();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "caughtFinally",
+    "command": "caughtFinally();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "uncaughtFinally",
+    "command": "uncaughtFinally();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "breakFinally",
+    "command": "breakFinally();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "continueFinally",
+    "command": "continueFinally();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "finallyOverridesBreak",
+    "command": "finallyOverridesBreak();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "catchBacktracking",
+    "command": "catchBacktracking();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "catch-backtracking-trace",
+    "command": "trace;",
+    "expected": "2",
+    "actual": "2",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "catchFailNext",
+    "command": "catchFailNext();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "catchBecomes",
+    "command": "catchBecomes();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "capturedCatch",
+    "command": "capturedCatch();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "missingBinding",
+    "command": "missingBinding();",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: onlyHere\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/exceptions/modules/ExceptionChecks.rsc|(2293,8,\u003c27,62\u003e,\u003c27,70\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "catchIndex",
+    "command": "catchIndex();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "catchKey",
+    "command": "catchKey();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "divisionMessage",
+    "command": "divisionMessage();",
+    "expected": "\"/ by zero\"",
+    "actual": "\"/ by zero\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "catchAssert",
+    "command": "catchAssert();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "catchAssertLabel",
+    "command": "catchAssertLabel();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "genericRuntime",
+    "command": "genericRuntime();",
+    "expected": "UndeclaredType",
+    "actual": "Undeclared type: RuntimeException\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredType|",
+    "error": "UndeclaredType",
+    "errorLocation": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/exceptions/modules/ExceptionChecks.rsc|(2924,1,\u003c33,49\u003e,\u003c33,50\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "catchStatic",
+    "command": "catchStatic();",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: unknownName\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/exceptions/modules/ExceptionChecks.rsc|(2973,11,\u003c34,23\u003e,\u003c34,34\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "finallyStatic",
+    "command": "finallyStatic();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "uncaught",
+    "command": "uncaught();",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/experiments/exceptions/modules/ExceptionChecks.rsc:36,21: problem(\"uncaught\")",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "catchNoMatch",
+    "command": "catchNoMatch();",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/experiments/exceptions/modules/ExceptionChecks.rsc:37,30: 4",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "throwUndefined",
+    "command": "throwUndefined();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "defaultHandlerFail",
+    "command": "defaultHandlerFail();",
+    "expected": "Throw",
+    "actual": "|test:///repl/defaultHandlerFail|:1,0: CallFailed([])",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "ifCatchElse",
+    "command": "ifCatchElse();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "finallyIfElse",
+    "command": "finallyIfElse();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "keep-catch-closure",
+    "command": "keepCatchClosure();",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "use-catch-closure",
+    "command": "useCatchClosure();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "keep-thrown-closure",
+    "command": "keepThrownClosure();",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "use-thrown-closure",
+    "command": "useThrownClosure();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "shadow-catch",
+    "command": "shadowCatch();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "typed-catch-result",
+    "command": "try throw 1; catch int n: 42;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "default-catch-result",
+    "command": "try throw 1; catch: 42;",
+    "expected": "42",
+    "actual": "42",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "normal-try-result",
+    "command": "try 3; catch: 42;",
+    "expected": "3",
+    "actual": "3",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "import-exception",
+    "command": "import Exception;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "runtime-field-with-import",
+    "command": "try{[1][8];}catch e: e.index;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "explicit-runtime-exception",
+    "command": "try{throw IO(\"message\");}catch IO(str text):text;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "malformed-try-finally",
+    "command": "try {3;} finally {4;}",
+    "expected": "ParseError",
+    "actual": "Parse error",
+    "error": "ParseError",
+    "errorLocation": "|test:///repl/malformed-try-finally|(9,1,\u003c1,9\u003e,\u003c1,10\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "finally-bare-declaration",
+    "command": "try {3;} catch:; finally int invalid\u003d4;",
+    "expected": "ParseError",
+    "actual": "Parse error",
+    "error": "ParseError",
+    "errorLocation": "|test:///repl/finally-bare-declaration|(39,0,\u003c1,39\u003e,\u003c1,39\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "import-list",
+    "command": "import List;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "catch-empty-list",
+    "command": "try{head([]);}catch EmptyList(): 42;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "throws-annotation",
+    "command": "throwsAnnotation();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unknown-throws-type",
+    "command": "unknownThrows();",
+    "expected": "3",
+    "actual": "3",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "typed-runtime-fields",
+    "command": "(bool(){try{throw IO(\"example\");}catch RuntimeException e:return e.message\u003d\u003d\"example\";return false;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "typed-runtime-index",
+    "command": "(bool(){try{[1][8];}catch RuntimeException e:return e.index\u003d\u003d8;return false;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "module-import-visibility",
+    "command": "genericRuntime();",
+    "expected": "UndeclaredType",
+    "actual": "Undeclared type: RuntimeException\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredType|",
+    "error": "UndeclaredType",
+    "errorLocation": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/exceptions/modules/ExceptionChecks.rsc|(2924,1,\u003c33,49\u003e,\u003c33,50\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unsupported-catch-diagnostic",
+    "command": "try{head([] ,2);}catch:42;",
+    "expected": "42",
+    "actual": "42",
+    "category": "unsupported",
+    "passed": true
+  }
+]

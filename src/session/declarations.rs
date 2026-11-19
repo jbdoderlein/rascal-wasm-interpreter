@@ -1,0 +1,604 @@
+//! Generic declarations and constructor keyword defaults.
+use super::*;
+use crate::command::ConstructorField;
+use crate::fields::{ConstructorFields, Datatype};
+use crate::value::Constructor;
+
+impl Evaluator<'_> {
+    pub(super) fn import_reification(&mut self, span: Span) -> Result<(), ExecutionError> {
+        let schemas = crate::reification::schemas();
+        let mut constructors: BTreeMap<String, Vec<Arc<Constructor>>> = BTreeMap::new();
+        for (datatype, schema) in schemas {
+            self.session
+                .datatypes
+                .entry(datatype.clone())
+                .or_insert_with(|| schema.clone());
+            if datatype == "type" {
+                continue;
+            }
+            for (name, fields) in &schema.constructors {
+                constructors
+                    .entry(name.clone())
+                    .or_default()
+                    .push(Arc::new(Constructor {
+                        declaration_only: false,
+                        datatype: datatype.clone(),
+                        name: name.clone(),
+                        type_parameters: schema.parameters.clone(),
+                        fields: fields.positional.clone(),
+                        keywords: fields.keywords.clone(),
+                        common_keywords: 0,
+                        environment: self.scope,
+                        source: self.source.clone(),
+                    }));
+            }
+        }
+        for (name, mut alternatives) in constructors {
+            if self.exists_here(&name) {
+                continue;
+            }
+            let value = if alternatives.len() == 1 {
+                Value::Constructor(alternatives.pop().unwrap())
+            } else {
+                Value::Builtin(format!("type-schema::{name}"))
+            };
+            self.insert(
+                name,
+                Binding {
+                    ty: value.ty(),
+                    value,
+                    inferred: false,
+                },
+            );
+        }
+        self.import_type_cast_exception(span)?;
+        self.check(span)
+    }
+    fn type_name_span(&self, name: &str, span: Span) -> Span {
+        let Some(text) = self.source.slice(span) else {
+            return span;
+        };
+        let Some(byte) = text.find(name) else {
+            return span;
+        };
+        let start = span.start + text[..byte].chars().count();
+        let mut end = start + name.chars().count();
+        let rest = &self.source.characters[end..span.end];
+        if rest.first() == Some(&'[') {
+            let mut depth = 0;
+            for ch in rest {
+                end += 1;
+                if *ch == '[' {
+                    depth += 1;
+                }
+                if *ch == ']' {
+                    depth -= 1;
+                    if depth == 0 {
+                        break;
+                    }
+                }
+            }
+        }
+        Span { start, end }
+    }
+    fn check_type_visibility(&self, name: &str, span: Span) -> Result<(), ExecutionError> {
+        if !name.contains("::")
+            && self
+                .session
+                .visible_types
+                .as_ref()
+                .is_some_and(|names| !names.contains(name))
+        {
+            return Err(self.error(
+                self.type_name_span(name, span),
+                "UndeclaredType",
+                format!("Type {name:?} is not declared."),
+            ));
+        }
+        Ok(())
+    }
+    pub(super) fn resolve_type(&self, ty: &Type, span: Span) -> Result<Type, ExecutionError> {
+        Ok(match ty {
+            // Type.Variable.typeOf preserves the parameter in declarations and patterns.
+            Type::Parameter(name, bound) => {
+                Type::Parameter(name.clone(), Box::new(self.resolve_type(bound, span)?))
+            }
+            Type::Named(name) if self.session.grammar_environment.types.contains_key(name) => {
+                self.check_type_visibility(name, span)?;
+                Type::Syntax(crate::grammar_values::SyntaxType::Sort(name.clone()))
+            }
+            Type::Applied(name, args)
+                if ["$syntax*", "$syntax+", "$syntax?"].contains(&name.as_str())
+                    && args.len() == 1 =>
+            {
+                let Type::Syntax(inner) = self.resolve_type(&args[0], span)? else {
+                    return Err(self.error(
+                        span,
+                        "UnexpectedType",
+                        "A concrete hole requires a syntax type.",
+                    ));
+                };
+                Type::Syntax(if name == "$syntax?" {
+                    crate::grammar_values::SyntaxType::Optional(Box::new(inner))
+                } else {
+                    crate::grammar_values::SyntaxType::Iter(Box::new(inner), name == "$syntax+")
+                })
+            }
+            Type::Applied(name, args) if name == "start" && args.len() == 1 => {
+                let Type::Syntax(symbol) = self.resolve_type(&args[0], span)? else {
+                    return Err(self.error(
+                        span,
+                        "UnexpectedType",
+                        "A start type requires a syntax type.",
+                    ));
+                };
+                Type::Syntax(crate::grammar_values::SyntaxType::Start(Box::new(symbol)))
+            }
+            Type::Named(name) => {
+                self.check_type_visibility(name, span)?;
+                if let Some(alias) = self.session.aliases.get(name) {
+                    let defaults = alias
+                        .parameters
+                        .iter()
+                        .filter_map(|p| {
+                            if let Type::Parameter(n, b) = p {
+                                Some((n.clone(), *b.clone()))
+                            } else {
+                                None
+                            }
+                        })
+                        .collect();
+                    crate::generics::substitute(&alias.ty, &defaults)
+                } else if let Some(data) = self.session.datatypes.get(name) {
+                    if data.parameters.is_empty() {
+                        ty.clone()
+                    } else {
+                        Type::Applied(
+                            name.clone(),
+                            data.parameters
+                                .iter()
+                                .map(|p| {
+                                    if let Type::Parameter(_, b) = p {
+                                        *b.clone()
+                                    } else {
+                                        p.clone()
+                                    }
+                                })
+                                .collect(),
+                        )
+                    }
+                } else {
+                    return Err(self.error(
+                        self.type_name_span(name, span),
+                        "UndeclaredType",
+                        format!("Type {name:?} is not declared."),
+                    ));
+                }
+            }
+            Type::Applied(name, args) if name == "type" => {
+                if args.len() != 1 {
+                    return Err(self.error(
+                        span,
+                        "TypeArgumentMismatch",
+                        "A reified type requires one type argument.",
+                    ));
+                }
+                Type::Applied(name.clone(), vec![self.resolve_type(&args[0], span)?])
+            }
+            Type::Applied(name, args) => {
+                self.check_type_visibility(name, span)?;
+                let args = args
+                    .iter()
+                    .map(|t| self.resolve_type(t, span))
+                    .collect::<Result<Vec<_>, _>>()?;
+                let parameters = if let Some(a) = self.session.aliases.get(name) {
+                    &a.parameters
+                } else if let Some(d) = self.session.datatypes.get(name) {
+                    &d.parameters
+                } else {
+                    return Err(self.error(
+                        self.type_name_span(name, span),
+                        "UndeclaredType",
+                        format!("Type {name:?} is not declared."),
+                    ));
+                };
+                if args.len() != parameters.len() {
+                    return Err(self.error(
+                        span,
+                        "TypeArgumentMismatch",
+                        "The number of type arguments does not match the declaration.",
+                    ));
+                }
+                let mut binding = BTreeMap::new();
+                for (p, a) in parameters.iter().zip(&args) {
+                    if !crate::generics::match_type(p, a, &mut binding) {
+                        return Err(self.error(
+                            span,
+                            "UnexpectedType",
+                            "The type argument exceeds its declared bound.",
+                        ));
+                    }
+                }
+                if let Some(a) = self.session.aliases.get(name) {
+                    crate::generics::substitute(&a.ty, &binding)
+                } else {
+                    Type::Applied(name.clone(), args)
+                }
+            }
+            Type::Label(t, n) => Type::Label(Box::new(self.resolve_type(t, span)?), n.clone()),
+            Type::List(t) => Type::List(Box::new(self.resolve_type(t, span)?)),
+            Type::Set(t) => Type::Set(Box::new(self.resolve_type(t, span)?)),
+            Type::Map(k, v) => Type::Map(
+                Box::new(self.resolve_type(k, span)?),
+                Box::new(self.resolve_type(v, span)?),
+            ),
+            Type::Tuple(ts) => Type::Tuple(
+                ts.iter()
+                    .map(|t| self.resolve_type(t, span))
+                    .collect::<Result<_, _>>()?,
+            ),
+            Type::Function(r, ps) => Type::Function(
+                Box::new(self.resolve_type(r, span)?),
+                ps.iter()
+                    .map(|t| self.resolve_type(t, span))
+                    .collect::<Result<_, _>>()?,
+            ),
+            Type::Overloaded(ts) => Type::Overloaded(
+                ts.iter()
+                    .map(|t| self.resolve_type(t, span))
+                    .collect::<Result<_, _>>()?,
+            ),
+            _ => ty.clone(),
+        })
+    }
+    pub(super) fn declare_alias(
+        &mut self,
+        name: String,
+        parameters: Vec<Type>,
+        ty: Type,
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        if self.session.aliases.contains_key(&name) || self.session.datatypes.contains_key(&name) {
+            return Err(self.error(
+                span,
+                "RedeclaredType",
+                "This type name is already declared.",
+            ));
+        }
+        let parameters = parameters
+            .iter()
+            .map(|p| self.resolve_type(p, span))
+            .collect::<Result<Vec<_>, _>>()?;
+        let ty = self.resolve_type(&ty, span)?;
+        if let Some(visible) = &mut self.session.visible_types {
+            visible.insert(name.clone());
+        }
+        self.session.aliases.insert(name, Alias { parameters, ty });
+        Ok(TypedValue::plain(Value::Void))
+    }
+    pub(super) fn declare_data(
+        &mut self,
+        name: String,
+        parameters: Vec<Type>,
+        common: Vec<KeywordParameter>,
+        constructors: Vec<(String, Vec<ConstructorField>)>,
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        if let Some(visible) = &mut self.session.visible_types {
+            visible.insert(name.clone());
+        }
+        if self.session.aliases.contains_key(&name) {
+            return Err(self.error(span, "RedeclaredType", "An alias already has this name."));
+        }
+        let parameters = parameters
+            .iter()
+            .map(|p| self.resolve_type(p, span))
+            .collect::<Result<Vec<_>, _>>()?;
+        if let Some(existing) = self.session.datatypes.get(&name) {
+            let normalized = existing
+                .parameters
+                .iter()
+                .map(|p| self.resolve_type(p, span))
+                .collect::<Result<Vec<_>, _>>()?;
+            self.session.datatypes.get_mut(&name).unwrap().parameters = normalized;
+        }
+        let data = self
+            .session
+            .datatypes
+            .entry(name.clone())
+            .or_insert_with(|| Datatype {
+                native_origin: None,
+                overloads: BTreeMap::new(),
+                reification_incomplete: false,
+                parameters: parameters.clone(),
+                constructors: BTreeMap::new(),
+            });
+        if data.parameters != parameters {
+            return Err(self.error(
+                span,
+                "RedeclaredType",
+                "The datatype parameters do not match its previous declaration.",
+            ));
+        }
+        for (constructor, fields) in constructors {
+            let mut positional = Vec::new();
+            let mut keywords = common.clone();
+            for f in fields {
+                let ty = self.resolve_type(&f.ty, f.span)?;
+                if let Some(default) = f.default {
+                    keywords.push(KeywordParameter {
+                        ty,
+                        name: f.name,
+                        default,
+                        span: f.span,
+                    });
+                } else {
+                    positional.push((ty, f.name));
+                }
+            }
+            let mut seen = BTreeSet::new();
+            for (ty, n) in &positional {
+                self.validate_type(ty, span)?;
+                if !seen.insert(n.clone()) {
+                    return Err(self.error(
+                        span,
+                        "RedeclaredField",
+                        "A constructor field is declared twice.",
+                    ));
+                }
+            }
+            for k in &mut keywords {
+                k.ty = self.resolve_type(&k.ty, k.span)?;
+                if !seen.insert(k.name.clone()) {
+                    return Err(self.error(
+                        k.span,
+                        "RedeclaredField",
+                        "A constructor field is declared twice.",
+                    ));
+                }
+            }
+            if let Some(old) = self.session.datatypes[&name].constructors.get(&constructor) {
+                if old.positional == positional && old.keywords.len() == keywords.len() {
+                    continue;
+                }
+                return Err(self.error(
+                    span,
+                    "UnsupportedOverloading",
+                    "Constructor alternatives with the same name are not supported.",
+                ));
+            }
+            if self.exists_here(&constructor) {
+                return Err(self.error(
+                    span,
+                    "UnsupportedOverloading",
+                    "This constructor name is already in use.",
+                ));
+            }
+            let declaration = Arc::new(Constructor {
+                declaration_only: false,
+                datatype: name.clone(),
+                name: constructor.clone(),
+                type_parameters: parameters.clone(),
+                fields: positional.clone(),
+                keywords: keywords.clone(),
+                common_keywords: common.len(),
+                environment: self.scope,
+                source: self.source.clone(),
+            });
+            self.session
+                .datatypes
+                .get_mut(&name)
+                .unwrap()
+                .constructors
+                .insert(
+                    constructor.clone(),
+                    ConstructorFields {
+                        positional,
+                        keywords,
+                    },
+                );
+            let value = Value::Constructor(declaration);
+            self.insert(
+                constructor,
+                Binding {
+                    ty: value.ty(),
+                    value,
+                    inferred: false,
+                },
+            );
+        }
+        Ok(TypedValue::plain(Value::Void))
+    }
+    pub(super) fn construct(
+        &mut self,
+        c: Arc<Constructor>,
+        args: Vec<TypedValue>,
+        keywords: BTreeMap<String, TypedValue>,
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        if c.declaration_only {
+            return Err(self.error(span,"UnsupportedOperation","ParseTree constructor execution requires runtime tree semantics, which are not implemented yet."));
+        }
+        if args.len() != c.fields.len() {
+            return Err(self.error(
+                span,
+                "CallFailed",
+                format!(
+                    "Constructor {} requires {} arguments, but received {}.",
+                    c.name,
+                    c.fields.len(),
+                    args.len()
+                ),
+            ));
+        }
+        let mut bindings = BTreeMap::new();
+        for ((ty, _), value) in c.fields.iter().zip(&args) {
+            if !crate::generics::match_type(ty, &value.value.ty(), &mut bindings) {
+                return Err(self.error(
+                    span,
+                    "CallFailed",
+                    format!(
+                        "Constructor {} expects {}, but the argument has type {}.",
+                        c.name,
+                        ty.name(),
+                        value.value.ty().name()
+                    ),
+                ));
+            }
+        }
+        for (name, value) in &keywords {
+            let Some(p) = c.keywords.iter().find(|p| &p.name == name) else {
+                continue;
+            };
+            if !crate::generics::match_type(&p.ty, &value.value.ty(), &mut bindings) {
+                return Err(self.error(
+                    span,
+                    "UnexpectedType",
+                    format!("Keyword {name:?} has an incompatible type."),
+                ));
+            }
+        }
+        let arguments = c
+            .type_parameters
+            .iter()
+            .map(|p| {
+                if let Type::Parameter(n, _) = p {
+                    bindings.get(n).cloned().unwrap_or(Type::Void)
+                } else {
+                    p.clone()
+                }
+            })
+            .collect::<Vec<_>>();
+        let ty = if arguments.is_empty() {
+            Type::Named(c.datatype.clone())
+        } else {
+            Type::Applied(c.datatype.clone(), arguments.clone())
+        };
+        Ok(TypedValue {
+            ty,
+            value: Value::Data {
+                datatype: c.datatype.clone(),
+                constructor: c.name.clone(),
+                arguments,
+                fields: args.into_iter().map(|a| a.value).collect(),
+                keywords: keywords.into_iter().map(|(n, v)| (n, v.value)).collect(),
+                declaration: Some(c),
+            },
+        })
+    }
+    pub(super) fn data_field_type(&self, datatype: &str, arguments: &[Type], ty: &Type) -> Type {
+        let bindings = self
+            .session
+            .datatypes
+            .get(datatype)
+            .into_iter()
+            .flat_map(|d| &d.parameters)
+            .zip(arguments)
+            .filter_map(|(p, a)| {
+                if let Type::Parameter(n, _) = p {
+                    Some((n.clone(), a.clone()))
+                } else {
+                    None
+                }
+            })
+            .collect();
+        crate::generics::substitute(ty, &bindings)
+    }
+    pub(super) fn keyword_default(
+        &mut self,
+        value: &TypedValue,
+        name: &str,
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        let Value::Data {
+            arguments,
+            fields,
+            keywords,
+            declaration: Some(c),
+            ..
+        } = &value.value
+        else {
+            return Err(self.error(
+                span,
+                "UndeclaredField",
+                format!("Field {name:?} is not available."),
+            ));
+        };
+        if self.depth >= FUNCTION_CALL_LIMIT {
+            return Err(self.error(
+                span,
+                "ResourceLimit",
+                "Keyword default evaluation exceeded the call limit.",
+            ));
+        }
+        let c = c.clone();
+        let environment = self.environment_for_scope(c.environment);
+        let saved_environment = environment.map(|x| self.session.replace_environment(x));
+        let old_scope = self.scope;
+        self.scope = self.session.scopes.allocate(c.environment);
+        let old_source = std::mem::replace(&mut self.source, c.source.clone());
+        let mut bindings = BTreeMap::new();
+        for (p, a) in c.type_parameters.iter().zip(arguments) {
+            if let Type::Parameter(n, _) = p {
+                bindings.insert(n.clone(), a.clone());
+            }
+        }
+        let old_types = std::mem::replace(&mut self.type_bindings, bindings);
+        self.depth += 1;
+        let result = (|| {
+            for ((ty, n), v) in c.fields.iter().zip(fields) {
+                let ty = self.resolve_type(ty, span)?;
+                self.insert(
+                    n.clone(),
+                    Binding {
+                        ty,
+                        value: v.clone(),
+                        inferred: false,
+                    },
+                );
+            }
+            for p in &c.keywords {
+                let ty = self.resolve_type(&p.ty, p.span)?;
+                let v = if let Some(v) = keywords.get(&p.name) {
+                    TypedValue {
+                        value: v.clone(),
+                        ty: v.ty(),
+                    }
+                } else {
+                    self.expr(&p.default)?
+                };
+                if !v.value.matches(&ty) {
+                    return Err(self.error(
+                        p.span,
+                        "UnexpectedType",
+                        format!("Keyword {:?} requires {}.", p.name, ty.name()),
+                    ));
+                }
+                if p.name == name {
+                    return Ok(TypedValue { value: v.value, ty });
+                }
+                self.insert(
+                    p.name.clone(),
+                    Binding {
+                        ty,
+                        value: v.value,
+                        inferred: false,
+                    },
+                );
+            }
+            Err(self.error(
+                span,
+                "UndeclaredField",
+                format!("Field {name:?} is not declared."),
+            ))
+        })();
+        self.depth -= 1;
+        self.scope = old_scope;
+        self.source = old_source;
+        self.type_bindings = old_types;
+        if let Some(x) = saved_environment {
+            self.session.replace_environment(x);
+        }
+        result
+    }
+}

@@ -1,0 +1,12 @@
+[
+  {
+    "name": "ta-visit-broad-pattern-default-root",
+    "command": "(visit(1){case value v=>\"bad\"});",
+    "category": "upstream-fatal-error",
+    "error": "ImplementationError",
+    "actual": "Unexpected error in Rascal interpreter: this should really never happen caused by Expected int, but got str",
+    "exit_code": 1,
+    "passed": true,
+    "observation_method": "Process exit and stderr. ReferenceProbe cannot catch this Java Error."
+  }
+]

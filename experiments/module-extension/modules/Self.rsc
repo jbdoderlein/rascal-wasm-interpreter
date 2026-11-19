@@ -1,0 +1,2 @@
+module Self
+extend Self;

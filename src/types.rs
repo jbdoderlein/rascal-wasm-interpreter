@@ -1,0 +1,573 @@
+//! Type operations for the supported Rascal types.
+
+use crate::command::Type;
+
+impl Type {
+    pub(crate) fn unlabel(&self) -> &Type {
+        match self {
+            Self::Label(ty, _) => ty.unlabel(),
+            _ => self,
+        }
+    }
+
+    pub(crate) fn is_subtype_of(&self, expected: &Type) -> bool {
+        let actual = self.unlabel();
+        let expected = expected.unlabel();
+        if actual == expected || matches!(actual, Self::Void) || matches!(expected, Self::Value) {
+            return true;
+        }
+        match (actual, expected) {
+            // ParameterType has no isSubtypeOfFunction override.
+            (Self::Parameter(_, _), Self::Function(_, _)) => false,
+            // vallang ParameterType uses bound comparability on the left.
+            (Self::Parameter(_, bound), _) => {
+                bound.is_subtype_of(expected) || expected.is_subtype_of(bound)
+            }
+            (_, Self::Parameter(_, bound)) => actual.is_subtype_of(bound),
+            (Self::Overloaded(types), _) => overload_type(types).is_subtype_of(expected),
+            (_, Self::Overloaded(types)) => actual.is_subtype_of(&overload_type(types)),
+            (Self::Syntax(a), Self::Syntax(b)) => a.is_subtype_of(b),
+            (Self::Syntax(_), Self::Named(name)) if name == "Tree" => true,
+            (Self::Syntax(_), Self::Node) => true,
+            (Self::Int | Self::Real, Self::Num) => true,
+            (Self::Named(_) | Self::Applied(_, _), Self::Node) => true,
+            (Self::Applied(a, ap), Self::Applied(b, bp)) => {
+                a == b && ap.len() == bp.len() && ap.iter().zip(bp).all(|(a, b)| a.is_subtype_of(b))
+            }
+            (Self::List(a), Self::List(b)) | (Self::Set(a), Self::Set(b)) => a.is_subtype_of(b),
+            (Self::Map(ak, av), Self::Map(bk, bv)) => ak.is_subtype_of(bk) && av.is_subtype_of(bv),
+            // vallang 1.1.1: TupleType.isSubtypeOfTuple ignores field names.
+            (Self::Tuple(a), Self::Tuple(b)) => {
+                a.len() == b.len() && a.iter().zip(b).all(|(a, b)| a.is_subtype_of(b))
+            }
+            (Self::Function(ar, ap), Self::Function(br, bp)) => {
+                Self::function_is_subtype(ar, ap, br, bp)
+            }
+            _ => false,
+        }
+    }
+
+    // Compare an existing signature without constructing a Function type.
+    pub(crate) fn function_is_subtype(
+        actual_result: &Type,
+        actual_args: &[Type],
+        expected_result: &Type,
+        expected_args: &[Type],
+    ) -> bool {
+        (actual_result == expected_result && actual_args == expected_args)
+            || (actual_result.is_subtype_of(expected_result)
+                && actual_args.len() == expected_args.len()
+                && actual_args.iter().zip(expected_args).all(|(a, b)| {
+                    // FunctionType.isSubtypeOfFunction uses overlap, not variance.
+                    matches!(a.unlabel(), Self::Void)
+                        || matches!(b.unlabel(), Self::Void)
+                        || a.intersects(b)
+                }))
+    }
+
+    pub(crate) fn lub(&self, other: &Type) -> Type {
+        let a = self.unlabel();
+        let b = other.unlabel();
+        if a == b || matches!(b, Self::Void) {
+            return a.clone();
+        }
+        if matches!(a, Self::Void) {
+            return b.clone();
+        }
+        match (a, b) {
+            (Self::Syntax(a), Self::Syntax(b)) => {
+                if a.is_subtype_of(b) {
+                    Self::Syntax(b.clone())
+                } else if b.is_subtype_of(a) {
+                    Self::Syntax(a.clone())
+                } else {
+                    Self::Named("Tree".into())
+                }
+            }
+            // ParameterType.lub is asymmetric. Do not erase the left parameter.
+            (Self::Parameter(_, bound), _) => {
+                if b.is_subtype_of(bound) {
+                    a.clone()
+                } else {
+                    bound.lub(b)
+                }
+            }
+            // Concrete.lub(parameter) dispatches to inherited ValueType methods.
+            (_, Self::Parameter(_, _)) => Self::Value,
+            (Self::Overloaded(types), _) => overload_type(types).lub(b),
+            (_, Self::Overloaded(types)) => a.lub(&overload_type(types)),
+            (Self::Int | Self::Real, Self::Num)
+            | (Self::Num, Self::Int | Self::Real)
+            | (Self::Int, Self::Real)
+            | (Self::Real, Self::Int) => Self::Num,
+            (Self::Applied(an, ap), Self::Applied(bn, bp)) if an == bn && ap.len() == bp.len() => {
+                // AbstractDataType double dispatch reverses the parameter tuples.
+                Self::Applied(
+                    an.clone(),
+                    join_fields(
+                        &bp.iter().collect::<Vec<_>>(),
+                        &ap.iter().collect::<Vec<_>>(),
+                    ),
+                )
+            }
+            // vallang double dispatch reverses the recursive operands.
+            (Self::List(a), Self::List(b)) => Self::List(Box::new(b.lub(a))),
+            (Self::Set(a), Self::Set(b)) => Self::Set(Box::new(b.lub(a))),
+            (Self::Map(ak, av), Self::Map(bk, bv)) => {
+                // An empty map has void field types. Its field tuple is void,
+                // so TupleType LUB preserves the other map's field names.
+                if matches!((ak.unlabel(), av.unlabel()), (Self::Void, Self::Void)) {
+                    return b.clone();
+                }
+                if matches!((bk.unlabel(), bv.unlabel()), (Self::Void, Self::Void)) {
+                    return a.clone();
+                }
+                // MapType.lubWithMap joins the field tuples in reverse order.
+                let fields = join_fields(&[bk.as_ref(), bv.as_ref()], &[ak.as_ref(), av.as_ref()]);
+                Self::Map(Box::new(fields[0].clone()), Box::new(fields[1].clone()))
+            }
+            (Self::Tuple(a), Self::Tuple(b)) if a.len() == b.len() => Self::Tuple(join_fields(
+                &a.iter().collect::<Vec<_>>(),
+                &b.iter().collect::<Vec<_>>(),
+            )),
+            (Self::Function(ar, ap), Self::Function(br, bp)) if ap.len() == bp.len() => {
+                // vallang 1.1.1 FunctionType.lubWithFunction joins both parts.
+                // Double dispatch reverses the return and parameter tuple operands.
+                Self::Function(
+                    Box::new(br.lub(ar)),
+                    join_fields(
+                        &bp.iter().collect::<Vec<_>>(),
+                        &ap.iter().collect::<Vec<_>>(),
+                    ),
+                )
+            }
+            // vallang AbstractDataType.lubWithAbstractData and NodeType.
+            (
+                Self::Named(_) | Self::Applied(_, _) | Self::Node,
+                Self::Named(_) | Self::Applied(_, _) | Self::Node,
+            ) => Self::Node,
+            _ => Self::Value,
+        }
+    }
+
+    // Source: vallang 1.1.1 intersectsWith* in DefaultSubtypeOfValue,
+    // ListType, SetType, MapType, TupleType, FunctionType, and NodeType.
+    pub(crate) fn intersects(&self, other: &Type) -> bool {
+        let a = self.unlabel();
+        let b = other.unlabel();
+        if let Self::Overloaded(types) = a {
+            return overload_type(types).intersects(b);
+        }
+        if let Self::Overloaded(types) = b {
+            return a.intersects(&overload_type(types));
+        }
+        if matches!(a, Self::Void) || matches!(b, Self::Void) {
+            return false;
+        }
+        if matches!(a, Self::Value) || matches!(b, Self::Value) {
+            return true;
+        }
+        match (a, b) {
+            (Self::Int, Self::Int) | (Self::Real, Self::Real) | (Self::Loc, Self::Loc) => true,
+            (Self::Parameter(_, bound), _) => a == b || bound.intersects(b),
+            (_, Self::Parameter(_, bound)) => a.intersects(bound),
+            (Self::Int | Self::Real, Self::Num)
+            | (Self::Num, Self::Int | Self::Real | Self::Num) => true,
+            (Self::Bool, Self::Bool) | (Self::Str, Self::Str) => true,
+            (Self::Syntax(a), Self::Syntax(b)) => a.is_subtype_of(b) || b.is_subtype_of(a),
+            (Self::Named(a), Self::Named(b)) => a == b,
+            (Self::Applied(a, ap), Self::Applied(b, bp)) => {
+                a == b && ap.len() == bp.len() && ap.iter().zip(bp).all(|(a, b)| a.intersects(b))
+            }
+            (Self::Node, Self::Node | Self::Named(_) | Self::Applied(_, _))
+            | (Self::Named(_) | Self::Applied(_, _), Self::Node) => true,
+            // Empty collections belong to both types, even with disjoint elements.
+            (Self::List(_), Self::List(_))
+            | (Self::Set(_), Self::Set(_))
+            | (Self::Map(_, _), Self::Map(_, _)) => true,
+            (Self::Tuple(a), Self::Tuple(b)) => {
+                a.len() == b.len() && a.iter().zip(b).all(|(a, b)| a.intersects(b))
+            }
+            (Self::Function(ar, ap), Self::Function(br, bp)) => {
+                ap.len() == bp.len()
+                    && ((matches!(ar.unlabel(), Self::Void) && matches!(br.unlabel(), Self::Void))
+                        || ar.intersects(br))
+                    && ap.iter().zip(bp).all(|(a, b)| a.intersects(b))
+            }
+            _ => false,
+        }
+    }
+}
+
+// Source: Rascal OverloadedFunction.lub exposes the join of candidate types.
+pub(crate) fn overload_type(types: &[Type]) -> Type {
+    types.iter().fold(Type::Void, |ty, next| ty.lub(next))
+}
+
+// Source: vallang 1.1.1 TupleType.lubWithTuple and
+// TupleTypeWithFieldNames.lubWithTuple/lubNamedTupleTypes, inspected with javap.
+// Double dispatch makes mixed labels depend on operand order:
+// named.lub(unnamed) removes labels. unnamed.lub(named) retains the names.
+fn join_fields(a: &[&Type], b: &[&Type]) -> Vec<Type> {
+    let named_a = !a.is_empty() && a.iter().all(|t| matches!(t, Type::Label(_, _)));
+    let named_b = !b.is_empty() && b.iter().all(|t| matches!(t, Type::Label(_, _)));
+    let keep_names = named_b
+        && (!named_a
+            || a.iter()
+                .zip(b)
+                .all(|(a, b)| matches!((a, b), (Type::Label(_, x), Type::Label(_, y)) if x == y)));
+    a.iter()
+        .zip(b)
+        .map(|(a, b)| {
+            let ty = b.lub(a);
+            match b {
+                Type::Label(_, name) if keep_names => Type::Label(Box::new(ty), name.clone()),
+                _ => ty,
+            }
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use Type::*;
+
+    fn label(ty: Type, name: &str) -> Type {
+        Label(Box::new(ty), name.into())
+    }
+
+    fn list(ty: Type) -> Type {
+        List(Box::new(ty))
+    }
+
+    fn set(ty: Type) -> Type {
+        Set(Box::new(ty))
+    }
+
+    fn map(key: Type, value: Type) -> Type {
+        Map(Box::new(key), Box::new(value))
+    }
+
+    fn function(result: Type, parameters: Vec<Type>) -> Type {
+        Function(Box::new(result), parameters)
+    }
+
+    fn samples() -> Vec<Type> {
+        vec![
+            Void,
+            Int,
+            Bool,
+            Str,
+            Value,
+            Node,
+            Named("Tree".into()),
+            Named("Other".into()),
+            list(Void),
+            list(Int),
+            list(Value),
+            set(Int),
+            set(Value),
+            map(Void, Void),
+            map(Int, Str),
+            map(Value, Value),
+            Tuple(vec![]),
+            Tuple(vec![Int]),
+            Tuple(vec![Value]),
+            Tuple(vec![label(Int, "x")]),
+            Tuple(vec![label(Value, "y")]),
+            function(Int, vec![Value]),
+            function(Value, vec![Int]),
+            function(Bool, vec![Str]),
+            function(Int, vec![]),
+            function(Value, vec![list(Value)]),
+        ]
+    }
+
+    #[test]
+    fn void_is_bottom_and_value_is_top() {
+        for ty in samples() {
+            assert!(Void.is_subtype_of(&ty), "{ty:?}");
+            assert!(ty.is_subtype_of(&Value), "{ty:?}");
+            assert!(ty.is_subtype_of(&ty), "{ty:?}");
+            assert_eq!(Void.lub(&ty), ty);
+            assert_eq!(ty.lub(&Void), ty);
+            assert_eq!(ty.lub(&Value), Value);
+            assert_eq!(Value.lub(&ty), Value);
+        }
+        assert!(!Value.is_subtype_of(&Int));
+        assert!(!Int.is_subtype_of(&Void));
+        assert!(!Int.is_subtype_of(&Bool));
+        assert!(!Str.is_subtype_of(&Int));
+    }
+
+    #[test]
+    fn unlabel_borrows_the_underlying_type() {
+        let ty = label(label(list(Int), "inner"), "outer");
+        let Label(outer, _) = &ty else { unreachable!() };
+        let Label(inner, _) = outer.as_ref() else {
+            unreachable!()
+        };
+        assert!(std::ptr::eq(ty.unlabel(), inner.as_ref()));
+        assert!(ty.is_subtype_of(&list(Value)));
+        assert!(Int.is_subtype_of(&label(Value, "field")));
+        assert_eq!(label(Int, "a").lub(&label(Bool, "b")), Value);
+    }
+
+    #[test]
+    fn containers_are_covariant_at_each_position() {
+        for (actual, expected) in [
+            (list(Int), list(Value)),
+            (set(Int), set(Value)),
+            (map(Int, Str), map(Value, Value)),
+            (list(map(Str, set(Int))), list(map(Value, set(Value)))),
+            (list(Void), list(Str)),
+            (map(Void, Void), map(Int, Str)),
+        ] {
+            assert!(
+                actual.is_subtype_of(&expected),
+                "{actual:?} <: {expected:?}"
+            );
+            assert!(!expected.is_subtype_of(&actual));
+        }
+        assert!(!list(Int).is_subtype_of(&set(Int)));
+        assert!(!map(Int, Str).is_subtype_of(&map(Str, Value)));
+        assert!(!map(Int, Str).is_subtype_of(&map(Value, Bool)));
+    }
+
+    #[test]
+    fn tuple_subtyping_ignores_names_but_checks_arity_and_fields() {
+        let a = Tuple(vec![label(Int, "x"), label(Str, "y")]);
+        let b = Tuple(vec![label(Int, "other"), Str]);
+        assert!(a.is_subtype_of(&b));
+        assert!(b.is_subtype_of(&a));
+        assert!(a.is_subtype_of(&Tuple(vec![Value, Value])));
+        assert!(!a.is_subtype_of(&Tuple(vec![Int])));
+        assert!(!a.is_subtype_of(&Tuple(vec![Bool, Str])));
+    }
+
+    #[test]
+    fn function_parameters_use_overlap_and_results_are_covariant() {
+        let actual = function(Int, vec![Value, list(Value)]);
+        let expected = function(Value, vec![Int, list(Int)]);
+        assert!(actual.is_subtype_of(&expected));
+        assert!(!expected.is_subtype_of(&actual));
+        assert!(function(Int, vec![Int]).is_subtype_of(&function(Int, vec![Value])));
+        assert!(function(Int, vec![Value]).is_subtype_of(&function(Int, vec![Int])));
+        assert!(!function(Int, vec![Int]).is_subtype_of(&function(Int, vec![Bool])));
+        assert!(function(Int, vec![list(Int)]).is_subtype_of(&function(Int, vec![list(Bool)])));
+        assert!(function(Int, vec![set(Int)]).is_subtype_of(&function(Int, vec![set(Bool)])));
+        assert!(
+            function(Int, vec![map(Int, Str)]).is_subtype_of(&function(Int, vec![map(Bool, Int)]))
+        );
+        assert!(!function(Value, vec![Value]).is_subtype_of(&function(Int, vec![Int])));
+        assert!(!function(Int, vec![]).is_subtype_of(&function(Int, vec![Int])));
+        assert!(function(Void, vec![Value]).is_subtype_of(&function(Int, vec![Void])));
+    }
+
+    #[test]
+    fn named_types_retain_nominal_identity() {
+        let tree = Named("Tree".into());
+        let other = Named("Other".into());
+        assert!(tree.is_subtype_of(&tree));
+        assert!(!tree.is_subtype_of(&other));
+        assert!(!tree.is_subtype_of(&Str));
+        assert_eq!(tree.lub(&tree), tree);
+        assert!(tree.is_subtype_of(&Node));
+        assert!(!Node.is_subtype_of(&tree));
+        assert!(Node.is_subtype_of(&Value));
+        assert_eq!(tree.lub(&other), Node);
+        assert_eq!(tree.lub(&Node), Node);
+        assert_eq!(Node.lub(&tree), Node);
+    }
+
+    #[test]
+    fn numeric_supertype_and_parameter_bounds_follow_reference() {
+        let t = Parameter("T".into(), Box::new(Value));
+        let n = Parameter("N".into(), Box::new(Num));
+        assert!(Int.is_subtype_of(&Num));
+        assert!(!Num.is_subtype_of(&Int));
+        assert_eq!(Int.lub(&Num), Num);
+        assert_eq!(Num.lub(&Int), Num);
+        assert!(Int.intersects(&Num));
+        assert!(!Num.intersects(&Str));
+        assert!(Int.is_subtype_of(&n));
+        assert!(n.is_subtype_of(&Int));
+        assert!(!Str.is_subtype_of(&n));
+        assert!(!n.is_subtype_of(&Str));
+        assert!(t.is_subtype_of(&Int));
+        assert!(!t.is_subtype_of(&function(Int, vec![Int])));
+        assert_eq!(t.lub(&Int), t);
+        assert_eq!(Int.lub(&t), Value);
+        assert_eq!(n.lub(&Int), n);
+        assert_eq!(Int.lub(&n), Value);
+        assert!(n.intersects(&Int));
+        assert!(!n.intersects(&Str));
+    }
+
+    #[test]
+    fn applied_types_join_parameters_and_preserve_nominal_identity() {
+        let a = Applied("Maybe".into(), vec![Int]);
+        let b = Applied("Maybe".into(), vec![Bool]);
+        let wide = Applied("Maybe".into(), vec![Value]);
+        assert!(a.is_subtype_of(&wide));
+        assert!(!wide.is_subtype_of(&a));
+        assert_eq!(a.lub(&b), wide);
+        assert!(!a.intersects(&b));
+        assert!(a.intersects(&wide));
+        assert!(a.is_subtype_of(&Node));
+        assert!(Node.intersects(&a));
+        assert_eq!(a.lub(&Node), Node);
+        let other = Applied("Other".into(), vec![Int]);
+        assert!(!a.is_subtype_of(&other));
+        assert!(!a.intersects(&other));
+        assert_eq!(a.lub(&other), Node);
+        assert!(!a.is_subtype_of(&Applied("Maybe".into(), vec![])));
+        let named = Applied("Maybe".into(), vec![Tuple(vec![label(Int, "x")])]);
+        let unnamed = Applied("Maybe".into(), vec![Tuple(vec![Int])]);
+        assert_eq!(named.lub(&unnamed), unnamed);
+        assert_eq!(unnamed.lub(&named), named);
+    }
+
+    #[test]
+    fn overload_type_operations_use_candidate_join() {
+        let overloaded = Overloaded(vec![function(Int, vec![Int]), function(Str, vec![Int])]);
+        let exposed = function(Value, vec![Int]);
+        assert!(overloaded.is_subtype_of(&exposed));
+        assert!(exposed.is_subtype_of(&overloaded));
+        assert_eq!(overloaded.lub(&function(Int, vec![Int])), exposed);
+        assert!(overloaded.intersects(&function(Str, vec![Int])));
+        assert!(!overloaded.intersects(&function(Str, vec![Bool])));
+        assert!(Overloaded(vec![]).is_subtype_of(&Int));
+        assert!(!Overloaded(vec![]).intersects(&Value));
+    }
+
+    #[test]
+    fn lub_preserves_container_and_tuple_structure() {
+        assert_eq!(list(Int).lub(&list(Str)), list(Value));
+        assert_eq!(set(list(Int)).lub(&set(list(Bool))), set(list(Value)));
+        assert_eq!(
+            map(Int, list(Str)).lub(&map(Bool, list(Str))),
+            map(Value, list(Str))
+        );
+        assert_eq!(
+            Tuple(vec![Int, Str]).lub(&Tuple(vec![Bool, Str])),
+            Tuple(vec![Value, Str])
+        );
+        assert_eq!(Tuple(vec![Int]).lub(&Tuple(vec![Int, Str])), Value);
+        assert_eq!(list(Int).lub(&set(Int)), Value);
+    }
+
+    #[test]
+    fn tuple_lub_keeps_identical_names_and_removes_all_names_on_conflict() {
+        let a = Tuple(vec![label(Int, "x"), label(Str, "y")]);
+        let b = Tuple(vec![label(Bool, "x"), label(Str, "y")]);
+        let c = Tuple(vec![label(Bool, "x"), label(Str, "z")]);
+        assert_eq!(a.lub(&b), Tuple(vec![label(Value, "x"), label(Str, "y")]));
+        assert_eq!(a.lub(&c), Tuple(vec![Value, Str]));
+        assert_eq!(c.lub(&a), Tuple(vec![Value, Str]));
+    }
+
+    #[test]
+    fn mixed_tuple_names_follow_pinned_double_dispatch() {
+        // JVM probe: named/unnamed yields tuple[int,str].
+        // The reverse order yields tuple[int x,str y].
+        let named = Tuple(vec![label(Int, "x"), label(Str, "y")]);
+        let unnamed = Tuple(vec![Int, Str]);
+        assert_eq!(named.lub(&unnamed), unnamed);
+        assert_eq!(unnamed.lub(&named), named);
+        let nested_named = Tuple(vec![named.clone()]);
+        let nested_unnamed = Tuple(vec![unnamed.clone()]);
+        assert_eq!(nested_named.lub(&nested_unnamed), nested_named);
+        assert_eq!(nested_unnamed.lub(&nested_named), nested_unnamed);
+        assert_eq!(
+            list(named.clone()).lub(&list(unnamed.clone())),
+            list(named.clone())
+        );
+        assert_eq!(set(named.clone()).lub(&set(unnamed.clone())), set(named));
+    }
+
+    #[test]
+    fn map_lub_uses_reference_field_tuple_names() {
+        let named = map(label(Int, "key"), label(Str, "item"));
+        let unnamed = map(Int, Str);
+        assert_eq!(named.lub(&unnamed), named);
+        assert_eq!(unnamed.lub(&named), unnamed);
+        assert_eq!(map(Void, Void).lub(&named), named);
+        assert_eq!(named.lub(&map(Void, Void)), named);
+        assert_eq!(
+            named.lub(&map(label(Bool, "key"), label(Str, "other"))),
+            map(Value, Str)
+        );
+    }
+
+    #[test]
+    fn function_lub_joins_parameters_and_results() {
+        assert_eq!(
+            function(Int, vec![Value]).lub(&function(Bool, vec![Int])),
+            function(Value, vec![Value])
+        );
+        assert_eq!(
+            function(Int, vec![Int]).lub(&function(Int, vec![Bool])),
+            function(Int, vec![Value])
+        );
+        assert_eq!(
+            function(Int, vec![list(Int)]).lub(&function(Int, vec![list(Bool)])),
+            function(Int, vec![list(Value)])
+        );
+        assert_eq!(
+            function(Int, vec![map(Int, Str)]).lub(&function(Int, vec![map(Bool, Str)])),
+            function(Int, vec![map(Value, Str)])
+        );
+        assert_eq!(
+            function(Int, vec![Tuple(vec![Int, Str])])
+                .lub(&function(Int, vec![Tuple(vec![Bool, Str])])),
+            function(Int, vec![Tuple(vec![Value, Str])])
+        );
+        assert_eq!(function(Int, vec![]).lub(&function(Int, vec![Int])), Value);
+        let a = function(Int, vec![function(Int, vec![Int])]);
+        let b = function(Int, vec![function(Int, vec![Bool])]);
+        assert_eq!(a.lub(&b), function(Int, vec![function(Int, vec![Value])]));
+    }
+
+    #[test]
+    fn each_lub_is_an_upper_bound_and_is_semantically_commutative() {
+        let types = samples();
+        for a in &types {
+            for b in &types {
+                let ab = a.lub(b);
+                let ba = b.lub(a);
+                assert!(a.is_subtype_of(&ab), "{a:?} <: {ab:?}");
+                assert!(b.is_subtype_of(&ab), "{b:?} <: {ab:?}");
+                // Labels can differ by operand order. Subtyping ignores them.
+                assert!(
+                    ab.is_subtype_of(&ba) && ba.is_subtype_of(&ab),
+                    "{ab:?} vs {ba:?}"
+                );
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod signature_tests {
+    use super::*;
+
+    #[test]
+    fn intermediate_bottom_signature_keeps_exact_type_equality() {
+        let args = vec![Type::Tuple(vec![Type::Void])];
+        assert!(Type::function_is_subtype(
+            &Type::Void,
+            &args,
+            &Type::Void,
+            &args
+        ));
+        // A different tuple remains subject to the ordinary overlap check.
+        assert!(!Type::function_is_subtype(
+            &Type::Void,
+            &args,
+            &Type::Void,
+            &[Type::Tuple(vec![Type::Int])]
+        ));
+    }
+}

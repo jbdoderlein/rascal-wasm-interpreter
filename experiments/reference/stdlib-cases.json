@@ -1,0 +1,1186 @@
+[
+  {
+    "name": "stdlib-list-import",
+    "command": "import List;",
+    "freshSession": true,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:1891"
+    ],
+    "expected": "void",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "boundsEvidence": "take and drop check zero, positive, empty, and counts above list length. Negative counts and huge integers are excluded. Prelude.java:1891-1911 converts counts with intValue and calls sublist without a bounds exception handler."
+  },
+  {
+    "name": "stdlib-list-size",
+    "command": "size([1,2]) == 2 && size([]) == 0 && List::size([1]) == 1;",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-isEmpty",
+    "command": "isEmpty([]) && !isEmpty([\"a\"]);",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-reverse",
+    "command": "reverse([1,2,3]) == [3,2,1] && reverse([]) == [] && reverse([\"a\",\"b\"]) == [\"b\",\"a\"];",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-head",
+    "command": "head([1,2]) == 1 && head([\"a\"]) == \"a\" && getFirstFrom([1,2]) == 1 && getFirstFrom([\"a\"]) == \"a\" && last([1,2]) == 2 && last([\"a\"]) == \"a\";",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-head-n",
+    "command": "head([1,2,3],2) == [1,2] && head([],0) == [] && head([1],1) == [1];",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-tail",
+    "command": "tail([1,2,3]) == [2,3] && tail([\"a\"]) == [];",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-tail-n",
+    "command": "tail([1,2,3],2) == [2,3] && tail([],0) == [] && tail([1],1) == [1];",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-callFailed-fallback",
+    "command": "size(1) ? 7;",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc:546",
+      "rascal/src/org/rascalmpl/interpreter/result/OverloadedFunction.java:388"
+    ],
+    "expected": "7",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "observationNote": "CallFailed is undefined for the fallback and definedness operators. The fallback returns 7. The definedness check returns false."
+  },
+  {
+    "name": "stdlib-list-prefix",
+    "command": "prefix([1,2,3]) == [1,2] && prefix([]) == [] && prefix([1]) == [];",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-elementAt",
+    "command": "elementAt([1,2],0) == 1 && elementAt([\"a\",\"b\"],-1) == \"b\" && elementAt([1,2],-2) == 1;",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-delete",
+    "command": "delete([1,2,3],1) == [1,3] && delete([\"a\"],0) == [];",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-insertAt",
+    "command": "insertAt([1,2],1,3) == [1,3,2] && insertAt([1],1,2) == [1,2] && insertAt([],0,\"a\") == [\"a\"];",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-take",
+    "command": "take(2,[1,2,3]) == [1,2] && take(0,[1]) == [] && take(8,[1]) == [1] && take(2,[]) == [];",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-drop",
+    "command": "drop(2,[1,2,3]) == [3] && drop(0,[1]) == [1] && drop(8,[1]) == [] && drop(2,[]) == [];",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-slice",
+    "command": "slice([1,2,3],1,2) == [2,3] && slice([1],1,0) == [] && slice([],0,0) == [];",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-index",
+    "command": "index([\"a\",\"b\"]) == [0,1] && index([]) == [];",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-indexOf",
+    "command": "indexOf([1,2,1],1) == 0 && indexOf([],1) == -1 && indexOf([1],\"1\") == -1;",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-lastIndexOf",
+    "command": "lastIndexOf([1,2,1],1) == 2 && lastIndexOf([],1) == -1 && lastIndexOf([\"1\"],1) == -1;",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-concat",
+    "command": "concat([[1],[],[2,3]]) == [1,2,3] && concat([]) == [];",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-toSet",
+    "command": "toSet([1,2,1]) == {1,2} && toSet([]) == {} && toSet([1,\"1\"]) == {1,\"1\"};",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-headTail",
+    "command": "headTail([1,2,3]) == <1,[2,3]> && headTail([\"a\"]) == <\"a\",[]> && pop([1,2]) == <1,[2]>;",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-callFailed-definedness",
+    "command": "size(1)?;",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc:546",
+      "rascal/src/org/rascalmpl/interpreter/result/OverloadedFunction.java:388"
+    ],
+    "expected": "false",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "observationNote": "CallFailed is undefined for the fallback and definedness operators. The fallback returns 7. The definedness check returns false."
+  },
+  {
+    "name": "stdlib-list-push",
+    "command": "push(1,[2]) == [1,2] && push(\"a\",[]) == [\"a\"];",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-remove",
+    "command": "remove([1,2,3],1) == [1,3] && remove([1],4) == [1] && remove([1],-1) == [1] && remove([],0) == [];",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-intercalate",
+    "command": "intercalate(\"/\",[1,2]) == \"1/2\" && intercalate(\",\",[\"a\",\"b\"]) == \"a,b\" && intercalate(\",\",[]) == \"\";",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-intersperse",
+    "command": "intersperse(0,[1,2,3]) == [1,0,2,0,3] && intersperse(\",\",[\"a\"]) == [\"a\"] && intersperse(0,[]) == [];",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-distribution",
+    "command": "distribution([1,2,1]) == (1:2,2:1) && distribution([]) == () && distribution([1,\"1\"]) == (1:1,\"1\":1);",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-dup",
+    "command": "dup([2,1,2,3,1]) == [2,1,3] && dup([]) == [] && dup([1,\"1\",1]) == [1,\"1\"];",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-split",
+    "command": "split([1,2,3,4,5]) == <[1,2],[3,4,5]> && split([]) == <[],[]> && split([1]) == <[],[1]>;",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-mapper",
+    "command": "mapper([1,2],int(int x){return x+1;}) == [2,3] && mapper([],int(int x){return x+1;}) == [] && mapper([\"a\"],str(str x){return x+\"!\";}) == [\"a!\"];",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-reducer",
+    "command": "reducer([1,2,3],int(int a,int b){return a*10+b;},0) == 123 && reducer([],int(int a,int b){return a+b;},7) == 7;",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-min",
+    "command": "min([3,1,2]) == 1 && min([\"b\",\"a\"]) == \"a\";",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-max",
+    "command": "max([3,1,2]) == 3 && max([\"b\",\"a\"]) == \"b\";",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-sum",
+    "command": "sum([1,2,3]) == 6;",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-sort",
+    "command": "sort([3,1,2,1]) == [1,1,2,3] && sort([\"b\",\"a\"]) == [\"a\",\"b\"] && sort([]) == [];",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-head-empty",
+    "command": "head([]);",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expectedError": "Throw",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "EmptyList"
+  },
+  {
+    "name": "stdlib-list-tail-empty",
+    "command": "tail([]);",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expectedError": "Throw",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "EmptyList"
+  },
+  {
+    "name": "stdlib-list-last-empty",
+    "command": "last([]);",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expectedError": "Throw",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "EmptyList"
+  },
+  {
+    "name": "stdlib-list-head-n-large",
+    "command": "head([1],2);",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expectedError": "Throw",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "IndexOutOfBounds"
+  },
+  {
+    "name": "stdlib-list-tail-n-large",
+    "command": "tail([1],2);",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expectedError": "Throw",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "IndexOutOfBounds"
+  },
+  {
+    "name": "stdlib-list-elementAt-empty",
+    "command": "elementAt([],0);",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expectedError": "Throw",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "EmptyList"
+  },
+  {
+    "name": "stdlib-list-elementAt-bounds",
+    "command": "elementAt([1],-2);",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expectedError": "Throw",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "IndexOutOfBounds"
+  },
+  {
+    "name": "stdlib-list-delete-bounds",
+    "command": "delete([1],1);",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expectedError": "Throw",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "IndexOutOfBounds"
+  },
+  {
+    "name": "stdlib-list-insertAt-bounds",
+    "command": "insertAt([1],-1,2);",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expectedError": "Throw",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "IndexOutOfBounds"
+  },
+  {
+    "name": "stdlib-list-slice-bounds",
+    "command": "slice([1,2],1,2);",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expectedError": "Throw",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "IndexOutOfBounds"
+  },
+  {
+    "name": "stdlib-list-min-empty",
+    "command": "min([]);",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expectedError": "Throw",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "EmptyList"
+  },
+  {
+    "name": "stdlib-list-max-empty",
+    "command": "max([]);",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expectedError": "Throw",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "EmptyList"
+  },
+  {
+    "name": "stdlib-list-sum-empty",
+    "command": "sum([]);",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expectedError": "Throw",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "EmptyList"
+  },
+  {
+    "name": "stdlib-list-sum-string",
+    "command": "sum([\"a\",\"b\"]);",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expectedError": "Throw",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "CallFailed"
+  },
+  {
+    "name": "stdlib-list-static-value",
+    "command": "(int(){value xs=[1];return size(xs);})();",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expectedError": "Throw",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "CallFailed"
+  },
+  {
+    "name": "stdlib-list-static-index",
+    "command": "(list[int](){value n=1;return take(n,[1,2]);})();",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "expectedError": "Throw",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "CallFailed"
+  },
+  {
+    "name": "stdlib-list-map-transitive-unqualified",
+    "command": "size((1:2));",
+    "freshSession": false,
+    "category": "reference-observation",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "categoryNote": "The direct import does not expose dependency functions. The unqualified call is rejected.",
+    "expectedError": "Throw",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "CallFailed",
+    "coverage": "import-constraint"
+  },
+  {
+    "name": "stdlib-list-map-transitive-qualified",
+    "command": "Map::size((1:2)) == 1;",
+    "freshSession": false,
+    "category": "reference-observation",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "categoryNote": "The direct import does not expose dependency functions. The qualified call throws UndeclaredModule.",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "UndeclaredModule",
+    "coverage": "import-constraint"
+  },
+  {
+    "name": "stdlib-list-labels-native",
+    "command": "(bool(){list[tuple[int x]] xs=[<1>];return List::reverse(xs)[0].x == 1 && head(xs).x == 1 && elementAt(xs,0).x == 1 && tail(xs,1)[0].x == 1;})();",
+    "freshSession": false,
+    "category": "acceptance",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-labels-mapper",
+    "command": "(bool(){xs=mapper([1],tuple[int x](int n){return <n>;});return xs[0].x == 1;})();",
+    "freshSession": false,
+    "category": "acceptance",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-mapper-overlap-value-elements",
+    "command": "(list[int](){list[value] xs=[1];return mapper(xs,int(int n){return n+1;});})();",
+    "freshSession": false,
+    "category": "acceptance",
+    "expected": "[2]",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc",
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:356"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-mapper-overlap-wrong-element",
+    "command": "(list[int](){list[value] xs=[\"a\"];return mapper(xs,int(int n){return n+1;});})();",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc",
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:356"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "Throw",
+    "expectedKind": "CallFailed"
+  },
+  {
+    "name": "stdlib-list-mapper-disjoint-parameter",
+    "command": "mapper([1],str(str s){return s+\"!\";});",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc",
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:356"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "Throw",
+    "expectedKind": "CallFailed",
+    "observationNote": "The mapper call reaches its body. The callback invocation fails on the integer element. The reported location is List.rsc:338."
+  },
+  {
+    "name": "stdlib-list-mapper-wide-parameter-return",
+    "command": "(int(){xs=mapper([1],value(value v){return v;});return head(xs);})();",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc",
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:356",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:442"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "UnexpectedType",
+    "observationNote": "The mapper accepts the callback. Its declared value return type remains value. The enclosing int function rejects that return type."
+  },
+  {
+    "name": "stdlib-list-reducer-wide-unit",
+    "command": "(value(){value unit=0;return reducer([1,2],int(int a,int b){return a+b;},unit);})();",
+    "freshSession": false,
+    "category": "acceptance",
+    "expected": "3",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc",
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:356"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-reducer-narrow-unit",
+    "command": "(value(){list[value] xs=[1,2];return reducer(xs,int(int a,int b){return a+b;},0);})();",
+    "freshSession": false,
+    "category": "acceptance",
+    "expected": "3",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc",
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:356"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-reverse-empty-labelled-boundary",
+    "command": "(bool(){list[tuple[int x]] xs=[];return (bool(list[tuple[int x]] ys){return isEmpty(ys);})(reverse(xs));})();",
+    "freshSession": false,
+    "category": "acceptance",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc",
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:356"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-list-push-insertAt-labels",
+    "command": "(tuple[bool,bool,bool](){list[tuple[int x]] xs=[<1>];tuple[int x] v=<2>;return <push(v,xs)[0].x == 2,insertAt(xs,1,v)[1].x == 2,insertAt(xs,0,<2>)[0] has x>;})();",
+    "freshSession": false,
+    "category": "acceptance",
+    "expected": "<true,true,false>",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/List.rsc",
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:356"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "observationNote": "A labelled element retains tuple field x. An unlabelled inserted element removes field x from the result element type."
+  },
+  {
+    "name": "stdlib-list-direct-static-value-int",
+    "command": "(int(){value v=1;int f(int n)=n+1;return f(v);})();",
+    "freshSession": false,
+    "category": "acceptance",
+    "expected": "2",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:344",
+      "rascal/src/org/rascalmpl/interpreter/matching/TypedVariablePattern.java:98"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "observationNote": "Formal matching checks the actual value type. The static value declaration does not prevent an integer from matching int. A string does not match int."
+  },
+  {
+    "name": "stdlib-list-direct-static-value-string",
+    "command": "(int(){value v=\"a\";int f(int n)=n+1;return f(v);})();",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:344",
+      "rascal/src/org/rascalmpl/interpreter/matching/TypedVariablePattern.java:98"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "Throw",
+    "expectedKind": "CallFailed",
+    "observationNote": "Formal matching checks the actual value type. The static value declaration does not prevent an integer from matching int. A string does not match int."
+  },
+  {
+    "name": "stdlib-map-import",
+    "command": "import Map;",
+    "freshSession": true,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Map.rsc"
+    ],
+    "expected": "void",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-map-size",
+    "command": "size((1:\"a\",2:\"b\")) == 2 && size(()) == 0 && Map::size((1:2)) == 1;",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Map.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-map-isEmpty",
+    "command": "isEmpty(()) && !isEmpty((1:2));",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Map.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-map-delete",
+    "command": "delete((1:\"a\",2:\"b\"),1) == (2:\"b\") && delete((1:2),3) == (1:2) && delete((),1) == () && delete((1:2),\"1\") == (1:2);",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Map.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-map-domain",
+    "command": "domain((1:\"a\",\"1\":\"b\")) == {1,\"1\"} && domain(()) == {};",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Map.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-map-range",
+    "command": "range((1:\"a\",2:\"a\")) == {\"a\"} && range(()) == {};",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Map.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-map-domainR-domainX",
+    "command": "domainR((1:\"a\",2:\"b\"),{1}) == (1:\"a\") && domainX((1:\"a\",2:\"b\"),{1}) == (2:\"b\") && domainR((),{}) == () && domainX((1:2),{}) == (1:2);",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Map.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-map-rangeR-rangeX",
+    "command": "rangeR((1:\"a\",2:\"b\"),{\"a\"}) == (1:\"a\") && rangeX((1:\"a\",2:\"b\"),{\"a\"}) == (2:\"b\") && rangeR((),{}) == () && rangeX((1:2),{}) == (1:2);",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Map.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-map-invert",
+    "command": "invert((\"a\":1,\"b\":1)) == (1:{\"a\",\"b\"}) && invert(()) == ();",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Map.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-map-invertUnique",
+    "command": "invertUnique((\"a\":1,\"b\":2)) == (1:\"a\",2:\"b\") && invertUnique(()) == ();",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Map.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-map-toList",
+    "command": "(bool(){xs=toList((1:\"a\",2:\"b\"));return (0 | it+1 | t <- xs) == 2 && {t | t <- xs} == {<1,\"a\">,<2,\"b\">} && toList(()) == [];})();",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Map.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-map-mapper",
+    "command": "mapper((1:\"a\",2:\"b\"),int(int k){return k+1;},str(str v){return v+\"!\";}) == (2:\"a!\",3:\"b!\") && mapper((),int(int k){return k;},str(str v){return v;}) == ();",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Map.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-map-invertUnique-duplicate",
+    "command": "invertUnique((\"a\":1,\"b\":1));",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Map.rsc"
+    ],
+    "expectedError": "Throw",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "MultipleKey"
+  },
+  {
+    "name": "stdlib-map-static-value",
+    "command": "(int(){value m=(1:2);return size(m);})();",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Map.rsc"
+    ],
+    "expectedError": "Throw",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "CallFailed"
+  },
+  {
+    "name": "stdlib-map-mapper-signature",
+    "command": "mapper((1:2),int(int x){return x+1;});",
+    "freshSession": false,
+    "category": "reference-observation",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Map.rsc:160"
+    ],
+    "categoryNote": "Unsupported signature. Map mapper requires separate key and value functions.",
+    "expectedError": "Throw",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "CallFailed",
+    "coverage": "unsupported-signature"
+  },
+  {
+    "name": "stdlib-map-labels-mapper",
+    "command": "(bool(){m=mapper((1:2),int(int k){return k;},tuple[int x](int n){return <n>;});return m[1].x == 2;})();",
+    "freshSession": false,
+    "category": "acceptance",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Map.rsc"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-map-mapper-collisions",
+    "command": "(bool(){m=mapper((1:10,2:20),int(int k){return 0;},int(int v){return v;});return size(m) == 1 && (m == (0:10) || m == (0:20)) && mapper((1:10,2:20),int(int k){return 0;},int(int v){return 7;}) == (0:7);})();",
+    "freshSession": false,
+    "category": "acceptance",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Map.rsc"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "comparisonNote": "Map iteration is unordered. If key collisions overwrite values, either source value is permitted. The case does not select a map iteration order."
+  },
+  {
+    "name": "stdlib-map-delete-labels",
+    "command": "(tuple[bool,bool](){map[int,tuple[int x]] m=(1:<1>,2:<2>);return <delete(m,1)[2] has x,delete(m,\"1\")[1] has x>;})();",
+    "freshSession": false,
+    "category": "acceptance",
+    "expected": "<true,true>",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Map.rsc",
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:356"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-map-restrict-broad-key-type",
+    "command": "(map[int,str](){map[int,str] m=(1:\"a\",2:\"b\");set[value] keys={1};return domainR(m,keys);})() == (1:\"a\");",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Map.rsc:60",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:442"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "UnexpectedType",
+    "observationNote": "The set[value] restriction widens the result to map[value,str]. A function declared to return map[int,str] rejects that result."
+  },
+  {
+    "name": "stdlib-set-import",
+    "command": "import Set;",
+    "freshSession": true,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Set.rsc"
+    ],
+    "expected": "void",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-set-size",
+    "command": "size({1,1,2}) == 2 && size({}) == 0 && Set::size({1}) == 1;",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Set.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-set-isEmpty",
+    "command": "isEmpty({}) && !isEmpty({\"a\"});",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Set.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-set-toList",
+    "command": "(bool(){xs=toList({1,\"1\"});return (0 | it+1 | x <- xs) == 2 && {x | x <- xs} == {1,\"1\"} && toList({}) == [];})();",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Set.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-set-union",
+    "command": "union({{1,2},{2,3},{}}) == {1,2,3} && union({}) == {};",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Set.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-set-mapper",
+    "command": "mapper({1,2},int(int x){return 0;}) == {0} && mapper({},int(int x){return x;}) == {} && mapper({\"a\"},str(str x){return x+\"!\";}) == {\"a!\"};",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Set.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-set-reducer",
+    "command": "reducer({1,2,3},int(int a,int b){return a+b;},0) == 6 && reducer({},int(int a,int b){return a+b;},7) == 7;",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Set.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-set-min",
+    "command": "min({3,1,2}) == 1 && min({\"b\",\"a\"}) == \"a\";",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Set.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-set-max",
+    "command": "max({3,1,2}) == 3 && max({\"b\",\"a\"}) == \"b\";",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Set.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-set-sum",
+    "command": "sum({1,2,3}) == 6;",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Set.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-set-sort",
+    "command": "sort({3,1,2}) == [1,2,3] && sort({\"b\",\"a\"}) == [\"a\",\"b\"] && sort({}) == [];",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Set.rsc"
+    ],
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "stdlib-set-min-empty",
+    "command": "min({});",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Set.rsc"
+    ],
+    "expectedError": "Throw",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "EmptySet"
+  },
+  {
+    "name": "stdlib-set-sum-empty",
+    "command": "sum({});",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Set.rsc"
+    ],
+    "expectedError": "Throw",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "ArithmeticException"
+  },
+  {
+    "name": "stdlib-set-static-value",
+    "command": "(int(){value s={1};return size(s);})();",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Set.rsc"
+    ],
+    "expectedError": "Throw",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedKind": "CallFailed"
+  },
+  {
+    "name": "stdlib-set-list-transitive-unqualified",
+    "command": "reverse([1,2]);",
+    "freshSession": false,
+    "category": "reference-observation",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Set.rsc"
+    ],
+    "categoryNote": "The direct import does not expose dependency functions. The unqualified call is rejected.",
+    "expectedError": "UndeclaredVariable",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "coverage": "import-constraint"
+  },
+  {
+    "name": "stdlib-set-list-transitive-qualified",
+    "command": "List::reverse([1,2]) == [2,1];",
+    "freshSession": false,
+    "category": "reference-observation",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Set.rsc"
+    ],
+    "categoryNote": "The direct import does not expose dependency functions. The qualified call throws UndeclaredModule.",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "UndeclaredModule",
+    "coverage": "import-constraint"
+  },
+  {
+    "name": "stdlib-set-labels-mapper",
+    "command": "(bool(){xs=toList(mapper({1},tuple[int x](int n){return <n>;}));return xs[0].x == 1;})();",
+    "freshSession": false,
+    "category": "acceptance",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Set.rsc"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  }
+]

@@ -1,0 +1,200 @@
+[
+  {
+    "name": "import",
+    "command": "import Relation;",
+    "freshSession": true,
+    "expected": "void"
+  },
+  {
+    "name": "exceptions",
+    "command": "import Exception;",
+    "expected": "void",
+    "freshSession": false
+  },
+  {
+    "name": "index",
+    "command": "index({<1,2>,<1,3>,<4,3>}) == (1:{2,3},4:{3});",
+    "freshSession": false,
+    "expected": "true"
+  },
+  {
+    "name": "empty-index",
+    "command": "index({}) == ();",
+    "freshSession": false,
+    "expected": "true"
+  },
+  {
+    "name": "numeric-keys",
+    "command": "index({<1,2>,<1.0,3>}) == (1:{2},1.0:{3});",
+    "freshSession": false,
+    "expected": "true"
+  },
+  {
+    "name": "carrier",
+    "command": "carrier({<1,2>,<2,3>}) == {1,2,3};",
+    "freshSession": false,
+    "expected": "true"
+  },
+  {
+    "name": "carrier-three",
+    "command": "carrier({<1,\"x\",true>}) == {1,\"x\",true};",
+    "freshSession": false,
+    "expected": "true"
+  },
+  {
+    "name": "domain",
+    "command": "domain({<1,2>,<1,3>,<4,2>}) == {1,4};",
+    "freshSession": false,
+    "expected": "true"
+  },
+  {
+    "name": "domain-three",
+    "command": "domain({<1,2,3>,<4,5,6>}) == {1,4};",
+    "freshSession": false,
+    "expected": "true"
+  },
+  {
+    "name": "range",
+    "command": "range({<1,2>,<3,2>}) == {2};",
+    "freshSession": false,
+    "expected": "true"
+  },
+  {
+    "name": "range-three",
+    "command": "range({<1,2,3>,<4,5,6>}) == {<2,3>,<5,6>};",
+    "freshSession": false,
+    "expected": "true"
+  },
+  {
+    "name": "invert",
+    "command": "invert({<1,2>,<3,4>}) == {<2,1>,<4,3>};",
+    "freshSession": false,
+    "expected": "true"
+  },
+  {
+    "name": "invert-five",
+    "command": "invert({<1,2,3,4,5>}) == {<5,4,3,2,1>};",
+    "freshSession": false,
+    "expected": "true"
+  },
+  {
+    "name": "empty",
+    "command": "carrier({})=={} && domain({})=={} && range({})=={} && invert({})=={};",
+    "freshSession": false,
+    "expected": "true"
+  },
+  {
+    "name": "ident",
+    "command": "ident({1,2})=={<1,1>,<2,2>} && ident({})=={};",
+    "freshSession": false,
+    "expected": "true"
+  },
+  {
+    "name": "labels",
+    "command": "(bool(){rel[int source,int target] r={<1,2>}; return domain(r)=={1} && index(r)==(1:{2});})();",
+    "freshSession": false,
+    "expected": "true"
+  },
+  {
+    "name": "qualified",
+    "command": "Relation::index({<1,2>})==(1:{2}) && Relation::range({<1,2>})=={2};",
+    "freshSession": false,
+    "expected": "true"
+  },
+  {
+    "name": "declared-value",
+    "command": "(bool(){value r={<1,2>};try{index(r);}catch CallFailed(_):return true;return false;})();",
+    "freshSession": false,
+    "expected": "true"
+  },
+  {
+    "name": "bad-arity",
+    "command": "(bool(){try{index({<1,2,3>});}catch CallFailed(_):return true;return false;})();",
+    "freshSession": false,
+    "expected": "true"
+  },
+  {
+    "name": "bad-kind",
+    "command": "(bool(){try{index([<1,2>]);}catch CallFailed(_):return true;return false;})();",
+    "freshSession": false,
+    "expected": "true"
+  },
+  {
+    "name": "bad-rows",
+    "command": "(bool(){try{carrier({1,2});}catch CallFailed(_):return true;return false;})();",
+    "freshSession": false,
+    "expected": "true"
+  },
+  {
+    "name": "map-import",
+    "command": "import Map;",
+    "freshSession": false,
+    "expected": "void"
+  },
+  {
+    "name": "list-import",
+    "command": "import List;",
+    "freshSession": false,
+    "expected": "void"
+  },
+  {
+    "name": "lrel-import",
+    "command": "import ListRelation;",
+    "freshSession": false,
+    "expected": "void"
+  },
+  {
+    "name": "shared-names",
+    "command": "domain((1:2))=={1} && range((1:2))=={2} && invert((1:2))==(2:{1}) && carrier([<1,2>,<3,4>])==[1,2,3,4] && carrier({<1,2>})=={1,2} && index([7,8])==[0,1] && Relation::index({<1,2>})==(1:{2});",
+    "freshSession": false,
+    "expected": "true"
+  },
+  {
+    "name": "qualified-kind",
+    "command": "(bool(){try{Relation::domain((1:2));}catch CallFailed(_):return true;return false;})();",
+    "freshSession": false,
+    "expected": "true"
+  },
+  {
+    "name": "carrier-restrict",
+    "command": "carrierR({<1,2>,<2,3>,<4,5>},{1,2,3})=={<1,2>,<2,3>};",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "carrier-exclude",
+    "command": "carrierX({<1,2>,<2,3>,<4,5>},{2})=={<4,5>};",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "carrier-restrict-three",
+    "command": "carrierR({<1,2,3>,<1,2,4>},{1,2,3})=={<1,2,3>};",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "carrier-exclude-five",
+    "command": "carrierX({<1,2,3,4,5>,<6,7,8,9,10>},{1,10})=={};",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "carrier-empty",
+    "command": "carrierR({},{1})=={} && carrierX({<1,2>},{})=={<1,2>};",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "carrier-numeric",
+    "command": "carrierR({<1,2>},{1.0,2.0})=={};",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "carrier-types",
+    "command": "(bool(){try{carrierR({<1,2>},[1,2]);}catch CallFailed(_):return true;return false;})();",
+    "expected": "true",
+    "freshSession": false
+  }
+]

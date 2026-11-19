@@ -1,0 +1,56 @@
+# Local experiment output.
+/experiments/**/target/
+/experiments/**/build/
+/experiments/reference/results.json
+/experiments/reference/environment.json
+
+# Python experiment caches.
+__pycache__/
+
+# Rust build output.
+/target/
+
+# Generated browser runtime and test dependencies.
+/web/rascal_wasm_interpreter.wasm
+/experiments/browser-checks/node_modules/
+/experiments/browser-checks/artifacts/
+
+# BetterRascal development output.
+
+# Packaged browser adapter and standalone output.
+/examples/standalone/dist/
+/examples/spacetime-ql/generated/
+/examples/plain-ql/generated/
+/examples/plain-ql/dist/
+
+# Packaged original browser client.
+/examples/spacetime-ql/dist/
+
+# Generated CPU profiles. Compact summaries remain available.
+/experiments/runtime-performance/**/profiles*.json
+
+# Local profiling executables, downloaded manuals, and raw profiler output.
+/experiments/runtime-performance/tools/bin/
+/experiments/runtime-performance/tools/docs/
+/experiments/runtime-performance/tools/*.out*
+/experiments/runtime-performance/tools/*.json.gz
+/experiments/runtime-performance/tools/*.syms.json
+
+# Generated benchmark executables and assembled source bundles.
+/experiments/upstream-benchmarks/build/
+
+# D24 raw profiles. Keep compact results and summaries.
+/experiments/runtime-performance/d24/profiling/*.out*
+/experiments/runtime-performance/d24/profiling/*.json.gz
+/experiments/runtime-performance/d24/profiling/*.syms.json
+
+# Experimental Salix phase build. Production artifacts remain separate.
+/experiments/salix-phases/build/
+
+# Raw interpreter CPU profiles. Keep compact summaries and timing records.
+/experiments/interpreter-costs/run-*/profiles*.json
+
+/dist/
+/node_modules/
+/tests/artifacts/
+/references/

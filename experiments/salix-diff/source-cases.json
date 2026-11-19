@@ -1,0 +1,127 @@
+[
+  {
+    "name": "import-source",
+    "command": "import DiffChecks;",
+    "expected": "void"
+  },
+  {
+    "name": "unchangedText",
+    "command": "unchangedText();",
+    "expected": "true"
+  },
+  {
+    "name": "changedText",
+    "command": "changedText();",
+    "expected": "true"
+  },
+  {
+    "name": "emptyReplacement",
+    "command": "emptyReplacement();",
+    "expected": "true"
+  },
+  {
+    "name": "changedKind",
+    "command": "changedKind();",
+    "expected": "true"
+  },
+  {
+    "name": "changedTag",
+    "command": "changedTag();",
+    "expected": "true"
+  },
+  {
+    "name": "changedAttributes",
+    "command": "changedAttributes();",
+    "expected": "true"
+  },
+  {
+    "name": "changedProperties",
+    "command": "changedProperties();",
+    "expected": "true"
+  },
+  {
+    "name": "removedProperty",
+    "command": "removedProperty();",
+    "expected": "true"
+  },
+  {
+    "name": "addedEvent",
+    "command": "addedEvent();",
+    "expected": "true"
+  },
+  {
+    "name": "changedEvent",
+    "command": "changedEvent();",
+    "expected": "true"
+  },
+  {
+    "name": "unchangedEvent",
+    "command": "unchangedEvent();",
+    "expected": "true"
+  },
+  {
+    "name": "removedEvent",
+    "command": "removedEvent();",
+    "expected": "true"
+  },
+  {
+    "name": "changedExtra",
+    "command": "changedExtra();",
+    "expected": "true"
+  },
+  {
+    "name": "extraEntries",
+    "command": "extraEntries();",
+    "expected": "true"
+  },
+  {
+    "name": "appendedChildren",
+    "command": "appendedChildren();",
+    "expected": "true"
+  },
+  {
+    "name": "removedChildren",
+    "command": "removedChildren();",
+    "expected": "true"
+  },
+  {
+    "name": "nestedText",
+    "command": "nestedText();",
+    "expected": "true"
+  },
+  {
+    "name": "newAlien",
+    "command": "newAlien();",
+    "expected": "true"
+  },
+  {
+    "name": "replacedAlien",
+    "command": "replacedAlien();",
+    "expected": "true"
+  },
+  {
+    "name": "documentBodyOnly",
+    "command": "documentBodyOnly();",
+    "expected": "true"
+  },
+  {
+    "name": "counterPatch",
+    "command": "counterPatch();",
+    "expected": "true"
+  },
+  {
+    "name": "counterPatch-repeat",
+    "command": "counterPatch();",
+    "expected": "true"
+  },
+  {
+    "name": "prettySimple",
+    "command": "prettySimple();",
+    "expected": "true"
+  },
+  {
+    "name": "prettyTuple",
+    "command": "prettyTuple();",
+    "expected": "true"
+  }
+]

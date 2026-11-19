@@ -1,0 +1,430 @@
+[
+  {
+    "name": "empty-options",
+    "status": "matched",
+    "result": {
+      "value": "true",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "ResourceGrammar",
+        "reloaded": false
+      }
+    }
+  },
+  {
+    "name": "unicode-options",
+    "status": "matched",
+    "result": {
+      "value": "true",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "ResourceGrammar",
+        "reloaded": false
+      }
+    }
+  },
+  {
+    "name": "bom-options",
+    "status": "matched",
+    "result": {
+      "value": "true",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "ResourceGrammar",
+        "reloaded": false
+      }
+    }
+  },
+  {
+    "name": "invalid-explicit",
+    "status": "matched",
+    "result": {
+      "value": "true",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "ResourceGrammar",
+        "reloaded": false
+      }
+    }
+  },
+  {
+    "name": "invalid-default",
+    "status": "matched",
+    "result": {
+      "value": "true",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "ResourceGrammar",
+        "reloaded": false
+      }
+    }
+  },
+  {
+    "name": "invalid-after-sample",
+    "status": "matched",
+    "result": {
+      "value": "true",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "ResourceGrammar",
+        "reloaded": false
+      }
+    }
+  },
+  {
+    "name": "utf16-default",
+    "status": "unsupported",
+    "result": {
+      "value": null,
+      "output": "",
+      "diagnostic": {
+        "kind": "UnsupportedOperation",
+        "message": "Resource encoding inference supports UTF-8 only.",
+        "location": {
+          "source": "test:///resource-reference",
+          "offset": 0,
+          "length": 50,
+          "begin": {
+            "line": 1,
+            "column": 0
+          },
+          "end": {
+            "line": 1,
+            "column": 50
+          }
+        }
+      },
+      "module": {
+        "name": "ResourceGrammar",
+        "reloaded": false
+      }
+    }
+  },
+  {
+    "name": "utf16-forced-utf8",
+    "status": "matched",
+    "result": {
+      "value": "true",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "ResourceGrammar",
+        "reloaded": false
+      }
+    }
+  },
+  {
+    "name": "inference-overrides-charset",
+    "status": "matched",
+    "result": {
+      "value": "true",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "ResourceGrammar",
+        "reloaded": false
+      }
+    }
+  },
+  {
+    "name": "region-astral",
+    "status": "matched",
+    "result": {
+      "value": "true",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "ResourceGrammar",
+        "reloaded": false
+      }
+    }
+  },
+  {
+    "name": "region-after-astral",
+    "status": "matched",
+    "result": {
+      "value": "true",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "ResourceGrammar",
+        "reloaded": false
+      }
+    }
+  },
+  {
+    "name": "region-zero",
+    "status": "matched",
+    "result": {
+      "value": "true",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "ResourceGrammar",
+        "reloaded": false
+      }
+    }
+  },
+  {
+    "name": "region-end",
+    "status": "matched",
+    "result": {
+      "value": "true",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "ResourceGrammar",
+        "reloaded": false
+      }
+    }
+  },
+  {
+    "name": "read-missing",
+    "status": "matched",
+    "result": {
+      "value": "true",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "ResourceGrammar",
+        "reloaded": false
+      }
+    }
+  },
+  {
+    "name": "read-unsupported",
+    "status": "unsupported",
+    "result": {
+      "value": null,
+      "output": "",
+      "diagnostic": {
+        "kind": "UnsupportedOperation",
+        "message": "Only configured project resources can be read.",
+        "location": {
+          "source": "test:///resource-reference",
+          "offset": 0,
+          "length": 47,
+          "begin": {
+            "line": 1,
+            "column": 0
+          },
+          "end": {
+            "line": 1,
+            "column": 47
+          }
+        }
+      },
+      "module": {
+        "name": "ResourceGrammar",
+        "reloaded": false
+      }
+    }
+  },
+  {
+    "name": "parse-ascii",
+    "status": "matched",
+    "result": {
+      "value": "true",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "ResourceGrammar",
+        "reloaded": false
+      }
+    }
+  },
+  {
+    "name": "parse-unicode-newlines",
+    "status": "matched",
+    "result": {
+      "value": "true",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "ResourceGrammar",
+        "reloaded": false
+      }
+    }
+  },
+  {
+    "name": "parse-bom",
+    "status": "matched",
+    "result": {
+      "value": "true",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "ResourceGrammar",
+        "reloaded": false
+      }
+    }
+  },
+  {
+    "name": "parse-empty",
+    "status": "matched",
+    "result": {
+      "value": "true",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "ResourceGrammar",
+        "reloaded": false
+      }
+    }
+  },
+  {
+    "name": "parse-region",
+    "status": "matched",
+    "result": {
+      "value": "true",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "ResourceGrammar",
+        "reloaded": false
+      }
+    }
+  },
+  {
+    "name": "parse-region-error",
+    "status": "matched",
+    "result": {
+      "value": "true",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "ResourceGrammar",
+        "reloaded": false
+      }
+    }
+  },
+  {
+    "name": "parse-missing",
+    "status": "matched",
+    "result": {
+      "value": "true",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "ResourceGrammar",
+        "reloaded": false
+      }
+    }
+  },
+  {
+    "name": "parse-unsupported",
+    "status": "unsupported",
+    "result": {
+      "value": null,
+      "output": "",
+      "diagnostic": {
+        "kind": "UnsupportedOperation",
+        "message": "Only configured project resources can be read.",
+        "location": {
+          "source": "test:///resource-reference",
+          "offset": 0,
+          "length": 47,
+          "begin": {
+            "line": 1,
+            "column": 0
+          },
+          "end": {
+            "line": 1,
+            "column": 47
+          }
+        }
+      },
+      "module": {
+        "name": "ResourceGrammar",
+        "reloaded": false
+      }
+    }
+  },
+  {
+    "name": "parser-equal-origin",
+    "status": "matched",
+    "result": {
+      "value": "true",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "ResourceGrammar",
+        "reloaded": false
+      }
+    }
+  },
+  {
+    "name": "parser-different-origin",
+    "status": "matched",
+    "result": {
+      "value": null,
+      "output": "",
+      "diagnostic": {
+        "kind": "IllegalArgumentException",
+        "message": "input and origin should be equal: <input> != <origin>",
+        "location": {
+          "source": "test:///resource-reference",
+          "offset": 0,
+          "length": 72,
+          "begin": {
+            "line": 1,
+            "column": 0
+          },
+          "end": {
+            "line": 1,
+            "column": 72
+          }
+        }
+      },
+      "module": {
+        "name": "ResourceGrammar",
+        "reloaded": false
+      }
+    }
+  },
+  {
+    "name": "surrogate-explicit",
+    "status": "matched",
+    "result": {
+      "value": "true",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "ResourceGrammar",
+        "reloaded": false
+      }
+    }
+  },
+  {
+    "name": "surrogate-truncated-explicit",
+    "status": "matched",
+    "result": {
+      "value": "true",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "ResourceGrammar",
+        "reloaded": false
+      }
+    }
+  },
+  {
+    "name": "surrogate-ascii-explicit",
+    "status": "matched",
+    "result": {
+      "value": "true",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "ResourceGrammar",
+        "reloaded": false
+      }
+    }
+  }
+]

@@ -1,0 +1,183 @@
+{
+  "native": {
+    "tests": 532,
+    "features": "all",
+    "profile": "release",
+    "passed": true
+  },
+  "terminalWasm": {
+    "checks": 2345,
+    "passed": true
+  },
+  "betterRascalWasm": {
+    "checks": 1625,
+    "passed": true
+  },
+  "stack": {
+    "d22-debug": {
+      "checks": 250,
+      "passed": true
+    },
+    "d22-release": {
+      "checks": 250,
+      "passed": true
+    },
+    "d22-wasm": {
+      "checks": 250,
+      "passed": true
+    }
+  },
+  "document": {
+    "checks": [
+      {
+        "name": "inline-classic-module-and-relative-import-order",
+        "passed": true
+      },
+      {
+        "name": "css-and-inline-style",
+        "passed": true
+      },
+      {
+        "name": "inline-event-handler",
+        "passed": true
+      },
+      {
+        "name": "fetch-query-response-and-no-http-callback",
+        "passed": true
+      },
+      {
+        "name": "callback-http-status-and-headers",
+        "passed": true
+      },
+      {
+        "name": "serial-concurrent-callbacks",
+        "passed": true
+      },
+      {
+        "name": "duplicate-parameters-and-method-errors",
+        "passed": true
+      },
+      {
+        "name": "freeze-and-resume",
+        "passed": true
+      },
+      {
+        "name": "paused-callback-resumes-without-a-synthetic-response",
+        "passed": true
+      },
+      {
+        "name": "close-revokes-attachment",
+        "passed": true
+      },
+      {
+        "name": "native-diagnostic-freezes-and-revokes-without-http-reply",
+        "passed": true
+      },
+      {
+        "name": "missing-script-rejects-mount-and-disposes",
+        "passed": true
+      }
+    ],
+    "requests": [
+      "/",
+      "/favicon.ico",
+      "/browser/content-host.js",
+      "/browser/document-source.js",
+      "/browser/runtime-client.js",
+      "/browser/frame-bootstrap.js",
+      "/browser/resource-host.js",
+      "/browser/resource-protocol.js",
+      "/assets/style.css",
+      "/assets/order.js",
+      "/assets/module.js",
+      "/assets/dep.js",
+      "/assets/style.css",
+      "/assets/order.js",
+      "/assets/module.js",
+      "/assets/dep.js",
+      "/missing.js"
+    ],
+    "errors": [],
+    "browser": "157.0.8103.78",
+    "scope": "Real document loader and fetch bridge with an explicit test backend. No Wasm application.",
+    "passed": true
+  },
+  "spaceTimeBrowser": [
+    "initial original Salix client and Cytoscape",
+    "local panel toggle",
+    "QL answer creates a trace transition",
+    "graph selection displays the earlier QL state",
+    "go live restores the current QL state",
+    "pause and run",
+    "close disposes the frame"
+  ],
+  "spaceTimeReplies": {
+    "rascalRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "salixRevision": "3a803dfd11ede584201f43a741a9ef56b62da5c2",
+    "runtimeSources": {
+      "src/session/functions.rs": "41142a204445a04283b5d642f1144c4435072ee4617b1d1b7240a4bb092eb9bf",
+      "src/session/declarations.rs": "1dd656b437f16b09faa1a8333dff6dde441549d25279f01dcab9547f73ea2fb0",
+      "src/collections.rs": "7f926f10efeef9aa912e5a473711d790d1668f419a4bbe279ecddda7f5147dbf",
+      "browser/content-host.js": "4f55f9e97cd185ed93be283e986ecbaeb3aa401641b9ffa5e69ef2dc82dd9bbf",
+      "browser/frame-bootstrap.js": "3c841e55ad02f1058d384f9560ed06f21bc6ba3a420483e76f42f0905b3d93c9",
+      "browser/document-source.js": "e17c312058c7882e3a5734a1153b5ae1bf3b6a1e84897be552bdc037ac4f084b"
+    },
+    "scope": "Boot, initialization, answer, trace selection, go live, pause, and run. Browser rows cover events after initialization.",
+    "observations": [
+      {
+        "index": 0,
+        "path": "/",
+        "nativeMatches": true,
+        "browserMatches": null
+      },
+      {
+        "index": 1,
+        "path": "/QL/init",
+        "nativeMatches": true,
+        "browserMatches": null
+      },
+      {
+        "index": 2,
+        "path": "/QL/msg",
+        "nativeMatches": true,
+        "browserMatches": true
+      },
+      {
+        "index": 3,
+        "path": "/QL/msg",
+        "nativeMatches": true,
+        "browserMatches": true
+      },
+      {
+        "index": 4,
+        "path": "/QL/msg",
+        "nativeMatches": true,
+        "browserMatches": true
+      },
+      {
+        "index": 5,
+        "path": "/QL/msg",
+        "nativeMatches": true,
+        "browserMatches": true
+      },
+      {
+        "index": 6,
+        "path": "/QL/msg",
+        "nativeMatches": true,
+        "browserMatches": true
+      }
+    ],
+    "requestsSha256": "49d7fabc7c06e9c68b8f8cb7c9abf1ed404d1a41ce8e5d20cc0511610221729b",
+    "wasmSha256": "165a1234395f610e88dc26e839bf5b7788127d09dafcf74c6b15b49ceb20f194",
+    "passed": true
+  },
+  "wasm": {
+    "bytes": 6315622,
+    "sha256": "165a1234395f610e88dc26e839bf5b7788127d09dafcf74c6b15b49ceb20f194"
+  },
+  "limitations": [
+    "Draft commit/discard, source edits, and state edits remain unverified.",
+    "Saved-image persistence is deferred.",
+    "Browser origin, CORS, and permission rules still apply."
+  ]
+}

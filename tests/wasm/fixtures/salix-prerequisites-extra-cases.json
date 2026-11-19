@@ -1,0 +1,101 @@
+[
+  {
+    "name": "sp-extra-fail-alone",
+    "command": "(int(){int f(int n){fail f;}return f(1);})();",
+    "freshSession": true,
+    "expectedError": "Throw",
+    "expectedLanguageError": "CallFailed([1])"
+  },
+  {
+    "name": "sp-extra-ctor-position-declare",
+    "command": "data Position = d(int n);",
+    "freshSession": true,
+    "expected": "void"
+  },
+  {
+    "name": "sp-extra-ctor-position",
+    "command": "(int(){int f(value x,d(int n))=1;int f(d(int n),value x)=2;return f(d(1),d(2));})();",
+    "freshSession": false,
+    "expected": "2"
+  },
+  {
+    "name": "sp-extra-same-signature",
+    "command": "(int(){int f(int x)=1;int f(int x)=2;return f(3);})();",
+    "freshSession": true,
+    "expected": "1"
+  },
+  {
+    "name": "sp-extra-keyword-pattern-retry",
+    "command": "(tuple[int,int](){int n=0;int bump(){n+=1;return n;}int f([*int a,int b,*int c],int x=bump())=b when b>=2;return <f([1,2,3]),n>;})();",
+    "freshSession": true,
+    "expected": "<2,2>"
+  },
+  {
+    "name": "sp-extra-bound-alias-declare",
+    "command": "alias Integer=int;",
+    "freshSession": true,
+    "expected": "void"
+  },
+  {
+    "name": "sp-extra-bound-alias-function",
+    "command": "(int(){&T<:Integer f(&T<:Integer x)=x;return f(3);})();",
+    "freshSession": false,
+    "expected": "3"
+  },
+  {
+    "name": "sp-extra-switch-fail-target",
+    "command": "(int(){int f(int x){switch(x){case int n:fail f;}return 9;}default int f(value x)=7;return f(1);})();",
+    "freshSession": true,
+    "expected": "9"
+  },
+  {
+    "name": "sp-extra-default-recursive",
+    "command": "(int(){int fact(0)=1;default int fact(int n)=n*fact(n-1);return fact(6);})();",
+    "freshSession": true,
+    "expected": "720"
+  },
+  {
+    "name": "sp-extra-generic-partial",
+    "command": "(int(){&U(&V) partial(&U(&T,&V) f,&T first)=&U(&V v){return f(first,v);};int add(int a,int b)=a+b;return partial(add,3)(4);})();",
+    "freshSession": true,
+    "expected": "7"
+  },
+  {
+    "name": "sp-extra-generic-keyword-callback",
+    "command": "(int(){&T f(&T x,&T(&T) cb=&T(&T v){return v;})=cb(x);return f(3);})();",
+    "freshSession": true,
+    "expected": "3"
+  },
+  {
+    "name": "sp-extra-generic-keyword-data",
+    "command": "data G[&T]=g(&T x=0);",
+    "freshSession": true,
+    "expected": "void"
+  },
+  {
+    "name": "sp-extra-generic-keyword-value",
+    "command": "g(x=\"s\").x;",
+    "freshSession": false,
+    "expected": "\"s\""
+  },
+  {
+    "name": "sp-extra-num-bound",
+    "command": "(int(){&T<:num id(&T<:num x)=x;return id(3);})();",
+    "freshSession": true,
+    "expected": "3"
+  },
+  {
+    "name": "sp-extra-num-static-plus",
+    "command": "(value(){num n=3;&T<:int id(&T<:int x)=x;return id(n+1);})();",
+    "freshSession": true,
+    "expected": "4",
+    "semanticNote": "A failed static type match does not prevent formal patterns from matching the runtime value."
+  },
+  {
+    "name": "sp-extra-num-static-negative",
+    "command": "(int(){num n=3;&T id(&T x)=x;return id(-n);})();",
+    "freshSession": true,
+    "semanticNote": "Negation retains declared num through generic identity. Returning this static type from an int function is rejected.",
+    "expectedError": "UnexpectedType"
+  }
+]

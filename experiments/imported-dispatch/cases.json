@@ -1,0 +1,218 @@
+[
+  {
+    "name": "load-suite",
+    "command": "import IDSuite;",
+    "freshSession": true,
+    "category": "reference-observation",
+    "expected": "void"
+  },
+  {
+    "name": "shape-initial",
+    "command": "shapeInitial();",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expected": "<103,103,13>"
+  },
+  {
+    "name": "shape-mutation",
+    "command": "shapeMutation();",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expected": "<20,122,122>"
+  },
+  {
+    "name": "shape-qualified",
+    "command": "shapeQualified();",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expected": "<13,13,13>"
+  },
+  {
+    "name": "shape-retained",
+    "command": "shapeRetained();",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expected": "<122,122,13>"
+  },
+  {
+    "name": "retained-after-mutation",
+    "command": "retainedMutation();",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expected": "<142,14,142,14>"
+  },
+  {
+    "name": "reverse-extension-order",
+    "command": "reverseShape();",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expected": "<1003,1003,14>"
+  },
+  {
+    "name": "pure-extension-control",
+    "command": "pureExtend();",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expected": "<103,30,132>"
+  },
+  {
+    "name": "import-defining-environment",
+    "command": "importEnvironment();",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expected": "<14,502>"
+  },
+  {
+    "name": "imports-xy-same-formals",
+    "command": "xy();",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expected": "102"
+  },
+  {
+    "name": "imports-yx-same-formals",
+    "command": "yx();",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expected": "102"
+  },
+  {
+    "name": "imports-distinct-formals",
+    "command": "distinct();",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expected": "<\"X:a\",\"Y:bool\">"
+  },
+  {
+    "name": "imports-qualified",
+    "command": "qualified();",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expected": "<102,202>"
+  },
+  {
+    "name": "imports-retained",
+    "command": "retainedImports();",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expected": "<102,102>"
+  },
+  {
+    "name": "imports-local-shadow",
+    "command": "importShadow();",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expected": "<102,902>"
+  },
+  {
+    "name": "local-versus-import",
+    "command": "localCollision();",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expected": "<302,\"X:a\">"
+  },
+  {
+    "name": "local-retained",
+    "command": "retainedLocal();",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expected": "302"
+  },
+  {
+    "name": "local-shadow",
+    "command": "localShadow();",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expected": "<302,902>"
+  },
+  {
+    "name": "extend-import-overloaded-values",
+    "command": "extendedOverload();",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expected": "<102,102,<102,902>>"
+  },
+  {
+    "name": "patterns-xy",
+    "command": "xyPatterns();",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expected": "<\"X:zero\",\"Y:one\",\"Y:default\">"
+  },
+  {
+    "name": "patterns-yx",
+    "command": "yxPatterns();",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expected": "<\"X:zero\",\"Y:one\",\"Y:default\">"
+  },
+  {
+    "name": "patterns-extend-import",
+    "command": "extendPatterns();",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expected": "<\"X:zero\",\"Y:one\",\"Y:default\">"
+  },
+  {
+    "name": "fail-across-modules",
+    "command": "failFallback();",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expected": "<\"Y:fallback\",\"Y:fallback\">"
+  },
+  {
+    "name": "overload-wrong-type",
+    "command": "badOverload();",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expectedError": "Throw",
+    "expectedErrorMessage": "${ROOT}/experiments/imported-dispatch/fixtures/IDXY.rsc:11,14: CallFailed([[1]])"
+  },
+  {
+    "name": "constructor-symbol-overloads",
+    "command": "ctorValues();",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expected": "<token(2),token(\"a\")>"
+  },
+  {
+    "name": "constructor-retained",
+    "command": "ctorRetained();",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expected": "token(7)"
+  },
+  {
+    "name": "constructor-wrong-type",
+    "command": "badCtor();",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expectedError": "Throw",
+    "expectedErrorMessage": "${ROOT}/experiments/imported-dispatch/fixtures/IDCtor.rsc:6,20: CallFailed([true])"
+  },
+  {
+    "name": "qualified-unavailable-module",
+    "command": "IDX::f(2);",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expectedError": "UndeclaredModule",
+    "expectedErrorMessage": "Undeclared module: IDX\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredModule|",
+    "expectedErrorLocation": "|test:///repl/qualified-unavailable-module|(0,6,<1,0>,<1,6>)"
+  },
+  {
+    "name": "narrow-overloaded-value",
+    "command": "narrowOverload();",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expectedError": "UnexpectedType",
+    "expectedErrorMessage": "Expected int (int), but got value (value)\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "expectedErrorLocation": "|file://${ROOT}/experiments/imported-dispatch/fixtures/IDXY.rsc|(393,22,<12,0>,<12,22>)"
+  },
+  {
+    "name": "shape-after-errors",
+    "command": "shapeInitial();",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expected": "<142,142,14>"
+  }
+]

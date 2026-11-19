@@ -1,0 +1,484 @@
+//! The first data-driven increment of the shared generalized top-down parser.
+//!
+//! Reference: rascal/src/org/rascalmpl/parser/gtd/SGTDBF.java at revision
+//! 92135ec11c531a9d92697ba4ea158f16a496d119.
+//! Expansion, continuation edges, result sharing, and late edge propagation follow
+//! the reference's handleExpects, moveToNext, handleEdgeList, and nullable propagation roles.
+//! This increment uses an explicit agenda instead of generated methods and Java stack objects.
+//! Result groups separate forbidden child productions. Continuations share interned child prefixes.
+
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
+use std::fmt;
+use std::hash::{BuildHasherDefault, Hasher};
+
+// Parser states use internal integer IDs. Their hash needs no byte-string encoding.
+#[derive(Default)]
+struct StateHasher(usize);
+impl Hasher for StateHasher {
+    fn finish(&self) -> u64 {
+        self.0 as u64
+    }
+    fn write(&mut self, bytes: &[u8]) {
+        for byte in bytes {
+            self.write_usize(*byte as usize);
+        }
+    }
+    fn write_usize(&mut self, value: usize) {
+        #[cfg(target_pointer_width = "64")]
+        const FACTOR: usize = 0x517cc1b727220a95;
+        #[cfg(target_pointer_width = "32")]
+        const FACTOR: usize = 0x9e3779b9;
+        self.0 = (self.0.rotate_left(5) ^ value).wrapping_mul(FACTOR);
+    }
+}
+type StateMap<K, V> = HashMap<K, V, BuildHasherDefault<StateHasher>>;
+type StateSet<T> = HashSet<T, BuildHasherDefault<StateHasher>>;
+
+use crate::{
+    Alternative, Condition, ForestNode, Grammar, Location, NodeId, NodeKind, Nonterminal,
+    ParseForest, ProductionId, Source, Span, Symbol,
+};
+
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Expected {
+    Literal(String),
+    CharClass(Vec<(char, char)>),
+    EndOfInput,
+    Condition(Condition),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ParseErrorKind {
+    Syntax,
+    Interrupted,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ParseError {
+    pub kind: ParseErrorKind,
+    pub location: Location,
+    pub expected: Vec<Expected>,
+}
+
+impl fmt::Display for ParseError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        if self.kind == ParseErrorKind::Interrupted {
+            return write!(
+                f,
+                "Parsing was interrupted in {} at offset {}.",
+                self.location.source, self.location.offset
+            );
+        }
+        write!(
+            f,
+            "Parse error in {} at line {}, column {}. Expected {:?}.",
+            self.location.source,
+            self.location.begin.line,
+            self.location.begin.column,
+            self.expected
+        )
+    }
+}
+
+impl std::error::Error for ParseError {}
+
+// A call shares expansion and completed results for one symbol at one input position.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+struct CallKey {
+    symbol: Nonterminal,
+    start: usize,
+    context: usize,
+}
+
+// Zero identifies the empty prefix. Other IDs index the per-parse prefix store, plus one.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+struct PrefixId(usize);
+
+impl PrefixId {
+    const EMPTY: Self = Self(0);
+}
+
+// An item is a continuation with an interned sequence of shared result nodes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+struct Item {
+    production: ProductionId,
+    call: CallKey,
+    dot: usize,
+    position: usize,
+    children: PrefixId,
+}
+
+#[derive(Default)]
+struct Call {
+    waiting: StateSet<Item>,
+    results: BTreeMap<usize, NodeId>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+enum Terminal {
+    Literal(String),
+    Character(char),
+}
+
+struct Parser<'a> {
+    grammar: &'a Grammar,
+    interrupt: &'a dyn Fn() -> bool,
+    start: Nonterminal,
+    source: Source,
+    agenda: VecDeque<Item>,
+    scheduled: StateSet<Item>,
+    calls: StateMap<CallKey, Call>,
+    prefixes: Vec<(PrefixId, NodeId)>,
+    prefix_ids: StateMap<(PrefixId, NodeId), PrefixId>,
+    nodes: Vec<ForestNode>,
+    terminals: HashMap<(Terminal, Span), NodeId>,
+    failure_offset: usize,
+    expected: BTreeSet<Expected>,
+}
+
+impl Grammar {
+    /// Parse the full input and retain all alternatives in an internal graph.
+    /// This low-level operation does not implement Rascal's public ambiguity policy.
+    pub fn parse(
+        &self,
+        source_name: impl Into<String>,
+        input: impl Into<String>,
+    ) -> Result<ParseForest, ParseError> {
+        self.parse_with_interrupt(source_name, input, &|| false)
+    }
+
+    /// Stop at a parser checkpoint when the host requests interruption.
+    pub fn parse_with_interrupt(
+        &self,
+        source_name: impl Into<String>,
+        input: impl Into<String>,
+        interrupt: &dyn Fn() -> bool,
+    ) -> Result<ParseForest, ParseError> {
+        self.parse_start(self.start, source_name, input, interrupt)
+    }
+
+    pub(crate) fn parse_start(
+        &self,
+        start: Nonterminal,
+        source_name: impl Into<String>,
+        input: impl Into<String>,
+        interrupt: &dyn Fn() -> bool,
+    ) -> Result<ParseForest, ParseError> {
+        Parser {
+            interrupt,
+            grammar: self,
+            start,
+            source: Source::new(source_name, input),
+            agenda: VecDeque::new(),
+            scheduled: StateSet::default(),
+            calls: StateMap::default(),
+            prefixes: Vec::new(),
+            prefix_ids: StateMap::default(),
+            nodes: Vec::new(),
+            terminals: HashMap::new(),
+            failure_offset: 0,
+            expected: BTreeSet::new(),
+        }
+        .parse()
+    }
+}
+
+impl Parser<'_> {
+    fn parse(mut self) -> Result<ParseForest, ParseError> {
+        let initial = CallKey {
+            symbol: self.start,
+            start: 0,
+            context: 0,
+        };
+        self.check_interrupt(0)?;
+        self.expand(initial);
+        while let Some(item) = self.agenda.pop_front() {
+            self.check_interrupt(item.position)?;
+            if item.position > self.failure_offset {
+                self.failure_offset = item.position;
+                self.expected.clear();
+            }
+            let production = self.grammar.production(item.production);
+            if item.dot == production.symbols.len() {
+                self.reduce(item);
+                continue;
+            }
+            let rejected = self.grammar.conditions[item.production.0][item.dot]
+                .iter()
+                .find(|condition| {
+                    condition.is_enter()
+                        && !condition.allows(
+                            &self.source,
+                            Span {
+                                start: item.position,
+                                end: item.position,
+                            },
+                        )
+                })
+                .cloned();
+            if let Some(condition) = rejected {
+                self.fail(item.position, Expected::Condition(condition));
+                continue;
+            }
+            match production.symbols[item.dot].clone() {
+                Symbol::Nonterminal(symbol) => self.wait(item, symbol),
+                Symbol::Literal(text) => self.match_literal(item, text)?,
+                Symbol::CharClass(ranges) => self.match_class(item, ranges),
+            }
+        }
+        if let Some(root) = self.calls[&initial]
+            .results
+            .get(&self.source.len())
+            .copied()
+        {
+            return Ok(ParseForest {
+                source: self.source,
+                nodes: self.nodes,
+                root,
+            });
+        }
+        let offset = self.failure_offset;
+        let location = self
+            .source
+            .location(Span {
+                start: offset,
+                end: offset + usize::from(offset < self.source.len()),
+            })
+            .expect("The failure offset belongs to the input.");
+        Err(ParseError {
+            kind: ParseErrorKind::Syntax,
+            location,
+            expected: self.expected.into_iter().collect(),
+        })
+    }
+
+    fn check_interrupt(&self, offset: usize) -> Result<(), ParseError> {
+        if !(self.interrupt)() {
+            return Ok(());
+        }
+        Err(ParseError {
+            kind: ParseErrorKind::Interrupted,
+            location: self
+                .source
+                .location(Span {
+                    start: offset,
+                    end: offset,
+                })
+                .expect("The checkpoint belongs to the input."),
+            expected: Vec::new(),
+        })
+    }
+
+    fn schedule(&mut self, item: Item) {
+        if self.scheduled.insert(item) {
+            self.agenda.push_back(item);
+        }
+    }
+
+    // Expand each call once. A left-recursive call subscribes to the existing call.
+    fn expand(&mut self, key: CallKey) {
+        if self.calls.contains_key(&key) {
+            return;
+        }
+        self.calls.insert(key, Call::default());
+        for production in &self.grammar.alternatives[key.symbol.0] {
+            if self.grammar.forbidden[key.context]
+                .binary_search(production)
+                .is_ok()
+            {
+                continue;
+            }
+            self.schedule(Item {
+                production: *production,
+                call: key,
+                dot: 0,
+                position: key.start,
+                children: PrefixId::EMPTY,
+            });
+        }
+    }
+
+    fn wait(&mut self, item: Item, symbol: Nonterminal) {
+        let key = CallKey {
+            symbol,
+            start: item.position,
+            context: self.grammar.contexts[item.production.0][item.dot],
+        };
+        self.expand(key);
+        let call = self.calls.get_mut(&key).expect("The call is expanded.");
+        call.waiting.insert(item);
+        // Replay prior reductions to late edges. This includes zero-width results.
+        let previous: Vec<_> = call
+            .results
+            .iter()
+            .map(|(end, node)| (*end, *node))
+            .collect();
+        for (end, node) in previous {
+            self.advance(item, end, node);
+        }
+    }
+
+    fn advance(&mut self, mut item: Item, end: usize, node: NodeId) {
+        let rejected = self.grammar.conditions[item.production.0][item.dot]
+            .iter()
+            .find(|condition| {
+                !condition.is_enter()
+                    && !condition.allows(
+                        &self.source,
+                        Span {
+                            start: item.position,
+                            end,
+                        },
+                    )
+            })
+            .cloned();
+        if let Some(condition) = rejected {
+            self.fail(end, Expected::Condition(condition));
+            return;
+        }
+        item.dot += 1;
+        item.position = end;
+        item.children = self.extend_prefix(item.children, node);
+        self.schedule(item);
+    }
+
+    fn extend_prefix(&mut self, prefix: PrefixId, node: NodeId) -> PrefixId {
+        *self.prefix_ids.entry((prefix, node)).or_insert_with(|| {
+            let id = PrefixId(self.prefixes.len() + 1);
+            self.prefixes.push((prefix, node));
+            id
+        })
+    }
+
+    fn children(&self, mut prefix: PrefixId, length: usize) -> Vec<NodeId> {
+        let mut children = Vec::with_capacity(length);
+        while prefix != PrefixId::EMPTY {
+            let (previous, node) = self.prefixes[prefix.0 - 1];
+            children.push(node);
+            prefix = previous;
+        }
+        debug_assert_eq!(children.len(), length);
+        children.reverse();
+        children
+    }
+
+    fn reduce(&mut self, item: Item) {
+        let head = self.grammar.production(item.production).head;
+        let key = item.call;
+        debug_assert_eq!(key.symbol, head);
+        let existing = self.calls[&key].results.get(&item.position).copied();
+        let node = match existing {
+            Some(id) => id,
+            None => {
+                let id = NodeId(self.nodes.len());
+                self.nodes.push(ForestNode {
+                    span: Span {
+                        start: item.call.start,
+                        end: item.position,
+                    },
+                    kind: NodeKind::Nonterminal {
+                        symbol: head,
+                        alternatives: Vec::new(),
+                    },
+                });
+                id
+            }
+        };
+        let alternative = Alternative {
+            production: item.production,
+            children: self.children(item.children, item.dot),
+        };
+        let NodeKind::Nonterminal { alternatives, .. } = &mut self.nodes[node.0].kind else {
+            unreachable!("A call result is a nonterminal node.");
+        };
+        if !alternatives.contains(&alternative) {
+            alternatives.push(alternative);
+        }
+        if existing.is_some() {
+            // Parents already refer to this shared node. New alternatives remain visible there.
+            return;
+        }
+        let call = self
+            .calls
+            .get_mut(&key)
+            .expect("The production has an expanded call.");
+        call.results.insert(item.position, node);
+        let waiting: Vec<_> = call.waiting.iter().copied().collect();
+        for continuation in waiting {
+            self.advance(continuation, item.position, node);
+        }
+        if key.symbol == self.start
+            && key.start == 0
+            && key.context == 0
+            && item.position < self.source.len()
+        {
+            self.fail(item.position, Expected::EndOfInput);
+        }
+    }
+
+    fn terminal(&mut self, terminal: Terminal, span: Span) -> NodeId {
+        if let Some(id) = self.terminals.get(&(terminal.clone(), span)) {
+            return *id;
+        }
+        let kind = match &terminal {
+            Terminal::Literal(text) => NodeKind::Literal(text.clone()),
+            Terminal::Character(character) => NodeKind::Character(*character),
+        };
+        let id = NodeId(self.nodes.len());
+        self.nodes.push(ForestNode { span, kind });
+        self.terminals.insert((terminal, span), id);
+        id
+    }
+
+    fn match_literal(&mut self, item: Item, text: String) -> Result<(), ParseError> {
+        let mut end = item.position;
+        for character in text.chars() {
+            self.check_interrupt(end)?;
+            if self.source.characters.get(end) != Some(&character) {
+                self.fail(end, Expected::Literal(text));
+                return Ok(());
+            }
+            end += 1;
+        }
+        let node = self.terminal(
+            Terminal::Literal(text),
+            Span {
+                start: item.position,
+                end,
+            },
+        );
+        self.advance(item, end, node);
+        Ok(())
+    }
+
+    fn match_class(&mut self, item: Item, ranges: Vec<(char, char)>) {
+        if let Some(character) = self.source.characters.get(item.position).copied() {
+            if ranges
+                .iter()
+                .any(|(start, end)| *start <= character && character <= *end)
+            {
+                let end = item.position + 1;
+                let node = self.terminal(
+                    Terminal::Character(character),
+                    Span {
+                        start: item.position,
+                        end,
+                    },
+                );
+                self.advance(item, end, node);
+                return;
+            }
+        }
+        self.fail(item.position, Expected::CharClass(ranges));
+    }
+
+    fn fail(&mut self, offset: usize, expected: Expected) {
+        if offset > self.failure_offset {
+            self.failure_offset = offset;
+            self.expected.clear();
+        }
+        if offset == self.failure_offset {
+            self.expected.insert(expected);
+        }
+    }
+}

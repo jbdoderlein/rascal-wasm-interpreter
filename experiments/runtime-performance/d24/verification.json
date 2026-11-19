@@ -1,0 +1,102 @@
+{
+  "native": {
+    "command": "cargo test --locked --release --all-features",
+    "existingTestsPassed": 542,
+    "newRegression": {
+      "command": "cargo test --locked --release --all-features --test module_metadata",
+      "passed": 1
+    },
+    "distinctTestsPassed": 543
+  },
+  "wasm": {
+    "terminalChecks": 2345,
+    "ideChecks": 1625,
+    "commands": [
+      "BROWSER_SALIX_EXPECTED=1 node scripts/repl-wasm-smoke.cjs",
+      "BROWSER_SALIX_EXPECTED=1 node betterrascal/tests/wasm.cjs"
+    ]
+  },
+  "clippy": {
+    "passed": true,
+    "command": "cargo clippy --locked --all-targets --all-features -- -D warnings -A clippy::nonminimal_bool -A clippy::needless_borrows_for_generic_args -A clippy::items_after_test_module",
+    "scope": "Three existing lint categories allowed. No new source allowances."
+  },
+  "formatCheck": true,
+  "replyComparisons": [
+    {
+      "variant": "baseline",
+      "run": "run-1",
+      "replies": 7,
+      "matchPinnedJvm": true
+    },
+    {
+      "variant": "baseline",
+      "run": "run-2",
+      "replies": 7,
+      "matchPinnedJvm": true
+    },
+    {
+      "variant": "baseline",
+      "run": "run-3",
+      "replies": 7,
+      "matchPinnedJvm": true
+    },
+    {
+      "variant": "shared",
+      "run": "run-1",
+      "replies": 7,
+      "matchPinnedJvm": true
+    },
+    {
+      "variant": "shared",
+      "run": "run-2",
+      "replies": 7,
+      "matchPinnedJvm": true
+    },
+    {
+      "variant": "shared",
+      "run": "run-3",
+      "replies": 7,
+      "matchPinnedJvm": true
+    }
+  ],
+  "actualBrowser": {
+    "checks": 7,
+    "eventRepliesComparedToPinnedJvm": 5,
+    "passed": true,
+    "command": "node experiments/spacetime-ql/standalone.cjs"
+  },
+  "browserTiming": {
+    "readyMs": 7123.775963,
+    "answerCallbackMs": [
+      47.09499999880791,
+      46.50499999523163,
+      61.98499999940395,
+      57.93000000715256
+    ],
+    "command": "PROFILE=0 PERF_OUTPUT=experiments/runtime-performance/d24/browser node experiments/runtime-performance/browser.cjs"
+  },
+  "profiling": {
+    "samply": "profiling/samply-phases-summary.json",
+    "callgrind": "profiling/callgrind-summary.json",
+    "allSevenRequestsPassed": true
+  },
+  "productionBytes": 6303693,
+  "productionHashes": {
+    "web/rascal_wasm_interpreter.wasm": "d12918e58fd92097bb4f00fa8537eb7ad1cd17a45132bf2cf8c5d51258dfb675",
+    "betterrascal/src/rascal_wasm_interpreter.wasm": "d12918e58fd92097bb4f00fa8537eb7ad1cd17a45132bf2cf8c5d51258dfb675",
+    "examples/standalone/dist/rascal_wasm_interpreter.wasm": "d12918e58fd92097bb4f00fa8537eb7ad1cd17a45132bf2cf8c5d51258dfb675",
+    "examples/plain-ql/dist/rascal_wasm_interpreter.wasm": "d12918e58fd92097bb4f00fa8537eb7ad1cd17a45132bf2cf8c5d51258dfb675",
+    "examples/spacetime-ql/dist/rascal_wasm_interpreter.wasm": "d12918e58fd92097bb4f00fa8537eb7ad1cd17a45132bf2cf8c5d51258dfb675"
+  },
+  "sourceHashes": {
+    "src/session.rs": "5c9aae5500b3daf86cc5ed5c98858d2b622e0af665b4c15e89fd9a0010ea8575",
+    "src/session/modules.rs": "51d026e4a54d3e00460cd048272f61e2e6b486d7ed181ee167ea7bceb4d04b8b",
+    "src/session/runtime_grammar.rs": "adf754fb119036c1ab8f7d1beff0c4e7fbc19b908a273d7e3fc69b856063e56f",
+    "src/shared.rs": "9b6e98d08a576cce35ffaa0649fd470a6736b0dde20bacfe68817225229c56b2",
+    "tests/module_metadata.rs": "e17bd1af4708b07f1615d05223d66f95220db2f7fa42ce6f7b90014ae2c197a2"
+  },
+  "referenceSourcesUnchanged": true,
+  "interfaces": "No runtime API or native binding changes. Profiling tools accept a destination directory.",
+  "remaining": "First-time parser cost and peak memory remain unchanged. Shared metadata writes copy the changed table, not individual entries."
+}

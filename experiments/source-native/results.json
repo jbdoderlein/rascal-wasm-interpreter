@@ -1,0 +1,218 @@
+[
+  {
+    "name": "import",
+    "command": "import analysis::graphs::Graph;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "exceptions",
+    "command": "import Exception;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "path",
+    "command": "shortestPathPair({\u003c1,2\u003e,\u003c2,3\u003e},1,3)\u003d\u003d[1,2,3];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "direct",
+    "command": "shortestPathPair({\u003c1,2\u003e,\u003c2,3\u003e,\u003c1,3\u003e},1,3)\u003d\u003d[1,3];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "cycle",
+    "command": "shortestPathPair({\u003c1,2\u003e,\u003c2,1\u003e,\u003c2,3\u003e},1,3)\u003d\u003d[1,2,3];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "self",
+    "command": "shortestPathPair({\u003c1,2\u003e},1,1)\u003d\u003d[1];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "missing-self",
+    "command": "shortestPathPair({\u003c1,2\u003e},9,9)\u003d\u003d[9];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "missing-source",
+    "command": "shortestPathPair({\u003c1,2\u003e},9,2)\u003d\u003d[];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "missing-target",
+    "command": "shortestPathPair({\u003c1,2\u003e},1,9)\u003d\u003d[];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unreachable",
+    "command": "shortestPathPair({\u003c1,2\u003e,\u003c3,4\u003e},1,4)\u003d\u003d[];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "empty",
+    "command": "(bool(){try{shortestPathPair({},1,2);}catch Java(str name,str message):return name\u003d\u003d\"IllegalArgumentException\" \u0026\u0026 message\u003d\u003d\"\";return false;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "empty-self",
+    "command": "(bool(){try{shortestPathPair({},1,1);}catch Java(str name,str message):return name\u003d\u003d\"IllegalArgumentException\" \u0026\u0026 message\u003d\u003d\"\";return false;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "strings",
+    "command": "shortestPathPair({\u003c\"a\",\"b\"\u003e,\u003c\"b\",\"c\"\u003e},\"a\",\"c\")\u003d\u003d[\"a\",\"b\",\"c\"];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "numeric-keys",
+    "command": "shortestPathPair({\u003c1,2\u003e,\u003c2.0,3\u003e},1,3)\u003d\u003d[];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "tie",
+    "command": "shortestPathPair({\u003c1,2\u003e,\u003c1,3\u003e,\u003c2,4\u003e,\u003c3,4\u003e},1,4) in {[1,2,4],[1,3,4]};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "first-class",
+    "command": "(bool(){list[int](rel[int,int],int,int) f\u003dshortestPathPair;return f({\u003c1,2\u003e},1,2)\u003d\u003d[1,2];})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "alias",
+    "command": "(bool(){Graph[str] g\u003d{\u003c\"a\",\"b\"\u003e};return shortestPathPair(g,\"a\",\"b\")\u003d\u003d[\"a\",\"b\"];})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "source-function",
+    "command": "reachR({\u003c1,2\u003e,\u003c2,3\u003e},{1},{1,2,3})\u003d\u003d{2,3};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "source-function-roots",
+    "command": "top({\u003c1,2\u003e,\u003c2,3\u003e})\u003d\u003d{1};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "source-function-invert",
+    "command": "predecessors({\u003c1,2\u003e,\u003c2,3\u003e},3)\u003d\u003d{2};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "qualified",
+    "command": "analysis::graphs::Graph::shortestPathPair({\u003c1,2\u003e},1,2)\u003d\u003d[1,2];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "transitive-reduction",
+    "command": "transitiveReduction({\u003c1,2\u003e,\u003c2,3\u003e,\u003c1,3\u003e})\u003d\u003d{\u003c1,2\u003e,\u003c2,3\u003e};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "type-import",
+    "command": "import Type;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "bad-argument",
+    "command": "(bool(){try{shortestPathPair([\u003c1,2\u003e],1,2);}catch CallFailed(_):return true;return false;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "declared-value-graph",
+    "command": "(bool(){value g\u003d{\u003c1,2\u003e};try{shortestPathPair(g,1,2);}catch CallFailed(_):return true;return false;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "declared-value-endpoint",
+    "command": "(bool(){value a\u003d1;return shortestPathPair({\u003c1,2\u003e},a,2)\u003d\u003d[1,2];})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unknown-keyword",
+    "command": "shortestPathPair({\u003c1,2\u003e},1,2,unused\u003d0)\u003d\u003d[1,2];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  }
+]

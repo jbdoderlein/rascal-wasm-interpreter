@@ -1,0 +1,338 @@
+[
+  {
+    "name": "import",
+    "command": "import ValueIO;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "types",
+    "command": "import ValueProbe;",
+    "expected": "void",
+    "freshSession": false
+  },
+  {
+    "name": "exceptions",
+    "command": "import Exception;",
+    "expected": "void",
+    "freshSession": false
+  },
+  {
+    "name": "int",
+    "command": "readTextValueString(#int,\"-123456789012345678901234567890\") == -123456789012345678901234567890;",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "real",
+    "command": "readTextValueString(#real,\"1.25e2\") == 125.0;",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "bool",
+    "command": "readTextValueString(#bool,\"true\") == true;",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "untyped",
+    "command": "readTextValueString(\"[1,true]\") == [1,true];",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "string",
+    "command": "readTextValueString(#str,\"\\\"\\<not interpolation\\>\\\"\") == \"\\<not interpolation\\>\";",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "whitespace",
+    "command": "readTextValueString(#list[int],\" [ 1, 2 ] \") == [1,2];",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "list",
+    "command": "readTextValueString(#list[int],\"[1,2,1]\") == [1,2,1];",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "set",
+    "command": "readTextValueString(#set[int],\"{1,2,1}\") == {1,2};",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "map",
+    "command": "readTextValueString(#map[str,int],\"(\\\"x\\\":1,\\\"x\\\":2)\") == (\"x\":2);",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "tuple",
+    "command": "readTextValueString(#tuple[int,str],\"\\<1,\\\"x\\\"\\>\") == <1,\"x\">;",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "relation",
+    "command": "readTextValueString(#rel[int,str],\"{\\<1,\\\"x\\\"\\>}\") == {<1,\"x\">};",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "node",
+    "command": "readTextValueString(#node,\"sample(1,\\\"x\\\",active=true)\") == \"sample\"(1,\"x\",active=true);",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "constructor",
+    "command": "readTextValueString(#Term,\"branch(leaf(1),empty())\") == branch(leaf(1),empty());",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "generic",
+    "command": "readTextValueString(#Box[int],\"box(3)\") == box(3);",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "generic-node",
+    "command": "readTextValueString(#Box[value],\"box(3)\").item == 3;",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "alias",
+    "command": "readTextValueString(#Numbers,\"[1,2]\") == [1,2];",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "keyword",
+    "command": "readTextValueString(#Mark,\"mark(2,label=\\\"ok\\\")\") == mark(2,label=\"ok\");",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "unknown-keyword",
+    "command": "(bool(){node n=readTextValueString(#Mark,\"mark(2,extra=true)\"); return n has extra;})();",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "empty-collections",
+    "command": "readTextValueString(#list[int],\"[]\")==[] && readTextValueString(#map[int,int],\"()\")==();",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "location",
+    "command": "readTextValueString(#loc,\"|memory:///test|(3,4,\\<1,3\\>,\\<1,7\\>)\") == |memory:///test|(3,4,<1,3>,<1,7>);",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "value-ctor",
+    "command": "readTextValueString(#value,\"leaf(1)\") == \"leaf\"(1);",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "node-ctor",
+    "command": "readTextValueString(#node,\"leaf(1)\") == \"leaf\"(1);",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "injection",
+    "command": "(bool(){int touched=0;try{readTextValueString(#int,\"1+2\");}catch ParseError(_):return touched==0;return false;})();",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "wrong-type",
+    "command": "(bool(){try{readTextValueString(#int,\"true\");}catch IO(_):return true;return false;})();",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "wrong-element",
+    "command": "(bool(){try{readTextValueString(#list[int],\"[1,true]\");}catch IO(_):return true;return false;})();",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "unknown-constructor",
+    "command": "(bool(){try{readTextValueString(#Term,\"other(1)\");}catch IO(_):return true;return false;})();",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "arity",
+    "command": "(bool(){try{readTextValueString(#Term,\"leaf(1,2)\");}catch ParseError(_):return true;return false;})();",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "missing-arity",
+    "command": "(bool(){try{readTextValueString(#Term,\"leaf()\");}catch ParseError(_):return true;return false;})();",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "wrong-keyword",
+    "command": "(bool(){try{readTextValueString(#Mark,\"mark(2,label=3)\");}catch IO(_):return true;return false;})();",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "trailing",
+    "command": "readTextValueString(#int,\"1 2\") == 12;",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "bad-list",
+    "command": "(bool(){try{readTextValueString(#list[int],\"[1,\");}catch ParseError(_):return true;return false;})();",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "hex",
+    "command": "(bool(){try{readTextValueString(#int,\"0x2a\");}catch ParseError(_):return true;return false;})();",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "leading-zero",
+    "command": "readTextValueString(#int,\"052\") == 52;",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "quoted-ctor",
+    "command": "(bool(){try{readTextValueString(#Term,\"\\\"leaf\\\"(1)\");}catch IO(_):return true;return false;})();",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "trailing-comma",
+    "command": "readTextValueString(#list[int],\"[1,]\")==[1];",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "missing-keyword",
+    "command": "readTextValueString(#Mark,\"mark(2)\").label == \"default\";",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "generic-dynamic",
+    "command": "import Type;",
+    "expected": "void",
+    "freshSession": false
+  },
+  {
+    "name": "generic-dynamic-value",
+    "command": "typeOf(readTextValueString(#Box[value],\"box(3)\")) == #Box[int].symbol;",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "escapes",
+    "command": "readTextValueString(#str,\"\\\"a\\\\n\\\\u0042\\\\U01f642\\\\q\\\"\") == \"a\nB\ud83d\ude42q\";",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "escaped-identifier",
+    "command": "readTextValueString(#node,\"\\\\with-hyphen(1)\") == \"with-hyphen\"(1);",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "signed-spaces",
+    "command": "readTextValueString(#int,\"- 1 2\") == -12;",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "generic-wrong",
+    "command": "(bool(){try{readTextValueString(#Box[int],\"box(true)\");}catch IO(_):return true;return false;})();",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "trailing-junk",
+    "command": "(bool(){try{readTextValueString(#int,\"1;foo()\");}catch ParseError(_):return true;return false;})();",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "bad-error-offset",
+    "command": "(int(){try{readTextValueString(#int,\"abc\");}catch ParseError(loc l):return l.offset;return -1;})();",
+    "expected": "4",
+    "freshSession": false
+  },
+  {
+    "name": "no-function-call",
+    "command": "(bool(){int n=0;int danger(){n+=1;return 7;}return readTextValueString(#node,\"danger()\")==\"danger\"() && n==0;})();",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "quoted-node-label",
+    "command": "readTextValueString(#node,\"n(\\\"active\\\"=true)\") == \"n\"(active=true);",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "quoted-typed-label",
+    "command": "(bool(){try{readTextValueString(#Mark,\"mark(\\\"label\\\"=\\\"x\\\",2)\");}catch IO(_):return true;return false;})();",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "bad-string-escape",
+    "command": "(bool(){try{readTextValueString(#str,\"\\\"\\\\uZZZZ\\\"\");}catch IO(_):return true;return false;})();",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "surrogate-pair",
+    "command": "readTextValueString(#str,\"\\\"\\\\uD83D\\\\uDE42\\\"\") == \"\ud83d\ude42\";",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "empty-error-offset",
+    "command": "(int(){try{readTextValueString(#value,\"\");}catch ParseError(loc l):return l.offset;return -1;})();",
+    "expected": "1",
+    "freshSession": false
+  },
+  {
+    "name": "list-error-offset",
+    "command": "(int(){try{readTextValueString(#value,\"[1,\");}catch ParseError(loc l):return l.offset;return -1;})();",
+    "expected": "4",
+    "freshSession": false
+  },
+  {
+    "name": "extra-error-offset",
+    "command": "(int(){try{readTextValueString(#value,\"[1 x]\");}catch ParseError(loc l):return l.offset;return -1;})();",
+    "expected": "4",
+    "freshSession": false
+  },
+  {
+    "name": "no-ambient-constructors",
+    "command": "(bool(){try{readTextValueString(type(#Term.symbol,()),\"leaf(1)\");}catch IO(_):return true;return false;})();",
+    "expected": "true",
+    "freshSession": false
+  }
+]

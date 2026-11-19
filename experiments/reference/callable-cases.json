@@ -1,0 +1,1145 @@
+[
+  {
+    "name": "callable-named-retrieval",
+    "command": "(list[bool](){int f(int n)=n;int(int) a=f;int(int) b=f;value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+    "freshSession": true,
+    "expected": "[true,true,true,true,true,true,true,true,true,true,true,true]",
+    "category": "reference-observation",
+    "columns": [
+      "a==b",
+      "b==a",
+      "a!=b",
+      "[a]==[b]",
+      "{a}=={b}",
+      "(a:1)==(b:1)",
+      "key in [a]",
+      "key in {a}",
+      "((a:1)[b] ? (-1))==1",
+      "(([a]:1)[[b]] ? (-1))==1",
+      "(({a}:1)[{b}] ? (-1))==1",
+      "(((a:1):1)[(b:1)] ? (-1))==1"
+    ],
+    "semanticNote": "Direct callable != inherits Result.nonEquals and returns true. It is not the negation of ==."
+  },
+  {
+    "name": "callable-anonymous-alias",
+    "command": "(list[bool](){int(int) a=int(int n){return n;};int(int) b=a;value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+    "freshSession": true,
+    "expected": "[true,true,true,true,true,true,true,true,true,true,true,true]",
+    "category": "reference-observation",
+    "columns": [
+      "a==b",
+      "b==a",
+      "a!=b",
+      "[a]==[b]",
+      "{a}=={b}",
+      "(a:1)==(b:1)",
+      "key in [a]",
+      "key in {a}",
+      "((a:1)[b] ? (-1))==1",
+      "(([a]:1)[[b]] ? (-1))==1",
+      "(({a}:1)[{b}] ? (-1))==1",
+      "(((a:1):1)[(b:1)] ? (-1))==1"
+    ],
+    "semanticNote": "Direct callable != inherits Result.nonEquals and returns true. It is not the negation of ==."
+  },
+  {
+    "name": "callable-anonymous-same-scope",
+    "command": "(list[bool](){int captured=7;int(int) a=int(int n){return n+captured;};int(int) b=int(int n){return n+captured;};value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+    "freshSession": true,
+    "expected": "[false,false,true,true,true,true,true,true,true,true,true,true]",
+    "category": "reference-observation",
+    "columns": [
+      "a==b",
+      "b==a",
+      "a!=b",
+      "[a]==[b]",
+      "{a}=={b}",
+      "(a:1)==(b:1)",
+      "key in [a]",
+      "key in {a}",
+      "((a:1)[b] ? (-1))==1",
+      "(([a]:1)[[b]] ? (-1))==1",
+      "(({a}:1)[{b}] ? (-1))==1",
+      "(((a:1):1)[(b:1)] ? (-1))==1"
+    ]
+  },
+  {
+    "name": "callable-anonymous-whitespace",
+    "command": "(list[bool](){int(int) a=int(int n){return n;};int(int) b=int (int n) { return n; };value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+    "freshSession": true,
+    "expected": "[false,false,true,true,true,true,true,true,true,true,true,true]",
+    "category": "reference-observation",
+    "columns": [
+      "a==b",
+      "b==a",
+      "a!=b",
+      "[a]==[b]",
+      "{a}=={b}",
+      "(a:1)==(b:1)",
+      "key in [a]",
+      "key in {a}",
+      "((a:1)[b] ? (-1))==1",
+      "(([a]:1)[[b]] ? (-1))==1",
+      "(({a}:1)[{b}] ? (-1))==1",
+      "(((a:1):1)[(b:1)] ? (-1))==1"
+    ]
+  },
+  {
+    "name": "callable-anonymous-different-code",
+    "command": "(list[bool](){int(int) a=int(int n){return n;};int(int) b=int(int n){return n+0;};value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+    "freshSession": true,
+    "expected": "[false,false,true,false,false,false,false,false,false,false,false,false]",
+    "category": "reference-observation",
+    "columns": [
+      "a==b",
+      "b==a",
+      "a!=b",
+      "[a]==[b]",
+      "{a}=={b}",
+      "(a:1)==(b:1)",
+      "key in [a]",
+      "key in {a}",
+      "((a:1)[b] ? (-1))==1",
+      "(([a]:1)[[b]] ? (-1))==1",
+      "(({a}:1)[{b}] ? (-1))==1",
+      "(((a:1):1)[(b:1)] ? (-1))==1"
+    ]
+  },
+  {
+    "name": "callable-anonymous-different-parameter",
+    "command": "(list[bool](){int(int) a=int(int n){return n;};int(int) b=int(int x){return x;};value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+    "freshSession": true,
+    "expected": "[false,false,true,false,false,false,false,false,false,false,false,false]",
+    "category": "reference-observation",
+    "columns": [
+      "a==b",
+      "b==a",
+      "a!=b",
+      "[a]==[b]",
+      "{a}=={b}",
+      "(a:1)==(b:1)",
+      "key in [a]",
+      "key in {a}",
+      "((a:1)[b] ? (-1))==1",
+      "(([a]:1)[[b]] ? (-1))==1",
+      "(({a}:1)[{b}] ? (-1))==1",
+      "(((a:1):1)[(b:1)] ? (-1))==1"
+    ]
+  },
+  {
+    "name": "callable-returned-same-capture",
+    "command": "(list[bool](){int(int) make(int captured)=int(int n){return n+captured;};int(int) a=make(7);int(int) b=make(7);value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+    "freshSession": true,
+    "expected": "[false,false,true,false,false,false,false,false,false,false,false,false]",
+    "category": "reference-observation",
+    "columns": [
+      "a==b",
+      "b==a",
+      "a!=b",
+      "[a]==[b]",
+      "{a}=={b}",
+      "(a:1)==(b:1)",
+      "key in [a]",
+      "key in {a}",
+      "((a:1)[b] ? (-1))==1",
+      "(([a]:1)[[b]] ? (-1))==1",
+      "(({a}:1)[{b}] ? (-1))==1",
+      "(((a:1):1)[(b:1)] ? (-1))==1"
+    ]
+  },
+  {
+    "name": "callable-returned-different-capture",
+    "command": "(list[bool](){int(int) make(int captured)=int(int n){return n+captured;};int(int) a=make(7);int(int) b=make(8);value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+    "freshSession": true,
+    "expected": "[false,false,true,false,false,false,false,false,false,false,false,false]",
+    "category": "reference-observation",
+    "columns": [
+      "a==b",
+      "b==a",
+      "a!=b",
+      "[a]==[b]",
+      "{a}=={b}",
+      "(a:1)==(b:1)",
+      "key in [a]",
+      "key in {a}",
+      "((a:1)[b] ? (-1))==1",
+      "(([a]:1)[[b]] ? (-1))==1",
+      "(({a}:1)[{b}] ? (-1))==1",
+      "(((a:1):1)[(b:1)] ? (-1))==1"
+    ]
+  },
+  {
+    "name": "callable-returned-no-capture",
+    "command": "(list[bool](){int(int) make()=int(int n){return n;};int(int) a=make();int(int) b=make();value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+    "freshSession": true,
+    "expected": "[false,false,true,false,false,false,false,false,false,false,false,false]",
+    "category": "reference-observation",
+    "columns": [
+      "a==b",
+      "b==a",
+      "a!=b",
+      "[a]==[b]",
+      "{a}=={b}",
+      "(a:1)==(b:1)",
+      "key in [a]",
+      "key in {a}",
+      "((a:1)[b] ? (-1))==1",
+      "(([a]:1)[[b]] ? (-1))==1",
+      "(({a}:1)[{b}] ? (-1))==1",
+      "(((a:1):1)[(b:1)] ? (-1))==1"
+    ]
+  },
+  {
+    "name": "callable-returned-named",
+    "command": "(list[bool](){int(int) make(int captured){int f(int n)=n+captured;return f;}int(int) a=make(7);int(int) b=make(7);value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+    "freshSession": true,
+    "expected": "[false,false,true,false,false,false,false,false,false,false,false,false]",
+    "category": "reference-observation",
+    "columns": [
+      "a==b",
+      "b==a",
+      "a!=b",
+      "[a]==[b]",
+      "{a}=={b}",
+      "(a:1)==(b:1)",
+      "key in [a]",
+      "key in {a}",
+      "((a:1)[b] ? (-1))==1",
+      "(([a]:1)[[b]] ? (-1))==1",
+      "(({a}:1)[{b}] ? (-1))==1",
+      "(((a:1):1)[(b:1)] ? (-1))==1"
+    ]
+  },
+  {
+    "name": "callable-returned-shared-scope",
+    "command": "(list[bool](){list[int(int)] make(int captured)=[int(int n){return n+captured;},int(int n){return n+captured;}];list[int(int)] fs=make(7);int(int) a=fs[0];int(int) b=fs[1];value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+    "freshSession": true,
+    "expected": "[false,false,true,true,true,true,true,true,true,true,true,true]",
+    "category": "reference-observation",
+    "columns": [
+      "a==b",
+      "b==a",
+      "a!=b",
+      "[a]==[b]",
+      "{a}=={b}",
+      "(a:1)==(b:1)",
+      "key in [a]",
+      "key in {a}",
+      "((a:1)[b] ? (-1))==1",
+      "(([a]:1)[[b]] ? (-1))==1",
+      "(({a}:1)[{b}] ? (-1))==1",
+      "(((a:1):1)[(b:1)] ? (-1))==1"
+    ]
+  },
+  {
+    "name": "callable-overload-retrieval",
+    "command": "(list[bool](){int f(int n)=n;str f(str n)=n;value a=f;value b=f;value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+    "freshSession": true,
+    "expected": "[true,true,false,false,false,false,true,false,false,false,false,false]",
+    "category": "reference-observation",
+    "columns": [
+      "a==b",
+      "b==a",
+      "a!=b",
+      "[a]==[b]",
+      "{a}=={b}",
+      "(a:1)==(b:1)",
+      "key in [a]",
+      "key in {a}",
+      "((a:1)[b] ? (-1))==1",
+      "(([a]:1)[[b]] ? (-1))==1",
+      "(({a}:1)[{b}] ? (-1))==1",
+      "(((a:1):1)[(b:1)] ? (-1))==1"
+    ],
+    "semanticNote": "value-typed != negates ==. Each named overload retrieval creates a new wrapper with Object.hashCode."
+  },
+  {
+    "name": "callable-overload-reversed",
+    "command": "(list[bool](){int f(int n)=1;int g(int n)=2;int(int) a=f+g;int(int) b=g+f;value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+    "freshSession": true,
+    "expected": "[false,false,true,false,false,false,true,false,false,false,false,false]",
+    "category": "reference-observation",
+    "columns": [
+      "a==b",
+      "b==a",
+      "a!=b",
+      "[a]==[b]",
+      "{a}=={b}",
+      "(a:1)==(b:1)",
+      "key in [a]",
+      "key in {a}",
+      "((a:1)[b] ? (-1))==1",
+      "(([a]:1)[[b]] ? (-1))==1",
+      "(({a}:1)[{b}] ? (-1))==1",
+      "(((a:1):1)[(b:1)] ? (-1))==1"
+    ]
+  },
+  {
+    "name": "callable-overload-same-order",
+    "command": "(list[bool](){int f(int n)=1;int g(int n)=2;int(int) a=f+g;int(int) b=f+g;value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+    "freshSession": true,
+    "expected": "[true,true,true,false,false,false,true,false,false,false,false,false]",
+    "category": "reference-observation",
+    "columns": [
+      "a==b",
+      "b==a",
+      "a!=b",
+      "[a]==[b]",
+      "{a}=={b}",
+      "(a:1)==(b:1)",
+      "key in [a]",
+      "key in {a}",
+      "((a:1)[b] ? (-1))==1",
+      "(([a]:1)[[b]] ? (-1))==1",
+      "(({a}:1)[{b}] ? (-1))==1",
+      "(((a:1):1)[(b:1)] ? (-1))==1"
+    ],
+    "semanticNote": "Direct callable != inherits Result.nonEquals and returns true. It is not the negation of ==."
+  },
+  {
+    "name": "callable-overload-different-alternatives",
+    "command": "(list[bool](){int f(int n)=1;int g(int n)=2;int(int) a=f;int(int) b=f+g;value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+    "freshSession": true,
+    "expected": "[false,false,true,false,false,false,false,false,false,false,false,false]",
+    "category": "reference-observation",
+    "columns": [
+      "a==b",
+      "b==a",
+      "a!=b",
+      "[a]==[b]",
+      "{a}=={b}",
+      "(a:1)==(b:1)",
+      "key in [a]",
+      "key in {a}",
+      "((a:1)[b] ? (-1))==1",
+      "(([a]:1)[[b]] ? (-1))==1",
+      "(({a}:1)[{b}] ? (-1))==1",
+      "(((a:1):1)[(b:1)] ? (-1))==1"
+    ]
+  },
+  {
+    "name": "callable-overload-default-reversed",
+    "command": "(list[bool](){default int f(int n)=1;default int g(int n)=2;int(int) a=f+g;int(int) b=g+f;value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+    "freshSession": true,
+    "expected": "[false,false,true,false,false,false,true,false,false,false,false,false]",
+    "category": "reference-observation",
+    "columns": [
+      "a==b",
+      "b==a",
+      "a!=b",
+      "[a]==[b]",
+      "{a}=={b}",
+      "(a:1)==(b:1)",
+      "key in [a]",
+      "key in {a}",
+      "((a:1)[b] ? (-1))==1",
+      "(([a]:1)[[b]] ? (-1))==1",
+      "(({a}:1)[{b}] ? (-1))==1",
+      "(((a:1):1)[(b:1)] ? (-1))==1"
+    ]
+  },
+  {
+    "name": "callable-overload-primary-default",
+    "command": "(list[bool](){int f(int n)=1;default int g(int n)=2;int(int) a=f+g;int(int) b=g+f;value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+    "freshSession": true,
+    "expected": "[true,true,true,false,false,false,true,false,false,false,false,false]",
+    "category": "reference-observation",
+    "columns": [
+      "a==b",
+      "b==a",
+      "a!=b",
+      "[a]==[b]",
+      "{a}=={b}",
+      "(a:1)==(b:1)",
+      "key in [a]",
+      "key in {a}",
+      "((a:1)[b] ? (-1))==1",
+      "(([a]:1)[[b]] ? (-1))==1",
+      "(({a}:1)[{b}] ? (-1))==1",
+      "(((a:1):1)[(b:1)] ? (-1))==1"
+    ],
+    "semanticNote": "Direct callable != inherits Result.nonEquals and returns true. It is not the negation of ==."
+  },
+  {
+    "name": "callable-constructor-declare",
+    "command": "data C=c(int n)|d(int n);",
+    "freshSession": true,
+    "expected": "void",
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-constructor-retrieval",
+    "command": "(list[bool](){C(int) a=c;C(int) b=c;value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+    "freshSession": false,
+    "expected": "[true,true,true,true,true,true,true,true,true,true,true,true]",
+    "category": "reference-observation",
+    "columns": [
+      "a==b",
+      "b==a",
+      "a!=b",
+      "[a]==[b]",
+      "{a}=={b}",
+      "(a:1)==(b:1)",
+      "key in [a]",
+      "key in {a}",
+      "((a:1)[b] ? (-1))==1",
+      "(([a]:1)[[b]] ? (-1))==1",
+      "(({a}:1)[{b}] ? (-1))==1",
+      "(((a:1):1)[(b:1)] ? (-1))==1"
+    ],
+    "semanticNote": "Direct callable != inherits Result.nonEquals and returns true. It is not the negation of ==."
+  },
+  {
+    "name": "callable-constructor-different",
+    "command": "(list[bool](){C(int) a=c;C(int) b=d;value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+    "freshSession": false,
+    "expected": "[false,false,true,false,false,false,false,false,false,false,false,false]",
+    "category": "reference-observation",
+    "columns": [
+      "a==b",
+      "b==a",
+      "a!=b",
+      "[a]==[b]",
+      "{a}=={b}",
+      "(a:1)==(b:1)",
+      "key in [a]",
+      "key in {a}",
+      "((a:1)[b] ? (-1))==1",
+      "(([a]:1)[[b]] ? (-1))==1",
+      "(({a}:1)[{b}] ? (-1))==1",
+      "(((a:1):1)[(b:1)] ? (-1))==1"
+    ]
+  },
+  {
+    "name": "callable-constructor-closure",
+    "command": "(list[bool](){C(int) a=c;C(int) b=C(int n){return c(n);};value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+    "freshSession": false,
+    "expected": "[false,false,true,false,false,false,false,false,false,false,false,false]",
+    "category": "reference-observation",
+    "columns": [
+      "a==b",
+      "b==a",
+      "a!=b",
+      "[a]==[b]",
+      "{a}=={b}",
+      "(a:1)==(b:1)",
+      "key in [a]",
+      "key in {a}",
+      "((a:1)[b] ? (-1))==1",
+      "(([a]:1)[[b]] ? (-1))==1",
+      "(({a}:1)[{b}] ? (-1))==1",
+      "(((a:1):1)[(b:1)] ? (-1))==1"
+    ]
+  },
+  {
+    "name": "callable-constructor-values",
+    "command": "(list[bool](){C a=c(1);C b=c(1);value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+    "freshSession": false,
+    "expected": "[true,true,false,true,true,true,true,true,true,true,true,true]",
+    "category": "reference-observation",
+    "columns": [
+      "a==b",
+      "b==a",
+      "a!=b",
+      "[a]==[b]",
+      "{a}=={b}",
+      "(a:1)==(b:1)",
+      "key in [a]",
+      "key in {a}",
+      "((a:1)[b] ? (-1))==1",
+      "(([a]:1)[[b]] ? (-1))==1",
+      "(({a}:1)[{b}] ? (-1))==1",
+      "(((a:1):1)[(b:1)] ? (-1))==1"
+    ]
+  },
+  {
+    "name": "callable-cross-noncallable",
+    "command": "(list[bool](){int(int) f=int(int n){return n;};return [f==1,1==f,f==\"f\",\"f\"==f,f==[f],[f]==f,f=={f},{f}==f,f==(f:1),(f:1)==f];})();",
+    "freshSession": true,
+    "expected": "[false,false,false,false,false,false,false,false,false,false]",
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-separate-command-setup",
+    "command": "list[int(int)] fs=[];",
+    "freshSession": true,
+    "expected": "[]",
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-separate-command-first",
+    "command": "{fs += [int(int n){return n;}];0;}",
+    "freshSession": false,
+    "expected": "0",
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-separate-command-second",
+    "command": "{fs += [int(int n){return n;}];0;}",
+    "freshSession": false,
+    "expected": "0",
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-separate-command-compare",
+    "command": "(list[bool](){value key=fs[1];return [fs[0]==fs[1],[fs[0]]==[fs[1]],key in {fs[0]},((fs[0]:1)[fs[1]] ? (-1))==1];})();",
+    "freshSession": false,
+    "expected": "[false,false,false,false]",
+    "category": "reference-observation",
+    "semanticNote": "Each block creates a defining scope. This case does not test the same scope across source URIs."
+  },
+  {
+    "name": "callable-map-update-structural-callable",
+    "command": "(list[int](){int(int) a=int(int n){return n;};int(int) b=int(int n){return n;};map[value,int] m=(a:1);m[b]=2;return [m[a],m[b]];})();",
+    "freshSession": true,
+    "expected": "[2,2]",
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-map-update-structural-list",
+    "command": "(list[int](){int(int) a=int(int n){return n;};int(int) b=int(int n){return n;};map[value,int] m=([a]:1);m[[b]]=2;return [m[[a]],m[[b]]];})();",
+    "freshSession": true,
+    "expected": "[2,2]",
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-map-update-structural-set",
+    "command": "(list[int](){int(int) a=int(int n){return n;};int(int) b=int(int n){return n;};map[value,int] m=({a}:1);m[{b}]=2;return [m[{a}],m[{b}]];})();",
+    "freshSession": true,
+    "expected": "[2,2]",
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-map-update-structural-map",
+    "command": "(list[int](){int(int) a=int(int n){return n;};int(int) b=int(int n){return n;};map[value,int] m=((a:1):1);m[(b:1)]=2;return [m[(a:1)],m[(b:1)]];})();",
+    "freshSession": true,
+    "expected": "[2,2]",
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-map-update-reversed-callable",
+    "command": "(list[int](){int f(int n)=1;int g(int n)=2;int(int) a=f+g;int(int) b=g+f;map[value,int] m=(a:1);m[b]=2;return [m[a],m[b]];})();",
+    "freshSession": true,
+    "expected": "[1,2]",
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-map-update-reversed-list",
+    "command": "(list[int](){int f(int n)=1;int g(int n)=2;int(int) a=f+g;int(int) b=g+f;map[value,int] m=([a]:1);m[[b]]=2;return [m[[a]],m[[b]]];})();",
+    "freshSession": true,
+    "expected": "[1,2]",
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-map-update-reversed-set",
+    "command": "(list[int](){int f(int n)=1;int g(int n)=2;int(int) a=f+g;int(int) b=g+f;map[value,int] m=({a}:1);m[{b}]=2;return [m[{a}],m[{b}]];})();",
+    "freshSession": true,
+    "expected": "[1,2]",
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-map-update-reversed-map",
+    "command": "(list[int](){int f(int n)=1;int g(int n)=2;int(int) a=f+g;int(int) b=g+f;map[value,int] m=((a:1):1);m[(b:1)]=2;return [m[(a:1)],m[(b:1)]];})();",
+    "freshSession": true,
+    "expected": "[1,2]",
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-syntax-comments",
+    "command": "(list[bool](){int(int) a=int(int n){return n;};int(int) b=int/*one*/(int n){/*two*/return n;};value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+    "freshSession": true,
+    "expected": "[false,false,true,true,true,true,true,true,true,true,true,true]",
+    "category": "reference-observation",
+    "columns": [
+      "a==b",
+      "b==a",
+      "a!=b",
+      "[a]==[b]",
+      "{a}=={b}",
+      "(a:1)==(b:1)",
+      "key in [a]",
+      "key in {a}",
+      "((a:1)[b] ? (-1))==1",
+      "(([a]:1)[[b]] ? (-1))==1",
+      "(({a}:1)[{b}] ? (-1))==1",
+      "(((a:1):1)[(b:1)] ? (-1))==1"
+    ]
+  },
+  {
+    "name": "callable-syntax-integer-leading-zero",
+    "command": "(list[bool](){int() a=int(){return 1;};int() b=int(){return 01;};value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+    "freshSession": true,
+    "expected": "[false,false,true,false,false,false,false,false,false,false,false,false]",
+    "category": "reference-observation",
+    "columns": [
+      "a==b",
+      "b==a",
+      "a!=b",
+      "[a]==[b]",
+      "{a}=={b}",
+      "(a:1)==(b:1)",
+      "key in [a]",
+      "key in {a}",
+      "((a:1)[b] ? (-1))==1",
+      "(([a]:1)[[b]] ? (-1))==1",
+      "(({a}:1)[{b}] ? (-1))==1",
+      "(((a:1):1)[(b:1)] ? (-1))==1"
+    ]
+  },
+  {
+    "name": "callable-syntax-integer-hex",
+    "command": "(list[bool](){int() a=int(){return 16;};int() b=int(){return 0x10;};value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+    "freshSession": true,
+    "expected": "[false,false,true,false,false,false,false,false,false,false,false,false]",
+    "category": "reference-observation",
+    "columns": [
+      "a==b",
+      "b==a",
+      "a!=b",
+      "[a]==[b]",
+      "{a}=={b}",
+      "(a:1)==(b:1)",
+      "key in [a]",
+      "key in {a}",
+      "((a:1)[b] ? (-1))==1",
+      "(([a]:1)[[b]] ? (-1))==1",
+      "(({a}:1)[{b}] ? (-1))==1",
+      "(((a:1):1)[(b:1)] ? (-1))==1"
+    ]
+  },
+  {
+    "name": "callable-syntax-string-unicode-escape",
+    "command": "(list[bool](){str() a=str(){return \"a\";};str() b=str(){return \"\\u0061\";};value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+    "freshSession": true,
+    "expected": "[false,false,true,false,false,false,false,false,false,false,false,false]",
+    "category": "reference-observation",
+    "columns": [
+      "a==b",
+      "b==a",
+      "a!=b",
+      "[a]==[b]",
+      "{a}=={b}",
+      "(a:1)==(b:1)",
+      "key in [a]",
+      "key in {a}",
+      "((a:1)[b] ? (-1))==1",
+      "(([a]:1)[[b]] ? (-1))==1",
+      "(({a}:1)[{b}] ? (-1))==1",
+      "(((a:1):1)[(b:1)] ? (-1))==1"
+    ]
+  },
+  {
+    "name": "callable-syntax-string-newline-escape",
+    "command": "(list[bool](){str() a=str(){return \"\\n\";};str() b=str(){return \"\\u000a\";};value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+    "freshSession": true,
+    "expected": "[false,false,true,false,false,false,false,false,false,false,false,false]",
+    "category": "reference-observation",
+    "columns": [
+      "a==b",
+      "b==a",
+      "a!=b",
+      "[a]==[b]",
+      "{a}=={b}",
+      "(a:1)==(b:1)",
+      "key in [a]",
+      "key in {a}",
+      "((a:1)[b] ? (-1))==1",
+      "(([a]:1)[[b]] ? (-1))==1",
+      "(({a}:1)[{b}] ? (-1))==1",
+      "(((a:1):1)[(b:1)] ? (-1))==1"
+    ]
+  },
+  {
+    "name": "callable-syntax-redundant-parentheses",
+    "command": "(list[bool](){int(int) a=int(int n){return n;};int(int) b=int(int n){return (n);};value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+    "freshSession": true,
+    "expected": "[false,false,true,false,false,false,false,false,false,false,false,false]",
+    "category": "reference-observation",
+    "columns": [
+      "a==b",
+      "b==a",
+      "a!=b",
+      "[a]==[b]",
+      "{a}=={b}",
+      "(a:1)==(b:1)",
+      "key in [a]",
+      "key in {a}",
+      "((a:1)[b] ? (-1))==1",
+      "(([a]:1)[[b]] ? (-1))==1",
+      "(({a}:1)[{b}] ? (-1))==1",
+      "(((a:1):1)[(b:1)] ? (-1))==1"
+    ]
+  },
+  {
+    "name": "callable-syntax-escaped-parameter",
+    "command": "(list[bool](){int(int) a=int(int n){return n;};int(int) b=int(int \\n){return \\n;};value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+    "freshSession": true,
+    "expected": "[false,false,true,true,true,true,true,true,true,true,true,true]",
+    "category": "reference-observation",
+    "columns": [
+      "a==b",
+      "b==a",
+      "a!=b",
+      "[a]==[b]",
+      "{a}=={b}",
+      "(a:1)==(b:1)",
+      "key in [a]",
+      "key in {a}",
+      "((a:1)[b] ? (-1))==1",
+      "(([a]:1)[[b]] ? (-1))==1",
+      "(({a}:1)[{b}] ? (-1))==1",
+      "(((a:1):1)[(b:1)] ? (-1))==1"
+    ]
+  },
+  {
+    "name": "callable-syntax-escaped-reference",
+    "command": "(list[bool](){int(int) a=int(int n){return n;};int(int) b=int(int n){return \\n;};value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+    "freshSession": true,
+    "expected": "[false,false,true,true,true,true,true,true,true,true,true,true]",
+    "category": "reference-observation",
+    "columns": [
+      "a==b",
+      "b==a",
+      "a!=b",
+      "[a]==[b]",
+      "{a}=={b}",
+      "(a:1)==(b:1)",
+      "key in [a]",
+      "key in {a}",
+      "((a:1)[b] ? (-1))==1",
+      "(([a]:1)[[b]] ? (-1))==1",
+      "(({a}:1)[{b}] ? (-1))==1",
+      "(((a:1):1)[(b:1)] ? (-1))==1"
+    ]
+  },
+  {
+    "name": "callable-syntax-void-implicit-explicit",
+    "command": "(list[bool](){void() a=(){return;};void() b=void(){return;};value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+    "freshSession": true,
+    "expected": "[false,false,true,false,false,false,false,false,false,false,false,false]",
+    "category": "reference-observation",
+    "columns": [
+      "a==b",
+      "b==a",
+      "a!=b",
+      "[a]==[b]",
+      "{a}=={b}",
+      "(a:1)==(b:1)",
+      "key in [a]",
+      "key in {a}",
+      "((a:1)[b] ? (-1))==1",
+      "(([a]:1)[[b]] ? (-1))==1",
+      "(({a}:1)[{b}] ? (-1))==1",
+      "(((a:1):1)[(b:1)] ? (-1))==1"
+    ]
+  },
+  {
+    "name": "callable-syntax-void-implicit-same",
+    "command": "(list[bool](){void() a=(){return;};void() b=(){return;};value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+    "freshSession": true,
+    "expected": "[false,false,true,true,true,true,true,true,true,true,true,true]",
+    "category": "reference-observation",
+    "columns": [
+      "a==b",
+      "b==a",
+      "a!=b",
+      "[a]==[b]",
+      "{a}=={b}",
+      "(a:1)==(b:1)",
+      "key in [a]",
+      "key in {a}",
+      "((a:1)[b] ? (-1))==1",
+      "(([a]:1)[[b]] ? (-1))==1",
+      "(({a}:1)[{b}] ? (-1))==1",
+      "(((a:1):1)[(b:1)] ? (-1))==1"
+    ]
+  },
+  {
+    "name": "callable-syntax-void-explicit-same",
+    "command": "(list[bool](){void() a=void(){return;};void() b=void(){return;};value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+    "freshSession": true,
+    "expected": "[false,false,true,true,true,true,true,true,true,true,true,true]",
+    "category": "reference-observation",
+    "columns": [
+      "a==b",
+      "b==a",
+      "a!=b",
+      "[a]==[b]",
+      "{a}=={b}",
+      "(a:1)==(b:1)",
+      "key in [a]",
+      "key in {a}",
+      "((a:1)[b] ? (-1))==1",
+      "(([a]:1)[[b]] ? (-1))==1",
+      "(({a}:1)[{b}] ? (-1))==1",
+      "(((a:1):1)[(b:1)] ? (-1))==1"
+    ]
+  },
+  {
+    "name": "callable-syntax-void-body-return",
+    "command": "(list[bool](){void() a=void(){0;};void() b=void(){return;};value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+    "freshSession": true,
+    "expected": "[false,false,true,false,false,false,false,false,false,false,false,false]",
+    "category": "reference-observation",
+    "columns": [
+      "a==b",
+      "b==a",
+      "a!=b",
+      "[a]==[b]",
+      "{a}=={b}",
+      "(a:1)==(b:1)",
+      "key in [a]",
+      "key in {a}",
+      "((a:1)[b] ? (-1))==1",
+      "(([a]:1)[[b]] ? (-1))==1",
+      "(({a}:1)[{b}] ? (-1))==1",
+      "(((a:1):1)[(b:1)] ? (-1))==1"
+    ]
+  },
+  {
+    "name": "callable-constructors-import",
+    "command": "import callable::CtorA;",
+    "freshSession": true,
+    "expected": "void",
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-constructors-import-CtorB",
+    "command": "import callable::CtorB;",
+    "freshSession": false,
+    "expected": "void",
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-constructors-import-CtorLabel",
+    "command": "import callable::CtorLabel;",
+    "freshSession": false,
+    "expected": "void",
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-constructors-import-CtorAdt",
+    "command": "import callable::CtorAdt;",
+    "freshSession": false,
+    "expected": "void",
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-constructors-import-CtorParam",
+    "command": "import callable::CtorParam;",
+    "freshSession": false,
+    "expected": "void",
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-constructors-defaults",
+    "command": "(list[bool](){value a=callable::CtorA::c;value b=callable::CtorB::c;return [a==b,b==a,[a]==[b],{a}=={b},(a:1)==(b:1),((a:1)[b] ? (-1))==1];})();",
+    "freshSession": false,
+    "expected": "[true,true,true,true,true,true]",
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-constructors-labels",
+    "command": "(list[bool](){value a=callable::CtorA::c;value b=callable::CtorLabel::c;return [a==b,b==a,[a]==[b],{a}=={b},(a:1)==(b:1),((a:1)[b] ? (-1))==1];})();",
+    "freshSession": false,
+    "expected": "[false,false,false,false,false,false]",
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-constructors-adt",
+    "command": "(list[bool](){value a=callable::CtorA::c;value b=callable::CtorAdt::c;return [a==b,b==a,[a]==[b],{a}=={b},(a:1)==(b:1),((a:1)[b] ? (-1))==1];})();",
+    "freshSession": false,
+    "expected": "[false,false,false,false,false,false]",
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-constructors-generic",
+    "command": "(list[bool](){value a=callable::CtorA::g;value b=callable::CtorB::g;return [a==b,b==a,[a]==[b],{a}=={b},(a:1)==(b:1),((a:1)[b] ? (-1))==1];})();",
+    "freshSession": false,
+    "expected": "[true,true,true,true,true,true]",
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-constructors-generic-label",
+    "command": "(list[bool](){value a=callable::CtorA::g;value b=callable::CtorLabel::g;return [a==b,b==a,[a]==[b],{a}=={b},(a:1)==(b:1),((a:1)[b] ? (-1))==1];})();",
+    "freshSession": false,
+    "expected": "[false,false,false,false,false,false]",
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-constructors-generic-parameter",
+    "command": "(list[bool](){value a=callable::CtorA::g;value b=callable::CtorParam::g;return [a==b,b==a,[a]==[b],{a}=={b},(a:1)==(b:1),((a:1)[b] ? (-1))==1];})();",
+    "freshSession": false,
+    "expected": "[false,false,false,false,false,false]",
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-constructors-default-values",
+    "command": "[callable::CtorA::c(0).kw,callable::CtorB::c(0).kw];",
+    "freshSession": false,
+    "expected": "[2,2]",
+    "category": "reference-observation",
+    "semanticNote": "After both imports, the shared constructor type uses the later keyword default for both qualified values. This case does not establish independent default storage."
+  },
+  {
+    "name": "callable-typed-membership-list",
+    "command": "(bool(){int(int) f=int(int n){return n;};return f in [f];})();",
+    "freshSession": true,
+    "expectedError": "UnsupportedOperation",
+    "category": "expected-language-error",
+    "expectedDiagnostic": {
+      "message": "in not supported on list[int (int)] and int (int)\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+      "location": "|test:///repl/callable-typed-membership-list|(54,1,<1,54>,<1,55>)"
+    }
+  },
+  {
+    "name": "callable-typed-membership-set",
+    "command": "(bool(){int(int) f=int(int n){return n;};return f in {f};})();",
+    "freshSession": true,
+    "expectedError": "UnsupportedOperation",
+    "category": "expected-language-error",
+    "expectedDiagnostic": {
+      "message": "in not supported on set[int (int)] and int (int)\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+      "location": "|test:///repl/callable-typed-membership-set|(54,1,<1,54>,<1,55>)"
+    }
+  },
+  {
+    "name": "callable-syntax-integer-leading-zero-values",
+    "command": "(list[bool](){int() a=int(){return 1;};int() b=int(){return 01;};return [a()==b(),[a]==[b]];})();",
+    "freshSession": true,
+    "expected": "[true,false]",
+    "category": "reference-observation",
+    "columns": [
+      "a()==b()",
+      "[a]==[b]"
+    ]
+  },
+  {
+    "name": "callable-syntax-integer-hex-values",
+    "command": "(list[bool](){int() a=int(){return 16;};int() b=int(){return 0x10;};return [a()==b(),[a]==[b]];})();",
+    "freshSession": true,
+    "expected": "[true,false]",
+    "category": "reference-observation",
+    "columns": [
+      "a()==b()",
+      "[a]==[b]"
+    ]
+  },
+  {
+    "name": "callable-syntax-string-unicode-escape-values",
+    "command": "(list[bool](){str() a=str(){return \"a\";};str() b=str(){return \"\\u0061\";};return [a()==b(),[a]==[b]];})();",
+    "freshSession": true,
+    "expected": "[true,false]",
+    "category": "reference-observation",
+    "columns": [
+      "a()==b()",
+      "[a]==[b]"
+    ]
+  },
+  {
+    "name": "callable-syntax-string-newline-escape-values",
+    "command": "(list[bool](){str() a=str(){return \"\\n\";};str() b=str(){return \"\\u000a\";};return [a()==b(),[a]==[b]];})();",
+    "freshSession": true,
+    "expected": "[true,false]",
+    "category": "reference-observation",
+    "columns": [
+      "a()==b()",
+      "[a]==[b]"
+    ]
+  },
+  {
+    "name": "callable-syntax-hex-case",
+    "command": "(list[bool](){int() a=int(){return 0x0a;};int() b=int(){return 0x0A;};value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+    "freshSession": true,
+    "expected": "[false,false,true,false,false,false,false,false,false,false,false,false]",
+    "category": "reference-observation",
+    "columns": [
+      "a==b",
+      "b==a",
+      "a!=b",
+      "[a]==[b]",
+      "{a}=={b}",
+      "(a:1)==(b:1)",
+      "key in [a]",
+      "key in {a}",
+      "((a:1)[b] ? (-1))==1",
+      "(([a]:1)[[b]] ? (-1))==1",
+      "(({a}:1)[{b}] ? (-1))==1",
+      "(((a:1):1)[(b:1)] ? (-1))==1"
+    ]
+  },
+  {
+    "name": "callable-syntax-hex-leading-zero",
+    "command": "(list[bool](){int() a=int(){return 0xA;};int() b=int(){return 0x0A;};value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+    "freshSession": true,
+    "expected": "[false,false,true,false,false,false,false,false,false,false,false,false]",
+    "category": "reference-observation",
+    "columns": [
+      "a==b",
+      "b==a",
+      "a!=b",
+      "[a]==[b]",
+      "{a}=={b}",
+      "(a:1)==(b:1)",
+      "key in [a]",
+      "key in {a}",
+      "((a:1)[b] ? (-1))==1",
+      "(([a]:1)[[b]] ? (-1))==1",
+      "(({a}:1)[{b}] ? (-1))==1",
+      "(((a:1):1)[(b:1)] ? (-1))==1"
+    ]
+  },
+  {
+    "name": "callable-constructor-cross-value",
+    "command": "data C=c(int n);",
+    "freshSession": true,
+    "expected": "void",
+    "category": "setup"
+  },
+  {
+    "name": "callable-constructor-cross-comparison",
+    "command": "[c==c(1),c(1)==c,[c]==[c(1)],{c}=={c(1)},(c:1)==(c(1):1)];",
+    "freshSession": false,
+    "expected": "[false,false,false,false,false]",
+    "category": "reference-observation"
+  },
+  {
+    "name": "callable-static-types-anonymous-alias",
+    "command": "(list[bool](){int(int) a=int(int n){return n;};int(int) b=a;value va=a;value vb=b;return [a==b,a!=b,va==vb,va!=vb,a==vb,va==b,a!=vb,va!=b];})();",
+    "expected": "[true,true,true,false,false,false,true,true]",
+    "freshSession": true,
+    "category": "reference-observation",
+    "columns": [
+      "a==b",
+      "a!=b",
+      "va==vb",
+      "va!=vb",
+      "a==vb",
+      "va==b",
+      "a!=vb",
+      "va!=b"
+    ]
+  },
+  {
+    "name": "callable-static-types-anonymous-structural",
+    "command": "(list[bool](){int(int) a=int(int n){return n;};int(int) b=int(int n){return n;};value va=a;value vb=b;return [a==b,a!=b,va==vb,va!=vb,a==vb,va==b,a!=vb,va!=b];})();",
+    "expected": "[false,true,false,true,false,false,true,true]",
+    "freshSession": true,
+    "category": "reference-observation",
+    "columns": [
+      "a==b",
+      "a!=b",
+      "va==vb",
+      "va!=vb",
+      "a==vb",
+      "va==b",
+      "a!=vb",
+      "va!=b"
+    ]
+  },
+  {
+    "name": "callable-static-types-named",
+    "command": "(list[bool](){int f(int n)=n;int(int) a=f;int(int) b=f;value va=a;value vb=b;return [a==b,a!=b,va==vb,va!=vb,a==vb,va==b,a!=vb,va!=b];})();",
+    "expected": "[true,true,true,false,false,false,true,true]",
+    "freshSession": true,
+    "category": "reference-observation",
+    "columns": [
+      "a==b",
+      "a!=b",
+      "va==vb",
+      "va!=vb",
+      "a==vb",
+      "va==b",
+      "a!=vb",
+      "va!=b"
+    ]
+  },
+  {
+    "name": "callable-static-types-overloaded-alias",
+    "command": "(list[bool](){int f(int n)=1;int g(int n)=2;int(int) a=f+g;int(int) b=a;value va=a;value vb=b;return [a==b,a!=b,va==vb,va!=vb,a==vb,va==b,a!=vb,va!=b];})();",
+    "expected": "[true,true,true,false,false,false,true,true]",
+    "freshSession": true,
+    "category": "reference-observation",
+    "columns": [
+      "a==b",
+      "a!=b",
+      "va==vb",
+      "va!=vb",
+      "a==vb",
+      "va==b",
+      "a!=vb",
+      "va!=b"
+    ]
+  },
+  {
+    "name": "callable-static-types-overloaded-order",
+    "command": "(list[bool](){int f(int n)=1;int g(int n)=2;int(int) a=f+g;int(int) b=g+f;value va=a;value vb=b;return [a==b,a!=b,va==vb,va!=vb,a==vb,va==b,a!=vb,va!=b];})();",
+    "expected": "[false,true,false,true,false,false,true,true]",
+    "freshSession": true,
+    "category": "reference-observation",
+    "columns": [
+      "a==b",
+      "a!=b",
+      "va==vb",
+      "va!=vb",
+      "a==vb",
+      "va==b",
+      "a!=vb",
+      "va!=b"
+    ]
+  },
+  {
+    "name": "callable-static-types-constructor-declare",
+    "command": "data C=c(int n);",
+    "expected": "void",
+    "freshSession": true,
+    "category": "setup"
+  },
+  {
+    "name": "callable-static-types-constructor",
+    "command": "(list[bool](){C(int) a=c;C(int) b=c;value va=a;value vb=b;return [a==b,a!=b,va==vb,va!=vb,a==vb,va==b,a!=vb,va!=b];})();",
+    "expected": "[true,true,true,false,false,false,true,true]",
+    "freshSession": false,
+    "category": "reference-observation",
+    "columns": [
+      "a==b",
+      "a!=b",
+      "va==vb",
+      "va!=vb",
+      "a==vb",
+      "va==b",
+      "a!=vb",
+      "va!=b"
+    ]
+  },
+  {
+    "name": "callable-overload-wrapper-alias",
+    "command": "(list[bool](){int f(int n)=1;int g(int n)=2;int(int) a=f+g;int(int) b=a;value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+    "freshSession": true,
+    "expected": "[true,true,true,true,true,true,true,true,true,true,true,true]",
+    "category": "reference-observation",
+    "columns": [
+      "a==b",
+      "b==a",
+      "a!=b",
+      "[a]==[b]",
+      "{a}=={b}",
+      "(a:1)==(b:1)",
+      "key in [a]",
+      "key in {a}",
+      "((a:1)[b] ? (-1))==1",
+      "(([a]:1)[[b]] ? (-1))==1",
+      "(({a}:1)[{b}] ? (-1))==1",
+      "(((a:1):1)[(b:1)] ? (-1))==1"
+    ],
+    "semanticNote": "Direct callable != inherits Result.nonEquals and returns true. It is not the negation of ==."
+  },
+  {
+    "name": "callable-static-value-right-inequality",
+    "command": "(list[bool](){int(int) f=int(int n){return n;};value v=f;return [1!=v,\"x\"!=v,[1]!=v,{1}!=v,(1:2)!=v,<1>!=v,true!=v];})();",
+    "freshSession": true,
+    "expected": "[true,true,true,true,true,true,true]",
+    "category": "reference-observation"
+  }
+]

@@ -1,0 +1,83 @@
+{
+  "date_utc": "2026-11-08T16:04:38.822592+00:00",
+  "reference_revision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+  "salix_revision": "3a803dfd11ede584201f43a741a9ef56b62da5c2",
+  "reference_changes": "",
+  "salix_changes": "",
+  "java": "openjdk version \"11.0.33\" 2026-10-20 LTS\nOpenJDK Runtime Environment Corretto-11.0.33.0.10 (build 11.0.33+10-LTS)\nOpenJDK 64-Bit Server VM Corretto-11.0.33.0.10 (build 11.0.33+10-LTS, mixed mode)",
+  "evaluator_origin": "rascal/target/classes",
+  "reused_probe": "experiments/reference/build/ReferenceProbe.class",
+  "classpath_file": "experiments/reference/build/classpath.txt",
+  "run_command": [
+    "java",
+    "-Xmx2g",
+    "-cp",
+    "/home/jbdod/CWI/rascal-wasm-interpreter/experiments/reference/build:/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes:/home/jbdod/.m2/repository/org/rascalmpl/typepal/0.17.3/typepal-0.17.3.jar:/home/jbdod/.m2/repository/junit/junit/4.13.2/junit-4.13.2.jar:/home/jbdod/.m2/repository/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar:/home/jbdod/.m2/repository/io/usethesource/vallang/1.1.1/vallang-1.1.1.jar:/home/jbdod/.m2/repository/io/usethesource/capsule/0.7.2/capsule-0.7.2.jar:/home/jbdod/.m2/repository/com/github/ben-manes/caffeine/caffeine/3.1.1/caffeine-3.1.1.jar:/home/jbdod/.m2/repository/org/checkerframework/checker-qual/3.53.1/checker-qual-3.53.1.jar:/home/jbdod/.m2/repository/org/apache/commons/commons-math/2.2/commons-math-2.2.jar:/home/jbdod/.m2/repository/org/apache/commons/commons-compress/1.28.0/commons-compress-1.28.0.jar:/home/jbdod/.m2/repository/commons-io/commons-io/2.20.0/commons-io-2.20.0.jar:/home/jbdod/.m2/repository/org/apache/commons/commons-lang3/3.18.0/commons-lang3-3.18.0.jar:/home/jbdod/.m2/repository/com/github/luben/zstd-jni/1.5.7-9/zstd-jni-1.5.7-9.jar:/home/jbdod/.m2/repository/org/tukaani/xz/1.12/xz-1.12.jar:/home/jbdod/.m2/repository/commons-codec/commons-codec/1.22.0/commons-codec-1.22.0.jar:/home/jbdod/.m2/repository/com/google/code/gson/gson/2.14.0/gson-2.14.0.jar:/home/jbdod/.m2/repository/com/google/errorprone/error_prone_annotations/2.48.0/error_prone_annotations-2.48.0.jar:/home/jbdod/.m2/repository/org/jline/jline-reader/3.29.0/jline-reader-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jline-terminal/3.29.0/jline-terminal-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jline-native/3.29.0/jline-native-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jline-terminal-jni/3.29.0/jline-terminal-jni-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jline-style/3.29.0/jline-style-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jline-console/3.29.0/jline-console-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jline-builtins/3.29.0/jline-builtins-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jansi-core/3.29.0/jansi-core-3.29.0.jar:/home/jbdod/.m2/repository/org/yaml/snakeyaml/2.6/snakeyaml-2.6.jar:/home/jbdod/.m2/repository/org/jsoup/jsoup/1.23.2/jsoup-1.23.2.jar:/home/jbdod/.m2/repository/org/jdom/jdom2/2.0.6.1/jdom2-2.0.6.1.jar:/home/jbdod/.m2/repository/org/nanohttpd/nanohttpd/2.3.1/nanohttpd-2.3.1.jar:/home/jbdod/.m2/repository/com/ibm/icu/icu4j/78.3/icu4j-78.3.jar:/home/jbdod/.m2/repository/org/apache/maven/maven-model/3.9.16/maven-model-3.9.16.jar:/home/jbdod/.m2/repository/org/codehaus/plexus/plexus-utils/3.6.1/plexus-utils-3.6.1.jar:/home/jbdod/.m2/repository/org/apache/maven/maven-model-builder/3.9.16/maven-model-builder-3.9.16.jar:/home/jbdod/.m2/repository/org/codehaus/plexus/plexus-interpolation/1.29/plexus-interpolation-1.29.jar:/home/jbdod/.m2/repository/javax/inject/javax.inject/1/javax.inject-1.jar:/home/jbdod/.m2/repository/org/apache/maven/maven-artifact/3.9.16/maven-artifact-3.9.16.jar:/home/jbdod/.m2/repository/org/apache/maven/maven-builder-support/3.9.16/maven-builder-support-3.9.16.jar:/home/jbdod/.m2/repository/org/ow2/asm/asm/9.9.1/asm-9.9.1.jar:/home/jbdod/.m2/repository/org/apache/maven/maven-repository-metadata/3.9.16/maven-repository-metadata-3.9.16.jar:/home/jbdod/.m2/repository/org/apache/maven/maven-settings/3.9.16/maven-settings-3.9.16.jar:/home/jbdod/.m2/repository/engineering/swat/java-watch/0.9.7/java-watch-0.9.7.jar:/home/jbdod/.m2/repository/org/apache/logging/log4j/log4j-api/2.25.3/log4j-api-2.25.3.jar:/home/jbdod/.m2/repository/org/eclipse/lsp4j/org.eclipse.lsp4j.debug/1.0.0/org.eclipse.lsp4j.debug-1.0.0.jar:/home/jbdod/.m2/repository/org/eclipse/lsp4j/org.eclipse.lsp4j.jsonrpc.debug/1.0.0/org.eclipse.lsp4j.jsonrpc.debug-1.0.0.jar:/home/jbdod/.m2/repository/org/eclipse/lsp4j/org.eclipse.lsp4j.jsonrpc/1.0.0/org.eclipse.lsp4j.jsonrpc-1.0.0.jar",
+    "ReferenceProbe",
+    "/home/jbdod/CWI/rascal-wasm-interpreter/experiments/reference/salix-prerequisites-cases.json",
+    "/home/jbdod/CWI/rascal-wasm-interpreter/experiments/reference/modules",
+    "/home/jbdod/CWI/rascal-wasm-interpreter/experiments/reference/salix-prerequisites-results.json",
+    "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes",
+    "/home/jbdod/CWI/rascal-wasm-interpreter/examples"
+  ],
+  "build_performed": false,
+  "maven_performed": false,
+  "checks": 120,
+  "passed": 120,
+  "counts_by_feature": {
+    "constructor-keywords": 30,
+    "keywords": 16,
+    "varargs": 19,
+    "dispatch": 17,
+    "generics": 23,
+    "switch": 8,
+    "salix": 7
+  },
+  "counts_by_category": {
+    "reference-success": 100,
+    "expected-language-error": 18,
+    "source-known-limitation": 2
+  },
+  "counts_by_role": {
+    "setup": 16,
+    "proof": 104
+  },
+  "exact_error_spans": 10,
+  "throw_start_points": 9,
+  "origin_guard": {
+    "positive": "All 120 cases passed the existing origin check.",
+    "negative_exit_code": 1,
+    "negative_expected_origin": "rascal",
+    "negative_stderr": "Exception in thread \"main\" java.lang.IllegalStateException: Evaluator did not load from the pinned source build: /home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes\n\tat ReferenceProbe.main(ReferenceProbe.java:49)"
+  },
+  "metadata_method": "The unchanged probe supplies values, simple exception classes, and static/parser locations. Metadata resolves class packages from source and parses location strings. Missing spans remain null.",
+  "sha256": {
+    "experiments/reference/ReferenceProbe.java": "5dbc399dd4bcceed707addbceba6c040c7381feaacb17f26092172cb6f93b305",
+    "experiments/reference/build/ReferenceProbe.class": "a2e7a30ee31b190f354b19befd6a959b50e9273b5a5b5e9b09b30935bcdf58fd",
+    "experiments/reference/build/classpath.txt": "29b717cc6fac95e6b2aa4a86782750676bb522a1aaee8496ac57aa3dff92b801",
+    "experiments/reference/salix-prerequisites-cases.json": "f53eb9cb3aad02f7e9caf6b7079ea225622b61cfceb750a64da07a8e7b0a8742",
+    "experiments/reference/salix-prerequisites-results.json": "f5db99384b4b3396f9d147736e9fb8f4720e3ee0463799d8bca7b359b61d1d28",
+    "rascal/src/org/rascalmpl/interpreter/matching/TypedVariablePattern.java": "1c87b9cc3b822c42ffd5cd6c71ae29b2eb6a6117ec57f98a93533b557bc76cc5",
+    "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java": "922d4c3f7f6c119d15d290dfb7b22131eba95664f6e4d4f4aad73e92be5df4fe",
+    "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java": "a2dd01e8be9d9377fe48fea0e8143476745140485dd3bfdc8058efd48d2f7e4e",
+    "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java": "5c7f2657c276ed6f6de6c04ac9271d33f96989421c6007a0e90b7cc5126b6145",
+    "rascal/src/org/rascalmpl/interpreter/result/OverloadedFunction.java": "34afa23c2f02a0a97cf7991ce385a5c943637f6bb8b814c2350c53a5347d9b6d",
+    "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java": "ab4889d2d7abd320dbbd2c427b07b82e341f9061da616893d4187c5175739deb",
+    "rascal/src/org/rascalmpl/interpreter/utils/Cases.java": "65af82138dc4e952ccf4337a13bfe22a2de22287b2098665f647cbb636f381b0",
+    "rascal/src/org/rascalmpl/library/lang/rascal/syntax/Rascal.rsc": "bde78be0fa4452b76f449cd022005ec47ec3ef9cf42e6acc461511e3b989d642",
+    "rascal/src/org/rascalmpl/semantics/dynamic/Expression.java": "7a9ef55fe548a0c54a59ff9469d43e44237a867c879b92a62493f930745c793b",
+    "rascal/src/org/rascalmpl/semantics/dynamic/FunctionDeclaration.java": "dff34d804ca02622ca6f6f1f547fbcb89ea6af508b1a70121a07a085ab088ed3",
+    "rascal/src/org/rascalmpl/semantics/dynamic/Statement.java": "58abdfdb1f8bb5f29fd86c5867000dfaaac5b9e0bf0e916ddc0be4014ffb16e7",
+    "rascal/src/org/rascalmpl/semantics/dynamic/UserType.java": "2a1637e15381313e5cc79011f01b7766c8f49e19079b3edf7574de8ee4690af8",
+    "rascal/target/classes/org/rascalmpl/interpreter/Evaluator.class": "e4af0e94d45a63ffb676ba519dac831a1ccb85197034eda95b49f78253ad0234",
+    "rascal/target/classes/org/rascalmpl/interpreter/result/AbstractFunction.class": "5797707ffd3f4ee39fa8e4a1454d2a9d89544e8c96de36e4a8d3b5a964cde71c",
+    "rascal/target/classes/org/rascalmpl/interpreter/result/ConstructorFunction.class": "fe7b8e928a6e5a85ef8b4537bf2e752013e825bf2547fe1b95161ba3f94697bd",
+    "rascal/target/classes/org/rascalmpl/interpreter/result/ConstructorResult.class": "5b0658167f40cee79da4b3f0c3c0bb1be99a69486148851046a0d1f28e51996f",
+    "rascal/target/classes/org/rascalmpl/interpreter/result/OverloadedFunction.class": "da4ab26824efda2e13694a68b4ae6dd6f9524ed1eeef8b5c43d04a46701ecb99",
+    "rascal/target/classes/org/rascalmpl/interpreter/result/RascalFunction.class": "a22e739c940b93c2664ede688b0015276738b87a9b25565183a2e9fc9396628f",
+    "salix-core/src/main/rascal/salix/App.rsc": "7a20a94712be9ee362785ce5b9b0277368c23fd30f277c86bfbd652a747f0e44",
+    "salix-core/src/main/rascal/salix/HTML.rsc": "cacc6eed9e5333e7baf6fd3ae3af32da2a3ea2efa31e91aaaddefdd060b35081",
+    "salix-core/src/main/rascal/salix/Node.rsc": "6b5429c9bf76bdd6ea9c1cf38089d7a3e2a0a1ce1fb05d55b08b22f1b8f8ede3"
+  },
+  "scope": "Pinned JVM semantics only. This fixture does not establish Rust, Wasm, browser, module-loader, or Salix host support."
+}

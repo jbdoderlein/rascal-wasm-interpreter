@@ -1,0 +1,596 @@
+[
+  {
+    "name": "node-import",
+    "command": "import Node;",
+    "expected": "void",
+    "category": "setup"
+  },
+  {
+    "name": "node-adt",
+    "command": "data NodeRef = nr(int child, int kw=7) | leaf(int child);",
+    "expected": "void",
+    "category": "setup"
+  },
+  {
+    "name": "node-empty",
+    "command": "\"f\"() == makeNode(\"f\",[]);",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-mixed",
+    "command": "getChildren(\"f\"(1,\"x\",[true],k=2)) == [1,\"x\",[true]] && arity(\"f\"(1,k=2))==1;",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-keywords",
+    "command": "getKeywordParameters(\"f\"(1,a=2,b=\"x\")) == (\"a\":2,\"b\":\"x\");",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-keyword-order",
+    "command": "\"f\"(a=1,b=2) == \"f\"(b=2,a=1);",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-keyword-equality",
+    "command": "\"f\"(a=1) != \"f\"(a=2) && \"f\"() != \"f\"(a=1);",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-names",
+    "command": "getName(\"a b::c\\\"\\\\\\n\"()) == \"a b::c\\\"\\\\\\n\";",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-pattern-adt-unknown-quoted",
+    "command": "\"nr\"(1,unknown=_) := nr(1);",
+    "category": "observed-reference-error",
+    "expectedError": "UndeclaredField",
+    "expectedDiagnostic": {
+      "message": "Undeclared field: unknown for NodeRef = nr(int child)\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredField|",
+      "location": "|test:///repl/node-adt|(36,1,<1,36>,<1,37>)"
+    }
+  },
+  {
+    "name": "node-dynamic-name",
+    "command": "(str(){return \"f\";})()(1,k=2) == \"f\"(1,k=2);",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-escaped-keyword",
+    "command": "\"object\"(\\type=\"modified\").\\type == \"modified\";",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-read",
+    "command": "\"f\"(k=1).k == 1;",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-has-is",
+    "command": "\"f\"(k=1) has k && !(\"f\"() has k) && \"f\"() is f && !(\"f\"() is g);",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-defined",
+    "command": "\"f\"(k=1).k? && !(\"f\"().k?);",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-functional-update",
+    "command": "\"f\"(1,k=2)[k=\"x\"] == \"f\"(1,k=\"x\");",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-functional-add",
+    "command": "\"f\"()[k=3] == \"f\"(k=3);",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-assignment",
+    "command": "(bool(){node n=\"f\"(1,k=2);node old=n;n.k=\"x\";n.extra=true;return n==\"f\"(1,k=\"x\",extra=true) && old==\"f\"(1,k=2);})();",
+    "category": "observed-reference-error",
+    "expectedError": "UndeclaredField",
+    "expectedDiagnostic": {
+      "message": "Undeclared field: k for node\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredField|",
+      "location": "|test:///repl/node-assignment|(37,3,<1,37>,<1,40>)"
+    }
+  },
+  {
+    "name": "node-value-read",
+    "command": "(bool(){value n=\"f\"(k=1);return n.k==1;})();",
+    "category": "observed-reference-error",
+    "expectedError": "UnsupportedOperation",
+    "expectedDiagnostic": {
+      "message": "field access not supported on value at |test:///repl/node-value-read|(32,1,<1,32>,<1,33>)\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+      "location": "|test:///repl/node-value-read|(32,1,<1,32>,<1,33>)"
+    }
+  },
+  {
+    "name": "node-value-has-is",
+    "command": "(bool(){value n=\"f\"(k=1);return n has k && n is f;})();",
+    "category": "observed-reference-error",
+    "expectedError": "UnsupportedOperation",
+    "expectedDiagnostic": {
+      "message": "has not supported on value and value\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+      "location": "|test:///repl/node-value-has-is|(32,1,<1,32>,<1,33>)"
+    }
+  },
+  {
+    "name": "node-value-index",
+    "command": "(bool(){value n=\"f\"(1);return n[0]==1;})();",
+    "category": "observed-reference-error",
+    "expectedError": "UnsupportedOperation",
+    "expectedDiagnostic": {
+      "message": "subscript not supported on value at |test:///repl/node-value-index|(32,1,<1,32>,<1,33>)\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+      "location": "|test:///repl/node-value-index|(32,1,<1,32>,<1,33>)"
+    }
+  },
+  {
+    "name": "node-index",
+    "command": "\"f\"(10,20,k=30)[0]==10 && \"f\"(10,20,k=30)[-1]==20;",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-index-defined",
+    "command": "\"f\"(10)[-1]? && !(\"f\"(10)[1]?) && !(\"f\"(10)[-2]?);",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-slice",
+    "command": "\"f\"(0,1,2,3,k=9)[1..3]==[1,2];",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-slice-negative",
+    "command": "\"f\"(0,1,2,3)[-2..]==[2,3];",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-slice-reverse",
+    "command": "\"f\"(0,1,2,3)[-1,-2..]==[3,2,1,0];",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-slice-step",
+    "command": "\"f\"(0,1,2,3,4)[0,2..]==[0,2,4];",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-slice-empty",
+    "command": "\"f\"(0,1)[1..1]==[];",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-index-update",
+    "command": "(bool(){node n=\"f\"(1,2,k=3);n[-1]=true;return n==\"f\"(1,true,k=3);})();",
+    "category": "observed-jvm-failure",
+    "expectedError": "ClassCastException",
+    "expectedDiagnostic": {
+      "message": "class io.usethesource.vallang.impl.fields.NodeWithKeywordParametersFacade cannot be cast to class io.usethesource.vallang.IConstructor (io.usethesource.vallang.impl.fields.NodeWithKeywordParametersFacade and io.usethesource.vallang.IConstructor are in unnamed module of loader 'app')",
+      "location": null
+    }
+  },
+  {
+    "name": "node-slice-update",
+    "command": "(bool(){node n=\"f\"(0,1,2,3,k=9);node old=n;n[1..3]=[8];return n==\"f\"(0,8,8,3,k=9) && old==\"f\"(0,1,2,3,k=9);})();",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-index-out",
+    "command": "\"f\"()[0];",
+    "category": "observed-reference-error",
+    "expectedError": "Throw",
+    "expectedDiagnostic": {
+      "message": "|test:///repl/node-index-out|:1,6: IndexOutOfBounds(0)",
+      "location": null
+    }
+  },
+  {
+    "name": "node-index-negative-out",
+    "command": "\"f\"(1)[-2];",
+    "category": "observed-reference-error",
+    "expectedError": "Throw",
+    "expectedDiagnostic": {
+      "message": "|test:///repl/node-index-negative-out|:1,8: IndexOutOfBounds(-2)",
+      "location": null
+    }
+  },
+  {
+    "name": "node-index-type",
+    "command": "\"f\"(1)[\"k\"];",
+    "category": "observed-reference-error",
+    "expectedError": "UnexpectedType",
+    "expectedDiagnostic": {
+      "message": "Expected int, but got str\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+      "location": "|test:///repl/node-index-type|(7,3,<1,7>,<1,10>)"
+    }
+  },
+  {
+    "name": "node-missing-field",
+    "command": "\"f\"().missing;",
+    "category": "observed-reference-error",
+    "expectedError": "Throw",
+    "expectedDiagnostic": {
+      "message": "|test:///repl/node-missing-field|:1,0: NoSuchField(\"missing\")",
+      "location": null
+    }
+  },
+  {
+    "name": "node-missing-keyword-pattern",
+    "command": "\"f\"(missing=_) := \"f\"();",
+    "expected": "false",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-adt-equal",
+    "command": "\"nr\"(1)==nr(1);",
+    "expected": "false",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-adt-equal-explicit",
+    "command": "\"nr\"(1,kw=7)==nr(1,kw=7);",
+    "expected": "false",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-adt-match-string",
+    "command": "\"nr\"(int x) := nr(1);",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-adt-match-typed",
+    "command": "leaf(int n) := \"leaf\"(3);",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-typed-node",
+    "command": "node n := \"f\"();",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-typed-adt",
+    "command": "NodeRef n := \"nr\"(1);",
+    "expected": "false",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-pattern-positional",
+    "command": "\"f\"(int x,_) := \"f\"(1,true,k=2);",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-pattern-keyword",
+    "command": "\"f\"(int x,k=str s) := \"f\"(1,k=\"yes\",extra=3);",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-pattern-wrong-keyword",
+    "command": "\"f\"(k=int x) := \"f\"(k=\"yes\");",
+    "expected": "false",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-pattern-arity",
+    "command": "\"f\"(_) := \"f\"(1,2);",
+    "expected": "false",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-pattern-rest",
+    "command": "\"f\"(*xs) := \"f\"(1,2);",
+    "expected": "false",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-pattern-name-variable",
+    "command": "str name(int x) := \"f\"(1);",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-pattern-fschange",
+    "command": "(bool(){node n=\"object\"(root=\"object\"(kind=\"directory\",name=\"root\"),\\type=\"modified\",changedHandle=\"object\"(kind=\"file\",name=\"f\"),extra=3);if(\"object\"(root=node r,\\type=str t,changedHandle=node c):=n)return r.kind==\"directory\" && t==\"modified\" && c.name==\"f\";return false;})();",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-pattern-varprefix",
+    "command": "(bool(){if(n:\"f\"(int x):=\"f\"(1,k=2))return n==\"f\"(1,k=2) && x==1;return false;})();",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-visit-default",
+    "command": "( visit(\"f\"(1,k=2)){case int x => x+10}) == \"f\"(11,k=12);",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-visit-bottom-up",
+    "command": "(bottom-up visit(\"f\"(1,k=2)){case int x => x+10}) == \"f\"(11,k=12);",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-visit-top-down",
+    "command": "(top-down visit(\"f\"(1,k=2)){case int x => x+10}) == \"f\"(11,k=12);",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-visit-bottom-up-break",
+    "command": "(bottom-up-break visit(\"f\"(1,k=2)){case int x => x+10}) == \"f\"(11,k=12);",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-visit-top-down-break",
+    "command": "(top-down-break visit(\"f\"(1,k=2)){case int x => x+10}) == \"f\"(11,k=12);",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-visit-innermost",
+    "command": "(innermost visit(\"f\"(1,k=2)){case int x => x+10 when x<10}) == \"f\"(11,k=12);",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-visit-outermost",
+    "command": "(outermost visit(\"f\"(1,k=2)){case int x => x+10 when x<10}) == \"f\"(11,k=12);",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-visit-order",
+    "command": "(bool(){list[int] seen=[];visit(\"f\"(1,k=2)){case int x:seen+=x;}return seen==[1,2];})();",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-visit-name",
+    "command": "(bool(){int count=0;visit(\"f\"(k=\"v\")){case str s:count+=1;}return count==1;})();",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-value-is",
+    "command": "(bool(){value n=\"f\"();return n is f;})();",
+    "category": "observed-reference-error",
+    "expectedError": "UnsupportedOperation",
+    "expectedDiagnostic": {
+      "message": "is not supported on value and value\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+      "location": "|test:///repl/node-value-is|(29,1,<1,29>,<1,30>)"
+    }
+  },
+  {
+    "name": "node-library-make",
+    "command": "makeNode(\"f\",[1,2],keywordParameters=(\"k\":3))==\"f\"(1,2,k=3);",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-library-set",
+    "command": "setKeywordParameters(\"f\"(a=1,b=2),(\"c\":3))==\"f\"(c=3);",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-library-unset",
+    "command": "unset(\"f\"(a=1,b=2),\"a\")==\"f\"(b=2);",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-library-unset-missing",
+    "command": "unset(\"f\"(),\"a\")==\"f\"();",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-library-unset-all",
+    "command": "unset(\"f\"(1,a=1))==\"f\"(1);",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-library-unset-rec",
+    "command": "unsetRec(\"f\"(\"g\"(x=1),a=\"h\"(x=2)))==\"f\"(\"g\"());",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-pattern-adt-unknown-typed",
+    "command": "nr(1,unknown=_) := nr(1);",
+    "category": "observed-reference-error",
+    "expectedError": "UndeclaredField",
+    "expectedDiagnostic": {
+      "message": "Undeclared field: unknown for NodeRef = nr(int child)\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredField|",
+      "location": "|test:///repl/node-adt|(36,1,<1,36>,<1,37>)"
+    }
+  },
+  {
+    "name": "node-adt-node-fields",
+    "command": "(bool(){node n=nr(1);return n.child==1 && !(n has kw) && !n.kw?;})();",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-adt-default",
+    "command": "(bool(){NodeRef n=nr(1);return n.kw==7;})();",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-adt-unknown-keyword",
+    "command": "getKeywordParameters(nr(1,unknown=2))==(\"unknown\":2);",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-adt-node-missing-default",
+    "command": "(value(){node n=nr(1);return n.kw;})();",
+    "category": "observed-reference-error",
+    "expectedError": "Throw",
+    "expectedDiagnostic": {
+      "message": "|test:///repl/node-adt-node-missing-default|:1,29: NoSuchField(\"kw\")",
+      "location": null
+    }
+  },
+  {
+    "name": "node-slice-update-reverse",
+    "command": "(bool(){node n=\"f\"(0,1,2,3,4,k=9);n[4..1]=[8,7];return n==\"f\"(0,1,8,7,8,k=9);})();",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-slice-step-update",
+    "command": "(bool(){node n=\"f\"(0,1,2,3,4,k=9);n[0,2..4]=[8];return n==\"f\"(8,1,8,3,4,k=9);})();",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-slice-step-reverse-update",
+    "command": "(bool(){node n=\"f\"(0,1,2,3,4,k=9);n[4,2..0]=[8];return n==\"f\"(0,1,8,3,8,k=9);})();",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-slice-update-empty-bounds",
+    "command": "(bool(){node n=\"f\"(0,1,2,k=9);n[1..1]=[8];return n==\"f\"(0,1,8,2,k=9);})();",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-slice-update-empty-replacement",
+    "command": "(bool(){node n=\"f\"(0,1,2,k=9);n[0..2]=[];return n==\"f\"(2,k=9);})();",
+    "category": "observed-reference-error",
+    "expectedError": "Throw",
+    "expectedDiagnostic": {
+      "message": "|test:///repl/node-slice-update-empty-replacement|:1,35: IndexOutOfBounds(0)",
+      "location": null
+    }
+  },
+  {
+    "name": "node-slice-update-zero-step",
+    "command": "(bool(){node n=\"f\"(0,1,2,k=9);n[1,1..2]=[8];return n==\"f\"(0,8,2,k=9);})();",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-pattern-identifier",
+    "command": "foo(int n) := \"foo\"(3);",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-pattern-bound-identifier",
+    "command": "(bool(){str foo=\"bar\";return foo(int n) := \"foo\"(3);})();",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-pattern-adt-default",
+    "command": "(bool(){node subject=nr(1);return \"nr\"(int n,kw=7) := subject;})();",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-pattern-general-default",
+    "command": "\"nr\"(int n,kw=7) := \"nr\"(1);",
+    "expected": "false",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-adt-undefined-keyword",
+    "command": "nr(1)[unknown=2];",
+    "category": "observed-reference-error",
+    "expectedError": "Throw",
+    "expectedDiagnostic": {
+      "message": "|test:///repl/node-adt-undefined-keyword|:1,14: NoSuchField(\"unknown\")",
+      "location": null
+    }
+  },
+  {
+    "name": "node-list-append-scalar",
+    "command": "[1]+2==[1,2] && 0+[1]==[0,1]",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-list-append-node",
+    "command": "[1]+\"f\"(2)==[1,\"f\"(2)] && \"f\"()+[1]==[\"f\"(),1]",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-list-append-value",
+    "command": "(bool(){value n=\"f\"(2);return [1]+n==[1,\"f\"(2)] && n+[1]==[\"f\"(2),1];})();",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-list-append-value-list",
+    "command": "(bool(){value xs=[2,3];return [1]+xs==[1,[2,3]] && xs+[1]==[[2,3],1];})();",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-list-append-value-callable",
+    "command": "(bool(){value f=int(int n){return n;};return ([1]+f)[1]==f;})();",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-pattern-name-binding",
+    "command": "(bool(){return str name(int x):=\"f\"(1) && name==\"f\" && x==1;})();",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-pattern-splice-single",
+    "command": "(bool(){return \"f\"(*xs):=\"f\"(1) && xs==1;})();",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-pattern-splice-list",
+    "command": "(bool(){return \"f\"(*xs):=\"f\"([1,2]) && xs==[1,2];})();",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "node-pattern-name-before-default",
+    "command": "!(\"other\"(1,unknown=_):=nr(1));",
+    "expected": "true",
+    "category": "reference-observation"
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "name": "maybe-wrong",
+    "class": "org.rascalmpl.interpreter.staticErrors.UnexpectedType",
+    "message": "Expected Maybe[str], but got Maybe[int]\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "location": "|test:///repl/maybe-wrong|(11,13,<1,11>,<1,24>)"
+  },
+  {
+    "name": "math-invalid",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "message": "|test:///repl/math-invalid|:1,0: CallFailed([\"a\",\"b\"])",
+    "exceptionValue": "CallFailed([\"a\",\"b\"])",
+    "location": "|test:///repl/math-invalid|(0,12,<1,0>,<1,12>)"
+  },
+  {
+    "name": "math-arity",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "message": "|test:///repl/math-arity|:1,0: CallFailed([1])",
+    "exceptionValue": "CallFailed([1])",
+    "location": "|test:///repl/math-arity|(0,6,<1,0>,<1,6>)"
+  },
+  {
+    "name": "cast-wrong",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "message": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/Type.rsc:308,8: typeCastException(\n  int(),\n  type(\n    str(),\n    ()))",
+    "exceptionValue": "typeCastException(int(),type(str(),()))",
+    "location": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/Type.rsc|(12562,33,<308,8>,<308,41>)"
+  },
+  {
+    "name": "cast-wrong-list",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "message": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/Type.rsc:308,8: typeCastException(\n  list(str()),\n  type(\n    list(int()),\n    ()))",
+    "exceptionValue": "typeCastException(list(str()),type(list(int()),()))",
+    "location": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/Type.rsc|(12562,33,<308,8>,<308,41>)"
+  },
+  {
+    "name": "typeof-void",
+    "class": "org.rascalmpl.interpreter.staticErrors.UninitializedPatternMatch",
+    "message": "The argument is of the type 'void'\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UninitializedPatternMatch|",
+    "location": "|test:///repl/typeof-void|(7,17,<1,7>,<1,24>)"
+  }
+]

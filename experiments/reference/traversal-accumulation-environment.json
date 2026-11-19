@@ -1,0 +1,195 @@
+{
+  "run_command": [
+    "java",
+    "-Xmx2g",
+    "-cp",
+    "/home/jbdod/CWI/rascal-wasm-interpreter/experiments/reference/build:/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes:/home/jbdod/.m2/repository/org/rascalmpl/typepal/0.17.3/typepal-0.17.3.jar:/home/jbdod/.m2/repository/junit/junit/4.13.2/junit-4.13.2.jar:/home/jbdod/.m2/repository/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar:/home/jbdod/.m2/repository/io/usethesource/vallang/1.1.1/vallang-1.1.1.jar:/home/jbdod/.m2/repository/io/usethesource/capsule/0.7.2/capsule-0.7.2.jar:/home/jbdod/.m2/repository/com/github/ben-manes/caffeine/caffeine/3.1.1/caffeine-3.1.1.jar:/home/jbdod/.m2/repository/org/checkerframework/checker-qual/3.53.1/checker-qual-3.53.1.jar:/home/jbdod/.m2/repository/org/apache/commons/commons-math/2.2/commons-math-2.2.jar:/home/jbdod/.m2/repository/org/apache/commons/commons-compress/1.28.0/commons-compress-1.28.0.jar:/home/jbdod/.m2/repository/commons-io/commons-io/2.20.0/commons-io-2.20.0.jar:/home/jbdod/.m2/repository/org/apache/commons/commons-lang3/3.18.0/commons-lang3-3.18.0.jar:/home/jbdod/.m2/repository/com/github/luben/zstd-jni/1.5.7-9/zstd-jni-1.5.7-9.jar:/home/jbdod/.m2/repository/org/tukaani/xz/1.12/xz-1.12.jar:/home/jbdod/.m2/repository/commons-codec/commons-codec/1.22.0/commons-codec-1.22.0.jar:/home/jbdod/.m2/repository/com/google/code/gson/gson/2.14.0/gson-2.14.0.jar:/home/jbdod/.m2/repository/com/google/errorprone/error_prone_annotations/2.48.0/error_prone_annotations-2.48.0.jar:/home/jbdod/.m2/repository/org/jline/jline-reader/3.29.0/jline-reader-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jline-terminal/3.29.0/jline-terminal-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jline-native/3.29.0/jline-native-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jline-terminal-jni/3.29.0/jline-terminal-jni-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jline-style/3.29.0/jline-style-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jline-console/3.29.0/jline-console-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jline-builtins/3.29.0/jline-builtins-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jansi-core/3.29.0/jansi-core-3.29.0.jar:/home/jbdod/.m2/repository/org/yaml/snakeyaml/2.6/snakeyaml-2.6.jar:/home/jbdod/.m2/repository/org/jsoup/jsoup/1.23.2/jsoup-1.23.2.jar:/home/jbdod/.m2/repository/org/jdom/jdom2/2.0.6.1/jdom2-2.0.6.1.jar:/home/jbdod/.m2/repository/org/nanohttpd/nanohttpd/2.3.1/nanohttpd-2.3.1.jar:/home/jbdod/.m2/repository/com/ibm/icu/icu4j/78.3/icu4j-78.3.jar:/home/jbdod/.m2/repository/org/apache/maven/maven-model/3.9.16/maven-model-3.9.16.jar:/home/jbdod/.m2/repository/org/codehaus/plexus/plexus-utils/3.6.1/plexus-utils-3.6.1.jar:/home/jbdod/.m2/repository/org/apache/maven/maven-model-builder/3.9.16/maven-model-builder-3.9.16.jar:/home/jbdod/.m2/repository/org/codehaus/plexus/plexus-interpolation/1.29/plexus-interpolation-1.29.jar:/home/jbdod/.m2/repository/javax/inject/javax.inject/1/javax.inject-1.jar:/home/jbdod/.m2/repository/org/apache/maven/maven-artifact/3.9.16/maven-artifact-3.9.16.jar:/home/jbdod/.m2/repository/org/apache/maven/maven-builder-support/3.9.16/maven-builder-support-3.9.16.jar:/home/jbdod/.m2/repository/org/ow2/asm/asm/9.9.1/asm-9.9.1.jar:/home/jbdod/.m2/repository/org/apache/maven/maven-repository-metadata/3.9.16/maven-repository-metadata-3.9.16.jar:/home/jbdod/.m2/repository/org/apache/maven/maven-settings/3.9.16/maven-settings-3.9.16.jar:/home/jbdod/.m2/repository/engineering/swat/java-watch/0.9.7/java-watch-0.9.7.jar:/home/jbdod/.m2/repository/org/apache/logging/log4j/log4j-api/2.25.3/log4j-api-2.25.3.jar:/home/jbdod/.m2/repository/org/eclipse/lsp4j/org.eclipse.lsp4j.debug/1.0.0/org.eclipse.lsp4j.debug-1.0.0.jar:/home/jbdod/.m2/repository/org/eclipse/lsp4j/org.eclipse.lsp4j.jsonrpc.debug/1.0.0/org.eclipse.lsp4j.jsonrpc.debug-1.0.0.jar:/home/jbdod/.m2/repository/org/eclipse/lsp4j/org.eclipse.lsp4j.jsonrpc/1.0.0/org.eclipse.lsp4j.jsonrpc-1.0.0.jar",
+    "ReferenceProbe",
+    "/home/jbdod/CWI/rascal-wasm-interpreter/experiments/reference/traversal-accumulation-cases.json",
+    "/home/jbdod/CWI/rascal-wasm-interpreter/experiments/reference/modules",
+    "/home/jbdod/CWI/rascal-wasm-interpreter/experiments/reference/traversal-accumulation-results.json",
+    "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes",
+    "/home/jbdod/CWI/rascal-wasm-interpreter/salix-core/src/main/rascal"
+  ],
+  "exit_code": 0,
+  "probe_output": "PASS ta-import\nPASS ta-type-import\nPASS ta-map-keys\nPASS ta-map-values-not-enumerated\nPASS ta-map-list-comprehension\nPASS ta-map-map-comprehension\nPASS ta-map-typed-filter\nPASS ta-map-incompatible-filter\nPASS ta-map-empty\nPASS ta-map-any\nPASS ta-map-all\nPASS ta-map-all-empty\nPASS ta-map-any-empty\nPASS ta-map-for\nPASS ta-map-snapshot\nPASS ta-map-source-once\nPASS ta-map-product\nPASS ta-map-tuple-pattern\nPASS ta-append-for\nPASS ta-append-while\nPASS ta-append-do\nPASS ta-append-empty\nPASS ta-append-no-append\nPASS ta-append-block\nPASS ta-append-labeled-block\nPASS ta-append-mixed\nPASS ta-append-list-single\nPASS ta-append-splice\nPASS ta-append-explicit-outer\nPASS ta-append-nested-unlabeled\nPASS ta-append-nested-result\nPASS ta-append-shadow-label\nPASS ta-append-break\nPASS ta-append-continue\nPASS ta-append-fail-preserves\nPASS ta-append-fail-before\nPASS ta-append-labeled-break\nPASS ta-append-labeled-continue\nPASS ta-append-labeled-fail\nPASS ta-append-return\nPASS ta-append-top\nPASS ta-append-unknown-label\nPASS ta-append-expired-label\nPASS ta-append-generator-scope\nPASS ta-append-closure-dynamic\nPASS ta-append-closure-label\nPASS ta-append-closure-no-accumulator\nPASS ta-append-empty-type\nPASS ta-append-type\nPASS ta-visit-default\nPASS ta-visit-bottom-up\nPASS ta-visit-top-down\nPASS ta-visit-bottom-up-break\nPASS ta-visit-top-down-break\nPASS ta-visit-innermost\nPASS ta-visit-outermost\nPASS ta-visit-order-default\nPASS ta-visit-order-top\nPASS ta-visit-order-bottom\nPASS ta-visit-arrow-guard\nPASS ta-visit-statement\nPASS ta-visit-insert\nPASS ta-visit-insert-stops-action\nPASS ta-visit-fail-next-case\nPASS ta-visit-fail-side-effect\nPASS ta-visit-list-backtracking\nPASS ta-visit-set-pattern\nPASS ta-visit-constructor-pattern\nPASS ta-visit-default-case\nPASS ta-visit-first-case\nPASS ta-visit-action-first-case\nPASS ta-visit-tuple\nPASS ta-visit-map-key-value\nPASS ta-visit-map-collision\nPASS ta-visit-map-collision-different\nPASS ta-visit-set-dedupe\nPASS ta-visit-original\nPASS ta-visit-positional-keyword\nPASS ta-visit-lazy-default\nPASS ta-visit-explicit-keyword-count\nPASS ta-visit-reified-identity\nPASS ta-visit-reified-symbol\nPASS ta-visit-replacement-wrong-type\nPASS ta-visit-root-wrong-type\nPASS ta-visit-directed-wrong-type\nPASS ta-visit-field-wrong-type\nPASS ta-insert-without-visit\nPASS ta-visit-pattern-scope\nPASS ta-visit-return\nPASS ta-visit-location-atomic\nPASS ta-salix-bare-html\nPASS ta-salix-diff-map\nPASS ta-salix-diff-empty\nPASS ta-salix-diff-addition-order\nPASS ta-closure-captured-during\nPASS ta-closure-captured-after\nPASS ta-closure-captured-empty-after\nPASS ta-closure-captured-other-loop\nPASS ta-for-unlabeled-break-skips-labeled\nPASS ta-for-unlabeled-continue-skips-labeled\nPASS ta-for-labeled-break-unhandled\nPASS ta-while-break-wrong-label\nPASS ta-do-break-wrong-label\nPASS ta-visit-insert-unknown-label\nPASS ta-visit-insert-nested-label\nPASS ta-import-callable-check\nPASS ta-append-empty-block-inside\nPASS ta-append-block-inside\nPASS ta-append-labeled-block-inside\nPASS ta-append-block-label-not-accumulator\nPASS ta-append-empty-block-value\nPASS ta-append-last-block-value\nPASS ta-append-closure-captured-label-during\nPASS ta-append-closure-captured-inner-target\nPASS ta-append-closure-function-return\nPASS ta-append-empty-finalized-repeat\nPASS ta-for-unlabeled-fail-in-labeled\nPASS ta-for-continue-wrong-label\nPASS ta-for-break-wrong-label\nPASS ta-while-unlabeled-break-in-labeled\nPASS ta-do-continue-wrong-label\nPASS ta-while-continue-wrong-label\nPASS ta-visit-insert-wrong-type\nPASS ta-visit-top-break-action-match\nPASS ta-visit-bottom-break-action-match\nPASS ta-visit-top-replacement-children\nPASS ta-visit-bottom-replacement-children\nPASS ta-visit-node-explicit-keyword\nPASS ta-visit-positional-keyword-order\nPASS ta-visit-default-insert\nPASS ta-visit-guard-backtracking-action\nPASS ta-visit-reified-symbol-rewrite\nPASS ta-visit-replacement-same-adt\nPASS ta-visit-replacement-broad-value\nPASS ta-upstream-accumulating-import\nPASS ta-upstream-testForWithNoAppend\nPASS ta-upstream-testForWithAppend\nPASS ta-upstream-testForWithAppendAfterSomethingElse\nPASS ta-upstream-testForWithAppendAndLabel\nPASS ta-upstream-testForWithAppendAndLabelOuter\nPASS ta-upstream-testForWithAppendAndLabelOuterAndInner\nPASS ta-upstream-testNestedAppend\nPASS ta-upstream-testSimpleNestedFor\nPASS ta-upstream-testWhileWithNoAppend\nPASS ta-upstream-testWhileWithAppend\nPASS ta-upstream-testDoWhileWithNoAppend\nPASS ta-upstream-testDoWhileWithAppend\nPASS ta-upstream-visit-import\nPASS ta-upstream-visit1a\nPASS ta-upstream-visit2a\nPASS ta-upstream-visit3a\nPASS ta-upstream-visit4a\nPASS ta-upstream-visit14\nPASS ta-visit-action-pattern-retry\nPASS ta-visit-action-closure-scope\nPASS ta-append-error-stack-restored\nPASS ta-visit-reified-rewrite-details\nPASS ta-visit-broad-pattern-directed-root\nPASS ta-visit-broad-pattern-value-root\nPASS ta-visit-result-default-static\nPASS ta-visit-result-directed-static\nPASS ta-visit-map-pair-order\nPASS ta-visit-default-fail\nPASS ta-visit-fixedpoint-order-innermost\nPASS ta-visit-fixedpoint-order-outermost\nPASS ta-template-if-hidden-accumulator\nPASS ta-template-for-hidden-accumulator\nPASS ta-template-if-explicit-outer\n",
+  "date_utc": "2026-11-09T09:05:12.700486+00:00",
+  "reference_revision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+  "salix_revision": "3a803dfd11ede584201f43a741a9ef56b62da5c2",
+  "reference_changes": "",
+  "salix_changes": "",
+  "java": "openjdk version \"11.0.33\" 2026-10-20 LTS\nOpenJDK Runtime Environment Corretto-11.0.33.0.10 (build 11.0.33+10-LTS)\nOpenJDK 64-Bit Server VM Corretto-11.0.33.0.10 (build 11.0.33+10-LTS, mixed mode)",
+  "evaluator_origin": "rascal/target/classes",
+  "origin_guard": "The unchanged ReferenceProbe rejects another evaluator class origin.",
+  "reused_probe": "experiments/reference/build/ReferenceProbe.class",
+  "classpath_source": "experiments/reference/module-reification-environment.json run_command",
+  "build_performed": false,
+  "maven_performed": false,
+  "checks": 168,
+  "passed": 168,
+  "counts_by_category": {
+    "setup": 5,
+    "reference-success": 118,
+    "expected-language-error": 20,
+    "reference-observation": 13,
+    "upstream-error": 12
+  },
+  "diagnostic_checks": [
+    {
+      "name": "ta-map-incompatible-filter",
+      "passed": true
+    },
+    {
+      "name": "ta-append-block",
+      "passed": true
+    },
+    {
+      "name": "ta-append-labeled-block",
+      "passed": true
+    },
+    {
+      "name": "ta-append-splice",
+      "passed": true
+    },
+    {
+      "name": "ta-append-top",
+      "passed": true
+    },
+    {
+      "name": "ta-append-unknown-label",
+      "passed": true
+    },
+    {
+      "name": "ta-append-expired-label",
+      "passed": true
+    },
+    {
+      "name": "ta-append-generator-scope",
+      "passed": true
+    },
+    {
+      "name": "ta-append-closure-dynamic",
+      "passed": true
+    },
+    {
+      "name": "ta-append-closure-label",
+      "passed": true
+    },
+    {
+      "name": "ta-append-closure-no-accumulator",
+      "passed": true
+    },
+    {
+      "name": "ta-visit-replacement-wrong-type",
+      "passed": true
+    },
+    {
+      "name": "ta-visit-root-wrong-type",
+      "passed": true
+    },
+    {
+      "name": "ta-visit-directed-wrong-type",
+      "passed": true
+    },
+    {
+      "name": "ta-visit-field-wrong-type",
+      "passed": true
+    },
+    {
+      "name": "ta-insert-without-visit",
+      "passed": true
+    },
+    {
+      "name": "ta-visit-pattern-scope",
+      "passed": true
+    },
+    {
+      "name": "ta-closure-captured-after",
+      "passed": true
+    },
+    {
+      "name": "ta-closure-captured-other-loop",
+      "passed": true
+    },
+    {
+      "name": "ta-for-unlabeled-break-skips-labeled",
+      "passed": true
+    },
+    {
+      "name": "ta-for-unlabeled-continue-skips-labeled",
+      "passed": true
+    },
+    {
+      "name": "ta-for-labeled-break-unhandled",
+      "passed": true
+    },
+    {
+      "name": "ta-while-break-wrong-label",
+      "passed": true
+    },
+    {
+      "name": "ta-append-block-label-not-accumulator",
+      "passed": true
+    },
+    {
+      "name": "ta-for-continue-wrong-label",
+      "passed": true
+    },
+    {
+      "name": "ta-for-break-wrong-label",
+      "passed": true
+    },
+    {
+      "name": "ta-while-unlabeled-break-in-labeled",
+      "passed": true
+    },
+    {
+      "name": "ta-while-continue-wrong-label",
+      "passed": true
+    },
+    {
+      "name": "ta-visit-insert-wrong-type",
+      "passed": true
+    },
+    {
+      "name": "ta-visit-default-insert",
+      "passed": true
+    },
+    {
+      "name": "ta-visit-replacement-broad-value",
+      "passed": true
+    },
+    {
+      "name": "ta-visit-result-default-static",
+      "passed": true
+    }
+  ],
+  "diagnostic_check_count": 32,
+  "diagnostic_method": "ReferenceProbe checks exception classes. A separate Python check compares the complete saved message and exact location with expectedDiagnostic. Missing Java messages and locations remain null.",
+  "repeat_check": {
+    "executed": true,
+    "identical_observations": true,
+    "checks": 168
+  },
+  "scope": "Pinned JVM evidence only. No runtime, Wasm, browser, or unchanged Salix support is established.",
+  "sha256": {
+    "experiments/reference/traversal-accumulation-cases.json": "d41b8b4e093a440556e10e05900398bb0f9fbee26e3720a57f33341deec7ebc4",
+    "experiments/reference/traversal-accumulation-results.json": "ef7b318c0a1a6d1503ce43e3996e642814267e167d6dfcaa8c060ce9dcf5ccf5",
+    "experiments/reference/modules/traversal/Fixtures.rsc": "0adde51630c4f7e802a155c5184de83fd00d1b484ee5f470f68ba7b992f6c493",
+    "experiments/reference/ReferenceProbe.java": "5dbc399dd4bcceed707addbceba6c040c7381feaacb17f26092172cb6f93b305",
+    "experiments/reference/build/ReferenceProbe.class": "a2e7a30ee31b190f354b19befd6a959b50e9273b5a5b5e9b09b30935bcdf58fd",
+    "experiments/reference/build/classpath.txt": "29b717cc6fac95e6b2aa4a86782750676bb522a1aaee8496ac57aa3dff92b801",
+    "rascal/target/classes/org/rascalmpl/interpreter/Evaluator.class": "e4af0e94d45a63ffb676ba519dac831a1ccb85197034eda95b49f78253ad0234",
+    "rascal/src/org/rascalmpl/interpreter/Accumulator.java": "04c8944ff952148a6a9dd019a4cc7efb7ea97260e9c17a7a08fba825a5bfa37c",
+    "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java": "ab4889d2d7abd320dbbd2c427b07b82e341f9061da616893d4187c5175739deb",
+    "rascal/src/org/rascalmpl/semantics/dynamic/Statement.java": "58abdfdb1f8bb5f29fd86c5867000dfaaac5b9e0bf0e916ddc0be4014ffb16e7",
+    "rascal/src/org/rascalmpl/semantics/dynamic/Visit.java": "b06f6644c36f96bd7b8703bdd222a1fe3c5eead04f65d53a6c6759f310680347",
+    "rascal/src/org/rascalmpl/interpreter/TraversalEvaluator.java": "4fe512fb3273d0f1f240ae5dfc94f70a7e008f3a867eb12b231acef8988755f5",
+    "rascal/src/org/rascalmpl/values/iterators/IteratorFactory.java": "ee38971d2026b63ccc27d41e80de6de073e37cd9956b8fd93259751f1dd96c52",
+    "rascal/src/org/rascalmpl/library/lang/rascal/tests/functionality/Accumulating.rsc": "d3ab91390312f117a14201f5cb15f9255071c7b0e383bfbd8ecfdc8bc19e8fce",
+    "rascal/src/org/rascalmpl/library/lang/rascal/tests/functionality/Visit1.rsc": "efd522b5f1ed2df642ea927c01eceba7e166fe3740c503e543f6b4f87a137e9c",
+    "salix-core/src/main/rascal/salix/Node.rsc": "6b5429c9bf76bdd6ea9c1cf38089d7a3e2a0a1ce1fb05d55b08b22f1b8f8ede3",
+    "salix-core/src/main/rascal/salix/Diff.rsc": "aa68f4418c56108fb248ae24261d56c2fc714a86d81e6042c9342ff9f87433c4",
+    "rascal/src/org/rascalmpl/interpreter/StringTemplateConverter.java": "af471b72e26f0c5912d6063c3ef8b3f262a23af7d29f2945a0ff32dca49228f1"
+  }
+}

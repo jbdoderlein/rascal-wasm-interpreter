@@ -1,0 +1,712 @@
+{
+  "scope": "Actual Rust/Wasm in Chromium through production browser/RascalRuntime. No mock exports or host imports.",
+  "wasm": {
+    "file": "web/rascal_wasm_interpreter.wasm",
+    "bytes": 6307155,
+    "sha256": "74e067afac718e8a747c4cb2ec04ced08bde99f5772873596d85b98c3ac288c8"
+  },
+  "limits": {
+    "testWaitMs": 12000,
+    "interruptMs": 1000,
+    "watchdogMs": 90000,
+    "largeFileBytes": 1048613,
+    "oversizedDeclaredBytes": 8388609
+  },
+  "checks": [
+    {
+      "name": "actual-wasm-isolation-and-no-resource-preload",
+      "passed": true,
+      "elapsedMs": 2,
+      "wasmLoads": 1
+    },
+    {
+      "name": "computed-encoded-space-and-launcher-relative-root",
+      "passed": true,
+      "elapsedMs": 21
+    },
+    {
+      "name": "parent-relative-root",
+      "passed": true,
+      "elapsedMs": 7
+    },
+    {
+      "name": "unicode.txt-default-and-options",
+      "passed": true,
+      "elapsedMs": 29,
+      "variants": 4
+    },
+    {
+      "name": "bom.txt-default-and-options",
+      "passed": true,
+      "elapsedMs": 25,
+      "variants": 4
+    },
+    {
+      "name": "empty.txt-default-and-options",
+      "passed": true,
+      "elapsedMs": 24,
+      "variants": 4
+    },
+    {
+      "name": "unicode-location-region",
+      "passed": true,
+      "elapsedMs": 5
+    },
+    {
+      "name": "file-parse-keeps-logical-source-uri",
+      "passed": true,
+      "elapsedMs": 15
+    },
+    {
+      "name": "catchable-parse-error-and-source-location",
+      "passed": true,
+      "elapsedMs": 21,
+      "diagnostic": {
+        "kind": "ParseError",
+        "message": "Parse error in project://sample/bad.txt at line 1, column 0. Expected [CharClass([('a', 'z')])].",
+        "location": {
+          "source": "project://sample/bad.txt",
+          "offset": 0,
+          "length": 1,
+          "begin": {
+            "line": 1,
+            "column": 0
+          },
+          "end": {
+            "line": 1,
+            "column": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "multi-chunk-large-text-exact-size",
+      "passed": true,
+      "elapsedMs": 120,
+      "bytes": 1048613,
+      "minimumChunks": 17
+    },
+    {
+      "name": "http-404-is-catchable-path-not-found",
+      "passed": true,
+      "elapsedMs": 11
+    },
+    {
+      "name": "http-500-is-catchable-io",
+      "passed": true,
+      "elapsedMs": 11
+    },
+    {
+      "name": "oversized-content-length-is-resource-limit",
+      "passed": true,
+      "elapsedMs": 10,
+      "diagnostic": {
+        "kind": "ResourceLimit",
+        "message": "The resource exceeds 8 MiB.",
+        "location": {
+          "source": "test:///browser-resource-checks",
+          "offset": 0,
+          "length": 42,
+          "begin": {
+            "line": 1,
+            "column": 0
+          },
+          "end": {
+            "line": 1,
+            "column": 42
+          }
+        }
+      },
+      "bodyBytesSent": 0
+    },
+    {
+      "name": "network.txt-is-io",
+      "passed": true,
+      "elapsedMs": 12
+    },
+    {
+      "name": "redirect.txt-is-io",
+      "passed": true,
+      "elapsedMs": 11
+    },
+    {
+      "name": "unsupported-paths-do-not-fetch",
+      "passed": true,
+      "elapsedMs": 18
+    },
+    {
+      "name": "no-resource-cache",
+      "passed": true,
+      "elapsedMs": 9
+    },
+    {
+      "name": "delayed-read-keeps-page-responsive-without-replay",
+      "passed": true,
+      "elapsedMs": 876,
+      "pageTicksDuringWait": 11,
+      "clickDuringWait": true,
+      "sharedBytes": 65548,
+      "output": "before\nfresh\n"
+    },
+    {
+      "name": "interrupt-during-headers-preserves-session-and-isolates-late-response",
+      "passed": true,
+      "elapsedMs": 1544,
+      "wakeMs": 5,
+      "networkAbortMs": 1,
+      "nextReadPendingDuringLateResponse": true,
+      "diagnostic": {
+        "kind": "Interrupted",
+        "message": "The resource read was interrupted.",
+        "location": {
+          "source": "test:///pending-resource",
+          "offset": 31,
+          "length": 47,
+          "begin": {
+            "line": 1,
+            "column": 31
+          },
+          "end": {
+            "line": 1,
+            "column": 78
+          }
+        }
+      }
+    },
+    {
+      "name": "interrupt-during-body-preserves-session-and-isolates-late-response",
+      "passed": true,
+      "elapsedMs": 1534,
+      "wakeMs": 4,
+      "networkAbortMs": 1,
+      "nextReadPendingDuringLateResponse": true,
+      "diagnostic": {
+        "kind": "Interrupted",
+        "message": "The resource read was interrupted.",
+        "location": {
+          "source": "test:///pending-resource",
+          "offset": 31,
+          "length": 44,
+          "begin": {
+            "line": 1,
+            "column": 31
+          },
+          "end": {
+            "line": 1,
+            "column": 75
+          }
+        }
+      }
+    },
+    {
+      "name": "content-callback-reads-through-the-same-provider",
+      "passed": true,
+      "elapsedMs": 71,
+      "body": "A😀B\r\n",
+      "mimeType": "text/plain",
+      "imports": [
+        "IO",
+        "Content"
+      ]
+    },
+    {
+      "name": "io-worker-failure-returns-io-and-keeps-runtime",
+      "passed": true,
+      "elapsedMs": 14,
+      "failureInjection": "An error event exercises the production IO worker failure handler."
+    },
+    {
+      "name": "dispose-aborts-pending-io-and-closes-workers",
+      "passed": true,
+      "elapsedMs": 97
+    }
+  ],
+  "pageErrors": [],
+  "browser": "157.0.8103.78",
+  "passed": true,
+  "requests": [
+    {
+      "path": "/launcher/sub/index.html",
+      "resource": false,
+      "at": 1794944724633,
+      "closedAt": 1794944724635,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/favicon.ico",
+      "resource": false,
+      "at": 1794944724660,
+      "closedAt": 1794944724660,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/browser/runtime-client.js",
+      "resource": false,
+      "at": 1794944724668,
+      "closedAt": 1794944724669,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/browser/resource-host.js",
+      "resource": false,
+      "at": 1794944724671,
+      "closedAt": 1794944724672,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/browser/resource-protocol.js",
+      "resource": false,
+      "at": 1794944724673,
+      "closedAt": 1794944724674,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/browser/resource-io.js",
+      "resource": false,
+      "at": 1794944724677,
+      "closedAt": 1794944724677,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/browser/runtime-worker.js",
+      "resource": false,
+      "at": 1794944724678,
+      "closedAt": 1794944724678,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/browser/resource-protocol.js",
+      "resource": false,
+      "at": 1794944724685,
+      "closedAt": 1794944724686,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/browser/module-loader.js",
+      "resource": false,
+      "at": 1794944724685,
+      "closedAt": 1794944724686,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/browser/resource-host.js",
+      "resource": false,
+      "at": 1794944724685,
+      "closedAt": 1794944724686,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/browser/resource-protocol.js",
+      "resource": false,
+      "at": 1794944724688,
+      "closedAt": 1794944724689,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/interpreter.wasm",
+      "resource": false,
+      "at": 1794944724690,
+      "closedAt": 1794944724693,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/launcher/sub/data/a%20b.txt",
+      "resource": true,
+      "at": 1794944724781,
+      "cacheControl": "no-cache",
+      "closedAt": 1794944724781,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/launcher/parent/hello.txt",
+      "resource": true,
+      "at": 1794944724790,
+      "cacheControl": "no-cache",
+      "closedAt": 1794944724790,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/launcher/sub/data/unicode.txt",
+      "resource": true,
+      "at": 1794944724798,
+      "cacheControl": "no-cache",
+      "closedAt": 1794944724799,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/launcher/sub/data/unicode.txt",
+      "resource": true,
+      "at": 1794944724806,
+      "cacheControl": "no-cache",
+      "closedAt": 1794944724807,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/launcher/sub/data/unicode.txt",
+      "resource": true,
+      "at": 1794944724813,
+      "cacheControl": "no-cache",
+      "closedAt": 1794944724813,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/launcher/sub/data/unicode.txt",
+      "resource": true,
+      "at": 1794944724820,
+      "cacheControl": "no-cache",
+      "closedAt": 1794944724820,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/launcher/sub/data/bom.txt",
+      "resource": true,
+      "at": 1794944724826,
+      "cacheControl": "no-cache",
+      "closedAt": 1794944724826,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/launcher/sub/data/bom.txt",
+      "resource": true,
+      "at": 1794944724832,
+      "cacheControl": "no-cache",
+      "closedAt": 1794944724832,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/launcher/sub/data/bom.txt",
+      "resource": true,
+      "at": 1794944724838,
+      "cacheControl": "no-cache",
+      "closedAt": 1794944724838,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/launcher/sub/data/bom.txt",
+      "resource": true,
+      "at": 1794944724845,
+      "cacheControl": "no-cache",
+      "closedAt": 1794944724845,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/launcher/sub/data/empty.txt",
+      "resource": true,
+      "at": 1794944724849,
+      "cacheControl": "no-cache",
+      "closedAt": 1794944724850,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/launcher/sub/data/empty.txt",
+      "resource": true,
+      "at": 1794944724855,
+      "cacheControl": "no-cache",
+      "closedAt": 1794944724855,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/launcher/sub/data/empty.txt",
+      "resource": true,
+      "at": 1794944724861,
+      "cacheControl": "no-cache",
+      "closedAt": 1794944724861,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/launcher/sub/data/empty.txt",
+      "resource": true,
+      "at": 1794944724868,
+      "cacheControl": "no-cache",
+      "closedAt": 1794944724868,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/launcher/sub/data/a%20b.txt",
+      "resource": true,
+      "at": 1794944724874,
+      "cacheControl": "no-cache",
+      "closedAt": 1794944724874,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/launcher/sub/data/hello.txt",
+      "resource": true,
+      "at": 1794944724880,
+      "cacheControl": "no-cache",
+      "closedAt": 1794944724880,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/launcher/sub/data/hello.txt",
+      "resource": true,
+      "at": 1794944724888,
+      "cacheControl": "no-cache",
+      "closedAt": 1794944724888,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/launcher/sub/data/bad.txt",
+      "resource": true,
+      "at": 1794944724903,
+      "cacheControl": "no-cache",
+      "closedAt": 1794944724903,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/launcher/sub/data/bad.txt",
+      "resource": true,
+      "at": 1794944724909,
+      "cacheControl": "no-cache",
+      "closedAt": 1794944724909,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/launcher/sub/data/large.txt",
+      "resource": true,
+      "at": 1794944724923,
+      "cacheControl": "no-cache",
+      "closedAt": 1794944724925,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/launcher/sub/data/missing.txt",
+      "resource": true,
+      "at": 1794944725040,
+      "cacheControl": "no-cache",
+      "closedAt": 1794944725041,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/launcher/sub/data/error.txt",
+      "resource": true,
+      "at": 1794944725051,
+      "cacheControl": "no-cache",
+      "closedAt": 1794944725052,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/launcher/sub/data/oversized.txt",
+      "resource": true,
+      "at": 1794944725060,
+      "cacheControl": "no-cache",
+      "bodyBytesSent": 0,
+      "closedAt": 1794944725063,
+      "closedBeforeEnd": true
+    },
+    {
+      "path": "/launcher/sub/data/network.txt",
+      "resource": true,
+      "at": 1794944725072,
+      "cacheControl": "no-cache",
+      "closedAt": 1794944725073,
+      "closedBeforeEnd": true
+    },
+    {
+      "path": "/launcher/sub/data/network.txt",
+      "resource": true,
+      "at": 1794944725073,
+      "cacheControl": "no-cache",
+      "closedAt": 1794944725073,
+      "closedBeforeEnd": true
+    },
+    {
+      "path": "/launcher/sub/data/network.txt",
+      "resource": true,
+      "at": 1794944725073,
+      "cacheControl": "no-cache",
+      "closedAt": 1794944725073,
+      "closedBeforeEnd": true
+    },
+    {
+      "path": "/launcher/sub/data/redirect.txt",
+      "resource": true,
+      "at": 1794944725084,
+      "cacheControl": "no-cache",
+      "closedAt": 1794944725084,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/launcher/sub/data/fresh.txt",
+      "resource": true,
+      "at": 1794944725107,
+      "cacheControl": "no-cache",
+      "closedAt": 1794944725107,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/launcher/sub/data/fresh.txt",
+      "resource": true,
+      "at": 1794944725111,
+      "cacheControl": "no-cache",
+      "closedAt": 1794944725111,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/launcher/sub/data/slow.txt",
+      "resource": true,
+      "at": 1794944725127,
+      "cacheControl": "no-cache",
+      "lateServerAttemptAt": 1794944725978,
+      "closedAt": 1794944725978,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/launcher/sub/data/cancel-headers.txt",
+      "resource": true,
+      "at": 1794944726004,
+      "cacheControl": "no-cache",
+      "closedAt": 1794944726008,
+      "closedBeforeEnd": true,
+      "lateServerAttemptAt": 1794944727103
+    },
+    {
+      "path": "/launcher/sub/data/next-headers.txt",
+      "resource": true,
+      "at": 1794944726019,
+      "cacheControl": "no-cache",
+      "lateServerAttemptAt": 1794944727520,
+      "closedAt": 1794944727520,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/launcher/sub/data/cancel-body.txt",
+      "resource": true,
+      "at": 1794944727546,
+      "cacheControl": "no-cache",
+      "firstBodyAt": 1794944727546,
+      "closedAt": 1794944727553,
+      "closedBeforeEnd": true,
+      "lateServerAttemptAt": 1794944728647
+    },
+    {
+      "path": "/launcher/sub/data/next-body.txt",
+      "resource": true,
+      "at": 1794944727561,
+      "cacheControl": "no-cache",
+      "lateServerAttemptAt": 1794944729062,
+      "closedAt": 1794944729062,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/browser/resource-io.js",
+      "resource": false,
+      "at": 1794944729075,
+      "closedAt": 1794944729076,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/browser/runtime-worker.js",
+      "resource": false,
+      "at": 1794944729077,
+      "closedAt": 1794944729077,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/browser/resource-protocol.js",
+      "resource": false,
+      "at": 1794944729085,
+      "closedAt": 1794944729085,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/browser/module-loader.js",
+      "resource": false,
+      "at": 1794944729085,
+      "closedAt": 1794944729085,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/browser/resource-host.js",
+      "resource": false,
+      "at": 1794944729085,
+      "closedAt": 1794944729086,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/browser/resource-protocol.js",
+      "resource": false,
+      "at": 1794944729088,
+      "closedAt": 1794944729088,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/interpreter.wasm",
+      "resource": false,
+      "at": 1794944729091,
+      "closedAt": 1794944729094,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/launcher/sub/data/unicode.txt",
+      "resource": true,
+      "at": 1794944729139,
+      "cacheControl": "no-cache",
+      "closedAt": 1794944729139,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/browser/resource-io.js",
+      "resource": false,
+      "at": 1794944729159,
+      "closedAt": 1794944729160,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/browser/runtime-worker.js",
+      "resource": false,
+      "at": 1794944729160,
+      "closedAt": 1794944729160,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/browser/module-loader.js",
+      "resource": false,
+      "at": 1794944729165,
+      "closedAt": 1794944729165,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/browser/resource-host.js",
+      "resource": false,
+      "at": 1794944729165,
+      "closedAt": 1794944729166,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/browser/resource-protocol.js",
+      "resource": false,
+      "at": 1794944729167,
+      "closedAt": 1794944729167,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/browser/resource-protocol.js",
+      "resource": false,
+      "at": 1794944729167,
+      "closedAt": 1794944729167,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/interpreter.wasm",
+      "resource": false,
+      "at": 1794944729169,
+      "closedAt": 1794944729174,
+      "closedBeforeEnd": false
+    },
+    {
+      "path": "/launcher/sub/data/dispose.txt",
+      "resource": true,
+      "at": 1794944729236,
+      "cacheControl": "no-cache",
+      "closedAt": 1794944729248,
+      "closedBeforeEnd": true
+    }
+  ],
+  "cleanup": {
+    "browserClosed": true,
+    "serverClosed": true,
+    "pendingServerTimers": 0
+  },
+  "recordedAt": "2026-11-17T19:45:29.297Z"
+}

@@ -1,0 +1,107 @@
+# Private packages
+
+D28 confirms this repository split. No remote or public package registry is required.
+The runtime repository builds the SDK. `../BetterRascal` builds the IDE from that SDK.
+Both source repositories can remain private. A public Pages site exposes all deployed assets.
+
+## Build the runtime
+
+Install Rust with the `wasm32-unknown-unknown` target, Python 3.11 or later, and Node.js.
+Build the core archive:
+
+```sh
+python3 scripts/package.py
+```
+
+The output is `dist/runtime/` and `dist/archives/rascal-wasm-runtime-0.1.0.tar.gz`.
+The runtime enables static Content and interactive Content support.
+It does not include Salix or SpaceTime library sources or assets by default.
+The standard library is embedded in Wasm. The archive also retains its source and notices.
+A source module can still require an unsupported native service.
+
+Select optional library packs explicitly:
+
+```sh
+python3 scripts/package.py --library salix --library spacetime
+```
+
+The output also contains `dist/libraries/salix/` and `dist/libraries/spacetime/`, with separate archives.
+SpaceTime selects its Salix dependency. `dist/archives/checksums.json` records archive hashes.
+Each runtime manifest records the hashes of its packaged files.
+Each library has a manifest for its module, asset, and project roots.
+Module source is fetched on demand through those roots.
+A pack does not establish full language support for every module it contains.
+The tested SpaceTime QL adaptation is in the standalone example source snapshot.
+
+## Build BetterRascal
+
+```sh
+cd ../BetterRascal
+npm ci
+npm run build -- ../rascal-wasm-interpreter/dist/runtime
+npm start
+```
+
+This build has no optional libraries. To include a pack:
+
+```sh
+npm run build -- ../rascal-wasm-interpreter/dist/runtime \
+  --library ../rascal-wasm-interpreter/dist/libraries/salix
+```
+
+Select both packs when adding SpaceTime. See the IDE README for its build and test commands.
+The IDE build requires no Rust installation, parent source tree, or reference checkout.
+An extracted runtime archive supplies the same build input.
+
+## Use the runtime directly
+
+Import `RascalRuntime`, `mountContent`, `launchSalix`, and `wasmURL` from `runtime/index.js`.
+Keep the runtime directory intact. Supply application sources through `moduleRoots` or an explicit workspace.
+Configure optional pack `assetRoots` and `projectRoots` when the application requires them.
+The browser adapter does not select a Salix asset directory implicitly.
+See [the adapter API](../browser/README.md) and [the standalone examples](../examples/standalone/README.md).
+
+## Hosting and isolation
+
+Serve Wasm with `Content-Type: application/wasm`. Serve ES modules with a JavaScript MIME type.
+The parent page requires these response headers:
+
+```text
+Cross-Origin-Opener-Policy: same-origin
+Cross-Origin-Embedder-Policy: require-corp
+```
+
+The runtime requires `crossOriginIsolated` and `SharedArrayBuffer`.
+Interruption and synchronous resource reads use this shared memory.
+Use the supplied development servers to set the headers locally.
+GitHub Pages does not provide direct control of these headers.
+A service worker is a candidate for Pages isolation. It remains unimplemented and unverified.
+No Pages deployment is included in this packaging step.
+
+## Source and reference records
+
+`stdlib/` and `libraries/` retain pinned sources, original notices, and provenance manifests.
+The prepared QL source snapshots retain the approved browser adaptations.
+The reference Git submodules are removed after verification.
+Optional JVM comparison tooling requires separate pinned checkouts. See `experiments/README.md`.
+Archived measurements retain the source paths and commands used at the time.
+They do not establish that an old command works unchanged with this package layout.
+
+The interpreter license and the SpaceTime project license remain unresolved for public redistribution.
+See [the notices](../THIRD_PARTY.md). No license was assigned by this packaging work.
+
+## Executed checks on 2026-11-19
+
+- All 551 all-feature native tests pass with the owned sources.
+- All 539 default-feature native tests pass after reference removal.
+- All 2,353 Wasm checks pass against the packaged artifact.
+- A clean source export passes offline Cargo checks for all targets and features.
+- An isolated IDE source export builds against an extracted runtime archive without Rust or sibling source checkouts.
+- The extracted SDK passes Chromium checks for file hashes, exports, standard-library use, dynamic grammar use, lazy imports, and preserved interrupt context.
+- Counter, plain QL, seven SpaceTime interactions, and 12 application document checks pass in Chromium.
+- Packaging and example Python syntax and Rust formatting checks pass.
+- BetterRascal passes nine build checks, the SDK smoke check, 87 IDE browser checks, and 16 Salix preview cases.
+- The IDE rejects SpaceTime without Salix. A combined-pack build passes its manifest and root checks. Full SpaceTime execution through the IDE remains unchecked.
+
+Run `npm ci`, then `npm test` and `npm run test:package` after building the SDK.
+These checks do not establish a GitHub Pages deployment or complete SpaceTime feature coverage.

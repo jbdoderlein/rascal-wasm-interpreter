@@ -1,0 +1,292 @@
+[
+  {
+    "name": "factorial-import",
+    "command": "import Factorial::Factorial;",
+    "freshSession": true,
+    "expected": "void"
+  },
+  {
+    "name": "factorial--1",
+    "command": "fac(-1);",
+    "freshSession": false,
+    "expected": "1"
+  },
+  {
+    "name": "factorial-0",
+    "command": "fac(0);",
+    "freshSession": false,
+    "expected": "1"
+  },
+  {
+    "name": "factorial-10",
+    "command": "fac(10);",
+    "freshSession": false,
+    "expected": "3628800"
+  },
+  {
+    "name": "factorial-20",
+    "command": "fac(20);",
+    "freshSession": false,
+    "expected": "2432902008176640000"
+  },
+  {
+    "name": "dispatch-bool",
+    "command": "fac(true);",
+    "freshSession": false,
+    "expected": "0"
+  },
+  {
+    "name": "dispatch-real",
+    "command": "fac(1.0);",
+    "freshSession": false,
+    "expected": "0"
+  },
+  {
+    "name": "dispatch-str",
+    "command": "fac(\"x\");",
+    "freshSession": false,
+    "expected": "0"
+  },
+  {
+    "name": "dispatch-loc",
+    "command": "fac(|file:///x|);",
+    "freshSession": false,
+    "expected": "0"
+  },
+  {
+    "name": "dispatch-datetime",
+    "command": "fac($2026-01-01$);",
+    "freshSession": false,
+    "expected": "0"
+  },
+  {
+    "name": "dispatch-node",
+    "command": "fac(\"x\"(1));",
+    "freshSession": false,
+    "expected": "0"
+  },
+  {
+    "name": "dispatch-list",
+    "command": "fac([1]);",
+    "freshSession": false,
+    "expected": "0"
+  },
+  {
+    "name": "dispatch-set",
+    "command": "fac({1});",
+    "freshSession": false,
+    "expected": "0"
+  },
+  {
+    "name": "dispatch-map",
+    "command": "fac((1:2));",
+    "freshSession": false,
+    "expected": "0"
+  },
+  {
+    "name": "dispatch-rel",
+    "command": "fac({<1,2>});",
+    "freshSession": false,
+    "expected": "0"
+  },
+  {
+    "name": "dispatch-DA",
+    "command": "fac(A());",
+    "freshSession": false,
+    "expected": "0"
+  },
+  {
+    "name": "dispatch-DB",
+    "command": "fac(B());",
+    "freshSession": false,
+    "expected": "0"
+  },
+  {
+    "name": "dispatch-DC",
+    "command": "fac(C());",
+    "freshSession": false,
+    "expected": "0"
+  },
+  {
+    "name": "dispatch-DD",
+    "command": "fac(D());",
+    "freshSession": false,
+    "expected": "0"
+  },
+  {
+    "name": "dispatch-DE",
+    "command": "fac(E());",
+    "freshSession": false,
+    "expected": "0"
+  },
+  {
+    "name": "dispatch-DF",
+    "command": "fac(F());",
+    "freshSession": false,
+    "expected": "0"
+  },
+  {
+    "name": "dispatch-DG",
+    "command": "fac(G());",
+    "freshSession": false,
+    "expected": "0"
+  },
+  {
+    "name": "dispatch-DH",
+    "command": "fac(H());",
+    "freshSession": false,
+    "expected": "0"
+  },
+  {
+    "name": "dispatch-DI",
+    "command": "fac(I());",
+    "freshSession": false,
+    "expected": "0"
+  },
+  {
+    "name": "dispatch-DJ",
+    "command": "fac(J());",
+    "freshSession": false,
+    "expected": "0"
+  },
+  {
+    "name": "fibonacci-import",
+    "command": "import Fibonacci::Fibonacci;",
+    "freshSession": true,
+    "expected": "void"
+  },
+  {
+    "name": "fibonacci-0",
+    "command": "fib(0);",
+    "freshSession": false,
+    "expected": "0"
+  },
+  {
+    "name": "fibonacci-1",
+    "command": "fib(1);",
+    "freshSession": false,
+    "expected": "1"
+  },
+  {
+    "name": "fibonacci-10",
+    "command": "fib(10);",
+    "freshSession": false,
+    "expected": "55"
+  },
+  {
+    "name": "fibonacci-20",
+    "command": "fib(20);",
+    "freshSession": false,
+    "expected": "6765"
+  },
+  {
+    "name": "fibonacci-original-test",
+    "command": "testFibonacci();",
+    "freshSession": false,
+    "expected": "true"
+  },
+  {
+    "name": "reverse-import",
+    "command": "import Reverse::Reverse;",
+    "freshSession": true,
+    "expected": "void"
+  },
+  {
+    "name": "reverse-empty",
+    "command": "rev([]);",
+    "freshSession": false,
+    "expected": "[]"
+  },
+  {
+    "name": "reverse-singleton",
+    "command": "rev([7]);",
+    "freshSession": false,
+    "expected": "[7]"
+  },
+  {
+    "name": "reverse-three",
+    "command": "rev([1,2,3]);",
+    "freshSession": false,
+    "expected": "[3,2,1]"
+  },
+  {
+    "name": "reverse-duplicates",
+    "command": "rev([2,1,2,3]);",
+    "freshSession": false,
+    "expected": "[3,2,1,2]"
+  },
+  {
+    "name": "visiting-import",
+    "command": "import Visiting::visiting;",
+    "freshSession": true,
+    "expected": "void"
+  },
+  {
+    "name": "visiting-count",
+    "command": "countAll(red(black(leaf(1),leaf(2)),green(leaf(3),leaf(4))));",
+    "freshSession": false,
+    "expected": "<1,1,1>"
+  },
+  {
+    "name": "visiting-leaf",
+    "command": "countAll(leaf(5));",
+    "freshSession": false,
+    "expected": "<0,0,0>"
+  },
+  {
+    "name": "visiting-black",
+    "command": "allBlack(red(black(leaf(1),leaf(2)),green(leaf(3),leaf(4))));",
+    "freshSession": false,
+    "expected": "black(black(leaf(1),leaf(2)),black(leaf(3),leaf(4)))"
+  },
+  {
+    "name": "visiting-swap",
+    "command": "swapAll(red(black(leaf(1),leaf(2)),green(leaf(3),leaf(4))));",
+    "freshSession": false,
+    "expected": "red(green(leaf(4),leaf(3)),black(leaf(2),leaf(1)))"
+  },
+  {
+    "name": "visiting-swap-twice",
+    "command": "swapAll(swapAll(red(black(leaf(1),leaf(2)),green(leaf(3),leaf(4))))) == red(black(leaf(1),leaf(2)),green(leaf(3),leaf(4)));",
+    "freshSession": false,
+    "expected": "true"
+  },
+  {
+    "name": "reverse-sized-import",
+    "command": "import Reverse::Reverse;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "reverse-32-scalar-append",
+    "command": "rev([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31]) == [31,30,29,28,27,26,25,24,23,22,21,20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1,0];",
+    "expected": "true"
+  },
+  {
+    "name": "reverse-48-scalar-append",
+    "command": "rev([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47]) == [47,46,45,44,43,42,41,40,39,38,37,36,35,34,33,32,31,30,29,28,27,26,25,24,23,22,21,20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1,0];",
+    "expected": "true"
+  },
+  {
+    "name": "fibonacci-sized-import",
+    "command": "import Fibonacci::Fibonacci;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "fibonacci-15-bool",
+    "command": "fib(15) == 610;",
+    "expected": "true"
+  },
+  {
+    "name": "core-import",
+    "command": "import Factorial::Core;",
+    "freshSession": true,
+    "expected": "void"
+  },
+  {
+    "name": "core-factorial20",
+    "command": "fac(20) == 2432902008176640000;",
+    "expected": "true"
+  }
+]

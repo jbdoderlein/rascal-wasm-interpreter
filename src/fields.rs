@@ -1,0 +1,789 @@
+//! Field operations for tuples, general nodes, and constructors.
+//!
+//! Reference: TupleResult and ConstructorResult in the pinned Rascal source.
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use crate::{
+    command::{KeywordParameter, Type},
+    value::Value,
+};
+
+#[derive(Clone, Debug)]
+pub(crate) struct ConstructorFields {
+    pub positional: Vec<(Type, String)>,
+    pub keywords: Vec<KeywordParameter>,
+}
+#[derive(Clone, Debug, Default)]
+pub(crate) struct Datatype {
+    pub native_origin: Option<&'static str>,
+    pub overloads: BTreeMap<String, Vec<ConstructorFields>>,
+    pub reification_incomplete: bool,
+    pub parameters: Vec<Type>,
+    pub constructors: BTreeMap<String, ConstructorFields>,
+}
+impl Datatype {
+    pub fn variants(&self, name: &str) -> impl Iterator<Item = &ConstructorFields> {
+        self.constructors
+            .get(name)
+            .into_iter()
+            .chain(self.overloads.get(name).into_iter().flatten())
+    }
+    pub fn fields(&self, name: &str, arity: usize) -> Option<&ConstructorFields> {
+        let mut candidates = self.variants(name).filter(|f| f.positional.len() == arity);
+        let result = candidates.next()?;
+        if candidates.next().is_some() {
+            return None;
+        }
+        Some(result)
+    }
+    fn all_fields(&self) -> impl Iterator<Item = &ConstructorFields> {
+        self.constructors
+            .values()
+            .chain(self.overloads.values().flatten())
+    }
+}
+pub(crate) type Datatypes = BTreeMap<String, Datatype>;
+
+#[derive(Debug)]
+pub(crate) struct FieldError {
+    pub kind: &'static str,
+    pub message: String,
+}
+fn error(kind: &'static str, name: &str) -> FieldError {
+    FieldError {
+        kind,
+        message: format!("Field {name:?} is not available on this value."),
+    }
+}
+pub(crate) fn unlabel(ty: &Type) -> &Type {
+    match ty {
+        Type::Label(ty, _) => unlabel(ty),
+        _ => ty,
+    }
+}
+pub(crate) fn tuple_index(ty: &Type, name: &str) -> Result<usize, FieldError> {
+    let Type::Tuple(fields) = unlabel(ty) else {
+        return Err(error("UnsupportedOperation", name));
+    };
+    fields
+        .iter()
+        .position(|f| matches!(f,Type::Label(_,n) if n==name))
+        .ok_or_else(|| error("UndeclaredField", name))
+}
+fn constructor_fields<'a>(
+    value: &Value,
+    definitions: &'a Datatypes,
+) -> Option<&'a ConstructorFields> {
+    let Value::Data {
+        datatype,
+        constructor,
+        fields,
+        ..
+    } = value
+    else {
+        return None;
+    };
+    definitions.get(datatype)?.fields(constructor, fields.len())
+}
+fn field_type(value: &Value, ty: &Type, definitions: &Datatypes) -> Type {
+    let Value::Data {
+        datatype,
+        arguments,
+        ..
+    } = value
+    else {
+        return ty.clone();
+    };
+    let bindings = definitions
+        .get(datatype)
+        .into_iter()
+        .flat_map(|d| &d.parameters)
+        .zip(arguments)
+        .filter_map(|(parameter, argument)| {
+            if let Type::Parameter(name, _) = unlabel(parameter) {
+                Some((name.clone(), argument.clone()))
+            } else {
+                None
+            }
+        })
+        .collect();
+    crate::generics::substitute(ty, &bindings)
+}
+
+// ConcreteSyntaxResult.fieldAccess checks labels before generic Tree fields.
+fn tree_label(value: &Value, name: &str) -> Result<Option<(Value, Type)>, FieldError> {
+    let Value::Data {
+        datatype,
+        constructor,
+        fields,
+        ..
+    } = value
+    else {
+        return Ok(None);
+    };
+    if datatype != "Tree" || constructor != "appl" {
+        return Ok(None);
+    }
+    let [Value::Data {
+        datatype,
+        constructor,
+        fields: production,
+        ..
+    }, Value::List(args)] = fields.as_slice()
+    else {
+        return Ok(None);
+    };
+    if datatype != "Production" || constructor != "prod" {
+        return Ok(None);
+    }
+    let Some(Value::List(symbols)) = production.get(1) else {
+        return Ok(None);
+    };
+    for (index, symbol) in symbols.iter().enumerate() {
+        let mut symbol = symbol;
+        while let Value::Data {
+            datatype,
+            constructor,
+            fields,
+            ..
+        } = symbol
+        {
+            if datatype == "Symbol" && constructor == "conditional" {
+                symbol = &fields[0];
+            } else {
+                break;
+            }
+        }
+        let Value::Data {
+            datatype,
+            constructor,
+            fields,
+            ..
+        } = symbol
+        else {
+            continue;
+        };
+        if datatype != "Symbol" || constructor != "label" {
+            continue;
+        }
+        let [Value::String(label), inner] = fields.as_slice() else {
+            continue;
+        };
+        if label != name {
+            continue;
+        }
+        let ty = crate::grammar_values::SyntaxType::from_symbol(inner).map_err(|message| {
+            FieldError {
+                kind: "UnsupportedOperation",
+                message,
+            }
+        })?;
+        let child = args.get(index).ok_or_else(|| error("NoSuchField", name))?;
+        return Ok(Some((child.clone(), Type::Syntax(ty))));
+    }
+    Ok(None)
+}
+pub(crate) fn read(
+    value: &Value,
+    ty: &Type,
+    name: &str,
+    definitions: &Datatypes,
+) -> Result<(Value, Type), FieldError> {
+    match (value, unlabel(ty)) {
+        (Value::Data { datatype, .. }, Type::Syntax(_)) if datatype == "Tree" => {
+            if let Some(field) = tree_label(value, name)? {
+                return Ok(field);
+            }
+            read(value, &Type::Named("Tree".into()), name, definitions)
+        }
+        (Value::Location(location), Type::Loc) => location.read(name).map_err(|e| FieldError {
+            kind: e.kind,
+            message: e.message,
+        }),
+        (Value::Node { keywords, .. }, Type::Node) => keywords
+            .get(name)
+            .map(|v| (v.clone(), Type::Value))
+            .ok_or_else(|| error("NoSuchField", name)),
+        (Value::Tuple(values), Type::Tuple(fields)) => {
+            let i = tuple_index(ty, name)?;
+            Ok((values[i].clone(), unlabel(&fields[i]).clone()))
+        }
+        (
+            Value::Data {
+                datatype,
+                fields: values,
+                keywords,
+                ..
+            },
+            Type::Named(_) | Type::Applied(_, _) | Type::Node,
+        ) => {
+            let fields = constructor_fields(value, definitions);
+            if matches!(unlabel(ty), Type::Node) {
+                if let Some((i, (field, _))) = fields.and_then(|fs| {
+                    fs.positional
+                        .iter()
+                        .enumerate()
+                        .find(|(_, (_, n))| n == name)
+                }) {
+                    return Ok((values[i].clone(), field_type(value, field, definitions)));
+                }
+                return keywords
+                    .get(name)
+                    .map(|v| (v.clone(), Type::Value))
+                    .ok_or_else(|| error("NoSuchField", name));
+            }
+            let fields = fields.ok_or_else(|| error("UndeclaredType", datatype))?;
+            if let Some(i) = fields.positional.iter().position(|(_, n)| n == name) {
+                return Ok((
+                    values[i].clone(),
+                    field_type(value, &fields.positional[i].0, definitions),
+                ));
+            }
+            if let Some(keyword) = fields.keywords.iter().find(|k| k.name == name) {
+                return keywords
+                    .get(name)
+                    .map(|v| (v.clone(), field_type(value, &keyword.ty, definitions)))
+                    .ok_or_else(|| error("KeywordDefault", name));
+            }
+            let declared = definitions.get(datatype).is_some_and(|d| {
+                d.all_fields().any(|fs| {
+                    fs.positional.iter().any(|(_, n)| n == name)
+                        || fs.keywords.iter().any(|k| k.name == name)
+                })
+            });
+            Err(error(
+                if declared {
+                    "NoSuchField"
+                } else {
+                    "UndeclaredField"
+                },
+                name,
+            ))
+        }
+        _ => Err(error("UnsupportedOperation", name)),
+    }
+}
+pub(crate) fn has(
+    value: &Value,
+    ty: &Type,
+    name: &str,
+    definitions: &Datatypes,
+) -> Result<bool, FieldError> {
+    match (value, unlabel(ty)) {
+        (Value::Data { datatype, .. }, Type::Syntax(_)) if datatype == "Tree" => {
+            if tree_label(value, name)?.is_some() {
+                return Ok(true);
+            }
+            has(value, &Type::Named("Tree".into()), name, definitions)
+        }
+        (Value::Node { keywords, .. }, Type::Node) => Ok(keywords.contains_key(name)),
+        (Value::Tuple(_), Type::Tuple(_)) => Ok(tuple_index(ty, name).is_ok()),
+        (Value::List(_), Type::List(element)) | (Value::Set(_), Type::Set(element))
+            if matches!(element.unlabel(), Type::Tuple(_)) =>
+        {
+            Ok(tuple_index(element, name).is_ok())
+        }
+        (Value::Data { keywords, .. }, Type::Named(_) | Type::Applied(_, _) | Type::Node) => {
+            // ConstructorResult.has includes declared keyword fields.
+            // NodeResult.has includes only positional and explicit keyword fields.
+            Ok(constructor_fields(value, definitions).is_some_and(|fs| {
+                fs.positional.iter().any(|(_, n)| n == name)
+                    || (!matches!(unlabel(ty), Type::Node)
+                        && fs.keywords.iter().any(|k| k.name == name))
+            }) || (matches!(unlabel(ty), Type::Node) && keywords.contains_key(name)))
+        }
+        _ => Err(error("UnsupportedOperation", name)),
+    }
+}
+pub(crate) fn defined(
+    value: &Value,
+    ty: &Type,
+    name: &str,
+    definitions: &Datatypes,
+) -> Result<bool, FieldError> {
+    if matches!(unlabel(ty), Type::List(element) | Type::Set(element) if matches!(element.unlabel(), Type::Tuple(_)))
+    {
+        return Err(error("UnsupportedOperation", name));
+    }
+    if matches!((value, unlabel(ty)), (Value::Tuple(_), Type::Tuple(_))) {
+        tuple_index(ty, name)?;
+    }
+    // ConstructorResult.isDefined checks positional and explicit keyword fields.
+    match (value, unlabel(ty)) {
+        (Value::Location(location), Type::Loc) => location.defined(name).map_err(|e| FieldError {
+            kind: e.kind,
+            message: e.message,
+        }),
+        (Value::Data { keywords, .. }, Type::Named(_) | Type::Applied(_, _) | Type::Node) => {
+            Ok(keywords.contains_key(name)
+                || constructor_fields(value, definitions)
+                    .is_some_and(|fs| fs.positional.iter().any(|(_, n)| n == name)))
+        }
+        _ => has(value, ty, name, definitions),
+    }
+}
+// The caller checks the replacement type and selects the reference error policy.
+pub(crate) fn replace(
+    value: &Value,
+    ty: &Type,
+    name: &str,
+    replacement: Value,
+    definitions: &Datatypes,
+) -> Result<Value, FieldError> {
+    match (value, unlabel(ty)) {
+        (Value::Location(location), Type::Loc) => location
+            .update(name, &replacement)
+            .map(|v| Value::Location(Box::new(v)))
+            .map_err(|e| FieldError {
+                kind: e.kind,
+                message: e.message,
+            }),
+        (Value::Node { .. } | Value::Data { .. }, Type::Node) => {
+            // NodeResult.fieldUpdate changes keywords, including positional field names.
+            let mut result = value.clone();
+            let (Value::Node { keywords, .. } | Value::Data { keywords, .. }) = &mut result else {
+                unreachable!()
+            };
+            keywords.insert(name.into(), replacement);
+            Ok(result)
+        }
+        (Value::Tuple(values), Type::Tuple(_)) => {
+            let i = tuple_index(ty, name)?;
+            let mut values = values.clone();
+            values[i] = replacement;
+            Ok(Value::Tuple(values))
+        }
+        (Value::Data { datatype, .. }, Type::Named(_) | Type::Applied(_, _)) => {
+            if datatype == "type" {
+                return Err(error("UnsupportedOperation", name));
+            }
+            let fields = constructor_fields(value, definitions)
+                .ok_or_else(|| error("UndeclaredType", datatype))?;
+            let mut result = value.clone();
+            let Value::Data {
+                fields: values,
+                keywords,
+                ..
+            } = &mut result
+            else {
+                unreachable!()
+            };
+            if let Some(i) = fields.positional.iter().position(|(_, n)| n == name) {
+                values[i] = replacement;
+            } else if fields.keywords.iter().any(|k| k.name == name) {
+                keywords.insert(name.into(), replacement);
+            } else {
+                return Err(error("NoSuchField", name));
+            }
+            Ok(result)
+        }
+        _ => Err(error("UnsupportedOperation", name)),
+    }
+}
+pub(crate) fn project(
+    value: &Value,
+    ty: &Type,
+    indices: &[usize],
+) -> Result<(Value, Type), FieldError> {
+    let (Value::Tuple(values), Type::Tuple(types)) = (value, unlabel(ty)) else {
+        return Err(error("UnsupportedOperation", "projection"));
+    };
+    let ty = projection_type(types, indices)?;
+    if let [i] = indices {
+        return Ok((values[*i].clone(), ty));
+    }
+    let values = indices.iter().map(|i| values[*i].clone()).collect();
+    Ok((Value::Tuple(values), ty))
+}
+
+pub(crate) fn projection_type(types: &[Type], indices: &[usize]) -> Result<Type, FieldError> {
+    if indices.iter().any(|i| *i >= types.len()) {
+        return Err(error("IndexOutOfBounds", "projection"));
+    }
+    if let [i] = indices {
+        return Ok(unlabel(&types[*i]).clone());
+    }
+    let mut names = BTreeSet::new();
+    let distinct_labels = indices.iter().all(|i| match &types[*i] {
+        Type::Label(_, n) => names.insert(n),
+        _ => false,
+    });
+    let types = indices
+        .iter()
+        .map(|i| {
+            if distinct_labels {
+                types[*i].clone()
+            } else {
+                unlabel(&types[*i]).clone()
+            }
+        })
+        .collect();
+    Ok(Type::Tuple(types))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn node_updates_add_keywords_without_changing_the_original() {
+        let definitions = Datatypes::new();
+        let node = Value::Node {
+            name: "f".into(),
+            children: vec![].into(),
+            keywords: BTreeMap::new().into(),
+        };
+        assert!(!has(&node, &Type::Node, "extra", &definitions).unwrap());
+        assert!(!defined(&node, &Type::Node, "extra", &definitions).unwrap());
+        assert_eq!(
+            read(&node, &Type::Node, "extra", &definitions)
+                .unwrap_err()
+                .kind,
+            "NoSuchField"
+        );
+        let updated = replace(
+            &node,
+            &Type::Node,
+            "extra",
+            Value::Boolean(true),
+            &definitions,
+        )
+        .unwrap();
+        assert_eq!(node.display(), "\"f\"()");
+        assert_eq!(updated.display(), "\"f\"(extra=true)");
+        assert!(has(&updated, &Type::Node, "extra", &definitions).unwrap());
+        assert!(defined(&updated, &Type::Node, "extra", &definitions).unwrap());
+        assert_eq!(
+            read(&updated, &Type::Node, "extra", &definitions)
+                .unwrap()
+                .1,
+            Type::Value
+        );
+        assert_eq!(
+            replace(
+                &node,
+                &Type::Value,
+                "extra",
+                Value::Boolean(true),
+                &definitions
+            )
+            .unwrap_err()
+            .kind,
+            "UnsupportedOperation"
+        );
+    }
+
+    #[test]
+    fn node_projection_updates_keywords_while_positional_reads_keep_precedence() {
+        let (data, definitions) = generic_data();
+        let updated = replace(
+            &data,
+            &Type::Node,
+            "item",
+            Value::String("shadow".into()),
+            &definitions,
+        )
+        .unwrap();
+        assert_eq!(data.display(), "box(1)");
+        assert_eq!(updated.display(), "box(1,item=\"shadow\")");
+        let (value, ty) = read(&updated, &Type::Node, "item", &definitions).unwrap();
+        assert_eq!(value.display(), "1");
+        assert_eq!(ty, Type::Int);
+        let updated = replace(
+            &updated,
+            &Type::Node,
+            "new",
+            Value::Boolean(true),
+            &definitions,
+        )
+        .unwrap();
+        assert!(has(&updated, &Type::Node, "new", &definitions).unwrap());
+    }
+
+    fn tuple() -> (Value, Type) {
+        (
+            Value::Tuple(vec![Value::Integer(1.into()), Value::Integer(2.into())].into()),
+            Type::Tuple(vec![
+                Type::Label(Box::new(Type::Int), "left".into()),
+                Type::Label(Box::new(Type::Int), "right".into()),
+            ]),
+        )
+    }
+    #[test]
+    fn projection_retains_distinct_names_and_removes_duplicate_names() {
+        let (value, ty) = tuple();
+        let definitions = Datatypes::new();
+        let (projected, ty) = project(&value, &ty, &[1, 0]).unwrap();
+        assert_eq!(
+            read(&projected, &ty, "right", &definitions)
+                .unwrap()
+                .0
+                .display(),
+            "2"
+        );
+        let (repeated, ty) = project(&projected, &ty, &[0, 0]).unwrap();
+        assert_eq!(repeated.display(), "<2,2>");
+        assert!(!has(&repeated, &ty, "right", &definitions).unwrap());
+        assert_eq!(
+            project(&value, &Type::Value, &[0]).unwrap_err().kind,
+            "UnsupportedOperation"
+        );
+    }
+    #[test]
+    fn a_single_projection_returns_a_scalar_and_updates_preserve_the_input() {
+        let (value, ty) = tuple();
+        let (selected, selected_type) = project(&value, &ty, &[0]).unwrap();
+        assert_eq!(selected.display(), "1");
+        assert_eq!(selected_type, Type::Int);
+        let replaced = replace(
+            &value,
+            &ty,
+            "left",
+            Value::Integer(9.into()),
+            &Datatypes::new(),
+        )
+        .unwrap();
+        assert_eq!(replaced.display(), "<9,2>");
+        assert_eq!(value.display(), "<1,2>");
+        assert_eq!(
+            project(&value, &ty, &[2]).unwrap_err().kind,
+            "IndexOutOfBounds"
+        );
+    }
+    #[test]
+    fn constructor_field_errors_distinguish_unknown_names_and_other_alternatives() {
+        let definitions = Datatypes::from([(
+            "Term".into(),
+            Datatype {
+                native_origin: None,
+                overloads: BTreeMap::new(),
+                reification_incomplete: false,
+                parameters: vec![],
+                constructors: BTreeMap::from([
+                    (
+                        "leaf".into(),
+                        ConstructorFields {
+                            positional: vec![(Type::Int, "number".into())],
+                            keywords: vec![],
+                        },
+                    ),
+                    (
+                        "empty".into(),
+                        ConstructorFields {
+                            positional: vec![],
+                            keywords: vec![],
+                        },
+                    ),
+                ]),
+            },
+        )]);
+        let empty = Value::Data {
+            datatype: "Term".into(),
+            constructor: "empty".into(),
+            fields: vec![].into(),
+            arguments: vec![],
+            keywords: BTreeMap::new().into(),
+            declaration: None,
+        };
+        let ty = Type::Named("Term".into());
+        assert_eq!(
+            read(&empty, &ty, "number", &definitions).unwrap_err().kind,
+            "NoSuchField"
+        );
+        let unknown = read(&empty, &ty, "other", &definitions).unwrap_err();
+        assert_eq!(unknown.kind, "UndeclaredField");
+        assert!(unknown.message.contains("other"));
+        assert!(!defined(&empty, &ty, "number", &definitions).unwrap());
+        assert!(!defined(&empty, &ty, "other", &definitions).unwrap());
+        let leaf = Value::Data {
+            datatype: "Term".into(),
+            constructor: "leaf".into(),
+            fields: vec![Value::Integer(1.into())].into(),
+            arguments: vec![],
+            keywords: BTreeMap::new().into(),
+            declaration: None,
+        };
+        let replaced =
+            replace(&leaf, &ty, "number", Value::Integer(9.into()), &definitions).unwrap();
+        assert_eq!(replaced.display(), "leaf(9)");
+        assert_eq!(leaf.display(), "leaf(1)");
+    }
+    #[test]
+    fn tuple_definedness_checks_the_declared_field_names() {
+        let (value, ty) = tuple();
+        assert!(defined(&value, &ty, "left", &Datatypes::new()).unwrap());
+        assert_eq!(
+            defined(&value, &ty, "missing", &Datatypes::new())
+                .unwrap_err()
+                .kind,
+            "UndeclaredField"
+        );
+        assert_eq!(
+            read(&value, &Type::Value, "left", &Datatypes::new())
+                .unwrap_err()
+                .kind,
+            "UnsupportedOperation"
+        );
+    }
+    fn generic_data() -> (Value, Datatypes) {
+        use crate::command::{Expr, ExprKind};
+        let parameter = Type::Parameter("T".into(), Box::new(Type::Value));
+        let keyword = KeywordParameter {
+            ty: Type::List(Box::new(parameter.clone())),
+            name: "items".into(),
+            default: Expr {
+                kind: ExprKind::List(vec![]),
+                span: crate::Span { start: 0, end: 0 },
+            },
+            span: crate::Span { start: 0, end: 0 },
+        };
+        let definitions = Datatypes::from([(
+            "Box".into(),
+            Datatype {
+                native_origin: None,
+                overloads: BTreeMap::new(),
+                reification_incomplete: false,
+                parameters: vec![parameter.clone()],
+                constructors: BTreeMap::from([(
+                    "box".into(),
+                    ConstructorFields {
+                        positional: vec![(parameter, "item".into())],
+                        keywords: vec![keyword],
+                    },
+                )]),
+            },
+        )]);
+        (
+            Value::Data {
+                datatype: "Box".into(),
+                constructor: "box".into(),
+                arguments: vec![Type::Int],
+                fields: vec![Value::Integer(1.into())].into(),
+                keywords: BTreeMap::new().into(),
+                declaration: None,
+            },
+            definitions,
+        )
+    }
+
+    #[test]
+    fn generic_field_reads_substitute_runtime_arguments() {
+        let (value, definitions) = generic_data();
+        let ty = value.ty();
+        let (item, item_type) = read(&value, &ty, "item", &definitions).unwrap();
+        assert_eq!(item.display(), "1");
+        assert_eq!(item_type, Type::Int);
+        let replaced = replace(
+            &value,
+            &ty,
+            "items",
+            Value::List(vec![Value::Integer(2.into())].into()),
+            &definitions,
+        )
+        .unwrap();
+        assert_eq!(
+            read(&replaced, &ty, "items", &definitions).unwrap().1,
+            Type::List(Box::new(Type::Int))
+        );
+        assert_eq!(replaced.ty(), ty);
+        assert_eq!(value.display(), "box(1)");
+        assert_eq!(replaced.display(), "box(1,items=[2])");
+    }
+
+    #[test]
+    fn absent_keyword_reads_request_lazy_defaults_but_are_not_defined() {
+        let (value, definitions) = generic_data();
+        let ty = value.ty();
+        assert_eq!(
+            read(&value, &ty, "items", &definitions).unwrap_err().kind,
+            "KeywordDefault"
+        );
+        assert!(has(&value, &ty, "items", &definitions).unwrap());
+        assert!(!has(&value, &Type::Node, "items", &definitions).unwrap());
+        assert!(!defined(&value, &ty, "items", &definitions).unwrap());
+        assert_eq!(
+            read(&value, &Type::Node, "items", &definitions)
+                .unwrap_err()
+                .kind,
+            "NoSuchField"
+        );
+        let replaced = replace(
+            &value,
+            &ty,
+            "items",
+            Value::List(vec![].into()),
+            &definitions,
+        )
+        .unwrap();
+        assert!(has(&replaced, &ty, "items", &definitions).unwrap());
+        assert!(defined(&replaced, &ty, "items", &definitions).unwrap());
+        assert_eq!(
+            read(&replaced, &Type::Node, "items", &definitions)
+                .unwrap()
+                .1,
+            Type::Value
+        );
+    }
+    #[test]
+    fn unknown_explicit_keywords_have_node_visibility_only() {
+        let (mut value, definitions) = generic_data();
+        let Value::Data { keywords, .. } = &mut value else {
+            unreachable!()
+        };
+        keywords.insert("extra".into(), Value::Integer(9.into()));
+        let ty = value.ty();
+        assert!(!has(&value, &ty, "extra", &definitions).unwrap());
+        assert!(defined(&value, &ty, "extra", &definitions).unwrap());
+        assert_eq!(
+            read(&value, &ty, "extra", &definitions).unwrap_err().kind,
+            "UndeclaredField"
+        );
+        assert!(has(&value, &Type::Node, "extra", &definitions).unwrap());
+        let (field, field_type) = read(&value, &Type::Node, "extra", &definitions).unwrap();
+        assert_eq!(field.display(), "9");
+        assert_eq!(field_type, Type::Value);
+    }
+
+    #[test]
+    fn updates_preserve_the_constructor_declaration_and_keywords() {
+        use std::sync::Arc;
+        let (mut value, definitions) = generic_data();
+        let declaration = Arc::new(crate::value::Constructor {
+            declaration_only: false,
+            datatype: "Box".into(),
+            name: "box".into(),
+            type_parameters: definitions["Box"].parameters.clone(),
+            fields: definitions["Box"].constructors["box"].positional.clone(),
+            keywords: definitions["Box"].constructors["box"].keywords.clone(),
+            common_keywords: 0,
+            environment: 7,
+            source: Arc::new(crate::Source::new("test:///fields", "")),
+        });
+        let Value::Data {
+            declaration: retained,
+            keywords,
+            ..
+        } = &mut value
+        else {
+            unreachable!()
+        };
+        *retained = Some(declaration.clone());
+        keywords.insert(
+            "items".into(),
+            Value::List(vec![Value::Integer(2.into())].into()),
+        );
+        let ty = value.ty();
+        let result = replace(&value, &ty, "item", Value::Integer(3.into()), &definitions).unwrap();
+        assert_eq!(result.display(), "box(3,items=[2])");
+        assert_eq!(value.display(), "box(1,items=[2])");
+        assert_eq!(result.ty(), ty);
+        let Value::Data {
+            declaration: Some(retained),
+            ..
+        } = result
+        else {
+            unreachable!()
+        };
+        assert!(Arc::ptr_eq(&retained, &declaration));
+    }
+}

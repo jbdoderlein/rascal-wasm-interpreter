@@ -1,0 +1,450 @@
+[
+  {
+    "name": "import",
+    "command": "import ValueIO;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "types",
+    "command": "import ValueProbe;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "exceptions",
+    "command": "import Exception;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "int",
+    "command": "readTextValueString(#int,\"-123456789012345678901234567890\") \u003d\u003d -123456789012345678901234567890;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "real",
+    "command": "readTextValueString(#real,\"1.25e2\") \u003d\u003d 125.0;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "bool",
+    "command": "readTextValueString(#bool,\"true\") \u003d\u003d true;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "untyped",
+    "command": "readTextValueString(\"[1,true]\") \u003d\u003d [1,true];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "string",
+    "command": "readTextValueString(#str,\"\\\"\\\u003cnot interpolation\\\u003e\\\"\") \u003d\u003d \"\\\u003cnot interpolation\\\u003e\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "whitespace",
+    "command": "readTextValueString(#list[int],\" [ 1, 2 ] \") \u003d\u003d [1,2];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "list",
+    "command": "readTextValueString(#list[int],\"[1,2,1]\") \u003d\u003d [1,2,1];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "set",
+    "command": "readTextValueString(#set[int],\"{1,2,1}\") \u003d\u003d {1,2};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "map",
+    "command": "readTextValueString(#map[str,int],\"(\\\"x\\\":1,\\\"x\\\":2)\") \u003d\u003d (\"x\":2);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "tuple",
+    "command": "readTextValueString(#tuple[int,str],\"\\\u003c1,\\\"x\\\"\\\u003e\") \u003d\u003d \u003c1,\"x\"\u003e;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "relation",
+    "command": "readTextValueString(#rel[int,str],\"{\\\u003c1,\\\"x\\\"\\\u003e}\") \u003d\u003d {\u003c1,\"x\"\u003e};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "node",
+    "command": "readTextValueString(#node,\"sample(1,\\\"x\\\",active\u003dtrue)\") \u003d\u003d \"sample\"(1,\"x\",active\u003dtrue);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "constructor",
+    "command": "readTextValueString(#Term,\"branch(leaf(1),empty())\") \u003d\u003d branch(leaf(1),empty());",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "generic",
+    "command": "readTextValueString(#Box[int],\"box(3)\") \u003d\u003d box(3);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "generic-node",
+    "command": "readTextValueString(#Box[value],\"box(3)\").item \u003d\u003d 3;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "alias",
+    "command": "readTextValueString(#Numbers,\"[1,2]\") \u003d\u003d [1,2];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "keyword",
+    "command": "readTextValueString(#Mark,\"mark(2,label\u003d\\\"ok\\\")\") \u003d\u003d mark(2,label\u003d\"ok\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unknown-keyword",
+    "command": "(bool(){node n\u003dreadTextValueString(#Mark,\"mark(2,extra\u003dtrue)\"); return n has extra;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "empty-collections",
+    "command": "readTextValueString(#list[int],\"[]\")\u003d\u003d[] \u0026\u0026 readTextValueString(#map[int,int],\"()\")\u003d\u003d();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "location",
+    "command": "readTextValueString(#loc,\"|memory:///test|(3,4,\\\u003c1,3\\\u003e,\\\u003c1,7\\\u003e)\") \u003d\u003d |memory:///test|(3,4,\u003c1,3\u003e,\u003c1,7\u003e);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "value-ctor",
+    "command": "readTextValueString(#value,\"leaf(1)\") \u003d\u003d \"leaf\"(1);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "node-ctor",
+    "command": "readTextValueString(#node,\"leaf(1)\") \u003d\u003d \"leaf\"(1);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "injection",
+    "command": "(bool(){int touched\u003d0;try{readTextValueString(#int,\"1+2\");}catch ParseError(_):return touched\u003d\u003d0;return false;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "wrong-type",
+    "command": "(bool(){try{readTextValueString(#int,\"true\");}catch IO(_):return true;return false;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "wrong-element",
+    "command": "(bool(){try{readTextValueString(#list[int],\"[1,true]\");}catch IO(_):return true;return false;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unknown-constructor",
+    "command": "(bool(){try{readTextValueString(#Term,\"other(1)\");}catch IO(_):return true;return false;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "arity",
+    "command": "(bool(){try{readTextValueString(#Term,\"leaf(1,2)\");}catch ParseError(_):return true;return false;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "missing-arity",
+    "command": "(bool(){try{readTextValueString(#Term,\"leaf()\");}catch ParseError(_):return true;return false;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "wrong-keyword",
+    "command": "(bool(){try{readTextValueString(#Mark,\"mark(2,label\u003d3)\");}catch IO(_):return true;return false;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "trailing",
+    "command": "readTextValueString(#int,\"1 2\") \u003d\u003d 12;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "bad-list",
+    "command": "(bool(){try{readTextValueString(#list[int],\"[1,\");}catch ParseError(_):return true;return false;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "hex",
+    "command": "(bool(){try{readTextValueString(#int,\"0x2a\");}catch ParseError(_):return true;return false;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "leading-zero",
+    "command": "readTextValueString(#int,\"052\") \u003d\u003d 52;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "quoted-ctor",
+    "command": "(bool(){try{readTextValueString(#Term,\"\\\"leaf\\\"(1)\");}catch IO(_):return true;return false;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "trailing-comma",
+    "command": "readTextValueString(#list[int],\"[1,]\")\u003d\u003d[1];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "missing-keyword",
+    "command": "readTextValueString(#Mark,\"mark(2)\").label \u003d\u003d \"default\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "generic-dynamic",
+    "command": "import Type;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "generic-dynamic-value",
+    "command": "typeOf(readTextValueString(#Box[value],\"box(3)\")) \u003d\u003d #Box[int].symbol;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "escapes",
+    "command": "readTextValueString(#str,\"\\\"a\\\\n\\\\u0042\\\\U01f642\\\\q\\\"\") \u003d\u003d \"a\nB🙂q\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "escaped-identifier",
+    "command": "readTextValueString(#node,\"\\\\with-hyphen(1)\") \u003d\u003d \"with-hyphen\"(1);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "signed-spaces",
+    "command": "readTextValueString(#int,\"- 1 2\") \u003d\u003d -12;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "generic-wrong",
+    "command": "(bool(){try{readTextValueString(#Box[int],\"box(true)\");}catch IO(_):return true;return false;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "trailing-junk",
+    "command": "(bool(){try{readTextValueString(#int,\"1;foo()\");}catch ParseError(_):return true;return false;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "bad-error-offset",
+    "command": "(int(){try{readTextValueString(#int,\"abc\");}catch ParseError(loc l):return l.offset;return -1;})();",
+    "expected": "4",
+    "actual": "4",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "no-function-call",
+    "command": "(bool(){int n\u003d0;int danger(){n+\u003d1;return 7;}return readTextValueString(#node,\"danger()\")\u003d\u003d\"danger\"() \u0026\u0026 n\u003d\u003d0;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "quoted-node-label",
+    "command": "readTextValueString(#node,\"n(\\\"active\\\"\u003dtrue)\") \u003d\u003d \"n\"(active\u003dtrue);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "quoted-typed-label",
+    "command": "(bool(){try{readTextValueString(#Mark,\"mark(\\\"label\\\"\u003d\\\"x\\\",2)\");}catch IO(_):return true;return false;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "bad-string-escape",
+    "command": "(bool(){try{readTextValueString(#str,\"\\\"\\\\uZZZZ\\\"\");}catch IO(_):return true;return false;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "surrogate-pair",
+    "command": "readTextValueString(#str,\"\\\"\\\\uD83D\\\\uDE42\\\"\") \u003d\u003d \"🙂\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "empty-error-offset",
+    "command": "(int(){try{readTextValueString(#value,\"\");}catch ParseError(loc l):return l.offset;return -1;})();",
+    "expected": "1",
+    "actual": "1",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "list-error-offset",
+    "command": "(int(){try{readTextValueString(#value,\"[1,\");}catch ParseError(loc l):return l.offset;return -1;})();",
+    "expected": "4",
+    "actual": "4",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "extra-error-offset",
+    "command": "(int(){try{readTextValueString(#value,\"[1 x]\");}catch ParseError(loc l):return l.offset;return -1;})();",
+    "expected": "4",
+    "actual": "4",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "no-ambient-constructors",
+    "command": "(bool(){try{readTextValueString(type(#Term.symbol,()),\"leaf(1)\");}catch IO(_):return true;return false;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  }
+]

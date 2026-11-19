@@ -1,0 +1,79 @@
+{
+  "runs": [
+    {
+      "run": 1,
+      "nativeFactoryMs": 7237.791488,
+      "nativeFirstAnswerMs": 26.781701,
+      "jvmFirstAnswerMs": 126.918081,
+      "nativeRequestsMs": [
+        36.518651,
+        24.291681,
+        26.781701,
+        25.92041,
+        24.871715,
+        24.478538,
+        24.762629
+      ],
+      "jvmRequestsMs": [
+        101.196296,
+        53.524701,
+        126.918081,
+        41.670518,
+        25.196651,
+        32.318067,
+        20.893001
+      ]
+    },
+    {
+      "run": 2,
+      "nativeFactoryMs": 7206.292521,
+      "nativeFirstAnswerMs": 26.976428,
+      "jvmFirstAnswerMs": 100.573924,
+      "nativeRequestsMs": [
+        36.164329,
+        25.143421999999997,
+        26.976428,
+        25.960645,
+        25.227710000000002,
+        25.297894000000003,
+        25.186783000000002
+      ],
+      "jvmRequestsMs": [
+        125.493276,
+        59.620649,
+        100.573924,
+        29.434275,
+        24.746657,
+        18.541334,
+        19.019865
+      ]
+    },
+    {
+      "run": 3,
+      "nativeFactoryMs": 7265.60496,
+      "nativeFirstAnswerMs": 28.661108000000002,
+      "jvmFirstAnswerMs": 121.333649,
+      "nativeRequestsMs": [
+        38.559958,
+        28.35646,
+        28.661108000000002,
+        26.894655,
+        25.850445999999998,
+        25.121404,
+        24.668308
+      ],
+      "jvmRequestsMs": [
+        90.626225,
+        64.738948,
+        121.333649,
+        48.616793,
+        26.416489,
+        22.729626,
+        23.319152
+      ]
+    }
+  ],
+  "nativeMedianMs": 26.976428,
+  "jvmMedianMs": 121.333649,
+  "scope": "Fresh native release and JVM processes. Same first answer, boot, and initialization. JSON serialization included. Native then JVM per batch. No concurrent project benchmark."
+}

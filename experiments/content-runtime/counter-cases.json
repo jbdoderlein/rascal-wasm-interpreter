@@ -1,0 +1,17 @@
+[
+  {
+    "name": "import-original-counter-checks",
+    "command": "import CounterChecks;",
+    "expected": "void"
+  },
+  {
+    "name": "original-counter-cycle",
+    "command": "cycle();",
+    "expected": "true"
+  },
+  {
+    "name": "original-counter-content-roundtrip",
+    "command": "contentRoundtrip();",
+    "expected": "true"
+  }
+]

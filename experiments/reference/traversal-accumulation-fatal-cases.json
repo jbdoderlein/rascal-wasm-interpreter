@@ -1,0 +1,9 @@
+[
+  {
+    "name": "ta-visit-broad-pattern-default-root",
+    "command": "(visit(1){case value v=>\"bad\"});",
+    "category": "upstream-fatal-error",
+    "expectedError": "ImplementationError",
+    "note": "ReferenceProbe does not catch Java Error. Check the process exit and diagnostic text in the fatal environment."
+  }
+]

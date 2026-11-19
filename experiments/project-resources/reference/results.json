@@ -1,0 +1,231 @@
+[
+  {
+    "name": "empty-options",
+    "command": "[readFile(|project://resource-reference/empty.txt|),readFile(|project://resource-reference/empty.txt|, charset=\"UTF-8\"),readFile(|project://resource-reference/empty.txt|, inferCharset=false),readFile(|project://resource-reference/empty.txt|, charset=\"UTF-8\", inferCharset=false)];",
+    "expected": "[\"\",\"\",\"\",\"\"]",
+    "actual": "[\"\",\"\",\"\",\"\"]",
+    "passed": true
+  },
+  {
+    "name": "unicode-options",
+    "command": "[readFile(|project://resource-reference/unicode.txt|),readFile(|project://resource-reference/unicode.txt|, charset=\"UTF-8\"),readFile(|project://resource-reference/unicode.txt|, inferCharset=false),readFile(|project://resource-reference/unicode.txt|, charset=\"UTF-8\", inferCharset=false)];",
+    "expected": "[\"a😀\\r\\nb\\rc\\n\",\"a😀\\r\\nb\\rc\\n\",\"a😀\\r\\nb\\rc\\n\",\"a😀\\r\\nb\\rc\\n\"]",
+    "actual": "[\"a😀\\r\\nb\\rc\\n\",\"a😀\\r\\nb\\rc\\n\",\"a😀\\r\\nb\\rc\\n\",\"a😀\\r\\nb\\rc\\n\"]",
+    "passed": true
+  },
+  {
+    "name": "bom-options",
+    "command": "[readFile(|project://resource-reference/bom.txt|),readFile(|project://resource-reference/bom.txt|, charset=\"UTF-8\"),readFile(|project://resource-reference/bom.txt|, inferCharset=false),readFile(|project://resource-reference/bom.txt|, charset=\"UTF-8\", inferCharset=false)];",
+    "expected": "[\"a😀\\r\\nb\\rc\\n\",\"a😀\\r\\nb\\rc\\n\",\"a😀\\r\\nb\\rc\\n\",\"a😀\\r\\nb\\rc\\n\"]",
+    "actual": "[\"a😀\\r\\nb\\rc\\n\",\"a😀\\r\\nb\\rc\\n\",\"a😀\\r\\nb\\rc\\n\",\"a😀\\r\\nb\\rc\\n\"]",
+    "passed": true
+  },
+  {
+    "name": "invalid-explicit",
+    "command": "readFile(|project://resource-reference/invalid.txt|, charset=\"UTF-8\", inferCharset=false);",
+    "expected": "\"a\\ufffd(btail\"",
+    "actual": "\"a\\ufffd(btail\"",
+    "passed": true
+  },
+  {
+    "name": "invalid-default",
+    "command": "readFile(|project://resource-reference/invalid.txt|);",
+    "expected": "\"a\\ufffd(btail\"",
+    "actual": "\"a\\ufffd(btail\"",
+    "passed": true
+  },
+  {
+    "name": "invalid-after-sample",
+    "command": "[readFile(|project://resource-reference/invalid-late.txt|),readFile(|project://resource-reference/invalid-late.txt|, charset=\"UTF-8\", inferCharset=false)];",
+    "expected": "[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\ufffdz\",\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\ufffdz\"]",
+    "actual": "[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\ufffdz\",\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\ufffdz\"]",
+    "passed": true
+  },
+  {
+    "name": "utf16-default",
+    "command": "readFile(|project://resource-reference/utf16.txt|);",
+    "expected": "\"ab\"",
+    "actual": "\"ab\"",
+    "passed": true
+  },
+  {
+    "name": "utf16-forced-utf8",
+    "command": "readFile(|project://resource-reference/utf16.txt|, charset=\"UTF-8\", inferCharset=false);",
+    "expectedConstructor": "IO",
+    "expectedLocation": "|file://{CLASSES}/org/rascalmpl/library/IO.rsc|(18622,1660,<547,0>,<576,24>)",
+    "error": "Throw",
+    "actual": "IO(\"The requested encoding was UTF-8 but the file contained a BOM for UTF-16LE.\")",
+    "constructor": "IO",
+    "errorLocation": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/IO.rsc|(18622,1660,<547,0>,<576,24>)",
+    "passed": true
+  },
+  {
+    "name": "inference-overrides-charset",
+    "command": "readFile(|project://resource-reference/unicode.txt|, charset=\"ISO-8859-1\", inferCharset=true);",
+    "expected": "\"a😀\\r\\nb\\rc\\n\"",
+    "actual": "\"a😀\\r\\nb\\rc\\n\"",
+    "passed": true
+  },
+  {
+    "name": "region-astral",
+    "command": "readFile(|project://resource-reference/unicode.txt|(1,1));",
+    "expected": "\"😀\"",
+    "actual": "\"😀\"",
+    "passed": true
+  },
+  {
+    "name": "region-after-astral",
+    "command": "readFile(|project://resource-reference/unicode.txt|(2,3));",
+    "expected": "\"\\r\\nb\"",
+    "actual": "\"\\r\\nb\"",
+    "passed": true
+  },
+  {
+    "name": "region-zero",
+    "command": "readFile(|project://resource-reference/unicode.txt|(1,0));",
+    "expected": "\"\"",
+    "actual": "\"\"",
+    "passed": true
+  },
+  {
+    "name": "region-end",
+    "command": "[readFile(|project://resource-reference/unicode.txt|(7,9)),readFile(|project://resource-reference/unicode.txt|(99,2))];",
+    "expected": "[\"\\n\",\"\"]",
+    "actual": "[\"\\n\",\"\"]",
+    "passed": true
+  },
+  {
+    "name": "read-missing",
+    "command": "readFile(|project://resource-reference/missing.txt|);",
+    "expected": "PathNotFound(|project://resource-reference/missing.txt|)",
+    "expectedLocation": "|file://{CLASSES}/org/rascalmpl/library/IO.rsc|(18622,1660,<547,0>,<576,24>)",
+    "error": "Throw",
+    "actual": "PathNotFound(|project://resource-reference/missing.txt|)",
+    "constructor": "PathNotFound",
+    "errorLocation": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/IO.rsc|(18622,1660,<547,0>,<576,24>)",
+    "passed": true
+  },
+  {
+    "name": "read-unsupported",
+    "command": "readFile(|resource-reference-unsupported:///x|);",
+    "expectedConstructor": "IO",
+    "expectedLocation": "|file://{CLASSES}/org/rascalmpl/library/IO.rsc|(18622,1660,<547,0>,<576,24>)",
+    "error": "Throw",
+    "actual": "IO(\"Unsupported scheme \\'resource-reference-unsupported\\'\")",
+    "constructor": "IO",
+    "errorLocation": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/IO.rsc|(18622,1660,<547,0>,<576,24>)",
+    "passed": true
+  },
+  {
+    "name": "parse-ascii",
+    "command": "parse(#S,|project://resource-reference/ascii.txt|).src;",
+    "expected": "|project://resource-reference/ascii.txt|(0,2,<1,0>,<1,2>)",
+    "actual": "|project://resource-reference/ascii.txt|(0,2,<1,0>,<1,2>)",
+    "passed": true
+  },
+  {
+    "name": "parse-unicode-newlines",
+    "command": "{ S t = parse(#S,|project://resource-reference/unicode.txt|); [\"<t>\", t.src]; }",
+    "expected": "[\"a😀\\r\\nb\\rc\\n\",|project://resource-reference/unicode.txt|(0,8,<1,0>,<4,0>)]",
+    "actual": "[\"a😀\\r\\nb\\rc\\n\",|project://resource-reference/unicode.txt|(0,8,<1,0>,<4,0>)]",
+    "passed": true
+  },
+  {
+    "name": "parse-bom",
+    "command": "parse(#S,|project://resource-reference/bom.txt|).src;",
+    "expected": "|project://resource-reference/bom.txt|(0,8,<1,0>,<4,0>)",
+    "actual": "|project://resource-reference/bom.txt|(0,8,<1,0>,<4,0>)",
+    "passed": true
+  },
+  {
+    "name": "parse-empty",
+    "command": "parse(#S,|project://resource-reference/empty.txt|);",
+    "expected": "ParseError(|project://resource-reference/empty.txt|(0,0,<1,0>,<1,0>))",
+    "expectedLocation": "|file://{CLASSES}/org/rascalmpl/library/ParseTree.rsc|(24104,3103,<491,0>,<522,239>)",
+    "error": "Throw",
+    "actual": "ParseError(|project://resource-reference/empty.txt|(0,0,<1,0>,<1,0>))",
+    "constructor": "ParseError",
+    "errorLocation": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/ParseTree.rsc|(24104,3103,<491,0>,<522,239>)",
+    "passed": true
+  },
+  {
+    "name": "parse-region",
+    "command": "{ S t = parse(#S,|project://resource-reference/region.txt|(2,3)); [\"<t>\", t.src]; }",
+    "expected": "[\"a😀b\",|project://resource-reference/region.txt|(0,3,<1,0>,<1,3>)]",
+    "actual": "[\"a😀b\",|project://resource-reference/region.txt|(0,3,<1,0>,<1,3>)]",
+    "passed": true
+  },
+  {
+    "name": "parse-region-error",
+    "command": "parse(#S,|project://resource-reference/region-error.txt|(2,3));",
+    "expected": "ParseError(|project://resource-reference/region-error.txt|(2,1,<1,2>,<1,3>))",
+    "expectedLocation": "|file://{CLASSES}/org/rascalmpl/library/ParseTree.rsc|(24104,3103,<491,0>,<522,239>)",
+    "error": "Throw",
+    "actual": "ParseError(|project://resource-reference/region-error.txt|(2,1,<1,2>,<1,3>))",
+    "constructor": "ParseError",
+    "errorLocation": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/ParseTree.rsc|(24104,3103,<491,0>,<522,239>)",
+    "passed": true
+  },
+  {
+    "name": "parse-missing",
+    "command": "parse(#S,|project://resource-reference/missing.txt|);",
+    "expectedConstructor": "IO",
+    "expectedLocation": "|rascalfillinlater:///|",
+    "error": "Throw",
+    "actual": "IO(\"IO error: java.io.FileNotFoundException: /home/jbdod/CWI/rascal-wasm-interpreter/experiments/project-resources/reference/fixtures/missing.txt (No such file or directory)\")",
+    "constructor": "IO",
+    "errorLocation": "|rascalfillinlater:///|",
+    "passed": true
+  },
+  {
+    "name": "parse-unsupported",
+    "command": "parse(#S,|resource-reference-unsupported:///x|);",
+    "expectedConstructor": "IO",
+    "expectedLocation": "|rascalfillinlater:///|",
+    "error": "Throw",
+    "actual": "IO(\"IO error: org.rascalmpl.uri.UnsupportedSchemeException: Unsupported scheme \\'resource-reference-unsupported\\'\")",
+    "constructor": "IO",
+    "errorLocation": "|rascalfillinlater:///|",
+    "passed": true
+  },
+  {
+    "name": "parser-equal-origin",
+    "command": "parser(#S)(|project://resource-reference/error.txt|,|project://resource-reference/error.txt|);",
+    "expected": "ParseError(|project://resource-reference/error.txt|(3,1,<2,0>,<2,1>))",
+    "expectedLocation": "|file://{CLASSES}/org/rascalmpl/library/ParseTree.rsc|(24104,3103,<491,0>,<522,239>)",
+    "error": "Throw",
+    "actual": "ParseError(|project://resource-reference/error.txt|(3,1,<2,0>,<2,1>))",
+    "constructor": "ParseError",
+    "errorLocation": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/ParseTree.rsc|(24104,3103,<491,0>,<522,239>)",
+    "passed": true
+  },
+  {
+    "name": "parser-different-origin",
+    "command": "parser(#S)(|project://resource-reference/ascii.txt|,|test:///different|);",
+    "expectedError": "IllegalArgumentException",
+    "error": "IllegalArgumentException",
+    "actual": "input and origin should be equal: <input> != <origin>",
+    "passed": true
+  },
+  {
+    "name": "surrogate-explicit",
+    "command": "readFile(|project://resource-reference/surrogate.txt|, charset=\"UTF-8\", inferCharset=false);",
+    "expected": "\"\\ufffd\"",
+    "actual": "\"\\ufffd\"",
+    "passed": true
+  },
+  {
+    "name": "surrogate-truncated-explicit",
+    "command": "readFile(|project://resource-reference/surrogate-truncated.txt|, charset=\"UTF-8\", inferCharset=false);",
+    "expected": "\"\\ufffd\"",
+    "actual": "\"\\ufffd\"",
+    "passed": true
+  },
+  {
+    "name": "surrogate-ascii-explicit",
+    "command": "readFile(|project://resource-reference/surrogate-ascii.txt|, charset=\"UTF-8\", inferCharset=false);",
+    "expected": "\"\\ufffdA\"",
+    "actual": "\"\\ufffdA\"",
+    "passed": true
+  }
+]

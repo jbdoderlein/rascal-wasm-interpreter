@@ -1,0 +1,250 @@
+{"checkpoints":456728,"elapsedMs":379.282416,"name":"ordinary-32-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":5687,"elapsedMs":4.125144,"name":"ordinary-32","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"31"}}
+{"checkpoints":5298,"elapsedMs":3.700346,"name":"ordinary-32-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.573002,"name":"ordinary-32-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":364.61423399999995,"name":"nested-collection-32-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":5812,"elapsedMs":4.3109660000000005,"name":"nested-collection-32","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]"}}
+{"checkpoints":5298,"elapsedMs":3.9138999999999995,"name":"nested-collection-32-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.607729,"name":"nested-collection-32-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":340.299574,"name":"loop-block-32-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":5956,"elapsedMs":4.213727,"name":"loop-block-32","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"31"}}
+{"checkpoints":5298,"elapsedMs":3.541237,"name":"loop-block-32-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.475247,"name":"loop-block-32-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":278.71644499999996,"name":"closure-32-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":5882,"elapsedMs":3.843015,"name":"closure-32","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"31"}}
+{"checkpoints":5298,"elapsedMs":3.1319299999999997,"name":"closure-32-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.3201269999999998,"name":"closure-32-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":373.674795,"name":"keyword-32-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":5823,"elapsedMs":4.229629,"name":"keyword-32","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"528"}}
+{"checkpoints":5298,"elapsedMs":3.568887,"name":"keyword-32-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.467031,"name":"keyword-32-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":387.583418,"name":"called-default-32-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":5981,"elapsedMs":4.1097909999999995,"name":"called-default-32","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"528"}}
+{"checkpoints":5298,"elapsedMs":4.170476,"name":"called-default-32-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.4393369999999999,"name":"called-default-32-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":313.005166,"name":"keyword-explicit-32-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":9973,"elapsedMs":6.122389,"name":"keyword-explicit-32","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"64"}}
+{"checkpoints":5298,"elapsedMs":3.316866,"name":"keyword-explicit-32-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.399455,"name":"keyword-explicit-32-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":510.95865100000003,"name":"generic-int-32-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":7769,"elapsedMs":5.318382,"name":"generic-int-32","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"42"}}
+{"checkpoints":5298,"elapsedMs":3.551247,"name":"generic-int-32-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":2.300254,"name":"generic-int-32-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":368.36387199999996,"name":"generic-str-32-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":7898,"elapsedMs":5.329994,"name":"generic-str-32","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"\"kept\""}}
+{"checkpoints":5298,"elapsedMs":3.250792,"name":"generic-str-32-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.36459,"name":"generic-str-32-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":290.932503,"name":"pattern-32-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":70770,"elapsedMs":40.343957,"name":"pattern-32","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"31"}}
+{"checkpoints":5298,"elapsedMs":3.173202,"name":"pattern-32-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.392394,"name":"pattern-32-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":324.4368,"name":"constructor-default-32-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":5860,"elapsedMs":3.869618,"name":"constructor-default-32","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"32"}}
+{"checkpoints":5298,"elapsedMs":3.1428659999999997,"name":"constructor-default-32-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.302597,"name":"constructor-default-32-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":290.638032,"name":"ordinary-48-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":5895,"elapsedMs":3.764551,"name":"ordinary-48","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"47"}}
+{"checkpoints":5298,"elapsedMs":3.204195,"name":"ordinary-48-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.422644,"name":"ordinary-48-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":287.906871,"name":"nested-collection-48-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":6020,"elapsedMs":4.2090510000000005,"name":"nested-collection-48","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]"}}
+{"checkpoints":5298,"elapsedMs":3.263474,"name":"nested-collection-48-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.3813300000000002,"name":"nested-collection-48-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":296.565927,"name":"loop-block-48-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":6292,"elapsedMs":4.315576,"name":"loop-block-48","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"47"}}
+{"checkpoints":5298,"elapsedMs":3.20777,"name":"loop-block-48-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.35829,"name":"loop-block-48-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":323.27914499999997,"name":"closure-48-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":6122,"elapsedMs":4.517757,"name":"closure-48","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"47"}}
+{"checkpoints":5298,"elapsedMs":3.592794,"name":"closure-48-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.48245,"name":"closure-48-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":279.861399,"name":"keyword-48-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":6079,"elapsedMs":4.122149,"name":"keyword-48","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"1176"}}
+{"checkpoints":5298,"elapsedMs":3.152737,"name":"keyword-48-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.353957,"name":"keyword-48-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":277.683738,"name":"called-default-48-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":6301,"elapsedMs":4.334494,"name":"called-default-48","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"1176"}}
+{"checkpoints":5298,"elapsedMs":3.075351,"name":"called-default-48-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.28131,"name":"called-default-48-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":310.83059499999996,"name":"keyword-explicit-48-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":10197,"elapsedMs":6.764602,"name":"keyword-explicit-48","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"96"}}
+{"checkpoints":5298,"elapsedMs":3.666757,"name":"keyword-explicit-48-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.5038289999999999,"name":"keyword-explicit-48-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":273.39511500000003,"name":"generic-int-48-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":7977,"elapsedMs":5.240574,"name":"generic-int-48","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"42"}}
+{"checkpoints":5298,"elapsedMs":3.051697,"name":"generic-int-48-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.2335880000000001,"name":"generic-int-48-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":274.770148,"name":"generic-str-48-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":8106,"elapsedMs":5.311357,"name":"generic-str-48","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"\"kept\""}}
+{"checkpoints":5298,"elapsedMs":3.033837,"name":"generic-str-48-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.266664,"name":"generic-str-48-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":310.166479,"name":"pattern-48-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":105170,"elapsedMs":70.900432,"name":"pattern-48","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"47"}}
+{"checkpoints":5298,"elapsedMs":3.402343,"name":"pattern-48-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.432956,"name":"pattern-48-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":276.090168,"name":"constructor-default-48-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":6068,"elapsedMs":4.136483,"name":"constructor-default-48","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"48"}}
+{"checkpoints":5298,"elapsedMs":3.043056,"name":"constructor-default-48-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.223562,"name":"constructor-default-48-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":313.168998,"name":"ordinary-64-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":6103,"elapsedMs":4.349137000000001,"name":"ordinary-64","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"63"}}
+{"checkpoints":5298,"elapsedMs":3.489829,"name":"ordinary-64-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.479492,"name":"ordinary-64-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":312.922782,"name":"nested-collection-64-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":6228,"elapsedMs":4.746732,"name":"nested-collection-64","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]"}}
+{"checkpoints":5298,"elapsedMs":3.501902,"name":"nested-collection-64-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.4786370000000002,"name":"nested-collection-64-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":319.123649,"name":"loop-block-64-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":6628,"elapsedMs":5.277159,"name":"loop-block-64","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"63"}}
+{"checkpoints":5298,"elapsedMs":3.52996,"name":"loop-block-64-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.4959120000000001,"name":"loop-block-64-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":311.586656,"name":"closure-64-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":6362,"elapsedMs":4.599857,"name":"closure-64","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"63"}}
+{"checkpoints":5298,"elapsedMs":3.558133,"name":"closure-64-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.492214,"name":"closure-64-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":315.195783,"name":"keyword-64-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":6335,"elapsedMs":4.76441,"name":"keyword-64","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"2080"}}
+{"checkpoints":5298,"elapsedMs":3.658551,"name":"keyword-64-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.522167,"name":"keyword-64-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":313.315539,"name":"called-default-64-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":6611,"elapsedMs":5.285291,"name":"called-default-64","parseCheckpoints":0,"result":{"diagnostic":{"kind":"ResourceLimit","location":{"begin":{"column":33,"line":8},"end":{"column":48,"line":8},"length":15,"offset":313,"source":"test:///EvaluatorStack.rsc"},"message":"The evaluator permits at most 64 nested function calls."},"output":"","value":null}}
+{"checkpoints":5298,"elapsedMs":3.690122,"name":"called-default-64-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.4816740000000002,"name":"called-default-64-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":311.57687699999997,"name":"keyword-explicit-64-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":10421,"elapsedMs":7.039836,"name":"keyword-explicit-64","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"128"}}
+{"checkpoints":5298,"elapsedMs":3.508374,"name":"keyword-explicit-64-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.47051,"name":"keyword-explicit-64-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":312.448912,"name":"generic-int-64-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":8185,"elapsedMs":6.589922,"name":"generic-int-64","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"42"}}
+{"checkpoints":5298,"elapsedMs":3.7134899999999997,"name":"generic-int-64-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.465235,"name":"generic-int-64-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":317.55381700000004,"name":"generic-str-64-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":8314,"elapsedMs":6.4947,"name":"generic-str-64","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"\"kept\""}}
+{"checkpoints":5298,"elapsedMs":3.655952,"name":"generic-str-64-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.49589,"name":"generic-str-64-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":317.214673,"name":"pattern-64-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":140082,"elapsedMs":86.278965,"name":"pattern-64","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"63"}}
+{"checkpoints":5298,"elapsedMs":3.4720150000000003,"name":"pattern-64-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.482654,"name":"pattern-64-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":328.963298,"name":"constructor-default-64-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":6273,"elapsedMs":4.715772,"name":"constructor-default-64","parseCheckpoints":0,"result":{"diagnostic":{"kind":"ResourceLimit","location":{"begin":{"column":37,"line":14},"end":{"column":46,"line":14},"length":9,"offset":678,"source":"test:///EvaluatorStack.rsc"},"message":"Keyword default evaluation exceeded the call limit."},"output":"","value":null}}
+{"checkpoints":5298,"elapsedMs":3.514265,"name":"constructor-default-64-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.518673,"name":"constructor-default-64-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":316.133349,"name":"ordinary-128-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":6135,"elapsedMs":4.517461000000001,"name":"ordinary-128","parseCheckpoints":0,"result":{"diagnostic":{"kind":"ResourceLimit","location":{"begin":{"column":33,"line":4},"end":{"column":46,"line":4},"length":13,"offset":74,"source":"test:///EvaluatorStack.rsc"},"message":"The evaluator permits at most 64 nested function calls."},"output":"","value":null}}
+{"checkpoints":5298,"elapsedMs":3.596097,"name":"ordinary-128-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.4802549999999999,"name":"ordinary-128-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":318.52679900000004,"name":"nested-collection-128-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":6260,"elapsedMs":4.738085000000001,"name":"nested-collection-128","parseCheckpoints":0,"result":{"diagnostic":{"kind":"ResourceLimit","location":{"begin":{"column":49,"line":35},"end":{"column":70,"line":35},"length":21,"offset":1223,"source":"test:///EvaluatorStack.rsc"},"message":"The evaluator permits at most 64 nested function calls."},"output":"","value":null}}
+{"checkpoints":5298,"elapsedMs":3.6741420000000002,"name":"nested-collection-128-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.613305,"name":"nested-collection-128-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":315.138119,"name":"loop-block-128-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":6664,"elapsedMs":5.341892,"name":"loop-block-128","parseCheckpoints":0,"result":{"diagnostic":{"kind":"ResourceLimit","location":{"begin":{"column":33,"line":39},"end":{"column":48,"line":39},"length":15,"offset":1335,"source":"test:///EvaluatorStack.rsc"},"message":"The evaluator permits at most 64 nested function calls."},"output":"","value":null}}
+{"checkpoints":5298,"elapsedMs":3.627706,"name":"loop-block-128-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.509362,"name":"loop-block-128-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":341.675453,"name":"closure-128-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":6394,"elapsedMs":4.875646,"name":"closure-128","parseCheckpoints":0,"result":{"diagnostic":{"kind":"ResourceLimit","location":{"begin":{"column":64,"line":5},"end":{"column":85,"line":5},"length":21,"offset":153,"source":"test:///EvaluatorStack.rsc"},"message":"The evaluator permits at most 64 nested function calls."},"output":"","value":null}}
+{"checkpoints":5298,"elapsedMs":4.249414,"name":"closure-128-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.934456,"name":"closure-128-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":323.676534,"name":"keyword-128-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":6367,"elapsedMs":4.5616650000000005,"name":"keyword-128","parseCheckpoints":0,"result":{"diagnostic":{"kind":"ResourceLimit","location":{"begin":{"column":55,"line":6},"end":{"column":71,"line":6},"length":16,"offset":233,"source":"test:///EvaluatorStack.rsc"},"message":"The evaluator permits at most 64 nested function calls."},"output":"","value":null}}
+{"checkpoints":5298,"elapsedMs":3.434927,"name":"keyword-128-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.4271749999999999,"name":"keyword-128-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":346.965782,"name":"called-default-128-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":6637,"elapsedMs":5.380542999999999,"name":"called-default-128","parseCheckpoints":0,"result":{"diagnostic":{"kind":"ResourceLimit","location":{"begin":{"column":33,"line":8},"end":{"column":48,"line":8},"length":15,"offset":313,"source":"test:///EvaluatorStack.rsc"},"message":"The evaluator permits at most 64 nested function calls."},"output":"","value":null}}
+{"checkpoints":5298,"elapsedMs":3.686123,"name":"called-default-128-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.565771,"name":"called-default-128-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":330.79571699999997,"name":"keyword-explicit-128-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":10454,"elapsedMs":7.981228999999999,"name":"keyword-explicit-128","parseCheckpoints":0,"result":{"diagnostic":{"kind":"ResourceLimit","location":{"begin":{"column":57,"line":9},"end":{"column":87,"line":9},"length":30,"offset":426,"source":"test:///EvaluatorStack.rsc"},"message":"The evaluator permits at most 64 nested function calls."},"output":"","value":null}}
+{"checkpoints":5298,"elapsedMs":4.476034,"name":"keyword-explicit-128-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.814923,"name":"keyword-explicit-128-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":351.465503,"name":"generic-int-128-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":8216,"elapsedMs":6.387353999999999,"name":"generic-int-128","parseCheckpoints":0,"result":{"diagnostic":{"kind":"ResourceLimit","location":{"begin":{"column":40,"line":10},"end":{"column":57,"line":10},"length":17,"offset":498,"source":"test:///EvaluatorStack.rsc"},"message":"The evaluator permits at most 64 nested function calls."},"output":"","value":null}}
+{"checkpoints":5298,"elapsedMs":3.593518,"name":"generic-int-128-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.468857,"name":"generic-int-128-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":317.08698899999996,"name":"generic-str-128-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":8345,"elapsedMs":6.0843169999999995,"name":"generic-str-128","parseCheckpoints":0,"result":{"diagnostic":{"kind":"ResourceLimit","location":{"begin":{"column":40,"line":10},"end":{"column":57,"line":10},"length":17,"offset":498,"source":"test:///EvaluatorStack.rsc"},"message":"The evaluator permits at most 64 nested function calls."},"output":"","value":null}}
+{"checkpoints":5298,"elapsedMs":3.3965419999999997,"name":"generic-str-128-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.445089,"name":"generic-str-128-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":330.990517,"name":"pattern-128-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":279426,"elapsedMs":186.811112,"name":"pattern-128","parseCheckpoints":0,"result":{"diagnostic":{"kind":"ResourceLimit","location":{"begin":{"column":39,"line":12},"end":{"column":52,"line":12},"length":13,"offset":575,"source":"test:///EvaluatorStack.rsc"},"message":"The evaluator permits at most 64 nested function calls."},"output":"","value":null}}
+{"checkpoints":5298,"elapsedMs":4.003384,"name":"pattern-128-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.584799,"name":"pattern-128-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":312.725187,"name":"constructor-default-128-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":6302,"elapsedMs":4.572813,"name":"constructor-default-128","parseCheckpoints":0,"result":{"diagnostic":{"kind":"ResourceLimit","location":{"begin":{"column":57,"line":14},"end":{"column":80,"line":14},"length":23,"offset":698,"source":"test:///EvaluatorStack.rsc"},"message":"The evaluator permits at most 64 nested function calls."},"output":"","value":null}}
+{"checkpoints":5298,"elapsedMs":3.534043,"name":"constructor-default-128-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.520785,"name":"constructor-default-128-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":357.265217,"name":"ordinary-256-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":6135,"elapsedMs":4.399381,"name":"ordinary-256","parseCheckpoints":0,"result":{"diagnostic":{"kind":"ResourceLimit","location":{"begin":{"column":33,"line":4},"end":{"column":46,"line":4},"length":13,"offset":74,"source":"test:///EvaluatorStack.rsc"},"message":"The evaluator permits at most 64 nested function calls."},"output":"","value":null}}
+{"checkpoints":5298,"elapsedMs":3.5037279999999997,"name":"ordinary-256-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.464818,"name":"ordinary-256-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":331.51518400000003,"name":"nested-collection-256-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":6260,"elapsedMs":4.555194999999999,"name":"nested-collection-256","parseCheckpoints":0,"result":{"diagnostic":{"kind":"ResourceLimit","location":{"begin":{"column":49,"line":35},"end":{"column":70,"line":35},"length":21,"offset":1223,"source":"test:///EvaluatorStack.rsc"},"message":"The evaluator permits at most 64 nested function calls."},"output":"","value":null}}
+{"checkpoints":5298,"elapsedMs":3.49245,"name":"nested-collection-256-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.469712,"name":"nested-collection-256-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":309.832798,"name":"loop-block-256-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":6664,"elapsedMs":5.564595000000001,"name":"loop-block-256","parseCheckpoints":0,"result":{"diagnostic":{"kind":"ResourceLimit","location":{"begin":{"column":33,"line":39},"end":{"column":48,"line":39},"length":15,"offset":1335,"source":"test:///EvaluatorStack.rsc"},"message":"The evaluator permits at most 64 nested function calls."},"output":"","value":null}}
+{"checkpoints":5298,"elapsedMs":3.506069,"name":"loop-block-256-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.4196,"name":"loop-block-256-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":293.619405,"name":"closure-256-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":6394,"elapsedMs":4.324627,"name":"closure-256","parseCheckpoints":0,"result":{"diagnostic":{"kind":"ResourceLimit","location":{"begin":{"column":64,"line":5},"end":{"column":85,"line":5},"length":21,"offset":153,"source":"test:///EvaluatorStack.rsc"},"message":"The evaluator permits at most 64 nested function calls."},"output":"","value":null}}
+{"checkpoints":5298,"elapsedMs":3.263128,"name":"closure-256-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.368786,"name":"closure-256-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":292.289609,"name":"keyword-256-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":6367,"elapsedMs":4.350049,"name":"keyword-256","parseCheckpoints":0,"result":{"diagnostic":{"kind":"ResourceLimit","location":{"begin":{"column":55,"line":6},"end":{"column":71,"line":6},"length":16,"offset":233,"source":"test:///EvaluatorStack.rsc"},"message":"The evaluator permits at most 64 nested function calls."},"output":"","value":null}}
+{"checkpoints":5298,"elapsedMs":3.291807,"name":"keyword-256-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.373756,"name":"keyword-256-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":304.216788,"name":"called-default-256-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":6637,"elapsedMs":5.056754,"name":"called-default-256","parseCheckpoints":0,"result":{"diagnostic":{"kind":"ResourceLimit","location":{"begin":{"column":33,"line":8},"end":{"column":48,"line":8},"length":15,"offset":313,"source":"test:///EvaluatorStack.rsc"},"message":"The evaluator permits at most 64 nested function calls."},"output":"","value":null}}
+{"checkpoints":5298,"elapsedMs":3.445751,"name":"called-default-256-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.458548,"name":"called-default-256-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":307.80571899999995,"name":"keyword-explicit-256-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":10454,"elapsedMs":6.959080999999999,"name":"keyword-explicit-256","parseCheckpoints":0,"result":{"diagnostic":{"kind":"ResourceLimit","location":{"begin":{"column":57,"line":9},"end":{"column":87,"line":9},"length":30,"offset":426,"source":"test:///EvaluatorStack.rsc"},"message":"The evaluator permits at most 64 nested function calls."},"output":"","value":null}}
+{"checkpoints":5298,"elapsedMs":3.5421329999999998,"name":"keyword-explicit-256-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.47699,"name":"keyword-explicit-256-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":291.909388,"name":"generic-int-256-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":8216,"elapsedMs":6.044466,"name":"generic-int-256","parseCheckpoints":0,"result":{"diagnostic":{"kind":"ResourceLimit","location":{"begin":{"column":40,"line":10},"end":{"column":57,"line":10},"length":17,"offset":498,"source":"test:///EvaluatorStack.rsc"},"message":"The evaluator permits at most 64 nested function calls."},"output":"","value":null}}
+{"checkpoints":5298,"elapsedMs":3.309593,"name":"generic-int-256-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.36865,"name":"generic-int-256-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":293.013225,"name":"generic-str-256-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":8345,"elapsedMs":6.292603,"name":"generic-str-256","parseCheckpoints":0,"result":{"diagnostic":{"kind":"ResourceLimit","location":{"begin":{"column":40,"line":10},"end":{"column":57,"line":10},"length":17,"offset":498,"source":"test:///EvaluatorStack.rsc"},"message":"The evaluator permits at most 64 nested function calls."},"output":"","value":null}}
+{"checkpoints":5298,"elapsedMs":3.248879,"name":"generic-str-256-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.365871,"name":"generic-str-256-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":294.78855999999996,"name":"pattern-256-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":558082,"elapsedMs":315.777634,"name":"pattern-256","parseCheckpoints":0,"result":{"diagnostic":{"kind":"ResourceLimit","location":{"begin":{"column":39,"line":12},"end":{"column":52,"line":12},"length":13,"offset":575,"source":"test:///EvaluatorStack.rsc"},"message":"The evaluator permits at most 64 nested function calls."},"output":"","value":null}}
+{"checkpoints":5298,"elapsedMs":3.426957,"name":"pattern-256-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.462021,"name":"pattern-256-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":305.08899099999996,"name":"constructor-default-256-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":6302,"elapsedMs":4.659568,"name":"constructor-default-256","parseCheckpoints":0,"result":{"diagnostic":{"kind":"ResourceLimit","location":{"begin":{"column":57,"line":14},"end":{"column":80,"line":14},"length":23,"offset":698,"source":"test:///EvaluatorStack.rsc"},"message":"The evaluator permits at most 64 nested function calls."},"output":"","value":null}}
+{"checkpoints":5298,"elapsedMs":3.482169,"name":"constructor-default-256-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":2222,"elapsedMs":1.4955129999999999,"name":"constructor-default-256-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":456728,"elapsedMs":305.66886999999997,"name":"limit-retain-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":6410,"elapsedMs":4.597886,"name":"limit-retain","parseCheckpoints":0,"result":{"diagnostic":{"kind":"ResourceLimit","location":{"begin":{"column":9,"line":21},"end":{"column":30,"line":21},"length":21,"offset":864,"source":"test:///EvaluatorStack.rsc"},"message":"The evaluator permits at most 64 nested function calls."},"output":"","value":null}}
+{"checkpoints":5658,"elapsedMs":3.463875,"name":"limit-capture","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"true"}}
+{"checkpoints":2277,"elapsedMs":1.604518,"name":"limit-local","parseCheckpoints":0,"result":{"diagnostic":{"kind":"UndeclaredVariable","location":{"begin":{"column":0,"line":1},"end":{"column":8,"line":1},"length":8,"offset":0,"source":"test:///repl/limit-local"},"message":"Name \"captured\" is not declared in this scope."},"output":"","value":null}}
+{"checkpoints":2222,"elapsedMs":1.395816,"name":"limit-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":5298,"elapsedMs":3.417796,"name":"limit-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":456728,"elapsedMs":304.01871,"name":"error-pair-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":6212,"elapsedMs":4.218027,"name":"error-pair","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"[int ();,int ();]"}}
+{"checkpoints":7301,"elapsedMs":4.561708,"name":"error-update","parseCheckpoints":0,"result":{"diagnostic":{"kind":"ArithmeticException","location":{"begin":{"column":62,"line":32},"end":{"column":72,"line":32},"length":10,"offset":1155,"source":"test:///EvaluatorStack.rsc"},"message":"Division or remainder by zero."},"output":"","value":null}}
+{"checkpoints":7295,"elapsedMs":4.403251,"name":"error-captured","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"1"}}
+{"checkpoints":7301,"elapsedMs":4.474189,"name":"error-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"1"}}
+{"checkpoints":7295,"elapsedMs":4.520748,"name":"error-retained","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"2"}}
+{"checkpoints":456728,"elapsedMs":287.965907,"name":"cancel-0-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":105355,"elapsedMs":52.496661,"name":"cancel-0","parseCheckpoints":5355,"result":{"diagnostic":{"kind":"Interrupted","location":{"begin":{"column":24,"line":27},"end":{"column":25,"line":27},"length":1,"offset":1026,"source":"test:///EvaluatorStack.rsc"},"message":"Execution was interrupted."},"output":"","value":null}}
+{"checkpoints":5657,"elapsedMs":4.662910999999999,"name":"cancel-0-capture","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"true"}}
+{"checkpoints":2277,"elapsedMs":2.646328,"name":"cancel-0-local","parseCheckpoints":0,"result":{"diagnostic":{"kind":"UndeclaredVariable","location":{"begin":{"column":0,"line":1},"end":{"column":8,"line":1},"length":8,"offset":0,"source":"test:///repl/cancel-0-local"},"message":"Name \"captured\" is not declared in this scope."},"output":"","value":null}}
+{"checkpoints":2222,"elapsedMs":2.391732,"name":"cancel-0-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":5298,"elapsedMs":4.232602,"name":"cancel-0-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":3704,"elapsedMs":3.582591,"name":"cancel-0-collect","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"9"}}
+{"checkpoints":5657,"elapsedMs":4.774661,"name":"cancel-0-retained","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"true"}}
+{"checkpoints":2819,"elapsedMs":2.942197,"name":"cancel-0-source","parseCheckpoints":0,"result":{"diagnostic":{"kind":"ArithmeticException","location":{"begin":{"column":2,"line":1},"end":{"column":3,"line":1},"length":1,"offset":2,"source":"test:///repl/cancel-0-source"},"message":"Division or remainder by zero."},"output":"","value":null}}
+{"checkpoints":456728,"elapsedMs":292.685957,"name":"cancel-1-load","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"0"}}
+{"checkpoints":105355,"elapsedMs":53.052521,"name":"cancel-1","parseCheckpoints":5355,"result":{"diagnostic":{"kind":"Interrupted","location":{"begin":{"column":24,"line":27},"end":{"column":25,"line":27},"length":1,"offset":1026,"source":"test:///EvaluatorStack.rsc"},"message":"Execution was interrupted."},"output":"","value":null}}
+{"checkpoints":5657,"elapsedMs":4.651174,"name":"cancel-1-capture","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"true"}}
+{"checkpoints":2277,"elapsedMs":2.686265,"name":"cancel-1-local","parseCheckpoints":0,"result":{"diagnostic":{"kind":"UndeclaredVariable","location":{"begin":{"column":0,"line":1},"end":{"column":8,"line":1},"length":8,"offset":0,"source":"test:///repl/cancel-1-local"},"message":"Name \"captured\" is not declared in this scope."},"output":"","value":null}}
+{"checkpoints":2222,"elapsedMs":2.378876,"name":"cancel-1-global","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"777"}}
+{"checkpoints":5298,"elapsedMs":4.305708999999999,"name":"cancel-1-recover","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"3"}}
+{"checkpoints":3704,"elapsedMs":3.531947,"name":"cancel-1-collect","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"9"}}
+{"checkpoints":5657,"elapsedMs":4.46626,"name":"cancel-1-retained","parseCheckpoints":0,"result":{"diagnostic":null,"output":"","value":"true"}}
+{"checkpoints":2819,"elapsedMs":4.580921,"name":"cancel-1-source","parseCheckpoints":0,"result":{"diagnostic":{"kind":"ArithmeticException","location":{"begin":{"column":2,"line":1},"end":{"column":3,"line":1},"length":1,"offset":2,"source":"test:///repl/cancel-1-source"},"message":"Division or remainder by zero."},"output":"","value":null}}

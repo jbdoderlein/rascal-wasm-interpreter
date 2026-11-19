@@ -1,0 +1,192 @@
+[
+  {
+    "name": "content-import",
+    "command": "import Content;",
+    "expected": "void",
+    "category": "acceptance",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Content.rsc:37-120"
+    ]
+  },
+  {
+    "name": "content-import-again",
+    "command": "import Content;",
+    "expected": "void",
+    "category": "acceptance",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Content.rsc:37-120"
+    ]
+  },
+  {
+    "name": "content-html",
+    "command": "html(\"hello\")",
+    "expected": "content(response(ok(),\"text/html\",(),\"hello\"))",
+    "category": "acceptance",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Content.rsc:37-120"
+    ]
+  },
+  {
+    "name": "content-text",
+    "command": "plainText(\"hello\")",
+    "expected": "content(response(ok(),\"text/plain\",(),\"hello\"))",
+    "category": "acceptance",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Content.rsc:37-120"
+    ]
+  },
+  {
+    "name": "content-qualified",
+    "command": "Content::html(\"hello\")",
+    "expected": "content(response(ok(),\"text/html\",(),\"hello\"))",
+    "category": "acceptance",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Content.rsc:37-120"
+    ]
+  },
+  {
+    "name": "content-binding",
+    "command": "Content c = html(\"hello\");",
+    "expected": "content(response(ok(),\"text/html\",(),\"hello\"))",
+    "category": "acceptance",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Content.rsc:37-120"
+    ]
+  },
+  {
+    "name": "content-response-field",
+    "command": "c.response",
+    "expected": "response(ok(),\"text/html\",(),\"hello\")",
+    "category": "acceptance",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Content.rsc:37-120"
+    ]
+  },
+  {
+    "name": "content-mime-field",
+    "command": "c.response.mimeType",
+    "expected": "\"text/html\"",
+    "category": "acceptance",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Content.rsc:37-120"
+    ]
+  },
+  {
+    "name": "content-string-field",
+    "command": "c.response.content",
+    "expected": "\"hello\"",
+    "category": "acceptance",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Content.rsc:37-120"
+    ]
+  },
+  {
+    "name": "content-header-field",
+    "command": "c.response.header",
+    "expected": "()",
+    "category": "acceptance",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Content.rsc:37-120"
+    ]
+  },
+  {
+    "name": "content-status-field",
+    "command": "c.response.status",
+    "expected": "ok()",
+    "category": "acceptance",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Content.rsc:37-120"
+    ]
+  },
+  {
+    "name": "content-plain-response",
+    "command": "plain(\"hello\")",
+    "expected": "response(ok(),\"text/plain\",(),\"hello\")",
+    "category": "acceptance",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Content.rsc:37-120"
+    ]
+  },
+  {
+    "name": "content-response-helper",
+    "command": "response(\"hello\")",
+    "expected": "response(ok(),\"text/html\",(),\"hello\")",
+    "category": "acceptance",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Content.rsc:37-120"
+    ]
+  },
+  {
+    "name": "content-error-response",
+    "command": "response(notFound(), \"missing\")",
+    "expected": "response(notFound(),\"text/plain\",(),\"missing\")",
+    "category": "acceptance",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Content.rsc:37-120"
+    ]
+  },
+  {
+    "name": "content-explicit-response",
+    "command": "content(response(created(), \"text/plain\", (\"x\":\"y\"), \"body\"))",
+    "expected": "content(response(created(),\"text/plain\",(\"x\":\"y\"),\"body\"))",
+    "category": "acceptance",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Content.rsc:37-120"
+    ]
+  },
+  {
+    "name": "content-other-mime",
+    "command": "content(response(ok(), \"application/json\", (), \"{}\"))",
+    "expected": "content(response(ok(),\"application/json\",(),\"{}\"))",
+    "category": "acceptance",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Content.rsc:37-120"
+    ]
+  },
+  {
+    "name": "content-update",
+    "command": "c.response.content = \"changed\";",
+    "expected": "content(response(ok(),\"text/html\",(),\"changed\"))",
+    "category": "acceptance",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Content.rsc:37-120"
+    ]
+  },
+  {
+    "name": "content-after-update",
+    "command": "c.response.content",
+    "expected": "\"changed\"",
+    "category": "acceptance",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Content.rsc:37-120"
+    ]
+  },
+  {
+    "name": "content-statuses",
+    "command": "[ok(),created(),accepted(),noContent(),partialContent(),redirect(),notModified(),badRequest(),unauthorized(),forbidden(),notFound(),rangeNotSatisfiable(),internalError()]",
+    "expected": "[ok(),created(),accepted(),noContent(),partialContent(),redirect(),notModified(),badRequest(),unauthorized(),forbidden(),notFound(),rangeNotSatisfiable(),internalError()]",
+    "category": "acceptance",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Content.rsc:37-120"
+    ]
+  }
+]

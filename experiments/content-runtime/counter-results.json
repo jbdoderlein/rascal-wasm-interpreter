@@ -1,0 +1,26 @@
+[
+  {
+    "name": "import-original-counter-checks",
+    "command": "import CounterChecks;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "original-counter-cycle",
+    "command": "cycle();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "original-counter-content-roundtrip",
+    "command": "contentRoundtrip();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  }
+]

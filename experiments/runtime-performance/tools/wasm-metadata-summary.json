@@ -1,0 +1,17 @@
+[
+  {
+    "function": "_ZN99_$LT$rascal_wasm_interpreter..session..modules..ModuleEnvironment$u20$as$u20$core..clone..Clone$GT$5clone17hc3ae784467b08626E",
+    "sampledMicroseconds": 69999,
+    "percentOfActive": 16.66
+  },
+  {
+    "function": "_ZN4core3ptr81drop_in_place$LT$rascal_wasm_interpreter..session..modules..ModuleEnvironment$GT$17h2a13b1b2273fe4c3E.llvm.7637480115075433599",
+    "sampledMicroseconds": 90138,
+    "percentOfActive": 21.45
+  },
+  {
+    "function": "_ZN23rascal_wasm_interpreter7session7modules61_$LT$impl$u20$rascal_wasm_interpreter..session..Evaluator$GT$21environment_for_scope17hcc190284ec51e385E",
+    "sampledMicroseconds": 69988,
+    "percentOfActive": 16.65
+  }
+]

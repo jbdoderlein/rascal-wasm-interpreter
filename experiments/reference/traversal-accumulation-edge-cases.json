@@ -1,0 +1,98 @@
+[
+  {
+    "name": "ta-edge-import",
+    "command": "import traversal::Edges;",
+    "expected": "void",
+    "category": "setup"
+  },
+  {
+    "name": "ta-edge-type-import",
+    "command": "import Type;",
+    "expected": "void",
+    "category": "setup"
+  },
+  {
+    "name": "ta-edge-named-fail-unknown",
+    "command": "(visit([1]){case int i: fail absent; case int i=>i+1}) == [2];",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "ta-edge-named-fail-current",
+    "command": "(value(){int n=0; here: visit([1]){case int i: fail here; case int i:n+=1;} return n;})();",
+    "expected": "1",
+    "category": "reference-observation"
+  },
+  {
+    "name": "ta-edge-named-fail-default",
+    "command": "(value(){int n=0; here: visit([1]){case int i: fail absent; default:n+=1;} return n;})();",
+    "expected": "2",
+    "category": "reference-observation"
+  },
+  {
+    "name": "ta-edge-top-list-to-node",
+    "command": "(top-down visit([1]){case value x=>\"n\"() when x==[1]});",
+    "category": "upstream-error",
+    "expectedError": "ClassCastException",
+    "expectedDiagnostic": {
+      "message": "class io.usethesource.vallang.impl.persistent.Node cannot be cast to class io.usethesource.vallang.IList (io.usethesource.vallang.impl.persistent.Node and io.usethesource.vallang.IList are in unnamed module of loader 'app')",
+      "location": null
+    }
+  },
+  {
+    "name": "ta-edge-top-node-to-list",
+    "command": "(top-down visit(\"n\"(1)){case value x=>[2] when x==\"n\"(1)});",
+    "category": "upstream-error",
+    "expectedError": "ClassCastException",
+    "expectedDiagnostic": {
+      "message": "class io.usethesource.vallang.impl.persistent.List cannot be cast to class io.usethesource.vallang.INode (io.usethesource.vallang.impl.persistent.List and io.usethesource.vallang.INode are in unnamed module of loader 'app')",
+      "location": null
+    }
+  },
+  {
+    "name": "ta-edge-top-set-to-map",
+    "command": "(top-down visit({1}){case value x=>(2:3) when x=={1}});",
+    "category": "upstream-error",
+    "expectedError": "ClassCastException",
+    "expectedDiagnostic": {
+      "message": "class io.usethesource.vallang.impl.persistent.PersistentHashMap cannot be cast to class io.usethesource.vallang.ISet (io.usethesource.vallang.impl.persistent.PersistentHashMap and io.usethesource.vallang.ISet are in unnamed module of loader 'app')",
+      "location": null
+    }
+  },
+  {
+    "name": "ta-edge-top-break-list-to-node",
+    "command": "(top-down-break visit([1]){case value x=>\"n\"() when x==[1]}) == \"n\"();",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "ta-edge-generic-positional",
+    "command": "(bool(){r=bottom-up visit(edgeBox(1)){case value x=>\"s\" when x==1}; return r==edgeBox(\"s\") && typeOf(r)==typeOf(edgeBox(\"s\"));})();",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "ta-edge-generic-keyword",
+    "command": "(value(){return bottom-up visit(edgeBox(1,extra=2)){case value x=>\"s\" when x==2};})();",
+    "expected": "edgeBox(1,extra=\"s\")",
+    "category": "reference-observation"
+  },
+  {
+    "name": "ta-edge-generic-positional-original",
+    "command": "(bool(){x=edgeBox(1); r=bottom-up visit(x){case value v=>\"s\" when v==1}; return x==edgeBox(1) && r==edgeBox(\"s\");})();",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "ta-edge-generic-keyword-type",
+    "command": "(value(){r=bottom-up visit(edgeBox(1,extra=2)){case value x=>\"s\" when x==2}; return <typeOf(r)==typeOf(edgeBox(1)),typeOf(r)==typeOf(edgeBox(\"s\")),r.extra>;})();",
+    "expected": "<true,false,\"s\">",
+    "category": "reference-observation"
+  },
+  {
+    "name": "ta-edge-generic-default-value",
+    "command": "(bool(){value x=edgeBox(1); r=visit(x){case value v=>\"s\" when v==1}; return r==edgeBox(\"s\") && typeOf(r)==typeOf(edgeBox(\"s\"));})();",
+    "expected": "true",
+    "category": "reference-observation"
+  }
+]

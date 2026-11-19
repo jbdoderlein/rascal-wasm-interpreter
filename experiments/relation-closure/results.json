@@ -1,0 +1,322 @@
+[
+  {
+    "name": "chain",
+    "command": "{\u003c1,2\u003e,\u003c2,3\u003e}+ \u003d\u003d {\u003c1,2\u003e,\u003c2,3\u003e,\u003c1,3\u003e};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "cycle",
+    "command": "{\u003c1,2\u003e,\u003c2,1\u003e}+ \u003d\u003d {\u003c1,1\u003e,\u003c1,2\u003e,\u003c2,1\u003e,\u003c2,2\u003e};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "reflexive",
+    "command": "{\u003c1,2\u003e,\u003c2,3\u003e}* \u003d\u003d {\u003c1,1\u003e,\u003c2,2\u003e,\u003c3,3\u003e,\u003c1,2\u003e,\u003c2,3\u003e,\u003c1,3\u003e};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "self",
+    "command": "{\u003c1,1\u003e}+ \u003d\u003d {\u003c1,1\u003e} \u0026\u0026 {\u003c1,1\u003e}* \u003d\u003d {\u003c1,1\u003e};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "empty",
+    "command": "{}+ \u003d\u003d {} \u0026\u0026 {}* \u003d\u003d {} \u0026\u0026 []+ \u003d\u003d [] \u0026\u0026 []* \u003d\u003d [];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "disconnected",
+    "command": "{\u003c1,2\u003e,\u003c3,4\u003e}+ \u003d\u003d {\u003c1,2\u003e,\u003c3,4\u003e};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "numeric-keys",
+    "command": "{\u003c1,2\u003e,\u003c2.0,3\u003e}+ \u003d\u003d {\u003c1,2\u003e,\u003c2.0,3\u003e};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "mixed",
+    "command": "{\u003c1,\"a\"\u003e}* \u003d\u003d {\u003c1,\"a\"\u003e,\u003c1,1\u003e,\u003c\"a\",\"a\"\u003e};",
+    "expected": "UnexpectedType",
+    "actual": "Expected rel[int,str], but got rel[value,value]\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/mixed|(4,3,\u003c1,4\u003e,\u003c1,7\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "labels",
+    "command": "(bool(){rel[int source,int target] r\u003d{\u003c1,2\u003e,\u003c2,3\u003e};return (r+)\u003csource\u003e\u003d\u003d{1,2} \u0026\u0026 (r*)\u003ctarget\u003e\u003d\u003d{1,2,3};})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "subset",
+    "command": "(bool(){rel[int,int] r\u003d{\u003c1,2\u003e,\u003c2,3\u003e};return (r+)[1]\u003d\u003d{2,3};})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "composition",
+    "command": "({\u003c1,2\u003e,\u003c2,3\u003e} o {\u003c1,2\u003e,\u003c2,3\u003e}+) \u003d\u003d {\u003c1,3\u003e};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "addition",
+    "command": "({\u003c1,2\u003e,\u003c2,3\u003e}+ + {\u003c3,4\u003e}) \u003d\u003d {\u003c1,2\u003e,\u003c2,3\u003e,\u003c1,3\u003e,\u003c3,4\u003e};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "repeat",
+    "command": "{\u003c1,2\u003e,\u003c2,3\u003e}++ \u003d\u003d {\u003c1,2\u003e,\u003c2,3\u003e,\u003c1,3\u003e};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "list-chain",
+    "command": "[\u003c1,2\u003e,\u003c2,3\u003e]+ \u003d\u003d [\u003c1,2\u003e,\u003c2,3\u003e,\u003c1,3\u003e];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "list-duplicates",
+    "command": "[\u003c1,2\u003e,\u003c1,2\u003e,\u003c2,3\u003e]+ \u003d\u003d [\u003c1,2\u003e,\u003c1,2\u003e,\u003c2,3\u003e,\u003c1,3\u003e];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "list-reflexive",
+    "command": "[\u003c1,2\u003e,\u003c2,3\u003e]* \u003d\u003d [\u003c1,2\u003e,\u003c2,3\u003e,\u003c1,3\u003e,\u003c3,3\u003e,\u003c2,2\u003e,\u003c1,1\u003e];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "list-cycle",
+    "command": "[\u003c1,2\u003e,\u003c2,1\u003e]+ \u003d\u003d [\u003c1,2\u003e,\u003c2,1\u003e,\u003c1,1\u003e,\u003c2,2\u003e];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "list-self",
+    "command": "[\u003c1,1\u003e]* \u003d\u003d [\u003c1,1\u003e,\u003c1,1\u003e];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "list-long",
+    "command": "[\u003c1,2\u003e,\u003c2,3\u003e,\u003c3,4\u003e,\u003c4,5\u003e]+;",
+    "expected": "[\u003c1,2\u003e,\u003c2,3\u003e,\u003c3,4\u003e,\u003c4,5\u003e,\u003c1,3\u003e,\u003c2,4\u003e,\u003c3,5\u003e,\u003c1,4\u003e,\u003c2,5\u003e,\u003c1,5\u003e]",
+    "actual": "[\u003c1,2\u003e,\u003c2,3\u003e,\u003c3,4\u003e,\u003c4,5\u003e,\u003c1,3\u003e,\u003c2,4\u003e,\u003c3,5\u003e,\u003c1,4\u003e,\u003c2,5\u003e,\u003c1,5\u003e]",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "declared-value",
+    "command": "(bool(){value r\u003d{\u003c1,2\u003e};return r+ \u003d\u003d{\u003c1,2\u003e};})();",
+    "expected": "UnsupportedOperation",
+    "actual": "transitive closure not supported on value at |test:///repl/declared-value|(31,1,\u003c1,31\u003e,\u003c1,32\u003e)\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+    "error": "UnsupportedOperation",
+    "errorLocation": "|test:///repl/declared-value|(31,1,\u003c1,31\u003e,\u003c1,32\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "nonbinary",
+    "command": "{\u003c1,2,3\u003e}+;",
+    "expected": "Arity",
+    "actual": "Expected arity : 2, unequal to 3\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/Arity|",
+    "error": "Arity",
+    "errorLocation": "|test:///repl/nonbinary|(6,1,\u003c1,6\u003e,\u003c1,7\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "nonscalar",
+    "command": "{1,2}+;",
+    "expected": "UnsupportedOperation",
+    "actual": "transitive closure not supported on set[int] at |test:///repl/nonscalar|(3,1,\u003c1,3\u003e,\u003c1,4\u003e)\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+    "error": "UnsupportedOperation",
+    "errorLocation": "|test:///repl/nonscalar|(3,1,\u003c1,3\u003e,\u003c1,4\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "integer",
+    "command": "1*;",
+    "expected": "UnsupportedOperation",
+    "actual": "transitive-reflexive closure not supported on int at |test:///repl/integer|(0,1,\u003c1,0\u003e,\u003c1,1\u003e)\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+    "error": "UnsupportedOperation",
+    "errorLocation": "|test:///repl/integer|(0,1,\u003c1,0\u003e,\u003c1,1\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "list-arity",
+    "command": "[\u003c1,2,3\u003e]*;",
+    "expected": "Arity",
+    "actual": "Expected arity : 2, unequal to 3\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/Arity|",
+    "error": "Arity",
+    "errorLocation": "|test:///repl/list-arity|(6,1,\u003c1,6\u003e,\u003c1,7\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "suffix-defined",
+    "command": "{\u003c1,2\u003e}+?;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "assignment",
+    "command": "(bool(){rel[int,int] r\u003d{\u003c1,2\u003e};r+\u003d{\u003c2,3\u003e};return r\u003d\u003d{\u003c1,2\u003e,\u003c2,3\u003e};})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "empty-wide",
+    "command": "(bool(){rel[int,int,int] r\u003d{};return r+ \u003d\u003d {};})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "empty-nonrelation",
+    "command": "(bool(){set[int] r\u003d{};return r+ \u003d\u003d {};})();",
+    "expected": "UnsupportedOperation",
+    "actual": "transitive closure not supported on set[int] at |test:///repl/empty-nonrelation|(29,1,\u003c1,29\u003e,\u003c1,30\u003e)\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+    "error": "UnsupportedOperation",
+    "errorLocation": "|test:///repl/empty-nonrelation|(29,1,\u003c1,29\u003e,\u003c1,30\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "mixed-plus",
+    "command": "{\u003c1,\"a\"\u003e}+ \u003d\u003d {\u003c1,\"a\"\u003e};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "wide-type",
+    "command": "(bool(){rel[value,value] r\u003d{\u003c1,\"a\"\u003e};return r* \u003d\u003d {\u003c1,\"a\"\u003e,\u003c1,1\u003e,\u003c\"a\",\"a\"\u003e};})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "num-type",
+    "command": "(bool(){rel[num,num] r\u003d{\u003c1,2.0\u003e,\u003c2.0,3\u003e};return r+ \u003d\u003d {\u003c1,2.0\u003e,\u003c2.0,3\u003e,\u003c1,3\u003e};})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "numeric-reflexive",
+    "command": "{\u003c1,2.0\u003e}*;",
+    "expected": "UnexpectedType",
+    "actual": "Expected rel[int,real], but got rel[num,num]\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/numeric-reflexive|(4,3,\u003c1,4\u003e,\u003c1,7\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "list-mixed",
+    "command": "[\u003c1,\"a\"\u003e]*;",
+    "expected": "UnexpectedType",
+    "actual": "Expected lrel[int,str], but got lrel[value,value]\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/list-mixed|(4,3,\u003c1,4\u003e,\u003c1,7\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "negative-product",
+    "command": "1+2*-3;",
+    "expected": "Ambiguous",
+    "actual": "Ambiguous code (internal error), 1+2*-3",
+    "error": "Ambiguous",
+    "errorLocation": "|test:///repl/negative-product|(0,6,\u003c1,0\u003e,\u003c1,6\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "negative-product-call",
+    "command": "(bool(){list[int] f(int n)\u003d[n];return 1+f(2)[0]*-3 \u003d\u003d -5;})();",
+    "expected": "Ambiguous",
+    "actual": "Ambiguous code (internal error), 1+f(2)[0]*-3",
+    "error": "Ambiguous",
+    "errorLocation": "|test:///repl/negative-product-call|(38,12,\u003c1,38\u003e,\u003c1,50\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "number-closure",
+    "command": "1+",
+    "expected": "UnsupportedOperation",
+    "actual": "transitive closure not supported on int at |test:///repl/number-closure|(0,1,\u003c1,0\u003e,\u003c1,1\u003e)\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+    "error": "UnsupportedOperation",
+    "errorLocation": "|test:///repl/number-closure|(0,1,\u003c1,0\u003e,\u003c1,1\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "negative-bracket",
+    "command": "1+2*(-3);",
+    "expected": "-5",
+    "actual": "-5",
+    "category": "acceptance",
+    "passed": true
+  }
+]

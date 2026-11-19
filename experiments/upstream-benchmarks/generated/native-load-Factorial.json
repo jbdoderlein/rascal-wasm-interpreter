@@ -1,0 +1,21 @@
+{
+  "active": "benchmark:///Factorial/Factorial.rsc",
+  "modules": [
+    {
+      "source": "benchmark:///Factorial/Factorial.rsc",
+      "code": "@license{\n  Copyright (c) 2009-2011 CWI\n  All rights reserved. This program and the accompanying materials\n  are made available under the terms of the Eclipse Public License v1.0\n  which accompanies this distribution, and is available at\n  http://www.eclipse.org/legal/epl-v10.html\n}\n@contributor{Jurgen J. Vinju - Jurgen.Vinju@cwi.nl - CWI}\n@contributor{Paul Klint - Paul.Klint@cwi.nl - CWI}\n@contributor{Arnold Lankamp - Arnold.Lankamp@cwi.nl}\nmodule Factorial::Factorial\n\n\n/*\n * fac -- function definition for factorial\n */\n\npublic int fac(int N)\n{\n\tif(N <= 0)\n\t\treturn 1;\n\telse\n\t\treturn N * fac(N - 1);\n}\n\n\ndata DA = A();\ndata DB = B();\ndata DC = C();\ndata DD = D();\ndata DE = E();\ndata DF = F();\ndata DG = G();\ndata DH = H();\ndata DI = I();\ndata DJ = J();\n          \n\npublic int fac(bool N) = 0;\npublic int fac(real N) = 0;\npublic int fac(str N) = 0;\npublic int fac(loc N) = 0;\npublic int fac(datetime N) = 0;\npublic int fac(node N) = 0;\npublic int fac(list[int] N) = 0;\npublic int fac(set[int] N) = 0;\npublic int fac(map[int,int] N) = 0;\npublic int fac(rel[int,int] N) = 0;\n\n\npublic int fac(DA N) = 0;\npublic int fac(DB N) = 0;\npublic int fac(DC N) = 0;\npublic int fac(DD N) = 0;\npublic int fac(DE N) = 0;\npublic int fac(DF N) = 0;\npublic int fac(DG N) = 0;\npublic int fac(DH N) = 0;\npublic int fac(DI N) = 0;\npublic int fac(DJ N) = 0;\n\n\n\n\n\n\n\n/*\npublic int fac(int N) {\n     int res = 1;\n     while( N > 0){\n       res *= N;\n       N -= 1;\n     }\n\treturn res;\n}\n*/\n\n"
+    },
+    {
+      "source": "benchmark:///Fibonacci/Fibonacci.rsc",
+      "code": "@license{\n  Copyright (c) 2009-2011 CWI\n  All rights reserved. This program and the accompanying materials\n  are made available under the terms of the Eclipse Public License v1.0\n  which accompanies this distribution, and is available at\n  http://www.eclipse.org/legal/epl-v10.html\n}\n@contributor{Jurgen J. Vinju - Jurgen.Vinju@cwi.nl - CWI}\n@contributor{Paul Klint - Paul.Klint@cwi.nl - CWI}\n@contributor{Arnold Lankamp - Arnold.Lankamp@cwi.nl}\nmodule Fibonacci::Fibonacci\n\n\npublic int fib(int n)\n{\n   if(n == 0)\n   \t\treturn 0;\n   if(n == 1)\n    \treturn 1;\n   return fib(n - 1) + fib(n - 2);\n}\n\npublic bool testFibonacci()\n{\n\treturn fib(20) == 6765;\n}\n\n"
+    },
+    {
+      "source": "benchmark:///Reverse/Reverse.rsc",
+      "code": "@license{\n  Copyright (c) 2009-2011 CWI\n  All rights reserved. This program and the accompanying materials\n  are made available under the terms of the Eclipse Public License v1.0\n  which accompanies this distribution, and is available at\n  http://www.eclipse.org/legal/epl-v10.html\n}\n@contributor{Jurgen J. Vinju - Jurgen.Vinju@cwi.nl - CWI}\n@contributor{Paul Klint - Paul.Klint@cwi.nl - CWI}\n@contributor{Arnold Lankamp - Arnold.Lankamp@cwi.nl}\nmodule Reverse::Reverse\n\n\npublic list[int] rev (list[int] L)\n{\n    if([int X, *int L1] := L && L1 != [])\n\t\treturn rev(L1) + X;\n    else\n        return L;\n}\n\n"
+    },
+    {
+      "source": "benchmark:///Visiting/visiting.rsc",
+      "code": "module Visiting::visiting\n\n\ndata ColoredTree =\n     leaf(int n)\n     | red(ColoredTree left, ColoredTree right)\n     | black(ColoredTree left, ColoredTree right)\n     | green(ColoredTree left, ColoredTree right)\n     ;\n\npublic tuple[int, int, int] countAll(ColoredTree t){\n   cntRed = 0; cntBlack =0; cntGreen = 0;\n   visit(t){\n     case red(l,r) : cntRed += 1;\n     case black(l,r) : cntBlack += 1;\n     case green(l,r) : cntGreen += 1;   \n   }\n   return <cntRed, cntBlack, cntGreen>;\n}\n\npublic ColoredTree allBlack(ColoredTree t){\n   return \n   visit(t){\n     case red(l,r) => black(l,r)\n     case green(l,r) => black(l,r)\n   };\n}\n\npublic ColoredTree swapAll(ColoredTree t){\n   return \n   visit(t){\n     case red(l,r) => red(r,l)\n     case black(l,r) => black(r,l)\n     case green(l,r) => green(r,l)\n   };\n}\n\n"
+    }
+  ]
+}

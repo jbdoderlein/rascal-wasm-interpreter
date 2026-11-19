@@ -1,0 +1,197 @@
+[
+  {
+    "name": "import-list-relation",
+    "command": "import ListRelation;",
+    "category": "reference-observation",
+    "expected": "void"
+  },
+  {
+    "name": "carrier-binary",
+    "command": "carrier([<1,10>,<2,20>]);",
+    "category": "reference-observation",
+    "expected": "[1,10,2,20]"
+  },
+  {
+    "name": "carrier-three",
+    "command": "carrier([<1,2,3>,<4,5,6>]);",
+    "category": "reference-observation",
+    "expected": "[1,2,3,4,5,6]"
+  },
+  {
+    "name": "carrier-four",
+    "command": "carrier([<1,2,3,4>]);",
+    "category": "reference-observation",
+    "expected": "[1,2,3,4]"
+  },
+  {
+    "name": "carrier-five",
+    "command": "carrier([<1,2,3,4,5>]);",
+    "category": "reference-observation",
+    "expected": "[1,2,3,4,5]"
+  },
+  {
+    "name": "carrier-order",
+    "command": "carrier([<2,1>,<2,1>]);",
+    "category": "reference-observation",
+    "expected": "[2,1,2,1]"
+  },
+  {
+    "name": "carrier-empty",
+    "command": "carrier([]);",
+    "category": "reference-observation",
+    "expected": "[]"
+  },
+  {
+    "name": "carrier-heterogeneous",
+    "command": "carrier([<1,\"a\">,<2,\"b\">]);",
+    "category": "reference-observation",
+    "expected": "[1,\"a\",2,\"b\"]"
+  },
+  {
+    "name": "carrier-real",
+    "command": "carrier([<1.0,2.00>]);",
+    "category": "reference-observation",
+    "expected": "[1.0,2.00]"
+  },
+  {
+    "name": "carrier-qualified",
+    "command": "ListRelation::carrier([<true,false>]);",
+    "category": "reference-observation",
+    "expected": "[true,false]"
+  },
+  {
+    "name": "carrier-widened-declaration",
+    "command": "list[value] broad=[<1,2>];",
+    "category": "reference-observation",
+    "expected": "[<1,2>]"
+  },
+  {
+    "name": "carrier-widened",
+    "command": "carrier(broad);",
+    "category": "reference-observation",
+    "expected": "[1,2]"
+  },
+  {
+    "name": "carrier-unary",
+    "command": "carrier([<1>]);",
+    "category": "reference-observation",
+    "expectedError": "Throw",
+    "nativeError": "CallFailed"
+  },
+  {
+    "name": "carrier-six",
+    "command": "carrier([<1,2,3,4,5,6>]);",
+    "category": "reference-observation",
+    "expectedError": "Throw",
+    "nativeError": "CallFailed"
+  },
+  {
+    "name": "carrier-set",
+    "command": "carrier({<1,2>});",
+    "category": "reference-observation",
+    "expectedError": "Throw",
+    "nativeError": "CallFailed"
+  },
+  {
+    "name": "carrier-arity",
+    "command": "carrier();",
+    "category": "reference-observation",
+    "expectedError": "Throw",
+    "nativeError": "CallFailed"
+  },
+  {
+    "name": "carrier-label-declaration",
+    "command": "tuple[int left,int right] pair=<1,2>;",
+    "category": "reference-observation",
+    "expected": "<1,2>"
+  },
+  {
+    "name": "carrier-labels",
+    "command": "carrier([<pair,pair>])[0].left;",
+    "category": "reference-observation",
+    "expected": "1"
+  },
+  {
+    "name": "import-parse-tree",
+    "command": "import ParseTree;",
+    "category": "reference-observation",
+    "expected": "void"
+  },
+  {
+    "name": "import-parse-tree-again",
+    "command": "import ParseTree;",
+    "category": "reference-observation",
+    "expected": "void"
+  },
+  {
+    "name": "tree-symbol",
+    "command": "(#Tree).symbol;",
+    "category": "unsupported",
+    "expected": "adt(\"Tree\",[])",
+    "nativeError": "UnsupportedOperation"
+  },
+  {
+    "name": "tree-qualified-type",
+    "command": "#ParseTree::Tree==#Tree;",
+    "category": "unsupported",
+    "expected": "true",
+    "nativeError": "UnsupportedOperation"
+  },
+  {
+    "name": "tree-type-distinction",
+    "command": "#Tree!=#node;",
+    "category": "unsupported",
+    "expected": "true",
+    "nativeError": "UnsupportedOperation"
+  },
+  {
+    "name": "tree-callable-type",
+    "command": "(bool(Tree(Production,list[Tree]) f){return true;})(appl);",
+    "category": "reference-observation",
+    "expected": "true"
+  },
+  {
+    "name": "tree-callable-keywords",
+    "command": "(bool(Tree(int) f){return true;})(char);",
+    "category": "reference-observation",
+    "expected": "true"
+  },
+  {
+    "name": "tree-construction",
+    "command": "char(97);",
+    "category": "unsupported",
+    "nativeError": "UnsupportedOperation",
+    "expected": "char(97)"
+  },
+  {
+    "name": "tree-interpolation",
+    "command": "\"<char(97)>\";",
+    "category": "unsupported",
+    "nativeError": "UnsupportedOperation",
+    "expected": "\"a\""
+  },
+  {
+    "name": "carrier-after-import",
+    "command": "carrier([<\"x\",\"y\">]);",
+    "category": "reference-observation",
+    "expected": "[\"x\",\"y\"]"
+  },
+  {
+    "name": "carrier-broad-arithmetic",
+    "command": "carrier(broad)[0]+1;",
+    "category": "reference-observation",
+    "expectedError": "UnsupportedOperation"
+  },
+  {
+    "name": "carrier-opaque",
+    "command": "value opaque=[<1,2>];",
+    "category": "reference-observation",
+    "expected": "[<1,2>]"
+  },
+  {
+    "name": "carrier-value",
+    "command": "carrier(opaque);",
+    "category": "reference-observation",
+    "expected": "[1,2]"
+  }
+]

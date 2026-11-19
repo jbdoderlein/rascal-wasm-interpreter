@@ -1,0 +1,1166 @@
+[
+  {
+    "name": "ta-import",
+    "command": "import traversal::Fixtures;",
+    "expected": "void",
+    "category": "setup"
+  },
+  {
+    "name": "ta-type-import",
+    "command": "import Type;",
+    "expected": "void",
+    "category": "setup"
+  },
+  {
+    "name": "ta-map-keys",
+    "command": "{k | k <- (1:\"one\",2:\"two\")} == {1,2};",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-map-values-not-enumerated",
+    "command": "{v | v <- (\"key\":99)} == {\"key\"};",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-map-list-comprehension",
+    "command": "{k | k <- [k | k <- (1:10,2:20)]} == {1,2};",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-map-map-comprehension",
+    "command": "(k:k+1 | int k <- (1:10,2:20)) == (1:2,2:3);",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-map-typed-filter",
+    "command": "{k | int k <- (1:10,\"x\":20,2:30)} == {1,2};",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-map-incompatible-filter",
+    "command": "[s | str s <- (1:10)];",
+    "category": "expected-language-error",
+    "expectedError": "UnexpectedType",
+    "expectedDiagnostic": {
+      "message": "Expected int, but got str\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+      "location": "|test:///repl/ta-map-incompatible-filter|(17,2,<1,17>,<1,19>)",
+      "spanText": "10"
+    }
+  },
+  {
+    "name": "ta-map-empty",
+    "command": "[k | int k <- ()] == [];",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-map-any",
+    "command": "any(int k <- (1:10,2:20), k == 2);",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-map-all",
+    "command": "all(int k <- (1:10,2:20), k > 0);",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-map-all-empty",
+    "command": "all(int k <- (), k > 0);",
+    "expected": "false",
+    "category": "reference-observation",
+    "note": "The pinned all expression returns false when its first generator has no solution."
+  },
+  {
+    "name": "ta-map-any-empty",
+    "command": "!any(int k <- (), k > 0);",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-map-for",
+    "command": "(bool(){set[int] seen={}; for(int k <- (1:10,2:20)) seen += {k}; return seen=={1,2};})();",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-map-snapshot",
+    "command": "(bool(){map[int,int] m=(1:10,2:20); set[int] seen={}; for(int k <- m) {seen += {k}; m=(99:99);} return seen=={1,2} && m==(99:99);})();",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-map-source-once",
+    "command": "(bool(){int calls=0; map[int,int] source(){calls+=1; return (1:10,2:20);} r=[k | k <- source()]; return calls==1 && {k | k<-r}=={1,2};})();",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-map-product",
+    "command": "{<a,b> | a <- (1:0,2:0), b <- (3:0)} == {<1,3>,<2,3>};",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-map-tuple-pattern",
+    "command": "{a | <int a,int b> <- (<1,2>:0,<3,4>:0), b>2} == {3};",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-append-for",
+    "command": "{for(int i <- [1,2,3]) append i;} == [1,2,3];",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-append-while",
+    "command": "(value(){int i=3; return while(i>0){append i; i-=1;};})();",
+    "expected": "[3,2,1]",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-append-do",
+    "command": "(value(){int i=0; return do {append i; i+=1;} while(i<2);})();",
+    "expected": "[0,1]",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-append-empty",
+    "command": "{for(int i <- []) append i;} == [];",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-append-no-append",
+    "command": "{for(int i <- [1,2]) {i+1;}} == [];",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-append-block",
+    "command": "{append 1; append 2;}",
+    "category": "expected-language-error",
+    "expectedError": "UnguardedAppend",
+    "expectedDiagnostic": {
+      "message": "append statement without enclosing loop\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnguardedAppend|",
+      "location": "|test:///repl/ta-append-block|(1,9,<1,1>,<1,10>)",
+      "spanText": "append 1;"
+    }
+  },
+  {
+    "name": "ta-append-labeled-block",
+    "command": "outer: {append outer: 1;}",
+    "category": "expected-language-error",
+    "expectedError": "UnguardedAppend",
+    "expectedDiagnostic": {
+      "message": "append statement without enclosing loop\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnguardedAppend|",
+      "location": "|test:///repl/ta-append-labeled-block|(8,16,<1,8>,<1,24>)",
+      "spanText": "append outer: 1;"
+    }
+  },
+  {
+    "name": "ta-append-mixed",
+    "command": "{for(int i <- [1]) {append 1; append \"x\";}} == [1,\"x\"];",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-append-list-single",
+    "command": "{for(int i <- [1]) append [1,2];} == [[1,2]];",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-append-splice",
+    "command": "({for(int i <- [1]) append *[1,2];});",
+    "category": "upstream-error",
+    "expectedError": "UnsupportedOperationException",
+    "expectedDiagnostic": {
+      "message": "|test:///repl/ta-append-splice|(27,6,<1,27>,<1,33>)",
+      "location": null
+    }
+  },
+  {
+    "name": "ta-append-explicit-outer",
+    "command": "{outer: for(int i <- [1,2]) {for(int j <- [3,4]) append outer: <i,j>;}} == [<1,3>,<1,4>,<2,3>,<2,4>];",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-append-nested-unlabeled",
+    "command": "{for(int i <- [1,2]) {for(int j <- [3,4]) append j;}} == [];",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-append-nested-result",
+    "command": "{for(int i <- [1,2]) append for(int j <- [3,4]) append j;} == [[3,4],[3,4]];",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-append-shadow-label",
+    "command": "{outer: for(int i <- [1]) {outer: for(int j <- [2]) append outer: j;}} == [];",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-append-break",
+    "command": "{for(int i <- [1,2,3]) {append i; if(i==2) break;}} == [1,2];",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-append-continue",
+    "command": "{for(int i <- [1,2,3]) {if(i==2) continue; append i;}} == [1,3];",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-append-fail-preserves",
+    "command": "{for(int i <- [1,2]) {append i; fail;}} == [1,2];",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-append-fail-before",
+    "command": "{for(int i <- [1,2]) {if(i==1) fail; append i;}} == [1,2];",
+    "expected": "true",
+    "category": "reference-success",
+    "note": "Unlabeled fail is consumed by the enclosing if statement. It does not fail the loop."
+  },
+  {
+    "name": "ta-append-labeled-break",
+    "command": "{outer: for(int i <- [1,2]) {append i; break outer;}} == [1];",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-append-labeled-continue",
+    "command": "{outer: for(int i <- [1,2]) {append i; continue outer;}} == [1,2];",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-append-labeled-fail",
+    "command": "{outer: for(int i <- [1,2]) {append i; fail outer;}} == [1,2];",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-append-return",
+    "command": "earlyReturn() == 42;",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-append-top",
+    "command": "append 1;",
+    "category": "expected-language-error",
+    "expectedError": "UnguardedAppend",
+    "expectedDiagnostic": {
+      "message": "append statement without enclosing loop\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnguardedAppend|",
+      "location": "|test:///repl/ta-append-top|(0,9,<1,0>,<1,9>)",
+      "spanText": "append 1;"
+    }
+  },
+  {
+    "name": "ta-append-unknown-label",
+    "command": "for(int i <- [1]) append absent: i;",
+    "category": "expected-language-error",
+    "expectedError": "UnguardedAppend",
+    "expectedDiagnostic": {
+      "message": "append statement without enclosing loop\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnguardedAppend|",
+      "location": "|test:///repl/ta-append-unknown-label|(18,17,<1,18>,<1,35>)",
+      "spanText": "append absent: i;"
+    }
+  },
+  {
+    "name": "ta-append-expired-label",
+    "command": "{ outer: for(int i <- [1]) append i; append outer: 2; }",
+    "category": "expected-language-error",
+    "expectedError": "UnguardedAppend",
+    "expectedDiagnostic": {
+      "message": "append statement without enclosing loop\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnguardedAppend|",
+      "location": "|test:///repl/ta-append-expired-label|(37,16,<1,37>,<1,53>)",
+      "spanText": "append outer: 2;"
+    }
+  },
+  {
+    "name": "ta-append-generator-scope",
+    "command": "{ for(int hidden <- [1]) append hidden; hidden; }",
+    "category": "expected-language-error",
+    "expectedError": "UndeclaredVariable",
+    "expectedDiagnostic": {
+      "message": "Undeclared variable: hidden\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+      "location": "|test:///repl/ta-append-generator-scope|(40,6,<1,40>,<1,46>)",
+      "spanText": "hidden"
+    }
+  },
+  {
+    "name": "ta-append-closure-dynamic",
+    "command": "{for(int i <- [1,2]) emit(i);} == [1,2];",
+    "category": "expected-language-error",
+    "expectedError": "UnguardedAppend",
+    "expectedDiagnostic": {
+      "message": "append statement without enclosing loop\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnguardedAppend|",
+      "location": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/reference/modules/traversal/Fixtures.rsc|(967,9,<34,19>,<34,28>)",
+      "spanText": "append n;"
+    }
+  },
+  {
+    "name": "ta-append-closure-label",
+    "command": "{outer: for(int i <- [1,2]) emitOuter(i);} == [1,2];",
+    "category": "expected-language-error",
+    "expectedError": "UnguardedAppend",
+    "expectedDiagnostic": {
+      "message": "append statement without enclosing loop\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnguardedAppend|",
+      "location": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/reference/modules/traversal/Fixtures.rsc|(1003,16,<35,24>,<35,40>)",
+      "spanText": "append outer: n;"
+    }
+  },
+  {
+    "name": "ta-append-closure-no-accumulator",
+    "command": "emit(1);",
+    "category": "expected-language-error",
+    "expectedError": "UnguardedAppend",
+    "expectedDiagnostic": {
+      "message": "append statement without enclosing loop\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnguardedAppend|",
+      "location": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/reference/modules/traversal/Fixtures.rsc|(967,9,<34,19>,<34,28>)",
+      "spanText": "append n;"
+    }
+  },
+  {
+    "name": "ta-append-empty-type",
+    "command": "typeOf((value(){return for(int i <- []) append i;})()) == (#list[void]).symbol;",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-append-type",
+    "command": "typeOf((value(){return for(int i <- [1]) append i;})()) == (#list[int]).symbol;",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-default",
+    "command": "(visit([1,2,3]) {case list[int] xs => [(0 | it+x | int x <- xs)] case int i => i+100});",
+    "expected": "[306]",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-bottom-up",
+    "command": "(bottom-up visit([1,2,3]) {case list[int] xs => [(0 | it+x | int x <- xs)] case int i => i+100});",
+    "expected": "[306]",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-top-down",
+    "command": "(top-down visit([1,2,3]) {case list[int] xs => [(0 | it+x | int x <- xs)] case int i => i+100});",
+    "expected": "[106]",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-bottom-up-break",
+    "command": "(bottom-up-break visit([1,2,3]) {case list[int] xs => [(0 | it+x | int x <- xs)] case int i => i+100});",
+    "expected": "[101,102,103]",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-top-down-break",
+    "command": "(top-down-break visit([1,2,3]) {case list[int] xs => [(0 | it+x | int x <- xs)] case int i => i+100});",
+    "expected": "[6]",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-innermost",
+    "command": "(innermost visit([3]) {case int i => i-1 when i>0});",
+    "expected": "[0]",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-outermost",
+    "command": "(outermost visit([3]) {case int i => i-1 when i>0});",
+    "expected": "[0]",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-order-default",
+    "command": "(value(){list[int] seen=[]; visit(\"r\"(\"a\"(1),2)) {case int i: seen += [i];} return seen;})();",
+    "expected": "[1,2]",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-order-top",
+    "command": "(value(){list[int] seen=[]; top-down visit(\"r\"(1,2)) {case int i: seen += [i]; case node n: seen += [0];} return seen;})();",
+    "expected": "[0,1,2]",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-order-bottom",
+    "command": "(value(){list[int] seen=[]; bottom-up visit(\"r\"(1,2)) {case int i: seen += [i]; case node n: seen += [0];} return seen;})();",
+    "expected": "[1,2,0]",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-arrow-guard",
+    "command": "visit([1,2,3]) {case int i => i+10 when i>1} == [1,12,13];",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-statement",
+    "command": "(bool(){int n=0; x=visit([1,2]) {case int i: n+=i;}; return n==3 && x==[1,2];})();",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-insert",
+    "command": "visit([1,2]) {case int i: insert i+1;} == [2,3];",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-insert-stops-action",
+    "command": "(bool(){int n=0; x=visit([1]) {case int i: {insert i+1; n+=1;}}; return x==[2] && n==0;})();",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-fail-next-case",
+    "command": "visit([1,2]) {case int i: fail; case int j => j+10} == [11,12];",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-fail-side-effect",
+    "command": "(bool(){int n=0; x=visit([1]) {case int i: {n+=1; fail;} case int j => j+1}; return n==1 && x==[2];})();",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-list-backtracking",
+    "command": "visit([1,2,3]) {case [*int a,int x,*int b] => [x] when x==2} == [2];",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-set-pattern",
+    "command": "(visit({1,2}) {case {int x,*int rest} => {x} when x==2} == {2});",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-constructor-pattern",
+    "command": "visit(branch(leaf(1),leaf(2))) {case leaf(int i) => leaf(i+1)} == branch(leaf(2),leaf(3));",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-default-case",
+    "command": "(value(){int n=0; visit([1,2]) {case 1: n+=10; default: n+=1;} return n;})();",
+    "expected": "12",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-first-case",
+    "command": "visit(1) {case int i => 2 case int i => 3} == 2;",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-action-first-case",
+    "command": "(value(){int n=0; visit(1) {case int i: n+=1; case int j: n+=100;} return n;})();",
+    "expected": "1",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-tuple",
+    "command": "visit(<1,[2]>) {case int i => i+1} == <2,[3]>;",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-map-key-value",
+    "command": "visit((1:2)) {case int i => i+1} == (2:3);",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-map-collision",
+    "command": "visit((1:7,2:7)) {case 1 => 0 case 2 => 0} == (0:7);",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-map-collision-different",
+    "command": "(bool(){r=visit((1:7,2:8)) {case 1 => 0 case 2 => 0}; return r==(0:7) || r==(0:8);})();",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-set-dedupe",
+    "command": "(visit({1,2}) {case int i => 0} == {0});",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-original",
+    "command": "(bool(){list[int] a=[1,2]; b=visit(a){case int i=>i+1}; return a==[1,2] && b==[2,3];})();",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-positional-keyword",
+    "command": "visit(kw(1,extra=2)) {case int i => i+10} == kw(11,extra=12);",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-lazy-default",
+    "command": "(value(){resetDefaultCalls(); Kw x=kw(1); int before=readDefaultCalls(); y=visit(x){case int i=>i+1}; int after=readDefaultCalls(); return <before,after,y.positional,y.extra,readDefaultCalls()>;})();",
+    "expected": "<0,0,2,7,1>",
+    "category": "reference-observation"
+  },
+  {
+    "name": "ta-visit-explicit-keyword-count",
+    "command": "(value(){resetDefaultCalls(); y=visit(kw(1,extra=2)){case int i=>i+1}; return <y.positional,y.extra,readDefaultCalls()>;})();",
+    "expected": "<2,3,0>",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-reified-identity",
+    "command": "visit(#list[int]) {case 999 => 0} == #list[int];",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-reified-symbol",
+    "command": "(bool(){int n=0; visit(#list[int]) {case node x: n+=1;} return n>0;})();",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-replacement-wrong-type",
+    "command": "(visit([1]) {case int i => \"bad\"});",
+    "category": "expected-language-error",
+    "expectedError": "UnexpectedType",
+    "expectedDiagnostic": {
+      "message": "Expected int, but got str\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+      "location": "|test:///repl/ta-visit-replacement-wrong-type|(1,32,<1,1>,<1,33>)",
+      "spanText": "visit([1]) {case int i => \"bad\"}"
+    }
+  },
+  {
+    "name": "ta-visit-root-wrong-type",
+    "command": "(visit(1) {case int i => \"bad\"});",
+    "category": "expected-language-error",
+    "expectedError": "UnexpectedType",
+    "expectedDiagnostic": {
+      "message": "Expected int, but got str\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+      "location": "|test:///repl/ta-visit-root-wrong-type|(1,30,<1,1>,<1,31>)",
+      "spanText": "visit(1) {case int i => \"bad\"}"
+    }
+  },
+  {
+    "name": "ta-visit-directed-wrong-type",
+    "command": "(top-down visit(1) {case int i => \"bad\"});",
+    "category": "expected-language-error",
+    "expectedError": "UnexpectedType",
+    "expectedDiagnostic": {
+      "message": "Expected int, but got str\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+      "location": "|test:///repl/ta-visit-directed-wrong-type|(1,39,<1,1>,<1,40>)",
+      "spanText": "top-down visit(1) {case int i => \"bad\"}"
+    }
+  },
+  {
+    "name": "ta-visit-field-wrong-type",
+    "command": "(visit(leaf(1)) {case int i => \"bad\"});",
+    "category": "expected-language-error",
+    "expectedError": "UnexpectedType",
+    "expectedDiagnostic": {
+      "message": "Expected int, but got str\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+      "location": "|test:///repl/ta-visit-field-wrong-type|(1,36,<1,1>,<1,37>)",
+      "spanText": "visit(leaf(1)) {case int i => \"bad\"}"
+    }
+  },
+  {
+    "name": "ta-insert-without-visit",
+    "command": "insert 2;",
+    "category": "expected-language-error",
+    "expectedError": "UnguardedInsert",
+    "expectedDiagnostic": {
+      "message": "Insert statement outside a visit statement\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnguardedInsert|",
+      "location": "|test:///repl/ta-insert-without-visit|(0,9,<1,0>,<1,9>)",
+      "spanText": "insert 2;"
+    }
+  },
+  {
+    "name": "ta-visit-pattern-scope",
+    "command": "{ visit(1) {case int hidden: ;} hidden; }",
+    "category": "expected-language-error",
+    "expectedError": "UndeclaredVariable",
+    "expectedDiagnostic": {
+      "message": "Undeclared variable: hidden\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+      "location": "|test:///repl/ta-visit-pattern-scope|(32,6,<1,32>,<1,38>)",
+      "spanText": "hidden"
+    }
+  },
+  {
+    "name": "ta-visit-return",
+    "command": "(int(){visit([1,2]) {case 1: return 42;} return 0;})() == 42;",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-location-atomic",
+    "command": "visit(|test:///a|(2,3,<1,2>,<1,5>)) {case int i=>i+1} == |test:///a|(2,3,<1,2>,<1,5>);",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-salix-bare-html",
+    "command": "(bool(){Html x=element(\"div\",kids=[element(\"span\",events=(\"click\":\"h\"),props=(\"p\":\"v\"))],attrs=(\"id\":\"x\"),events=(\"click\":\"h\")); Html y=bareHtml(x); return y==element(\"div\",kids=[element(\"span\",kids=[],attrs=())],attrs=(\"id\":\"x\")) && x.events==(\"click\":\"h\");})();",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-salix-diff-map",
+    "command": "{e | e <- diffMap((\"keep\":\"a\",\"change\":\"b\",\"gone\":\"c\"),(\"keep\":\"a\",\"change\":\"B\",\"new\":\"N\"))} == {<\"set\",\"change\",\"B\">,<\"remove\",\"gone\",\"\">,<\"set\",\"new\",\"N\">};",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-salix-diff-empty",
+    "command": "diffMap((),()) == [];",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-salix-diff-addition-order",
+    "command": "diffMap((\"gone\":\"x\"),(\"new\":\"y\")) == [<\"remove\",\"gone\",\"\">,<\"set\",\"new\",\"y\">];",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-closure-captured-during",
+    "command": "(bool(){void() f=void(){;}; r=for(int i <- [1]) {f=void(){append 9;}; f();}; return r==[9];})();",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-closure-captured-after",
+    "command": "(value(){void() f=void(){;}; r=for(int i <- [1]) {f=void(){append 9;}; append 1;}; f(); return r;})();",
+    "category": "upstream-error",
+    "expectedError": "UnsupportedOperationException",
+    "expectedDiagnostic": {
+      "message": "Mutation of a finalized list is not supported.",
+      "location": null
+    }
+  },
+  {
+    "name": "ta-closure-captured-empty-after",
+    "command": "(value(){void() f=void(){;}; r=for(int i <- [1]) {f=void(){append 9;};}; f(); return r;})();",
+    "expected": "[]",
+    "category": "reference-observation"
+  },
+  {
+    "name": "ta-closure-captured-other-loop",
+    "command": "(value(){void() f=void(){;}; r=for(int i <- [1]) {f=void(){append 9;}; append 1;}; s=for(int j <- [2]) f(); return <r,s>;})();",
+    "category": "upstream-error",
+    "expectedError": "UnsupportedOperationException",
+    "expectedDiagnostic": {
+      "message": "Mutation of a finalized list is not supported.",
+      "location": null
+    }
+  },
+  {
+    "name": "ta-for-unlabeled-break-skips-labeled",
+    "command": "(value(){return for(int i <- [1,2]) {inner: for(int j <- [3,4]) {append i; break;}};})();",
+    "category": "upstream-error",
+    "expectedError": "NullPointerException",
+    "expectedDiagnostic": {
+      "message": null,
+      "location": null
+    },
+    "note": "The proposed skip does not occur. The labeled inner loop raises a Java NullPointerException."
+  },
+  {
+    "name": "ta-for-unlabeled-continue-skips-labeled",
+    "command": "(value(){int n=0; for(int i <- [1,2]) {inner: for(int j <- [3,4]) {n+=1; continue;} n+=100;} return n;})();",
+    "category": "upstream-error",
+    "expectedError": "NullPointerException",
+    "expectedDiagnostic": {
+      "message": null,
+      "location": null
+    },
+    "note": "The proposed skip does not occur. The labeled inner loop raises a Java NullPointerException."
+  },
+  {
+    "name": "ta-for-labeled-break-unhandled",
+    "command": "named: for(int i <- [1]) break;",
+    "category": "upstream-error",
+    "expectedError": "NullPointerException",
+    "expectedDiagnostic": {
+      "message": null,
+      "location": null
+    }
+  },
+  {
+    "name": "ta-while-break-wrong-label",
+    "command": "(value(){int n=0; return while(n<2) {n+=1; append n; break missing;};})();",
+    "category": "upstream-error",
+    "expectedError": "BreakException",
+    "expectedDiagnostic": {
+      "message": null,
+      "location": null
+    }
+  },
+  {
+    "name": "ta-do-break-wrong-label",
+    "command": "(value(){int n=0; return do {n+=1; append n; break missing;} while(n<2);})();",
+    "expected": "[1]",
+    "category": "reference-observation"
+  },
+  {
+    "name": "ta-visit-insert-unknown-label",
+    "command": "(visit([1]) {case int i: insert absent: i+1;}) == [2];",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "ta-visit-insert-nested-label",
+    "command": "(visit([1]) {case int i: insert absent: (visit(i){case 1=>2});}) == [2];",
+    "expected": "true",
+    "category": "reference-observation"
+  },
+  {
+    "name": "ta-import-callable-check",
+    "command": "earlyReturn() == 42 && diffMap((),()) == [];",
+    "expected": "true",
+    "category": "setup"
+  },
+  {
+    "name": "ta-append-empty-block-inside",
+    "command": "(value(){return for(int i <- [1]) {{;} append i;};})() == [1];",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-append-block-inside",
+    "command": "(value(){return for(int i <- [1]) {{append 2;} append 3;};})() == [2,3];",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-append-labeled-block-inside",
+    "command": "(value(){return outer: for(int i <- [1]) {b: {append outer: 2;} append 3;};})() == [2,3];",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-append-block-label-not-accumulator",
+    "command": "for(int i <- [1]) {b: {append b: 2;}}",
+    "category": "expected-language-error",
+    "expectedError": "UnguardedAppend",
+    "expectedDiagnostic": {
+      "message": "append statement without enclosing loop\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnguardedAppend|",
+      "location": "|test:///repl/ta-append-block-label-not-accumulator|(23,12,<1,23>,<1,35>)",
+      "spanText": "append b: 2;"
+    }
+  },
+  {
+    "name": "ta-append-empty-block-value",
+    "command": "(value(){return for(int i <- [1]) {b:{;} append i;};})() == [1];",
+    "expected": "true",
+    "category": "reference-success",
+    "note": "The empty statement block does not create a new accumulator."
+  },
+  {
+    "name": "ta-append-last-block-value",
+    "command": "{1; 2;} == 2;",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-append-closure-captured-label-during",
+    "command": "(value(){return outer: for(int i <- [1]) {void f(){append outer: 4;} f();};})() == [4];",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-append-closure-captured-inner-target",
+    "command": "(value(){return outer: for(int i <- [1]) {void f(){append 4;} inner: for(int j <- [2]) f();};})() == [4];",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-append-closure-function-return",
+    "command": "(bool(){int() f=int(){return 0;}; r=for(int i <- [1]) {f=int(){append 9; return 2;}; append f();}; return r==[9,2];})();",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-append-empty-finalized-repeat",
+    "command": "(bool(){int n=0; void() f=void(){;}; r=for(int i <- [1]) {f=void(){append 9; n+=1;};}; f(); f(); return r==[] && n==2;})();",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-for-unlabeled-fail-in-labeled",
+    "command": "named: for(int i <- [1,2]) {fail;}",
+    "expected": "[]",
+    "category": "reference-observation"
+  },
+  {
+    "name": "ta-for-continue-wrong-label",
+    "command": "for(int i <- [1]) continue absent;",
+    "category": "upstream-error",
+    "expectedError": "ContinueException",
+    "expectedDiagnostic": {
+      "message": null,
+      "location": null
+    }
+  },
+  {
+    "name": "ta-for-break-wrong-label",
+    "command": "for(int i <- [1]) break absent;",
+    "category": "upstream-error",
+    "expectedError": "BreakException",
+    "expectedDiagnostic": {
+      "message": null,
+      "location": null
+    }
+  },
+  {
+    "name": "ta-while-unlabeled-break-in-labeled",
+    "command": "(value(){return named: while(true) {append 1; break;};})();",
+    "category": "upstream-error",
+    "expectedError": "NullPointerException",
+    "expectedDiagnostic": {
+      "message": null,
+      "location": null
+    }
+  },
+  {
+    "name": "ta-do-continue-wrong-label",
+    "command": "(value(){int n=0; return do {n+=1; append n; continue missing;} while(n<2);})() == [1,2];",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-while-continue-wrong-label",
+    "command": "(value(){int n=0; return while(n<2) {n+=1; append n; continue missing;};})();",
+    "category": "upstream-error",
+    "expectedError": "ContinueException",
+    "expectedDiagnostic": {
+      "message": null,
+      "location": null
+    }
+  },
+  {
+    "name": "ta-visit-insert-wrong-type",
+    "command": "(visit(1) {case int i: insert \"bad\";});",
+    "category": "expected-language-error",
+    "expectedError": "UnexpectedType",
+    "expectedDiagnostic": {
+      "message": "Expected int, but got str\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+      "location": "|test:///repl/ta-visit-insert-wrong-type|(1,36,<1,1>,<1,37>)",
+      "spanText": "visit(1) {case int i: insert \"bad\";}"
+    }
+  },
+  {
+    "name": "ta-visit-top-break-action-match",
+    "command": "(value(){list[int] r=[]; top-down-break visit(\"r\"(1,2)) {case node n: r+=[0]; case int i: r+=[i];} return r;})();",
+    "expected": "[0]",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-bottom-break-action-match",
+    "command": "(value(){list[int] r=[]; bottom-up-break visit(\"r\"(1,2)) {case node n: r+=[0]; case int i: r+=[i];} return r;})();",
+    "expected": "[1,2]",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-top-replacement-children",
+    "command": "(top-down visit(\"a\"(1)){case \"a\"(int i)=>\"b\"(2) case int i=>i+10}) == \"b\"(12);",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-bottom-replacement-children",
+    "command": "(visit(\"a\"(1)){case \"a\"(int i)=>\"b\"(2) case int i=>i+10}) == \"b\"(2);",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-node-explicit-keyword",
+    "command": "(visit(\"n\"(1,kw=2)){case int i=>i+1}) == \"n\"(2,kw=3);",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-positional-keyword-order",
+    "command": "(value(){list[int] r=[]; visit(kw(1,extra=2)){case int i:r+=[i];} return r;})();",
+    "expected": "[1,2]",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-default-insert",
+    "command": "(visit([1]){case int i=>i+1 default: insert [9];}) == [9];",
+    "category": "upstream-error",
+    "expectedError": "NullPointerException",
+    "expectedDiagnostic": {
+      "message": null,
+      "location": null
+    },
+    "note": "A default action has no matched pattern. The pinned interpreter raises NullPointerException during insert type checking."
+  },
+  {
+    "name": "ta-visit-guard-backtracking-action",
+    "command": "(value(){int n=0; visit([1,2,3]) {case [*int a,int x,*int b]: {if(x!=2) fail; n=x;}} return n;})();",
+    "expected": "1",
+    "category": "reference-observation",
+    "note": "The first list split binds x=1. The inner if consumes its fail. The action therefore succeeds with n=1."
+  },
+  {
+    "name": "ta-visit-reified-symbol-rewrite",
+    "command": "(visit(#list[int]){case \\int()=>\\str()}) == #list[str];",
+    "expected": "false",
+    "category": "reference-observation",
+    "note": "Rewriting the reified symbol does not make the complete value equal to #list[str]. Supplementary cases inspect its symbol and dynamic type."
+  },
+  {
+    "name": "ta-visit-replacement-same-adt",
+    "command": "(visit(leaf(1)){case leaf(int i)=>branch(leaf(i),leaf(i))}) == branch(leaf(1),leaf(1));",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-replacement-broad-value",
+    "command": "(value(){value x=1; return visit(x){case int i=>\"bad\"};})();",
+    "category": "expected-language-error",
+    "expectedError": "UnexpectedType",
+    "expectedDiagnostic": {
+      "message": "Expected int, but got str\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+      "location": "|test:///repl/ta-visit-replacement-broad-value|(27,27,<1,27>,<1,54>)",
+      "spanText": "visit(x){case int i=>\"bad\"}"
+    }
+  },
+  {
+    "name": "ta-upstream-accumulating-import",
+    "command": "import lang::rascal::tests::functionality::Accumulating;",
+    "expected": "void",
+    "category": "setup"
+  },
+  {
+    "name": "ta-upstream-testForWithNoAppend",
+    "command": "testForWithNoAppend();",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-upstream-testForWithAppend",
+    "command": "testForWithAppend();",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-upstream-testForWithAppendAfterSomethingElse",
+    "command": "testForWithAppendAfterSomethingElse();",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-upstream-testForWithAppendAndLabel",
+    "command": "testForWithAppendAndLabel();",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-upstream-testForWithAppendAndLabelOuter",
+    "command": "testForWithAppendAndLabelOuter();",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-upstream-testForWithAppendAndLabelOuterAndInner",
+    "command": "testForWithAppendAndLabelOuterAndInner();",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-upstream-testNestedAppend",
+    "command": "testNestedAppend();",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-upstream-testSimpleNestedFor",
+    "command": "testSimpleNestedFor();",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-upstream-testWhileWithNoAppend",
+    "command": "testWhileWithNoAppend();",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-upstream-testWhileWithAppend",
+    "command": "testWhileWithAppend();",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-upstream-testDoWhileWithNoAppend",
+    "command": "testDoWhileWithNoAppend();",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-upstream-testDoWhileWithAppend",
+    "command": "testDoWhileWithAppend();",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-upstream-visit-import",
+    "command": "import lang::rascal::tests::functionality::Visit1;",
+    "expected": "void",
+    "category": "setup"
+  },
+  {
+    "name": "ta-upstream-visit1a",
+    "command": "visit1a();",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-upstream-visit2a",
+    "command": "visit2a();",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-upstream-visit3a",
+    "command": "visit3a();",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-upstream-visit4a",
+    "command": "visit4a();",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-upstream-visit14",
+    "command": "visit14();",
+    "expected": "true",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-action-pattern-retry",
+    "command": "(value(){int n=0; visit([1,2,3]){case [*int a,int x,*int b]: {n+=1; fail;}} return n;})();",
+    "expected": "3",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-action-closure-scope",
+    "command": "(value(){int() f=int(){return 0;}; visit([7]){case int i:f=int(){return i;};} return f();})();",
+    "expected": "7",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-append-error-stack-restored",
+    "command": "(value(){return for(int i <- [4]) append i;})();",
+    "expected": "[4]",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-reified-rewrite-details",
+    "command": "(value(){r=visit(#list[int]){case \\int()=>\\str()}; return <r.symbol==(#list[str]).symbol,r==#list[int],typeOf(r)==typeOf(#list[int]),typeOf(r)==typeOf(#list[str])>;})();",
+    "expected": "<true,false,true,false>",
+    "category": "reference-observation"
+  },
+  {
+    "name": "ta-visit-broad-pattern-directed-root",
+    "command": "(top-down visit(1){case value v=>\"bad\"});",
+    "expected": "\"bad\"",
+    "category": "reference-observation"
+  },
+  {
+    "name": "ta-visit-broad-pattern-value-root",
+    "command": "(value(){value x=1; return visit(x){case value v=>\"bad\"};})();",
+    "expected": "\"bad\"",
+    "category": "reference-observation"
+  },
+  {
+    "name": "ta-visit-result-default-static",
+    "command": "(value(){value x=leaf(1); y=visit(x){case 99=>0}; return y.n;})();",
+    "category": "expected-language-error",
+    "expectedError": "UnsupportedOperation",
+    "expectedDiagnostic": {
+      "message": "field access not supported on value at |test:///repl/ta-visit-result-default-static|(57,1,<1,57>,<1,58>)\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+      "location": "|test:///repl/ta-visit-result-default-static|(57,1,<1,57>,<1,58>)",
+      "spanText": "y"
+    }
+  },
+  {
+    "name": "ta-visit-result-directed-static",
+    "command": "(value(){value x=leaf(1); y=bottom-up visit(x){case 99=>0}; return y.n;})();",
+    "expected": "1",
+    "category": "reference-observation"
+  },
+  {
+    "name": "ta-visit-map-pair-order",
+    "command": "(value(){list[int] r=[]; visit((1:2)){case int i:r+=[i];} return r;})();",
+    "expected": "[1,2]",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-default-fail",
+    "command": "(value(){int n=0; visit(1){case int i:{n+=1;fail;} default:n+=10;} return n;})();",
+    "expected": "11",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-fixedpoint-order-innermost",
+    "command": "(value(){list[int] seen=[]; innermost visit(\"a\"(\"b\"(\"z\"()))) {case \"a\"(node x): {seen+=[1]; insert x;} case \"b\"(node x): {seen+=[2]; insert x;}} return seen;})();",
+    "expected": "[2,1]",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-visit-fixedpoint-order-outermost",
+    "command": "(value(){list[int] seen=[]; outermost visit(\"a\"(\"b\"(\"z\"()))) {case \"a\"(node x): {seen+=[1]; insert x;} case \"b\"(node x): {seen+=[2]; insert x;}} return seen;})();",
+    "expected": "[1,2]",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-template-if-hidden-accumulator",
+    "command": "(value(){return for(i<-[1]){str s=\"<if(true){ append 9;>x<}>\";append s;};})()",
+    "expected": "[\"x\"]",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-template-for-hidden-accumulator",
+    "command": "(value(){return for(i<-[1]){str s=\"<for(j<-[2]) { append 9;>x<}>\";append s;};})()",
+    "expected": "[\"x\"]",
+    "category": "reference-success"
+  },
+  {
+    "name": "ta-template-if-explicit-outer",
+    "command": "(value(){return out: for(i<-[1]){str s=\"<if(true){ append out: 9;>x<}>\";append s;};})()",
+    "expected": "[9,\"x\"]",
+    "category": "reference-success"
+  }
+]

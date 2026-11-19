@@ -1,0 +1,57 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Project resource IO capability probe</title>
+<button id="pulse">Check page response</button>
+<output id="ticks">0</output>
+<script type="module">
+import {CANCELED, STATE} from './protocol.js';
+const io = new Worker('./io.js', {type: 'module'});
+const interpreter = new Worker('./interpreter.js', {type: 'module'});
+const channel = new MessageChannel();
+const interrupt = new Int32Array(new SharedArrayBuffer(4));
+const events = [];
+const results = new Map();
+let current, nextId = 0, ticks = 0, clicks = 0;
+const timer = setInterval(() => document.querySelector('#ticks').textContent = ++ticks, 10);
+document.querySelector('#pulse').onclick = () => clicks++;
+io.onmessage = ({data}) => events.push({...data, at: performance.now()});
+interpreter.onmessage = ({data}) => {
+  events.push({...data, bytes: undefined, at: performance.now()});
+  if (data.type === 'waiting') current = {id: data.id, header: new Int32Array(data.buffer, 0, 4)};
+  if (data.type === 'timeout' || data.type === 'cancel-io') {
+    if (current?.id === data.id) {
+      Atomics.exchange(current.header, STATE, CANCELED);
+      Atomics.notify(current.header, STATE);
+    }
+    io.postMessage({type: 'cancel', id: data.id});
+  }
+  if (data.type === 'result') { results.set(data.id, data); current = null; }
+};
+for (const worker of [io, interpreter]) worker.onerror = event => events.push({type: 'worker-error', message: event.message});
+io.postMessage({type: 'init', port: channel.port1}, [channel.port1]);
+interpreter.postMessage({type: 'init', port: channel.port2, interrupt: interrupt.buffer}, [channel.port2]);
+window.probe = {
+  events,
+  start(path) {
+    if (current) throw Error('Busy');
+    Atomics.store(interrupt, 0, 0);
+    const id = ++nextId;
+    interpreter.postMessage({id, url: new URL(path, location.href).href});
+    return id;
+  },
+  cancel() {
+    if (!current) throw Error('No waiting read');
+    Atomics.store(interrupt, 0, 1);
+    Atomics.exchange(current.header, STATE, CANCELED);
+    Atomics.notify(current.header, STATE);
+    io.postMessage({type: 'cancel', id: current.id});
+    return performance.now();
+  },
+  result(id) {
+    const result = results.get(id);
+    return result && {...result, bytes: result.bytes ? Array.from(result.bytes) : undefined};
+  },
+  stats: () => ({ticks, clicks, isolated: crossOriginIsolated}),
+  dispose() { clearInterval(timer); io.terminate(); interpreter.terminate(); }
+};
+</script>

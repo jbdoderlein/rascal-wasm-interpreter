@@ -1,0 +1,413 @@
+[
+  {
+    "name": "tags-doc",
+    "command": "(bool(){@doc{hello} int f()=7; return f()==7;})();",
+    "expected": "true",
+    "freshSession": true,
+    "category": "acceptance",
+    "expectedTagValues": {
+      "doc": "hello"
+    }
+  },
+  {
+    "name": "tags-license",
+    "command": "(bool(){@license{BSD} int f()=7; return f()==7;})();",
+    "expected": "true",
+    "freshSession": true,
+    "category": "acceptance",
+    "expectedTagValues": {
+      "license": "BSD"
+    }
+  },
+  {
+    "name": "tags-contributor",
+    "command": "(bool(){@contributor{A} int f()=7; return f()==7;})();",
+    "expected": "true",
+    "freshSession": true,
+    "category": "acceptance",
+    "expectedTagValues": {
+      "contributor": "A"
+    }
+  },
+  {
+    "name": "tags-synopsis",
+    "command": "(bool(){@synopsis{S} int f()=7; return f()==7;})();",
+    "expected": "true",
+    "freshSession": true,
+    "category": "acceptance",
+    "expectedTagValues": {
+      "synopsis": "S"
+    }
+  },
+  {
+    "name": "tags-exercise",
+    "command": "(bool(){@exercise{E} int f()=7; return f()==7;})();",
+    "expected": "true",
+    "freshSession": true,
+    "category": "acceptance",
+    "expectedTagValues": {
+      "exercise": "E"
+    }
+  },
+  {
+    "name": "tags-flag",
+    "command": "(bool(){@Flag int f()=7; return f()==7;})();",
+    "expected": "true",
+    "freshSession": true,
+    "category": "acceptance",
+    "expectedTagValues": {
+      "Flag": ""
+    }
+  },
+  {
+    "name": "tags-expression",
+    "command": "(bool(){@x=1+2 int f()=7; return f()==7;})();",
+    "expected": "true",
+    "freshSession": true,
+    "category": "acceptance",
+    "expectedTagValues": {
+      "x": 3
+    }
+  },
+  {
+    "name": "tags-empty",
+    "command": "(bool(){@doc{} int f()=7; return f()==7;})();",
+    "expected": "true",
+    "freshSession": true,
+    "category": "acceptance",
+    "expectedTagValues": {
+      "doc": ""
+    }
+  },
+  {
+    "name": "tags-whitespace",
+    "command": "(bool(){@doc{ \n\t } int f()=7; return f()==7;})();",
+    "expected": "true",
+    "freshSession": true,
+    "category": "acceptance",
+    "expectedTagValues": {
+      "doc": " \n\t "
+    }
+  },
+  {
+    "name": "tags-nested",
+    "command": "(bool(){@doc{a {b {c}} d} int f()=7; return f()==7;})();",
+    "expected": "true",
+    "freshSession": true,
+    "category": "acceptance",
+    "expectedTagValues": {
+      "doc": "a {b {c}} d"
+    }
+  },
+  {
+    "name": "tags-escaped-braces",
+    "command": "(bool(){@doc{a \\{b\\} c} int f()=7; return f()==7;})();",
+    "expected": "true",
+    "freshSession": true,
+    "category": "acceptance",
+    "expectedTagValues": {
+      "doc": "a \\{b\\} c"
+    }
+  },
+  {
+    "name": "tags-backslash",
+    "command": "(bool(){@doc{a\\nb\\\\c} int f()=7; return f()==7;})();",
+    "expected": "true",
+    "freshSession": true,
+    "category": "acceptance",
+    "expectedTagValues": {
+      "doc": "a\\nb\\\\c"
+    }
+  },
+  {
+    "name": "tags-multiline",
+    "command": "(bool(){@doc{first\nsecond\nthird} int f()=7; return f()==7;})();",
+    "expected": "true",
+    "freshSession": true,
+    "category": "acceptance",
+    "expectedTagValues": {
+      "doc": "first\nsecond\nthird"
+    }
+  },
+  {
+    "name": "tags-all-tags",
+    "command": "(bool(){@doc{D} @license{L} @contributor{C} @synopsis{S} @exercise{E} @Flag @x=3 int f()=7; return f()==7;})();",
+    "expected": "true",
+    "freshSession": true,
+    "category": "acceptance",
+    "expectedTagValues": {
+      "doc": "D",
+      "license": "L",
+      "contributor": "C",
+      "synopsis": "S",
+      "exercise": "E",
+      "Flag": "",
+      "x": 3
+    }
+  },
+  {
+    "name": "tags-duplicate",
+    "command": "(bool(){@doc{first} @doc{last} int f()=7; return f()==7;})();",
+    "expected": "true",
+    "freshSession": true,
+    "category": "acceptance",
+    "expectedTagValues": {
+      "doc": "last"
+    }
+  },
+  {
+    "name": "tags-spaced",
+    "command": "(bool(){@ doc { spaced } int f()=7; return f()==7;})();",
+    "expected": "true",
+    "freshSession": true,
+    "category": "acceptance",
+    "expectedTagValues": {
+      "doc": " spaced "
+    }
+  },
+  {
+    "name": "tags-public-before",
+    "command": "(bool(){@doc{D} public int f()=1; return f()==1;})();",
+    "expected": "true",
+    "freshSession": true,
+    "category": "acceptance"
+  },
+  {
+    "name": "tags-public-after",
+    "command": "public @doc{D} int f()=1;",
+    "freshSession": true,
+    "category": "observed-reference-error",
+    "expectedError": "ParseError",
+    "expectedDiagnostic": {
+      "message": "Parse error",
+      "location": "|test:///repl/tags-public-after|(7,1,<1,7>,<1,8>)"
+    }
+  },
+  {
+    "name": "tags-modifier-before",
+    "command": "(bool(){@doc{D} test bool f()=true; return f();})();",
+    "expected": "true",
+    "freshSession": true,
+    "category": "acceptance"
+  },
+  {
+    "name": "tags-modifier-after",
+    "command": "test @doc{D} bool f()=true;",
+    "freshSession": true,
+    "category": "observed-reference-error",
+    "expectedError": "ParseError",
+    "expectedDiagnostic": {
+      "message": "Parse error",
+      "location": "|test:///repl/tags-modifier-after|(5,1,<1,5>,<1,6>)"
+    }
+  },
+  {
+    "name": "tags-local-variable",
+    "command": "(bool(){@doc{D} int n=2; return n==2;})();",
+    "freshSession": true,
+    "category": "observed-reference-error",
+    "expectedError": "ParseError",
+    "expectedDiagnostic": {
+      "message": "Parse error",
+      "location": "|test:///repl/tags-local-variable|(21,1,<1,21>,<1,22>)"
+    }
+  },
+  {
+    "name": "tags-repl-function",
+    "command": "@doc{D} int replTagged()=4;",
+    "expected": "int replTagged();",
+    "freshSession": true,
+    "category": "acceptance"
+  },
+  {
+    "name": "tags-repl-call",
+    "command": "replTagged()==4;",
+    "expected": "true",
+    "freshSession": false,
+    "category": "acceptance"
+  },
+  {
+    "name": "tags-repl-data",
+    "command": "@doc{D} data TaggedRepl = replCtor(int n);",
+    "expected": "void",
+    "freshSession": true,
+    "category": "acceptance"
+  },
+  {
+    "name": "tags-repl-alias",
+    "command": "@doc{D} alias TaggedReplInt = int;",
+    "expected": "void",
+    "freshSession": true,
+    "category": "acceptance"
+  },
+  {
+    "name": "tags-repl-global",
+    "command": "@doc{D} int taggedGlobal=9;",
+    "expected": "9",
+    "freshSession": true,
+    "category": "acceptance"
+  },
+  {
+    "name": "tags-expression-missing",
+    "command": "@x=missingTagValue int missingTagged()=1;",
+    "freshSession": true,
+    "category": "observed-reference-error",
+    "expectedError": "UndeclaredVariable",
+    "expectedDiagnostic": {
+      "message": "Undeclared variable: missingTagValue\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+      "location": "|test:///repl/tags-expression-missing|(3,15,<1,3>,<1,18>)"
+    }
+  },
+  {
+    "name": "tags-expression-side-effect",
+    "command": "(bool(){int n=0; int bump(){n+=1;return n;} @x=bump() int f()=7; return n==1 && f()==7 && f()==7 && n==1;})();",
+    "expected": "true",
+    "freshSession": true,
+    "category": "acceptance"
+  },
+  {
+    "name": "tags-data-expression-ignored",
+    "command": "@x=missingTagValue data IgnoredTag = ignoredTag();",
+    "expected": "void",
+    "freshSession": true,
+    "category": "acceptance"
+  },
+  {
+    "name": "tags-alias-expression-ignored",
+    "command": "@x=missingTagValue alias IgnoredAlias = int;",
+    "expected": "void",
+    "freshSession": true,
+    "category": "acceptance"
+  },
+  {
+    "name": "tags-global-expression-ignored",
+    "command": "@x=missingTagValue int ignoredGlobal=3;",
+    "expected": "3",
+    "freshSession": true,
+    "category": "acceptance"
+  },
+  {
+    "name": "tags-unclosed",
+    "command": "@doc{unfinished int f()=1;",
+    "freshSession": true,
+    "category": "observed-reference-error",
+    "expectedError": "ParseError",
+    "expectedDiagnostic": {
+      "message": "Parse error",
+      "location": "|test:///repl/tags-unclosed|(26,0,<1,26>,<1,26>)"
+    }
+  },
+  {
+    "name": "tags-unmatched-close",
+    "command": "@doc{a}b} int f()=1;",
+    "freshSession": true,
+    "category": "observed-reference-error",
+    "expectedError": "ParseError",
+    "expectedDiagnostic": {
+      "message": "Parse error",
+      "location": "|test:///repl/tags-unmatched-close|(8,1,<1,8>,<1,9>)"
+    }
+  },
+  {
+    "name": "tags-module-import",
+    "command": "import TagsFixture;",
+    "expected": "void",
+    "freshSession": true,
+    "category": "acceptance"
+  },
+  {
+    "name": "tags-module-check",
+    "command": "fixtureCheck();",
+    "expected": "true",
+    "freshSession": false,
+    "category": "acceptance"
+  },
+  {
+    "name": "tags-module-private",
+    "command": "hidden();",
+    "freshSession": false,
+    "category": "observed-reference-error",
+    "expectedError": "UndeclaredVariable",
+    "expectedDiagnostic": {
+      "message": "Undeclared variable: hidden\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+      "location": "|test:///repl/tags-module-private|(0,6,<1,0>,<1,6>)"
+    }
+  },
+  {
+    "name": "tags-tagged-identity",
+    "command": "(bool(){@doc{D} int f(int n)=n; int(int) a=f; int(int) b=f; return a==b && a!=b && [a]==[b] && {a}=={b} && ((a:1)[b] ? 0)==1;})();",
+    "expected": "true",
+    "freshSession": true,
+    "category": "acceptance"
+  },
+  {
+    "name": "tags-tagged-distinct",
+    "command": "(bool(){@doc{D} int f(int n)=n; @doc{E} int g(int n)=n; int(int) a=f; int(int) b=g; value key=b; return !(a==b) && !([a]==[b]) && !(key in {a}) && ((a:1)[b] ? 0)==0;})();",
+    "expected": "true",
+    "freshSession": true,
+    "category": "acceptance"
+  },
+  {
+    "name": "tags-node-import-original",
+    "command": "import TagsNode;",
+    "expected": "void",
+    "freshSession": true,
+    "category": "acceptance"
+  },
+  {
+    "name": "tags-node-attrs",
+    "command": "attrsCheck();",
+    "expected": "true",
+    "freshSession": false,
+    "category": "acceptance"
+  },
+  {
+    "name": "tags-node-props",
+    "command": "propsCheck();",
+    "expected": "true",
+    "freshSession": false,
+    "category": "acceptance"
+  },
+  {
+    "name": "tags-node-events",
+    "command": "eventsCheck();",
+    "expected": "true",
+    "freshSession": false,
+    "category": "acceptance"
+  },
+  {
+    "name": "tags-node-html",
+    "command": "htmlCheck();",
+    "expected": "true",
+    "freshSession": false,
+    "category": "acceptance"
+  },
+  {
+    "name": "tags-node-text",
+    "command": "textCheck();",
+    "expected": "true",
+    "freshSession": false,
+    "category": "acceptance"
+  },
+  {
+    "name": "tags-node-bare",
+    "command": "bareCheck();",
+    "expected": "true",
+    "freshSession": false,
+    "category": "acceptance"
+  },
+  {
+    "name": "tags-node-singleClass",
+    "command": "singleClassCheck();",
+    "expected": "true",
+    "freshSession": false,
+    "category": "acceptance"
+  },
+  {
+    "name": "tags-node-noClass",
+    "command": "noClassCheck();",
+    "expected": "true",
+    "freshSession": false,
+    "category": "acceptance"
+  }
+]

@@ -1,0 +1,240 @@
+use std::collections::{BTreeMap, BTreeSet};
+
+use crate::{GrammarError, Production, ProductionId, Source, Span, Symbol};
+
+/// A lexical condition on one symbol occurrence.
+/// Boundary classes match one Unicode scalar value. Exclusion matches the complete symbol text.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Condition {
+    Follow(Vec<(char, char)>),
+    NotFollow(Vec<(char, char)>),
+    Precede(Vec<(char, char)>),
+    NotPrecede(Vec<(char, char)>),
+    Exclude(String),
+    FollowText(String),
+    NotFollowText(String),
+    EndLine,
+}
+
+impl Condition {
+    pub(crate) fn ranges(&self) -> &[(char, char)] {
+        match self {
+            Self::Follow(ranges)
+            | Self::NotFollow(ranges)
+            | Self::Precede(ranges)
+            | Self::NotPrecede(ranges) => ranges,
+            Self::Exclude(_) | Self::FollowText(_) | Self::NotFollowText(_) | Self::EndLine => &[],
+        }
+    }
+
+    pub(crate) fn is_enter(&self) -> bool {
+        matches!(self, Self::Precede(_) | Self::NotPrecede(_))
+    }
+
+    pub(crate) fn allows(&self, source: &Source, span: Span) -> bool {
+        let in_class = |offset: Option<usize>, ranges: &[(char, char)]| {
+            offset
+                .and_then(|offset| source.characters.get(offset))
+                .is_some_and(|character| {
+                    ranges
+                        .iter()
+                        .any(|(first, last)| first <= character && character <= last)
+                })
+        };
+        match self {
+            Self::Follow(ranges) => in_class(Some(span.end), ranges),
+            Self::NotFollow(ranges) => !in_class(Some(span.end), ranges),
+            Self::Precede(ranges) => in_class(span.start.checked_sub(1), ranges),
+            Self::NotPrecede(ranges) => !in_class(span.start.checked_sub(1), ranges),
+            Self::Exclude(text) => source.slice(span) != Some(text.as_str()),
+            Self::FollowText(text) => source.characters[span.end..]
+                .iter()
+                .copied()
+                .take(text.chars().count())
+                .eq(text.chars()),
+            Self::NotFollowText(text) => !source.characters[span.end..]
+                .iter()
+                .copied()
+                .take(text.chars().count())
+                .eq(text.chars()),
+            Self::EndLine => source
+                .characters
+                .get(span.end)
+                .is_none_or(|c| *c == '\n' || *c == '\r'),
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Associativity {
+    Left,
+    Right,
+    NonAssoc,
+}
+
+type Relation = BTreeSet<(ProductionId, ProductionId)>;
+
+pub(crate) struct Nesting {
+    pub contexts: Vec<Vec<usize>>,
+    pub forbidden: Vec<Vec<ProductionId>>,
+}
+
+// Reference: grammar/definition/Priorities.rsc, doNotNest.
+// This prepares flat production groups, not a Rascal syntax AST or modular priority references.
+pub(crate) fn prepare_nesting(
+    productions: &[Production],
+    explicit: &[(ProductionId, usize, ProductionId)],
+    priorities: &[(ProductionId, ProductionId)],
+    groups: &[(Associativity, Vec<ProductionId>)],
+) -> Result<Nesting, GrammarError> {
+    let mut blocked: Vec<Vec<BTreeSet<ProductionId>>> = productions
+        .iter()
+        .map(|production| vec![BTreeSet::new(); production.symbols.len()])
+        .collect();
+    for &(parent, position, child) in explicit {
+        let parent_rule = production(productions, parent)?;
+        let child_rule = production(productions, child)?;
+        match parent_rule.symbols.get(position) {
+            Some(Symbol::Nonterminal(symbol)) if *symbol == child_rule.head => {}
+            Some(_) => return Err(GrammarError::InvalidNesting),
+            None => {
+                return Err(GrammarError::InvalidPosition {
+                    production: parent,
+                    position,
+                })
+            }
+        }
+        blocked[parent.0][position].insert(child);
+    }
+    let mut prios = Relation::new();
+    for &(higher, lower) in priorities {
+        same_head(productions, higher, lower)?;
+        prios.insert((higher, lower));
+    }
+    let (mut lefts, mut rights, mut nons) = (Relation::new(), Relation::new(), Relation::new());
+    for (associativity, group) in groups {
+        for &id in group {
+            production(productions, id)?;
+        }
+        for &parent in group {
+            for &child in group {
+                same_head(productions, parent, child)?;
+                match associativity {
+                    Associativity::Left => &mut lefts,
+                    Associativity::Right => &mut rights,
+                    Associativity::NonAssoc => &mut nons,
+                }
+                .insert((parent, child));
+            }
+        }
+    }
+    close(&mut lefts);
+    close(&mut rights);
+    close(&mut nons);
+    if !lefts.is_disjoint(&rights) {
+        return Err(GrammarError::ConflictingAssociativity);
+    }
+    let groups: Relation = lefts.iter().chain(&rights).chain(&nons).copied().collect();
+    loop {
+        let before = prios.len();
+        let mut extra = Vec::new();
+        for &(a, b) in &prios {
+            for &(c, d) in &groups {
+                if b == c {
+                    extra.push((a, d));
+                }
+                if d == a {
+                    extra.push((c, b));
+                }
+            }
+        }
+        prios.extend(extra);
+        close(&mut prios);
+        if prios.len() == before {
+            break;
+        }
+    }
+    if prios.iter().any(|(a, b)| a == b) {
+        return Err(GrammarError::CyclicPriority);
+    }
+    for (relation, left, right) in [
+        (&prios, true, true),
+        (&lefts, false, true),
+        (&rights, true, false),
+        (&nons, true, true),
+    ] {
+        for &(parent, child) in relation {
+            let parent_rule = &productions[parent.0];
+            let child_rule = &productions[child.0];
+            let parent_last = parent_rule.symbols.len().checked_sub(1);
+            let child_last = child_rule.symbols.len().checked_sub(1);
+            let recursive = |rule: &Production, position: Option<usize>| {
+                position.and_then(|position| rule.symbols.get(position))
+                    == Some(&Symbol::Nonterminal(rule.head))
+            };
+            if left && recursive(parent_rule, Some(0)) && recursive(child_rule, child_last) {
+                blocked[parent.0][0].insert(child);
+            }
+            if right && recursive(parent_rule, parent_last) && recursive(child_rule, Some(0)) {
+                blocked[parent.0][parent_last.unwrap()].insert(child);
+            }
+        }
+    }
+    let mut forbidden = vec![Vec::new()];
+    let mut interned = BTreeMap::from([(Vec::new(), 0)]);
+    let contexts = blocked
+        .into_iter()
+        .map(|positions| {
+            positions
+                .into_iter()
+                .map(|set| {
+                    let set: Vec<_> = set.into_iter().collect();
+                    *interned.entry(set.clone()).or_insert_with(|| {
+                        let id = forbidden.len();
+                        forbidden.push(set);
+                        id
+                    })
+                })
+                .collect()
+        })
+        .collect();
+    Ok(Nesting {
+        contexts,
+        forbidden,
+    })
+}
+
+fn production(productions: &[Production], id: ProductionId) -> Result<&Production, GrammarError> {
+    productions
+        .get(id.0)
+        .ok_or(GrammarError::InvalidProduction(id))
+}
+
+fn same_head(
+    productions: &[Production],
+    a: ProductionId,
+    b: ProductionId,
+) -> Result<(), GrammarError> {
+    if production(productions, a)?.head != production(productions, b)?.head {
+        return Err(GrammarError::MixedRelationHeads);
+    }
+    Ok(())
+}
+
+fn close(relation: &mut Relation) {
+    loop {
+        let before = relation.len();
+        let mut extra = Vec::new();
+        for &(a, b) in relation.iter() {
+            for &(c, d) in relation.iter() {
+                if b == c {
+                    extra.push((a, d));
+                }
+            }
+        }
+        relation.extend(extra);
+        if relation.len() == before {
+            return;
+        }
+    }
+}

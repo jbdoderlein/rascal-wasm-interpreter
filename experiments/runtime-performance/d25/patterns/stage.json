@@ -1,0 +1,12 @@
+{
+  "nativeTests": 546,
+  "allSevenRepliesMatchPinnedJvm": true,
+  "productionBytes": 6278846,
+  "hashes": {
+    "web/rascal_wasm_interpreter.wasm": "b8f0b86adf7e7f2331395c33c734d35d81a1fdc139e39c51003e49e62fce52e3",
+    "src/session.rs": "2eb430d9115e789dd51c2311f03c12c79f8ffbcf6a7a94dce592e8890e393b2b",
+    "src/session/concrete.rs": "e3e197d95187eaa73540129c2a3a8c592f266ce8bb24d6ec20a2ee71c597a9c8",
+    "src/command.rs": "fc15030f6814e7d374ed4e2a32b94c2a5ba2e93735797124624a03b3e08b1bd4",
+    "src/shared.rs": "9a060bbb0930b3750e793179a8e864126804c1fd43457da1a462e3a1abf20335"
+  }
+}

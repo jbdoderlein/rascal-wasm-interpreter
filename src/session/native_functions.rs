@@ -1,0 +1,150 @@
+//! Native bodies use the ordinary function frame. Reference: Prelude.shortestPathPair.
+use super::*;
+use crate::command::PatternKind;
+use crate::standard_native::NativeBinding;
+
+impl Evaluator<'_> {
+    pub(super) fn native_function_body(
+        &self,
+        function: &Function,
+        binding: NativeBinding,
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        let mut arguments = Vec::with_capacity(function.parameters.len());
+        for parameter in &function.parameters {
+            self.check(span)?;
+            let PatternKind::Typed(_, name) = &parameter.pattern.kind else {
+                unreachable!("Native declarations have named typed parameters.")
+            };
+            let value = self.lookup(name).ok_or_else(|| {
+                self.error(
+                    span,
+                    "UndeclaredVariable",
+                    "A bound native argument is missing.",
+                )
+            })?;
+            arguments.push(TypedValue {
+                value: value.value.clone(),
+                ty: value.ty.clone(),
+            });
+        }
+        match binding {
+            NativeBinding::GraphShortestPathPair => self.graph_shortest_path(&arguments, span),
+        }
+    }
+
+    fn graph_shortest_path(
+        &self,
+        args: &[TypedValue],
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        let [graph, from, to] = args else {
+            return Err(self.error(
+                span,
+                "UnsupportedOperation",
+                "The bound native argument count does not match its registered signature.",
+            ));
+        };
+        let Value::Set(rows) = &graph.value else {
+            return Err(self.error(
+                span,
+                "UnsupportedOperation",
+                "The bound native graph argument is not a relation.",
+            ));
+        };
+        if !matches!(graph.ty.unlabel(),Type::Set(element) if matches!(element.unlabel(),Type::Tuple(fields) if fields.len()==2))
+        {
+            return Err(self.error(
+                span,
+                "UnsupportedOperation",
+                "The bound native graph type does not match its registered signature.",
+            ));
+        }
+        if rows.is_empty() {
+            return Err(self.runtime_error(
+                span,
+                "Java",
+                "IllegalArgumentException",
+                vec![
+                    Value::String("IllegalArgumentException".into()),
+                    Value::String(String::new()),
+                ],
+            ));
+        }
+        if rows.len() > 100_000 {
+            return Err(self.error(span, "ResourceLimit", "The graph edge limit was reached."));
+        }
+        let mut nodes = vec![];
+        let mut edges = Vec::with_capacity(rows.len());
+        for row in rows {
+            self.check(span)?;
+            let Value::Tuple(row) = row else {
+                return Err(self.error(
+                    span,
+                    "UnsupportedOperation",
+                    "The bound graph contains a non-tuple row.",
+                ));
+            };
+            if row.len() != 2 {
+                return Err(self.error(span, "Arity", "The graph requires two fields."));
+            }
+            let a = self.native_graph_node(&mut nodes, &row[0], span)?;
+            let b = self.native_graph_node(&mut nodes, &row[1], span)?;
+            edges.push((a, b));
+        }
+        let start = self.native_graph_node(&mut nodes, &from.value, span)?;
+        let target = self.native_graph_node(&mut nodes, &to.value, span)?;
+        let mut adjacency = vec![vec![]; nodes.len()];
+        for (a, b) in edges {
+            adjacency[a].push(b);
+        }
+        let mut distance = vec![usize::MAX; nodes.len()];
+        let mut predecessor = vec![None; nodes.len()];
+        let mut pending = vec![start];
+        distance[start] = 0;
+        let mut cursor = 0;
+        while cursor < pending.len() {
+            self.check(span)?;
+            let current = pending[cursor];
+            cursor += 1;
+            if current == target {
+                let mut path = vec![nodes[current].clone()];
+                let mut current = current;
+                while current != start {
+                    self.check(span)?;
+                    current =
+                        predecessor[current].expect("A visited graph node has a predecessor.");
+                    path.push(nodes[current].clone());
+                }
+                path.reverse();
+                return Ok(TypedValue::plain(Value::List(path.into())));
+            }
+            for &next in &adjacency[current] {
+                self.check(span)?;
+                // Prelude uses 10000 as its initial distance. Paths of that length are not relaxed.
+                if distance[next] == usize::MAX && distance[current] + 1 < 10_000 {
+                    distance[next] = distance[current] + 1;
+                    predecessor[next] = Some(current);
+                    pending.push(next);
+                }
+            }
+        }
+        Ok(TypedValue::plain(Value::List(vec![].into())))
+    }
+
+    fn native_graph_node(
+        &self,
+        nodes: &mut Vec<Value>,
+        value: &Value,
+        span: Span,
+    ) -> Result<usize, ExecutionError> {
+        for (index, node) in nodes.iter().enumerate() {
+            self.check(span)?;
+            if node.equal(value).map_err(|m| self.semantic(m, span))? {
+                return Ok(index);
+            }
+        }
+        nodes.push(value.clone());
+        Ok(nodes.len() - 1)
+    }
+}

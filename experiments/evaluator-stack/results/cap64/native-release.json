@@ -1,0 +1,3552 @@
+{
+  "backend": "native",
+  "profile": "release",
+  "stackBytes": 2097152,
+  "expectedLimit": 64,
+  "depths": [
+    32,
+    48,
+    64,
+    128,
+    256
+  ],
+  "wallSeconds": 6.283175468444824,
+  "moduleSha256": "d8eaec688408bdb3d22e4229fe18a9eec8e0a9da18d998bbb30bf47320def5de",
+  "observations": [
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 102.766124,
+      "name": "ordinary-32-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5687,
+      "elapsedMs": 1.0629350000000002,
+      "name": "ordinary-32",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "31"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.912895,
+      "name": "ordinary-32-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.40533,
+      "name": "ordinary-32-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 105.846426,
+      "name": "nested-collection-32-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5812,
+      "elapsedMs": 1.127231,
+      "name": "nested-collection-32",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.957788,
+      "name": "nested-collection-32-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.397554,
+      "name": "nested-collection-32-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 104.643919,
+      "name": "loop-block-32-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5956,
+      "elapsedMs": 1.136511,
+      "name": "loop-block-32",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "31"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.9333,
+      "name": "loop-block-32-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.39840200000000003,
+      "name": "loop-block-32-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 103.525522,
+      "name": "closure-32-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5882,
+      "elapsedMs": 1.038103,
+      "name": "closure-32",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "31"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.940228,
+      "name": "closure-32-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.411795,
+      "name": "closure-32-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 105.891256,
+      "name": "keyword-32-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5823,
+      "elapsedMs": 1.0609790000000001,
+      "name": "keyword-32",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "528"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.945287,
+      "name": "keyword-32-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.417331,
+      "name": "keyword-32-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 106.658671,
+      "name": "called-default-32-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5981,
+      "elapsedMs": 1.085251,
+      "name": "called-default-32",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "528"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.993597,
+      "name": "called-default-32-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.427332,
+      "name": "called-default-32-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 105.837457,
+      "name": "keyword-explicit-32-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 9973,
+      "elapsedMs": 1.852775,
+      "name": "keyword-explicit-32",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "64"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.966033,
+      "name": "keyword-explicit-32-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.396559,
+      "name": "keyword-explicit-32-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 103.90232,
+      "name": "generic-int-32-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 7769,
+      "elapsedMs": 1.4506379999999999,
+      "name": "generic-int-32",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "42"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.9767109999999999,
+      "name": "generic-int-32-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.413379,
+      "name": "generic-int-32-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 102.42016199999999,
+      "name": "generic-str-32-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 7898,
+      "elapsedMs": 1.450402,
+      "name": "generic-str-32",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "\"kept\""
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.9245829999999999,
+      "name": "generic-str-32-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.407489,
+      "name": "generic-str-32-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 103.040265,
+      "name": "pattern-32-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 70770,
+      "elapsedMs": 11.998707000000001,
+      "name": "pattern-32",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "31"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.9798090000000002,
+      "name": "pattern-32-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.403947,
+      "name": "pattern-32-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 102.37855499999999,
+      "name": "constructor-default-32-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5860,
+      "elapsedMs": 1.1117569999999999,
+      "name": "constructor-default-32",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "32"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.9491900000000001,
+      "name": "constructor-default-32-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.438923,
+      "name": "constructor-default-32-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 102.245862,
+      "name": "ordinary-48-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5895,
+      "elapsedMs": 1.0768220000000002,
+      "name": "ordinary-48",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "47"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.953375,
+      "name": "ordinary-48-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.410684,
+      "name": "ordinary-48-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 104.709289,
+      "name": "nested-collection-48-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 6020,
+      "elapsedMs": 1.116508,
+      "name": "nested-collection-48",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.995805,
+      "name": "nested-collection-48-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.41704300000000005,
+      "name": "nested-collection-48-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 103.967374,
+      "name": "loop-block-48-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 6292,
+      "elapsedMs": 1.290342,
+      "name": "loop-block-48",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "47"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.95533,
+      "name": "loop-block-48-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.407553,
+      "name": "loop-block-48-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 102.98963599999999,
+      "name": "closure-48-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 6122,
+      "elapsedMs": 1.174304,
+      "name": "closure-48",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "47"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.9699059999999999,
+      "name": "closure-48-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.424731,
+      "name": "closure-48-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 97.448748,
+      "name": "keyword-48-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 6079,
+      "elapsedMs": 1.0846099999999999,
+      "name": "keyword-48",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "1176"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.9542039999999999,
+      "name": "keyword-48-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.425222,
+      "name": "keyword-48-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 96.19391300000001,
+      "name": "called-default-48-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 6301,
+      "elapsedMs": 1.2311850000000002,
+      "name": "called-default-48",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "1176"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.965065,
+      "name": "called-default-48-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.42008399999999996,
+      "name": "called-default-48-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 97.926175,
+      "name": "keyword-explicit-48-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 10197,
+      "elapsedMs": 1.816025,
+      "name": "keyword-explicit-48",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "96"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.997859,
+      "name": "keyword-explicit-48-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.412765,
+      "name": "keyword-explicit-48-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 96.791214,
+      "name": "generic-int-48-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 7977,
+      "elapsedMs": 1.530289,
+      "name": "generic-int-48",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "42"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.970426,
+      "name": "generic-int-48-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.40766,
+      "name": "generic-int-48-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 97.238692,
+      "name": "generic-str-48-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 8106,
+      "elapsedMs": 1.470835,
+      "name": "generic-str-48",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "\"kept\""
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.9768450000000001,
+      "name": "generic-str-48-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.4195,
+      "name": "generic-str-48-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 96.09272800000001,
+      "name": "pattern-48-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 105170,
+      "elapsedMs": 19.150553000000002,
+      "name": "pattern-48",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "47"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.9833890000000001,
+      "name": "pattern-48-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.41437199999999996,
+      "name": "pattern-48-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 95.905185,
+      "name": "constructor-default-48-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 6068,
+      "elapsedMs": 1.148298,
+      "name": "constructor-default-48",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "48"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.9412100000000001,
+      "name": "constructor-default-48-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.38550599999999996,
+      "name": "constructor-default-48-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 96.69057600000001,
+      "name": "ordinary-64-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 6103,
+      "elapsedMs": 1.106967,
+      "name": "ordinary-64",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "63"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.967676,
+      "name": "ordinary-64-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.409291,
+      "name": "ordinary-64-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 97.33103299999999,
+      "name": "nested-collection-64-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 6228,
+      "elapsedMs": 1.161979,
+      "name": "nested-collection-64",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.960842,
+      "name": "nested-collection-64-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.414512,
+      "name": "nested-collection-64-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 100.182684,
+      "name": "loop-block-64-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 6628,
+      "elapsedMs": 1.4194749999999998,
+      "name": "loop-block-64",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "63"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 1.011108,
+      "name": "loop-block-64-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.412819,
+      "name": "loop-block-64-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 98.049515,
+      "name": "closure-64-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 6362,
+      "elapsedMs": 1.128355,
+      "name": "closure-64",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "63"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.956162,
+      "name": "closure-64-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.406061,
+      "name": "closure-64-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 97.987001,
+      "name": "keyword-64-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 6335,
+      "elapsedMs": 1.167855,
+      "name": "keyword-64",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "2080"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.951912,
+      "name": "keyword-64-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.41081,
+      "name": "keyword-64-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 98.564047,
+      "name": "called-default-64-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 6611,
+      "elapsedMs": 1.2059469999999999,
+      "name": "called-default-64",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": {
+          "kind": "ResourceLimit",
+          "location": {
+            "begin": {
+              "column": 33,
+              "line": 8
+            },
+            "end": {
+              "column": 48,
+              "line": 8
+            },
+            "length": 15,
+            "offset": 313,
+            "source": "test:///EvaluatorStack.rsc"
+          },
+          "message": "The evaluator permits at most 64 nested function calls."
+        },
+        "output": "",
+        "value": null
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.957581,
+      "name": "called-default-64-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.403634,
+      "name": "called-default-64-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 97.58357099999999,
+      "name": "keyword-explicit-64-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 10421,
+      "elapsedMs": 1.8085,
+      "name": "keyword-explicit-64",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "128"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.93513,
+      "name": "keyword-explicit-64-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.410427,
+      "name": "keyword-explicit-64-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 97.299027,
+      "name": "generic-int-64-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 8185,
+      "elapsedMs": 1.569874,
+      "name": "generic-int-64",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "42"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 1.062505,
+      "name": "generic-int-64-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.485948,
+      "name": "generic-int-64-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 101.008053,
+      "name": "generic-str-64-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 8314,
+      "elapsedMs": 1.56613,
+      "name": "generic-str-64",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "\"kept\""
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.9465260000000001,
+      "name": "generic-str-64-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.404665,
+      "name": "generic-str-64-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 100.211613,
+      "name": "pattern-64-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 140082,
+      "elapsedMs": 23.657888,
+      "name": "pattern-64",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "63"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.953183,
+      "name": "pattern-64-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.39258400000000004,
+      "name": "pattern-64-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 100.398927,
+      "name": "constructor-default-64-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 6273,
+      "elapsedMs": 1.16382,
+      "name": "constructor-default-64",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": {
+          "kind": "ResourceLimit",
+          "location": {
+            "begin": {
+              "column": 37,
+              "line": 14
+            },
+            "end": {
+              "column": 46,
+              "line": 14
+            },
+            "length": 9,
+            "offset": 678,
+            "source": "test:///EvaluatorStack.rsc"
+          },
+          "message": "Keyword default evaluation exceeded the call limit."
+        },
+        "output": "",
+        "value": null
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 1.001391,
+      "name": "constructor-default-64-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.434477,
+      "name": "constructor-default-64-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 101.62086400000001,
+      "name": "ordinary-128-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 6135,
+      "elapsedMs": 1.120913,
+      "name": "ordinary-128",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": {
+          "kind": "ResourceLimit",
+          "location": {
+            "begin": {
+              "column": 33,
+              "line": 4
+            },
+            "end": {
+              "column": 46,
+              "line": 4
+            },
+            "length": 13,
+            "offset": 74,
+            "source": "test:///EvaluatorStack.rsc"
+          },
+          "message": "The evaluator permits at most 64 nested function calls."
+        },
+        "output": "",
+        "value": null
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.988315,
+      "name": "ordinary-128-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.412196,
+      "name": "ordinary-128-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 99.757262,
+      "name": "nested-collection-128-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 6260,
+      "elapsedMs": 1.119319,
+      "name": "nested-collection-128",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": {
+          "kind": "ResourceLimit",
+          "location": {
+            "begin": {
+              "column": 49,
+              "line": 35
+            },
+            "end": {
+              "column": 70,
+              "line": 35
+            },
+            "length": 21,
+            "offset": 1223,
+            "source": "test:///EvaluatorStack.rsc"
+          },
+          "message": "The evaluator permits at most 64 nested function calls."
+        },
+        "output": "",
+        "value": null
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.937071,
+      "name": "nested-collection-128-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.398503,
+      "name": "nested-collection-128-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 101.36913,
+      "name": "loop-block-128-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 6664,
+      "elapsedMs": 1.296289,
+      "name": "loop-block-128",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": {
+          "kind": "ResourceLimit",
+          "location": {
+            "begin": {
+              "column": 33,
+              "line": 39
+            },
+            "end": {
+              "column": 48,
+              "line": 39
+            },
+            "length": 15,
+            "offset": 1335,
+            "source": "test:///EvaluatorStack.rsc"
+          },
+          "message": "The evaluator permits at most 64 nested function calls."
+        },
+        "output": "",
+        "value": null
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.9806739999999999,
+      "name": "loop-block-128-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.40118899999999996,
+      "name": "loop-block-128-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 98.742147,
+      "name": "closure-128-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 6394,
+      "elapsedMs": 1.139359,
+      "name": "closure-128",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": {
+          "kind": "ResourceLimit",
+          "location": {
+            "begin": {
+              "column": 64,
+              "line": 5
+            },
+            "end": {
+              "column": 85,
+              "line": 5
+            },
+            "length": 21,
+            "offset": 153,
+            "source": "test:///EvaluatorStack.rsc"
+          },
+          "message": "The evaluator permits at most 64 nested function calls."
+        },
+        "output": "",
+        "value": null
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.9829470000000001,
+      "name": "closure-128-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.406883,
+      "name": "closure-128-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 101.130845,
+      "name": "keyword-128-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 6367,
+      "elapsedMs": 1.126593,
+      "name": "keyword-128",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": {
+          "kind": "ResourceLimit",
+          "location": {
+            "begin": {
+              "column": 55,
+              "line": 6
+            },
+            "end": {
+              "column": 71,
+              "line": 6
+            },
+            "length": 16,
+            "offset": 233,
+            "source": "test:///EvaluatorStack.rsc"
+          },
+          "message": "The evaluator permits at most 64 nested function calls."
+        },
+        "output": "",
+        "value": null
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.956372,
+      "name": "keyword-128-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.416185,
+      "name": "keyword-128-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 100.97823,
+      "name": "called-default-128-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 6637,
+      "elapsedMs": 1.213873,
+      "name": "called-default-128",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": {
+          "kind": "ResourceLimit",
+          "location": {
+            "begin": {
+              "column": 33,
+              "line": 8
+            },
+            "end": {
+              "column": 48,
+              "line": 8
+            },
+            "length": 15,
+            "offset": 313,
+            "source": "test:///EvaluatorStack.rsc"
+          },
+          "message": "The evaluator permits at most 64 nested function calls."
+        },
+        "output": "",
+        "value": null
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.9740989999999999,
+      "name": "called-default-128-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.40654,
+      "name": "called-default-128-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 99.627281,
+      "name": "keyword-explicit-128-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 10454,
+      "elapsedMs": 1.800715,
+      "name": "keyword-explicit-128",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": {
+          "kind": "ResourceLimit",
+          "location": {
+            "begin": {
+              "column": 57,
+              "line": 9
+            },
+            "end": {
+              "column": 87,
+              "line": 9
+            },
+            "length": 30,
+            "offset": 426,
+            "source": "test:///EvaluatorStack.rsc"
+          },
+          "message": "The evaluator permits at most 64 nested function calls."
+        },
+        "output": "",
+        "value": null
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.961229,
+      "name": "keyword-explicit-128-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.40254199999999996,
+      "name": "keyword-explicit-128-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 97.53431499999999,
+      "name": "generic-int-128-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 8216,
+      "elapsedMs": 1.556727,
+      "name": "generic-int-128",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": {
+          "kind": "ResourceLimit",
+          "location": {
+            "begin": {
+              "column": 40,
+              "line": 10
+            },
+            "end": {
+              "column": 57,
+              "line": 10
+            },
+            "length": 17,
+            "offset": 498,
+            "source": "test:///EvaluatorStack.rsc"
+          },
+          "message": "The evaluator permits at most 64 nested function calls."
+        },
+        "output": "",
+        "value": null
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.942356,
+      "name": "generic-int-128-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.406024,
+      "name": "generic-int-128-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 99.31451700000001,
+      "name": "generic-str-128-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 8345,
+      "elapsedMs": 1.583596,
+      "name": "generic-str-128",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": {
+          "kind": "ResourceLimit",
+          "location": {
+            "begin": {
+              "column": 40,
+              "line": 10
+            },
+            "end": {
+              "column": 57,
+              "line": 10
+            },
+            "length": 17,
+            "offset": 498,
+            "source": "test:///EvaluatorStack.rsc"
+          },
+          "message": "The evaluator permits at most 64 nested function calls."
+        },
+        "output": "",
+        "value": null
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 1.01713,
+      "name": "generic-str-128-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.49001800000000006,
+      "name": "generic-str-128-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 98.680747,
+      "name": "pattern-128-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 279426,
+      "elapsedMs": 49.092784,
+      "name": "pattern-128",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": {
+          "kind": "ResourceLimit",
+          "location": {
+            "begin": {
+              "column": 39,
+              "line": 12
+            },
+            "end": {
+              "column": 52,
+              "line": 12
+            },
+            "length": 13,
+            "offset": 575,
+            "source": "test:///EvaluatorStack.rsc"
+          },
+          "message": "The evaluator permits at most 64 nested function calls."
+        },
+        "output": "",
+        "value": null
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.956871,
+      "name": "pattern-128-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.39954900000000004,
+      "name": "pattern-128-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 99.637085,
+      "name": "constructor-default-128-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 6302,
+      "elapsedMs": 1.154933,
+      "name": "constructor-default-128",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": {
+          "kind": "ResourceLimit",
+          "location": {
+            "begin": {
+              "column": 57,
+              "line": 14
+            },
+            "end": {
+              "column": 80,
+              "line": 14
+            },
+            "length": 23,
+            "offset": 698,
+            "source": "test:///EvaluatorStack.rsc"
+          },
+          "message": "The evaluator permits at most 64 nested function calls."
+        },
+        "output": "",
+        "value": null
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.974946,
+      "name": "constructor-default-128-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.42799800000000005,
+      "name": "constructor-default-128-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 97.280203,
+      "name": "ordinary-256-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 6135,
+      "elapsedMs": 1.089832,
+      "name": "ordinary-256",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": {
+          "kind": "ResourceLimit",
+          "location": {
+            "begin": {
+              "column": 33,
+              "line": 4
+            },
+            "end": {
+              "column": 46,
+              "line": 4
+            },
+            "length": 13,
+            "offset": 74,
+            "source": "test:///EvaluatorStack.rsc"
+          },
+          "message": "The evaluator permits at most 64 nested function calls."
+        },
+        "output": "",
+        "value": null
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.944272,
+      "name": "ordinary-256-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.397916,
+      "name": "ordinary-256-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 99.54536,
+      "name": "nested-collection-256-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 6260,
+      "elapsedMs": 1.109186,
+      "name": "nested-collection-256",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": {
+          "kind": "ResourceLimit",
+          "location": {
+            "begin": {
+              "column": 49,
+              "line": 35
+            },
+            "end": {
+              "column": 70,
+              "line": 35
+            },
+            "length": 21,
+            "offset": 1223,
+            "source": "test:///EvaluatorStack.rsc"
+          },
+          "message": "The evaluator permits at most 64 nested function calls."
+        },
+        "output": "",
+        "value": null
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.969302,
+      "name": "nested-collection-256-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.404126,
+      "name": "nested-collection-256-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 96.286833,
+      "name": "loop-block-256-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 6664,
+      "elapsedMs": 1.2222069999999998,
+      "name": "loop-block-256",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": {
+          "kind": "ResourceLimit",
+          "location": {
+            "begin": {
+              "column": 33,
+              "line": 39
+            },
+            "end": {
+              "column": 48,
+              "line": 39
+            },
+            "length": 15,
+            "offset": 1335,
+            "source": "test:///EvaluatorStack.rsc"
+          },
+          "message": "The evaluator permits at most 64 nested function calls."
+        },
+        "output": "",
+        "value": null
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.9548599999999999,
+      "name": "loop-block-256-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.412163,
+      "name": "loop-block-256-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 96.28276600000001,
+      "name": "closure-256-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 6394,
+      "elapsedMs": 1.140463,
+      "name": "closure-256",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": {
+          "kind": "ResourceLimit",
+          "location": {
+            "begin": {
+              "column": 64,
+              "line": 5
+            },
+            "end": {
+              "column": 85,
+              "line": 5
+            },
+            "length": 21,
+            "offset": 153,
+            "source": "test:///EvaluatorStack.rsc"
+          },
+          "message": "The evaluator permits at most 64 nested function calls."
+        },
+        "output": "",
+        "value": null
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.940084,
+      "name": "closure-256-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.416681,
+      "name": "closure-256-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 98.061821,
+      "name": "keyword-256-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 6367,
+      "elapsedMs": 1.18256,
+      "name": "keyword-256",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": {
+          "kind": "ResourceLimit",
+          "location": {
+            "begin": {
+              "column": 55,
+              "line": 6
+            },
+            "end": {
+              "column": 71,
+              "line": 6
+            },
+            "length": 16,
+            "offset": 233,
+            "source": "test:///EvaluatorStack.rsc"
+          },
+          "message": "The evaluator permits at most 64 nested function calls."
+        },
+        "output": "",
+        "value": null
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.950848,
+      "name": "keyword-256-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.396093,
+      "name": "keyword-256-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 94.93249800000001,
+      "name": "called-default-256-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 6637,
+      "elapsedMs": 1.1661830000000002,
+      "name": "called-default-256",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": {
+          "kind": "ResourceLimit",
+          "location": {
+            "begin": {
+              "column": 33,
+              "line": 8
+            },
+            "end": {
+              "column": 48,
+              "line": 8
+            },
+            "length": 15,
+            "offset": 313,
+            "source": "test:///EvaluatorStack.rsc"
+          },
+          "message": "The evaluator permits at most 64 nested function calls."
+        },
+        "output": "",
+        "value": null
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.944676,
+      "name": "called-default-256-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.415715,
+      "name": "called-default-256-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 95.47967799999999,
+      "name": "keyword-explicit-256-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 10454,
+      "elapsedMs": 1.802119,
+      "name": "keyword-explicit-256",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": {
+          "kind": "ResourceLimit",
+          "location": {
+            "begin": {
+              "column": 57,
+              "line": 9
+            },
+            "end": {
+              "column": 87,
+              "line": 9
+            },
+            "length": 30,
+            "offset": 426,
+            "source": "test:///EvaluatorStack.rsc"
+          },
+          "message": "The evaluator permits at most 64 nested function calls."
+        },
+        "output": "",
+        "value": null
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.986346,
+      "name": "keyword-explicit-256-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.41248,
+      "name": "keyword-explicit-256-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 94.612003,
+      "name": "generic-int-256-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 8216,
+      "elapsedMs": 1.6084479999999999,
+      "name": "generic-int-256",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": {
+          "kind": "ResourceLimit",
+          "location": {
+            "begin": {
+              "column": 40,
+              "line": 10
+            },
+            "end": {
+              "column": 57,
+              "line": 10
+            },
+            "length": 17,
+            "offset": 498,
+            "source": "test:///EvaluatorStack.rsc"
+          },
+          "message": "The evaluator permits at most 64 nested function calls."
+        },
+        "output": "",
+        "value": null
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.999967,
+      "name": "generic-int-256-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.445947,
+      "name": "generic-int-256-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 95.53465999999999,
+      "name": "generic-str-256-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 8345,
+      "elapsedMs": 1.683371,
+      "name": "generic-str-256",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": {
+          "kind": "ResourceLimit",
+          "location": {
+            "begin": {
+              "column": 40,
+              "line": 10
+            },
+            "end": {
+              "column": 57,
+              "line": 10
+            },
+            "length": 17,
+            "offset": 498,
+            "source": "test:///EvaluatorStack.rsc"
+          },
+          "message": "The evaluator permits at most 64 nested function calls."
+        },
+        "output": "",
+        "value": null
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 1.000802,
+      "name": "generic-str-256-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.425273,
+      "name": "generic-str-256-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 95.646948,
+      "name": "pattern-256-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 558082,
+      "elapsedMs": 103.617182,
+      "name": "pattern-256",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": {
+          "kind": "ResourceLimit",
+          "location": {
+            "begin": {
+              "column": 39,
+              "line": 12
+            },
+            "end": {
+              "column": 52,
+              "line": 12
+            },
+            "length": 13,
+            "offset": 575,
+            "source": "test:///EvaluatorStack.rsc"
+          },
+          "message": "The evaluator permits at most 64 nested function calls."
+        },
+        "output": "",
+        "value": null
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 1.158152,
+      "name": "pattern-256-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.402435,
+      "name": "pattern-256-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 95.506359,
+      "name": "constructor-default-256-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 6302,
+      "elapsedMs": 1.1214790000000001,
+      "name": "constructor-default-256",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": {
+          "kind": "ResourceLimit",
+          "location": {
+            "begin": {
+              "column": 57,
+              "line": 14
+            },
+            "end": {
+              "column": 80,
+              "line": 14
+            },
+            "length": 23,
+            "offset": 698,
+            "source": "test:///EvaluatorStack.rsc"
+          },
+          "message": "The evaluator permits at most 64 nested function calls."
+        },
+        "output": "",
+        "value": null
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.934979,
+      "name": "constructor-default-256-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.389345,
+      "name": "constructor-default-256-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 94.857129,
+      "name": "limit-retain-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 6410,
+      "elapsedMs": 1.158596,
+      "name": "limit-retain",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": {
+          "kind": "ResourceLimit",
+          "location": {
+            "begin": {
+              "column": 9,
+              "line": 21
+            },
+            "end": {
+              "column": 30,
+              "line": 21
+            },
+            "length": 21,
+            "offset": 864,
+            "source": "test:///EvaluatorStack.rsc"
+          },
+          "message": "The evaluator permits at most 64 nested function calls."
+        },
+        "output": "",
+        "value": null
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5658,
+      "elapsedMs": 1.0907250000000002,
+      "name": "limit-capture",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "true"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2277,
+      "elapsedMs": 0.446812,
+      "name": "limit-local",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": {
+          "kind": "UndeclaredVariable",
+          "location": {
+            "begin": {
+              "column": 0,
+              "line": 1
+            },
+            "end": {
+              "column": 8,
+              "line": 1
+            },
+            "length": 8,
+            "offset": 0,
+            "source": "test:///repl/limit-local"
+          },
+          "message": "Name \"captured\" is not declared in this scope."
+        },
+        "output": "",
+        "value": null
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.40589400000000003,
+      "name": "limit-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 0.9451,
+      "name": "limit-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 95.399437,
+      "name": "error-pair-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 6212,
+      "elapsedMs": 1.193445,
+      "name": "error-pair",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "[int ();,int ();]"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 7301,
+      "elapsedMs": 1.389937,
+      "name": "error-update",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": {
+          "kind": "ArithmeticException",
+          "location": {
+            "begin": {
+              "column": 62,
+              "line": 32
+            },
+            "end": {
+              "column": 72,
+              "line": 32
+            },
+            "length": 10,
+            "offset": 1155,
+            "source": "test:///EvaluatorStack.rsc"
+          },
+          "message": "Division or remainder by zero."
+        },
+        "output": "",
+        "value": null
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 7295,
+      "elapsedMs": 1.3014949999999998,
+      "name": "error-captured",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "1"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 7301,
+      "elapsedMs": 1.3298159999999999,
+      "name": "error-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "1"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 7295,
+      "elapsedMs": 1.3200550000000002,
+      "name": "error-retained",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "2"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 95.895542,
+      "name": "cancel-0-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 105355,
+      "elapsedMs": 8.821574,
+      "name": "cancel-0",
+      "parseCheckpoints": 5355,
+      "result": {
+        "diagnostic": {
+          "kind": "Interrupted",
+          "location": {
+            "begin": {
+              "column": 24,
+              "line": 27
+            },
+            "end": {
+              "column": 25,
+              "line": 27
+            },
+            "length": 1,
+            "offset": 1026,
+            "source": "test:///EvaluatorStack.rsc"
+          },
+          "message": "Execution was interrupted."
+        },
+        "output": "",
+        "value": null
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5657,
+      "elapsedMs": 1.536162,
+      "name": "cancel-0-capture",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "true"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2277,
+      "elapsedMs": 0.862303,
+      "name": "cancel-0-local",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": {
+          "kind": "UndeclaredVariable",
+          "location": {
+            "begin": {
+              "column": 0,
+              "line": 1
+            },
+            "end": {
+              "column": 8,
+              "line": 1
+            },
+            "length": 8,
+            "offset": 0,
+            "source": "test:///repl/cancel-0-local"
+          },
+          "message": "Name \"captured\" is not declared in this scope."
+        },
+        "output": "",
+        "value": null
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.8226410000000001,
+      "name": "cancel-0-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 1.383834,
+      "name": "cancel-0-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 3704,
+      "elapsedMs": 1.1143990000000001,
+      "name": "cancel-0-collect",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "9"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5657,
+      "elapsedMs": 1.478909,
+      "name": "cancel-0-retained",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "true"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2819,
+      "elapsedMs": 0.948251,
+      "name": "cancel-0-source",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": {
+          "kind": "ArithmeticException",
+          "location": {
+            "begin": {
+              "column": 2,
+              "line": 1
+            },
+            "end": {
+              "column": 3,
+              "line": 1
+            },
+            "length": 1,
+            "offset": 2,
+            "source": "test:///repl/cancel-0-source"
+          },
+          "message": "Division or remainder by zero."
+        },
+        "output": "",
+        "value": null
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 95.794556,
+      "name": "cancel-1-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 105355,
+      "elapsedMs": 8.766765,
+      "name": "cancel-1",
+      "parseCheckpoints": 5355,
+      "result": {
+        "diagnostic": {
+          "kind": "Interrupted",
+          "location": {
+            "begin": {
+              "column": 24,
+              "line": 27
+            },
+            "end": {
+              "column": 25,
+              "line": 27
+            },
+            "length": 1,
+            "offset": 1026,
+            "source": "test:///EvaluatorStack.rsc"
+          },
+          "message": "Execution was interrupted."
+        },
+        "output": "",
+        "value": null
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5657,
+      "elapsedMs": 1.451226,
+      "name": "cancel-1-capture",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "true"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2277,
+      "elapsedMs": 0.692719,
+      "name": "cancel-1-local",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": {
+          "kind": "UndeclaredVariable",
+          "location": {
+            "begin": {
+              "column": 0,
+              "line": 1
+            },
+            "end": {
+              "column": 8,
+              "line": 1
+            },
+            "length": 8,
+            "offset": 0,
+            "source": "test:///repl/cancel-1-local"
+          },
+          "message": "Name \"captured\" is not declared in this scope."
+        },
+        "output": "",
+        "value": null
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 0.6474,
+      "name": "cancel-1-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 1.168716,
+      "name": "cancel-1-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 3704,
+      "elapsedMs": 0.912692,
+      "name": "cancel-1-collect",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "9"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5657,
+      "elapsedMs": 1.313001,
+      "name": "cancel-1-retained",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "true"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2819,
+      "elapsedMs": 0.774045,
+      "name": "cancel-1-source",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": {
+          "kind": "ArithmeticException",
+          "location": {
+            "begin": {
+              "column": 2,
+              "line": 1
+            },
+            "end": {
+              "column": 3,
+              "line": 1
+            },
+            "length": 1,
+            "offset": 2,
+            "source": "test:///repl/cancel-1-source"
+          },
+          "message": "Division or remainder by zero."
+        },
+        "output": "",
+        "value": null
+      },
+      "status": "matched"
+    }
+  ],
+  "command": [
+    "/home/jbdod/CWI/rascal-wasm-interpreter/experiments/evaluator-stack/build/native/target/release/evaluator-stack-probe",
+    "2097152"
+  ],
+  "rustc": "rustc 1.89.0 (29483883e 2025-08-04)\nbinary: rustc\ncommit-hash: 29483883eed69d5fb4db01964cdf2af4d86e9cb2\ncommit-date: 2025-08-04\nhost: x86_64-unknown-linux-gnu\nrelease: 1.89.0\nLLVM version: 20.1.7\n",
+  "node": "v24.11.1",
+  "measuredUtc": "2026-11-17T20:29:04Z"
+}

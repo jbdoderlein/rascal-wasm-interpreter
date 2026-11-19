@@ -1,0 +1,6 @@
+==2625747== Massif, a heap profiler
+==2625747== Copyright (C) 2003-2024, and GNU GPL'd, by Nicholas Nethercote et al.
+==2625747== Using Valgrind-3.25.1 and LibVEX; rerun with -h for copyright info
+==2625747== Command: /home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile startup /home/jbdod/CWI/rascal-wasm-interpreter/examples/spacetime-ql/generated/native-workspace.json /home/jbdod/CWI/rascal-wasm-interpreter/experiments/spacetime-ql/events/requests.json
+==2625747== 
+==2625747== 

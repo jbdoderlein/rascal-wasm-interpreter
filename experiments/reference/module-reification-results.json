@@ -1,0 +1,1029 @@
+[
+  {
+    "name": "mr-diamond-import",
+    "command": "import deps::Diamond;",
+    "expected": "void",
+    "actual": "void",
+    "category": "setup",
+    "passed": true
+  },
+  {
+    "name": "mr-diamond-values",
+    "command": "diamond();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-diamond-once-order",
+    "command": "trace() \u003d\u003d [\"leaf\",\"left\",\"right\",\"diamond\"];",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-transitive-unqualified",
+    "command": "exposed();",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: exposed\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|test:///repl/mr-transitive-unqualified|(0,7,\u003c1,0\u003e,\u003c1,7\u003e)",
+    "category": "expected-language-error",
+    "passed": true
+  },
+  {
+    "name": "mr-transitive-qualified",
+    "command": "deps::Leaf::exposed();",
+    "expected": "UndeclaredModule",
+    "actual": "Undeclared module: deps::Leaf\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredModule|",
+    "error": "UndeclaredModule",
+    "errorLocation": "|test:///repl/mr-transitive-qualified|(0,19,\u003c1,0\u003e,\u003c1,19\u003e)",
+    "category": "expected-language-error",
+    "passed": true
+  },
+  {
+    "name": "mr-direct-qualified",
+    "command": "deps::Diamond::diamond();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-import-leaf",
+    "command": "import deps::Leaf;",
+    "expected": "void",
+    "actual": "void",
+    "category": "setup",
+    "passed": true
+  },
+  {
+    "name": "mr-shell-import-reloads-only-leaf",
+    "command": "trace() \u003d\u003d [\"leaf\",\"left\",\"right\",\"diamond\",\"leaf\"];",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-public-unqualified",
+    "command": "exposed() \u003d\u003d 7;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-public-qualified",
+    "command": "deps::Leaf::exposed() \u003d\u003d 7;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-global-default-private",
+    "command": "initialized;",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: initialized\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|test:///repl/mr-global-default-private|(0,11,\u003c1,0\u003e,\u003c1,11\u003e)",
+    "category": "expected-language-error",
+    "passed": true
+  },
+  {
+    "name": "mr-global-private-qualified",
+    "command": "deps::Leaf::initialized \u003d\u003d 1;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "mr-private-internal",
+    "command": "internalHidden() \u003d\u003d 9;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-private-unqualified",
+    "command": "hidden();",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: hidden\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|test:///repl/mr-private-unqualified|(0,6,\u003c1,0\u003e,\u003c1,6\u003e)",
+    "category": "expected-language-error",
+    "passed": true
+  },
+  {
+    "name": "mr-private-qualified",
+    "command": "deps::Leaf::hidden() \u003d\u003d 9;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "mr-cycle-import",
+    "command": "import deps::CycleA;",
+    "expected": "void",
+    "actual": "void",
+    "category": "setup",
+    "passed": true
+  },
+  {
+    "name": "mr-cycle-functions",
+    "command": "a() \u003d\u003d 1 \u0026\u0026 fromB() \u003d\u003d 2 \u0026\u0026 initialA \u003d\u003d 2;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-cycle-init-order",
+    "command": "cycleTrace() \u003d\u003d [\"cycle-b\",\"cycle-a\"];",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-cycle-import-b",
+    "command": "import deps::CycleB;",
+    "expected": "void",
+    "actual": "void",
+    "category": "setup",
+    "passed": true
+  },
+  {
+    "name": "mr-cycle-back-function",
+    "command": "fromA() \u003d\u003d 1;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-shared-import",
+    "command": "import deps::UseShared;",
+    "expected": "void",
+    "actual": "void",
+    "category": "setup",
+    "passed": true
+  },
+  {
+    "name": "mr-shared-identity",
+    "command": "sharedIdentity();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-shared-patterns",
+    "command": "sharedPatterns();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-shared-definitions",
+    "command": "combinedType().symbol in combinedType().definitions;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-shared-both-alternatives",
+    "command": "sharedAlternatives();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-shared-base-reification",
+    "command": "sameReified();",
+    "expected": "false",
+    "actual": "false",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "mr-mismatch",
+    "command": "import deps::Mismatch;",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "mr-mismatch-no-declarations",
+    "command": "deps::Mismatch::mismatchValue();",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: deps::Mismatch::mismatchValue\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|test:///repl/mr-mismatch-no-declarations|(0,29,\u003c1,0\u003e,\u003c1,29\u003e)",
+    "category": "expected-language-error",
+    "passed": true
+  },
+  {
+    "name": "mr-unrelated-import-a",
+    "command": "import deps::UnrelatedA;",
+    "expected": "void",
+    "actual": "void",
+    "category": "setup",
+    "passed": true
+  },
+  {
+    "name": "mr-unrelated-import-b",
+    "command": "import deps::UnrelatedB;",
+    "expected": "void",
+    "actual": "void",
+    "category": "setup",
+    "passed": true
+  },
+  {
+    "name": "mr-unrelated-values",
+    "command": "coinA() \u003d\u003d coinB();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-unrelated-type-equality",
+    "command": "coinTypeA() \u003d\u003d coinTypeB();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-unrelated-compatible",
+    "command": "acceptA(coinB()) \u0026\u0026 acceptB(coinA());",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-unrelated-import-c",
+    "command": "import deps::UnrelatedC;",
+    "expected": "void",
+    "actual": "void",
+    "category": "setup",
+    "passed": true
+  },
+  {
+    "name": "mr-unrelated-different-constructors",
+    "command": "acceptA(coinC()) \u003d\u003d false;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-unrelated-same-symbol",
+    "command": "#Coin.symbol \u003d\u003d coinTypeC().symbol;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-unrelated-different-definition-equality",
+    "command": "coinTypeA() \u003d\u003d coinTypeC();",
+    "expected": "false",
+    "actual": "false",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-unrelated-different-definition-pattern",
+    "command": "type[Coin] t :\u003d coinTypeC();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-overload-import",
+    "command": "import deps::OverloadUse;",
+    "expected": "void",
+    "actual": "void",
+    "category": "setup",
+    "passed": true
+  },
+  {
+    "name": "mr-overload-types",
+    "command": "calls();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-overload-same-signature",
+    "command": "sameCall() \u003d\u003d \"b\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "mr-overload-direct-a",
+    "command": "import deps::OverloadA;",
+    "expected": "void",
+    "actual": "void",
+    "category": "setup",
+    "passed": true
+  },
+  {
+    "name": "mr-overload-direct-b",
+    "command": "import deps::OverloadB;",
+    "expected": "void",
+    "actual": "void",
+    "category": "setup",
+    "passed": true
+  },
+  {
+    "name": "mr-overload-root-types",
+    "command": "choose(1) \u003d\u003d \"int\" \u0026\u0026 choose(\"x\") \u003d\u003d \"str\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-overload-qualified",
+    "command": "deps::OverloadA::same(1) \u003d\u003d \"a\" \u0026\u0026 deps::OverloadB::same(1) \u003d\u003d \"b\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-overload-reverse-import",
+    "command": "import deps::OverloadReverse;",
+    "expected": "void",
+    "actual": "void",
+    "category": "setup",
+    "passed": true
+  },
+  {
+    "name": "mr-overload-reverse-result",
+    "command": "reversedCall() \u003d\u003d \"b\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "mr-cycle-early-import",
+    "command": "import deps::CycleEarlyA;",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "mr-cycle-early-function",
+    "command": "throughB() \u003d\u003d 2;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-cycle-early-uninitialized",
+    "command": "deps::CycleEarlyB::earlyValue;",
+    "expected": "UndeclaredModule",
+    "actual": "Undeclared module: deps::CycleEarlyB\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredModule|",
+    "error": "UndeclaredModule",
+    "errorLocation": "|test:///repl/mr-cycle-early-uninitialized|(0,29,\u003c1,0\u003e,\u003c1,29\u003e)",
+    "category": "expected-language-error",
+    "passed": true
+  },
+  {
+    "name": "mr-types-import",
+    "command": "import deps::Types;",
+    "expected": "void",
+    "actual": "void",
+    "category": "setup",
+    "passed": true
+  },
+  {
+    "name": "mr-type-import",
+    "command": "import Type;",
+    "expected": "void",
+    "actual": "void",
+    "category": "setup",
+    "passed": true
+  },
+  {
+    "name": "mr-primitive-bool",
+    "command": "#bool.symbol \u003d\u003d \\bool() \u0026\u0026 #bool.definitions \u003d\u003d ();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-primitive-str",
+    "command": "#str.symbol \u003d\u003d \\str() \u0026\u0026 #str.definitions \u003d\u003d ();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-primitive-int",
+    "command": "#int.symbol \u003d\u003d \\int() \u0026\u0026 #int.definitions \u003d\u003d ();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-primitive-real",
+    "command": "#real.symbol \u003d\u003d \\real() \u0026\u0026 #real.definitions \u003d\u003d ();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-primitive-rat",
+    "command": "#rat.symbol \u003d\u003d \\rat() \u0026\u0026 #rat.definitions \u003d\u003d ();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-primitive-num",
+    "command": "#num.symbol \u003d\u003d \\num() \u0026\u0026 #num.definitions \u003d\u003d ();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-primitive-loc",
+    "command": "#loc.symbol \u003d\u003d \\loc() \u0026\u0026 #loc.definitions \u003d\u003d ();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-primitive-datetime",
+    "command": "#datetime.symbol \u003d\u003d \\datetime() \u0026\u0026 #datetime.definitions \u003d\u003d ();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-primitive-node",
+    "command": "#node.symbol \u003d\u003d \\node() \u0026\u0026 #node.definitions \u003d\u003d ();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-primitive-void",
+    "command": "#void.symbol \u003d\u003d \\void() \u0026\u0026 #void.definitions \u003d\u003d ();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-primitive-value",
+    "command": "#value.symbol \u003d\u003d \\value() \u0026\u0026 #value.definitions \u003d\u003d ();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-list",
+    "command": "#list[int].symbol \u003d\u003d \\list(\\int()) \u0026\u0026 #list[int].definitions \u003d\u003d ();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-set",
+    "command": "#set[str].symbol \u003d\u003d \\set(\\str()) \u0026\u0026 #set[str].definitions \u003d\u003d ();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-map",
+    "command": "#map[str,int].symbol \u003d\u003d \\map(\\str(),\\int()) \u0026\u0026 #map[str,int].definitions \u003d\u003d ();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-tuple",
+    "command": "#tuple[int x,str y].symbol \u003d\u003d \\tuple([label(\"x\",\\int()),label(\"y\",\\str())]) \u0026\u0026 #tuple[int x,str y].definitions \u003d\u003d ();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-rel",
+    "command": "#rel[int,str].symbol \u003d\u003d \\set(\\tuple([\\int(),\\str()])) \u0026\u0026 #rel[int,str].definitions \u003d\u003d ();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-lrel",
+    "command": "#lrel[int,str].symbol \u003d\u003d \\list(\\tuple([\\int(),\\str()])) \u0026\u0026 #lrel[int,str].definitions \u003d\u003d ();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-function",
+    "command": "#int(str).symbol \u003d\u003d \\func(\\int(),[\\str()],[]) \u0026\u0026 #int(str).definitions \u003d\u003d ();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-function-label",
+    "command": "#int(str text).symbol \u003d\u003d \\func(\\int(),[label(\"text\",\\str())],[]) \u0026\u0026 #int(str text).definitions \u003d\u003d ();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-reified",
+    "command": "#type[int].symbol \u003d\u003d \\reified(\\int()) \u0026\u0026 #type[int].definitions \u003d\u003d ();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-alias-symbol",
+    "command": "#Count.symbol \u003d\u003d \\int() \u0026\u0026 #Count.definitions \u003d\u003d ();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-generic-alias-symbol",
+    "command": "#Sequence[str].symbol \u003d\u003d \\list(\\str()) \u0026\u0026 #Sequence[str].definitions \u003d\u003d ();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-alias-equality",
+    "command": "#Count \u003d\u003d #int;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-alias-key-collision",
+    "command": "(bool(){map[value,int] m\u003d(#Count:1,#int:2);return m[#Count]\u003d\u003d1 \u0026\u0026 m[#int]\u003d\u003d2;})();",
+    "expected": "Throw",
+    "actual": "|test:///repl/mr-alias-key-collision|:1,35: MultipleKey(type(\n    int(),\n    ()),1,2)",
+    "error": "Throw",
+    "category": "expected-language-error",
+    "passed": true
+  },
+  {
+    "name": "mr-generic-adt-symbol",
+    "command": "#Box[int].symbol \u003d\u003d \\adt(\"Box\",[\\int()]);",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-generic-adt-definitions",
+    "command": "#Box[int].symbol in #Box[int].definitions;",
+    "expected": "false",
+    "actual": "false",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "mr-box-open-definition",
+    "command": "\\adt(\"Box\",[\\parameter(\"T\",\\value())]) in #Box[int].definitions;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-recursive-definitions",
+    "command": "#Recursive.symbol in #Recursive.definitions;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-reconstruct-primitive",
+    "command": "type(#int.symbol,#int.definitions) \u003d\u003d #int;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-reconstruct-container",
+    "command": "type(#list[str].symbol,()) \u003d\u003d #list[str];",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-reconstruct-adt",
+    "command": "type(#Box[int].symbol,#Box[int].definitions) \u003d\u003d #Box[int];",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-reconstruction-invalid-symbol",
+    "command": "type(1,());",
+    "expected": "UnexpectedType",
+    "actual": "Expected Symbol, but got int\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/mr-reconstruction-invalid-symbol|(5,1,\u003c1,5\u003e,\u003c1,6\u003e)",
+    "category": "expected-language-error",
+    "passed": true
+  },
+  {
+    "name": "mr-reconstruction-invalid-definitions",
+    "command": "type(#int.symbol,1);",
+    "expected": "UnexpectedType",
+    "actual": "Expected map[Symbol, Production], but got int\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/mr-reconstruction-invalid-definitions|(5,11,\u003c1,5\u003e,\u003c1,16\u003e)",
+    "category": "expected-language-error",
+    "passed": true
+  },
+  {
+    "name": "mr-reconstruction-pattern",
+    "command": "type(s,d) :\u003d #Box[int] \u0026\u0026 s \u003d\u003d #Box[int].symbol \u0026\u0026 d \u003d\u003d #Box[int].definitions;",
+    "expected": "false",
+    "actual": "false",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "mr-typed-pattern-positive",
+    "command": "type[int] t :\u003d type(#int.symbol,());",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-typed-pattern-negative",
+    "command": "type[str] t :\u003d type(#int.symbol,());",
+    "expected": "false",
+    "actual": "false",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-typed-pattern-generic-adt",
+    "command": "type[Box[int]] t :\u003d type(#Box[int].symbol,#Box[int].definitions);",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-type-equality",
+    "command": "#list[int] \u003d\u003d #list[int] \u0026\u0026 #list[int] !\u003d #list[str];",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-type-map-key",
+    "command": "(bool(){map[value,int] m\u003d(#list[int]:1,#list[str]:2);return m[type(#list[int].symbol,())]\u003d\u003d1 \u0026\u0026 m[#list[str]]\u003d\u003d2;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-salix-import",
+    "command": "import salix::demo::basic::Counter;",
+    "expected": "void",
+    "actual": "void",
+    "category": "setup",
+    "passed": true
+  },
+  {
+    "name": "mr-salix-core-import",
+    "command": "import salix::Core;",
+    "expected": "void",
+    "actual": "void",
+    "category": "setup",
+    "passed": true
+  },
+  {
+    "name": "mr-salix-type-import",
+    "command": "import Type;",
+    "expected": "void",
+    "actual": "void",
+    "category": "setup",
+    "passed": true
+  },
+  {
+    "name": "mr-salix-msg-symbol",
+    "command": "#Msg.symbol \u003d\u003d \\adt(\"Msg\",[]);",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-salix-msg-function-symbol",
+    "command": "#Msg(str).symbol \u003d\u003d \\func(#Msg.symbol,[\\str()],[]);",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-salix-msg-definitions",
+    "command": "#Msg.symbol in #Msg.definitions;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-salix-counter-extension",
+    "command": "/label(\"inc\",_) :\u003d #Msg.definitions \u0026\u0026 /label(\"dec\",_) :\u003d #Msg.definitions;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-salix-function-definitions",
+    "command": "#Msg(str).definitions \u003d\u003d #Msg.definitions;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-salix-reconstruct",
+    "command": "type(#Msg.symbol,#Msg.definitions) \u003d\u003d #Msg;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-salix-function-typed-pattern",
+    "command": "type[Msg(str)] t :\u003d type(#Msg(str).symbol,#Msg(str).definitions);",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-salix-type-keys",
+    "command": "(bool(){map[value,int] m\u003d(#Msg:1,#Msg(str):2);return m[#Msg]\u003d\u003d1 \u0026\u0026 m[#Msg(str)]\u003d\u003d2;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-type-transitive-import",
+    "command": "import deps::TypeBridge;",
+    "expected": "void",
+    "actual": "void",
+    "category": "setup",
+    "passed": true
+  },
+  {
+    "name": "mr-type-bridge-internal",
+    "command": "bridgeUsesTypes();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-type-transitive-adt",
+    "command": "#LeafADT \u003d\u003d #LeafADT;",
+    "expected": "UndeclaredType",
+    "actual": "Undeclared type: LeafADT\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredType|",
+    "error": "UndeclaredType",
+    "errorLocation": "|test:///repl/mr-type-transitive-adt|(1,7,\u003c1,1\u003e,\u003c1,8\u003e)",
+    "category": "expected-language-error",
+    "passed": true
+  },
+  {
+    "name": "mr-type-transitive-qualified-adt",
+    "command": "#deps::TypeLeaf::LeafADT \u003d\u003d #deps::TypeLeaf::LeafADT;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-type-transitive-alias-variable",
+    "command": "(bool(){LeafAlias n\u003d1;return n\u003d\u003d1;})();",
+    "expected": "UndeclaredType",
+    "actual": "Undeclared type: LeafAlias\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredType|",
+    "error": "UndeclaredType",
+    "errorLocation": "|test:///repl/mr-type-transitive-alias-variable|(8,9,\u003c1,8\u003e,\u003c1,17\u003e)",
+    "category": "expected-language-error",
+    "passed": true
+  },
+  {
+    "name": "mr-type-transitive-generic-alias-variable",
+    "command": "(bool(){LeafList[int] ns\u003d[1];return ns\u003d\u003d[1];})();",
+    "expected": "UndeclaredType",
+    "actual": "Undeclared type: LeafList\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredType|",
+    "error": "UndeclaredType",
+    "errorLocation": "|test:///repl/mr-type-transitive-generic-alias-variable|(8,13,\u003c1,8\u003e,\u003c1,21\u003e)",
+    "category": "expected-language-error",
+    "passed": true
+  },
+  {
+    "name": "mr-type-transitive-adt-variable",
+    "command": "(bool(){LeafADT v;return true;})();",
+    "expected": "UndeclaredType",
+    "actual": "Undeclared type: LeafADT\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredType|",
+    "error": "UndeclaredType",
+    "errorLocation": "|test:///repl/mr-type-transitive-adt-variable|(8,7,\u003c1,8\u003e,\u003c1,15\u003e)",
+    "category": "expected-language-error",
+    "passed": true
+  },
+  {
+    "name": "mr-type-transitive-qualified-alias-variable",
+    "command": "(bool(){deps::TypeLeaf::LeafAlias n\u003d1;return n\u003d\u003d1;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-type-transitive-variable",
+    "command": "leafPublic;",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: leafPublic\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|test:///repl/mr-type-transitive-variable|(0,10,\u003c1,0\u003e,\u003c1,10\u003e)",
+    "category": "expected-language-error",
+    "passed": true
+  },
+  {
+    "name": "mr-type-transitive-qualified-variable",
+    "command": "deps::TypeLeaf::leafPublic;",
+    "expected": "UndeclaredModule",
+    "actual": "Undeclared module: deps::TypeLeaf\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredModule|",
+    "error": "UndeclaredModule",
+    "errorLocation": "|test:///repl/mr-type-transitive-qualified-variable|(0,26,\u003c1,0\u003e,\u003c1,26\u003e)",
+    "category": "expected-language-error",
+    "passed": true
+  },
+  {
+    "name": "mr-type-transitive-function",
+    "command": "makeLeaf();",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: makeLeaf\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|test:///repl/mr-type-transitive-function|(0,8,\u003c1,0\u003e,\u003c1,8\u003e)",
+    "category": "expected-language-error",
+    "passed": true
+  },
+  {
+    "name": "mr-type-unrelated-import",
+    "command": "import deps::TypeUnrelated;",
+    "expected": "void",
+    "actual": "void",
+    "category": "setup",
+    "passed": true
+  },
+  {
+    "name": "mr-type-unrelated-direct-alias",
+    "command": "(bool(){UnrelatedAlias s\u003d\"x\";return s\u003d\u003d\"x\";})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-type-isolated-import",
+    "command": "import deps::TypeIsolated;",
+    "expected": "void",
+    "actual": "void",
+    "category": "setup",
+    "passed": true
+  },
+  {
+    "name": "mr-type-isolated-alias",
+    "command": "isolatedAlias();",
+    "expected": "UndeclaredType",
+    "actual": "Undeclared type: UnrelatedAlias\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredType|",
+    "error": "UndeclaredType",
+    "errorLocation": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/reference/modules/deps/TypeIsolated.rsc|(49,14,\u003c2,23\u003e,\u003c2,37\u003e)",
+    "category": "expected-language-error",
+    "passed": true
+  },
+  {
+    "name": "mr-type-isolated-qualified-alias",
+    "command": "isolatedQualifiedAlias();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-type-isolated-adt",
+    "command": "isolatedADT();",
+    "expected": "UndeclaredType",
+    "actual": "Undeclared type: UnrelatedADT\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredType|",
+    "error": "UndeclaredType",
+    "errorLocation": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/reference/modules/deps/TypeIsolated.rsc|(210,12,\u003c4,22\u003e,\u003c4,34\u003e)",
+    "category": "expected-language-error",
+    "passed": true
+  },
+  {
+    "name": "mr-type-isolated-qualified-adt",
+    "command": "isolatedQualifiedADT();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-type-direct-leaf-import",
+    "command": "import deps::TypeLeaf;",
+    "expected": "void",
+    "actual": "void",
+    "category": "setup",
+    "passed": true
+  },
+  {
+    "name": "mr-type-direct-adt",
+    "command": "#LeafADT \u003d\u003d #deps::TypeLeaf::LeafADT;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-type-direct-alias",
+    "command": "(bool(){LeafAlias n\u003d1;LeafList[int] ns\u003d[n];return ns\u003d\u003d[1];})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  },
+  {
+    "name": "mr-type-direct-variable",
+    "command": "leafPublic \u003d\u003d 3 \u0026\u0026 deps::TypeLeaf::leafPublic \u003d\u003d 3;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-success",
+    "passed": true
+  }
+]

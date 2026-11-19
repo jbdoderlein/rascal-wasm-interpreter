@@ -1,0 +1,133 @@
+[
+  {
+    "name": "sp-extra-fail-alone",
+    "command": "(int(){int f(int n){fail f;}return f(1);})();",
+    "expected": "Throw",
+    "actual": "|test:///repl/sp-extra-fail-alone|:1,35: CallFailed([1])",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "sp-extra-ctor-position-declare",
+    "command": "data Position \u003d d(int n);",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "sp-extra-ctor-position",
+    "command": "(int(){int f(value x,d(int n))\u003d1;int f(d(int n),value x)\u003d2;return f(d(1),d(2));})();",
+    "expected": "2",
+    "actual": "2",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "sp-extra-same-signature",
+    "command": "(int(){int f(int x)\u003d1;int f(int x)\u003d2;return f(3);})();",
+    "expected": "1",
+    "actual": "1",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "sp-extra-keyword-pattern-retry",
+    "command": "(tuple[int,int](){int n\u003d0;int bump(){n+\u003d1;return n;}int f([*int a,int b,*int c],int x\u003dbump())\u003db when b\u003e\u003d2;return \u003cf([1,2,3]),n\u003e;})();",
+    "expected": "\u003c2,2\u003e",
+    "actual": "\u003c2,2\u003e",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "sp-extra-bound-alias-declare",
+    "command": "alias Integer\u003dint;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "sp-extra-bound-alias-function",
+    "command": "(int(){\u0026T\u003c:Integer f(\u0026T\u003c:Integer x)\u003dx;return f(3);})();",
+    "expected": "3",
+    "actual": "3",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "sp-extra-switch-fail-target",
+    "command": "(int(){int f(int x){switch(x){case int n:fail f;}return 9;}default int f(value x)\u003d7;return f(1);})();",
+    "expected": "9",
+    "actual": "9",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "sp-extra-default-recursive",
+    "command": "(int(){int fact(0)\u003d1;default int fact(int n)\u003dn*fact(n-1);return fact(6);})();",
+    "expected": "720",
+    "actual": "720",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "sp-extra-generic-partial",
+    "command": "(int(){\u0026U(\u0026V) partial(\u0026U(\u0026T,\u0026V) f,\u0026T first)\u003d\u0026U(\u0026V v){return f(first,v);};int add(int a,int b)\u003da+b;return partial(add,3)(4);})();",
+    "expected": "7",
+    "actual": "7",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "sp-extra-generic-keyword-callback",
+    "command": "(int(){\u0026T f(\u0026T x,\u0026T(\u0026T) cb\u003d\u0026T(\u0026T v){return v;})\u003dcb(x);return f(3);})();",
+    "expected": "3",
+    "actual": "3",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "sp-extra-generic-keyword-data",
+    "command": "data G[\u0026T]\u003dg(\u0026T x\u003d0);",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "sp-extra-generic-keyword-value",
+    "command": "g(x\u003d\"s\").x;",
+    "expected": "\"s\"",
+    "actual": "\"s\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "sp-extra-num-bound",
+    "command": "(int(){\u0026T\u003c:num id(\u0026T\u003c:num x)\u003dx;return id(3);})();",
+    "expected": "3",
+    "actual": "3",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "sp-extra-num-static-plus",
+    "command": "(value(){num n\u003d3;\u0026T\u003c:int id(\u0026T\u003c:int x)\u003dx;return id(n+1);})();",
+    "expected": "4",
+    "actual": "4",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "sp-extra-num-static-negative",
+    "command": "(int(){num n\u003d3;\u0026T id(\u0026T x)\u003dx;return id(-n);})();",
+    "expected": "UnexpectedType",
+    "actual": "Expected int, but got num\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/sp-extra-num-static-negative|(36,7,\u003c1,36\u003e,\u003c1,43\u003e)",
+    "category": "acceptance",
+    "passed": true
+  }
+]

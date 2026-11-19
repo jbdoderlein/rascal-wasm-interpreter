@@ -1,0 +1,16 @@
+[
+  {
+    "scope": "Proposed source specimen only. Not installed in the generated example.",
+    "source": "../spacetime/src/main/rascal/spacetime/view/Cyto.rsc",
+    "originalSha256": "efc822cd2ee41fae70ae0586631cc204bbee61ecfe145839e6195e2f03e76bba",
+    "preparedSha256": "4c5d3fb6d99f6427f15d0a81ed08f46042dab9b912ab7d61ad2c4bd2b1d8f763",
+    "prepared": "modules/spacetime/view/Cyto.rsc"
+  },
+  {
+    "scope": "Proposed source specimen. The input already omits saved-image controls.",
+    "source": "examples/spacetime-ql/generated/modules/spacetime/view/View.rsc",
+    "originalSha256": "eeb61fd952cbbf5b0e7b64bed242884d0a4c56aa3bfdfa07a5b0776721c94666",
+    "preparedSha256": "37eb4d32b1d4982a5df57e395ed5c40e2f627fb7abe79b9d13c97668605a1768",
+    "prepared": "modules/spacetime/view/View.rsc"
+  }
+]

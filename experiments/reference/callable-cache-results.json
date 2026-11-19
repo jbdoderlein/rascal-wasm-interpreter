@@ -1,0 +1,316 @@
+[
+  {
+    "name": "callable-cache-native-setup-0",
+    "command": "int f(int n)\u003dn+1;",
+    "expected": "int f(int);",
+    "actual": "int f(int);",
+    "category": "setup",
+    "passed": true
+  },
+  {
+    "name": "callable-cache-native-setup-1",
+    "command": "int(int) first\u003dint(int n){return n+1;};",
+    "expected": "int (int);",
+    "actual": "int (int);",
+    "category": "setup",
+    "passed": true
+  },
+  {
+    "name": "callable-cache-native-setup-2",
+    "command": "int(int) same\u003dint ( int n ) { /* layout */ return n + 1; };",
+    "expected": "int (int);",
+    "actual": "int (int);",
+    "category": "setup",
+    "passed": true
+  },
+  {
+    "name": "callable-cache-native-setup-3",
+    "command": "int(int) different\u003dint(int m){return m+1;};",
+    "expected": "int (int);",
+    "actual": "int (int);",
+    "category": "setup",
+    "passed": true
+  },
+  {
+    "name": "callable-cache-native-setup-4",
+    "command": "int(int) bracketed\u003dint(int n){return (n+1);};",
+    "expected": "int (int);",
+    "actual": "int (int);",
+    "category": "setup",
+    "passed": true
+  },
+  {
+    "name": "callable-cache-native-setup-5",
+    "command": "int(int) make(int n)\u003dint(int x){return n+x;};",
+    "expected": "int (int) make(int);",
+    "actual": "int (int) make(int);",
+    "category": "setup",
+    "passed": true
+  },
+  {
+    "name": "callable-cache-native-setup-6",
+    "command": "int(int) a\u003dmake(3);",
+    "expected": "int (int);",
+    "actual": "int (int);",
+    "category": "setup",
+    "passed": true
+  },
+  {
+    "name": "callable-cache-native-setup-7",
+    "command": "int(int) b\u003dmake(3);",
+    "expected": "int (int);",
+    "actual": "int (int);",
+    "category": "setup",
+    "passed": true
+  },
+  {
+    "name": "callable-cache-native-check-0",
+    "command": "f\u003d\u003df;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "callable-cache-native-check-1",
+    "command": "first\u003d\u003dsame;",
+    "expected": "false",
+    "actual": "false",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "callable-cache-native-check-2",
+    "command": "first!\u003ddifferent;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "callable-cache-native-check-3",
+    "command": "first!\u003dbracketed;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "callable-cache-native-check-4",
+    "command": "a!\u003db;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "callable-cache-native-check-5",
+    "command": "[first]\u003d\u003d[same];",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "callable-cache-native-check-6",
+    "command": "{first,same}\u003d\u003d{first};",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "callable-cache-native-check-7",
+    "command": "(first:7)[same]\u003d\u003d7;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "callable-cache-native-check-8",
+    "command": "([f,first]:9)[[f,same]]\u003d\u003d9;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "callable-cache-native-check-9",
+    "command": "first!\u003d1;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "callable-cache-native-check-10",
+    "command": "1!\u003dfirst;",
+    "expected": "UnsupportedOperation",
+    "actual": "inequality not supported on int and int (int)\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+    "error": "UnsupportedOperation",
+    "errorLocation": "|test:///repl/callable-cache-native-check-10|(3,5,\u003c1,3\u003e,\u003c1,8\u003e)",
+    "category": "expected-language-error",
+    "passed": true
+  },
+  {
+    "name": "callable-cache-native-check-11",
+    "command": "first!\u003df;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "callable-cache-native-capture-0",
+    "command": "int captured\u003d2;",
+    "expected": "2",
+    "actual": "2",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "callable-cache-native-capture-1",
+    "command": "int() read\u003dint(){return captured;};",
+    "expected": "int ();",
+    "actual": "int ();",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "callable-cache-native-capture-2",
+    "command": "map[value,int] handlers\u003d(read:1);",
+    "expected": "(function(|test:///repl/callable-cache-native-capture-1|(11,23,\u003c1,11\u003e,\u003c1,34\u003e)):1)",
+    "actual": "(function(|test:///repl/callable-cache-native-capture-1|(11,23,\u003c1,11\u003e,\u003c1,34\u003e)):1)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "callable-cache-native-capture-3",
+    "command": "captured\u003d9;",
+    "expected": "9",
+    "actual": "9",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "callable-cache-native-capture-4",
+    "command": "handlers[read]\u003d\u003d1 \u0026\u0026 read()\u003d\u003d9;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "callable-cache-salix-import",
+    "command": "import SalixEncoding;",
+    "expected": "void",
+    "actual": "void",
+    "category": "setup",
+    "passed": true
+  },
+  {
+    "name": "callable-cache-salix-step-0",
+    "command": "int add(int n,int x)\u003dn+x;",
+    "expected": "int add(int, int);",
+    "actual": "int add(int, int);",
+    "category": "setup",
+    "passed": true
+  },
+  {
+    "name": "callable-cache-salix-step-1",
+    "command": "switchTo(\"counter\");",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "callable-cache-salix-step-2",
+    "command": "int(int) first\u003dpartial(add,3);",
+    "expected": "int (int);",
+    "actual": "int (int);",
+    "category": "setup",
+    "passed": true
+  },
+  {
+    "name": "callable-cache-salix-step-3",
+    "command": "int(int) same\u003dpartial(add,3);",
+    "expected": "int (int);",
+    "actual": "int (int);",
+    "category": "setup",
+    "passed": true
+  },
+  {
+    "name": "callable-cache-salix-step-4",
+    "command": "int(int) other\u003dpartial(add,4);",
+    "expected": "int (int);",
+    "actual": "int (int);",
+    "category": "setup",
+    "passed": true
+  },
+  {
+    "name": "callable-cache-salix-step-5",
+    "command": "first\u003d\u003dsame \u0026\u0026 first!\u003dother \u0026\u0026 first(7)\u003d\u003d10 \u0026\u0026 other(7)\u003d\u003d11;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "callable-cache-salix-step-6",
+    "command": "switchFrom(\"counter\");",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "callable-cache-salix-step-7",
+    "command": "switchTo(\"other\");",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "callable-cache-salix-step-8",
+    "command": "int(int) isolated\u003dpartial(add,3);",
+    "expected": "int (int);",
+    "actual": "int (int);",
+    "category": "setup",
+    "passed": true
+  },
+  {
+    "name": "callable-cache-salix-step-9",
+    "command": "isolated!\u003dfirst;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "callable-cache-salix-step-10",
+    "command": "switchFrom(\"other\");",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "callable-cache-salix-step-11",
+    "command": "switchTo(\"counter\");",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "callable-cache-salix-step-12",
+    "command": "partial(add,3)\u003d\u003dfirst \u0026\u0026 partial(add,4)\u003d\u003dother;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  }
+]

@@ -1,0 +1,174 @@
+[
+  {
+    "name": "simple",
+    "command": "int i <- [1,4] && int k := i && k >= 4;",
+    "expected": "true",
+    "freshSession": true
+  },
+  {
+    "name": "all-empty",
+    "command": "all((_ <- []));",
+    "expected": "false",
+    "freshSession": true
+  },
+  {
+    "name": "all-simple",
+    "command": "all((int x <- [1,2]));",
+    "expected": "true",
+    "freshSession": true
+  },
+  {
+    "name": "all-list",
+    "command": "all(([int x] <- [[1],[2]]));",
+    "expected": "false",
+    "freshSession": true
+  },
+  {
+    "name": "all-skip",
+    "command": "all((1 <- [2,1]));",
+    "expected": "true",
+    "freshSession": true
+  },
+  {
+    "name": "all-tail",
+    "command": "all((1 <- [1,2]));",
+    "expected": "false",
+    "freshSession": true
+  },
+  {
+    "name": "all-combined",
+    "command": "all((int x <- [1,2]) && x > 0);",
+    "expected": "true",
+    "freshSession": true
+  },
+  {
+    "name": "any-combined",
+    "command": "any((int x <- [1,2]) && x == 2);",
+    "expected": "true",
+    "freshSession": true
+  },
+  {
+    "name": "all-filter",
+    "command": "all((1 <- [2,1]) && true);",
+    "expected": "true",
+    "freshSession": true
+  },
+  {
+    "name": "all-or",
+    "command": "all((1 <- [1,2]) || false);",
+    "expected": "false",
+    "freshSession": true
+  },
+  {
+    "name": "split",
+    "command": "([*int a,int x,*int b] <- [[1,2],[3]]) && x == 2 && a == [1] && b == [];",
+    "expected": "true",
+    "freshSession": true
+  },
+  {
+    "name": "set",
+    "command": "({int x,*int rest} <- [{1,2}]) && x == 2 && rest == {1};",
+    "expected": "true",
+    "freshSession": true
+  },
+  {
+    "name": "mixed",
+    "command": "(int x <- [\"skip\",2]) && x == 2;",
+    "expected": "true",
+    "freshSession": true
+  },
+  {
+    "name": "all-reject",
+    "command": "all((int x <- [1,2]) && x == 2);",
+    "expected": "true",
+    "freshSession": true
+  },
+  {
+    "name": "any-list",
+    "command": "any(([int x] <- [[1],[2]]) && x == 2);",
+    "expected": "true",
+    "freshSession": true
+  },
+  {
+    "name": "comprehension",
+    "command": "[x | (int x <- [1,2]) && x > 1];",
+    "expected": "[2]",
+    "freshSession": true
+  },
+  {
+    "name": "reducer",
+    "command": "(0 | it+x | (int x <- [1,2]) && true);",
+    "expected": "3",
+    "freshSession": true
+  },
+  {
+    "name": "fail",
+    "command": "(int(){choice: if((int x <- [1,2,3]) && true){if(x<3) fail choice;return x;}return 0;})();",
+    "expected": "3",
+    "freshSession": true
+  },
+  {
+    "name": "continue",
+    "command": "for((int x <- [1,2,3]) && true){if(x==2) continue;append x;}",
+    "expected": "[1,3]",
+    "freshSession": true
+  },
+  {
+    "name": "break",
+    "command": "for((int x <- [1,2,3]) && true){append x;break;}",
+    "expected": "[1]",
+    "freshSession": true
+  },
+  {
+    "name": "all-last-reject",
+    "command": "all((int x <- [1,2]) && x == 1);",
+    "expected": "false",
+    "freshSession": true
+  },
+  {
+    "name": "direct-scope",
+    "command": "(int(){bool b=(int x <- [7]);return x;})();",
+    "expectedError": "UndeclaredVariable",
+    "freshSession": true
+  },
+  {
+    "name": "conditional-scope",
+    "command": "(int x <- [7]) ? x : 0;",
+    "expectedError": "UndeclaredVariable",
+    "freshSession": true
+  },
+  {
+    "name": "guard",
+    "command": "(int(){int selected(int n) = x when (int x <- [1,2]) && x == n;return selected(2);})();",
+    "expected": "2",
+    "freshSession": true
+  },
+  {
+    "name": "type-error",
+    "command": "str x <- [1];",
+    "expectedError": "UnexpectedType",
+    "freshSession": true
+  },
+  {
+    "name": "not-enumerable",
+    "command": "int x <- 1;",
+    "expectedError": "NotEnumerable",
+    "freshSession": true
+  },
+  {
+    "name": "salix-declaration",
+    "command": "data Attr = attr(str name,str text);",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "salix-present",
+    "command": "(attr(\"class\",_) <- [attr(\"id\",\"x\"),attr(\"class\",\"a\")]) ? \"present\" : \"absent\";",
+    "expected": "\"present\""
+  },
+  {
+    "name": "salix-absent",
+    "command": "(attr(\"class\",_) <- [attr(\"id\",\"x\")]) ? \"present\" : \"absent\";",
+    "expected": "\"absent\""
+  }
+]

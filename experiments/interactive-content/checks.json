@@ -1,0 +1,67 @@
+{
+  "date": "2026-11-16",
+  "native_all_features": {
+    "command": "cargo test --locked --all-features",
+    "passed": 452
+  },
+  "additional_collector_test": {
+    "command": "cargo test --locked --lib content_root_keeps --all-features",
+    "passed": 1
+  },
+  "disabled_capture": {
+    "command": "cargo test --locked --test interactive_content",
+    "passed": 1
+  },
+  "native_interactive": {
+    "command": "cargo test --locked --test interactive_content --features browser-salix,browser-content",
+    "passed": 13
+  },
+  "wasm": {
+    "default": {
+      "ide": 1574,
+      "terminal": 2293
+    },
+    "browser_salix_and_content": {
+      "ide": 1603,
+      "terminal": 2322
+    },
+    "imports": [
+      "host.interrupt_requested"
+    ]
+  },
+  "chromium": {
+    "version": "157.0.8103.78",
+    "existing_ide_default": 175,
+    "existing_ide_both_features": 177,
+    "interactive_ide": 15,
+    "standalone": 17,
+    "model_sequence": [
+      0,
+      10,
+      7
+    ]
+  },
+  "browser_adapter_mock": "passed",
+  "worker_mock": "passed",
+  "language_exercise": {
+    "matched": 63,
+    "unsupported": 19,
+    "native_wasm_comparisons": 82
+  },
+  "format": "passed",
+  "clippy_warnings_denied": "passed",
+  "artifacts": {
+    "betterrascal/src/rascal_wasm_interpreter.wasm": {
+      "bytes": 3276153,
+      "sha256": "d13e16b8e0326d5fd4f83dc91fb6ab58cb9a5e264572bf9c40436b3222b17e79"
+    },
+    "web/rascal_wasm_interpreter.wasm": {
+      "bytes": 3276153,
+      "sha256": "d13e16b8e0326d5fd4f83dc91fb6ab58cb9a5e264572bf9c40436b3222b17e79"
+    },
+    "examples/standalone/dist/rascal_wasm_interpreter.wasm": {
+      "bytes": 3294967,
+      "sha256": "36c7fc3ce90b749106e50cda2617d84c72737a9ab018938320b43e94d19768b8"
+    }
+  }
+}

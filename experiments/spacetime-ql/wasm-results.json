@@ -1,0 +1,12 @@
+{
+  "result": {
+    "value": "content(\"QL\",Response _handle(Request);)",
+    "output": "",
+    "diagnostic": null,
+    "module": {
+      "name": "browser::SpacetimeQL",
+      "reloaded": true
+    }
+  },
+  "polls": 56642186
+}

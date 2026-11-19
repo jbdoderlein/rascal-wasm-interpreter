@@ -1,0 +1,134 @@
+[
+  {
+    "name": "import-content",
+    "command": "import Content;"
+  },
+  {
+    "name": "import-json",
+    "command": "import lang::json::IO;"
+  },
+  {
+    "name": "import-ql",
+    "command": "import plainql::App;"
+  },
+  {
+    "name": "program",
+    "command": "\"<example()>\";",
+    "artifact": "program.myql"
+  },
+  {
+    "name": "factory",
+    "command": "Content ql = main();"
+  },
+  {
+    "name": "boot",
+    "command": "Response boot = ql.callback(get(\"/\"));"
+  },
+  {
+    "name": "boot-html",
+    "command": "boot.content;",
+    "artifact": "boot-html.html"
+  },
+  {
+    "name": "init-json",
+    "command": "asJSON(ql.callback(get(\"/QL/init\")).val);",
+    "artifact": "init-json.json"
+  },
+  {
+    "name": "show-json",
+    "command": "asJSON(ql.callback(get(\"/QL/msg\", parameters=(\"payload\": \"{\\\"id\\\":6,\\\"type\\\":\\\"nothing\\\",\\\"maps\\\":\\\"\\\"}\"))).val);",
+    "artifact": "show-json.json"
+  },
+  {
+    "name": "price-json",
+    "command": "asJSON(ql.callback(get(\"/QL/msg\", parameters=(\"payload\": \"{\\\"id\\\":11,\\\"type\\\":\\\"string\\\",\\\"value\\\":\\\"120\\\",\\\"maps\\\":\\\"\\\"}\"))).val);",
+    "artifact": "price-json.json"
+  },
+  {
+    "name": "debt-json",
+    "command": "asJSON(ql.callback(get(\"/QL/msg\", parameters=(\"payload\": \"{\\\"id\\\":9,\\\"type\\\":\\\"string\\\",\\\"value\\\":\\\"20\\\",\\\"maps\\\":\\\"\\\"}\"))).val);",
+    "artifact": "debt-json.json"
+  },
+  {
+    "name": "initial-model",
+    "command": "Model m = init(example());"
+  },
+  {
+    "name": "initial-values",
+    "command": "m.env == (\"hasBoughtHouse\":false, \"hasMaintLoan\":false, \"hasoldHouse\":false, \"sellingPrice\":0, \"privateDebt\":0, \"valueResidue\":0);",
+    "expect": "true"
+  },
+  {
+    "name": "initial-hidden",
+    "command": "!m.display[\"sellingPrice\"] && !m.display[\"privateDebt\"] && !m.display[\"valueResidue\"];",
+    "expect": "true"
+  },
+  {
+    "name": "show-questions",
+    "command": "m = update(updateQuestion(\"hasoldHouse\", \"true\"), example(), m);"
+  },
+  {
+    "name": "questions-visible",
+    "command": "m.display[\"sellingPrice\"] && m.display[\"privateDebt\"] && m.display[\"valueResidue\"];",
+    "expect": "true"
+  },
+  {
+    "name": "selling-price",
+    "command": "m = update(updateQuestion(\"sellingPrice\", \"120\"), example(), m);"
+  },
+  {
+    "name": "private-debt",
+    "command": "m = update(updateQuestion(\"privateDebt\", \"20\"), example(), m);"
+  },
+  {
+    "name": "computed-residue",
+    "command": "m.env[\"valueResidue\"] == 100;",
+    "expect": "true"
+  },
+  {
+    "name": "invalid-integer",
+    "command": "m = update(updateQuestion(\"sellingPrice\", \"12x\"), example(), m);"
+  },
+  {
+    "name": "invalid-keeps-value",
+    "command": "m.env[\"sellingPrice\"] == 120 && m.env[\"valueResidue\"] == 100;",
+    "expect": "true"
+  },
+  {
+    "name": "hide-questions",
+    "command": "m = update(updateQuestion(\"hasoldHouse\", \"false\"), example(), m);"
+  },
+  {
+    "name": "hidden-keeps-values",
+    "command": "!m.display[\"sellingPrice\"] && m.env[\"sellingPrice\"] == 120 && m.env[\"valueResidue\"] == 100;",
+    "expect": "true"
+  },
+  {
+    "name": "import-parsetree",
+    "command": "import ParseTree;"
+  },
+  {
+    "name": "import-grammar",
+    "command": "import plainql::QL;"
+  },
+  {
+    "name": "forward-reference",
+    "command": "init(parse(#start[Form], \"form \\\"Forward\\\" { \\\"Result\\\" result: integer = later + 1 \\\"Later\\\" later: integer = 2 }\")).env[\"result\"] == 3;",
+    "expect": "true"
+  },
+  {
+    "name": "string-input",
+    "command": "parseInput((Type)`string`, \"answer\", \"old\") == \"answer\";",
+    "expect": "true"
+  },
+  {
+    "name": "negative-integer",
+    "command": "parseInput((Type)`integer`, \"-12\", 7) == -12;",
+    "expect": "true"
+  },
+  {
+    "name": "boolean-string",
+    "command": "parseInput((Type)`boolean`, \"true\", false) == true && parseInput((Type)`boolean`, \"false\", true) == false;",
+    "expect": "true"
+  }
+]

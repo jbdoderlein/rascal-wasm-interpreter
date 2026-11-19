@@ -1,0 +1,34 @@
+[
+  {
+    "name": "borrowed-callable-declare",
+    "command": "bool borrowedCallableChecks(){ int broad(value x)\u003d7; int invoke(int (int) f)\u003df(3); void exact(tuple[int,str] x){return;} bool accepts(void (tuple[int,str]) f)\u003dtrue; return invoke(broad)\u003d\u003d7 \u0026\u0026 accepts(exact); }",
+    "expected": "bool borrowedCallableChecks();",
+    "actual": "bool borrowedCallableChecks();",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "borrowed-callable-call",
+    "command": "borrowedCallableChecks();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "borrowed-generic-declare",
+    "command": "bool borrowedGenericChecks(){ \u0026T choose(\u0026T left,\u0026T right)\u003dleft; \u0026T forward(\u0026T x)\u003dchoose(x,x); list[\u0026T] gather(\u0026T xs...)\u003dxs; return forward([1,2])\u003d\u003d[1,2] \u0026\u0026 forward(\"text\")\u003d\u003d\"text\" \u0026\u0026 gather()\u003d\u003d[] \u0026\u0026 gather(1,2,3)\u003d\u003d[1,2,3] \u0026\u0026 gather([1,2,3])\u003d\u003d[1,2,3]; }",
+    "expected": "bool borrowedGenericChecks();",
+    "actual": "bool borrowedGenericChecks();",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "borrowed-generic-call",
+    "command": "borrowedGenericChecks();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  }
+]

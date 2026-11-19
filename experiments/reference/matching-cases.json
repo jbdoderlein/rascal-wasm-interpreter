@@ -1,0 +1,1461 @@
+[
+  {
+    "name": "match-exercise-scalar",
+    "command": "<int n, str s, _> := <3, \"x\", true> && n == 3 && s == \"x\" && [-1] := [-1] && 2 !:= 3;",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-exercise-repeated",
+    "command": "<x, x> := <3, 3> && !(<y, y> := <3, 4>);",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-exercise-list",
+    "command": "[1, *int middle, 4] := [1, 2, 3, 4] && middle == [2, 3];",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-exercise-suffix",
+    "command": "[1, rest*] := [1, 2, 3] && rest == [2, 3];",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-exercise-set",
+    "command": "{1, int other, *int rest} := {1, 2, 3} && other in {2, 3} && rest == {2, 3} - {other};",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-exercise-map",
+    "command": "map[str, int] m := (\"x\": 3) && m[\"x\"] == 3;",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-exercise-enumeration",
+    "command": "[<prefix, suffix> | [*int prefix, *int suffix] := [1, 2]] == [<[], [1, 2]>, <[1], [2]>, <[1, 2], []>];",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-scalar-false",
+    "command": "2 := 3;",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "false",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-wildcard",
+    "command": "_ := <1,\"a\">;",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-tuple-arity",
+    "command": "<int a,int b> := <1,2,3>;",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "UnexpectedType",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-repeated-false",
+    "command": "<x,x> := <1,2>;",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "false",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-list-prefix",
+    "command": "[*int xs,3] := [1,2,3] && xs == [1,2];",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-list-empty-splice",
+    "command": "[1,*int xs,2] := [1,2] && xs == [];",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-list-three-splices",
+    "command": "[<a,b,c> | [*int a,*int b,*int c] := [1]] == [<[],[],[1]>,<[],[1],[]>,<[1],[],[]>];",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-list-repeated-splice",
+    "command": "[*int xs,*xs] := [1,2,1,2];",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-set-permutations",
+    "command": "{<a,b> | {int a,int b} := {1,2}} == {<1,2>,<2,1>};",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-set-partitions",
+    "command": "{<a,b> | {*int a,*int b} := {1,2}} == {<{},{1,2}>,<{1},{2}>,<{2},{1}>,<{1,2},{}>};",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-set-empty",
+    "command": "{*int xs} := {} && xs == {};",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-set-repeat",
+    "command": "{x,x} := {1,2};",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "false",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-typed-map-false",
+    "command": "map[str,int] m := (\"x\":\"a\");",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "UnexpectedType",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-top-success",
+    "command": "<x,2> := <1,2>;",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-top-success-read",
+    "command": "x;",
+    "freshSession": false,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "UndeclaredVariable",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-top-failure",
+    "command": "<x,2> := <1,3>;",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "false",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-top-failure-read",
+    "command": "x;",
+    "freshSession": false,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "UndeclaredVariable",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-existing-declare",
+    "command": "int x = 9;",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "9",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-existing-pin",
+    "command": "x := 1;",
+    "freshSession": false,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "false",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-existing-pin-read",
+    "command": "x;",
+    "freshSession": false,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "9",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-existing-typed",
+    "command": "int x := 1;",
+    "freshSession": false,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-existing-typed-read",
+    "command": "x;",
+    "freshSession": false,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "9",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-initializer-existing-shadow",
+    "command": "bool b = (int x := 1);",
+    "expected": "true",
+    "freshSession": false,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:29-68"
+    ]
+  },
+  {
+    "name": "match-initializer-existing-read",
+    "command": "x;",
+    "expected": "1",
+    "freshSession": false,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:29-68"
+    ]
+  },
+  {
+    "name": "match-typed-repeat",
+    "command": "<int x,int x> := <1,1>;",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-uninitialized-declare",
+    "command": "int x;",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "void",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-uninitialized-match",
+    "command": "x := 7;",
+    "freshSession": false,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-uninitialized-read",
+    "command": "x;",
+    "freshSession": false,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "UninitializedVariable",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-negative-bind",
+    "command": "<x,2> !:= <1,3>;",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-negative-bind-read",
+    "command": "x;",
+    "freshSession": false,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "UndeclaredVariable",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-not-bind",
+    "command": "!(<x,2> := <1,3>);",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-not-bind-read",
+    "command": "x;",
+    "freshSession": false,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "UndeclaredVariable",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-if-success",
+    "command": "if (<int x,2> := <1,2>) { int y = x; }",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "1",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-if-success-read",
+    "command": "x;",
+    "freshSession": false,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "UndeclaredVariable",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-if-body-read",
+    "command": "y;",
+    "freshSession": false,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "UndeclaredVariable",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-if-failure",
+    "command": "if (<int x,2> := <1,3>) { int y = x; }",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "void",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-if-failure-read",
+    "command": "x;",
+    "freshSession": false,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "UndeclaredVariable",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-if-comma",
+    "command": "{ int out = 0; if ([*int a,*int b] := [1,2], a == [1]) { out = b[0]; } out; }",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "2",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-and-backtrack",
+    "command": "[*int a,*int b] := [1,2] && a == [1] && b == [2];",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-and-failed-partial",
+    "command": "<int x,2> := <1,3> && true;",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "false",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-and-failed-partial-read",
+    "command": "x;",
+    "freshSession": false,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "UndeclaredVariable",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-and-failed-guard",
+    "command": "int x := 1 && false;",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "false",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-and-failed-guard-read",
+    "command": "x;",
+    "freshSession": false,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "UndeclaredVariable",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-mutation-declare",
+    "command": "int count = 0;",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "0",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-mutation-function",
+    "command": "bool tick() { count += 1; return count == 3; }",
+    "freshSession": false,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "bool tick();",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-mutation-search",
+    "command": "[*int a,*int b] := [1,2] && tick();",
+    "freshSession": false,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-mutation-read",
+    "command": "count;",
+    "freshSession": false,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "3",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-or-lazy",
+    "command": "true || (1 / 0 == 0);",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-and-lazy",
+    "command": "false && (1 / 0 == 0);",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "false",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-implies-lazy",
+    "command": "false ==> (1 / 0 == 0);",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-equiv-eager",
+    "command": "false <==> (1 / 0 == 0);",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "Throw",
+    "expectedKind": "ArithmeticException",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-or-binding",
+    "command": "(int x := 1) || false;",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-or-binding-read",
+    "command": "x;",
+    "freshSession": false,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "UndeclaredVariable",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-negative-list-value",
+    "command": "[1,*int rest] !:= [1,2];",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "false",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-negative-list-enumeration",
+    "command": "[1 | [*int a,2,*int b] !:= [1,2,3]];",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "[]",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-negative-list-first",
+    "command": "[*int a,2,*int b] !:= [1,2,3];",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "false",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-not-list-first",
+    "command": "!([*int a,2,*int b] := [1,2,3]);",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "false",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-positive-list-first",
+    "command": "[*int a,2,*int b] := [1,2,3];",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-negative-list-no-match",
+    "command": "[1 | [*int a,9,*int b] !:= [1,2,3]];",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "[1]",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-list-generator",
+    "command": "[x | <int x,2> <- [<1,2>,<3,4>,<5,2>]] == [1,5];",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-set-generator",
+    "command": "{x | <int x,2> <- {<1,2>,<3,4>,<5,2>}} == {1,5};",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-nested-generators",
+    "command": "[<x,y> | int x <- [1,2], int y <- [3,4], x+y == 5] == [<1,4>,<2,3>];",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-closure-solutions",
+    "command": "{ list[int()] fs = [int() { return x; } | [*int a,int x,*int b] := [1,2,3]]; [f() | f <- fs]; }",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "[3,3,3]",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-closure-generators",
+    "command": "{ list[int()] fs = [int() { return x; } | int x <- [1,2,3]]; [f() | f <- fs]; }",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "[3,3,3]",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-rhs-first",
+    "command": "int x := (int() { int x = 7; return x; })() && x == 7;",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-data",
+    "command": "data MatchingTree = leaf(int n) | branch(MatchingTree l, MatchingTree r);",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "void",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-constructor",
+    "command": "branch(leaf(int x),MatchingTree r) := branch(leaf(3),leaf(4)) && x == 3 && r == leaf(4);",
+    "freshSession": false,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-constructor-false",
+    "command": "leaf(int x) := branch(leaf(3),leaf(4));",
+    "freshSession": false,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "false",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-dynamic-tuple",
+    "command": "{ value v = <1,2>; <int x,int y> := v && x+y == 3; }",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-dynamic-child-labels",
+    "command": "{ list[tuple[int left,int right]] xs = [<1,2>]; [t] := xs && t.left == 1; }",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "UndeclaredField",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-dynamic-typed-child-labels",
+    "command": "{ value v = [<1,2>]; [tuple[int left,int right] t] := v && t.left == 1; }",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-error-int-string",
+    "command": "int x := \"a\";",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "UnexpectedType",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-error-literal-string",
+    "command": "1 := \"a\";",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "UnexpectedType",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-error-tuple-scalar",
+    "command": "<int x,int y> := 1;",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "UnexpectedType",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-error-list-scalar",
+    "command": "[int x] := 1;",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "UnexpectedType",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-error-set-list",
+    "command": "{int x} := [1];",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "UnexpectedType",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-error-map-list",
+    "command": "map[str,int] m := [1];",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "UnexpectedType",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-error-list-child",
+    "command": "[int x] := [\"a\"];",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "UnexpectedType",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-error-tuple-child",
+    "command": "<int x> := <\"a\">;",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "UnexpectedType",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-error-set-child",
+    "command": "{int x} := {\"a\"};",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "UnexpectedType",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-error-splice-child",
+    "command": "[*int xs] := [\"a\"];",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "UnexpectedType",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-negative-mixed-solutions",
+    "command": "[1 | [*value a,int x,*value b] !:= [1,\"a\"]] == [] && [x | [*value a,int x,*value b] := [1,\"a\"]] == [1] && !([*value a,int x,*value b] !:= [1,\"a\"]);",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-error-negative-type",
+    "command": "int x !:= \"a\";",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "UnexpectedType",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-error-not-type",
+    "command": "!(int x := \"a\");",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "UnexpectedType",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-error-and-type",
+    "command": "true && (int x := \"a\");",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "UnexpectedType",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-error-if-type",
+    "command": "if (int x := \"a\") { 0; }",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "UnexpectedType",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-error-generator-type",
+    "command": "[x | int x <- [\"a\"]];",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "UnexpectedType",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-error-guard-unknown",
+    "command": "int x := 1 && unknown;",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "UndeclaredVariable",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-error-guard-nonbool",
+    "command": "int x := 1 && 3;",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "UnexpectedType",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-or-binding-inline",
+    "command": "((int x := 1) || false) && x == 1;",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-error-guard-throw",
+    "command": "int x := 1 && (1 / 0 == 0);",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "Throw",
+    "expectedKind": "ArithmeticException",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-guard-throw-read",
+    "command": "x;",
+    "freshSession": false,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "UndeclaredVariable",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-typed-repeat-value",
+    "command": "<int x,int x> := <1,2> && x == 2;",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-typed-repeat-different-value",
+    "command": "<int x,str x> := <1,\"a\"> && x == \"a\";",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-negative-bind-inline",
+    "command": "(<x,2> !:= <1,3>) && x == 1;",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-not-bind-inline",
+    "command": "!(<x,2> := <1,3>) && x == 1;",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "UndeclaredVariable",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-negative-splits",
+    "command": "[<a,b> | [*int a,*int b] !:= [1,2]];",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "[]",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-negative-set-permutations",
+    "command": "[1 | {int a,int b} !:= {1,2}];",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "[]",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-not-search-enumeration",
+    "command": "[1 | !([*int a,2,*int b] := [1,2,3])];",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "[]",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-rhs-order-declare",
+    "command": "int x = 1;",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "1",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-rhs-order-function",
+    "command": "int rhs() { x = 2; return 2; }",
+    "freshSession": false,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "int rhs();",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-rhs-order-pin",
+    "command": "x := rhs();",
+    "freshSession": false,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-rhs-order-read",
+    "command": "x;",
+    "freshSession": false,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "2",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-failed-guard-inline",
+    "command": "{ bool result = (<int x,2> := <1,3>); x; }",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "1",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-guard-throw-sideeffects",
+    "command": "{ int count = 0; bool bad() { count += 1; throw \"guard\"; } try { int x := 1 && bad(); } catch str s: { 0; } count; }",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "1",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:43-80",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:55-68"
+    ]
+  },
+  {
+    "name": "match-initializer-new-binding",
+    "command": "bool b = (int n := 3);",
+    "expected": "true",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:29-68"
+    ]
+  },
+  {
+    "name": "match-initializer-new-read",
+    "command": "n;",
+    "expected": "3",
+    "freshSession": false,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:29-68"
+    ]
+  },
+  {
+    "name": "match-initializer-bool-read",
+    "command": "b;",
+    "expected": "true",
+    "freshSession": false,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/semantics/dynamic/Command.java:29-68"
+    ]
+  },
+  {
+    "name": "match-block-expression-statement",
+    "command": "{ int x := 3; x; }",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/semantics/dynamic/Statement.java:372-392"
+    ],
+    "expectedError": "UndeclaredVariable"
+  },
+  {
+    "name": "match-typed-set-repeat",
+    "command": "{int x,int x} := {1,2};",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/SetPattern.java:250-255"
+    ],
+    "expectedError": "RedeclaredVariable"
+  },
+  {
+    "name": "match-live-pin-after-guard",
+    "command": "{ int pin=1; bool tick(){pin=2;return true;} [<a,b> | [*int a,pin,*int b] := [1,2],tick()]; }",
+    "expected": "[<[],[2]>,<[1],[]>]",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/matching/QualifiedNamePattern.java:125-153",
+      "rascal/src/org/rascalmpl/interpreter/matching/ListPattern.java:591"
+    ]
+  },
+  {
+    "name": "match-all-last-split",
+    "command": "all([*int a,*int b] := [1,2] && a == [1,2]);",
+    "expected": "false",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/semantics/dynamic/Expression.java:152-220",
+      "rascal/src/org/rascalmpl/interpreter/matching/AndResult.java:65-113"
+    ]
+  },
+  {
+    "name": "match-all-first-split",
+    "command": "all([*int a,*int b] := [1,2] && a == []);",
+    "expected": "false",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/semantics/dynamic/Expression.java:152-220",
+      "rascal/src/org/rascalmpl/interpreter/matching/AndResult.java:65-113"
+    ]
+  },
+  {
+    "name": "match-any-negative-final-bindings",
+    "command": "{ bool r=any([*int a,*int b] !:= [1,2]); <r,a,b>; }",
+    "expected": "<false,[],[1,2]>",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/semantics/dynamic/Expression.java:264-317",
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:73-80"
+    ]
+  },
+  {
+    "name": "match-negative-value-first-bindings",
+    "command": "{ bool r=([*int a,*int b] !:= [1,2]); <r,a,b>; }",
+    "expected": "<false,[],[1,2]>",
+    "freshSession": true,
+    "category": "reference-matching",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/semantics/dynamic/Expression.java:3015-3028",
+      "rascal/src/org/rascalmpl/interpreter/matching/MatchResult.java:73-80"
+    ]
+  }
+]

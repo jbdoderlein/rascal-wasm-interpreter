@@ -1,0 +1,10 @@
+{
+  "reference": "92135ec11c531a9d92697ba4ea158f16a496d119",
+  "salix": "3a803dfd11ede584201f43a741a9ef56b62da5c2",
+  "wasm_sha256": "01702e4b529fb8ce5e8f5982712986e5089616fef72f3e9218177e71032ca9f6",
+  "source_fixture_sha256": "8549c993ed1f40634239d2d044c0b53671e5adbeb2d9fc857d6644cce18feefa",
+  "study_sha256": "7a09c2b44dd06eb6df6095dc3e249a0d322a216174e5de3deac7e23cc2db0ae2",
+  "commands": 4,
+  "payloads_compared": 3,
+  "comparison": "Decoded JSON values. Object order is ignored. HTML attribute order is ignored."
+}

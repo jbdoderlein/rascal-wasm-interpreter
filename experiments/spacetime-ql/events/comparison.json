@@ -1,0 +1,60 @@
+{
+  "rascalRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+  "salixRevision": "3a803dfd11ede584201f43a741a9ef56b62da5c2",
+  "runtimeSources": {
+    "src/session/functions.rs": "41142a204445a04283b5d642f1144c4435072ee4617b1d1b7240a4bb092eb9bf",
+    "src/session/declarations.rs": "1dd656b437f16b09faa1a8333dff6dde441549d25279f01dcab9547f73ea2fb0",
+    "src/collections.rs": "a4ef92aebe746d9747bdc08638abe68e3512c3e6e38b7264be5e8853f5395c9c",
+    "browser/content-host.js": "4f55f9e97cd185ed93be283e986ecbaeb3aa401641b9ffa5e69ef2dc82dd9bbf",
+    "browser/frame-bootstrap.js": "3c841e55ad02f1058d384f9560ed06f21bc6ba3a420483e76f42f0905b3d93c9",
+    "browser/document-source.js": "e17c312058c7882e3a5734a1153b5ae1bf3b6a1e84897be552bdc037ac4f084b"
+  },
+  "scope": "Boot, initialization, answer, trace selection, go live, pause, and run. Browser rows cover events after initialization.",
+  "observations": [
+    {
+      "index": 0,
+      "path": "/",
+      "nativeMatches": true,
+      "browserMatches": null
+    },
+    {
+      "index": 1,
+      "path": "/QL/init",
+      "nativeMatches": true,
+      "browserMatches": null
+    },
+    {
+      "index": 2,
+      "path": "/QL/msg",
+      "nativeMatches": true,
+      "browserMatches": true
+    },
+    {
+      "index": 3,
+      "path": "/QL/msg",
+      "nativeMatches": true,
+      "browserMatches": true
+    },
+    {
+      "index": 4,
+      "path": "/QL/msg",
+      "nativeMatches": true,
+      "browserMatches": true
+    },
+    {
+      "index": 5,
+      "path": "/QL/msg",
+      "nativeMatches": true,
+      "browserMatches": true
+    },
+    {
+      "index": 6,
+      "path": "/QL/msg",
+      "nativeMatches": true,
+      "browserMatches": true
+    }
+  ],
+  "requestsSha256": "49d7fabc7c06e9c68b8f8cb7c9abf1ed404d1a41ce8e5d20cc0511610221729b",
+  "wasmSha256": "5a97a0ea4279fd2cb26792f788c39a371059a9f17d2648aef46ec92adaacec8f",
+  "passed": true
+}

@@ -1,0 +1,594 @@
+[
+  {
+    "name": "sg-indent-no-margin",
+    "command": "\"ab<\"x\\ny\\n\\nz\\n\">end\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "\"abx\\ny\\n\\nz\\nend\"",
+    "expectedStringValue": "abx\ny\n\nz\nend"
+  },
+  {
+    "name": "sg-indent-margin",
+    "command": "\"a\n  '  ab<\"x\\ny\\n\\nz\\n\">end\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "\"a\\n  abx\\n    y\\n    \\n    z\\nend\"",
+    "expectedStringValue": "a\n  abx\n    y\n    \n    z\nend"
+  },
+  {
+    "name": "sg-indent-mid",
+    "command": "\"<1>\n '  c<\"x\\ny\\n\">!\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "\"1\\n  cx\\n   y\\n!\"",
+    "expectedStringValue": "1\n  cx\n   y\n!"
+  },
+  {
+    "name": "sg-reuse-untyped",
+    "command": "(tuple[list[int],int,list[int]]() { int x=2; list[int] r=[x | x <- [1,2,2,3]]; int y; list[int] u=[y | y <- [1,2]]; return <r,x,u>; })();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "<[2,2],2,[1,2]>"
+  },
+  {
+    "name": "sg-reuse-typed",
+    "command": "(tuple[list[int],int]() { int x=9; list[int] r=[x | int x <- [1,2]]; return <r,x>; })();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "<[1,2],9>"
+  },
+  {
+    "name": "sg-quant-empty",
+    "command": "<all(int x <- [],true),any(int x <- [],true),all(x <- [],true),any(x <- [],true)>;",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "<false,false,false,false>"
+  },
+  {
+    "name": "sg-quant-mismatch",
+    "command": "(tuple[bool,bool,bool,bool,bool]() { list[value] xs=[\"a\"]; return <all(int x <- xs,true),any(int x <- xs,true),all(int x <- [\"a\",1],x>0),any(int x <- [\"a\",1],x>0),all(int x <- [1,\"a\"],true)>; })();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "<false,false,true,true,false>"
+  },
+  {
+    "name": "sg-map-duplicate-equal",
+    "command": "(x:7 | x <- [1,1]) == (1:7);",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "sg-map-duplicate-different",
+    "command": "(1:x | x <- [1,2]) == (1:2);",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "sg-plain-escapes",
+    "command": "\"\\u0041\\U01F600\\a43\\\"\\'\\\\\\<\\>\\b\\f\\n\\r\\t\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "\"A\ud83d\ude00C\\\"\\'\\\\\\<\\>\\b\\f\\n\\r\\t\"",
+    "expectedStringValue": "A\ud83d\ude00C\"'\\<>\b\f\n\r\t"
+  },
+  {
+    "name": "sg-margin-ascii",
+    "command": "\"first\n \t'second\n  third\n  \";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "\"first\\nsecond\\n  third\\n  \"",
+    "expectedStringValue": "first\nsecond\n  third\n  "
+  },
+  {
+    "name": "sg-margin-unicode",
+    "command": "\"a\n\u00a0'b\n\u2003'c\n\t'd\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "\"a\\n\\u00a0\\'b\\n\\u2003\\'c\\nd\"",
+    "expectedStringValue": "a\n\u00a0'b\n\u2003'c\nd"
+  },
+  {
+    "name": "sg-margin-escaped-apostrophe",
+    "command": "\"a\n  \\'b\n  'c\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "\"a\\n  \\'b\\nc\"",
+    "expectedStringValue": "a\n  'b\nc"
+  },
+  {
+    "name": "sg-interpolation-nested-quotes",
+    "command": "\"value=<1+2>; <\"inner <\"quoted\">\">\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "\"value=3; inner quoted\"",
+    "expectedStringValue": "value=3; inner quoted"
+  },
+  {
+    "name": "sg-indent-nested",
+    "command": "\"a\n '  <\"b\n ' c<\"x\\ny\\n\">\">!\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "\"a\\n  b\\n   cx\\n    y\\n!\"",
+    "expectedStringValue": "a\n  b\n   cx\n    y\n!"
+  },
+  {
+    "name": "sg-indent-tabs-unicode",
+    "command": "\"a\n '\\t\ud83d\ude00<\"x\\n\\ny\\n\">!\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "\"a\\n\\t\ud83d\ude00x\\n\\t \\n\\t y\\n!\"",
+    "expectedStringValue": "a\n\t\ud83d\ude00x\n\t \n\t y\n!"
+  },
+  {
+    "name": "sg-interpolation-collections",
+    "command": "<\"<[1,2]>\", \"<{1}>\", \"<(1:2)>\", \"<<1,\"a\">>\">;",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "<\"[1,2]\",\"{1}\",\"(1:2)\",\"\\<1,\\\"a\\\"\\>\">",
+    "expectedStringElements": [
+      "[1,2]",
+      "{1}",
+      "(1:2)",
+      "<1,\"a\">"
+    ]
+  },
+  {
+    "name": "sg-interpolation-void",
+    "command": "(str() { void f() {} return \"<f()>\"; })();",
+    "category": "reference-issue",
+    "freshSession": true,
+    "expectedError": "NullPointerException",
+    "expectedJavaClass": "java.lang.NullPointerException",
+    "expectedRawJavaThrow": false
+  },
+  {
+    "name": "sg-template-if",
+    "command": "\"<if (true) {>yes<}>\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "\"yes\"",
+    "expectedStringValue": "yes"
+  },
+  {
+    "name": "sg-template-if-else",
+    "command": "\"<if (false) {>yes<} else {>no<}>\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "\"no\"",
+    "expectedStringValue": "no"
+  },
+  {
+    "name": "sg-template-for",
+    "command": "\"<for (x <- [1, 2]) {>v<x><}>\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "\"v1v2\"",
+    "expectedStringValue": "v1v2"
+  },
+  {
+    "name": "sg-template-while",
+    "command": "(str() { int n=2; return \"<while (n>0) {>x< n-=1; }>\"; })();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "\"xx\"",
+    "expectedStringValue": "xx"
+  },
+  {
+    "name": "sg-template-do-while",
+    "command": "(str() { int n=2; return \"<do { n-=1;>x<n><} while (n>0)>\"; })();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "\"x1x0\"",
+    "expectedStringValue": "x1x0"
+  },
+  {
+    "name": "sg-template-statements",
+    "command": "(tuple[str,list[int]]() { list[int] log=[]; int mark(int n) { log += [n]; return n; } str r=\"<for (x <- [1,2]) { int local=mark(x*10);>a<mark(x)>b< log += [local+1]; }>\"; return <r,log>; })();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "<\"a1ba2b\",[10,1,11,20,2,21]>",
+    "expectedStringElements": [
+      "a1ba2b"
+    ]
+  },
+  {
+    "name": "sg-template-lazy-branches",
+    "command": "(tuple[str,int]() { int n=0; str r=\"<if (false) { n+=100;>bad<missing>< n+=100; } else { n+=1;>ok< n+=2; }><if (false) {>bad<1/0><}>\"; return <r,n>; })();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "<\"ok\",3>",
+    "expectedStringElements": [
+      "ok"
+    ]
+  },
+  {
+    "name": "sg-template-scope",
+    "command": "(int() { str r=\"<if (true) { int local=7;><local><}>\"; return local; })();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "UndeclaredVariable",
+    "expectedJavaClass": "org.rascalmpl.interpreter.staticErrors.UndeclaredVariable",
+    "expectedRawJavaThrow": false,
+    "expectedLocation": {
+      "uri": "test:///repl/sg-template-scope",
+      "offset": 62,
+      "length": 5,
+      "beginLine": 1,
+      "beginColumn": 62,
+      "endLine": 1,
+      "endColumn": 67
+    }
+  },
+  {
+    "name": "sg-template-control",
+    "command": "(tuple[str,list[int]]() { list[int] seen=[]; str r=\"<for (x <- [1,2,3,4]) { if (x==2) continue; if (x==4) break;>v<x>< seen += [x]; }>\"; return <r,seen>; })();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "<\"v1v3\",[1,3]>",
+    "expectedStringElements": [
+      "v1v3"
+    ]
+  },
+  {
+    "name": "sg-template-condition-error",
+    "command": "\"<if (1) {>bad<}>\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "UnexpectedType",
+    "expectedJavaClass": "org.rascalmpl.interpreter.staticErrors.UnexpectedType",
+    "expectedRawJavaThrow": false,
+    "expectedLocation": {
+      "uri": "test:///repl/sg-template-condition-error",
+      "offset": 6,
+      "length": 1,
+      "beginLine": 1,
+      "beginColumn": 6,
+      "endLine": 1,
+      "endColumn": 7
+    }
+  },
+  {
+    "name": "sg-comp-list-heads-splices",
+    "command": "[x,*[x+10,x+20],*[x+30],*{x+40} | x <- [1,2]];",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "[1,11,21,31,41,2,12,22,32,42]"
+  },
+  {
+    "name": "sg-comp-set-heads-splices",
+    "command": "{x,x,*[x,x+1],*{x+2} | x <- [1,2]} == {1,2,3,4};",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "sg-comp-map-generators",
+    "command": "(x:y | x <- [1,2], y <- [x*10,x*20], y>10) == (1:20,2:40);",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "sg-comp-dependent-generators",
+    "command": "[<x,y> | x <- [1,2], y <- [x,x+1], y%2==0];",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "[<1,2>,<2,2>]"
+  },
+  {
+    "name": "sg-comp-mismatches-wildcards",
+    "command": "(tuple[list[int],list[int],list[int]]() { list[value] xs=[\"a\",1,2]; return <[x | int x <- xs],[7 | int _ <- xs],[8 | _ <- xs]>; })();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "<[1,2],[7,7],[8,8,8]>"
+  },
+  {
+    "name": "sg-comp-guard-shortcircuit",
+    "command": "[x | x <- [1,2,3], x==2 && true, false, missingGuard];",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "[]"
+  },
+  {
+    "name": "sg-comp-sideeffect-order",
+    "command": "(tuple[list[int],list[int]]() { list[int] log=[]; list[int] source(int x) { log += [x]; return [x,x+1]; } bool guard(int x) { log += [x*10]; return x%2==0; } int head(int x) { log += [x*100]; return x; } list[int] r=[head(y) | x <- source(1), y <- source(x+2), guard(y)]; return <r,log>; })();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "<[4,4],[1,3,30,40,400,4,40,400,50]>"
+  },
+  {
+    "name": "sg-comp-captures",
+    "command": "(tuple[list[int],list[tuple[int,int]]]() { fs=[int() { return x; } | int x <- [1,2,3]]; nested=[tuple[int,int]() { return <x,y>; } | int x <- [1,2], int y <- [x*10,x*10+1]]; return <[f() | f <- fs],[g() | g <- nested]>; })();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "<[3,3,3],[<2,11>,<2,11>,<2,21>,<2,21>]>"
+  },
+  {
+    "name": "sg-comp-scope-cleanup",
+    "command": "(int() { list[int] r=[temporary | temporary <- [1,2]]; return temporary; })();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "UndeclaredVariable",
+    "expectedJavaClass": "org.rascalmpl.interpreter.staticErrors.UndeclaredVariable",
+    "expectedRawJavaThrow": false,
+    "expectedLocation": {
+      "uri": "test:///repl/sg-comp-scope-cleanup",
+      "offset": 62,
+      "length": 9,
+      "beginLine": 1,
+      "beginColumn": 62,
+      "endLine": 1,
+      "endColumn": 71
+    }
+  },
+  {
+    "name": "sg-comp-nonenumerable",
+    "command": "[x | x <- 7];",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "NotEnumerable",
+    "expectedJavaClass": "org.rascalmpl.interpreter.staticErrors.NotEnumerable",
+    "expectedRawJavaThrow": false,
+    "expectedLocation": {
+      "uri": "test:///repl/sg-comp-nonenumerable",
+      "offset": 10,
+      "length": 1,
+      "beginLine": 1,
+      "beginColumn": 10,
+      "endLine": 1,
+      "endColumn": 11
+    }
+  },
+  {
+    "name": "sg-comp-nonvoid",
+    "command": "(list[int]() { void f() {} return [f() | _ <- [1]]; })();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "NonVoidTypeRequired",
+    "expectedJavaClass": "org.rascalmpl.interpreter.staticErrors.NonVoidTypeRequired",
+    "expectedRawJavaThrow": false,
+    "expectedLocation": {
+      "uri": "test:///repl/sg-comp-nonvoid",
+      "offset": 35,
+      "length": 3,
+      "beginLine": 1,
+      "beginColumn": 35,
+      "endLine": 1,
+      "endColumn": 38
+    }
+  },
+  {
+    "name": "sg-quant-static-mismatch",
+    "command": "all(int x <- [\"a\"],true);",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "UnexpectedType",
+    "expectedJavaClass": "org.rascalmpl.interpreter.staticErrors.UnexpectedType",
+    "expectedRawJavaThrow": false,
+    "expectedLocation": {
+      "uri": "test:///repl/sg-quant-static-mismatch",
+      "offset": 14,
+      "length": 3,
+      "beginLine": 1,
+      "beginColumn": 14,
+      "endLine": 1,
+      "endColumn": 17
+    }
+  },
+  {
+    "name": "sg-quant-all-false-lazy",
+    "command": "(tuple[bool,list[int]]() { list[int] seen=[]; bool guard(int x) { seen += [x]; return false; } bool r=all(x <- [1,2,3],guard(x),missingGuard); return <r,seen>; })();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "<false,[1]>"
+  },
+  {
+    "name": "sg-quant-any-shortcircuit",
+    "command": "(tuple[bool,list[int]]() { list[int] seen=[]; bool guard(int x) { seen += [x]; return x==2; } bool r=any(x <- [1,2,3],guard(x)); return <r,seen>; })();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "<true,[1,2]>"
+  },
+  {
+    "name": "sg-quant-all-order",
+    "command": "(tuple[bool,list[int]]() { list[int] seen=[]; bool guard(int x,int y) { seen += [x*10+y]; return true; } bool r=all(x <- [1,2],y <- [3,4],guard(x,y)); return <r,seen>; })();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "<true,[13,14,23,24]>"
+  },
+  {
+    "name": "sg-quant-any-order",
+    "command": "(tuple[bool,list[int]]() { list[int] seen=[]; bool guard(int x,int y) { seen += [x*10+y]; return x==2 && y==3; } bool r=any(x <- [1,2],y <- [3,4],guard(x,y)); return <r,seen>; })();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "<false,[13,14,24]>"
+  },
+  {
+    "name": "sg-quant-reuse-parent",
+    "command": "(tuple[bool,bool,bool,bool,int]() { int x=2; bool a=all(x <- [1,2],true); bool b=any(x <- [1,2],true); bool c=all(int x <- [1,2],true); bool d=any(int x <- [1,2],true); return <a,b,c,d,x>; })();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "<true,true,true,true,1>"
+  },
+  {
+    "name": "sg-quant-all-scope",
+    "command": "(int() { bool r=all(q <- [1,2],true); return q; })();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "UndeclaredVariable",
+    "expectedJavaClass": "org.rascalmpl.interpreter.staticErrors.UndeclaredVariable",
+    "expectedRawJavaThrow": false,
+    "expectedLocation": {
+      "uri": "test:///repl/sg-quant-all-scope",
+      "offset": 45,
+      "length": 1,
+      "beginLine": 1,
+      "beginColumn": 45,
+      "endLine": 1,
+      "endColumn": 46
+    }
+  },
+  {
+    "name": "sg-quant-any-scope",
+    "command": "(tuple[int,int]() { bool r=any(q <- [1,2],true); bool s=any(p <- [1,2],false); return <q,p>; })();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "<1,2>"
+  },
+  {
+    "name": "sg-quant-cleanup-after-error",
+    "command": "(tuple[bool,int]() { int outside=9; bool caught=false; try { bool r=all(q <- [1],1/0==0); } catch ArithmeticException(_): { caught=true; } return <caught,outside>; })();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "<true,9>"
+  },
+  {
+    "name": "sg-reducer-basic",
+    "command": "(0 | it+x | x <- [1..5]);",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "10"
+  },
+  {
+    "name": "sg-reducer-empty-lazy-result",
+    "command": "(7 | missingResult | x <- []);",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "7"
+  },
+  {
+    "name": "sg-reducer-guard-it-missing",
+    "command": "(0 | it+x | x <- [1,2], it<10);",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "UnguardedIt",
+    "expectedJavaClass": "org.rascalmpl.interpreter.staticErrors.UnguardedIt",
+    "expectedRawJavaThrow": false,
+    "expectedLocation": {
+      "uri": "test:///repl/sg-reducer-guard-it-missing",
+      "offset": 24,
+      "length": 2,
+      "beginLine": 1,
+      "beginColumn": 24,
+      "endLine": 1,
+      "endColumn": 26
+    }
+  },
+  {
+    "name": "sg-reducer-guard-it-outer",
+    "command": "(0 | it+(0 | it+y | y <- [1,2],it==x-1) | x <- [1,2]);",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "3"
+  },
+  {
+    "name": "sg-reducer-initial-it-outer",
+    "command": "(0 | it+(it | it+y | y <- [1,2]) | x <- [1,2]);",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "9"
+  },
+  {
+    "name": "sg-reducer-captures",
+    "command": "(tuple[list[int],list[tuple[int,int]]]() { fs=([] | it+[int() { return x; }] | int x <- [1,2,3]); nested=([] | it+[tuple[int,int]() { return <x,y>; }] | int x <- [1,2], int y <- [x*10,x*10+1]); return <[f() | f <- fs],[g() | g <- nested]>; })();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "<[1,2,3],[<2,10>,<2,11>,<2,20>,<2,21>]>"
+  },
+  {
+    "name": "sg-reducer-it-captures",
+    "command": "(list[int]() { fs=[]; int r=(0 | (int() { fs += [int() { return it; }]; return it+x; })() | x <- [1,2,3]); return [f() | f <- fs]; })();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "[0,1,3]"
+  },
+  {
+    "name": "sg-reducer-type-change",
+    "command": "<(0 | \"changed\" | x <- [1,2]),(0 | x==1 ? \"text\" : [it] | x <- [1,2])>;",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "<\"changed\",[\"text\"]>",
+    "expectedStringElements": [
+      "changed"
+    ]
+  },
+  {
+    "name": "sg-reducer-type-change-error",
+    "command": "(0 | x==1 ? \"text\" : it+1 | x <- [1,2]);",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "UnsupportedOperation",
+    "expectedJavaClass": "org.rascalmpl.interpreter.staticErrors.UnsupportedOperation",
+    "expectedRawJavaThrow": false,
+    "expectedLocation": {
+      "uri": "test:///repl/sg-reducer-type-change-error",
+      "offset": 24,
+      "length": 1,
+      "beginLine": 1,
+      "beginColumn": 24,
+      "endLine": 1,
+      "endColumn": 25
+    }
+  },
+  {
+    "name": "sg-reducer-order",
+    "command": "(tuple[int,list[int]]() { list[int] seen=[]; int init() { seen += [0]; return 0; } bool guard(int x) { seen += [x*10]; return x>1; } int result(int a,int x) { seen += [x]; return a+x; } int r=(init() | result(it,x) | x <- [1,2,3],guard(x)); return <r,seen>; })();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "<5,[0,10,20,2,30,3]>"
+  },
+  {
+    "name": "sg-reducer-scope-cleanup",
+    "command": "(int() { int r=(0 | it+x | x <- [1,2]); return it; })();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "UnguardedIt",
+    "expectedJavaClass": "org.rascalmpl.interpreter.staticErrors.UnguardedIt",
+    "expectedRawJavaThrow": false,
+    "expectedLocation": {
+      "uri": "test:///repl/sg-reducer-scope-cleanup",
+      "offset": 47,
+      "length": 2,
+      "beginLine": 1,
+      "beginColumn": 47,
+      "endLine": 1,
+      "endColumn": 49
+    }
+  },
+  {
+    "name": "sg-reducer-nested-guard-it",
+    "command": "(list[int]() { list[int] seen=[]; bool guard(int n) { seen += [n]; return true; } int r=(0 | it+(0 | it+y | y <- [1,2],guard(it)) | x <- [1,2]); return seen; })();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "[0,0,3,0]"
+  },
+  {
+    "name": "sg-reducer-mismatch-wildcard",
+    "command": "(tuple[int,int,int]() { list[value] xs=[\"a\"]; return <(7 | it+1 | int x <- xs),(0 | it+1 | int _ <- [1,\"a\",2]),(0 | it+1 | _ <- [1,\"a\",2])>; })();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "<7,2,3>"
+  },
+  {
+    "name": "sg-interpolation-bounds-error",
+    "command": "\"\ud83d\ude00<[1][3]>\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "Throw",
+    "expectedJavaClass": "org.rascalmpl.exceptions.Throw",
+    "expectedRawJavaThrow": true,
+    "expectedLocation": {
+      "uri": "test:///repl/sg-interpolation-bounds-error",
+      "offset": 7,
+      "length": 1,
+      "beginLine": 1,
+      "beginColumn": 7,
+      "endLine": 1,
+      "endColumn": 8
+    },
+    "expectedException": "IndexOutOfBounds(3)",
+    "expectedExceptionKind": "IndexOutOfBounds"
+  }
+]

@@ -1,0 +1,850 @@
+[
+  {
+    "name": "literal-find",
+    "command": "/abc/ := \"xxabcxx\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "literal-miss",
+    "command": "/abc/ !:= \"ab\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "named",
+    "command": "(bool(){return /^<word:[a-z]+>-<digits:[0-9]+>$/ := \"item-42\" && word==\"item\" && digits==\"42\";})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "enumeration",
+    "command": "[digit | /<digit:[0-9]>/ := \"a1b2\"];",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "[\"1\",\"2\"]"
+  },
+  {
+    "name": "nonoverlap",
+    "command": "[x | /<x:aa>/ := \"aaaaa\"];",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "[\"aa\",\"aa\"]"
+  },
+  {
+    "name": "reluctant",
+    "command": "[<x,y> | /<x:[a-z]+?><y:[a-z]+?>/ := \"abcd\"];",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "[<\"a\",\"b\">,<\"c\",\"d\">]"
+  },
+  {
+    "name": "greedy",
+    "command": "[x | /<x:a+>/ := \"aaaa\"];",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "[\"aaaa\"]"
+  },
+  {
+    "name": "alternation-order",
+    "command": "[x | /<x:a|ab>/ := \"ab\"];",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "[\"a\"]"
+  },
+  {
+    "name": "optional-unmatched",
+    "command": "[<x,y> | /<x:a>|<y:b>/ := \"abba\"];",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "[<\"a\",\"\">,<\"a\",\"b\">,<\"a\",\"b\">,<\"a\",\"b\">]"
+  },
+  {
+    "name": "optional-repeat",
+    "command": "[<x,y> | /<x:a>?<y:b>/ := \"abb\"];",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "[<\"a\",\"b\">,<\"a\",\"b\">]"
+  },
+  {
+    "name": "zero-empty",
+    "command": "[x | /<x:>/ := \"\"];",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "[\"\"]"
+  },
+  {
+    "name": "zero-ascii",
+    "command": "[x | /<x:>/ := \"ab\"];",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "[\"\",\"\",\"\"]"
+  },
+  {
+    "name": "zero-after-nonempty",
+    "command": "[x | /<x:a*>/ := \"ab\"];",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "[\"a\",\"\",\"\"]"
+  },
+  {
+    "name": "zero-bmp",
+    "command": "[x | /<x:>/ := \"\u00e9\"];",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "[\"\",\"\"]"
+  },
+  {
+    "name": "zero-supplementary",
+    "command": "[x | /<x:>/ := \"\ud83d\ude00\"];",
+    "category": "reference-observation",
+    "freshSession": true,
+    "implementationStatus": "unsupported",
+    "nativeError": "UnsupportedOperation",
+    "expected": "[\"\",\"\",\"\"]"
+  },
+  {
+    "name": "dot-supplementary",
+    "command": "[x | /<x:.>/ := \"\ud83d\ude00x\"];",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "[\"\ud83d\ude00\",\"x\"]"
+  },
+  {
+    "name": "capture-shadow",
+    "command": "(bool(){str x=\"old\";return /<x:a>/ := \"a\";})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "capture-duplicate",
+    "command": "(bool(){return /<x:a><x:b>/ := \"ab\";})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "RedeclaredVariable"
+  },
+  {
+    "name": "capture-invalid-name",
+    "command": "(bool(){return /<foo_bar:a>/ := \"a\";})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "implementationStatus": "unsupported",
+    "nativeError": "UnsupportedOperation",
+    "expected": "false"
+  },
+  {
+    "name": "capture-mismatch-type",
+    "command": "/a/ := 1;",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "UnexpectedType"
+  },
+  {
+    "name": "capture-dynamic-type",
+    "command": "(bool(){value x=1;return /a/ := x;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "UnexpectedType"
+  },
+  {
+    "name": "capture-uninitialized",
+    "command": "(bool(){str x;return /<x:a>/ := \"a\" && x==\"a\";})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "capture-leak",
+    "command": "(bool(){bool hit=/<unique:a>/ := \"a\";return unique==\"a\";})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "capture-after-miss",
+    "command": "(bool(){bool hit=/<unique:a>/ := \"b\";return unique==\"\";})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "becomes",
+    "command": "[<whole,x>|whole:/<x:[0-9]>/ := \"a1b2\"];",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "[<\"a1b2\",\"1\">,<\"a1b2\",\"2\">]"
+  },
+  {
+    "name": "tuple-nested",
+    "command": "(bool(){return </<x:[0-9]>/,int n> := <\"a1\",2> && x==\"1\" && n==2;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "condition-backtrack",
+    "command": "(bool(){if(/<x:[0-9]>/ := \"a1b2\",x==\"2\")return true;return false;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "negative-binding",
+    "command": "(bool(){bool hit=/<x:a>/ !:= \"b\";return hit && x==\"\";})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "interpolation",
+    "command": "(bool(){str p=\"a.b\";return /<p>/ := \"a.b\" && /<p>/ !:= \"axb\";})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "interpolation-number",
+    "command": "(bool(){int n=42;return /<n>/ := \"42\";})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "interpolation-inner",
+    "command": "(bool(){int n=3;return /<x:a{<n>}>/ := \"aaa\" && x==\"aaa\";})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "interpolation-undefined",
+    "command": "(bool(){return /<missing>/ := \"x\";})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "UndeclaredVariable"
+  },
+  {
+    "name": "interpolation-uninitialized",
+    "command": "(bool(){str missing;return /<missing>/ := \"x\";})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "UninitializedVariable"
+  },
+  {
+    "name": "interpolation-braces",
+    "command": "(bool(){str p=\"a{2}\";return /<p>/ := \"aa\";})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "interpolation-dollar",
+    "command": "(bool(){str p=\"a$\";return /<p>/ := \"a\";})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "backreference",
+    "command": "(bool(){return /<x:[a-z]+>-<x>/ := \"abc-abc\" && x==\"abc\";})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "implementationStatus": "unsupported",
+    "nativeError": "UnsupportedOperation",
+    "expected": "true"
+  },
+  {
+    "name": "backreference-mismatch",
+    "command": "/<x:[a-z]+>-<x>/ !:= \"abc-def\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "implementationStatus": "unsupported",
+    "nativeError": "UnsupportedOperation",
+    "expected": "true"
+  },
+  {
+    "name": "lookahead",
+    "command": "/a(?=b)/ := \"ab\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "implementationStatus": "unsupported",
+    "nativeError": "UnsupportedOperation",
+    "expected": "true"
+  },
+  {
+    "name": "lookbehind",
+    "command": "/(?\\<=a)b/ := \"ab\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "implementationStatus": "unsupported",
+    "nativeError": "UnsupportedOperation",
+    "expected": "true"
+  },
+  {
+    "name": "possessive",
+    "command": "/a++a/ !:= \"aaa\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "implementationStatus": "unsupported",
+    "nativeError": "UnsupportedOperation",
+    "expected": "true"
+  },
+  {
+    "name": "atomic",
+    "command": "/(?\\>a+)a/ !:= \"aaa\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "implementationStatus": "unsupported",
+    "nativeError": "UnsupportedOperation",
+    "expected": "true"
+  },
+  {
+    "name": "escaped-slash",
+    "command": "/a\\/b/ := \"a/b\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "escaped-angle",
+    "command": "/\\<x\\>/ := \"\\<x\\>\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "escaped-backslash",
+    "command": "/\\\\/ := \"\\\\\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "anonymous-group",
+    "command": "(bool(){return /(a|b)<x:cd>/ := \"acd\" && x==\"cd\";})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "noncapturing-group",
+    "command": "(bool(){return /(?:a|b)<x:cd>/ := \"acd\" && x==\"cd\";})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "nested-group",
+    "command": "(bool(){return /(<x:([a-z]+)>)/ := \"abc\" && x==\"abc\";})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "implementationStatus": "unsupported",
+    "nativeError": "UnsupportedOperation",
+    "expected": "true"
+  },
+  {
+    "name": "flag-i",
+    "command": "/abc/i := \"ABC\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "flag-i-kelvin",
+    "command": "/k/i := \"\u212a\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "implementationStatus": "unsupported",
+    "nativeError": "UnsupportedOperation",
+    "expected": "true"
+  },
+  {
+    "name": "flag-i-turkish",
+    "command": "/i/i := \"\u0130\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "implementationStatus": "unsupported",
+    "nativeError": "UnsupportedOperation",
+    "expected": "true"
+  },
+  {
+    "name": "flag-s",
+    "command": "/a.b/s := \"a\nb\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "dot-default-newline",
+    "command": "/a.b/ !:= \"a\nb\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "dot-default-cr",
+    "command": "/a.b/ !:= \"a\rb\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "dot-default-nel",
+    "command": "/a.b/ !:= \"a\u0085b\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "flag-d-cr",
+    "command": "/a.b/d := \"a\rb\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "flag-m",
+    "command": "/^b/m := \"a\nb\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "flag-m-cr",
+    "command": "/^b/m := \"a\rb\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "flag-m-crlf",
+    "command": "[x | /^<x:.*>$/m := \"a\r\nb\"];",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "[\"a\",\"b\"]"
+  },
+  {
+    "name": "anchor-final-lf",
+    "command": "/^a$/ := \"a\n\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "anchor-final-cr",
+    "command": "/^a$/ := \"a\r\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "anchor-final-nel",
+    "command": "/^a$/ := \"a\u0085\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "anchor-absolute",
+    "command": "/a\\z/ !:= \"a\n\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "anchor-Z",
+    "command": "/a\\Z/ := \"a\n\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "implementationStatus": "unsupported",
+    "nativeError": "UnsupportedOperation",
+    "expected": "true"
+  },
+  {
+    "name": "unicode-digits",
+    "command": "/\\d+/ := \"\u0661\u0662\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "implementationStatus": "unsupported",
+    "nativeError": "UnsupportedOperation",
+    "expected": "true"
+  },
+  {
+    "name": "unicode-word",
+    "command": "/\\w+/ := \"\u00e9\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "implementationStatus": "unsupported",
+    "nativeError": "UnsupportedOperation",
+    "expected": "true"
+  },
+  {
+    "name": "unicode-space",
+    "command": "/\\s/ := \"\u00a0\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "implementationStatus": "unsupported",
+    "nativeError": "UnsupportedOperation",
+    "expected": "true"
+  },
+  {
+    "name": "word-boundary",
+    "command": "/\\babc\\b/ := \" abc \";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "class-union",
+    "command": "/[a-d[m-p]]+/ := \"am\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "implementationStatus": "unsupported",
+    "nativeError": "UnsupportedOperation",
+    "expected": "true"
+  },
+  {
+    "name": "class-intersection",
+    "command": "/[a-z&&[^aeiou]]+/ := \"bc\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "implementationStatus": "unsupported",
+    "nativeError": "UnsupportedOperation",
+    "expected": "true"
+  },
+  {
+    "name": "java-quote",
+    "command": "/\\Q[a]+\\E/ := \"[a]+\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "implementationStatus": "unsupported",
+    "nativeError": "UnsupportedOperation",
+    "expected": "true"
+  },
+  {
+    "name": "java-property",
+    "command": "/\\p{javaLowerCase}+/ := \"abc\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "implementationStatus": "unsupported",
+    "nativeError": "UnsupportedOperation",
+    "expected": "true"
+  },
+  {
+    "name": "syntax-error",
+    "command": "/[a-/ := \"abc\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "SyntaxError"
+  },
+  {
+    "name": "syntax-error-quantifier",
+    "command": "/a{2,1}/ := \"a\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "SyntaxError"
+  },
+  {
+    "name": "standalone-regex",
+    "command": "/abc/;",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "SyntaxError"
+  },
+  {
+    "name": "app-route",
+    "command": "[<rest,ext> | /^\\/salix\\/<rest:.*?>\\.<ext:[^.]*>$/ := \"/salix/assets/main.js\"];",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "[<\"assets/main\",\"js\">]"
+  },
+  {
+    "name": "app-extension",
+    "command": "[<p,ext> | p:/\\.<ext:[^.]*>$/ := \"/assets/a.css\"];",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "[<\"/assets/a.css\",\"css\">]"
+  },
+  {
+    "name": "app-route-miss",
+    "command": "/^\\/salix\\/<rest:.*?>\\.<ext:[^.]*>$/ !:= \"/other/main.js\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "catch-regex",
+    "command": "(bool(){try{throw \"error42\";}catch /error<code:[0-9]+>/:return code==\"42\";return false;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "switch-regex",
+    "command": "(int(){switch(\"a42\"){case /<n:[0-9]+>/:return 1;default:return 0;}})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "1"
+  },
+  {
+    "name": "function-regex",
+    "command": "(bool(){bool local(/<n:[0-9]+>/)=n==\"42\";return local(\"a42\");})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "capture-anonymous-name",
+    "command": "(bool(){return /(a)/ := \"a\" && _0==\"a\";})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "capture-nested-optional",
+    "command": "[<x,y> | /<x:a>(?:<y:b>)?/ := \"aba\"];",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "[<\"a\",\"b\">,<\"a\",\"b\">]"
+  },
+  {
+    "name": "empty-before-supplementary",
+    "command": "[x | /<x:a*>/ := \"\ud83d\ude00\"];",
+    "category": "reference-observation",
+    "freshSession": true,
+    "implementationStatus": "unsupported",
+    "nativeError": "UnsupportedOperation",
+    "expected": "[\"\",\"\",\"\"]"
+  },
+  {
+    "name": "anchor-empty-final-line",
+    "command": "[x | /^<x:.*>$/m := \"a\\n\"];",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "[\"a\"]"
+  },
+  {
+    "name": "empty-raw-regex",
+    "command": "// := \"a\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "nativeError": "IncompleteInput",
+    "expectedError": "ParseError"
+  },
+  {
+    "name": "escape-esc",
+    "command": "/\\e/ := \"\\a1b\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "escape-unicode",
+    "command": "/\\u0041/ := \"A\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "escape-rust-unicode",
+    "command": "/\\u{0041}/ := \"A\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "SyntaxError"
+  },
+  {
+    "name": "escape-surrogate",
+    "command": "/\\uD800/ := \"A\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "implementationStatus": "unsupported",
+    "nativeError": "UnsupportedOperation",
+    "expected": "false"
+  },
+  {
+    "name": "class-backspace",
+    "command": "/[\\b]/ := \"\\b\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "SyntaxError"
+  },
+  {
+    "name": "interpolated-class",
+    "command": "(bool(){str p=\"a\";return /[<p>.]/ := \".\";})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "interpolated-unicode-case",
+    "command": "(bool(){str p=\"\u0130\";return /<p>/i := \"i\";})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "implementationStatus": "unsupported",
+    "nativeError": "UnsupportedOperation",
+    "expected": "true"
+  },
+  {
+    "name": "unicode-literal",
+    "command": "/\u00e9/ := \"caf\u00e9\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "unicode-supplementary-literal",
+    "command": "/\ud83d\ude00/ := \"hi\ud83d\ude00\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "unicode-class",
+    "command": "[x | /<x:[\u00e9\ud83d\ude00]>/ := \"\u00e9\ud83d\ude00\"];",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "[\"\u00e9\",\"\ud83d\ude00\"]"
+  },
+  {
+    "name": "repeated-capture-empty",
+    "command": "[x | /<x:a>*/ := \"a\"];",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "[\"a\",\"a\"]"
+  },
+  {
+    "name": "nested-empty-repetition",
+    "command": "[x | /<x:(?:a?)>*/ := \"a\"];",
+    "category": "reference-observation",
+    "freshSession": true,
+    "implementationStatus": "unsupported",
+    "nativeError": "UnsupportedOperation",
+    "expected": "[\"\",\"\"]"
+  },
+  {
+    "name": "empty-alternative-first",
+    "command": "[x | /<x:|a>/ := \"a\"];",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "[\"\",\"\"]"
+  },
+  {
+    "name": "anonymous-name-collision",
+    "command": "(str(){if(/(a)<x:(b)>/ := \"ab\")return _0;return \"miss\";})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "implementationStatus": "unsupported",
+    "nativeError": "UnsupportedOperation",
+    "expected": "\"a\""
+  },
+  {
+    "name": "anchor-carriage-return",
+    "command": "[x | /^<x:.*>$/m := \"a\\rb\"];",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "[\"a\",\"b\"]"
+  },
+  {
+    "name": "anchor-unix-carriage-return",
+    "command": "[x | /^<x:.*>$/md := \"a\\rb\"];",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "[\"a\\rb\"]"
+  },
+  {
+    "name": "anchor-unix-crlf",
+    "command": "[x | /^<x:.*>$/md := \"a\\r\\nb\"];",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "[\"a\\r\",\"b\"]"
+  },
+  {
+    "name": "anchor-ls",
+    "command": "[x | /^<x:.*>$/m := \"a\\u2028b\"];",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "[\"a\",\"b\"]"
+  },
+  {
+    "name": "greedy-capture-backtrack",
+    "command": "[<x,y> | /<x:a*><y:ab>/ := \"aaabaaab\"];",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "[<\"aa\",\"ab\">,<\"aa\",\"ab\">]"
+  },
+  {
+    "name": "alternative-capture-backtrack",
+    "command": "[<x,y> | /<x:ab|a><y:b>/ := \"ab\"];",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "[<\"a\",\"b\">]"
+  },
+  {
+    "name": "import-routes",
+    "command": "import RegexRoutes;",
+    "category": "module",
+    "freshSession": true,
+    "expected": "void"
+  },
+  {
+    "name": "request-resource",
+    "command": "resource(get(\"/salix/assets/main.js\"));",
+    "category": "module",
+    "expected": "<\"assets/main\",\"js\">"
+  },
+  {
+    "name": "request-resource-miss",
+    "command": "resource(get(\"/other/main.js\"));",
+    "category": "module",
+    "expected": "<\"\",\"\">"
+  },
+  {
+    "name": "request-extension",
+    "command": "extension(get(\"/assets/a.css\"));",
+    "category": "module",
+    "expected": "<\"/assets/a.css\",\"css\">"
+  },
+  {
+    "name": "retained-function",
+    "command": "remember();",
+    "category": "module",
+    "expected": "void"
+  },
+  {
+    "name": "retained-call",
+    "command": "retainedValue();",
+    "category": "module",
+    "expected": "\"retained\""
+  },
+  {
+    "name": "class-leading-close",
+    "command": "/[].]/ := \".\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "implementationStatus": "unsupported",
+    "nativeError": "UnsupportedOperation",
+    "expected": "true"
+  },
+  {
+    "name": "class-leading-negated-close",
+    "command": "/[^].]/ := \"x\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "implementationStatus": "unsupported",
+    "nativeError": "UnsupportedOperation",
+    "expected": "true"
+  },
+  {
+    "name": "escape-hex-surrogate",
+    "command": "/\\x{D800}/ := \"A\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "implementationStatus": "unsupported",
+    "nativeError": "UnsupportedOperation",
+    "expected": "false"
+  }
+]

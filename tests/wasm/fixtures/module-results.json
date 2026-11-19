@@ -1,0 +1,92 @@
+[
+  {
+    "name": "ide-module-import",
+    "command": "import ide::ModuleBasics;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "ide-module-forward-init",
+    "command": "initialized;",
+    "expected": "5",
+    "actual": "5",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "ide-module-qualified",
+    "command": "ide::ModuleBasics::later(8);",
+    "expected": "9",
+    "actual": "9",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "ide-module-stdlib-internal",
+    "command": "first([8,9]);",
+    "expected": "8",
+    "actual": "8",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "ide-module-datatype-init",
+    "command": "thing.number;",
+    "expected": "7",
+    "actual": "7",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "ide-module-alias-init",
+    "command": "copied;",
+    "expected": "[1,2,3]",
+    "actual": "[1,2,3]",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "ide-module-mutual",
+    "command": "even(8) \u0026\u0026 odd(7);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "ide-module-private-internal",
+    "command": "callHidden(1);",
+    "expected": "101",
+    "actual": "101",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "ide-module-global-write",
+    "command": "incrementGlobal();",
+    "expected": "6",
+    "actual": "6",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "ide-module-global-read",
+    "command": "initialized;",
+    "expected": "6",
+    "actual": "6",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "ide-module-private-external",
+    "command": "hidden(1);",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: hidden\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|test:///repl/ide-module-private-external|(0,6,\u003c1,0\u003e,\u003c1,6\u003e)",
+    "category": "acceptance",
+    "passed": true
+  }
+]

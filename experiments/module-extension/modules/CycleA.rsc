@@ -1,0 +1,2 @@
+module CycleA
+extend CycleB;

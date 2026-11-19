@@ -1,0 +1,9 @@
+{
+  "active": "test:///StringRoutes.rsc",
+  "modules": [
+    {
+      "source": "test:///StringRoutes.rsc",
+      "code": "module StringRoutes\n\ndata Request = get(str path);\nalias AppId = tuple[str id];\n\nstr route(Request req, AppId app) {\n  if (get(\"/<app.id>/init\") := req) return \"begin\";\n  if (get(\"/<app.id>/msg\") := req) return \"message\";\n  return \"miss\";\n}\n\nstr() retain(str id) {\n  if (whole:\"/<id>/init\" := \"/<id>/init\") return str(){return whole;};\n  return str(){return \"miss\";};\n}\n\nstr() saved = str(){return \"unset\";};\nvoid remember(){saved=retain(\"counter\");return;}\nstr retainedValue()=saved();\n"
+    }
+  ]
+}

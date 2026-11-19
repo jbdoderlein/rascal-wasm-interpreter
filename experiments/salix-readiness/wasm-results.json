@@ -1,0 +1,276 @@
+[
+  {
+    "name": "cross-module import",
+    "status": "UnsupportedModule",
+    "value": null,
+    "stoppedAt": "import salix::App;",
+    "diagnostic": {
+      "kind": "UnsupportedModule",
+      "message": "Module \"salix::App\" is not supported yet.",
+      "location": {
+        "source": "assessment:///salix",
+        "offset": 0,
+        "length": 18,
+        "begin": {
+          "line": 1,
+          "column": 0
+        },
+        "end": {
+          "line": 1,
+          "column": 18
+        }
+      }
+    }
+  },
+  {
+    "name": "generic alias",
+    "status": "UnsupportedSyntax",
+    "value": null,
+    "stoppedAt": "alias Subs[&T] = list[int](&T);",
+    "diagnostic": {
+      "kind": "UnsupportedSyntax",
+      "message": "The input is incomplete, invalid, or outside the supported command syntax.",
+      "location": {
+        "source": "assessment:///salix",
+        "offset": 10,
+        "length": 1,
+        "begin": {
+          "line": 1,
+          "column": 10
+        },
+        "end": {
+          "line": 1,
+          "column": 11
+        }
+      }
+    }
+  },
+  {
+    "name": "keyword constructor",
+    "status": "UnsupportedSyntax",
+    "value": null,
+    "stoppedAt": "data ProbeNode = hnode(str tagName=\"\",list[ProbeNode] kids=[]);",
+    "diagnostic": {
+      "kind": "UnsupportedSyntax",
+      "message": "The input is incomplete, invalid, or outside the supported command syntax.",
+      "location": {
+        "source": "assessment:///salix",
+        "offset": 34,
+        "length": 1,
+        "begin": {
+          "line": 1,
+          "column": 34
+        },
+        "end": {
+          "line": 1,
+          "column": 35
+        }
+      }
+    }
+  },
+  {
+    "name": "varargs",
+    "status": "UnsupportedSyntax",
+    "value": null,
+    "stoppedAt": "void button(value vals...) {return;}",
+    "diagnostic": {
+      "kind": "UnsupportedSyntax",
+      "message": "The input is incomplete, invalid, or outside the supported command syntax.",
+      "location": {
+        "source": "assessment:///salix",
+        "offset": 22,
+        "length": 1,
+        "begin": {
+          "line": 1,
+          "column": 22
+        },
+        "end": {
+          "line": 1,
+          "column": 23
+        }
+      }
+    }
+  },
+  {
+    "name": "guarded function",
+    "status": "UnsupportedSyntax",
+    "value": null,
+    "stoppedAt": "str parse(str v) = v when v != \"\";",
+    "diagnostic": {
+      "kind": "UnsupportedSyntax",
+      "message": "The input is incomplete, invalid, or outside the supported command syntax.",
+      "location": {
+        "source": "assessment:///salix",
+        "offset": 26,
+        "length": 1,
+        "begin": {
+          "line": 1,
+          "column": 26
+        },
+        "end": {
+          "line": 1,
+          "column": 27
+        }
+      }
+    }
+  },
+  {
+    "name": "overloads",
+    "status": "UnsupportedOverloading",
+    "value": null,
+    "stoppedAt": "int render(int x,int y)=x+y;",
+    "diagnostic": {
+      "kind": "UnsupportedOverloading",
+      "message": "Function overloading and redeclaration are not supported yet.",
+      "location": {
+        "source": "assessment:///salix",
+        "offset": 0,
+        "length": 28,
+        "begin": {
+          "line": 1,
+          "column": 0
+        },
+        "end": {
+          "line": 1,
+          "column": 28
+        }
+      }
+    }
+  },
+  {
+    "name": "reification",
+    "status": "UnsupportedSyntax",
+    "value": null,
+    "stoppedAt": "#int;",
+    "diagnostic": {
+      "kind": "UnsupportedSyntax",
+      "message": "The input is incomplete, invalid, or outside the supported command syntax.",
+      "location": {
+        "source": "assessment:///salix",
+        "offset": 0,
+        "length": 1,
+        "begin": {
+          "line": 1,
+          "column": 0
+        },
+        "end": {
+          "line": 1,
+          "column": 1
+        }
+      }
+    }
+  },
+  {
+    "name": "visit",
+    "status": "UnsupportedSyntax",
+    "value": null,
+    "stoppedAt": "visit ([1,2]) {case int n => n+1};",
+    "diagnostic": {
+      "kind": "UnsupportedSyntax",
+      "message": "The input is incomplete, invalid, or outside the supported command syntax.",
+      "location": {
+        "source": "assessment:///salix",
+        "offset": 5,
+        "length": 1,
+        "begin": {
+          "line": 1,
+          "column": 5
+        },
+        "end": {
+          "line": 1,
+          "column": 6
+        }
+      }
+    }
+  },
+  {
+    "name": "map generator",
+    "status": "NotEnumerable",
+    "value": null,
+    "stoppedAt": "[k | str k <- (\"a\":1)];",
+    "diagnostic": {
+      "kind": "NotEnumerable",
+      "message": "This generator requires a list or set.",
+      "location": {
+        "source": "assessment:///salix",
+        "offset": 14,
+        "length": 7,
+        "begin": {
+          "line": 1,
+          "column": 14
+        },
+        "end": {
+          "line": 1,
+          "column": 21
+        }
+      }
+    }
+  },
+  {
+    "name": "accumulating loop",
+    "status": "UnsupportedSyntax",
+    "value": null,
+    "stoppedAt": "{list[int] edits = for(int i <- [1,2]) append i; edits;}",
+    "diagnostic": {
+      "kind": "UnsupportedSyntax",
+      "message": "The input is incomplete, invalid, or outside the supported command syntax.",
+      "location": {
+        "source": "assessment:///salix",
+        "offset": 22,
+        "length": 1,
+        "begin": {
+          "line": 1,
+          "column": 22
+        },
+        "end": {
+          "line": 1,
+          "column": 23
+        }
+      }
+    }
+  },
+  {
+    "name": "function map key",
+    "status": "UnsupportedOperation",
+    "value": null,
+    "stoppedAt": "handles[f];",
+    "diagnostic": {
+      "kind": "UnsupportedOperation",
+      "message": "Function equality is not supported yet.",
+      "location": {
+        "source": "assessment:///salix",
+        "offset": 8,
+        "length": 1,
+        "begin": {
+          "line": 1,
+          "column": 8
+        },
+        "end": {
+          "line": 1,
+          "column": 9
+        }
+      }
+    }
+  },
+  {
+    "name": "positional matching",
+    "status": "passed",
+    "value": "true",
+    "stoppedAt": "inc() := inc();",
+    "diagnostic": null
+  },
+  {
+    "name": "retained closure",
+    "status": "passed",
+    "value": "5",
+    "stoppedAt": "callback(3);",
+    "diagnostic": null
+  },
+  {
+    "name": "map and tuple update",
+    "status": "passed",
+    "value": "\"msg\"",
+    "stoppedAt": "{tuple[int id,map[int,str] from] state=<0,()>;state.id+=1;state.from[state.id]=\"msg\";state.from[1];}",
+    "diagnostic": null
+  }
+]

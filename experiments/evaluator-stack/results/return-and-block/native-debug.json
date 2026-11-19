@@ -1,0 +1,175 @@
+{
+  "backend": "native",
+  "profile": "debug",
+  "stackBytes": 2097152,
+  "expectedLimit": 64,
+  "depths": [
+    48,
+    64,
+    128,
+    256
+  ],
+  "wallSeconds": 3.107098340988159,
+  "moduleSha256": "d8eaec688408bdb3d22e4229fe18a9eec8e0a9da18d998bbb30bf47320def5de",
+  "observations": [
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 572.366295,
+      "name": "loop-block-48-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 6292,
+      "elapsedMs": 6.7800899999999995,
+      "name": "loop-block-48",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "47"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 5298,
+      "elapsedMs": 5.7351149999999995,
+      "name": "loop-block-48-recover",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "3"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 2222,
+      "elapsedMs": 2.44861,
+      "name": "loop-block-48-global",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "777"
+      },
+      "status": "matched"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 569.0259920000001,
+      "name": "loop-block-64-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "name": "loop-block-64",
+      "status": "process-failed"
+    },
+    {
+      "name": "loop-block-64-recover",
+      "status": "not-run"
+    },
+    {
+      "name": "loop-block-64-global",
+      "status": "not-run"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 585.978333,
+      "name": "loop-block-128-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "name": "loop-block-128",
+      "status": "process-failed"
+    },
+    {
+      "name": "loop-block-128-recover",
+      "status": "not-run"
+    },
+    {
+      "name": "loop-block-128-global",
+      "status": "not-run"
+    },
+    {
+      "checkpoints": 456726,
+      "elapsedMs": 572.022108,
+      "name": "loop-block-256-load",
+      "parseCheckpoints": 0,
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "value": "0"
+      },
+      "status": "matched"
+    },
+    {
+      "name": "loop-block-256",
+      "status": "process-failed"
+    },
+    {
+      "name": "loop-block-256-recover",
+      "status": "not-run"
+    },
+    {
+      "name": "loop-block-256-global",
+      "status": "not-run"
+    }
+  ],
+  "processFailures": [
+    {
+      "exitCode": -6,
+      "firstIncomplete": "loop-block-64",
+      "stderr": "\nthread 'evaluator-stack-probe' has overflowed its stack\nfatal runtime error: stack overflow, aborting\n",
+      "skipped": [
+        "loop-block-64",
+        "loop-block-64-recover",
+        "loop-block-64-global"
+      ]
+    },
+    {
+      "exitCode": -6,
+      "firstIncomplete": "loop-block-128",
+      "stderr": "\nthread 'evaluator-stack-probe' has overflowed its stack\nfatal runtime error: stack overflow, aborting\n",
+      "skipped": [
+        "loop-block-128",
+        "loop-block-128-recover",
+        "loop-block-128-global"
+      ]
+    },
+    {
+      "exitCode": -6,
+      "firstIncomplete": "loop-block-256",
+      "stderr": "\nthread 'evaluator-stack-probe' has overflowed its stack\nfatal runtime error: stack overflow, aborting\n",
+      "skipped": [
+        "loop-block-256",
+        "loop-block-256-recover",
+        "loop-block-256-global"
+      ]
+    }
+  ],
+  "command": [
+    "/home/jbdod/CWI/rascal-wasm-interpreter/experiments/evaluator-stack/build/native/target/debug/evaluator-stack-probe",
+    "2097152"
+  ],
+  "rustc": "rustc 1.89.0 (29483883e 2025-08-04)\nbinary: rustc\ncommit-hash: 29483883eed69d5fb4db01964cdf2af4d86e9cb2\ncommit-date: 2025-08-04\nhost: x86_64-unknown-linux-gnu\nrelease: 1.89.0\nLLVM version: 20.1.7\n",
+  "node": "v24.11.1",
+  "measuredUtc": "2026-11-18T08:33:49Z"
+}

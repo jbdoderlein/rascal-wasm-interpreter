@@ -1,0 +1,692 @@
+[
+  {
+    "name": "base-import",
+    "result": {
+      "value": null,
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "Main",
+        "reloaded": true
+      }
+    },
+    "passed": true
+  },
+  {
+    "name": "local-private-alias-function",
+    "result": {
+      "value": "4",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "Main",
+        "reloaded": false
+      }
+    },
+    "passed": true
+  },
+  {
+    "name": "local-private-helper-wrapper",
+    "result": {
+      "value": "5",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "Main",
+        "reloaded": false
+      }
+    },
+    "passed": true
+  },
+  {
+    "name": "layout-columns-local-use",
+    "result": {
+      "value": "7",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "Main",
+        "reloaded": false
+      }
+    },
+    "passed": true
+  },
+  {
+    "name": "import-alias-unqualified",
+    "result": {
+      "value": "true",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "Main",
+        "reloaded": false
+      }
+    },
+    "passed": true
+  },
+  {
+    "name": "import-alias-qualified",
+    "result": {
+      "value": "true",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "Main",
+        "reloaded": false
+      }
+    },
+    "passed": true
+  },
+  {
+    "name": "alias-does-not-create-value",
+    "result": {
+      "value": null,
+      "output": "",
+      "diagnostic": {
+        "kind": "UndeclaredVariable",
+        "message": "Name \"Count\" is not declared in this scope.",
+        "location": {
+          "source": "test:///repl/alias-does-not-create-value",
+          "offset": 0,
+          "length": 5,
+          "begin": {
+            "line": 1,
+            "column": 0
+          },
+          "end": {
+            "line": 1,
+            "column": 5
+          }
+        }
+      },
+      "module": {
+        "name": "Main",
+        "reloaded": false
+      }
+    },
+    "passed": true
+  },
+  {
+    "name": "alias-wrong-value",
+    "result": {
+      "value": null,
+      "output": "",
+      "diagnostic": {
+        "kind": "UnexpectedType",
+        "message": "The initializer must have type int.",
+        "location": {
+          "source": "test:///repl/alias-wrong-value",
+          "offset": 12,
+          "length": 7,
+          "begin": {
+            "line": 1,
+            "column": 12
+          },
+          "end": {
+            "line": 1,
+            "column": 19
+          }
+        }
+      },
+      "module": {
+        "name": "Main",
+        "reloaded": false
+      }
+    },
+    "passed": true
+  },
+  {
+    "name": "generic-alias-unqualified",
+    "result": {
+      "value": "true",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "Main",
+        "reloaded": false
+      }
+    },
+    "passed": true
+  },
+  {
+    "name": "generic-alias-qualified",
+    "result": {
+      "value": "true",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "Main",
+        "reloaded": false
+      }
+    },
+    "passed": true
+  },
+  {
+    "name": "generic-alias-wrong-value",
+    "result": {
+      "value": null,
+      "output": "",
+      "diagnostic": {
+        "kind": "UnexpectedType",
+        "message": "The initializer must have type list[int].",
+        "location": {
+          "source": "test:///repl/generic-alias-wrong-value",
+          "offset": 16,
+          "length": 9,
+          "begin": {
+            "line": 1,
+            "column": 16
+          },
+          "end": {
+            "line": 1,
+            "column": 25
+          }
+        }
+      },
+      "module": {
+        "name": "Main",
+        "reloaded": false
+      }
+    },
+    "passed": true
+  },
+  {
+    "name": "private-data-unqualified",
+    "result": {
+      "value": "true",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "Main",
+        "reloaded": false
+      }
+    },
+    "passed": true
+  },
+  {
+    "name": "private-data-qualified-type",
+    "result": {
+      "value": "true",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "Main",
+        "reloaded": false
+      }
+    },
+    "passed": true
+  },
+  {
+    "name": "private-constructor-module-qualified",
+    "result": {
+      "value": "hidden(3)",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "Main",
+        "reloaded": false
+      }
+    },
+    "passed": true
+  },
+  {
+    "name": "private-constructor-type-qualified",
+    "result": {
+      "value": "hidden(3)",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "Main",
+        "reloaded": false
+      }
+    },
+    "passed": true
+  },
+  {
+    "name": "private-constructor-first-class",
+    "result": {
+      "value": "true",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "Main",
+        "reloaded": false
+      }
+    },
+    "passed": true
+  },
+  {
+    "name": "private-generic-data",
+    "result": {
+      "value": "true",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "Main",
+        "reloaded": false
+      }
+    },
+    "passed": true
+  },
+  {
+    "name": "private-generic-data-qualified",
+    "result": {
+      "value": "true",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "Main",
+        "reloaded": false
+      }
+    },
+    "passed": true
+  },
+  {
+    "name": "private-data-wrong-value",
+    "result": {
+      "value": null,
+      "output": "",
+      "diagnostic": {
+        "kind": "UnexpectedType",
+        "message": "The initializer must have type Hidden.",
+        "location": {
+          "source": "test:///repl/private-data-wrong-value",
+          "offset": 13,
+          "length": 1,
+          "begin": {
+            "line": 1,
+            "column": 13
+          },
+          "end": {
+            "line": 1,
+            "column": 14
+          }
+        }
+      },
+      "module": {
+        "name": "Main",
+        "reloaded": false
+      }
+    },
+    "passed": true
+  },
+  {
+    "name": "private-abstract-data-type",
+    "result": {
+      "value": "true",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "Main",
+        "reloaded": false
+      }
+    },
+    "passed": true
+  },
+  {
+    "name": "private-function-unqualified",
+    "result": {
+      "value": null,
+      "output": "",
+      "diagnostic": {
+        "kind": "UndeclaredVariable",
+        "message": "Name \"helper\" is not declared in this scope.",
+        "location": {
+          "source": "test:///repl/private-function-unqualified",
+          "offset": 0,
+          "length": 6,
+          "begin": {
+            "line": 1,
+            "column": 0
+          },
+          "end": {
+            "line": 1,
+            "column": 6
+          }
+        }
+      },
+      "module": {
+        "name": "Main",
+        "reloaded": false
+      }
+    },
+    "passed": true
+  },
+  {
+    "name": "private-function-qualified",
+    "result": {
+      "value": "5",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "Main",
+        "reloaded": false
+      }
+    },
+    "passed": true
+  },
+  {
+    "name": "private-variable-unqualified",
+    "result": {
+      "value": null,
+      "output": "",
+      "diagnostic": {
+        "kind": "UndeclaredVariable",
+        "message": "Name \"secretVariable\" is not declared in this scope.",
+        "location": {
+          "source": "test:///repl/private-variable-unqualified",
+          "offset": 0,
+          "length": 14,
+          "begin": {
+            "line": 1,
+            "column": 0
+          },
+          "end": {
+            "line": 1,
+            "column": 14
+          }
+        }
+      },
+      "module": {
+        "name": "Main",
+        "reloaded": false
+      }
+    },
+    "passed": true
+  },
+  {
+    "name": "private-variable-qualified",
+    "result": {
+      "value": "9",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "Main",
+        "reloaded": false
+      }
+    },
+    "passed": true
+  },
+  {
+    "name": "public-variable-control",
+    "result": {
+      "value": "7",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "Main",
+        "reloaded": false
+      }
+    },
+    "passed": true
+  },
+  {
+    "name": "importing-module-load",
+    "result": {
+      "value": null,
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "Main",
+        "reloaded": true
+      }
+    },
+    "passed": true
+  },
+  {
+    "name": "importing-module-calls",
+    "result": {
+      "value": "<4,[1,2],hidden(3),secretBox(3)>",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "Main",
+        "reloaded": false
+      }
+    },
+    "passed": true
+  },
+  {
+    "name": "qualified-module-load",
+    "result": {
+      "value": null,
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "Main",
+        "reloaded": true
+      }
+    },
+    "passed": true
+  },
+  {
+    "name": "qualified-module-calls",
+    "result": {
+      "value": "<4,[1,2],hidden(3),secretBox(3)>",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "Main",
+        "reloaded": false
+      }
+    },
+    "passed": true
+  },
+  {
+    "name": "extension-load",
+    "result": {
+      "value": null,
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "Main",
+        "reloaded": true
+      }
+    },
+    "passed": true
+  },
+  {
+    "name": "extension-calls",
+    "result": {
+      "value": "<5,[1,2],hidden(3),token(3)>",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "Main",
+        "reloaded": false
+      }
+    },
+    "passed": true
+  },
+  {
+    "name": "extension-inherited-type",
+    "result": {
+      "value": "true",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "Main",
+        "reloaded": false
+      }
+    },
+    "passed": true
+  },
+  {
+    "name": "extension-qualified-alias",
+    "result": {
+      "value": "true",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "Main",
+        "reloaded": false
+      }
+    },
+    "passed": true
+  },
+  {
+    "name": "extension-qualified-generic-alias",
+    "result": {
+      "value": "true",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "Main",
+        "reloaded": false
+      }
+    },
+    "passed": true
+  },
+  {
+    "name": "extension-qualified-data",
+    "result": {
+      "value": "true",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "Main",
+        "reloaded": false
+      }
+    },
+    "passed": true
+  },
+  {
+    "name": "extension-qualified-abstract-data",
+    "result": {
+      "value": "true",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "Main",
+        "reloaded": false
+      }
+    },
+    "passed": true
+  },
+  {
+    "name": "extension-private-helper-unqualified",
+    "result": {
+      "value": null,
+      "output": "",
+      "diagnostic": {
+        "kind": "UndeclaredVariable",
+        "message": "Name \"helper\" is not declared in this scope.",
+        "location": {
+          "source": "test:///repl/extension-private-helper-unqualified",
+          "offset": 0,
+          "length": 6,
+          "begin": {
+            "line": 1,
+            "column": 0
+          },
+          "end": {
+            "line": 1,
+            "column": 6
+          }
+        }
+      },
+      "module": {
+        "name": "Main",
+        "reloaded": false
+      }
+    },
+    "passed": true
+  },
+  {
+    "name": "extension-private-helper-qualified",
+    "result": {
+      "value": "5",
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "Main",
+        "reloaded": false
+      }
+    },
+    "passed": true
+  },
+  {
+    "name": "bad-alias-module-load",
+    "result": {
+      "value": null,
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "Main",
+        "reloaded": true
+      }
+    },
+    "passed": true
+  },
+  {
+    "name": "bad-alias-function-call",
+    "result": {
+      "value": null,
+      "output": "",
+      "diagnostic": {
+        "kind": "UnexpectedType",
+        "message": "The result must have type int.",
+        "location": {
+          "source": "test:///PTBadAlias.rsc",
+          "offset": 63,
+          "length": 7,
+          "begin": {
+            "line": 3,
+            "column": 30
+          },
+          "end": {
+            "line": 3,
+            "column": 37
+          }
+        }
+      },
+      "module": {
+        "name": "Main",
+        "reloaded": false
+      }
+    },
+    "passed": true
+  },
+  {
+    "name": "bad-data-module-load",
+    "result": {
+      "value": null,
+      "output": "",
+      "diagnostic": null,
+      "module": {
+        "name": "Main",
+        "reloaded": true
+      }
+    },
+    "passed": true
+  },
+  {
+    "name": "bad-data-function-call",
+    "result": {
+      "value": null,
+      "output": "",
+      "diagnostic": {
+        "kind": "UnexpectedType",
+        "message": "The result must have type Hidden.",
+        "location": {
+          "source": "test:///PTBadData.rsc",
+          "offset": 62,
+          "length": 1,
+          "begin": {
+            "line": 3,
+            "column": 30
+          },
+          "end": {
+            "line": 3,
+            "column": 31
+          }
+        }
+      },
+      "module": {
+        "name": "Main",
+        "reloaded": false
+      }
+    },
+    "passed": true
+  }
+]

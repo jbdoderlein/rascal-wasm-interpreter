@@ -1,0 +1,13 @@
+   Compiling serde_json v1.0.154
+   Compiling rascal-wasm-interpreter v0.1.0 (/home/jbdod/CWI/rascal-wasm-interpreter)
+    Finished `release` profile [optimized] target(s) in 14.97s
+     Running tests/parser_profile.rs (target/release/deps/parser_profile-15a40f067013b73a)
+
+running 1 test
+PROFILE pos=959 max=1157 scheduled=248048 calls=1659 nodes=241082 agenda=263 top=[("ModuleRemainder.more@2", 202861), ("TagCharacters.char@2", 32967), ("ModuleHeader.header@6", 4382), ("Line.tail@2", 2260), ("ModuleRemainder.empty@0", 781), ("ModuleRemainder.more@0", 781), ("ModuleRemainder.more@1", 780), ("TagString.contents@0", 329), ("TagCharacters.char@0", 326), ("TagCharacters.empty@0", 326), ("TagCharacters.escaped@0", 326), ("TagCharacters.nested@0", 326), ("TagString.contents@2", 326), ("TagCharacters.char@1", 323), ("Tail.tail@2", 147), ("Line.empty@0", 96), ("Line.tail@0", 96), ("Line.tail@1", 94), ("Tail.empty@0", 38), ("Tail.tail@0", 38)]
+PROFILE pos=0 max=0 scheduled=0 calls=0 nodes=0 agenda=0 top=[]
+Some(Diagnostic { kind: "Interrupted", message: "The module is incomplete, invalid, or outside the supported module syntax.", location: Location { source: "workspace:///Core.rsc", offset: 0, length: 0, begin: Position { line: 1, column: 0 }, end: Position { line: 1, column: 0 } } }) polls=250002
+test profile_core ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+

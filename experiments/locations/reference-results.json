@@ -1,0 +1,1030 @@
+[
+  {
+    "name": "import-type",
+    "command": "import Type;",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "loc-symbol",
+    "command": "(#loc).symbol;",
+    "expected": "\\loc()",
+    "actual": "\\loc()",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "plain",
+    "command": "|memory:///example/file.rsc|;",
+    "expected": "|memory:///example/file.rsc|",
+    "actual": "|memory:///example/file.rsc|",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "base",
+    "command": "loc base\u003d|memory:///example/file.rsc|;",
+    "expected": "|memory:///example/file.rsc|",
+    "actual": "|memory:///example/file.rsc|",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "scheme",
+    "command": "base.scheme;",
+    "expected": "\"memory\"",
+    "actual": "\"memory\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "authority",
+    "command": "base.authority;",
+    "expected": "\"\"",
+    "actual": "\"\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "path",
+    "command": "base.path;",
+    "expected": "\"/example/file.rsc\"",
+    "actual": "\"/example/file.rsc\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "query",
+    "command": "base.query;",
+    "expected": "\"\"",
+    "actual": "\"\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "fragment",
+    "command": "base.fragment;",
+    "expected": "\"\"",
+    "actual": "\"\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "uri",
+    "command": "base.uri;",
+    "expected": "\"memory:///example/file.rsc\"",
+    "actual": "\"memory:///example/file.rsc\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "top",
+    "command": "base.top\u003d\u003dbase;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "file",
+    "command": "base.file;",
+    "expected": "\"file.rsc\"",
+    "actual": "\"file.rsc\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "parent",
+    "command": "base.parent;",
+    "expected": "|memory:///example|",
+    "actual": "|memory:///example|",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "extension",
+    "command": "base.extension;",
+    "expected": "\"rsc\"",
+    "actual": "\"rsc\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "no-extension",
+    "command": "|memory:///dir/file|.extension;",
+    "expected": "\"\"",
+    "actual": "\"\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "root-file",
+    "command": "|memory:///|.file;",
+    "expected": "\"\"",
+    "actual": "\"\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "root-parent",
+    "command": "|memory:///|.parent;",
+    "expected": "Throw",
+    "actual": "|test:///repl/root-parent|:1,0: NoParent(|memory:///|)",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "http",
+    "command": "|https://User@EXAMPLE.COM:443/a%20b?q\u003dhello%20world#frag|;",
+    "expected": "|https://User@example.com:443/a%20b?q\u003dhello%20world#frag|",
+    "actual": "|https://User@example.com:443/a%20b?q\u003dhello%20world#frag|",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "http-fields",
+    "command": "\u003c|https://User@EXAMPLE.COM:443/a%20b?q\u003dhello%20world#frag|.scheme, |https://User@EXAMPLE.COM:443/a%20b?q\u003dhello%20world#frag|.authority,|https://User@EXAMPLE.COM:443/a%20b?q\u003dhello%20world#frag|.path\u003e;",
+    "expected": "\u003c\"https\",\"User@example.com:443\",\"/a b\"\u003e",
+    "actual": "\u003c\"https\",\"User@example.com:443\",\"/a b\"\u003e",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "encoded-fields",
+    "command": "\u003c|memory:///a%20b?q\u003da%2Fb#x%20y|.path,|memory:///a%20b?q\u003da%2Fb#x%20y|.query,|memory:///a%20b?q\u003da%2Fb#x%20y|.fragment\u003e;",
+    "expected": "\u003c\"/a b\",\"q\u003da/b\",\"x y\"\u003e",
+    "actual": "\u003c\"/a b\",\"q\u003da/b\",\"x y\"\u003e",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "case-normalization",
+    "command": "|HTTP://EXAMPLE.COM/a|\u003d\u003d|http://example.com/a|;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "path-case",
+    "command": "|memory:///A|\u003d\u003d|memory:///a|;",
+    "expected": "false",
+    "actual": "false",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "escape-case",
+    "command": "|memory:///a%2fb|\u003d\u003d|memory:///a%2Fb|;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "escaped-slash",
+    "command": "|memory:///a%2Fb|\u003d\u003d|memory:///a/b|;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "dot-path",
+    "command": "|memory:///a/../b|;",
+    "expected": "|memory:///a/../b|",
+    "actual": "|memory:///a/../b|",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "double-slash",
+    "command": "|memory:///a//b|;",
+    "expected": "|memory:///a/b|",
+    "actual": "|memory:///a/b|",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "empty-path",
+    "command": "|memory://host|;",
+    "expected": "|memory://host|",
+    "actual": "|memory://host|",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "query-absent-empty",
+    "command": "|memory:///a|\u003d\u003d|memory:///a?|;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "fragment-absent-empty",
+    "command": "|memory:///a|\u003d\u003d|memory:///a#|;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "unicode",
+    "command": "|memory:///café/λ|;",
+    "expected": "|memory:///caf%C3%A9/%CE%BB|",
+    "actual": "|memory:///caf%C3%A9/%CE%BB|",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "space-literal",
+    "command": "|memory:///a b|;",
+    "expected": "ParseError",
+    "actual": "Parse error",
+    "error": "ParseError",
+    "errorLocation": "|test:///repl/space-literal|(12,1,\u003c1,12\u003e,\u003c1,13\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "malformed-escape",
+    "command": "|memory:///a%GG|;",
+    "expected": "Throw",
+    "actual": "|test:///repl/malformed-escape|:1,0: MalFormedURI(\"memory:///a%GG\")",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "bad-scheme",
+    "command": "|1bad:///a|;",
+    "expected": "Throw",
+    "actual": "|test:///repl/bad-scheme|:1,0: MalFormedURI(\"1bad:///a\")",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "region2",
+    "command": "loc short\u003dbase(3,4);",
+    "expected": "|memory:///example/file.rsc|(3,4)",
+    "actual": "|memory:///example/file.rsc|(3,4)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "region2-fields",
+    "command": "\u003cshort.offset,short.length,short.top\u003e;",
+    "expected": "\u003c3,4,|memory:///example/file.rsc|\u003e",
+    "actual": "\u003c3,4,|memory:///example/file.rsc|\u003e",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "region4",
+    "command": "loc region\u003dbase(3,4,\u003c1,3\u003e,\u003c1,7\u003e);",
+    "expected": "|memory:///example/file.rsc|(3,4,\u003c1,3\u003e,\u003c1,7\u003e)",
+    "actual": "|memory:///example/file.rsc|(3,4,\u003c1,3\u003e,\u003c1,7\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "region4-fields",
+    "command": "\u003cregion.offset,region.length,region.begin,region.end\u003e;",
+    "expected": "\u003c3,4,\u003c1,3\u003e,\u003c1,7\u003e\u003e",
+    "actual": "\u003c3,4,\u003c1,3\u003e,\u003c1,7\u003e\u003e",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "line-labels",
+    "command": "region.begin.line\u003d\u003d1 \u0026\u0026 region.begin.column\u003d\u003d3;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "zero-region",
+    "command": "base(0,0,\u003c0,0\u003e,\u003c0,0\u003e);",
+    "expected": "|memory:///example/file.rsc|(0,0,\u003c0,0\u003e,\u003c0,0\u003e)",
+    "actual": "|memory:///example/file.rsc|(0,0,\u003c0,0\u003e,\u003c0,0\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "negative-offset",
+    "command": "base(-1,2);",
+    "expected": "Throw",
+    "actual": "|test:///repl/negative-offset|:1,0: IllegalArgument(-1,\"\")",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "negative-length",
+    "command": "base(1,-2);",
+    "expected": "Throw",
+    "actual": "|test:///repl/negative-length|:1,0: IllegalArgument(-2,\"\")",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "negative-line",
+    "command": "base(1,2,\u003c-1,0\u003e,\u003c1,2\u003e);",
+    "expected": "Throw",
+    "actual": "|test:///repl/negative-line|:1,0: IllegalArgument(-1,\"\")",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "backwards-lines",
+    "command": "base(1,2,\u003c3,0\u003e,\u003c1,2\u003e);",
+    "expected": "Throw",
+    "actual": "|test:///repl/backwards-lines|:1,0: IllegalArgument(\n  [\n    1,\n    2,\n    \u003c3,0\u003e,\n    \u003c1,2\u003e\n  ],\n  \"endLine should be larger than or equal to beginLine\")",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "backwards-columns",
+    "command": "base(1,2,\u003c1,3\u003e,\u003c1,2\u003e);",
+    "expected": "Throw",
+    "actual": "|test:///repl/backwards-columns|:1,0: IllegalArgument(\n  [\n    1,\n    2,\n    \u003c1,3\u003e,\n    \u003c1,2\u003e\n  ],\n  \"endCol should be larger than or equal to beginCol, if on the same line\")",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "big-offset",
+    "command": "base(2147483648,1);",
+    "expected": "NumberFormatException",
+    "actual": "For input string: \"2147483648\"",
+    "error": "NumberFormatException",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "max-offset",
+    "command": "base(2147483647,1);",
+    "expected": "|memory:///example/file.rsc|(2147483647,1)",
+    "actual": "|memory:///example/file.rsc|(2147483647,1)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "missing-offset",
+    "command": "base.offset;",
+    "expected": "Throw",
+    "actual": "|test:///repl/missing-offset|:1,0: UnavailableInformation()",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "missing-begin",
+    "command": "short.begin;",
+    "expected": "Throw",
+    "actual": "|test:///repl/missing-begin|:1,0: UnavailableInformation()",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "defined-base",
+    "command": "base.path? \u0026\u0026 base.scheme? \u0026\u0026 !base.offset? \u0026\u0026 !base.begin?;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "defined-region",
+    "command": "region.offset? \u0026\u0026 region.begin? \u0026\u0026 !region.nonexistent?;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "has-field",
+    "command": "base has path;",
+    "expected": "UnsupportedOperation",
+    "actual": "has not supported on loc and loc\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+    "error": "UnsupportedOperation",
+    "errorLocation": "|test:///repl/has-field|(0,4,\u003c1,0\u003e,\u003c1,4\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "bad-field",
+    "command": "base.nonexistent;",
+    "expected": "UndeclaredField",
+    "actual": "Undeclared field: nonexistent for loc\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredField|",
+    "error": "UndeclaredField",
+    "errorLocation": "|test:///repl/bad-field|(0,4,\u003c1,0\u003e,\u003c1,4\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "wrong-arg-type",
+    "command": "base(\"a\",2);",
+    "expected": "UnexpectedType",
+    "actual": "Expected int, but got str\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/wrong-arg-type|(0,11,\u003c1,0\u003e,\u003c1,11\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "wrong-arity",
+    "command": "base(1);",
+    "expected": "SyntaxError",
+    "actual": "Parse error in location constructor\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/SyntaxError|",
+    "error": "SyntaxError",
+    "errorLocation": "|test:///repl/wrong-arity|(0,7,\u003c1,0\u003e,\u003c1,7\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "replace-region",
+    "command": "region(9,2);",
+    "expected": "|memory:///example/file.rsc|(9,2)",
+    "actual": "|memory:///example/file.rsc|(9,2)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "equality-regions",
+    "command": "base\u003d\u003dshort \u0026\u0026 short\u003d\u003dregion;",
+    "expected": "false",
+    "actual": "false",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "equal-regions",
+    "command": "region\u003d\u003dbase(3,4,\u003c1,3\u003e,\u003c1,7\u003e);",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "region-containment",
+    "command": "base(5,2)\u003cbase(3,8);",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "region-versus-top",
+    "command": "short\u003cbase;",
+    "expected": "false",
+    "actual": "false",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "path-update",
+    "command": "base[path\u003d\"/other\"].path;",
+    "expected": "\"/other\"",
+    "actual": "\"/other\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "path-update-relative",
+    "command": "base[path\u003d\"other\"].path;",
+    "expected": "\"/other\"",
+    "actual": "\"/other\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "path-update-space",
+    "command": "base[path\u003d\"/a b\"].uri;",
+    "expected": "\"memory:///a%20b\"",
+    "actual": "\"memory:///a%20b\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "path-update-double",
+    "command": "base[path\u003d\"/a//b\"].path;",
+    "expected": "\"/a/b\"",
+    "actual": "\"/a/b\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "query-update",
+    "command": "base[query\u003d\"a b\u0026x\u003d2\"].uri;",
+    "expected": "\"memory:///example/file.rsc?a%20b\u0026x\u003d2\"",
+    "actual": "\"memory:///example/file.rsc?a%20b\u0026x\u003d2\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "fragment-update",
+    "command": "base[fragment\u003d\"a b\"].uri;",
+    "expected": "\"memory:///example/file.rsc#a%20b\"",
+    "actual": "\"memory:///example/file.rsc#a%20b\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "scheme-update",
+    "command": "base[scheme\u003d\"MEMORY\"].scheme;",
+    "expected": "\"memory\"",
+    "actual": "\"memory\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "authority-update",
+    "command": "base[authority\u003d\"HOST\"].authority;",
+    "expected": "\"host\"",
+    "actual": "\"host\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "update-preserves-region",
+    "command": "region[path\u003d\"/other\"].offset\u003d\u003d3 \u0026\u0026 region[path\u003d\"/other\"].begin\u003d\u003d\u003c1,3\u003e;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "update-immutable",
+    "command": "base.path\u003d\u003d\"/example/file.rsc\" \u0026\u0026 region.path\u003d\u003d\"/example/file.rsc\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "offset-update",
+    "command": "region[offset\u003d9].offset;",
+    "expected": "9",
+    "actual": "9",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "begin-update",
+    "command": "region[begin\u003d\u003c0,0\u003e].begin;",
+    "expected": "\u003c0,0\u003e",
+    "actual": "\u003c0,0\u003e",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "add-offset",
+    "command": "base[offset\u003d5];",
+    "expected": "|memory:///example/file.rsc|(5,0)",
+    "actual": "|memory:///example/file.rsc|(5,0)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "add-length",
+    "command": "base[length\u003d4];",
+    "expected": "|memory:///example/file.rsc|(0,4)",
+    "actual": "|memory:///example/file.rsc|(0,4)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "add-begin",
+    "command": "base[begin\u003d\u003c1,0\u003e];",
+    "expected": "Throw",
+    "actual": "|test:///repl/add-begin|:1,14: InvalidUseOfLocation(\"Can not add line/column information without offset/length\")",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "wrong-field-type",
+    "command": "base[path\u003d1];",
+    "expected": "UnexpectedType",
+    "actual": "Expected str, but got int\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/wrong-field-type|(10,1,\u003c1,10\u003e,\u003c1,11\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "interpolation",
+    "command": "str scheme\u003d\"memory\", part\u003d\"example\";",
+    "expected": "\"example\"",
+    "actual": "\"example\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "interpolated-uri",
+    "command": "|\u003cscheme\u003e:///\u003cpart\u003e/file.rsc|\u003d\u003dbase;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "string-render",
+    "command": "\"\u003cregion\u003e\";",
+    "expected": "\"|memory:///example/file.rsc|(3,4,\\\u003c1,3\\\u003e,\\\u003c1,7\\\u003e)\"",
+    "actual": "\"|memory:///example/file.rsc|(3,4,\\\u003c1,3\\\u003e,\\\u003c1,7\\\u003e)\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "path-concat",
+    "command": "(base+\"child\").path;",
+    "expected": "\"/example/file.rsc/child\"",
+    "actual": "\"/example/file.rsc/child\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "path-concat-slash",
+    "command": "(base+\"/child\").path;",
+    "expected": "\"/example/file.rsc/child\"",
+    "actual": "\"/example/file.rsc/child\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "location-map",
+    "command": "map[loc,int] lookup\u003d();",
+    "expected": "()",
+    "actual": "()",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "location-map-populate-definition",
+    "command": "bool populateLocations(){lookup\u003d(base:1,region:2);return true;}",
+    "expected": "bool populateLocations();",
+    "actual": "bool populateLocations();",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "location-map-populate",
+    "command": "populateLocations();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "location-map-lookup",
+    "command": "lookup[base]\u003d\u003d1 \u0026\u0026 lookup[region]\u003d\u003d2;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "type-of",
+    "command": "typeOf(region)\u003d\u003d(#loc).symbol;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "type-pattern",
+    "command": "loc location :\u003d base \u0026\u0026 location\u003d\u003dbase;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "value-field",
+    "command": "value widened\u003dbase;",
+    "expected": "|memory:///example/file.rsc|",
+    "actual": "|memory:///example/file.rsc|",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "value-field-error",
+    "command": "widened.path;",
+    "expected": "UnsupportedOperation",
+    "actual": "field access not supported on value at |test:///repl/value-field-error|(0,7,\u003c1,0\u003e,\u003c1,7\u003e)\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+    "error": "UnsupportedOperation",
+    "errorLocation": "|test:///repl/value-field-error|(0,7,\u003c1,0\u003e,\u003c1,7\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "line-overflow",
+    "command": "base(0,0,\u003c2147483648,0\u003e,\u003c2147483648,0\u003e);",
+    "expected": "Throw",
+    "actual": "|test:///repl/line-overflow|:1,0: IllegalArgument(\n  [\n    0,\n    0,\n    \u003c2147483648,0\u003e,\n    \u003c2147483648,0\u003e\n  ],\n  \"For input string: \\\"2147483648\\\"\")",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "http-host",
+    "command": "\u003c|https://user@example.com:443/a|.host,|https://user@example.com:443/a|.user,|https://user@example.com:443/a|.port\u003e;",
+    "expected": "\u003c\"example.com\",\"user\",443\u003e",
+    "actual": "\u003c\"example.com\",\"user\",443\u003e",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "memory-host",
+    "command": "base.host;",
+    "expected": "UndeclaredField",
+    "actual": "Undeclared field: host for loc\nThe scheme memory does not support the host field, use authority instead.\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredField|",
+    "error": "UndeclaredField",
+    "errorLocation": "|test:///repl/memory-host|(0,4,\u003c1,0\u003e,\u003c1,4\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "missing-empty-path",
+    "command": "\u003c|memory://host|.path,|memory://host|.uri\u003e;",
+    "expected": "\u003c\"/\",\"memory://host\"\u003e",
+    "actual": "\u003c\"/\",\"memory://host\"\u003e",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "empty-authority",
+    "command": "|memory:///a|.authority;",
+    "expected": "\"\"",
+    "actual": "\"\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "prefix-path-case",
+    "command": "|memory:///a/b| \u003c |memory:///a|;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "greater-equal-identical",
+    "command": "region\u003e\u003dregion;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "less-equal-identical",
+    "command": "region\u003c\u003dregion;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "less-equal-lines",
+    "command": "base(3,4,\u003c1,3\u003e,\u003c1,7\u003e)\u003c\u003dbase(3,4,\u003c9,0\u003e,\u003c9,4\u003e);",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "literal-pattern",
+    "command": "|memory:///example/file.rsc| :\u003d base;",
+    "expected": "UnsupportedPattern",
+    "actual": "AST debug info: org.rascalmpl.semantics.dynamic.Literal$Location at |test:///repl/literal-pattern|(0,28,\u003c1,0\u003e,\u003c1,28\u003e) is not allowed in patterns\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedPattern|",
+    "error": "UnsupportedPattern",
+    "errorLocation": "|test:///repl/literal-pattern|(0,28,\u003c1,0\u003e,\u003c1,28\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "nested-region-call",
+    "command": "(|memory:///x|)(1,2).offset;",
+    "expected": "1",
+    "actual": "1",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "assign-loc",
+    "command": "loc assigned\u003dbase;",
+    "expected": "|memory:///example/file.rsc|",
+    "actual": "|memory:///example/file.rsc|",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "assign-path",
+    "command": "assigned.path\u003d\"/changed\";",
+    "expected": "|memory:///changed|",
+    "actual": "|memory:///changed|",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "assign-check",
+    "command": "assigned.path\u003d\u003d\"/changed\" \u0026\u0026 base.path\u003d\u003d\"/example/file.rsc\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "assign-offset",
+    "command": "assigned.offset\u003d2;",
+    "expected": "Throw",
+    "actual": "|test:///repl/assign-offset|:1,16: UnavailableInformation()",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "assign-offset-check",
+    "command": "assigned.offset\u003d\u003d2 \u0026\u0026 assigned.length\u003d\u003d0;",
+    "expected": "Throw",
+    "actual": "|test:///repl/assign-offset-check|:1,0: UnavailableInformation()",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "loc-argument",
+    "command": "loc passLocation(loc x)\u003dx;",
+    "expected": "loc passLocation(loc);",
+    "actual": "loc passLocation(loc);",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "call-loc-argument",
+    "command": "passLocation(region)\u003d\u003dregion;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "unknown-scheme",
+    "command": "|browser:///notes/test.rsc|.scheme;",
+    "expected": "\"browser\"",
+    "actual": "\"browser\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "browser-scheme-path",
+    "command": "|browser:///notes/test.rsc|.path;",
+    "expected": "\"/notes/test.rsc\"",
+    "actual": "\"/notes/test.rsc\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "top-update",
+    "command": "region[top\u003d|memory:///other|].top\u003d\u003d|memory:///other| \u0026\u0026 region[top\u003d|memory:///other|].offset\u003d\u003d3;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "uri-update",
+    "command": "region[uri\u003d\"memory:///new\"].path\u003d\u003d\"/new\" \u0026\u0026 region[uri\u003d\"memory:///new\"].length\u003d\u003d4;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "query-empty-update",
+    "command": "base[query\u003d\"\"]\u003d\u003dbase;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "widened-call",
+    "command": "widened(1,2);",
+    "expected": "UnsupportedOperation",
+    "actual": "A value of type value is not something you can call like a function, a constructor or a closure.\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+    "error": "UnsupportedOperation",
+    "errorLocation": "|test:///repl/widened-call|(0,12,\u003c1,0\u003e,\u003c1,12\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "empty-uri",
+    "command": "|memory://|;",
+    "expected": "Throw",
+    "actual": "|test:///repl/empty-uri|:1,0: MalFormedURI(\"memory://\")",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "double-fragment",
+    "command": "|memory:///a#b#c|;",
+    "expected": "Throw",
+    "actual": "|test:///repl/double-fragment|:1,0: MalFormedURI(\"memory:///a#b#c\")",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "ipv6",
+    "command": "|http://[::1]:8080/a|.host;",
+    "expected": "\"[::1]\"",
+    "actual": "\"[::1]\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "import-location-source",
+    "command": "import LocationSources;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "source-exercise",
+    "command": "exerciseLocations();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "source-browser-identity",
+    "command": "browserIdentity();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "overflow-offset-update",
+    "command": "region[offset\u003d4294967299].offset;",
+    "expected": "ArithmeticException",
+    "actual": "BigInteger out of int range",
+    "error": "ArithmeticException",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "overflow-length-update",
+    "command": "region[length\u003d4294967300].length;",
+    "expected": "ArithmeticException",
+    "actual": "BigInteger out of int range",
+    "error": "ArithmeticException",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "overflow-line-update",
+    "command": "region[begin\u003d\u003c4294967297,3\u003e].begin;",
+    "expected": "ArithmeticException",
+    "actual": "BigInteger out of int range",
+    "error": "ArithmeticException",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "call-three-args",
+    "command": "base(1,2,3);",
+    "expected": "SyntaxError",
+    "actual": "Parse error in location constructor\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/SyntaxError|",
+    "error": "SyntaxError",
+    "errorLocation": "|test:///repl/call-three-args|(0,11,\u003c1,0\u003e,\u003c1,11\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "unknown-field-update",
+    "command": "base[unknownField\u003d1];",
+    "expected": "UndeclaredField",
+    "actual": "Undeclared field: unknownField for loc\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredField|",
+    "error": "UndeclaredField",
+    "errorLocation": "|test:///repl/unknown-field-update|(18,1,\u003c1,18\u003e,\u003c1,19\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  }
+]

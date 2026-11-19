@@ -1,0 +1,22 @@
+{
+  "checks": 9,
+  "browser": "157.0.8103.78",
+  "facts": {
+    "type": "facts",
+    "trustedBootstrapRan": true,
+    "origin": "null",
+    "messageOrigin": "http://127.0.0.1:36683",
+    "parentDenied": true,
+    "networkDenied": true,
+    "untrustedScriptRan": false,
+    "inlineHandlerRan": false,
+    "originIsOpaque": true,
+    "isolatedBefore": true,
+    "isolatedAfter": true
+  },
+  "requests": [
+    "/",
+    "/favicon.ico"
+  ],
+  "scope": "Independent browser capability probe. No interpreter or preview integration."
+}

@@ -1,0 +1,30 @@
+{
+  "browser": "157.0.8103.78",
+  "build": {
+    "command": [
+      "cargo",
+      "build",
+      "--locked",
+      "--release",
+      "--manifest-path",
+      "/home/jbdod/CWI/rascal-wasm-interpreter/experiments/salix-phases/build/runtime/Cargo.toml",
+      "--target",
+      "wasm32-unknown-unknown",
+      "--lib",
+      "--features",
+      "browser-salix",
+      "--target-dir",
+      "/home/jbdod/CWI/rascal-wasm-interpreter/experiments/salix-phases/build/target"
+    ],
+    "productionSha256": "d12918e58fd92097bb4f00fa8537eb7ad1cd17a45132bf2cf8c5d51258dfb675",
+    "instrumentedSha256": "dba18f7ff6a179506a24f879ba70e38404bf378232a58d601372ce4a47bf478f",
+    "sourceHashes": {
+      "src/session/functions.rs": "41142a204445a04283b5d642f1144c4435072ee4617b1d1b7240a4bb092eb9bf",
+      "src/session/interactive_content.rs": "c0aa8c9fde7ebd167a68a5c57bdb0bafa68636c797a8c75d699817aee940185e",
+      "src/session/json_library.rs": "2b7a84871b9c671e79c02d9b78169eb78ebc1a729681cf8ab0b7f46ba2a6a79b",
+      "src/wasm.rs": "abed03ec3df1dee9a47c0a09699416c6f41f77c8ce0dd0aec39c0a465b2c759b"
+    },
+    "scope": "Separate copied runtime. Adds only phase marker calls. No Rascal source or production runtime changes."
+  },
+  "scope": "Three fresh browser contexts per build. Four real checkbox events per context. Rotating control/instrumented order. Only worker exchange time is reported. No source reloads during events."
+}

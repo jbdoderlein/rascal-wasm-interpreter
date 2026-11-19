@@ -1,0 +1,82 @@
+[
+  {
+    "name": "import",
+    "command": "import ParseTree;",
+    "expected": "void"
+  },
+  {
+    "name": "tags",
+    "command": "lexical X = @lineComment @category=\"comment\" \"x\";",
+    "expected": "void"
+  },
+  {
+    "name": "tag-value",
+    "command": "(#X).symbol==sort(\"X\");",
+    "expected": "true"
+  },
+  {
+    "name": "condition",
+    "command": "lexical Id = [a-z] !<< [a-z]+ !>> \"ab\";",
+    "expected": "void"
+  },
+  {
+    "name": "condition-value",
+    "command": "(#Id).symbol==sort(\"Id\");",
+    "expected": "true"
+  },
+  {
+    "name": "import-list",
+    "command": "import List;",
+    "expected": "void"
+  },
+  {
+    "name": "sort-overload",
+    "command": "sort([3,1,2])==[1,2,3] && sort(\"Id\")==Symbol::sort(\"Id\");",
+    "expected": "true"
+  },
+  {
+    "name": "parse-lexical",
+    "command": "\"<parse(#Id,\"za\")>\"==\"za\";",
+    "expected": "true"
+  },
+  {
+    "name": "layout",
+    "command": "layout WS=[\\ \\t\\n]*;",
+    "expected": "void"
+  },
+  {
+    "name": "pair",
+    "command": "syntax Pair=pair: \"a\" \"b\";",
+    "expected": "void"
+  },
+  {
+    "name": "p-binding",
+    "command": "Pair p;",
+    "expected": "void"
+  },
+  {
+    "name": "r-binding",
+    "command": "Pair r;",
+    "expected": "void"
+  },
+  {
+    "name": "p",
+    "command": "(void(){p=parse(#Pair,\"a b\");})();",
+    "expected": "void"
+  },
+  {
+    "name": "r",
+    "command": "(void(){r=parse(#Pair,\"a\\tb\");})();",
+    "expected": "void"
+  },
+  {
+    "name": "layout-equality",
+    "command": "p==r;",
+    "expected": "true"
+  },
+  {
+    "name": "layout-key",
+    "command": "p in {r};",
+    "expected": "false"
+  }
+]

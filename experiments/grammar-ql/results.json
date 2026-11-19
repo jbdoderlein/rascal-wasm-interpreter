@@ -1,0 +1,130 @@
+[
+  {
+    "name": "import",
+    "command": "import ParseTree;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "tags",
+    "command": "lexical X \u003d @lineComment @category\u003d\"comment\" \"x\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "tag-value",
+    "command": "(#X).symbol\u003d\u003dsort(\"X\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "condition",
+    "command": "lexical Id \u003d [a-z] !\u003c\u003c [a-z]+ !\u003e\u003e \"ab\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "condition-value",
+    "command": "(#Id).symbol\u003d\u003dsort(\"Id\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "import-list",
+    "command": "import List;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "sort-overload",
+    "command": "sort([3,1,2])\u003d\u003d[1,2,3] \u0026\u0026 sort(\"Id\")\u003d\u003dSymbol::sort(\"Id\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "parse-lexical",
+    "command": "\"\u003cparse(#Id,\"za\")\u003e\"\u003d\u003d\"za\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "layout",
+    "command": "layout WS\u003d[\\ \\t\\n]*;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "pair",
+    "command": "syntax Pair\u003dpair: \"a\" \"b\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "p-binding",
+    "command": "Pair p;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "r-binding",
+    "command": "Pair r;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "p",
+    "command": "(void(){p\u003dparse(#Pair,\"a b\");})();",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "r",
+    "command": "(void(){r\u003dparse(#Pair,\"a\\tb\");})();",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "layout-equality",
+    "command": "p\u003d\u003dr;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "layout-key",
+    "command": "p in {r};",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true
+  }
+]

@@ -1,0 +1,402 @@
+[
+  {
+    "name": "basic-anonymous-assignment",
+    "command": "b = int(int x){return x+1;};",
+    "expected": "int (int);",
+    "actual": "int (int);",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "basic-anonymous-call",
+    "command": "b(4);",
+    "expected": "5",
+    "actual": "5",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "basic-closure-factory",
+    "command": "int() makeCounter(int seed) { int captured = seed; return int() { captured += 1; return captured; }; }",
+    "expected": "int () makeCounter(int);",
+    "actual": "int () makeCounter(int);",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "basic-closure-bind",
+    "command": "counter = makeCounter(10);",
+    "expected": "int ();",
+    "actual": "int ();",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "basic-closure-first",
+    "command": "counter();",
+    "expected": "11",
+    "actual": "11",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "basic-closure-second",
+    "command": "counter();",
+    "expected": "12",
+    "actual": "12",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "basic-if-false-no-else",
+    "command": "if (false) { 1; }",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "basic-inferred-assign",
+    "command": "inferred = 4;",
+    "expected": "4",
+    "actual": "4",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "basic-inferred-wrong-type",
+    "command": "inferred = \"wrong\";",
+    "expected": "\"wrong\"",
+    "actual": "\"wrong\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "basic-if-list-condition",
+    "command": "if ([1,2]) { 1; }",
+    "expected": "UnexpectedType",
+    "actual": "Expected bool, but got list[int]\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/basic-if-list-condition|(4,5,<1,4>,<1,9>)",
+    "category": "reference-observation",
+    "passed": true,
+    "sourceLocation": {
+      "uri": "test:///repl/basic-if-list-condition",
+      "offset": 4,
+      "length": 5,
+      "beginLine": 1,
+      "beginColumn": 4,
+      "endLine": 1,
+      "endColumn": 9
+    }
+  },
+  {
+    "name": "basic-control-declare",
+    "command": "int control(int limit) { int i = 0; int total = 0; while (i < limit) { i += 1; if (i == 2) { continue; } if (i == 5) { break; } total += i; } if (total > 0) { return total; } return -1; }",
+    "expected": "int control(int);",
+    "actual": "int control(int);",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "basic-control-call",
+    "command": "if (true) { <control(8), control(0)>; } else { <0,0>; }",
+    "expected": "<8,-1>",
+    "actual": "<8,-1>",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "basic-list-nested-declare",
+    "command": "list[list[int]] nested = [[1,2],[3]];",
+    "expected": "[[1,2],[3]]",
+    "actual": "[[1,2],[3]]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "basic-list-nested-assignment-result",
+    "command": "nested[0][1] = 9;",
+    "expected": "[[1,9],[3]]",
+    "actual": "[[1,9],[3]]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "basic-list-concat",
+    "command": "<[], [1,2], [1,2] + [3]>;",
+    "expected": "<[],[1,2],[1,2,3]>",
+    "actual": "<[],[1,2],[1,2,3]>",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "basic-list-negative-index",
+    "command": "[1,2][-1];",
+    "expected": "2",
+    "actual": "2",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "basic-list-out-of-bounds",
+    "command": "[1,2][2];",
+    "expected": "Throw",
+    "actual": "|test:///repl/basic-list-out-of-bounds|:1,6: IndexOutOfBounds(2)",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true,
+    "errorLocation": "|test:///repl/basic-list-out-of-bounds|(6,1,<1,6>,<1,7>)",
+    "sourceLocation": {
+      "uri": "test:///repl/basic-list-out-of-bounds",
+      "offset": 6,
+      "length": 1,
+      "beginLine": 1,
+      "beginColumn": 6,
+      "endLine": 1,
+      "endColumn": 7
+    },
+    "exceptionValue": "IndexOutOfBounds(2)"
+  },
+  {
+    "name": "basic-list-immutable-update",
+    "command": "(bool() { list[int] xs = [1,2]; list[int] old = xs; xs[0] = 9; return old == [1,2] && xs == [9,2]; })();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "basic-list-size-before-import",
+    "command": "size([1,2]);",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: size\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|test:///repl/basic-list-size-before-import|(0,4,<1,0>,<1,4>)",
+    "category": "reference-observation",
+    "passed": true,
+    "sourceLocation": {
+      "uri": "test:///repl/basic-list-size-before-import",
+      "offset": 0,
+      "length": 4,
+      "beginLine": 1,
+      "beginColumn": 0,
+      "endLine": 1,
+      "endColumn": 4
+    }
+  },
+  {
+    "name": "basic-list-import",
+    "command": "import List;",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "basic-list-size",
+    "command": "size([1,2]);",
+    "expected": "2",
+    "actual": "2",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "basic-list-length-name",
+    "command": "length([1,2]);",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: length\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|test:///repl/basic-list-length-name|(0,6,<1,0>,<1,6>)",
+    "category": "reference-observation",
+    "passed": true,
+    "sourceLocation": {
+      "uri": "test:///repl/basic-list-length-name",
+      "offset": 0,
+      "length": 6,
+      "beginLine": 1,
+      "beginColumn": 0,
+      "endLine": 1,
+      "endColumn": 6
+    }
+  },
+  {
+    "name": "basic-set-empty",
+    "command": "{};",
+    "expected": "{}",
+    "actual": "{}",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "basic-set-unordered-equality",
+    "command": "{1,2} == {2,1};",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "basic-set-membership",
+    "command": "<1 in {1,2}, 3 in {1,2}>;",
+    "expected": "<true,false>",
+    "actual": "<true,false>",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "basic-map-declare",
+    "command": "map[int,int] xa=();",
+    "expected": "()",
+    "actual": "()",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "basic-map-insert",
+    "command": "xa[1]=2;",
+    "expected": "(1:2)",
+    "actual": "(1:2)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "basic-map-lookup",
+    "command": "xa[1];",
+    "expected": "2",
+    "actual": "2",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "basic-map-missing-key",
+    "command": "xa[3];",
+    "expected": "Throw",
+    "actual": "|test:///repl/basic-map-missing-key|:1,3: NoSuchKey(3)",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true,
+    "errorLocation": "|test:///repl/basic-map-missing-key|(3,1,<1,3>,<1,4>)",
+    "sourceLocation": {
+      "uri": "test:///repl/basic-map-missing-key",
+      "offset": 3,
+      "length": 1,
+      "beginLine": 1,
+      "beginColumn": 3,
+      "endLine": 1,
+      "endColumn": 4
+    },
+    "exceptionValue": "NoSuchKey(3)"
+  },
+  {
+    "name": "basic-map-duplicate-key",
+    "command": "(1:2,1:3);",
+    "expected": "Throw",
+    "actual": "|test:///repl/basic-map-duplicate-key|:1,5: MultipleKey(1,2,3)",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true,
+    "errorLocation": "|test:///repl/basic-map-duplicate-key|(5,1,<1,5>,<1,6>)",
+    "sourceLocation": {
+      "uri": "test:///repl/basic-map-duplicate-key",
+      "offset": 5,
+      "length": 1,
+      "beginLine": 1,
+      "beginColumn": 5,
+      "endLine": 1,
+      "endColumn": 6
+    },
+    "exceptionValue": "MultipleKey(1,2,3)"
+  },
+  {
+    "name": "basic-tuple-literal",
+    "command": "< <1,\"a\">, tuple[int,str] _ := <1,\"a\"> >;",
+    "expected": "<<1,\"a\">,true>",
+    "actual": "<<1,\"a\">,true>",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "basic-typed-wrong-reassignment",
+    "command": "(bool() { int typed = 3; typed = \"wrong\"; return true; })();",
+    "expected": "UnexpectedType",
+    "actual": "Expected int, but got str\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/basic-typed-wrong-reassignment|(33,7,<1,33>,<1,40>)",
+    "category": "reference-observation",
+    "passed": true,
+    "sourceLocation": {
+      "uri": "test:///repl/basic-typed-wrong-reassignment",
+      "offset": 33,
+      "length": 7,
+      "beginLine": 1,
+      "beginColumn": 33,
+      "endLine": 1,
+      "endColumn": 40
+    }
+  },
+  {
+    "name": "basic-range-ascending",
+    "command": "[1..3];",
+    "expected": "[1,2]",
+    "actual": "[1,2]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "basic-range-descending",
+    "command": "[3..1];",
+    "expected": "[3,2]",
+    "actual": "[3,2]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "basic-range-empty",
+    "command": "[2..2];",
+    "expected": "[]",
+    "actual": "[]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "basic-for-global",
+    "command": "total = 0;",
+    "expected": "0",
+    "actual": "0",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "basic-for-update",
+    "command": "for(int x <- [1,2,3]) { total += x; }",
+    "expected": "[]",
+    "actual": "[]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "basic-for-result",
+    "command": "total;",
+    "expected": "6",
+    "actual": "6",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "basic-adt-declare",
+    "command": "data Nat=zero()|succ(Nat prev);",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "basic-adt-facts",
+    "command": "<zero(), succ(zero()), Nat _ := succ(zero()), succ(zero()) == succ(zero()), zero() == succ(zero())>;",
+    "expected": "<zero(),succ(zero()),true,true,false>",
+    "actual": "<zero(),succ(zero()),true,true,false>",
+    "category": "reference-observation",
+    "passed": true
+  }
+]

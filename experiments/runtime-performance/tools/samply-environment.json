@@ -1,0 +1,33 @@
+{
+  "tool": "samply",
+  "version": "samply 0.13.1",
+  "command": [
+    "taskset",
+    "-c",
+    "0",
+    "samply",
+    "record",
+    "--save-only",
+    "--unstable-presymbolicate",
+    "--rate",
+    "2000",
+    "-o",
+    "/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native-phases.json.gz",
+    "/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile",
+    "answer",
+    "/home/jbdod/CWI/rascal-wasm-interpreter/examples/spacetime-ql/generated/native-workspace.json",
+    "/home/jbdod/CWI/rascal-wasm-interpreter/experiments/spacetime-ql/events/requests.json"
+  ],
+  "binarySha256": "f8bd218450a589068e95dc40a665367ebc3e93ae51da6c5fe158cabc29e69b9f",
+  "rustc": "rustc 1.89.0 (29483883e 2025-08-04)\nbinary: rustc\ncommit-hash: 29483883eed69d5fb4db01964cdf2af4d86e9cb2\ncommit-date: 2025-08-04\nhost: x86_64-unknown-linux-gnu\nrelease: 1.89.0\nLLVM version: 20.1.7\n",
+  "kernelPerfEventParanoid": "1",
+  "scope": "Optimized native code with line information and frame pointers. Profiling overhead excludes timing comparisons.",
+  "sourceHashes": {
+    "src/parser.rs": "ce8f7e7f9c45b1fee70652945a8b5dd01232ad4d6261b6b6655706b59adff475",
+    "src/session/modules.rs": "679a52cb1ecc34e80196f9d563c279bd399d8af29f55455f080afbe7a6c4ca70",
+    "src/session/functions.rs": "41142a204445a04283b5d642f1144c4435072ee4617b1d1b7240a4bb092eb9bf",
+    "src/value.rs": "76d5c013aa5e337a635e4cf5e6939055d03e348caf6c2051a537e83bbb6d9bef",
+    "experiments/runtime-performance/tools/native/src/main.rs": "c4af71f5ca1db05b02a0b60d9bc1e3d2a8e373dbe38c9c578c4953bd0b0dd90d",
+    "experiments/runtime-performance/tools/native/requests.c": "5c9b21aff45aa933c1cd5ca8c822ce7e1497450e5dd8b75cabce3b3a23deec4a"
+  }
+}

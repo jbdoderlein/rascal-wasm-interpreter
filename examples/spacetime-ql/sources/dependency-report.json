@@ -1,0 +1,1245 @@
+{
+  "entry": "main();",
+  "target": "QLSpaceTimeApp, one SpaceTime meta level",
+  "source_modules": 33,
+  "source_characters": 177002,
+  "native_modules": [
+    "Content",
+    "Exception",
+    "IO",
+    "List",
+    "ListRelation",
+    "Map",
+    "Node",
+    "ParseTree",
+    "Relation",
+    "Set",
+    "String",
+    "Type",
+    "ValueIO",
+    "lang::json::IO",
+    "util::Math",
+    "util::Maybe",
+    "util::Webserver"
+  ],
+  "edges": [
+    {
+      "from": "browser::SpacetimeQL",
+      "kind": "import",
+      "to": "Content",
+      "native": true
+    },
+    {
+      "from": "browser::SpacetimeQL",
+      "kind": "extend",
+      "to": "spacetime::demo::ql::App",
+      "native": false
+    },
+    {
+      "from": "spacetime::demo::ql::App",
+      "kind": "import",
+      "to": "spacetime::VM",
+      "native": false
+    },
+    {
+      "from": "spacetime::demo::ql::App",
+      "kind": "import",
+      "to": "spacetime::core::Contract",
+      "native": false
+    },
+    {
+      "from": "spacetime::demo::ql::App",
+      "kind": "import",
+      "to": "spacetime::App",
+      "native": false
+    },
+    {
+      "from": "spacetime::demo::ql::App",
+      "kind": "import",
+      "to": "spacetime::demo::Demo",
+      "native": false
+    },
+    {
+      "from": "spacetime::demo::ql::App",
+      "kind": "extend",
+      "to": "spacetime::demo::ql::Base",
+      "native": false
+    },
+    {
+      "from": "spacetime::demo::ql::App",
+      "kind": "import",
+      "to": "salix::HTML",
+      "native": false
+    },
+    {
+      "from": "spacetime::demo::ql::App",
+      "kind": "import",
+      "to": "salix::Core",
+      "native": false
+    },
+    {
+      "from": "spacetime::demo::ql::App",
+      "kind": "import",
+      "to": "salix::App",
+      "native": false
+    },
+    {
+      "from": "spacetime::demo::ql::App",
+      "kind": "import",
+      "to": "spacetime::demo::ql::QL",
+      "native": false
+    },
+    {
+      "from": "spacetime::demo::ql::App",
+      "kind": "import",
+      "to": "ParseTree",
+      "native": true
+    },
+    {
+      "from": "spacetime::demo::ql::App",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "spacetime::demo::ql::App",
+      "kind": "import",
+      "to": "Type",
+      "native": true
+    },
+    {
+      "from": "spacetime::VM",
+      "kind": "import",
+      "to": "salix::Core",
+      "native": false
+    },
+    {
+      "from": "spacetime::VM",
+      "kind": "import",
+      "to": "IO",
+      "native": true
+    },
+    {
+      "from": "spacetime::VM",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "spacetime::VM",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "spacetime::VM",
+      "kind": "import",
+      "to": "util::Maybe",
+      "native": true
+    },
+    {
+      "from": "spacetime::VM",
+      "kind": "import",
+      "to": "analysis::graphs::LabeledGraph",
+      "native": false
+    },
+    {
+      "from": "spacetime::VM",
+      "kind": "import",
+      "to": "ParseTree",
+      "native": true
+    },
+    {
+      "from": "spacetime::VM",
+      "kind": "import",
+      "to": "ValueIO",
+      "native": true
+    },
+    {
+      "from": "spacetime::VM",
+      "kind": "import",
+      "to": "spacetime::core::Trace",
+      "native": false
+    },
+    {
+      "from": "spacetime::VM",
+      "kind": "import",
+      "to": "spacetime::core::Contract",
+      "native": false
+    },
+    {
+      "from": "spacetime::VM",
+      "kind": "import",
+      "to": "spacetime::core::Replay",
+      "native": false
+    },
+    {
+      "from": "spacetime::VM",
+      "kind": "import",
+      "to": "spacetime::core::Exception",
+      "native": false
+    },
+    {
+      "from": "spacetime::VM",
+      "kind": "import",
+      "to": "spacetime::view::Step",
+      "native": false
+    },
+    {
+      "from": "spacetime::VM",
+      "kind": "import",
+      "to": "spacetime::view::TraceCache",
+      "native": false
+    },
+    {
+      "from": "spacetime::core::Contract",
+      "kind": "import",
+      "to": "salix::HTML",
+      "native": false
+    },
+    {
+      "from": "spacetime::core::Contract",
+      "kind": "import",
+      "to": "salix::Core",
+      "native": false
+    },
+    {
+      "from": "spacetime::core::Contract",
+      "kind": "import",
+      "to": "ParseTree",
+      "native": true
+    },
+    {
+      "from": "spacetime::core::Contract",
+      "kind": "import",
+      "to": "util::Maybe",
+      "native": true
+    },
+    {
+      "from": "spacetime::core::Contract",
+      "kind": "import",
+      "to": "spacetime::core::Trace",
+      "native": false
+    },
+    {
+      "from": "spacetime::App",
+      "kind": "import",
+      "to": "salix::Core",
+      "native": false
+    },
+    {
+      "from": "spacetime::App",
+      "kind": "import",
+      "to": "salix::App",
+      "native": false
+    },
+    {
+      "from": "spacetime::App",
+      "kind": "import",
+      "to": "salix::Index",
+      "native": false
+    },
+    {
+      "from": "spacetime::App",
+      "kind": "import",
+      "to": "spacetime::VM",
+      "native": false
+    },
+    {
+      "from": "spacetime::App",
+      "kind": "import",
+      "to": "spacetime::core::Trace",
+      "native": false
+    },
+    {
+      "from": "spacetime::App",
+      "kind": "import",
+      "to": "spacetime::core::Contract",
+      "native": false
+    },
+    {
+      "from": "spacetime::App",
+      "kind": "import",
+      "to": "spacetime::view::View",
+      "native": false
+    },
+    {
+      "from": "spacetime::demo::ql::Base",
+      "kind": "extend",
+      "to": "spacetime::lib::holes::Hole",
+      "native": false
+    },
+    {
+      "from": "spacetime::demo::ql::Base",
+      "kind": "extend",
+      "to": "spacetime::lib::holes::SalixHole",
+      "native": false
+    },
+    {
+      "from": "spacetime::demo::ql::Base",
+      "kind": "import",
+      "to": "spacetime::demo::Demo",
+      "native": false
+    },
+    {
+      "from": "spacetime::demo::ql::Base",
+      "kind": "import",
+      "to": "spacetime::demo::ql::QL",
+      "native": false
+    },
+    {
+      "from": "spacetime::demo::ql::Base",
+      "kind": "import",
+      "to": "ParseTree",
+      "native": true
+    },
+    {
+      "from": "spacetime::demo::ql::Base",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "spacetime::demo::ql::Base",
+      "kind": "import",
+      "to": "Type",
+      "native": true
+    },
+    {
+      "from": "salix::HTML",
+      "kind": "import",
+      "to": "salix::Node",
+      "native": false
+    },
+    {
+      "from": "salix::HTML",
+      "kind": "import",
+      "to": "salix::Core",
+      "native": false
+    },
+    {
+      "from": "salix::HTML",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "salix::HTML",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "salix::Core",
+      "kind": "import",
+      "to": "salix::Node",
+      "native": false
+    },
+    {
+      "from": "salix::Core",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "salix::Core",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "salix::Core",
+      "kind": "import",
+      "to": "IO",
+      "native": true
+    },
+    {
+      "from": "salix::Core",
+      "kind": "import",
+      "to": "lang::json::IO",
+      "native": true
+    },
+    {
+      "from": "salix::Core",
+      "kind": "import",
+      "to": "Type",
+      "native": true
+    },
+    {
+      "from": "salix::App",
+      "kind": "import",
+      "to": "salix::Node",
+      "native": false
+    },
+    {
+      "from": "salix::App",
+      "kind": "import",
+      "to": "salix::Core",
+      "native": false
+    },
+    {
+      "from": "salix::App",
+      "kind": "import",
+      "to": "salix::Diff",
+      "native": false
+    },
+    {
+      "from": "salix::App",
+      "kind": "import",
+      "to": "util::Webserver",
+      "native": true
+    },
+    {
+      "from": "salix::App",
+      "kind": "import",
+      "to": "util::Maybe",
+      "native": true
+    },
+    {
+      "from": "salix::App",
+      "kind": "import",
+      "to": "lang::json::IO",
+      "native": true
+    },
+    {
+      "from": "salix::App",
+      "kind": "import",
+      "to": "IO",
+      "native": true
+    },
+    {
+      "from": "salix::App",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "spacetime::demo::ql::QL",
+      "kind": "extend",
+      "to": "lang::std::Layout",
+      "native": false
+    },
+    {
+      "from": "spacetime::demo::ql::QL",
+      "kind": "extend",
+      "to": "lang::std::Id",
+      "native": false
+    },
+    {
+      "from": "analysis::graphs::LabeledGraph",
+      "kind": "import",
+      "to": "analysis::graphs::Graph",
+      "native": false
+    },
+    {
+      "from": "analysis::graphs::LabeledGraph",
+      "kind": "import",
+      "to": "Relation",
+      "native": true
+    },
+    {
+      "from": "spacetime::core::Trace",
+      "kind": "import",
+      "to": "spacetime::core::Exception",
+      "native": false
+    },
+    {
+      "from": "spacetime::core::Trace",
+      "kind": "import",
+      "to": "analysis::graphs::Graph",
+      "native": false
+    },
+    {
+      "from": "spacetime::core::Trace",
+      "kind": "import",
+      "to": "analysis::graphs::LabeledGraph",
+      "native": false
+    },
+    {
+      "from": "spacetime::core::Trace",
+      "kind": "import",
+      "to": "Map",
+      "native": true
+    },
+    {
+      "from": "spacetime::core::Trace",
+      "kind": "import",
+      "to": "Set",
+      "native": true
+    },
+    {
+      "from": "spacetime::core::Trace",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "spacetime::core::Trace",
+      "kind": "import",
+      "to": "util::Maybe",
+      "native": true
+    },
+    {
+      "from": "spacetime::core::Replay",
+      "kind": "import",
+      "to": "salix::Core",
+      "native": false
+    },
+    {
+      "from": "spacetime::core::Replay",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "spacetime::core::Replay",
+      "kind": "import",
+      "to": "Map",
+      "native": true
+    },
+    {
+      "from": "spacetime::core::Replay",
+      "kind": "import",
+      "to": "util::Maybe",
+      "native": true
+    },
+    {
+      "from": "spacetime::core::Replay",
+      "kind": "import",
+      "to": "spacetime::core::Trace",
+      "native": false
+    },
+    {
+      "from": "spacetime::core::Replay",
+      "kind": "import",
+      "to": "spacetime::core::Contract",
+      "native": false
+    },
+    {
+      "from": "spacetime::core::Replay",
+      "kind": "import",
+      "to": "spacetime::core::Exception",
+      "native": false
+    },
+    {
+      "from": "spacetime::view::Step",
+      "kind": "import",
+      "to": "spacetime::core::Trace",
+      "native": false
+    },
+    {
+      "from": "spacetime::view::Step",
+      "kind": "import",
+      "to": "spacetime::view::Layout",
+      "native": false
+    },
+    {
+      "from": "spacetime::view::Step",
+      "kind": "import",
+      "to": "analysis::graphs::LabeledGraph",
+      "native": false
+    },
+    {
+      "from": "spacetime::view::Step",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "spacetime::view::Step",
+      "kind": "import",
+      "to": "Set",
+      "native": true
+    },
+    {
+      "from": "spacetime::view::Step",
+      "kind": "import",
+      "to": "Map",
+      "native": true
+    },
+    {
+      "from": "spacetime::view::Step",
+      "kind": "import",
+      "to": "util::Maybe",
+      "native": true
+    },
+    {
+      "from": "spacetime::view::TraceCache",
+      "kind": "import",
+      "to": "spacetime::core::Trace",
+      "native": false
+    },
+    {
+      "from": "spacetime::view::TraceCache",
+      "kind": "import",
+      "to": "spacetime::view::Layout",
+      "native": false
+    },
+    {
+      "from": "spacetime::view::TraceCache",
+      "kind": "import",
+      "to": "spacetime::view::Step",
+      "native": false
+    },
+    {
+      "from": "spacetime::view::TraceCache",
+      "kind": "import",
+      "to": "analysis::graphs::LabeledGraph",
+      "native": false
+    },
+    {
+      "from": "spacetime::view::TraceCache",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "spacetime::view::TraceCache",
+      "kind": "import",
+      "to": "Map",
+      "native": true
+    },
+    {
+      "from": "spacetime::view::TraceCache",
+      "kind": "import",
+      "to": "Set",
+      "native": true
+    },
+    {
+      "from": "spacetime::view::TraceCache",
+      "kind": "import",
+      "to": "util::Maybe",
+      "native": true
+    },
+    {
+      "from": "salix::Index",
+      "kind": "import",
+      "to": "salix::Core",
+      "native": false
+    },
+    {
+      "from": "salix::Index",
+      "kind": "import",
+      "to": "salix::HTML",
+      "native": false
+    },
+    {
+      "from": "salix::Index",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "spacetime::view::View",
+      "kind": "import",
+      "to": "salix::HTML",
+      "native": false
+    },
+    {
+      "from": "spacetime::view::View",
+      "kind": "import",
+      "to": "salix::Core",
+      "native": false
+    },
+    {
+      "from": "spacetime::view::View",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "spacetime::view::View",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "spacetime::view::View",
+      "kind": "import",
+      "to": "util::Maybe",
+      "native": true
+    },
+    {
+      "from": "spacetime::view::View",
+      "kind": "import",
+      "to": "spacetime::VM",
+      "native": false
+    },
+    {
+      "from": "spacetime::view::View",
+      "kind": "import",
+      "to": "spacetime::core::Trace",
+      "native": false
+    },
+    {
+      "from": "spacetime::view::View",
+      "kind": "import",
+      "to": "spacetime::core::Contract",
+      "native": false
+    },
+    {
+      "from": "spacetime::view::View",
+      "kind": "import",
+      "to": "spacetime::view::Cyto",
+      "native": false
+    },
+    {
+      "from": "spacetime::view::View",
+      "kind": "import",
+      "to": "spacetime::view::Step",
+      "native": false
+    },
+    {
+      "from": "spacetime::view::View",
+      "kind": "import",
+      "to": "spacetime::view::TraceCache",
+      "native": false
+    },
+    {
+      "from": "spacetime::lib::holes::Hole",
+      "kind": "import",
+      "to": "Type",
+      "native": true
+    },
+    {
+      "from": "spacetime::lib::holes::Hole",
+      "kind": "import",
+      "to": "ValueIO",
+      "native": true
+    },
+    {
+      "from": "spacetime::lib::holes::Hole",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "spacetime::lib::holes::Hole",
+      "kind": "import",
+      "to": "util::Maybe",
+      "native": true
+    },
+    {
+      "from": "spacetime::lib::holes::Hole",
+      "kind": "import",
+      "to": "Exception",
+      "native": true
+    },
+    {
+      "from": "spacetime::lib::holes::Hole",
+      "kind": "import",
+      "to": "spacetime::core::Exception",
+      "native": false
+    },
+    {
+      "from": "spacetime::lib::holes::SalixHole",
+      "kind": "import",
+      "to": "spacetime::lib::holes::Hole",
+      "native": false
+    },
+    {
+      "from": "spacetime::lib::holes::SalixHole",
+      "kind": "import",
+      "to": "salix::HTML",
+      "native": false
+    },
+    {
+      "from": "spacetime::lib::holes::SalixHole",
+      "kind": "import",
+      "to": "salix::Core",
+      "native": false
+    },
+    {
+      "from": "salix::Node",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "salix::Diff",
+      "kind": "import",
+      "to": "salix::Node",
+      "native": false
+    },
+    {
+      "from": "salix::Diff",
+      "kind": "import",
+      "to": "salix::util::LCS",
+      "native": false
+    },
+    {
+      "from": "salix::Diff",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "salix::Diff",
+      "kind": "import",
+      "to": "util::Math",
+      "native": true
+    },
+    {
+      "from": "salix::Diff",
+      "kind": "import",
+      "to": "IO",
+      "native": true
+    },
+    {
+      "from": "salix::Diff",
+      "kind": "import",
+      "to": "vis::Text",
+      "native": false
+    },
+    {
+      "from": "lang::std::Layout",
+      "kind": "extend",
+      "to": "lang::std::Whitespace",
+      "native": false
+    },
+    {
+      "from": "lang::std::Layout",
+      "kind": "extend",
+      "to": "lang::std::Comment",
+      "native": false
+    },
+    {
+      "from": "analysis::graphs::Graph",
+      "kind": "import",
+      "to": "Set",
+      "native": true
+    },
+    {
+      "from": "analysis::graphs::Graph",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "analysis::graphs::Graph",
+      "kind": "import",
+      "to": "Relation",
+      "native": true
+    },
+    {
+      "from": "analysis::graphs::Graph",
+      "kind": "import",
+      "to": "util::Math",
+      "native": true
+    },
+    {
+      "from": "analysis::graphs::Graph",
+      "kind": "import",
+      "to": "analysis::graphs::Graph",
+      "native": false
+    },
+    {
+      "from": "analysis::graphs::Graph",
+      "kind": "import",
+      "to": "analysis::graphs::Graph",
+      "native": false
+    },
+    {
+      "from": "analysis::graphs::Graph",
+      "kind": "import",
+      "to": "analysis::graphs::Graph",
+      "native": false
+    },
+    {
+      "from": "analysis::graphs::Graph",
+      "kind": "import",
+      "to": "analysis::graphs::Graph",
+      "native": false
+    },
+    {
+      "from": "analysis::graphs::Graph",
+      "kind": "import",
+      "to": "analysis::graphs::Graph",
+      "native": false
+    },
+    {
+      "from": "analysis::graphs::Graph",
+      "kind": "import",
+      "to": "analysis::graphs::Graph",
+      "native": false
+    },
+    {
+      "from": "analysis::graphs::Graph",
+      "kind": "import",
+      "to": "analysis::graphs::Graph",
+      "native": false
+    },
+    {
+      "from": "analysis::graphs::Graph",
+      "kind": "import",
+      "to": "analysis::graphs::Graph",
+      "native": false
+    },
+    {
+      "from": "analysis::graphs::Graph",
+      "kind": "import",
+      "to": "analysis::graphs::Graph",
+      "native": false
+    },
+    {
+      "from": "spacetime::view::Layout",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "spacetime::view::Layout",
+      "kind": "import",
+      "to": "Map",
+      "native": true
+    },
+    {
+      "from": "spacetime::view::Layout",
+      "kind": "import",
+      "to": "Set",
+      "native": true
+    },
+    {
+      "from": "spacetime::view::Layout",
+      "kind": "import",
+      "to": "util::Memo",
+      "native": false
+    },
+    {
+      "from": "spacetime::view::Cyto",
+      "kind": "import",
+      "to": "salix::App",
+      "native": false
+    },
+    {
+      "from": "spacetime::view::Cyto",
+      "kind": "import",
+      "to": "salix::HTML",
+      "native": false
+    },
+    {
+      "from": "spacetime::view::Cyto",
+      "kind": "import",
+      "to": "salix::Node",
+      "native": false
+    },
+    {
+      "from": "spacetime::view::Cyto",
+      "kind": "import",
+      "to": "salix::Core",
+      "native": false
+    },
+    {
+      "from": "spacetime::view::Cyto",
+      "kind": "import",
+      "to": "salix::Index",
+      "native": false
+    },
+    {
+      "from": "spacetime::view::Cyto",
+      "kind": "import",
+      "to": "lang::json::IO",
+      "native": true
+    },
+    {
+      "from": "spacetime::view::Cyto",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "spacetime::view::Cyto",
+      "kind": "import",
+      "to": "Set",
+      "native": true
+    },
+    {
+      "from": "salix::util::LCS",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "salix::util::LCS",
+      "kind": "import",
+      "to": "util::Math",
+      "native": true
+    },
+    {
+      "from": "vis::Text",
+      "kind": "import",
+      "to": "IO",
+      "native": true
+    },
+    {
+      "from": "vis::Text",
+      "kind": "import",
+      "to": "vis::Text",
+      "native": false
+    },
+    {
+      "from": "vis::Text",
+      "kind": "import",
+      "to": "Node",
+      "native": true
+    },
+    {
+      "from": "vis::Text",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "vis::Text",
+      "kind": "import",
+      "to": "ListRelation",
+      "native": true
+    },
+    {
+      "from": "vis::Text",
+      "kind": "import",
+      "to": "ParseTree",
+      "native": true
+    },
+    {
+      "from": "vis::Text",
+      "kind": "import",
+      "to": "Type",
+      "native": true
+    }
+  ],
+  "origins": [
+    {
+      "module": "spacetime::demo::ql::App",
+      "path": "spacetime/src/main/rascal/spacetime/demo/ql/App.rsc",
+      "origin": "spacetime",
+      "sha256": "d77124fda06c6d81adce38f722219ac218f413a0664089437a0cdc89df2a8f0a"
+    },
+    {
+      "module": "spacetime::VM",
+      "path": "spacetime/src/main/rascal/spacetime/VM.rsc",
+      "origin": "spacetime",
+      "sha256": "5f536c7327377fb3b36fc801591a29e6d7a0688d40c46250062590f14334c06f"
+    },
+    {
+      "module": "spacetime::core::Contract",
+      "path": "spacetime/src/main/rascal/spacetime/core/Contract.rsc",
+      "origin": "spacetime",
+      "sha256": "dd654ef180ca0557caf748e2e8b136f14cfea9977fec4a5ecb939f457e400e28"
+    },
+    {
+      "module": "spacetime::App",
+      "path": "spacetime/src/main/rascal/spacetime/App.rsc",
+      "origin": "spacetime",
+      "sha256": "dcdd9b66ca6b9fa1f1bfc23d9fe74fdc0fb414f8de1ddc75ff2f174c2a97a884"
+    },
+    {
+      "module": "spacetime::demo::Demo",
+      "path": "spacetime/src/main/rascal/spacetime/demo/Demo.rsc",
+      "origin": "spacetime",
+      "sha256": "6d23b95db72cb1aa0121bfe17be3e6c0d2e703413965a971e9b7c7931cb25d45"
+    },
+    {
+      "module": "spacetime::demo::ql::Base",
+      "path": "spacetime/src/main/rascal/spacetime/demo/ql/Base.rsc",
+      "origin": "spacetime",
+      "sha256": "c1305a63a17c09a33581d73989072c622d79f38049bf3426d45a305f0a34ec1c"
+    },
+    {
+      "module": "salix::HTML",
+      "path": "rascal-wasm-interpreter/salix-core/src/main/rascal/salix/HTML.rsc",
+      "origin": "salix",
+      "sha256": "cacc6eed9e5333e7baf6fd3ae3af32da2a3ea2efa31e91aaaddefdd060b35081"
+    },
+    {
+      "module": "salix::Core",
+      "path": "rascal-wasm-interpreter/salix-core/src/main/rascal/salix/Core.rsc",
+      "origin": "salix",
+      "sha256": "357b8ce17ab828d2594dcc00d119ab6202198ddd644b33fe4ceb07f7db1c07e1"
+    },
+    {
+      "module": "salix::App",
+      "path": "rascal-wasm-interpreter/salix-core/src/main/rascal/salix/App.rsc",
+      "origin": "salix",
+      "sha256": "7a20a94712be9ee362785ce5b9b0277368c23fd30f277c86bfbd652a747f0e44"
+    },
+    {
+      "module": "spacetime::demo::ql::QL",
+      "path": "spacetime/src/main/rascal/spacetime/demo/ql/QL.rsc",
+      "origin": "spacetime",
+      "sha256": "f0e9d7e8e43bf87921ad7d5f33456081804f87c18eddeffeb8703ebe4264ea59"
+    },
+    {
+      "module": "analysis::graphs::LabeledGraph",
+      "path": "rascal-wasm-interpreter/rascal/src/org/rascalmpl/library/analysis/graphs/LabeledGraph.rsc",
+      "origin": "rascal",
+      "sha256": "efc46b80ae51b7eac9e5d5fec1417f3ca19abdb516fb4cfe8a8ed95d98285bb1"
+    },
+    {
+      "module": "spacetime::core::Trace",
+      "path": "spacetime/src/main/rascal/spacetime/core/Trace.rsc",
+      "origin": "spacetime",
+      "sha256": "0d71f250600d2c080037cb11ee075d87086528d9b9a3a0a0bb060a52bb6baf0e"
+    },
+    {
+      "module": "spacetime::core::Replay",
+      "path": "spacetime/src/main/rascal/spacetime/core/Replay.rsc",
+      "origin": "spacetime",
+      "sha256": "dfd7c22be9beac125d91a370a5f7b5dccb17930ba22007f23fccc46d5bc376bc"
+    },
+    {
+      "module": "spacetime::core::Exception",
+      "path": "spacetime/src/main/rascal/spacetime/core/Exception.rsc",
+      "origin": "spacetime",
+      "sha256": "3ee9d093b4cfaec1d9a9c241423c7e1c6085fa9c66625f16e7f6bfbc3412469d"
+    },
+    {
+      "module": "spacetime::view::Step",
+      "path": "spacetime/src/main/rascal/spacetime/view/Step.rsc",
+      "origin": "spacetime",
+      "sha256": "34466a102f0769eccdb4304390d074cc4c274d266bc9c21222c4ddff05c171d2"
+    },
+    {
+      "module": "spacetime::view::TraceCache",
+      "path": "spacetime/src/main/rascal/spacetime/view/TraceCache.rsc",
+      "origin": "spacetime",
+      "sha256": "66d9cbaf64a64ab0a8e1d3b4d3376743073a7894197cb3f14fd1e730f480dc29"
+    },
+    {
+      "module": "salix::Index",
+      "path": "rascal-wasm-interpreter/salix-core/src/main/rascal/salix/Index.rsc",
+      "origin": "salix",
+      "sha256": "1f6f248968c00d61935998a61a78331830ee161b7a93eb92063f52844384265d"
+    },
+    {
+      "module": "spacetime::view::View",
+      "path": "spacetime/src/main/rascal/spacetime/view/View.rsc",
+      "origin": "spacetime",
+      "sha256": "94bdc245bf689895f9075b22b6bd2135c7c4532ef5f21d40202bd0a208c9d547"
+    },
+    {
+      "module": "spacetime::lib::holes::Hole",
+      "path": "spacetime/src/main/rascal/spacetime/lib/holes/Hole.rsc",
+      "origin": "spacetime",
+      "sha256": "2532657f1346fbdca5a6962c149678160093990121ddb6f702d5db079fe73f92"
+    },
+    {
+      "module": "spacetime::lib::holes::SalixHole",
+      "path": "spacetime/src/main/rascal/spacetime/lib/holes/SalixHole.rsc",
+      "origin": "spacetime",
+      "sha256": "6107eb7439b9401e1ff00139f4ac52ae3b4fbf33ca491acdebe5d4be29d16b8a"
+    },
+    {
+      "module": "salix::Node",
+      "path": "rascal-wasm-interpreter/salix-core/src/main/rascal/salix/Node.rsc",
+      "origin": "salix",
+      "sha256": "6b5429c9bf76bdd6ea9c1cf38089d7a3e2a0a1ce1fb05d55b08b22f1b8f8ede3"
+    },
+    {
+      "module": "salix::Diff",
+      "path": "rascal-wasm-interpreter/salix-core/src/main/rascal/salix/Diff.rsc",
+      "origin": "salix",
+      "sha256": "aa68f4418c56108fb248ae24261d56c2fc714a86d81e6042c9342ff9f87433c4"
+    },
+    {
+      "module": "lang::std::Layout",
+      "path": "rascal-wasm-interpreter/rascal/src/org/rascalmpl/library/lang/std/Layout.rsc",
+      "origin": "rascal",
+      "sha256": "e77789d13938e1689cc6d048998dba10b628ec2a4dc3c274dfcfeed2e96565fa"
+    },
+    {
+      "module": "lang::std::Id",
+      "path": "rascal-wasm-interpreter/rascal/src/org/rascalmpl/library/lang/std/Id.rsc",
+      "origin": "rascal",
+      "sha256": "b35aad0336d0176992a6d508b0fa112da6e6a1382234ee56170b69da03d3b777"
+    },
+    {
+      "module": "analysis::graphs::Graph",
+      "path": "rascal-wasm-interpreter/rascal/src/org/rascalmpl/library/analysis/graphs/Graph.rsc",
+      "origin": "rascal",
+      "sha256": "2d70564ce9edd964faf70efa5d0f938072b7f8f2f813f9093e6e0865d06fbe9a"
+    },
+    {
+      "module": "spacetime::view::Layout",
+      "path": "spacetime/src/main/rascal/spacetime/view/Layout.rsc",
+      "origin": "spacetime",
+      "sha256": "adc043bba21c2024455b3742c6071aabfb98479ffb260bf671cc6e975eb8bc30"
+    },
+    {
+      "module": "spacetime::view::Cyto",
+      "path": "spacetime/src/main/rascal/spacetime/view/Cyto.rsc",
+      "origin": "spacetime",
+      "sha256": "efc822cd2ee41fae70ae0586631cc204bbee61ecfe145839e6195e2f03e76bba"
+    },
+    {
+      "module": "salix::util::LCS",
+      "path": "rascal-wasm-interpreter/salix-core/src/main/rascal/salix/util/LCS.rsc",
+      "origin": "salix",
+      "sha256": "4707b092960798e7024e1be3c37ca4499767701802f40c3d2684bd25c91703a6"
+    },
+    {
+      "module": "vis::Text",
+      "path": "rascal-wasm-interpreter/rascal/src/org/rascalmpl/library/vis/Text.rsc",
+      "origin": "rascal",
+      "sha256": "c2bb2ee426c97842565f0a9098b66c716cd455527a9daa025ee16b89bcc0ffd4"
+    },
+    {
+      "module": "lang::std::Whitespace",
+      "path": "rascal-wasm-interpreter/rascal/src/org/rascalmpl/library/lang/std/Whitespace.rsc",
+      "origin": "rascal",
+      "sha256": "aa46882c42e4c5068f62601f61b2228a95032b384c9d3fe1203fd515dc6cf182"
+    },
+    {
+      "module": "lang::std::Comment",
+      "path": "rascal-wasm-interpreter/rascal/src/org/rascalmpl/library/lang/std/Comment.rsc",
+      "origin": "rascal",
+      "sha256": "aaa21c622bb9ff05eeb626a405cf02489b118826f6973f2e23b538e2c8865433"
+    },
+    {
+      "module": "util::Memo",
+      "path": "rascal-wasm-interpreter/rascal/src/org/rascalmpl/library/util/Memo.rsc",
+      "origin": "rascal",
+      "sha256": "25fc6087f72173b257a91054823be8582887162848a647eba9914eaba7b41d0f"
+    }
+  ],
+  "source_adaptations": [
+    {
+      "module": "spacetime::VM",
+      "change": "Remove saved-image persistence and its configuration.",
+      "reason": "User deferred saved images for a future Wasm design.",
+      "prepared_sha256": "2247a49ae4b5c09ec86d032457782f8faabf624cfe639a1fe6922d52e73dcbfe"
+    },
+    {
+      "module": "spacetime::App",
+      "change": "Remove saved-image persistence and its configuration.",
+      "reason": "User deferred saved images for a future Wasm design.",
+      "prepared_sha256": "78167471ca709a9669f4dcbebabc93b04432c57abea403480518b2905e3a69c4"
+    },
+    {
+      "module": "spacetime::view::View",
+      "change": "Remove saved-image persistence and its configuration.",
+      "reason": "User deferred saved images for a future Wasm design.",
+      "prepared_sha256": "eeb61fd952cbbf5b0e7b64bed242884d0a4c56aa3bfdfa07a5b0776721c94666"
+    },
+    {
+      "module": "spacetime::view::Layout",
+      "change": "Remove @memo=maximumSize(16) from skeletonPositions.",
+      "reason": "User approved deferring memoization as a performance feature.",
+      "prepared_sha256": "dae585d45ddd91daec498d7328417c66606f4abbc26fbcf338a2ce586aeb2e24"
+    }
+  ],
+  "entry_adaptation": {
+    "original": "spacetime/src/main/rascal/spacetime/demo/ql/Env.rsc",
+    "sha256": "56b9c6d23924cc14837659d56da2d0528b06f8037cbc9d6d15cc5b60eaa775a2",
+    "changes": [
+      "Rename entry module to browser::SpacetimeQL.",
+      "Import Content explicitly.",
+      "Remove QLSpaceTime2App and its ControlMeta import.",
+      "Remove the saved-image directory argument.",
+      "Add main() calling QLSpaceTimeApp()."
+    ]
+  },
+  "spacetime_revision": "86849238d1977acec6e31021c7a97596e5489a43",
+  "spacetime_worktree": "",
+  "scanner": "Import/extend declarations at line starts. The module loader must validate the collected sources."
+}

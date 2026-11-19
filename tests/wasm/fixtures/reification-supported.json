@@ -1,0 +1,192 @@
+[
+  {
+    "name": "mr-type-import",
+    "command": "import Type;",
+    "value": null
+  },
+  {
+    "name": "mr-primitive-bool",
+    "command": "#bool.symbol == \\bool() && #bool.definitions == ();",
+    "value": "true"
+  },
+  {
+    "name": "mr-primitive-str",
+    "command": "#str.symbol == \\str() && #str.definitions == ();",
+    "value": "true"
+  },
+  {
+    "name": "mr-primitive-int",
+    "command": "#int.symbol == \\int() && #int.definitions == ();",
+    "value": "true"
+  },
+  {
+    "name": "mr-primitive-num",
+    "command": "#num.symbol == \\num() && #num.definitions == ();",
+    "value": "true"
+  },
+  {
+    "name": "mr-primitive-node",
+    "command": "#node.symbol == \\node() && #node.definitions == ();",
+    "value": "true"
+  },
+  {
+    "name": "mr-primitive-void",
+    "command": "#void.symbol == \\void() && #void.definitions == ();",
+    "value": "true"
+  },
+  {
+    "name": "mr-primitive-value",
+    "command": "#value.symbol == \\value() && #value.definitions == ();",
+    "value": "true"
+  },
+  {
+    "name": "mr-list",
+    "command": "#list[int].symbol == \\list(\\int()) && #list[int].definitions == ();",
+    "value": "true"
+  },
+  {
+    "name": "mr-set",
+    "command": "#set[str].symbol == \\set(\\str()) && #set[str].definitions == ();",
+    "value": "true"
+  },
+  {
+    "name": "mr-map",
+    "command": "#map[str,int].symbol == \\map(\\str(),\\int()) && #map[str,int].definitions == ();",
+    "value": "true"
+  },
+  {
+    "name": "mr-tuple",
+    "command": "#tuple[int x,str y].symbol == \\tuple([label(\"x\",\\int()),label(\"y\",\\str())]) && #tuple[int x,str y].definitions == ();",
+    "value": "true"
+  },
+  {
+    "name": "mr-function",
+    "command": "#int(str).symbol == \\func(\\int(),[\\str()],[]) && #int(str).definitions == ();",
+    "value": "true"
+  },
+  {
+    "name": "mr-function-label",
+    "command": "#int(str text).symbol == \\func(\\int(),[label(\"text\",\\str())],[]) && #int(str text).definitions == ();",
+    "value": "true"
+  },
+  {
+    "name": "mr-reified",
+    "command": "#type[int].symbol == \\reified(\\int()) && #type[int].definitions == ();",
+    "value": "true"
+  },
+  {
+    "name": "mr-alias-symbol",
+    "command": "#Count.symbol == \\int() && #Count.definitions == ();",
+    "value": "true"
+  },
+  {
+    "name": "mr-generic-alias-symbol",
+    "command": "#Sequence[str].symbol == \\list(\\str()) && #Sequence[str].definitions == ();",
+    "value": "true"
+  },
+  {
+    "name": "mr-alias-equality",
+    "command": "#Count == #int;",
+    "value": "true"
+  },
+  {
+    "name": "mr-alias-key-collision",
+    "command": "(bool(){map[value,int] m=(#Count:1,#int:2);return m[#Count]==1 && m[#int]==2;})();",
+    "error": "MultipleKey"
+  },
+  {
+    "name": "mr-generic-adt-symbol",
+    "command": "#Box[int].symbol == \\adt(\"Box\",[\\int()]);",
+    "value": "true"
+  },
+  {
+    "name": "mr-generic-adt-definitions",
+    "command": "#Box[int].symbol in #Box[int].definitions;",
+    "value": "false"
+  },
+  {
+    "name": "mr-box-open-definition",
+    "command": "\\adt(\"Box\",[\\parameter(\"T\",\\value())]) in #Box[int].definitions;",
+    "value": "true"
+  },
+  {
+    "name": "mr-recursive-definitions",
+    "command": "#Recursive.symbol in #Recursive.definitions;",
+    "value": "true"
+  },
+  {
+    "name": "mr-reconstruct-primitive",
+    "command": "type(#int.symbol,#int.definitions) == #int;",
+    "value": "true"
+  },
+  {
+    "name": "mr-reconstruct-container",
+    "command": "type(#list[str].symbol,()) == #list[str];",
+    "value": "true"
+  },
+  {
+    "name": "mr-reconstruct-adt",
+    "command": "type(#Box[int].symbol,#Box[int].definitions) == #Box[int];",
+    "value": "true"
+  },
+  {
+    "name": "mr-reconstruction-invalid-symbol",
+    "command": "type(1,());",
+    "error": "UnexpectedType"
+  },
+  {
+    "name": "mr-reconstruction-invalid-definitions",
+    "command": "type(#int.symbol,1);",
+    "error": "UnexpectedType"
+  },
+  {
+    "name": "mr-reconstruction-pattern",
+    "command": "type(s,d) := #Box[int] && s == #Box[int].symbol && d == #Box[int].definitions;",
+    "value": "false"
+  },
+  {
+    "name": "mr-typed-pattern-positive",
+    "command": "type[int] t := type(#int.symbol,());",
+    "value": "true"
+  },
+  {
+    "name": "mr-typed-pattern-negative",
+    "command": "type[str] t := type(#int.symbol,());",
+    "value": "false"
+  },
+  {
+    "name": "mr-typed-pattern-generic-adt",
+    "command": "type[Box[int]] t := type(#Box[int].symbol,#Box[int].definitions);",
+    "value": "true"
+  },
+  {
+    "name": "mr-type-equality",
+    "command": "#list[int] == #list[int] && #list[int] != #list[str];",
+    "value": "true"
+  },
+  {
+    "name": "mr-type-map-key",
+    "command": "(bool(){map[value,int] m=(#list[int]:1,#list[str]:2);return m[type(#list[int].symbol,())]==1 && m[#list[str]]==2;})();",
+    "value": "true"
+  },
+  {
+    "name": "map-label-0",
+    "command": "import Type;",
+    "value": null
+  },
+  {
+    "name": "map-label-1",
+    "command": "#map[str key,int amount].symbol == \\map(label(\"key\",\\str()),label(\"amount\",\\int()));",
+    "value": "true"
+  },
+  {
+    "name": "map-label-2",
+    "command": "#map[str key,int amount] != #map[str,int];",
+    "value": "true"
+  },
+  {
+    "name": "map-label-3",
+    "command": "type(#map[str key,int amount].symbol,()) == #map[str key,int amount];",
+    "value": "true"
+  }
+]

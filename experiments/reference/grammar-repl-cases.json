@@ -1,0 +1,100 @@
+[
+  {
+    "name": "grammar-repl-unknown-type",
+    "command": "#Expr",
+    "category": "reference-observation",
+    "expectedError": "UndeclaredType",
+    "freshSession": true
+  },
+  {
+    "name": "grammar-repl-example-import",
+    "command": "import Example::Expressions;",
+    "category": "reference-observation",
+    "expected": "void"
+  },
+  {
+    "name": "grammar-repl-reified-facts",
+    "command": "[#Expr.symbol, #Expr.definitions[#Expr.symbol]?]",
+    "category": "reference-observation",
+    "expected": "[sort(\"Expr\"),true]"
+  },
+  {
+    "name": "grammar-repl-parse-without-library",
+    "command": "parse(#Expr, \"1 + 2 * 3\")",
+    "category": "reference-observation",
+    "expectedError": "UndeclaredVariable"
+  },
+  {
+    "name": "grammar-repl-parsetree-import",
+    "command": "import ParseTree;",
+    "category": "reference-observation",
+    "expected": "void"
+  },
+  {
+    "name": "grammar-repl-typed-precedence",
+    "command": "{ Expr t = parse(#Expr, \"1 + 2 * 3\"); [t is add, t is appl, t.prod.def, t.args[0] is number, t.args[4] is multiply, t.args[4].args[0] is number, t.args[4].args[4] is number, \"<t>\"]; }",
+    "category": "reference-observation",
+    "expected": "[true,false,label(\"add\",sort(\"Expr\")),true,true,true,true,\"1 + 2 * 3\"]"
+  },
+  {
+    "name": "grammar-repl-default-origin",
+    "command": "parse(#Expr, \"1 + 2 * 3\").src",
+    "category": "reference-observation",
+    "expected": "|unknown:///|(0,9,<1,0>,<1,9>)"
+  },
+  {
+    "name": "grammar-repl-explicit-spans",
+    "command": "{ Expr t = parse(#Expr, \"1 + 2 * 3\", |test:///grammar-repl/expression|); [t.src, t.args[0].src, t.args[4].src, t.args[4].args[4].src]; }",
+    "category": "reference-observation",
+    "expected": "[|test:///grammar-repl/expression|(0,9,<1,0>,<1,9>),|test:///grammar-repl/expression|(0,1,<1,0>,<1,1>),|test:///grammar-repl/expression|(4,5,<1,4>,<1,9>),|test:///grammar-repl/expression|(8,1,<1,8>,<1,9>)]"
+  },
+  {
+    "name": "grammar-repl-malformed-input",
+    "command": "parse(#Expr, \"1 + ?\", |test:///grammar-repl/invalid|)",
+    "category": "reference-observation",
+    "expectedError": "Throw"
+  },
+  {
+    "name": "grammar-repl-repeat-import",
+    "command": "import Example::Expressions;",
+    "category": "reference-observation",
+    "expected": "void"
+  },
+  {
+    "name": "grammar-repl-repeat-parse",
+    "command": "{ Expr t = parse(#Expr, \"4 * 5 + 6\"); [t is add, t.args[0] is multiply, t.args[4] is number, \"<t>\"]; }",
+    "category": "reference-observation",
+    "expected": "[true,true,true,\"4 * 5 + 6\"]"
+  },
+  {
+    "name": "grammar-repl-feasibility-import",
+    "command": "import Feasibility::Grammar;",
+    "category": "reference-observation",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "grammar-repl-default-ambiguity",
+    "command": "ambiguityRejected()",
+    "category": "reference-observation",
+    "expected": "true"
+  },
+  {
+    "name": "grammar-repl-allowed-ambiguity",
+    "command": "ambiguityAllowed()",
+    "category": "reference-observation",
+    "expected": "true"
+  },
+  {
+    "name": "grammar-repl-unicode-spans",
+    "command": "[unicodeLocation(), unicodeError()]",
+    "category": "reference-observation",
+    "expected": "[true,true]"
+  },
+  {
+    "name": "grammar-repl-colliding-module-import",
+    "command": "import Example::Expressions;",
+    "category": "reference-observation",
+    "expected": "void"
+  }
+]

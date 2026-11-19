@@ -1,0 +1,39 @@
+{
+  "productionUnchanged": true,
+  "productionWasmSha256": "d12918e58fd92097bb4f00fa8537eb7ad1cd17a45132bf2cf8c5d51258dfb675",
+  "referenceSourcesUnchanged": true,
+  "passes": [
+    {
+      "name": "main",
+      "instrumentedCallbacks": 12,
+      "controlCallbacks": 12,
+      "allPatchesMatch": true,
+      "phaseAccountingPassed": true,
+      "markersPerCallback": [
+        178
+      ],
+      "instrumentedSha256": "dba18f7ff6a179506a24f879ba70e38404bf378232a58d601372ce4a47bf478f"
+    },
+    {
+      "name": "deep",
+      "instrumentedCallbacks": 12,
+      "controlCallbacks": 12,
+      "allPatchesMatch": true,
+      "phaseAccountingPassed": true,
+      "markersPerCallback": [
+        1062,
+        1430
+      ],
+      "instrumentedSha256": "d1e7dcc366efe6bb59ca01c272a7828b0f317b9902ac6e807e669bbdf93b6b2b"
+    }
+  ],
+  "boundaryBuildReproduced": true,
+  "checks": [
+    "Both analysis scripts executed successfully.",
+    "Boundary build reproduced with the same Wasm hash.",
+    "Python scripts compile and browser script syntax is valid.",
+    "Production sources and all five packaged Wasm files match D24."
+  ],
+  "interfaces": "Only a separate experimental build imports phase_profile.mark. Production APIs and source protocol remain unchanged.",
+  "limitations": "Timers add overhead. Nested measurements overlap. Twelve callbacks per build per pass. No new runtime test suite execution."
+}

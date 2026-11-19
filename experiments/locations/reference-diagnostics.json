@@ -1,0 +1,205 @@
+[
+  {
+    "name": "root-parent",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "message": "|test:///repl/root-parent|:1,0: NoParent(|memory:///|)",
+    "exceptionValue": "NoParent(|memory:///|)",
+    "location": "|test:///repl/root-parent|(0,12,<1,0>,<1,12>)"
+  },
+  {
+    "name": "space-literal",
+    "class": "org.rascalmpl.parser.gtd.exception.ParseError",
+    "message": "Parse error"
+  },
+  {
+    "name": "malformed-escape",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "message": "|test:///repl/malformed-escape|:1,0: MalFormedURI(\"memory:///a%GG\")",
+    "exceptionValue": "MalFormedURI(\"memory:///a%GG\")",
+    "location": "|test:///repl/malformed-escape|(0,16,<1,0>,<1,16>)"
+  },
+  {
+    "name": "bad-scheme",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "message": "|test:///repl/bad-scheme|:1,0: MalFormedURI(\"1bad:///a\")",
+    "exceptionValue": "MalFormedURI(\"1bad:///a\")",
+    "location": "|test:///repl/bad-scheme|(0,11,<1,0>,<1,11>)"
+  },
+  {
+    "name": "negative-offset",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "message": "|test:///repl/negative-offset|:1,0: IllegalArgument(-1,\"\")",
+    "exceptionValue": "IllegalArgument(-1,\"\")",
+    "location": "|test:///repl/negative-offset|(0,10,<1,0>,<1,10>)"
+  },
+  {
+    "name": "negative-length",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "message": "|test:///repl/negative-length|:1,0: IllegalArgument(-2,\"\")",
+    "exceptionValue": "IllegalArgument(-2,\"\")",
+    "location": "|test:///repl/negative-length|(0,10,<1,0>,<1,10>)"
+  },
+  {
+    "name": "negative-line",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "message": "|test:///repl/negative-line|:1,0: IllegalArgument(-1,\"\")",
+    "exceptionValue": "IllegalArgument(-1,\"\")",
+    "location": "|test:///repl/negative-line|(0,22,<1,0>,<1,22>)"
+  },
+  {
+    "name": "backwards-lines",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "message": "|test:///repl/backwards-lines|:1,0: IllegalArgument(\n  [\n    1,\n    2,\n    <3,0>,\n    <1,2>\n  ],\n  \"endLine should be larger than or equal to beginLine\")",
+    "exceptionValue": "IllegalArgument([1,2,<3,0>,<1,2>],\"endLine should be larger than or equal to beginLine\")",
+    "location": "|test:///repl/backwards-lines|(0,21,<1,0>,<1,21>)"
+  },
+  {
+    "name": "backwards-columns",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "message": "|test:///repl/backwards-columns|:1,0: IllegalArgument(\n  [\n    1,\n    2,\n    <1,3>,\n    <1,2>\n  ],\n  \"endCol should be larger than or equal to beginCol, if on the same line\")",
+    "exceptionValue": "IllegalArgument([1,2,<1,3>,<1,2>],\"endCol should be larger than or equal to beginCol, if on the same line\")",
+    "location": "|test:///repl/backwards-columns|(0,21,<1,0>,<1,21>)"
+  },
+  {
+    "name": "big-offset",
+    "class": "java.lang.NumberFormatException",
+    "message": "For input string: \"2147483648\""
+  },
+  {
+    "name": "missing-offset",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "message": "|test:///repl/missing-offset|:1,0: UnavailableInformation()",
+    "exceptionValue": "UnavailableInformation()",
+    "location": "|test:///repl/missing-offset|(0,4,<1,0>,<1,4>)"
+  },
+  {
+    "name": "missing-begin",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "message": "|test:///repl/missing-begin|:1,0: UnavailableInformation()",
+    "exceptionValue": "UnavailableInformation()",
+    "location": "|test:///repl/missing-begin|(0,5,<1,0>,<1,5>)"
+  },
+  {
+    "name": "has-field",
+    "class": "org.rascalmpl.interpreter.staticErrors.UnsupportedOperation",
+    "message": "has not supported on loc and loc\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+    "location": "|test:///repl/has-field|(0,4,<1,0>,<1,4>)"
+  },
+  {
+    "name": "bad-field",
+    "class": "org.rascalmpl.interpreter.staticErrors.UndeclaredField",
+    "message": "Undeclared field: nonexistent for loc\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredField|",
+    "location": "|test:///repl/bad-field|(0,4,<1,0>,<1,4>)"
+  },
+  {
+    "name": "wrong-arg-type",
+    "class": "org.rascalmpl.interpreter.staticErrors.UnexpectedType",
+    "message": "Expected int, but got str\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "location": "|test:///repl/wrong-arg-type|(0,11,<1,0>,<1,11>)"
+  },
+  {
+    "name": "wrong-arity",
+    "class": "org.rascalmpl.interpreter.staticErrors.SyntaxError",
+    "message": "Parse error in location constructor\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/SyntaxError|",
+    "location": "|test:///repl/wrong-arity|(0,7,<1,0>,<1,7>)"
+  },
+  {
+    "name": "add-begin",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "message": "|test:///repl/add-begin|:1,14: InvalidUseOfLocation(\"Can not add line/column information without offset/length\")",
+    "exceptionValue": "InvalidUseOfLocation(\"Can not add line/column information without offset/length\")",
+    "location": "|test:///repl/add-begin|(14,1,<1,14>,<1,15>)"
+  },
+  {
+    "name": "wrong-field-type",
+    "class": "org.rascalmpl.interpreter.staticErrors.UnexpectedType",
+    "message": "Expected str, but got int\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "location": "|test:///repl/wrong-field-type|(10,1,<1,10>,<1,11>)"
+  },
+  {
+    "name": "value-field-error",
+    "class": "org.rascalmpl.interpreter.staticErrors.UnsupportedOperation",
+    "message": "field access not supported on value at |test:///repl/value-field-error|(0,7,<1,0>,<1,7>)\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+    "location": "|test:///repl/value-field-error|(0,7,<1,0>,<1,7>)"
+  },
+  {
+    "name": "line-overflow",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "message": "|test:///repl/line-overflow|:1,0: IllegalArgument(\n  [\n    0,\n    0,\n    <2147483648,0>,\n    <2147483648,0>\n  ],\n  \"For input string: \\\"2147483648\\\"\")",
+    "exceptionValue": "IllegalArgument([0,0,<2147483648,0>,<2147483648,0>],\"For input string: \\\"2147483648\\\"\")",
+    "location": "|test:///repl/line-overflow|(0,39,<1,0>,<1,39>)"
+  },
+  {
+    "name": "memory-host",
+    "class": "org.rascalmpl.interpreter.staticErrors.UndeclaredField",
+    "message": "Undeclared field: host for loc\nThe scheme memory does not support the host field, use authority instead.\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredField|",
+    "location": "|test:///repl/memory-host|(0,4,<1,0>,<1,4>)"
+  },
+  {
+    "name": "literal-pattern",
+    "class": "org.rascalmpl.interpreter.staticErrors.UnsupportedPattern",
+    "message": "AST debug info: org.rascalmpl.semantics.dynamic.Literal$Location at |test:///repl/literal-pattern|(0,28,<1,0>,<1,28>) is not allowed in patterns\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedPattern|",
+    "location": "|test:///repl/literal-pattern|(0,28,<1,0>,<1,28>)"
+  },
+  {
+    "name": "assign-offset",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "message": "|test:///repl/assign-offset|:1,16: UnavailableInformation()",
+    "exceptionValue": "UnavailableInformation()",
+    "location": "|test:///repl/assign-offset|(16,1,<1,16>,<1,17>)"
+  },
+  {
+    "name": "assign-offset-check",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "message": "|test:///repl/assign-offset-check|:1,0: UnavailableInformation()",
+    "exceptionValue": "UnavailableInformation()",
+    "location": "|test:///repl/assign-offset-check|(0,8,<1,0>,<1,8>)"
+  },
+  {
+    "name": "widened-call",
+    "class": "org.rascalmpl.interpreter.staticErrors.UnsupportedOperation",
+    "message": "A value of type value is not something you can call like a function, a constructor or a closure.\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+    "location": "|test:///repl/widened-call|(0,12,<1,0>,<1,12>)"
+  },
+  {
+    "name": "empty-uri",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "message": "|test:///repl/empty-uri|:1,0: MalFormedURI(\"memory://\")",
+    "exceptionValue": "MalFormedURI(\"memory://\")",
+    "location": "|test:///repl/empty-uri|(0,11,<1,0>,<1,11>)"
+  },
+  {
+    "name": "double-fragment",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "message": "|test:///repl/double-fragment|:1,0: MalFormedURI(\"memory:///a#b#c\")",
+    "exceptionValue": "MalFormedURI(\"memory:///a#b#c\")",
+    "location": "|test:///repl/double-fragment|(0,17,<1,0>,<1,17>)"
+  },
+  {
+    "name": "overflow-offset-update",
+    "class": "java.lang.ArithmeticException",
+    "message": "BigInteger out of int range"
+  },
+  {
+    "name": "overflow-length-update",
+    "class": "java.lang.ArithmeticException",
+    "message": "BigInteger out of int range"
+  },
+  {
+    "name": "overflow-line-update",
+    "class": "java.lang.ArithmeticException",
+    "message": "BigInteger out of int range"
+  },
+  {
+    "name": "call-three-args",
+    "class": "org.rascalmpl.interpreter.staticErrors.SyntaxError",
+    "message": "Parse error in location constructor\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/SyntaxError|",
+    "location": "|test:///repl/call-three-args|(0,11,<1,0>,<1,11>)"
+  },
+  {
+    "name": "unknown-field-update",
+    "class": "org.rascalmpl.interpreter.staticErrors.UndeclaredField",
+    "message": "Undeclared field: unknownField for loc\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredField|",
+    "location": "|test:///repl/unknown-field-update|(18,1,<1,18>,<1,19>)"
+  }
+]

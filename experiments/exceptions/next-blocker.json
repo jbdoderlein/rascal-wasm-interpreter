@@ -1,0 +1,24 @@
+{
+  "characters": 6066,
+  "diagnostic": {
+    "kind": "UnsupportedSyntax",
+    "location": {
+      "begin": {
+        "column": 15,
+        "line": 147
+      },
+      "end": {
+        "column": 16,
+        "line": 147
+      },
+      "length": 1,
+      "offset": 4556,
+      "source": "salix-core/src/main/rascal/salix/App.rsc"
+    },
+    "message": "The module is incomplete, invalid, or outside the supported module syntax."
+  },
+  "elapsed_ms": 1499.551695,
+  "module": null,
+  "polls": 1078885,
+  "source": "salix-core/src/main/rascal/salix/App.rsc"
+}

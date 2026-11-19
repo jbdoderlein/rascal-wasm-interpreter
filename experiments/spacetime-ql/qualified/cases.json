@@ -1,0 +1,325 @@
+[
+  {
+    "name": "basic-import",
+    "command": "import QBasic;",
+    "expected": "void",
+    "freshSession": false
+  },
+  {
+    "name": "basic-call",
+    "command": "Shape::shape(3) == shape(3)",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "basic-value",
+    "command": "Shape(int) f = Shape::shape;",
+    "expected": "Shape = shape(int n)",
+    "freshSession": false
+  },
+  {
+    "name": "basic-value-call",
+    "command": "f(4) == shape(4)",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "generic",
+    "command": "Box::box(3) == box(3)",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "alias-declare",
+    "command": "alias Alias = Shape;",
+    "expected": "void",
+    "freshSession": false
+  },
+  {
+    "name": "alias-qualified",
+    "command": "Alias::shape(2) == shape(2)",
+    "freshSession": false,
+    "expectedError": "UndeclaredModule"
+  },
+  {
+    "name": "module-qualified-constructor",
+    "command": "QBasic::shape(3) == shape(3)",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "module-qualified-return",
+    "command": "QBasic::saved()(5) == shape(5)",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "unknown-member",
+    "command": "Shape::absent;",
+    "freshSession": false,
+    "expectedError": "UndeclaredVariable"
+  },
+  {
+    "name": "wrong-adt",
+    "command": "Shape::box(1);",
+    "freshSession": false,
+    "expectedError": "UndeclaredVariable"
+  },
+  {
+    "name": "unknown-prefix",
+    "command": "Absent::shape(1);",
+    "freshSession": false,
+    "expectedError": "UndeclaredModule"
+  },
+  {
+    "name": "open-import",
+    "command": "import QOpen;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "open-root-import",
+    "command": "import QRoot;",
+    "expected": "void",
+    "freshSession": false
+  },
+  {
+    "name": "open-self-import",
+    "command": "import QSelf;",
+    "expected": "void",
+    "freshSession": false
+  },
+  {
+    "name": "open-sub-import",
+    "command": "import QSub;",
+    "expected": "void",
+    "freshSession": false
+  },
+  {
+    "name": "open-calls",
+    "command": "Msg::selfMessage(Msg::subMessage(base())) == selfMessage(subMessage(base()))",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "open-return",
+    "command": "QOpen::retained()(base()) == selfMessage(base())",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "both-import",
+    "command": "import QBoth;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "left-import",
+    "command": "import QLeft;",
+    "expected": "void",
+    "freshSession": false
+  },
+  {
+    "name": "right-import",
+    "command": "import QRight;",
+    "expected": "void",
+    "freshSession": false
+  },
+  {
+    "name": "same-name-left",
+    "command": "Left::shared(1) is shared",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "same-name-right",
+    "command": "Right::shared(2) is shared",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "same-name-different",
+    "command": "Left::shared(1) != Right::shared(1)",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "collision-import",
+    "command": "import QCollisionMain;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "collision-type-import",
+    "command": "import QCollisionType;",
+    "expected": "void",
+    "freshSession": false
+  },
+  {
+    "name": "collision-module-import",
+    "command": "import QCollision;",
+    "expected": "void",
+    "freshSession": false
+  },
+  {
+    "name": "collision-pick",
+    "command": "QCollision::pick(2);",
+    "expected": "pick(2)",
+    "freshSession": false
+  },
+  {
+    "name": "collision-function",
+    "command": "QCollision::ordinary();",
+    "freshSession": false,
+    "expectedError": "UndeclaredVariable"
+  },
+  {
+    "name": "content-import",
+    "command": "import Content;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "request-get",
+    "command": "Request::get(\"/\") == get(\"/\")",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "response-json",
+    "command": "Response::jsonResponse(ok(), (), (\"x\":1)) == jsonResponse(ok(), (), (\"x\":1))",
+    "freshSession": false,
+    "expected": "true"
+  },
+  {
+    "name": "content-content",
+    "command": "Content::content(\"app\", Response(Request r) { return response(\"ok\"); }) is content",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "module-get-rejected",
+    "command": "Content::get(\"/\");",
+    "freshSession": false,
+    "expectedError": "UndeclaredVariable"
+  },
+  {
+    "name": "wrong-content-class",
+    "command": "Response::get(\"/\");",
+    "freshSession": false,
+    "expectedError": "UndeclaredVariable"
+  },
+  {
+    "name": "module-function",
+    "command": "Content::response(\"ok\") == response(\"ok\")",
+    "freshSession": false,
+    "expectedError": "UndeclaredVariable"
+  },
+  {
+    "name": "native-helper-content",
+    "command": "Content::html(\"x\") == html(\"x\")",
+    "expected": "true"
+  },
+  {
+    "name": "native-helper-response",
+    "command": "Response::response(\"x\") == response(\"x\")",
+    "expected": "true"
+  },
+  {
+    "name": "native-json-value",
+    "command": "{ Response(Status,map[str,str],value) fjson = Response::jsonResponse; assert fjson(ok(), (), 1) == jsonResponse(ok(), (), 1); }",
+    "expected": "true"
+  },
+  {
+    "name": "module-prefix-without-type",
+    "command": "import QBasic;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "module-helper",
+    "command": "QBasic::saved()(1) == shape(1)",
+    "expected": "true"
+  },
+  {
+    "name": "private-import",
+    "command": "import QPrivate;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "private-constructor",
+    "command": "Secret::secret();",
+    "expected": "secret()"
+  },
+  {
+    "name": "private-visible",
+    "command": "Visible::shown() == shown()",
+    "expected": "true"
+  },
+  {
+    "name": "indirect-import",
+    "command": "import QIndirect;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "indirect-type",
+    "command": "Msg::base();",
+    "expectedError": "UndeclaredModule"
+  },
+  {
+    "name": "local-shadow-import",
+    "command": "import QBasic;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "local-shadow-constructor",
+    "command": "{ int shape = 9; assert Shape::shape(1) == QBasic::shape(1); }",
+    "expected": "true"
+  },
+  {
+    "name": "native-returned-constructor-import",
+    "command": "import Content;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "native-returned-constructor",
+    "command": "{ Request(str) maker() = Request::get; assert maker()(\"/\") == get(\"/\"); }",
+    "expected": "true"
+  },
+  {
+    "name": "user-content-type",
+    "command": "data Content = mine();",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "user-content-missing-helper",
+    "command": "Content::html(\"x\");",
+    "expectedError": "UndeclaredVariable"
+  },
+  {
+    "name": "user-content-merge-import",
+    "command": "import Content;",
+    "expected": "void"
+  },
+  {
+    "name": "user-content-after-merge",
+    "command": "Content::html(\"x\");",
+    "expected": "content(response(ok(),\"text/html\",(),\"x\"))"
+  },
+  {
+    "name": "maybe-import",
+    "command": "import util::Maybe;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "maybe-constructor",
+    "command": "Maybe::just(3) == just(3)",
+    "expected": "true"
+  }
+]

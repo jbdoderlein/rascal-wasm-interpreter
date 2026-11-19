@@ -1,0 +1,12 @@
+{
+  "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+  "salixRevision": "3a803dfd11ede584201f43a741a9ef56b62da5c2",
+  "checkedCases": 16,
+  "evaluatorOrigin": "rascal/target/classes",
+  "sourceBuildOriginGuard": "ReferenceProbe required the pinned evaluator class origin before execution",
+  "scope": "Failure exhaustion, constructor indexing, default retries, bound aliases, generic partial application, and keyword-only generic fields; numeric-bound matching and static num preservation",
+  "hashes": {
+    "salix-prerequisites-extra-cases.json": "169abbe062bd0e962e76989991526a58f31e50c7258556abc55e44b5f7ed1736",
+    "salix-prerequisites-extra-results.json": "08f5607c0f9d72bb8cf39199071138bf4416076c71e2079319e72cd0e3f9aa62"
+  }
+}

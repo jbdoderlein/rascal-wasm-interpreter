@@ -1,0 +1,16 @@
+{
+  "status": "unresolved",
+  "observation": "The JVM comparison process exceeded 120 seconds after completing type-import and starting native-function-type. It produced no result for that case.",
+  "setup": [
+    "import analysis::graphs::Graph;",
+    "import Type;"
+  ],
+  "cases": [
+    {
+      "name": "native-function-type",
+      "command": "typeOf(shortestPathPair) is func;",
+      "expected": "true",
+      "freshSession": false
+    }
+  ]
+}

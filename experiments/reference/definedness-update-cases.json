@@ -1,0 +1,845 @@
+[
+  {
+    "name": "du-key-definedness",
+    "command": "<(1:4)[1]?,(1:4)[2]?,[4][0]?,[4][1]?,[4][-2]?,(1:4)[2] ? 8,[4][1] ? 9>;",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "<true,false,true,false,false,8,9>",
+    "expectedLanguageError": null,
+    "sourceLocation": null
+  },
+  {
+    "name": "du-name-definedness",
+    "command": "(tuple[bool,bool,int,int](){int x; return <x?,absent?,x ? 8,absent ? 9>;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "<false,false,8,9>",
+    "expectedLanguageError": null,
+    "sourceLocation": null
+  },
+  {
+    "name": "du-uninitialized-read",
+    "command": "(int(){int x; return x;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "UninitializedVariable",
+    "expectedJavaClass": "org.rascalmpl.interpreter.staticErrors.UninitializedVariable",
+    "expectedLocation": {
+      "uri": "test:///repl/du-uninitialized-read",
+      "offset": 21,
+      "length": 1,
+      "beginLine": 1,
+      "beginColumn": 21,
+      "endLine": 1,
+      "endColumn": 22
+    },
+    "expectedSpanText": "x",
+    "expectedLanguageError": "UninitializedVariable",
+    "sourceLocation": {
+      "uri": "test:///repl/du-uninitialized-read",
+      "offset": 21,
+      "length": 1,
+      "beginLine": 1,
+      "beginColumn": 21,
+      "endLine": 1,
+      "endColumn": 22
+    }
+  },
+  {
+    "name": "du-generic-division",
+    "command": "<(1 / 0)?,(1 / 0) ? 7>;",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "<false,7>",
+    "expectedLanguageError": null,
+    "sourceLocation": null
+  },
+  {
+    "name": "du-postfix-static-error",
+    "command": "(1 + true)?;",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "UnsupportedOperation",
+    "expectedJavaClass": "org.rascalmpl.interpreter.staticErrors.UnsupportedOperation",
+    "expectedLocation": {
+      "uri": "test:///repl/du-postfix-static-error",
+      "offset": 5,
+      "length": 4,
+      "beginLine": 1,
+      "beginColumn": 5,
+      "endLine": 1,
+      "endColumn": 9
+    },
+    "expectedSpanText": "true",
+    "expectedLanguageError": "UnsupportedOperation",
+    "sourceLocation": {
+      "uri": "test:///repl/du-postfix-static-error",
+      "offset": 5,
+      "length": 4,
+      "beginLine": 1,
+      "beginColumn": 5,
+      "endLine": 1,
+      "endColumn": 9
+    }
+  },
+  {
+    "name": "du-binary-static-error",
+    "command": "[1][\"a\"] ? 7;",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "UnexpectedType",
+    "expectedJavaClass": "org.rascalmpl.interpreter.staticErrors.UnexpectedType",
+    "expectedLocation": {
+      "uri": "test:///repl/du-binary-static-error",
+      "offset": 4,
+      "length": 3,
+      "beginLine": 1,
+      "beginColumn": 4,
+      "endLine": 1,
+      "endColumn": 7
+    },
+    "expectedSpanText": "\"a\"",
+    "expectedLanguageError": "UnexpectedType",
+    "sourceLocation": {
+      "uri": "test:///repl/du-binary-static-error",
+      "offset": 4,
+      "length": 3,
+      "beginLine": 1,
+      "beginColumn": 4,
+      "endLine": 1,
+      "endColumn": 7
+    }
+  },
+  {
+    "name": "du-nested-map-definedness",
+    "command": "((1:(2:3))[9][2])?;",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "Throw",
+    "expectedJavaClass": "org.rascalmpl.exceptions.Throw",
+    "expectedException": "NoSuchKey(9)",
+    "expectedLocation": {
+      "uri": "test:///repl/du-nested-map-definedness",
+      "offset": 11,
+      "length": 1,
+      "beginLine": 1,
+      "beginColumn": 11,
+      "endLine": 1,
+      "endColumn": 12
+    },
+    "expectedSpanText": "9",
+    "expectedLanguageError": "NoSuchKey",
+    "sourceLocation": {
+      "uri": "test:///repl/du-nested-map-definedness",
+      "offset": 11,
+      "length": 1,
+      "beginLine": 1,
+      "beginColumn": 11,
+      "endLine": 1,
+      "endColumn": 12
+    },
+    "expectedExceptionKind": "NoSuchKey"
+  },
+  {
+    "name": "du-nested-list-defaulting",
+    "command": "(int(){list[list[int]] x=[[3]]; return x[1][0] ? 7;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "Throw",
+    "expectedJavaClass": "org.rascalmpl.exceptions.Throw",
+    "expectedException": "IndexOutOfBounds(1)",
+    "expectedLocation": {
+      "uri": "test:///repl/du-nested-list-defaulting",
+      "offset": 41,
+      "length": 1,
+      "beginLine": 1,
+      "beginColumn": 41,
+      "endLine": 1,
+      "endColumn": 42
+    },
+    "expectedSpanText": "1",
+    "expectedLanguageError": "IndexOutOfBounds",
+    "sourceLocation": {
+      "uri": "test:///repl/du-nested-list-defaulting",
+      "offset": 41,
+      "length": 1,
+      "beginLine": 1,
+      "beginColumn": 41,
+      "endLine": 1,
+      "endColumn": 42
+    },
+    "expectedExceptionKind": "IndexOutOfBounds"
+  },
+  {
+    "name": "du-lazy-fallback-types",
+    "command": "(tuple[int,str,int,int](){int n=0; int fallback(){n+=1; return 9;} int a=(1:4)[1] ? absent; str b=(1:4)[2] ? \"text\"; int c=(1:4)[1] ? fallback(); return <a,b,c,n>;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "<4,\"text\",4,0>",
+    "expectedLanguageError": null,
+    "sourceLocation": null
+  },
+  {
+    "name": "du-fallback-propagates",
+    "command": "(1:4)[2] ? (1 / 0);",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "Throw",
+    "expectedJavaClass": "org.rascalmpl.exceptions.Throw",
+    "expectedException": "ArithmeticException(\"/ by zero\")",
+    "expectedLocation": {
+      "uri": "test:///repl/du-fallback-propagates",
+      "offset": 16,
+      "length": 1,
+      "beginLine": 1,
+      "beginColumn": 16,
+      "endLine": 1,
+      "endColumn": 17
+    },
+    "expectedSpanText": "0",
+    "expectedLanguageError": "ArithmeticException",
+    "sourceLocation": {
+      "uri": "test:///repl/du-fallback-propagates",
+      "offset": 16,
+      "length": 1,
+      "beginLine": 1,
+      "beginColumn": 16,
+      "endLine": 1,
+      "endColumn": 17
+    },
+    "expectedExceptionKind": "ArithmeticException"
+  },
+  {
+    "name": "du-binary-repeats-lhs",
+    "command": "(tuple[int,int,int,int](){int n=0; int get(){n+=1; return n;} int a=get() ? 99; int b=n; n=0; map[int,int] receiver(){n+=1; return (1:n);} int c=receiver()[1] ? 99; return <a,b,c,n>;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "<2,2,2,2>",
+    "expectedLanguageError": null,
+    "sourceLocation": null
+  },
+  {
+    "name": "du-ifset-rhs-order",
+    "command": "(tuple[bool,list[int]](){map[int,int] m=(1:4); list[int] log=[]; int key(){log += [2]; return 1;} int rhs(){log += [1]; return 9;} m[key()] ?= rhs(); return <m==(1:4),log>;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "<true,[1,2]>",
+    "expectedLanguageError": null,
+    "sourceLocation": null
+  },
+  {
+    "name": "du-ifset-present-rhs-error",
+    "command": "(int(){int x=4; x ?= 1 / 0; return x;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "Throw",
+    "expectedJavaClass": "org.rascalmpl.exceptions.Throw",
+    "expectedException": "ArithmeticException(\"/ by zero\")",
+    "expectedLocation": {
+      "uri": "test:///repl/du-ifset-present-rhs-error",
+      "offset": 25,
+      "length": 1,
+      "beginLine": 1,
+      "beginColumn": 25,
+      "endLine": 1,
+      "endColumn": 26
+    },
+    "expectedSpanText": "0",
+    "expectedLanguageError": "ArithmeticException",
+    "sourceLocation": {
+      "uri": "test:///repl/du-ifset-present-rhs-error",
+      "offset": 25,
+      "length": 1,
+      "beginLine": 1,
+      "beginColumn": 25,
+      "endLine": 1,
+      "endColumn": 26
+    },
+    "expectedExceptionKind": "ArithmeticException"
+  },
+  {
+    "name": "du-ifset-present-rhs-type",
+    "command": "(tuple[int,bool](){int x=4; map[int,int] m=(1:4); x ?= \"ignored\"; m[1] ?= \"ignored\"; return <x,m==(1:4)>;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "<4,true>",
+    "expectedLanguageError": null,
+    "sourceLocation": null
+  },
+  {
+    "name": "du-ifset-initializes",
+    "command": "(tuple[int,int](){int x; x ?= 8; absent ?= 9; return <x,absent>;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "<8,9>",
+    "expectedLanguageError": null,
+    "sourceLocation": null
+  },
+  {
+    "name": "du-compound-uninitialized",
+    "command": "(int(){int x; x += 1; return x;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "UninitializedVariable",
+    "expectedJavaClass": "org.rascalmpl.interpreter.staticErrors.UninitializedVariable",
+    "expectedLocation": {
+      "uri": "test:///repl/du-compound-uninitialized",
+      "offset": 14,
+      "length": 1,
+      "beginLine": 1,
+      "beginColumn": 14,
+      "endLine": 1,
+      "endColumn": 15
+    },
+    "expectedSpanText": "x",
+    "expectedLanguageError": "UninitializedVariable",
+    "sourceLocation": {
+      "uri": "test:///repl/du-compound-uninitialized",
+      "offset": 14,
+      "length": 1,
+      "beginLine": 1,
+      "beginColumn": 14,
+      "endLine": 1,
+      "endColumn": 15
+    }
+  },
+  {
+    "name": "du-compound-undeclared",
+    "command": "(int(){absent += 1; return absent;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "UninitializedVariable",
+    "expectedJavaClass": "org.rascalmpl.interpreter.staticErrors.UninitializedVariable",
+    "expectedLocation": {
+      "uri": "test:///repl/du-compound-undeclared",
+      "offset": 7,
+      "length": 6,
+      "beginLine": 1,
+      "beginColumn": 7,
+      "endLine": 1,
+      "endColumn": 13
+    },
+    "expectedSpanText": "absent",
+    "expectedLanguageError": "UninitializedVariable",
+    "sourceLocation": {
+      "uri": "test:///repl/du-compound-undeclared",
+      "offset": 7,
+      "length": 6,
+      "beginLine": 1,
+      "beginColumn": 7,
+      "endLine": 1,
+      "endColumn": 13
+    }
+  },
+  {
+    "name": "du-nested-ifset-alias",
+    "command": "(tuple[bool,bool](){map[int,list[map[int,int]]] m=(1:[(2:3)]); map[int,list[map[int,int]]] old=m; m[1][0][4] ?= 8; return <m==(1:[(2:3,4:8)]),old==(1:[(2:3)])>;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "<true,true>",
+    "expectedLanguageError": null,
+    "sourceLocation": null
+  },
+  {
+    "name": "du-ifset-missing-map-receiver",
+    "command": "(bool(){map[int,map[int,int]] m=(); m[1][2] ?= 3; return true;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "Throw",
+    "expectedJavaClass": "org.rascalmpl.exceptions.Throw",
+    "expectedException": "NoSuchKey(1)",
+    "expectedLocation": {
+      "uri": "test:///repl/du-ifset-missing-map-receiver",
+      "offset": 36,
+      "length": 4,
+      "beginLine": 1,
+      "beginColumn": 36,
+      "endLine": 1,
+      "endColumn": 40
+    },
+    "expectedSpanText": "m[1]",
+    "expectedLanguageError": "NoSuchKey",
+    "sourceLocation": {
+      "uri": "test:///repl/du-ifset-missing-map-receiver",
+      "offset": 36,
+      "length": 4,
+      "beginLine": 1,
+      "beginColumn": 36,
+      "endLine": 1,
+      "endColumn": 40
+    },
+    "expectedExceptionKind": "NoSuchKey"
+  },
+  {
+    "name": "du-ifset-missing-list-receiver",
+    "command": "(bool(){list[list[int]] x=[]; x[0][0] ?= 3; return true;})();",
+    "category": "reference-issue",
+    "freshSession": true,
+    "expectedError": "ArrayIndexOutOfBoundsException",
+    "note": "The JVM exposes a host exception. It does not provide a language error location.",
+    "expectedJavaClass": "java.lang.ArrayIndexOutOfBoundsException",
+    "expectedLocation": null,
+    "expectedLanguageError": null,
+    "sourceLocation": null
+  },
+  {
+    "name": "du-target-default-order",
+    "command": "(tuple[bool,list[int],bool,list[int]](){map[int,int] m=(1:4); list[int] log=[]; int key(int k){log += [k]; return k;} int rhs(){log += [7]; return 3;} int base(){log += [8]; return 10;} m[key(1)] ? base() += rhs(); m[key(2)] ? base() += rhs(); list[int] first=log; log=[]; map[int,map[int,int]] n=(1:(2:4)); n[key(1)][key(2)] ? base() += rhs(); return <m==(1:7,2:13),first,n==(1:(2:7)),log>;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "<true,[7,1,1,7,2,8,2],true,[7,2,1,1,2,1]>",
+    "expectedLanguageError": null,
+    "sourceLocation": null
+  },
+  {
+    "name": "du-target-default-other-ops",
+    "command": "(tuple[bool,bool](){map[int,int] m=(); m[1] ? 10 -= 3; m[2] ? 4 *= 3; m[3] ? 20 /= 4; map[int,set[int]] s=(); s[1] ? {1,2} &= {2,3}; return <m==(1:7,2:12,3:5),s==(1:{2})>;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "<true,true>",
+    "expectedLanguageError": null,
+    "sourceLocation": null
+  },
+  {
+    "name": "du-target-default-uninitialized",
+    "command": "(int(){int x; x ? 0 += 1; return x;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "UninitializedVariable",
+    "expectedJavaClass": "org.rascalmpl.interpreter.staticErrors.UninitializedVariable",
+    "expectedLocation": {
+      "uri": "test:///repl/du-target-default-uninitialized",
+      "offset": 14,
+      "length": 1,
+      "beginLine": 1,
+      "beginColumn": 14,
+      "endLine": 1,
+      "endColumn": 15
+    },
+    "expectedSpanText": "x",
+    "expectedLanguageError": "UninitializedVariable",
+    "sourceLocation": {
+      "uri": "test:///repl/du-target-default-uninitialized",
+      "offset": 14,
+      "length": 1,
+      "beginLine": 1,
+      "beginColumn": 14,
+      "endLine": 1,
+      "endColumn": 15
+    }
+  },
+  {
+    "name": "du-target-default-undeclared",
+    "command": "(int(){absent ? 0 += 1; return absent;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "UndeclaredVariable",
+    "expectedJavaClass": "org.rascalmpl.interpreter.staticErrors.UndeclaredVariable",
+    "expectedLocation": {
+      "uri": "test:///repl/du-target-default-undeclared",
+      "offset": 7,
+      "length": 6,
+      "beginLine": 1,
+      "beginColumn": 7,
+      "endLine": 1,
+      "endColumn": 13
+    },
+    "expectedSpanText": "absent",
+    "expectedLanguageError": "UndeclaredVariable",
+    "sourceLocation": {
+      "uri": "test:///repl/du-target-default-undeclared",
+      "offset": 7,
+      "length": 6,
+      "beginLine": 1,
+      "beginColumn": 7,
+      "endLine": 1,
+      "endColumn": 13
+    }
+  },
+  {
+    "name": "du-target-default-index",
+    "command": "(list[int](){list[int] x=[1]; x[2] ? 0 += 3; return x;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "Throw",
+    "expectedJavaClass": "org.rascalmpl.exceptions.Throw",
+    "expectedException": "IndexOutOfBounds(2)",
+    "expectedLocation": {
+      "uri": "test:///repl/du-target-default-index",
+      "offset": 32,
+      "length": 1,
+      "beginLine": 1,
+      "beginColumn": 32,
+      "endLine": 1,
+      "endColumn": 33
+    },
+    "expectedSpanText": "2",
+    "expectedLanguageError": "IndexOutOfBounds",
+    "sourceLocation": {
+      "uri": "test:///repl/du-target-default-index",
+      "offset": 32,
+      "length": 1,
+      "beginLine": 1,
+      "beginColumn": 32,
+      "endLine": 1,
+      "endColumn": 33
+    },
+    "expectedExceptionKind": "IndexOutOfBounds"
+  },
+  {
+    "name": "du-target-default-slice",
+    "command": "(list[int](){list[int] x=[0,1,2]; x[0..2] ? [8] += [9]; return x;})();",
+    "category": "reference-issue",
+    "freshSession": true,
+    "expectedError": "NotYetImplemented",
+    "observerOnly": true,
+    "expectedJavaClass": "org.rascalmpl.interpreter.asserts.NotYetImplemented",
+    "expectedLocation": null,
+    "note": "The reference assertion has no structured diagnostic location. Its message contains the slice location.",
+    "expectedLanguageError": null,
+    "sourceLocation": null
+  },
+  {
+    "name": "du-ifset-index",
+    "command": "(list[int](){list[int] x=[1]; x[2] ?= 3; return x;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "Throw",
+    "expectedJavaClass": "org.rascalmpl.exceptions.Throw",
+    "expectedException": "IndexOutOfBounds(2)",
+    "expectedLocation": {
+      "uri": "test:///repl/du-ifset-index",
+      "offset": 32,
+      "length": 1,
+      "beginLine": 1,
+      "beginColumn": 32,
+      "endLine": 1,
+      "endColumn": 33
+    },
+    "expectedSpanText": "2",
+    "expectedLanguageError": "IndexOutOfBounds",
+    "sourceLocation": {
+      "uri": "test:///repl/du-ifset-index",
+      "offset": 32,
+      "length": 1,
+      "beginLine": 1,
+      "beginColumn": 32,
+      "endLine": 1,
+      "endColumn": 33
+    },
+    "expectedExceptionKind": "IndexOutOfBounds"
+  },
+  {
+    "name": "du-ifset-slice",
+    "command": "(list[int](){list[int] x=[0,1,2]; x[0..2] ?= [8]; return x;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "[8,8,2]",
+    "expectedLanguageError": null,
+    "sourceLocation": null
+  },
+  {
+    "name": "du-target-default-missing-map-receiver",
+    "command": "(bool(){map[int,map[int,int]] m=(); m[1][2] ? 0 += 3; return true;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "Throw",
+    "expectedJavaClass": "org.rascalmpl.exceptions.Throw",
+    "expectedException": "NoSuchKey(1)",
+    "expectedLocation": {
+      "uri": "test:///repl/du-target-default-missing-map-receiver",
+      "offset": 36,
+      "length": 4,
+      "beginLine": 1,
+      "beginColumn": 36,
+      "endLine": 1,
+      "endColumn": 40
+    },
+    "expectedSpanText": "m[1]",
+    "expectedLanguageError": "NoSuchKey",
+    "sourceLocation": {
+      "uri": "test:///repl/du-target-default-missing-map-receiver",
+      "offset": 36,
+      "length": 4,
+      "beginLine": 1,
+      "beginColumn": 36,
+      "endLine": 1,
+      "endColumn": 40
+    },
+    "expectedExceptionKind": "NoSuchKey"
+  },
+  {
+    "name": "du-target-default-missing-list-receiver",
+    "command": "(bool(){list[list[int]] x=[]; x[0][0] ? 0 += 3; return true;})();",
+    "category": "reference-issue",
+    "freshSession": true,
+    "expectedError": "ArrayIndexOutOfBoundsException",
+    "note": "The JVM exposes a host exception. It does not provide a language error location.",
+    "expectedJavaClass": "java.lang.ArrayIndexOutOfBoundsException",
+    "expectedLocation": null,
+    "expectedLanguageError": null,
+    "sourceLocation": null
+  },
+  {
+    "name": "du-declarations-escaped-do-while",
+    "command": "(tuple[int,int,int](){int a=1,b=2; int \\if=0; do {\\if += 1; a += b;} while (\\if < 3); return <a,b,\\if>;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "<7,2,3>",
+    "expectedLanguageError": null,
+    "sourceLocation": null
+  },
+  {
+    "name": "du-slice-equal-length",
+    "command": "(list[int](){list[int] x=[0,1,2,3,4]; x[1..4] = [8,9,10]; return x;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "[0,8,9,10,4]",
+    "expectedLanguageError": null,
+    "sourceLocation": null
+  },
+  {
+    "name": "du-slice-shorter",
+    "command": "(list[int](){list[int] x=[0,1,2,3,4]; x[1..4] = [8,9]; return x;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "[0,8,9,8,4]",
+    "expectedLanguageError": null,
+    "sourceLocation": null
+  },
+  {
+    "name": "du-slice-longer",
+    "command": "(list[int](){list[int] x=[0,1,2,3,4]; x[1..3] = [8,9,10]; return x;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "[0,8,9,10,3,4]",
+    "expectedLanguageError": null,
+    "sourceLocation": null
+  },
+  {
+    "name": "du-slice-reverse-shorter",
+    "command": "(list[int](){list[int] x=[0,1,2,3,4]; x[4..0] = [8,9,10]; return x;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "[0,8,10,9,8]",
+    "expectedLanguageError": null,
+    "sourceLocation": null
+  },
+  {
+    "name": "du-slice-reverse-longer",
+    "command": "(list[int](){list[int] x=[0,1,2,3,4]; x[3..1] = [8,9,10]; return x;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "[0,1,10,9,8,4]",
+    "expectedLanguageError": null,
+    "sourceLocation": null
+  },
+  {
+    "name": "du-slice-step-shorter",
+    "command": "(list[int](){list[int] x=[0,1,2,3,4,5,6]; x[0,2..7] = [8,9]; return x;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "[8,1,9,3,8,5,9]",
+    "expectedLanguageError": null,
+    "sourceLocation": null
+  },
+  {
+    "name": "du-slice-step-longer",
+    "command": "(list[int](){list[int] x=[0,1,2,3,4]; x[0,2..5] = [8,9,10,11]; return x;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "[8,1,9,3,10,11]",
+    "expectedLanguageError": null,
+    "sourceLocation": null
+  },
+  {
+    "name": "du-slice-negative-reverse",
+    "command": "(list[int](){list[int] x=[0,1,2,3,4,5]; x[-1,-3..] = [8,9]; return x;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "[0,8,2,9,4,8]",
+    "expectedLanguageError": null,
+    "sourceLocation": null
+  },
+  {
+    "name": "du-slice-omitted",
+    "command": "(tuple[list[int],list[int],list[int]](){list[int] a=[0,1,2,3]; list[int] b=a; list[int] c=a; a[..]=[8,9]; b[..2]=[7]; c[2..]=[6]; return <a,b,c>;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "<[8,9,8,9],[7,7,2,3],[0,1,6,6]>",
+    "expectedLanguageError": null,
+    "sourceLocation": null
+  },
+  {
+    "name": "du-slice-zero-step",
+    "command": "(list[int](){list[int] x=[0,1,2]; x[1,1..3] = [8]; return x;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "[0,8,8]",
+    "expectedLanguageError": null,
+    "sourceLocation": null
+  },
+  {
+    "name": "du-slice-equal-bounds",
+    "command": "(tuple[list[int],str](){list[int] x=[0,1,2]; str s=\"abc\"; x[1..1]=[8,9]; s[1..1]=\"XY\"; return <x,s>;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "<[0,1,9,8,2],\"aXYbc\">",
+    "expectedLanguageError": null,
+    "sourceLocation": null
+  },
+  {
+    "name": "du-slice-empty-receivers",
+    "command": "(tuple[list[int],str](){list[int] x=[]; str s=\"\"; x[..]=[8,9]; s[..]=\"XY\"; return <x,s>;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "<[9,8],\"XY\">",
+    "expectedLanguageError": null,
+    "sourceLocation": null
+  },
+  {
+    "name": "du-slice-empty-list-replacement",
+    "command": "(list[int](){list[int] x=[0,1,2]; x[0..2]=[]; return x;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "Throw",
+    "expectedJavaClass": "org.rascalmpl.exceptions.Throw",
+    "expectedException": "IndexOutOfBounds(0)",
+    "expectedLocation": {
+      "uri": "test:///repl/du-slice-empty-list-replacement",
+      "offset": 39,
+      "length": 1,
+      "beginLine": 1,
+      "beginColumn": 39,
+      "endLine": 1,
+      "endColumn": 40
+    },
+    "expectedSpanText": "2",
+    "expectedLanguageError": "IndexOutOfBounds",
+    "sourceLocation": {
+      "uri": "test:///repl/du-slice-empty-list-replacement",
+      "offset": 39,
+      "length": 1,
+      "beginLine": 1,
+      "beginColumn": 39,
+      "endLine": 1,
+      "endColumn": 40
+    },
+    "expectedExceptionKind": "IndexOutOfBounds"
+  },
+  {
+    "name": "du-slice-empty-ascii-replacement",
+    "command": "(str(){str x=\"abc\"; x[0..2]=\"\"; return x;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "Throw",
+    "expectedJavaClass": "org.rascalmpl.exceptions.Throw",
+    "expectedException": "IndexOutOfBounds(0)",
+    "expectedLocation": {
+      "uri": "test:///repl/du-slice-empty-ascii-replacement",
+      "offset": 25,
+      "length": 1,
+      "beginLine": 1,
+      "beginColumn": 25,
+      "endLine": 1,
+      "endColumn": 26
+    },
+    "expectedSpanText": "2",
+    "expectedLanguageError": "IndexOutOfBounds",
+    "sourceLocation": {
+      "uri": "test:///repl/du-slice-empty-ascii-replacement",
+      "offset": 25,
+      "length": 1,
+      "beginLine": 1,
+      "beginColumn": 25,
+      "endLine": 1,
+      "endColumn": 26
+    },
+    "expectedExceptionKind": "IndexOutOfBounds"
+  },
+  {
+    "name": "du-slice-unicode",
+    "command": "(tuple[str,str,str](){str a=\"a😀bc\"; str b=a; str c=a; a[1..3]=\"🦀\"; b[-1,-2..]=\"🦀X\"; c[0,2..4]=\"🦀XY\"; return <a,b,c>;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "<\"a🦀🦀c\",\"X🦀X🦀\",\"🦀😀XcY\">",
+    "expectedLanguageError": null,
+    "sourceLocation": null
+  },
+  {
+    "name": "du-slice-immutable-aliases",
+    "command": "(tuple[bool,bool](){list[list[int]] x=[[0,1,2],[3]]; list[list[int]] old=x; x[0][0..2]=[8]; return <x==[[8,8,2],[3]],old==[[0,1,2],[3]]>;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "<true,true>",
+    "expectedLanguageError": null,
+    "sourceLocation": null
+  },
+  {
+    "name": "du-slice-empty-unicode-replacement",
+    "command": "(str(){str x=\"a😀b\"; x[0..2]=\"\"; return x;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "Throw",
+    "expectedJavaClass": "org.rascalmpl.exceptions.Throw",
+    "expectedException": "IndexOutOfBounds(0)",
+    "expectedLocation": {
+      "uri": "test:///repl/du-slice-empty-unicode-replacement",
+      "offset": 25,
+      "length": 1,
+      "beginLine": 1,
+      "beginColumn": 25,
+      "endLine": 1,
+      "endColumn": 26
+    },
+    "expectedSpanText": "2",
+    "expectedLanguageError": "IndexOutOfBounds",
+    "sourceLocation": {
+      "uri": "test:///repl/du-slice-empty-unicode-replacement",
+      "offset": 25,
+      "length": 1,
+      "beginLine": 1,
+      "beginColumn": 25,
+      "endLine": 1,
+      "endColumn": 26
+    },
+    "expectedExceptionKind": "IndexOutOfBounds"
+  },
+  {
+    "name": "du-slice-compound",
+    "command": "(tuple[list[int],list[int]](){list[int] a=[0,1,2,3]; list[int] b=a; a[1..3]+=[9]; b[1..3]-=[9]; return <a,b>;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "<[0,9,9,3],[0,9,9,3]>",
+    "expectedLanguageError": null,
+    "sourceLocation": null
+  },
+  {
+    "name": "du-unicode-index-assignment",
+    "command": "(str(){str x=\"a😀b\"; x[1]=\"🦀\"; return x;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "UnsupportedSubscript",
+    "expectedJavaClass": "org.rascalmpl.interpreter.staticErrors.UnsupportedSubscript",
+    "expectedLocation": {
+      "uri": "test:///repl/du-unicode-index-assignment",
+      "offset": 20,
+      "length": 4,
+      "beginLine": 1,
+      "beginColumn": 20,
+      "endLine": 1,
+      "endColumn": 24
+    },
+    "expectedSpanText": "x[1]",
+    "expectedLanguageError": "UnsupportedSubscript",
+    "sourceLocation": {
+      "uri": "test:///repl/du-unicode-index-assignment",
+      "offset": 20,
+      "length": 4,
+      "beginLine": 1,
+      "beginColumn": 20,
+      "endLine": 1,
+      "endColumn": 24
+    }
+  }
+]

@@ -1,0 +1,135 @@
+[
+  {
+    "name": "grammar-repl-unknown-type",
+    "command": "#Expr",
+    "expected": "UndeclaredType",
+    "actual": "Undeclared type: Expr\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredType|",
+    "error": "UndeclaredType",
+    "errorLocation": "|test:///repl/grammar-repl-unknown-type|(1,4,\u003c1,1\u003e,\u003c1,5\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "grammar-repl-example-import",
+    "command": "import Example::Expressions;",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "grammar-repl-reified-facts",
+    "command": "[#Expr.symbol, #Expr.definitions[#Expr.symbol]?]",
+    "expected": "[sort(\"Expr\"),true]",
+    "actual": "[sort(\"Expr\"),true]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "grammar-repl-parse-without-library",
+    "command": "parse(#Expr, \"1 + 2 * 3\")",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: parse\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|test:///repl/grammar-repl-parse-without-library|(0,5,\u003c1,0\u003e,\u003c1,5\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "grammar-repl-parsetree-import",
+    "command": "import ParseTree;",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "grammar-repl-typed-precedence",
+    "command": "{ Expr t \u003d parse(#Expr, \"1 + 2 * 3\"); [t is add, t is appl, t.prod.def, t.args[0] is number, t.args[4] is multiply, t.args[4].args[0] is number, t.args[4].args[4] is number, \"\u003ct\u003e\"]; }",
+    "expected": "[true,false,label(\"add\",sort(\"Expr\")),true,true,true,true,\"1 + 2 * 3\"]",
+    "actual": "[true,false,label(\"add\",sort(\"Expr\")),true,true,true,true,\"1 + 2 * 3\"]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "grammar-repl-default-origin",
+    "command": "parse(#Expr, \"1 + 2 * 3\").src",
+    "expected": "|unknown:///|(0,9,\u003c1,0\u003e,\u003c1,9\u003e)",
+    "actual": "|unknown:///|(0,9,\u003c1,0\u003e,\u003c1,9\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "grammar-repl-explicit-spans",
+    "command": "{ Expr t \u003d parse(#Expr, \"1 + 2 * 3\", |test:///grammar-repl/expression|); [t.src, t.args[0].src, t.args[4].src, t.args[4].args[4].src]; }",
+    "expected": "[|test:///grammar-repl/expression|(0,9,\u003c1,0\u003e,\u003c1,9\u003e),|test:///grammar-repl/expression|(0,1,\u003c1,0\u003e,\u003c1,1\u003e),|test:///grammar-repl/expression|(4,5,\u003c1,4\u003e,\u003c1,9\u003e),|test:///grammar-repl/expression|(8,1,\u003c1,8\u003e,\u003c1,9\u003e)]",
+    "actual": "[|test:///grammar-repl/expression|(0,9,\u003c1,0\u003e,\u003c1,9\u003e),|test:///grammar-repl/expression|(0,1,\u003c1,0\u003e,\u003c1,1\u003e),|test:///grammar-repl/expression|(4,5,\u003c1,4\u003e,\u003c1,9\u003e),|test:///grammar-repl/expression|(8,1,\u003c1,8\u003e,\u003c1,9\u003e)]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "grammar-repl-malformed-input",
+    "command": "parse(#Expr, \"1 + ?\", |test:///grammar-repl/invalid|)",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/ParseTree.rsc:491,0: ParseError(|test:///grammar-repl/invalid|(4,1,\u003c1,4\u003e,\u003c1,5\u003e))",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "grammar-repl-repeat-import",
+    "command": "import Example::Expressions;",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "grammar-repl-repeat-parse",
+    "command": "{ Expr t \u003d parse(#Expr, \"4 * 5 + 6\"); [t is add, t.args[0] is multiply, t.args[4] is number, \"\u003ct\u003e\"]; }",
+    "expected": "[true,true,true,\"4 * 5 + 6\"]",
+    "actual": "[true,true,true,\"4 * 5 + 6\"]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "grammar-repl-feasibility-import",
+    "command": "import Feasibility::Grammar;",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "grammar-repl-default-ambiguity",
+    "command": "ambiguityRejected()",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "grammar-repl-allowed-ambiguity",
+    "command": "ambiguityAllowed()",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "grammar-repl-unicode-spans",
+    "command": "[unicodeLocation(), unicodeError()]",
+    "expected": "[true,true]",
+    "actual": "[true,true]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "grammar-repl-colliding-module-import",
+    "command": "import Example::Expressions;",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  }
+]

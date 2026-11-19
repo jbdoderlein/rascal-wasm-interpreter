@@ -1,0 +1,118 @@
+{
+  "scope": "Actual Wasm SpaceTime application with the original Salix client, layout, CSS, and Cytoscape. Saved-image persistence is omitted.",
+  "checks": [
+    "initial original Salix client and Cytoscape",
+    "local panel toggle",
+    "QL answer creates a trace transition",
+    "graph selection displays the earlier QL state",
+    "go live restores the current QL state",
+    "pause and run",
+    "close disposes the frame"
+  ],
+  "callbacks": [
+    {
+      "request": {
+        "op": "request",
+        "handle": "p1",
+        "path": "/QL/msg",
+        "parameters": {
+          "payload": "{\"id\":5,\"maps\":\"6\",\"type\":\"nothing\"}"
+        }
+      },
+      "result": {
+        "response": {
+          "status": "ok",
+          "mimeType": "application/json",
+          "header": {},
+          "body": "{\"commands\":[],\"subs\":[],\"patch\":{\"pos\":-1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":2,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"#1, live\"}]}]}]},{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setProp\",\"name\":\"checked\",\"val\":\"true\"},{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":13,\"maps\":[6]}},\"name\":\"click\"}]}]}]}]}]}]}]}]},{\"pos\":3,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setExtra\",\"extra\":[[\"0\",\"\",\"1\"]],\"name\":\"graph\"},{\"type\":\"setExtra\",\"extra\":[\"1\",\"0\"],\"name\":\"nodes\"},{\"type\":\"setExtra\",\"extra\":[[\"0\",\"safe\"],[\"1\",\"safe\"],[\"1\",\"head\"]],\"name\":\"nodeclasses\"},{\"type\":\"setExtra\",\"extra\":[[\"0\",0,0],[\"1\",1,0]],\"name\":\"positions\"},{\"type\":\"setExtra\",\"extra\":\"1\",\"name\":\"highlight\"}]}]}]}]}]}}"
+        },
+        "output": "",
+        "diagnostic": null
+      }
+    },
+    {
+      "request": {
+        "op": "request",
+        "handle": "p1",
+        "path": "/QL/msg",
+        "parameters": {
+          "payload": "{\"id\":12,\"maps\":\"\",\"type\":\"string\",\"value\":\"0\"}"
+        }
+      },
+      "result": {
+        "response": {
+          "status": "ok",
+          "mimeType": "application/json",
+          "header": {},
+          "body": "{\"commands\":[],\"subs\":[],\"patch\":{\"pos\":-1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"appendNode\",\"html\":{\"type\":\"element\",\"attrs\":{\"class\":\"st-status\"},\"events\":{},\"kids\":[{\"type\":\"txt\",\"contents\":\"running\"}],\"props\":{},\"tagName\":\"span\"}},{\"type\":\"appendNode\",\"html\":{\"type\":\"element\",\"attrs\":{},\"events\":{\"click\":{\"name\":\"succeed\",\"handle\":{\"id\":2,\"maps\":[]}}},\"kids\":[{\"type\":\"txt\",\"contents\":\"Pause\"}],\"props\":{},\"tagName\":\"button\"}}],\"patches\":[{\"pos\":2,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"#0, live at #1\"}]}]},{\"pos\":3,\"edits\":[{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":14,\"maps\":[]}},\"name\":\"click\"}],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"Go live\"}]}]},{\"pos\":4,\"edits\":[{\"type\":\"replace\",\"html\":{\"type\":\"element\",\"attrs\":{},\"events\":{\"click\":{\"name\":\"succeed\",\"handle\":{\"id\":15,\"maps\":[]}}},\"kids\":[{\"type\":\"txt\",\"contents\":\"Resume here\"}],\"props\":{},\"tagName\":\"button\"}}]},{\"pos\":5,\"edits\":[{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":1,\"maps\":[]}},\"name\":\"click\"}],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"Edit model\"}]}]}]},{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setProp\",\"name\":\"checked\",\"val\":\"\"},{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":5,\"maps\":[16]}},\"name\":\"click\"}]}]}]},{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":8,\"maps\":[16]}},\"name\":\"click\"}]}]}]},{\"pos\":2,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":10,\"maps\":[16]}},\"name\":\"click\"}]}]}]}]}]}]}]}]},{\"pos\":3,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":2,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"has successors\"}]}]}]},{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setExtra\",\"extra\":\"0\",\"name\":\"highlight\"}]}]}]}]}]}}"
+        },
+        "output": "",
+        "diagnostic": null
+      }
+    },
+    {
+      "request": {
+        "op": "request",
+        "handle": "p1",
+        "path": "/QL/msg",
+        "parameters": {
+          "payload": "{\"id\":14,\"maps\":\"\",\"type\":\"nothing\"}"
+        }
+      },
+      "result": {
+        "response": {
+          "status": "ok",
+          "mimeType": "application/json",
+          "header": {},
+          "body": "{\"commands\":[],\"subs\":[],\"patch\":{\"pos\":-1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"removeNode\"},{\"type\":\"removeNode\"}],\"patches\":[{\"pos\":2,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"#1, live\"}]}]},{\"pos\":3,\"edits\":[{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":1,\"maps\":[]}},\"name\":\"click\"}],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"Edit model\"}]}]},{\"pos\":4,\"edits\":[{\"type\":\"replace\",\"html\":{\"type\":\"element\",\"attrs\":{\"class\":\"st-status\"},\"events\":{},\"kids\":[{\"type\":\"txt\",\"contents\":\"running\"}],\"props\":{},\"tagName\":\"span\"}}]},{\"pos\":5,\"edits\":[{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":2,\"maps\":[]}},\"name\":\"click\"}],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"Pause\"}]}]}]},{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setProp\",\"name\":\"checked\",\"val\":\"true\"},{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":13,\"maps\":[6]}},\"name\":\"click\"}]}]}]},{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":8,\"maps\":[6]}},\"name\":\"click\"}]}]}]},{\"pos\":2,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":10,\"maps\":[6]}},\"name\":\"click\"}]}]}]}]}]}]}]}]},{\"pos\":3,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":2,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"leaf state\"}]}]}]},{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setExtra\",\"extra\":\"1\",\"name\":\"highlight\"}]}]}]}]}]}}"
+        },
+        "output": "",
+        "diagnostic": null
+      }
+    },
+    {
+      "request": {
+        "op": "request",
+        "handle": "p1",
+        "path": "/QL/msg",
+        "parameters": {
+          "payload": "{\"id\":2,\"maps\":\"\",\"type\":\"nothing\"}"
+        }
+      },
+      "result": {
+        "response": {
+          "status": "ok",
+          "mimeType": "application/json",
+          "header": {},
+          "body": "{\"commands\":[],\"subs\":[],\"patch\":{\"pos\":-1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":4,\"edits\":[{\"type\":\"setAttr\",\"name\":\"class\",\"val\":\"st-status paused\"}],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"paused\"}]}]},{\"pos\":5,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"Run\"}]}]}]}]}]}]}]}}"
+        },
+        "output": "",
+        "diagnostic": null
+      }
+    },
+    {
+      "request": {
+        "op": "request",
+        "handle": "p1",
+        "path": "/QL/msg",
+        "parameters": {
+          "payload": "{\"id\":2,\"maps\":\"\",\"type\":\"nothing\"}"
+        }
+      },
+      "result": {
+        "response": {
+          "status": "ok",
+          "mimeType": "application/json",
+          "header": {},
+          "body": "{\"commands\":[],\"subs\":[],\"patch\":{\"pos\":-1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":4,\"edits\":[{\"type\":\"setAttr\",\"name\":\"class\",\"val\":\"st-status\"}],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"running\"}]}]},{\"pos\":5,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"Pause\"}]}]}]}]}]}]}]}}"
+        },
+        "output": "",
+        "diagnostic": null
+      }
+    }
+  ],
+  "errors": [],
+  "browser": "157.0.8103.78",
+  "elapsedMs": 16026,
+  "passed": true
+}

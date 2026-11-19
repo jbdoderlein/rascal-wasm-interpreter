@@ -1,0 +1,23 @@
+[
+  {
+    "name": "long-valid",
+    "polls": 111152,
+    "elapsedMs": 14.805127999999968,
+    "memoryBytes": 116588544,
+    "diagnostic": null
+  },
+  {
+    "name": "core",
+    "polls": 3763543,
+    "elapsedMs": 451.5493569999999,
+    "memoryBytes": 299171840,
+    "diagnostic": null
+  },
+  {
+    "name": "html",
+    "polls": 3583007,
+    "elapsedMs": 438.940838,
+    "memoryBytes": 420872192,
+    "diagnostic": null
+  }
+]

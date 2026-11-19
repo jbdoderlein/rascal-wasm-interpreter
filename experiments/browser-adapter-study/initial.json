@@ -1,0 +1,42 @@
+{
+  "subs": [],
+  "patch": {
+    "pos": -1,
+    "edits": [],
+    "patches": [
+      {
+        "pos": 1,
+        "edits": [
+          {
+            "type": "setEvent",
+            "handler": {
+              "name": "succeed",
+              "handle": {
+                "id": 1,
+                "maps": []
+              }
+            },
+            "name": "click"
+          }
+        ]
+      },
+      {
+        "pos": 3,
+        "edits": [
+          {
+            "type": "setEvent",
+            "handler": {
+              "name": "succeed",
+              "handle": {
+                "id": 2,
+                "maps": []
+              }
+            },
+            "name": "click"
+          }
+        ]
+      }
+    ]
+  },
+  "commands": []
+}

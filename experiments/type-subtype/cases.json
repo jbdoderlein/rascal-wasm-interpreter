@@ -1,0 +1,131 @@
+[
+  {
+    "name": "setup-type",
+    "command": "import Type;",
+    "freshSession": true,
+    "category": "setup",
+    "expected": "void"
+  },
+  {
+    "name": "setup-local-adt",
+    "command": "data TSBox[&T] = tsBox(&T item);",
+    "freshSession": false,
+    "category": "setup",
+    "expected": "void"
+  },
+  {
+    "name": "bool-dynamic-symbol",
+    "command": "<typeOf(false) == #bool.symbol, subtype(typeOf(false), #bool.symbol), subtype(#bool, #bool)>;",
+    "freshSession": false,
+    "category": "comparison",
+    "expected": "<true,true,true>"
+  },
+  {
+    "name": "int-num-symbol-and-type",
+    "command": "<subtype(#int.symbol, #num.symbol), subtype(#int, #num)>;",
+    "freshSession": false,
+    "category": "comparison",
+    "expected": "<true,true>"
+  },
+  {
+    "name": "real-not-int",
+    "command": "<subtype(#real.symbol, #int.symbol), subtype(#real, #int)>;",
+    "freshSession": false,
+    "category": "comparison",
+    "expected": "<false,false>"
+  },
+  {
+    "name": "list-bottom",
+    "command": "subtype(#list[void], #list[int]);",
+    "freshSession": false,
+    "category": "comparison",
+    "expected": "true"
+  },
+  {
+    "name": "set-covariance",
+    "command": "<subtype(#set[int], #set[num]), subtype(#set[num], #set[int])>;",
+    "freshSession": false,
+    "category": "comparison",
+    "expected": "<true,false>"
+  },
+  {
+    "name": "map-covariance",
+    "command": "<subtype(#map[int,int], #map[num,int]), subtype(#map[int,int], #map[int,num]), subtype(#map[num,num], #map[int,int])>;",
+    "freshSession": false,
+    "category": "comparison",
+    "expected": "<true,true,false>"
+  },
+  {
+    "name": "tuple-labels",
+    "command": "<subtype(#tuple[int left,str right], #tuple[int x,str y]), subtype(#tuple[int,str], #tuple[int x,str y])>;",
+    "freshSession": false,
+    "category": "comparison",
+    "expected": "<true,true>"
+  },
+  {
+    "name": "adt-covariance",
+    "command": "<subtype(#TSBox[int], #TSBox[value]), subtype(#TSBox[value], #TSBox[int])>;",
+    "freshSession": false,
+    "category": "comparison",
+    "expected": "<true,false>"
+  },
+  {
+    "name": "function-parameter-overlap",
+    "command": "<subtype(#int(int), #int(num)), subtype(#int(num), #int(int)), subtype(#int(tuple[int,value]), #int(tuple[value,int])), subtype(#int(int), #int(str))>;",
+    "freshSession": false,
+    "category": "comparison",
+    "expected": "<true,true,true,false>"
+  },
+  {
+    "name": "function-result-and-arity",
+    "command": "<subtype(#int(int), #num(int)), subtype(#num(int), #int(int)), subtype(#int(int), #int(int,int))>;",
+    "freshSession": false,
+    "category": "comparison",
+    "expected": "<true,false,false>"
+  },
+  {
+    "name": "bound-parameter-symbol",
+    "command": "<subtype(parameter(\"T\", #num.symbol), #num.symbol), subtype(parameter(\"T\", #num.symbol), #int.symbol), subtype(#int.symbol, parameter(\"T\", #num.symbol))>;",
+    "freshSession": false,
+    "category": "comparison",
+    "expected": "<true,true,true>"
+  },
+  {
+    "name": "invalid-integer-arguments",
+    "command": "subtype(1, 2);",
+    "freshSession": false,
+    "category": "comparison",
+    "expectedError": "Throw",
+    "expectedErrorMessage": "|test:///repl/invalid-integer-arguments|:1,0: CallFailed([1,2])"
+  },
+  {
+    "name": "mixed-symbol-type",
+    "command": "subtype(#bool.symbol, #bool);",
+    "freshSession": false,
+    "category": "comparison",
+    "expectedError": "Throw",
+    "expectedErrorMessage": "|test:///repl/mixed-symbol-type|:1,0: CallFailed([\n    bool(),\n    type(\n      bool(),\n      ())\n  ])"
+  },
+  {
+    "name": "mixed-type-symbol",
+    "command": "subtype(#bool, #bool.symbol);",
+    "freshSession": false,
+    "category": "comparison",
+    "expectedError": "Throw",
+    "expectedErrorMessage": "|test:///repl/mixed-type-symbol|:1,0: CallFailed([\n    type(\n      bool(),\n      ()),\n    bool()\n  ])"
+  },
+  {
+    "name": "reference-only-datetime",
+    "command": "<subtype(#datetime.symbol, #value.symbol), subtype(#datetime, #int)>;",
+    "freshSession": false,
+    "category": "reference-only",
+    "expected": "<true,false>"
+  },
+  {
+    "name": "reference-only-constructor-symbol",
+    "command": "subtype(\\cons(#TSBox[int].symbol, \"tsBox\", [#int.symbol]), #TSBox[int].symbol);",
+    "freshSession": false,
+    "category": "reference-only",
+    "expected": "true"
+  }
+]

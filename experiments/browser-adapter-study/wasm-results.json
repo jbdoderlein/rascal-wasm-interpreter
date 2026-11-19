@@ -1,0 +1,14 @@
+[
+  {
+    "command": "documentJSON();",
+    "actual": "\"{\\\"status\\\":\\\"ok\\\",\\\"mimeType\\\":\\\"text/html\\\",\\\"body\\\":\\\"\\<html \\>\\<head \\>\\<title \\>Counter\\</title\\>\\<script type=\\\\\\\"text/javascript\\\\\\\" src=\\\\\\\"/salix/salix.js\\\\\\\"\\>\\</script\\>\\<script \\>document.addEventListener(\\\\\\\"DOMContentLoaded\\\\\\\", function() {\\\\n  window.$salix = new Salix(\\\\\\\"root\\\\\\\");\\\\n  $salix.start();\\\\n});\\</script\\>\\</head\\>\\<body \\>\\<h2 \\>My first counter app in Rascal\\</h2\\>\\<button \\>+\\</button\\>\\<span \\>0\\</span\\>\\<button \\>-\\</button\\>\\</body\\>\\</html\\>\\\"}\""
+  },
+  {
+    "command": "initialJSON();",
+    "actual": "\"{\\\"commands\\\":[],\\\"subs\\\":[],\\\"patch\\\":{\\\"pos\\\":-1,\\\"edits\\\":[],\\\"patches\\\":[{\\\"pos\\\":1,\\\"edits\\\":[{\\\"type\\\":\\\"setEvent\\\",\\\"handler\\\":{\\\"name\\\":\\\"succeed\\\",\\\"handle\\\":{\\\"id\\\":1,\\\"maps\\\":[]}},\\\"name\\\":\\\"click\\\"}]},{\\\"pos\\\":3,\\\"edits\\\":[{\\\"type\\\":\\\"setEvent\\\",\\\"handler\\\":{\\\"name\\\":\\\"succeed\\\",\\\"handle\\\":{\\\"id\\\":2,\\\"maps\\\":[]}},\\\"name\\\":\\\"click\\\"}]}]}}\""
+  },
+  {
+    "command": "incrementJSON();",
+    "actual": "\"{\\\"commands\\\":[],\\\"subs\\\":[],\\\"patch\\\":{\\\"pos\\\":-1,\\\"edits\\\":[],\\\"patches\\\":[{\\\"pos\\\":2,\\\"edits\\\":[],\\\"patches\\\":[{\\\"pos\\\":0,\\\"edits\\\":[{\\\"type\\\":\\\"setText\\\",\\\"contents\\\":\\\"1\\\"}]}]}]}}\""
+  }
+]

@@ -1,0 +1,34 @@
+[
+  {
+    "name": "layout-import",
+    "command": "import spacetime::view::Layout;",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "layout-columns",
+    "command": "columnLayout({<0,false,1>,<1,false,2>},(),{0,1,2}) == (0:0,1:1,2:2);",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "layout-lanes",
+    "command": "laneLayout({0,1,2},{<0,false,1>,<0,true,2>},()) == (0:<0,0>,1:<1,0>,2:<0,1>);",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "layout-single-node",
+    "command": "skeletonPositions({0},{},()) == {<\"0\",0,0>};",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  }
+]

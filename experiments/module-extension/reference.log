@@ -1,0 +1,23 @@
+PASS load-app {name=load-app, actual=void, error=null, passed=true}
+PASS dynamic-dispatch {name=dynamic-dispatch, actual=19, error=null, passed=true}
+PASS private-internal {name=private-internal, actual=7, error=null, passed=true}
+PASS increment-copy {name=increment-copy, actual=2, error=null, passed=true}
+PASS load-base {name=load-base, actual=void, error=null, passed=true}
+PASS base-isolated {name=base-isolated, actual=1, error=null, passed=true}
+PASS app-updated {name=app-updated, actual=2, error=null, passed=true}
+PASS base-dispatch {name=base-dispatch, actual=23, error=null, passed=true}
+PASS private-outside {name=private-outside, actual=7, error=null, passed=true}
+PASS private-variable {name=private-variable, actual=7, error=null, passed=true}
+PASS unqualified-private {name=unqualified-private, message=org.rascalmpl.interpreter.staticErrors.UndeclaredVariable: Undeclared variable: secret
+Advice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|, actual=null, error=UndeclaredVariable, passed=true}
+PASS load-diamond {name=load-diamond, actual=void, error=null, passed=true}
+PASS diamond-left {name=diamond-left, actual=19, error=null, passed=true}
+PASS diamond-right {name=diamond-right, actual=22, error=null, passed=true}
+PASS cycle {name=cycle, loadMessages=[error("Extend cycle detected (CycleB):\n* |file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/module-extension/modules/CycleA.rsc|\n* |file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/module-extension/modules/CycleB.rsc|\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/CyclicExtend|",|file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/module-extension/modules/CycleB.rsc|(14,14,<2,0>,<2,14>)), error("Extend cycle detected (CycleA):\n* |file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/module-extension/modules/CycleB.rsc|\n* |file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/module-extension/modules/CycleA.rsc|\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/CyclicExtend|",|file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/module-extension/modules/CycleA.rsc|(14,14,<2,0>,<2,14>))], actual=loaded, error=CyclicExtend, passed=true}
+PASS mixed-cycle {name=mixed-cycle, loadMessages=[error("Extend/import cycle detected:\n* |file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/module-extension/modules/MixedA.rsc|\n* |file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/module-extension/modules/MixedB.rsc|\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/CyclicImportExtend|",|file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/module-extension/modules/MixedA.rsc|(14,14,<2,0>,<2,14>))], actual=loaded, error=CyclicImportExtend, passed=true}
+PASS self-cycle {name=self-cycle, loadMessages=[error("Extend cycle detected (Self):\n* |file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/module-extension/modules/Self.rsc|\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/CyclicExtend|",|file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/module-extension/modules/Self.rsc|(12,12,<2,0>,<2,12>))], actual=loaded, error=CyclicExtend, passed=true}
+PASS grammar {name=grammar, actual=void, error=null, passed=true}
+PASS grammar-union {name=grammar-union, actual=true, error=null, passed=true}
+PASS types {name=types, actual=void, error=null, passed=true}
+PASS inherited-alias {name=inherited-alias, actual=4, error=null, passed=true}
+PASS mixed-initialized {name=mixed-initialized, loadMessages=[], actual=loaded, error=null, passed=true}

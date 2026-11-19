@@ -1,0 +1,51 @@
+{
+  "native": {
+    "command": "cargo test --locked --release --all-features",
+    "passed": 542
+  },
+  "terminalWasm": {
+    "command": "BROWSER_SALIX_EXPECTED=1 node scripts/repl-wasm-smoke.cjs",
+    "passed": 2345
+  },
+  "ideWasm": {
+    "command": "BROWSER_SALIX_EXPECTED=1 node betterrascal/tests/wasm.cjs",
+    "passed": 1625
+  },
+  "clippy": {
+    "command": "cargo clippy --locked --all-targets --all-features -- -D warnings -A clippy::nonminimal_bool -A clippy::needless_borrows_for_generic_args -A clippy::items_after_test_module",
+    "passed": true,
+    "scope": "Three existing lint categories allowed. No new source allowances."
+  },
+  "formatCheck": true,
+  "sourcePreparationCheck": true,
+  "referenceSourcesUnchanged": true,
+  "benchmark": {
+    "timedCases": 15,
+    "coverageCases": 2,
+    "engines": [
+      "native",
+      "jvm",
+      "wasm"
+    ],
+    "samplesPerCaseAndEngine": 15,
+    "beforeAndAfterPassed": true
+  },
+  "browser": {
+    "command": "PROFILE=0 PERF_OUTPUT=experiments/upstream-benchmarks/results/browser node experiments/runtime-performance/browser.cjs",
+    "passed": true,
+    "events": 4,
+    "scope": "SpaceTime startup, four answer changes, and close. Production Wasm. No CPU sampling.",
+    "readyMs": 7053.784692,
+    "errors": []
+  },
+  "productionBytes": 6305071,
+  "productionHashes": {
+    "web/rascal_wasm_interpreter.wasm": "9db94c8a1426721ded787b35b3ecf3c2667f0288d93f7cf93af37bae5761de17",
+    "betterrascal/src/rascal_wasm_interpreter.wasm": "9db94c8a1426721ded787b35b3ecf3c2667f0288d93f7cf93af37bae5761de17",
+    "examples/standalone/dist/rascal_wasm_interpreter.wasm": "9db94c8a1426721ded787b35b3ecf3c2667f0288d93f7cf93af37bae5761de17",
+    "examples/plain-ql/dist/rascal_wasm_interpreter.wasm": "9db94c8a1426721ded787b35b3ecf3c2667f0288d93f7cf93af37bae5761de17",
+    "examples/spacetime-ql/dist/rascal_wasm_interpreter.wasm": "9db94c8a1426721ded787b35b3ecf3c2667f0288d93f7cf93af37bae5761de17"
+  },
+  "interfaces": "No runtime API changes. New experimental native, Wasm, and Java probes. Default List/Set ordering uses stable merge sort.",
+  "harnessCorrection": "Initial Wasm suite invocations omitted BROWSER_SALIX_EXPECTED=1. Both suites passed after correction."
+}

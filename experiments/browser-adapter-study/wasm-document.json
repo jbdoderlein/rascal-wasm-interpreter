@@ -1,0 +1,5 @@
+{
+  "status": "ok",
+  "mimeType": "text/html",
+  "body": "<html ><head ><title >Counter</title><script type=\"text/javascript\" src=\"/salix/salix.js\"></script><script >document.addEventListener(\"DOMContentLoaded\", function() {\n  window.$salix = new Salix(\"root\");\n  $salix.start();\n});</script></head><body ><h2 >My first counter app in Rascal</h2><button >+</button><span >0</span><button >-</button></body></html>"
+}

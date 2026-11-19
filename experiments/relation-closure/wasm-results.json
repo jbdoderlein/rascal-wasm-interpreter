@@ -1,0 +1,156 @@
+{
+  "bytes": 6308678,
+  "observations": [
+    {
+      "name": "chain",
+      "passed": true
+    },
+    {
+      "name": "cycle",
+      "passed": true
+    },
+    {
+      "name": "reflexive",
+      "passed": true
+    },
+    {
+      "name": "self",
+      "passed": true
+    },
+    {
+      "name": "empty",
+      "passed": true
+    },
+    {
+      "name": "disconnected",
+      "passed": true
+    },
+    {
+      "name": "numeric-keys",
+      "passed": true
+    },
+    {
+      "name": "mixed",
+      "passed": true
+    },
+    {
+      "name": "labels",
+      "passed": true
+    },
+    {
+      "name": "subset",
+      "passed": true
+    },
+    {
+      "name": "composition",
+      "passed": true
+    },
+    {
+      "name": "addition",
+      "passed": true
+    },
+    {
+      "name": "repeat",
+      "passed": true
+    },
+    {
+      "name": "list-chain",
+      "passed": true
+    },
+    {
+      "name": "list-duplicates",
+      "passed": true
+    },
+    {
+      "name": "list-reflexive",
+      "passed": true
+    },
+    {
+      "name": "list-cycle",
+      "passed": true
+    },
+    {
+      "name": "list-self",
+      "passed": true
+    },
+    {
+      "name": "list-long",
+      "passed": true
+    },
+    {
+      "name": "declared-value",
+      "passed": true
+    },
+    {
+      "name": "nonbinary",
+      "passed": true
+    },
+    {
+      "name": "nonscalar",
+      "passed": true
+    },
+    {
+      "name": "integer",
+      "passed": true
+    },
+    {
+      "name": "list-arity",
+      "passed": true
+    },
+    {
+      "name": "suffix-defined",
+      "passed": true
+    },
+    {
+      "name": "assignment",
+      "passed": true
+    },
+    {
+      "name": "empty-wide",
+      "passed": true
+    },
+    {
+      "name": "empty-nonrelation",
+      "passed": true
+    },
+    {
+      "name": "mixed-plus",
+      "passed": true
+    },
+    {
+      "name": "wide-type",
+      "passed": true
+    },
+    {
+      "name": "num-type",
+      "passed": true
+    },
+    {
+      "name": "numeric-reflexive",
+      "passed": true
+    },
+    {
+      "name": "list-mixed",
+      "passed": true
+    },
+    {
+      "name": "negative-product",
+      "passed": true
+    },
+    {
+      "name": "negative-product-call",
+      "passed": true
+    },
+    {
+      "name": "number-closure",
+      "passed": true
+    },
+    {
+      "name": "negative-bracket",
+      "passed": true
+    }
+  ],
+  "interruption": "passed",
+  "limit": "passed",
+  "preservedInput": "passed"
+}

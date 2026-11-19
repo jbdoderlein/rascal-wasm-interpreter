@@ -1,0 +1,26 @@
+[
+  {
+    "name": "map-label-0",
+    "command": "import Type;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "map-label-1",
+    "command": "#map[str key,int amount].symbol == \\map(label(\"key\",\\str()),label(\"amount\",\\int()));",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "map-label-2",
+    "command": "#map[str key,int amount] != #map[str,int];",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "map-label-3",
+    "command": "type(#map[str key,int amount].symbol,()) == #map[str key,int amount];",
+    "expected": "true",
+    "freshSession": false
+  }
+]

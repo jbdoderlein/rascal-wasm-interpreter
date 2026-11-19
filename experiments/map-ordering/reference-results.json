@@ -1,0 +1,130 @@
+[
+  {
+    "name": "empty-equal",
+    "command": "() \u003c\u003d ();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "empty-strict",
+    "command": "() \u003c ();",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "empty-included",
+    "command": "() \u003c (\"a\":1);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "nonempty-not-empty",
+    "command": "(\"a\":1) \u003c\u003d ();",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "equal-reordered",
+    "command": "(\"a\":1,\"b\":2) \u003c\u003d (\"b\":2,\"a\":1);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "equal-not-strict",
+    "command": "(\"a\":1) \u003c (\"a\":1);",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "included",
+    "command": "(\"a\":1) \u003c\u003d (\"b\":2,\"a\":1);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "strict-included",
+    "command": "(\"a\":1) \u003c (\"b\":2,\"a\":1);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "reverse-included",
+    "command": "(\"b\":2,\"a\":1) \u003e\u003d (\"a\":1);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "reverse-strict",
+    "command": "(\"b\":2,\"a\":1) \u003e (\"a\":1);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "reverse-equal",
+    "command": "(\"a\":1) \u003e\u003d (\"a\":1);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "reverse-equal-not-strict",
+    "command": "(\"a\":1) \u003e (\"a\":1);",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "value-differs",
+    "command": "(\"a\":1) \u003c\u003d (\"a\":2,\"b\":2);",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "key-differs",
+    "command": "(\"a\":1) \u003c\u003d (\"b\":1);",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "incomparable",
+    "command": "(\"a\":1,\"c\":3) \u003c\u003d (\"b\":2,\"a\":1);",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "nested-unordered-values",
+    "command": "(\"a\":{1,2}) \u003c\u003d (\"a\":{2,1},\"b\":{});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  }
+]

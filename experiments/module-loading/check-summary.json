@@ -1,0 +1,9 @@
+{
+  "native_all_features": 499,
+  "native_failure": false,
+  "stdlib_source_modules": 479,
+  "stdlib_source_bytes": 2370441,
+  "wasm_bytes": 6170294,
+  "browser": "passed",
+  "ql": "passed"
+}

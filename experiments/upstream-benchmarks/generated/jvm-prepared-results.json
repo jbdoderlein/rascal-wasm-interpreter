@@ -1,0 +1,394 @@
+[
+  {
+    "name": "factorial-import",
+    "command": "import Factorial::Factorial;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "factorial--1",
+    "command": "fac(-1);",
+    "expected": "1",
+    "actual": "1",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "factorial-0",
+    "command": "fac(0);",
+    "expected": "1",
+    "actual": "1",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "factorial-10",
+    "command": "fac(10);",
+    "expected": "3628800",
+    "actual": "3628800",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "factorial-20",
+    "command": "fac(20);",
+    "expected": "2432902008176640000",
+    "actual": "2432902008176640000",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "dispatch-bool",
+    "command": "fac(true);",
+    "expected": "0",
+    "actual": "0",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "dispatch-real",
+    "command": "fac(1.0);",
+    "expected": "0",
+    "actual": "0",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "dispatch-str",
+    "command": "fac(\"x\");",
+    "expected": "0",
+    "actual": "0",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "dispatch-loc",
+    "command": "fac(|file:///x|);",
+    "expected": "0",
+    "actual": "0",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "dispatch-datetime",
+    "command": "fac($2026-01-01$);",
+    "expected": "0",
+    "actual": "0",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "dispatch-node",
+    "command": "fac(\"x\"(1));",
+    "expected": "0",
+    "actual": "0",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "dispatch-list",
+    "command": "fac([1]);",
+    "expected": "0",
+    "actual": "0",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "dispatch-set",
+    "command": "fac({1});",
+    "expected": "0",
+    "actual": "0",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "dispatch-map",
+    "command": "fac((1:2));",
+    "expected": "0",
+    "actual": "0",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "dispatch-rel",
+    "command": "fac({\u003c1,2\u003e});",
+    "expected": "0",
+    "actual": "0",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "dispatch-DA",
+    "command": "fac(A());",
+    "expected": "0",
+    "actual": "0",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "dispatch-DB",
+    "command": "fac(B());",
+    "expected": "0",
+    "actual": "0",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "dispatch-DC",
+    "command": "fac(C());",
+    "expected": "0",
+    "actual": "0",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "dispatch-DD",
+    "command": "fac(D());",
+    "expected": "0",
+    "actual": "0",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "dispatch-DE",
+    "command": "fac(E());",
+    "expected": "0",
+    "actual": "0",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "dispatch-DF",
+    "command": "fac(F());",
+    "expected": "0",
+    "actual": "0",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "dispatch-DG",
+    "command": "fac(G());",
+    "expected": "0",
+    "actual": "0",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "dispatch-DH",
+    "command": "fac(H());",
+    "expected": "0",
+    "actual": "0",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "dispatch-DI",
+    "command": "fac(I());",
+    "expected": "0",
+    "actual": "0",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "dispatch-DJ",
+    "command": "fac(J());",
+    "expected": "0",
+    "actual": "0",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "fibonacci-import",
+    "command": "import Fibonacci::Fibonacci;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "fibonacci-0",
+    "command": "fib(0);",
+    "expected": "0",
+    "actual": "0",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "fibonacci-1",
+    "command": "fib(1);",
+    "expected": "1",
+    "actual": "1",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "fibonacci-10",
+    "command": "fib(10);",
+    "expected": "55",
+    "actual": "55",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "fibonacci-20",
+    "command": "fib(20);",
+    "expected": "6765",
+    "actual": "6765",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "fibonacci-original-test",
+    "command": "testFibonacci();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "reverse-import",
+    "command": "import Reverse::Reverse;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "reverse-empty",
+    "command": "rev([]);",
+    "expected": "[]",
+    "actual": "[]",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "reverse-singleton",
+    "command": "rev([7]);",
+    "expected": "[7]",
+    "actual": "[7]",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "reverse-three",
+    "command": "rev([1,2,3]);",
+    "expected": "[3,2,1]",
+    "actual": "[3,2,1]",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "reverse-duplicates",
+    "command": "rev([2,1,2,3]);",
+    "expected": "[3,2,1,2]",
+    "actual": "[3,2,1,2]",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "visiting-import",
+    "command": "import Visiting::visiting;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "visiting-count",
+    "command": "countAll(red(black(leaf(1),leaf(2)),green(leaf(3),leaf(4))));",
+    "expected": "\u003c1,1,1\u003e",
+    "actual": "\u003c1,1,1\u003e",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "visiting-leaf",
+    "command": "countAll(leaf(5));",
+    "expected": "\u003c0,0,0\u003e",
+    "actual": "\u003c0,0,0\u003e",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "visiting-black",
+    "command": "allBlack(red(black(leaf(1),leaf(2)),green(leaf(3),leaf(4))));",
+    "expected": "black(black(leaf(1),leaf(2)),black(leaf(3),leaf(4)))",
+    "actual": "black(black(leaf(1),leaf(2)),black(leaf(3),leaf(4)))",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "visiting-swap",
+    "command": "swapAll(red(black(leaf(1),leaf(2)),green(leaf(3),leaf(4))));",
+    "expected": "red(green(leaf(4),leaf(3)),black(leaf(2),leaf(1)))",
+    "actual": "red(green(leaf(4),leaf(3)),black(leaf(2),leaf(1)))",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "visiting-swap-twice",
+    "command": "swapAll(swapAll(red(black(leaf(1),leaf(2)),green(leaf(3),leaf(4))))) \u003d\u003d red(black(leaf(1),leaf(2)),green(leaf(3),leaf(4)));",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "reverse-sized-import",
+    "command": "import Reverse::Reverse;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "reverse-32-scalar-append",
+    "command": "rev([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31]) \u003d\u003d [31,30,29,28,27,26,25,24,23,22,21,20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1,0];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "reverse-48-scalar-append",
+    "command": "rev([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47]) \u003d\u003d [47,46,45,44,43,42,41,40,39,38,37,36,35,34,33,32,31,30,29,28,27,26,25,24,23,22,21,20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1,0];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "fibonacci-sized-import",
+    "command": "import Fibonacci::Fibonacci;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "fibonacci-15-bool",
+    "command": "fib(15) \u003d\u003d 610;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "core-import",
+    "command": "import Factorial::Core;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "core-factorial20",
+    "command": "fac(20) \u003d\u003d 2432902008176640000;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  }
+]

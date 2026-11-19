@@ -1,0 +1,256 @@
+[
+  {
+    "name": "import-list-relation",
+    "command": "import ListRelation;",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "carrier-binary",
+    "command": "carrier([\u003c1,10\u003e,\u003c2,20\u003e]);",
+    "expected": "[1,10,2,20]",
+    "actual": "[1,10,2,20]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "carrier-three",
+    "command": "carrier([\u003c1,2,3\u003e,\u003c4,5,6\u003e]);",
+    "expected": "[1,2,3,4,5,6]",
+    "actual": "[1,2,3,4,5,6]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "carrier-four",
+    "command": "carrier([\u003c1,2,3,4\u003e]);",
+    "expected": "[1,2,3,4]",
+    "actual": "[1,2,3,4]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "carrier-five",
+    "command": "carrier([\u003c1,2,3,4,5\u003e]);",
+    "expected": "[1,2,3,4,5]",
+    "actual": "[1,2,3,4,5]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "carrier-order",
+    "command": "carrier([\u003c2,1\u003e,\u003c2,1\u003e]);",
+    "expected": "[2,1,2,1]",
+    "actual": "[2,1,2,1]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "carrier-empty",
+    "command": "carrier([]);",
+    "expected": "[]",
+    "actual": "[]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "carrier-heterogeneous",
+    "command": "carrier([\u003c1,\"a\"\u003e,\u003c2,\"b\"\u003e]);",
+    "expected": "[1,\"a\",2,\"b\"]",
+    "actual": "[1,\"a\",2,\"b\"]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "carrier-real",
+    "command": "carrier([\u003c1.0,2.00\u003e]);",
+    "expected": "[1.0,2.00]",
+    "actual": "[1.0,2.00]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "carrier-qualified",
+    "command": "ListRelation::carrier([\u003ctrue,false\u003e]);",
+    "expected": "[true,false]",
+    "actual": "[true,false]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "carrier-widened-declaration",
+    "command": "list[value] broad\u003d[\u003c1,2\u003e];",
+    "expected": "[\u003c1,2\u003e]",
+    "actual": "[\u003c1,2\u003e]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "carrier-widened",
+    "command": "carrier(broad);",
+    "expected": "[1,2]",
+    "actual": "[1,2]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "carrier-unary",
+    "command": "carrier([\u003c1\u003e]);",
+    "expected": "Throw",
+    "actual": "|test:///repl/carrier-unary|:1,0: CallFailed([[\u003c1\u003e]])",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "carrier-six",
+    "command": "carrier([\u003c1,2,3,4,5,6\u003e]);",
+    "expected": "Throw",
+    "actual": "|test:///repl/carrier-six|:1,0: CallFailed([[\u003c1,2,3,4,5,6\u003e]])",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "carrier-set",
+    "command": "carrier({\u003c1,2\u003e});",
+    "expected": "Throw",
+    "actual": "|test:///repl/carrier-set|:1,0: CallFailed([{\u003c1,2\u003e}])",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "carrier-arity",
+    "command": "carrier();",
+    "expected": "Throw",
+    "actual": "|test:///repl/carrier-arity|:1,0: CallFailed([])",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "carrier-label-declaration",
+    "command": "tuple[int left,int right] pair\u003d\u003c1,2\u003e;",
+    "expected": "\u003c1,2\u003e",
+    "actual": "\u003c1,2\u003e",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "carrier-labels",
+    "command": "carrier([\u003cpair,pair\u003e])[0].left;",
+    "expected": "1",
+    "actual": "1",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "import-parse-tree",
+    "command": "import ParseTree;",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "import-parse-tree-again",
+    "command": "import ParseTree;",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "tree-symbol",
+    "command": "(#Tree).symbol;",
+    "expected": "adt(\"Tree\",[])",
+    "actual": "adt(\"Tree\",[])",
+    "category": "unsupported",
+    "passed": true
+  },
+  {
+    "name": "tree-qualified-type",
+    "command": "#ParseTree::Tree\u003d\u003d#Tree;",
+    "expected": "true",
+    "actual": "true",
+    "category": "unsupported",
+    "passed": true
+  },
+  {
+    "name": "tree-type-distinction",
+    "command": "#Tree!\u003d#node;",
+    "expected": "true",
+    "actual": "true",
+    "category": "unsupported",
+    "passed": true
+  },
+  {
+    "name": "tree-callable-type",
+    "command": "(bool(Tree(Production,list[Tree]) f){return true;})(appl);",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "tree-callable-keywords",
+    "command": "(bool(Tree(int) f){return true;})(char);",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "tree-construction",
+    "command": "char(97);",
+    "expected": "char(97)",
+    "actual": "char(97)",
+    "category": "unsupported",
+    "passed": true
+  },
+  {
+    "name": "tree-interpolation",
+    "command": "\"\u003cchar(97)\u003e\";",
+    "expected": "\"a\"",
+    "actual": "\"a\"",
+    "category": "unsupported",
+    "passed": true
+  },
+  {
+    "name": "carrier-after-import",
+    "command": "carrier([\u003c\"x\",\"y\"\u003e]);",
+    "expected": "[\"x\",\"y\"]",
+    "actual": "[\"x\",\"y\"]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "carrier-broad-arithmetic",
+    "command": "carrier(broad)[0]+1;",
+    "expected": "UnsupportedOperation",
+    "actual": "insert into collection not supported on \u0026T and int\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+    "error": "UnsupportedOperation",
+    "errorLocation": "|test:///repl/carrier-broad-arithmetic|(18,1,\u003c1,18\u003e,\u003c1,19\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "carrier-opaque",
+    "command": "value opaque\u003d[\u003c1,2\u003e];",
+    "expected": "[\u003c1,2\u003e]",
+    "actual": "[\u003c1,2\u003e]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "carrier-value",
+    "command": "carrier(opaque);",
+    "expected": "[1,2]",
+    "actual": "[1,2]",
+    "category": "reference-observation",
+    "passed": true
+  }
+]

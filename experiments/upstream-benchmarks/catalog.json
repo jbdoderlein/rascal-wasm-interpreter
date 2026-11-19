@@ -1,0 +1,393 @@
+{
+  "reference_revision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+  "scope": "Source preparation only. This catalog does not claim native, Wasm, or JVM execution support.",
+  "timing": "The host controls timing, repetition, warmup, and deterministic inputs. No util::Benchmark dependency remains.",
+  "library_acceleration": "No selected body is replaced. These pure workloads establish no standard-library primitive candidate.",
+  "modules": [
+    {
+      "upstream_path": "rascal/test/org/rascalmpl/benchmark/BubbleSort/BubbleSort.rsc",
+      "upstream_revision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+      "upstream_blob": "ba1d4c5d2651c804e6339b05fb38dfdc7dfc8fc3",
+      "upstream_sha256": "4f92cbf871228e47a89e1a06efd82753fc40991d8c4103703a685287b56ea207",
+      "upstream_bytes": 881,
+      "license": "EPL-1.0",
+      "license_basis": "Embedded @license notice.",
+      "status": "reference-no-sort",
+      "reason": "The pinned JVM loads the unchanged module. bubble([3,2,1]) returns bubble([3,2,1]). The original ten-element descending input also remains unchanged. See generated/jvm-bubble-results.json. Do not replace the typed list pattern with splices, call sort, or add repeated rewriting."
+    },
+    {
+      "upstream_path": "rascal/test/org/rascalmpl/benchmark/CompareShortestPath.rsc",
+      "upstream_revision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+      "upstream_blob": "9c21f73ced80f3eb8531e50119d10e982ff8d684",
+      "upstream_sha256": "21bc3cd7005c7b0064c0c5b1ed08701c33d9ff7e10cd803c615d681b0b8ae0dd",
+      "upstream_bytes": 4807,
+      "license": "EPL-1.0",
+      "license_basis": "Embedded @license notice.",
+      "status": "deferred",
+      "reason": "This workload requires util::PriorityQueue, graph library sources, mutable module state, and random input. The unused extractMinimum function also iterates over Q after Q became a PriorityQueue. Source validity remains unresolved."
+    },
+    {
+      "upstream_path": "rascal/test/org/rascalmpl/benchmark/Factorial/Factorial.rsc",
+      "upstream_revision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+      "upstream_blob": "200b721132f4f14aa9a790ad608451b30c6a8900",
+      "upstream_sha256": "cc77389b7eb2f62c05da81ff0ba0de09579d3fc6f178c56f4c674e7d433ff5a5",
+      "upstream_bytes": 1696,
+      "license": "EPL-1.0",
+      "license_basis": "Embedded @license notice.",
+      "status": "unsupported-native",
+      "module": "Factorial::Factorial",
+      "source": "benchmark:///Factorial/Factorial.rsc",
+      "prepared_path": "generated/modules/Factorial/Factorial.rsc",
+      "prepared_sha256": "ccf0a4484e3db6e4e373c0955e5b3d705819abf28969efa47357dd9a0aebdc5c",
+      "functions": [
+        "int fac(int N)",
+        "int fac(bool N)",
+        "int fac(real N)",
+        "int fac(str N)",
+        "int fac(loc N)",
+        "int fac(datetime N)",
+        "int fac(node N)",
+        "int fac(list[int] N)",
+        "int fac(set[int] N)",
+        "int fac(map[int,int] N)",
+        "int fac(rel[int,int] N)",
+        "int fac(DA N)",
+        "int fac(DB N)",
+        "int fac(DC N)",
+        "int fac(DD N)",
+        "int fac(DE N)",
+        "int fac(DF N)",
+        "int fac(DG N)",
+        "int fac(DH N)",
+        "int fac(DI N)",
+        "int fac(DJ N)"
+      ],
+      "interface": "Retain all ten DA through DJ datatypes and their A() through J() constructors.",
+      "edits": [
+        {
+          "operation": "remove",
+          "start_byte": 475,
+          "end_byte_exclusive": 486,
+          "start_line": 13,
+          "removed_sha256": "3e88ab476a93e5d540bc058ace1ab5dcf79641fa9943134cc712aaaf5e25940d",
+          "removed_text": "import IO;\n",
+          "reason": "Remove the unused harness import."
+        },
+        {
+          "operation": "remove",
+          "start_byte": 486,
+          "end_byte_exclusive": 510,
+          "start_line": 14,
+          "removed_sha256": "6cebc7dfa85f8ea32fedfca69a2326452ad2b98119578da1b372a10e40a9c0fb",
+          "removed_text": "import util::Benchmark;\n",
+          "reason": "Remove the unused harness import."
+        },
+        {
+          "operation": "remove",
+          "start_byte": 1507,
+          "end_byte_exclusive": 1696,
+          "start_line": 81,
+          "removed_sha256": "758cf11a3f7c73c1f03baf1dcb7f6433bfd71f0ad40a89e425467132856a839b",
+          "removed_text": "public void measure()\n{\n    int n = 20;\n\tbegin = realTime();\n\tfor(int i <- [1 .. 10000])\n\t    fac(n);\n\tused = (realTime() - begin)/1000;\n\t\t\n\tprintln(\"10000 x fac(<n>) <used> seconds)\");\n}\n\n",
+          "reason": "Remove the timing and output harness."
+        }
+      ],
+      "diff": "generated/diffs/Factorial/Factorial.rsc.diff",
+      "preservation": "Only the listed byte intervals are removed. All other bytes are unchanged.",
+      "native_observation": {
+        "status": "unsupported",
+        "kind": "UnsupportedSyntax",
+        "line": 43,
+        "declaration": "public int fac(datetime N) = 0;",
+        "evidence": "generated/native-load-results.json",
+        "limit": "Observed with the existing release probe. The current-source harness must repeat this check."
+      }
+    },
+    {
+      "upstream_path": "rascal/test/org/rascalmpl/benchmark/Fibonacci/Fibonacci.rsc",
+      "upstream_revision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+      "upstream_blob": "7d2b2e8fb2ac5b2a0d24ddaadd25b763898c7b66",
+      "upstream_sha256": "29626b63649fa75e3971113723c52c00ac944a406fce4ff56130ad3681b97c22",
+      "upstream_bytes": 859,
+      "license": "EPL-1.0",
+      "license_basis": "Embedded @license notice.",
+      "status": "prepared",
+      "module": "Fibonacci::Fibonacci",
+      "source": "benchmark:///Fibonacci/Fibonacci.rsc",
+      "prepared_path": "generated/modules/Fibonacci/Fibonacci.rsc",
+      "prepared_sha256": "bf8ca5d2b5e320b7a4566de772ef0c76c77bfa8a403e275976fe36b17a3704ec",
+      "functions": [
+        "int fib(int n)",
+        "bool testFibonacci()"
+      ],
+      "interface": "Retain the original recursive implementation and its original test function.",
+      "edits": [
+        {
+          "operation": "remove",
+          "start_byte": 475,
+          "end_byte_exclusive": 499,
+          "start_line": 13,
+          "removed_sha256": "6cebc7dfa85f8ea32fedfca69a2326452ad2b98119578da1b372a10e40a9c0fb",
+          "removed_text": "import util::Benchmark;\n",
+          "reason": "Remove the unused harness import."
+        },
+        {
+          "operation": "remove",
+          "start_byte": 499,
+          "end_byte_exclusive": 510,
+          "start_line": 14,
+          "removed_sha256": "3e88ab476a93e5d540bc058ace1ab5dcf79641fa9943134cc712aaaf5e25940d",
+          "removed_text": "import IO;\n",
+          "reason": "Remove the unused harness import."
+        },
+        {
+          "operation": "remove",
+          "start_byte": 689,
+          "end_byte_exclusive": 859,
+          "start_line": 30,
+          "removed_sha256": "2688219960a38c5cd68d8766a65f1928703367bf6144e5245068db119af44f59",
+          "removed_text": "public bool measure()\n{\n\tbegin = realTime();\n\tn = 15;\n\tresult = fib(n);\n\tused = realTime() - begin;\n\t\t\n\tprintln(\"fib(<n>) = <result>  (<used> millis)\");\n\treturn true;\n\n}\n",
+          "reason": "Remove the timing and output harness."
+        }
+      ],
+      "diff": "generated/diffs/Fibonacci/Fibonacci.rsc.diff",
+      "preservation": "Only the listed byte intervals are removed. All other bytes are unchanged."
+    },
+    {
+      "upstream_path": "rascal/test/org/rascalmpl/benchmark/Matching/Sets.rsc",
+      "upstream_revision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+      "upstream_blob": "ee63f8c1c3167259773d169ea142880bd01ebbdc",
+      "upstream_sha256": "2c2f778d71d3b496816cc1cc3b5675ac162275939bde0a40453da773f5b2f5d0",
+      "upstream_bytes": 9220,
+      "license": "BSD-2-Clause",
+      "license_basis": "No file notice. Apply the repository LICENSE.",
+      "status": "deferred",
+      "reason": "The source combines random set timing with grammar transformations and historical grammar values. The source notes that its original grammar did not terminate. No isolated equivalent workload is established."
+    },
+    {
+      "upstream_path": "rascal/test/org/rascalmpl/benchmark/Memoization/Fibonacci.rsc",
+      "upstream_revision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+      "upstream_blob": "999fe65899af79e82ea01d2e6c4f44c823201e0b",
+      "upstream_sha256": "909b711fa27d6b7cec2c4cff0304f9438f2c0fc4854e7e82d23952eea139ca97",
+      "upstream_bytes": 1137,
+      "license": "EPL-1.0",
+      "license_basis": "Embedded @license notice.",
+      "status": "unsupported",
+      "reason": "The @memo function requires memoization. Do not remove the annotation or treat fibMemo as ordinary fib."
+    },
+    {
+      "upstream_path": "rascal/test/org/rascalmpl/benchmark/NestedOr.rsc",
+      "upstream_revision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+      "upstream_blob": "ee679af823e8f3e3d3c5f9aa9d98e21b4404bfb1",
+      "upstream_sha256": "b32e6d72a30ac7dab872077ab3576dac1c0639582e84e6a74e6da0048d2c5102",
+      "upstream_bytes": 236205,
+      "license": "BSD-2-Clause",
+      "license_basis": "No file notice. Apply the repository LICENSE.",
+      "status": "excluded-large",
+      "reason": "The 236205-byte source contains nested condition search and a large expected result. Do not execute its body by default."
+    },
+    {
+      "upstream_path": "rascal/test/org/rascalmpl/benchmark/RSF/RSFCalls.rsc",
+      "upstream_revision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+      "upstream_blob": "915ffdcc99a0628cc811ecd33a4e29e44b4ce4e7",
+      "upstream_sha256": "ca67587baaef04312f25e510641d05f9d08d5ab9086aff223afe038d430c59b4",
+      "upstream_bytes": 2356,
+      "license": "EPL-1.0",
+      "license_basis": "Embedded @license notice.",
+      "status": "deferred",
+      "reason": "The harness reads RSF resources through findResources and lang::rsf::IO. Resource setup and the selected graph operations need separate verification."
+    },
+    {
+      "upstream_path": "rascal/test/org/rascalmpl/benchmark/Reverse/Reverse.rsc",
+      "upstream_revision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+      "upstream_blob": "252e49bcdfbfe52821847641a77302f02cefb951",
+      "upstream_sha256": "494b64bf91ec31a0c107ea370d591bd8b38d000e9af072d53f312b0d5d2612fd",
+      "upstream_bytes": 977,
+      "license": "EPL-1.0",
+      "license_basis": "Embedded @license notice.",
+      "status": "prepared",
+      "module": "Reverse::Reverse",
+      "source": "benchmark:///Reverse/Reverse.rsc",
+      "prepared_path": "generated/modules/Reverse/Reverse.rsc",
+      "prepared_sha256": "83993778db18402d234b4f6062af8e1118cb8431acdebb1b038a7574a3f1a5ba",
+      "functions": [
+        "list[int] rev (list[int] L)"
+      ],
+      "interface": "The caller supplies a deterministic list. Retain the typed splice pattern unchanged.",
+      "edits": [
+        {
+          "operation": "remove",
+          "start_byte": 471,
+          "end_byte_exclusive": 490,
+          "start_line": 13,
+          "removed_sha256": "1d434c0049a3e7eeb9b504958ac0aaf766af5f6763a3fc88434c74b3988b7d93",
+          "removed_text": "import util::Math;\n",
+          "reason": "Remove the unused harness import."
+        },
+        {
+          "operation": "remove",
+          "start_byte": 490,
+          "end_byte_exclusive": 514,
+          "start_line": 14,
+          "removed_sha256": "6cebc7dfa85f8ea32fedfca69a2326452ad2b98119578da1b372a10e40a9c0fb",
+          "removed_text": "import util::Benchmark;\n",
+          "reason": "Remove the unused harness import."
+        },
+        {
+          "operation": "remove",
+          "start_byte": 514,
+          "end_byte_exclusive": 525,
+          "start_line": 15,
+          "removed_sha256": "3e88ab476a93e5d540bc058ace1ab5dcf79641fa9943134cc712aaaf5e25940d",
+          "removed_text": "import IO;\n",
+          "reason": "Remove the unused harness import."
+        },
+        {
+          "operation": "remove",
+          "start_byte": 657,
+          "end_byte_exclusive": 977,
+          "start_line": 25,
+          "removed_sha256": "f60d61f68beb4ac9f6fcb3343cd5951a446d4ca7509881b2d6fde2243f50c65c",
+          "removed_text": "int SIZE = 100;\nint ITER = 10000;\n\npublic void measure(){\n    L = for(int i <- [ 0 .. SIZE ]) append arbInt();\n    \n    begin = realTime();\n\tfor(int i <- [1 .. ITER])\n\t    rev(L);\n\t    \n\tused = (realTime() - begin);\n\t\t\n\tprintln(\"<ITER> x rev list <SIZE> elements <used> (msec)\");\n}\n\nvoid main() {\n    measure();\n}\n\t\n\t\n\t\n",
+          "reason": "Remove SIZE, ITER, random input generation, measure, and main."
+        }
+      ],
+      "diff": "generated/diffs/Reverse/Reverse.rsc.diff",
+      "preservation": "Only the listed byte intervals are removed. All other bytes are unchanged."
+    },
+    {
+      "upstream_path": "rascal/test/org/rascalmpl/benchmark/Visiting/ProdVersusType.rsc",
+      "upstream_revision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+      "upstream_blob": "c2c7f12e2db89619d3eab0a19f64b77eaed254d6",
+      "upstream_sha256": "55fdfc76f9a7667731020d529e6f77a84b1a6b7eea7f22019f428d0ae9a413e0",
+      "upstream_bytes": 2448,
+      "license": "BSD-2-Clause",
+      "license_basis": "Embedded @license notice.",
+      "status": "deferred",
+      "reason": "This workload requires Rascal module parsing, TypeVar concrete patterns, reflective loading, and an embedded timing loop. No equivalent prepared workload is established."
+    },
+    {
+      "upstream_path": "rascal/test/org/rascalmpl/benchmark/Visiting/visiting.rsc",
+      "upstream_revision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+      "upstream_blob": "c7c6cf6994a966467d32fd5aed86a944919208ba",
+      "upstream_sha256": "99ebb0e19debd42733b45311ac7b76516f2ca4eadf622c3fd3b7e0d4319a9796",
+      "upstream_bytes": 2193,
+      "license": "BSD-2-Clause",
+      "license_basis": "No file notice. Apply the repository LICENSE.",
+      "status": "prepared",
+      "module": "Visiting::visiting",
+      "source": "benchmark:///Visiting/visiting.rsc",
+      "prepared_path": "generated/modules/Visiting/visiting.rsc",
+      "prepared_sha256": "1c7f318d0678da94b170a758855e40bc4ad6cfccf547125a7122cd4a83a6d62c",
+      "functions": [
+        "tuple[int, int, int] countAll(ColoredTree t)",
+        "ColoredTree allBlack(ColoredTree t)",
+        "ColoredTree swapAll(ColoredTree t)"
+      ],
+      "interface": "ColoredTree = leaf(int n) | red(ColoredTree left, ColoredTree right) | black(ColoredTree left, ColoredTree right) | green(ColoredTree left, ColoredTree right).",
+      "edits": [
+        {
+          "operation": "remove",
+          "start_byte": 27,
+          "end_byte_exclusive": 38,
+          "start_line": 3,
+          "removed_sha256": "3e88ab476a93e5d540bc058ace1ab5dcf79641fa9943134cc712aaaf5e25940d",
+          "removed_text": "import IO;\n",
+          "reason": "Remove the unused harness import."
+        },
+        {
+          "operation": "remove",
+          "start_byte": 38,
+          "end_byte_exclusive": 57,
+          "start_line": 4,
+          "removed_sha256": "1d434c0049a3e7eeb9b504958ac0aaf766af5f6763a3fc88434c74b3988b7d93",
+          "removed_text": "import util::Math;\n",
+          "reason": "Remove the unused harness import."
+        },
+        {
+          "operation": "remove",
+          "start_byte": 57,
+          "end_byte_exclusive": 81,
+          "start_line": 5,
+          "removed_sha256": "6cebc7dfa85f8ea32fedfca69a2326452ad2b98119578da1b372a10e40a9c0fb",
+          "removed_text": "import util::Benchmark;\n",
+          "reason": "Remove the unused harness import."
+        },
+        {
+          "operation": "remove",
+          "start_byte": 274,
+          "end_byte_exclusive": 712,
+          "start_line": 14,
+          "removed_sha256": "44430fa9c486c164eb889c4fcc584c3abd55ed2987d408bdb687c8dd31907884",
+          "removed_text": "public ColoredTree genTree(int leafChance, int minDepth,int maxDepth){\n   if(maxDepth == 0 || minDepth <= 0 && toInt(arbReal() * 100.0) <= leafChance){ return leaf(arbInt()); }\n\n   left = genTree(leafChance, minDepth-1, maxDepth -1);\n   right = genTree(leafChance, minDepth-1, maxDepth -1);\n\n   switch(arbInt(3)){\n     case 0: return red(left,right);\n     case 1: return black(left,right);\n     default: return green(left,right);\n   }\n}\n\n",
+          "reason": "Remove the random tree generator. The caller supplies a deterministic tree."
+        },
+        {
+          "operation": "remove",
+          "start_byte": 1303,
+          "end_byte_exclusive": 2193,
+          "start_line": 54,
+          "removed_sha256": "fac4e9ccbffe0759cf3573dc872e95da39d607a821d4ad57b8def6c7f37a3f01",
+          "removed_text": "int work(){\n   T = genTree(15, 10, 14);\n   //println(\"countAll for tree T = <countAll(T)>\");\n   \n   N = 10;\n   T = genTree(15, 10, 14);\n   //println(\"countAll for tree T = <countAll(T)>\");\n   begin1 = cpuTime();\n   for(int _ <- [1 .. N]){\n      countAll(T);\n   }\n   used1 = (cpuTime() - begin1);\n   //println(\"countAll: <used1> millisec.\");\n   \n   begin2 = cpuTime();\n   for(int _ <- [1 .. N]){\n      allBlack(T);\n   }\n   used2 = (cpuTime() - begin2);\n   //println(\"allBlack: <used2> millisec.\");\n   \n   begin3 = cpuTime();\n   for(int _ <- [1 .. N]){\n      swapAll(T);\n   }\n   used3 = (cpuTime() - begin3);\n   //println(\"swapAll: <used3> millisec.\");\n   return used1 + used2 + used3;\n}\n\nvoid warmup(){\n   for(_ <- [0..10]){\n      work();\n   }\n}\n\nvoid main(){\n   warmup();\n   used = 0;\n   for(_ <- [0..100]){\n      used += work();\n   }\n\n   println(\"Total time: <used/1000000> millisec.\");\n}\n",
+          "reason": "Remove work, warmup, main, and their timing and output code."
+        }
+      ],
+      "diff": "generated/diffs/Visiting/visiting.rsc.diff",
+      "preservation": "Only the listed byte intervals are removed. All other bytes are unchanged."
+    },
+    {
+      "upstream_path": "rascal/test/org/rascalmpl/benchmark/Factorial/Factorial.rsc",
+      "upstream_revision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+      "upstream_blob": "200b721132f4f14aa9a790ad608451b30c6a8900",
+      "upstream_sha256": "cc77389b7eb2f62c05da81ff0ba0de09579d3fc6f178c56f4c674e7d433ff5a5",
+      "upstream_bytes": 1696,
+      "license": "EPL-1.0",
+      "license_basis": "Embedded @license notice.",
+      "status": "extracted-kernel",
+      "module": "Factorial::Core",
+      "source": "benchmark:///Factorial/Core.rsc",
+      "prepared_path": "generated/modules/Factorial/Core.rsc",
+      "prepared_sha256": "62062446922e05c7d2fd25a9f49a6c5dbc0df781a637a1fbfefc42e7a0b47766",
+      "functions": [
+        "int fac(int N)"
+      ],
+      "interface": "Only the original integer kernel. This module does not measure the original 21-overload dispatch workload.",
+      "edits": [
+        {
+          "operation": "replace",
+          "start_byte": 446,
+          "end_byte_exclusive": 473,
+          "removed_text": "module Factorial::Factorial",
+          "replacement_text": "module Factorial::Core",
+          "reason": "Give the extracted integer kernel a separate module name."
+        },
+        {
+          "operation": "remove",
+          "start_byte": 475,
+          "end_byte_exclusive": 486,
+          "removed_text": "import IO;\n",
+          "removed_sha256": "3e88ab476a93e5d540bc058ace1ab5dcf79641fa9943134cc712aaaf5e25940d",
+          "reason": "Remove the unused harness import."
+        },
+        {
+          "operation": "remove",
+          "start_byte": 486,
+          "end_byte_exclusive": 510,
+          "removed_text": "import util::Benchmark;\n",
+          "removed_sha256": "6cebc7dfa85f8ea32fedfca69a2326452ad2b98119578da1b372a10e40a9c0fb",
+          "reason": "Remove the unused harness import."
+        },
+        {
+          "operation": "remove",
+          "start_byte": 646,
+          "end_byte_exclusive": 1696,
+          "removed_text": "data DA = A();\ndata DB = B();\ndata DC = C();\ndata DD = D();\ndata DE = E();\ndata DF = F();\ndata DG = G();\ndata DH = H();\ndata DI = I();\ndata DJ = J();\n          \n\npublic int fac(bool N) = 0;\npublic int fac(real N) = 0;\npublic int fac(str N) = 0;\npublic int fac(loc N) = 0;\npublic int fac(datetime N) = 0;\npublic int fac(node N) = 0;\npublic int fac(list[int] N) = 0;\npublic int fac(set[int] N) = 0;\npublic int fac(map[int,int] N) = 0;\npublic int fac(rel[int,int] N) = 0;\n\n\npublic int fac(DA N) = 0;\npublic int fac(DB N) = 0;\npublic int fac(DC N) = 0;\npublic int fac(DD N) = 0;\npublic int fac(DE N) = 0;\npublic int fac(DF N) = 0;\npublic int fac(DG N) = 0;\npublic int fac(DH N) = 0;\npublic int fac(DI N) = 0;\npublic int fac(DJ N) = 0;\n\n\n\n\n\n\n\n/*\npublic int fac(int N) {\n     int res = 1;\n     while( N > 0){\n       res *= N;\n       N -= 1;\n     }\n\treturn res;\n}\n*/\n\npublic void measure()\n{\n    int n = 20;\n\tbegin = realTime();\n\tfor(int i <- [1 .. 10000])\n\t    fac(n);\n\tused = (realTime() - begin)/1000;\n\t\t\n\tprintln(\"10000 x fac(<n>) <used> seconds)\");\n}\n\n",
+          "removed_sha256": "d6f9d2a8748e1a46aec401556155c961f34a0ec121738d436657745db23c3b97",
+          "reason": "Extract only the integer kernel. Remove datatypes, 20 overloads, the commented alternative, and the timing harness."
+        }
+      ],
+      "diff": "generated/diffs/Factorial/Core.rsc.diff",
+      "preservation": "The integer function bytes and original license remain unchanged. The module name changes."
+    }
+  ]
+}

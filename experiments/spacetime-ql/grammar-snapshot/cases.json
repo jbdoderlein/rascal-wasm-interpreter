@@ -1,0 +1,102 @@
+[
+  {
+    "name": "import",
+    "command": "import ParseTree;",
+    "expected": "void"
+  },
+  {
+    "name": "declare-first",
+    "command": "syntax SnapshotProbe = first: \"a\";",
+    "expected": "void"
+  },
+  {
+    "name": "old-type-binding",
+    "command": "value oldType;",
+    "expected": "void"
+  },
+  {
+    "name": "old-type",
+    "command": "(void() { oldType = #SnapshotProbe; })();",
+    "expected": "void"
+  },
+  {
+    "name": "old-parser-binding",
+    "command": "value oldParser;",
+    "expected": "void"
+  },
+  {
+    "name": "old-parser",
+    "command": "(void() { oldParser = parser(oldType); })();",
+    "expected": "void"
+  },
+  {
+    "name": "old-tree-binding",
+    "command": "value oldTree;",
+    "expected": "void"
+  },
+  {
+    "name": "old-tree",
+    "command": "(void() { oldTree = parse(oldType,\"a\"); })();",
+    "expected": "void"
+  },
+  {
+    "name": "declare-second",
+    "command": "syntax SnapshotProbe = second: \"b\";",
+    "expected": "void"
+  },
+  {
+    "name": "type-changed",
+    "command": "oldType != #SnapshotProbe;",
+    "expected": "true"
+  },
+  {
+    "name": "old-accept-a",
+    "command": "(bool(){try{parse(oldType,\"a\");return true;}catch:return false;})();",
+    "expected": "true"
+  },
+  {
+    "name": "old-accept-b",
+    "command": "(bool(){try{parse(oldType,\"b\");return true;}catch:return false;})();",
+    "expected": "false"
+  },
+  {
+    "name": "new-accept-a",
+    "command": "(bool(){try{parse(#SnapshotProbe,\"a\");return true;}catch:return false;})();",
+    "expected": "true"
+  },
+  {
+    "name": "new-accept-b",
+    "command": "(bool(){try{parse(#SnapshotProbe,\"b\");return true;}catch:return false;})();",
+    "expected": "true"
+  },
+  {
+    "name": "parser-accept-a",
+    "command": "(bool(){try{oldParser(\"a\",|memory:///old|);return true;}catch:return false;})();",
+    "expected": "true"
+  },
+  {
+    "name": "parser-accept-b",
+    "command": "(bool(){try{oldParser(\"b\",|memory:///old|);return true;}catch:return false;})();",
+    "expected": "false"
+  },
+  {
+    "name": "old-tree-yield",
+    "command": "\"<oldTree>\" == \"a\";",
+    "expected": "true"
+  },
+  {
+    "name": "symbol-equality",
+    "command": "oldType.symbol == (#SnapshotProbe).symbol;",
+    "expected": "true"
+  },
+  {
+    "name": "tree-source-equality",
+    "command": "parse(oldType,\"a\",|memory:///one|) == parse(oldType,\"a\",|memory:///two|);",
+    "expected": "false"
+  },
+  {
+    "name": "tree-source-key",
+    "command": "parse(oldType,\"a\",|memory:///two|) in (parse(oldType,\"a\",|memory:///one|): 1);",
+    "expected": "false"
+  }
+]

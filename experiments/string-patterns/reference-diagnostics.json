@@ -1,0 +1,39 @@
+[
+  {
+    "name": "no-capture",
+    "class": "org.rascalmpl.interpreter.staticErrors.UndeclaredVariable",
+    "message": "Undeclared variable: missing\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "location": "|test:///repl/no-capture|(17,7,<1,17>,<1,24>)"
+  },
+  {
+    "name": "uninitialized",
+    "class": "org.rascalmpl.interpreter.staticErrors.UninitializedVariable",
+    "message": "Uninitialized variable: missing\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UninitializedVariable|",
+    "location": "|test:///repl/uninitialized|(29,7,<1,29>,<1,36>)"
+  },
+  {
+    "name": "field-error",
+    "class": "org.rascalmpl.interpreter.staticErrors.UndeclaredField",
+    "message": "Undeclared field: missing for tuple[str id]\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredField|",
+    "location": "|test:///repl/field-error|(41,3,<1,41>,<1,44>)"
+  },
+  {
+    "name": "index-error",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "message": "|test:///repl/index-error|:1,6: IndexOutOfBounds(8)",
+    "exceptionValue": "IndexOutOfBounds(8)",
+    "location": "|test:///repl/index-error|(6,1,<1,6>,<1,7>)"
+  },
+  {
+    "name": "type-error",
+    "class": "org.rascalmpl.interpreter.staticErrors.UnexpectedType",
+    "message": "Expected str, but got int\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "location": "|test:///repl/type-error|(3,2,<1,3>,<1,5>)"
+  },
+  {
+    "name": "left-binding",
+    "class": "org.rascalmpl.interpreter.staticErrors.UndeclaredVariable",
+    "message": "Undeclared variable: s\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "location": "|test:///repl/left-binding|(24,1,<1,24>,<1,25>)"
+  }
+]

@@ -1,0 +1,2 @@
+module MixedB
+import MixedA;

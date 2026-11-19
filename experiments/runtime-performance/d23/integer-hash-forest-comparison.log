@@ -1,0 +1,122 @@
+3100 matching forest or diagnostic observations
+warning: fields `declarations` and `kinds` are never read
+   --> before/src/grammar_module.rs:122:16
+    |
+118 | pub struct GrammarModule {
+    |            ------------- fields in this struct
+...
+122 |     pub(crate) declarations: Vec<Declaration>,
+    |                ^^^^^^^^^^^^
+123 |     pub(crate) kinds: BTreeMap<String, String>,
+    |                ^^^^^
+    |
+    = note: `GrammarModule` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+    = note: `#[warn(dead_code)]` on by default
+
+warning: method `symbol_name` is never used
+   --> before/src/grammar_module.rs:127:19
+    |
+126 | impl GrammarModule {
+    | ------------------ method in this implementation
+127 |     pub(crate) fn symbol_name(&self, nt: Nonterminal) -> &str {
+    |                   ^^^^^^^^^^^
+
+warning: fields `empty` and `field` are never read
+   --> before/src/grammar_module.rs:560:16
+    |
+558 | pub(crate) struct Atom {
+    |                   ---- fields in this struct
+559 |     pub(crate) symbol: Symbol,
+560 |     pub(crate) empty: bool,
+    |                ^^^^^
+561 |     pub(crate) repeat: String,
+562 |     pub(crate) field: String,
+    |                ^^^^^
+    |
+    = note: `Atom` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: field `tags` is never read
+   --> before/src/grammar_module.rs:568:16
+    |
+566 | pub(crate) struct Rule {
+    |                   ---- field in this struct
+567 |     pub(crate) label: String,
+568 |     pub(crate) tags: Vec<(String, Option<String>)>,
+    |                ^^^^
+    |
+    = note: `Rule` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: field `location` is never read
+   --> before/src/grammar_module.rs:578:16
+    |
+574 | pub(crate) struct Declaration {
+    |                   ----------- field in this struct
+...
+578 |     pub(crate) location: Location,
+    |                ^^^^^^^^
+    |
+    = note: `Declaration` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: `parser-before` (lib) generated 5 warnings
+   Compiling rascal-wasm-interpreter v0.1.0 (/tmp/parser-continuation-u3lg30hn)
+warning: fields `declarations` and `kinds` are never read
+   --> src/grammar_module.rs:122:16
+    |
+118 | pub struct GrammarModule {
+    |            ------------- fields in this struct
+...
+122 |     pub(crate) declarations: Vec<Declaration>,
+    |                ^^^^^^^^^^^^
+123 |     pub(crate) kinds: BTreeMap<String, String>,
+    |                ^^^^^
+    |
+    = note: `GrammarModule` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+    = note: `#[warn(dead_code)]` on by default
+
+warning: method `symbol_name` is never used
+   --> src/grammar_module.rs:127:19
+    |
+126 | impl GrammarModule {
+    | ------------------ method in this implementation
+127 |     pub(crate) fn symbol_name(&self, nt: Nonterminal) -> &str {
+    |                   ^^^^^^^^^^^
+
+warning: fields `empty` and `field` are never read
+   --> src/grammar_module.rs:560:16
+    |
+558 | pub(crate) struct Atom {
+    |                   ---- fields in this struct
+559 |     pub(crate) symbol: Symbol,
+560 |     pub(crate) empty: bool,
+    |                ^^^^^
+561 |     pub(crate) repeat: String,
+562 |     pub(crate) field: String,
+    |                ^^^^^
+    |
+    = note: `Atom` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: field `tags` is never read
+   --> src/grammar_module.rs:568:16
+    |
+566 | pub(crate) struct Rule {
+    |                   ---- field in this struct
+567 |     pub(crate) label: String,
+568 |     pub(crate) tags: Vec<(String, Option<String>)>,
+    |                ^^^^
+    |
+    = note: `Rule` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: field `location` is never read
+   --> src/grammar_module.rs:578:16
+    |
+574 | pub(crate) struct Declaration {
+    |                   ----------- field in this struct
+...
+578 |     pub(crate) location: Location,
+    |                ^^^^^^^^
+    |
+    = note: `Declaration` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: `rascal-wasm-interpreter` (lib) generated 5 warnings
+    Finished `release` profile [optimized] target(s) in 2.82s
+     Running `/tmp/parser-continuation-u3lg30hn/target/release/examples/compare`

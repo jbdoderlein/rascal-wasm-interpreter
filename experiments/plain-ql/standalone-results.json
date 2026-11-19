@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "sourceModules": 15,
+  "fetchedProjectAndLibrarySources": 10,
+  "bundledStandardDependencies": 5,
+  "computed": "100",
+  "rapidInputComputed": "140",
+  "hideAndRestore": "passed",
+  "sandbox": "allow-scripts",
+  "applicationScriptsExecuted": true,
+  "browser": "157.0.8103.78"
+}

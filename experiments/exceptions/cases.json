@@ -1,0 +1,297 @@
+[
+  {
+    "name": "import-source",
+    "command": "import ExceptionChecks;",
+    "expected": "void"
+  },
+  {
+    "name": "typedCatch",
+    "command": "typedCatch();",
+    "expected": "true"
+  },
+  {
+    "name": "defaultCatch",
+    "command": "defaultCatch();",
+    "expected": "true"
+  },
+  {
+    "name": "constructorCatch",
+    "command": "constructorCatch();",
+    "expected": "true"
+  },
+  {
+    "name": "orderedCatch",
+    "command": "orderedCatch();",
+    "expected": "true"
+  },
+  {
+    "name": "nestedCatch",
+    "command": "nestedCatch();",
+    "expected": "true"
+  },
+  {
+    "name": "handlerThrows",
+    "command": "handlerThrows();",
+    "expected": "true"
+  },
+  {
+    "name": "returnFinally",
+    "command": "returnFinally();",
+    "expected": "4"
+  },
+  {
+    "name": "overrideReturn",
+    "command": "overrideReturn();",
+    "expected": "8"
+  },
+  {
+    "name": "overrideThrow",
+    "command": "overrideThrow();",
+    "expected": "8"
+  },
+  {
+    "name": "throwFinally",
+    "command": "throwFinally();",
+    "expected": "true"
+  },
+  {
+    "name": "normalFinally",
+    "command": "normalFinally();",
+    "expected": "true"
+  },
+  {
+    "name": "caughtFinally",
+    "command": "caughtFinally();",
+    "expected": "true"
+  },
+  {
+    "name": "uncaughtFinally",
+    "command": "uncaughtFinally();",
+    "expected": "true"
+  },
+  {
+    "name": "breakFinally",
+    "command": "breakFinally();",
+    "expected": "true"
+  },
+  {
+    "name": "continueFinally",
+    "command": "continueFinally();",
+    "expected": "true"
+  },
+  {
+    "name": "finallyOverridesBreak",
+    "command": "finallyOverridesBreak();",
+    "expected": "true"
+  },
+  {
+    "name": "catchBacktracking",
+    "command": "catchBacktracking();",
+    "expected": "true"
+  },
+  {
+    "name": "catch-backtracking-trace",
+    "command": "trace;",
+    "expected": "2"
+  },
+  {
+    "name": "catchFailNext",
+    "command": "catchFailNext();",
+    "expected": "true"
+  },
+  {
+    "name": "catchBecomes",
+    "command": "catchBecomes();",
+    "expected": "true"
+  },
+  {
+    "name": "capturedCatch",
+    "command": "capturedCatch();",
+    "expected": "true"
+  },
+  {
+    "name": "missingBinding",
+    "command": "missingBinding();",
+    "expectedError": "UndeclaredVariable"
+  },
+  {
+    "name": "catchIndex",
+    "command": "catchIndex();",
+    "expected": "true"
+  },
+  {
+    "name": "catchKey",
+    "command": "catchKey();",
+    "expected": "true"
+  },
+  {
+    "name": "divisionMessage",
+    "command": "divisionMessage();",
+    "expected": "\"/ by zero\""
+  },
+  {
+    "name": "catchAssert",
+    "command": "catchAssert();",
+    "expected": "true"
+  },
+  {
+    "name": "catchAssertLabel",
+    "command": "catchAssertLabel();",
+    "expected": "true"
+  },
+  {
+    "name": "genericRuntime",
+    "command": "genericRuntime();",
+    "expectedError": "UndeclaredType"
+  },
+  {
+    "name": "catchStatic",
+    "command": "catchStatic();",
+    "expectedError": "UndeclaredVariable"
+  },
+  {
+    "name": "finallyStatic",
+    "command": "finallyStatic();",
+    "expected": "true"
+  },
+  {
+    "name": "uncaught",
+    "command": "uncaught();",
+    "expectedError": "Throw"
+  },
+  {
+    "name": "catchNoMatch",
+    "command": "catchNoMatch();",
+    "expectedError": "Throw"
+  },
+  {
+    "name": "throwUndefined",
+    "command": "throwUndefined();",
+    "expected": "true"
+  },
+  {
+    "name": "defaultHandlerFail",
+    "command": "defaultHandlerFail();",
+    "nativeError": "CallFailed",
+    "expectedError": "Throw"
+  },
+  {
+    "name": "ifCatchElse",
+    "command": "ifCatchElse();",
+    "expected": "true"
+  },
+  {
+    "name": "finallyIfElse",
+    "command": "finallyIfElse();",
+    "expected": "true"
+  },
+  {
+    "name": "keep-catch-closure",
+    "command": "keepCatchClosure();",
+    "expected": "void"
+  },
+  {
+    "name": "use-catch-closure",
+    "command": "useCatchClosure();",
+    "expected": "true"
+  },
+  {
+    "name": "keep-thrown-closure",
+    "command": "keepThrownClosure();",
+    "expected": "void"
+  },
+  {
+    "name": "use-thrown-closure",
+    "command": "useThrownClosure();",
+    "expected": "true"
+  },
+  {
+    "name": "shadow-catch",
+    "command": "shadowCatch();",
+    "expected": "true"
+  },
+  {
+    "name": "typed-catch-result",
+    "command": "try throw 1; catch int n: 42;",
+    "expected": "void"
+  },
+  {
+    "name": "default-catch-result",
+    "command": "try throw 1; catch: 42;",
+    "expected": "42"
+  },
+  {
+    "name": "normal-try-result",
+    "command": "try 3; catch: 42;",
+    "expected": "3"
+  },
+  {
+    "name": "import-exception",
+    "command": "import Exception;",
+    "expected": "void"
+  },
+  {
+    "name": "runtime-field-with-import",
+    "command": "try{[1][8];}catch e: e.index;",
+    "expected": "void"
+  },
+  {
+    "name": "explicit-runtime-exception",
+    "command": "try{throw IO(\"message\");}catch IO(str text):text;",
+    "expected": "void"
+  },
+  {
+    "name": "malformed-try-finally",
+    "command": "try {3;} finally {4;}",
+    "nativeError": "UnsupportedSyntax",
+    "expectedError": "ParseError"
+  },
+  {
+    "name": "finally-bare-declaration",
+    "command": "try {3;} catch:; finally int invalid=4;",
+    "nativeError": "UnsupportedSyntax",
+    "expectedError": "ParseError"
+  },
+  {
+    "name": "import-list",
+    "command": "import List;",
+    "expected": "void"
+  },
+  {
+    "name": "catch-empty-list",
+    "command": "try{head([]);}catch EmptyList(): 42;",
+    "expected": "void"
+  },
+  {
+    "name": "throws-annotation",
+    "command": "throwsAnnotation();",
+    "expected": "true"
+  },
+  {
+    "name": "unknown-throws-type",
+    "command": "unknownThrows();",
+    "expected": "3"
+  },
+  {
+    "name": "typed-runtime-fields",
+    "command": "(bool(){try{throw IO(\"example\");}catch RuntimeException e:return e.message==\"example\";return false;})();",
+    "expected": "true"
+  },
+  {
+    "name": "typed-runtime-index",
+    "command": "(bool(){try{[1][8];}catch RuntimeException e:return e.index==8;return false;})();",
+    "expected": "true"
+  },
+  {
+    "name": "module-import-visibility",
+    "command": "genericRuntime();",
+    "expectedError": "UndeclaredType"
+  },
+  {
+    "name": "unsupported-catch-diagnostic",
+    "command": "try{head([] ,2);}catch:42;",
+    "category": "unsupported",
+    "nativeError": "UnsupportedOperation",
+    "expected": "42"
+  }
+]

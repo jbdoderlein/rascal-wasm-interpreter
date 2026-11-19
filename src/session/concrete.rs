@@ -1,0 +1,559 @@
+//! Concrete fragments use ordinary UPTR productions and the shared parser.
+//! Reference: ConcreteApplicationPattern and TreeAdapter.getNonLayoutArgs.
+use super::patterns::{ResolvedPattern, ResolvedPatternKind as R};
+use super::*;
+use crate::command::ConcretePart;
+use crate::grammar_values::SyntaxType;
+
+fn data(datatype: &str, constructor: &str, fields: Vec<Value>) -> Value {
+    Value::Data {
+        datatype: datatype.into(),
+        constructor: constructor.into(),
+        fields: fields.into(),
+        arguments: vec![],
+        keywords: BTreeMap::new().into(),
+        declaration: None,
+    }
+}
+pub(super) fn parts<'a>(value: &'a Value, datatype: &str, name: &str) -> Option<&'a [Value]> {
+    match value {
+        Value::Data {
+            datatype: d,
+            constructor,
+            fields,
+            ..
+        } if d == datatype && constructor == name => Some(fields),
+        _ => None,
+    }
+}
+fn unlabel(symbol: &Value) -> &Value {
+    if let Some([_, inner]) = parts(symbol, "Symbol", "label") {
+        unlabel(inner)
+    } else {
+        symbol
+    }
+}
+pub(super) fn tree_application(value: &Value) -> Option<(&Value, &[Value])> {
+    let [production, Value::List(args)] = parts(value, "Tree", "appl")? else {
+        return None;
+    };
+    Some((production, args))
+}
+fn tree_symbol(value: &Value) -> Option<&Value> {
+    let (production, _) = tree_application(value)?;
+    match production {
+        Value::Data {
+            datatype, fields, ..
+        } if datatype == "Production" => fields.first().map(unlabel),
+        _ => None,
+    }
+}
+pub(super) fn is_layout(value: &Value) -> bool {
+    tree_symbol(value).is_some_and(|s| parts(s, "Symbol", "layouts").is_some())
+}
+pub(super) fn constructor_name(value: &Value) -> Option<&str> {
+    let (Value::Data { fields, .. }, _) = tree_application(value)? else {
+        return None;
+    };
+    let [Value::String(name), _] = parts(fields.first()?, "Symbol", "label")? else {
+        return None;
+    };
+    Some(name)
+}
+fn iterative(symbol: &Value) -> Option<(&Value, usize)> {
+    for name in ["iter", "iter-star", "iter-seps", "iter-star-seps"] {
+        if let Some(fields) = parts(unlabel(symbol), "Symbol", name) {
+            return match fields {
+                [inner] => Some((inner, 1)),
+                [inner, Value::List(seps)] => Some((inner, seps.len() + 1)),
+                _ => None,
+            };
+        }
+    }
+    None
+}
+/// Return syntax-list elements. Separators and layout remain in the source tree.
+pub(super) fn list_elements(value: &Value) -> Option<Vec<Value>> {
+    let (_, args) = tree_application(value)?;
+    let (_, step) = iterative(tree_symbol(value)?)?;
+    Some(args.iter().step_by(step).cloned().collect())
+}
+
+// Entries contain structural patterns only. Match values remain per invocation.
+#[derive(Default)]
+pub(super) struct PatternCache {
+    entries: std::collections::VecDeque<PatternEntry>,
+}
+struct PatternEntry {
+    source: Arc<Source>,
+    span: Span,
+    grammar: Shared<super::runtime_grammar::GrammarEnvironment>,
+    ty: Type,
+    fragments: Vec<ConcretePart>,
+    pattern: ResolvedPattern,
+}
+impl PatternCache {
+    pub(super) fn clear(&mut self) {
+        self.entries.clear();
+    }
+    fn insert(&mut self, entry: PatternEntry) {
+        if self.entries.len() == 256 {
+            self.entries.pop_front();
+        }
+        self.entries.push_back(entry);
+    }
+}
+
+struct Hole {
+    ty: Type,
+    name: String,
+    production: Value,
+}
+struct Template {
+    ty: Type,
+    tree: Value,
+    holes: Vec<Hole>,
+}
+impl Evaluator<'_> {
+    pub(super) fn concrete_equal(
+        &self,
+        left: &Value,
+        right: &Value,
+        span: Span,
+    ) -> Result<bool, ExecutionError> {
+        let mut pending = vec![(left, right)];
+        while let Some((left, right)) = pending.pop() {
+            self.check(span)?;
+            let (
+                Value::Data {
+                    datatype: a,
+                    constructor: ac,
+                    fields: af,
+                    keywords: ak,
+                    ..
+                },
+                Value::Data {
+                    datatype: b,
+                    constructor: bc,
+                    fields: bf,
+                    keywords: bk,
+                    ..
+                },
+            ) = (left, right)
+            else {
+                if !left.equal(right).map_err(|m| self.semantic(m, span))? {
+                    return Ok(false);
+                }
+                continue;
+            };
+            if a != "Tree" || b != "Tree" || ac != bc {
+                return Ok(false);
+            }
+            if ak.len() != bk.len() {
+                return Ok(false);
+            }
+            for (name, value) in ak {
+                if !bk
+                    .get(name)
+                    .is_some_and(|other| value.equal(other).unwrap_or(false))
+                {
+                    return Ok(false);
+                }
+            }
+            if is_layout(left) && is_layout(right) {
+                continue;
+            }
+            if let (Some((lp, la)), Some((rp, ra))) =
+                (tree_application(left), tree_application(right))
+            {
+                if !lp.equal(rp).map_err(|m| self.semantic(m, span))? || la.len() != ra.len() {
+                    return Ok(false);
+                }
+                let context_free =
+                    tree_symbol(left).is_some_and(|s| parts(s, "Symbol", "sort").is_some());
+                for (index, (a, b)) in la.iter().zip(ra).enumerate() {
+                    if !(context_free && index % 2 == 1) {
+                        pending.push((a, b));
+                    }
+                }
+            } else if !af.iter().zip(bf).all(|(a, b)| a.equal(b).unwrap_or(false))
+                || af.len() != bf.len()
+            {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
+    fn concrete_type(&self, ty: &Type, span: Span) -> Result<Type, ExecutionError> {
+        if let Type::Applied(op, args) = ty {
+            if let Some(suffix) = op.strip_prefix("$syntax") {
+                if let [inner] = args.as_slice() {
+                    let Type::Syntax(inner) = self.concrete_type(inner, span)? else {
+                        unreachable!()
+                    };
+                    return Ok(Type::Syntax(match suffix {
+                        "*" | "+" => {
+                            if matches!(&inner,SyntaxType::Sort(name) if matches!(self.session.grammar_environment.types.get(name),Some(SyntaxType::Sort(_))))
+                            {
+                                let layout = self
+                                    .session
+                                    .grammar_environment
+                                    .types
+                                    .values()
+                                    .find(|s| matches!(s, SyntaxType::Layouts(_)))
+                                    .cloned()
+                                    .unwrap_or(SyntaxType::Layouts("$default$".into()));
+                                SyntaxType::Separated(Box::new(inner), vec![layout], suffix == "+")
+                            } else {
+                                SyntaxType::Iter(Box::new(inner), suffix == "+")
+                            }
+                        }
+                        "?" => SyntaxType::Optional(Box::new(inner)),
+                        _ => {
+                            return Err(self.error(
+                                span,
+                                "UnsupportedOperation",
+                                "This syntax hole type is not supported.",
+                            ))
+                        }
+                    }));
+                }
+            }
+        }
+        let ty = self.resolve_type(ty, span)?;
+        if !matches!(ty, Type::Syntax(_)) {
+            return Err(self.error(
+                span,
+                "UnexpectedType",
+                "A concrete fragment requires a syntax type.",
+            ));
+        }
+        Ok(ty)
+    }
+    fn concrete_template(
+        &self,
+        ty: &Type,
+        fragments: &[ConcretePart],
+        span: Span,
+    ) -> Result<Template, ExecutionError> {
+        let ty = self.concrete_type(ty, span)?;
+        let Type::Syntax(syntax) = &ty else {
+            unreachable!()
+        };
+        let mut definitions = self.session.grammar_environment.definitions.clone();
+        let mut text = String::new();
+        let mut holes = Vec::new();
+        for fragment in fragments {
+            self.check(span)?;
+            match fragment {
+                ConcretePart::Text(raw) => text.push_str(raw),
+                ConcretePart::Hole(hole_type, name) => {
+                    let hole_type = self.concrete_type(hole_type, span)?;
+                    let Type::Syntax(s) = &hole_type else {
+                        unreachable!()
+                    };
+                    let symbol = s.symbol();
+                    // A list hole enters through one element. The enclosing regular tree
+                    // identifies the complete list capture after parsing.
+                    let target = iterative(&symbol)
+                        .map(|(inner, _)| inner.clone())
+                        .unwrap_or(symbol);
+                    let target = definitions
+                        .iter()
+                        .find(|(candidate, _)| {
+                            if candidate.equal(&target).unwrap_or(false) {
+                                return true;
+                            }
+                            match (
+                                SyntaxType::from_symbol(candidate),
+                                SyntaxType::from_symbol(&target),
+                            ) {
+                                (Ok(a), Ok(b)) => a.is_subtype_of(&b),
+                                _ => false,
+                            }
+                        })
+                        .map(|(key, _)| key.clone())
+                        .unwrap_or(target);
+                    let mut marker = format!("\u{e000}rascalHole{}\u{e001}", holes.len());
+                    while fragments
+                        .iter()
+                        .any(|p| matches!(p, ConcretePart::Text(t) if t.contains(&marker)))
+                    {
+                        marker.push('\u{e002}');
+                    }
+                    text.push_str(&marker);
+                    let literal = data("Symbol", "lit", vec![Value::String(marker)]);
+                    let production = data(
+                        "Production",
+                        "prod",
+                        vec![
+                            target.clone(),
+                            Value::List(vec![literal].into()),
+                            Value::Set(vec![].into()),
+                        ],
+                    );
+                    let Some((_, definition)) = definitions
+                        .iter_mut()
+                        .find(|(key, _)| key.equal(&target).unwrap_or(false))
+                    else {
+                        return Err(self.error(
+                            span,
+                            "UnsupportedGrammar",
+                            "The syntax hole has no grammar definition.",
+                        ));
+                    };
+                    let Value::Data {
+                        constructor,
+                        fields,
+                        ..
+                    } = definition
+                    else {
+                        unreachable!()
+                    };
+                    let Some(Value::Set(alternatives)) = fields.get_mut(1) else {
+                        return Err(self.error(
+                            span,
+                            "UnsupportedGrammar",
+                            "A syntax hole requires an ordinary choice definition.",
+                        ));
+                    };
+                    if constructor != "choice" {
+                        return Err(self.error(
+                            span,
+                            "UnsupportedGrammar",
+                            "A syntax hole requires an ordinary choice definition.",
+                        ));
+                    }
+                    alternatives.push(production.clone());
+                    holes.push(Hole {
+                        ty: hole_type,
+                        name: name.clone(),
+                        production,
+                    });
+                }
+            }
+        }
+        let grammar = crate::grammar_values::prepare(
+            &syntax.symbol(),
+            &Value::Map(definitions),
+            self.interrupt,
+        )
+        .map_err(|m| {
+            self.error(
+                span,
+                if (self.interrupt)() {
+                    "Interrupted"
+                } else {
+                    "UnsupportedGrammar"
+                },
+                m,
+            )
+        })?;
+        let tree = grammar
+            .parse(self.source.name(), &text, self.interrupt)
+            .map_err(|d| self.error(span, &d.kind, d.message))?;
+        Ok(Template { ty, tree, holes })
+    }
+    pub(super) fn concrete_expression(
+        &mut self,
+        ty: &Type,
+        fragments: &[ConcretePart],
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        let template = self.concrete_template(ty, fragments, span)?;
+        let value = self.fill_concrete(&template.tree, &template.holes, span, 0)?;
+        Ok(TypedValue {
+            value,
+            ty: template.ty,
+        })
+    }
+    fn fill_concrete(
+        &self,
+        tree: &Value,
+        holes: &[Hole],
+        span: Span,
+        depth: usize,
+    ) -> Result<Value, ExecutionError> {
+        self.concrete_check(depth, span)?;
+        if let Some(index) = self.concrete_hole(tree, holes, span)? {
+            let hole = &holes[index];
+            let binding = self.lookup(&hole.name).ok_or_else(|| {
+                self.error(
+                    span,
+                    "UndeclaredVariable",
+                    format!("Variable {} is not declared.", hole.name),
+                )
+            })?;
+            if !binding.value.matches(&hole.ty) {
+                return Err(self.error(
+                    span,
+                    "UnexpectedType",
+                    "The concrete hole value has an incompatible syntax type.",
+                ));
+            }
+            return Ok(binding.value.clone());
+        }
+        let mut tree = tree.clone();
+        if let Value::Data {
+            datatype,
+            constructor,
+            fields,
+            ..
+        } = &mut tree
+        {
+            if datatype == "Tree" && constructor == "appl" {
+                if let Value::List(args) = &mut fields[1] {
+                    for arg in args {
+                        *arg = self.fill_concrete(arg, holes, span, depth + 1)?;
+                    }
+                }
+            }
+        }
+        Ok(tree)
+    }
+    fn concrete_check(&self, depth: usize, span: Span) -> Result<(), ExecutionError> {
+        self.check(span)?;
+        if depth > 256 {
+            return Err(self.error(
+                span,
+                "ResourceLimit",
+                "The concrete tree depth limit was exceeded.",
+            ));
+        }
+        Ok(())
+    }
+    fn concrete_hole(
+        &self,
+        tree: &Value,
+        holes: &[Hole],
+        span: Span,
+    ) -> Result<Option<usize>, ExecutionError> {
+        let Some((production, args)) = tree_application(tree) else {
+            return Ok(None);
+        };
+        for (index, hole) in holes.iter().enumerate() {
+            self.check(span)?;
+            if production.equal(&hole.production).unwrap_or(false) {
+                if matches!(&hole.ty,Type::Syntax(s) if iterative(&s.symbol()).is_some()) {
+                    return Err(self.error(
+                        span,
+                        "UnsupportedOperation",
+                        "This syntax list hole requires a complete list capture.",
+                    ));
+                }
+                return Ok(Some(index));
+            }
+        }
+        if tree_symbol(tree).is_some_and(|s| iterative(s).is_some()) {
+            for (index, hole) in holes.iter().enumerate() {
+                if !matches!(&hole.ty,Type::Syntax(s) if iterative(&s.symbol()).is_some()) {
+                    continue;
+                }
+                let elements: Vec<_> = args.iter().filter(|a| !is_layout(a)).collect();
+                if elements.len() == 1
+                    && tree_application(elements[0])
+                        .is_some_and(|(p, _)| p.equal(&hole.production).unwrap_or(false))
+                {
+                    return Ok(Some(index));
+                }
+            }
+        }
+        Ok(None)
+    }
+    pub(super) fn concrete_pattern(
+        &self,
+        ty: &Type,
+        fragments: &[ConcretePart],
+        span: Span,
+    ) -> Result<(ResolvedPattern, Type), ExecutionError> {
+        self.check(span)?;
+        // Resolve aliases and generic bindings before selecting a cached pattern.
+        let ty = self.concrete_type(ty, span)?;
+        let resolved_fragments: Result<Vec<_>, ExecutionError> = fragments
+            .iter()
+            .map(|part| {
+                self.check(span)?;
+                Ok(match part {
+                    ConcretePart::Text(text) => ConcretePart::Text(text.clone()),
+                    ConcretePart::Hole(ty, name) => {
+                        ConcretePart::Hole(self.concrete_type(ty, span)?, name.clone())
+                    }
+                })
+            })
+            .collect();
+        let fragments = match resolved_fragments {
+            Ok(fragments) => fragments,
+            Err(error) => {
+                if matches!(&error, ExecutionError::Diagnostic(d) if d.kind == "Interrupted") {
+                    return Err(error);
+                }
+                // Preserve the original validation order for invalid templates.
+                let template = self.concrete_template(&ty, fragments, span)?;
+                let pattern =
+                    self.resolve_concrete_tree(&template.tree, &template.holes, span, 0)?;
+                return Ok((pattern, template.ty));
+            }
+        };
+        let cached = self
+            .session
+            .concrete_patterns
+            .borrow()
+            .entries
+            .iter()
+            .find(|entry| {
+                Arc::ptr_eq(&entry.source, &self.source)
+                    && entry.span == span
+                    && entry.grammar.ptr_eq(&self.session.grammar_environment)
+                    && entry.ty == ty
+                    && entry.fragments == fragments
+            })
+            .map(|entry| entry.pattern.clone());
+        if let Some(pattern) = cached {
+            self.check(span)?;
+            return Ok((pattern, ty));
+        }
+        let template = self.concrete_template(&ty, &fragments, span)?;
+        let pattern = self.resolve_concrete_tree(&template.tree, &template.holes, span, 0)?;
+        self.check(span)?;
+        self.session
+            .concrete_patterns
+            .borrow_mut()
+            .insert(PatternEntry {
+                source: self.source.clone(),
+                span,
+                grammar: self.session.grammar_environment.clone(),
+                ty: template.ty.clone(),
+                fragments,
+                pattern: pattern.clone(),
+            });
+        Ok((pattern, template.ty))
+    }
+    fn resolve_concrete_tree(
+        &self,
+        tree: &Value,
+        holes: &[Hole],
+        span: Span,
+        depth: usize,
+    ) -> Result<ResolvedPattern, ExecutionError> {
+        self.concrete_check(depth, span)?;
+        let kind = if let Some(index) = self.concrete_hole(tree, holes, span)? {
+            let hole = &holes[index];
+            R::Bind {
+                name: (hole.name != "_").then(|| hole.name.clone()),
+                ty: Some(hole.ty.clone()),
+            }
+        } else if let Some((production, args)) = tree_application(tree) {
+            let mut children = Vec::new();
+            for arg in args.iter().filter(|a| !is_layout(a)) {
+                children.push(self.resolve_concrete_tree(arg, holes, span, depth + 1)?);
+            }
+            R::Concrete {
+                production: production.clone(),
+                children,
+            }
+        } else {
+            R::Pin(TypedValue::plain(tree.clone()))
+        };
+        Ok(ResolvedPattern { kind, span })
+    }
+}

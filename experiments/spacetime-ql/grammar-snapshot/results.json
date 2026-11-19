@@ -1,0 +1,162 @@
+[
+  {
+    "name": "import",
+    "command": "import ParseTree;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "declare-first",
+    "command": "syntax SnapshotProbe \u003d first: \"a\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "old-type-binding",
+    "command": "value oldType;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "old-type",
+    "command": "(void() { oldType \u003d #SnapshotProbe; })();",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "old-parser-binding",
+    "command": "value oldParser;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "old-parser",
+    "command": "(void() { oldParser \u003d parser(oldType); })();",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "old-tree-binding",
+    "command": "value oldTree;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "old-tree",
+    "command": "(void() { oldTree \u003d parse(oldType,\"a\"); })();",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "declare-second",
+    "command": "syntax SnapshotProbe \u003d second: \"b\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "type-changed",
+    "command": "oldType !\u003d #SnapshotProbe;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "old-accept-a",
+    "command": "(bool(){try{parse(oldType,\"a\");return true;}catch:return false;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "old-accept-b",
+    "command": "(bool(){try{parse(oldType,\"b\");return true;}catch:return false;})();",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "new-accept-a",
+    "command": "(bool(){try{parse(#SnapshotProbe,\"a\");return true;}catch:return false;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "new-accept-b",
+    "command": "(bool(){try{parse(#SnapshotProbe,\"b\");return true;}catch:return false;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "parser-accept-a",
+    "command": "(bool(){try{oldParser(\"a\",|memory:///old|);return true;}catch:return false;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "parser-accept-b",
+    "command": "(bool(){try{oldParser(\"b\",|memory:///old|);return true;}catch:return false;})();",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "old-tree-yield",
+    "command": "\"\u003coldTree\u003e\" \u003d\u003d \"a\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "symbol-equality",
+    "command": "oldType.symbol \u003d\u003d (#SnapshotProbe).symbol;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "tree-source-equality",
+    "command": "parse(oldType,\"a\",|memory:///one|) \u003d\u003d parse(oldType,\"a\",|memory:///two|);",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "tree-source-key",
+    "command": "parse(oldType,\"a\",|memory:///two|) in (parse(oldType,\"a\",|memory:///one|): 1);",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true
+  }
+]

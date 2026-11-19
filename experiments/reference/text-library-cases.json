@@ -1,0 +1,1214 @@
+[
+  {
+    "name": "text-string-import",
+    "command": "import String;",
+    "freshSession": true,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "void",
+    "unsupportedCases": [
+      {
+        "command": "left(\"a\",2,\"\");",
+        "reason": "Prelude.java:3239-3259 does not advance when the padding is empty. Do not execute.",
+        "implementationStatus": "unsupported",
+        "expectedNativeError": "UnsupportedOperation"
+      },
+      {
+        "feature": "surrogate string construction",
+        "reason": "Java accepts surrogate code points. Rust strings cannot store isolated UTF-16 surrogate units. Dedicated cases check explicit native errors."
+      },
+      {
+        "feature": "Boolean toReal and random functions",
+        "reason": "Outside the requested runtime scope."
+      },
+      {
+        "feature": "Node keyword parameters and untyped node construction",
+        "reason": "Runtime tests use keyword-free ADTs only."
+      }
+    ]
+  },
+  {
+    "name": "text-size",
+    "command": "size(\"abc\") == 3 && size(\"\") == 0 && String::size(\"\ud83d\ude00a\") == 2;",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-is-empty",
+    "command": "isEmpty(\"\") && !isEmpty(\"\ud83d\ude00\");",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-reverse",
+    "command": "reverse(\"ab\ud83d\ude00\") == \"\ud83d\ude00ba\" && reverse(\"\") == \"\";",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-char-at",
+    "command": "charAt(\"a\ud83d\ude00b\",0) == 97 && charAt(\"a\ud83d\ude00b\",1) == 128512 && charAt(\"a\ud83d\ude00b\",2) == 98;",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-chars",
+    "command": "chars(\"a\ud83d\ude00b\") == [97,128512,98] && chars(\"\") == [];",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-string-char",
+    "command": "stringChar(128512) == \"\ud83d\ude00\" && stringChar(97) == \"a\";",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-string-chars",
+    "command": "stringChars([97,128512,98]) == \"a\ud83d\ude00b\" && stringChars([]) == \"\";",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-valid-character",
+    "command": "isValidCharacter(0) && isValidCharacter(1114111) && !isValidCharacter(-1) && !isValidCharacter(1114112);",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-valid-surrogate",
+    "command": "isValidCharacter(55296) && isValidCharacter(57343);",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "observationNote": "Character.isValidCodePoint accepts surrogate code points. This does not require construction of a surrogate string."
+  },
+  {
+    "name": "text-contains",
+    "command": "contains(\"a\ud83d\ude00b\",\"\ud83d\ude00\") && contains(\"abc\",\"\") && !contains(\"abc\",\"d\");",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-starts-with",
+    "command": "startsWith(\"\ud83d\ude00ab\",\"\ud83d\ude00\") && startsWith(\"\",\"\") && !startsWith(\"a\",\"ab\");",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-ends-with",
+    "command": "endsWith(\"ab\ud83d\ude00\",\"\ud83d\ude00\") && endsWith(\"\",\"\") && !endsWith(\"a\",\"ba\");",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-find-all",
+    "command": "findAll(\"aaaa\",\"aa\") == [0,1,2] && findAll(\"abc\",\"z\") == [];",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-find-unicode",
+    "command": "findAll(\"\ud83d\ude00a\ud83d\ude00\",\"\ud83d\ude00\") == [0,2] && findFirst(\"\ud83d\ude00ab\",\"b\") == 2 && findLast(\"\ud83d\ude00a\ud83d\ude00\",\"\ud83d\ude00\") == 2;",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-find-first",
+    "command": "findFirst(\"banana\",\"ana\") == 1 && findFirst(\"abc\",\"z\") == -1;",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-find-last",
+    "command": "findLast(\"banana\",\"ana\") == 3 && findLast(\"abc\",\"z\") == -1;",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-find-empty",
+    "command": "findAll(\"\ud83d\ude00a\",\"\") == [0,1,2] && findFirst(\"\ud83d\ude00a\",\"\") == 0 && findLast(\"\ud83d\ude00a\",\"\") == 2;",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-find-empty-input",
+    "command": "findAll(\"\",\"\") == [0] && findFirst(\"\",\"\") == 0 && findLast(\"\",\"\") == 0 && findAll(\"\",\"a\") == [];",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-replace-all",
+    "command": "replaceAll(\"aaaa\",\"aa\",\"x\") == \"xx\" && replaceAll(\"a.b\",\".\",\"$\") == \"a$b\";",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-replace-first",
+    "command": "replaceFirst(\"aaaa\",\"aa\",\"x\") == \"xaa\";",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-replace-last",
+    "command": "replaceLast(\"aaaa\",\"aa\",\"x\") == \"aax\";",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-replace-unicode",
+    "command": "replaceAll(\"\ud83d\ude00a\ud83d\ude00\",\"\ud83d\ude00\",\"b\") == \"bab\" && replaceFirst(\"\ud83d\ude00a\ud83d\ude00\",\"\ud83d\ude00\",\"\") == \"a\ud83d\ude00\" && replaceLast(\"\ud83d\ude00a\ud83d\ude00\",\"\ud83d\ude00\",\"\") == \"\ud83d\ude00a\";",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-replace-empty-needle",
+    "command": "replaceAll(\"ab\",\"\",\"x\") == \"ab\" && replaceFirst(\"ab\",\"\",\"x\") == \"ab\" && replaceLast(\"ab\",\"\",\"x\") == \"ab\";",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-replace-empty-input",
+    "command": "replaceAll(\"\",\"\",\"x\") == \"\" && replaceFirst(\"\",\"a\",\"x\") == \"\" && replaceLast(\"\",\"a\",\"x\") == \"\";",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-replace-absent",
+    "command": "replaceAll(\"ab\",\"abc\",\"x\") == \"ab\" && replaceFirst(\"ab\",\"z\",\"x\") == \"ab\" && replaceLast(\"ab\",\"z\",\"x\") == \"ab\";",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-substring-two",
+    "command": "substring(\"a\ud83d\ude00b\",1) == \"\ud83d\ude00b\" && substring(\"a\ud83d\ude00b\",3) == \"\";",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-substring-three",
+    "command": "substring(\"a\ud83d\ude00b\",1,2) == \"\ud83d\ude00\" && substring(\"abc\",1,1) == \"\" && substring(\"\",0,0) == \"\";",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-split-basic",
+    "command": "split(\",\",\"a,b,c\") == [\"a\",\"b\",\"c\"] && split(\".\",\"a.b\") == [\"a\",\"b\"];",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-split-empty-fields",
+    "command": "split(\",\",\",a,,b,,\") == [\"\",\"a\",\"\",\"b\"] && split(\",\",\",\") == [];",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-split-empty-input",
+    "command": "split(\",\",\"\") == [\"\"] && split(\"\",\"\") == [\"\"];",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-split-empty-separator",
+    "command": "split(\"\",\"abc\") == [\"a\",\"b\",\"c\"];",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-split-utf16",
+    "command": "chars(split(\"\",\"\ud83d\ude00\")[0]) == [55357] && chars(split(\"\",\"\ud83d\ude00\")[1]) == [56832];",
+    "freshSession": false,
+    "category": "reference-observation",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Prelude.java:3164-3171"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "runtimeUnsupportedReason": "Java splits a supplementary character into isolated UTF-16 surrogate units. Rust strings cannot store these units. Do not substitute scalar splitting for this result.",
+    "implementationStatus": "unsupported",
+    "expectedNativeError": "UnsupportedOperation"
+  },
+  {
+    "name": "text-split-unicode-separator",
+    "command": "split(\"\ud83d\ude00\",\"a\ud83d\ude00b\ud83d\ude00\") == [\"a\",\"b\"];",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-trim",
+    "command": "trim(\" \\t a \\n\") == \"a\" && trim(\"\u00a0a\u00a0\") == \"\u00a0a\u00a0\";",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-remove-whitespace",
+    "command": "removeWhitespace(\" a\\t\ud83d\ude00\\n\u00a0b\\r\") == \"a\ud83d\ude00b\";",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-escape",
+    "command": "escape(\"a\ud83d\ude00a\",(\"a\":\"xy\",\"\ud83d\ude00\":\"!\")) == \"xy!xy\" && escape(\"ab\",(\"ab\":\"x\")) == \"ab\" && escape(\"\ud83d\ude00\",()) == \"\ud83d\ude00\";",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-to-int-unicode",
+    "command": "toInt(\"\u0661\u0662\") == 12;",
+    "freshSession": false,
+    "category": "reference-observation",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "implementationStatus": "unsupported",
+    "expectedNativeError": "UnsupportedOperation",
+    "runtimeUnsupportedReason": "The native runtime does not implement Unicode digit conversion."
+  },
+  {
+    "name": "text-string-char-surrogate",
+    "command": "charAt(stringChar(55296),0) == 55296;",
+    "freshSession": false,
+    "category": "reference-observation",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "implementationStatus": "unsupported",
+    "expectedNativeError": "UnsupportedOperation",
+    "runtimeUnsupportedReason": "Rust strings cannot store isolated UTF-16 surrogate units."
+  },
+  {
+    "name": "text-string-chars-surrogate",
+    "command": "chars(stringChars([55296,97])) == [55296,97];",
+    "freshSession": false,
+    "category": "reference-observation",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "implementationStatus": "unsupported",
+    "expectedNativeError": "UnsupportedOperation",
+    "runtimeUnsupportedReason": "Rust strings cannot store isolated UTF-16 surrogate units."
+  },
+  {
+    "name": "text-to-int-decimal",
+    "command": "toInt(\"42\") == 42 && toInt(\"-42\") == -42 && toInt(\"+42\") == 42 && toInt(\"0\") == 0 && (toInt(\"--1\") ? 7) == 7 && (toInt(\"-+1\") ? 7) == 7 && (toInt(\"-0-1\") ? 7) == 7 && (toInt(\"1_0\") ? 7) == 7 && toInt(\"0-1\") == -1 && toInt(\"0+7\") == 7;",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-to-int-prefix",
+    "command": "toInt(\"012\") == 10 && toInt(\"0x10\") == 16 && toInt(\"0Xf\") == 15 && toInt(\"-012\") == -10 && toInt(\"-0x10\") == -16;",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-to-int-radix",
+    "command": "toInt(\"101\",2) == 5 && toInt(\"ff\",16) == 255 && toInt(\"-ff\",16) == -255 && toInt(\"+ff\",16) == 255 && toInt(\"012\",10) == 12;",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-to-int-zero-invalid-radix",
+    "command": "toInt(\"0\",1) == 0 && toInt(\"0\",37) == 0;",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true",
+    "observationNote": "Prelude returns zero before it checks the radix."
+  },
+  {
+    "name": "text-left",
+    "command": "left(\"a\",3) == \"a  \" && left(\"a\",4,\"xy\") == \"axyx\";",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-right",
+    "command": "right(\"a\",3) == \"  a\" && right(\"a\",4,\"xy\") == \"xyxa\";",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-center",
+    "command": "center(\"a\",4) == \" a  \" && center(\"a\",6,\"xy\") == \"xyaxyx\";",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-padding-width",
+    "command": "left(\"abc\",1) == \"abc\" && right(\"abc\",-1) == \"abc\" && center(\"abc\",0) == \"abc\";",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-padding-unicode",
+    "command": "left(\"\ud83d\ude00\",3,\"a\") == \"\ud83d\ude00aa\" && right(\"a\",3,\"\ud83d\ude00\") == \"\ud83d\ude00\ud83d\ude00a\" && center(\"\ud83d\ude00\",4,\"x\") == \"x\ud83d\ude00xx\";",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-padding-empty-no-growth",
+    "command": "left(\"a\",1,\"\") == \"a\" && right(\"a\",0,\"\") == \"a\" && center(\"\",0,\"\") == \"\";",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-capitalize",
+    "command": "capitalize(\"hello WORLD\\tfoo-bar\") == \"Hello WORLD\\tFoo-bar\" && capitalize(\"\") == \"\";",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-uncapitalize",
+    "command": "uncapitalize(\"HELLO World\\nFOO\") == \"hELLO world\\nfOO\" && uncapitalize(\"\") == \"\";",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-case-unicode",
+    "command": "capitalize(\"\u00e9cole \ud83d\ude00hello\") == \"\u00c9cole \ud83d\ude00hello\" && uncapitalize(\"\u00c9cole\") == \"\u00e9cole\";",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-char-negative",
+    "command": "charAt(\"abc\",-1);",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "Throw",
+    "expectedKind": "IndexOutOfBounds"
+  },
+  {
+    "name": "text-char-end",
+    "command": "charAt(\"\ud83d\ude00\",1);",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "Throw",
+    "expectedKind": "IndexOutOfBounds"
+  },
+  {
+    "name": "text-char-empty",
+    "command": "charAt(\"\",0);",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "Throw",
+    "expectedKind": "IndexOutOfBounds"
+  },
+  {
+    "name": "text-string-char-invalid",
+    "command": "stringChar(1114112);",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "Throw",
+    "expectedKind": "IllegalArgument"
+  },
+  {
+    "name": "text-string-chars-invalid",
+    "command": "stringChars([97,-1]);",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "Throw",
+    "expectedKind": "IllegalArgument"
+  },
+  {
+    "name": "text-substring-negative",
+    "command": "substring(\"abc\",-1);",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "Throw",
+    "expectedKind": "IndexOutOfBounds"
+  },
+  {
+    "name": "text-substring-too-large",
+    "command": "substring(\"abc\",4);",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "Throw",
+    "expectedKind": "IndexOutOfBounds"
+  },
+  {
+    "name": "text-substring-reversed",
+    "command": "substring(\"abc\",2,1);",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "Throw",
+    "expectedKind": "IndexOutOfBounds"
+  },
+  {
+    "name": "text-substring-end-too-large",
+    "command": "substring(\"abc\",0,4);",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "Throw",
+    "expectedKind": "IndexOutOfBounds"
+  },
+  {
+    "name": "text-to-int-invalid",
+    "command": "toInt(\"08\");",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "Throw",
+    "expectedKind": "IllegalArgument"
+  },
+  {
+    "name": "text-to-int-negative-zero",
+    "command": "toInt(\"-0\");",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "Throw",
+    "expectedKind": "IllegalArgument"
+  },
+  {
+    "name": "text-to-int-plus-hex",
+    "command": "toInt(\"+0x10\");",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "Throw",
+    "expectedKind": "IllegalArgument"
+  },
+  {
+    "name": "text-to-int-empty",
+    "command": "toInt(\"\");",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "Throw",
+    "expectedKind": "IllegalArgument"
+  },
+  {
+    "name": "text-to-int-whitespace",
+    "command": "toInt(\" 42\");",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "Throw",
+    "expectedKind": "IllegalArgument"
+  },
+  {
+    "name": "text-to-int-radix-prefix",
+    "command": "toInt(\"0xff\",16);",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "Throw",
+    "expectedKind": "IllegalArgument"
+  },
+  {
+    "name": "text-to-int-invalid-radix",
+    "command": "toInt(\"1\",1);",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "Throw",
+    "expectedKind": "IllegalArgument"
+  },
+  {
+    "name": "text-wrong-string",
+    "command": "size(1);",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "Throw",
+    "expectedKind": "CallFailed"
+  },
+  {
+    "name": "text-wrong-arity",
+    "command": "substring(\"a\");",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "Throw",
+    "expectedKind": "CallFailed"
+  },
+  {
+    "name": "text-wrong-list-element",
+    "command": "stringChars([\"a\"]);",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "Throw",
+    "expectedKind": "CallFailed"
+  },
+  {
+    "name": "text-static-value",
+    "command": "(int(){value s=\"abc\";return size(s);})();",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "Throw",
+    "expectedKind": "CallFailed"
+  },
+  {
+    "name": "text-static-chars",
+    "command": "(str(){list[value] cs=[97];return stringChars(cs);})();",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "Throw",
+    "expectedKind": "CallFailed"
+  },
+  {
+    "name": "text-runtime-fallback",
+    "command": "(int(){value s=\"abc\";return size(s) ? 999;})();",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "999"
+  },
+  {
+    "name": "text-typed-results",
+    "command": "(bool(){list[int] cs=chars(\"\ud83d\ude00\");str s=stringChars(cs);int n=size(s);return cs == [128512] && s == \"\ud83d\ude00\" && n == 1;})();",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/String.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:3039-3643"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-boolean-import",
+    "command": "import Boolean;",
+    "freshSession": true,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Boolean.rsc",
+      "rascal/src/org/rascalmpl/library/Boolean.rsc:40-105"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "void"
+  },
+  {
+    "name": "text-boolean-from-string",
+    "command": "fromString(\"true\") && !fromString(\"false\");",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Boolean.rsc",
+      "rascal/src/org/rascalmpl/library/Boolean.rsc:40-105"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-boolean-to-int",
+    "command": "toInt(true) == 1 && toInt(false) == 0;",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Boolean.rsc",
+      "rascal/src/org/rascalmpl/library/Boolean.rsc:40-105"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-boolean-to-string",
+    "command": "toString(true) == \"true\" && toString(false) == \"false\";",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Boolean.rsc",
+      "rascal/src/org/rascalmpl/library/Boolean.rsc:40-105"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-boolean-invalid",
+    "command": "fromString(\"TRUE\");",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Boolean.rsc",
+      "rascal/src/org/rascalmpl/library/Boolean.rsc:40-105"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "Throw",
+    "expectedKind": "IllegalArgument"
+  },
+  {
+    "name": "text-boolean-space",
+    "command": "fromString(\" true\");",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Boolean.rsc",
+      "rascal/src/org/rascalmpl/library/Boolean.rsc:40-105"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "Throw",
+    "expectedKind": "IllegalArgument"
+  },
+  {
+    "name": "text-boolean-wrong-type",
+    "command": "toInt(\"true\");",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Boolean.rsc",
+      "rascal/src/org/rascalmpl/library/Boolean.rsc:40-105"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "Throw",
+    "expectedKind": "CallFailed"
+  },
+  {
+    "name": "text-boolean-static-value",
+    "command": "(int(){value b=true;return toInt(b);})();",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Boolean.rsc",
+      "rascal/src/org/rascalmpl/library/Boolean.rsc:40-105"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "1",
+    "observationNote": "Rascal function dispatch checks the runtime value. Native String and Node bindings check the static argument type."
+  },
+  {
+    "name": "text-boolean-fallback",
+    "command": "fromString(\"invalid\") ? false;",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Boolean.rsc",
+      "rascal/src/org/rascalmpl/library/Boolean.rsc:40-105"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "false"
+  },
+  {
+    "name": "text-node-import",
+    "command": "import Node;",
+    "freshSession": true,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Node.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:2188-2251"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "void"
+  },
+  {
+    "name": "text-node-data",
+    "command": "data TextNode = leaf(str text) | branch(TextNode child, int count) | empty();",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Node.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:2188-2251"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "void"
+  },
+  {
+    "name": "text-node-arity",
+    "command": "arity(empty()) == 0 && arity(leaf(\"a\")) == 1 && arity(branch(leaf(\"\ud83d\ude00\"),2)) == 2;",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Node.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:2188-2251"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-node-name",
+    "command": "getName(branch(empty(),1)) == \"branch\" && getName(empty()) == \"empty\";",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Node.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:2188-2251"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-node-children",
+    "command": "getChildren(empty()) == [] && getChildren(branch(leaf(\"\ud83d\ude00\"),2)) == [leaf(\"\ud83d\ude00\"),2];",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Node.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:2188-2251"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-node-keywords",
+    "command": "getKeywordParameters(empty()) == () && getKeywordParameters(leaf(\"a\")) == ();",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Node.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:2188-2251"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-node-string",
+    "command": "toString(branch(leaf(\"\ud83d\ude00\"),2)) == \"branch(leaf(\\\"\ud83d\ude00\\\"),2)\" && toString(empty()) == \"empty()\";",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Node.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:2188-2251"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-node-types",
+    "command": "(bool(){list[value] cs=getChildren(leaf(\"a\"));map[str,value] kw=getKeywordParameters(empty());str n=getName(empty());int a=arity(empty());return cs == [\"a\"] && kw == () && n == \"empty\" && a == 0;})();",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Node.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:2188-2251"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "true"
+  },
+  {
+    "name": "text-node-wrong-type",
+    "command": "arity(1);",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Node.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:2188-2251"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "Throw",
+    "expectedKind": "CallFailed"
+  },
+  {
+    "name": "text-node-static-value",
+    "command": "(int(){value n=empty();return arity(n);})();",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Node.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:2188-2251"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expectedError": "Throw",
+    "expectedKind": "CallFailed"
+  },
+  {
+    "name": "text-node-fallback",
+    "command": "(int(){value n=empty();return arity(n) ? 999;})();",
+    "freshSession": false,
+    "category": "acceptance",
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/library/Node.rsc",
+      "rascal/src/org/rascalmpl/library/Prelude.java:2188-2251"
+    ],
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "expected": "999"
+  }
+]

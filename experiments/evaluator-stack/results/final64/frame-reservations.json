@@ -1,0 +1,176 @@
+{
+  "before": {
+    "binary": "target/debug/examples/workspace_probe",
+    "sha256": "9305e3fa6f3807440ec07ab0941e0b2949f303d2b62c43a66db49a3076809416",
+    "functions": {
+      "call_with_keywords": {
+        "reservedBytes": 6792,
+        "symbol": "rascal_wasm_interpreter::session::functions::_$LT$impl$u20$rascal_wasm_interpreter..session..Evaluator$GT$::call_with_keywords::hca083341a9cd37fa",
+        "prologue": [
+          "  10ac10: 48 81 ec 00 10 00 00         \tsubq\t$0x1000, %rsp           # imm = 0x1000",
+          "  10ac17: 48 c7 04 24 00 00 00 00      \tmovq\t$0x0, (%rsp)",
+          "  10ac1f: 48 81 ec 88 0a 00 00         \tsubq\t$0xa88, %rsp            # imm = 0xA88",
+          "  10ac26: 4c 89 84 24 b8 04 00 00      \tmovq\t%r8, 0x4b8(%rsp)",
+          "  10ac2e: 48 89 8c 24 c0 04 00 00      \tmovq\t%rcx, 0x4c0(%rsp)",
+          "  10ac36: 48 89 94 24 d0 04 00 00      \tmovq\t%rdx, 0x4d0(%rsp)",
+          "  10ac3e: 48 89 b4 24 c8 04 00 00      \tmovq\t%rsi, 0x4c8(%rsp)",
+          "  10ac46: 48 89 f8                     \tmovq\t%rdi, %rax",
+          "  10ac49: 48 8b bc 24 d0 04 00 00      \tmovq\t0x4d0(%rsp), %rdi",
+          "  10ac51: 48 89 84 24 d8 04 00 00      \tmovq\t%rax, 0x4d8(%rsp)",
+          "  10ac59: 48 89 84 24 e0 04 00 00      \tmovq\t%rax, 0x4e0(%rsp)",
+          "  10ac61: 48 8b 84 24 90 1a 00 00      \tmovq\t0x1a90(%rsp), %rax",
+          "  10ac69: 4c 89 8c 24 f0 04 00 00      \tmovq\t%r9, 0x4f0(%rsp)",
+          "  10ac71: 48 89 84 24 f8 04 00 00      \tmovq\t%rax, 0x4f8(%rsp)"
+        ]
+      },
+      "expr": {
+        "reservedBytes": 7856,
+        "symbol": "rascal_wasm_interpreter::session::Evaluator::expr::h35847025743e7de2",
+        "prologue": [
+          "  16e530: 53                           \tpushq\t%rbx",
+          "  16e531: 48 81 ec 00 10 00 00         \tsubq\t$0x1000, %rsp           # imm = 0x1000",
+          "  16e538: 48 c7 04 24 00 00 00 00      \tmovq\t$0x0, (%rsp)",
+          "  16e540: 48 81 ec b0 0e 00 00         \tsubq\t$0xeb0, %rsp            # imm = 0xEB0",
+          "  16e547: 48 89 94 24 50 02 00 00      \tmovq\t%rdx, 0x250(%rsp)",
+          "  16e54f: 48 89 b4 24 58 02 00 00      \tmovq\t%rsi, 0x258(%rsp)",
+          "  16e557: 48 89 f8                     \tmovq\t%rdi, %rax",
+          "  16e55a: 48 8b bc 24 58 02 00 00      \tmovq\t0x258(%rsp), %rdi",
+          "  16e562: 48 89 84 24 60 02 00 00      \tmovq\t%rax, 0x260(%rsp)",
+          "  16e56a: 48 89 84 24 68 02 00 00      \tmovq\t%rax, 0x268(%rsp)",
+          "  16e572: 48 89 bc 24 e8 1b 00 00      \tmovq\t%rdi, 0x1be8(%rsp)",
+          "  16e57a: 48 89 94 24 f0 1b 00 00      \tmovq\t%rdx, 0x1bf0(%rsp)",
+          "  16e582: c6 84 24 e7 1b 00 00 00      \tmovb\t$0x0, 0x1be7(%rsp)",
+          "  16e58a: c6 84 24 e6 1b 00 00 00      \tmovb\t$0x0, 0x1be6(%rsp)"
+        ]
+      },
+      "call_expr": {
+        "reservedBytes": 3608,
+        "symbol": "rascal_wasm_interpreter::session::Evaluator::call_expr::h6cb9985695308da5",
+        "prologue": [
+          "  171ab0: 48 81 ec 18 0e 00 00         \tsubq\t$0xe18, %rsp            # imm = 0xE18",
+          "  171ab7: 4c 89 8c 24 e8 00 00 00      \tmovq\t%r9, 0xe8(%rsp)",
+          "  171abf: 4c 89 84 24 f0 00 00 00      \tmovq\t%r8, 0xf0(%rsp)",
+          "  171ac7: 48 89 8c 24 f8 00 00 00      \tmovq\t%rcx, 0xf8(%rsp)",
+          "  171acf: 48 89 94 24 00 01 00 00      \tmovq\t%rdx, 0x100(%rsp)",
+          "  171ad7: 48 89 b4 24 08 01 00 00      \tmovq\t%rsi, 0x108(%rsp)",
+          "  171adf: 48 89 bc 24 10 01 00 00      \tmovq\t%rdi, 0x110(%rsp)",
+          "  171ae7: 48 89 bc 24 18 01 00 00      \tmovq\t%rdi, 0x118(%rsp)",
+          "  171aef: 48 8b 84 24 20 0e 00 00      \tmovq\t0xe20(%rsp), %rax",
+          "  171af7: 48 89 84 24 20 01 00 00      \tmovq\t%rax, 0x120(%rsp)",
+          "  171aff: 48 89 b4 24 88 0d 00 00      \tmovq\t%rsi, 0xd88(%rsp)",
+          "  171b07: 48 89 94 24 90 0d 00 00      \tmovq\t%rdx, 0xd90(%rsp)",
+          "  171b0f: 48 89 8c 24 98 0d 00 00      \tmovq\t%rcx, 0xd98(%rsp)",
+          "  171b17: 4c 89 84 24 a0 0d 00 00      \tmovq\t%r8, 0xda0(%rsp)"
+        ]
+      },
+      "stmt_with_label": {
+        "reservedBytes": 16200,
+        "symbol": "rascal_wasm_interpreter::session::Evaluator::stmt_with_label::h31961432b723005f",
+        "prologue": [
+          "  18dd80: 48 81 ec 00 10 00 00         \tsubq\t$0x1000, %rsp           # imm = 0x1000",
+          "  18dd87: 48 c7 04 24 00 00 00 00      \tmovq\t$0x0, (%rsp)",
+          "  18dd8f: 48 81 ec 00 10 00 00         \tsubq\t$0x1000, %rsp           # imm = 0x1000",
+          "  18dd96: 48 c7 04 24 00 00 00 00      \tmovq\t$0x0, (%rsp)",
+          "  18dd9e: 48 81 ec 00 10 00 00         \tsubq\t$0x1000, %rsp           # imm = 0x1000",
+          "  18dda5: 48 c7 04 24 00 00 00 00      \tmovq\t$0x0, (%rsp)",
+          "  18ddad: 48 81 ec 48 0f 00 00         \tsubq\t$0xf48, %rsp            # imm = 0xF48",
+          "  18ddb4: 4c 89 84 24 b8 02 00 00      \tmovq\t%r8, 0x2b8(%rsp)",
+          "  18ddbc: 48 89 8c 24 c0 02 00 00      \tmovq\t%rcx, 0x2c0(%rsp)",
+          "  18ddc4: 48 89 94 24 c8 02 00 00      \tmovq\t%rdx, 0x2c8(%rsp)",
+          "  18ddcc: 48 89 b4 24 d0 02 00 00      \tmovq\t%rsi, 0x2d0(%rsp)",
+          "  18ddd4: 48 89 f8                     \tmovq\t%rdi, %rax",
+          "  18ddd7: 48 8b bc 24 d0 02 00 00      \tmovq\t0x2d0(%rsp), %rdi",
+          "  18dddf: 48 89 84 24 d8 02 00 00      \tmovq\t%rax, 0x2d8(%rsp)"
+        ]
+      }
+    }
+  },
+  "after": {
+    "binary": "experiments/evaluator-stack/build/native/target/debug/evaluator-stack-probe",
+    "sha256": "264732d0054b4a3df08fefcbb9e5df7e420fd99e6d7f7ec55b6c69fe57897a5d",
+    "functions": {
+      "call_with_keywords": {
+        "reservedBytes": 2712,
+        "symbol": "rascal_wasm_interpreter::session::functions::_$LT$impl$u20$rascal_wasm_interpreter..session..Evaluator$GT$::call_with_keywords::h8f9c8d9a17f9f4d1",
+        "prologue": [
+          "  22b9f0: 48 81 ec 98 0a 00 00         \tsubq\t$0xa98, %rsp            # imm = 0xA98",
+          "  22b9f7: 4c 89 8c 24 c8 01 00 00      \tmovq\t%r9, 0x1c8(%rsp)",
+          "  22b9ff: 4c 89 84 24 d0 01 00 00      \tmovq\t%r8, 0x1d0(%rsp)",
+          "  22ba07: 48 89 8c 24 d8 01 00 00      \tmovq\t%rcx, 0x1d8(%rsp)",
+          "  22ba0f: 48 89 94 24 e8 01 00 00      \tmovq\t%rdx, 0x1e8(%rsp)",
+          "  22ba17: 48 89 b4 24 e0 01 00 00      \tmovq\t%rsi, 0x1e0(%rsp)",
+          "  22ba1f: 48 89 f8                     \tmovq\t%rdi, %rax",
+          "  22ba22: 48 8b bc 24 e8 01 00 00      \tmovq\t0x1e8(%rsp), %rdi",
+          "  22ba2a: 48 89 84 24 f0 01 00 00      \tmovq\t%rax, 0x1f0(%rsp)",
+          "  22ba32: 48 89 84 24 f8 01 00 00      \tmovq\t%rax, 0x1f8(%rsp)",
+          "  22ba3a: 48 8b 84 24 a0 0a 00 00      \tmovq\t0xaa0(%rsp), %rax",
+          "  22ba42: 48 89 84 24 00 02 00 00      \tmovq\t%rax, 0x200(%rsp)",
+          "  22ba4a: 48 89 b4 24 38 0a 00 00      \tmovq\t%rsi, 0xa38(%rsp)",
+          "  22ba52: 4c 89 8c 24 40 0a 00 00      \tmovq\t%r9, 0xa40(%rsp)"
+        ]
+      },
+      "expr": {
+        "reservedBytes": 264,
+        "symbol": "rascal_wasm_interpreter::session::Evaluator::expr::hdecc1807872c1c01",
+        "prologue": [
+          "  29be50: 48 81 ec 08 01 00 00         \tsubq\t$0x108, %rsp            # imm = 0x108",
+          "  29be57: 48 89 54 24 60               \tmovq\t%rdx, 0x60(%rsp)",
+          "  29be5c: 48 89 74 24 68               \tmovq\t%rsi, 0x68(%rsp)",
+          "  29be61: 48 89 f8                     \tmovq\t%rdi, %rax",
+          "  29be64: 48 8b 7c 24 68               \tmovq\t0x68(%rsp), %rdi",
+          "  29be69: 48 89 44 24 70               \tmovq\t%rax, 0x70(%rsp)",
+          "  29be6e: 48 89 44 24 78               \tmovq\t%rax, 0x78(%rsp)",
+          "  29be73: 48 89 bc 24 b0 00 00 00      \tmovq\t%rdi, 0xb0(%rsp)",
+          "  29be7b: 48 89 94 24 b8 00 00 00      \tmovq\t%rdx, 0xb8(%rsp)",
+          "  29be83: 48 8b b2 a0 00 00 00         \tmovq\t0xa0(%rdx), %rsi",
+          "  29be8a: 48 8b 92 a8 00 00 00         \tmovq\t0xa8(%rdx), %rdx",
+          "  29be91: e8 3a 71 ff ff               \tcallq\t0x292fd0 <rascal_wasm_interpreter::session::Evaluator::check::h07f4e0753df28f90>",
+          "  29be96: 48 89 c7                     \tmovq\t%rax, %rdi",
+          "  29be99: 48 89 d6                     \tmovq\t%rdx, %rsi"
+        ]
+      },
+      "call_expr": {
+        "reservedBytes": 1608,
+        "symbol": "rascal_wasm_interpreter::session::Evaluator::call_expr::haef5f5f15cce88f7",
+        "prologue": [
+          "  29f680: 48 81 ec 48 06 00 00         \tsubq\t$0x648, %rsp            # imm = 0x648",
+          "  29f687: 4c 89 4c 24 68               \tmovq\t%r9, 0x68(%rsp)",
+          "  29f68c: 4c 89 44 24 70               \tmovq\t%r8, 0x70(%rsp)",
+          "  29f691: 48 89 4c 24 78               \tmovq\t%rcx, 0x78(%rsp)",
+          "  29f696: 48 89 94 24 80 00 00 00      \tmovq\t%rdx, 0x80(%rsp)",
+          "  29f69e: 48 89 b4 24 88 00 00 00      \tmovq\t%rsi, 0x88(%rsp)",
+          "  29f6a6: 48 89 bc 24 90 00 00 00      \tmovq\t%rdi, 0x90(%rsp)",
+          "  29f6ae: 48 89 bc 24 98 00 00 00      \tmovq\t%rdi, 0x98(%rsp)",
+          "  29f6b6: 48 8b 84 24 50 06 00 00      \tmovq\t0x650(%rsp), %rax",
+          "  29f6be: 48 89 84 24 a0 00 00 00      \tmovq\t%rax, 0xa0(%rsp)",
+          "  29f6c6: 48 89 b4 24 e8 05 00 00      \tmovq\t%rsi, 0x5e8(%rsp)",
+          "  29f6ce: 48 89 94 24 f0 05 00 00      \tmovq\t%rdx, 0x5f0(%rsp)",
+          "  29f6d6: 48 89 8c 24 f8 05 00 00      \tmovq\t%rcx, 0x5f8(%rsp)",
+          "  29f6de: 4c 89 84 24 00 06 00 00      \tmovq\t%r8, 0x600(%rsp)"
+        ]
+      },
+      "stmt_with_label": {
+        "reservedBytes": 472,
+        "symbol": "rascal_wasm_interpreter::session::Evaluator::stmt_with_label::hf9427b8d2e11d279",
+        "prologue": [
+          "  2bbbf0: 48 81 ec d8 01 00 00         \tsubq\t$0x1d8, %rsp            # imm = 0x1D8",
+          "  2bbbf7: 4c 89 84 24 c8 00 00 00      \tmovq\t%r8, 0xc8(%rsp)",
+          "  2bbbff: 48 89 8c 24 d0 00 00 00      \tmovq\t%rcx, 0xd0(%rsp)",
+          "  2bbc07: 48 89 94 24 d8 00 00 00      \tmovq\t%rdx, 0xd8(%rsp)",
+          "  2bbc0f: 48 89 b4 24 e0 00 00 00      \tmovq\t%rsi, 0xe0(%rsp)",
+          "  2bbc17: 48 89 f8                     \tmovq\t%rdi, %rax",
+          "  2bbc1a: 48 8b bc 24 e0 00 00 00      \tmovq\t0xe0(%rsp), %rdi",
+          "  2bbc22: 48 89 84 24 e8 00 00 00      \tmovq\t%rax, 0xe8(%rsp)",
+          "  2bbc2a: 48 89 84 24 f0 00 00 00      \tmovq\t%rax, 0xf0(%rsp)",
+          "  2bbc32: 48 89 bc 24 08 01 00 00      \tmovq\t%rdi, 0x108(%rsp)",
+          "  2bbc3a: 48 89 94 24 10 01 00 00      \tmovq\t%rdx, 0x110(%rsp)",
+          "  2bbc42: 48 89 8c 24 18 01 00 00      \tmovq\t%rcx, 0x118(%rsp)",
+          "  2bbc4a: 4c 89 84 24 20 01 00 00      \tmovq\t%r8, 0x120(%rsp)",
+          "  2bbc52: 48 8b b2 98 01 00 00         \tmovq\t0x198(%rdx), %rsi"
+        ]
+      }
+    }
+  },
+  "scope": "x86-64 debug frame reservations. Excludes pushed registers, return addresses, and callees.",
+  "rustc": "rustc 1.89.0 (29483883e 2025-08-04)\nbinary: rustc\ncommit-hash: 29483883eed69d5fb4db01964cdf2af4d86e9cb2\ncommit-date: 2025-08-04\nhost: x86_64-unknown-linux-gnu\nrelease: 1.89.0\nLLVM version: 20.1.7\n"
+}

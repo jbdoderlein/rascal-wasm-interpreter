@@ -1,0 +1,58 @@
+[
+  {
+    "name": "inline-grammar-import",
+    "command": "import ParseTree;",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "inline-grammar-lexical",
+    "command": "lexical IntegerLiteral \u003d [0-9]+;",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "inline-grammar-syntax",
+    "command": "start syntax Exp \u003d IntegerLiteral | Exp \"+\" Exp;",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "inline-grammar-user-parse",
+    "command": "parse(#Exp,\"2+3\");",
+    "expected": "appl(prod(sort(\"Exp\"),[sort(\"Exp\"),layouts(\"$default$\"),lit(\"+\"),layouts(\"$default$\"),sort(\"Exp\")],{}),[appl(prod(sort(\"Exp\"),[lex(\"IntegerLiteral\")],{}),[appl(prod(lex(\"IntegerLiteral\"),[iter(\\char-class([range(48,57)]))],{}),[appl(regular(iter(\\char-class([range(48,57)]))),[char(50)],src\u003d|unknown:///|(0,1,\u003c1,0\u003e,\u003c1,1\u003e))],src\u003d|unknown:///|(0,1,\u003c1,0\u003e,\u003c1,1\u003e))],src\u003d|unknown:///|(0,1,\u003c1,0\u003e,\u003c1,1\u003e)),appl(prod(layouts(\"$default$\"),[],{}),[],src\u003d|unknown:///|(1,0,\u003c1,1\u003e,\u003c1,1\u003e)),appl(prod(lit(\"+\"),[\\char-class([range(43,43)])],{}),[char(43)]),appl(prod(layouts(\"$default$\"),[],{}),[],src\u003d|unknown:///|(2,0,\u003c1,2\u003e,\u003c1,2\u003e)),appl(prod(sort(\"Exp\"),[lex(\"IntegerLiteral\")],{}),[appl(prod(lex(\"IntegerLiteral\"),[iter(\\char-class([range(48,57)]))],{}),[appl(regular(iter(\\char-class([range(48,57)]))),[char(51)],src\u003d|unknown:///|(2,1,\u003c1,2\u003e,\u003c1,3\u003e))],src\u003d|unknown:///|(2,1,\u003c1,2\u003e,\u003c1,3\u003e))],src\u003d|unknown:///|(2,1,\u003c1,2\u003e,\u003c1,3\u003e))],src\u003d|unknown:///|(0,3,\u003c1,0\u003e,\u003c1,3\u003e))",
+    "actual": "appl(prod(sort(\"Exp\"),[sort(\"Exp\"),layouts(\"$default$\"),lit(\"+\"),layouts(\"$default$\"),sort(\"Exp\")],{}),[appl(prod(sort(\"Exp\"),[lex(\"IntegerLiteral\")],{}),[appl(prod(lex(\"IntegerLiteral\"),[iter(\\char-class([range(48,57)]))],{}),[appl(regular(iter(\\char-class([range(48,57)]))),[char(50)],src\u003d|unknown:///|(0,1,\u003c1,0\u003e,\u003c1,1\u003e))],src\u003d|unknown:///|(0,1,\u003c1,0\u003e,\u003c1,1\u003e))],src\u003d|unknown:///|(0,1,\u003c1,0\u003e,\u003c1,1\u003e)),appl(prod(layouts(\"$default$\"),[],{}),[],src\u003d|unknown:///|(1,0,\u003c1,1\u003e,\u003c1,1\u003e)),appl(prod(lit(\"+\"),[\\char-class([range(43,43)])],{}),[char(43)]),appl(prod(layouts(\"$default$\"),[],{}),[],src\u003d|unknown:///|(2,0,\u003c1,2\u003e,\u003c1,2\u003e)),appl(prod(sort(\"Exp\"),[lex(\"IntegerLiteral\")],{}),[appl(prod(lex(\"IntegerLiteral\"),[iter(\\char-class([range(48,57)]))],{}),[appl(regular(iter(\\char-class([range(48,57)]))),[char(51)],src\u003d|unknown:///|(2,1,\u003c1,2\u003e,\u003c1,3\u003e))],src\u003d|unknown:///|(2,1,\u003c1,2\u003e,\u003c1,3\u003e))],src\u003d|unknown:///|(2,1,\u003c1,2\u003e,\u003c1,3\u003e))],src\u003d|unknown:///|(0,3,\u003c1,0\u003e,\u003c1,3\u003e))",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "inline-grammar-yield",
+    "command": "\"\u003cparse(#Exp,\"2+3\")\u003e\"",
+    "expected": "\"2+3\"",
+    "actual": "\"2+3\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "inline-grammar-repeat",
+    "command": "\"\u003cparse(#Exp,\"12+34\")\u003e\"",
+    "expected": "\"12+34\"",
+    "actual": "\"12+34\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "inline-grammar-type",
+    "command": "#Exp.symbol",
+    "expected": "sort(\"Exp\")",
+    "actual": "sort(\"Exp\")",
+    "category": "reference-observation",
+    "passed": true
+  }
+]

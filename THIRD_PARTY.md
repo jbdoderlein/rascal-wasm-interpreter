@@ -1,0 +1,27 @@
+# Source and distribution notices
+
+This repository is prepared for private distribution.
+No license has been selected here for the new interpreter code.
+A public site exposes each deployed JavaScript, Wasm, Rascal, and asset file.
+A private source repository does not restrict access to those deployed files.
+
+## Rascal
+
+`stdlib/` contains pinned Rascal source files with their original notices.
+`stdlib/provenance.json` records their source revision and SHA-256 hashes.
+`stdlib/licenses/LICENSE.rascal` contains the upstream BSD-2-Clause notice and the notice for older EPL-1.0 files.
+The runtime archive includes this source and these notices. Some source modules require unsupported native services.
+Inclusion in the archive does not mean that every standard-library module is executable.
+
+## Optional libraries
+
+`libraries/salix/` retains its BSD-2-Clause license, source notices, and original browser client.
+`libraries/spacetime/` records its provenance and includes the Cytoscape MIT license.
+See its `NOTICE.md` for the unresolved SpaceTime project license.
+The runtime does not embed these optional library sources or client assets.
+
+## Rust dependencies
+
+`Cargo.lock` pins the Rust dependencies. Each runtime archive includes their package metadata and available license files in `licenses/`.
+The source repository retains the original notices in the selected upstream fixtures and comparison sources.
+BetterRascal keeps its own interface and vendor notices in its separate repository.

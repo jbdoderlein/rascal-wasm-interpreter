@@ -1,0 +1,91 @@
+[
+  {
+    "name": "view-normal-0",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "message": "|test:///repl/view-normal-0|:1,0: CallFailed([0])",
+    "exceptionValue": "CallFailed([0])",
+    "location": "|test:///repl/view-normal-0|(0,19,<1,0>,<1,19>)"
+  },
+  {
+    "name": "view-normal-10",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "message": "|test:///repl/view-normal-10|:1,0: CallFailed([10])",
+    "exceptionValue": "CallFailed([10])",
+    "location": "|test:///repl/view-normal-10|(0,20,<1,0>,<1,20>)"
+  },
+  {
+    "name": "view-normal-wrong-type",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "message": "|test:///repl/view-normal-wrong-type|:1,0: CallFailed([\"1\"])",
+    "exceptionValue": "CallFailed([\"1\"])",
+    "location": "|test:///repl/view-normal-wrong-type|(0,21,<1,0>,<1,21>)"
+  },
+  {
+    "name": "view-normal-minus1",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "message": "|test:///repl/view-normal-minus1|:1,0: CallFailed([-1])",
+    "exceptionValue": "CallFailed([-1])",
+    "location": "|test:///repl/view-normal-minus1|(0,20,<1,0>,<1,20>)"
+  },
+  {
+    "name": "missing-static-id",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "message": "|test:///repl/missing-static-id|:1,0: NoSuchField(\"id\")",
+    "exceptionValue": "NoSuchField(\"id\")",
+    "location": "|test:///repl/missing-static-id|(0,19,<1,0>,<1,19>)"
+  },
+  {
+    "name": "missing-static-callback",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "message": "|test:///repl/missing-static-callback|:1,0: NoSuchField(\"callback\")",
+    "exceptionValue": "NoSuchField(\"callback\")",
+    "location": "|test:///repl/missing-static-callback|(0,19,<1,0>,<1,19>)"
+  },
+  {
+    "name": "missing-dynamic-response",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "message": "|test:///repl/missing-dynamic-response|:1,0: NoSuchField(\"response\")",
+    "exceptionValue": "NoSuchField(\"response\")",
+    "location": "|test:///repl/missing-dynamic-response|(0,26,<1,0>,<1,26>)"
+  },
+  {
+    "name": "missing-get-content",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "message": "|test:///repl/missing-get-content|:1,0: NoSuchField(\"content\")",
+    "exceptionValue": "NoSuchField(\"content\")",
+    "location": "|test:///repl/missing-get-content|(0,8,<1,0>,<1,8>)"
+  },
+  {
+    "name": "missing-response-file",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "message": "|test:///repl/missing-response-file|:1,0: NoSuchField(\"file\")",
+    "exceptionValue": "NoSuchField(\"file\")",
+    "location": "|test:///repl/missing-response-file|(0,10,<1,0>,<1,10>)"
+  },
+  {
+    "name": "missing-file-status",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "message": "|test:///repl/missing-file-status|:1,0: NoSuchField(\"status\")",
+    "exceptionValue": "NoSuchField(\"status\")",
+    "location": "|test:///repl/missing-file-status|(0,48,<1,0>,<1,48>)"
+  },
+  {
+    "name": "missing-json-content",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "message": "|test:///repl/missing-json-content|:1,0: NoSuchField(\"content\")",
+    "exceptionValue": "NoSuchField(\"content\")",
+    "location": "|test:///repl/missing-json-content|(0,12,<1,0>,<1,12>)"
+  },
+  {
+    "name": "qualified-head-value",
+    "class": "org.rascalmpl.interpreter.staticErrors.UndeclaredVariable",
+    "message": "Undeclared variable: Content::head\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "location": "|test:///repl/qualified-head-value|(0,13,<1,0>,<1,13>)"
+  },
+  {
+    "name": "qualified-get-call",
+    "class": "org.rascalmpl.interpreter.staticErrors.UndeclaredVariable",
+    "message": "Undeclared variable: Content::get\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "location": "|test:///repl/qualified-get-call|(0,12,<1,0>,<1,12>)"
+  }
+]

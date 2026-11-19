@@ -1,0 +1,93 @@
+{
+  "date_utc": "2026-11-08T19:41:34.872424+00:00",
+  "reference_revision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+  "salix_revision": "3a803dfd11ede584201f43a741a9ef56b62da5c2",
+  "reference_changes": "",
+  "salix_changes": "",
+  "java": "openjdk version \"11.0.33\" 2026-10-20 LTS\nOpenJDK Runtime Environment Corretto-11.0.33.0.10 (build 11.0.33+10-LTS)\nOpenJDK 64-Bit Server VM Corretto-11.0.33.0.10 (build 11.0.33+10-LTS, mixed mode)",
+  "evaluator_origin": "rascal/target/classes",
+  "origin_guard": "The unchanged ReferenceProbe requires this evaluator class origin before execution.",
+  "reused_probe": "experiments/reference/build/ReferenceProbe.class",
+  "classpath_file": "experiments/reference/build/classpath.txt",
+  "build_performed": false,
+  "maven_performed": false,
+  "run_command": [
+    "java",
+    "-Xmx2g",
+    "-cp",
+    "/home/jbdod/CWI/rascal-wasm-interpreter/experiments/reference/build:/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes:/home/jbdod/.m2/repository/org/rascalmpl/typepal/0.17.3/typepal-0.17.3.jar:/home/jbdod/.m2/repository/junit/junit/4.13.2/junit-4.13.2.jar:/home/jbdod/.m2/repository/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar:/home/jbdod/.m2/repository/io/usethesource/vallang/1.1.1/vallang-1.1.1.jar:/home/jbdod/.m2/repository/io/usethesource/capsule/0.7.2/capsule-0.7.2.jar:/home/jbdod/.m2/repository/com/github/ben-manes/caffeine/caffeine/3.1.1/caffeine-3.1.1.jar:/home/jbdod/.m2/repository/org/checkerframework/checker-qual/3.53.1/checker-qual-3.53.1.jar:/home/jbdod/.m2/repository/org/apache/commons/commons-math/2.2/commons-math-2.2.jar:/home/jbdod/.m2/repository/org/apache/commons/commons-compress/1.28.0/commons-compress-1.28.0.jar:/home/jbdod/.m2/repository/commons-io/commons-io/2.20.0/commons-io-2.20.0.jar:/home/jbdod/.m2/repository/org/apache/commons/commons-lang3/3.18.0/commons-lang3-3.18.0.jar:/home/jbdod/.m2/repository/com/github/luben/zstd-jni/1.5.7-9/zstd-jni-1.5.7-9.jar:/home/jbdod/.m2/repository/org/tukaani/xz/1.12/xz-1.12.jar:/home/jbdod/.m2/repository/commons-codec/commons-codec/1.22.0/commons-codec-1.22.0.jar:/home/jbdod/.m2/repository/com/google/code/gson/gson/2.14.0/gson-2.14.0.jar:/home/jbdod/.m2/repository/com/google/errorprone/error_prone_annotations/2.48.0/error_prone_annotations-2.48.0.jar:/home/jbdod/.m2/repository/org/jline/jline-reader/3.29.0/jline-reader-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jline-terminal/3.29.0/jline-terminal-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jline-native/3.29.0/jline-native-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jline-terminal-jni/3.29.0/jline-terminal-jni-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jline-style/3.29.0/jline-style-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jline-console/3.29.0/jline-console-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jline-builtins/3.29.0/jline-builtins-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jansi-core/3.29.0/jansi-core-3.29.0.jar:/home/jbdod/.m2/repository/org/yaml/snakeyaml/2.6/snakeyaml-2.6.jar:/home/jbdod/.m2/repository/org/jsoup/jsoup/1.23.2/jsoup-1.23.2.jar:/home/jbdod/.m2/repository/org/jdom/jdom2/2.0.6.1/jdom2-2.0.6.1.jar:/home/jbdod/.m2/repository/org/nanohttpd/nanohttpd/2.3.1/nanohttpd-2.3.1.jar:/home/jbdod/.m2/repository/com/ibm/icu/icu4j/78.3/icu4j-78.3.jar:/home/jbdod/.m2/repository/org/apache/maven/maven-model/3.9.16/maven-model-3.9.16.jar:/home/jbdod/.m2/repository/org/codehaus/plexus/plexus-utils/3.6.1/plexus-utils-3.6.1.jar:/home/jbdod/.m2/repository/org/apache/maven/maven-model-builder/3.9.16/maven-model-builder-3.9.16.jar:/home/jbdod/.m2/repository/org/codehaus/plexus/plexus-interpolation/1.29/plexus-interpolation-1.29.jar:/home/jbdod/.m2/repository/javax/inject/javax.inject/1/javax.inject-1.jar:/home/jbdod/.m2/repository/org/apache/maven/maven-artifact/3.9.16/maven-artifact-3.9.16.jar:/home/jbdod/.m2/repository/org/apache/maven/maven-builder-support/3.9.16/maven-builder-support-3.9.16.jar:/home/jbdod/.m2/repository/org/ow2/asm/asm/9.9.1/asm-9.9.1.jar:/home/jbdod/.m2/repository/org/apache/maven/maven-repository-metadata/3.9.16/maven-repository-metadata-3.9.16.jar:/home/jbdod/.m2/repository/org/apache/maven/maven-settings/3.9.16/maven-settings-3.9.16.jar:/home/jbdod/.m2/repository/engineering/swat/java-watch/0.9.7/java-watch-0.9.7.jar:/home/jbdod/.m2/repository/org/apache/logging/log4j/log4j-api/2.25.3/log4j-api-2.25.3.jar:/home/jbdod/.m2/repository/org/eclipse/lsp4j/org.eclipse.lsp4j.debug/1.0.0/org.eclipse.lsp4j.debug-1.0.0.jar:/home/jbdod/.m2/repository/org/eclipse/lsp4j/org.eclipse.lsp4j.jsonrpc.debug/1.0.0/org.eclipse.lsp4j.jsonrpc.debug-1.0.0.jar:/home/jbdod/.m2/repository/org/eclipse/lsp4j/org.eclipse.lsp4j.jsonrpc/1.0.0/org.eclipse.lsp4j.jsonrpc-1.0.0.jar",
+    "ReferenceProbe",
+    "/home/jbdod/CWI/rascal-wasm-interpreter/experiments/reference/module-reification-cases.json",
+    "/home/jbdod/CWI/rascal-wasm-interpreter/experiments/reference/modules",
+    "/home/jbdod/CWI/rascal-wasm-interpreter/experiments/reference/module-reification-results.json",
+    "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes",
+    "/home/jbdod/CWI/rascal-wasm-interpreter/salix-core/src/main/rascal"
+  ],
+  "exit_code": 0,
+  "checks": 124,
+  "passed": 124,
+  "counts_by_category": {
+    "setup": 21,
+    "reference-success": 76,
+    "expected-language-error": 18,
+    "reference-observation": 9
+  },
+  "probe_output": "PASS mr-diamond-import\nPASS mr-diamond-values\nPASS mr-diamond-once-order\nPASS mr-transitive-unqualified\nPASS mr-transitive-qualified\nPASS mr-direct-qualified\nPASS mr-import-leaf\nPASS mr-shell-import-reloads-only-leaf\nPASS mr-public-unqualified\nPASS mr-public-qualified\nPASS mr-global-default-private\nPASS mr-global-private-qualified\nPASS mr-private-internal\nPASS mr-private-unqualified\nPASS mr-private-qualified\nPASS mr-cycle-import\nPASS mr-cycle-functions\nPASS mr-cycle-init-order\nPASS mr-cycle-import-b\nPASS mr-cycle-back-function\nPASS mr-shared-import\nPASS mr-shared-identity\nPASS mr-shared-patterns\nPASS mr-shared-definitions\nPASS mr-shared-both-alternatives\nPASS mr-shared-base-reification\n[ERROR] |test:///repl/mr-mismatch|(0,22,<1,0>,<1,22>):1:0: Module name deps::DifferentName does not match deps::Mismatch\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/ModuleNameMismatch|\nPASS mr-mismatch\nPASS mr-mismatch-no-declarations\nPASS mr-unrelated-import-a\nPASS mr-unrelated-import-b\nPASS mr-unrelated-values\nPASS mr-unrelated-type-equality\nPASS mr-unrelated-compatible\nPASS mr-unrelated-import-c\nPASS mr-unrelated-different-constructors\nPASS mr-unrelated-same-symbol\nPASS mr-unrelated-different-definition-equality\nPASS mr-unrelated-different-definition-pattern\nPASS mr-overload-import\nPASS mr-overload-types\nPASS mr-overload-same-signature\nPASS mr-overload-direct-a\nPASS mr-overload-direct-b\nPASS mr-overload-root-types\nPASS mr-overload-qualified\nPASS mr-overload-reverse-import\nPASS mr-overload-reverse-result\n[ERROR] |file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/reference/modules/deps/CycleEarlyB.rsc|(93,6,<4,24>,<4,30>):4:24: Undeclared variable: earlyA\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|\nPASS mr-cycle-early-import\nPASS mr-cycle-early-function\nPASS mr-cycle-early-uninitialized\nPASS mr-types-import\nPASS mr-type-import\nPASS mr-primitive-bool\nPASS mr-primitive-str\nPASS mr-primitive-int\nPASS mr-primitive-real\nPASS mr-primitive-rat\nPASS mr-primitive-num\nPASS mr-primitive-loc\nPASS mr-primitive-datetime\nPASS mr-primitive-node\nPASS mr-primitive-void\nPASS mr-primitive-value\nPASS mr-list\nPASS mr-set\nPASS mr-map\nPASS mr-tuple\nPASS mr-rel\nPASS mr-lrel\nPASS mr-function\nPASS mr-function-label\nPASS mr-reified\nPASS mr-alias-symbol\nPASS mr-generic-alias-symbol\nPASS mr-alias-equality\nPASS mr-alias-key-collision\nPASS mr-generic-adt-symbol\nPASS mr-generic-adt-definitions\nPASS mr-box-open-definition\nPASS mr-recursive-definitions\nPASS mr-reconstruct-primitive\nPASS mr-reconstruct-container\nPASS mr-reconstruct-adt\nPASS mr-reconstruction-invalid-symbol\nPASS mr-reconstruction-invalid-definitions\nPASS mr-reconstruction-pattern\nPASS mr-typed-pattern-positive\nPASS mr-typed-pattern-negative\nPASS mr-typed-pattern-generic-adt\nPASS mr-type-equality\nPASS mr-type-map-key\nPASS mr-salix-import\nPASS mr-salix-core-import\nPASS mr-salix-type-import\nPASS mr-salix-msg-symbol\nPASS mr-salix-msg-function-symbol\nPASS mr-salix-msg-definitions\nPASS mr-salix-counter-extension\nPASS mr-salix-function-definitions\nPASS mr-salix-reconstruct\nPASS mr-salix-function-typed-pattern\nPASS mr-salix-type-keys\nPASS mr-type-transitive-import\nPASS mr-type-bridge-internal\nPASS mr-type-transitive-adt\nPASS mr-type-transitive-qualified-adt\nPASS mr-type-transitive-alias-variable\nPASS mr-type-transitive-generic-alias-variable\nPASS mr-type-transitive-adt-variable\nPASS mr-type-transitive-qualified-alias-variable\nPASS mr-type-transitive-variable\nPASS mr-type-transitive-qualified-variable\nPASS mr-type-transitive-function\nPASS mr-type-unrelated-import\nPASS mr-type-unrelated-direct-alias\nPASS mr-type-isolated-import\nPASS mr-type-isolated-alias\nPASS mr-type-isolated-qualified-alias\nPASS mr-type-isolated-adt\nPASS mr-type-isolated-qualified-adt\nPASS mr-type-direct-leaf-import\nPASS mr-type-direct-adt\nPASS mr-type-direct-alias\nPASS mr-type-direct-variable\n",
+  "error_assertion_limit": "ReferenceProbe checks exception classes. Results retain messages and static/parser locations. Printed module errors are retained in probe_output.",
+  "scope": "Pinned JVM observations only. No Rust, Wasm, browser, loader, or Salix host support is established.",
+  "sha256": {
+    "experiments/reference/module-reification-cases.json": "1384c9e1ec307038a20908f2e0c86c8b57b37d649569fada343c54151abd5ad2",
+    "experiments/reference/module-reification-results.json": "266d4c6ceeeb4c9936a0a3ab18556dab90f47072280597998bdf443f92300cdc",
+    "experiments/reference/ReferenceProbe.java": "5dbc399dd4bcceed707addbceba6c040c7381feaacb17f26092172cb6f93b305",
+    "experiments/reference/build/ReferenceProbe.class": "a2e7a30ee31b190f354b19befd6a959b50e9273b5a5b5e9b09b30935bcdf58fd",
+    "experiments/reference/build/classpath.txt": "29b717cc6fac95e6b2aa4a86782750676bb522a1aaee8496ac57aa3dff92b801",
+    "rascal/target/classes/org/rascalmpl/interpreter/Evaluator.class": "e4af0e94d45a63ffb676ba519dac831a1ccb85197034eda95b49f78253ad0234",
+    "experiments/reference/modules/deps/CycleA.rsc": "842f12244cdc288a27d88c640e5e7b1b3a158d7146d409e1db7d4a6636779921",
+    "experiments/reference/modules/deps/CycleB.rsc": "638e137df6c5888e83a30544f6737bae4d4a50612cb28fded669f49a8f04913e",
+    "experiments/reference/modules/deps/CycleEarlyA.rsc": "c5532e98c4e6e4ab5fba2e53c7c9064ff4ee3ae887c970a32e89242588ffd02d",
+    "experiments/reference/modules/deps/CycleEarlyB.rsc": "2f5d2a027cbff7183daeff956fdc0836ed56e5e6489ceed8b8821000312f2b9a",
+    "experiments/reference/modules/deps/Diamond.rsc": "2ac2c2466eba4dbdf00c874aed6561c9a5d184148ac467a9a7fd9d13828eb22f",
+    "experiments/reference/modules/deps/ExtendA.rsc": "0d859fd3489ccfee05b93a0540e71cc4f27d71e1154d111001363f8ab30a6aac",
+    "experiments/reference/modules/deps/ExtendB.rsc": "8e43b710337d6de49ac09bc45f0ab100500c22546955e05ebfb241c664467af4",
+    "experiments/reference/modules/deps/Leaf.rsc": "698508f1f3a133a787fdd6a2f280c67f0074db8d1e3829b3d47c38a3aa333d6c",
+    "experiments/reference/modules/deps/Left.rsc": "44f379ccb8a700a00324a6b66681dc535d48ddccd867481283d261a1952e3d04",
+    "experiments/reference/modules/deps/Mismatch.rsc": "8e9e3bb9b4b2a268bb336363ce7a9fa6972c470b14527584b82520d835b65e67",
+    "experiments/reference/modules/deps/OverloadA.rsc": "272d556b3e61df3bfd36123907c3e61667bce0f112df72b323556c678cf8e476",
+    "experiments/reference/modules/deps/OverloadB.rsc": "b475a4b9aaf0c6dbf6a1ab9159309521d0eb41f899d02e72a3910fcba497c3c2",
+    "experiments/reference/modules/deps/OverloadReverse.rsc": "f65403c225f5cab11720c977b455fae73d369db3d213ee9d5effbbaaa34480bd",
+    "experiments/reference/modules/deps/OverloadUse.rsc": "9e3def0edc8266836ac3ee58dc35da7b10dbedc0b0f5ef30a742a438c2e2508d",
+    "experiments/reference/modules/deps/Right.rsc": "d59b807e8305026458d5580c4faf2cad2f646aa5c5d48bec9366f432ac2a4bee",
+    "experiments/reference/modules/deps/Shared.rsc": "11f1874eb1bc1a04a2ec7920d0316987edd196743d560b286761b6a6e5a04101",
+    "experiments/reference/modules/deps/State.rsc": "8c06e5aa8cb223282ee145b4ca0c7665c9590efda3d98307b066e179be903194",
+    "experiments/reference/modules/deps/TypeBridge.rsc": "e0e45cad47296e0ba7ccfff521c0c62dde5c2d59fee330a24ee74d5dcc700d1d",
+    "experiments/reference/modules/deps/TypeIsolated.rsc": "dfd95b4da3abc733d8a7056f9e8a4155a67f5a6de6c8c2a66875283fc1ed4f48",
+    "experiments/reference/modules/deps/TypeLeaf.rsc": "07772f948f5b5d6bdb9af476bb90f6ba950b3f964a30a6789446223896c777e0",
+    "experiments/reference/modules/deps/TypeUnrelated.rsc": "5f57f2ead16d59c3084a4d9293535227faffeff1e25035e378272fd73053f722",
+    "experiments/reference/modules/deps/Types.rsc": "3dcb166fedd2130ca29cab897d3fce55d39910852d6bb290e98c9c59e351163f",
+    "experiments/reference/modules/deps/UnrelatedA.rsc": "8bc4ff017ab8fd38e995423f5ec412867b111c55ac436f23792165668df6c895",
+    "experiments/reference/modules/deps/UnrelatedB.rsc": "6b84ebc21d61dcb5fa987cd61b6e5227f72be4cc505f2967999af74c6ca0f6da",
+    "experiments/reference/modules/deps/UnrelatedC.rsc": "8cc5afbd04f2191eff782cb765fae7a668ab421d935762807f61c4644620f125",
+    "experiments/reference/modules/deps/UseShared.rsc": "cb211a26325e79876954c9331a632589a67e55b51fb515f26988323d370ea111"
+  },
+  "printed_diagnostic_checks": [
+    {
+      "case": "mr-mismatch",
+      "expected": {
+        "error": "ModuleNameMismatch",
+        "message": "Module name deps::DifferentName does not match deps::Mismatch",
+        "location": "|test:///repl/mr-mismatch|(0,22,<1,0>,<1,22>)"
+      },
+      "passed": true
+    },
+    {
+      "case": "mr-cycle-early-import",
+      "expected": {
+        "error": "UndeclaredVariable",
+        "message": "Undeclared variable: earlyA",
+        "location": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/reference/modules/deps/CycleEarlyB.rsc|(93,6,<4,24>,<4,30>)"
+      },
+      "passed": true
+    }
+  ],
+  "diagnostic_metadata_method": "expectedPrintedDiagnostic is supplementary metadata. ReferenceProbe ignores it. A separate Python check matched its message, exact location, and error advice against probe_output."
+}

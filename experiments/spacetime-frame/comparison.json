@@ -1,0 +1,11 @@
+{
+  "scope": "Proposed source specimens and isolated browser capability. No production adapter integration or Wasm UI execution.",
+  "jvmObservations": 6,
+  "nativeBootAndInitMatch": true,
+  "initialPatchPreservesOriginalData": true,
+  "browserChecks": 12,
+  "evaluatorClassSha256": "e4af0e94d45a63ffb676ba519dac831a1ccb85197034eda95b49f78253ad0234",
+  "probeSourceSha256": "f31763874c2e595a2db16c79a1225920065a8200eb31e45767ce4b3e252b66b3",
+  "java": "openjdk version \"11.0.33\" 2026-10-20 LTS\nOpenJDK Runtime Environment Corretto-11.0.33.0.10 (build 11.0.33+10-LTS)\nOpenJDK 64-Bit Server VM Corretto-11.0.33.0.10 (build 11.0.33+10-LTS, mixed mode)\n",
+  "passed": true
+}

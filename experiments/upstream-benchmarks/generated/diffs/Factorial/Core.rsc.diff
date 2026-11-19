@@ -1,0 +1,81 @@
+--- rascal/test/org/rascalmpl/benchmark/Factorial/Factorial.rsc
++++ generated/modules/Factorial/Core.rsc
+@@ -8,10 +8,8 @@
+ @contributor{Jurgen J. Vinju - Jurgen.Vinju@cwi.nl - CWI}
+ @contributor{Paul Klint - Paul.Klint@cwi.nl - CWI}
+ @contributor{Arnold Lankamp - Arnold.Lankamp@cwi.nl}
+-module Factorial::Factorial
++module Factorial::Core
+ 
+-import IO;
+-import util::Benchmark;
+ 
+ /*
+  * fac -- function definition for factorial
+@@ -26,66 +24,3 @@
+ }
+ 
+ 
+-data DA = A();
+-data DB = B();
+-data DC = C();
+-data DD = D();
+-data DE = E();
+-data DF = F();
+-data DG = G();
+-data DH = H();
+-data DI = I();
+-data DJ = J();
+-          
+-
+-public int fac(bool N) = 0;
+-public int fac(real N) = 0;
+-public int fac(str N) = 0;
+-public int fac(loc N) = 0;
+-public int fac(datetime N) = 0;
+-public int fac(node N) = 0;
+-public int fac(list[int] N) = 0;
+-public int fac(set[int] N) = 0;
+-public int fac(map[int,int] N) = 0;
+-public int fac(rel[int,int] N) = 0;
+-
+-
+-public int fac(DA N) = 0;
+-public int fac(DB N) = 0;
+-public int fac(DC N) = 0;
+-public int fac(DD N) = 0;
+-public int fac(DE N) = 0;
+-public int fac(DF N) = 0;
+-public int fac(DG N) = 0;
+-public int fac(DH N) = 0;
+-public int fac(DI N) = 0;
+-public int fac(DJ N) = 0;
+-
+-
+-
+-
+-
+-
+-
+-/*
+-public int fac(int N) {
+-     int res = 1;
+-     while( N > 0){
+-       res *= N;
+-       N -= 1;
+-     }
+-	return res;
+-}
+-*/
+-
+-public void measure()
+-{
+-    int n = 20;
+-	begin = realTime();
+-	for(int i <- [1 .. 10000])
+-	    fac(n);
+-	used = (realTime() - begin)/1000;
+-		
+-	println("10000 x fac(<n>) <used> seconds)");
+-}
+-

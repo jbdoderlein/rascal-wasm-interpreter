@@ -1,0 +1,763 @@
+use std::{collections::BTreeMap, sync::Arc};
+
+use num_bigint::BigInt;
+
+use crate::command::{KeywordParameter, Type};
+use crate::session::Function;
+use crate::shared::Shared;
+use crate::Source;
+
+#[derive(Clone, Debug)]
+pub(crate) struct Constructor {
+    pub datatype: String,
+    pub declaration_only: bool,
+    pub name: String,
+    pub type_parameters: Vec<Type>,
+    pub fields: Vec<(Type, String)>,
+    pub keywords: Vec<KeywordParameter>,
+    pub common_keywords: usize,
+    pub environment: usize,
+    pub source: Arc<Source>,
+}
+
+fn datatype_type(name: &str, arguments: &[Type]) -> Type {
+    if arguments.is_empty() {
+        Type::Named(name.into())
+    } else {
+        Type::Applied(name.into(), arguments.to_vec())
+    }
+}
+
+#[derive(Clone, Debug)]
+pub(crate) enum Value {
+    Integer(BigInt),
+    Real(crate::decimal::Decimal),
+    Location(Box<crate::location::SourceLocationValue>),
+    Boolean(bool),
+    String(String),
+    List(Shared<Vec<Value>>),
+    Set(Shared<Vec<Value>>),
+    Map(Shared<Vec<(Value, Value)>>),
+    Tuple(Shared<Vec<Value>>),
+    Node {
+        name: String,
+        children: Shared<Vec<Value>>,
+        keywords: Shared<BTreeMap<String, Value>>,
+    },
+    Data {
+        datatype: String,
+        constructor: String,
+        fields: Shared<Vec<Value>>,
+        arguments: Vec<Type>,
+        keywords: Shared<BTreeMap<String, Value>>,
+        declaration: Option<Arc<Constructor>>,
+    },
+    Function(Vec<Arc<Function>>),
+    Builtin(String),
+    Constructor(Arc<Constructor>),
+    Parser(Arc<Value>),
+    Uninitialized,
+    Void,
+}
+
+impl Value {
+    pub fn matches(&self, ty: &Type) -> bool {
+        // Type::Void is bottom. A missing value must still fail a value check.
+        // Retain recursive checks so nested missing values do not match by type.
+        match (self, ty.unlabel()) {
+            (Self::Void, Type::Void) => true,
+            (Self::Void | Self::Uninitialized, _) => false,
+            (_, Type::Value) => true,
+            (Self::Location(_), Type::Loc) => true,
+            (Self::Real(_), Type::Real | Type::Num)
+            | (Self::Integer(_), Type::Int | Type::Num)
+            | (Self::Boolean(_), Type::Bool)
+            | (Self::String(_), Type::Str) => true,
+            (Self::List(xs), Type::List(t)) | (Self::Set(xs), Type::Set(t)) => {
+                xs.iter().all(|v| v.matches(t))
+            }
+            (Self::Map(xs), Type::Map(k, v)) => xs
+                .iter()
+                .all(|(key, value)| key.matches(k) && value.matches(v)),
+            (Self::Tuple(xs), Type::Tuple(ts)) => {
+                xs.len() == ts.len() && xs.iter().zip(ts).all(|(x, t)| x.matches(t))
+            }
+            (Self::Node { .. } | Self::Data { .. }, Type::Node) => true,
+            (Self::Data { .. }, Type::Syntax(_)) => self.ty().is_subtype_of(ty),
+            (
+                Self::Data {
+                    datatype,
+                    constructor,
+                    arguments,
+                    ..
+                },
+                expected @ (Type::Named(_) | Type::Applied(_, _)),
+            ) => {
+                // appl reports a syntax type or the nominal Tree fallback.
+                if datatype == "Tree" && constructor == "appl" {
+                    matches!(expected, Type::Named(name) if name == "Tree")
+                } else {
+                    match expected {
+                        Type::Named(name) => arguments.is_empty() && datatype == name,
+                        Type::Applied(name, parameters) => {
+                            !arguments.is_empty()
+                                && datatype == name
+                                && arguments.len() == parameters.len()
+                                && arguments
+                                    .iter()
+                                    .zip(parameters)
+                                    .all(|(a, b)| a.is_subtype_of(b))
+                        }
+                        _ => unreachable!(),
+                    }
+                }
+            }
+            (Self::Function(functions), Type::Function(result, args)) if functions.len() == 1 => {
+                let f = &functions[0];
+                Type::function_is_subtype(&f.result, &f.parameter_types, result, args)
+            }
+            (_, Type::Parameter(_, bound)) => self.matches(bound),
+            (
+                Self::Function(_) | Self::Constructor(_) | Self::Builtin(_) | Self::Parser(_),
+                Type::Function(_, _) | Type::Overloaded(_),
+            ) => self.ty().is_subtype_of(ty),
+            _ => false,
+        }
+    }
+    pub fn ty(&self) -> Type {
+        match self {
+            Self::Integer(_) => Type::Int,
+            Self::Real(_) => Type::Real,
+            Self::Location(_) => Type::Loc,
+            Self::Boolean(_) => Type::Bool,
+            Self::String(_) => Type::Str,
+            Self::List(xs) => Type::List(Box::new(element_type(xs.iter()))),
+            Self::Set(xs) => Type::Set(Box::new(element_type(xs.iter()))),
+            Self::Map(xs) => Type::Map(
+                Box::new(element_type(xs.iter().map(|p| &p.0))),
+                Box::new(element_type(xs.iter().map(|p| &p.1))),
+            ),
+            Self::Tuple(xs) => Type::Tuple(xs.iter().map(Self::ty).collect()),
+            Self::Node { .. } => Type::Node,
+            Self::Data {
+                datatype,
+                constructor,
+                fields,
+                ..
+            } if datatype == "Tree" && constructor == "appl" => {
+                if let Some(Self::Data { fields, .. }) = fields.first() {
+                    if let Some(symbol) = fields.first() {
+                        if let Ok(ty) = crate::grammar_values::SyntaxType::from_symbol(symbol) {
+                            return Type::Syntax(ty);
+                        }
+                    }
+                }
+                Type::Named("Tree".into())
+            }
+            Self::Data {
+                datatype,
+                arguments,
+                ..
+            } => datatype_type(datatype, arguments),
+            Self::Function(alternatives) => {
+                if let [f] = alternatives.as_slice() {
+                    return Type::Function(Box::new(f.result.clone()), f.parameter_types.clone());
+                }
+                let types: Vec<_> = alternatives
+                    .iter()
+                    .map(|f| Type::Function(Box::new(f.result.clone()), f.parameter_types.clone()))
+                    .collect();
+                Type::Overloaded(types)
+            }
+            Self::Constructor(c) => Type::Function(
+                Box::new(datatype_type(&c.datatype, &c.type_parameters)),
+                c.fields.iter().map(|(ty, _)| ty.clone()).collect(),
+            ),
+            Self::Builtin(name) if matches!(name.as_str(), "serve" | "util::Webserver::serve") => {
+                Type::Function(
+                    Box::new(Type::Void),
+                    vec![
+                        Type::Loc,
+                        Type::Function(
+                            Box::new(Type::Named("Response".into())),
+                            vec![Type::Named("Request".into())],
+                        ),
+                    ],
+                )
+            }
+            Self::Builtin(name)
+                if matches!(name.as_str(), "shutdown" | "util::Webserver::shutdown") =>
+            {
+                Type::Function(Box::new(Type::Void), vec![Type::Loc])
+            }
+            Self::Parser(reified) => {
+                let result = match reified.as_ref() {
+                    Self::Data { arguments, .. } => {
+                        arguments.first().cloned().unwrap_or(Type::Value)
+                    }
+                    _ => Type::Value,
+                };
+                Type::Function(Box::new(result), vec![Type::Value, Type::Loc])
+            }
+            Self::Builtin(name) => {
+                crate::session::content_callable_type(name).unwrap_or(Type::Value)
+            }
+            Self::Uninitialized | Self::Void => Type::Void,
+        }
+    }
+    pub(crate) fn tree_yield(&self) -> Option<String> {
+        if !matches!(self,Self::Data {datatype,..} if datatype=="Tree") {
+            return None;
+        }
+        let mut output = String::new();
+        let mut pending = vec![self];
+        while let Some(tree) = pending.pop() {
+            match tree {
+                Self::Data {
+                    datatype,
+                    constructor,
+                    fields,
+                    ..
+                } if datatype == "Tree" && constructor == "char" => {
+                    let [Self::Integer(code)] = fields.as_slice() else {
+                        return None;
+                    };
+                    use num_traits::ToPrimitive;
+                    output.push(char::from_u32(code.to_u32()?)?);
+                }
+                Self::Data {
+                    datatype,
+                    constructor,
+                    fields,
+                    ..
+                } if datatype == "Tree" && constructor == "appl" => {
+                    let [_, Self::List(children)] = fields.as_slice() else {
+                        return None;
+                    };
+                    pending.extend(children.iter().rev());
+                }
+                _ => return None,
+            }
+        }
+        Some(output)
+    }
+    pub fn display(&self) -> String {
+        match self {
+            Self::Integer(n) => n.to_string(),
+            Self::Real(n) => n.repr(),
+            Self::Location(location) => location.display(),
+            Self::Boolean(v) => v.to_string(),
+            Self::String(s) => quote(s),
+            Self::List(xs) => format!("[{}]", display_values(xs)),
+            Self::Set(xs) => format!("{{{}}}", display_values(xs)),
+            Self::Tuple(xs) => format!("<{}>", display_values(xs)),
+            Self::Map(xs) => format!(
+                "({})",
+                xs.iter()
+                    .map(|(k, v)| format!("{}:{}", k.display(), v.display()))
+                    .collect::<Vec<_>>()
+                    .join(",")
+            ),
+            Self::Node {
+                name,
+                children,
+                keywords,
+            } => {
+                let mut parts: Vec<_> = children.iter().map(Self::display).collect();
+                parts.extend(
+                    keywords
+                        .iter()
+                        .map(|(name, value)| format!("{name}={}", value.display())),
+                );
+                format!("{}({})", quote(name), parts.join(","))
+            }
+            Self::Data {
+                constructor,
+                fields,
+                keywords,
+                ..
+            } => {
+                let mut parts: Vec<_> = fields.iter().map(Self::display).collect();
+                parts.extend(
+                    keywords
+                        .iter()
+                        .map(|(name, value)| format!("{name}={}", value.display())),
+                );
+                let name = if constructor == "loc" {
+                    "\\loc"
+                } else {
+                    constructor
+                };
+                format!("{name}({})", parts.join(","))
+            }
+            Self::Function(fs) => fs
+                .iter()
+                .map(|f| f.signature.as_str())
+                .collect::<Vec<_>>()
+                .join("\n"),
+            Self::Constructor(c) => c.name.clone(),
+            Self::Builtin(name) => name.clone(),
+            Self::Parser(_) => format!("{};", self.ty().name()),
+            Self::Uninitialized => "<uninitialized>".into(),
+            Self::Void => "void".into(),
+        }
+    }
+    /// Direct singleton equality uses identity. Overloaded equality compares candidate lists.
+    /// Collection keys use the separate structural comparison in `equal`.
+    pub fn language_equal(&self, other: &Self) -> Result<bool, &'static str> {
+        if let (Self::Parser(a), Self::Parser(b)) = (self, other) {
+            return if Arc::ptr_eq(a, b) {
+                Ok(true)
+            } else {
+                Err("Equality between distinct parser functions is not supported yet.")
+            };
+        }
+        if let (Self::Function(a), Self::Function(b)) = (self, other) {
+            if a.len() == 1 || b.len() == 1 {
+                return Ok(a.len() == 1 && b.len() == 1 && Arc::ptr_eq(&a[0], &b[0]));
+            }
+            for is_default in [false, true] {
+                let mut left = a.iter().filter(|f| f.is_default == is_default);
+                let mut right = b.iter().filter(|f| f.is_default == is_default);
+                loop {
+                    match (left.next(), right.next()) {
+                        (Some(f), Some(g)) if callable_equal(f, g) => {}
+                        (None, None) => break,
+                        _ => return Ok(false),
+                    }
+                }
+            }
+            return Ok(true);
+        }
+        self.equal(other)
+    }
+    pub fn equal(&self, other: &Self) -> Result<bool, &'static str> {
+        Ok(match (self, other) {
+            (Self::Parser(_), Self::Parser(_)) => {
+                return Err("Collection equality for parser functions is not supported yet.")
+            }
+            (Self::Function(a), Self::Function(b)) => {
+                if a.len() != 1 || b.len() != 1 {
+                    return Err(
+                        "Collection equality for overloaded functions is not supported yet.",
+                    );
+                }
+                // AbstractFunction.equals compares declaration AST and lexical environment.
+                callable_equal(&a[0], &b[0])
+            }
+            (Self::Constructor(a), Self::Constructor(b)) => {
+                // ConstructorFunction.equals compares constructor types, without defaults.
+                a.datatype == b.datatype
+                    && a.name == b.name
+                    && a.type_parameters == b.type_parameters
+                    && a.fields == b.fields
+            }
+            (Self::Builtin(_), Self::Builtin(_)) => {
+                return Err("Equality between native library functions is not supported yet.")
+            }
+            (Self::Integer(a), Self::Integer(b)) => a == b,
+            (Self::Real(a), Self::Real(b)) => a == b,
+            (Self::Location(a), Self::Location(b)) => a == b,
+            (Self::Boolean(a), Self::Boolean(b)) => a == b,
+            (Self::String(a), Self::String(b)) => a == b,
+            (Self::List(a), Self::List(b)) | (Self::Tuple(a), Self::Tuple(b)) => {
+                equal_values(a, b)?
+            }
+            (Self::Set(a), Self::Set(b)) => {
+                a.len() == b.len()
+                    && a.iter()
+                        .map(|v| contains(b, v))
+                        .collect::<Result<Vec<_>, _>>()?
+                        .into_iter()
+                        .all(|v| v)
+            }
+            (Self::Map(a), Self::Map(b)) => {
+                if a.len() != b.len() {
+                    false
+                } else {
+                    let mut same = true;
+                    for (k, v) in a {
+                        match map_find(b, k)? {
+                            Some(i) => same &= v.equal(&b[i].1)?,
+                            None => same = false,
+                        }
+                    }
+                    same
+                }
+            }
+            (
+                Self::Data {
+                    datatype: a,
+                    constructor: ac,
+                    fields: af,
+                    keywords: ak,
+                    arguments: aa,
+                    ..
+                },
+                Self::Data {
+                    datatype: b,
+                    constructor: bc,
+                    fields: bf,
+                    keywords: bk,
+                    arguments: ba,
+                    ..
+                },
+            ) => {
+                if a != b || ac != bc || (a == "type" && aa != ba) || !equal_values(af, bf)? {
+                    false
+                } else {
+                    // Reference: sp-ctor-equality and sp-ctor-common-equality.
+                    // Implicit defaults differ from explicit keyword values.
+                    if ak.len() != bk.len() {
+                        return Ok(false);
+                    }
+                    for (name, value) in ak {
+                        let Some(other) = bk.get(name) else {
+                            return Ok(false);
+                        };
+                        if !value.equal(other)? {
+                            return Ok(false);
+                        }
+                    }
+                    true
+                }
+            }
+            (
+                Self::Node {
+                    name: a,
+                    children: ac,
+                    keywords: ak,
+                },
+                Self::Node {
+                    name: b,
+                    children: bc,
+                    keywords: bk,
+                },
+            ) => {
+                if a != b || ak.len() != bk.len() || !equal_values(ac, bc)? {
+                    false
+                } else {
+                    for (name, value) in ak {
+                        let Some(other) = bk.get(name) else {
+                            return Ok(false);
+                        };
+                        if !value.equal(other)? {
+                            return Ok(false);
+                        }
+                    }
+                    true
+                }
+            }
+            // vallang Node.equals requires the same implementation class.
+            (Self::Node { .. }, Self::Data { .. }) | (Self::Data { .. }, Self::Node { .. }) => {
+                false
+            }
+            (Self::Void, Self::Void) => true,
+            _ => false,
+        })
+    }
+}
+fn callable_equal(a: &Function, b: &Function) -> bool {
+    a.environment == b.environment && a.syntax == b.syntax
+}
+fn equal_values(a: &[Value], b: &[Value]) -> Result<bool, &'static str> {
+    if a.len() != b.len() {
+        return Ok(false);
+    }
+    for (a, b) in a.iter().zip(b) {
+        if !a.equal(b)? {
+            return Ok(false);
+        }
+    }
+    Ok(true)
+}
+pub(crate) fn contains(xs: &[Value], value: &Value) -> Result<bool, &'static str> {
+    for x in xs {
+        if x.equal(value)? {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+pub(crate) fn map_find(xs: &[(Value, Value)], key: &Value) -> Result<Option<usize>, &'static str> {
+    for (i, (k, _)) in xs.iter().enumerate() {
+        if k.equal(key)? {
+            return Ok(Some(i));
+        }
+    }
+    Ok(None)
+}
+fn element_type<'a>(xs: impl Iterator<Item = &'a Value>) -> Type {
+    xs.fold(Type::Void, |a, v| a.lub(&v.ty()))
+}
+fn display_values(xs: &[Value]) -> String {
+    xs.iter().map(Value::display).collect::<Vec<_>>().join(",")
+}
+fn quote(value: &str) -> String {
+    let mut out = String::from("\"");
+    for c in value.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\'' => out.push_str("\\'"),
+            '\\' => out.push_str("\\\\"),
+            '<' => out.push_str("\\<"),
+            '>' => out.push_str("\\>"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            '\u{8}' => out.push_str("\\b"),
+            '\u{c}' => out.push_str("\\f"),
+            '\u{fffd}' => out.push_str("\\ufffd"),
+            c if c.is_control() || (c.is_whitespace() && c != ' ') => {
+                out.push_str(&format!("\\u{:04x}", c as u32))
+            }
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn nodes_keep_quoted_names_keywords_and_distinct_constructor_identity() {
+        let node = Value::Node {
+            name: "box".into(),
+            children: vec![integer(1)].into(),
+            keywords: BTreeMap::from([("item".into(), integer(2))]).into(),
+        };
+        assert_eq!(node.ty(), Type::Node);
+        assert!(node.matches(&Type::Node));
+        assert!(node.matches(&Type::Value));
+        assert!(!node.matches(&Type::Named("Box".into())));
+        assert_eq!(node.display(), "\"box\"(1,item=2)");
+        assert!(node.equal(&node.clone()).unwrap());
+        let constructor = data(BTreeMap::from([("item".into(), integer(2))]));
+        assert!(!node.equal(&constructor).unwrap());
+        assert!(!constructor.equal(&node).unwrap());
+        let mut changed = node.clone();
+        let Value::Node { keywords, .. } = &mut changed else {
+            unreachable!()
+        };
+        keywords.insert("item".into(), integer(3));
+        assert!(!node.equal(&changed).unwrap());
+        assert_eq!(
+            map_find(&[(node.clone(), integer(7))], &node).unwrap(),
+            Some(0)
+        );
+        assert_eq!(map_find(&[(node, integer(7))], &constructor).unwrap(), None);
+        assert_eq!(
+            Value::Node {
+                name: "a\"\n".into(),
+                children: vec![].into(),
+                keywords: BTreeMap::new().into(),
+            }
+            .display(),
+            "\"a\\\"\\n\"()"
+        );
+    }
+
+    fn integer(n: i32) -> Value {
+        Value::Integer(n.into())
+    }
+
+    #[test]
+    fn collection_types_join_tuple_fields_without_dynamic_labels() {
+        let values = vec![
+            Value::Tuple(vec![integer(1), Value::String("a".into())].into()),
+            Value::Tuple(vec![Value::Boolean(true), Value::String("b".into())].into()),
+        ];
+        let element = Type::Tuple(vec![Type::Value, Type::Str]);
+        assert_eq!(
+            Value::List(values.clone().into()).ty(),
+            Type::List(Box::new(element.clone()))
+        );
+        assert_eq!(
+            Value::Set(values.clone().into()).ty(),
+            Type::Set(Box::new(element.clone()))
+        );
+        assert_eq!(
+            Value::Map(
+                vec![
+                    (integer(1), values[0].clone()),
+                    (integer(2), values[1].clone())
+                ]
+                .into()
+            )
+            .ty(),
+            Type::Map(Box::new(Type::Int), Box::new(element))
+        );
+        assert_eq!(values[0].ty(), Type::Tuple(vec![Type::Int, Type::Str]));
+    }
+
+    #[test]
+    fn empty_collections_keep_void_element_types() {
+        assert_eq!(
+            Value::List(vec![].into()).ty(),
+            Type::List(Box::new(Type::Void))
+        );
+        assert_eq!(
+            Value::Set(vec![].into()).ty(),
+            Type::Set(Box::new(Type::Void))
+        );
+        assert_eq!(
+            Value::Map(vec![].into()).ty(),
+            Type::Map(Box::new(Type::Void), Box::new(Type::Void))
+        );
+        assert!(Value::List(vec![].into()).matches(&Type::List(Box::new(Type::Int))));
+        assert!(Value::Map(vec![].into())
+            .matches(&Type::Map(Box::new(Type::Str), Box::new(Type::Bool))));
+    }
+
+    #[test]
+    fn matches_preserves_void_and_uninitialized_rules_in_nested_values() {
+        let label = Type::Label(Box::new(Type::Void), "field".into());
+        assert!(Value::Void.matches(&Type::Void));
+        assert!(Value::Void.matches(&label));
+        assert!(!Value::Void.matches(&Type::Value));
+        assert!(!Value::Void.matches(&Type::Int));
+        for ty in [Type::Void, Type::Value, Type::Int, label] {
+            assert!(!Value::Uninitialized.matches(&ty));
+        }
+        assert!(!Value::List(vec![Value::Uninitialized].into())
+            .matches(&Type::List(Box::new(Type::Int))));
+        assert!(!Value::Tuple(vec![Value::Void].into()).matches(&Type::Tuple(vec![Type::Value])));
+        assert!(
+            Value::Tuple(vec![integer(1)].into()).matches(&Type::Tuple(vec![Type::Label(
+                Box::new(Type::Int),
+                "x".into()
+            )]))
+        );
+    }
+
+    fn constructor_value(ty: Type) -> Value {
+        Value::Constructor(Arc::new(Constructor {
+            declaration_only: false,
+            datatype: "Tree".into(),
+            name: "leaf".into(),
+            type_parameters: vec![],
+            fields: vec![(ty, "item".into())],
+            keywords: vec![],
+            common_keywords: 0,
+            environment: 0,
+            source: Arc::new(Source::new("test:///value", "")),
+        }))
+    }
+
+    #[test]
+    fn constructor_matches_pinned_function_overlap() {
+        let constructor = constructor_value(Type::Value);
+        assert!(constructor.matches(&Type::Function(Box::new(Type::Value), vec![Type::Int])));
+        assert!(!constructor.matches(&Type::Function(
+            Box::new(Type::Named("Other".into())),
+            vec![Type::Int]
+        )));
+        assert!(!constructor.matches(&Type::Function(Box::new(Type::Value), vec![])));
+        let narrow = constructor_value(Type::Int);
+        assert!(narrow.matches(&Type::Function(Box::new(Type::Value), vec![Type::Value])));
+        assert!(!narrow.matches(&Type::Function(Box::new(Type::Value), vec![Type::Bool])));
+    }
+    fn data(keywords: BTreeMap<String, Value>) -> Value {
+        Value::Data {
+            datatype: "Box".into(),
+            constructor: "box".into(),
+            arguments: vec![Type::Int],
+            fields: vec![integer(1)].into(),
+            keywords: keywords.into(),
+            declaration: None,
+        }
+    }
+
+    #[test]
+    fn generic_data_keeps_runtime_arguments_and_explicit_keywords() {
+        let value = data(BTreeMap::from([("item".into(), integer(2))]));
+        let ty = Type::Applied("Box".into(), vec![Type::Int]);
+        assert_eq!(value.ty(), ty);
+        assert!(value.matches(&ty));
+        assert!(value.matches(&Type::Node));
+        assert!(!value.matches(&Type::Applied("Box".into(), vec![Type::Str])));
+        assert_eq!(value.display(), "box(1,item=2)");
+        assert!(value.equal(&value.clone()).unwrap());
+        assert!(!value
+            .equal(&data(BTreeMap::from([("item".into(), integer(3))])))
+            .unwrap());
+    }
+
+    #[test]
+    fn callable_equality_applies_to_nested_keyword_values() {
+        let callable = constructor_value(Type::Int);
+        assert!(callable.equal(&callable).unwrap());
+        let value = data(BTreeMap::from([("callback".into(), callable)]));
+        assert!(value.equal(&value.clone()).unwrap());
+        assert_eq!(
+            map_find(&[(value.clone(), integer(1))], &value).unwrap(),
+            Some(0)
+        );
+    }
+    #[test]
+    fn function_types_use_parameter_types_for_every_alternative() {
+        use crate::command::{Expr, ExprKind, FunctionBody};
+        let first = Arc::new(Function {
+            syntax: "test-function".into(),
+            result: Type::Int,
+            parameters: vec![],
+            parameter_types: vec![Type::Str],
+            keywords: vec![],
+            guard: vec![],
+            is_default: false,
+            name: None,
+            type_bindings: BTreeMap::new(),
+            body: FunctionBody::Expression(Expr {
+                kind: ExprKind::Integer("1".into()),
+                span: crate::Span { start: 0, end: 1 },
+            }),
+            source: Arc::new(Source::new("test:///value", "1")),
+            environment: 0,
+            signature: "int (str);".into(),
+            accumulators: vec![],
+        });
+        let mut second = (*first).clone();
+        second.result = Type::Bool;
+        second.parameter_types = vec![Type::Int];
+        second.signature = "bool (int);".into();
+        let first_type = Type::Function(Box::new(Type::Int), vec![Type::Str]);
+        assert_eq!(Value::Function(vec![first.clone()]).ty(), first_type);
+        assert_eq!(Value::Function(vec![first.clone()]).display(), "int (str);");
+        assert_eq!(
+            Value::Function(vec![first, Arc::new(second)]).ty(),
+            Type::Overloaded(vec![
+                first_type,
+                Type::Function(Box::new(Type::Bool), vec![Type::Int]),
+            ])
+        );
+    }
+
+    #[test]
+    fn generic_constructor_type_retains_open_parameters() {
+        let parameter = Type::Parameter("T".into(), Box::new(Type::Value));
+        let Value::Constructor(c) = constructor_value(parameter.clone()) else {
+            unreachable!()
+        };
+        let mut declaration = (*c).clone();
+        declaration.type_parameters = vec![parameter.clone()];
+        assert_eq!(
+            Value::Constructor(Arc::new(declaration)).ty(),
+            Type::Function(
+                Box::new(Type::Applied("Tree".into(), vec![parameter.clone()])),
+                vec![parameter],
+            )
+        );
+    }
+    #[test]
+    fn implicit_and_explicit_keyword_defaults_are_not_equal() {
+        // Reference: experiments/reference/salix-prerequisites-results.json.
+        let implicit = data(BTreeMap::new());
+        let explicit = data(BTreeMap::from([("item".into(), integer(1))]));
+        assert!(!implicit.equal(&explicit).unwrap());
+        assert!(!explicit.equal(&implicit).unwrap());
+        assert!(explicit.equal(&explicit.clone()).unwrap());
+    }
+}

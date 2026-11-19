@@ -1,0 +1,150 @@
+[
+  {
+    "name": "empty-options",
+    "command": "[readFile(|project://resource-reference/empty.txt|),readFile(|project://resource-reference/empty.txt|, charset=\"UTF-8\"),readFile(|project://resource-reference/empty.txt|, inferCharset=false),readFile(|project://resource-reference/empty.txt|, charset=\"UTF-8\", inferCharset=false)];",
+    "expected": "[\"\",\"\",\"\",\"\"]"
+  },
+  {
+    "name": "unicode-options",
+    "command": "[readFile(|project://resource-reference/unicode.txt|),readFile(|project://resource-reference/unicode.txt|, charset=\"UTF-8\"),readFile(|project://resource-reference/unicode.txt|, inferCharset=false),readFile(|project://resource-reference/unicode.txt|, charset=\"UTF-8\", inferCharset=false)];",
+    "expected": "[\"a😀\\r\\nb\\rc\\n\",\"a😀\\r\\nb\\rc\\n\",\"a😀\\r\\nb\\rc\\n\",\"a😀\\r\\nb\\rc\\n\"]"
+  },
+  {
+    "name": "bom-options",
+    "command": "[readFile(|project://resource-reference/bom.txt|),readFile(|project://resource-reference/bom.txt|, charset=\"UTF-8\"),readFile(|project://resource-reference/bom.txt|, inferCharset=false),readFile(|project://resource-reference/bom.txt|, charset=\"UTF-8\", inferCharset=false)];",
+    "expected": "[\"a😀\\r\\nb\\rc\\n\",\"a😀\\r\\nb\\rc\\n\",\"a😀\\r\\nb\\rc\\n\",\"a😀\\r\\nb\\rc\\n\"]"
+  },
+  {
+    "name": "invalid-explicit",
+    "command": "readFile(|project://resource-reference/invalid.txt|, charset=\"UTF-8\", inferCharset=false);",
+    "expected": "\"a\\ufffd(btail\""
+  },
+  {
+    "name": "invalid-default",
+    "command": "readFile(|project://resource-reference/invalid.txt|);",
+    "expected": "\"a\\ufffd(btail\""
+  },
+  {
+    "name": "invalid-after-sample",
+    "command": "[readFile(|project://resource-reference/invalid-late.txt|),readFile(|project://resource-reference/invalid-late.txt|, charset=\"UTF-8\", inferCharset=false)];",
+    "expected": "[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\ufffdz\",\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\ufffdz\"]"
+  },
+  {
+    "name": "utf16-default",
+    "command": "readFile(|project://resource-reference/utf16.txt|);",
+    "expected": "\"ab\""
+  },
+  {
+    "name": "utf16-forced-utf8",
+    "command": "readFile(|project://resource-reference/utf16.txt|, charset=\"UTF-8\", inferCharset=false);",
+    "expectedConstructor": "IO",
+    "expectedLocation": "|file://{CLASSES}/org/rascalmpl/library/IO.rsc|(18622,1660,<547,0>,<576,24>)"
+  },
+  {
+    "name": "inference-overrides-charset",
+    "command": "readFile(|project://resource-reference/unicode.txt|, charset=\"ISO-8859-1\", inferCharset=true);",
+    "expected": "\"a😀\\r\\nb\\rc\\n\""
+  },
+  {
+    "name": "region-astral",
+    "command": "readFile(|project://resource-reference/unicode.txt|(1,1));",
+    "expected": "\"😀\""
+  },
+  {
+    "name": "region-after-astral",
+    "command": "readFile(|project://resource-reference/unicode.txt|(2,3));",
+    "expected": "\"\\r\\nb\""
+  },
+  {
+    "name": "region-zero",
+    "command": "readFile(|project://resource-reference/unicode.txt|(1,0));",
+    "expected": "\"\""
+  },
+  {
+    "name": "region-end",
+    "command": "[readFile(|project://resource-reference/unicode.txt|(7,9)),readFile(|project://resource-reference/unicode.txt|(99,2))];",
+    "expected": "[\"\\n\",\"\"]"
+  },
+  {
+    "name": "read-missing",
+    "command": "readFile(|project://resource-reference/missing.txt|);",
+    "expected": "PathNotFound(|project://resource-reference/missing.txt|)",
+    "expectedLocation": "|file://{CLASSES}/org/rascalmpl/library/IO.rsc|(18622,1660,<547,0>,<576,24>)"
+  },
+  {
+    "name": "read-unsupported",
+    "command": "readFile(|resource-reference-unsupported:///x|);",
+    "expectedConstructor": "IO",
+    "expectedLocation": "|file://{CLASSES}/org/rascalmpl/library/IO.rsc|(18622,1660,<547,0>,<576,24>)"
+  },
+  {
+    "name": "parse-ascii",
+    "command": "parse(#S,|project://resource-reference/ascii.txt|).src;",
+    "expected": "|project://resource-reference/ascii.txt|(0,2,<1,0>,<1,2>)"
+  },
+  {
+    "name": "parse-unicode-newlines",
+    "command": "{ S t = parse(#S,|project://resource-reference/unicode.txt|); [\"<t>\", t.src]; }",
+    "expected": "[\"a😀\\r\\nb\\rc\\n\",|project://resource-reference/unicode.txt|(0,8,<1,0>,<4,0>)]"
+  },
+  {
+    "name": "parse-bom",
+    "command": "parse(#S,|project://resource-reference/bom.txt|).src;",
+    "expected": "|project://resource-reference/bom.txt|(0,8,<1,0>,<4,0>)"
+  },
+  {
+    "name": "parse-empty",
+    "command": "parse(#S,|project://resource-reference/empty.txt|);",
+    "expected": "ParseError(|project://resource-reference/empty.txt|(0,0,<1,0>,<1,0>))",
+    "expectedLocation": "|file://{CLASSES}/org/rascalmpl/library/ParseTree.rsc|(24104,3103,<491,0>,<522,239>)"
+  },
+  {
+    "name": "parse-region",
+    "command": "{ S t = parse(#S,|project://resource-reference/region.txt|(2,3)); [\"<t>\", t.src]; }",
+    "expected": "[\"a😀b\",|project://resource-reference/region.txt|(0,3,<1,0>,<1,3>)]"
+  },
+  {
+    "name": "parse-region-error",
+    "command": "parse(#S,|project://resource-reference/region-error.txt|(2,3));",
+    "expected": "ParseError(|project://resource-reference/region-error.txt|(2,1,<1,2>,<1,3>))",
+    "expectedLocation": "|file://{CLASSES}/org/rascalmpl/library/ParseTree.rsc|(24104,3103,<491,0>,<522,239>)"
+  },
+  {
+    "name": "parse-missing",
+    "command": "parse(#S,|project://resource-reference/missing.txt|);",
+    "expectedConstructor": "IO",
+    "expectedLocation": "|rascalfillinlater:///|"
+  },
+  {
+    "name": "parse-unsupported",
+    "command": "parse(#S,|resource-reference-unsupported:///x|);",
+    "expectedConstructor": "IO",
+    "expectedLocation": "|rascalfillinlater:///|"
+  },
+  {
+    "name": "parser-equal-origin",
+    "command": "parser(#S)(|project://resource-reference/error.txt|,|project://resource-reference/error.txt|);",
+    "expected": "ParseError(|project://resource-reference/error.txt|(3,1,<2,0>,<2,1>))",
+    "expectedLocation": "|file://{CLASSES}/org/rascalmpl/library/ParseTree.rsc|(24104,3103,<491,0>,<522,239>)"
+  },
+  {
+    "name": "parser-different-origin",
+    "command": "parser(#S)(|project://resource-reference/ascii.txt|,|test:///different|);",
+    "expectedError": "IllegalArgumentException"
+  },
+  {
+    "name": "surrogate-explicit",
+    "command": "readFile(|project://resource-reference/surrogate.txt|, charset=\"UTF-8\", inferCharset=false);",
+    "expected": "\"\\ufffd\""
+  },
+  {
+    "name": "surrogate-truncated-explicit",
+    "command": "readFile(|project://resource-reference/surrogate-truncated.txt|, charset=\"UTF-8\", inferCharset=false);",
+    "expected": "\"\\ufffd\""
+  },
+  {
+    "name": "surrogate-ascii-explicit",
+    "command": "readFile(|project://resource-reference/surrogate-ascii.txt|, charset=\"UTF-8\", inferCharset=false);",
+    "expected": "\"\\ufffdA\""
+  }
+]

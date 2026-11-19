@@ -1,0 +1,19 @@
+[
+  {
+    "name": "bottom-signature-declare",
+    "command": "bool borrowedCallableChecks(){ int broad(value x)\u003d7; int invoke(int (int) f)\u003df(3); void exact(tuple[void] x){return;} bool accepts(void (tuple[void]) f)\u003dtrue; return invoke(broad)\u003d\u003d7 \u0026\u0026 accepts(exact); }",
+    "expected": "bool borrowedCallableChecks();",
+    "actual": "bool borrowedCallableChecks();",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "bottom-signature-call",
+    "command": "borrowedCallableChecks();",
+    "expected": "IllegalArgumentException",
+    "actual": "argumentTypes must be a proper tuple type (without any void fields)",
+    "error": "IllegalArgumentException",
+    "category": "reference-observation",
+    "passed": true
+  }
+]

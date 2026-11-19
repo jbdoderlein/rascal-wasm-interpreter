@@ -1,0 +1,234 @@
+{
+  "bytes": 6308678,
+  "observations": [
+    {
+      "name": "import",
+      "passed": true
+    },
+    {
+      "name": "types",
+      "passed": true
+    },
+    {
+      "name": "exceptions",
+      "passed": true
+    },
+    {
+      "name": "int",
+      "passed": true
+    },
+    {
+      "name": "real",
+      "passed": true
+    },
+    {
+      "name": "bool",
+      "passed": true
+    },
+    {
+      "name": "untyped",
+      "passed": true
+    },
+    {
+      "name": "string",
+      "passed": true
+    },
+    {
+      "name": "whitespace",
+      "passed": true
+    },
+    {
+      "name": "list",
+      "passed": true
+    },
+    {
+      "name": "set",
+      "passed": true
+    },
+    {
+      "name": "map",
+      "passed": true
+    },
+    {
+      "name": "tuple",
+      "passed": true
+    },
+    {
+      "name": "relation",
+      "passed": true
+    },
+    {
+      "name": "node",
+      "passed": true
+    },
+    {
+      "name": "constructor",
+      "passed": true
+    },
+    {
+      "name": "generic",
+      "passed": true
+    },
+    {
+      "name": "generic-node",
+      "passed": true
+    },
+    {
+      "name": "alias",
+      "passed": true
+    },
+    {
+      "name": "keyword",
+      "passed": true
+    },
+    {
+      "name": "unknown-keyword",
+      "passed": true
+    },
+    {
+      "name": "empty-collections",
+      "passed": true
+    },
+    {
+      "name": "location",
+      "passed": true
+    },
+    {
+      "name": "value-ctor",
+      "passed": true
+    },
+    {
+      "name": "node-ctor",
+      "passed": true
+    },
+    {
+      "name": "injection",
+      "passed": true
+    },
+    {
+      "name": "wrong-type",
+      "passed": true
+    },
+    {
+      "name": "wrong-element",
+      "passed": true
+    },
+    {
+      "name": "unknown-constructor",
+      "passed": true
+    },
+    {
+      "name": "arity",
+      "passed": true
+    },
+    {
+      "name": "missing-arity",
+      "passed": true
+    },
+    {
+      "name": "wrong-keyword",
+      "passed": true
+    },
+    {
+      "name": "trailing",
+      "passed": true
+    },
+    {
+      "name": "bad-list",
+      "passed": true
+    },
+    {
+      "name": "hex",
+      "passed": true
+    },
+    {
+      "name": "leading-zero",
+      "passed": true
+    },
+    {
+      "name": "quoted-ctor",
+      "passed": true
+    },
+    {
+      "name": "trailing-comma",
+      "passed": true
+    },
+    {
+      "name": "missing-keyword",
+      "passed": true
+    },
+    {
+      "name": "generic-dynamic",
+      "passed": true
+    },
+    {
+      "name": "generic-dynamic-value",
+      "passed": true
+    },
+    {
+      "name": "escapes",
+      "passed": true
+    },
+    {
+      "name": "escaped-identifier",
+      "passed": true
+    },
+    {
+      "name": "signed-spaces",
+      "passed": true
+    },
+    {
+      "name": "generic-wrong",
+      "passed": true
+    },
+    {
+      "name": "trailing-junk",
+      "passed": true
+    },
+    {
+      "name": "bad-error-offset",
+      "passed": true
+    },
+    {
+      "name": "no-function-call",
+      "passed": true
+    },
+    {
+      "name": "quoted-node-label",
+      "passed": true
+    },
+    {
+      "name": "quoted-typed-label",
+      "passed": true
+    },
+    {
+      "name": "bad-string-escape",
+      "passed": true
+    },
+    {
+      "name": "surrogate-pair",
+      "passed": true
+    },
+    {
+      "name": "empty-error-offset",
+      "passed": true
+    },
+    {
+      "name": "list-error-offset",
+      "passed": true
+    },
+    {
+      "name": "extra-error-offset",
+      "passed": true
+    },
+    {
+      "name": "no-ambient-constructors",
+      "passed": true
+    }
+  ],
+  "interruption": "passed",
+  "limits": "passed",
+  "fileOperations": "explicitly unsupported",
+  "reset": "passed",
+  "changedSchema": "explicitly unsupported"
+}

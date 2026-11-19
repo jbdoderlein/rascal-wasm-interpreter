@@ -1,0 +1,76 @@
+# Shared agent instructions
+
+These instructions apply to all contributors and coding agents.
+They do not require a specific provider, model, editor, or agent service.
+
+## Project purpose
+
+Implement a useful Rascal subset in Rust that executes in a browser through WebAssembly.
+Build the browser REPL first.
+Support module execution and user-defined syntax early.
+Treat user-defined syntax as a central requirement when selecting the parser architecture.
+Use Salix applications as a long-term feature target.
+Do not make Salix support a prerequisite for the initial runtime.
+General Java interoperability and the complete Rascal packaging system are outside the requested scope.
+
+## Required rules
+
+- Do not preserve backward compatibility unless the user requests it.
+- Remove obsolete paths instead of adding compatibility layers, fallbacks, or migrations.
+- Choose the simplest implementation that meets the current requirements.
+- Do not add speculative abstractions, configuration, or indirection.
+- Explain each architectural decision to the user.
+- Obtain user confirmation before you implement that decision.
+- Use ASD-STE100 format for user communication, code documentation, and specifications.
+- Do not apply that format to scientific papers or text intended for other people.
+
+## Read before work
+
+1. Read [the project plan](docs/PLAN.md).
+2. Read [the architecture decisions](docs/DECISIONS.md).
+3. Read the relevant sections of [the source investigation](docs/DISCOVERY.md).
+4. Inspect the current worktree and the relevant reference source.
+
+Use the status in each architecture decision entry.
+Rust, the shared parser engine, cooperative interruption, and explicit module sources are confirmed.
+Interrupt preserves session context. Reset discards it.
+The session-owned scope store and tracing collector are confirmed for closure ownership.
+The revised product priorities remain in effect.
+Static Content display through the default-off `browser-content` feature is confirmed under D10.
+For language semantics, follow the pinned Rascal interpreter. Do not request a semantic choice when the reference establishes the behavior.
+Do not request confirmation again for a decision that the user already approved.
+Do not treat a recommendation, diagram, or example as approval of a pending choice.
+Record user confirmation in the relevant decision entry before dependent implementation.
+
+## Reference sources
+
+Use `stdlib/` and `libraries/` as the owned source snapshots.
+Read their provenance manifests before changing upstream files.
+Optional JVM reference checkouts belong in ignored `references/`. They are not production dependencies.
+Do not reset, commit, or remove another contributor's changes.
+Do not change pinned upstream revisions without an explicit task requirement or user approval.
+
+Separate observed reference behavior from proposed project behavior.
+For semantic claims, cite a reference source or a reference test.
+State unresolved behavior explicitly.
+Do not replace unsupported language behavior with an approximate result.
+
+## Parallel work
+
+Assign each task a bounded scope and an explicit set of writable files.
+Avoid concurrent changes to the same file.
+Agree on shared data types and interfaces before dependent agents implement them.
+Use ordinary repository files for task results and decisions.
+Do not require provider-specific commands or hidden conversation history.
+
+Each task report must state the changed files, checks, unresolved issues, and interface changes.
+The coordinating contributor must review the changes before integration.
+
+## Verification
+
+Use selected upstream tests and small comparison cases for supported language features.
+Compare values by Rascal semantics.
+Do not compare unordered collections by display order.
+Check errors and source locations as well as successful results.
+Record unsupported cases separately from failures and successful cases.
+Do not claim a check passed unless you executed it.

@@ -1,0 +1,220 @@
+use rascal_wasm_interpreter::Session;
+use serde_json::Value;
+
+#[test]
+fn core_matching_compares_with_the_pinned_jvm() {
+    let cases: Vec<Value> =
+        serde_json::from_str(include_str!("../experiments/reference/matching-cases.json")).unwrap();
+    let reference: Vec<Value> = serde_json::from_str(include_str!(
+        "../experiments/reference/matching-results.json"
+    ))
+    .unwrap();
+    assert_eq!(cases.len(), reference.len());
+    let mut session = Session::new();
+    let mut failures = Vec::new();
+    for (case, expected) in cases.iter().zip(reference) {
+        let name = case["name"].as_str().unwrap();
+        let code = case["command"].as_str().unwrap();
+        assert_eq!(case["name"], expected["name"]);
+        assert_eq!(case["command"], expected["command"]);
+        assert_eq!(expected["passed"], true, "{name}");
+        if case["freshSession"] == true {
+            session.reset();
+        }
+        let source = format!("test:///repl/{name}");
+        let actual = session.evaluate(&source, code);
+        let kind = if case["implementationStatus"] == "unsupported" {
+            case["expectedNativeError"].as_str()
+        } else if expected["error"] == "Throw" {
+            case["expectedKind"].as_str()
+        } else {
+            expected["error"].as_str()
+        };
+        if let Some(kind) = kind {
+            if actual.diagnostic.as_ref().map(|d| d.kind.as_str()) != Some(kind) {
+                failures.push(format!("{name}: expected {kind}, got {actual:?}"));
+            }
+        } else if actual.diagnostic.is_some()
+            || actual.value.as_deref().unwrap_or("void") != expected["actual"].as_str().unwrap()
+        {
+            failures.push(format!(
+                "{name}: expected {}, got {actual:?}",
+                expected["actual"]
+            ));
+        }
+        if let Some(diagnostic) = actual.diagnostic {
+            if case["implementationStatus"] != "unsupported" && expected["errorSpan"].is_object() {
+                let wanted = &expected["errorSpan"];
+                let actual_location = serde_json::to_value(&diagnostic.location).unwrap();
+                let expected_location = serde_json::json!({"source":wanted["uri"],"offset":wanted["offset"],"length":wanted["length"],"begin":wanted["begin"],"end":wanted["end"]});
+                if actual_location != expected_location {
+                    failures.push(format!(
+                        "{name}: expected location {expected_location}, got {actual_location}"
+                    ));
+                }
+            }
+
+            assert_eq!(diagnostic.location.source, source, "{name}");
+            assert!(
+                diagnostic.location.offset + diagnostic.location.length <= code.chars().count(),
+                "{name}: {diagnostic:?}"
+            );
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+fn success(session: &mut Session, source: &str, code: &str) -> rascal_wasm_interpreter::Evaluation {
+    let result = session.evaluate(source, code);
+    assert!(result.diagnostic.is_none(), "{code}: {result:?}");
+    result
+}
+#[test]
+fn closures_retain_match_bindings_after_command_collection() {
+    let mut session = Session::new();
+    success(
+        &mut session,
+        "test:///match-capture",
+        "int() captured=int(){return 0;};",
+    );
+    success(
+        &mut session,
+        "test:///match-capture",
+        "int x := 7 && { captured = int(){return x;}; true; };",
+    );
+    let result = success(&mut session, "test:///match-capture-call", "captured();");
+    assert_eq!(result.value.as_deref(), Some("7"));
+    assert_eq!(
+        session
+            .evaluate("test:///match-capture-call", "x;")
+            .diagnostic
+            .unwrap()
+            .kind,
+        "UndeclaredVariable"
+    );
+}
+#[test]
+fn interrupted_matching_guards_keep_completed_writes_and_restore_scopes() {
+    use std::cell::Cell;
+    let mut session = Session::new();
+    success(&mut session, "test:///match-global", "int count=0;");
+    success(
+        &mut session,
+        "test:///match-guard",
+        "bool guard(){count+=1;while(true){count+=0;}return true;}",
+    );
+    let polls = Cell::new(0);
+    let result = session.evaluate_with_interrupt(
+        "test:///match-interrupt",
+        "[*int a,*int b] := [1,2] && guard();",
+        &|| {
+            polls.set(polls.get() + 1);
+            polls.get() > 20_000
+        },
+    );
+    assert_eq!(result.diagnostic.unwrap().kind, "Interrupted");
+    assert_eq!(
+        success(&mut session, "test:///match-recover", "count;")
+            .value
+            .as_deref(),
+        Some("1")
+    );
+    for name in ["a;", "b;"] {
+        assert_eq!(
+            session
+                .evaluate("test:///match-recover", name)
+                .diagnostic
+                .unwrap()
+                .kind,
+            "UndeclaredVariable"
+        );
+    }
+    assert_eq!(
+        success(
+            &mut session,
+            "test:///match-recover",
+            "[1,*int rest] := [1,2] && rest == [2];"
+        )
+        .value
+        .as_deref(),
+        Some("true")
+    );
+}
+#[test]
+fn set_partition_search_checks_interruption_before_all_solutions_exist() {
+    use std::cell::Cell;
+    let mut session = Session::new();
+    success(
+        &mut session,
+        "test:///match-set",
+        "set[int] many={0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19};",
+    );
+    success(&mut session, "test:///match-set", "int emitted=0;");
+    success(
+        &mut session,
+        "test:///match-set",
+        "bool seen(){emitted+=1;return true;}",
+    );
+    let polls = Cell::new(0);
+    let result = session.evaluate_with_interrupt(
+        "test:///match-set-search",
+        "[<a,b> | {*int a,*int b} := many, seen()];",
+        &|| {
+            polls.set(polls.get() + 1);
+            polls.get() > 40_000
+        },
+    );
+    assert_eq!(result.diagnostic.unwrap().kind, "Interrupted");
+    assert_eq!(
+        success(&mut session, "test:///match-set-recover", "emitted > 0;")
+            .value
+            .as_deref(),
+        Some("true")
+    );
+    assert_eq!(
+        success(
+            &mut session,
+            "test:///match-set-recover",
+            "{1,int x} := {1,2} && x == 2;"
+        )
+        .value
+        .as_deref(),
+        Some("true")
+    );
+}
+#[test]
+fn recursive_boolean_guards_reach_the_resource_limit() {
+    let mut session = Session::new();
+    success(
+        &mut session,
+        "test:///match-recursion",
+        "bool recur(int n)=true && recur(n+1);",
+    );
+    assert_eq!(
+        session
+            .evaluate("test:///match-call", "recur(0);")
+            .diagnostic
+            .unwrap()
+            .kind,
+        "ResourceLimit"
+    );
+    assert_eq!(
+        success(&mut session, "test:///match-call", "1+1;")
+            .value
+            .as_deref(),
+        Some("2")
+    );
+}
+
+#[test]
+fn matching_inside_equivalence_is_explicitly_unsupported() {
+    let mut session = Session::new();
+    let result = session.evaluate("test:///match-equivalence", "(int x := 1) <==> true;");
+    assert_eq!(result.diagnostic.unwrap().kind, "UnsupportedOperation");
+    assert_eq!(
+        success(&mut session, "test:///match-recover", "1+1;")
+            .value
+            .as_deref(),
+        Some("2")
+    );
+}

@@ -1,0 +1,813 @@
+[
+  {
+    "name": "json-import",
+    "command": "import lang::json::IO;",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-int",
+    "command": "parseJSON(#int,\"42\");",
+    "expected": "42",
+    "actual": "42",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-big",
+    "command": "parseJSON(#int,\"123456789012345678901234567890\");",
+    "expected": "123456789012345678901234567890",
+    "actual": "123456789012345678901234567890",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-int-string",
+    "command": "parseJSON(#int,\"\\\"42\\\"\");",
+    "expected": "42",
+    "actual": "42",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-num",
+    "command": "parseJSON(#num,\"3\");",
+    "expected": "3",
+    "actual": "3",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-bool",
+    "command": "parseJSON(#bool,\"true\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-bool-string",
+    "command": "parseJSON(#bool,\"\\\"true\\\"\");",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/lang/json/IO.rsc:133,0: ParseError(\n  |unknown:///|(1,1,\u003c1,1\u003e,\u003c1,2\u003e),\n  reason\u003d\"Expected a boolean but was STRING at line 1 column 2 path $\\nSee https://github.com/google/gson/blob/main/Troubleshooting.md#unexpected-json-structure\",\n  path\u003d\"$\")",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-str",
+    "command": "parseJSON(#str,\"\\\"hello 🌍\\\"\");",
+    "expected": "\"hello 🌍\"",
+    "actual": "\"hello 🌍\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-str-number",
+    "command": "parseJSON(#str,\"42\");",
+    "expected": "\"42\"",
+    "actual": "\"42\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-str-bool",
+    "command": "parseJSON(#str,\"true\");",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/lang/json/IO.rsc:133,0: ParseError(\n  |unknown:///|(3,1,\u003c1,4\u003e,\u003c1,5\u003e),\n  reason\u003d\"Expected a string but was BOOLEAN at line 1 column 5 path $\\nSee https://github.com/google/gson/blob/main/Troubleshooting.md#unexpected-json-structure\",\n  path\u003d\"$\")",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-null-int",
+    "command": "parseJSON(#int,\"null\");",
+    "expected": "-1",
+    "actual": "-1",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-null-bool",
+    "command": "parseJSON(#bool,\"null\");",
+    "expected": "false",
+    "actual": "false",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-null-str",
+    "command": "parseJSON(#str,\"null\");",
+    "expected": "\"\"",
+    "actual": "\"\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-null-value",
+    "command": "parseJSON(#value,\"null\");",
+    "expected": "\"null\"()",
+    "actual": "\"null\"()",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-null-node",
+    "command": "parseJSON(#node,\"null\");",
+    "expected": "\"null\"()",
+    "actual": "\"null\"()",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-null-list",
+    "command": "parseJSON(#list[int],\"null\");",
+    "expected": "[]",
+    "actual": "[]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-null-set",
+    "command": "parseJSON(#set[int],\"null\");",
+    "expected": "{}",
+    "actual": "{}",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-null-map",
+    "command": "parseJSON(#map[str,int],\"null\");",
+    "expected": "()",
+    "actual": "()",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-list",
+    "command": "parseJSON(#list[int],\"[1,\\\"2\\\",null]\");",
+    "expected": "[1,2,-1]",
+    "actual": "[1,2,-1]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-set",
+    "command": "parseJSON(#set[int],\"[1,2,1]\") \u003d\u003d {1,2};",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-tuple",
+    "command": "parseJSON(#tuple[int count,str name],\"[3,\\\"x\\\"]\");",
+    "expected": "\u003c3,\"x\"\u003e",
+    "actual": "\u003c3,\"x\"\u003e",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-map",
+    "command": "parseJSON(#map[str,int],\"{\\\"a\\\":1,\\\"b\\\":2}\") \u003d\u003d (\"a\":1,\"b\":2);",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-map-pairs",
+    "command": "parseJSON(#map[int,str],\"[[1,\\\"a\\\"],[2,\\\"b\\\"]]\") \u003d\u003d (1:\"a\",2:\"b\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-map-empty",
+    "command": "parseJSON(#map[int,int],\"{}\");",
+    "expected": "()",
+    "actual": "()",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-map-duplicate",
+    "command": "parseJSON(#map[str,int],\"{\\\"a\\\":1,\\\"a\\\":2}\") \u003d\u003d (\"a\":2);",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-node",
+    "command": "parseJSON(#node,\"{\\\"x\\\":1,\\\"child\\\":{\\\"n\\\":2}}\") \u003d\u003d \"object\"(x\u003d1,child\u003d\"object\"(n\u003d2));",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-value",
+    "command": "parseJSON(#value,\"{\\\"x\\\":1}\") \u003d\u003d \"object\"(x\u003d1);",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-form",
+    "command": "parseJSON(#map[str,value],\"{\\\"field\\\":\\\"text\\\",\\\"checked\\\":true,\\\"count\\\":2,\\\"nested\\\":{\\\"ok\\\":true},\\\"empty\\\":null}\") \u003d\u003d (\"field\":\"text\",\"checked\":true,\"count\":2,\"nested\":\"object\"(ok\u003dtrue),\"empty\":\"null\"());",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-node-name",
+    "command": "parseJSON(#node,\"{\\\"_name\\\":\\\"sample\\\",\\\"__arg2\\\":2,\\\"__arg10\\\":10,\\\"__arg0\\\":0,\\\"active\\\":true}\") \u003d\u003d \"sample\"(0,10,2,active\u003dtrue);",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-node-null-name",
+    "command": "parseJSON(#node,\"{\\\"_name\\\":null}\");",
+    "expected": "\"\"()",
+    "actual": "\"\"()",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-node-duplicate",
+    "command": "parseJSON(#node,\"{\\\"x\\\":1,\\\"x\\\":2}\") \u003d\u003d \"object\"(x\u003d2);",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-trailing",
+    "command": "parseJSON(#int,\"3 4\");",
+    "expected": "3",
+    "actual": "3",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-trailing-text",
+    "command": "parseJSON(#int,\"3 junk\");",
+    "expected": "3",
+    "actual": "3",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-leading-comment",
+    "command": "parseJSON(#int,\"/* hi */3\");",
+    "expected": "3",
+    "actual": "3",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-single-quotes",
+    "command": "parseJSON(#str,\"\\\u0027hello\\\u0027\");",
+    "expected": "\"hello\"",
+    "actual": "\"hello\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-leading-zero",
+    "command": "parseJSON(#int,\"01\");",
+    "expected": "1",
+    "actual": "1",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-str-escape",
+    "command": "parseJSON(#str,\"\\\"a\\\\\\\\b\\\\n\\\\t\\\\\\\"/\\\"\");",
+    "expected": "\"a\\\\b\\n\\t\\\"/\"",
+    "actual": "\"a\\\\b\\n\\t\\\"/\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-decimal",
+    "command": "parseJSON(#value,\"1.5\");",
+    "expected": "1.5",
+    "actual": "1.5",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-exponent",
+    "command": "parseJSON(#value,\"1e2\");",
+    "expected": "1E+2",
+    "actual": "1E+2",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-bad-syntax",
+    "command": "parseJSON(#value,\"{\\\"x\\\":\");",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/lang/json/IO.rsc:133,0: ParseError(\n  |unknown:///|(5,1,\u003c1,5\u003e,\u003c1,6\u003e),\n  reason\u003d\"End of input at line 1 column 6 path $.x\",\n  path\u003d\"$.x\")",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-wrong-type",
+    "command": "parseJSON(#int,\"true\");",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/lang/json/IO.rsc:133,0: ParseError(\n  |unknown:///|(3,1,\u003c1,4\u003e,\u003c1,5\u003e),\n  reason\u003d\"Expected integer but got BOOLEAN\",\n  path\u003d\"$\")",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-wrong-tuple",
+    "command": "parseJSON(#tuple[int,int],\"[1]\");",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/lang/json/IO.rsc:133,0: ParseError(\n  |unknown:///|(3,1,\u003c1,3\u003e,\u003c1,4\u003e),\n  reason\u003d\"Expected integer but got END_ARRAY\",\n  path\u003d\"$[1]\")",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-bad-map",
+    "command": "parseJSON(#map[int,int],\"{\\\"x\\\":1}\");",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/lang/json/IO.rsc:133,0: ParseError(\n  |unknown:///|(2,1,\u003c1,2\u003e,\u003c1,3\u003e),\n  reason\u003d\"Can not read JSon object as a map if the key type of the map (map[int, int]) is not a string at $.\",\n  path\u003d\"$.\")",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-bad-int",
+    "command": "parseJSON(#int,\"\\\"a\\\"\");",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/lang/json/IO.rsc:133,0: ParseError(\n  |unknown:///|(3,1,\u003c1,3\u003e,\u003c1,4\u003e),\n  reason\u003d\"Expected integer but got For input string: \\\"a\\\"\",\n  path\u003d\"$\")",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-duplicate-type",
+    "command": "parseJSON(#map[str,int],\"{\\\"a\\\":true,\\\"a\\\":2}\");",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/lang/json/IO.rsc:133,0: ParseError(\n  |unknown:///|(9,1,\u003c1,9\u003e,\u003c1,10\u003e),\n  reason\u003d\"Expected integer but got BOOLEAN\",\n  path\u003d\"$.a\")",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-tuple-field",
+    "command": "parseJSON(#tuple[int count,str name],\"[3,\\\"x\\\"]\").count\u003d\u003d3;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-write-int",
+    "command": "asJSON(42);",
+    "expected": "\"42\"",
+    "actual": "\"42\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-write-big",
+    "command": "asJSON(123456789012345678901234567890);",
+    "expected": "\"123456789012345678901234567890\"",
+    "actual": "\"123456789012345678901234567890\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-write-str",
+    "command": "asJSON(\"hello 🌍\n\");",
+    "expected": "\"\\\"hello 🌍\\\\n\\\"\"",
+    "actual": "\"\\\"hello 🌍\\\\n\\\"\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-write-list",
+    "command": "asJSON([1,true,\"x\"]);",
+    "expected": "\"[1,true,\\\"x\\\"]\"",
+    "actual": "\"[1,true,\\\"x\\\"]\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-write-tuple",
+    "command": "asJSON(\u003c1,\"x\"\u003e);",
+    "expected": "\"[1,\\\"x\\\"]\"",
+    "actual": "\"[1,\\\"x\\\"]\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-write-map",
+    "command": "asJSON((\"key\":3));",
+    "expected": "\"{\\\"key\\\":3}\"",
+    "actual": "\"{\\\"key\\\":3}\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-write-map-pairs",
+    "command": "asJSON((1:\"a\"));",
+    "expected": "\"[[1,\\\"a\\\"]]\"",
+    "actual": "\"[[1,\\\"a\\\"]]\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-write-empty-map",
+    "command": "asJSON(());",
+    "expected": "\"{}\"",
+    "actual": "\"{}\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-write-node",
+    "command": "asJSON(\"sample\"(1,active\u003dtrue));",
+    "expected": "\"{\\\"_name\\\":\\\"sample\\\",\\\"__arg0\\\":1,\\\"active\\\":true}\"",
+    "actual": "\"{\\\"_name\\\":\\\"sample\\\",\\\"__arg0\\\":1,\\\"active\\\":true}\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-write-origin",
+    "command": "asJSON(\"object\"(src\u003d\"removed\",keep\u003d1));",
+    "expected": "\"{\\\"_name\\\":\\\"object\\\",\\\"keep\\\":1}\"",
+    "actual": "\"{\\\"_name\\\":\\\"object\\\",\\\"keep\\\":1}\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-write-origin-both",
+    "command": "asJSON(\"object\"(src\u003d\"keep\",\\rascal-src\u003d\"removed\"));",
+    "expected": "\"{\\\"_name\\\":\\\"object\\\",\\\"src\\\":\\\"keep\\\"}\"",
+    "actual": "\"{\\\"_name\\\":\\\"object\\\",\\\"src\\\":\\\"keep\\\"}\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-data",
+    "command": "data JsonTerm\u003dleaf(int n)|empty()|item(str text,bool enabled\u003dfalse);",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-write-adt",
+    "command": "asJSON(leaf(3));",
+    "expected": "\"{\\\"n\\\":3}\"",
+    "actual": "\"{\\\"n\\\":3}\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-write-enum",
+    "command": "asJSON(empty());",
+    "expected": "\"\\\"empty\\\"\"",
+    "actual": "\"\\\"empty\\\"\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-write-default",
+    "command": "asJSON(item(\"x\"));",
+    "expected": "\"{\\\"text\\\":\\\"x\\\"}\"",
+    "actual": "\"{\\\"text\\\":\\\"x\\\"}\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-write-keyword",
+    "command": "parseJSON(#node,asJSON(item(\"x\",enabled\u003dtrue))).enabled\u003d\u003dtrue;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-write-explicit",
+    "command": "parseJSON(#map[str,value],asJSON(leaf(3),explicitConstructorNames\u003dtrue))\u003d\u003d(\"_constructor\":\"leaf\",\"n\":3);",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-write-explicit-type",
+    "command": "parseJSON(#map[str,value],asJSON(leaf(3),explicitDataTypes\u003dtrue))\u003d\u003d(\"_constructor\":\"leaf\",\"_type\":\"JsonTerm\",\"n\":3);",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-write-indent",
+    "command": "asJSON([1,2],indent\u003d2);",
+    "expected": "\"[\\n  1,\\n  2\\n]\"",
+    "actual": "\"[\\n  1,\\n  2\\n]\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-write-negative-indent",
+    "command": "asJSON([1,2],indent\u003d-1);",
+    "expected": "\"[1,2]\"",
+    "actual": "\"[1,2]\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-write-indent-nine",
+    "command": "asJSON([1,2],indent\u003d9);",
+    "expected": "\"[1,2]\"",
+    "actual": "\"[1,2]\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-write-html",
+    "command": "asJSON(\"\\\u003c\\\u003e\u0026\u003d\\\u0027\");",
+    "expected": "\"\\\"\\\u003c\\\u003e\u0026\u003d\\\u0027\\\"\"",
+    "actual": "\"\\\"\\\u003c\\\u003e\u0026\u003d\\\u0027\\\"\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-write-function",
+    "command": "asJSON(int(int n){return n;});",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/lang/json/IO.rsc:182,0: IO(\"External values are not supported by JSon serialisation yet\")",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-nulls-option",
+    "command": "parseJSON(#int,\"null\",nulls\u003d(#int:7));",
+    "expected": "7",
+    "actual": "7",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-lenient",
+    "command": "parseJSON(#map[str,int],\"{x:1}\",lenient\u003dtrue);",
+    "expected": "(\"x\":1)",
+    "actual": "(\"x\":1)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-origin-option",
+    "command": "parseJSON(#node,\"{\\\"x\\\":1}\",trackOrigins\u003dtrue) has src;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-parse-adt",
+    "command": "parseJSON(#JsonTerm,\"{\\\"n\\\":3}\")\u003d\u003dleaf(3);",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/lang/json/IO.rsc:133,0: ParseError(\n  |unknown:///|(4,1,\u003c1,4\u003e,\u003c1,5\u003e),\n  reason\u003d\"Unknown field n:$.n\",\n  path\u003d\"$.n\")",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-qualified",
+    "command": "lang::json::IO::parseJSON(#int,lang::json::IO::asJSON(3))\u003d\u003d3;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-wrong-arity",
+    "command": "asJSON();",
+    "expected": "Throw",
+    "actual": "|test:///repl/json-wrong-arity|:1,0: CallFailed([])",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-wrong-keyword",
+    "command": "asJSON(3,unknown\u003dtrue);",
+    "expected": "\"3\"",
+    "actual": "\"3\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-wrong-option-type",
+    "command": "asJSON(3,indent\u003d\"x\");",
+    "expected": "UnexpectedType",
+    "actual": "Expected int, but got str\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/json-wrong-option-type|(0,20,\u003c1,0\u003e,\u003c1,20\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-scalar-result",
+    "command": "(bool(){value raw\u003d3;int n\u003dparseJSON(#int,asJSON(raw));return n\u003d\u003d3;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-write-set",
+    "command": "parseJSON(#set[int],asJSON({1,3,2}))\u003d\u003d{1,2,3};",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-write-big-roundtrip",
+    "command": "parseJSON(#int,asJSON(123456789012345678901234567890))\u003d\u003d123456789012345678901234567890;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-write-origin-keep",
+    "command": "parseJSON(#node,asJSON(\"object\"(src\u003d\"kept\"),dropOrigins\u003dfalse)).src\u003d\u003d\"kept\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-write-enum-type",
+    "command": "parseJSON(#map[str,value],asJSON(empty(),explicitDataTypes\u003dtrue))\u003d\u003d(\"_constructor\":\"empty\",\"_type\":\"JsonTerm\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-write-line-separators",
+    "command": "asJSON(\"\\u2028\\u2029\");",
+    "expected": "\"\\\"\\\\u2028\\\\u2029\\\"\"",
+    "actual": "\"\\\"\\\\u2028\\\\u2029\\\"\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-map-pair-duplicate",
+    "command": "parseJSON(#map[int,str],\"[[1,\\\"a\\\"],[1,\\\"b\\\"]]\")\u003d\u003d (1:\"b\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-fallback",
+    "command": "(parseJSON(#int,\"true\") ? 7)\u003d\u003d7;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-defined",
+    "command": "!parseJSON(#int,\"true\")?;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-bool-unknown",
+    "command": "parseJSON(#bool,\"\\\"wrong\\\"\");",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/lang/json/IO.rsc:133,0: ParseError(\n  |unknown:///|(1,1,\u003c1,1\u003e,\u003c1,2\u003e),\n  reason\u003d\"Expected a boolean but was STRING at line 1 column 2 path $\\nSee https://github.com/google/gson/blob/main/Troubleshooting.md#unexpected-json-structure\",\n  path\u003d\"$\")",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-node-null-arg",
+    "command": "parseJSON(#node,\"{\\\"__arg0\\\":null}\")\u003d\u003d\"object\"(\"null\"());",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-trailing-invalid",
+    "command": "parseJSON(#int,\"3{\");",
+    "expected": "3",
+    "actual": "3",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-maybe-import",
+    "command": "import util::Maybe;",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-write-maybe",
+    "command": "asJSON(just(3));",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/lang/json/IO.rsc:182,0: Java(\"IllegalStateException\",\"JSON must have only one top-level value.\")",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-write-nothing",
+    "command": "asJSON(nothing());",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/lang/json/IO.rsc:182,0: Java(\"IllegalStateException\",\"JSON must have only one top-level value.\")",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-no-kwargs-type",
+    "command": "asJSON(3,explicitConstructorNames\u003d1);",
+    "expected": "UnexpectedType",
+    "actual": "Expected bool, but got int\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/json-no-kwargs-type|(0,36,\u003c1,0\u003e,\u003c1,36\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-json-dynamic-decimal",
+    "command": "parseJSON(#int,\"1.0\");",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/lang/json/IO.rsc:133,0: ParseError(\n  |unknown:///|(2,1,\u003c1,3\u003e,\u003c1,4\u003e),\n  reason\u003d\"Expected integer but got For input string: \\\"1.0\\\"\",\n  path\u003d\"$\")",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-parenthesized-function-type",
+    "command": "#(int(int))\u003d\u003d#int(int);",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-nested-type-brackets",
+    "command": "#((list[(int)]))\u003d\u003d#list[int];",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-parenthesized-function-binding",
+    "command": "(bool(){(int(int)) f\u003dint(int x){return x+1;};return f(3)\u003d\u003d4;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-import-form",
+    "command": "import SalixForm;",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "json-form-event",
+    "command": "checkFormEvent();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  }
+]

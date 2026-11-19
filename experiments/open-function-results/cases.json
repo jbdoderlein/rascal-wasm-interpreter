@@ -1,0 +1,33 @@
+[
+  {
+    "name": "load",
+    "command": "import OpenResults;",
+    "freshSession": true,
+    "expected": "void"
+  },
+  {
+    "name": "higher-order-generic-model",
+    "command": "result();",
+    "expectedError": "UnexpectedType"
+  },
+  {
+    "name": "higher-order-generic-model-field",
+    "command": "result().item;",
+    "expectedError": "UnexpectedType"
+  },
+  {
+    "name": "self-application",
+    "command": "selfApply();",
+    "expected": "7"
+  },
+  {
+    "name": "direct",
+    "command": "direct();",
+    "expected": "5"
+  },
+  {
+    "name": "returned-callback",
+    "command": "returnedCallback();",
+    "expected": "5"
+  }
+]

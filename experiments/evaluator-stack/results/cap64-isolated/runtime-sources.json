@@ -1,0 +1,8 @@
+{
+  "verification": "Cargo reported both the interpreter and probe as Fresh after the failures.",
+  "sources": {
+    "src/session.rs": "8006cb11c9cdf681483779f37b3906dbe7483dcd3b3ba8b46c6af7c81b83fe55",
+    "src/session/functions.rs": "f50527d372a01a116ba427c01f4b7e900b300d9ee981fa7c556425ece3a3e730"
+  },
+  "debugBinarySha256": "ea8ca76da0d20c5ceabbe77f5ef60f9436a52e4e384a891179083dad76a46cdb"
+}

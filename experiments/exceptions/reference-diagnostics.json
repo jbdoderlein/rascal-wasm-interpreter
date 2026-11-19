@@ -1,0 +1,57 @@
+[
+  {
+    "name": "missingBinding",
+    "class": "org.rascalmpl.interpreter.staticErrors.UndeclaredVariable",
+    "message": "Undeclared variable: onlyHere\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "location": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/exceptions/modules/ExceptionChecks.rsc|(2293,8,<27,62>,<27,70>)"
+  },
+  {
+    "name": "genericRuntime",
+    "class": "org.rascalmpl.interpreter.staticErrors.UndeclaredType",
+    "message": "Undeclared type: RuntimeException\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredType|",
+    "location": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/exceptions/modules/ExceptionChecks.rsc|(2924,1,<33,49>,<33,50>)"
+  },
+  {
+    "name": "catchStatic",
+    "class": "org.rascalmpl.interpreter.staticErrors.UndeclaredVariable",
+    "message": "Undeclared variable: unknownName\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "location": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/exceptions/modules/ExceptionChecks.rsc|(2973,11,<34,23>,<34,34>)"
+  },
+  {
+    "name": "uncaught",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "message": "/home/jbdod/CWI/rascal-wasm-interpreter/experiments/exceptions/modules/ExceptionChecks.rsc:36,21: problem(\"uncaught\")",
+    "exceptionValue": "problem(\"uncaught\")",
+    "location": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/exceptions/modules/ExceptionChecks.rsc|(3120,19,<36,21>,<36,40>)"
+  },
+  {
+    "name": "catchNoMatch",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "message": "/home/jbdod/CWI/rascal-wasm-interpreter/experiments/exceptions/modules/ExceptionChecks.rsc:37,30: 4",
+    "exceptionValue": "4",
+    "location": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/exceptions/modules/ExceptionChecks.rsc|(3172,1,<37,30>,<37,31>)"
+  },
+  {
+    "name": "defaultHandlerFail",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "message": "|test:///repl/defaultHandlerFail|:1,0: CallFailed([])",
+    "exceptionValue": "CallFailed([])",
+    "location": "|test:///repl/defaultHandlerFail|(0,20,<1,0>,<1,20>)"
+  },
+  {
+    "name": "malformed-try-finally",
+    "class": "org.rascalmpl.parser.gtd.exception.ParseError",
+    "message": "Parse error"
+  },
+  {
+    "name": "finally-bare-declaration",
+    "class": "org.rascalmpl.parser.gtd.exception.ParseError",
+    "message": "Parse error"
+  },
+  {
+    "name": "module-import-visibility",
+    "class": "org.rascalmpl.interpreter.staticErrors.UndeclaredType",
+    "message": "Undeclared type: RuntimeException\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredType|",
+    "location": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/exceptions/modules/ExceptionChecks.rsc|(2924,1,<33,49>,<33,50>)"
+  }
+]

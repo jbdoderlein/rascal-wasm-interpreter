@@ -1,0 +1,1311 @@
+{
+  "source_sha256": "9f6aa500b0bba6486d884a04a3e9126de28d273455fb1529e27740a78a709afc",
+  "adaptation": "Fresh session per test. Remove only the test modifier. Load explicit dependencies. This does not test module loading or the Rascal test runner.",
+  "counts": {
+    "passed": 63,
+    "unsupported": 19
+  },
+  "tests": [
+    {
+      "name": "integerLiterals",
+      "feature": "hexadecimal and octal integer literals",
+      "line": 153,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "realLiterals",
+      "feature": "real literals",
+      "line": 154,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "rationalLiterals",
+      "feature": "rational literals",
+      "line": 156,
+      "status": "unsupported",
+      "phase": "test_declaration",
+      "declaration": "decl-055",
+      "value": null,
+      "diagnostic": {
+        "kind": "UnsupportedSyntax",
+        "message": "The input is incomplete, invalid, or outside the supported command syntax.",
+        "location": {
+          "source": "exercise:///declaration/decl-055",
+          "offset": 27,
+          "length": 1,
+          "begin": {
+            "line": 1,
+            "column": 27
+          },
+          "end": {
+            "line": 1,
+            "column": 28
+          }
+        }
+      },
+      "original_location": {
+        "source": "modules/lang/rascal/tests/functionality/LanguageExercise.rsc",
+        "offset": 7898,
+        "length": 1,
+        "line": 156
+      }
+    },
+    {
+      "name": "arithmetic",
+      "feature": "mixed numeric arithmetic and mod",
+      "line": 157,
+      "status": "unsupported",
+      "phase": "test_declaration",
+      "declaration": "decl-056",
+      "value": null,
+      "diagnostic": {
+        "kind": "UnsupportedSyntax",
+        "message": "The input is incomplete, invalid, or outside the supported command syntax.",
+        "location": {
+          "source": "exercise:///declaration/decl-056",
+          "offset": 87,
+          "length": 1,
+          "begin": {
+            "line": 2,
+            "column": 37
+          },
+          "end": {
+            "line": 2,
+            "column": 38
+          }
+        }
+      },
+      "original_location": {
+        "source": "modules/lang/rascal/tests/functionality/LanguageExercise.rsc",
+        "offset": 8014,
+        "length": 1,
+        "line": 158
+      }
+    },
+    {
+      "name": "comparisons",
+      "feature": "numeric comparison and promotion",
+      "line": 160,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "booleanOperators",
+      "feature": "implication and equivalence",
+      "line": 162,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "shortCircuit",
+      "feature": "lazy Boolean evaluation",
+      "line": 165,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "datesAndTimes",
+      "feature": "datesAndTimes",
+      "line": 167,
+      "status": "unsupported",
+      "phase": "test_declaration",
+      "declaration": "decl-060",
+      "value": null,
+      "diagnostic": {
+        "kind": "UnsupportedSyntax",
+        "message": "The input is incomplete, invalid, or outside the supported command syntax.",
+        "location": {
+          "source": "exercise:///declaration/decl-060",
+          "offset": 33,
+          "length": 1,
+          "begin": {
+            "line": 2,
+            "column": 10
+          },
+          "end": {
+            "line": 2,
+            "column": 11
+          }
+        }
+      },
+      "original_location": {
+        "source": "modules/lang/rascal/tests/functionality/LanguageExercise.rsc",
+        "offset": 8383,
+        "length": 1,
+        "line": 168
+      }
+    },
+    {
+      "name": "locations",
+      "feature": "locations",
+      "line": 174,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "stringEscapes",
+      "feature": "string escapes",
+      "line": 185,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "stringMargin",
+      "feature": "stringMargin",
+      "line": 187,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "interpolation",
+      "feature": "interpolation",
+      "line": 189,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "templateIf",
+      "feature": "templateIf",
+      "line": 190,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "templateIfElse",
+      "feature": "templateIfElse",
+      "line": 191,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "templateFor",
+      "feature": "templateFor",
+      "line": 192,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "templateWhile",
+      "feature": "templateWhile",
+      "line": 193,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "templateDoWhile",
+      "feature": "templateDoWhile",
+      "line": 197,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "listOperations",
+      "feature": "listOperations",
+      "line": 203,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "rangesAndSlices",
+      "feature": "rangesAndSlices",
+      "line": 207,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "setOperations",
+      "feature": "setOperations",
+      "line": 215,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "mapOperations",
+      "feature": "mapOperations",
+      "line": 220,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "tupleOperations",
+      "feature": "tupleOperations",
+      "line": 227,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "relationOperations",
+      "feature": "relationOperations",
+      "line": 233,
+      "status": "unsupported",
+      "phase": "test_declaration",
+      "declaration": "decl-075",
+      "value": null,
+      "diagnostic": {
+        "kind": "UnsupportedSyntax",
+        "message": "The input is incomplete, invalid, or outside the supported command syntax.",
+        "location": {
+          "source": "exercise:///declaration/decl-075",
+          "offset": 135,
+          "length": 1,
+          "begin": {
+            "line": 4,
+            "column": 11
+          },
+          "end": {
+            "line": 4,
+            "column": 12
+          }
+        }
+      },
+      "original_location": {
+        "source": "modules/lang/rascal/tests/functionality/LanguageExercise.rsc",
+        "offset": 10974,
+        "length": 1,
+        "line": 236
+      }
+    },
+    {
+      "name": "listRelationOperations",
+      "feature": "listRelationOperations",
+      "line": 241,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "nodesAndConstructors",
+      "feature": "nodesAndConstructors",
+      "line": 246,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "definedness",
+      "feature": "definedness",
+      "line": 256,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "comprehensions",
+      "feature": "comprehensions",
+      "line": 263,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "quantifiers",
+      "feature": "quantifiers",
+      "line": 268,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "reducers",
+      "feature": "reducers",
+      "line": 271,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "nestedGenerators",
+      "feature": "nestedGenerators",
+      "line": 273,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "scalarPatterns",
+      "feature": "scalarPatterns",
+      "line": 277,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "repeatedPatternVariables",
+      "feature": "repeatedPatternVariables",
+      "line": 279,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "listPatterns",
+      "feature": "listPatterns",
+      "line": 280,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "suffixPattern",
+      "feature": "suffixPattern",
+      "line": 282,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "setPatterns",
+      "feature": "setPatterns",
+      "line": 283,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "typedMapPattern",
+      "feature": "typedMapPattern",
+      "line": 285,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "constructorPatterns",
+      "feature": "constructorPatterns",
+      "line": 286,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "becomesPatterns",
+      "feature": "becomesPatterns",
+      "line": 289,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "antiPatterns",
+      "feature": "antiPatterns",
+      "line": 291,
+      "status": "unsupported",
+      "phase": "test_declaration",
+      "declaration": "decl-091",
+      "value": null,
+      "diagnostic": {
+        "kind": "UnsupportedSyntax",
+        "message": "The input is incomplete, invalid, or outside the supported command syntax.",
+        "location": {
+          "source": "exercise:///declaration/decl-091",
+          "offset": 31,
+          "length": 1,
+          "begin": {
+            "line": 1,
+            "column": 31
+          },
+          "end": {
+            "line": 1,
+            "column": 32
+          }
+        }
+      },
+      "original_location": {
+        "source": "modules/lang/rascal/tests/functionality/LanguageExercise.rsc",
+        "offset": 13582,
+        "length": 1,
+        "line": 291
+      }
+    },
+    {
+      "name": "descendantPatterns",
+      "feature": "descendantPatterns",
+      "line": 292,
+      "status": "unsupported",
+      "phase": "test_declaration",
+      "declaration": "decl-092",
+      "value": null,
+      "diagnostic": {
+        "kind": "IncompleteInput",
+        "message": "The input is incomplete, invalid, or outside the supported command syntax.",
+        "location": {
+          "source": "exercise:///declaration/decl-092",
+          "offset": 79,
+          "length": 0,
+          "begin": {
+            "line": 1,
+            "column": 79
+          },
+          "end": {
+            "line": 1,
+            "column": 79
+          }
+        }
+      },
+      "original_location": {
+        "source": "modules/lang/rascal/tests/functionality/LanguageExercise.rsc",
+        "offset": 13699,
+        "length": 0,
+        "line": 292
+      }
+    },
+    {
+      "name": "regularExpressionPatterns",
+      "feature": "regularExpressionPatterns",
+      "line": 293,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "regularExpressionEnumeration",
+      "feature": "regularExpressionEnumeration",
+      "line": 295,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "listPatternBacktracking",
+      "feature": "listPatternBacktracking",
+      "line": 296,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "functionDispatch",
+      "feature": "functionDispatch",
+      "line": 300,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "functionArguments",
+      "feature": "functionArguments",
+      "line": 303,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "higherOrderFunctions",
+      "feature": "higherOrderFunctions",
+      "line": 305,
+      "status": "unsupported",
+      "phase": "test_declaration",
+      "declaration": "decl-098",
+      "value": null,
+      "diagnostic": {
+        "kind": "UnsupportedSyntax",
+        "message": "The input is incomplete, invalid, or outside the supported command syntax.",
+        "location": {
+          "source": "exercise:///declaration/decl-098",
+          "offset": 72,
+          "length": 1,
+          "begin": {
+            "line": 2,
+            "column": 17
+          },
+          "end": {
+            "line": 2,
+            "column": 18
+          }
+        }
+      },
+      "original_location": {
+        "source": "modules/lang/rascal/tests/functionality/LanguageExercise.rsc",
+        "offset": 14553,
+        "length": 1,
+        "line": 306
+      }
+    },
+    {
+      "name": "genericFunctions",
+      "feature": "genericFunctions",
+      "line": 307,
+      "status": "unsupported",
+      "phase": "test_declaration",
+      "declaration": "decl-099",
+      "value": null,
+      "diagnostic": {
+        "kind": "UnsupportedSyntax",
+        "message": "The input is incomplete, invalid, or outside the supported command syntax.",
+        "location": {
+          "source": "exercise:///declaration/decl-099",
+          "offset": 99,
+          "length": 1,
+          "begin": {
+            "line": 2,
+            "column": 46
+          },
+          "end": {
+            "line": 2,
+            "column": 47
+          }
+        }
+      },
+      "original_location": {
+        "source": "modules/lang/rascal/tests/functionality/LanguageExercise.rsc",
+        "offset": 14701,
+        "length": 1,
+        "line": 308
+      }
+    },
+    {
+      "name": "closuresAndScope",
+      "feature": "captured variables and untyped void closure syntax",
+      "line": 309,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "globalAssignment",
+      "feature": "global and uninitialized-variable assignment",
+      "line": 318,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "blockExpressions",
+      "feature": "blockExpressions",
+      "line": 325,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "arithmeticAssignment",
+      "feature": "arithmetic compound assignment",
+      "line": 334,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "collectionAssignment",
+      "feature": "collectionAssignment",
+      "line": 342,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "sliceAssignment",
+      "feature": "sliceAssignment",
+      "line": 355,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "destructuringAssignment",
+      "feature": "destructuringAssignment",
+      "line": 361,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "assertionsAndConditions",
+      "feature": "assertionsAndConditions",
+      "line": 373,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "loopsAndLabels",
+      "feature": "loopsAndLabels",
+      "line": 381,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "failAndBacktracking",
+      "feature": "failAndBacktracking",
+      "line": 400,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "accumulatingStatements",
+      "feature": "accumulatingStatements",
+      "line": 413,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "solveFixedPoint",
+      "feature": "solveFixedPoint",
+      "line": 420,
+      "status": "unsupported",
+      "phase": "test_declaration",
+      "declaration": "decl-111",
+      "value": null,
+      "diagnostic": {
+        "kind": "UnsupportedSyntax",
+        "message": "The input is incomplete, invalid, or outside the supported command syntax.",
+        "location": {
+          "source": "exercise:///declaration/decl-111",
+          "offset": 107,
+          "length": 1,
+          "begin": {
+            "line": 4,
+            "column": 7
+          },
+          "end": {
+            "line": 4,
+            "column": 8
+          }
+        }
+      },
+      "original_location": {
+        "source": "modules/lang/rascal/tests/functionality/LanguageExercise.rsc",
+        "offset": 17377,
+        "length": 1,
+        "line": 423
+      }
+    },
+    {
+      "name": "switchCases",
+      "feature": "switchCases",
+      "line": 428,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "exceptionsAndFinally",
+      "feature": "exceptionsAndFinally",
+      "line": 441,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "runtimeErrors",
+      "feature": "runtimeErrors",
+      "line": 453,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "visitDefault",
+      "feature": "visitDefault",
+      "line": 462,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "visitTopDown",
+      "feature": "visitTopDown",
+      "line": 463,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "visitBottomUp",
+      "feature": "visitBottomUp",
+      "line": 466,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "visitTopDownBreak",
+      "feature": "visitTopDownBreak",
+      "line": 469,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "visitBottomUpBreak",
+      "feature": "visitBottomUpBreak",
+      "line": 473,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "visitInnermost",
+      "feature": "visitInnermost",
+      "line": 477,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "visitOutermost",
+      "feature": "visitOutermost",
+      "line": 480,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "visitActions",
+      "feature": "visitActions",
+      "line": 483,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "reifiedTypes",
+      "feature": "reifiedTypes",
+      "line": 495,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "inlineParsing",
+      "feature": "inlineParsing",
+      "line": 502,
+      "status": "unsupported",
+      "phase": "test_declaration",
+      "declaration": "decl-124",
+      "value": null,
+      "diagnostic": {
+        "kind": "UnsupportedSyntax",
+        "message": "The input is incomplete, invalid, or outside the supported command syntax.",
+        "location": {
+          "source": "exercise:///declaration/decl-124",
+          "offset": 78,
+          "length": 1,
+          "begin": {
+            "line": 2,
+            "column": 55
+          },
+          "end": {
+            "line": 2,
+            "column": 56
+          }
+        }
+      },
+      "original_location": {
+        "source": "modules/lang/rascal/tests/functionality/LanguageExercise.rsc",
+        "offset": 19961,
+        "length": 1,
+        "line": 503
+      }
+    },
+    {
+      "name": "concreteSyntax",
+      "feature": "concreteSyntax",
+      "line": 507,
+      "status": "unsupported",
+      "phase": "test_declaration",
+      "declaration": "decl-125",
+      "value": null,
+      "diagnostic": {
+        "kind": "UnsupportedSyntax",
+        "message": "The input is incomplete, invalid, or outside the supported command syntax.",
+        "location": {
+          "source": "exercise:///declaration/decl-125",
+          "offset": 84,
+          "length": 1,
+          "begin": {
+            "line": 2,
+            "column": 60
+          },
+          "end": {
+            "line": 2,
+            "column": 61
+          }
+        }
+      },
+      "original_location": {
+        "source": "modules/lang/rascal/tests/functionality/LanguageExercise.rsc",
+        "offset": 20156,
+        "length": 1,
+        "line": 508
+      }
+    },
+    {
+      "name": "concreteRewrite",
+      "feature": "concreteRewrite",
+      "line": 513,
+      "status": "unsupported",
+      "phase": "test_declaration",
+      "declaration": "decl-126",
+      "value": null,
+      "diagnostic": {
+        "kind": "UnsupportedSyntax",
+        "message": "The input is incomplete, invalid, or outside the supported command syntax.",
+        "location": {
+          "source": "exercise:///declaration/decl-126",
+          "offset": 80,
+          "length": 1,
+          "begin": {
+            "line": 2,
+            "column": 55
+          },
+          "end": {
+            "line": 2,
+            "column": 56
+          }
+        }
+      },
+      "original_location": {
+        "source": "modules/lang/rascal/tests/functionality/LanguageExercise.rsc",
+        "offset": 20502,
+        "length": 1,
+        "line": 514
+      }
+    },
+    {
+      "name": "regularSyntaxSymbols",
+      "feature": "regularSyntaxSymbols",
+      "line": 520,
+      "status": "unsupported",
+      "phase": "test_declaration",
+      "declaration": "decl-127",
+      "value": null,
+      "diagnostic": {
+        "kind": "UnsupportedSyntax",
+        "message": "The input is incomplete, invalid, or outside the supported command syntax.",
+        "location": {
+          "source": "exercise:///declaration/decl-127",
+          "offset": 52,
+          "length": 1,
+          "begin": {
+            "line": 1,
+            "column": 52
+          },
+          "end": {
+            "line": 1,
+            "column": 53
+          }
+        }
+      },
+      "original_location": {
+        "source": "modules/lang/rascal/tests/functionality/LanguageExercise.rsc",
+        "offset": 20722,
+        "length": 1,
+        "line": 520
+      }
+    },
+    {
+      "name": "lexicalSyntaxSymbols",
+      "feature": "lexicalSyntaxSymbols",
+      "line": 526,
+      "status": "unsupported",
+      "phase": "test_declaration",
+      "declaration": "decl-128",
+      "value": null,
+      "diagnostic": {
+        "kind": "UnsupportedSyntax",
+        "message": "The input is incomplete, invalid, or outside the supported command syntax.",
+        "location": {
+          "source": "exercise:///declaration/decl-128",
+          "offset": 54,
+          "length": 1,
+          "begin": {
+            "line": 1,
+            "column": 54
+          },
+          "end": {
+            "line": 1,
+            "column": 55
+          }
+        }
+      },
+      "original_location": {
+        "source": "modules/lang/rascal/tests/functionality/LanguageExercise.rsc",
+        "offset": 21071,
+        "length": 1,
+        "line": 526
+      }
+    },
+    {
+      "name": "heterogeneousValues",
+      "feature": "heterogeneousValues",
+      "line": 533,
+      "status": "unsupported",
+      "phase": "test_declaration",
+      "declaration": "decl-129",
+      "value": null,
+      "diagnostic": {
+        "kind": "UnsupportedSyntax",
+        "message": "The input is incomplete, invalid, or outside the supported command syntax.",
+        "location": {
+          "source": "exercise:///declaration/decl-129",
+          "offset": 97,
+          "length": 1,
+          "begin": {
+            "line": 3,
+            "column": 18
+          },
+          "end": {
+            "line": 3,
+            "column": 19
+          }
+        }
+      },
+      "original_location": {
+        "source": "modules/lang/rascal/tests/functionality/LanguageExercise.rsc",
+        "offset": 21389,
+        "length": 1,
+        "line": 535
+      }
+    },
+    {
+      "name": "escapedIdentifiers",
+      "feature": "escapedIdentifiers",
+      "line": 540,
+      "status": "passed",
+      "phase": "call",
+      "declaration": null,
+      "value": "true",
+      "diagnostic": null,
+      "original_location": null
+    },
+    {
+      "name": "grammarLookaround",
+      "feature": "grammarLookaround",
+      "line": 544,
+      "status": "unsupported",
+      "phase": "test_declaration",
+      "declaration": "decl-131",
+      "value": null,
+      "diagnostic": {
+        "kind": "UnsupportedSyntax",
+        "message": "The input is incomplete, invalid, or outside the supported command syntax.",
+        "location": {
+          "source": "exercise:///declaration/decl-131",
+          "offset": 50,
+          "length": 1,
+          "begin": {
+            "line": 1,
+            "column": 50
+          },
+          "end": {
+            "line": 1,
+            "column": 51
+          }
+        }
+      },
+      "original_location": {
+        "source": "modules/lang/rascal/tests/functionality/LanguageExercise.rsc",
+        "offset": 21659,
+        "length": 1,
+        "line": 544
+      }
+    },
+    {
+      "name": "grammarRestrictions",
+      "feature": "grammarRestrictions",
+      "line": 548,
+      "status": "unsupported",
+      "phase": "test_declaration",
+      "declaration": "decl-132",
+      "value": null,
+      "diagnostic": {
+        "kind": "UnsupportedSyntax",
+        "message": "The input is incomplete, invalid, or outside the supported command syntax.",
+        "location": {
+          "source": "exercise:///declaration/decl-132",
+          "offset": 81,
+          "length": 1,
+          "begin": {
+            "line": 3,
+            "column": 32
+          },
+          "end": {
+            "line": 3,
+            "column": 33
+          }
+        }
+      },
+      "original_location": {
+        "source": "modules/lang/rascal/tests/functionality/LanguageExercise.rsc",
+        "offset": 21898,
+        "length": 1,
+        "line": 550
+      }
+    },
+    {
+      "name": "grammarAssociativity",
+      "feature": "grammarAssociativity",
+      "line": 556,
+      "status": "unsupported",
+      "phase": "test_declaration",
+      "declaration": "decl-133",
+      "value": null,
+      "diagnostic": {
+        "kind": "UnsupportedSyntax",
+        "message": "The input is incomplete, invalid, or outside the supported command syntax.",
+        "location": {
+          "source": "exercise:///declaration/decl-133",
+          "offset": 83,
+          "length": 1,
+          "begin": {
+            "line": 2,
+            "column": 53
+          },
+          "end": {
+            "line": 2,
+            "column": 54
+          }
+        }
+      },
+      "original_location": {
+        "source": "modules/lang/rascal/tests/functionality/LanguageExercise.rsc",
+        "offset": 22254,
+        "length": 1,
+        "line": 557
+      }
+    },
+    {
+      "name": "grammarStartAndBracket",
+      "feature": "grammarStartAndBracket",
+      "line": 564,
+      "status": "unsupported",
+      "phase": "test_declaration",
+      "declaration": "decl-134",
+      "value": null,
+      "diagnostic": {
+        "kind": "UnsupportedSyntax",
+        "message": "The input is incomplete, invalid, or outside the supported command syntax.",
+        "location": {
+          "source": "exercise:///declaration/decl-134",
+          "offset": 40,
+          "length": 1,
+          "begin": {
+            "line": 1,
+            "column": 40
+          },
+          "end": {
+            "line": 1,
+            "column": 41
+          }
+        }
+      },
+      "original_location": {
+        "source": "modules/lang/rascal/tests/functionality/LanguageExercise.rsc",
+        "offset": 22610,
+        "length": 1,
+        "line": 564
+      }
+    }
+  ]
+}

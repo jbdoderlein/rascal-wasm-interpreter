@@ -1,0 +1,28 @@
+[
+  {
+    "name": "bubble-original-import",
+    "command": "import BubbleSort::BubbleSort;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "bubble-original-call",
+    "command": "bubble([3,2,1]);",
+    "expected": "bubble([3,2,1])"
+  },
+  {
+    "name": "bubble-original-elements",
+    "command": "bubble([3,2,1]).elements;",
+    "expected": "[3,2,1]"
+  },
+  {
+    "name": "bubble-original-harness-input",
+    "command": "bubble([10,9,8,7,6,5,4,3,2,1]);",
+    "expected": "bubble([10,9,8,7,6,5,4,3,2,1])"
+  },
+  {
+    "name": "bubble-original-empty",
+    "command": "bubble([]);",
+    "expected": "bubble([])"
+  }
+]

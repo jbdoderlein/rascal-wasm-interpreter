@@ -1,0 +1,212 @@
+[
+  {
+    "name": "typed-value-arithmetic",
+    "command": "(int(){value v\u003d1;return v+2;})();",
+    "expected": "UnsupportedOperation",
+    "actual": "insert into collection not supported on value and int\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+    "error": "UnsupportedOperation",
+    "errorLocation": "|test:///repl/typed-value-arithmetic|(26,1,\u003c1,26\u003e,\u003c1,27\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typed-value-negative",
+    "command": "(int(){value v\u003d1;return -v;})();",
+    "expected": "UnsupportedOperation",
+    "actual": "negative not supported on value at |test:///repl/typed-value-negative|(25,1,\u003c1,25\u003e,\u003c1,26\u003e)\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+    "error": "UnsupportedOperation",
+    "errorLocation": "|test:///repl/typed-value-negative|(25,1,\u003c1,25\u003e,\u003c1,26\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typed-value-not",
+    "command": "(bool(){value v\u003dtrue;return !v;})();",
+    "expected": "UnexpectedType",
+    "actual": "Expected bool, but got value\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/typed-value-not|(29,1,\u003c1,29\u003e,\u003c1,30\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typed-value-condition",
+    "command": "(int(){value v\u003dtrue;return v ? 1 : 2;})();",
+    "expected": "UnexpectedType",
+    "actual": "Expected bool, but got value\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/typed-value-condition|(27,9,\u003c1,27\u003e,\u003c1,36\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typed-value-call",
+    "command": "(int(){value f\u003dint(int x){return x;};return f(1);})();",
+    "expected": "UnsupportedOperation",
+    "actual": "A value of type value is not something you can call like a function, a constructor or a closure.\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+    "error": "UnsupportedOperation",
+    "errorLocation": "|test:///repl/typed-value-call|(44,4,\u003c1,44\u003e,\u003c1,48\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typed-value-index",
+    "command": "(value(){value xs\u003d[1];return xs[0];})();",
+    "expected": "UnsupportedOperation",
+    "actual": "subscript not supported on value at |test:///repl/typed-value-index|(32,1,\u003c1,32\u003e,\u003c1,33\u003e)\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+    "error": "UnsupportedOperation",
+    "errorLocation": "|test:///repl/typed-value-index|(32,1,\u003c1,32\u003e,\u003c1,33\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typed-value-generator",
+    "command": "(list[value](){value xs\u003d[1];return [x | x \u003c- xs];})();",
+    "expected": "NotEnumerable",
+    "actual": "value is not enumerable\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/NotEnumerable|",
+    "error": "NotEnumerable",
+    "errorLocation": "|test:///repl/typed-value-generator|(45,2,\u003c1,45\u003e,\u003c1,47\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typed-list-concat-labelled-left",
+    "command": "(bool(){list[tuple[int x]] a\u003d[\u003c1\u003e];r\u003da+[\u003c2\u003e];return r[0] has x;})();",
+    "expected": "false",
+    "actual": "false",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typed-list-concat-labelled-right",
+    "command": "(bool(){list[tuple[int x]] a\u003d[\u003c1\u003e];r\u003d[\u003c2\u003e]+a;return r[0] has x;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typed-list-subtract-labels",
+    "command": "(bool(){list[tuple[int x]] a\u003d[\u003c1\u003e,\u003c2\u003e];r\u003da-[\u003c1\u003e];return r[0] has x;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typed-map-intersect-labels",
+    "command": "(bool(){map[int,tuple[int x]] a\u003d(1:\u003c1\u003e,2:\u003c2\u003e);r\u003da\u0026(2:\u003c2\u003e);return r[2] has x;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typed-data-first",
+    "command": "data TypedP \u003d typedP(int n);",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typed-data-second",
+    "command": "data TypedQ \u003d typedQ();",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typed-data-join",
+    "command": "[x is typedP | x \u003c- [typedP(1),typedQ()]];",
+    "expected": "[true,false]",
+    "actual": "[true,false]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typed-node-read",
+    "command": "(tuple[int,bool,int](){node n\u003dtypedP(1);return \u003cn.n,n has n,n[0]\u003e;})();",
+    "expected": "UnexpectedType",
+    "actual": "Expected tuple[int,bool,int], but got tuple[int,bool,value]\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/typed-node-read|(47,19,\u003c1,47\u003e,\u003c1,66\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typed-node-read-broad-field",
+    "command": "(tuple[int,bool,value](){node n\u003dtypedP(1);return \u003cn.n,n has n,n[0]\u003e;})();",
+    "expected": "\u003c1,true,1\u003e",
+    "actual": "\u003c1,true,1\u003e",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typed-adt-index-result",
+    "command": "(int(){TypedP p\u003dtypedP(1);return p[0]+1;})();",
+    "expected": "UnsupportedOperation",
+    "actual": "insert into collection not supported on value and int\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+    "error": "UnsupportedOperation",
+    "errorLocation": "|test:///repl/typed-adt-index-result|(38,1,\u003c1,38\u003e,\u003c1,39\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typed-adt-key-definedness",
+    "command": "\u003ctypedP(1)[0]?,typedP(1)[1]?\u003e;",
+    "expected": "\u003ctrue,false\u003e",
+    "actual": "\u003ctrue,false\u003e",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typed-value-slice",
+    "command": "(value(){value xs\u003d[1];return xs[..];})();",
+    "expected": "UnsupportedOperation",
+    "actual": "slice not supported on value at |test:///repl/typed-value-slice|(29,2,\u003c1,29\u003e,\u003c1,31\u003e)\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+    "error": "UnsupportedOperation",
+    "errorLocation": "|test:///repl/typed-value-slice|(29,2,\u003c1,29\u003e,\u003c1,31\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typed-value-splice",
+    "command": "(list[value](){value xs\u003d[1,2];return [*xs];})();",
+    "expected": "[[1,2]]",
+    "actual": "[[1,2]]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typed-empty-splice",
+    "command": "(bool(){list[value] empty\u003d[];r\u003d[*empty,\u003c1\u003e];return r[0] has x;})();",
+    "expected": "UnsupportedOperation",
+    "actual": "has not supported on value and value\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+    "error": "UnsupportedOperation",
+    "errorLocation": "|test:///repl/typed-empty-splice|(53,1,\u003c1,53\u003e,\u003c1,54\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typed-value-index-key",
+    "command": "(int(){value i\u003d0;return [1][i];})();",
+    "expected": "UnexpectedType",
+    "actual": "Expected int, but got value\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/typed-value-index-key|(28,1,\u003c1,28\u003e,\u003c1,29\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "typed-value-range-bound",
+    "command": "(list[int](){value i\u003d0;return [i..2];})();",
+    "expected": "UnsupportedOperation",
+    "actual": "range construction not supported on value at |test:///repl/typed-value-range-bound|(34,1,\u003c1,34\u003e,\u003c1,35\u003e)\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+    "error": "UnsupportedOperation",
+    "errorLocation": "|test:///repl/typed-value-range-bound|(34,1,\u003c1,34\u003e,\u003c1,35\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  }
+]

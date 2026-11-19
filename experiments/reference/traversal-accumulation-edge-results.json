@@ -1,0 +1,117 @@
+[
+  {
+    "name": "ta-edge-import",
+    "command": "import traversal::Edges;",
+    "expected": "void",
+    "actual": "void",
+    "category": "setup",
+    "passed": true
+  },
+  {
+    "name": "ta-edge-type-import",
+    "command": "import Type;",
+    "expected": "void",
+    "actual": "void",
+    "category": "setup",
+    "passed": true
+  },
+  {
+    "name": "ta-edge-named-fail-unknown",
+    "command": "(visit([1]){case int i: fail absent; case int i\u003d\u003ei+1}) \u003d\u003d [2];",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "ta-edge-named-fail-current",
+    "command": "(value(){int n\u003d0; here: visit([1]){case int i: fail here; case int i:n+\u003d1;} return n;})();",
+    "expected": "1",
+    "actual": "1",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "ta-edge-named-fail-default",
+    "command": "(value(){int n\u003d0; here: visit([1]){case int i: fail absent; default:n+\u003d1;} return n;})();",
+    "expected": "2",
+    "actual": "2",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "ta-edge-top-list-to-node",
+    "command": "(top-down visit([1]){case value x\u003d\u003e\"n\"() when x\u003d\u003d[1]});",
+    "expected": "ClassCastException",
+    "actual": "class io.usethesource.vallang.impl.persistent.Node cannot be cast to class io.usethesource.vallang.IList (io.usethesource.vallang.impl.persistent.Node and io.usethesource.vallang.IList are in unnamed module of loader \u0027app\u0027)",
+    "error": "ClassCastException",
+    "category": "upstream-error",
+    "passed": true
+  },
+  {
+    "name": "ta-edge-top-node-to-list",
+    "command": "(top-down visit(\"n\"(1)){case value x\u003d\u003e[2] when x\u003d\u003d\"n\"(1)});",
+    "expected": "ClassCastException",
+    "actual": "class io.usethesource.vallang.impl.persistent.List cannot be cast to class io.usethesource.vallang.INode (io.usethesource.vallang.impl.persistent.List and io.usethesource.vallang.INode are in unnamed module of loader \u0027app\u0027)",
+    "error": "ClassCastException",
+    "category": "upstream-error",
+    "passed": true
+  },
+  {
+    "name": "ta-edge-top-set-to-map",
+    "command": "(top-down visit({1}){case value x\u003d\u003e(2:3) when x\u003d\u003d{1}});",
+    "expected": "ClassCastException",
+    "actual": "class io.usethesource.vallang.impl.persistent.PersistentHashMap cannot be cast to class io.usethesource.vallang.ISet (io.usethesource.vallang.impl.persistent.PersistentHashMap and io.usethesource.vallang.ISet are in unnamed module of loader \u0027app\u0027)",
+    "error": "ClassCastException",
+    "category": "upstream-error",
+    "passed": true
+  },
+  {
+    "name": "ta-edge-top-break-list-to-node",
+    "command": "(top-down-break visit([1]){case value x\u003d\u003e\"n\"() when x\u003d\u003d[1]}) \u003d\u003d \"n\"();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "ta-edge-generic-positional",
+    "command": "(bool(){r\u003dbottom-up visit(edgeBox(1)){case value x\u003d\u003e\"s\" when x\u003d\u003d1}; return r\u003d\u003dedgeBox(\"s\") \u0026\u0026 typeOf(r)\u003d\u003dtypeOf(edgeBox(\"s\"));})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "ta-edge-generic-keyword",
+    "command": "(value(){return bottom-up visit(edgeBox(1,extra\u003d2)){case value x\u003d\u003e\"s\" when x\u003d\u003d2};})();",
+    "expected": "edgeBox(1,extra\u003d\"s\")",
+    "actual": "edgeBox(1,extra\u003d\"s\")",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "ta-edge-generic-positional-original",
+    "command": "(bool(){x\u003dedgeBox(1); r\u003dbottom-up visit(x){case value v\u003d\u003e\"s\" when v\u003d\u003d1}; return x\u003d\u003dedgeBox(1) \u0026\u0026 r\u003d\u003dedgeBox(\"s\");})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "ta-edge-generic-keyword-type",
+    "command": "(value(){r\u003dbottom-up visit(edgeBox(1,extra\u003d2)){case value x\u003d\u003e\"s\" when x\u003d\u003d2}; return \u003ctypeOf(r)\u003d\u003dtypeOf(edgeBox(1)),typeOf(r)\u003d\u003dtypeOf(edgeBox(\"s\")),r.extra\u003e;})();",
+    "expected": "\u003ctrue,false,\"s\"\u003e",
+    "actual": "\u003ctrue,false,\"s\"\u003e",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "ta-edge-generic-default-value",
+    "command": "(bool(){value x\u003dedgeBox(1); r\u003dvisit(x){case value v\u003d\u003e\"s\" when v\u003d\u003d1}; return r\u003d\u003dedgeBox(\"s\") \u0026\u0026 typeOf(r)\u003d\u003dtypeOf(edgeBox(\"s\"));})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  }
+]

@@ -1,0 +1,2659 @@
+[
+  {
+    "name": "sp-ctor-declare",
+    "command": "data A(int x=1,int y=x+1)=a();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "void",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "constructor-keywords",
+    "role": "setup",
+    "session": 1,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:77-179",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:235-281",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:66-87",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:99-167",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:233-269"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-ctor-equality",
+    "command": "a()==a(x=1);",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "false",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "constructor-keywords",
+    "role": "proof",
+    "session": 1,
+    "dependsOn": [
+      "sp-ctor-declare"
+    ],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:77-179",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:235-281",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:66-87",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:99-167",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:233-269"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-ctor-has",
+    "command": "<a() has x,a(x=1) has x,a().x?,a().y?>;",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "<true,true,false,false>",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "constructor-keywords",
+    "role": "proof",
+    "session": 1,
+    "dependsOn": [
+      "sp-ctor-declare",
+      "sp-ctor-equality"
+    ],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:77-179",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:235-281",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:66-87",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:99-167",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:233-269"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-ctor-dependency",
+    "command": "<a().y,a()[x=5].y,a(x=5).y>;",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "<2,6,6>",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "constructor-keywords",
+    "role": "proof",
+    "session": 1,
+    "dependsOn": [
+      "sp-ctor-declare",
+      "sp-ctor-equality",
+      "sp-ctor-has"
+    ],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:77-179",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:235-281",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:66-87",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:99-167",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:233-269"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-ctor-failing-declare",
+    "command": "data Bad(int x=1/0)=bad();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "void",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "constructor-keywords",
+    "role": "setup",
+    "session": 2,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:77-179",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:235-281",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:66-87",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:99-167",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:233-269"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-ctor-failing-lazy",
+    "command": "bad()==bad();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "constructor-keywords",
+    "role": "proof",
+    "session": 2,
+    "dependsOn": [
+      "sp-ctor-failing-declare"
+    ],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:77-179",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:235-281",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:66-87",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:99-167",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:233-269"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-ctor-failing-has",
+    "command": "bad() has x;",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "constructor-keywords",
+    "role": "proof",
+    "session": 2,
+    "dependsOn": [
+      "sp-ctor-failing-declare",
+      "sp-ctor-failing-lazy"
+    ],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:77-179",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:235-281",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:66-87",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:99-167",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:233-269"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-ctor-failing-read",
+    "command": "bad().x;",
+    "freshSession": false,
+    "category": "expected-language-error",
+    "expectedError": "Throw",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "constructor-keywords",
+    "role": "proof",
+    "session": 2,
+    "dependsOn": [
+      "sp-ctor-failing-declare",
+      "sp-ctor-failing-lazy",
+      "sp-ctor-failing-has"
+    ],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:77-179",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:235-281",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:66-87",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:99-167",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:233-269"
+    ],
+    "expectedErrorSpan": null,
+    "expectedJavaClass": "org.rascalmpl.exceptions.Throw",
+    "expectedLanguageError": "ArithmeticException(\"/ by zero\")"
+  },
+  {
+    "name": "sp-ctor-explicit-skip-failure",
+    "command": "bad(x=7).x;",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "7",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "constructor-keywords",
+    "role": "proof",
+    "session": 2,
+    "dependsOn": [
+      "sp-ctor-failing-declare",
+      "sp-ctor-failing-lazy",
+      "sp-ctor-failing-has",
+      "sp-ctor-failing-read"
+    ],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:77-179",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:235-281",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:66-87",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:99-167",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:233-269"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-kw-scope",
+    "command": "(int(){int x=8; int f(int x,int y=x+1)=y; return f(3);})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "4",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "keywords",
+    "role": "proof",
+    "session": 3,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:643-675",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Expression.java:510-552"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-kw-order",
+    "command": "(tuple[int,int](){int f(int x=2,int y=x+1)=y; return <f(),f(x=7)>;})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "<3,8>",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "keywords",
+    "role": "proof",
+    "session": 4,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:643-675",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Expression.java:510-552"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-kw-forward",
+    "command": "(int(){int f(int x=y+1,int y=2)=x; return f();})();",
+    "freshSession": true,
+    "category": "expected-language-error",
+    "expectedError": "UndeclaredVariable",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "keywords",
+    "role": "proof",
+    "session": 5,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:643-675",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Expression.java:510-552"
+    ],
+    "expectedErrorSpan": {
+      "uri": "test:///repl/sp-kw-forward",
+      "offset": 19,
+      "length": 1,
+      "begin": {
+        "line": 1,
+        "column": 19
+      },
+      "end": {
+        "line": 1,
+        "column": 20
+      }
+    },
+    "expectedJavaClass": "org.rascalmpl.interpreter.staticErrors.UndeclaredVariable",
+    "expectedSpanText": "y",
+    "expectedLanguageError": "UndeclaredVariable"
+  },
+  {
+    "name": "sp-kw-effects",
+    "command": "(tuple[int,int,int](){int n=0; int next(){n+=1;return n;} int f(int x=next(),int y=next())=x*10+y; int a=f(); return <a,f(x=8),n>;})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "<12,83,3>",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "keywords",
+    "role": "proof",
+    "session": 6,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:643-675",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Expression.java:510-552"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-kw-unknown",
+    "command": "(int(){int f(int x=2)=x;return f(z=9);})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "2",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "keywords",
+    "role": "proof",
+    "session": 7,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:643-675",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Expression.java:510-552"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-kw-duplicate",
+    "command": "(int(){int f(int x=2)=x;return f(x=3,x=4);})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "4",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "keywords",
+    "role": "proof",
+    "session": 8,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:643-675",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Expression.java:510-552"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-va-empty",
+    "command": "(list[int](){list[int] f(int xs...)=xs;return f();})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "[]",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "varargs",
+    "role": "proof",
+    "session": 9,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:226-250",
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:408-479",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:295-313"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-va-many",
+    "command": "(list[int](){list[int] f(int xs...)=xs;return f(1,2,3);})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "[1,2,3]",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "varargs",
+    "role": "proof",
+    "session": 10,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:226-250",
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:408-479",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:295-313"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-va-list",
+    "command": "(list[int](){list[int] f(int xs...)=xs;return f([1,2]);})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "[1,2]",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "varargs",
+    "role": "proof",
+    "session": 11,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:226-250",
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:408-479",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:295-313"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-va-value-list",
+    "command": "(list[value](){list[value] f(value xs...)=xs;return f([1,2]);})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "[1,2]",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "varargs",
+    "role": "proof",
+    "session": 12,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:226-250",
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:408-479",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:295-313"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-va-list-middle",
+    "command": "(list[value](){list[value] f(value xs...)=xs;return f([1,2],3);})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "[[1,2],3]",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "varargs",
+    "role": "proof",
+    "session": 13,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:226-250",
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:408-479",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:295-313"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-va-kw-list",
+    "command": "(list[int](){list[int] f(int xs...,int n=2)=xs+[n];return f([1,2],n=9);})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "[1,2,9]",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "varargs",
+    "role": "proof",
+    "session": 14,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:226-250",
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:408-479",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:295-313"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-dispatch-broad-first",
+    "command": "(str(){str f(value x)=\"broad\"; str f(int x)=\"int\";return f(1);})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "\"broad\"",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "dispatch",
+    "role": "proof",
+    "session": 15,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/OverloadedFunction.java:185-263",
+      "rascal/src/org/rascalmpl/interpreter/result/OverloadedFunction.java:363-424",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:339-379",
+      "rascal/src/org/rascalmpl/semantics/dynamic/FunctionDeclaration.java:158-199"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-dispatch-narrow-first",
+    "command": "(str(){str f(int x)=\"int\"; str f(value x)=\"broad\";return f(1);})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "\"int\"",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "dispatch",
+    "role": "proof",
+    "session": 16,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/OverloadedFunction.java:185-263",
+      "rascal/src/org/rascalmpl/interpreter/result/OverloadedFunction.java:363-424",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:339-379",
+      "rascal/src/org/rascalmpl/semantics/dynamic/FunctionDeclaration.java:158-199"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-dispatch-default-first",
+    "command": "(str(){default str f(value x)=\"default\";str f(int x)=\"int\";return f(1);})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "\"int\"",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "dispatch",
+    "role": "proof",
+    "session": 17,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/OverloadedFunction.java:185-263",
+      "rascal/src/org/rascalmpl/interpreter/result/OverloadedFunction.java:363-424",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:339-379",
+      "rascal/src/org/rascalmpl/semantics/dynamic/FunctionDeclaration.java:158-199"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-dispatch-guard",
+    "command": "(tuple[str,str](){str f(int x)=\"positive\" when x>0;default str f(int x)=\"other\";return <f(1),f(0)>;})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "<\"positive\",\"other\">",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "dispatch",
+    "role": "proof",
+    "session": 18,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/OverloadedFunction.java:185-263",
+      "rascal/src/org/rascalmpl/interpreter/result/OverloadedFunction.java:363-424",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:339-379",
+      "rascal/src/org/rascalmpl/semantics/dynamic/FunctionDeclaration.java:158-199"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-dispatch-fail",
+    "command": "(str(){str f(int x){fail f;} default str f(value x)=\"fallback\";return f(1);})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "\"fallback\"",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "dispatch",
+    "role": "proof",
+    "session": 19,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/OverloadedFunction.java:185-263",
+      "rascal/src/org/rascalmpl/interpreter/result/OverloadedFunction.java:363-424",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:339-379",
+      "rascal/src/org/rascalmpl/semantics/dynamic/FunctionDeclaration.java:158-199"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-gen-identity",
+    "command": "(tuple[int,str](){&T id(&T x)=x; return <id(3),id(\"s\")>;})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "<3,\"s\">",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "generics",
+    "role": "proof",
+    "session": 20,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:344-380",
+      "rascal/src/org/rascalmpl/interpreter/matching/TypedVariablePattern.java:97-153",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:437-489",
+      "rascal/src/org/rascalmpl/semantics/dynamic/UserType.java:81-154"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-gen-list",
+    "command": "(list[int](){list[&T] twice(&T x)=[x,x];return twice(3);})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "[3,3]",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "generics",
+    "role": "proof",
+    "session": 21,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:344-380",
+      "rascal/src/org/rascalmpl/interpreter/matching/TypedVariablePattern.java:97-153",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:437-489",
+      "rascal/src/org/rascalmpl/semantics/dynamic/UserType.java:81-154"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-gen-repeated-join",
+    "command": "(list[value](){list[&T] pair(&T a,&T b)=[a,b];return pair(1,\"s\");})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "[1,\"s\"]",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "generics",
+    "role": "proof",
+    "session": 22,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:344-380",
+      "rascal/src/org/rascalmpl/interpreter/matching/TypedVariablePattern.java:97-153",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:437-489",
+      "rascal/src/org/rascalmpl/semantics/dynamic/UserType.java:81-154"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-gen-repeated-equal-pattern",
+    "command": "(bool(){bool f(&T x,&T x)=true;default bool f(value a,value b)=false;return f(1,1)&&!f(1,2);})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "false",
+    "semanticNote": "A repeated typed formal declares a new binding. It does not impose value equality.",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "generics",
+    "role": "proof",
+    "session": 23,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:344-380",
+      "rascal/src/org/rascalmpl/interpreter/matching/TypedVariablePattern.java:97-153",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:437-489",
+      "rascal/src/org/rascalmpl/semantics/dynamic/UserType.java:81-154"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-gen-bound-int",
+    "command": "(int(){&T<:int id(&T<:int x)=x;return id(3);})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "3",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "generics",
+    "role": "proof",
+    "session": 24,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:344-380",
+      "rascal/src/org/rascalmpl/interpreter/matching/TypedVariablePattern.java:97-153",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:437-489",
+      "rascal/src/org/rascalmpl/semantics/dynamic/UserType.java:81-154"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-gen-bound-reject",
+    "command": "(value(){&T<:int id(&T<:int x)=x;return id(\"s\");})();",
+    "freshSession": true,
+    "category": "expected-language-error",
+    "expectedError": "Throw",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "generics",
+    "role": "proof",
+    "session": 25,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:344-380",
+      "rascal/src/org/rascalmpl/interpreter/matching/TypedVariablePattern.java:97-153",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:437-489",
+      "rascal/src/org/rascalmpl/semantics/dynamic/UserType.java:81-154"
+    ],
+    "expectedErrorSpan": null,
+    "expectedJavaClass": "org.rascalmpl.exceptions.Throw",
+    "expectedLanguageError": "CallFailed([\"s\"])"
+  },
+  {
+    "name": "sp-gen-static-value",
+    "command": "(value(){&T id(&T x)=x;value v=3;return id(v);})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "3",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "generics",
+    "role": "proof",
+    "session": 26,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:344-380",
+      "rascal/src/org/rascalmpl/interpreter/matching/TypedVariablePattern.java:97-153",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:437-489",
+      "rascal/src/org/rascalmpl/semantics/dynamic/UserType.java:81-154"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-gen-static-operation",
+    "command": "(int(){&T id(&T x)=x;value v=3;return id(v)+1;})();",
+    "freshSession": true,
+    "category": "expected-language-error",
+    "expectedError": "UnsupportedOperation",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "generics",
+    "role": "proof",
+    "session": 27,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:344-380",
+      "rascal/src/org/rascalmpl/interpreter/matching/TypedVariablePattern.java:97-153",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:437-489",
+      "rascal/src/org/rascalmpl/semantics/dynamic/UserType.java:81-154"
+    ],
+    "expectedErrorSpan": {
+      "uri": "test:///repl/sp-gen-static-operation",
+      "offset": 44,
+      "length": 1,
+      "begin": {
+        "line": 1,
+        "column": 44
+      },
+      "end": {
+        "line": 1,
+        "column": 45
+      }
+    },
+    "expectedJavaClass": "org.rascalmpl.interpreter.staticErrors.UnsupportedOperation",
+    "expectedSpanText": "1",
+    "expectedLanguageError": "UnsupportedOperation"
+  },
+  {
+    "name": "sp-gen-dynamic-formal",
+    "command": "(int(){int f(int x)=x+1;value v=3;return f(v);})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "4",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "generics",
+    "role": "proof",
+    "session": 28,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:344-380",
+      "rascal/src/org/rascalmpl/interpreter/matching/TypedVariablePattern.java:97-153",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:437-489",
+      "rascal/src/org/rascalmpl/semantics/dynamic/UserType.java:81-154"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-gen-callback",
+    "command": "(int(){&U apply(&T x,&U(&T) f)=f(x);int inc(int x)=x+1;return apply(3,inc);})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "4",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "generics",
+    "role": "proof",
+    "session": 29,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:344-380",
+      "rascal/src/org/rascalmpl/interpreter/matching/TypedVariablePattern.java:97-153",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:437-489",
+      "rascal/src/org/rascalmpl/semantics/dynamic/UserType.java:81-154"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-gen-callback-static-value",
+    "command": "(value(){&U apply(&T x,&U(&T) f)=f(x);int inc(int x)=x+1;value v=3;return apply(v,inc);})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "4",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "generics",
+    "role": "proof",
+    "session": 30,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:344-380",
+      "rascal/src/org/rascalmpl/interpreter/matching/TypedVariablePattern.java:97-153",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:437-489",
+      "rascal/src/org/rascalmpl/semantics/dynamic/UserType.java:81-154"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-gen-callback-wrong",
+    "command": "(value(){&U apply(&T x,&U(&T) f)=f(x);int inc(int x)=x+1;return apply(\"s\",inc);})();",
+    "freshSession": true,
+    "category": "expected-language-error",
+    "expectedError": "Throw",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "generics",
+    "role": "proof",
+    "session": 31,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:344-380",
+      "rascal/src/org/rascalmpl/interpreter/matching/TypedVariablePattern.java:97-153",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:437-489",
+      "rascal/src/org/rascalmpl/semantics/dynamic/UserType.java:81-154"
+    ],
+    "expectedErrorSpan": null,
+    "expectedJavaClass": "org.rascalmpl.exceptions.Throw",
+    "expectedLanguageError": "CallFailed([\"s\"])"
+  },
+  {
+    "name": "sp-gen-callback-broad",
+    "command": "(int(){&U apply(&T x,&U(&T) f)=f(x);int constant(value x)=1;return apply(\"s\",constant);})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "1",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "generics",
+    "role": "proof",
+    "session": 32,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:344-380",
+      "rascal/src/org/rascalmpl/interpreter/matching/TypedVariablePattern.java:97-153",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:437-489",
+      "rascal/src/org/rascalmpl/semantics/dynamic/UserType.java:81-154"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-gen-callback-return-static",
+    "command": "(int(){&T apply(&T() f)=f();value give()=3;return apply(give)+1;})();",
+    "freshSession": true,
+    "category": "expected-language-error",
+    "expectedError": "UnsupportedOperation",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "generics",
+    "role": "proof",
+    "session": 33,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:344-380",
+      "rascal/src/org/rascalmpl/interpreter/matching/TypedVariablePattern.java:97-153",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:437-489",
+      "rascal/src/org/rascalmpl/semantics/dynamic/UserType.java:81-154"
+    ],
+    "expectedErrorSpan": {
+      "uri": "test:///repl/sp-gen-callback-return-static",
+      "offset": 62,
+      "length": 1,
+      "begin": {
+        "line": 1,
+        "column": 62
+      },
+      "end": {
+        "line": 1,
+        "column": 63
+      }
+    },
+    "expectedJavaClass": "org.rascalmpl.interpreter.staticErrors.UnsupportedOperation",
+    "expectedSpanText": "1",
+    "expectedLanguageError": "UnsupportedOperation"
+  },
+  {
+    "name": "sp-gen-alias-declare",
+    "command": "alias Pair[&T]=tuple[&T left,&T right];",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "void",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "generics",
+    "role": "setup",
+    "session": 34,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:344-380",
+      "rascal/src/org/rascalmpl/interpreter/matching/TypedVariablePattern.java:97-153",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:437-489",
+      "rascal/src/org/rascalmpl/semantics/dynamic/UserType.java:81-154"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-gen-alias-fields",
+    "command": "(int(){Pair[int] p=<2,3>;return p.left+p.right;})();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "5",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "generics",
+    "role": "proof",
+    "session": 34,
+    "dependsOn": [
+      "sp-gen-alias-declare"
+    ],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:344-380",
+      "rascal/src/org/rascalmpl/interpreter/matching/TypedVariablePattern.java:97-153",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:437-489",
+      "rascal/src/org/rascalmpl/semantics/dynamic/UserType.java:81-154"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-gen-alias-wrong",
+    "command": "(Pair[int](){return <1,\"s\">;})();",
+    "freshSession": false,
+    "category": "expected-language-error",
+    "expectedError": "UnexpectedType",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "generics",
+    "role": "proof",
+    "session": 34,
+    "dependsOn": [
+      "sp-gen-alias-declare",
+      "sp-gen-alias-fields"
+    ],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:344-380",
+      "rascal/src/org/rascalmpl/interpreter/matching/TypedVariablePattern.java:97-153",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:437-489",
+      "rascal/src/org/rascalmpl/semantics/dynamic/UserType.java:81-154"
+    ],
+    "expectedErrorSpan": {
+      "uri": "test:///repl/sp-gen-alias-wrong",
+      "offset": 20,
+      "length": 8,
+      "begin": {
+        "line": 1,
+        "column": 20
+      },
+      "end": {
+        "line": 1,
+        "column": 28
+      }
+    },
+    "expectedJavaClass": "org.rascalmpl.interpreter.staticErrors.UnexpectedType",
+    "expectedSpanText": "<1,\"s\">;",
+    "expectedLanguageError": "UnexpectedType"
+  },
+  {
+    "name": "sp-gen-maybe-declare",
+    "command": "data Maybe[&T]=nothing()|just(&T val);",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "void",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "generics",
+    "role": "setup",
+    "session": 35,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:344-380",
+      "rascal/src/org/rascalmpl/interpreter/matching/TypedVariablePattern.java:97-153",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:437-489",
+      "rascal/src/org/rascalmpl/semantics/dynamic/UserType.java:81-154"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-gen-maybe-values",
+    "command": "(tuple[int,bool](){Maybe[int] m=just(3);Maybe[int] n=nothing();return <m.val,n==nothing()>;})();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "<3,true>",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "generics",
+    "role": "proof",
+    "session": 35,
+    "dependsOn": [
+      "sp-gen-maybe-declare"
+    ],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:344-380",
+      "rascal/src/org/rascalmpl/interpreter/matching/TypedVariablePattern.java:97-153",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:437-489",
+      "rascal/src/org/rascalmpl/semantics/dynamic/UserType.java:81-154"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-gen-maybe-wrong",
+    "command": "(Maybe[int](){return just(\"s\");})();",
+    "freshSession": false,
+    "category": "expected-language-error",
+    "expectedError": "UnexpectedType",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "generics",
+    "role": "proof",
+    "session": 35,
+    "dependsOn": [
+      "sp-gen-maybe-declare",
+      "sp-gen-maybe-values"
+    ],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:344-380",
+      "rascal/src/org/rascalmpl/interpreter/matching/TypedVariablePattern.java:97-153",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:437-489",
+      "rascal/src/org/rascalmpl/semantics/dynamic/UserType.java:81-154"
+    ],
+    "expectedErrorSpan": {
+      "uri": "test:///repl/sp-gen-maybe-wrong",
+      "offset": 21,
+      "length": 10,
+      "begin": {
+        "line": 1,
+        "column": 21
+      },
+      "end": {
+        "line": 1,
+        "column": 31
+      }
+    },
+    "expectedJavaClass": "org.rascalmpl.interpreter.staticErrors.UnexpectedType",
+    "expectedSpanText": "just(\"s\");",
+    "expectedLanguageError": "UnexpectedType"
+  },
+  {
+    "name": "sp-gen-maybe-callback",
+    "command": "(int(){&T extract(Maybe[&T] m,&T fallback){if(just(&T x):=m)return x;return fallback;}return extract(just(3),0);})();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "3",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "generics",
+    "role": "proof",
+    "session": 35,
+    "dependsOn": [
+      "sp-gen-maybe-declare",
+      "sp-gen-maybe-values",
+      "sp-gen-maybe-wrong"
+    ],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:344-380",
+      "rascal/src/org/rascalmpl/interpreter/matching/TypedVariablePattern.java:97-153",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:437-489",
+      "rascal/src/org/rascalmpl/semantics/dynamic/UserType.java:81-154"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-gen-nested",
+    "command": "(list[list[int]](){list[&T] wrap(&T x)=[x];return wrap([1,2]);})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "[[1,2]]",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "generics",
+    "role": "proof",
+    "session": 36,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:344-380",
+      "rascal/src/org/rascalmpl/interpreter/matching/TypedVariablePattern.java:97-153",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:437-489",
+      "rascal/src/org/rascalmpl/semantics/dynamic/UserType.java:81-154"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-kw-lexical-scope",
+    "command": "(int(){int base=3;int f(int x=base)=x;int caller(){int base=9;return f();}return caller();})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "3",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "keywords",
+    "role": "proof",
+    "session": 37,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:643-675",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Expression.java:510-552"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-kw-current-environment",
+    "command": "(int(){int base=3;int f(int x=base)=x;base=7;return f();})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "7",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "keywords",
+    "role": "proof",
+    "session": 38,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:643-675",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Expression.java:510-552"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-kw-skip-default",
+    "command": "(int(){int f(int x=1/0)=x;return f(x=8);})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "8",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "keywords",
+    "role": "proof",
+    "session": 39,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:643-675",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Expression.java:510-552"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-kw-default-failure",
+    "command": "(int(){int f(int x=1/0)=x;return f();})();",
+    "freshSession": true,
+    "category": "expected-language-error",
+    "expectedError": "Throw",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "keywords",
+    "role": "proof",
+    "session": 40,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:643-675",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Expression.java:510-552"
+    ],
+    "expectedErrorSpan": null,
+    "expectedJavaClass": "org.rascalmpl.exceptions.Throw",
+    "expectedLanguageError": "ArithmeticException(\"/ by zero\")"
+  },
+  {
+    "name": "sp-kw-type-error",
+    "command": "(int(){int f(int x=2)=x;return f(x=\"s\");})();",
+    "freshSession": true,
+    "category": "expected-language-error",
+    "expectedError": "UnexpectedType",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "keywords",
+    "role": "proof",
+    "session": 41,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:643-675",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Expression.java:510-552"
+    ],
+    "expectedErrorSpan": {
+      "uri": "test:///repl/sp-kw-type-error",
+      "offset": 31,
+      "length": 8,
+      "begin": {
+        "line": 1,
+        "column": 31
+      },
+      "end": {
+        "line": 1,
+        "column": 39
+      }
+    },
+    "expectedJavaClass": "org.rascalmpl.interpreter.staticErrors.UnexpectedType",
+    "expectedSpanText": "f(x=\"s\")",
+    "expectedLanguageError": "UnexpectedType"
+  },
+  {
+    "name": "sp-kw-default-type-error",
+    "command": "(int(){int f(int x=\"s\")=x;return f();})();",
+    "freshSession": true,
+    "category": "source-known-limitation",
+    "expectedError": "ClassCastException",
+    "semanticNote": "The pinned function default path does not check the declared type before it constructs the typed result. Do not require this internal exception in the Rust runtime.",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "keywords",
+    "role": "proof",
+    "session": 42,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:643-675",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Expression.java:510-552"
+    ],
+    "expectedErrorSpan": null,
+    "expectedJavaClass": "java.lang.ClassCastException",
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-kw-unknown-effects",
+    "command": "(tuple[int,int](){int n=0;int bump(){n+=1;return n;}int f(int x=2)=x;int y=f(z=bump());return <y,n>;})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "<2,1>",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "keywords",
+    "role": "proof",
+    "session": 43,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:643-675",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Expression.java:510-552"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-kw-duplicate-effects",
+    "command": "(tuple[int,int](){int n=0;int bump(){n+=1;return n;}int f(int x=0)=x;int y=f(x=bump(),x=bump());return <y,n>;})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "<2,2>",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "keywords",
+    "role": "proof",
+    "session": 44,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:643-675",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Expression.java:510-552"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-kw-actual-order",
+    "command": "(tuple[int,int](){int n=0;int bump(){n+=1;return n;}int f(int a,int x=0,int y=0)=a*100+x*10+y;return <f(bump(),y=bump(),x=bump()),n>;})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "<132,3>",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "keywords",
+    "role": "proof",
+    "session": 45,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:643-675",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Expression.java:510-552"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-kw-earlier-override",
+    "command": "(int(){int f(int x=1,int y=x+1)=y;return f(y=9);})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "9",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "keywords",
+    "role": "proof",
+    "session": 46,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:643-675",
+      "rascal/src/org/rascalmpl/semantics/dynamic/Expression.java:510-552"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-ctor-positional-default-declare",
+    "command": "data Pos=p(int n,int x=n+1);",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "void",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "constructor-keywords",
+    "role": "setup",
+    "session": 47,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:77-179",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:235-281",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:66-87",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:99-167",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:233-269"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-ctor-positional-default",
+    "command": "<p(3).x,p(3)[n=8].x>;",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "<4,9>",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "constructor-keywords",
+    "role": "proof",
+    "session": 47,
+    "dependsOn": [
+      "sp-ctor-positional-default-declare"
+    ],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:77-179",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:235-281",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:66-87",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:99-167",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:233-269"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-ctor-positional-has",
+    "command": "<p(3) has n,p(3).n?,p(3) has x,p(3).x?>;",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "<true,true,true,false>",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "constructor-keywords",
+    "role": "proof",
+    "session": 47,
+    "dependsOn": [
+      "sp-ctor-positional-default-declare",
+      "sp-ctor-positional-default"
+    ],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:77-179",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:235-281",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:66-87",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:99-167",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:233-269"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-ctor-keyword-pattern-default",
+    "command": "p(3,x=4):=p(3);",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "constructor-keywords",
+    "role": "proof",
+    "session": 47,
+    "dependsOn": [
+      "sp-ctor-positional-default-declare",
+      "sp-ctor-positional-default",
+      "sp-ctor-positional-has"
+    ],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:77-179",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:235-281",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:66-87",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:99-167",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:233-269"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-ctor-keyword-pattern-explicit",
+    "command": "p(3,x=8):=p(3,x=8);",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "constructor-keywords",
+    "role": "proof",
+    "session": 47,
+    "dependsOn": [
+      "sp-ctor-positional-default-declare",
+      "sp-ctor-positional-default",
+      "sp-ctor-positional-has",
+      "sp-ctor-keyword-pattern-default"
+    ],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:77-179",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:235-281",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:66-87",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:99-167",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:233-269"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-ctor-keyword-pattern-miss",
+    "command": "p(3,x=8):=p(3);",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "false",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "constructor-keywords",
+    "role": "proof",
+    "session": 47,
+    "dependsOn": [
+      "sp-ctor-positional-default-declare",
+      "sp-ctor-positional-default",
+      "sp-ctor-positional-has",
+      "sp-ctor-keyword-pattern-default",
+      "sp-ctor-keyword-pattern-explicit"
+    ],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:77-179",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:235-281",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:66-87",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:99-167",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:233-269"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-ctor-keyword-wrong",
+    "command": "p(3,x=\"s\");",
+    "freshSession": false,
+    "category": "expected-language-error",
+    "expectedError": "UnexpectedType",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "constructor-keywords",
+    "role": "proof",
+    "session": 47,
+    "dependsOn": [
+      "sp-ctor-positional-default-declare",
+      "sp-ctor-positional-default",
+      "sp-ctor-positional-has",
+      "sp-ctor-keyword-pattern-default",
+      "sp-ctor-keyword-pattern-explicit",
+      "sp-ctor-keyword-pattern-miss"
+    ],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:77-179",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:235-281",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:66-87",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:99-167",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:233-269"
+    ],
+    "expectedErrorSpan": {
+      "uri": "test:///repl/sp-ctor-keyword-wrong",
+      "offset": 0,
+      "length": 10,
+      "begin": {
+        "line": 1,
+        "column": 0
+      },
+      "end": {
+        "line": 1,
+        "column": 10
+      }
+    },
+    "expectedJavaClass": "org.rascalmpl.interpreter.staticErrors.UnexpectedType",
+    "expectedSpanText": "p(3,x=\"s\")",
+    "expectedLanguageError": "UnexpectedType"
+  },
+  {
+    "name": "sp-ctor-keyword-update-wrong",
+    "command": "p(3)[x=\"s\"];",
+    "freshSession": false,
+    "category": "expected-language-error",
+    "expectedError": "UnexpectedType",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "constructor-keywords",
+    "role": "proof",
+    "session": 47,
+    "dependsOn": [
+      "sp-ctor-positional-default-declare",
+      "sp-ctor-positional-default",
+      "sp-ctor-positional-has",
+      "sp-ctor-keyword-pattern-default",
+      "sp-ctor-keyword-pattern-explicit",
+      "sp-ctor-keyword-pattern-miss",
+      "sp-ctor-keyword-wrong"
+    ],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:77-179",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:235-281",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:66-87",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:99-167",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:233-269"
+    ],
+    "expectedErrorSpan": {
+      "uri": "test:///repl/sp-ctor-keyword-update-wrong",
+      "offset": 7,
+      "length": 3,
+      "begin": {
+        "line": 1,
+        "column": 7
+      },
+      "end": {
+        "line": 1,
+        "column": 10
+      }
+    },
+    "expectedJavaClass": "org.rascalmpl.interpreter.staticErrors.UnexpectedType",
+    "expectedSpanText": "\"s\"",
+    "expectedLanguageError": "UnexpectedType"
+  },
+  {
+    "name": "sp-ctor-keyword-unknown",
+    "command": "p(3,z=9);",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "p(3,z=9)",
+    "semanticNote": "An unknown constructor keyword is stored. Unknown function keywords are discarded.",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "constructor-keywords",
+    "role": "proof",
+    "session": 47,
+    "dependsOn": [
+      "sp-ctor-positional-default-declare",
+      "sp-ctor-positional-default",
+      "sp-ctor-positional-has",
+      "sp-ctor-keyword-pattern-default",
+      "sp-ctor-keyword-pattern-explicit",
+      "sp-ctor-keyword-pattern-miss",
+      "sp-ctor-keyword-wrong",
+      "sp-ctor-keyword-update-wrong"
+    ],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:77-179",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:235-281",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:66-87",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:99-167",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:233-269"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-ctor-default-field-type",
+    "command": "(int(){Pos v=p(3);return v.x+1;})();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "5",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "constructor-keywords",
+    "role": "proof",
+    "session": 47,
+    "dependsOn": [
+      "sp-ctor-positional-default-declare",
+      "sp-ctor-positional-default",
+      "sp-ctor-positional-has",
+      "sp-ctor-keyword-pattern-default",
+      "sp-ctor-keyword-pattern-explicit",
+      "sp-ctor-keyword-pattern-miss",
+      "sp-ctor-keyword-wrong",
+      "sp-ctor-keyword-update-wrong",
+      "sp-ctor-keyword-unknown"
+    ],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:77-179",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:235-281",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:66-87",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:99-167",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:233-269"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-ctor-common-declare",
+    "command": "data Common(int x=1,int y=x+1)=left()|right(int n);",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "void",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "constructor-keywords",
+    "role": "setup",
+    "session": 48,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:77-179",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:235-281",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:66-87",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:99-167",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:233-269"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-ctor-common-read",
+    "command": "<left().x,right(3).y,left()[x=7].y>;",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "<1,2,8>",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "constructor-keywords",
+    "role": "proof",
+    "session": 48,
+    "dependsOn": [
+      "sp-ctor-common-declare"
+    ],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:77-179",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:235-281",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:66-87",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:99-167",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:233-269"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-ctor-common-pattern",
+    "command": "left(y=2):=left();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "constructor-keywords",
+    "role": "proof",
+    "session": 48,
+    "dependsOn": [
+      "sp-ctor-common-declare",
+      "sp-ctor-common-read"
+    ],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:77-179",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:235-281",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:66-87",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:99-167",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:233-269"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-ctor-common-equality",
+    "command": "<left()==left(x=1),left(x=1)==left(x=1)>;",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "<false,true>",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "constructor-keywords",
+    "role": "proof",
+    "session": 48,
+    "dependsOn": [
+      "sp-ctor-common-declare",
+      "sp-ctor-common-read",
+      "sp-ctor-common-pattern"
+    ],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:77-179",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:235-281",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:66-87",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:99-167",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:233-269"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-ctor-counter",
+    "command": "int count=0;",
+    "expected": "0",
+    "freshSession": true,
+    "category": "reference-success",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "constructor-keywords",
+    "role": "setup",
+    "session": 49,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:77-179",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:235-281",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:66-87",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:99-167",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:233-269"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-ctor-next",
+    "command": "int next(){count+=1;return count;}",
+    "expected": "int next();",
+    "freshSession": false,
+    "category": "reference-success",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "constructor-keywords",
+    "role": "setup",
+    "session": 49,
+    "dependsOn": [
+      "sp-ctor-counter"
+    ],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:77-179",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:235-281",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:66-87",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:99-167",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:233-269"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-ctor-lazy-declare",
+    "command": "data Lazy=lazy(int x=next());",
+    "expected": "void",
+    "freshSession": false,
+    "category": "reference-success",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "constructor-keywords",
+    "role": "setup",
+    "session": 49,
+    "dependsOn": [
+      "sp-ctor-counter",
+      "sp-ctor-next"
+    ],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:77-179",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:235-281",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:66-87",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:99-167",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:233-269"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-ctor-lazy-side-effect",
+    "command": "(tuple[int,int,int](){Lazy v=lazy();int before=count;int first=v.x;return <before,first,v.x>;})();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "<0,1,2>",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "constructor-keywords",
+    "role": "proof",
+    "session": 49,
+    "dependsOn": [
+      "sp-ctor-counter",
+      "sp-ctor-next",
+      "sp-ctor-lazy-declare"
+    ],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:77-179",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:235-281",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:66-87",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:99-167",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:233-269"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-ctor-base",
+    "command": "int base=3;",
+    "expected": "3",
+    "freshSession": true,
+    "category": "reference-success",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "constructor-keywords",
+    "role": "setup",
+    "session": 50,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:77-179",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:235-281",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:66-87",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:99-167",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:233-269"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-ctor-scope-declare",
+    "command": "data Scoped=scoped(int x=base);",
+    "expected": "void",
+    "freshSession": false,
+    "category": "reference-success",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "constructor-keywords",
+    "role": "setup",
+    "session": 50,
+    "dependsOn": [
+      "sp-ctor-base"
+    ],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:77-179",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:235-281",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:66-87",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:99-167",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:233-269"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-ctor-declaration-scope",
+    "command": "(int(){int base=9;return scoped().x;})();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "3",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "constructor-keywords",
+    "role": "proof",
+    "session": 50,
+    "dependsOn": [
+      "sp-ctor-base",
+      "sp-ctor-scope-declare"
+    ],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:77-179",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorFunction.java:235-281",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:66-87",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:99-167",
+      "rascal/src/org/rascalmpl/interpreter/result/ConstructorResult.java:233-269"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-va-one",
+    "command": "(list[int](){list[int] f(int xs...)=xs;return f(3);})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "[3]",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "varargs",
+    "role": "proof",
+    "session": 51,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:226-250",
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:408-479",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:295-313"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-va-empty-list",
+    "command": "(list[int](){list[int] f(int xs...)=xs;return f([]);})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "[]",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "varargs",
+    "role": "proof",
+    "session": 52,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:226-250",
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:408-479",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:295-313"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-va-fixed-empty",
+    "command": "(tuple[str,list[int]](){tuple[str,list[int]] f(str label,int xs...)=<label,xs>;return f(\"x\");})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "<\"x\",[]>",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "varargs",
+    "role": "proof",
+    "session": 53,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:226-250",
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:408-479",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:295-313"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-va-fixed-list",
+    "command": "(tuple[str,list[int]](){tuple[str,list[int]] f(str label,int xs...)=<label,xs>;return f(\"x\",[1,2]);})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "<\"x\",[1,2]>",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "varargs",
+    "role": "proof",
+    "session": 54,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:226-250",
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:408-479",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:295-313"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-va-fixed-many",
+    "command": "(tuple[str,list[int]](){tuple[str,list[int]] f(str label,int xs...)=<label,xs>;return f(\"x\",1,2);})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "<\"x\",[1,2]>",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "varargs",
+    "role": "proof",
+    "session": 55,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:226-250",
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:408-479",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:295-313"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-va-fixed-missing",
+    "command": "(value(){list[int] f(str label,int xs...)=xs;return f();})();",
+    "freshSession": true,
+    "category": "expected-language-error",
+    "expectedError": "Throw",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "varargs",
+    "role": "proof",
+    "session": 56,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:226-250",
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:408-479",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:295-313"
+    ],
+    "expectedErrorSpan": null,
+    "expectedJavaClass": "org.rascalmpl.exceptions.Throw",
+    "expectedLanguageError": "CallFailed([])"
+  },
+  {
+    "name": "sp-va-wrong-element",
+    "command": "(value(){list[int] f(int xs...)=xs;return f(\"s\");})();",
+    "freshSession": true,
+    "category": "expected-language-error",
+    "expectedError": "Throw",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "varargs",
+    "role": "proof",
+    "session": 57,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:226-250",
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:408-479",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:295-313"
+    ],
+    "expectedErrorSpan": null,
+    "expectedJavaClass": "org.rascalmpl.exceptions.Throw",
+    "expectedLanguageError": "CallFailed([\"s\"])"
+  },
+  {
+    "name": "sp-va-wrong-list",
+    "command": "(value(){list[int] f(int xs...)=xs;return f([\"s\"]);})();",
+    "freshSession": true,
+    "category": "expected-language-error",
+    "expectedError": "Throw",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "varargs",
+    "role": "proof",
+    "session": 58,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:226-250",
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:408-479",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:295-313"
+    ],
+    "expectedErrorSpan": null,
+    "expectedJavaClass": "org.rascalmpl.exceptions.Throw",
+    "expectedLanguageError": "CallFailed([[\"s\"]])"
+  },
+  {
+    "name": "sp-va-two-list-elements",
+    "command": "(list[list[int]](){list[list[int]] f(list[int] xs...)=xs;return f([1],[2]);})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "[[1],[2]]",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "varargs",
+    "role": "proof",
+    "session": 59,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:226-250",
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:408-479",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:295-313"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-va-nested-list-tail",
+    "command": "(list[list[int]](){list[list[int]] f(list[int] xs...)=xs;return f([[1],[2]]);})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "[[1],[2]]",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "varargs",
+    "role": "proof",
+    "session": 60,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:226-250",
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:408-479",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:295-313"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-va-generic",
+    "command": "(list[int](){list[&T] f(&T xs...)=xs;return f(1,2);})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "[1,2]",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "varargs",
+    "role": "proof",
+    "session": 61,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:226-250",
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:408-479",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:295-313"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-va-static-value-tail",
+    "command": "(value(){list[int] f(int xs...)=xs;value v=[1,2];return f(v);})();",
+    "freshSession": true,
+    "category": "expected-language-error",
+    "expectedError": "Throw",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "varargs",
+    "role": "proof",
+    "session": 62,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:226-250",
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:408-479",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:295-313"
+    ],
+    "expectedErrorSpan": null,
+    "expectedJavaClass": "org.rascalmpl.exceptions.Throw",
+    "expectedLanguageError": "CallFailed([[1,2]])"
+  },
+  {
+    "name": "sp-va-keyword-default-tail",
+    "command": "(list[int](){list[int] f(int xs...,int n=xs[0])=xs+[n];return f(3,4);})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "[3,4,3]",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "varargs",
+    "role": "proof",
+    "session": 63,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:226-250",
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:408-479",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:295-313"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-dispatch-literal-first",
+    "command": "(tuple[str,str](){str f(1)=\"one\";str f(int x)=\"int\";return <f(1),f(2)>;})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "<\"one\",\"int\">",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "dispatch",
+    "role": "proof",
+    "session": 64,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/OverloadedFunction.java:185-263",
+      "rascal/src/org/rascalmpl/interpreter/result/OverloadedFunction.java:363-424",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:339-379",
+      "rascal/src/org/rascalmpl/semantics/dynamic/FunctionDeclaration.java:158-199"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-dispatch-literal-second",
+    "command": "(str(){str f(int x)=\"int\";str f(1)=\"one\";return f(1);})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "\"int\"",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "dispatch",
+    "role": "proof",
+    "session": 65,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/OverloadedFunction.java:185-263",
+      "rascal/src/org/rascalmpl/interpreter/result/OverloadedFunction.java:363-424",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:339-379",
+      "rascal/src/org/rascalmpl/semantics/dynamic/FunctionDeclaration.java:158-199"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-dispatch-default-order",
+    "command": "(str(){default str f(value x)=\"broad\";default str f(int x)=\"int\";return f(1);})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "\"broad\"",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "dispatch",
+    "role": "proof",
+    "session": 66,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/OverloadedFunction.java:185-263",
+      "rascal/src/org/rascalmpl/interpreter/result/OverloadedFunction.java:363-424",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:339-379",
+      "rascal/src/org/rascalmpl/semantics/dynamic/FunctionDeclaration.java:158-199"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-dispatch-guard-next",
+    "command": "(str(){str f(int x)=\"no\" when x<0;str f(int x)=\"yes\" when x>=0;return f(1);})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "\"yes\"",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "dispatch",
+    "role": "proof",
+    "session": 67,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/OverloadedFunction.java:185-263",
+      "rascal/src/org/rascalmpl/interpreter/result/OverloadedFunction.java:363-424",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:339-379",
+      "rascal/src/org/rascalmpl/semantics/dynamic/FunctionDeclaration.java:158-199"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-dispatch-guard-no-match",
+    "command": "(str(){str f(int x)=\"yes\" when x>0;return f(0);})();",
+    "freshSession": true,
+    "category": "expected-language-error",
+    "expectedError": "Throw",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "dispatch",
+    "role": "proof",
+    "session": 68,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/OverloadedFunction.java:185-263",
+      "rascal/src/org/rascalmpl/interpreter/result/OverloadedFunction.java:363-424",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:339-379",
+      "rascal/src/org/rascalmpl/semantics/dynamic/FunctionDeclaration.java:158-199"
+    ],
+    "expectedErrorSpan": null,
+    "expectedJavaClass": "org.rascalmpl.exceptions.Throw",
+    "expectedLanguageError": "CallFailed([0])"
+  },
+  {
+    "name": "sp-dispatch-fail-unlabeled",
+    "command": "(str(){str f(int x){fail;}default str f(value x)=\"fallback\";return f(1);})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "\"fallback\"",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "dispatch",
+    "role": "proof",
+    "session": 69,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/OverloadedFunction.java:185-263",
+      "rascal/src/org/rascalmpl/interpreter/result/OverloadedFunction.java:363-424",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:339-379",
+      "rascal/src/org/rascalmpl/semantics/dynamic/FunctionDeclaration.java:158-199"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-dispatch-fail-wrong-label",
+    "command": "(str(){str f(int x){fail other;}default str f(value x)=\"fallback\";return f(1);})();",
+    "freshSession": true,
+    "category": "expected-language-error",
+    "expectedError": "UnguardedFail",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "dispatch",
+    "role": "proof",
+    "session": 70,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/OverloadedFunction.java:185-263",
+      "rascal/src/org/rascalmpl/interpreter/result/OverloadedFunction.java:363-424",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:339-379",
+      "rascal/src/org/rascalmpl/semantics/dynamic/FunctionDeclaration.java:158-199"
+    ],
+    "expectedErrorSpan": {
+      "uri": "test:///repl/sp-dispatch-fail-wrong-label",
+      "offset": 7,
+      "length": 25,
+      "begin": {
+        "line": 1,
+        "column": 7
+      },
+      "end": {
+        "line": 1,
+        "column": 32
+      }
+    },
+    "expectedJavaClass": "org.rascalmpl.interpreter.staticErrors.UnguardedFail",
+    "expectedSpanText": "str f(int x){fail other;}",
+    "expectedLanguageError": "UnguardedFail"
+  },
+  {
+    "name": "sp-dispatch-formal-retry",
+    "command": "(int(){int f([*int a,int n,*int b]){if(n<2)fail f;return n;}return f([1,2,3]);})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "2",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "dispatch",
+    "role": "proof",
+    "session": 71,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/OverloadedFunction.java:185-263",
+      "rascal/src/org/rascalmpl/interpreter/result/OverloadedFunction.java:363-424",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:339-379",
+      "rascal/src/org/rascalmpl/semantics/dynamic/FunctionDeclaration.java:158-199"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-dispatch-effects-retry",
+    "command": "(tuple[str,int](){int n=0;str f(int x){n+=1;fail f;}default str f(value x)=\"fallback\";str answer=f(1);return <answer,n>;})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "<\"fallback\",1>",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "dispatch",
+    "role": "proof",
+    "session": 72,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/OverloadedFunction.java:185-263",
+      "rascal/src/org/rascalmpl/interpreter/result/OverloadedFunction.java:363-424",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:339-379",
+      "rascal/src/org/rascalmpl/semantics/dynamic/FunctionDeclaration.java:158-199"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-dispatch-data",
+    "command": "data D=d(int n)|a()|b(int n)|inc()|put(int n);",
+    "expected": "void",
+    "freshSession": true,
+    "category": "reference-success",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "dispatch",
+    "role": "setup",
+    "session": 73,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/OverloadedFunction.java:185-263",
+      "rascal/src/org/rascalmpl/interpreter/result/OverloadedFunction.java:363-424",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:339-379",
+      "rascal/src/org/rascalmpl/semantics/dynamic/FunctionDeclaration.java:158-199"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-dispatch-ctor-priority",
+    "command": "(str(){str f(value x)=\"broad\";str f(d(int n))=\"ctor\";return f(d(1));})();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "\"ctor\"",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "dispatch",
+    "role": "proof",
+    "session": 73,
+    "dependsOn": [
+      "sp-dispatch-data"
+    ],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/OverloadedFunction.java:185-263",
+      "rascal/src/org/rascalmpl/interpreter/result/OverloadedFunction.java:363-424",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:339-379",
+      "rascal/src/org/rascalmpl/semantics/dynamic/FunctionDeclaration.java:158-199"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-dispatch-ctor-pattern",
+    "command": "(tuple[str,str](){str f(a())=\"a\";str f(b(int n))=\"b\";return <f(a()),f(b(2))>;})();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "<\"a\",\"b\">",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "dispatch",
+    "role": "proof",
+    "session": 73,
+    "dependsOn": [
+      "sp-dispatch-data",
+      "sp-dispatch-ctor-priority"
+    ],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/OverloadedFunction.java:185-263",
+      "rascal/src/org/rascalmpl/interpreter/result/OverloadedFunction.java:363-424",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:339-379",
+      "rascal/src/org/rascalmpl/semantics/dynamic/FunctionDeclaration.java:158-199"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-switch-literal",
+    "command": "(int(){switch(2){case 1:return 10;case 2:return 20;default:return 30;}})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "20",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "switch",
+    "role": "proof",
+    "session": 74,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/semantics/dynamic/Statement.java:955-988",
+      "rascal/src/org/rascalmpl/interpreter/utils/Cases.java",
+      "rascal/src/org/rascalmpl/library/lang/rascal/syntax/Rascal.rsc:530-532",
+      "rascal/src/org/rascalmpl/library/lang/rascal/syntax/Rascal.rsc:656-658"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-switch-default",
+    "command": "(int(){switch(3){case 1:return 10;default:return 30;}})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "30",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "switch",
+    "role": "proof",
+    "session": 75,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/semantics/dynamic/Statement.java:955-988",
+      "rascal/src/org/rascalmpl/interpreter/utils/Cases.java",
+      "rascal/src/org/rascalmpl/library/lang/rascal/syntax/Rascal.rsc:530-532",
+      "rascal/src/org/rascalmpl/library/lang/rascal/syntax/Rascal.rsc:656-658"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-switch-no-match",
+    "command": "(int(){int n=7;switch(3){case 1:n=1;}return n;})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "7",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "switch",
+    "role": "proof",
+    "session": 76,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/semantics/dynamic/Statement.java:955-988",
+      "rascal/src/org/rascalmpl/interpreter/utils/Cases.java",
+      "rascal/src/org/rascalmpl/library/lang/rascal/syntax/Rascal.rsc:530-532",
+      "rascal/src/org/rascalmpl/library/lang/rascal/syntax/Rascal.rsc:656-658"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-switch-order",
+    "command": "(int(){switch(2){case int x:return 1;case 2:return 2;default:return 3;}})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "1",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "switch",
+    "role": "proof",
+    "session": 77,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/semantics/dynamic/Statement.java:955-988",
+      "rascal/src/org/rascalmpl/interpreter/utils/Cases.java",
+      "rascal/src/org/rascalmpl/library/lang/rascal/syntax/Rascal.rsc:530-532",
+      "rascal/src/org/rascalmpl/library/lang/rascal/syntax/Rascal.rsc:656-658"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-switch-guard",
+    "command": "(int(){switch(2){case int x when x>3:return 1;case int x when x>0:return x;default:return 0;}})();",
+    "freshSession": true,
+    "category": "source-known-limitation",
+    "expectedError": "ParseError",
+    "semanticNote": "The pinned grammar does not accept when after a switch case pattern. Use a case body with if and fail for this condition.",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "switch",
+    "role": "proof",
+    "session": 78,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/semantics/dynamic/Statement.java:955-988",
+      "rascal/src/org/rascalmpl/interpreter/utils/Cases.java",
+      "rascal/src/org/rascalmpl/library/lang/rascal/syntax/Rascal.rsc:530-532",
+      "rascal/src/org/rascalmpl/library/lang/rascal/syntax/Rascal.rsc:656-658"
+    ],
+    "expectedErrorSpan": {
+      "uri": "test:///repl/sp-switch-guard",
+      "offset": 28,
+      "length": 1,
+      "begin": {
+        "line": 1,
+        "column": 28
+      },
+      "end": {
+        "line": 1,
+        "column": 29
+      }
+    },
+    "expectedJavaClass": "org.rascalmpl.parser.gtd.exception.ParseError",
+    "expectedSpanText": "w",
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-switch-fail",
+    "command": "(int(){switch(2){case int x:fail;case 2:return 2;default:return 0;}})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "2",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "switch",
+    "role": "proof",
+    "session": 79,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/semantics/dynamic/Statement.java:955-988",
+      "rascal/src/org/rascalmpl/interpreter/utils/Cases.java",
+      "rascal/src/org/rascalmpl/library/lang/rascal/syntax/Rascal.rsc:530-532",
+      "rascal/src/org/rascalmpl/library/lang/rascal/syntax/Rascal.rsc:656-658"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-switch-data",
+    "command": "data D=inc()|put(int n);",
+    "expected": "void",
+    "freshSession": true,
+    "category": "reference-success",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "switch",
+    "role": "setup",
+    "session": 80,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/semantics/dynamic/Statement.java:955-988",
+      "rascal/src/org/rascalmpl/interpreter/utils/Cases.java",
+      "rascal/src/org/rascalmpl/library/lang/rascal/syntax/Rascal.rsc:530-532",
+      "rascal/src/org/rascalmpl/library/lang/rascal/syntax/Rascal.rsc:656-658"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-switch-ctor",
+    "command": "(int(){switch(put(4)){case inc():return 1;case put(int n):return n;default:return 0;}})();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "4",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "switch",
+    "role": "proof",
+    "session": 80,
+    "dependsOn": [
+      "sp-switch-data"
+    ],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/semantics/dynamic/Statement.java:955-988",
+      "rascal/src/org/rascalmpl/interpreter/utils/Cases.java",
+      "rascal/src/org/rascalmpl/library/lang/rascal/syntax/Rascal.rsc:530-532",
+      "rascal/src/org/rascalmpl/library/lang/rascal/syntax/Rascal.rsc:656-658"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-salix-app-alias",
+    "command": "alias SalixApp[&T]=tuple[str id,&T() rr];",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "void",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "salix",
+    "role": "setup",
+    "session": 81,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "salix-core/src/main/rascal/salix/App.rsc:47-53",
+      "salix-core/src/main/rascal/salix/Node.rsc:15-21",
+      "salix-core/src/main/rascal/salix/HTML.rsc:70"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-salix-makeapp-default",
+    "command": "(int(){SalixApp[&T] makeApp(str id,&T() init,list[&T](&T) subs=list[&T](&T x){return [];}){&T model=init();if(subs(model)!=[])throw \"subs\";return <id,init>;}int init()=3;SalixApp[int] app=makeApp(\"root\",init);return app.rr();})();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "3",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "salix",
+    "role": "proof",
+    "session": 81,
+    "dependsOn": [
+      "sp-salix-app-alias"
+    ],
+    "sourceEvidence": [
+      "salix-core/src/main/rascal/salix/App.rsc:47-53",
+      "salix-core/src/main/rascal/salix/Node.rsc:15-21",
+      "salix-core/src/main/rascal/salix/HTML.rsc:70"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-salix-makeapp-override",
+    "command": "(int(){SalixApp[&T] makeApp(str id,&T() init,&T(&T) callback=&T(&T x){return x;}){return <id,&T(){return callback(init());}>;}int init()=3;int inc(int x)=x+1;return makeApp(\"root\",init,callback=inc).rr();})();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "4",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "salix",
+    "role": "proof",
+    "session": 81,
+    "dependsOn": [
+      "sp-salix-app-alias",
+      "sp-salix-makeapp-default"
+    ],
+    "sourceEvidence": [
+      "salix-core/src/main/rascal/salix/App.rsc:47-53",
+      "salix-core/src/main/rascal/salix/Node.rsc:15-21",
+      "salix-core/src/main/rascal/salix/HTML.rsc:70"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-salix-nodetype",
+    "command": "data NodeType=element()|txt();",
+    "expected": "void",
+    "freshSession": true,
+    "category": "reference-success",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "salix",
+    "role": "setup",
+    "session": 82,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "salix-core/src/main/rascal/salix/App.rsc:47-53",
+      "salix-core/src/main/rascal/salix/Node.rsc:15-21",
+      "salix-core/src/main/rascal/salix/HTML.rsc:70"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-salix-node",
+    "command": "data Node=hnode(NodeType kind,str tagName=\"\",list[Node] kids=[],str contents=\"\");",
+    "expected": "void",
+    "freshSession": false,
+    "category": "reference-success",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "salix",
+    "role": "setup",
+    "session": 82,
+    "dependsOn": [
+      "sp-salix-nodetype"
+    ],
+    "sourceEvidence": [
+      "salix-core/src/main/rascal/salix/App.rsc:47-53",
+      "salix-core/src/main/rascal/salix/Node.rsc:15-21",
+      "salix-core/src/main/rascal/salix/HTML.rsc:70"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-salix-hnode",
+    "command": "(tuple[str,int](){Node n=hnode(element(),tagName=\"button\",kids=[hnode(txt(),contents=\"+\")]);return <n.tagName,n.kids[0].contents==\"+\"?1:0>;})();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "<\"button\",1>",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "salix",
+    "role": "proof",
+    "session": 82,
+    "dependsOn": [
+      "sp-salix-nodetype",
+      "sp-salix-node"
+    ],
+    "sourceEvidence": [
+      "salix-core/src/main/rascal/salix/App.rsc:47-53",
+      "salix-core/src/main/rascal/salix/Node.rsc:15-21",
+      "salix-core/src/main/rascal/salix/HTML.rsc:70"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-salix-button",
+    "command": "(list[value](){list[value] button(value vals...)=vals;return button(\"+\",[1,2],true);})();",
+    "freshSession": true,
+    "category": "reference-success",
+    "expected": "[\"+\",[1,2],true]",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "salix",
+    "role": "proof",
+    "session": 83,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "salix-core/src/main/rascal/salix/App.rsc:47-53",
+      "salix-core/src/main/rascal/salix/Node.rsc:15-21",
+      "salix-core/src/main/rascal/salix/HTML.rsc:70"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  },
+  {
+    "name": "sp-gen-repeated-untyped-pattern",
+    "command": "(bool(){bool f(&T x,x)=true;default bool f(value a,value b)=false;return f(1,1)&&!f(1,2);})();",
+    "expected": "true",
+    "freshSession": true,
+    "category": "reference-success",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "feature": "generics",
+    "role": "proof",
+    "session": 84,
+    "dependsOn": [],
+    "sourceEvidence": [
+      "rascal/src/org/rascalmpl/interpreter/result/AbstractFunction.java:344-380",
+      "rascal/src/org/rascalmpl/interpreter/matching/TypedVariablePattern.java:97-153",
+      "rascal/src/org/rascalmpl/interpreter/result/RascalFunction.java:437-489",
+      "rascal/src/org/rascalmpl/semantics/dynamic/UserType.java:81-154"
+    ],
+    "expectedErrorSpan": null,
+    "expectedLanguageError": null
+  }
+]

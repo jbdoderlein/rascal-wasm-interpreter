@@ -1,0 +1,34 @@
+[
+  {
+    "name": "source-import",
+    "command": "import CoreCounter;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "source-cycle",
+    "command": "exercise();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "source-repeat",
+    "command": "exercise();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "source-real-event",
+    "command": "realEvent();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  }
+]

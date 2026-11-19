@@ -1,0 +1,880 @@
+[
+  {
+    "name": "mr-diamond-import",
+    "command": "import deps::Diamond;",
+    "freshSession": true,
+    "category": "setup",
+    "expected": "void"
+  },
+  {
+    "name": "mr-diamond-values",
+    "command": "diamond();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-diamond-once-order",
+    "command": "trace() == [\"leaf\",\"left\",\"right\",\"diamond\"];",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-transitive-unqualified",
+    "command": "exposed();",
+    "freshSession": false,
+    "category": "expected-language-error",
+    "expectedError": "UndeclaredVariable"
+  },
+  {
+    "name": "mr-transitive-qualified",
+    "command": "deps::Leaf::exposed();",
+    "freshSession": false,
+    "category": "expected-language-error",
+    "expectedError": "UndeclaredModule"
+  },
+  {
+    "name": "mr-direct-qualified",
+    "command": "deps::Diamond::diamond();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-import-leaf",
+    "command": "import deps::Leaf;",
+    "freshSession": false,
+    "category": "setup",
+    "expected": "void"
+  },
+  {
+    "name": "mr-shell-import-reloads-only-leaf",
+    "command": "trace() == [\"leaf\",\"left\",\"right\",\"diamond\",\"leaf\"];",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-public-unqualified",
+    "command": "exposed() == 7;",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-public-qualified",
+    "command": "deps::Leaf::exposed() == 7;",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-global-default-private",
+    "command": "initialized;",
+    "expectedError": "UndeclaredVariable",
+    "category": "expected-language-error",
+    "freshSession": false
+  },
+  {
+    "name": "mr-global-private-qualified",
+    "command": "deps::Leaf::initialized == 1;",
+    "expected": "true",
+    "category": "reference-observation",
+    "freshSession": false
+  },
+  {
+    "name": "mr-private-internal",
+    "command": "internalHidden() == 9;",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-private-unqualified",
+    "command": "hidden();",
+    "freshSession": false,
+    "category": "expected-language-error",
+    "expectedError": "UndeclaredVariable"
+  },
+  {
+    "name": "mr-private-qualified",
+    "command": "deps::Leaf::hidden() == 9;",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expected": "true"
+  },
+  {
+    "name": "mr-cycle-import",
+    "command": "import deps::CycleA;",
+    "freshSession": true,
+    "category": "setup",
+    "expected": "void"
+  },
+  {
+    "name": "mr-cycle-functions",
+    "command": "a() == 1 && fromB() == 2 && initialA == 2;",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-cycle-init-order",
+    "command": "cycleTrace() == [\"cycle-b\",\"cycle-a\"];",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-cycle-import-b",
+    "command": "import deps::CycleB;",
+    "freshSession": false,
+    "category": "setup",
+    "expected": "void"
+  },
+  {
+    "name": "mr-cycle-back-function",
+    "command": "fromA() == 1;",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-shared-import",
+    "command": "import deps::UseShared;",
+    "freshSession": true,
+    "category": "setup",
+    "expected": "void"
+  },
+  {
+    "name": "mr-shared-identity",
+    "command": "sharedIdentity();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-shared-patterns",
+    "command": "sharedPatterns();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-shared-definitions",
+    "command": "combinedType().symbol in combinedType().definitions;",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-shared-both-alternatives",
+    "command": "sharedAlternatives();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-shared-base-reification",
+    "command": "sameReified();",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expected": "false"
+  },
+  {
+    "name": "mr-mismatch",
+    "command": "import deps::Mismatch;",
+    "freshSession": true,
+    "category": "reference-observation",
+    "expected": "void",
+    "expectedPrintedDiagnostic": {
+      "error": "ModuleNameMismatch",
+      "message": "Module name deps::DifferentName does not match deps::Mismatch",
+      "location": "|test:///repl/mr-mismatch|(0,22,<1,0>,<1,22>)"
+    }
+  },
+  {
+    "name": "mr-mismatch-no-declarations",
+    "command": "deps::Mismatch::mismatchValue();",
+    "freshSession": false,
+    "category": "expected-language-error",
+    "expectedError": "UndeclaredVariable"
+  },
+  {
+    "name": "mr-unrelated-import-a",
+    "command": "import deps::UnrelatedA;",
+    "freshSession": true,
+    "category": "setup",
+    "expected": "void"
+  },
+  {
+    "name": "mr-unrelated-import-b",
+    "command": "import deps::UnrelatedB;",
+    "freshSession": false,
+    "category": "setup",
+    "expected": "void"
+  },
+  {
+    "name": "mr-unrelated-values",
+    "command": "coinA() == coinB();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-unrelated-type-equality",
+    "command": "coinTypeA() == coinTypeB();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-unrelated-compatible",
+    "command": "acceptA(coinB()) && acceptB(coinA());",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-unrelated-import-c",
+    "command": "import deps::UnrelatedC;",
+    "freshSession": false,
+    "category": "setup",
+    "expected": "void"
+  },
+  {
+    "name": "mr-unrelated-different-constructors",
+    "command": "acceptA(coinC()) == false;",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-unrelated-same-symbol",
+    "command": "#Coin.symbol == coinTypeC().symbol;",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-unrelated-different-definition-equality",
+    "command": "coinTypeA() == coinTypeC();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "false"
+  },
+  {
+    "name": "mr-unrelated-different-definition-pattern",
+    "command": "type[Coin] t := coinTypeC();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-overload-import",
+    "command": "import deps::OverloadUse;",
+    "freshSession": true,
+    "category": "setup",
+    "expected": "void"
+  },
+  {
+    "name": "mr-overload-types",
+    "command": "calls();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-overload-same-signature",
+    "command": "sameCall() == \"b\";",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expected": "true"
+  },
+  {
+    "name": "mr-overload-direct-a",
+    "command": "import deps::OverloadA;",
+    "freshSession": false,
+    "category": "setup",
+    "expected": "void"
+  },
+  {
+    "name": "mr-overload-direct-b",
+    "command": "import deps::OverloadB;",
+    "freshSession": false,
+    "category": "setup",
+    "expected": "void"
+  },
+  {
+    "name": "mr-overload-root-types",
+    "command": "choose(1) == \"int\" && choose(\"x\") == \"str\";",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-overload-qualified",
+    "command": "deps::OverloadA::same(1) == \"a\" && deps::OverloadB::same(1) == \"b\";",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-overload-reverse-import",
+    "command": "import deps::OverloadReverse;",
+    "freshSession": true,
+    "category": "setup",
+    "expected": "void"
+  },
+  {
+    "name": "mr-overload-reverse-result",
+    "command": "reversedCall() == \"b\";",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expected": "true"
+  },
+  {
+    "name": "mr-cycle-early-import",
+    "command": "import deps::CycleEarlyA;",
+    "freshSession": true,
+    "category": "reference-observation",
+    "expected": "void",
+    "expectedPrintedDiagnostic": {
+      "error": "UndeclaredVariable",
+      "message": "Undeclared variable: earlyA",
+      "location": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/reference/modules/deps/CycleEarlyB.rsc|(93,6,<4,24>,<4,30>)"
+    }
+  },
+  {
+    "name": "mr-cycle-early-function",
+    "command": "throughB() == 2;",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-cycle-early-uninitialized",
+    "command": "deps::CycleEarlyB::earlyValue;",
+    "freshSession": false,
+    "category": "expected-language-error",
+    "expectedError": "UndeclaredModule"
+  },
+  {
+    "name": "mr-types-import",
+    "command": "import deps::Types;",
+    "freshSession": true,
+    "category": "setup",
+    "expected": "void"
+  },
+  {
+    "name": "mr-type-import",
+    "command": "import Type;",
+    "freshSession": false,
+    "category": "setup",
+    "expected": "void"
+  },
+  {
+    "name": "mr-primitive-bool",
+    "command": "#bool.symbol == \\bool() && #bool.definitions == ();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-primitive-str",
+    "command": "#str.symbol == \\str() && #str.definitions == ();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-primitive-int",
+    "command": "#int.symbol == \\int() && #int.definitions == ();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-primitive-real",
+    "command": "#real.symbol == \\real() && #real.definitions == ();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-primitive-rat",
+    "command": "#rat.symbol == \\rat() && #rat.definitions == ();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-primitive-num",
+    "command": "#num.symbol == \\num() && #num.definitions == ();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-primitive-loc",
+    "command": "#loc.symbol == \\loc() && #loc.definitions == ();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-primitive-datetime",
+    "command": "#datetime.symbol == \\datetime() && #datetime.definitions == ();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-primitive-node",
+    "command": "#node.symbol == \\node() && #node.definitions == ();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-primitive-void",
+    "command": "#void.symbol == \\void() && #void.definitions == ();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-primitive-value",
+    "command": "#value.symbol == \\value() && #value.definitions == ();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-list",
+    "command": "#list[int].symbol == \\list(\\int()) && #list[int].definitions == ();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-set",
+    "command": "#set[str].symbol == \\set(\\str()) && #set[str].definitions == ();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-map",
+    "command": "#map[str,int].symbol == \\map(\\str(),\\int()) && #map[str,int].definitions == ();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-tuple",
+    "command": "#tuple[int x,str y].symbol == \\tuple([label(\"x\",\\int()),label(\"y\",\\str())]) && #tuple[int x,str y].definitions == ();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-rel",
+    "command": "#rel[int,str].symbol == \\set(\\tuple([\\int(),\\str()])) && #rel[int,str].definitions == ();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-lrel",
+    "command": "#lrel[int,str].symbol == \\list(\\tuple([\\int(),\\str()])) && #lrel[int,str].definitions == ();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-function",
+    "command": "#int(str).symbol == \\func(\\int(),[\\str()],[]) && #int(str).definitions == ();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-function-label",
+    "command": "#int(str text).symbol == \\func(\\int(),[label(\"text\",\\str())],[]) && #int(str text).definitions == ();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-reified",
+    "command": "#type[int].symbol == \\reified(\\int()) && #type[int].definitions == ();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-alias-symbol",
+    "command": "#Count.symbol == \\int() && #Count.definitions == ();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-generic-alias-symbol",
+    "command": "#Sequence[str].symbol == \\list(\\str()) && #Sequence[str].definitions == ();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-alias-equality",
+    "command": "#Count == #int;",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-alias-key-collision",
+    "command": "(bool(){map[value,int] m=(#Count:1,#int:2);return m[#Count]==1 && m[#int]==2;})();",
+    "freshSession": false,
+    "category": "expected-language-error",
+    "expectedError": "Throw"
+  },
+  {
+    "name": "mr-generic-adt-symbol",
+    "command": "#Box[int].symbol == \\adt(\"Box\",[\\int()]);",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-generic-adt-definitions",
+    "command": "#Box[int].symbol in #Box[int].definitions;",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expected": "false"
+  },
+  {
+    "name": "mr-box-open-definition",
+    "command": "\\adt(\"Box\",[\\parameter(\"T\",\\value())]) in #Box[int].definitions;",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-recursive-definitions",
+    "command": "#Recursive.symbol in #Recursive.definitions;",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-reconstruct-primitive",
+    "command": "type(#int.symbol,#int.definitions) == #int;",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-reconstruct-container",
+    "command": "type(#list[str].symbol,()) == #list[str];",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-reconstruct-adt",
+    "command": "type(#Box[int].symbol,#Box[int].definitions) == #Box[int];",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-reconstruction-invalid-symbol",
+    "command": "type(1,());",
+    "freshSession": false,
+    "category": "expected-language-error",
+    "expectedError": "UnexpectedType"
+  },
+  {
+    "name": "mr-reconstruction-invalid-definitions",
+    "command": "type(#int.symbol,1);",
+    "freshSession": false,
+    "category": "expected-language-error",
+    "expectedError": "UnexpectedType"
+  },
+  {
+    "name": "mr-reconstruction-pattern",
+    "command": "type(s,d) := #Box[int] && s == #Box[int].symbol && d == #Box[int].definitions;",
+    "freshSession": false,
+    "category": "reference-observation",
+    "expected": "false"
+  },
+  {
+    "name": "mr-typed-pattern-positive",
+    "command": "type[int] t := type(#int.symbol,());",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-typed-pattern-negative",
+    "command": "type[str] t := type(#int.symbol,());",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "false"
+  },
+  {
+    "name": "mr-typed-pattern-generic-adt",
+    "command": "type[Box[int]] t := type(#Box[int].symbol,#Box[int].definitions);",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-type-equality",
+    "command": "#list[int] == #list[int] && #list[int] != #list[str];",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-type-map-key",
+    "command": "(bool(){map[value,int] m=(#list[int]:1,#list[str]:2);return m[type(#list[int].symbol,())]==1 && m[#list[str]]==2;})();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-salix-import",
+    "command": "import salix::demo::basic::Counter;",
+    "freshSession": true,
+    "category": "setup",
+    "expected": "void"
+  },
+  {
+    "name": "mr-salix-core-import",
+    "command": "import salix::Core;",
+    "freshSession": false,
+    "category": "setup",
+    "expected": "void"
+  },
+  {
+    "name": "mr-salix-type-import",
+    "command": "import Type;",
+    "freshSession": false,
+    "category": "setup",
+    "expected": "void"
+  },
+  {
+    "name": "mr-salix-msg-symbol",
+    "command": "#Msg.symbol == \\adt(\"Msg\",[]);",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-salix-msg-function-symbol",
+    "command": "#Msg(str).symbol == \\func(#Msg.symbol,[\\str()],[]);",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-salix-msg-definitions",
+    "command": "#Msg.symbol in #Msg.definitions;",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-salix-counter-extension",
+    "command": "/label(\"inc\",_) := #Msg.definitions && /label(\"dec\",_) := #Msg.definitions;",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-salix-function-definitions",
+    "command": "#Msg(str).definitions == #Msg.definitions;",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-salix-reconstruct",
+    "command": "type(#Msg.symbol,#Msg.definitions) == #Msg;",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-salix-function-typed-pattern",
+    "command": "type[Msg(str)] t := type(#Msg(str).symbol,#Msg(str).definitions);",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-salix-type-keys",
+    "command": "(bool(){map[value,int] m=(#Msg:1,#Msg(str):2);return m[#Msg]==1 && m[#Msg(str)]==2;})();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-type-transitive-import",
+    "command": "import deps::TypeBridge;",
+    "freshSession": true,
+    "category": "setup",
+    "expected": "void"
+  },
+  {
+    "name": "mr-type-bridge-internal",
+    "command": "bridgeUsesTypes();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-type-transitive-adt",
+    "command": "#LeafADT == #LeafADT;",
+    "freshSession": false,
+    "category": "expected-language-error",
+    "expectedError": "UndeclaredType"
+  },
+  {
+    "name": "mr-type-transitive-qualified-adt",
+    "command": "#deps::TypeLeaf::LeafADT == #deps::TypeLeaf::LeafADT;",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-type-transitive-alias-variable",
+    "command": "(bool(){LeafAlias n=1;return n==1;})();",
+    "freshSession": false,
+    "category": "expected-language-error",
+    "expectedError": "UndeclaredType"
+  },
+  {
+    "name": "mr-type-transitive-generic-alias-variable",
+    "command": "(bool(){LeafList[int] ns=[1];return ns==[1];})();",
+    "freshSession": false,
+    "category": "expected-language-error",
+    "expectedError": "UndeclaredType"
+  },
+  {
+    "name": "mr-type-transitive-adt-variable",
+    "command": "(bool(){LeafADT v;return true;})();",
+    "freshSession": false,
+    "category": "expected-language-error",
+    "expectedError": "UndeclaredType"
+  },
+  {
+    "name": "mr-type-transitive-qualified-alias-variable",
+    "command": "(bool(){deps::TypeLeaf::LeafAlias n=1;return n==1;})();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-type-transitive-variable",
+    "command": "leafPublic;",
+    "freshSession": false,
+    "category": "expected-language-error",
+    "expectedError": "UndeclaredVariable"
+  },
+  {
+    "name": "mr-type-transitive-qualified-variable",
+    "command": "deps::TypeLeaf::leafPublic;",
+    "freshSession": false,
+    "category": "expected-language-error",
+    "expectedError": "UndeclaredModule"
+  },
+  {
+    "name": "mr-type-transitive-function",
+    "command": "makeLeaf();",
+    "freshSession": false,
+    "category": "expected-language-error",
+    "expectedError": "UndeclaredVariable"
+  },
+  {
+    "name": "mr-type-unrelated-import",
+    "command": "import deps::TypeUnrelated;",
+    "freshSession": false,
+    "category": "setup",
+    "expected": "void"
+  },
+  {
+    "name": "mr-type-unrelated-direct-alias",
+    "command": "(bool(){UnrelatedAlias s=\"x\";return s==\"x\";})();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-type-isolated-import",
+    "command": "import deps::TypeIsolated;",
+    "freshSession": false,
+    "category": "setup",
+    "expected": "void"
+  },
+  {
+    "name": "mr-type-isolated-alias",
+    "command": "isolatedAlias();",
+    "freshSession": false,
+    "category": "expected-language-error",
+    "expectedError": "UndeclaredType"
+  },
+  {
+    "name": "mr-type-isolated-qualified-alias",
+    "command": "isolatedQualifiedAlias();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-type-isolated-adt",
+    "command": "isolatedADT();",
+    "freshSession": false,
+    "category": "expected-language-error",
+    "expectedError": "UndeclaredType"
+  },
+  {
+    "name": "mr-type-isolated-qualified-adt",
+    "command": "isolatedQualifiedADT();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-type-direct-leaf-import",
+    "command": "import deps::TypeLeaf;",
+    "freshSession": false,
+    "category": "setup",
+    "expected": "void"
+  },
+  {
+    "name": "mr-type-direct-adt",
+    "command": "#LeafADT == #deps::TypeLeaf::LeafADT;",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-type-direct-alias",
+    "command": "(bool(){LeafAlias n=1;LeafList[int] ns=[n];return ns==[1];})();",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  },
+  {
+    "name": "mr-type-direct-variable",
+    "command": "leafPublic == 3 && deps::TypeLeaf::leafPublic == 3;",
+    "freshSession": false,
+    "category": "reference-success",
+    "expected": "true"
+  }
+]

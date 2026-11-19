@@ -1,0 +1,1788 @@
+[
+  {
+    "name": "match-exercise-scalar",
+    "command": "<int n, str s, _> := <3, \"x\", true> && n == 3 && s == \"x\" && [-1] := [-1] && 2 !:= 3;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true,
+    "referenceEnvironment": {
+      "java": "openjdk version \"11.0.33\" 2026-10-20 LTS\nOpenJDK Runtime Environment Corretto-11.0.33.0.10 (build 11.0.33+10-LTS)\nOpenJDK 64-Bit Server VM Corretto-11.0.33.0.10 (build 11.0.33+10-LTS, mixed mode)",
+      "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+      "referenceChanges": "",
+      "evaluatorOrigin": "rascal/target/classes",
+      "reusedProbe": "experiments/reference/build/ReferenceProbe.class",
+      "classpathFile": "experiments/reference/build/classpath.txt",
+      "sha256": {
+        "experiments/reference/ReferenceProbe.java": "5dbc399dd4bcceed707addbceba6c040c7381feaacb17f26092172cb6f93b305",
+        "experiments/reference/build/ReferenceProbe.class": "a2e7a30ee31b190f354b19befd6a959b50e9273b5a5b5e9b09b30935bcdf58fd",
+        "experiments/reference/build/classpath.txt": "29b717cc6fac95e6b2aa4a86782750676bb522a1aaee8496ac57aa3dff92b801",
+        "experiments/reference/matching-cases.json": "8818487ca96ee70ad402f705a28b5c374004cdd237946b3e94d592203b73c65d",
+        "rascal/target/classes/org/rascalmpl/interpreter/Evaluator.class": "e4af0e94d45a63ffb676ba519dac831a1ccb85197034eda95b49f78253ad0234",
+        "rascal/target/classes/org/rascalmpl/interpreter/matching/MatchResult.class": "7102c96defdfc8456c1e9819a92769c927d2e9d51d355d39bda46c87533ad6c1",
+        "rascal/target/classes/org/rascalmpl/interpreter/matching/ListPattern.class": "ed2186c2589a3a746e7399730806eb03d11dba7257b5811a32e6ff61d58337dc",
+        "rascal/target/classes/org/rascalmpl/interpreter/matching/TypedVariablePattern.class": "0951e7170e642dfe0469e2ed72c614bf95c3e4a1702c9c3e4d76ac32dcee1e52",
+        "rascal/target/classes/org/rascalmpl/semantics/dynamic/Command$Expression.class": "f97d4ffb7021a9411bf7128d2ba884b64daa3141940c0b2f28bce38533cf4836",
+        "rascal/target/classes/org/rascalmpl/semantics/dynamic/Expression.class": "c02efdb89e77019330f3a6559aef9976551b52cded65e52efc11faf7a07d4b00"
+      },
+      "runCommand": "java -Xmx2g -cp \"experiments/reference/build:rascal/target/classes:$(cat experiments/reference/build/classpath.txt)\" ReferenceProbe experiments/reference/matching-cases.json experiments/reference/modules experiments/reference/matching-results.json rascal/target/classes examples"
+    }
+  },
+  {
+    "name": "match-exercise-repeated",
+    "command": "<x, x> := <3, 3> && !(<y, y> := <3, 4>);",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-exercise-list",
+    "command": "[1, *int middle, 4] := [1, 2, 3, 4] && middle == [2, 3];",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-exercise-suffix",
+    "command": "[1, rest*] := [1, 2, 3] && rest == [2, 3];",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-exercise-set",
+    "command": "{1, int other, *int rest} := {1, 2, 3} && other in {2, 3} && rest == {2, 3} - {other};",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-exercise-map",
+    "command": "map[str, int] m := (\"x\": 3) && m[\"x\"] == 3;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-exercise-enumeration",
+    "command": "[<prefix, suffix> | [*int prefix, *int suffix] := [1, 2]] == [<[], [1, 2]>, <[1], [2]>, <[1, 2], []>];",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-scalar-false",
+    "command": "2 := 3;",
+    "expected": "false",
+    "actual": "false",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-wildcard",
+    "command": "_ := <1,\"a\">;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-tuple-arity",
+    "command": "<int a,int b> := <1,2,3>;",
+    "expected": "UnexpectedType",
+    "actual": "Expected tuple[int,int], but got tuple[int,int,int]\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/match-tuple-arity|(22,1,<1,22>,<1,23>)",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true,
+    "errorSpan": {
+      "uri": "test:///repl/match-tuple-arity",
+      "offset": 22,
+      "length": 1,
+      "begin": {
+        "line": 1,
+        "column": 22
+      },
+      "end": {
+        "line": 1,
+        "column": 23
+      }
+    }
+  },
+  {
+    "name": "match-repeated-false",
+    "command": "<x,x> := <1,2>;",
+    "expected": "false",
+    "actual": "false",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-list-prefix",
+    "command": "[*int xs,3] := [1,2,3] && xs == [1,2];",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-list-empty-splice",
+    "command": "[1,*int xs,2] := [1,2] && xs == [];",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-list-three-splices",
+    "command": "[<a,b,c> | [*int a,*int b,*int c] := [1]] == [<[],[],[1]>,<[],[1],[]>,<[1],[],[]>];",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-list-repeated-splice",
+    "command": "[*int xs,*xs] := [1,2,1,2];",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-set-permutations",
+    "command": "{<a,b> | {int a,int b} := {1,2}} == {<1,2>,<2,1>};",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-set-partitions",
+    "command": "{<a,b> | {*int a,*int b} := {1,2}} == {<{},{1,2}>,<{1},{2}>,<{2},{1}>,<{1,2},{}>};",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-set-empty",
+    "command": "{*int xs} := {} && xs == {};",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-set-repeat",
+    "command": "{x,x} := {1,2};",
+    "expected": "false",
+    "actual": "false",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-typed-map-false",
+    "command": "map[str,int] m := (\"x\":\"a\");",
+    "expected": "UnexpectedType",
+    "actual": "Expected map[str, int], but got map[str, str]\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/match-typed-map-false|(23,3,<1,23>,<1,26>)",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true,
+    "errorSpan": {
+      "uri": "test:///repl/match-typed-map-false",
+      "offset": 23,
+      "length": 3,
+      "begin": {
+        "line": 1,
+        "column": 23
+      },
+      "end": {
+        "line": 1,
+        "column": 26
+      }
+    }
+  },
+  {
+    "name": "match-top-success",
+    "command": "<x,2> := <1,2>;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-top-success-read",
+    "command": "x;",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: x\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|test:///repl/match-top-success-read|(0,1,<1,0>,<1,1>)",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": false,
+    "errorSpan": {
+      "uri": "test:///repl/match-top-success-read",
+      "offset": 0,
+      "length": 1,
+      "begin": {
+        "line": 1,
+        "column": 0
+      },
+      "end": {
+        "line": 1,
+        "column": 1
+      }
+    }
+  },
+  {
+    "name": "match-top-failure",
+    "command": "<x,2> := <1,3>;",
+    "expected": "false",
+    "actual": "false",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-top-failure-read",
+    "command": "x;",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: x\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|test:///repl/match-top-failure-read|(0,1,<1,0>,<1,1>)",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": false,
+    "errorSpan": {
+      "uri": "test:///repl/match-top-failure-read",
+      "offset": 0,
+      "length": 1,
+      "begin": {
+        "line": 1,
+        "column": 0
+      },
+      "end": {
+        "line": 1,
+        "column": 1
+      }
+    }
+  },
+  {
+    "name": "match-existing-declare",
+    "command": "int x = 9;",
+    "expected": "9",
+    "actual": "9",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-existing-pin",
+    "command": "x := 1;",
+    "expected": "false",
+    "actual": "false",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": false
+  },
+  {
+    "name": "match-existing-pin-read",
+    "command": "x;",
+    "expected": "9",
+    "actual": "9",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": false
+  },
+  {
+    "name": "match-existing-typed",
+    "command": "int x := 1;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": false
+  },
+  {
+    "name": "match-existing-typed-read",
+    "command": "x;",
+    "expected": "9",
+    "actual": "9",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": false
+  },
+  {
+    "name": "match-initializer-existing-shadow",
+    "command": "bool b = (int x := 1);",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-matching",
+    "passed": true,
+    "freshSession": false,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "match-initializer-existing-read",
+    "command": "x;",
+    "expected": "1",
+    "actual": "1",
+    "category": "reference-matching",
+    "passed": true,
+    "freshSession": false,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "match-typed-repeat",
+    "command": "<int x,int x> := <1,1>;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-uninitialized-declare",
+    "command": "int x;",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-uninitialized-match",
+    "command": "x := 7;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": false
+  },
+  {
+    "name": "match-uninitialized-read",
+    "command": "x;",
+    "expected": "UninitializedVariable",
+    "actual": "Uninitialized variable: x\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UninitializedVariable|",
+    "error": "UninitializedVariable",
+    "errorLocation": "|test:///repl/match-uninitialized-read|(0,1,<1,0>,<1,1>)",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": false,
+    "errorSpan": {
+      "uri": "test:///repl/match-uninitialized-read",
+      "offset": 0,
+      "length": 1,
+      "begin": {
+        "line": 1,
+        "column": 0
+      },
+      "end": {
+        "line": 1,
+        "column": 1
+      }
+    }
+  },
+  {
+    "name": "match-negative-bind",
+    "command": "<x,2> !:= <1,3>;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-negative-bind-read",
+    "command": "x;",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: x\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|test:///repl/match-negative-bind-read|(0,1,<1,0>,<1,1>)",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": false,
+    "errorSpan": {
+      "uri": "test:///repl/match-negative-bind-read",
+      "offset": 0,
+      "length": 1,
+      "begin": {
+        "line": 1,
+        "column": 0
+      },
+      "end": {
+        "line": 1,
+        "column": 1
+      }
+    }
+  },
+  {
+    "name": "match-not-bind",
+    "command": "!(<x,2> := <1,3>);",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-not-bind-read",
+    "command": "x;",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: x\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|test:///repl/match-not-bind-read|(0,1,<1,0>,<1,1>)",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": false,
+    "errorSpan": {
+      "uri": "test:///repl/match-not-bind-read",
+      "offset": 0,
+      "length": 1,
+      "begin": {
+        "line": 1,
+        "column": 0
+      },
+      "end": {
+        "line": 1,
+        "column": 1
+      }
+    }
+  },
+  {
+    "name": "match-if-success",
+    "command": "if (<int x,2> := <1,2>) { int y = x; }",
+    "expected": "1",
+    "actual": "1",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-if-success-read",
+    "command": "x;",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: x\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|test:///repl/match-if-success-read|(0,1,<1,0>,<1,1>)",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": false,
+    "errorSpan": {
+      "uri": "test:///repl/match-if-success-read",
+      "offset": 0,
+      "length": 1,
+      "begin": {
+        "line": 1,
+        "column": 0
+      },
+      "end": {
+        "line": 1,
+        "column": 1
+      }
+    }
+  },
+  {
+    "name": "match-if-body-read",
+    "command": "y;",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: y\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|test:///repl/match-if-body-read|(0,1,<1,0>,<1,1>)",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": false,
+    "errorSpan": {
+      "uri": "test:///repl/match-if-body-read",
+      "offset": 0,
+      "length": 1,
+      "begin": {
+        "line": 1,
+        "column": 0
+      },
+      "end": {
+        "line": 1,
+        "column": 1
+      }
+    }
+  },
+  {
+    "name": "match-if-failure",
+    "command": "if (<int x,2> := <1,3>) { int y = x; }",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-if-failure-read",
+    "command": "x;",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: x\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|test:///repl/match-if-failure-read|(0,1,<1,0>,<1,1>)",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": false,
+    "errorSpan": {
+      "uri": "test:///repl/match-if-failure-read",
+      "offset": 0,
+      "length": 1,
+      "begin": {
+        "line": 1,
+        "column": 0
+      },
+      "end": {
+        "line": 1,
+        "column": 1
+      }
+    }
+  },
+  {
+    "name": "match-if-comma",
+    "command": "{ int out = 0; if ([*int a,*int b] := [1,2], a == [1]) { out = b[0]; } out; }",
+    "expected": "2",
+    "actual": "2",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-and-backtrack",
+    "command": "[*int a,*int b] := [1,2] && a == [1] && b == [2];",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-and-failed-partial",
+    "command": "<int x,2> := <1,3> && true;",
+    "expected": "false",
+    "actual": "false",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-and-failed-partial-read",
+    "command": "x;",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: x\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|test:///repl/match-and-failed-partial-read|(0,1,<1,0>,<1,1>)",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": false,
+    "errorSpan": {
+      "uri": "test:///repl/match-and-failed-partial-read",
+      "offset": 0,
+      "length": 1,
+      "begin": {
+        "line": 1,
+        "column": 0
+      },
+      "end": {
+        "line": 1,
+        "column": 1
+      }
+    }
+  },
+  {
+    "name": "match-and-failed-guard",
+    "command": "int x := 1 && false;",
+    "expected": "false",
+    "actual": "false",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-and-failed-guard-read",
+    "command": "x;",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: x\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|test:///repl/match-and-failed-guard-read|(0,1,<1,0>,<1,1>)",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": false,
+    "errorSpan": {
+      "uri": "test:///repl/match-and-failed-guard-read",
+      "offset": 0,
+      "length": 1,
+      "begin": {
+        "line": 1,
+        "column": 0
+      },
+      "end": {
+        "line": 1,
+        "column": 1
+      }
+    }
+  },
+  {
+    "name": "match-mutation-declare",
+    "command": "int count = 0;",
+    "expected": "0",
+    "actual": "0",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-mutation-function",
+    "command": "bool tick() { count += 1; return count == 3; }",
+    "expected": "bool tick();",
+    "actual": "bool tick();",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": false
+  },
+  {
+    "name": "match-mutation-search",
+    "command": "[*int a,*int b] := [1,2] && tick();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": false
+  },
+  {
+    "name": "match-mutation-read",
+    "command": "count;",
+    "expected": "3",
+    "actual": "3",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": false
+  },
+  {
+    "name": "match-or-lazy",
+    "command": "true || (1 / 0 == 0);",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-and-lazy",
+    "command": "false && (1 / 0 == 0);",
+    "expected": "false",
+    "actual": "false",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-implies-lazy",
+    "command": "false ==> (1 / 0 == 0);",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-equiv-eager",
+    "command": "false <==> (1 / 0 == 0);",
+    "expected": "Throw",
+    "actual": "|test:///repl/match-equiv-eager|:1,16: ArithmeticException(\"/ by zero\")",
+    "error": "Throw",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true,
+    "expectedKind": "ArithmeticException",
+    "actualKind": "ArithmeticException",
+    "kindPassed": true,
+    "errorPoint": {
+      "uri": "test:///repl/match-equiv-eager",
+      "line": 1,
+      "column": 16
+    },
+    "errorSpanUnavailable": "ReferenceProbe omits Throw locations. The message provides only a point."
+  },
+  {
+    "name": "match-or-binding",
+    "command": "(int x := 1) || false;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-or-binding-read",
+    "command": "x;",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: x\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|test:///repl/match-or-binding-read|(0,1,<1,0>,<1,1>)",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": false,
+    "errorSpan": {
+      "uri": "test:///repl/match-or-binding-read",
+      "offset": 0,
+      "length": 1,
+      "begin": {
+        "line": 1,
+        "column": 0
+      },
+      "end": {
+        "line": 1,
+        "column": 1
+      }
+    }
+  },
+  {
+    "name": "match-negative-list-value",
+    "command": "[1,*int rest] !:= [1,2];",
+    "expected": "false",
+    "actual": "false",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-negative-list-enumeration",
+    "command": "[1 | [*int a,2,*int b] !:= [1,2,3]];",
+    "expected": "[]",
+    "actual": "[]",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-negative-list-first",
+    "command": "[*int a,2,*int b] !:= [1,2,3];",
+    "expected": "false",
+    "actual": "false",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-not-list-first",
+    "command": "!([*int a,2,*int b] := [1,2,3]);",
+    "expected": "false",
+    "actual": "false",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-positive-list-first",
+    "command": "[*int a,2,*int b] := [1,2,3];",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-negative-list-no-match",
+    "command": "[1 | [*int a,9,*int b] !:= [1,2,3]];",
+    "expected": "[1]",
+    "actual": "[1]",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-list-generator",
+    "command": "[x | <int x,2> <- [<1,2>,<3,4>,<5,2>]] == [1,5];",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-set-generator",
+    "command": "{x | <int x,2> <- {<1,2>,<3,4>,<5,2>}} == {1,5};",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-nested-generators",
+    "command": "[<x,y> | int x <- [1,2], int y <- [3,4], x+y == 5] == [<1,4>,<2,3>];",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-closure-solutions",
+    "command": "{ list[int()] fs = [int() { return x; } | [*int a,int x,*int b] := [1,2,3]]; [f() | f <- fs]; }",
+    "expected": "[3,3,3]",
+    "actual": "[3,3,3]",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-closure-generators",
+    "command": "{ list[int()] fs = [int() { return x; } | int x <- [1,2,3]]; [f() | f <- fs]; }",
+    "expected": "[3,3,3]",
+    "actual": "[3,3,3]",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-rhs-first",
+    "command": "int x := (int() { int x = 7; return x; })() && x == 7;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-data",
+    "command": "data MatchingTree = leaf(int n) | branch(MatchingTree l, MatchingTree r);",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-constructor",
+    "command": "branch(leaf(int x),MatchingTree r) := branch(leaf(3),leaf(4)) && x == 3 && r == leaf(4);",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": false
+  },
+  {
+    "name": "match-constructor-false",
+    "command": "leaf(int x) := branch(leaf(3),leaf(4));",
+    "expected": "false",
+    "actual": "false",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": false
+  },
+  {
+    "name": "match-dynamic-tuple",
+    "command": "{ value v = <1,2>; <int x,int y> := v && x+y == 3; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-dynamic-child-labels",
+    "command": "{ list[tuple[int left,int right]] xs = [<1,2>]; [t] := xs && t.left == 1; }",
+    "expected": "UndeclaredField",
+    "actual": "Undeclared field: left for tuple[int,int]\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredField|",
+    "error": "UndeclaredField",
+    "errorLocation": "|test:///repl/match-dynamic-child-labels|(61,1,<1,61>,<1,62>)",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true,
+    "errorSpan": {
+      "uri": "test:///repl/match-dynamic-child-labels",
+      "offset": 61,
+      "length": 1,
+      "begin": {
+        "line": 1,
+        "column": 61
+      },
+      "end": {
+        "line": 1,
+        "column": 62
+      }
+    }
+  },
+  {
+    "name": "match-dynamic-typed-child-labels",
+    "command": "{ value v = [<1,2>]; [tuple[int left,int right] t] := v && t.left == 1; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-error-int-string",
+    "command": "int x := \"a\";",
+    "expected": "UnexpectedType",
+    "actual": "Expected int, but got str\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/match-error-int-string|(9,3,<1,9>,<1,12>)",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true,
+    "errorSpan": {
+      "uri": "test:///repl/match-error-int-string",
+      "offset": 9,
+      "length": 3,
+      "begin": {
+        "line": 1,
+        "column": 9
+      },
+      "end": {
+        "line": 1,
+        "column": 12
+      }
+    }
+  },
+  {
+    "name": "match-error-literal-string",
+    "command": "1 := \"a\";",
+    "expected": "UnexpectedType",
+    "actual": "Expected int, but got str\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/match-error-literal-string|(5,3,<1,5>,<1,8>)",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true,
+    "errorSpan": {
+      "uri": "test:///repl/match-error-literal-string",
+      "offset": 5,
+      "length": 3,
+      "begin": {
+        "line": 1,
+        "column": 5
+      },
+      "end": {
+        "line": 1,
+        "column": 8
+      }
+    }
+  },
+  {
+    "name": "match-error-tuple-scalar",
+    "command": "<int x,int y> := 1;",
+    "expected": "UnexpectedType",
+    "actual": "Expected tuple[int,int], but got int\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/match-error-tuple-scalar|(17,1,<1,17>,<1,18>)",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true,
+    "errorSpan": {
+      "uri": "test:///repl/match-error-tuple-scalar",
+      "offset": 17,
+      "length": 1,
+      "begin": {
+        "line": 1,
+        "column": 17
+      },
+      "end": {
+        "line": 1,
+        "column": 18
+      }
+    }
+  },
+  {
+    "name": "match-error-list-scalar",
+    "command": "[int x] := 1;",
+    "expected": "UnexpectedType",
+    "actual": "Expected list[int], but got int\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/match-error-list-scalar|(11,1,<1,11>,<1,12>)",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true,
+    "errorSpan": {
+      "uri": "test:///repl/match-error-list-scalar",
+      "offset": 11,
+      "length": 1,
+      "begin": {
+        "line": 1,
+        "column": 11
+      },
+      "end": {
+        "line": 1,
+        "column": 12
+      }
+    }
+  },
+  {
+    "name": "match-error-set-list",
+    "command": "{int x} := [1];",
+    "expected": "UnexpectedType",
+    "actual": "Expected set[int], but got list[int]\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/match-error-set-list|(12,1,<1,12>,<1,13>)",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true,
+    "errorSpan": {
+      "uri": "test:///repl/match-error-set-list",
+      "offset": 12,
+      "length": 1,
+      "begin": {
+        "line": 1,
+        "column": 12
+      },
+      "end": {
+        "line": 1,
+        "column": 13
+      }
+    }
+  },
+  {
+    "name": "match-error-map-list",
+    "command": "map[str,int] m := [1];",
+    "expected": "UnexpectedType",
+    "actual": "Expected map[str, int], but got list[int]\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/match-error-map-list|(19,1,<1,19>,<1,20>)",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true,
+    "errorSpan": {
+      "uri": "test:///repl/match-error-map-list",
+      "offset": 19,
+      "length": 1,
+      "begin": {
+        "line": 1,
+        "column": 19
+      },
+      "end": {
+        "line": 1,
+        "column": 20
+      }
+    }
+  },
+  {
+    "name": "match-error-list-child",
+    "command": "[int x] := [\"a\"];",
+    "expected": "UnexpectedType",
+    "actual": "Expected list[int], but got list[str]\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/match-error-list-child|(12,3,<1,12>,<1,15>)",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true,
+    "errorSpan": {
+      "uri": "test:///repl/match-error-list-child",
+      "offset": 12,
+      "length": 3,
+      "begin": {
+        "line": 1,
+        "column": 12
+      },
+      "end": {
+        "line": 1,
+        "column": 15
+      }
+    }
+  },
+  {
+    "name": "match-error-tuple-child",
+    "command": "<int x> := <\"a\">;",
+    "expected": "UnexpectedType",
+    "actual": "Expected tuple[int], but got tuple[str]\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/match-error-tuple-child|(12,3,<1,12>,<1,15>)",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true,
+    "errorSpan": {
+      "uri": "test:///repl/match-error-tuple-child",
+      "offset": 12,
+      "length": 3,
+      "begin": {
+        "line": 1,
+        "column": 12
+      },
+      "end": {
+        "line": 1,
+        "column": 15
+      }
+    }
+  },
+  {
+    "name": "match-error-set-child",
+    "command": "{int x} := {\"a\"};",
+    "expected": "UnexpectedType",
+    "actual": "Expected set[int], but got set[str]\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/match-error-set-child|(12,3,<1,12>,<1,15>)",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true,
+    "errorSpan": {
+      "uri": "test:///repl/match-error-set-child",
+      "offset": 12,
+      "length": 3,
+      "begin": {
+        "line": 1,
+        "column": 12
+      },
+      "end": {
+        "line": 1,
+        "column": 15
+      }
+    }
+  },
+  {
+    "name": "match-error-splice-child",
+    "command": "[*int xs] := [\"a\"];",
+    "expected": "UnexpectedType",
+    "actual": "Expected list[int], but got list[str]\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/match-error-splice-child|(14,3,<1,14>,<1,17>)",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true,
+    "errorSpan": {
+      "uri": "test:///repl/match-error-splice-child",
+      "offset": 14,
+      "length": 3,
+      "begin": {
+        "line": 1,
+        "column": 14
+      },
+      "end": {
+        "line": 1,
+        "column": 17
+      }
+    }
+  },
+  {
+    "name": "match-negative-mixed-solutions",
+    "command": "[1 | [*value a,int x,*value b] !:= [1,\"a\"]] == [] && [x | [*value a,int x,*value b] := [1,\"a\"]] == [1] && !([*value a,int x,*value b] !:= [1,\"a\"]);",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-error-negative-type",
+    "command": "int x !:= \"a\";",
+    "expected": "UnexpectedType",
+    "actual": "Expected int, but got str\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/match-error-negative-type|(10,3,<1,10>,<1,13>)",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true,
+    "errorSpan": {
+      "uri": "test:///repl/match-error-negative-type",
+      "offset": 10,
+      "length": 3,
+      "begin": {
+        "line": 1,
+        "column": 10
+      },
+      "end": {
+        "line": 1,
+        "column": 13
+      }
+    }
+  },
+  {
+    "name": "match-error-not-type",
+    "command": "!(int x := \"a\");",
+    "expected": "UnexpectedType",
+    "actual": "Expected int, but got str\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/match-error-not-type|(11,3,<1,11>,<1,14>)",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true,
+    "errorSpan": {
+      "uri": "test:///repl/match-error-not-type",
+      "offset": 11,
+      "length": 3,
+      "begin": {
+        "line": 1,
+        "column": 11
+      },
+      "end": {
+        "line": 1,
+        "column": 14
+      }
+    }
+  },
+  {
+    "name": "match-error-and-type",
+    "command": "true && (int x := \"a\");",
+    "expected": "UnexpectedType",
+    "actual": "Expected int, but got str\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/match-error-and-type|(18,3,<1,18>,<1,21>)",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true,
+    "errorSpan": {
+      "uri": "test:///repl/match-error-and-type",
+      "offset": 18,
+      "length": 3,
+      "begin": {
+        "line": 1,
+        "column": 18
+      },
+      "end": {
+        "line": 1,
+        "column": 21
+      }
+    }
+  },
+  {
+    "name": "match-error-if-type",
+    "command": "if (int x := \"a\") { 0; }",
+    "expected": "UnexpectedType",
+    "actual": "Expected int, but got str\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/match-error-if-type|(13,3,<1,13>,<1,16>)",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true,
+    "errorSpan": {
+      "uri": "test:///repl/match-error-if-type",
+      "offset": 13,
+      "length": 3,
+      "begin": {
+        "line": 1,
+        "column": 13
+      },
+      "end": {
+        "line": 1,
+        "column": 16
+      }
+    }
+  },
+  {
+    "name": "match-error-generator-type",
+    "command": "[x | int x <- [\"a\"]];",
+    "expected": "UnexpectedType",
+    "actual": "Expected str, but got int\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/match-error-generator-type|(15,3,<1,15>,<1,18>)",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true,
+    "errorSpan": {
+      "uri": "test:///repl/match-error-generator-type",
+      "offset": 15,
+      "length": 3,
+      "begin": {
+        "line": 1,
+        "column": 15
+      },
+      "end": {
+        "line": 1,
+        "column": 18
+      }
+    }
+  },
+  {
+    "name": "match-error-guard-unknown",
+    "command": "int x := 1 && unknown;",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: unknown\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|test:///repl/match-error-guard-unknown|(14,7,<1,14>,<1,21>)",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true,
+    "errorSpan": {
+      "uri": "test:///repl/match-error-guard-unknown",
+      "offset": 14,
+      "length": 7,
+      "begin": {
+        "line": 1,
+        "column": 14
+      },
+      "end": {
+        "line": 1,
+        "column": 21
+      }
+    }
+  },
+  {
+    "name": "match-error-guard-nonbool",
+    "command": "int x := 1 && 3;",
+    "expected": "UnexpectedType",
+    "actual": "Expected bool, but got int\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/match-error-guard-nonbool|(14,1,<1,14>,<1,15>)",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true,
+    "errorSpan": {
+      "uri": "test:///repl/match-error-guard-nonbool",
+      "offset": 14,
+      "length": 1,
+      "begin": {
+        "line": 1,
+        "column": 14
+      },
+      "end": {
+        "line": 1,
+        "column": 15
+      }
+    }
+  },
+  {
+    "name": "match-or-binding-inline",
+    "command": "((int x := 1) || false) && x == 1;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-matching",
+    "passed": true,
+    "freshSession": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "match-error-guard-throw",
+    "command": "int x := 1 && (1 / 0 == 0);",
+    "expected": "Throw",
+    "actual": "|test:///repl/match-error-guard-throw|:1,19: ArithmeticException(\"/ by zero\")",
+    "error": "Throw",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true,
+    "expectedKind": "ArithmeticException",
+    "actualKind": "ArithmeticException",
+    "kindPassed": true,
+    "errorPoint": {
+      "uri": "test:///repl/match-error-guard-throw",
+      "line": 1,
+      "column": 19
+    },
+    "errorSpanUnavailable": "ReferenceProbe omits Throw locations. The message provides only a point."
+  },
+  {
+    "name": "match-guard-throw-read",
+    "command": "x;",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: x\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|test:///repl/match-guard-throw-read|(0,1,<1,0>,<1,1>)",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": false,
+    "errorSpan": {
+      "uri": "test:///repl/match-guard-throw-read",
+      "offset": 0,
+      "length": 1,
+      "begin": {
+        "line": 1,
+        "column": 0
+      },
+      "end": {
+        "line": 1,
+        "column": 1
+      }
+    }
+  },
+  {
+    "name": "match-typed-repeat-value",
+    "command": "<int x,int x> := <1,2> && x == 2;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-typed-repeat-different-value",
+    "command": "<int x,str x> := <1,\"a\"> && x == \"a\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-negative-bind-inline",
+    "command": "(<x,2> !:= <1,3>) && x == 1;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-not-bind-inline",
+    "command": "!(<x,2> := <1,3>) && x == 1;",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: x\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|test:///repl/match-not-bind-inline|(21,1,<1,21>,<1,22>)",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true,
+    "errorSpan": {
+      "uri": "test:///repl/match-not-bind-inline",
+      "offset": 21,
+      "length": 1,
+      "begin": {
+        "line": 1,
+        "column": 21
+      },
+      "end": {
+        "line": 1,
+        "column": 22
+      }
+    }
+  },
+  {
+    "name": "match-negative-splits",
+    "command": "[<a,b> | [*int a,*int b] !:= [1,2]];",
+    "expected": "[]",
+    "actual": "[]",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-negative-set-permutations",
+    "command": "[1 | {int a,int b} !:= {1,2}];",
+    "expected": "[]",
+    "actual": "[]",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-not-search-enumeration",
+    "command": "[1 | !([*int a,2,*int b] := [1,2,3])];",
+    "expected": "[]",
+    "actual": "[]",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-rhs-order-declare",
+    "command": "int x = 1;",
+    "expected": "1",
+    "actual": "1",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-rhs-order-function",
+    "command": "int rhs() { x = 2; return 2; }",
+    "expected": "int rhs();",
+    "actual": "int rhs();",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": false
+  },
+  {
+    "name": "match-rhs-order-pin",
+    "command": "x := rhs();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": false
+  },
+  {
+    "name": "match-rhs-order-read",
+    "command": "x;",
+    "expected": "2",
+    "actual": "2",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": false
+  },
+  {
+    "name": "match-failed-guard-inline",
+    "command": "{ bool result = (<int x,2> := <1,3>); x; }",
+    "expected": "1",
+    "actual": "1",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-guard-throw-sideeffects",
+    "command": "{ int count = 0; bool bad() { count += 1; throw \"guard\"; } try { int x := 1 && bad(); } catch str s: { 0; } count; }",
+    "expected": "1",
+    "actual": "1",
+    "category": "reference-matching",
+    "passed": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "freshSession": true
+  },
+  {
+    "name": "match-initializer-new-binding",
+    "command": "bool b = (int n := 3);",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-matching",
+    "passed": true,
+    "freshSession": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "match-initializer-new-read",
+    "command": "n;",
+    "expected": "3",
+    "actual": "3",
+    "category": "reference-matching",
+    "passed": true,
+    "freshSession": false,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "match-initializer-bool-read",
+    "command": "b;",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-matching",
+    "passed": true,
+    "freshSession": false,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "match-block-expression-statement",
+    "command": "{ int x := 3; x; }",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: x\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|test:///repl/match-block-expression-statement|(14,1,<1,14>,<1,15>)",
+    "category": "reference-matching",
+    "passed": true,
+    "freshSession": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "errorSpan": {
+      "uri": "test:///repl/match-block-expression-statement",
+      "offset": 14,
+      "length": 1,
+      "begin": {
+        "line": 1,
+        "column": 14
+      },
+      "end": {
+        "line": 1,
+        "column": 15
+      }
+    }
+  },
+  {
+    "name": "match-typed-set-repeat",
+    "command": "{int x,int x} := {1,2};",
+    "expected": "RedeclaredVariable",
+    "actual": "Redeclared variable: x\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/RedeclaredVariable|",
+    "error": "RedeclaredVariable",
+    "errorLocation": "|test:///repl/match-typed-set-repeat|(0,13,<1,0>,<1,13>)",
+    "category": "reference-matching",
+    "passed": true,
+    "freshSession": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "errorSpan": {
+      "uri": "test:///repl/match-typed-set-repeat",
+      "offset": 0,
+      "length": 13,
+      "begin": {
+        "line": 1,
+        "column": 0
+      },
+      "end": {
+        "line": 1,
+        "column": 13
+      }
+    }
+  },
+  {
+    "name": "match-live-pin-after-guard",
+    "command": "{ int pin=1; bool tick(){pin=2;return true;} [<a,b> | [*int a,pin,*int b] := [1,2],tick()]; }",
+    "expected": "[<[],[2]>,<[1],[]>]",
+    "actual": "[<[],[2]>,<[1],[]>]",
+    "category": "reference-matching",
+    "passed": true,
+    "freshSession": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "match-all-last-split",
+    "command": "all([*int a,*int b] := [1,2] && a == [1,2]);",
+    "expected": "false",
+    "actual": "false",
+    "category": "reference-matching",
+    "passed": true,
+    "freshSession": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "match-all-first-split",
+    "command": "all([*int a,*int b] := [1,2] && a == []);",
+    "expected": "false",
+    "actual": "false",
+    "category": "reference-matching",
+    "passed": true,
+    "freshSession": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "match-any-negative-final-bindings",
+    "command": "{ bool r=any([*int a,*int b] !:= [1,2]); <r,a,b>; }",
+    "expected": "<false,[],[1,2]>",
+    "actual": "<false,[],[1,2]>",
+    "category": "reference-matching",
+    "passed": true,
+    "freshSession": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  },
+  {
+    "name": "match-negative-value-first-bindings",
+    "command": "{ bool r=([*int a,*int b] !:= [1,2]); <r,a,b>; }",
+    "expected": "<false,[],[1,2]>",
+    "actual": "<false,[],[1,2]>",
+    "category": "reference-matching",
+    "passed": true,
+    "freshSession": true,
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119"
+  }
+]

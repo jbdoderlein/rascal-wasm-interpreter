@@ -1,0 +1,82 @@
+[
+  {
+    "name": "empty-equal",
+    "command": "() <= ();",
+    "expected": "true"
+  },
+  {
+    "name": "empty-strict",
+    "command": "() < ();",
+    "expected": "false"
+  },
+  {
+    "name": "empty-included",
+    "command": "() < (\"a\":1);",
+    "expected": "true"
+  },
+  {
+    "name": "nonempty-not-empty",
+    "command": "(\"a\":1) <= ();",
+    "expected": "false"
+  },
+  {
+    "name": "equal-reordered",
+    "command": "(\"a\":1,\"b\":2) <= (\"b\":2,\"a\":1);",
+    "expected": "true"
+  },
+  {
+    "name": "equal-not-strict",
+    "command": "(\"a\":1) < (\"a\":1);",
+    "expected": "false"
+  },
+  {
+    "name": "included",
+    "command": "(\"a\":1) <= (\"b\":2,\"a\":1);",
+    "expected": "true"
+  },
+  {
+    "name": "strict-included",
+    "command": "(\"a\":1) < (\"b\":2,\"a\":1);",
+    "expected": "true"
+  },
+  {
+    "name": "reverse-included",
+    "command": "(\"b\":2,\"a\":1) >= (\"a\":1);",
+    "expected": "true"
+  },
+  {
+    "name": "reverse-strict",
+    "command": "(\"b\":2,\"a\":1) > (\"a\":1);",
+    "expected": "true"
+  },
+  {
+    "name": "reverse-equal",
+    "command": "(\"a\":1) >= (\"a\":1);",
+    "expected": "true"
+  },
+  {
+    "name": "reverse-equal-not-strict",
+    "command": "(\"a\":1) > (\"a\":1);",
+    "expected": "false"
+  },
+  {
+    "name": "value-differs",
+    "command": "(\"a\":1) <= (\"a\":2,\"b\":2);",
+    "expected": "false"
+  },
+  {
+    "name": "key-differs",
+    "command": "(\"a\":1) <= (\"b\":1);",
+    "expected": "false"
+  },
+  {
+    "name": "incomparable",
+    "command": "(\"a\":1,\"c\":3) <= (\"b\":2,\"a\":1);",
+    "expected": "false"
+  },
+  {
+    "name": "nested-unordered-values",
+    "command": "(\"a\":{1,2}) <= (\"a\":{2,1},\"b\":{});",
+    "expected": "true"
+  }
+]

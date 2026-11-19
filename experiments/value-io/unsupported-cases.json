@@ -1,0 +1,13 @@
+{
+  "cases": [
+    {
+      "name": "overloaded",
+      "command": "(bool(){try{readTextValueString(#Choice,\"choice(1)\");}catch IO(_):return true;return false;})();",
+      "expected": "true",
+      "freshSession": false
+    }
+  ],
+  "reason": "The runtime rejects same-name constructor overload declarations before value reading.",
+  "setup": "data Choice = choice(int n) | choice(str s);",
+  "observed_reference": true
+}

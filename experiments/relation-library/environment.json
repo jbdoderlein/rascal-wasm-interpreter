@@ -1,0 +1,15 @@
+{
+  "date": "2026-11-17",
+  "reference_revision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+  "wasm_bytes": 6245242,
+  "wasm_sha256": "d02a209a44a95880cc237baec58d32ffa1bc55d8ce5bc7bb6dad1f1c91520b13",
+  "checks": "experiments/spacetime-ql/dependency-checks.json",
+  "reference_evaluator_origin": "rascal/target/classes",
+  "sha256": {
+    "cases.json": "6de9bd824f837e76f9954a7f667aad5c30192fcbea0212cc587155b5e4f3cec2",
+    "results.json": "d3998d2061cb9e1c3fc518d30bdee777cc18b18c2f8c8b233350239f50f31fbf",
+    "run.py": "c873282e251019e1629d17bc25e4863b644851958d7a136d280f900e5b7577a0",
+    "wasm.cjs": "cc61ad58bd3755447e33e0b0e155b02c48c06896c66b6daa0e1823d6061bced5",
+    "wasm-results.json": "febdd00fdf921ee08205b118d01361ff0b7ad4c46ae827aed4d2c4e1c66c7907"
+  }
+}

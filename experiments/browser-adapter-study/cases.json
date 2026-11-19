@@ -1,0 +1,22 @@
+[
+  {
+    "name": "import-study",
+    "command": "import BrowserAdapterStudy;",
+    "expected": "void"
+  },
+  {
+    "name": "document",
+    "command": "documentJSON();",
+    "expected": "\"{\\\"body\\\":\\\"\\<html \\>\\<head \\>\\<title \\>Counter\\</title\\>\\<script src=\\\\\\\"/salix/salix.js\\\\\\\" type=\\\\\\\"text/javascript\\\\\\\"\\>\\</script\\>\\<script \\>document.addEventListener(\\\\\\\"DOMContentLoaded\\\\\\\", function() {\\\\n  window.$salix = new Salix(\\\\\\\"root\\\\\\\");\\\\n  $salix.start();\\\\n});\\</script\\>\\</head\\>\\<body \\>\\<h2 \\>My first counter app in Rascal\\</h2\\>\\<button \\>+\\</button\\>\\<span \\>0\\</span\\>\\<button \\>-\\</button\\>\\</body\\>\\</html\\>\\\",\\\"mimeType\\\":\\\"text/html\\\",\\\"status\\\":\\\"ok\\\"}\""
+  },
+  {
+    "name": "initial",
+    "command": "initialJSON();",
+    "expected": "\"{\\\"subs\\\":[],\\\"patch\\\":{\\\"pos\\\":-1,\\\"edits\\\":[],\\\"patches\\\":[{\\\"pos\\\":1,\\\"edits\\\":[{\\\"type\\\":\\\"setEvent\\\",\\\"handler\\\":{\\\"name\\\":\\\"succeed\\\",\\\"handle\\\":{\\\"id\\\":1,\\\"maps\\\":[]}},\\\"name\\\":\\\"click\\\"}]},{\\\"pos\\\":3,\\\"edits\\\":[{\\\"type\\\":\\\"setEvent\\\",\\\"handler\\\":{\\\"name\\\":\\\"succeed\\\",\\\"handle\\\":{\\\"id\\\":2,\\\"maps\\\":[]}},\\\"name\\\":\\\"click\\\"}]}]},\\\"commands\\\":[]}\""
+  },
+  {
+    "name": "increment",
+    "command": "incrementJSON();",
+    "expected": "\"{\\\"subs\\\":[],\\\"patch\\\":{\\\"pos\\\":-1,\\\"edits\\\":[],\\\"patches\\\":[{\\\"pos\\\":2,\\\"edits\\\":[],\\\"patches\\\":[{\\\"pos\\\":0,\\\"edits\\\":[{\\\"type\\\":\\\"setText\\\",\\\"contents\\\":\\\"1\\\"}]}]}]},\\\"commands\\\":[]}\""
+  }
+]

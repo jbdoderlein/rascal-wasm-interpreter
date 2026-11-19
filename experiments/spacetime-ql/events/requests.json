@@ -1,0 +1,38 @@
+[
+  {
+    "path": "/"
+  },
+  {
+    "path": "/QL/init"
+  },
+  {
+    "path": "/QL/msg",
+    "parameters": {
+      "payload": "{\"id\":5,\"maps\":\"6\",\"type\":\"nothing\"}"
+    }
+  },
+  {
+    "path": "/QL/msg",
+    "parameters": {
+      "payload": "{\"id\":12,\"maps\":\"\",\"type\":\"string\",\"value\":\"0\"}"
+    }
+  },
+  {
+    "path": "/QL/msg",
+    "parameters": {
+      "payload": "{\"id\":14,\"maps\":\"\",\"type\":\"nothing\"}"
+    }
+  },
+  {
+    "path": "/QL/msg",
+    "parameters": {
+      "payload": "{\"id\":2,\"maps\":\"\",\"type\":\"nothing\"}"
+    }
+  },
+  {
+    "path": "/QL/msg",
+    "parameters": {
+      "payload": "{\"id\":2,\"maps\":\"\",\"type\":\"nothing\"}"
+    }
+  }
+]

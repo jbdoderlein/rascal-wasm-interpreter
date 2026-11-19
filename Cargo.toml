@@ -1,0 +1,26 @@
+[package]
+name = "rascal-wasm-interpreter"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "rascal_wasm_interpreter"
+crate-type = ["rlib", "cdylib"]
+
+[[example]]
+name = "parser_probe"
+crate-type = ["cdylib"]
+
+[features]
+default = []
+browser-content = []
+browser-salix = []
+
+[dependencies]
+num-bigint = "0.4"
+num-traits = "0.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+regex-automata = { version = "0.4", default-features = false, features = ["std", "syntax", "nfa-thompson", "unicode"] }
+regex-syntax = "0.8"

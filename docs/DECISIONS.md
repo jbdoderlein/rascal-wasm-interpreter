@@ -1,0 +1,733 @@
+# Architecture decisions
+
+Date: 2026-11-06.
+Status: the initial direction is confirmed. Detailed architecture choices remain open.
+
+## User confirmation
+
+On 2026-11-06, the user approved Rust and authorized the proposed direction with revised priorities.
+The user requested a browser REPL first, early module execution, and early user-defined syntax.
+The user identified Salix as a long-term goal.
+
+This confirmation permits Rust implementation work within that scope.
+The user later approved the shared parser engine, worker execution model, and explicit module source loading.
+The session scope store and tracing collector are confirmed for closure ownership.
+Do not require another confirmation of Rust or the product priorities.
+
+## D1. Implementation route
+
+Status: confirmed.
+
+Implement the interpreter in Rust and compile it to WebAssembly.
+Do not require Java interoperability or the complete Rascal packaging system.
+The initial direction uses a new interpreter rather than a Java-to-Wasm adaptation.
+
+Reason: the user explicitly approved Rust for this project.
+The parser core now builds natively and for Wasm.
+The Wasm probes execute in Node. The first REPL also passes Chromium interaction checks.
+No Java adaptation experiment is required before Rust work.
+
+## D2. Source input and user-defined syntax
+
+Status: confirmed on 2026-11-06.
+
+The user explicitly approved choice 1 after its explanation.
+Use a shared Rust engine adapted from the reference parser.
+Use runtime grammar data for base syntax and user languages.
+Preserve staged concrete-fragment parsing.
+
+The browser REPL must accept Rascal source directly.
+Module execution is an early target.
+User-defined syntax is a central early requirement.
+A JVM AST conversion can serve as a development tool, but it does not satisfy browser source execution.
+
+The parser design must account for:
+
+- Base Rascal commands and modules.
+- User grammar declarations, including lexical rules and layout.
+- Left recursion and ambiguity.
+- Precedence, associativity, and grammar restrictions.
+- Parse-tree values and source locations.
+- Concrete syntax construction and patterns with typed holes.
+- Grammar visibility through the selected module system.
+
+The first implementation can support a documented subset.
+Do not select an approach that silently replaces ambiguous parsing with ordered choice.
+Do not defer all user grammar support until after Salix.
+
+Alternatives considered:
+
+| Option | Benefit | Main cost |
+| --- | --- | --- |
+| Adapt the existing generalized parser to Rust | Direct reference for Rascal grammar behavior | Large Java runtime and generator adaptation |
+| Implement a generalized parser with runtime grammar data | New grammars can execute without runtime code generation | Must implement grammar lowering, forests, and Rascal restrictions |
+| Use an existing Rust generalized-parser implementation | Potentially reduces parser implementation work | Must check dynamic grammars, scannerless input, forest access, and Wasm support |
+
+The base-syntax parser and user-grammar parser use the same engine with separate grammar data.
+A deterministic parser for base Rascal alone does not resolve the user-grammar requirement.
+
+Study result: [parser feasibility](PARSER_FEASIBILITY.md) records the JVM baseline, Rust candidate probes, and source adaptation study.
+Recommendation: adapt the reference engine to Rust with runtime grammar data for base and user syntax.
+Preserve the staged concrete-fragment parse.
+This direction and the initial incremental scope are approved.
+Begin with runtime productions, terminal matching, recursion, source spans, and shared forests.
+Add grammar restrictions before claiming the corresponding Rascal declarations work.
+
+## D3. Evaluator structure and memory
+
+Status: AST evaluation is approved. The session scope store and tracing collector are confirmed.
+
+Start with an AST evaluator rather than a bytecode VM.
+The user authorized the proposed direction after the Rust and AST evaluator recommendation.
+Do not add a compiler or optimizer without a demonstrated need and user confirmation.
+
+Preserve immutable values and the required behavior of variable bindings.
+Closures can retain environments, and environments can retain functions.
+Assess these cycles before selecting reference counting alone.
+
+The user approved a session-owned scope store and tracing collector on 2026-11-06.
+Closures refer to their defining scopes through scope identifiers.
+After each command, retain scopes reachable from session bindings, including closures inside collections.
+Remove unreachable scopes, including recursive-function cycles.
+Do not collect active frames during evaluation. Reset discards the store.
+Exact AST and parse-tree interfaces must follow the parser design review.
+
+On 2026-11-08, the user requested core matching. This increment uses the confirmed AST evaluator, typed results, scopes, and collector.
+It adds incremental pattern search through those interfaces. See [the matching report](MATCHING.md).
+
+## D4. Browser REPL boundary
+
+Status: cooperative interruption confirmed on 2026-11-06.
+
+The user approved replacing worker termination with an interrupt that preserves session context.
+Use a shared flag, checked at parser and evaluator checkpoints.
+The user also approved the required cross-origin isolation hosting headers.
+
+An interrupt stops the active command and unwinds temporary scopes.
+Globals, named functions, and imports remain available.
+Completed assignments and output remain visible. Interruption does not roll them back.
+Reset explicitly terminates the worker and discards the session.
+Do not retain worker termination as the normal interrupt path or an automatic fallback.
+
+The page shares a small SharedArrayBuffer with its worker.
+The worker supplies a Wasm host function that reads the flag through Atomics.
+The runtime polls that function at execution checkpoints.
+Native callers can supply an equivalent predicate for tests or embedding.
+
+Serve the application with COOP same-origin and COEP require-corp headers.
+Reject a browser environment without the required isolation instead of silently changing interrupt semantics.
+
+The UI remains on the main thread. Evaluation remains in one dedicated worker.
+Results contain displayed values, captured output, or source diagnostics.
+The first interface does not need Salix callbacks or a DOM patch protocol.
+
+## D5. Modules and selected libraries
+
+Status: explicit module source loading confirmed on 2026-11-06. Library coverage remains incremental.
+
+The user explicitly approved choice 3.
+
+Load module source supplied through the browser.
+Do not require Maven, Java class loading, or Rascal project packaging.
+The first module demonstration must define and call a function.
+A later early demonstration must import a grammar and parse text with it.
+
+The loader must define module names, source identities, dependency lookup, and initialization order.
+The REPL must distinguish loading a module from evaluating an ordinary command.
+Recommendation: accept an explicit map from module names to source text.
+Report missing modules without automatic remote lookup.
+The user approved this source-loading direction.
+
+Select library operations for the REPL, modules, and parsing before selecting Salix operations.
+Include the required ParseTree and type-value behavior in that inventory.
+Excluding Java compatibility does not exclude required operations currently implemented in Java.
+
+Source-loading direction: approved. Record supported library operations as implementation progresses.
+
+On 2026-11-08, the user requested useful standard-library operations without JVM services or complex handling.
+The increment extends the existing Rust bindings for selected List, Map, and Set operations.
+It uses the current typed results, function calls, scope store, and collector.
+It does not select or implement a general module loader.
+The [standard-library inventory](STANDARD_LIBRARY.md) records supported signatures and limits.
+
+## D6. Reference behavior
+
+Status: initial JVM baseline executed.
+
+All 71 recorded observations match their expectations.
+The [reference experiment](../experiments/reference/README.md) separates 68 acceptance cases from two reference observations and a known internal assertion.
+
+The separate [grammar REPL report](GRAMMAR_REPL_REFERENCE.md) records 16 further matching reference observations.
+These observations do not change the 71-case baseline or select an internal value representation.
+
+Use the pinned Rascal checkout for the first source and test comparisons.
+Record its revision with each baseline result.
+Report conflicting tests and known reference failures explicitly.
+Do not change the reference revision without confirmation.
+
+Salix declares Rascal 0.43.0, while the Rascal checkout declares 0.43.2-SNAPSHOT.
+Check this difference when Salix work starts.
+Do not make a Salix baseline a prerequisite for the initial language runtime.
+
+## D7. Salix integration
+
+Status: deferred to the long-term application stage.
+
+Retain the source investigation as evidence of future runtime requirements.
+The runtime does not need a Salix host interface in its first stage.
+Before Salix implementation, confirm the adaptation scope, DOM boundary, handle lifetime, and event protocol.
+
+## D8. Dynamic grammar declarations and retained values
+
+Status: confirmed on 2026-11-16.
+The user approved the clarified design with “if it s same as rascal behaviour, go”.
+The first application target is plain QL Salix without the SpaceTime harness.
+
+Grammar modules can arrive at runtime through browser-supplied source.
+Direct lexical and syntax declarations in the REPL remain required.
+ParseTree supplies the normal parsing interface. A Wasm rebuild is not required for new grammars.
+
+Use [the confirmed storage design](GRAMMAR_VALUE_DESIGN.md).
+Keep declaration environments in the existing session and modules.
+Reified types own immutable grammar definition values.
+Parser callables retain those values. Later declarations do not change an existing parser.
+Trees retain productions, children, layout, source locations, and nonterminal types.
+Use the existing shared engine and cooperative interruption.
+Compile parser data per call initially. Do not add a grammar registry or cache.
+
+The [twenty JVM observations](../experiments/spacetime-ql/grammar-snapshot/results.json)
+record retained grammar behavior. The [grammar REPL requirements](GRAMMAR_REPL.md) remain applicable.
+Immutable values do not restrict dynamic imports or the session's available grammars.
+
+Implementation on 2026-11-17 supports the selected plain QL path in native Rust, Wasm, and Chromium.
+See [the example](../examples/plain-ql/README.md) for behavior and limits.
+
+## Decision record procedure
+
+For each confirmed decision, record its date, scope, reason, evidence, and permitted implementation work.
+Keep unresolved choices marked as pending.
+A confirmed product requirement does not automatically select its implementation mechanism.
+
+## D9. Types during expression evaluation
+
+Status: confirmed on 2026-11-07.
+
+The user instructed: “for general semantic question, do same as original rascal”.
+This confirms the proposed type-preserving result model, which follows the reference Result model.
+Use the pinned reference for language behavior. Do not request another semantic choice when the reference establishes it.
+
+Required behavior: tuple fields use declared field names. Assignments, arguments, returns, and projections must preserve the applicable Rascal type.
+A value's runtime shape does not provide all declared type information.
+Source evidence: `TupleResult.fieldAccess`, `TupleResult.fieldSelect`, and `ResultFactory.makeResult` in the pinned Rascal source.
+
+Confirmed direction: each evaluated expression returns its value together with its Rascal type.
+Use a private Rust record with two fields: `value: Value` and `ty: Type`.
+Bindings already retain these two parts. Extend that treatment to intermediate expression results.
+Keep an explicit marker for inferred bindings, so later assignment can widen their types.
+An explicit `value` declaration must remain distinct from an inferred declaration.
+Keep immutable values, the AST evaluator, the existing scope store, and the existing collector.
+Do not add a separate type checker, bytecode compiler, or new memory owner in this increment.
+
+Use the declared type when reading a binding or checking a function boundary.
+Compute result types for the supported expressions. Tuple projection preserves selected field names.
+A broader declared type can restrict visible operations, as the pinned interpreter does.
+Replace the current partial `expression_type` guesses after the relevant evaluation paths carry their result types.
+Do not add a second evaluation of an expression merely to recover its type.
+
+The main cost is a change to internal evaluator calls and value extraction.
+The benefit is one place to retain type information for fields and later language features.
+A table keyed by expression location would require additional lifetime and scope rules. It is not recommended.
+
+Permitted work: integrate typed expression results, field operations, and the selected assignment forms.
+The existing evaluator, scopes, collector, and browser protocol remain in use.
+
+D9 acceptance checks:
+
+- A tuple binding exposes its declared field names.
+- An inferred assignment retains the selected expression type.
+- A typed parameter or return uses its declared tuple labels.
+- Projection preserves field names when the selected labels are distinct.
+- A single-field projection returns the field value and field type.
+- An explicit `value` binding does not acquire undeclared field operations.
+- Closures, interruption, and immutable updates keep their existing ownership rules.
+- The existing native, Wasm, browser, and user-exercise checks do not regress.
+
+## D10. Optional browser display for Content
+
+Status: confirmed on 2026-11-08.
+
+The user selected “Approve this design” for the default-off feature and sandboxed static display.
+
+The user requested a feature flag for HTML display in the browser.
+The pinned `Content.rsc` defines static HTML and plain-text wrappers, plus server callbacks and file responses.
+Before this increment, the browser REPL returned display text. It retains no runtime result handles.
+
+Confirmed initial scope:
+
+- Add a Cargo feature named `browser-content`. Keep it disabled by default.
+- Support static `Content::html(str)` and `Content::plainText(str)` through the current native library bindings.
+- Preserve the Rascal result and its normal text display.
+- When the feature is enabled, add an optional structured display payload to the evaluation response.
+- Render HTML in a sandboxed iframe in the transcript. Do not permit scripts or access to the REPL document.
+- Display plain text as text. Do not interpret ordinary string results as HTML.
+- Report unsupported operations for file responses and request callbacks until their host interfaces are designed.
+
+This is a browser host interface decision. Rascal source semantics alone do not select it.
+It changes the evaluation response and browser presentation path.
+The existing worker, scope owner, and collector remain in use.
+Interactive JavaScript content and Salix event callbacks require later work.
+
+
+D10 implementation: static Content and the optional display payload are implemented.
+Default and enabled native, Wasm, and Chromium checks pass. See [the executed Content checks](CONTENT.md#executed-checks).
+The feature remains disabled by default.
+
+D10 scope extension confirmed on 2026-11-16.
+The user approved the Content-first sequence in BROWSER_ADAPTER.md with “Ok yes I agree do”.
+Implement Request/Response values and interpreter-side Content callback invocation using the existing value, scope, and collector model.
+Keep the static display contract. Browser handles, event transport, DOM operations, and preview lifecycle remain unselected.
+This approval does not authorize a server backend or an interactive browser host.
+
+D10 runtime extension: implemented. Request/Response values and local callbacks pass the selected JVM comparisons.
+The original Counter cycles pass in Rust and Wasm. See [the runtime report](CONTENT_RUNTIME.md).
+
+## D11. BetterRascal editor and module reload
+
+Status: confirmed on 2026-11-08.
+
+The user requested the BetterOCaml interface in `betterrascal/`.
+The editor contains a complete module. The REPL occupies the right panel.
+The user confirmed a separate module scope with preserved unrelated REPL bindings.
+
+Use the existing CodeMirror interface, static assets, Rust parser, Wasm worker, scope store, and collector.
+Before a REPL command, compare the active module source with the last successful source.
+Load a changed module into a separate scope. Replace the module scope only after successful initialization.
+A failed load keeps the last valid module and blocks that command.
+An unchanged module does not run its initializers again.
+Module code does not execute selected editor text as REPL commands.
+Reset discards the interpreter session but preserves editor text. Interrupt preserves completed REPL changes.
+
+The first increment supplies one active editor module. Imports from other editor tabs remain outside this increment.
+The interface files stay in `betterrascal/` for later repository separation.
+Do not initialize a nested repository or change the reference checkout.
+The initial implementation does not add a bundler, a remote code service, or a new memory owner.
+
+The load request contains the REPL source and code, plus `module: {source, code}`.
+A response retains the existing evaluation fields and can add `module: {name, reloaded}`.
+The module report is present only when the requested module loads successfully. A command error can still contain that report.
+Diagnostics use the original complete module source and its positions.
+
+D11 interface refinement: the user requested browser-local saves through Ctrl+S and separate toolbar downloads.
+Use the existing localStorage boundary for saved editor files. Restore their saved contents after a page reload.
+Do not save unsaved edits automatically or send source to a server.
+The tab asterisk records changes since opening the file or saving it in browser storage.
+Tab names follow the module declaration. Remove persistent helper text and the large REPL action buttons.
+Keep Enter submission, Ctrl+C interruption, and the toolbar Stop action.
+
+## D12. Salix language prerequisites
+
+Status: confirmed on 2026-11-08.
+
+The user approved step 1 of the Salix assessment and requested completion of all four prerequisites.
+Implement generics, keyword parameters with defaults, varargs, and function dispatch.
+Include switch and guarded/default function clauses needed by the assessed Salix source.
+Use the confirmed AST evaluator, typed values, generalized parser, scope store, and tracing collector.
+Function alternatives and constructor defaults extend existing runtime values and scope references.
+No new VM, memory owner, browser event host, or general source dependency loader is selected.
+The task record defines shared implementation interfaces and acceptance checks.
+
+D12 implementation is complete for the current runtime value types. See [the prerequisite report](SALIX_PREREQUISITES.md) for checks, reference limitations, and remaining Salix work.
+
+## D13. Workspace module dependencies
+
+Status: confirmed on 2026-11-08.
+
+The user approved this extension to D11.
+BetterRascal supplies all open editor modules as local source records.
+The interpreter loads the active module and its source dependencies into separate scopes.
+A changed dependency rebuilds that group before the command runs.
+A failed rebuild retains the last valid group and blocks the command.
+Unrelated REPL bindings remain available. Retained closures keep their original module scopes.
+The existing scope store and tracing collector retain dependency scopes.
+Use pinned Rascal behavior for import visibility, initialization, cycles, and ADT extension.
+No network source resolver, Java package loader, or browser event host is selected.
+
+The request replaces `module` with `workspace: {active, modules}`.
+`active` identifies the active source URI. Each module record has `source` and `code`.
+The response retains the existing optional `module` status.
+Native callers use `ModuleSource` records with the same source and code fields.
+The shared entry point is `evaluate_workspace_with_interrupt(source, code, active_source, modules, interrupt)`.
+
+D13 implementation: local source dependencies, separate module scopes, atomic group replacement, shared ADT definitions, and current-type reification are implemented.
+See [the module and reification report](MODULES_REIFICATION.md) for reference behavior, executed checks, and remaining limits.
+
+
+## D14. Real-number representation
+
+Status: confirmed on 2026-11-13.
+
+The current Salix source requires real signatures and reified real types.
+The pinned vallang implementation uses BigDecimal values.
+Literal parsing preserves the coefficient and decimal scale.
+Basic arithmetic is decimal. Division uses half-up rounding with the reference precision rule.
+Direct numeric equality and collection-key equality have distinct rules.
+
+Confirmed implementation: add a Rust decimal value with a BigInt coefficient and signed decimal scale.
+Use the existing integer dependency, typed results, evaluator, scopes, collector, and Wasm protocol.
+Keep unsupported numeric operations explicit.
+This proposal selects a value representation. Reference semantics determine observable behavior.
+The user instructed “Ok continue” after this proposal on 2026-11-13.
+This confirms the proposed representation. The dependent implementation can proceed.
+
+## D15. Location-value representation
+
+Status: confirmed on 2026-11-15.
+
+The user authorized location support as the next Salix dependency increment.
+The reference study establishes language behavior. It does not select the Rust representation.
+See [the location study](LOCATIONS.md) for the reference cases and implementation scope.
+
+Confirmed implementation: add an owned location value to the existing `Value` enum.
+Store normalized decoded URI components and an optional region.
+Use signed 32-bit offset, length, and line/column fields, as in the pinned value factory.
+Use local Rust URI validation and encoding helpers without an additional dependency in the initial increment.
+Keep the existing diagnostic location record separate.
+
+The existing parser, typed evaluator, scopes, collector, module loader, and browser protocol remain in use.
+No host resolver, filesystem access, browser URL object, URI interning store, or new memory owner is selected.
+
+The user confirmed the representation with “other all yes memory for internal is good”.
+Dependent runtime implementation can proceed.
+The user also requested investigation of a browser filesystem scheme.
+That host feature is separate from location-value storage. See the browser filesystem note in LOCATIONS.md.
+
+D15 implementation: location literals, interpolation, regions, reification, selected fields and updates, equality, keys, and ordering are implemented.
+Native, Wasm, and Chromium checks pass. See [the implementation report](LOCATIONS.md).
+An independent OPFS worker probe passes. The interpreter filesystem interface remains unselected.
+
+## D16. Browser filesystem backend
+
+Status: OPFS backend confirmed on 2026-11-15. Worker IO interface unselected.
+
+The user stated: “I agree for backed OPFS support, add it to todo”.
+Use OPFS for browser-private persistent files when this backlog feature is implemented.
+The proposed resource scheme is `browser:///...`.
+The independent worker probe passes file write, read, reopen, and removal checks.
+
+The user requested a backlog entry and returned to the Salix roadmap.
+This confirmation does not select the synchronous interpreter's IO bridge or change editor storage.
+Prepare the concrete IO interface before requesting confirmation of that interface.
+No further confirmation of OPFS as the backing store is necessary.
+
+## D17. Regex pattern backend
+
+Status: confirmed on 2026-11-16.
+
+App now stops at its regex route pattern. See [the regex study](REGEX.md).
+The pinned interpreter uses Java regex searches with ordered capture enumeration.
+The existing Rust pattern matcher can retain the search alternatives and capture bindings.
+
+Confirmed implementation: use `regex-automata` to compile Thompson NFAs.
+Execute the public NFA states in an interruptible interpreter within the existing matcher.
+Keep searches lazy. Bound source size, compiled size, and transition work.
+Retain the existing scope store, collector, parser, evaluator, and Wasm interface.
+Regex programs remain private matcher data. Do not introduce regex runtime values or a cache.
+
+First support App's route patterns and the selected Java-compatible subset established by reference checks.
+Reject unsupported Java features and unverified compatibility cases explicitly.
+Do not emulate them with different matching results.
+The high-level Rust regex search API does not expose an interruption callback within a search.
+The proposed state interpreter permits interruption without browser regex calls or a Java bridge.
+
+The user confirmed this design with “yes do” after the D17 proposal.
+Dependent implementation can proceed.
+
+D17 implementation: shared-parser regex literals, selected reference-compatible NFA searches, lazy captures, interruption, and resource limits are implemented.
+See [the regex report](REGEX.md) for support conditions and checks.
+
+## D18. First interactive Content browser host
+
+Status: confirmed on 2026-11-16, including a standalone launcher.
+
+The user approved D18 with “ok I overall agree”.
+The user also requires a standalone page that loads module sources and the Wasm runtime.
+Use the same iframe adapter in BetterRascal and in that page.
+Provide a minimal HTML example. Do not require the IDE to host an application.
+See [the full specification](INTERACTIVE_CONTENT.md) and [the executed study](../experiments/browser-adapter-study/README.md).
+
+Confirmed first targets: the unchanged `counterWebApp()` in BetterRascal and in a standalone page through Content callbacks.
+Use an independent, default-off `browser-salix` feature.
+Keep D10's static iframe contract and feature unchanged.
+
+Confirmed ownership: retain one active Content attachment in a detached session scope.
+Make that scope a root of the existing collector.
+Use an opaque token distinct from ScopeId, Content.id, and Salix handler IDs.
+Remove the host root on close, replacement, successful module-group replacement, reset, or preview failure.
+Ordinary REPL and module references retain their values under the existing collector rules.
+
+Confirmed transport: opt-in Content capture during evaluation, plus one `content_request` Wasm export.
+Reuse the current worker and transport buffers.
+Invoke typed callbacks and use the current JSON writer. Do not construct Rascal source from browser input.
+Keep one Wasm operation active at a time.
+
+Confirmed browser boundary: an opaque iframe with a bundled, nonce-authorized bootstrap and a MessageChannel.
+Do not execute application scripts. Preserve the pinned body patch and queued-event rules for the supported subset.
+Begin with Counter clicks and empty command/subscription lists. Reject unsupported effects explicitly.
+The specification defines reload, failure, interruption, and disposal behavior.
+
+These confirmed choices add a host root, a public operation interface, and an interactive frame permission.
+Implementation can proceed. The capability study remains separate from the production adapter.
+
+D18 implementation: the selected callback root, host operation API, isolated frame, and both launchers are implemented.
+The original Counter passes `0 → 10 → 7` in BetterRascal and the standalone page.
+See [the implementation results](INTERACTIVE_CONTENT.md#implementation-results) and [the minimal standalone launcher](../examples/standalone/README.md).
+The first host still rejects unsupported effects. General Salix compatibility is not established.
+
+D18 extension on 2026-11-17: plain QL uses table and input elements, value/checked properties,
+and targetValue decoding through the same worker, iframe, and Content operations.
+Queued values and stale handlers follow the pinned client. No new host interface or script permission is added.
+
+## D19. Project files and module loading on demand
+
+Status: confirmed on 2026-11-17.
+The user stated “Ok I agree”.
+Bundle standard-library source with the runtime. Fetch external libraries and project modules on demand.
+See [the concrete source-loading proposal](MODULE_SOURCE_LOADING.md).
+The user requested discussion of a classic project layout and loading only required modules.
+The current standalone module source strings are interpreted at runtime. They are not compiled into Wasm.
+
+Propose explicit source roots and file paths derived from module names.
+Fetch source in the worker. Let Rust report missing sources during graph preparation before effects.
+Keep the synchronous evaluator, existing scope ownership, and atomic group publication.
+Replace the standalone source bundle with module files. Preserve editor-buffer source input.
+The user confirmed this source-loading interface. Implementation can proceed.
+
+D19 implementation: standard sources are bundled, external sources load through configured roots,
+and module_prepare exposes effect-free dependency preparation. Both standalone examples use project files.
+See [the loader report](MODULE_SOURCE_LOADING.md) for tests and limits.
+
+## D20. Native operations in source modules
+
+Status: confirmed on 2026-11-17.
+The user stated “Yes I agree” after the D20 explanation.
+
+See [the concrete binding proposal](SOURCE_NATIVE_BINDINGS.md).
+The next SpaceTime blocker is the Java-backed `Graph.shortestPathPair` declaration.
+Keep the graph alias and ordinary Rascal functions in the original source module.
+Map selected standard-library native declarations to fixed Rust operations.
+Use ordinary function scopes, generic binding, return checks, and collection.
+No general FFI or host interface is selected by this proposal.
+The source-module binding path is confirmed. Implementation can proceed.
+
+D20 implementation: the source-module native binding path is implemented for `Graph.shortestPathPair`.
+The graph alias and ordinary functions execute from the original source.
+See [the implementation report](SOURCE_NATIVE_BINDINGS.md#implementation-and-results) for comparisons and limits.
+
+## SpaceTime memoization deferral
+
+Confirmed by the user on 2026-11-17.
+Remove `@memo=maximumSize(16)` from `skeletonPositions` in the prepared copy of
+`spacetime::view::Layout`. Keep the sibling source unchanged.
+Defer bounded memoization support as future performance work.
+This approval applies to this example adaptation. It does not make `@memo` an inert tag.
+Caching can change observable behavior when a function has effects.
+Record the original source hash and the prepared source hash in the dependency report.
+
+## D21. Project resources from a server
+
+Status: confirmed. The user stated “Yes I agree on design”.
+The SpaceTime source group loads after private type declarations are accepted.
+Application construction requires location input for parsing `tax.myql`.
+See [the concrete resource proposal](PROJECT_RESOURCES.md).
+The user questioned eager preload and requested a route similar to module loading.
+The earlier snapshot proposal is withdrawn. No approval of that proposal was received.
+Use configured project URI roots backed by on-demand HTTP reads.
+A separate IO worker serves synchronous Wasm host requests through shared memory.
+Keep the current evaluation stack while IO waits. Do not replay evaluation to fetch a resource.
+The initial confirmation included static directory indexes for listings and metadata.
+The later saved-image scope reduction defers those operations; start with file reads only.
+Run an independent browser capability probe before production integration.
+OPFS, writes, binary images, and widget assets remain separate work.
+The user confirmed this IO boundary, which D16 left open. Implementation can proceed after the independent capability probe.
+Project roots can be relative to the launcher URL, so deployment host and port do not enter Rascal source.
+The user subsequently removed the saved-image view from the prepared example.
+Directory enumeration is no longer required for its initial rendering.
+
+## SpaceTime saved-image deferral
+
+Confirmed by the user: remove saved-image features for now. Their Wasm design will change.
+Remove the controls, message variants and handlers, model fields, Image datatype,
+image-directory arguments, and listing helpers from the prepared SpaceTime example.
+Keep the sibling source unchanged. Keep trace history, replay, drafts, and text state editing.
+Record adapted source hashes and compare boot and initialization with the pinned JVM.
+D21 now starts with on-demand file reads and location-based parsing.
+Directory listing, directory indexes, file metadata, and binary image persistence are deferred.
+OPFS remains approved future work. No replacement persistence design is selected here.
+
+D21 capability result: the independent Chromium probe passes nine checks, including coordinator verification.
+It demonstrates the two-worker channel, cancellation, and preservation of the caller stack in JavaScript.
+Rust/Wasm host-import integration remains untested and unimplemented.
+See [the probe report](../experiments/project-resources/README.md).
+
+D21 implementation: configured project reads, the synchronous Wasm import, separate result buffer,
+the two-worker browser bridge, and the native provider interface are implemented.
+The JVM study has 28 cases; 25 match in native/Wasm and three remain explicit unsupported cases.
+Actual Chromium passes 23 resource checks. SpaceTime reads tax.myql over HTTP and creates Content.
+Its boot callback passes the selected inherited/imported dispatch path.
+The later [stack increment](EVALUATOR_STACK.md) also permits boot and initialization.
+See [the dispatch report](IMPORTED_DISPATCH.md) and [the resource report](PROJECT_RESOURCES.md#production-verification).
+Directory operations, OPFS, writes, and binary persistence remain deferred.
+
+D19 preparation correction during D21 verification: collect all currently discoverable missing modules per pass.
+Deduplicate shared missing names. Preserve pure preparation and execute initialization once after source completion.
+This is an implementation correction within D19. It adds no parser or source cache.
+The complete SpaceTime HTTP module/resource check now passes construction, boot, and initialization after the stack follow-up.
+
+
+## Evaluator stack follow-up
+
+The user requested work on the 32-call limit after its explanation.
+The implementation reduces stack reservations within the existing recursive AST evaluator.
+It retains a finite call guard and sets the shared call/default limit to 64.
+It does not select a new heap evaluation stack architecture.
+SpaceTime requires 48 call levels for the selected boot and initialization requests.
+See [the investigation and checks](EVALUATOR_STACK.md).
+
+## D22. Salix application scripts and assets
+
+Status: confirmed on 2026-11-18. The user stated “ok yes I agree” after the revised architecture explanation.
+The earlier fixed-widget proposal remains withdrawn.
+The user requires Salix applications to supply CSS and JavaScript, including widget code.
+Do not carry the initial Counter host's application-script prohibition into the permanent host design.
+See [the revised direction and open constraints](SPACETIME_FRAME.md).
+The confirmed design retains the isolated frame and Wasm callback interface.
+It executes the application document and original Salix client with a transport adapter.
+Implement application document execution, the original Salix client, and the callback transport inside the opaque frame.
+Use configured asset URLs and normal browser loading. Verify script order, CORS, pause, errors, and disposal before release.
+The fixed-widget prototype is evidence for rendering and event behavior only.
+Its source markers and prepared Cyto/View rewrites are not selected for production.
+
+## D23. Parsed module reuse and shared runtime values
+
+Status: confirmed on 2026-11-18.
+The user approved the changes proposed in PERFORMANCE.md and requested native first-answer time comparable to the JVM.
+
+Reuse parsed module headers and ASTs within a session, keyed by source URI and exact source text.
+Reuse these parsed modules during dependency preparation and final loading.
+Keep dynamic user grammar loading, source diagnostics, transactional reloads, and cooperative interruption.
+Use shared immutable storage for nested runtime values. Copy the changed container or path during updates.
+Preserve Rascal equality, value semantics, retained closures, and the session scope collector.
+After these changes, reduce parser continuation hashing and prefix copying within the shared parser engine.
+Measure the selected native, Wasm, and pinned JVM cases after each increment.
+This approval does not promise a speedup factor. The requested performance target remains a checkable requirement.
+
+D23 implementation checkpoint: module/header cache, shared value payloads, interned prefixes, and integer-state hashing are implemented.
+The final selected first-answer medians are 85.8 ms in native release Rust and 82.4 ms in the pinned JVM.
+Browser startup falls from 63 seconds to 7.25 seconds in the measured fresh-context flow.
+All 540 native tests, both Wasm suites, stack checks, and selected browser checks pass.
+The final Content replies still match the JVM. See PERFORMANCE.md for scope and remaining costs.
+
+D23 library follow-up: the user requested imported upstream benchmarks and measured native library improvements.
+The existing default List/Set sort now uses stable merge sort instead of insertion sort.
+This implementation change uses the confirmed native library path. It introduces no new binding architecture.
+User-defined comparator sorting remains unchanged.
+All 15 timed cases pass on native, Wasm, and JVM. Two additional cases retain explicit coverage diagnostics.
+See [the benchmark report](UPSTREAM_BENCHMARKS.md).
+Module metadata sharing remains a proposal. This follow-up does not implement it.
+
+## D24. Shared module metadata
+
+Status: confirmed on 2026-11-18. The user stated “ok do module metadata thing”.
+This approves the metadata sharing proposal in PROFILING_TOOLS.md.
+Use the existing shared storage for module metadata tables and grammar environments.
+Function calls share metadata. A declaration copies a shared table before mutation.
+Preserve private type visibility, dynamic grammars, retained closures, transactional reloads, and REPL bindings.
+Do not change the module source protocol or native binding interface.
+Measure callback latency and metadata copy costs after this change.
+
+D24 implementation checkpoint: metadata table sharing is implemented.
+The selected native first-answer median falls from 85.2 ms to 36.8 ms in three fresh processes.
+The new JVM median is 75.7 ms. The selected actual browser callback falls from 88.1 ms to 47.1 ms.
+All 543 distinct native tests, both Wasm suites, and selected actual browser checks pass.
+Retained functions preserve their aliases and constructor defaults across reloads.
+A failed initializer preserves the last valid metadata group.
+All seven native replies and five browser event replies still match the pinned JVM records.
+Startup and peak parser memory remain separate targets. See MODULE_METADATA.md for evidence and limitations.
+
+## D25. Prepared concrete pattern reuse
+
+Status: confirmed on 2026-11-18. The user stated “ok go” after the ordered performance proposal.
+Reuse successful concrete pattern preparations within a session.
+Use the actual shared grammar snapshot, source object and span, and resolved outer/hole types as the key.
+Snapshot identity is conservative: equivalent snapshots can miss, but changed snapshots cannot reuse stale patterns.
+Keep at most 256 entries with FIFO eviction. Reset clears the cache.
+Keep old grammar snapshots alive only while retained closures or bounded cache entries require them.
+Never cache errors or interrupted preparations. Check interruption on hits.
+Bind current match values on each use. Do not cache concrete expression results or captured variable values.
+Preserve dynamic grammars, type specialization, reload transactions, source diagnostics, and closure behavior.
+After this change, measure fixed built-in schema reuse and the remaining temporary type costs.
+
+## D26. Fixed built-in schema reuse
+
+Status: confirmed on 2026-11-18 by the user's “ok go” to the ordered performance proposal.
+Build the fixed reification schema definitions once through `OnceLock` and borrow that table for read-only lookup.
+Clone the table when a session or module needs a mutable type store.
+The table contains fixed built-in definitions only. It does not cache user declarations or module bindings.
+Preserve constructor visibility, imported overloads, session isolation, reloads, and reset behavior.
+Measure this change separately from D25. No new dependency or public API is required.
+
+D25/D26 implementation checkpoint: both changes are implemented.
+The selected native first-answer median changes from 36.81 ms to 26.98 ms with pattern reuse, then to 18.19 ms with fixed-schema reuse.
+The selected browser first callback changes from 47.09 ms to 36.72 ms, then to 28.48 ms.
+All 547 native tests, both Wasm suites, and selected actual browser checks pass.
+Pinned JVM reply comparisons remain successful. See PATTERN_SCHEMA_PERFORMANCE.md for evidence and limits.
+The new profiles identify temporary type/signature construction as the next main candidate.
+
+## D27. Avoid temporary call and value types
+
+Status: confirmed on 2026-11-18. The user stated “ok go” to the next type-construction performance step.
+Borrow existing call arguments and signature types while checking them.
+Allocate packed arguments only when varargs or generic renaming require owned values.
+Preserve open caller parameter renaming, reverse-order generic inference, and return-type restoration.
+Avoid constructing temporary nominal types and single-function signatures only to compare them.
+Preserve function overlap rules, exact type equality, nested missing-value checks, and native static signature checks.
+Do not add a type cache, type interning, or a new type representation in this increment.
+Measure the selected native and browser callbacks and compare their results to the pinned JVM.
+
+D27 implementation checkpoint: borrowed call preparation and direct type checks are implemented.
+Closed return checks also borrow their declaration type until an owned result is required.
+Overload normalization remains active even when no parameter bindings are present.
+The selected native first-answer median changes from 17.85 ms to 16.44 ms in fresh three-process batches.
+The final selected browser callbacks take 23–26 ms.
+All 551 native tests, both Wasm suites, new valid reference cases, and selected browser/JVM reply comparisons pass.
+See BORROWED_TYPE_CHECKS.md for implementation boundaries, measurements, and limitations.
+
+## D28. Private runtime packages and separate BetterRascal repository
+
+Status: confirmed on 2026-11-19. The user approved private GitHub repositories, optional libraries, local packaging, file moves, commits, and removal of reference submodules after use.
+Use `../BetterRascal` for the IDE. It consumes a built runtime directory rather than compiling a parent Rust checkout.
+Produce a private runtime archive without npm publication.
+The runtime directory contains the Wasm binary, flat browser modules, an entry module, a manifest, and notices.
+Bundle the pinned standard-library source files in the Rust source repository.
+Provide Salix and SpaceTime in optional library directories with Rascal sources, assets, manifests, and notices.
+Applications select module, asset, and project roots from those packs. Their sources remain loaded on demand.
+The default IDE build includes no optional library pack.
+Keep existing comparison records and minimal required fixtures. Reference checkouts must not be production build dependencies.
+Remove the original submodule worktrees and Git links after their required files and provenance are preserved and checks pass.
+Create local commits in both repositories. Do not create remotes, push, or publish.
+
+D28 packaging checkpoint: the runtime SDK and optional Salix/SpaceTime archives build from owned sources.
+The extracted runtime passes Chromium checks for module loading, runtime grammar use, and preserved interrupt context.
+All 551 native tests and 2,353 Wasm checks pass with the owned source paths.
+Counter, plain QL, and seven SpaceTime browser checks pass after the source move.
+The three clean reference submodules and their Git links are removed.
+The IDE now has a separate source repository. Pages isolation remains pending.
+
+## GitHub Pages isolation deployment note
+
+Status: requirement recorded on 2026-11-19. The user confirmed that the Pages site and deployed assets may be public.
+The current runtime requires cross-origin isolation and SharedArrayBuffer for interruption and synchronous resource reads.
+GitHub Pages cannot configure the required COOP/COEP response headers directly.
+A service worker that supplies isolation headers is a deployment candidate. Its first-load reload and worker/iframe/resource behavior still require verification.
+Recording this candidate does not mark it implemented or authorize an unverified Pages deployment.
+A host with configurable headers can serve the packaged application now.

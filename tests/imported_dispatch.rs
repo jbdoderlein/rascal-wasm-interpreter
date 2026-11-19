@@ -1,0 +1,164 @@
+use rascal_wasm_interpreter::{Evaluation, ModuleSource, Session};
+
+fn sources(helper: i32) -> Vec<ModuleSource> {
+    [
+        ("A", "module A public int count=1; default int helper()=10; int f(int n){if(count==2) fail f; return helper()+count+n;} int increment(){count+=1; return count;} int countValue()=count;".into()),
+        ("B", "module B import A; int via(int n)=f(n);".into()),
+        ("Main", format!("module Main extend A; extend B; int helper()={helper}; int select(int n)=f(n);")),
+    ].into_iter().map(|(name,code)|ModuleSource{source:format!("test:///{name}.rsc"),code}).collect()
+}
+fn run(session: &mut Session, modules: &[ModuleSource], code: &str) -> Evaluation {
+    session
+        .evaluate_workspace_with_interrupt(
+            "test:///dispatch-repl",
+            code,
+            "test:///Main.rsc",
+            modules,
+            &|| false,
+        )
+        .result
+}
+fn value(result: Evaluation, expected: &str) {
+    assert!(result.diagnostic.is_none(), "{result:?}");
+    assert_eq!(result.value.as_deref(), Some(expected));
+}
+
+#[test]
+fn inherited_functions_keep_rebound_state_and_imported_fallbacks() {
+    let mut session = Session::new();
+    let modules = sources(100);
+    value(run(&mut session, &modules, "select(3);"), "104");
+    value(run(&mut session, &modules, "via(3);"), "104");
+    assert!(run(&mut session, &modules, "import B;")
+        .diagnostic
+        .is_none());
+    value(run(&mut session, &modules, "B::via(3);"), "14");
+    value(run(&mut session, &modules, "A::f(3);"), "14");
+    value(run(&mut session, &modules, "increment();"), "2");
+    // Local f fails. Its imported alternative reads A's original count and helper.
+    value(run(&mut session, &modules, "select(3);"), "14");
+    value(run(&mut session, &modules, "A::countValue();"), "1");
+    value(run(&mut session, &modules, "increment();"), "3");
+    value(run(&mut session, &modules, "select(3);"), "106");
+}
+
+#[test]
+fn retained_dispatch_keeps_both_old_environments_after_reload() {
+    let mut session = Session::new();
+    let modules = sources(100);
+    let saved = run(&mut session, &modules, "int(int) saved=select;");
+    assert!(saved.diagnostic.is_none(), "{saved:?}");
+    value(run(&mut session, &modules, "increment();"), "2");
+    let replacement = sources(200);
+    value(run(&mut session, &replacement, "select(3);"), "204");
+    value(run(&mut session, &replacement, "A::increment();"), "2");
+    // The old local alternative fails into the old imported A, whose count remains one.
+    value(run(&mut session, &replacement, "saved(3);"), "14");
+    let mut invalid = replacement.clone();
+    invalid[2].code = "module Main int select(int n)=;".into();
+    assert!(run(&mut session, &invalid, "saved=select;")
+        .diagnostic
+        .is_some());
+    value(run(&mut session, &replacement, "saved(3);"), "14");
+}
+
+#[test]
+fn unrelated_import_ties_remain_explicitly_unsupported() {
+    let mut session = Session::new();
+    let modules = [
+        ("A", "module A int f(int n)=1;"),
+        ("B", "module B int f(int n)=2;"),
+        ("Main", "module Main import A; import B; int use()=f(0);"),
+    ]
+    .into_iter()
+    .map(|(name, code)| ModuleSource {
+        source: format!("test:///{name}.rsc"),
+        code: code.into(),
+    })
+    .collect::<Vec<_>>();
+    let error = run(&mut session, &modules, "use();").diagnostic.unwrap();
+    assert_eq!(error.kind, "UnsupportedOperation");
+    assert_eq!(error.location.source, "test:///Main.rsc");
+    value(run(&mut session, &modules, "A::f(0);"), "1");
+    value(run(&mut session, &modules, "B::f(0);"), "2");
+}
+
+#[test]
+fn selected_import_and_extension_cases_match_the_pinned_jvm() {
+    let directory =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("experiments/imported-dispatch");
+    let read = |file| {
+        serde_json::from_str::<serde_json::Value>(
+            &std::fs::read_to_string(directory.join(file)).unwrap(),
+        )
+        .unwrap()
+    };
+    let cases = read("cases.json");
+    let observations = read("results.json");
+    let checks = read("checks.json");
+    let mut modules = vec![ModuleSource {
+        source: "test:///Main.rsc".into(),
+        code: "module Main".into(),
+    }];
+    for entry in std::fs::read_dir(directory.join("fixtures")).unwrap() {
+        let path = entry.unwrap().path();
+        modules.push(ModuleSource {
+            source: format!("test:///{}", path.file_name().unwrap().to_str().unwrap()),
+            code: std::fs::read_to_string(path).unwrap(),
+        });
+    }
+    let mut session = Session::new();
+    let mut failures = vec![];
+    for (case, expected) in cases
+        .as_array()
+        .unwrap()
+        .iter()
+        .zip(observations.as_array().unwrap())
+    {
+        assert_eq!(case["name"], expected["name"]);
+        assert_eq!(expected["passed"], true);
+        if case["freshSession"] == true {
+            session.reset();
+        }
+        let name = case["name"].as_str().unwrap();
+        let source = format!("test:///repl/{name}");
+        let result = session
+            .evaluate_workspace_with_interrupt(
+                &source,
+                case["command"].as_str().unwrap(),
+                "test:///Main.rsc",
+                &modules,
+                &|| false,
+            )
+            .result;
+        if checks["unsupported"].get(name).is_some() {
+            if !result.diagnostic.as_ref().is_some_and(|d| {
+                matches!(
+                    d.kind.as_str(),
+                    "UnsupportedOperation" | "UnsupportedOverloading"
+                )
+            }) {
+                failures.push(format!(
+                    "{name}: expected explicit unsupported error, got {result:?}"
+                ));
+            }
+        } else if let Some(error) = case["expectedError"].as_str() {
+            if result.diagnostic.as_ref().map(|d| d.kind.as_str()) != Some(error) {
+                failures.push(format!("{name}: expected {error}, got {result:?}"));
+            } else if name == "qualified-unavailable-module" {
+                let diagnostic = result.diagnostic.unwrap();
+                assert_eq!(diagnostic.location.source, source);
+                assert_eq!(diagnostic.location.offset, 0);
+                assert_eq!(diagnostic.location.length, 6);
+            }
+        } else if result.diagnostic.is_some()
+            || result.value.as_deref().unwrap_or("void") != case["expected"].as_str().unwrap()
+        {
+            failures.push(format!(
+                "{name}: expected {}, got {result:?}",
+                case["expected"]
+            ));
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}

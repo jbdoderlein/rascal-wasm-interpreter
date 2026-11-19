@@ -1,0 +1,155 @@
+{
+  "bytes": 6308082,
+  "observations": [
+    {
+      "name": "load-suite",
+      "status": "matched",
+      "passed": true
+    },
+    {
+      "name": "shape-initial",
+      "status": "matched",
+      "passed": true
+    },
+    {
+      "name": "shape-mutation",
+      "status": "matched",
+      "passed": true
+    },
+    {
+      "name": "shape-qualified",
+      "status": "matched",
+      "passed": true
+    },
+    {
+      "name": "shape-retained",
+      "status": "matched",
+      "passed": true
+    },
+    {
+      "name": "retained-after-mutation",
+      "status": "matched",
+      "passed": true
+    },
+    {
+      "name": "reverse-extension-order",
+      "status": "matched",
+      "passed": true
+    },
+    {
+      "name": "pure-extension-control",
+      "status": "matched",
+      "passed": true
+    },
+    {
+      "name": "import-defining-environment",
+      "status": "matched",
+      "passed": true
+    },
+    {
+      "name": "imports-xy-same-formals",
+      "status": "unsupported",
+      "passed": true
+    },
+    {
+      "name": "imports-yx-same-formals",
+      "status": "unsupported",
+      "passed": true
+    },
+    {
+      "name": "imports-distinct-formals",
+      "status": "unsupported",
+      "passed": true
+    },
+    {
+      "name": "imports-qualified",
+      "status": "matched",
+      "passed": true
+    },
+    {
+      "name": "imports-retained",
+      "status": "unsupported",
+      "passed": true
+    },
+    {
+      "name": "imports-local-shadow",
+      "status": "unsupported",
+      "passed": true
+    },
+    {
+      "name": "local-versus-import",
+      "status": "matched",
+      "passed": true
+    },
+    {
+      "name": "local-retained",
+      "status": "matched",
+      "passed": true
+    },
+    {
+      "name": "local-shadow",
+      "status": "matched",
+      "passed": true
+    },
+    {
+      "name": "extend-import-overloaded-values",
+      "status": "matched",
+      "passed": true
+    },
+    {
+      "name": "patterns-xy",
+      "status": "matched",
+      "passed": true
+    },
+    {
+      "name": "patterns-yx",
+      "status": "matched",
+      "passed": true
+    },
+    {
+      "name": "patterns-extend-import",
+      "status": "matched",
+      "passed": true
+    },
+    {
+      "name": "fail-across-modules",
+      "status": "matched",
+      "passed": true
+    },
+    {
+      "name": "overload-wrong-type",
+      "status": "unsupported",
+      "passed": true
+    },
+    {
+      "name": "constructor-symbol-overloads",
+      "status": "unsupported",
+      "passed": true
+    },
+    {
+      "name": "constructor-retained",
+      "status": "unsupported",
+      "passed": true
+    },
+    {
+      "name": "constructor-wrong-type",
+      "status": "unsupported",
+      "passed": true
+    },
+    {
+      "name": "qualified-unavailable-module",
+      "status": "matched",
+      "passed": true
+    },
+    {
+      "name": "narrow-overloaded-value",
+      "status": "unsupported",
+      "passed": true
+    },
+    {
+      "name": "shape-after-errors",
+      "status": "matched",
+      "passed": true
+    }
+  ]
+}

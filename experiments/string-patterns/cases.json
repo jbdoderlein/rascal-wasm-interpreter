@@ -1,0 +1,364 @@
+[
+  {
+    "name": "interpolation",
+    "command": "(bool(){str id=\"counter\";return \"/<id>/init\" := \"/counter/init\";})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "miss",
+    "command": "(bool(){str id=\"counter\";return \"/<id>/init\" !:= \"/other/init\";})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "whole-string",
+    "command": "(bool(){str part=\"abc\";return \"<part>\" !:= \"xabcx\";})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "literal-metacharacters",
+    "command": "(bool(){str part=\"a.*[b]$\";return \"<part>\" := \"a.*[b]$\";})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "numeric",
+    "command": "\"n=<1+2>\" := \"n=3\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "boolean",
+    "command": "\"<true>\" := \"true\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "collection",
+    "command": "\"<[1,2]>\" := \"[1,2]\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "multiple",
+    "command": "(bool(){str first=\"a\",second=\"b\";return \"<first>-<second>\" := \"a-b\";})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "nested",
+    "command": "(bool(){str part=\"x\";return \"<\"v=<part>\">\" := \"v=x\";})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "unicode",
+    "command": "(bool(){str text=\"\u00e9\ud83d\ude00\";return \"<text>\" := \"\u00e9\ud83d\ude00\";})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "escapes",
+    "command": "(bool(){str p=\"x\";return \"\\<literal\\>\n<p>\" := \"\\<literal\\>\nx\";})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "margin",
+    "command": "(bool(){str p=\"x\";return \"first\n  '<p>\" := \"first\nx\";})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "empty",
+    "command": "\"<\"\">\" := \"\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "no-capture",
+    "command": "(bool(){return \"<missing>\" := \"x\";})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "UndeclaredVariable"
+  },
+  {
+    "name": "uninitialized",
+    "command": "(bool(){str missing;return \"<missing>\" := \"x\";})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "UninitializedVariable"
+  },
+  {
+    "name": "field-error",
+    "command": "(bool(){tuple[str id] app=<\"x\">;return \"<app.missing>\" := \"x\";})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "UndeclaredField"
+  },
+  {
+    "name": "index-error",
+    "command": "\"<[1][8]>\" := \"x\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "nativeError": "IndexOutOfBounds",
+    "expectedError": "Throw"
+  },
+  {
+    "name": "type-error",
+    "command": "\"<1>\" := 1;",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "UnexpectedType"
+  },
+  {
+    "name": "dynamic-type",
+    "command": "(bool(){value x=\"a\";return \"<\"a\">\" := x;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "becomes",
+    "command": "(bool(){str suffix=\"end\";return whole:\"<suffix>\" := \"end\" && whole==\"end\";})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "tuple",
+    "command": "(bool(){str s=\"x\";return <\"<s>\",int n> := <\"x\",2> && n==2;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "list",
+    "command": "(bool(){str s=\"x\";return [\"<s>\",int n] := [\"x\",2] && n==2;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "set",
+    "command": "(bool(){str s=\"x\";return {\"<s>\",str other} := {\"x\",\"y\"} && other==\"y\";})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "generator",
+    "command": "(list[str](){str s=\"x\";return [s|\"<s>\" <- [\"x\",\"y\",\"x\"]];})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "[\"x\",\"x\"]"
+  },
+  {
+    "name": "guard",
+    "command": "(bool(){str s=\"x\";if(\"<s>\" := \"x\",true)return true;return false;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "switch",
+    "command": "(int(){str s=\"x\";switch(\"x\"){case \"<s>\":return 1;default:return 0;}})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "implementationStatus": "unsupported",
+    "nativeError": "UnsupportedOperation",
+    "expected": "1"
+  },
+  {
+    "name": "catch",
+    "command": "(bool(){str s=\"x\";try{throw \"x\";}catch \"<s>\":return true;return false;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "formal",
+    "command": "(bool(){str s=\"x\";bool local(\"<s>\")=true;default bool local(str _)=false;return local(\"x\") && !local(\"y\");})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "node-name",
+    "command": "(bool(){str name=\"sample\";return \"<name>\"(int n) := \"sample\"(3) && n==3;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "node-child",
+    "command": "(bool(){str text=\"x\";return \"sample\"(\"<text>\") := \"sample\"(\"x\");})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "if-template",
+    "command": "\"<if(true){>yes<}>\" := \"yes\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "if-else-template",
+    "command": "\"<if(false){>yes<}else{>no<}>\" := \"no\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "for-template",
+    "command": "\"<for(n <- [1,2]){>v<n><}>\" := \"v1v2\";",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "while-template",
+    "command": "(bool(){int n=2;return \"<while(n>0){>x< n-=1; }>\" := \"xx\" && n==0;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "do-template",
+    "command": "(bool(){int n=2;return \"<do{n-=1;>x<n><}while(n>0)>\" := \"x1x0\" && n==0;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "rhs-before-pattern",
+    "command": "(str(){str trace=\"\";str rhs(){trace+=\"R\";return \"x\";}str pattern(){trace+=\"P\";return \"x\";}bool hit=\"<pattern()>\" := rhs();return trace;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "\"RP\""
+  },
+  {
+    "name": "pattern-once-backtracking",
+    "command": "(tuple[int,int](){int count=0;str tick(){count+=1;return \"x\";}int hits=0;for([*str pre,\"<tick()>\",*str post] := [\"x\",\"x\"])hits+=1;return <count,hits>;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "<1,2>"
+  },
+  {
+    "name": "generator-once",
+    "command": "(int(){int count=0;str tick(){count+=1;return \"x\";}list[int] matches=[1|\"<tick()>\" <- [\"x\",\"x\"]];return count;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "1"
+  },
+  {
+    "name": "left-binding",
+    "command": "(bool(){return <str s,\"<s>\"> := <\"x\",\"x\">;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expectedError": "UndeclaredVariable"
+  },
+  {
+    "name": "visit-string",
+    "command": "(str(){str s=\"x\";return visit(\"abx\"){case \"<s>\" => \"done\"};})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "implementationStatus": "unsupported",
+    "nativeError": "UnsupportedOperation",
+    "expected": "\"abdone\""
+  },
+  {
+    "name": "visit-collection",
+    "command": "(list[str](){str s=\"x\";return visit([\"x\",\"y\"]){case \"<s>\" => \"done\"};})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "implementationStatus": "unsupported",
+    "nativeError": "UnsupportedOperation",
+    "expected": "[\"done\",\"y\"]"
+  },
+  {
+    "name": "visit-evaluations",
+    "command": "(int(){int count=0;str tick(){count+=1;return \"x\";}list[str] result=visit([\"x\",\"y\"]){case \"<tick()>\" => \"z\"};return count;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "implementationStatus": "unsupported",
+    "nativeError": "UnsupportedOperation",
+    "expected": "1"
+  },
+  {
+    "name": "switch-retained-pattern",
+    "command": "(tuple[int,int](){str target=\"a\";int run(str s){switch(s){case \"<target>\":return 1;default:return 0;}}int first=run(\"a\");target=\"b\";return <first,run(\"b\")>;})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "implementationStatus": "unsupported",
+    "nativeError": "UnsupportedOperation",
+    "expected": "<1,0>"
+  },
+  {
+    "name": "formal-refresh",
+    "command": "(bool(){str target=\"a\";bool local(\"<target>\")=true;default bool local(str _)=false;bool first=local(\"a\");target=\"b\";return first && local(\"b\") && !local(\"a\");})();",
+    "category": "reference-observation",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "import-source",
+    "command": "import StringRoutes;",
+    "category": "module",
+    "freshSession": true,
+    "expected": "void"
+  },
+  {
+    "name": "route-init",
+    "command": "route(get(\"/counter/init\"),<\"counter\">);",
+    "category": "module",
+    "expected": "\"begin\""
+  },
+  {
+    "name": "route-message",
+    "command": "route(get(\"/counter/msg\"),<\"counter\">);",
+    "category": "module",
+    "expected": "\"message\""
+  },
+  {
+    "name": "route-new-id",
+    "command": "route(get(\"/other/init\"),<\"other\">);",
+    "category": "module",
+    "expected": "\"begin\""
+  },
+  {
+    "name": "route-miss",
+    "command": "route(get(\"/counter/init\"),<\"other\">);",
+    "category": "module",
+    "expected": "\"miss\""
+  },
+  {
+    "name": "remember",
+    "command": "remember();",
+    "category": "module",
+    "expected": "void"
+  },
+  {
+    "name": "retained-value",
+    "command": "retainedValue();",
+    "category": "module",
+    "expected": "\"/counter/init\""
+  }
+]

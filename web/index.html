@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rascal browser REPL</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div><p class="eyebrow">Rust · WebAssembly</p><h1>Rascal browser REPL</h1></div>
+      <span class="local-label">Runs in your browser</span>
+    </header>
+
+    <section class="terminal" aria-label="Rascal terminal">
+      <div class="toolbar">
+        <span id="status" role="status" aria-live="polite" aria-atomic="true">Loading…</span>
+        <div class="controls">
+          <button id="run" type="button" disabled>Run</button>
+          <button id="interrupt" type="button" disabled>Interrupt</button>
+          <button id="reset" type="button">Reset</button>
+        </div>
+      </div>
+      <div class="terminal-body">
+        <p class="welcome">Rascal / browser subset<br>Enter a command at the prompt. Variables and functions remain available until Reset or a reload.</p>
+        <div id="transcript" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Command transcript"></div>
+        <div class="prompt-row">
+          <pre id="prompt" aria-hidden="true">rascal&gt;</pre>
+          <label for="command" class="sr-only">Rascal command</label>
+          <textarea id="command" rows="1" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="command-help input-state" aria-label="Rascal command"></textarea>
+        </div>
+        <p id="input-state" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+    <p id="command-help">Enter: run · Shift+Enter: new line · ↑/↓: history · Ctrl+C: interrupt · Ctrl+L: clear output<br>Incomplete input continues on the next line. Ctrl+Enter or Cmd+Enter submits it as written.</p>
+
+    <details>
+      <summary>Examples and supported commands</summary>
+      <p>Use integers, booleans, strings, lists, sets, maps, tuples, and basic data constructors.
+        Functions can have expression or statement bodies. Anonymous functions can retain and update captured variables.
+        Use if/else, while, for, return, break, continue, and assert. Collection operations include splicing, intersection, and slice reads. Import IO for output, or List, Set, Map, and String for size and isEmpty.
+        Module loading and the full Rascal language are not available yet.</p>
+      <p>Select an example to place it at the prompt. Run the variable and function examples in order.</p>
+      <div class="examples">
+        <button type="button" data-example="1+2*3;">1+2*3;</button>
+        <button type="button" data-example="int counter=4;">int counter=4;</button>
+        <button type="button" data-example="counter+=3;">counter+=3;</button>
+        <button type="button" data-example="int square(int n)=n*n;">int square(int n)=n*n;</button>
+        <button type="button" data-example="square(7);">square(7);</button>
+        <button type="button" data-example="b = int(int x){return x+1;};">b = int(int x){return x+1;};</button>
+        <button type="button" data-example="b(4);">b(4);</button>
+        <button type="button" data-example="list[int] xs=[1,2,3];">list[int] xs=[1,2,3];</button>
+        <button type="button" data-example="map[int,int] xa=();">map[int,int] xa=();</button>
+        <button type="button" data-example="xa[1]=2;">xa[1]=2;</button>
+        <button type="button" data-example="data Nat=zero()|succ(Nat prev);">data Nat=zero()|succ(Nat prev);</button>
+        <button type="button" data-example="succ(zero());">succ(zero());</button>
+        <button type="button" data-example="[0,*[1,2],3];">[0,*[1,2],3];</button>
+        <button type="button" data-example="[0,2..7];">[0,2..7];</button>
+        <button type="button" data-example="[1,2,1]&amp;[1];">[1,2,1]&amp;[1];</button>
+        <button type="button" data-example="import IO;">import IO;</button>
+        <button type="button" data-example='println("Hello");'>println("Hello");</button>
+        <button type="button" data-example="while(true){;}">while(true){;} (use Interrupt)</button>
+      </div>
+      <p>Interrupt preserves session bindings and completed output. Reset starts a new session and clears the transcript and command history.
+        Ctrl+L clears only the transcript.</p>
+    </details>
+    <noscript>Enable JavaScript to use this REPL.</noscript>
+  </main>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "checks": 82,
+  "comparison": "Wasm values, diagnostics, locations, and stopping phases match the native run",
+  "node": "v24.11.1",
+  "wasm_bytes": 3276153
+}

@@ -1,0 +1,17 @@
+{
+  "date": "2026-11-17",
+  "reference_evaluator_origin": "rascal/target/classes",
+  "reference_revision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+  "wasm_bytes": 6278782,
+  "wasm_sha256": "60e8ace4646be2d65995022aee2037f2c1f88012ea0460895081561d5628e198",
+  "native_tests": "tests/source_native.rs",
+  "sha256": {
+    "cases.json": "46aa9e937bfc34ce6e4facee29a918910bc1b2869df4f1c97bf1ac76b9264b90",
+    "results.json": "50ed600802f8a7cb05841319cbe402f8eae30a388d4952719231aa489932c2f8",
+    "run.py": "9e1a58a5db217fc6751463dc415d16da186ebe0f149684ca60209389ba6b2b78",
+    "wasm.cjs": "671d17223c426c40dace877c431c300b25cdf369dbdbcd6fc0c741fbbc177c08",
+    "wasm-results.json": "fb81c1df6810ed92bea40caab03975a50f6064264852b042d235aa000e572b12",
+    "reference-limits.json": "dce2d099fe7c73126f04433a32538fb3012e020318fcc59869a3aff2303f6639",
+    "fixtures/Graph.rsc": "0896e901a6b436b20be6147d345f61590de66f188740567aa6f26b1456a3f4d3"
+  }
+}

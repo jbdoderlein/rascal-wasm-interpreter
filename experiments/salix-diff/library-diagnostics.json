@@ -1,0 +1,36 @@
+[
+  {
+    "name": "carrier-unary",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "message": "|test:///repl/carrier-unary|:1,0: CallFailed([[<1>]])",
+    "exceptionValue": "CallFailed([[<1>]])",
+    "location": "|test:///repl/carrier-unary|(0,14,<1,0>,<1,14>)"
+  },
+  {
+    "name": "carrier-six",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "message": "|test:///repl/carrier-six|:1,0: CallFailed([[<1,2,3,4,5,6>]])",
+    "exceptionValue": "CallFailed([[<1,2,3,4,5,6>]])",
+    "location": "|test:///repl/carrier-six|(0,24,<1,0>,<1,24>)"
+  },
+  {
+    "name": "carrier-set",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "message": "|test:///repl/carrier-set|:1,0: CallFailed([{<1,2>}])",
+    "exceptionValue": "CallFailed([{<1,2>}])",
+    "location": "|test:///repl/carrier-set|(0,16,<1,0>,<1,16>)"
+  },
+  {
+    "name": "carrier-arity",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "message": "|test:///repl/carrier-arity|:1,0: CallFailed([])",
+    "exceptionValue": "CallFailed([])",
+    "location": "|test:///repl/carrier-arity|(0,9,<1,0>,<1,9>)"
+  },
+  {
+    "name": "carrier-broad-arithmetic",
+    "class": "org.rascalmpl.interpreter.staticErrors.UnsupportedOperation",
+    "message": "insert into collection not supported on &T and int\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+    "location": "|test:///repl/carrier-broad-arithmetic|(18,1,<1,18>,<1,19>)"
+  }
+]

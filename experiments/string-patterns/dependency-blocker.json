@@ -1,0 +1,24 @@
+{
+  "characters": 6066,
+  "diagnostic": {
+    "kind": "ModuleImport",
+    "location": {
+      "begin": {
+        "column": 0,
+        "line": 16
+      },
+      "end": {
+        "column": 0,
+        "line": 17
+      },
+      "length": 24,
+      "offset": 445,
+      "source": "salix-core/src/main/rascal/salix/App.rsc"
+    },
+    "message": "Module \"util::Webserver\" has no supplied source."
+  },
+  "elapsed_ms": 4941.561452,
+  "module": null,
+  "polls": 2632259,
+  "source": "salix-core/src/main/rascal/salix/App.rsc"
+}

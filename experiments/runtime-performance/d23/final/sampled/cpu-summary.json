@@ -1,0 +1,589 @@
+[
+  {
+    "phase": "startup",
+    "sampledSeconds": 7.481314,
+    "selfCategories": {
+      "idle": {
+        "seconds": 0.228,
+        "percent": 3.05
+      },
+      "other": {
+        "seconds": 3.641,
+        "percent": 48.67
+      },
+      "hashing-and-hash-tables": {
+        "seconds": 2.577,
+        "percent": 34.45
+      },
+      "destruction": {
+        "seconds": 0.217,
+        "percent": 2.9
+      },
+      "allocator": {
+        "seconds": 0.695,
+        "percent": 9.29
+      },
+      "cloning": {
+        "seconds": 0.123,
+        "percent": 1.64
+      }
+    },
+    "self": [
+      {
+        "function": "hashbrown::map::HashMap<K,V,S,A>::insert::hbd49f27f576c8b5c",
+        "seconds": 1.53,
+        "percent": 20.45
+      },
+      {
+        "function": "rascal_wasm_interpreter::parser::Parser::parse::h12d47f5f2fc6457d",
+        "seconds": 1.439,
+        "percent": 19.24
+      },
+      {
+        "function": "hashbrown::raw::RawTable<T,A>::reserve_rehash::hce4105210c530e25",
+        "seconds": 0.808,
+        "percent": 10.81
+      },
+      {
+        "function": "rascal_wasm_interpreter::parser::Parser::expand::hdf87b103da94aad9",
+        "seconds": 0.544,
+        "percent": 7.27
+      },
+      {
+        "function": "interrupt_requested",
+        "seconds": 0.357,
+        "percent": 4.77
+      },
+      {
+        "function": "rascal_wasm_interpreter::parser::Parser::advance::hdc20d8d9b47c160c",
+        "seconds": 0.297,
+        "percent": 3.97
+      },
+      {
+        "function": "dlmalloc::dlmalloc::Dlmalloc<A>::malloc::hff958f53bae633e3",
+        "seconds": 0.28,
+        "percent": 3.74
+      },
+      {
+        "function": "(idle)",
+        "seconds": 0.228,
+        "percent": 3.05
+      },
+      {
+        "function": "dlmalloc::dlmalloc::Dlmalloc<A>::free::h3cdd65b4a5681502",
+        "seconds": 0.198,
+        "percent": 2.64
+      },
+      {
+        "function": "dlmalloc::dlmalloc::Dlmalloc<A>::insert_large_chunk::hbd386fef2398fd45",
+        "seconds": 0.149,
+        "percent": 1.99
+      },
+      {
+        "function": "wasm-to-js",
+        "seconds": 0.148,
+        "percent": 1.98
+      },
+      {
+        "function": "alloc::collections::btree::search::<impl alloc::collections::btree::node::NodeRef<BorrowType,K,V,alloc::collections::btree::node::marker::LeafOrInternal>>::search_tree::h1c60a4d9b59c9249",
+        "seconds": 0.144,
+        "percent": 1.92
+      },
+      {
+        "function": "<alloc::string::String as core::clone::Clone>::clone::hb6dc1d5b4f912b09",
+        "seconds": 0.091,
+        "percent": 1.21
+      },
+      {
+        "function": "<alloc::vec::Vec<T> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<T,I>>::from_iter::h688f056179ba2418",
+        "seconds": 0.087,
+        "percent": 1.16
+      },
+      {
+        "function": "rascal_wasm_interpreter::parser::Parser::terminal::he33c2d5beadaace7",
+        "seconds": 0.086,
+        "percent": 1.14
+      },
+      {
+        "function": "<hashbrown::raw::RawTable<T,A> as core::ops::drop::Drop>::drop::ha198516b3b36a685",
+        "seconds": 0.074,
+        "percent": 0.99
+      },
+      {
+        "function": "<alloc::vec::Vec<T,A> as core::ops::drop::Drop>::drop::h229faf366c0f57f8",
+        "seconds": 0.074,
+        "percent": 0.99
+      },
+      {
+        "function": "hashbrown::raw::RawTable<T,A>::reserve_rehash::hbb0de8536f54fc45",
+        "seconds": 0.07,
+        "percent": 0.93
+      },
+      {
+        "function": "rascal_wasm_interpreter::parser::Parser::fail::hfd6bf8f43db1eaa4",
+        "seconds": 0.069,
+        "percent": 0.92
+      },
+      {
+        "function": "dlmalloc::dlmalloc::Dlmalloc<A>::unlink_chunk::hbe0e6f5f83cdaeb1",
+        "seconds": 0.068,
+        "percent": 0.9
+      },
+      {
+        "function": "<alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop::h2702eee124a78932",
+        "seconds": 0.054,
+        "percent": 0.72
+      },
+      {
+        "function": "<core::hash::sip::Hasher<S> as core::hash::Hasher>::write::hd43ea425d40527a9",
+        "seconds": 0.04,
+        "percent": 0.54
+      },
+      {
+        "function": "rascal_wasm_interpreter::command::CommandParser::parse_module::h69ca24d849dd08b6",
+        "seconds": 0.035,
+        "percent": 0.47
+      },
+      {
+        "function": "core::hash::BuildHasher::hash_one::h7f05226263f839f0",
+        "seconds": 0.033,
+        "percent": 0.44
+      },
+      {
+        "function": "__rustc[5224e6b81cd82a8f]::__rdl_dealloc",
+        "seconds": 0.023,
+        "percent": 0.31
+      }
+    ],
+    "inclusive": [
+      {
+        "function": "(root)",
+        "seconds": 7.481,
+        "percent": 100.0
+      },
+      {
+        "function": "rawExchange",
+        "seconds": 7.146,
+        "percent": 95.51
+      },
+      {
+        "function": "exchange",
+        "seconds": 7.144,
+        "percent": 95.5
+      },
+      {
+        "function": "js-to-wasm",
+        "seconds": 7.14,
+        "percent": 95.44
+      },
+      {
+        "function": "evaluate",
+        "seconds": 6.951,
+        "percent": 92.92
+      },
+      {
+        "function": "std::thread::local::LocalKey<T>::with::h3ea3a8f2b560fcd2",
+        "seconds": 6.807,
+        "percent": 90.98
+      },
+      {
+        "function": "module_prepare",
+        "seconds": 6.807,
+        "percent": 90.98
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::modules::<impl rascal_wasm_interpreter::session::Session>::prepare_workspace_with_interrupt::h50f22328744a2902",
+        "seconds": 6.806,
+        "percent": 90.97
+      },
+      {
+        "function": "rascal_wasm_interpreter::parser::Parser::parse::h12d47f5f2fc6457d",
+        "seconds": 6.44,
+        "percent": 86.09
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::modules::<impl rascal_wasm_interpreter::session::Session>::prepare_modules::hc3f07c189b92a03e",
+        "seconds": 5.254,
+        "percent": 70.23
+      },
+      {
+        "function": "rascal_wasm_interpreter::command::CommandParser::parse_module::h69ca24d849dd08b6",
+        "seconds": 5.243,
+        "percent": 70.09
+      },
+      {
+        "function": "hashbrown::map::HashMap<K,V,S,A>::insert::hbd49f27f576c8b5c",
+        "seconds": 2.451,
+        "percent": 32.77
+      },
+      {
+        "function": "rascal_wasm_interpreter::parser::Parser::expand::hdf87b103da94aad9",
+        "seconds": 1.747,
+        "percent": 23.36
+      },
+      {
+        "function": "rascal_wasm_interpreter::command::CommandParser::module_header::h72785939e7fe39da",
+        "seconds": 1.547,
+        "percent": 20.68
+      },
+      {
+        "function": "rascal_wasm_interpreter::parser::Parser::advance::hdc20d8d9b47c160c",
+        "seconds": 1.059,
+        "percent": 14.15
+      },
+      {
+        "function": "hashbrown::raw::RawTable<T,A>::reserve_rehash::hce4105210c530e25",
+        "seconds": 0.919,
+        "percent": 12.29
+      },
+      {
+        "function": "wasm-to-js",
+        "seconds": 0.503,
+        "percent": 6.72
+      },
+      {
+        "function": "dlmalloc::dlmalloc::Dlmalloc<A>::free::h3cdd65b4a5681502",
+        "seconds": 0.404,
+        "percent": 5.4
+      },
+      {
+        "function": "interrupt_requested",
+        "seconds": 0.357,
+        "percent": 4.77
+      },
+      {
+        "function": "rascal_wasm_interpreter::parser::Parser::fail::hfd6bf8f43db1eaa4",
+        "seconds": 0.303,
+        "percent": 4.06
+      },
+      {
+        "function": "dlmalloc::dlmalloc::Dlmalloc<A>::malloc::hff958f53bae633e3",
+        "seconds": 0.284,
+        "percent": 3.79
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::stmt_with_label::hbcba07e9f10b502b",
+        "seconds": 0.272,
+        "percent": 3.64
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::call_with_keywords::h1b34e1b338c0f1af",
+        "seconds": 0.268,
+        "percent": 3.58
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::expr::h30afbb2fefccc5e5",
+        "seconds": 0.267,
+        "percent": 3.57
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::execute_function_body::hd37aaa7947e8619d",
+        "seconds": 0.266,
+        "percent": 3.56
+      }
+    ],
+    "valueCloneCallers": [
+      {
+        "function": "rascal_wasm_interpreter::session::patterns::Matcher::step::h66c62fa8a3801de7",
+        "seconds": 0.001,
+        "percent": 0.01
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::resolve_name::hc7cfa92bc4a0f8d5",
+        "seconds": 0.001,
+        "percent": 0.01
+      }
+    ]
+  },
+  {
+    "phase": "events",
+    "sampledSeconds": 0.870237,
+    "selfCategories": {
+      "idle": {
+        "seconds": 0.45,
+        "percent": 51.71
+      },
+      "cloning": {
+        "seconds": 0.063,
+        "percent": 7.19
+      },
+      "other": {
+        "seconds": 0.18,
+        "percent": 20.67
+      },
+      "allocator": {
+        "seconds": 0.096,
+        "percent": 11.09
+      },
+      "destruction": {
+        "seconds": 0.079,
+        "percent": 9.1
+      },
+      "hashing-and-hash-tables": {
+        "seconds": 0.002,
+        "percent": 0.24
+      }
+    },
+    "self": [
+      {
+        "function": "(idle)",
+        "seconds": 0.45,
+        "percent": 51.71
+      },
+      {
+        "function": "dlmalloc::dlmalloc::Dlmalloc<A>::free::h3cdd65b4a5681502",
+        "seconds": 0.033,
+        "percent": 3.76
+      },
+      {
+        "function": "dlmalloc::dlmalloc::Dlmalloc<A>::malloc::hff958f53bae633e3",
+        "seconds": 0.03,
+        "percent": 3.4
+      },
+      {
+        "function": "core::ptr::drop_in_place<rascal_wasm_interpreter::command::Type>::he5b751924c8a59f3",
+        "seconds": 0.022,
+        "percent": 2.54
+      },
+      {
+        "function": "__rustc[5224e6b81cd82a8f]::__rdl_dealloc",
+        "seconds": 0.02,
+        "percent": 2.31
+      },
+      {
+        "function": "dlmalloc::dlmalloc::Dlmalloc<A>::unlink_chunk::hbe0e6f5f83cdaeb1",
+        "seconds": 0.017,
+        "percent": 1.96
+      },
+      {
+        "function": "dlmalloc::dlmalloc::Dlmalloc<A>::insert_large_chunk::hbd386fef2398fd45",
+        "seconds": 0.017,
+        "percent": 1.96
+      },
+      {
+        "function": "<rascal_wasm_interpreter::command::Type as core::clone::Clone>::clone::he0093d4161874590",
+        "seconds": 0.015,
+        "percent": 1.7
+      },
+      {
+        "function": "<alloc::string::String as core::clone::Clone>::clone::hb6dc1d5b4f912b09",
+        "seconds": 0.012,
+        "percent": 1.35
+      },
+      {
+        "function": "rascal_wasm_interpreter::restrictions::prepare_nesting::h1166d00189f6dff4",
+        "seconds": 0.012,
+        "percent": 1.34
+      },
+      {
+        "function": "rascal_wasm_interpreter::restrictions::close::h2ec19235181797b3",
+        "seconds": 0.012,
+        "percent": 1.33
+      },
+      {
+        "function": "rascal_wasm_interpreter::value::Value::equal::hb20b0800ca6e3227",
+        "seconds": 0.009,
+        "percent": 1.09
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::modules::<impl rascal_wasm_interpreter::session::Evaluator>::check_import_collision::hab275a1c20a6864f",
+        "seconds": 0.008,
+        "percent": 0.97
+      },
+      {
+        "function": "<rascal_wasm_interpreter::command::Type as core::clone::Clone>::clone::he0093d4161874590",
+        "seconds": 0.008,
+        "percent": 0.97
+      },
+      {
+        "function": "<alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop::hdadb02f46ce38e53",
+        "seconds": 0.007,
+        "percent": 0.85
+      },
+      {
+        "function": "<alloc::collections::btree::map::BTreeMap<K,V,A> as core::clone::Clone>::clone::clone_subtree::hef5b8b3c1865105f",
+        "seconds": 0.006,
+        "percent": 0.74
+      },
+      {
+        "function": "<alloc::collections::btree::map::BTreeMap<K,V,A> as core::clone::Clone>::clone::clone_subtree::h854f1def19f2cbe1",
+        "seconds": 0.006,
+        "percent": 0.73
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::expr::h30afbb2fefccc5e5",
+        "seconds": 0.006,
+        "percent": 0.73
+      },
+      {
+        "function": "<T as alloc::slice::<impl [T]>::to_vec_in::ConvertVec>::to_vec::h0df1a2ef9374345b",
+        "seconds": 0.006,
+        "percent": 0.73
+      },
+      {
+        "function": "<rascal_wasm_interpreter::command::ExprKind as core::clone::Clone>::clone::h2232e1f11e69f898",
+        "seconds": 0.006,
+        "percent": 0.73
+      },
+      {
+        "function": "rascal_wasm_interpreter::scopes::Scopes::collect::he31cc52166e9af79",
+        "seconds": 0.006,
+        "percent": 0.73
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::resolve_name::hc7cfa92bc4a0f8d5",
+        "seconds": 0.005,
+        "percent": 0.61
+      },
+      {
+        "function": "rascal_wasm_interpreter::parser::Parser::parse::h12d47f5f2fc6457d",
+        "seconds": 0.005,
+        "percent": 0.61
+      },
+      {
+        "function": "interrupt_requested",
+        "seconds": 0.005,
+        "percent": 0.6
+      },
+      {
+        "function": "rascal_wasm_interpreter::scopes::Scopes::find::h7ecf15b117f3ca8c",
+        "seconds": 0.004,
+        "percent": 0.5
+      }
+    ],
+    "inclusive": [
+      {
+        "function": "(root)",
+        "seconds": 0.87,
+        "percent": 100.0
+      },
+      {
+        "function": "(idle)",
+        "seconds": 0.45,
+        "percent": 51.71
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::call_with_keywords::h1b34e1b338c0f1af",
+        "seconds": 0.397,
+        "percent": 45.62
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::stmt_with_label::hbcba07e9f10b502b",
+        "seconds": 0.397,
+        "percent": 45.62
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::block_statements::hafd0e9a4726e1f1b",
+        "seconds": 0.397,
+        "percent": 45.62
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_condition_clauses::he845bfef64d237dd",
+        "seconds": 0.397,
+        "percent": 45.62
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::execute_function_body::hd37aaa7947e8619d",
+        "seconds": 0.397,
+        "percent": 45.62
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::execute_bound_body::h46abc2a71dfb7118",
+        "seconds": 0.397,
+        "percent": 45.62
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::expr::h30afbb2fefccc5e5",
+        "seconds": 0.396,
+        "percent": 45.5
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::other_statement::h8e57e2a6e55810c1",
+        "seconds": 0.382,
+        "percent": 43.92
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_boolean::had1e98ca40a4cb3b",
+        "seconds": 0.376,
+        "percent": 43.19
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_condition_clauses::{{closure}}::h9e07df8dbc66e04d",
+        "seconds": 0.373,
+        "percent": 42.83
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::condition_statement::{{closure}}::h41263f5e48dcc9f7",
+        "seconds": 0.372,
+        "percent": 42.7
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::return_statement::he269cdf3930b9ae4",
+        "seconds": 0.351,
+        "percent": 40.38
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::evaluate_call_arguments::hb3966c4e67adda63",
+        "seconds": 0.348,
+        "percent": 40.02
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::interactive_content::<impl rascal_wasm_interpreter::session::Session>::content_request_with_interrupt::he702150ae705e436",
+        "seconds": 0.276,
+        "percent": 31.74
+      },
+      {
+        "function": "std::thread::local::LocalKey<T>::with::h42ee875913b8d14e",
+        "seconds": 0.276,
+        "percent": 31.74
+      },
+      {
+        "function": "content_request",
+        "seconds": 0.276,
+        "percent": 31.74
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::switch_statement::{{closure}}::{{closure}}::hb2f56dfedaf82b02",
+        "seconds": 0.275,
+        "percent": 31.64
+      },
+      {
+        "function": "exchange",
+        "seconds": 0.274,
+        "percent": 31.5
+      },
+      {
+        "function": "js-to-wasm::",
+        "seconds": 0.273,
+        "percent": 31.38
+      },
+      {
+        "function": "rawExchange",
+        "seconds": 0.273,
+        "percent": 31.38
+      },
+      {
+        "function": "",
+        "seconds": 0.273,
+        "percent": 31.37
+      },
+      {
+        "function": "self.onmessage",
+        "seconds": 0.271,
+        "percent": 31.13
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::control_stmt::h422c38a79c58cf0a",
+        "seconds": 0.259,
+        "percent": 29.79
+      }
+    ],
+    "valueCloneCallers": [
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::resolve_name::hc7cfa92bc4a0f8d5",
+        "seconds": 0.001,
+        "percent": 0.12
+      }
+    ]
+  }
+]

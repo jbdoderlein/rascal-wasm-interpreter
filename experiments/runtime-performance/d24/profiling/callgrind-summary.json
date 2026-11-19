@@ -1,0 +1,246 @@
+{
+  "firstAnswerInstructions": 309054486,
+  "previousProfileInstructions": 700799936,
+  "reductionPercent": 55.89975539038863,
+  "scope": "Callgrind first-answer client-request interval only. Same profiling harness. Earlier profile predates both default-sort and metadata changes. Fresh unprofiled D24 latency comparison isolates metadata. Inclusive focus rows can overlap and must not be added.",
+  "annotationCommand": "callgrind_annotate --auto=no --inclusive=yes --threshold=100 --tree=none callgrind-answer.out.1",
+  "focus": [
+    {
+      "instructions": 265597,
+      "percent": 0.09,
+      "function": "/home/jbdod/CWI/rascal-wasm-interpreter/src/session/modules.rs:rascal_wasm_interpreter::session::modules::<impl rascal_wasm_interpreter::session::Evaluator>::environment_for_scope"
+    },
+    {
+      "instructions": 166652,
+      "percent": 0.05,
+      "function": "/home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::session::modules::ModuleEnvironment> [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]"
+    },
+    {
+      "instructions": 151318,
+      "percent": 0.05,
+      "function": "/home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/sync.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::session::modules::ModuleEnvironment>"
+    },
+    {
+      "instructions": 115612,
+      "percent": 0.04,
+      "function": "src/session/modules.rs:rascal_wasm_interpreter::session::modules::<impl rascal_wasm_interpreter::session::Evaluator>::environment_for_scope [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]"
+    },
+    {
+      "instructions": 84263,
+      "percent": 0.03,
+      "function": "/home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/option.rs:rascal_wasm_interpreter::session::modules::<impl rascal_wasm_interpreter::session::Evaluator>::environment_for_scope"
+    },
+    {
+      "instructions": 52800,
+      "percent": 0.02,
+      "function": "/home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/slice/index.rs:rascal_wasm_interpreter::session::modules::<impl rascal_wasm_interpreter::session::Evaluator>::environment_for_scope"
+    },
+    {
+      "instructions": 3976,
+      "percent": 0.0,
+      "function": "/home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/sync/atomic.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::session::modules::ModuleEnvironment>"
+    },
+    {
+      "instructions": 3962,
+      "percent": 0.0,
+      "function": "/home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/sync.rs:rascal_wasm_interpreter::session::modules::<impl rascal_wasm_interpreter::session::Evaluator>::environment_for_scope"
+    },
+    {
+      "instructions": 3962,
+      "percent": 0.0,
+      "function": "/home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/sync/atomic.rs:rascal_wasm_interpreter::session::modules::<impl rascal_wasm_interpreter::session::Evaluator>::environment_for_scope"
+    },
+    {
+      "instructions": 3408,
+      "percent": 0.0,
+      "function": "/home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/non_null.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::session::modules::ModuleEnvironment>"
+    },
+    {
+      "instructions": 2830,
+      "percent": 0.0,
+      "function": "/home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/non_null.rs:rascal_wasm_interpreter::session::modules::<impl rascal_wasm_interpreter::session::Evaluator>::environment_for_scope"
+    },
+    {
+      "instructions": 2168,
+      "percent": 0.0,
+      "function": "/home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/raw_vec/mod.rs:rascal_wasm_interpreter::session::modules::<impl rascal_wasm_interpreter::session::Evaluator>::environment_for_scope"
+    }
+  ],
+  "self": [
+    {
+      "instructions": 22285183,
+      "percent": 7.21,
+      "function": "/usr/src/debug/glibc/glibc/malloc/malloc.c:_int_malloc [/usr/lib/libc.so.6]"
+    },
+    {
+      "instructions": 17316895,
+      "percent": 5.6,
+      "function": "/usr/src/debug/glibc/glibc/string/../sysdeps/x86_64/multiarch/memcmp-avx2-movbe.S:__memcmp_avx2_movbe [/usr/lib/libc.so.6]"
+    },
+    {
+      "instructions": 14474492,
+      "percent": 4.68,
+      "function": "/usr/src/debug/glibc/glibc/malloc/malloc.c:free [/usr/lib/libc.so.6]"
+    },
+    {
+      "instructions": 11341701,
+      "percent": 3.67,
+      "function": "/usr/src/debug/glibc/glibc/malloc/malloc.c:malloc [/usr/lib/libc.so.6]"
+    },
+    {
+      "instructions": 10848601,
+      "percent": 3.51,
+      "function": "/usr/src/debug/glibc/glibc/string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms [/usr/lib/libc.so.6]"
+    },
+    {
+      "instructions": 10122824,
+      "percent": 3.28,
+      "function": "/usr/src/debug/glibc/glibc/malloc/malloc.c:_int_free_merge_chunk [/usr/lib/libc.so.6]"
+    },
+    {
+      "instructions": 8845870,
+      "percent": 2.86,
+      "function": "/usr/src/debug/glibc/glibc/malloc/malloc.c:_int_free_create_chunk [/usr/lib/libc.so.6]"
+    },
+    {
+      "instructions": 6821730,
+      "percent": 2.21,
+      "function": "/home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/node.rs:rascal_wasm_interpreter::restrictions::close"
+    },
+    {
+      "instructions": 4649130,
+      "percent": 1.5,
+      "function": "/home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/navigate.rs:rascal_wasm_interpreter::restrictions::close"
+    },
+    {
+      "instructions": 4217228,
+      "percent": 1.36,
+      "function": "src/value.rs:rascal_wasm_interpreter::value::Value::equal'2 [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]"
+    },
+    {
+      "instructions": 3619731,
+      "percent": 1.17,
+      "function": "/usr/src/debug/glibc/glibc/malloc/malloc.c:unlink_chunk.isra.0 [/usr/lib/libc.so.6]"
+    },
+    {
+      "instructions": 3594272,
+      "percent": 1.16,
+      "function": "/rustc/29483883eed69d5fb4db01964cdf2af4d86e9cb2/library/std/src/sys/alloc/unix.rs:__rustc::__rdl_alloc"
+    },
+    {
+      "instructions": 3427200,
+      "percent": 1.11,
+      "function": "/home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/search.rs:<alloc::vec::into_iter::IntoIter<T,A> as core::iter::traits::iterator::Iterator>::fold"
+    },
+    {
+      "instructions": 3421344,
+      "percent": 1.11,
+      "function": "/rustc/29483883eed69d5fb4db01964cdf2af4d86e9cb2/library/core/src/str/pattern.rs:core::str::pattern::StrSearcher::new [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]"
+    },
+    {
+      "instructions": 3190959,
+      "percent": 1.03,
+      "function": "/home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::command::Type> [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]"
+    },
+    {
+      "instructions": 3049715,
+      "percent": 0.99,
+      "function": "/home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/map.rs:<alloc::collections::btree::map::Iter<K,V> as core::iter::traits::iterator::Iterator>::next [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]"
+    },
+    {
+      "instructions": 2883306,
+      "percent": 0.93,
+      "function": "/home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/map.rs:alloc::collections::btree::map::IntoIter<K,V,A>::dying_next [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]"
+    },
+    {
+      "instructions": 2797542,
+      "percent": 0.91,
+      "function": "/usr/src/debug/glibc/glibc/malloc/malloc.c:__libc_malloc2 [/usr/lib/libc.so.6]"
+    },
+    {
+      "instructions": 2535795,
+      "percent": 0.82,
+      "function": "/home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/node.rs:rascal_wasm_interpreter::restrictions::prepare_nesting"
+    },
+    {
+      "instructions": 2435848,
+      "percent": 0.79,
+      "function": "/home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/node.rs:alloc::collections::btree::node::Handle<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Mut,K,V,alloc::collections::btree::node::marker::Leaf>,alloc::collections::btree::node::marker::Edge>::insert_recursing [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]"
+    },
+    {
+      "instructions": 2368275,
+      "percent": 0.77,
+      "function": "/home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/map/entry.rs:alloc::collections::btree::map::entry::VacantEntry<K,V,A>::insert_entry [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]"
+    },
+    {
+      "instructions": 2336535,
+      "percent": 0.76,
+      "function": "/home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/vec/mod.rs:rascal_wasm_interpreter::restrictions::close"
+    },
+    {
+      "instructions": 2279870,
+      "percent": 0.74,
+      "function": "/usr/src/debug/glibc/glibc/malloc/malloc.c:_int_free_chunk [/usr/lib/libc.so.6]"
+    },
+    {
+      "instructions": 2265580,
+      "percent": 0.73,
+      "function": "src/value.rs:rascal_wasm_interpreter::value::Value::equal [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]"
+    },
+    {
+      "instructions": 2240100,
+      "percent": 0.72,
+      "function": "/home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/tuple.rs:<alloc::vec::into_iter::IntoIter<T,A> as core::iter::traits::iterator::Iterator>::fold"
+    },
+    {
+      "instructions": 2184845,
+      "percent": 0.71,
+      "function": "/home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::command::Type>'2 [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]"
+    },
+    {
+      "instructions": 2133705,
+      "percent": 0.69,
+      "function": "/rustc/29483883eed69d5fb4db01964cdf2af4d86e9cb2/library/alloc/src/string.rs:<alloc::string::String as core::clone::Clone>::clone [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]"
+    },
+    {
+      "instructions": 2102355,
+      "percent": 0.68,
+      "function": "src/grammar.rs:rascal_wasm_interpreter::restrictions::close"
+    },
+    {
+      "instructions": 2074890,
+      "percent": 0.67,
+      "function": "/home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/map.rs:alloc::collections::btree::map::BTreeMap<K,V,A>::insert [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]"
+    },
+    {
+      "instructions": 1820420,
+      "percent": 0.59,
+      "function": "src/command.rs:<rascal_wasm_interpreter::command::Type as core::clone::Clone>::clone [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]"
+    },
+    {
+      "instructions": 1796741,
+      "percent": 0.58,
+      "function": "src/scopes.rs:rascal_wasm_interpreter::scopes::Scopes::collect [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]"
+    },
+    {
+      "instructions": 1455800,
+      "percent": 0.47,
+      "function": "src/value.rs:<rascal_wasm_interpreter::value::Value as core::clone::Clone>::clone [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]"
+    },
+    {
+      "instructions": 1415700,
+      "percent": 0.46,
+      "function": "/home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/navigate.rs:rascal_wasm_interpreter::restrictions::prepare_nesting"
+    },
+    {
+      "instructions": 1409863,
+      "percent": 0.46,
+      "function": "/home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/vec/mod.rs:rascal_wasm_interpreter::scopes::Scopes::collect"
+    },
+    {
+      "instructions": 1397512,
+      "percent": 0.45,
+      "function": "/home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/search.rs:alloc::collections::btree::map::BTreeMap<K,V,A>::insert"
+    }
+  ]
+}

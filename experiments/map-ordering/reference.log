@@ -1,0 +1,16 @@
+PASS empty-equal
+PASS empty-strict
+PASS empty-included
+PASS nonempty-not-empty
+PASS equal-reordered
+PASS equal-not-strict
+PASS included
+PASS strict-included
+PASS reverse-included
+PASS reverse-strict
+PASS reverse-equal
+PASS reverse-equal-not-strict
+PASS value-differs
+PASS key-differs
+PASS incomparable
+PASS nested-unordered-values

@@ -1,0 +1,2316 @@
+{
+  "total": {
+    "medianMs": 54.36250000447035,
+    "minMs": 44.79500000178814,
+    "maxMs": 75.3449999988079
+  },
+  "controlTotal": {
+    "medianMs": 53.002499997615814,
+    "minMs": 45.56999999284744,
+    "maxMs": 63.685000002384186
+  },
+  "meanTotalMs": 55.159583336363234,
+  "phases": {
+    "callback-other": {
+      "meanMs": 1.089583331098159,
+      "medianMs": 1.0924999937415123,
+      "minMs": 0.7849999815225601,
+      "maxMs": 1.3749999850988388
+    },
+    "diff": {
+      "meanMs": 13.750000002483526,
+      "medianMs": 13.79500000178814,
+      "minMs": 12.815000012516975,
+      "maxMs": 14.404999986290932
+    },
+    "event-decoding": {
+      "meanMs": 0.6270833363135656,
+      "medianMs": 0.3375000059604645,
+      "minMs": 0.19500000774860382,
+      "maxMs": 1.8999999910593033
+    },
+    "javascript-envelope": {
+      "meanMs": 0.09125000238418579,
+      "medianMs": 0.08250000327825546,
+      "minMs": 0.06499999761581421,
+      "maxMs": 0.14500001072883606
+    },
+    "model-update": {
+      "meanMs": 22.78291666507721,
+      "medianMs": 23.35249999910593,
+      "minMs": 15.234999999403954,
+      "maxMs": 35.375
+    },
+    "response-encoding": {
+      "meanMs": 0.09916666895151138,
+      "medianMs": 0.08249999582767487,
+      "minMs": 0.07000000774860382,
+      "maxMs": 0.16500000655651093
+    },
+    "scope-collection": {
+      "meanMs": 3.097499997665485,
+      "medianMs": 3.0449999943375587,
+      "minMs": 2.564999997615814,
+      "maxMs": 3.7750000059604645
+    },
+    "view-construction": {
+      "meanMs": 13.585416664679846,
+      "medianMs": 12.432499997317791,
+      "minMs": 11.769999995827675,
+      "maxMs": 21.450000002980232
+    },
+    "wasm-envelope": {
+      "meanMs": 0.03666666770974795,
+      "medianMs": 0.03500000387430191,
+      "minMs": 0.024999991059303284,
+      "maxMs": 0.06499999761581421
+    }
+  },
+  "nested": {
+    "QL-update": {
+      "meanOutermostMs": 19.677916665871937,
+      "meanCalls": 1,
+      "byPhaseMeanMs": {
+        "callback-other": 0,
+        "diff": 0,
+        "event-decoding": 0,
+        "javascript-envelope": 0,
+        "model-update": 19.677916665871937,
+        "response-encoding": 0,
+        "scope-collection": 0,
+        "view-construction": 0,
+        "wasm-envelope": 0
+      }
+    },
+    "QL-view": {
+      "meanOutermostMs": 3.7625000029802322,
+      "meanCalls": 1,
+      "byPhaseMeanMs": {
+        "callback-other": 0,
+        "diff": 0,
+        "event-decoding": 0,
+        "javascript-envelope": 0,
+        "model-update": 0,
+        "response-encoding": 0,
+        "scope-collection": 0,
+        "view-construction": 3.7625000029802322,
+        "wasm-envelope": 0
+      }
+    },
+    "SpaceTime-update": {
+      "meanOutermostMs": 22.729999996721745,
+      "meanCalls": 1,
+      "byPhaseMeanMs": {
+        "callback-other": 0,
+        "diff": 0,
+        "event-decoding": 0,
+        "javascript-envelope": 0,
+        "model-update": 22.729999996721745,
+        "response-encoding": 0,
+        "scope-collection": 0,
+        "view-construction": 0,
+        "wasm-envelope": 0
+      }
+    },
+    "SpaceTime-view": {
+      "meanOutermostMs": 12.582916668305794,
+      "meanCalls": 1,
+      "byPhaseMeanMs": {
+        "callback-other": 0,
+        "diff": 0,
+        "event-decoding": 0,
+        "javascript-envelope": 0,
+        "model-update": 0,
+        "response-encoding": 0,
+        "scope-collection": 0,
+        "view-construction": 12.582916668305794,
+        "wasm-envelope": 0
+      }
+    },
+    "asJSON": {
+      "meanOutermostMs": 0.01375000054637591,
+      "meanCalls": 2,
+      "byPhaseMeanMs": {
+        "callback-other": 0,
+        "diff": 0,
+        "event-decoding": 0,
+        "javascript-envelope": 0,
+        "model-update": 0,
+        "response-encoding": 0,
+        "scope-collection": 0,
+        "view-construction": 0.01375000054637591,
+        "wasm-envelope": 0
+      }
+    },
+    "decode-handles": {
+      "meanOutermostMs": 0.41375000153978664,
+      "meanCalls": 1,
+      "byPhaseMeanMs": {
+        "callback-other": 0,
+        "diff": 0,
+        "event-decoding": 0.41375000153978664,
+        "javascript-envelope": 0,
+        "model-update": 0,
+        "response-encoding": 0,
+        "scope-collection": 0,
+        "view-construction": 0,
+        "wasm-envelope": 0
+      }
+    },
+    "diff": {
+      "meanOutermostMs": 13.750000002483526,
+      "meanCalls": 71,
+      "byPhaseMeanMs": {
+        "callback-other": 0,
+        "diff": 13.750000002483526,
+        "event-decoding": 0,
+        "javascript-envelope": 0,
+        "model-update": 0,
+        "response-encoding": 0,
+        "scope-collection": 0,
+        "view-construction": 0,
+        "wasm-envelope": 0
+      }
+    },
+    "graph-widget-view": {
+      "meanOutermostMs": 1.1479166684051354,
+      "meanCalls": 1,
+      "byPhaseMeanMs": {
+        "callback-other": 0,
+        "diff": 0,
+        "event-decoding": 0,
+        "javascript-envelope": 0,
+        "model-update": 0,
+        "response-encoding": 0,
+        "scope-collection": 0,
+        "view-construction": 1.1479166684051354,
+        "wasm-envelope": 0
+      }
+    },
+    "model-update": {
+      "meanOutermostMs": 22.78291666507721,
+      "meanCalls": 4,
+      "byPhaseMeanMs": {
+        "callback-other": 0,
+        "diff": 0,
+        "event-decoding": 0,
+        "javascript-envelope": 0,
+        "model-update": 22.78291666507721,
+        "response-encoding": 0,
+        "scope-collection": 0,
+        "view-construction": 0,
+        "wasm-envelope": 0
+      }
+    },
+    "parseJSON": {
+      "meanOutermostMs": 0.21333333477377892,
+      "meanCalls": 1,
+      "byPhaseMeanMs": {
+        "callback-other": 0,
+        "diff": 0,
+        "event-decoding": 0.21333333477377892,
+        "javascript-envelope": 0,
+        "model-update": 0,
+        "response-encoding": 0,
+        "scope-collection": 0,
+        "view-construction": 0,
+        "wasm-envelope": 0
+      }
+    },
+    "response-encoding": {
+      "meanOutermostMs": 0.09916666895151138,
+      "meanCalls": 1,
+      "byPhaseMeanMs": {
+        "callback-other": 0,
+        "diff": 0,
+        "event-decoding": 0,
+        "javascript-envelope": 0,
+        "model-update": 0,
+        "response-encoding": 0.09916666895151138,
+        "scope-collection": 0,
+        "view-construction": 0,
+        "wasm-envelope": 0
+      }
+    },
+    "scope-collection": {
+      "meanOutermostMs": 3.097499997665485,
+      "meanCalls": 1,
+      "byPhaseMeanMs": {
+        "callback-other": 0,
+        "diff": 0,
+        "event-decoding": 0,
+        "javascript-envelope": 0,
+        "model-update": 0,
+        "response-encoding": 0,
+        "scope-collection": 3.097499997665485,
+        "view-construction": 0,
+        "wasm-envelope": 0
+      }
+    },
+    "session-request": {
+      "meanOutermostMs": 55.0316666662693,
+      "meanCalls": 1,
+      "byPhaseMeanMs": {
+        "callback-other": 1.089583331098159,
+        "diff": 13.750000002483526,
+        "event-decoding": 0.6270833363135656,
+        "javascript-envelope": 0,
+        "model-update": 22.78291666507721,
+        "response-encoding": 0.09916666895151138,
+        "scope-collection": 3.097499997665485,
+        "view-construction": 13.585416664679846,
+        "wasm-envelope": 0
+      }
+    },
+    "view-construction": {
+      "meanOutermostMs": 13.585416664679846,
+      "meanCalls": 1,
+      "byPhaseMeanMs": {
+        "callback-other": 0,
+        "diff": 0,
+        "event-decoding": 0,
+        "javascript-envelope": 0,
+        "model-update": 0,
+        "response-encoding": 0,
+        "scope-collection": 0,
+        "view-construction": 13.585416664679846,
+        "wasm-envelope": 0
+      }
+    },
+    "wasm-export": {
+      "meanOutermostMs": 55.06833333397905,
+      "meanCalls": 1,
+      "byPhaseMeanMs": {
+        "callback-other": 1.089583331098159,
+        "diff": 13.750000002483526,
+        "event-decoding": 0.6270833363135656,
+        "javascript-envelope": 0,
+        "model-update": 22.78291666507721,
+        "response-encoding": 0.09916666895151138,
+        "scope-collection": 3.097499997665485,
+        "view-construction": 13.585416664679846,
+        "wasm-envelope": 0.03666666770974795
+      }
+    }
+  },
+  "events": [
+    {
+      "run": "instrumented-1",
+      "index": 0,
+      "totalMs": 47.53000000119209,
+      "phases": {
+        "wasm-envelope": 0.03999999165534973,
+        "callback-other": 1.3000000268220901,
+        "event-decoding": 1.8100000023841858,
+        "model-update": 15.429999992251396,
+        "view-construction": 12.144999995827675,
+        "diff": 13.884999990463257,
+        "response-encoding": 0.07500000298023224,
+        "scope-collection": 2.699999988079071,
+        "javascript-envelope": 0.14500001072883606
+      },
+      "nestedByPhase": {
+        "wasm-export": {
+          "wasm-envelope": 0.03999999165534973,
+          "callback-other": 1.3000000268220901,
+          "event-decoding": 1.8100000023841858,
+          "model-update": 15.429999992251396,
+          "view-construction": 12.144999995827675,
+          "diff": 13.884999990463257,
+          "response-encoding": 0.07500000298023224,
+          "scope-collection": 2.699999988079071
+        },
+        "session-request": {
+          "callback-other": 1.3000000268220901,
+          "event-decoding": 1.8100000023841858,
+          "model-update": 15.429999992251396,
+          "view-construction": 12.144999995827675,
+          "diff": 13.884999990463257,
+          "response-encoding": 0.07500000298023224,
+          "scope-collection": 2.699999988079071
+        },
+        "parseJSON": {
+          "event-decoding": 0.9150000065565109
+        },
+        "decode-handles": {
+          "event-decoding": 0.8949999958276749
+        },
+        "model-update": {
+          "model-update": 15.429999992251396
+        },
+        "SpaceTime-update": {
+          "model-update": 15.384999990463257
+        },
+        "QL-update": {
+          "model-update": 13.049999997019768
+        },
+        "view-construction": {
+          "view-construction": 12.144999995827675
+        },
+        "SpaceTime-view": {
+          "view-construction": 11.234999999403954
+        },
+        "QL-view": {
+          "view-construction": 3.0450000017881393
+        },
+        "graph-widget-view": {
+          "view-construction": 1.135000005364418
+        },
+        "asJSON": {
+          "view-construction": 0.02000001072883606
+        },
+        "diff": {
+          "diff": 13.884999990463257
+        },
+        "response-encoding": {
+          "response-encoding": 0.07500000298023224
+        },
+        "scope-collection": {
+          "scope-collection": 2.699999988079071
+        }
+      },
+      "nested": {
+        "parseJSON": {
+          "calls": 1,
+          "inclusiveMs": 0.9150000065565109,
+          "selfMs": 0.9150000065565109,
+          "outermostMs": 0.9150000065565109
+        },
+        "decode-handles": {
+          "calls": 1,
+          "inclusiveMs": 0.8949999958276749,
+          "selfMs": 0.8949999958276749,
+          "outermostMs": 0.8949999958276749
+        },
+        "QL-update": {
+          "calls": 1,
+          "inclusiveMs": 13.049999997019768,
+          "selfMs": 13.049999997019768,
+          "outermostMs": 13.049999997019768
+        },
+        "model-update": {
+          "calls": 4,
+          "inclusiveMs": 44.10999996960163,
+          "selfMs": 0.26499998569488525,
+          "outermostMs": 15.429999992251396
+        },
+        "SpaceTime-update": {
+          "calls": 1,
+          "inclusiveMs": 15.384999990463257,
+          "selfMs": 2.115000009536743,
+          "outermostMs": 15.384999990463257
+        },
+        "QL-view": {
+          "calls": 1,
+          "inclusiveMs": 3.0450000017881393,
+          "selfMs": 3.0450000017881393,
+          "outermostMs": 3.0450000017881393
+        },
+        "asJSON": {
+          "calls": 2,
+          "inclusiveMs": 0.02000001072883606,
+          "selfMs": 0.02000001072883606,
+          "outermostMs": 0.02000001072883606
+        },
+        "graph-widget-view": {
+          "calls": 1,
+          "inclusiveMs": 1.135000005364418,
+          "selfMs": 1.114999994635582,
+          "outermostMs": 1.135000005364418
+        },
+        "SpaceTime-view": {
+          "calls": 1,
+          "inclusiveMs": 11.234999999403954,
+          "selfMs": 7.054999992251396,
+          "outermostMs": 11.234999999403954
+        },
+        "view-construction": {
+          "calls": 1,
+          "inclusiveMs": 12.144999995827675,
+          "selfMs": 0.9099999964237213,
+          "outermostMs": 12.144999995827675
+        },
+        "diff": {
+          "calls": 71,
+          "inclusiveMs": 96.45999997854233,
+          "selfMs": 13.884999990463257,
+          "outermostMs": 13.884999990463257
+        },
+        "response-encoding": {
+          "calls": 1,
+          "inclusiveMs": 0.07500000298023224,
+          "selfMs": 0.07500000298023224,
+          "outermostMs": 0.07500000298023224
+        },
+        "scope-collection": {
+          "calls": 1,
+          "inclusiveMs": 2.699999988079071,
+          "selfMs": 2.699999988079071,
+          "outermostMs": 2.699999988079071
+        },
+        "session-request": {
+          "calls": 1,
+          "inclusiveMs": 47.34499999880791,
+          "selfMs": 1.3000000268220901,
+          "outermostMs": 47.34499999880791
+        },
+        "wasm-export": {
+          "calls": 1,
+          "inclusiveMs": 47.38499999046326,
+          "selfMs": 0.03999999165534973,
+          "outermostMs": 47.38499999046326
+        }
+      }
+    },
+    {
+      "run": "instrumented-1",
+      "index": 1,
+      "totalMs": 46.26500000059605,
+      "phases": {
+        "wasm-envelope": 0.034999996423721313,
+        "callback-other": 1.1499999910593033,
+        "event-decoding": 0.38500000536441803,
+        "model-update": 16.635000005364418,
+        "view-construction": 11.769999995827675,
+        "diff": 13.50500001013279,
+        "response-encoding": 0.07000000774860382,
+        "scope-collection": 2.634999990463257,
+        "javascript-envelope": 0.07999999821186066
+      },
+      "nestedByPhase": {
+        "wasm-export": {
+          "wasm-envelope": 0.034999996423721313,
+          "callback-other": 1.1499999910593033,
+          "event-decoding": 0.38500000536441803,
+          "model-update": 16.635000005364418,
+          "view-construction": 11.769999995827675,
+          "diff": 13.50500001013279,
+          "response-encoding": 0.07000000774860382,
+          "scope-collection": 2.634999990463257
+        },
+        "session-request": {
+          "callback-other": 1.1499999910593033,
+          "event-decoding": 0.38500000536441803,
+          "model-update": 16.635000005364418,
+          "view-construction": 11.769999995827675,
+          "diff": 13.50500001013279,
+          "response-encoding": 0.07000000774860382,
+          "scope-collection": 2.634999990463257
+        },
+        "parseJSON": {
+          "event-decoding": 0.015000000596046448
+        },
+        "decode-handles": {
+          "event-decoding": 0.3700000047683716
+        },
+        "model-update": {
+          "model-update": 16.635000005364418
+        },
+        "SpaceTime-update": {
+          "model-update": 16.570000007748604
+        },
+        "QL-update": {
+          "model-update": 13.884999990463257
+        },
+        "view-construction": {
+          "view-construction": 11.769999995827675
+        },
+        "SpaceTime-view": {
+          "view-construction": 10.894999995827675
+        },
+        "QL-view": {
+          "view-construction": 2.9400000125169754
+        },
+        "graph-widget-view": {
+          "view-construction": 1.094999998807907
+        },
+        "asJSON": {
+          "view-construction": 0.01000000536441803
+        },
+        "diff": {
+          "diff": 13.50500001013279
+        },
+        "response-encoding": {
+          "response-encoding": 0.07000000774860382
+        },
+        "scope-collection": {
+          "scope-collection": 2.634999990463257
+        }
+      },
+      "nested": {
+        "parseJSON": {
+          "calls": 1,
+          "inclusiveMs": 0.015000000596046448,
+          "selfMs": 0.015000000596046448,
+          "outermostMs": 0.015000000596046448
+        },
+        "decode-handles": {
+          "calls": 1,
+          "inclusiveMs": 0.3700000047683716,
+          "selfMs": 0.3700000047683716,
+          "outermostMs": 0.3700000047683716
+        },
+        "QL-update": {
+          "calls": 1,
+          "inclusiveMs": 13.884999990463257,
+          "selfMs": 13.884999990463257,
+          "outermostMs": 13.884999990463257
+        },
+        "model-update": {
+          "calls": 4,
+          "inclusiveMs": 47.5,
+          "selfMs": 0.4400000125169754,
+          "outermostMs": 16.635000005364418
+        },
+        "SpaceTime-update": {
+          "calls": 1,
+          "inclusiveMs": 16.570000007748604,
+          "selfMs": 2.310000002384186,
+          "outermostMs": 16.570000007748604
+        },
+        "QL-view": {
+          "calls": 1,
+          "inclusiveMs": 2.9400000125169754,
+          "selfMs": 2.9400000125169754,
+          "outermostMs": 2.9400000125169754
+        },
+        "asJSON": {
+          "calls": 2,
+          "inclusiveMs": 0.01000000536441803,
+          "selfMs": 0.01000000536441803,
+          "outermostMs": 0.01000000536441803
+        },
+        "graph-widget-view": {
+          "calls": 1,
+          "inclusiveMs": 1.094999998807907,
+          "selfMs": 1.084999993443489,
+          "outermostMs": 1.094999998807907
+        },
+        "SpaceTime-view": {
+          "calls": 1,
+          "inclusiveMs": 10.894999995827675,
+          "selfMs": 6.859999984502792,
+          "outermostMs": 10.894999995827675
+        },
+        "view-construction": {
+          "calls": 1,
+          "inclusiveMs": 11.769999995827675,
+          "selfMs": 0.875,
+          "outermostMs": 11.769999995827675
+        },
+        "diff": {
+          "calls": 71,
+          "inclusiveMs": 93.88000001013279,
+          "selfMs": 13.50500001013279,
+          "outermostMs": 13.50500001013279
+        },
+        "response-encoding": {
+          "calls": 1,
+          "inclusiveMs": 0.07000000774860382,
+          "selfMs": 0.07000000774860382,
+          "outermostMs": 0.07000000774860382
+        },
+        "scope-collection": {
+          "calls": 1,
+          "inclusiveMs": 2.634999990463257,
+          "selfMs": 2.634999990463257,
+          "outermostMs": 2.634999990463257
+        },
+        "session-request": {
+          "calls": 1,
+          "inclusiveMs": 46.150000005960464,
+          "selfMs": 1.1499999910593033,
+          "outermostMs": 46.150000005960464
+        },
+        "wasm-export": {
+          "calls": 1,
+          "inclusiveMs": 46.185000002384186,
+          "selfMs": 0.034999996423721313,
+          "outermostMs": 46.185000002384186
+        }
+      }
+    },
+    {
+      "run": "instrumented-1",
+      "index": 2,
+      "totalMs": 75.3449999988079,
+      "phases": {
+        "wasm-envelope": 0.040000006556510925,
+        "callback-other": 1.3749999850988388,
+        "event-decoding": 0.36499999463558197,
+        "model-update": 35.375,
+        "view-construction": 21.450000002980232,
+        "diff": 13.270000010728836,
+        "response-encoding": 0.15000000596046448,
+        "scope-collection": 3.2249999940395355,
+        "javascript-envelope": 0.0949999988079071
+      },
+      "nestedByPhase": {
+        "wasm-export": {
+          "wasm-envelope": 0.040000006556510925,
+          "callback-other": 1.3749999850988388,
+          "event-decoding": 0.36499999463558197,
+          "model-update": 35.375,
+          "view-construction": 21.450000002980232,
+          "diff": 13.270000010728836,
+          "response-encoding": 0.15000000596046448,
+          "scope-collection": 3.2249999940395355
+        },
+        "session-request": {
+          "callback-other": 1.3749999850988388,
+          "event-decoding": 0.36499999463558197,
+          "model-update": 35.375,
+          "view-construction": 21.450000002980232,
+          "diff": 13.270000010728836,
+          "response-encoding": 0.15000000596046448,
+          "scope-collection": 3.2249999940395355
+        },
+        "parseJSON": {
+          "event-decoding": 0.015000000596046448
+        },
+        "decode-handles": {
+          "event-decoding": 0.3499999940395355
+        },
+        "model-update": {
+          "model-update": 35.375
+        },
+        "SpaceTime-update": {
+          "model-update": 35.29499998688698
+        },
+        "QL-update": {
+          "model-update": 29.29000000655651
+        },
+        "view-construction": {
+          "view-construction": 21.450000002980232
+        },
+        "SpaceTime-view": {
+          "view-construction": 19.569999992847443
+        },
+        "QL-view": {
+          "view-construction": 7.3599999994039536
+        },
+        "graph-widget-view": {
+          "view-construction": 1.0199999958276749
+        },
+        "asJSON": {
+          "view-construction": 0.014999985694885254
+        },
+        "diff": {
+          "diff": 13.270000010728836
+        },
+        "response-encoding": {
+          "response-encoding": 0.15000000596046448
+        },
+        "scope-collection": {
+          "scope-collection": 3.2249999940395355
+        }
+      },
+      "nested": {
+        "parseJSON": {
+          "calls": 1,
+          "inclusiveMs": 0.015000000596046448,
+          "selfMs": 0.015000000596046448,
+          "outermostMs": 0.015000000596046448
+        },
+        "decode-handles": {
+          "calls": 1,
+          "inclusiveMs": 0.3499999940395355,
+          "selfMs": 0.3499999940395355,
+          "outermostMs": 0.3499999940395355
+        },
+        "QL-update": {
+          "calls": 1,
+          "inclusiveMs": 29.29000000655651,
+          "selfMs": 29.29000000655651,
+          "outermostMs": 29.29000000655651
+        },
+        "model-update": {
+          "calls": 4,
+          "inclusiveMs": 100.34999999403954,
+          "selfMs": 0.4300000071525574,
+          "outermostMs": 35.375
+        },
+        "SpaceTime-update": {
+          "calls": 1,
+          "inclusiveMs": 35.29499998688698,
+          "selfMs": 5.654999986290932,
+          "outermostMs": 35.29499998688698
+        },
+        "QL-view": {
+          "calls": 1,
+          "inclusiveMs": 7.3599999994039536,
+          "selfMs": 7.3599999994039536,
+          "outermostMs": 7.3599999994039536
+        },
+        "asJSON": {
+          "calls": 2,
+          "inclusiveMs": 0.014999985694885254,
+          "selfMs": 0.014999985694885254,
+          "outermostMs": 0.014999985694885254
+        },
+        "graph-widget-view": {
+          "calls": 1,
+          "inclusiveMs": 1.0199999958276749,
+          "selfMs": 1.0050000101327896,
+          "outermostMs": 1.0199999958276749
+        },
+        "SpaceTime-view": {
+          "calls": 1,
+          "inclusiveMs": 19.569999992847443,
+          "selfMs": 11.189999997615814,
+          "outermostMs": 19.569999992847443
+        },
+        "view-construction": {
+          "calls": 1,
+          "inclusiveMs": 21.450000002980232,
+          "selfMs": 1.8800000101327896,
+          "outermostMs": 21.450000002980232
+        },
+        "diff": {
+          "calls": 71,
+          "inclusiveMs": 93.8099999576807,
+          "selfMs": 13.270000010728836,
+          "outermostMs": 13.270000010728836
+        },
+        "response-encoding": {
+          "calls": 1,
+          "inclusiveMs": 0.15000000596046448,
+          "selfMs": 0.15000000596046448,
+          "outermostMs": 0.15000000596046448
+        },
+        "scope-collection": {
+          "calls": 1,
+          "inclusiveMs": 3.2249999940395355,
+          "selfMs": 3.2249999940395355,
+          "outermostMs": 3.2249999940395355
+        },
+        "session-request": {
+          "calls": 1,
+          "inclusiveMs": 75.20999999344349,
+          "selfMs": 1.3749999850988388,
+          "outermostMs": 75.20999999344349
+        },
+        "wasm-export": {
+          "calls": 1,
+          "inclusiveMs": 75.25,
+          "selfMs": 0.040000006556510925,
+          "outermostMs": 75.25
+        }
+      }
+    },
+    {
+      "run": "instrumented-1",
+      "index": 3,
+      "totalMs": 60.70000000298023,
+      "phases": {
+        "wasm-envelope": 0.03500001132488251,
+        "callback-other": 1.2249999940395355,
+        "event-decoding": 0.35500000417232513,
+        "model-update": 28.400000005960464,
+        "view-construction": 12.694999992847443,
+        "diff": 14.054999992251396,
+        "response-encoding": 0.08499999344348907,
+        "scope-collection": 3.7750000059604645,
+        "javascript-envelope": 0.07500000298023224
+      },
+      "nestedByPhase": {
+        "wasm-export": {
+          "wasm-envelope": 0.03500001132488251,
+          "callback-other": 1.2249999940395355,
+          "event-decoding": 0.35500000417232513,
+          "model-update": 28.400000005960464,
+          "view-construction": 12.694999992847443,
+          "diff": 14.054999992251396,
+          "response-encoding": 0.08499999344348907,
+          "scope-collection": 3.7750000059604645
+        },
+        "session-request": {
+          "callback-other": 1.2249999940395355,
+          "event-decoding": 0.35500000417232513,
+          "model-update": 28.400000005960464,
+          "view-construction": 12.694999992847443,
+          "diff": 14.054999992251396,
+          "response-encoding": 0.08499999344348907,
+          "scope-collection": 3.7750000059604645
+        },
+        "parseJSON": {
+          "event-decoding": 0.015000000596046448
+        },
+        "decode-handles": {
+          "event-decoding": 0.3400000035762787
+        },
+        "model-update": {
+          "model-update": 28.400000005960464
+        },
+        "SpaceTime-update": {
+          "model-update": 28.344999998807907
+        },
+        "QL-update": {
+          "model-update": 25.24500000476837
+        },
+        "view-construction": {
+          "view-construction": 12.694999992847443
+        },
+        "SpaceTime-view": {
+          "view-construction": 11.800000011920929
+        },
+        "QL-view": {
+          "view-construction": 2.780000001192093
+        },
+        "graph-widget-view": {
+          "view-construction": 1.375
+        },
+        "asJSON": {
+          "view-construction": 0.019999995827674866
+        },
+        "diff": {
+          "diff": 14.054999992251396
+        },
+        "response-encoding": {
+          "response-encoding": 0.08499999344348907
+        },
+        "scope-collection": {
+          "scope-collection": 3.7750000059604645
+        }
+      },
+      "nested": {
+        "parseJSON": {
+          "calls": 1,
+          "inclusiveMs": 0.015000000596046448,
+          "selfMs": 0.015000000596046448,
+          "outermostMs": 0.015000000596046448
+        },
+        "decode-handles": {
+          "calls": 1,
+          "inclusiveMs": 0.3400000035762787,
+          "selfMs": 0.3400000035762787,
+          "outermostMs": 0.3400000035762787
+        },
+        "QL-update": {
+          "calls": 1,
+          "inclusiveMs": 25.24500000476837,
+          "selfMs": 25.24500000476837,
+          "outermostMs": 25.24500000476837
+        },
+        "model-update": {
+          "calls": 4,
+          "inclusiveMs": 82.38500000536442,
+          "selfMs": 0.42000000178813934,
+          "outermostMs": 28.400000005960464
+        },
+        "SpaceTime-update": {
+          "calls": 1,
+          "inclusiveMs": 28.344999998807907,
+          "selfMs": 2.7349999994039536,
+          "outermostMs": 28.344999998807907
+        },
+        "QL-view": {
+          "calls": 1,
+          "inclusiveMs": 2.780000001192093,
+          "selfMs": 2.780000001192093,
+          "outermostMs": 2.780000001192093
+        },
+        "asJSON": {
+          "calls": 2,
+          "inclusiveMs": 0.019999995827674866,
+          "selfMs": 0.019999995827674866,
+          "outermostMs": 0.019999995827674866
+        },
+        "graph-widget-view": {
+          "calls": 1,
+          "inclusiveMs": 1.375,
+          "selfMs": 1.3550000041723251,
+          "outermostMs": 1.375
+        },
+        "SpaceTime-view": {
+          "calls": 1,
+          "inclusiveMs": 11.800000011920929,
+          "selfMs": 7.645000010728836,
+          "outermostMs": 11.800000011920929
+        },
+        "view-construction": {
+          "calls": 1,
+          "inclusiveMs": 12.694999992847443,
+          "selfMs": 0.8949999809265137,
+          "outermostMs": 12.694999992847443
+        },
+        "diff": {
+          "calls": 71,
+          "inclusiveMs": 98.85999996960163,
+          "selfMs": 14.054999992251396,
+          "outermostMs": 14.054999992251396
+        },
+        "response-encoding": {
+          "calls": 1,
+          "inclusiveMs": 0.08499999344348907,
+          "selfMs": 0.08499999344348907,
+          "outermostMs": 0.08499999344348907
+        },
+        "scope-collection": {
+          "calls": 1,
+          "inclusiveMs": 3.7750000059604645,
+          "selfMs": 3.7750000059604645,
+          "outermostMs": 3.7750000059604645
+        },
+        "session-request": {
+          "calls": 1,
+          "inclusiveMs": 60.58999998867512,
+          "selfMs": 1.2249999940395355,
+          "outermostMs": 60.58999998867512
+        },
+        "wasm-export": {
+          "calls": 1,
+          "inclusiveMs": 60.625,
+          "selfMs": 0.03500001132488251,
+          "outermostMs": 60.625
+        }
+      }
+    },
+    {
+      "run": "instrumented-2",
+      "index": 0,
+      "totalMs": 47.314999997615814,
+      "phases": {
+        "wasm-envelope": 0.04499998688697815,
+        "callback-other": 1.2400000244379044,
+        "event-decoding": 1.8999999910593033,
+        "model-update": 15.754999995231628,
+        "view-construction": 11.859999999403954,
+        "diff": 13.754999995231628,
+        "response-encoding": 0.07000000774860382,
+        "scope-collection": 2.564999997615814,
+        "javascript-envelope": 0.125
+      },
+      "nestedByPhase": {
+        "wasm-export": {
+          "wasm-envelope": 0.04499998688697815,
+          "callback-other": 1.2400000244379044,
+          "event-decoding": 1.8999999910593033,
+          "model-update": 15.754999995231628,
+          "view-construction": 11.859999999403954,
+          "diff": 13.754999995231628,
+          "response-encoding": 0.07000000774860382,
+          "scope-collection": 2.564999997615814
+        },
+        "session-request": {
+          "callback-other": 1.2400000244379044,
+          "event-decoding": 1.8999999910593033,
+          "model-update": 15.754999995231628,
+          "view-construction": 11.859999999403954,
+          "diff": 13.754999995231628,
+          "response-encoding": 0.07000000774860382,
+          "scope-collection": 2.564999997615814
+        },
+        "parseJSON": {
+          "event-decoding": 1.0099999904632568
+        },
+        "decode-handles": {
+          "event-decoding": 0.8900000005960464
+        },
+        "model-update": {
+          "model-update": 15.754999995231628
+        },
+        "SpaceTime-update": {
+          "model-update": 15.709999993443489
+        },
+        "QL-update": {
+          "model-update": 13.015000000596046
+        },
+        "view-construction": {
+          "view-construction": 11.859999999403954
+        },
+        "SpaceTime-view": {
+          "view-construction": 10.949999988079071
+        },
+        "QL-view": {
+          "view-construction": 2.980000004172325
+        },
+        "graph-widget-view": {
+          "view-construction": 1.1199999898672104
+        },
+        "asJSON": {
+          "view-construction": 0.015000000596046448
+        },
+        "diff": {
+          "diff": 13.754999995231628
+        },
+        "response-encoding": {
+          "response-encoding": 0.07000000774860382
+        },
+        "scope-collection": {
+          "scope-collection": 2.564999997615814
+        }
+      },
+      "nested": {
+        "parseJSON": {
+          "calls": 1,
+          "inclusiveMs": 1.0099999904632568,
+          "selfMs": 1.0099999904632568,
+          "outermostMs": 1.0099999904632568
+        },
+        "decode-handles": {
+          "calls": 1,
+          "inclusiveMs": 0.8900000005960464,
+          "selfMs": 0.8900000005960464,
+          "outermostMs": 0.8900000005960464
+        },
+        "QL-update": {
+          "calls": 1,
+          "inclusiveMs": 13.015000000596046,
+          "selfMs": 13.015000000596046,
+          "outermostMs": 13.015000000596046
+        },
+        "model-update": {
+          "calls": 4,
+          "inclusiveMs": 44.73499999940395,
+          "selfMs": 0.2800000011920929,
+          "outermostMs": 15.754999995231628
+        },
+        "SpaceTime-update": {
+          "calls": 1,
+          "inclusiveMs": 15.709999993443489,
+          "selfMs": 2.459999993443489,
+          "outermostMs": 15.709999993443489
+        },
+        "QL-view": {
+          "calls": 1,
+          "inclusiveMs": 2.980000004172325,
+          "selfMs": 2.980000004172325,
+          "outermostMs": 2.980000004172325
+        },
+        "asJSON": {
+          "calls": 2,
+          "inclusiveMs": 0.015000000596046448,
+          "selfMs": 0.015000000596046448,
+          "outermostMs": 0.015000000596046448
+        },
+        "graph-widget-view": {
+          "calls": 1,
+          "inclusiveMs": 1.1199999898672104,
+          "selfMs": 1.104999989271164,
+          "outermostMs": 1.1199999898672104
+        },
+        "SpaceTime-view": {
+          "calls": 1,
+          "inclusiveMs": 10.949999988079071,
+          "selfMs": 6.8499999940395355,
+          "outermostMs": 10.949999988079071
+        },
+        "view-construction": {
+          "calls": 1,
+          "inclusiveMs": 11.859999999403954,
+          "selfMs": 0.9100000113248825,
+          "outermostMs": 11.859999999403954
+        },
+        "diff": {
+          "calls": 71,
+          "inclusiveMs": 95.6950000077486,
+          "selfMs": 13.754999995231628,
+          "outermostMs": 13.754999995231628
+        },
+        "response-encoding": {
+          "calls": 1,
+          "inclusiveMs": 0.07000000774860382,
+          "selfMs": 0.07000000774860382,
+          "outermostMs": 0.07000000774860382
+        },
+        "scope-collection": {
+          "calls": 1,
+          "inclusiveMs": 2.564999997615814,
+          "selfMs": 2.564999997615814,
+          "outermostMs": 2.564999997615814
+        },
+        "session-request": {
+          "calls": 1,
+          "inclusiveMs": 47.145000010728836,
+          "selfMs": 1.2400000244379044,
+          "outermostMs": 47.145000010728836
+        },
+        "wasm-export": {
+          "calls": 1,
+          "inclusiveMs": 47.189999997615814,
+          "selfMs": 0.04499998688697815,
+          "outermostMs": 47.189999997615814
+        }
+      }
+    },
+    {
+      "run": "instrumented-2",
+      "index": 1,
+      "totalMs": 44.79500000178814,
+      "phases": {
+        "wasm-envelope": 0.034999996423721313,
+        "callback-other": 0.9600000083446503,
+        "event-decoding": 0.26999999582767487,
+        "model-update": 15.234999999403954,
+        "view-construction": 11.834999993443489,
+        "diff": 13.635000005364418,
+        "response-encoding": 0.07999999821186066,
+        "scope-collection": 2.6800000071525574,
+        "javascript-envelope": 0.06499999761581421
+      },
+      "nestedByPhase": {
+        "wasm-export": {
+          "wasm-envelope": 0.034999996423721313,
+          "callback-other": 0.9600000083446503,
+          "event-decoding": 0.26999999582767487,
+          "model-update": 15.234999999403954,
+          "view-construction": 11.834999993443489,
+          "diff": 13.635000005364418,
+          "response-encoding": 0.07999999821186066,
+          "scope-collection": 2.6800000071525574
+        },
+        "session-request": {
+          "callback-other": 0.9600000083446503,
+          "event-decoding": 0.26999999582767487,
+          "model-update": 15.234999999403954,
+          "view-construction": 11.834999993443489,
+          "diff": 13.635000005364418,
+          "response-encoding": 0.07999999821186066,
+          "scope-collection": 2.6800000071525574
+        },
+        "parseJSON": {
+          "event-decoding": 0.01000000536441803
+        },
+        "decode-handles": {
+          "event-decoding": 0.25999999046325684
+        },
+        "model-update": {
+          "model-update": 15.234999999403954
+        },
+        "SpaceTime-update": {
+          "model-update": 15.179999992251396
+        },
+        "QL-update": {
+          "model-update": 12.634999990463257
+        },
+        "view-construction": {
+          "view-construction": 11.834999993443489
+        },
+        "SpaceTime-view": {
+          "view-construction": 10.92000000178814
+        },
+        "QL-view": {
+          "view-construction": 2.9099999964237213
+        },
+        "graph-widget-view": {
+          "view-construction": 1.1150000095367432
+        },
+        "asJSON": {
+          "view-construction": 0.010000020265579224
+        },
+        "diff": {
+          "diff": 13.635000005364418
+        },
+        "response-encoding": {
+          "response-encoding": 0.07999999821186066
+        },
+        "scope-collection": {
+          "scope-collection": 2.6800000071525574
+        }
+      },
+      "nested": {
+        "parseJSON": {
+          "calls": 1,
+          "inclusiveMs": 0.01000000536441803,
+          "selfMs": 0.01000000536441803,
+          "outermostMs": 0.01000000536441803
+        },
+        "decode-handles": {
+          "calls": 1,
+          "inclusiveMs": 0.25999999046325684,
+          "selfMs": 0.25999999046325684,
+          "outermostMs": 0.25999999046325684
+        },
+        "QL-update": {
+          "calls": 1,
+          "inclusiveMs": 12.634999990463257,
+          "selfMs": 12.634999990463257,
+          "outermostMs": 12.634999990463257
+        },
+        "model-update": {
+          "calls": 4,
+          "inclusiveMs": 43.33000001311302,
+          "selfMs": 0.310000017285347,
+          "outermostMs": 15.234999999403954
+        },
+        "SpaceTime-update": {
+          "calls": 1,
+          "inclusiveMs": 15.179999992251396,
+          "selfMs": 2.2899999916553497,
+          "outermostMs": 15.179999992251396
+        },
+        "QL-view": {
+          "calls": 1,
+          "inclusiveMs": 2.9099999964237213,
+          "selfMs": 2.9099999964237213,
+          "outermostMs": 2.9099999964237213
+        },
+        "asJSON": {
+          "calls": 2,
+          "inclusiveMs": 0.010000020265579224,
+          "selfMs": 0.010000020265579224,
+          "outermostMs": 0.010000020265579224
+        },
+        "graph-widget-view": {
+          "calls": 1,
+          "inclusiveMs": 1.1150000095367432,
+          "selfMs": 1.104999989271164,
+          "outermostMs": 1.1150000095367432
+        },
+        "SpaceTime-view": {
+          "calls": 1,
+          "inclusiveMs": 10.92000000178814,
+          "selfMs": 6.894999995827675,
+          "outermostMs": 10.92000000178814
+        },
+        "view-construction": {
+          "calls": 1,
+          "inclusiveMs": 11.834999993443489,
+          "selfMs": 0.9149999916553497,
+          "outermostMs": 11.834999993443489
+        },
+        "diff": {
+          "calls": 71,
+          "inclusiveMs": 94.98499995470047,
+          "selfMs": 13.635000005364418,
+          "outermostMs": 13.635000005364418
+        },
+        "response-encoding": {
+          "calls": 1,
+          "inclusiveMs": 0.07999999821186066,
+          "selfMs": 0.07999999821186066,
+          "outermostMs": 0.07999999821186066
+        },
+        "scope-collection": {
+          "calls": 1,
+          "inclusiveMs": 2.6800000071525574,
+          "selfMs": 2.6800000071525574,
+          "outermostMs": 2.6800000071525574
+        },
+        "session-request": {
+          "calls": 1,
+          "inclusiveMs": 44.695000007748604,
+          "selfMs": 0.9600000083446503,
+          "outermostMs": 44.695000007748604
+        },
+        "wasm-export": {
+          "calls": 1,
+          "inclusiveMs": 44.730000004172325,
+          "selfMs": 0.034999996423721313,
+          "outermostMs": 44.730000004172325
+        }
+      }
+    },
+    {
+      "run": "instrumented-2",
+      "index": 2,
+      "totalMs": 62.33500000834465,
+      "phases": {
+        "wasm-envelope": 0.030000001192092896,
+        "callback-other": 1.0349999964237213,
+        "event-decoding": 0.3200000077486038,
+        "model-update": 28.515000000596046,
+        "view-construction": 15.839999988675117,
+        "diff": 12.815000012516975,
+        "response-encoding": 0.16500000655651093,
+        "scope-collection": 3.5249999910593033,
+        "javascript-envelope": 0.09000000357627869
+      },
+      "nestedByPhase": {
+        "wasm-export": {
+          "wasm-envelope": 0.030000001192092896,
+          "callback-other": 1.0349999964237213,
+          "event-decoding": 0.3200000077486038,
+          "model-update": 28.515000000596046,
+          "view-construction": 15.839999988675117,
+          "diff": 12.815000012516975,
+          "response-encoding": 0.16500000655651093,
+          "scope-collection": 3.5249999910593033
+        },
+        "session-request": {
+          "callback-other": 1.0349999964237213,
+          "event-decoding": 0.3200000077486038,
+          "model-update": 28.515000000596046,
+          "view-construction": 15.839999988675117,
+          "diff": 12.815000012516975,
+          "response-encoding": 0.16500000655651093,
+          "scope-collection": 3.5249999910593033
+        },
+        "parseJSON": {
+          "event-decoding": 0.015000000596046448
+        },
+        "decode-handles": {
+          "event-decoding": 0.3050000071525574
+        },
+        "model-update": {
+          "model-update": 28.515000000596046
+        },
+        "SpaceTime-update": {
+          "model-update": 28.45999999344349
+        },
+        "QL-update": {
+          "model-update": 25.260000005364418
+        },
+        "view-construction": {
+          "view-construction": 15.839999988675117
+        },
+        "SpaceTime-view": {
+          "view-construction": 14.895000010728836
+        },
+        "QL-view": {
+          "view-construction": 5.685000002384186
+        },
+        "graph-widget-view": {
+          "view-construction": 1.0550000071525574
+        },
+        "asJSON": {
+          "view-construction": 0.014999985694885254
+        },
+        "diff": {
+          "diff": 12.815000012516975
+        },
+        "response-encoding": {
+          "response-encoding": 0.16500000655651093
+        },
+        "scope-collection": {
+          "scope-collection": 3.5249999910593033
+        }
+      },
+      "nested": {
+        "parseJSON": {
+          "calls": 1,
+          "inclusiveMs": 0.015000000596046448,
+          "selfMs": 0.015000000596046448,
+          "outermostMs": 0.015000000596046448
+        },
+        "decode-handles": {
+          "calls": 1,
+          "inclusiveMs": 0.3050000071525574,
+          "selfMs": 0.3050000071525574,
+          "outermostMs": 0.3050000071525574
+        },
+        "QL-update": {
+          "calls": 1,
+          "inclusiveMs": 25.260000005364418,
+          "selfMs": 25.260000005364418,
+          "outermostMs": 25.260000005364418
+        },
+        "model-update": {
+          "calls": 4,
+          "inclusiveMs": 82.63000001013279,
+          "selfMs": 0.42000000178813934,
+          "outermostMs": 28.515000000596046
+        },
+        "SpaceTime-update": {
+          "calls": 1,
+          "inclusiveMs": 28.45999999344349,
+          "selfMs": 2.834999993443489,
+          "outermostMs": 28.45999999344349
+        },
+        "QL-view": {
+          "calls": 1,
+          "inclusiveMs": 5.685000002384186,
+          "selfMs": 5.685000002384186,
+          "outermostMs": 5.685000002384186
+        },
+        "asJSON": {
+          "calls": 2,
+          "inclusiveMs": 0.014999985694885254,
+          "selfMs": 0.014999985694885254,
+          "outermostMs": 0.014999985694885254
+        },
+        "graph-widget-view": {
+          "calls": 1,
+          "inclusiveMs": 1.0550000071525574,
+          "selfMs": 1.0400000214576721,
+          "outermostMs": 1.0550000071525574
+        },
+        "SpaceTime-view": {
+          "calls": 1,
+          "inclusiveMs": 14.895000010728836,
+          "selfMs": 8.155000001192093,
+          "outermostMs": 14.895000010728836
+        },
+        "view-construction": {
+          "calls": 1,
+          "inclusiveMs": 15.839999988675117,
+          "selfMs": 0.9449999779462814,
+          "outermostMs": 15.839999988675117
+        },
+        "diff": {
+          "calls": 71,
+          "inclusiveMs": 89.47500005364418,
+          "selfMs": 12.815000012516975,
+          "outermostMs": 12.815000012516975
+        },
+        "response-encoding": {
+          "calls": 1,
+          "inclusiveMs": 0.16500000655651093,
+          "selfMs": 0.16500000655651093,
+          "outermostMs": 0.16500000655651093
+        },
+        "scope-collection": {
+          "calls": 1,
+          "inclusiveMs": 3.5249999910593033,
+          "selfMs": 3.5249999910593033,
+          "outermostMs": 3.5249999910593033
+        },
+        "session-request": {
+          "calls": 1,
+          "inclusiveMs": 62.21500000357628,
+          "selfMs": 1.0349999964237213,
+          "outermostMs": 62.21500000357628
+        },
+        "wasm-export": {
+          "calls": 1,
+          "inclusiveMs": 62.24500000476837,
+          "selfMs": 0.030000001192092896,
+          "outermostMs": 62.24500000476837
+        }
+      }
+    },
+    {
+      "run": "instrumented-2",
+      "index": 3,
+      "totalMs": 56.96500000357628,
+      "phases": {
+        "wasm-envelope": 0.025000005960464478,
+        "callback-other": 0.7849999815225601,
+        "event-decoding": 0.19500000774860382,
+        "model-update": 26.78499999642372,
+        "view-construction": 12.17000000178814,
+        "diff": 13.305000007152557,
+        "response-encoding": 0.07999999821186066,
+        "scope-collection": 3.5450000017881393,
+        "javascript-envelope": 0.07500000298023224
+      },
+      "nestedByPhase": {
+        "wasm-export": {
+          "wasm-envelope": 0.025000005960464478,
+          "callback-other": 0.7849999815225601,
+          "event-decoding": 0.19500000774860382,
+          "model-update": 26.78499999642372,
+          "view-construction": 12.17000000178814,
+          "diff": 13.305000007152557,
+          "response-encoding": 0.07999999821186066,
+          "scope-collection": 3.5450000017881393
+        },
+        "session-request": {
+          "callback-other": 0.7849999815225601,
+          "event-decoding": 0.19500000774860382,
+          "model-update": 26.78499999642372,
+          "view-construction": 12.17000000178814,
+          "diff": 13.305000007152557,
+          "response-encoding": 0.07999999821186066,
+          "scope-collection": 3.5450000017881393
+        },
+        "parseJSON": {
+          "event-decoding": 0.015000000596046448
+        },
+        "decode-handles": {
+          "event-decoding": 0.18000000715255737
+        },
+        "model-update": {
+          "model-update": 26.78499999642372
+        },
+        "SpaceTime-update": {
+          "model-update": 26.74499998986721
+        },
+        "QL-update": {
+          "model-update": 23.929999992251396
+        },
+        "view-construction": {
+          "view-construction": 12.17000000178814
+        },
+        "SpaceTime-view": {
+          "view-construction": 11.274999991059303
+        },
+        "QL-view": {
+          "view-construction": 2.844999998807907
+        },
+        "graph-widget-view": {
+          "view-construction": 1.1050000041723251
+        },
+        "asJSON": {
+          "view-construction": 0.009999990463256836
+        },
+        "diff": {
+          "diff": 13.305000007152557
+        },
+        "response-encoding": {
+          "response-encoding": 0.07999999821186066
+        },
+        "scope-collection": {
+          "scope-collection": 3.5450000017881393
+        }
+      },
+      "nested": {
+        "parseJSON": {
+          "calls": 1,
+          "inclusiveMs": 0.015000000596046448,
+          "selfMs": 0.015000000596046448,
+          "outermostMs": 0.015000000596046448
+        },
+        "decode-handles": {
+          "calls": 1,
+          "inclusiveMs": 0.18000000715255737,
+          "selfMs": 0.18000000715255737,
+          "outermostMs": 0.18000000715255737
+        },
+        "QL-update": {
+          "calls": 1,
+          "inclusiveMs": 23.929999992251396,
+          "selfMs": 23.929999992251396,
+          "outermostMs": 23.929999992251396
+        },
+        "model-update": {
+          "calls": 4,
+          "inclusiveMs": 77.70000000298023,
+          "selfMs": 0.2600000202655792,
+          "outermostMs": 26.78499999642372
+        },
+        "SpaceTime-update": {
+          "calls": 1,
+          "inclusiveMs": 26.74499998986721,
+          "selfMs": 2.594999983906746,
+          "outermostMs": 26.74499998986721
+        },
+        "QL-view": {
+          "calls": 1,
+          "inclusiveMs": 2.844999998807907,
+          "selfMs": 2.844999998807907,
+          "outermostMs": 2.844999998807907
+        },
+        "asJSON": {
+          "calls": 2,
+          "inclusiveMs": 0.009999990463256836,
+          "selfMs": 0.009999990463256836,
+          "outermostMs": 0.009999990463256836
+        },
+        "graph-widget-view": {
+          "calls": 1,
+          "inclusiveMs": 1.1050000041723251,
+          "selfMs": 1.0950000137090683,
+          "outermostMs": 1.1050000041723251
+        },
+        "SpaceTime-view": {
+          "calls": 1,
+          "inclusiveMs": 11.274999991059303,
+          "selfMs": 7.324999988079071,
+          "outermostMs": 11.274999991059303
+        },
+        "view-construction": {
+          "calls": 1,
+          "inclusiveMs": 12.17000000178814,
+          "selfMs": 0.8950000107288361,
+          "outermostMs": 12.17000000178814
+        },
+        "diff": {
+          "calls": 71,
+          "inclusiveMs": 92.51000007987022,
+          "selfMs": 13.305000007152557,
+          "outermostMs": 13.305000007152557
+        },
+        "response-encoding": {
+          "calls": 1,
+          "inclusiveMs": 0.07999999821186066,
+          "selfMs": 0.07999999821186066,
+          "outermostMs": 0.07999999821186066
+        },
+        "scope-collection": {
+          "calls": 1,
+          "inclusiveMs": 3.5450000017881393,
+          "selfMs": 3.5450000017881393,
+          "outermostMs": 3.5450000017881393
+        },
+        "session-request": {
+          "calls": 1,
+          "inclusiveMs": 56.86499999463558,
+          "selfMs": 0.7849999815225601,
+          "outermostMs": 56.86499999463558
+        },
+        "wasm-export": {
+          "calls": 1,
+          "inclusiveMs": 56.89000000059605,
+          "selfMs": 0.025000005960464478,
+          "outermostMs": 56.89000000059605
+        }
+      }
+    },
+    {
+      "run": "instrumented-3",
+      "index": 0,
+      "totalMs": 51.76000000536442,
+      "phases": {
+        "wasm-envelope": 0.06499999761581421,
+        "callback-other": 1.2699999809265137,
+        "event-decoding": 1.1700000166893005,
+        "model-update": 19.92000000178814,
+        "view-construction": 11.885000005364418,
+        "diff": 14.404999986290932,
+        "response-encoding": 0.08500000834465027,
+        "scope-collection": 2.8400000035762787,
+        "javascript-envelope": 0.12000000476837158
+      },
+      "nestedByPhase": {
+        "wasm-export": {
+          "wasm-envelope": 0.06499999761581421,
+          "callback-other": 1.2699999809265137,
+          "event-decoding": 1.1700000166893005,
+          "model-update": 19.92000000178814,
+          "view-construction": 11.885000005364418,
+          "diff": 14.404999986290932,
+          "response-encoding": 0.08500000834465027,
+          "scope-collection": 2.8400000035762787
+        },
+        "session-request": {
+          "callback-other": 1.2699999809265137,
+          "event-decoding": 1.1700000166893005,
+          "model-update": 19.92000000178814,
+          "view-construction": 11.885000005364418,
+          "diff": 14.404999986290932,
+          "response-encoding": 0.08500000834465027,
+          "scope-collection": 2.8400000035762787
+        },
+        "parseJSON": {
+          "event-decoding": 0.510000005364418
+        },
+        "decode-handles": {
+          "event-decoding": 0.6600000113248825
+        },
+        "model-update": {
+          "model-update": 19.92000000178814
+        },
+        "SpaceTime-update": {
+          "model-update": 19.875
+        },
+        "QL-update": {
+          "model-update": 17.214999988675117
+        },
+        "view-construction": {
+          "view-construction": 11.885000005364418
+        },
+        "SpaceTime-view": {
+          "view-construction": 10.88000001013279
+        },
+        "QL-view": {
+          "view-construction": 2.8350000083446503
+        },
+        "graph-widget-view": {
+          "view-construction": 1.290000006556511
+        },
+        "asJSON": {
+          "view-construction": 0.02000001072883606
+        },
+        "diff": {
+          "diff": 14.404999986290932
+        },
+        "response-encoding": {
+          "response-encoding": 0.08500000834465027
+        },
+        "scope-collection": {
+          "scope-collection": 2.8400000035762787
+        }
+      },
+      "nested": {
+        "parseJSON": {
+          "calls": 1,
+          "inclusiveMs": 0.510000005364418,
+          "selfMs": 0.510000005364418,
+          "outermostMs": 0.510000005364418
+        },
+        "decode-handles": {
+          "calls": 1,
+          "inclusiveMs": 0.6600000113248825,
+          "selfMs": 0.6600000113248825,
+          "outermostMs": 0.6600000113248825
+        },
+        "QL-update": {
+          "calls": 1,
+          "inclusiveMs": 17.214999988675117,
+          "selfMs": 17.214999988675117,
+          "outermostMs": 17.214999988675117
+        },
+        "model-update": {
+          "calls": 4,
+          "inclusiveMs": 57.28499999642372,
+          "selfMs": 0.29500001668930054,
+          "outermostMs": 19.92000000178814
+        },
+        "SpaceTime-update": {
+          "calls": 1,
+          "inclusiveMs": 19.875,
+          "selfMs": 2.4099999964237213,
+          "outermostMs": 19.875
+        },
+        "QL-view": {
+          "calls": 1,
+          "inclusiveMs": 2.8350000083446503,
+          "selfMs": 2.8350000083446503,
+          "outermostMs": 2.8350000083446503
+        },
+        "asJSON": {
+          "calls": 2,
+          "inclusiveMs": 0.02000001072883606,
+          "selfMs": 0.02000001072883606,
+          "outermostMs": 0.02000001072883606
+        },
+        "graph-widget-view": {
+          "calls": 1,
+          "inclusiveMs": 1.290000006556511,
+          "selfMs": 1.2699999958276749,
+          "outermostMs": 1.290000006556511
+        },
+        "SpaceTime-view": {
+          "calls": 1,
+          "inclusiveMs": 10.88000001013279,
+          "selfMs": 6.754999995231628,
+          "outermostMs": 10.88000001013279
+        },
+        "view-construction": {
+          "calls": 1,
+          "inclusiveMs": 11.885000005364418,
+          "selfMs": 1.0049999952316284,
+          "outermostMs": 11.885000005364418
+        },
+        "diff": {
+          "calls": 71,
+          "inclusiveMs": 100.11500012874603,
+          "selfMs": 14.404999986290932,
+          "outermostMs": 14.404999986290932
+        },
+        "response-encoding": {
+          "calls": 1,
+          "inclusiveMs": 0.08500000834465027,
+          "selfMs": 0.08500000834465027,
+          "outermostMs": 0.08500000834465027
+        },
+        "scope-collection": {
+          "calls": 1,
+          "inclusiveMs": 2.8400000035762787,
+          "selfMs": 2.8400000035762787,
+          "outermostMs": 2.8400000035762787
+        },
+        "session-request": {
+          "calls": 1,
+          "inclusiveMs": 51.57500000298023,
+          "selfMs": 1.2699999809265137,
+          "outermostMs": 51.57500000298023
+        },
+        "wasm-export": {
+          "calls": 1,
+          "inclusiveMs": 51.64000000059605,
+          "selfMs": 0.06499999761581421,
+          "outermostMs": 51.64000000059605
+        }
+      }
+    },
+    {
+      "run": "instrumented-3",
+      "index": 1,
+      "totalMs": 47.70500001311302,
+      "phases": {
+        "wasm-envelope": 0.04000002145767212,
+        "callback-other": 0.9399999976158142,
+        "event-decoding": 0.3100000023841858,
+        "model-update": 15.924999997019768,
+        "view-construction": 13.179999992251396,
+        "diff": 14.290000006556511,
+        "response-encoding": 0.07999999821186066,
+        "scope-collection": 2.864999994635582,
+        "javascript-envelope": 0.07500000298023224
+      },
+      "nestedByPhase": {
+        "wasm-export": {
+          "wasm-envelope": 0.04000002145767212,
+          "callback-other": 0.9399999976158142,
+          "event-decoding": 0.3100000023841858,
+          "model-update": 15.924999997019768,
+          "view-construction": 13.179999992251396,
+          "diff": 14.290000006556511,
+          "response-encoding": 0.07999999821186066,
+          "scope-collection": 2.864999994635582
+        },
+        "session-request": {
+          "callback-other": 0.9399999976158142,
+          "event-decoding": 0.3100000023841858,
+          "model-update": 15.924999997019768,
+          "view-construction": 13.179999992251396,
+          "diff": 14.290000006556511,
+          "response-encoding": 0.07999999821186066,
+          "scope-collection": 2.864999994635582
+        },
+        "parseJSON": {
+          "event-decoding": 0.01000000536441803
+        },
+        "decode-handles": {
+          "event-decoding": 0.29999999701976776
+        },
+        "model-update": {
+          "model-update": 15.924999997019768
+        },
+        "SpaceTime-update": {
+          "model-update": 15.875
+        },
+        "QL-update": {
+          "model-update": 13.115000009536743
+        },
+        "view-construction": {
+          "view-construction": 13.179999992251396
+        },
+        "SpaceTime-view": {
+          "view-construction": 12.240000009536743
+        },
+        "QL-view": {
+          "view-construction": 3.2650000005960464
+        },
+        "graph-widget-view": {
+          "view-construction": 1.1599999964237213
+        },
+        "asJSON": {
+          "view-construction": 0.01000000536441803
+        },
+        "diff": {
+          "diff": 14.290000006556511
+        },
+        "response-encoding": {
+          "response-encoding": 0.07999999821186066
+        },
+        "scope-collection": {
+          "scope-collection": 2.864999994635582
+        }
+      },
+      "nested": {
+        "parseJSON": {
+          "calls": 1,
+          "inclusiveMs": 0.01000000536441803,
+          "selfMs": 0.01000000536441803,
+          "outermostMs": 0.01000000536441803
+        },
+        "decode-handles": {
+          "calls": 1,
+          "inclusiveMs": 0.29999999701976776,
+          "selfMs": 0.29999999701976776,
+          "outermostMs": 0.29999999701976776
+        },
+        "QL-update": {
+          "calls": 1,
+          "inclusiveMs": 13.115000009536743,
+          "selfMs": 13.115000009536743,
+          "outermostMs": 13.115000009536743
+        },
+        "model-update": {
+          "calls": 4,
+          "inclusiveMs": 45.229999989271164,
+          "selfMs": 0.3399999886751175,
+          "outermostMs": 15.924999997019768
+        },
+        "SpaceTime-update": {
+          "calls": 1,
+          "inclusiveMs": 15.875,
+          "selfMs": 2.469999998807907,
+          "outermostMs": 15.875
+        },
+        "QL-view": {
+          "calls": 1,
+          "inclusiveMs": 3.2650000005960464,
+          "selfMs": 3.2650000005960464,
+          "outermostMs": 3.2650000005960464
+        },
+        "asJSON": {
+          "calls": 2,
+          "inclusiveMs": 0.01000000536441803,
+          "selfMs": 0.01000000536441803,
+          "outermostMs": 0.01000000536441803
+        },
+        "graph-widget-view": {
+          "calls": 1,
+          "inclusiveMs": 1.1599999964237213,
+          "selfMs": 1.1499999910593033,
+          "outermostMs": 1.1599999964237213
+        },
+        "SpaceTime-view": {
+          "calls": 1,
+          "inclusiveMs": 12.240000009536743,
+          "selfMs": 7.815000012516975,
+          "outermostMs": 12.240000009536743
+        },
+        "view-construction": {
+          "calls": 1,
+          "inclusiveMs": 13.179999992251396,
+          "selfMs": 0.939999982714653,
+          "outermostMs": 13.179999992251396
+        },
+        "diff": {
+          "calls": 71,
+          "inclusiveMs": 99.24500000476837,
+          "selfMs": 14.290000006556511,
+          "outermostMs": 14.290000006556511
+        },
+        "response-encoding": {
+          "calls": 1,
+          "inclusiveMs": 0.07999999821186066,
+          "selfMs": 0.07999999821186066,
+          "outermostMs": 0.07999999821186066
+        },
+        "scope-collection": {
+          "calls": 1,
+          "inclusiveMs": 2.864999994635582,
+          "selfMs": 2.864999994635582,
+          "outermostMs": 2.864999994635582
+        },
+        "session-request": {
+          "calls": 1,
+          "inclusiveMs": 47.58999998867512,
+          "selfMs": 0.9399999976158142,
+          "outermostMs": 47.58999998867512
+        },
+        "wasm-export": {
+          "calls": 1,
+          "inclusiveMs": 47.63000001013279,
+          "selfMs": 0.04000002145767212,
+          "outermostMs": 47.63000001013279
+        }
+      }
+    },
+    {
+      "run": "instrumented-3",
+      "index": 2,
+      "totalMs": 61.62000000476837,
+      "phases": {
+        "wasm-envelope": 0.025000005960464478,
+        "callback-other": 0.8949999809265137,
+        "event-decoding": 0.23000000417232513,
+        "model-update": 27.864999994635582,
+        "view-construction": 15.290000006556511,
+        "diff": 13.83500000834465,
+        "response-encoding": 0.1599999964237213,
+        "scope-collection": 3.2349999994039536,
+        "javascript-envelope": 0.08500000834465027
+      },
+      "nestedByPhase": {
+        "wasm-export": {
+          "wasm-envelope": 0.025000005960464478,
+          "callback-other": 0.8949999809265137,
+          "event-decoding": 0.23000000417232513,
+          "model-update": 27.864999994635582,
+          "view-construction": 15.290000006556511,
+          "diff": 13.83500000834465,
+          "response-encoding": 0.1599999964237213,
+          "scope-collection": 3.2349999994039536
+        },
+        "session-request": {
+          "callback-other": 0.8949999809265137,
+          "event-decoding": 0.23000000417232513,
+          "model-update": 27.864999994635582,
+          "view-construction": 15.290000006556511,
+          "diff": 13.83500000834465,
+          "response-encoding": 0.1599999964237213,
+          "scope-collection": 3.2349999994039536
+        },
+        "parseJSON": {
+          "event-decoding": 0.015000000596046448
+        },
+        "decode-handles": {
+          "event-decoding": 0.2150000035762787
+        },
+        "model-update": {
+          "model-update": 27.864999994635582
+        },
+        "SpaceTime-update": {
+          "model-update": 27.815000012516975
+        },
+        "QL-update": {
+          "model-update": 24.945000007748604
+        },
+        "view-construction": {
+          "view-construction": 15.290000006556511
+        },
+        "SpaceTime-view": {
+          "view-construction": 14.340000003576279
+        },
+        "QL-view": {
+          "view-construction": 5.530000001192093
+        },
+        "graph-widget-view": {
+          "view-construction": 1.1300000101327896
+        },
+        "asJSON": {
+          "view-construction": 0.004999995231628418
+        },
+        "diff": {
+          "diff": 13.83500000834465
+        },
+        "response-encoding": {
+          "response-encoding": 0.1599999964237213
+        },
+        "scope-collection": {
+          "scope-collection": 3.2349999994039536
+        }
+      },
+      "nested": {
+        "parseJSON": {
+          "calls": 1,
+          "inclusiveMs": 0.015000000596046448,
+          "selfMs": 0.015000000596046448,
+          "outermostMs": 0.015000000596046448
+        },
+        "decode-handles": {
+          "calls": 1,
+          "inclusiveMs": 0.2150000035762787,
+          "selfMs": 0.2150000035762787,
+          "outermostMs": 0.2150000035762787
+        },
+        "QL-update": {
+          "calls": 1,
+          "inclusiveMs": 24.945000007748604,
+          "selfMs": 24.945000007748604,
+          "outermostMs": 24.945000007748604
+        },
+        "model-update": {
+          "calls": 4,
+          "inclusiveMs": 80.93999999761581,
+          "selfMs": 0.3349999785423279,
+          "outermostMs": 27.864999994635582
+        },
+        "SpaceTime-update": {
+          "calls": 1,
+          "inclusiveMs": 27.815000012516975,
+          "selfMs": 2.5850000083446503,
+          "outermostMs": 27.815000012516975
+        },
+        "QL-view": {
+          "calls": 1,
+          "inclusiveMs": 5.530000001192093,
+          "selfMs": 5.530000001192093,
+          "outermostMs": 5.530000001192093
+        },
+        "asJSON": {
+          "calls": 2,
+          "inclusiveMs": 0.004999995231628418,
+          "selfMs": 0.004999995231628418,
+          "outermostMs": 0.004999995231628418
+        },
+        "graph-widget-view": {
+          "calls": 1,
+          "inclusiveMs": 1.1300000101327896,
+          "selfMs": 1.1250000149011612,
+          "outermostMs": 1.1300000101327896
+        },
+        "SpaceTime-view": {
+          "calls": 1,
+          "inclusiveMs": 14.340000003576279,
+          "selfMs": 7.679999992251396,
+          "outermostMs": 14.340000003576279
+        },
+        "view-construction": {
+          "calls": 1,
+          "inclusiveMs": 15.290000006556511,
+          "selfMs": 0.9500000029802322,
+          "outermostMs": 15.290000006556511
+        },
+        "diff": {
+          "calls": 71,
+          "inclusiveMs": 96.81500001251698,
+          "selfMs": 13.83500000834465,
+          "outermostMs": 13.83500000834465
+        },
+        "response-encoding": {
+          "calls": 1,
+          "inclusiveMs": 0.1599999964237213,
+          "selfMs": 0.1599999964237213,
+          "outermostMs": 0.1599999964237213
+        },
+        "scope-collection": {
+          "calls": 1,
+          "inclusiveMs": 3.2349999994039536,
+          "selfMs": 3.2349999994039536,
+          "outermostMs": 3.2349999994039536
+        },
+        "session-request": {
+          "calls": 1,
+          "inclusiveMs": 61.50999999046326,
+          "selfMs": 0.8949999809265137,
+          "outermostMs": 61.50999999046326
+        },
+        "wasm-export": {
+          "calls": 1,
+          "inclusiveMs": 61.53499999642372,
+          "selfMs": 0.025000005960464478,
+          "outermostMs": 61.53499999642372
+        }
+      }
+    },
+    {
+      "run": "instrumented-3",
+      "index": 3,
+      "totalMs": 59.57999999821186,
+      "phases": {
+        "wasm-envelope": 0.024999991059303284,
+        "callback-other": 0.9000000059604645,
+        "event-decoding": 0.2150000035762787,
+        "model-update": 27.554999992251396,
+        "view-construction": 12.905000001192093,
+        "diff": 14.245000004768372,
+        "response-encoding": 0.09000000357627869,
+        "scope-collection": 3.5799999982118607,
+        "javascript-envelope": 0.06499999761581421
+      },
+      "nestedByPhase": {
+        "wasm-export": {
+          "wasm-envelope": 0.024999991059303284,
+          "callback-other": 0.9000000059604645,
+          "event-decoding": 0.2150000035762787,
+          "model-update": 27.554999992251396,
+          "view-construction": 12.905000001192093,
+          "diff": 14.245000004768372,
+          "response-encoding": 0.09000000357627869,
+          "scope-collection": 3.5799999982118607
+        },
+        "session-request": {
+          "callback-other": 0.9000000059604645,
+          "event-decoding": 0.2150000035762787,
+          "model-update": 27.554999992251396,
+          "view-construction": 12.905000001192093,
+          "diff": 14.245000004768372,
+          "response-encoding": 0.09000000357627869,
+          "scope-collection": 3.5799999982118607
+        },
+        "parseJSON": {
+          "event-decoding": 0.015000000596046448
+        },
+        "decode-handles": {
+          "event-decoding": 0.20000000298023224
+        },
+        "model-update": {
+          "model-update": 27.554999992251396
+        },
+        "SpaceTime-update": {
+          "model-update": 27.50499999523163
+        },
+        "QL-update": {
+          "model-update": 24.549999997019768
+        },
+        "view-construction": {
+          "view-construction": 12.905000001192093
+        },
+        "SpaceTime-view": {
+          "view-construction": 11.995000004768372
+        },
+        "QL-view": {
+          "view-construction": 2.9750000089406967
+        },
+        "graph-widget-view": {
+          "view-construction": 1.1749999970197678
+        },
+        "asJSON": {
+          "view-construction": 0.015000000596046448
+        },
+        "diff": {
+          "diff": 14.245000004768372
+        },
+        "response-encoding": {
+          "response-encoding": 0.09000000357627869
+        },
+        "scope-collection": {
+          "scope-collection": 3.5799999982118607
+        }
+      },
+      "nested": {
+        "parseJSON": {
+          "calls": 1,
+          "inclusiveMs": 0.015000000596046448,
+          "selfMs": 0.015000000596046448,
+          "outermostMs": 0.015000000596046448
+        },
+        "decode-handles": {
+          "calls": 1,
+          "inclusiveMs": 0.20000000298023224,
+          "selfMs": 0.20000000298023224,
+          "outermostMs": 0.20000000298023224
+        },
+        "QL-update": {
+          "calls": 1,
+          "inclusiveMs": 24.549999997019768,
+          "selfMs": 24.549999997019768,
+          "outermostMs": 24.549999997019768
+        },
+        "model-update": {
+          "calls": 4,
+          "inclusiveMs": 79.88499999046326,
+          "selfMs": 0.29500000178813934,
+          "outermostMs": 27.554999992251396
+        },
+        "SpaceTime-update": {
+          "calls": 1,
+          "inclusiveMs": 27.50499999523163,
+          "selfMs": 2.709999993443489,
+          "outermostMs": 27.50499999523163
+        },
+        "QL-view": {
+          "calls": 1,
+          "inclusiveMs": 2.9750000089406967,
+          "selfMs": 2.9750000089406967,
+          "outermostMs": 2.9750000089406967
+        },
+        "asJSON": {
+          "calls": 2,
+          "inclusiveMs": 0.015000000596046448,
+          "selfMs": 0.015000000596046448,
+          "outermostMs": 0.015000000596046448
+        },
+        "graph-widget-view": {
+          "calls": 1,
+          "inclusiveMs": 1.1749999970197678,
+          "selfMs": 1.1599999964237213,
+          "outermostMs": 1.1749999970197678
+        },
+        "SpaceTime-view": {
+          "calls": 1,
+          "inclusiveMs": 11.995000004768372,
+          "selfMs": 7.844999998807907,
+          "outermostMs": 11.995000004768372
+        },
+        "view-construction": {
+          "calls": 1,
+          "inclusiveMs": 12.905000001192093,
+          "selfMs": 0.9099999964237213,
+          "outermostMs": 12.905000001192093
+        },
+        "diff": {
+          "calls": 71,
+          "inclusiveMs": 100.82500007748604,
+          "selfMs": 14.245000004768372,
+          "outermostMs": 14.245000004768372
+        },
+        "response-encoding": {
+          "calls": 1,
+          "inclusiveMs": 0.09000000357627869,
+          "selfMs": 0.09000000357627869,
+          "outermostMs": 0.09000000357627869
+        },
+        "scope-collection": {
+          "calls": 1,
+          "inclusiveMs": 3.5799999982118607,
+          "selfMs": 3.5799999982118607,
+          "outermostMs": 3.5799999982118607
+        },
+        "session-request": {
+          "calls": 1,
+          "inclusiveMs": 59.49000000953674,
+          "selfMs": 0.9000000059604645,
+          "outermostMs": 59.49000000953674
+        },
+        "wasm-export": {
+          "calls": 1,
+          "inclusiveMs": 59.51500000059605,
+          "selfMs": 0.024999991059303284,
+          "outermostMs": 59.51500000059605
+        }
+      }
+    }
+  ],
+  "repliesMatch": true,
+  "scope": "Disjoint phases use outermost phase ownership. Nested timings are diagnostic subsets and must not be added to phases. Includes attempted overload alternatives within selected boundaries. Each small sample includes marker overhead. Equal-weight aggregation across four events and three contexts."
+}

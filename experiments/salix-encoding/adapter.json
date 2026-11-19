@@ -1,0 +1,15 @@
+{
+  "reference": "salix-core/src/main/rascal/salix/Core.rsc",
+  "sha256": "357b8ce17ab828d2594dcc00d119ab6202198ddd644b33fe4ceb07f7db1c07e1",
+  "kept": [
+    "Encoding",
+    "state",
+    "apps",
+    "switchTo",
+    "switchFrom",
+    "_encode",
+    "_partial",
+    "partial (four overloads)"
+  ],
+  "adaptation": "Replace the module header. Omit imports, documentation tags, and unrelated declarations. Keep selected declarations and function bodies unchanged."
+}

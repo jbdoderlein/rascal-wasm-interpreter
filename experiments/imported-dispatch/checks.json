@@ -1,0 +1,36 @@
+{
+  "matched": [
+    "load-suite",
+    "shape-initial",
+    "shape-mutation",
+    "shape-qualified",
+    "shape-retained",
+    "retained-after-mutation",
+    "reverse-extension-order",
+    "pure-extension-control",
+    "import-defining-environment",
+    "imports-qualified",
+    "local-versus-import",
+    "local-retained",
+    "local-shadow",
+    "extend-import-overloaded-values",
+    "patterns-xy",
+    "patterns-yx",
+    "patterns-extend-import",
+    "fail-across-modules",
+    "qualified-unavailable-module",
+    "shape-after-errors"
+  ],
+  "unsupported": {
+    "imports-xy-same-formals": "Unrelated imported typed clauses require a candidate order not selected by this runtime.",
+    "imports-yx-same-formals": "Unrelated imported typed clauses require a candidate order not selected by this runtime.",
+    "imports-distinct-formals": "Unrelated imported typed clauses require a candidate order not selected by this runtime.",
+    "imports-retained": "Unrelated imported typed clauses require a candidate order not selected by this runtime.",
+    "imports-local-shadow": "Unrelated imported typed clauses require a candidate order not selected by this runtime.",
+    "overload-wrong-type": "Unrelated imported typed clauses require a candidate order not selected by this runtime.",
+    "narrow-overloaded-value": "Unrelated imported typed clauses require a candidate order not selected by this runtime.",
+    "constructor-symbol-overloads": "Imported constructors from different ADTs require unsupported overload resolution.",
+    "constructor-retained": "Imported constructors from different ADTs require unsupported overload resolution.",
+    "constructor-wrong-type": "Imported constructors from different ADTs require unsupported overload resolution."
+  }
+}

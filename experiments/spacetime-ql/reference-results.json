@@ -1,0 +1,46 @@
+[
+  {
+    "name": "import-content",
+    "command": "import Content;",
+    "status": "success",
+    "actual": "void"
+  },
+  {
+    "name": "import-json",
+    "command": "import lang::json::IO;",
+    "status": "success",
+    "actual": "void"
+  },
+  {
+    "name": "import-ql",
+    "command": "import browser::SpacetimeQL;",
+    "status": "success",
+    "actual": "void"
+  },
+  {
+    "name": "factory",
+    "command": "Content ql\u003dmain();",
+    "status": "success",
+    "actual": "Content"
+  },
+  {
+    "name": "boot",
+    "command": "Response boot\u003dql.callback(get(\"/\"));",
+    "status": "success",
+    "actual": "Response"
+  },
+  {
+    "name": "boot-html",
+    "command": "boot.content;",
+    "status": "success",
+    "artifact": "boot-html.html",
+    "characters": 5367
+  },
+  {
+    "name": "init-json",
+    "command": "asJSON(ql.callback(get(\"/QL/init\")).val);",
+    "status": "success",
+    "artifact": "init-json.json",
+    "characters": 4955
+  }
+]

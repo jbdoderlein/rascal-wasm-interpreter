@@ -1,0 +1,880 @@
+//! Function declarations, argument binding, and pattern dispatch.
+use super::*;
+use crate::command::{Pattern, PatternKind, SwitchCase};
+use crate::session::patterns::Matcher;
+use std::borrow::Cow;
+
+struct PreparedCall<'a> {
+    arguments: Cow<'a, [TypedValue]>,
+    bindings: BTreeMap<String, Type>,
+    restore_parameters: BTreeMap<String, Type>,
+}
+
+impl Evaluator<'_> {
+    pub(super) fn schema_constructor_function(
+        &self,
+        constructor: &Arc<crate::value::Constructor>,
+    ) -> Arc<Function> {
+        let span = Span { start: 0, end: 0 };
+        let parameters = constructor
+            .fields
+            .iter()
+            .enumerate()
+            .map(|(i, (ty, _))| Parameter {
+                pattern: Pattern {
+                    kind: PatternKind::Typed(ty.clone(), format!("argument{i}")),
+                    span,
+                },
+                varargs: false,
+                span,
+            })
+            .collect();
+        let arguments = constructor
+            .fields
+            .iter()
+            .enumerate()
+            .map(|(i, _)| {
+                CallArgument::Positional(Expr {
+                    kind: ExprKind::Name(format!("argument{i}")),
+                    span,
+                })
+            })
+            .collect();
+        Arc::new(Function {
+            syntax: format!("constructor:{}::{}", constructor.datatype, constructor.name),
+            result: Type::Named(constructor.datatype.clone()),
+            parameter_types: constructor.fields.iter().map(|(t, _)| t.clone()).collect(),
+            parameters,
+            keywords: constructor.keywords.clone(),
+            guard: Vec::new(),
+            is_default: false,
+            name: None,
+            type_bindings: BTreeMap::new(),
+            body: FunctionBody::Expression(Expr {
+                kind: ExprKind::Call(
+                    Box::new(Expr {
+                        kind: ExprKind::Name(format!(
+                            "{}::{}",
+                            constructor.datatype, constructor.name
+                        )),
+                        span,
+                    }),
+                    arguments,
+                ),
+                span,
+            }),
+            signature: Value::Constructor(constructor.clone()).ty().name(),
+            source: constructor.source.clone(),
+            environment: constructor.environment,
+            accumulators: Vec::new(),
+        })
+    }
+    fn formal_type(&self, pattern: &Pattern) -> Result<Type, ExecutionError> {
+        Ok(match &pattern.kind {
+            PatternKind::Concrete(ty, _) => self.resolve_type(ty, pattern.span)?,
+            PatternKind::Descendant(_) => Type::Value,
+            PatternKind::Regex(_) => Type::Str,
+            PatternKind::Typed(ty, _) => self.resolve_type(ty, pattern.span)?,
+            PatternKind::Literal(e) => match e.kind {
+                ExprKind::Boolean(_) => Type::Bool,
+                ExprKind::String(_) | ExprKind::Interpolated(_) => Type::Str,
+                _ => Type::Int,
+            },
+            PatternKind::Tuple(ps) => Type::Tuple(
+                ps.iter()
+                    .map(|p| self.formal_type(p))
+                    .collect::<Result<_, _>>()?,
+            ),
+            PatternKind::List(ps) | PatternKind::Set(ps) => {
+                let mut t = Type::Void;
+                for p in ps {
+                    t = t.lub(&self.formal_type(p)?);
+                }
+                if matches!(pattern.kind, PatternKind::List(_)) {
+                    Type::List(Box::new(t))
+                } else {
+                    Type::Set(Box::new(t))
+                }
+            }
+            PatternKind::Splice(p) => self.formal_type(p)?,
+            PatternKind::Node(..) => Type::Node,
+            PatternKind::Constructor(name, children, _) => self
+                .session
+                .datatypes
+                .iter()
+                .find_map(|(n, d)| {
+                    let visible = self.lookup(name).and_then(|b| match &b.value {
+                        Value::Constructor(c) => Some(c.datatype.as_str()),
+                        _ => None,
+                    });
+                    if visible.is_some_and(|v| v != n) {
+                        return None;
+                    }
+                    d.fields(name, children.len()).is_some().then(|| {
+                        if d.parameters.is_empty() {
+                            Type::Named(n.clone())
+                        } else {
+                            Type::Applied(n.clone(), d.parameters.clone())
+                        }
+                    })
+                })
+                .unwrap_or(Type::Node),
+            PatternKind::Becomes(ty, _, p) => {
+                if let Some(t) = ty {
+                    self.resolve_type(t, pattern.span)?
+                } else {
+                    self.formal_type(p)?
+                }
+            }
+            PatternKind::Wildcard | PatternKind::Name(_) => Type::Value,
+        })
+    }
+    #[allow(clippy::too_many_arguments)] // These fields mirror the function AST.
+    pub(super) fn make_function(
+        &self,
+        syntax: String,
+        result: Type,
+        name: Option<&str>,
+        mut parameters: Vec<Parameter>,
+        keywords: Vec<KeywordParameter>,
+        guard: Vec<Clause>,
+        is_default: bool,
+        body: FunctionBody,
+        span: Span,
+    ) -> Result<Value, ExecutionError> {
+        let result =
+            crate::generics::substitute(&self.resolve_type(&result, span)?, &self.type_bindings);
+        let mut types = Vec::new();
+        let mut names = BTreeSet::new();
+        for p in &mut parameters {
+            self.check(p.span)?;
+            let mut ty =
+                crate::generics::substitute(&self.formal_type(&p.pattern)?, &self.type_bindings);
+            if p.varargs {
+                ty = Type::List(Box::new(ty));
+            }
+            if let PatternKind::Typed(t, _) = &mut p.pattern.kind {
+                *t = ty.clone();
+            }
+            if let PatternKind::Typed(_, n) = &p.pattern.kind {
+                if n != "_" {
+                    names.insert(n.clone());
+                }
+            }
+            types.push(ty);
+        }
+        let mut resolved_keywords = Vec::new();
+        for mut p in keywords {
+            if !names.insert(p.name.clone()) {
+                return Err(self.error(
+                    p.span,
+                    "RedeclaredVariable",
+                    "A parameter name occurs more than once.",
+                ));
+            }
+            p.ty = crate::generics::substitute(
+                &self.resolve_type(&p.ty, p.span)?,
+                &self.type_bindings,
+            );
+            resolved_keywords.push(p);
+        }
+        if let FunctionBody::Native { binding, .. } = &body {
+            if !binding.accepts(&result, &types) {
+                return Err(self.error(
+                    span,
+                    "UnsupportedOperation",
+                    "The native declaration does not match its registered Rust signature.",
+                ));
+            }
+        }
+        let signature = format!(
+            "{} {}({});",
+            display_type(&result),
+            name.unwrap_or(""),
+            types
+                .iter()
+                .map(display_type)
+                .collect::<Vec<_>>()
+                .join(", ")
+        );
+        Ok(Value::Function(vec![Arc::new(Function {
+            syntax,
+            result,
+            parameter_types: types,
+            parameters,
+            keywords: resolved_keywords,
+            guard,
+            is_default,
+            name: name.map(str::to_string),
+            type_bindings: self.type_bindings.clone(),
+            body,
+            source: self.source.clone(),
+            environment: self.scope,
+            signature,
+            accumulators: self.accumulators.clone(),
+        })]))
+    }
+    #[allow(clippy::too_many_arguments)] // These fields mirror the function AST.
+    pub(super) fn declare_function(
+        &mut self,
+        syntax: String,
+        result: Type,
+        name: String,
+        parameters: Vec<Parameter>,
+        keywords: Vec<KeywordParameter>,
+        guard: Vec<Clause>,
+        is_default: bool,
+        body: FunctionBody,
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        let Value::Function(mut alternatives) = self.make_function(
+            syntax,
+            result,
+            Some(&name),
+            parameters,
+            keywords,
+            guard,
+            is_default,
+            body,
+            span,
+        )?
+        else {
+            unreachable!()
+        };
+        if let Some(binding) = self.session.scopes.get(self.scope).bindings.get(&name) {
+            if let Value::Function(old) = &binding.value {
+                let mut joined = old.clone();
+                joined.append(&mut alternatives);
+                alternatives = joined;
+            } else {
+                return Err(self.error(
+                    span,
+                    "RedeclaredVariable",
+                    "This name is already bound to a value.",
+                ));
+            }
+        }
+        let value = Value::Function(alternatives);
+        self.insert(
+            name,
+            Binding {
+                ty: value.ty(),
+                value: value.clone(),
+                inferred: false,
+            },
+        );
+        Ok(TypedValue::plain(value))
+    }
+    pub(super) fn call(
+        &mut self,
+        callee: TypedValue,
+        args: Vec<TypedValue>,
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        self.call_with_keywords(callee, args, BTreeMap::new(), span)
+    }
+    pub(super) fn call_with_keywords(
+        &mut self,
+        callee: TypedValue,
+        args: Vec<TypedValue>,
+        keywords: BTreeMap<String, TypedValue>,
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        if matches!(callee.ty.unlabel(), Type::Value)
+            && matches!(
+                callee.value,
+                Value::Function(_) | Value::Constructor(_) | Value::String(_) | Value::Location(_)
+            )
+        {
+            return Err(self.error(
+                span,
+                "UnsupportedOperation",
+                "The declared value type is not callable.",
+            ));
+        }
+        match callee.value {
+            Value::Parser(reified) => self.invoke_parser(&reified, args, keywords, span),
+            Value::Location(location) if matches!(callee.ty.unlabel(), Type::Loc) => {
+                if !keywords.is_empty() {
+                    return Err(self.error(
+                        span,
+                        "UnsupportedOperation",
+                        "Location call keyword arguments are not supported.",
+                    ));
+                }
+                self.location_call(&location, &args, span)
+            }
+            Value::String(name) if matches!(callee.ty.unlabel(), Type::Str) => {
+                if args
+                    .iter()
+                    .chain(keywords.values())
+                    .any(|v| matches!(v.value, Value::Void | Value::Uninitialized))
+                {
+                    return Err(self.error(
+                        span,
+                        "UninitializedPatternMatch",
+                        "A node argument must have a value.",
+                    ));
+                }
+                Ok(TypedValue::plain(Value::Node {
+                    name,
+                    children: args.into_iter().map(|v| v.value).collect(),
+                    keywords: keywords.into_iter().map(|(n, v)| (n, v.value)).collect(),
+                }))
+            }
+            Value::Builtin(name) => self.call_builtin(name, args, keywords, span),
+            Value::Constructor(declaration) => self.construct(declaration, args, keywords, span),
+            Value::Function(alternatives) => {
+                if self.depth >= FUNCTION_CALL_LIMIT {
+                    return Err(self.error(
+                        span,
+                        "ResourceLimit",
+                        format!("The evaluator permits at most {FUNCTION_CALL_LIMIT} nested function calls."),
+                    ));
+                }
+                // Constructor-dispatched alternatives precede other primary alternatives.
+                let mut alternatives = alternatives;
+                alternatives.sort_by_key(|f| {
+                    (
+                        f.is_default,
+                        f.parameters
+                            .iter()
+                            .position(|p| pattern_has_constructor(&p.pattern))
+                            .unwrap_or(usize::MAX),
+                    )
+                });
+                for f in alternatives {
+                    let Some(prepared) = self.prepare_function_arguments(&f, &args, span) else {
+                        continue;
+                    };
+                    match self.call_alternative(
+                        &f,
+                        &prepared.arguments,
+                        &keywords,
+                        prepared.bindings,
+                        span,
+                    ) {
+                        Ok(Some(value)) => {
+                            return Self::restore_call_result(value, &prepared.restore_parameters)
+                        }
+                        Ok(None) => {}
+                        Err(ExecutionError::Transfer(flow)) if matches!(&*flow,Flow::Fail(n) if n.is_none() || n.as_ref()==f.name.as_ref()) =>
+                            {}
+                        Err(e) => return Err(e),
+                    }
+                }
+                Err(self.runtime_error(
+                    span,
+                    "CallFailed",
+                    "The arguments do not match a function alternative.",
+                    vec![Value::List(
+                        args.iter().map(|arg| arg.value.clone()).collect(),
+                    )],
+                ))
+            }
+            _ => Err(self.error(
+                span,
+                "UnexpectedType",
+                "The selected value is not a function.",
+            )),
+        }
+    }
+    #[inline(never)]
+    fn restore_call_result(
+        mut value: TypedValue,
+        parameters: &BTreeMap<String, Type>,
+    ) -> Result<TypedValue, ExecutionError> {
+        if !parameters.is_empty() {
+            value.ty = crate::generics::substitute(&value.ty, parameters);
+        }
+        Ok(value)
+    }
+    // Argument packing and type inference finish before the function body starts.
+    #[inline(never)]
+    fn prepare_function_arguments<'a>(
+        &self,
+        f: &Function,
+        args: &'a [TypedValue],
+        span: Span,
+    ) -> Option<PreparedCall<'a>> {
+        let mut arguments = if f.parameters.last().is_some_and(|p| p.varargs) {
+            let fixed = f.parameters.len() - 1;
+            if args.len() < fixed {
+                return None;
+            }
+            let tail = &f.parameter_types[fixed];
+            if args.len() == f.parameters.len() && args.last().unwrap().ty.is_subtype_of(tail) {
+                Cow::Borrowed(args)
+            } else {
+                let mut packed = args[..fixed].to_vec();
+                let rest = &args[fixed..];
+                let ty = rest.iter().fold(Type::Void, |t, x| t.lub(&x.ty));
+                packed.push(TypedValue {
+                    value: Value::List(rest.iter().map(|x| x.value.clone()).collect()),
+                    ty: Type::List(Box::new(ty)),
+                });
+                Cow::Owned(packed)
+            }
+        } else {
+            if args.len() != f.parameters.len() {
+                return None;
+            }
+            Cow::Borrowed(args)
+        };
+        let mut caller_parameters = BTreeMap::new();
+        for argument in arguments.iter() {
+            caller_parameters.extend(crate::generics::parameters(&argument.ty));
+        }
+        let mut renamed = BTreeMap::new();
+        let mut restore_parameters = BTreeMap::new();
+        // AbstractFunction.bindTypeParameters renames open caller parameters before matching.
+        for (name, bound) in caller_parameters {
+            let fresh = format!(
+                "{name}:{}:{}:{}",
+                self.source.name(),
+                span.start,
+                self.depth
+            );
+            renamed.insert(
+                name.clone(),
+                Type::Parameter(fresh.clone(), Box::new(bound.clone())),
+            );
+            restore_parameters.insert(fresh, Type::Parameter(name, Box::new(bound)));
+        }
+        if !renamed.is_empty()
+            || arguments
+                .iter()
+                .any(|a| crate::generics::has_overloads(&a.ty))
+        {
+            for argument in arguments.to_mut() {
+                if !renamed.is_empty() || crate::generics::has_overloads(&argument.ty) {
+                    argument.ty = crate::generics::substitute(&argument.ty, &renamed);
+                }
+            }
+        }
+        let mut bindings = f.type_bindings.clone();
+        let mut inferred = BTreeMap::new();
+        // Preserve TupleType.match: subtype precheck, then reverse field order.
+        let matched = arguments.len() == f.parameter_types.len()
+            && arguments
+                .iter()
+                .zip(&f.parameter_types)
+                .all(|(actual, formal)| actual.ty.is_subtype_of(formal))
+            && f.parameter_types
+                .iter()
+                .zip(arguments.iter())
+                .rev()
+                .all(|(formal, actual)| {
+                    crate::generics::match_type(formal, &actual.ty, &mut inferred)
+                });
+        if matched {
+            bindings.extend(inferred);
+        } else if matches!(&f.body, FunctionBody::Native { .. }) {
+            // JavaFunction requires a static signature match before invoking a native method.
+            return None;
+        }
+        Some(PreparedCall {
+            arguments,
+            bindings,
+            restore_parameters,
+        })
+    }
+    // Keep native dispatch storage off the ordinary function call path.
+    #[inline(never)]
+    fn call_builtin(
+        &mut self,
+        name: String,
+        args: Vec<TypedValue>,
+        keywords: BTreeMap<String, TypedValue>,
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        if let Some(name) = name.strip_prefix("type-schema::") {
+            for (datatype, schema) in crate::reification::schemas() {
+                if let Some(fields) = schema.constructors.get(name) {
+                    if fields.positional.len() == args.len()
+                        && fields
+                            .positional
+                            .iter()
+                            .zip(&args)
+                            .all(|((t, _), v)| v.value.matches(t))
+                    {
+                        let declaration = Arc::new(crate::value::Constructor {
+                            declaration_only: false,
+                            datatype: datatype.clone(),
+                            name: name.into(),
+                            type_parameters: vec![],
+                            fields: fields.positional.clone(),
+                            keywords: vec![],
+                            common_keywords: 0,
+                            environment: self.scope,
+                            source: self.source.clone(),
+                        });
+                        return self.construct(declaration, args, keywords, span);
+                    }
+                }
+            }
+            if keywords.is_empty() && super::library::available(name, &self.session.imports) {
+                return self.library_call(name, args, span);
+            }
+            return Err(self.error(
+                span,
+                "CallFailed",
+                "The arguments do not match a type-symbol constructor.",
+            ));
+        }
+        if name == "type" {
+            if args.len() != 2 || !keywords.is_empty() {
+                return Err(self.error(
+                    span,
+                    "ArgumentsMismatch",
+                    "Type reconstruction requires a symbol and a definitions map.",
+                ));
+            }
+            if !args[0].value.matches(&Type::Named("Symbol".into()))
+                || !args[1].value.matches(&Type::Map(
+                    Box::new(Type::Named("Symbol".into())),
+                    Box::new(Type::Named("Production".into())),
+                ))
+            {
+                return Err(self.error(
+                    span,
+                    "UnexpectedType",
+                    "Type reconstruction requires Symbol and map[Symbol,Production] values.",
+                ));
+            }
+            return crate::reification::from_parts(args[0].value.clone(), args[1].value.clone())
+                .map(|value| TypedValue {
+                    value,
+                    ty: Type::Applied("type".into(), vec![Type::Value]),
+                })
+                .map_err(|message| self.semantic(message, span));
+        }
+        if let Some(result) = self.grammar_call(&name, &args, &keywords, span) {
+            return result;
+        }
+        if let Some(result) = self.content_call(&name, &args, &keywords, span) {
+            return result;
+        }
+        if let Some(result) = self.json_library_call(&name, &args, &keywords, span) {
+            return result;
+        }
+        if let Some(result) = self.value_io_call(&name, &args, &keywords, span) {
+            return result;
+        }
+        if let Some(result) = self.resource_call(&name, &args, &keywords, span) {
+            return result;
+        }
+        if !keywords.is_empty() {
+            return Err(self.error(
+                span,
+                "UndeclaredKeywordParameter",
+                "This native signature does not declare these keyword arguments.",
+            ));
+        }
+        self.library_call(&name, args, span)
+    }
+    fn call_alternative(
+        &mut self,
+        f: &Function,
+        args: &[TypedValue],
+        keywords: &BTreeMap<String, TypedValue>,
+        bindings: BTreeMap<String, Type>,
+        span: Span,
+    ) -> Result<Option<TypedValue>, ExecutionError> {
+        let call_scope = self.session.scopes.allocate(f.environment);
+        let environment = self.environment_for_scope(f.environment);
+        let saved_environment = environment.map(|x| self.session.replace_environment(x));
+        let old_scope = std::mem::replace(&mut self.scope, call_scope);
+        let old_source = std::mem::replace(&mut self.source, f.source.clone());
+        let old_types = std::mem::replace(&mut self.type_bindings, bindings);
+        let old_loops = std::mem::replace(&mut self.loops, 0);
+        let old_accumulators = std::mem::replace(&mut self.accumulators, f.accumulators.clone());
+        let old_labels = std::mem::take(&mut self.control_labels);
+        let old_function = std::mem::replace(&mut self.function_name, f.name.clone());
+        self.depth += 1;
+        let result = if f.parameters.iter().all(|p| {
+            matches!(
+                p.pattern.kind,
+                PatternKind::Typed(..) | PatternKind::Wildcard
+            )
+        }) {
+            match self.bind_typed_formals(f, args) {
+                Ok(true) => self.execute_bound_body(f, keywords, span),
+                Ok(false) => Ok(None),
+                Err(error) => Err(error),
+            }
+        } else {
+            self.match_formals(f, args, 0, keywords, span)
+        };
+        let result = match result {
+            Err(ExecutionError::Transfer(flow)) if matches!(&*flow,Flow::Fail(n) if n.is_some() && n.as_ref()!=f.name.as_ref()) => {
+                Err(self.error(
+                    f.body.span(),
+                    "UnguardedFail",
+                    "The fail label has no enclosing target.",
+                ))
+            }
+            other => other,
+        };
+        self.depth -= 1;
+        self.scope = old_scope;
+        self.source = old_source;
+        self.type_bindings = old_types;
+        self.loops = old_loops;
+        self.accumulators = old_accumulators;
+        self.control_labels = old_labels;
+        self.function_name = old_function;
+        if let Some(x) = saved_environment {
+            self.session.replace_environment(x);
+        }
+        result
+    }
+    fn match_formals(
+        &mut self,
+        f: &Function,
+        args: &[TypedValue],
+        index: usize,
+        keywords: &BTreeMap<String, TypedValue>,
+        span: Span,
+    ) -> Result<Option<TypedValue>, ExecutionError> {
+        if index == args.len() {
+            return self.execute_bound_body(f, keywords, span);
+        }
+        let pattern = &f.parameters[index].pattern;
+        let (resolved, _) = self.resolved_pattern(pattern)?;
+        let mut matcher = Matcher::new(resolved, args[index].clone());
+        let scope = self.scope;
+        let before = self.session.scopes.get(scope).bindings.clone();
+        let mut failed = false;
+        while let Some(matches) = self.matcher_next(&mut matcher)? {
+            self.scope = scope;
+            self.session.scopes.get_mut(scope).bindings = before.clone();
+            self.install_matches(&matches);
+            match self.match_formals(f, args, index + 1, keywords, span) {
+                Ok(Some(result)) => return Ok(Some(result)),
+                Ok(None) => {}
+                Err(ExecutionError::Transfer(flow)) if matches!(&*flow,Flow::Fail(n) if n.is_none()||n.as_ref()==f.name.as_ref()) => {
+                    failed = true
+                }
+                Err(error) => return Err(error),
+            }
+        }
+        self.scope = scope;
+        if failed {
+            Err(ExecutionError::Transfer(Box::new(Flow::Fail(
+                f.name.clone(),
+            ))))
+        } else {
+            Ok(None)
+        }
+    }
+    fn bind_typed_formals(
+        &mut self,
+        f: &Function,
+        args: &[TypedValue],
+    ) -> Result<bool, ExecutionError> {
+        for ((parameter, ty), actual) in f.parameters.iter().zip(&f.parameter_types).zip(args) {
+            self.check(parameter.span)?;
+            if let PatternKind::Typed(_, name) = &parameter.pattern.kind {
+                if !actual.value.matches(ty) {
+                    return Ok(false);
+                }
+                if name != "_" {
+                    self.insert(
+                        name.clone(),
+                        Binding {
+                            ty: ty.clone(),
+                            value: actual.value.clone(),
+                            inferred: false,
+                        },
+                    );
+                }
+            }
+        }
+        Ok(true)
+    }
+    fn execute_bound_body(
+        &mut self,
+        f: &Function,
+        keywords: &BTreeMap<String, TypedValue>,
+        span: Span,
+    ) -> Result<Option<TypedValue>, ExecutionError> {
+        self.bind_keywords(&f.keywords, keywords, span)?;
+        if f.guard.is_empty() {
+            return self.execute_function_body(f).map(Some);
+        }
+        let mut result = None;
+        let mut failed = false;
+        self.walk_condition_clauses(&f.guard,0,ClauseMode::Shared,&mut |e|{
+            match e.execute_function_body(f){
+                Ok(value)=>{result=Some(value);Ok(true)},
+                Err(ExecutionError::Transfer(flow)) if matches!(&*flow,Flow::Fail(n) if n.is_none()||n.as_ref()==f.name.as_ref())=>{failed=true;Ok(false)},
+                Err(error)=>Err(error),
+            }
+        })?;
+        if result.is_none() && failed {
+            Err(ExecutionError::Transfer(Box::new(Flow::Fail(
+                f.name.clone(),
+            ))))
+        } else {
+            Ok(result)
+        }
+    }
+    fn execute_function_body(&mut self, f: &Function) -> Result<TypedValue, ExecutionError> {
+        let returned = match &f.body {
+            FunctionBody::Expression(e) => self.expr(e),
+            FunctionBody::Native { binding, span } => self.native_function_body(f, *binding, *span),
+            FunctionBody::Block(s) => self.control_stmt(s).and_then(|flow| match flow {
+                Flow::Return(v) => Ok(v),
+                Flow::Value(_) if f.result == Type::Void => Ok(TypedValue::plain(Value::Void)),
+                Flow::Value(_) => Err(self.error(
+                    s.span,
+                    "MissingReturn",
+                    "The function requires a return value.",
+                )),
+                other => Err(ExecutionError::Transfer(Box::new(other))),
+            }),
+        };
+        let value = match returned {
+            Err(ExecutionError::Transfer(flow)) => match *flow {
+                Flow::Return(v) => Ok(v),
+                other => Err(ExecutionError::Transfer(Box::new(other))),
+            },
+            other => other,
+        }?;
+        self.check_function_result(f, value)
+    }
+    #[inline(never)]
+    fn check_function_result(
+        &self,
+        f: &Function,
+        value: TypedValue,
+    ) -> Result<TypedValue, ExecutionError> {
+        // RascalFunction.computeReturn checks the declared result before instantiation.
+        if !value.ty.is_subtype_of(&f.result) {
+            return Err(self.error(
+                f.body.span(),
+                "UnexpectedType",
+                format!("The result must have type {}.", f.result.name()),
+            ));
+        }
+        let mut bindings = crate::generics::parameters(&f.result);
+        let expected = if bindings.is_empty() && !crate::generics::has_overloads(&f.result) {
+            Cow::Borrowed(&f.result)
+        } else {
+            if !bindings.is_empty() {
+                bindings.extend(self.type_bindings.clone());
+            }
+            Cow::Owned(crate::generics::substitute(&f.result, &bindings))
+        };
+        if !value.value.matches(&expected) {
+            return Err(self.error(
+                f.body.span(),
+                "UnexpectedType",
+                format!("The result value does not match {}.", expected.name()),
+            ));
+        }
+        Ok(TypedValue {
+            value: value.value,
+            ty: expected.into_owned(),
+        })
+    }
+    pub(super) fn bind_keywords(
+        &mut self,
+        parameters: &[KeywordParameter],
+        provided: &BTreeMap<String, TypedValue>,
+        span: Span,
+    ) -> Result<(), ExecutionError> {
+        for p in parameters {
+            let expected = self.resolve_type(&p.ty, p.span)?;
+            let value = if let Some(v) = provided.get(&p.name) {
+                v.clone()
+            } else {
+                self.expr(&p.default)?
+            };
+            if !value.value.matches(&expected) {
+                return Err(self.error(
+                    span,
+                    "UnexpectedType",
+                    format!("Keyword {:?} requires {}.", p.name, expected.name()),
+                ));
+            }
+            self.insert(
+                p.name.clone(),
+                Binding {
+                    ty: expected,
+                    value: value.value,
+                    inferred: false,
+                },
+            );
+        }
+        Ok(())
+    }
+    pub(super) fn switch_statement(
+        &mut self,
+        subject: &Expr,
+        cases: &[SwitchCase],
+    ) -> Result<Flow, ExecutionError> {
+        let value = self.expr(subject)?;
+        if let Some(pattern) = cases
+            .iter()
+            .filter_map(|c| c.pattern.as_ref())
+            .find(|p| super::matching::has_interpolated_string(p))
+        {
+            return Err(self.error(pattern.span,"UnsupportedOperation","Interpolated patterns in switch and visit require persistent matcher state and are not supported."));
+        }
+
+        let parent = self.scope;
+        let result = (|| {
+            for case in cases {
+                self.check(case.span)?;
+                self.scope = self.session.scopes.allocate(parent);
+                let pattern = if let Some(p) = &case.pattern {
+                    Some(self.resolved_pattern(p)?.0)
+                } else {
+                    None
+                };
+                let mut matcher = pattern.map(|p| Matcher::new(p, value.clone()));
+                loop {
+                    if let Some(m) = &mut matcher {
+                        let Some(bindings) = self.matcher_next(m)? else {
+                            break;
+                        };
+                        self.install_matches(&bindings);
+                    }
+                    let mut result = None;
+                    self.walk_condition_clauses(&case.guard, 0, ClauseMode::Shared, &mut |e| {
+                        let mut flow = Flow::Value(TypedValue::plain(Value::Void));
+                        for s in &case.body {
+                            flow = e.control_stmt(s)?;
+                            if !matches!(flow, Flow::Value(_)) {
+                                break;
+                            }
+                        }
+                        if matches!(flow, Flow::Fail(_)) {
+                            return Ok(false);
+                        }
+                        result = Some(flow);
+                        Ok(true)
+                    })?;
+                    if let Some(x) = result {
+                        return Ok(x);
+                    }
+                    if matcher.is_none() {
+                        break;
+                    }
+                }
+            }
+            Ok(Flow::Value(TypedValue::plain(Value::Void)))
+        })();
+        self.scope = parent;
+        result
+    }
+}
+fn pattern_has_constructor(p: &Pattern) -> bool {
+    match &p.kind {
+        PatternKind::Constructor(..) | PatternKind::Node(..) => true,
+        PatternKind::Becomes(_, _, p) => pattern_has_constructor(p),
+        _ => false,
+    }
+}

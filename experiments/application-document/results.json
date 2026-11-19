@@ -1,0 +1,75 @@
+{
+  "checks": [
+    {
+      "name": "inline-classic-module-and-relative-import-order",
+      "passed": true
+    },
+    {
+      "name": "css-and-inline-style",
+      "passed": true
+    },
+    {
+      "name": "inline-event-handler",
+      "passed": true
+    },
+    {
+      "name": "fetch-query-response-and-no-http-callback",
+      "passed": true
+    },
+    {
+      "name": "callback-http-status-and-headers",
+      "passed": true
+    },
+    {
+      "name": "serial-concurrent-callbacks",
+      "passed": true
+    },
+    {
+      "name": "duplicate-parameters-and-method-errors",
+      "passed": true
+    },
+    {
+      "name": "freeze-and-resume",
+      "passed": true
+    },
+    {
+      "name": "paused-callback-resumes-without-a-synthetic-response",
+      "passed": true
+    },
+    {
+      "name": "close-revokes-attachment",
+      "passed": true
+    },
+    {
+      "name": "native-diagnostic-freezes-and-revokes-without-http-reply",
+      "passed": true
+    },
+    {
+      "name": "missing-script-rejects-mount-and-disposes",
+      "passed": true
+    }
+  ],
+  "requests": [
+    "/",
+    "/favicon.ico",
+    "/browser/content-host.js",
+    "/browser/document-source.js",
+    "/browser/runtime-client.js",
+    "/browser/frame-bootstrap.js",
+    "/browser/resource-host.js",
+    "/browser/resource-protocol.js",
+    "/assets/style.css",
+    "/assets/order.js",
+    "/assets/module.js",
+    "/assets/dep.js",
+    "/assets/style.css",
+    "/assets/order.js",
+    "/assets/module.js",
+    "/assets/dep.js",
+    "/missing.js"
+  ],
+  "errors": [],
+  "browser": "157.0.8103.78",
+  "scope": "Real document loader and fetch bridge with an explicit test backend. No Wasm application.",
+  "passed": true
+}

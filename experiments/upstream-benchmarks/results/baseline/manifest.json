@@ -1,0 +1,217 @@
+{
+  "modules": [
+    {
+      "source": "benchmark:///Factorial/Core.rsc",
+      "code": "@license{\n  Copyright (c) 2009-2011 CWI\n  All rights reserved. This program and the accompanying materials\n  are made available under the terms of the Eclipse Public License v1.0\n  which accompanies this distribution, and is available at\n  http://www.eclipse.org/legal/epl-v10.html\n}\n@contributor{Jurgen J. Vinju - Jurgen.Vinju@cwi.nl - CWI}\n@contributor{Paul Klint - Paul.Klint@cwi.nl - CWI}\n@contributor{Arnold Lankamp - Arnold.Lankamp@cwi.nl}\nmodule Factorial::Core\n\n\n/*\n * fac -- function definition for factorial\n */\n\npublic int fac(int N)\n{\n\tif(N <= 0)\n\t\treturn 1;\n\telse\n\t\treturn N * fac(N - 1);\n}\n\n\n\n// Deterministic input and host-timed repetition wrapper.\nbool benchmark20(int repetitions) {\n  for (int _ <- [0..repetitions]) if (fac(20) != 2432902008176640000) return false;\n  return true;\n}\n"
+    },
+    {
+      "source": "benchmark:///Factorial/Factorial.rsc",
+      "code": "@license{\n  Copyright (c) 2009-2011 CWI\n  All rights reserved. This program and the accompanying materials\n  are made available under the terms of the Eclipse Public License v1.0\n  which accompanies this distribution, and is available at\n  http://www.eclipse.org/legal/epl-v10.html\n}\n@contributor{Jurgen J. Vinju - Jurgen.Vinju@cwi.nl - CWI}\n@contributor{Paul Klint - Paul.Klint@cwi.nl - CWI}\n@contributor{Arnold Lankamp - Arnold.Lankamp@cwi.nl}\nmodule Factorial::Factorial\n\n\n/*\n * fac -- function definition for factorial\n */\n\npublic int fac(int N)\n{\n\tif(N <= 0)\n\t\treturn 1;\n\telse\n\t\treturn N * fac(N - 1);\n}\n\n\ndata DA = A();\ndata DB = B();\ndata DC = C();\ndata DD = D();\ndata DE = E();\ndata DF = F();\ndata DG = G();\ndata DH = H();\ndata DI = I();\ndata DJ = J();\n          \n\npublic int fac(bool N) = 0;\npublic int fac(real N) = 0;\npublic int fac(str N) = 0;\npublic int fac(loc N) = 0;\npublic int fac(datetime N) = 0;\npublic int fac(node N) = 0;\npublic int fac(list[int] N) = 0;\npublic int fac(set[int] N) = 0;\npublic int fac(map[int,int] N) = 0;\npublic int fac(rel[int,int] N) = 0;\n\n\npublic int fac(DA N) = 0;\npublic int fac(DB N) = 0;\npublic int fac(DC N) = 0;\npublic int fac(DD N) = 0;\npublic int fac(DE N) = 0;\npublic int fac(DF N) = 0;\npublic int fac(DG N) = 0;\npublic int fac(DH N) = 0;\npublic int fac(DI N) = 0;\npublic int fac(DJ N) = 0;\n\n\n\n\n\n\n\n/*\npublic int fac(int N) {\n     int res = 1;\n     while( N > 0){\n       res *= N;\n       N -= 1;\n     }\n\treturn res;\n}\n*/\n\n"
+    },
+    {
+      "source": "benchmark:///Fibonacci/Fibonacci.rsc",
+      "code": "@license{\n  Copyright (c) 2009-2011 CWI\n  All rights reserved. This program and the accompanying materials\n  are made available under the terms of the Eclipse Public License v1.0\n  which accompanies this distribution, and is available at\n  http://www.eclipse.org/legal/epl-v10.html\n}\n@contributor{Jurgen J. Vinju - Jurgen.Vinju@cwi.nl - CWI}\n@contributor{Paul Klint - Paul.Klint@cwi.nl - CWI}\n@contributor{Arnold Lankamp - Arnold.Lankamp@cwi.nl}\nmodule Fibonacci::Fibonacci\n\n\npublic int fib(int n)\n{\n   if(n == 0)\n   \t\treturn 0;\n   if(n == 1)\n    \treturn 1;\n   return fib(n - 1) + fib(n - 2);\n}\n\npublic bool testFibonacci()\n{\n\treturn fib(20) == 6765;\n}\n\n\n// Deterministic input and host-timed repetition wrapper.\nbool benchmark15(int repetitions) {\n  for (int _ <- [0..repetitions]) if (fib(15) != 610) return false;\n  return true;\n}\nbool benchmark20(int repetitions) {\n  for (int _ <- [0..repetitions]) if (fib(20) != 6765) return false;\n  return true;\n}\n"
+    },
+    {
+      "source": "benchmark:///Reverse/Reverse.rsc",
+      "code": "@license{\n  Copyright (c) 2009-2011 CWI\n  All rights reserved. This program and the accompanying materials\n  are made available under the terms of the Eclipse Public License v1.0\n  which accompanies this distribution, and is available at\n  http://www.eclipse.org/legal/epl-v10.html\n}\n@contributor{Jurgen J. Vinju - Jurgen.Vinju@cwi.nl - CWI}\n@contributor{Paul Klint - Paul.Klint@cwi.nl - CWI}\n@contributor{Arnold Lankamp - Arnold.Lankamp@cwi.nl}\nmodule Reverse::Reverse\n\n\npublic list[int] rev (list[int] L)\n{\n    if([int X, *int L1] := L && L1 != [])\n\t\treturn rev(L1) + X;\n    else\n        return L;\n}\n\n\n// Deterministic input and host-timed repetition wrapper.\nlist[int] benchmarkInput32=[0..32];\nlist[int] benchmarkExpected32=[31..-1];\nlist[int] benchmarkInput48=[0..48];\nlist[int] benchmarkExpected48=[47..-1];\nbool benchmark32(int repetitions) {\n  for (int _ <- [0..repetitions]) if (rev(benchmarkInput32) != benchmarkExpected32) return false;\n  return true;\n}\nbool benchmark48(int repetitions) {\n  for (int _ <- [0..repetitions]) if (rev(benchmarkInput48) != benchmarkExpected48) return false;\n  return true;\n}\n"
+    },
+    {
+      "source": "benchmark:///Visiting/visiting.rsc",
+      "code": "module Visiting::visiting\n\n\ndata ColoredTree =\n     leaf(int n)\n     | red(ColoredTree left, ColoredTree right)\n     | black(ColoredTree left, ColoredTree right)\n     | green(ColoredTree left, ColoredTree right)\n     ;\n\npublic tuple[int, int, int] countAll(ColoredTree t){\n   cntRed = 0; cntBlack =0; cntGreen = 0;\n   visit(t){\n     case red(l,r) : cntRed += 1;\n     case black(l,r) : cntBlack += 1;\n     case green(l,r) : cntGreen += 1;   \n   }\n   return <cntRed, cntBlack, cntGreen>;\n}\n\npublic ColoredTree allBlack(ColoredTree t){\n   return \n   visit(t){\n     case red(l,r) => black(l,r)\n     case green(l,r) => black(l,r)\n   };\n}\n\npublic ColoredTree swapAll(ColoredTree t){\n   return \n   visit(t){\n     case red(l,r) => red(r,l)\n     case black(l,r) => black(r,l)\n     case green(l,r) => green(r,l)\n   };\n}\n\n\n// Deterministic input and host-timed repetition wrapper.\nColoredTree benchmarkTree(int depth,int seed) {\n  if (depth==0) return leaf(seed);\n  ColoredTree l=benchmarkTree(depth-1,seed*2),r=benchmarkTree(depth-1,seed*2+1);\n  if (depth%3==0) return red(l,r);\n  if (depth%3==1) return green(l,r);\n  return black(l,r);\n}\nColoredTree benchmarkInput6=benchmarkTree(6,1);\nColoredTree benchmarkInput8=benchmarkTree(8,1);\nbool benchmarkCount6(int repetitions) {\n  for (int _ <- [0..repetitions]) if (countAll(benchmarkInput6) != <9,18,36>) return false;\n  return true;\n}\nbool benchmarkBlack8(int repetitions) {\n  for (int _ <- [0..repetitions]) if (countAll(allBlack(benchmarkInput8)) != <0,255,0>) return false;\n  return countAll(benchmarkInput8)==<36,73,146>;\n}\nbool benchmarkSwap8(int repetitions) {\n  for (int _ <- [0..repetitions]) if (swapAll(swapAll(benchmarkInput8)) != benchmarkInput8) return false;\n  return true;\n}\n"
+    },
+    {
+      "source": "benchmark:///benchmarks/Primitives.rsc",
+      "code": "module benchmarks::Primitives\nimport List;\nimport analysis::graphs::Graph;\nlist[int] benchmarkDescending1000=[1000..0];\nlist[int] benchmarkExpected1000=[1..1001];\nlist[int] benchmarkDescending4000=[4000..0];\nlist[int] benchmarkExpected4000=[1..4001];\nlist[int] benchmarkOrdered4000=[1..4001];\nlist[int] benchmarkDuplicate4000=[i%31 | i <- [4000..0]];\nlist[int] benchmarkExpectedDuplicate4000=[i | i <- [0..31], _ <- [x | x <- benchmarkDuplicate4000, x==i]];\nrel[int,int] benchmarkChain100={<i,i+1> | i <- [0..100]};\nrel[int,int] benchmarkChain500={<i,i+1> | i <- [0..500]};\nrel[int,int] benchmarkChain2000={<i,i+1> | i <- [0..2000]};\nlist[int] benchmarkPath100=[0..101];\nlist[int] benchmarkPath500=[0..501];\nlist[int] benchmarkPath2000=[0..2001];\nbool benchmarkSort1000(int repetitions) {\n  for (_ <- [0..repetitions]) if (sort(benchmarkDescending1000) != benchmarkExpected1000) return false;\n  return true;\n}\nbool benchmarkSort4000(int repetitions) {\n  for (_ <- [0..repetitions]) if (sort(benchmarkDescending4000) != benchmarkExpected4000) return false;\n  return true;\n}\nbool benchmarkSortOrdered4000(int repetitions) {\n  for (_ <- [0..repetitions]) if (sort(benchmarkOrdered4000) != benchmarkExpected4000) return false;\n  return true;\n}\nbool benchmarkSortDuplicate4000(int repetitions) {\n  for (_ <- [0..repetitions]) if (sort(benchmarkDuplicate4000) != benchmarkExpectedDuplicate4000) return false;\n  return true;\n}\nbool benchmarkGraph100(int repetitions) {\n  for (_ <- [0..repetitions]) if (shortestPathPair(benchmarkChain100,0,100) != benchmarkPath100) return false;\n  return true;\n}\nbool benchmarkGraph500(int repetitions) {\n  for (_ <- [0..repetitions]) if (shortestPathPair(benchmarkChain500,0,500) != benchmarkPath500) return false;\n  return true;\n}\nbool benchmarkGraph2000(int repetitions) {\n  for (_ <- [0..repetitions]) if (shortestPathPair(benchmarkChain2000,0,2000) != benchmarkPath2000) return false;\n  return true;\n}\n"
+    }
+  ],
+  "cases": [
+    {
+      "name": "factorial-20",
+      "module": "Factorial::Core",
+      "active": "benchmark:///Factorial/Core.rsc",
+      "command": "benchmark20(1000);",
+      "batch": 1000,
+      "category": "upstream-kernel",
+      "expected": "true"
+    },
+    {
+      "name": "fibonacci-15",
+      "module": "Fibonacci::Fibonacci",
+      "active": "benchmark:///Fibonacci/Fibonacci.rsc",
+      "command": "benchmark15(5);",
+      "batch": 5,
+      "category": "upstream-kernel",
+      "expected": "true"
+    },
+    {
+      "name": "fibonacci-20",
+      "module": "Fibonacci::Fibonacci",
+      "active": "benchmark:///Fibonacci/Fibonacci.rsc",
+      "command": "benchmark20(1);",
+      "batch": 1,
+      "category": "upstream-kernel",
+      "expected": "true"
+    },
+    {
+      "name": "reverse-32",
+      "module": "Reverse::Reverse",
+      "active": "benchmark:///Reverse/Reverse.rsc",
+      "command": "benchmark32(100);",
+      "batch": 100,
+      "category": "upstream-kernel",
+      "expected": "true"
+    },
+    {
+      "name": "reverse-48",
+      "module": "Reverse::Reverse",
+      "active": "benchmark:///Reverse/Reverse.rsc",
+      "command": "benchmark48(100);",
+      "batch": 100,
+      "category": "upstream-kernel",
+      "expected": "true"
+    },
+    {
+      "name": "visit-count-127-nodes",
+      "module": "Visiting::visiting",
+      "active": "benchmark:///Visiting/visiting.rsc",
+      "command": "benchmarkCount6(10);",
+      "batch": 10,
+      "category": "upstream-kernel",
+      "expected": "true"
+    },
+    {
+      "name": "visit-rewrite-and-count-511-nodes",
+      "module": "Visiting::visiting",
+      "active": "benchmark:///Visiting/visiting.rsc",
+      "command": "benchmarkBlack8(2);",
+      "batch": 2,
+      "category": "upstream-combination",
+      "expected": "true"
+    },
+    {
+      "name": "visit-two-swaps-511-nodes",
+      "module": "Visiting::visiting",
+      "active": "benchmark:///Visiting/visiting.rsc",
+      "command": "benchmarkSwap8(2);",
+      "batch": 2,
+      "category": "upstream-combination",
+      "expected": "true"
+    },
+    {
+      "name": "sort-descending-1000",
+      "module": "benchmarks::Primitives",
+      "active": "benchmark:///benchmarks/Primitives.rsc",
+      "command": "benchmarkSort1000(1);",
+      "batch": 1,
+      "category": "stdlib-supplement",
+      "expected": "true"
+    },
+    {
+      "name": "sort-descending-4000",
+      "module": "benchmarks::Primitives",
+      "active": "benchmark:///benchmarks/Primitives.rsc",
+      "command": "benchmarkSort4000(1);",
+      "batch": 1,
+      "category": "stdlib-supplement",
+      "expected": "true"
+    },
+    {
+      "name": "sort-ordered-4000",
+      "module": "benchmarks::Primitives",
+      "active": "benchmark:///benchmarks/Primitives.rsc",
+      "command": "benchmarkSortOrdered4000(1);",
+      "batch": 1,
+      "category": "stdlib-supplement",
+      "expected": "true"
+    },
+    {
+      "name": "sort-duplicates-4000",
+      "module": "benchmarks::Primitives",
+      "active": "benchmark:///benchmarks/Primitives.rsc",
+      "command": "benchmarkSortDuplicate4000(1);",
+      "batch": 1,
+      "category": "stdlib-supplement",
+      "expected": "true"
+    },
+    {
+      "name": "shortest-chain-100",
+      "module": "benchmarks::Primitives",
+      "active": "benchmark:///benchmarks/Primitives.rsc",
+      "command": "benchmarkGraph100(1);",
+      "batch": 1,
+      "category": "stdlib-supplement",
+      "expected": "true"
+    },
+    {
+      "name": "shortest-chain-500",
+      "module": "benchmarks::Primitives",
+      "active": "benchmark:///benchmarks/Primitives.rsc",
+      "command": "benchmarkGraph500(1);",
+      "batch": 1,
+      "category": "stdlib-supplement",
+      "expected": "true"
+    },
+    {
+      "name": "shortest-chain-2000",
+      "module": "benchmarks::Primitives",
+      "active": "benchmark:///benchmarks/Primitives.rsc",
+      "command": "benchmarkGraph2000(1);",
+      "batch": 1,
+      "category": "stdlib-supplement",
+      "expected": "true"
+    },
+    {
+      "name": "factorial-original-overloads",
+      "module": "Factorial::Factorial",
+      "active": "benchmark:///Factorial/Factorial.rsc",
+      "command": "fac(20)==2432902008176640000;",
+      "batch": 1,
+      "category": "coverage-only",
+      "expected": "true"
+    },
+    {
+      "name": "reverse-original-size-100",
+      "module": "Reverse::Reverse",
+      "active": "benchmark:///Reverse/Reverse.rsc",
+      "command": "rev([0..100])==[99..-1];",
+      "batch": 1,
+      "category": "coverage-only",
+      "expected": "true"
+    }
+  ],
+  "warmups": 3,
+  "samples": 5,
+  "provenance": [
+    {
+      "module": "Factorial::Core",
+      "preparedSha256": "62062446922e05c7d2fd25a9f49a6c5dbc0df781a637a1fbfefc42e7a0b47766",
+      "adapter": "Factorial.Core.rsc",
+      "executedSha256": "49b0dd18311b52226b2f40e993452784993212d0bb5b685319f58998acbdc28f"
+    },
+    {
+      "module": "Factorial::Factorial",
+      "preparedSha256": "ccf0a4484e3db6e4e373c0955e5b3d705819abf28969efa47357dd9a0aebdc5c",
+      "adapter": null,
+      "executedSha256": "ccf0a4484e3db6e4e373c0955e5b3d705819abf28969efa47357dd9a0aebdc5c"
+    },
+    {
+      "module": "Fibonacci::Fibonacci",
+      "preparedSha256": "bf8ca5d2b5e320b7a4566de772ef0c76c77bfa8a403e275976fe36b17a3704ec",
+      "adapter": "Fibonacci.Fibonacci.rsc",
+      "executedSha256": "e94d6628c250dc20e809b7a3e4878ce7ad3dfcd7b4ccfd9a4e42e8b3f863c820"
+    },
+    {
+      "module": "Reverse::Reverse",
+      "preparedSha256": "83993778db18402d234b4f6062af8e1118cb8431acdebb1b038a7574a3f1a5ba",
+      "adapter": "Reverse.Reverse.rsc",
+      "executedSha256": "fc972bd5f999ce16b07fd06e0d8a401c3412d6b54a97f5b6a59b7475f9ecaea0"
+    },
+    {
+      "module": "Visiting::visiting",
+      "preparedSha256": "1c7f318d0678da94b170a758855e40bc4ad6cfccf547125a7122cd4a83a6d62c",
+      "adapter": "Visiting.visiting.rsc",
+      "executedSha256": "3d8762ec800ff8a75db521b2c4e832216c2ef0fdbbaafcda41768a64b0b07d40"
+    }
+  ]
+}

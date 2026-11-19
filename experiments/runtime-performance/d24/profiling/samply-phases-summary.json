@@ -1,0 +1,2166 @@
+{
+  "startup": {
+    "samples": 14405,
+    "self": [
+      {
+        "function": "hashbrown::raw::RawTable<T,A>::reserve_rehash",
+        "samples": 3520,
+        "percent": 24.44
+      },
+      {
+        "function": "hashbrown::map::HashMap<K,V,S,A>::insert",
+        "samples": 3492,
+        "percent": 24.24
+      },
+      {
+        "function": "alloc::alloc::dealloc",
+        "samples": 1887,
+        "percent": 13.1
+      },
+      {
+        "function": "rascal_wasm_interpreter::parser::Parser::expand",
+        "samples": 683,
+        "percent": 4.74
+      },
+      {
+        "function": "_munmap",
+        "samples": 596,
+        "percent": 4.14
+      },
+      {
+        "function": "rascal_wasm_interpreter::parser::Parser::advance",
+        "samples": 563,
+        "percent": 3.91
+      },
+      {
+        "function": "fun_a6de0",
+        "samples": 513,
+        "percent": 3.56
+      },
+      {
+        "function": "fun_a4ed0",
+        "samples": 486,
+        "percent": 3.37
+      },
+      {
+        "function": "alloc::alloc::alloc",
+        "samples": 257,
+        "percent": 1.78
+      },
+      {
+        "function": "_libc_free",
+        "samples": 230,
+        "percent": 1.6
+      },
+      {
+        "function": "fun_a4fa0",
+        "samples": 207,
+        "percent": 1.44
+      },
+      {
+        "function": "alloc::collections::btree::search::<impl alloc::collections::btree::node::NodeRef<BorrowType,K,V,alloc::collections::btree::node::marker::LeafOrInternal>>::search_tree",
+        "samples": 198,
+        "percent": 1.37
+      },
+      {
+        "function": "fun_a6150",
+        "samples": 191,
+        "percent": 1.33
+      },
+      {
+        "function": "fun_176780",
+        "samples": 174,
+        "percent": 1.21
+      },
+      {
+        "function": "rascal_wasm_interpreter::parser::Parser::terminal",
+        "samples": 169,
+        "percent": 1.17
+      },
+      {
+        "function": "malloc",
+        "samples": 145,
+        "percent": 1.01
+      },
+      {
+        "function": "<alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,I>>::from_iter",
+        "samples": 119,
+        "percent": 0.83
+      },
+      {
+        "function": "<alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop",
+        "samples": 105,
+        "percent": 0.73
+      },
+      {
+        "function": "alloc::collections::btree::map::entry::VacantEntry<K,V,A>::insert_entry",
+        "samples": 78,
+        "percent": 0.54
+      },
+      {
+        "function": "fun_176020",
+        "samples": 64,
+        "percent": 0.44
+      },
+      {
+        "function": "fun_177180",
+        "samples": 60,
+        "percent": 0.42
+      },
+      {
+        "function": "<core::hash::sip::Hasher<S> as core::hash::Hasher>::write",
+        "samples": 59,
+        "percent": 0.41
+      },
+      {
+        "function": "alloc::alloc::alloc_zeroed",
+        "samples": 59,
+        "percent": 0.41
+      },
+      {
+        "function": "<alloc::string::String as core::clone::Clone>::clone",
+        "samples": 55,
+        "percent": 0.38
+      },
+      {
+        "function": "core::hash::sip::Hasher<S>::reset",
+        "samples": 39,
+        "percent": 0.27
+      },
+      {
+        "function": "core::ptr::drop_in_place<[rascal_wasm_interpreter::forest::ForestNode]>",
+        "samples": 31,
+        "percent": 0.22
+      },
+      {
+        "function": "__rustc::__rust_no_alloc_shim_is_unstable_v2",
+        "samples": 30,
+        "percent": 0.21
+      },
+      {
+        "function": "rascal_runtime_profile::main::{{closure}}",
+        "samples": 30,
+        "percent": 0.21
+      },
+      {
+        "function": "alloc::collections::btree::node::Handle<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Mut,K,V,alloc::collections::btree::node::marker::Leaf>,alloc::collections::btree::node::marker::Edge>::insert_recursing",
+        "samples": 29,
+        "percent": 0.2
+      },
+      {
+        "function": "fun_a7960",
+        "samples": 28,
+        "percent": 0.19
+      },
+      {
+        "function": "alloc::collections::btree::map::BTreeMap<K,V,A>::insert",
+        "samples": 28,
+        "percent": 0.19
+      },
+      {
+        "function": "__rustc::__rust_alloc",
+        "samples": 24,
+        "percent": 0.17
+      },
+      {
+        "function": "rascal_wasm_interpreter::command::Reader::callable_syntax",
+        "samples": 23,
+        "percent": 0.16
+      },
+      {
+        "function": "__rustc::__rust_dealloc",
+        "samples": 21,
+        "percent": 0.15
+      },
+      {
+        "function": "<alloc::collections::btree::map::Iter<K,V> as core::iter::traits::iterator::Iterator>::next",
+        "samples": 20,
+        "percent": 0.14
+      }
+    ],
+    "inclusive": [
+      {
+        "function": "rascal_runtime_profile::main",
+        "samples": 14369,
+        "percent": 99.75
+      },
+      {
+        "function": "serde_json::de::from_str",
+        "samples": 14369,
+        "percent": 99.75
+      },
+      {
+        "function": "std::rt::lang_start_internal",
+        "samples": 14364,
+        "percent": 99.72
+      },
+      {
+        "function": "fun_27700",
+        "samples": 14364,
+        "percent": 99.72
+      },
+      {
+        "function": "std::panic::catch_unwind",
+        "samples": 14364,
+        "percent": 99.72
+      },
+      {
+        "function": "std::sys::backtrace::__rust_begin_short_backtrace",
+        "samples": 14364,
+        "percent": 99.72
+      },
+      {
+        "function": "std::rt::lang_start::{{closure}}",
+        "samples": 14364,
+        "percent": 99.72
+      },
+      {
+        "function": "std::rt::lang_start_internal::{{closure}}",
+        "samples": 14364,
+        "percent": 99.72
+      },
+      {
+        "function": "start",
+        "samples": 14364,
+        "percent": 99.72
+      },
+      {
+        "function": "core::ops::function::FnOnce::call_once",
+        "samples": 14364,
+        "percent": 99.72
+      },
+      {
+        "function": "std::panicking::catch_unwind::do_call",
+        "samples": 14364,
+        "percent": 99.72
+      },
+      {
+        "function": "std::panicking::catch_unwind",
+        "samples": 14364,
+        "percent": 99.72
+      },
+      {
+        "function": "core::ops::function::impls::<impl core::ops::function::FnOnce<A> for &F>::call_once",
+        "samples": 14364,
+        "percent": 99.72
+      },
+      {
+        "function": "_libc_start_main",
+        "samples": 14364,
+        "percent": 99.72
+      },
+      {
+        "function": "main",
+        "samples": 14364,
+        "percent": 99.72
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::modules::<impl rascal_wasm_interpreter::session::Session>::evaluate_workspace_with_interrupt",
+        "samples": 14362,
+        "percent": 99.7
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::interactive_content::<impl rascal_wasm_interpreter::session::Session>::evaluate_content_with_interrupt",
+        "samples": 14360,
+        "percent": 99.69
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::modules::<impl rascal_wasm_interpreter::session::Session>::prepare_modules",
+        "samples": 14226,
+        "percent": 98.76
+      },
+      {
+        "function": "rascal_wasm_interpreter::parser::<impl rascal_wasm_interpreter::grammar::Grammar>::parse_with_interrupt",
+        "samples": 14199,
+        "percent": 98.57
+      },
+      {
+        "function": "rascal_wasm_interpreter::parser::<impl rascal_wasm_interpreter::grammar::Grammar>::parse_start",
+        "samples": 13609,
+        "percent": 94.47
+      },
+      {
+        "function": "alloc::alloc::dealloc",
+        "samples": 13590,
+        "percent": 94.34
+      },
+      {
+        "function": "<alloc::alloc::Global as core::alloc::Allocator>::deallocate",
+        "samples": 13590,
+        "percent": 94.34
+      },
+      {
+        "function": "hashbrown::raw::RawTableInner::drop_inner_table",
+        "samples": 13589,
+        "percent": 94.34
+      },
+      {
+        "function": "hashbrown::raw::RawTableInner::free_buckets",
+        "samples": 13589,
+        "percent": 94.34
+      },
+      {
+        "function": "core::ptr::drop_in_place<hashbrown::raw::RawTable<(rascal_wasm_interpreter::parser::Item,())>>",
+        "samples": 13589,
+        "percent": 94.34
+      },
+      {
+        "function": "core::ptr::drop_in_place<hashbrown::set::HashSet<rascal_wasm_interpreter::parser::Item,core::hash::BuildHasherDefault<rascal_wasm_interpreter::parser::StateHasher>>>",
+        "samples": 13589,
+        "percent": 94.34
+      },
+      {
+        "function": "core::ptr::drop_in_place<std::collections::hash::set::HashSet<rascal_wasm_interpreter::parser::Item,core::hash::BuildHasherDefault<rascal_wasm_interpreter::parser::StateHasher>>>",
+        "samples": 13589,
+        "percent": 94.34
+      },
+      {
+        "function": "<hashbrown::raw::RawTable<T,A> as core::ops::drop::Drop>::drop",
+        "samples": 13589,
+        "percent": 94.34
+      },
+      {
+        "function": "rascal_wasm_interpreter::parser::Parser::parse",
+        "samples": 13589,
+        "percent": 94.34
+      },
+      {
+        "function": "core::ptr::drop_in_place<hashbrown::map::HashMap<rascal_wasm_interpreter::parser::Item,(),core::hash::BuildHasherDefault<rascal_wasm_interpreter::parser::StateHasher>>>",
+        "samples": 13589,
+        "percent": 94.34
+      },
+      {
+        "function": "rascal_wasm_interpreter::command::CommandParser::parse_module",
+        "samples": 10967,
+        "percent": 76.13
+      },
+      {
+        "function": "hashbrown::map::HashMap<K,V,S,A>::insert",
+        "samples": 7462,
+        "percent": 51.8
+      },
+      {
+        "function": "rascal_wasm_interpreter::parser::Parser::expand",
+        "samples": 5351,
+        "percent": 37.15
+      },
+      {
+        "function": "hashbrown::raw::RawTable<T,A>::reserve_rehash",
+        "samples": 4257,
+        "percent": 29.55
+      },
+      {
+        "function": "rascal_wasm_interpreter::command::CommandParser::module_header",
+        "samples": 3231,
+        "percent": 22.43
+      }
+    ],
+    "focus": [
+      {
+        "function": "rascal_wasm_interpreter::command::CommandParser::parse_module",
+        "samples": 10967,
+        "percent": 76.13
+      },
+      {
+        "function": "rascal_wasm_interpreter::command::CommandParser::module_header",
+        "samples": 3231,
+        "percent": 22.43
+      },
+      {
+        "function": "rascal_wasm_interpreter::restrictions::Condition::allows",
+        "samples": 22,
+        "percent": 0.15
+      },
+      {
+        "function": "rascal_wasm_interpreter::restrictions::prepare_nesting",
+        "samples": 7,
+        "percent": 0.05
+      },
+      {
+        "function": "<rascal_wasm_interpreter::restrictions::Condition as core::clone::Clone>::clone",
+        "samples": 6,
+        "percent": 0.04
+      },
+      {
+        "function": "rascal_wasm_interpreter::restrictions::close",
+        "samples": 5,
+        "percent": 0.03
+      },
+      {
+        "function": "core::ptr::drop_in_place<rascal_wasm_interpreter::session::modules::ModuleEnvironment>",
+        "samples": 4,
+        "percent": 0.03
+      },
+      {
+        "function": "rascal_wasm_interpreter::scopes::Scopes::collect",
+        "samples": 2,
+        "percent": 0.01
+      },
+      {
+        "function": "<rascal_wasm_interpreter::restrictions::Condition as core::cmp::PartialEq>::eq",
+        "samples": 1,
+        "percent": 0.01
+      }
+    ]
+  },
+  "boot": {
+    "samples": 108,
+    "self": [
+      {
+        "function": "fun_176780",
+        "samples": 12,
+        "percent": 11.11
+      },
+      {
+        "function": "fun_a6de0",
+        "samples": 10,
+        "percent": 9.26
+      },
+      {
+        "function": "_libc_free",
+        "samples": 7,
+        "percent": 6.48
+      },
+      {
+        "function": "fun_176020",
+        "samples": 6,
+        "percent": 5.56
+      },
+      {
+        "function": "malloc",
+        "samples": 6,
+        "percent": 5.56
+      },
+      {
+        "function": "core::iter::traits::iterator::Iterator::for_each",
+        "samples": 6,
+        "percent": 5.56
+      },
+      {
+        "function": "fun_a6150",
+        "samples": 3,
+        "percent": 2.78
+      },
+      {
+        "function": "alloc::collections::btree::map::entry::VacantEntry<K,V,A>::insert",
+        "samples": 3,
+        "percent": 2.78
+      },
+      {
+        "function": "<rascal_wasm_interpreter::command::ExprKind as core::clone::Clone>::clone",
+        "samples": 3,
+        "percent": 2.78
+      },
+      {
+        "function": "<alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,I>>::from_iter",
+        "samples": 3,
+        "percent": 2.78
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::expr",
+        "samples": 2,
+        "percent": 1.85
+      },
+      {
+        "function": "fun_a4fa0",
+        "samples": 2,
+        "percent": 1.85
+      },
+      {
+        "function": "rascal_wasm_interpreter::value::Value::equal",
+        "samples": 2,
+        "percent": 1.85
+      },
+      {
+        "function": "alloc::collections::btree::node::Handle<alloc::collections::btree::node::NodeRef<BorrowType,K,V,NodeType>,alloc::collections::btree::node::marker::Edge>::right_kv",
+        "samples": 2,
+        "percent": 1.85
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::patterns::Matcher::step",
+        "samples": 2,
+        "percent": 1.85
+      },
+      {
+        "function": "alloc::collections::btree::navigate::LazyLeafRange<BorrowType,K,V>::init_front",
+        "samples": 2,
+        "percent": 1.85
+      },
+      {
+        "function": "<alloc::vec::Vec<T> as core::iter::traits::collect::FromIterator<T>>::from_iter",
+        "samples": 2,
+        "percent": 1.85
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::modules::<impl rascal_wasm_interpreter::session::Evaluator>::check_import_collision",
+        "samples": 1,
+        "percent": 0.93
+      },
+      {
+        "function": "rascal_wasm_interpreter::grammar::GrammarBuilder::build",
+        "samples": 1,
+        "percent": 0.93
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::concrete::parts",
+        "samples": 1,
+        "percent": 0.93
+      },
+      {
+        "function": "rascal_wasm_interpreter::grammar_values::parts",
+        "samples": 1,
+        "percent": 0.93
+      },
+      {
+        "function": "alloc::vec::in_place_collect::from_iter_in_place{{reify.shim}}",
+        "samples": 1,
+        "percent": 0.93
+      },
+      {
+        "function": "core::ptr::drop_in_place<[rascal_wasm_interpreter::value::Value]>",
+        "samples": 1,
+        "percent": 0.93
+      },
+      {
+        "function": "alloc::collections::btree::map::entry::VacantEntry<K,V,A>::insert_entry",
+        "samples": 1,
+        "percent": 0.93
+      },
+      {
+        "function": "<core::ptr::non_null::NonNull<T> as core::cmp::PartialEq>::eq",
+        "samples": 1,
+        "percent": 0.93
+      },
+      {
+        "function": "std::sys::alloc::unix::<impl core::alloc::global::GlobalAlloc for std::alloc::System>::alloc",
+        "samples": 1,
+        "percent": 0.93
+      },
+      {
+        "function": "alloc::collections::btree::node::Handle<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Mut,K,V,alloc::collections::btree::node::marker::Internal>,alloc::collections::btree::node::marker::Edge>::insert",
+        "samples": 1,
+        "percent": 0.93
+      },
+      {
+        "function": "rascal_wasm_interpreter::grammar_values::Compiler::symbol",
+        "samples": 1,
+        "percent": 0.93
+      },
+      {
+        "function": "rascal_wasm_interpreter::restrictions::prepare_nesting::{{closure}}::{{closure}}",
+        "samples": 1,
+        "percent": 0.93
+      },
+      {
+        "function": "core::mem::replace",
+        "samples": 1,
+        "percent": 0.93
+      },
+      {
+        "function": "alloc::collections::btree::node::NodeRef<BorrowType,K,V,Type>::len",
+        "samples": 1,
+        "percent": 0.93
+      },
+      {
+        "function": "core::ptr::drop_in_place<rascal_wasm_interpreter::command::Type>",
+        "samples": 1,
+        "percent": 0.93
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::elements",
+        "samples": 1,
+        "percent": 0.93
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::call_with_keywords",
+        "samples": 1,
+        "percent": 0.93
+      },
+      {
+        "function": "std::sys::alloc::unix::<impl core::alloc::global::GlobalAlloc for std::alloc::System>::dealloc",
+        "samples": 1,
+        "percent": 0.93
+      }
+    ],
+    "inclusive": [
+      {
+        "function": "rascal_wasm_interpreter::scopes::Scopes::allocate",
+        "samples": 98,
+        "percent": 90.74
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::expr",
+        "samples": 72,
+        "percent": 66.67
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::stmt",
+        "samples": 71,
+        "percent": 65.74
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::execute_function_body",
+        "samples": 71,
+        "percent": 65.74
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::control_stmt",
+        "samples": 71,
+        "percent": 65.74
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::bind_keywords",
+        "samples": 70,
+        "percent": 64.81
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::call_with_keywords",
+        "samples": 70,
+        "percent": 64.81
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::execute_bound_body",
+        "samples": 70,
+        "percent": 64.81
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_condition_clauses",
+        "samples": 69,
+        "percent": 63.89
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::block_statements",
+        "samples": 68,
+        "percent": 62.96
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::block_statement",
+        "samples": 68,
+        "percent": 62.96
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::accumulation::<impl rascal_wasm_interpreter::session::Evaluator>::accumulating_for",
+        "samples": 62,
+        "percent": 57.41
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::stmt_with_label",
+        "samples": 62,
+        "percent": 57.41
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_condition_clauses::{{closure}}",
+        "samples": 61,
+        "percent": 56.48
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::resolve_pattern_inner",
+        "samples": 57,
+        "percent": 52.78
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::other_statement",
+        "samples": 54,
+        "percent": 50.0
+      },
+      {
+        "function": "<alloc::vec::Vec<T> as core::iter::traits::collect::FromIterator<T>>::from_iter",
+        "samples": 50,
+        "percent": 46.3
+      },
+      {
+        "function": "core::iter::traits::iterator::Iterator::collect",
+        "samples": 49,
+        "percent": 45.37
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_enumerator",
+        "samples": 45,
+        "percent": 41.67
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::match_formals",
+        "samples": 43,
+        "percent": 39.81
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::resolved_pattern",
+        "samples": 43,
+        "percent": 39.81
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::return_statement",
+        "samples": 41,
+        "percent": 37.96
+      },
+      {
+        "function": "alloc::vec::in_place_collect::<impl alloc::vec::spec_from_iter::SpecFromIter<T,I> for alloc::vec::Vec<T>>::from_iter",
+        "samples": 41,
+        "percent": 37.96
+      },
+      {
+        "function": "<alloc::vec::into_iter::IntoIter<T,A> as core::iter::traits::iterator::Iterator>::try_fold",
+        "samples": 40,
+        "percent": 37.04
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::accumulation::<impl rascal_wasm_interpreter::session::Evaluator>::accumulating_for::{{closure}}",
+        "samples": 39,
+        "percent": 36.11
+      },
+      {
+        "function": "<alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,I>>::from_iter",
+        "samples": 39,
+        "percent": 36.11
+      },
+      {
+        "function": "<alloc::vec::Vec<T> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<T,I>>::from_iter",
+        "samples": 39,
+        "percent": 36.11
+      },
+      {
+        "function": "core::iter::adapters::map::map_try_fold::{{closure}}",
+        "samples": 39,
+        "percent": 36.11
+      },
+      {
+        "function": "alloc::vec::in_place_collect::from_iter_in_place",
+        "samples": 39,
+        "percent": 36.11
+      },
+      {
+        "function": "<core::iter::adapters::map::Map<I,F> as core::iter::traits::iterator::Iterator>::try_fold",
+        "samples": 39,
+        "percent": 36.11
+      },
+      {
+        "function": "alloc::vec::in_place_collect::from_iter_in_place{{reify.shim}}",
+        "samples": 39,
+        "percent": 36.11
+      },
+      {
+        "function": "<I as alloc::vec::in_place_collect::SpecInPlaceCollect<T,I>>::collect_in_place",
+        "samples": 39,
+        "percent": 36.11
+      },
+      {
+        "function": "<rascal_wasm_interpreter::shared::Shared<T> as core::iter::traits::collect::FromIterator<A>>::from_iter",
+        "samples": 35,
+        "percent": 32.41
+      },
+      {
+        "function": "core::iter::traits::iterator::Iterator::try_fold",
+        "samples": 35,
+        "percent": 32.41
+      },
+      {
+        "function": "core::iter::adapters::try_process",
+        "samples": 34,
+        "percent": 31.48
+      }
+    ],
+    "focus": [
+      {
+        "function": "rascal_wasm_interpreter::restrictions::prepare_nesting",
+        "samples": 17,
+        "percent": 15.74
+      },
+      {
+        "function": "rascal_wasm_interpreter::restrictions::close",
+        "samples": 7,
+        "percent": 6.48
+      },
+      {
+        "function": "rascal_wasm_interpreter::scopes::Scopes::collect",
+        "samples": 7,
+        "percent": 6.48
+      },
+      {
+        "function": "rascal_wasm_interpreter::restrictions::prepare_nesting::{{closure}}",
+        "samples": 5,
+        "percent": 4.63
+      },
+      {
+        "function": "rascal_wasm_interpreter::restrictions::prepare_nesting::{{closure}}::{{closure}}",
+        "samples": 4,
+        "percent": 3.7
+      }
+    ]
+  },
+  "init": {
+    "samples": 57,
+    "self": [
+      {
+        "function": "fun_a6de0",
+        "samples": 7,
+        "percent": 12.28
+      },
+      {
+        "function": "fun_176020",
+        "samples": 4,
+        "percent": 7.02
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::expr",
+        "samples": 4,
+        "percent": 7.02
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::call_with_keywords",
+        "samples": 3,
+        "percent": 5.26
+      },
+      {
+        "function": "fun_176780",
+        "samples": 3,
+        "percent": 5.26
+      },
+      {
+        "function": "fun_a4ed0",
+        "samples": 3,
+        "percent": 5.26
+      },
+      {
+        "function": "fun_a6150",
+        "samples": 3,
+        "percent": 5.26
+      },
+      {
+        "function": "_libc_free",
+        "samples": 3,
+        "percent": 5.26
+      },
+      {
+        "function": "core::option::Option<T>::as_ref",
+        "samples": 2,
+        "percent": 3.51
+      },
+      {
+        "function": "core::ptr::drop_in_place<rascal_wasm_interpreter::command::Type>",
+        "samples": 2,
+        "percent": 3.51
+      },
+      {
+        "function": "malloc",
+        "samples": 2,
+        "percent": 3.51
+      },
+      {
+        "function": "fun_a4fa0",
+        "samples": 2,
+        "percent": 3.51
+      },
+      {
+        "function": "<rascal_wasm_interpreter::command::ExprKind as core::clone::Clone>::clone",
+        "samples": 1,
+        "percent": 1.75
+      },
+      {
+        "function": "alloc::collections::btree::navigate::LazyLeafRange<BorrowType,K,V>::init_front",
+        "samples": 1,
+        "percent": 1.75
+      },
+      {
+        "function": "<alloc::string::String as core::clone::Clone>::clone",
+        "samples": 1,
+        "percent": 1.75
+      },
+      {
+        "function": "alloc::collections::btree::map::entry::VacantEntry<K,V,A>::insert_entry",
+        "samples": 1,
+        "percent": 1.75
+      },
+      {
+        "function": "rascal_wasm_interpreter::types::<impl rascal_wasm_interpreter::command::Type>::is_subtype_of",
+        "samples": 1,
+        "percent": 1.75
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::resolve_name",
+        "samples": 1,
+        "percent": 1.75
+      },
+      {
+        "function": "rascal_wasm_interpreter::value::Value::equal",
+        "samples": 1,
+        "percent": 1.75
+      },
+      {
+        "function": "core::str::pattern::TwoWaySearcher::next_back",
+        "samples": 1,
+        "percent": 1.75
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_enumerator",
+        "samples": 1,
+        "percent": 1.75
+      },
+      {
+        "function": "<alloc::vec::Vec<T,A> as core::ops::drop::Drop>::drop",
+        "samples": 1,
+        "percent": 1.75
+      },
+      {
+        "function": "core::ptr::drop_in_place<[rascal_wasm_interpreter::value::Value]>",
+        "samples": 1,
+        "percent": 1.75
+      },
+      {
+        "function": "alloc::raw_vec::RawVecInner<A>::try_allocate_in",
+        "samples": 1,
+        "percent": 1.75
+      },
+      {
+        "function": "<[A] as core::slice::cmp::SlicePartialEq<B>>::equal",
+        "samples": 1,
+        "percent": 1.75
+      },
+      {
+        "function": "<rascal_wasm_interpreter::value::Value as core::clone::Clone>::clone",
+        "samples": 1,
+        "percent": 1.75
+      },
+      {
+        "function": "<alloc::sync::Arc<T,A> as core::clone::Clone>::clone",
+        "samples": 1,
+        "percent": 1.75
+      },
+      {
+        "function": "<alloc::sync::Arc<T,A> as core::ops::drop::Drop>::drop",
+        "samples": 1,
+        "percent": 1.75
+      },
+      {
+        "function": "<alloc::vec::Vec<T> as core::iter::traits::collect::FromIterator<T>>::from_iter",
+        "samples": 1,
+        "percent": 1.75
+      },
+      {
+        "function": "core::ptr::drop_in_place<rascal_wasm_interpreter::command::Stmt>",
+        "samples": 1,
+        "percent": 1.75
+      },
+      {
+        "function": "alloc::collections::btree::node::Handle<alloc::collections::btree::node::NodeRef<BorrowType,K,V,NodeType>,alloc::collections::btree::node::marker::Edge>::right_kv",
+        "samples": 1,
+        "percent": 1.75
+      }
+    ],
+    "inclusive": [
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::block_statements",
+        "samples": 50,
+        "percent": 87.72
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::expr",
+        "samples": 50,
+        "percent": 87.72
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::bind_keywords",
+        "samples": 50,
+        "percent": 87.72
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::stmt",
+        "samples": 50,
+        "percent": 87.72
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::call_with_keywords",
+        "samples": 50,
+        "percent": 87.72
+      },
+      {
+        "function": "rascal_wasm_interpreter::scopes::Scopes::allocate",
+        "samples": 50,
+        "percent": 87.72
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::execute_function_body",
+        "samples": 50,
+        "percent": 87.72
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::control_stmt",
+        "samples": 50,
+        "percent": 87.72
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::block_statement",
+        "samples": 50,
+        "percent": 87.72
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::execute_bound_body",
+        "samples": 50,
+        "percent": 87.72
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_condition_clauses",
+        "samples": 48,
+        "percent": 84.21
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::stmt_with_label",
+        "samples": 47,
+        "percent": 82.46
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::accumulation::<impl rascal_wasm_interpreter::session::Evaluator>::accumulating_for",
+        "samples": 47,
+        "percent": 82.46
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_condition_clauses::{{closure}}",
+        "samples": 45,
+        "percent": 78.95
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::other_statement",
+        "samples": 39,
+        "percent": 68.42
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_enumerator",
+        "samples": 30,
+        "percent": 52.63
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_boolean",
+        "samples": 26,
+        "percent": 45.61
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::accumulation::<impl rascal_wasm_interpreter::session::Evaluator>::accumulating_for::{{closure}}",
+        "samples": 25,
+        "percent": 43.86
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::binary_expr",
+        "samples": 25,
+        "percent": 43.86
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::evaluate_call_arguments",
+        "samples": 24,
+        "percent": 42.11
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::expression_statement",
+        "samples": 22,
+        "percent": 38.6
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::resolve_name",
+        "samples": 21,
+        "percent": 36.84
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::return_statement",
+        "samples": 20,
+        "percent": 35.09
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::condition_statement::{{closure}}",
+        "samples": 19,
+        "percent": 33.33
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_match",
+        "samples": 18,
+        "percent": 31.58
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::other_expression",
+        "samples": 15,
+        "percent": 26.32
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::field_expr",
+        "samples": 15,
+        "percent": 26.32
+      },
+      {
+        "function": "<T as alloc::slice::<impl [T]>::to_vec_in::ConvertVec>::to_vec",
+        "samples": 13,
+        "percent": 22.81
+      },
+      {
+        "function": "alloc::slice::<impl [T]>::to_vec_in",
+        "samples": 13,
+        "percent": 22.81
+      },
+      {
+        "function": "alloc::vec::Vec<T,A>::with_capacity_in",
+        "samples": 12,
+        "percent": 21.05
+      },
+      {
+        "function": "alloc::raw_vec::RawVecInner<A>::with_capacity_in",
+        "samples": 12,
+        "percent": 21.05
+      },
+      {
+        "function": "alloc::raw_vec::RawVecInner<A>::try_allocate_in",
+        "samples": 12,
+        "percent": 21.05
+      },
+      {
+        "function": "alloc::raw_vec::RawVec<T,A>::with_capacity_in",
+        "samples": 12,
+        "percent": 21.05
+      },
+      {
+        "function": "alloc::slice::<impl [T]>::to_vec",
+        "samples": 11,
+        "percent": 19.3
+      },
+      {
+        "function": "<T as core::convert::Into<U>>::into",
+        "samples": 11,
+        "percent": 19.3
+      }
+    ],
+    "focus": [
+      {
+        "function": "rascal_wasm_interpreter::scopes::Scopes::collect",
+        "samples": 7,
+        "percent": 12.28
+      }
+    ]
+  },
+  "first-answer": {
+    "samples": 78,
+    "self": [
+      {
+        "function": "malloc",
+        "samples": 9,
+        "percent": 11.54
+      },
+      {
+        "function": "fun_a6de0",
+        "samples": 8,
+        "percent": 10.26
+      },
+      {
+        "function": "fun_176020",
+        "samples": 7,
+        "percent": 8.97
+      },
+      {
+        "function": "core::iter::traits::iterator::Iterator::for_each",
+        "samples": 3,
+        "percent": 3.85
+      },
+      {
+        "function": "rascal_wasm_interpreter::value::Value::equal",
+        "samples": 3,
+        "percent": 3.85
+      },
+      {
+        "function": "_libc_free",
+        "samples": 3,
+        "percent": 3.85
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::resolve_name",
+        "samples": 3,
+        "percent": 3.85
+      },
+      {
+        "function": "fun_176780",
+        "samples": 2,
+        "percent": 2.56
+      },
+      {
+        "function": "fun_a6150",
+        "samples": 2,
+        "percent": 2.56
+      },
+      {
+        "function": "core::option::Option<T>::as_ref",
+        "samples": 2,
+        "percent": 2.56
+      },
+      {
+        "function": "core::ptr::drop_in_place<rascal_wasm_interpreter::command::Type>",
+        "samples": 2,
+        "percent": 2.56
+      },
+      {
+        "function": "alloc::collections::btree::map::entry::VacantEntry<K,V,A>::insert_entry",
+        "samples": 2,
+        "percent": 2.56
+      },
+      {
+        "function": "<alloc::vec::Vec<T> as core::iter::traits::collect::FromIterator<T>>::from_iter",
+        "samples": 2,
+        "percent": 2.56
+      },
+      {
+        "function": "alloc::alloc::dealloc",
+        "samples": 1,
+        "percent": 1.28
+      },
+      {
+        "function": "rascal_wasm_interpreter::location::SourceLocationValue::parse::{{closure}}",
+        "samples": 1,
+        "percent": 1.28
+      },
+      {
+        "function": "rascal_wasm_interpreter::parser::Parser::expand",
+        "samples": 1,
+        "percent": 1.28
+      },
+      {
+        "function": "<core::ptr::non_null::NonNull<T> as core::cmp::PartialEq>::eq",
+        "samples": 1,
+        "percent": 1.28
+      },
+      {
+        "function": "alloc::collections::btree::map::entry::VacantEntry<K,V,A>::insert",
+        "samples": 1,
+        "percent": 1.28
+      },
+      {
+        "function": "<rascal_wasm_interpreter::value::Value as core::clone::Clone>::clone",
+        "samples": 1,
+        "percent": 1.28
+      },
+      {
+        "function": "alloc::raw_vec::finish_grow",
+        "samples": 1,
+        "percent": 1.28
+      },
+      {
+        "function": "fun_a4ed0",
+        "samples": 1,
+        "percent": 1.28
+      },
+      {
+        "function": "rascal_wasm_interpreter::grammar_values::Compiler::symbol",
+        "samples": 1,
+        "percent": 1.28
+      },
+      {
+        "function": "core::ptr::drop_in_place<rascal_wasm_interpreter::grammar::Symbol>",
+        "samples": 1,
+        "percent": 1.28
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::concrete::parts",
+        "samples": 1,
+        "percent": 1.28
+      },
+      {
+        "function": "rascal_wasm_interpreter::grammar::GrammarBuilder::build",
+        "samples": 1,
+        "percent": 1.28
+      },
+      {
+        "function": "<rascal_wasm_interpreter::command::Type as core::clone::Clone>::clone",
+        "samples": 1,
+        "percent": 1.28
+      },
+      {
+        "function": "core::ptr::drop_in_place<core::option::Option<rascal_wasm_interpreter::scopes::Scope>>",
+        "samples": 1,
+        "percent": 1.28
+      },
+      {
+        "function": "alloc::collections::btree::map::IntoIter<K,V,A>::dying_next",
+        "samples": 1,
+        "percent": 1.28
+      },
+      {
+        "function": "num_bigint::biguint::convert::from_radix_digits_be",
+        "samples": 1,
+        "percent": 1.28
+      },
+      {
+        "function": "rascal_wasm_interpreter::types::<impl rascal_wasm_interpreter::command::Type>::is_subtype_of",
+        "samples": 1,
+        "percent": 1.28
+      },
+      {
+        "function": "alloc::collections::btree::navigate::LazyLeafRange<BorrowType,K,V>::init_front",
+        "samples": 1,
+        "percent": 1.28
+      },
+      {
+        "function": "<alloc::collections::btree::map::Iter<K,V> as core::iter::traits::iterator::Iterator>::next",
+        "samples": 1,
+        "percent": 1.28
+      },
+      {
+        "function": "<[A] as core::slice::cmp::SlicePartialEq<B>>::equal",
+        "samples": 1,
+        "percent": 1.28
+      },
+      {
+        "function": "<alloc::sync::Arc<T,A> as core::clone::Clone>::clone",
+        "samples": 1,
+        "percent": 1.28
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::collection_expr",
+        "samples": 1,
+        "percent": 1.28
+      }
+    ],
+    "inclusive": [
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::block_statements",
+        "samples": 73,
+        "percent": 93.59
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::expr",
+        "samples": 73,
+        "percent": 93.59
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::bind_keywords",
+        "samples": 73,
+        "percent": 93.59
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::stmt",
+        "samples": 73,
+        "percent": 93.59
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::call_with_keywords",
+        "samples": 73,
+        "percent": 93.59
+      },
+      {
+        "function": "rascal_wasm_interpreter::scopes::Scopes::allocate",
+        "samples": 73,
+        "percent": 93.59
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::execute_function_body",
+        "samples": 73,
+        "percent": 93.59
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::control_stmt",
+        "samples": 73,
+        "percent": 93.59
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::block_statement",
+        "samples": 73,
+        "percent": 93.59
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::execute_bound_body",
+        "samples": 73,
+        "percent": 93.59
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_condition_clauses",
+        "samples": 72,
+        "percent": 92.31
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::accumulation::<impl rascal_wasm_interpreter::session::Evaluator>::accumulating_for",
+        "samples": 69,
+        "percent": 88.46
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::stmt_with_label",
+        "samples": 69,
+        "percent": 88.46
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_condition_clauses::{{closure}}",
+        "samples": 68,
+        "percent": 87.18
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::other_statement",
+        "samples": 66,
+        "percent": 84.62
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_enumerator",
+        "samples": 51,
+        "percent": 65.38
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::return_statement",
+        "samples": 49,
+        "percent": 62.82
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::accumulation::<impl rascal_wasm_interpreter::session::Evaluator>::accumulating_for::{{closure}}",
+        "samples": 46,
+        "percent": 58.97
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::evaluate_call_arguments",
+        "samples": 37,
+        "percent": 47.44
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::binary_expr",
+        "samples": 31,
+        "percent": 39.74
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::resolve_name",
+        "samples": 27,
+        "percent": 34.62
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_boolean",
+        "samples": 26,
+        "percent": 33.33
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::match_formals",
+        "samples": 24,
+        "percent": 30.77
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::resolved_pattern",
+        "samples": 24,
+        "percent": 30.77
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_match",
+        "samples": 22,
+        "percent": 28.21
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::condition_statement::{{closure}}",
+        "samples": 22,
+        "percent": 28.21
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::resolve_pattern_inner",
+        "samples": 22,
+        "percent": 28.21
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::expression_statement",
+        "samples": 22,
+        "percent": 28.21
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::concrete::<impl rascal_wasm_interpreter::session::Evaluator>::concrete_template",
+        "samples": 19,
+        "percent": 24.36
+      },
+      {
+        "function": "alloc::vec::Vec<T,A>::with_capacity_in",
+        "samples": 17,
+        "percent": 21.79
+      },
+      {
+        "function": "<T as alloc::slice::<impl [T]>::to_vec_in::ConvertVec>::to_vec",
+        "samples": 17,
+        "percent": 21.79
+      },
+      {
+        "function": "alloc::raw_vec::RawVecInner<A>::with_capacity_in",
+        "samples": 17,
+        "percent": 21.79
+      },
+      {
+        "function": "alloc::raw_vec::RawVecInner<A>::try_allocate_in",
+        "samples": 17,
+        "percent": 21.79
+      },
+      {
+        "function": "alloc::slice::<impl [T]>::to_vec_in",
+        "samples": 17,
+        "percent": 21.79
+      },
+      {
+        "function": "alloc::raw_vec::RawVec<T,A>::with_capacity_in",
+        "samples": 17,
+        "percent": 21.79
+      }
+    ],
+    "focus": [
+      {
+        "function": "rascal_wasm_interpreter::restrictions::prepare_nesting",
+        "samples": 5,
+        "percent": 6.41
+      },
+      {
+        "function": "rascal_wasm_interpreter::scopes::Scopes::collect",
+        "samples": 5,
+        "percent": 6.41
+      },
+      {
+        "function": "rascal_wasm_interpreter::restrictions::close",
+        "samples": 3,
+        "percent": 3.85
+      }
+    ]
+  },
+  "later-events": {
+    "samples": 198,
+    "self": [
+      {
+        "function": "fun_a6de0",
+        "samples": 22,
+        "percent": 11.11
+      },
+      {
+        "function": "fun_176020",
+        "samples": 20,
+        "percent": 10.1
+      },
+      {
+        "function": "fun_176780",
+        "samples": 14,
+        "percent": 7.07
+      },
+      {
+        "function": "_libc_free",
+        "samples": 14,
+        "percent": 7.07
+      },
+      {
+        "function": "<alloc::vec::Vec<T> as core::iter::traits::collect::FromIterator<T>>::from_iter",
+        "samples": 9,
+        "percent": 4.55
+      },
+      {
+        "function": "fun_a4fa0",
+        "samples": 7,
+        "percent": 3.54
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::resolve_name",
+        "samples": 7,
+        "percent": 3.54
+      },
+      {
+        "function": "rascal_wasm_interpreter::value::Value::equal",
+        "samples": 6,
+        "percent": 3.03
+      },
+      {
+        "function": "malloc",
+        "samples": 6,
+        "percent": 3.03
+      },
+      {
+        "function": "core::ptr::drop_in_place<rascal_wasm_interpreter::command::Type>",
+        "samples": 6,
+        "percent": 3.03
+      },
+      {
+        "function": "fun_a6150",
+        "samples": 5,
+        "percent": 2.53
+      },
+      {
+        "function": "fun_a4ed0",
+        "samples": 5,
+        "percent": 2.53
+      },
+      {
+        "function": "<core::ptr::non_null::NonNull<T> as core::cmp::PartialEq>::eq",
+        "samples": 5,
+        "percent": 2.53
+      },
+      {
+        "function": "<rascal_wasm_interpreter::command::Type as core::clone::Clone>::clone",
+        "samples": 5,
+        "percent": 2.53
+      },
+      {
+        "function": "alloc::raw_vec::RawVecInner<A>::try_allocate_in",
+        "samples": 4,
+        "percent": 2.02
+      },
+      {
+        "function": "alloc::collections::btree::map::entry::VacantEntry<K,V,A>::insert_entry",
+        "samples": 4,
+        "percent": 2.02
+      },
+      {
+        "function": "core::option::Option<T>::as_ref",
+        "samples": 3,
+        "percent": 1.52
+      },
+      {
+        "function": "<alloc::vec::into_iter::IntoIter<T,A> as core::iter::traits::iterator::Iterator>::fold",
+        "samples": 3,
+        "percent": 1.52
+      },
+      {
+        "function": "fun_a62c0",
+        "samples": 3,
+        "percent": 1.52
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::expr",
+        "samples": 3,
+        "percent": 1.52
+      },
+      {
+        "function": "alloc::vec::Vec<T,A>::pop",
+        "samples": 2,
+        "percent": 1.01
+      },
+      {
+        "function": "alloc::alloc::alloc",
+        "samples": 2,
+        "percent": 1.01
+      },
+      {
+        "function": "core::str::pattern::TwoWaySearcher::maximal_suffix",
+        "samples": 2,
+        "percent": 1.01
+      },
+      {
+        "function": "alloc::collections::btree::node::NodeRef<BorrowType,K,V,Type>::len",
+        "samples": 2,
+        "percent": 1.01
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::modules::<impl rascal_wasm_interpreter::session::Evaluator>::check_import_collision",
+        "samples": 2,
+        "percent": 1.01
+      },
+      {
+        "function": "<A as core::slice::cmp::SliceOrd>::compare",
+        "samples": 2,
+        "percent": 1.01
+      },
+      {
+        "function": "core::ptr::write",
+        "samples": 2,
+        "percent": 1.01
+      },
+      {
+        "function": "rascal_wasm_interpreter::value::equal_values",
+        "samples": 2,
+        "percent": 1.01
+      },
+      {
+        "function": "core::cmp::impls::<impl core::cmp::Ord for isize>::cmp",
+        "samples": 2,
+        "percent": 1.01
+      },
+      {
+        "function": "rascal_wasm_interpreter::collections::binary",
+        "samples": 2,
+        "percent": 1.01
+      },
+      {
+        "function": "rascal_wasm_interpreter::value::Value::matches",
+        "samples": 2,
+        "percent": 1.01
+      },
+      {
+        "function": "<[A] as core::slice::cmp::SlicePartialEq<B>>::equal",
+        "samples": 2,
+        "percent": 1.01
+      },
+      {
+        "function": "core::str::pattern::TwoWaySearcher::next_back",
+        "samples": 1,
+        "percent": 0.51
+      },
+      {
+        "function": "<alloc::sync::Arc<T,A> as core::ops::drop::Drop>::drop",
+        "samples": 1,
+        "percent": 0.51
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::evaluate_call_arguments",
+        "samples": 1,
+        "percent": 0.51
+      }
+    ],
+    "inclusive": [
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::block_statements",
+        "samples": 178,
+        "percent": 89.9
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::bind_keywords",
+        "samples": 178,
+        "percent": 89.9
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::stmt",
+        "samples": 178,
+        "percent": 89.9
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::call_with_keywords",
+        "samples": 178,
+        "percent": 89.9
+      },
+      {
+        "function": "rascal_wasm_interpreter::scopes::Scopes::allocate",
+        "samples": 178,
+        "percent": 89.9
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::execute_function_body",
+        "samples": 178,
+        "percent": 89.9
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::control_stmt",
+        "samples": 178,
+        "percent": 89.9
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::block_statement",
+        "samples": 178,
+        "percent": 89.9
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::execute_bound_body",
+        "samples": 178,
+        "percent": 89.9
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::expr",
+        "samples": 175,
+        "percent": 88.38
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_condition_clauses",
+        "samples": 170,
+        "percent": 85.86
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::accumulation::<impl rascal_wasm_interpreter::session::Evaluator>::accumulating_for",
+        "samples": 168,
+        "percent": 84.85
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::stmt_with_label",
+        "samples": 168,
+        "percent": 84.85
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_condition_clauses::{{closure}}",
+        "samples": 156,
+        "percent": 78.79
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::other_statement",
+        "samples": 139,
+        "percent": 70.2
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::return_statement",
+        "samples": 98,
+        "percent": 49.49
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::resolve_name",
+        "samples": 98,
+        "percent": 49.49
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::evaluate_call_arguments",
+        "samples": 97,
+        "percent": 48.99
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_enumerator",
+        "samples": 95,
+        "percent": 47.98
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_boolean",
+        "samples": 89,
+        "percent": 44.95
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::accumulation::<impl rascal_wasm_interpreter::session::Evaluator>::accumulating_for::{{closure}}",
+        "samples": 88,
+        "percent": 44.44
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::expression_statement",
+        "samples": 75,
+        "percent": 37.88
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::condition_statement::{{closure}}",
+        "samples": 72,
+        "percent": 36.36
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_match",
+        "samples": 67,
+        "percent": 33.84
+      },
+      {
+        "function": "rascal_wasm_interpreter::session::Evaluator::binary_expr",
+        "samples": 65,
+        "percent": 32.83
+      },
+      {
+        "function": "alloc::vec::Vec<T,A>::with_capacity_in",
+        "samples": 52,
+        "percent": 26.26
+      },
+      {
+        "function": "<T as alloc::slice::<impl [T]>::to_vec_in::ConvertVec>::to_vec",
+        "samples": 52,
+        "percent": 26.26
+      },
+      {
+        "function": "alloc::raw_vec::RawVecInner<A>::with_capacity_in",
+        "samples": 52,
+        "percent": 26.26
+      },
+      {
+        "function": "alloc::raw_vec::RawVecInner<A>::try_allocate_in",
+        "samples": 52,
+        "percent": 26.26
+      },
+      {
+        "function": "alloc::slice::<impl [T]>::to_vec_in",
+        "samples": 52,
+        "percent": 26.26
+      },
+      {
+        "function": "alloc::raw_vec::RawVec<T,A>::with_capacity_in",
+        "samples": 52,
+        "percent": 26.26
+      },
+      {
+        "function": "rascal_wasm_interpreter::reification::schemas",
+        "samples": 47,
+        "percent": 23.74
+      },
+      {
+        "function": "<T as core::convert::Into<U>>::into",
+        "samples": 44,
+        "percent": 22.22
+      },
+      {
+        "function": "alloc::slice::<impl [T]>::to_vec",
+        "samples": 43,
+        "percent": 21.72
+      },
+      {
+        "function": "alloc::str::<impl alloc::borrow::ToOwned for str>::to_owned",
+        "samples": 43,
+        "percent": 21.72
+      }
+    ],
+    "focus": [
+      {
+        "function": "rascal_wasm_interpreter::scopes::Scopes::collect",
+        "samples": 19,
+        "percent": 9.6
+      },
+      {
+        "function": "core::ptr::drop_in_place<rascal_wasm_interpreter::session::modules::ModuleEnvironment>",
+        "samples": 1,
+        "percent": 0.51
+      },
+      {
+        "function": "rascal_wasm_interpreter::restrictions::prepare_nesting",
+        "samples": 1,
+        "percent": 0.51
+      },
+      {
+        "function": "rascal_wasm_interpreter::restrictions::close",
+        "samples": 1,
+        "percent": 0.51
+      },
+      {
+        "function": "core::ptr::drop_in_place<[alloc::vec::Vec<rascal_wasm_interpreter::restrictions::Condition>]>",
+        "samples": 1,
+        "percent": 0.51
+      },
+      {
+        "function": "core::ptr::drop_in_place<alloc::vec::Vec<alloc::vec::Vec<rascal_wasm_interpreter::restrictions::Condition>>>",
+        "samples": 1,
+        "percent": 0.51
+      }
+    ]
+  },
+  "other": {
+    "samples": 25,
+    "self": [
+      {
+        "function": "fun_a4ed0",
+        "samples": 4,
+        "percent": 16.0
+      },
+      {
+        "function": "fun_a4fa0",
+        "samples": 4,
+        "percent": 16.0
+      },
+      {
+        "function": "0x7fcee18e6e0b",
+        "samples": 2,
+        "percent": 8.0
+      },
+      {
+        "function": "fun_a6de0",
+        "samples": 2,
+        "percent": 8.0
+      },
+      {
+        "function": "core::ptr::drop_in_place<rascal_wasm_interpreter::command::Type>",
+        "samples": 2,
+        "percent": 8.0
+      },
+      {
+        "function": "<alloc::sync::Arc<T,A> as core::ops::drop::Drop>::drop",
+        "samples": 2,
+        "percent": 8.0
+      },
+      {
+        "function": "fun_175a0",
+        "samples": 1,
+        "percent": 4.0
+      },
+      {
+        "function": "fun_8270",
+        "samples": 1,
+        "percent": 4.0
+      },
+      {
+        "function": "fun_fac0",
+        "samples": 1,
+        "percent": 4.0
+      },
+      {
+        "function": "core::ptr::copy_nonoverlapping",
+        "samples": 1,
+        "percent": 4.0
+      },
+      {
+        "function": "core::ptr::drop_in_place<rascal_wasm_interpreter::command::Expr>",
+        "samples": 1,
+        "percent": 4.0
+      },
+      {
+        "function": "fun_a6150",
+        "samples": 1,
+        "percent": 4.0
+      },
+      {
+        "function": "core::ptr::drop_in_place<rascal_wasm_interpreter::command::ExprKind>",
+        "samples": 1,
+        "percent": 4.0
+      },
+      {
+        "function": "alloc::alloc::dealloc",
+        "samples": 1,
+        "percent": 4.0
+      },
+      {
+        "function": "<alloc::raw_vec::RawVec<T,A> as core::ops::drop::Drop>::drop",
+        "samples": 1,
+        "percent": 4.0
+      }
+    ],
+    "inclusive": [
+      {
+        "function": "std::rt::lang_start_internal",
+        "samples": 20,
+        "percent": 80.0
+      },
+      {
+        "function": "rascal_runtime_profile::main",
+        "samples": 20,
+        "percent": 80.0
+      },
+      {
+        "function": "fun_27700",
+        "samples": 20,
+        "percent": 80.0
+      },
+      {
+        "function": "std::panic::catch_unwind",
+        "samples": 20,
+        "percent": 80.0
+      },
+      {
+        "function": "std::sys::backtrace::__rust_begin_short_backtrace",
+        "samples": 20,
+        "percent": 80.0
+      },
+      {
+        "function": "std::rt::lang_start::{{closure}}",
+        "samples": 20,
+        "percent": 80.0
+      },
+      {
+        "function": "std::rt::lang_start_internal::{{closure}}",
+        "samples": 20,
+        "percent": 80.0
+      },
+      {
+        "function": "start",
+        "samples": 20,
+        "percent": 80.0
+      },
+      {
+        "function": "core::ops::function::FnOnce::call_once",
+        "samples": 20,
+        "percent": 80.0
+      },
+      {
+        "function": "std::panicking::catch_unwind::do_call",
+        "samples": 20,
+        "percent": 80.0
+      },
+      {
+        "function": "serde_json::de::from_str",
+        "samples": 20,
+        "percent": 80.0
+      },
+      {
+        "function": "std::panicking::catch_unwind",
+        "samples": 20,
+        "percent": 80.0
+      },
+      {
+        "function": "core::ops::function::impls::<impl core::ops::function::FnOnce<A> for &F>::call_once",
+        "samples": 20,
+        "percent": 80.0
+      },
+      {
+        "function": "_libc_start_main",
+        "samples": 20,
+        "percent": 80.0
+      },
+      {
+        "function": "main",
+        "samples": 20,
+        "percent": 80.0
+      },
+      {
+        "function": "core::ptr::drop_in_place<rascal_wasm_interpreter::session::Session>",
+        "samples": 17,
+        "percent": 68.0
+      },
+      {
+        "function": "<alloc::vec::Vec<T,A> as core::ops::drop::Drop>::drop",
+        "samples": 16,
+        "percent": 64.0
+      },
+      {
+        "function": "<alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop",
+        "samples": 12,
+        "percent": 48.0
+      },
+      {
+        "function": "<alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop",
+        "samples": 12,
+        "percent": 48.0
+      },
+      {
+        "function": "core::mem::drop",
+        "samples": 12,
+        "percent": 48.0
+      },
+      {
+        "function": "core::ptr::drop_in_place<alloc::vec::Vec<u8>>",
+        "samples": 11,
+        "percent": 44.0
+      },
+      {
+        "function": "core::ptr::drop_in_place<alloc::raw_vec::RawVec<u8>>",
+        "samples": 11,
+        "percent": 44.0
+      },
+      {
+        "function": "<alloc::raw_vec::RawVec<T,A> as core::ops::drop::Drop>::drop",
+        "samples": 11,
+        "percent": 44.0
+      },
+      {
+        "function": "core::ptr::drop_in_place<alloc::string::String>",
+        "samples": 11,
+        "percent": 44.0
+      },
+      {
+        "function": "core::ptr::drop_in_place<alloc::vec::Vec<core::option::Option<rascal_wasm_interpreter::scopes::Scope>>>",
+        "samples": 11,
+        "percent": 44.0
+      },
+      {
+        "function": "core::ptr::drop_in_place<rascal_wasm_interpreter::scopes::Scopes>",
+        "samples": 11,
+        "percent": 44.0
+      },
+      {
+        "function": "core::mem::maybe_uninit::MaybeUninit<T>::assume_init_drop",
+        "samples": 11,
+        "percent": 44.0
+      },
+      {
+        "function": "core::ptr::drop_in_place<[core::option::Option<rascal_wasm_interpreter::scopes::Scope>]>",
+        "samples": 11,
+        "percent": 44.0
+      },
+      {
+        "function": "core::ptr::drop_in_place<rascal_wasm_interpreter::scopes::Scope>",
+        "samples": 11,
+        "percent": 44.0
+      },
+      {
+        "function": "core::ptr::drop_in_place<alloc::collections::btree::map::BTreeMap<alloc::string::String,rascal_wasm_interpreter::session::Binding>>",
+        "samples": 11,
+        "percent": 44.0
+      },
+      {
+        "function": "alloc::collections::btree::node::Handle<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Dying,K,V,NodeType>,alloc::collections::btree::node::marker::KV>::drop_key_val",
+        "samples": 11,
+        "percent": 44.0
+      },
+      {
+        "function": "core::ptr::drop_in_place<core::option::Option<rascal_wasm_interpreter::scopes::Scope>>",
+        "samples": 11,
+        "percent": 44.0
+      },
+      {
+        "function": "<alloc::collections::btree::node::Handle<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Dying,K,V,NodeType>,alloc::collections::btree::node::marker::KV>::drop_key_val::Dropper<T> as core::ops::drop::Drop>::drop",
+        "samples": 11,
+        "percent": 44.0
+      },
+      {
+        "function": "<alloc::sync::Arc<T,A> as core::ops::drop::Drop>::drop",
+        "samples": 10,
+        "percent": 40.0
+      },
+      {
+        "function": "fun_a6150",
+        "samples": 9,
+        "percent": 36.0
+      }
+    ],
+    "focus": [
+      {
+        "function": "core::ptr::drop_in_place<rascal_wasm_interpreter::session::modules::ModuleEnvironment>",
+        "samples": 4,
+        "percent": 16.0
+      },
+      {
+        "function": "core::ptr::drop_in_place<core::option::Option<rascal_wasm_interpreter::session::modules::ModuleEnvironment>>",
+        "samples": 4,
+        "percent": 16.0
+      }
+    ]
+  }
+}

@@ -1,0 +1,645 @@
+{
+  "groups": [
+    {
+      "cases": [
+        {
+          "name": "callable-named-retrieval",
+          "code": "(list[bool](){int f(int n)=n;int(int) a=f;int(int) b=f;value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+          "value": "[true,true,true,true,true,true,true,true,true,true,true,true]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "callable-anonymous-alias",
+          "code": "(list[bool](){int(int) a=int(int n){return n;};int(int) b=a;value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+          "value": "[true,true,true,true,true,true,true,true,true,true,true,true]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "callable-anonymous-same-scope",
+          "code": "(list[bool](){int captured=7;int(int) a=int(int n){return n+captured;};int(int) b=int(int n){return n+captured;};value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+          "value": "[false,false,true,true,true,true,true,true,true,true,true,true]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "callable-anonymous-whitespace",
+          "code": "(list[bool](){int(int) a=int(int n){return n;};int(int) b=int (int n) { return n; };value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+          "value": "[false,false,true,true,true,true,true,true,true,true,true,true]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "callable-anonymous-different-code",
+          "code": "(list[bool](){int(int) a=int(int n){return n;};int(int) b=int(int n){return n+0;};value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+          "value": "[false,false,true,false,false,false,false,false,false,false,false,false]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "callable-anonymous-different-parameter",
+          "code": "(list[bool](){int(int) a=int(int n){return n;};int(int) b=int(int x){return x;};value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+          "value": "[false,false,true,false,false,false,false,false,false,false,false,false]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "callable-returned-same-capture",
+          "code": "(list[bool](){int(int) make(int captured)=int(int n){return n+captured;};int(int) a=make(7);int(int) b=make(7);value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+          "value": "[false,false,true,false,false,false,false,false,false,false,false,false]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "callable-returned-different-capture",
+          "code": "(list[bool](){int(int) make(int captured)=int(int n){return n+captured;};int(int) a=make(7);int(int) b=make(8);value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+          "value": "[false,false,true,false,false,false,false,false,false,false,false,false]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "callable-returned-no-capture",
+          "code": "(list[bool](){int(int) make()=int(int n){return n;};int(int) a=make();int(int) b=make();value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+          "value": "[false,false,true,false,false,false,false,false,false,false,false,false]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "callable-returned-named",
+          "code": "(list[bool](){int(int) make(int captured){int f(int n)=n+captured;return f;}int(int) a=make(7);int(int) b=make(7);value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+          "value": "[false,false,true,false,false,false,false,false,false,false,false,false]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "callable-returned-shared-scope",
+          "code": "(list[bool](){list[int(int)] make(int captured)=[int(int n){return n+captured;},int(int n){return n+captured;}];list[int(int)] fs=make(7);int(int) a=fs[0];int(int) b=fs[1];value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+          "value": "[false,false,true,true,true,true,true,true,true,true,true,true]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "callable-constructor-declare",
+          "code": "data C=c(int n)|d(int n);",
+          "value": "void"
+        },
+        {
+          "name": "callable-constructor-retrieval",
+          "code": "(list[bool](){C(int) a=c;C(int) b=c;value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+          "value": "[true,true,true,true,true,true,true,true,true,true,true,true]"
+        },
+        {
+          "name": "callable-constructor-different",
+          "code": "(list[bool](){C(int) a=c;C(int) b=d;value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+          "value": "[false,false,true,false,false,false,false,false,false,false,false,false]"
+        },
+        {
+          "name": "callable-constructor-closure",
+          "code": "(list[bool](){C(int) a=c;C(int) b=C(int n){return c(n);};value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+          "value": "[false,false,true,false,false,false,false,false,false,false,false,false]"
+        },
+        {
+          "name": "callable-constructor-values",
+          "code": "(list[bool](){C a=c(1);C b=c(1);value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+          "value": "[true,true,false,true,true,true,true,true,true,true,true,true]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "callable-cross-noncallable",
+          "code": "(list[bool](){int(int) f=int(int n){return n;};return [f==1,1==f,f==\"f\",\"f\"==f,f==[f],[f]==f,f=={f},{f}==f,f==(f:1),(f:1)==f];})();",
+          "value": "[false,false,false,false,false,false,false,false,false,false]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "callable-separate-command-setup",
+          "code": "list[int(int)] fs=[];",
+          "value": "[]"
+        },
+        {
+          "name": "callable-separate-command-first",
+          "code": "{fs += [int(int n){return n;}];0;}",
+          "value": "0"
+        },
+        {
+          "name": "callable-separate-command-second",
+          "code": "{fs += [int(int n){return n;}];0;}",
+          "value": "0"
+        },
+        {
+          "name": "callable-separate-command-compare",
+          "code": "(list[bool](){value key=fs[1];return [fs[0]==fs[1],[fs[0]]==[fs[1]],key in {fs[0]},((fs[0]:1)[fs[1]] ? (-1))==1];})();",
+          "value": "[false,false,false,false]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "callable-map-update-structural-callable",
+          "code": "(list[int](){int(int) a=int(int n){return n;};int(int) b=int(int n){return n;};map[value,int] m=(a:1);m[b]=2;return [m[a],m[b]];})();",
+          "value": "[2,2]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "callable-map-update-structural-list",
+          "code": "(list[int](){int(int) a=int(int n){return n;};int(int) b=int(int n){return n;};map[value,int] m=([a]:1);m[[b]]=2;return [m[[a]],m[[b]]];})();",
+          "value": "[2,2]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "callable-map-update-structural-set",
+          "code": "(list[int](){int(int) a=int(int n){return n;};int(int) b=int(int n){return n;};map[value,int] m=({a}:1);m[{b}]=2;return [m[{a}],m[{b}]];})();",
+          "value": "[2,2]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "callable-map-update-structural-map",
+          "code": "(list[int](){int(int) a=int(int n){return n;};int(int) b=int(int n){return n;};map[value,int] m=((a:1):1);m[(b:1)]=2;return [m[(a:1)],m[(b:1)]];})();",
+          "value": "[2,2]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "callable-syntax-comments",
+          "code": "(list[bool](){int(int) a=int(int n){return n;};int(int) b=int/*one*/(int n){/*two*/return n;};value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+          "value": "[false,false,true,true,true,true,true,true,true,true,true,true]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "callable-syntax-integer-leading-zero",
+          "code": "(list[bool](){int() a=int(){return 1;};int() b=int(){return 01;};value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+          "value": "[false,false,true,false,false,false,false,false,false,false,false,false]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "callable-syntax-integer-hex",
+          "code": "(list[bool](){int() a=int(){return 16;};int() b=int(){return 0x10;};value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+          "value": "[false,false,true,false,false,false,false,false,false,false,false,false]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "callable-syntax-string-unicode-escape",
+          "code": "(list[bool](){str() a=str(){return \"a\";};str() b=str(){return \"\\u0061\";};value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+          "value": "[false,false,true,false,false,false,false,false,false,false,false,false]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "callable-syntax-string-newline-escape",
+          "code": "(list[bool](){str() a=str(){return \"\\n\";};str() b=str(){return \"\\u000a\";};value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+          "value": "[false,false,true,false,false,false,false,false,false,false,false,false]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "callable-syntax-redundant-parentheses",
+          "code": "(list[bool](){int(int) a=int(int n){return n;};int(int) b=int(int n){return (n);};value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+          "value": "[false,false,true,false,false,false,false,false,false,false,false,false]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "callable-syntax-escaped-parameter",
+          "code": "(list[bool](){int(int) a=int(int n){return n;};int(int) b=int(int \\n){return \\n;};value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+          "value": "[false,false,true,true,true,true,true,true,true,true,true,true]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "callable-syntax-escaped-reference",
+          "code": "(list[bool](){int(int) a=int(int n){return n;};int(int) b=int(int n){return \\n;};value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+          "value": "[false,false,true,true,true,true,true,true,true,true,true,true]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "callable-syntax-void-implicit-explicit",
+          "code": "(list[bool](){void() a=(){return;};void() b=void(){return;};value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+          "value": "[false,false,true,false,false,false,false,false,false,false,false,false]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "callable-syntax-void-implicit-same",
+          "code": "(list[bool](){void() a=(){return;};void() b=(){return;};value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+          "value": "[false,false,true,true,true,true,true,true,true,true,true,true]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "callable-syntax-void-explicit-same",
+          "code": "(list[bool](){void() a=void(){return;};void() b=void(){return;};value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+          "value": "[false,false,true,true,true,true,true,true,true,true,true,true]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "callable-syntax-void-body-return",
+          "code": "(list[bool](){void() a=void(){0;};void() b=void(){return;};value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+          "value": "[false,false,true,false,false,false,false,false,false,false,false,false]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "callable-typed-membership-list",
+          "code": "(bool(){int(int) f=int(int n){return n;};return f in [f];})();",
+          "error": "UnsupportedOperation",
+          "referenceLocation": "|test:///repl/callable-typed-membership-list|(54,1,<1,54>,<1,55>)"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "callable-typed-membership-set",
+          "code": "(bool(){int(int) f=int(int n){return n;};return f in {f};})();",
+          "error": "UnsupportedOperation",
+          "referenceLocation": "|test:///repl/callable-typed-membership-set|(54,1,<1,54>,<1,55>)"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "callable-syntax-integer-leading-zero-values",
+          "code": "(list[bool](){int() a=int(){return 1;};int() b=int(){return 01;};return [a()==b(),[a]==[b]];})();",
+          "value": "[true,false]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "callable-syntax-integer-hex-values",
+          "code": "(list[bool](){int() a=int(){return 16;};int() b=int(){return 0x10;};return [a()==b(),[a]==[b]];})();",
+          "value": "[true,false]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "callable-syntax-string-unicode-escape-values",
+          "code": "(list[bool](){str() a=str(){return \"a\";};str() b=str(){return \"\\u0061\";};return [a()==b(),[a]==[b]];})();",
+          "value": "[true,false]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "callable-syntax-string-newline-escape-values",
+          "code": "(list[bool](){str() a=str(){return \"\\n\";};str() b=str(){return \"\\u000a\";};return [a()==b(),[a]==[b]];})();",
+          "value": "[true,false]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "callable-syntax-hex-case",
+          "code": "(list[bool](){int() a=int(){return 0x0a;};int() b=int(){return 0x0A;};value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+          "value": "[false,false,true,false,false,false,false,false,false,false,false,false]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "callable-syntax-hex-leading-zero",
+          "code": "(list[bool](){int() a=int(){return 0xA;};int() b=int(){return 0x0A;};value key=b;return [a==b,b==a,a!=b,[a]==[b],{a}=={b},(a:1)==(b:1),key in [a],key in {a},((a:1)[b] ? (-1))==1,(([a]:1)[[b]] ? (-1))==1,(({a}:1)[{b}] ? (-1))==1,(((a:1):1)[(b:1)] ? (-1))==1];})();",
+          "value": "[false,false,true,false,false,false,false,false,false,false,false,false]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "callable-constructor-cross-value",
+          "code": "data C=c(int n);",
+          "value": "void"
+        },
+        {
+          "name": "callable-constructor-cross-comparison",
+          "code": "[c==c(1),c(1)==c,[c]==[c(1)],{c}=={c(1)},(c:1)==(c(1):1)];",
+          "value": "[false,false,false,false,false]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "callable-static-types-anonymous-alias",
+          "code": "(list[bool](){int(int) a=int(int n){return n;};int(int) b=a;value va=a;value vb=b;return [a==b,a!=b,va==vb,va!=vb,a==vb,va==b,a!=vb,va!=b];})();",
+          "value": "[true,true,true,false,false,false,true,true]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "callable-static-types-anonymous-structural",
+          "code": "(list[bool](){int(int) a=int(int n){return n;};int(int) b=int(int n){return n;};value va=a;value vb=b;return [a==b,a!=b,va==vb,va!=vb,a==vb,va==b,a!=vb,va!=b];})();",
+          "value": "[false,true,false,true,false,false,true,true]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "callable-static-types-named",
+          "code": "(list[bool](){int f(int n)=n;int(int) a=f;int(int) b=f;value va=a;value vb=b;return [a==b,a!=b,va==vb,va!=vb,a==vb,va==b,a!=vb,va!=b];})();",
+          "value": "[true,true,true,false,false,false,true,true]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "callable-static-types-constructor-declare",
+          "code": "data C=c(int n);",
+          "value": "void"
+        },
+        {
+          "name": "callable-static-types-constructor",
+          "code": "(list[bool](){C(int) a=c;C(int) b=c;value va=a;value vb=b;return [a==b,a!=b,va==vb,va!=vb,a==vb,va==b,a!=vb,va!=b];})();",
+          "value": "[true,true,true,false,false,false,true,true]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "callable-static-value-right-inequality",
+          "code": "(list[bool](){int(int) f=int(int n){return n;};value v=f;return [1!=v,\"x\"!=v,[1]!=v,{1}!=v,(1:2)!=v,<1>!=v,true!=v];})();",
+          "value": "[true,true,true,true,true,true,true]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "callable-cache-native-setup-1",
+          "code": "int(int) first=int(int n){return n+1;};",
+          "value": "int (int);"
+        },
+        {
+          "name": "callable-cache-native-check-10",
+          "code": "1!=first;",
+          "error": "UnsupportedOperation",
+          "referenceLocation": "|test:///repl/callable-cache-native-check-10|(3,5,<1,3>,<1,8>)"
+        },
+        {
+          "name": "callable-cache-native-check-9",
+          "code": "first!=1;",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "active": "test:///SalixEncoding.rsc",
+      "modules": [
+        {
+          "source": "test:///SalixEncoding.rsc",
+          "code": "module SalixEncoding\n\nalias Encoding = tuple[int id, map[int, value] from, map[value, int] to, map[int, value] closures];\n\nEncoding state = <0, (), (), ()>;\n\nmap[str, Encoding] apps = ();\n\nvoid switchTo(str appId) {\n  if (appId notin apps) {\n    apps[appId] = <0, (), (), ()>;\n  }\n  state = apps[appId];\n  stack = [];\n}\n\nvoid switchFrom(str appId) {\n   apps[appId] = state;\n}\n\nprivate int _encode(value x) {\n  //Encoding enc = state[contexts[id]];\n  if (x notin state.to) {\n    state.id += 1;\n    state.from[state.id] = x;\n    state.to[x] = state.id; \n  }\n  return state.to[x];\n}\n\nprivate &T(&V) _partial(list[value] key, &T(&V) closure) {\n  int h = _encode(key);\n  if (h notin state.closures) {\n    state.closures[h] = closure; \n  }\n  //if (&T(&V) f := state[contexts[id]].closures[h]) {\n  if (&T(&V) f := state.closures[h]) {\n    return f;\n  }\n  assert false: \"couldn\\'t find closure\";\n  \n  throw \"couldn\\'t find closure\";\n}\n\n&T(&V) partial(&T(&U0, &V) f, &U0 u0) \n  = _partial([f, u0], &T(&V v) { return f(u0, v); });\n  \n&T(&V) partial(&T(&U0, &U1, &V) f, &U0 u0, &U1 u1) \n  = _partial([f, u0, u1], &T(&V v) { return f(u0, u1, v); });\n   \n&T(&V) partial(&T(&U0, &U1, &U2, &V) f, &U0 u0, &U1 u1, &U2 u2) \n  = _partial([f, u0, u1, u2], &T(&V v) { return f(u0, u1, u2, v); });\n   \n&T(&V) partial(&T(&U0, &U1, &U2, &U3, &V) f, &U0 u0, &U1 u1, &U2 u2, &U3 u3) \n  = _partial([f, u0, u1, u2, u3], &T(&V v) { return f(u0, u1, u2, u3, v); });\n"
+        }
+      ],
+      "cases": [
+        {
+          "name": "callable-cache-salix-step-0",
+          "code": "int add(int n,int x)=n+x;",
+          "value": "int add(int, int);"
+        },
+        {
+          "name": "callable-cache-salix-step-1",
+          "code": "switchTo(\"counter\");",
+          "value": "void"
+        },
+        {
+          "name": "callable-cache-salix-step-2",
+          "code": "int(int) first=partial(add,3);",
+          "value": "int (int);"
+        },
+        {
+          "name": "callable-cache-salix-step-3",
+          "code": "int(int) same=partial(add,3);",
+          "value": "int (int);"
+        },
+        {
+          "name": "callable-cache-salix-step-4",
+          "code": "int(int) other=partial(add,4);",
+          "value": "int (int);"
+        },
+        {
+          "name": "callable-cache-salix-step-5",
+          "code": "first==same && first!=other && first(7)==10 && other(7)==11;",
+          "value": "true"
+        },
+        {
+          "name": "callable-cache-salix-step-6",
+          "code": "switchFrom(\"counter\");",
+          "value": "void"
+        },
+        {
+          "name": "callable-cache-salix-step-7",
+          "code": "switchTo(\"other\");",
+          "value": "void"
+        },
+        {
+          "name": "callable-cache-salix-step-8",
+          "code": "int(int) isolated=partial(add,3);",
+          "value": "int (int);"
+        },
+        {
+          "name": "callable-cache-salix-step-9",
+          "code": "isolated!=first;",
+          "value": "true"
+        },
+        {
+          "name": "callable-cache-salix-step-10",
+          "code": "switchFrom(\"other\");",
+          "value": "void"
+        },
+        {
+          "name": "callable-cache-salix-step-11",
+          "code": "switchTo(\"counter\");",
+          "value": "void"
+        },
+        {
+          "name": "callable-cache-salix-step-12",
+          "code": "partial(add,3)==first && partial(add,4)==other;",
+          "value": "true"
+        }
+      ]
+    }
+  ],
+  "unsupported": [
+    {
+      "name": "callable-overload-retrieval",
+      "reason": "Overloaded function composition and collection equality remain unsupported."
+    },
+    {
+      "name": "callable-overload-reversed",
+      "reason": "Overloaded function composition and collection equality remain unsupported."
+    },
+    {
+      "name": "callable-overload-same-order",
+      "reason": "Overloaded function composition and collection equality remain unsupported."
+    },
+    {
+      "name": "callable-overload-different-alternatives",
+      "reason": "Overloaded function composition and collection equality remain unsupported."
+    },
+    {
+      "name": "callable-overload-default-reversed",
+      "reason": "Overloaded function composition and collection equality remain unsupported."
+    },
+    {
+      "name": "callable-overload-primary-default",
+      "reason": "Overloaded function composition and collection equality remain unsupported."
+    },
+    {
+      "name": "callable-map-update-reversed-callable",
+      "reason": "Overloaded function composition and collection equality remain unsupported."
+    },
+    {
+      "name": "callable-map-update-reversed-list",
+      "reason": "Overloaded function composition and collection equality remain unsupported."
+    },
+    {
+      "name": "callable-map-update-reversed-set",
+      "reason": "Overloaded function composition and collection equality remain unsupported."
+    },
+    {
+      "name": "callable-map-update-reversed-map",
+      "reason": "Overloaded function composition and collection equality remain unsupported."
+    },
+    {
+      "name": "callable-constructors-import",
+      "reason": "These cases import conflicting constructor declarations into one scope."
+    },
+    {
+      "name": "callable-constructors-import-CtorB",
+      "reason": "These cases import conflicting constructor declarations into one scope."
+    },
+    {
+      "name": "callable-constructors-import-CtorLabel",
+      "reason": "These cases import conflicting constructor declarations into one scope."
+    },
+    {
+      "name": "callable-constructors-import-CtorAdt",
+      "reason": "These cases import conflicting constructor declarations into one scope."
+    },
+    {
+      "name": "callable-constructors-import-CtorParam",
+      "reason": "These cases import conflicting constructor declarations into one scope."
+    },
+    {
+      "name": "callable-constructors-defaults",
+      "reason": "These cases import conflicting constructor declarations into one scope."
+    },
+    {
+      "name": "callable-constructors-labels",
+      "reason": "These cases import conflicting constructor declarations into one scope."
+    },
+    {
+      "name": "callable-constructors-adt",
+      "reason": "These cases import conflicting constructor declarations into one scope."
+    },
+    {
+      "name": "callable-constructors-generic",
+      "reason": "These cases import conflicting constructor declarations into one scope."
+    },
+    {
+      "name": "callable-constructors-generic-label",
+      "reason": "These cases import conflicting constructor declarations into one scope."
+    },
+    {
+      "name": "callable-constructors-generic-parameter",
+      "reason": "These cases import conflicting constructor declarations into one scope."
+    },
+    {
+      "name": "callable-constructors-default-values",
+      "reason": "These cases import conflicting constructor declarations into one scope."
+    },
+    {
+      "name": "callable-static-types-overloaded-alias",
+      "reason": "Overloaded function composition and collection equality remain unsupported."
+    },
+    {
+      "name": "callable-static-types-overloaded-order",
+      "reason": "Overloaded function composition and collection equality remain unsupported."
+    },
+    {
+      "name": "callable-overload-wrapper-alias",
+      "reason": "Overloaded function composition and collection equality remain unsupported."
+    }
+  ]
+}

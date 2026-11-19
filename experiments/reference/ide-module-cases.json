@@ -1,0 +1,79 @@
+[
+  {
+    "name": "ide-module-import",
+    "command": "import ide::ModuleBasics;",
+    "expected": "void",
+    "freshSession": true,
+    "category": "acceptance"
+  },
+  {
+    "name": "ide-module-forward-init",
+    "command": "initialized;",
+    "expected": "5",
+    "freshSession": false,
+    "category": "acceptance"
+  },
+  {
+    "name": "ide-module-qualified",
+    "command": "ide::ModuleBasics::later(8);",
+    "expected": "9",
+    "freshSession": false,
+    "category": "acceptance"
+  },
+  {
+    "name": "ide-module-stdlib-internal",
+    "command": "first([8,9]);",
+    "expected": "8",
+    "freshSession": false,
+    "category": "acceptance"
+  },
+  {
+    "name": "ide-module-datatype-init",
+    "command": "thing.number;",
+    "expected": "7",
+    "freshSession": false,
+    "category": "acceptance"
+  },
+  {
+    "name": "ide-module-alias-init",
+    "command": "copied;",
+    "expected": "[1,2,3]",
+    "freshSession": false,
+    "category": "acceptance"
+  },
+  {
+    "name": "ide-module-mutual",
+    "command": "even(8) && odd(7);",
+    "expected": "true",
+    "freshSession": false,
+    "category": "acceptance"
+  },
+  {
+    "name": "ide-module-private-internal",
+    "command": "callHidden(1);",
+    "expected": "101",
+    "freshSession": false,
+    "category": "acceptance"
+  },
+  {
+    "name": "ide-module-global-write",
+    "command": "incrementGlobal();",
+    "expected": "6",
+    "freshSession": false,
+    "category": "acceptance"
+  },
+  {
+    "name": "ide-module-global-read",
+    "command": "initialized;",
+    "expected": "6",
+    "freshSession": false,
+    "category": "acceptance"
+  },
+  {
+    "name": "ide-module-private-external",
+    "command": "hidden(1);",
+    "expectedError": "UndeclaredVariable",
+    "freshSession": false,
+    "category": "acceptance"
+  }
+]

@@ -1,0 +1,12 @@
+[
+  {
+    "name": "long-import",
+    "command": "import LongSource;",
+    "expected": "void"
+  },
+  {
+    "name": "long-length",
+    "command": "length();",
+    "expected": "2048"
+  }
+]

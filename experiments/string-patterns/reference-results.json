@@ -1,0 +1,421 @@
+[
+  {
+    "name": "interpolation",
+    "command": "(bool(){str id\u003d\"counter\";return \"/\u003cid\u003e/init\" :\u003d \"/counter/init\";})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "miss",
+    "command": "(bool(){str id\u003d\"counter\";return \"/\u003cid\u003e/init\" !:\u003d \"/other/init\";})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "whole-string",
+    "command": "(bool(){str part\u003d\"abc\";return \"\u003cpart\u003e\" !:\u003d \"xabcx\";})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "literal-metacharacters",
+    "command": "(bool(){str part\u003d\"a.*[b]$\";return \"\u003cpart\u003e\" :\u003d \"a.*[b]$\";})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "numeric",
+    "command": "\"n\u003d\u003c1+2\u003e\" :\u003d \"n\u003d3\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "boolean",
+    "command": "\"\u003ctrue\u003e\" :\u003d \"true\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "collection",
+    "command": "\"\u003c[1,2]\u003e\" :\u003d \"[1,2]\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "multiple",
+    "command": "(bool(){str first\u003d\"a\",second\u003d\"b\";return \"\u003cfirst\u003e-\u003csecond\u003e\" :\u003d \"a-b\";})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "nested",
+    "command": "(bool(){str part\u003d\"x\";return \"\u003c\"v\u003d\u003cpart\u003e\"\u003e\" :\u003d \"v\u003dx\";})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "unicode",
+    "command": "(bool(){str text\u003d\"é😀\";return \"\u003ctext\u003e\" :\u003d \"é😀\";})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "escapes",
+    "command": "(bool(){str p\u003d\"x\";return \"\\\u003cliteral\\\u003e\n\u003cp\u003e\" :\u003d \"\\\u003cliteral\\\u003e\nx\";})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "margin",
+    "command": "(bool(){str p\u003d\"x\";return \"first\n  \u0027\u003cp\u003e\" :\u003d \"first\nx\";})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "empty",
+    "command": "\"\u003c\"\"\u003e\" :\u003d \"\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "no-capture",
+    "command": "(bool(){return \"\u003cmissing\u003e\" :\u003d \"x\";})();",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: missing\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|test:///repl/no-capture|(17,7,\u003c1,17\u003e,\u003c1,24\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "uninitialized",
+    "command": "(bool(){str missing;return \"\u003cmissing\u003e\" :\u003d \"x\";})();",
+    "expected": "UninitializedVariable",
+    "actual": "Uninitialized variable: missing\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UninitializedVariable|",
+    "error": "UninitializedVariable",
+    "errorLocation": "|test:///repl/uninitialized|(29,7,\u003c1,29\u003e,\u003c1,36\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "field-error",
+    "command": "(bool(){tuple[str id] app\u003d\u003c\"x\"\u003e;return \"\u003capp.missing\u003e\" :\u003d \"x\";})();",
+    "expected": "UndeclaredField",
+    "actual": "Undeclared field: missing for tuple[str id]\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredField|",
+    "error": "UndeclaredField",
+    "errorLocation": "|test:///repl/field-error|(41,3,\u003c1,41\u003e,\u003c1,44\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "index-error",
+    "command": "\"\u003c[1][8]\u003e\" :\u003d \"x\";",
+    "expected": "Throw",
+    "actual": "|test:///repl/index-error|:1,6: IndexOutOfBounds(8)",
+    "error": "Throw",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "type-error",
+    "command": "\"\u003c1\u003e\" :\u003d 1;",
+    "expected": "UnexpectedType",
+    "actual": "Expected str, but got int\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/type-error|(3,2,\u003c1,3\u003e,\u003c1,5\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "dynamic-type",
+    "command": "(bool(){value x\u003d\"a\";return \"\u003c\"a\"\u003e\" :\u003d x;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "becomes",
+    "command": "(bool(){str suffix\u003d\"end\";return whole:\"\u003csuffix\u003e\" :\u003d \"end\" \u0026\u0026 whole\u003d\u003d\"end\";})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "tuple",
+    "command": "(bool(){str s\u003d\"x\";return \u003c\"\u003cs\u003e\",int n\u003e :\u003d \u003c\"x\",2\u003e \u0026\u0026 n\u003d\u003d2;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "list",
+    "command": "(bool(){str s\u003d\"x\";return [\"\u003cs\u003e\",int n] :\u003d [\"x\",2] \u0026\u0026 n\u003d\u003d2;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "set",
+    "command": "(bool(){str s\u003d\"x\";return {\"\u003cs\u003e\",str other} :\u003d {\"x\",\"y\"} \u0026\u0026 other\u003d\u003d\"y\";})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "generator",
+    "command": "(list[str](){str s\u003d\"x\";return [s|\"\u003cs\u003e\" \u003c- [\"x\",\"y\",\"x\"]];})();",
+    "expected": "[\"x\",\"x\"]",
+    "actual": "[\"x\",\"x\"]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "guard",
+    "command": "(bool(){str s\u003d\"x\";if(\"\u003cs\u003e\" :\u003d \"x\",true)return true;return false;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "switch",
+    "command": "(int(){str s\u003d\"x\";switch(\"x\"){case \"\u003cs\u003e\":return 1;default:return 0;}})();",
+    "expected": "1",
+    "actual": "1",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "catch",
+    "command": "(bool(){str s\u003d\"x\";try{throw \"x\";}catch \"\u003cs\u003e\":return true;return false;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "formal",
+    "command": "(bool(){str s\u003d\"x\";bool local(\"\u003cs\u003e\")\u003dtrue;default bool local(str _)\u003dfalse;return local(\"x\") \u0026\u0026 !local(\"y\");})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "node-name",
+    "command": "(bool(){str name\u003d\"sample\";return \"\u003cname\u003e\"(int n) :\u003d \"sample\"(3) \u0026\u0026 n\u003d\u003d3;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "node-child",
+    "command": "(bool(){str text\u003d\"x\";return \"sample\"(\"\u003ctext\u003e\") :\u003d \"sample\"(\"x\");})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "if-template",
+    "command": "\"\u003cif(true){\u003eyes\u003c}\u003e\" :\u003d \"yes\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "if-else-template",
+    "command": "\"\u003cif(false){\u003eyes\u003c}else{\u003eno\u003c}\u003e\" :\u003d \"no\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "for-template",
+    "command": "\"\u003cfor(n \u003c- [1,2]){\u003ev\u003cn\u003e\u003c}\u003e\" :\u003d \"v1v2\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "while-template",
+    "command": "(bool(){int n\u003d2;return \"\u003cwhile(n\u003e0){\u003ex\u003c n-\u003d1; }\u003e\" :\u003d \"xx\" \u0026\u0026 n\u003d\u003d0;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "do-template",
+    "command": "(bool(){int n\u003d2;return \"\u003cdo{n-\u003d1;\u003ex\u003cn\u003e\u003c}while(n\u003e0)\u003e\" :\u003d \"x1x0\" \u0026\u0026 n\u003d\u003d0;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "rhs-before-pattern",
+    "command": "(str(){str trace\u003d\"\";str rhs(){trace+\u003d\"R\";return \"x\";}str pattern(){trace+\u003d\"P\";return \"x\";}bool hit\u003d\"\u003cpattern()\u003e\" :\u003d rhs();return trace;})();",
+    "expected": "\"RP\"",
+    "actual": "\"RP\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "pattern-once-backtracking",
+    "command": "(tuple[int,int](){int count\u003d0;str tick(){count+\u003d1;return \"x\";}int hits\u003d0;for([*str pre,\"\u003ctick()\u003e\",*str post] :\u003d [\"x\",\"x\"])hits+\u003d1;return \u003ccount,hits\u003e;})();",
+    "expected": "\u003c1,2\u003e",
+    "actual": "\u003c1,2\u003e",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "generator-once",
+    "command": "(int(){int count\u003d0;str tick(){count+\u003d1;return \"x\";}list[int] matches\u003d[1|\"\u003ctick()\u003e\" \u003c- [\"x\",\"x\"]];return count;})();",
+    "expected": "1",
+    "actual": "1",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "left-binding",
+    "command": "(bool(){return \u003cstr s,\"\u003cs\u003e\"\u003e :\u003d \u003c\"x\",\"x\"\u003e;})();",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: s\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|test:///repl/left-binding|(24,1,\u003c1,24\u003e,\u003c1,25\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "visit-string",
+    "command": "(str(){str s\u003d\"x\";return visit(\"abx\"){case \"\u003cs\u003e\" \u003d\u003e \"done\"};})();",
+    "expected": "\"abdone\"",
+    "actual": "\"abdone\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "visit-collection",
+    "command": "(list[str](){str s\u003d\"x\";return visit([\"x\",\"y\"]){case \"\u003cs\u003e\" \u003d\u003e \"done\"};})();",
+    "expected": "[\"done\",\"y\"]",
+    "actual": "[\"done\",\"y\"]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "visit-evaluations",
+    "command": "(int(){int count\u003d0;str tick(){count+\u003d1;return \"x\";}list[str] result\u003dvisit([\"x\",\"y\"]){case \"\u003ctick()\u003e\" \u003d\u003e \"z\"};return count;})();",
+    "expected": "1",
+    "actual": "1",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "switch-retained-pattern",
+    "command": "(tuple[int,int](){str target\u003d\"a\";int run(str s){switch(s){case \"\u003ctarget\u003e\":return 1;default:return 0;}}int first\u003drun(\"a\");target\u003d\"b\";return \u003cfirst,run(\"b\")\u003e;})();",
+    "expected": "\u003c1,0\u003e",
+    "actual": "\u003c1,0\u003e",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "formal-refresh",
+    "command": "(bool(){str target\u003d\"a\";bool local(\"\u003ctarget\u003e\")\u003dtrue;default bool local(str _)\u003dfalse;bool first\u003dlocal(\"a\");target\u003d\"b\";return first \u0026\u0026 local(\"b\") \u0026\u0026 !local(\"a\");})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "import-source",
+    "command": "import StringRoutes;",
+    "expected": "void",
+    "actual": "void",
+    "category": "module",
+    "passed": true
+  },
+  {
+    "name": "route-init",
+    "command": "route(get(\"/counter/init\"),\u003c\"counter\"\u003e);",
+    "expected": "\"begin\"",
+    "actual": "\"begin\"",
+    "category": "module",
+    "passed": true
+  },
+  {
+    "name": "route-message",
+    "command": "route(get(\"/counter/msg\"),\u003c\"counter\"\u003e);",
+    "expected": "\"message\"",
+    "actual": "\"message\"",
+    "category": "module",
+    "passed": true
+  },
+  {
+    "name": "route-new-id",
+    "command": "route(get(\"/other/init\"),\u003c\"other\"\u003e);",
+    "expected": "\"begin\"",
+    "actual": "\"begin\"",
+    "category": "module",
+    "passed": true
+  },
+  {
+    "name": "route-miss",
+    "command": "route(get(\"/counter/init\"),\u003c\"other\"\u003e);",
+    "expected": "\"miss\"",
+    "actual": "\"miss\"",
+    "category": "module",
+    "passed": true
+  },
+  {
+    "name": "remember",
+    "command": "remember();",
+    "expected": "void",
+    "actual": "void",
+    "category": "module",
+    "passed": true
+  },
+  {
+    "name": "retained-value",
+    "command": "retainedValue();",
+    "expected": "\"/counter/init\"",
+    "actual": "\"/counter/init\"",
+    "category": "module",
+    "passed": true
+  }
+]

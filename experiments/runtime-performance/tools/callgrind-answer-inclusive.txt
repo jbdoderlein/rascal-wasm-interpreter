@@ -1,0 +1,835 @@
+--------------------------------------------------------------------------------
+Profile data file '/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/callgrind-answer.out.1' (creator: callgrind-3.25.1)
+--------------------------------------------------------------------------------
+I1 cache: 
+D1 cache: 
+LL cache: 
+Timerange: Basic block 0 - 154041572
+Trigger: Client Request
+Profiled target:  /home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile answer /home/jbdod/CWI/rascal-wasm-interpreter/examples/spacetime-ql/generated/native-workspace.json /home/jbdod/CWI/rascal-wasm-interpreter/experiments/spacetime-ql/events/requests.json (PID 2625720, part 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Thresholds:       95
+Include dirs:     
+User annotated:   
+Auto-annotation:  off
+
+--------------------------------------------------------------------------------
+Ir                   
+--------------------------------------------------------------------------------
+700,799,936 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                       file:function
+--------------------------------------------------------------------------------
+
+40,060,423,927 (5716.4%)  *  src/session.rs:rascal_wasm_interpreter::session::Evaluator::stmt_with_label'2 [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+19,194,887,434 (2739.0%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::block_statement'2 (1,279x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+ 5,442,445,280 (776.6%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::expression_statement'2 (255x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+ 3,015,663,690 (430.3%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::other_statement'2 (1,589x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+ 1,662,872,278 (237.3%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::return_statement'2 (547x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+ 1,133,423,382 (161.7%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_condition_clauses'2 (268x)
+   677,572,132 (96.69%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::return_statement (1x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   675,842,214 (96.44%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::other_statement (9x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   365,439,160 (52.15%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::expression_statement (12x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   113,633,370 (16.21%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::stmt_with_label'2 (10x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        25,020 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/src/main.rs:rascal_runtime_profile::main::{{closure}} (5,004x)
+         8,040 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/value.rs:rascal_wasm_interpreter::value::Value::ty (268x)
+         7,800 ( 0.00%)  >   /usr/src/debug/glibc/glibc/string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (260x) [/usr/lib/libc.so.6]
+
+19,194,887,434 (2739.0%)  *  src/session.rs:rascal_wasm_interpreter::session::Evaluator::block_statement'2 [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+19,194,691,881 (2739.0%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::block_statements'2 (1,279x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+19,194,691,881 (2739.0%)  *  src/session.rs:rascal_wasm_interpreter::session::Evaluator::block_statements'2 [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+19,193,641,264 (2738.8%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::stmt_with_label'2 (3,368x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       604,426 ( 0.09%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::session::Flow> (3,368x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        76,740 ( 0.01%)  >   /usr/src/debug/glibc/glibc/string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (2,558x) [/usr/lib/libc.so.6]
+        38,370 ( 0.01%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/value.rs:rascal_wasm_interpreter::value::Value::ty (1,279x)
+
+14,198,984,306 (2026.1%)  *  /home/jbdod/CWI/rascal-wasm-interpreter/src/session/functions.rs:rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::call_with_keywords'2
+
+14,195,124,561 (2025.6%)  *  src/session/functions.rs:rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::call_with_keywords'2 [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+13,586,698,326 (1938.7%)  >   src/session/functions.rs:rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::execute_bound_body'2 (1,587x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   178,269,057 (25.44%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/modules.rs:rascal_wasm_interpreter::session::modules::<impl rascal_wasm_interpreter::session::Evaluator>::environment_for_scope (1,681x)
+   145,866,803 (20.81%)  >   src/session/functions.rs:rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::match_formals'2 (34x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   132,591,786 (18.92%)  >   src/session/functions.rs:rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::match_formals (48x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   131,239,099 (18.73%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::session::modules::ModuleEnvironment> (450x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+    10,088,008 ( 1.44%)  >   src/session/functions.rs:rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::prepare_function_arguments (1,755x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+     2,877,125 ( 0.41%)  >   src/session/functions.rs:rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::call_builtin (241x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+     1,676,459 ( 0.24%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::command::Type> (2,408x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+     1,547,485 ( 0.22%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/declarations.rs:rascal_wasm_interpreter::session::declarations::<impl rascal_wasm_interpreter::session::Evaluator>::construct (561x)
+     1,316,901 ( 0.19%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session.rs:rascal_wasm_interpreter::session::Evaluator::insert (2,073x)
+       953,141 ( 0.14%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/value.rs:rascal_wasm_interpreter::value::Value::matches (2,099x)
+       476,578 ( 0.07%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/command.rs:<rascal_wasm_interpreter::command::Type as core::clone::Clone>::clone (2,073x)
+       403,240 ( 0.06%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/value.rs:<rascal_wasm_interpreter::value::Value as core::clone::Clone>::clone (2,073x)
+       229,115 ( 0.03%)  >   /rustc/29483883eed69d5fb4db01964cdf2af4d86e9cb2/library/alloc/src/string.rs:<alloc::string::String as core::clone::Clone>::clone (2,073x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       198,038 ( 0.03%)  >   src/session/functions.rs:rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::restore_call_result (1,606x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        68,525 ( 0.01%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/vec/mod.rs:<alloc::vec::Vec<T,A> as core::clone::Clone>::clone (1,681x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        63,930 ( 0.01%)  >   /usr/src/debug/glibc/glibc/string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (2,131x) [/usr/lib/libc.so.6]
+
+13,763,615,741 (1964.0%)  *  src/session/functions.rs:rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::execute_bound_body'2 [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+13,759,583,816 (1963.4%)  >   src/session/functions.rs:rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::execute_function_body'2 (1,604x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+     3,593,665 ( 0.51%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session.rs:rascal_wasm_interpreter::session::Evaluator::expr'2 (5x)
+       277,148 ( 0.04%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_condition_clauses'2 (2x)
+        48,180 ( 0.01%)  >   /usr/src/debug/glibc/glibc/string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (1,606x) [/usr/lib/libc.so.6]
+        13,377 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session.rs:rascal_wasm_interpreter::session::Evaluator::insert (19x)
+        10,180 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/value.rs:rascal_wasm_interpreter::value::Value::matches (19x)
+        10,148 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/declarations.rs:rascal_wasm_interpreter::session::declarations::<impl rascal_wasm_interpreter::session::Evaluator>::resolve_type (19x)
+         2,733 ( 0.00%)  >   /rustc/29483883eed69d5fb4db01964cdf2af4d86e9cb2/library/alloc/src/string.rs:<alloc::string::String as core::clone::Clone>::clone (19x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+         2,114 ( 0.00%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::command::Type> (19x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+13,759,809,698 (1963.4%)  *  src/session/functions.rs:rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::execute_function_body'2 [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+ 2,551,898,277 (364.1%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session.rs:rascal_wasm_interpreter::session::Evaluator::expr'2 (801x)
+     1,998,162 ( 0.29%)  >   src/session/functions.rs:rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::check_function_result (1,606x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        60,503 ( 0.01%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::session::Flow> (258x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+         9,804 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/command.rs:<rascal_wasm_interpreter::command::Type as core::cmp::PartialEq>::eq (258x)
+         7,740 ( 0.00%)  >   /usr/src/debug/glibc/glibc/string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (258x) [/usr/lib/libc.so.6]
+
+12,851,907,043 (1833.9%)  *  src/session.rs:rascal_wasm_interpreter::session::Evaluator::expr'2 [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+14,198,833,569 (2026.1%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/functions.rs:rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::call_with_keywords'2 (2,406x)
+   621,479,293 (88.68%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::evaluate_call_arguments'2 (2,405x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   165,963,543 (23.68%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::binary_expr (1,108x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   128,798,074 (18.38%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::other_expression (3,785x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   117,534,601 (16.77%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::binary_expr'2 (300x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   114,548,253 (16.35%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::resolve_name (9,484x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+    88,369,907 (12.61%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::expr'2 (2,406x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+    17,062,274 ( 2.43%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::other_expression'2 (2,866x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+     8,459,815 ( 1.21%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::collection_expr (923x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       555,777 ( 0.08%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::collection_expr'2 (43x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       149,172 ( 0.02%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/source.rs:rascal_wasm_interpreter::source::Source::slice (4,812x)
+       144,360 ( 0.02%)  >   /usr/src/debug/glibc/glibc/string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (4,812x) [/usr/lib/libc.so.6]
+       104,575 ( 0.01%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/src/main.rs:rascal_runtime_profile::main::{{closure}} (20,915x)
+        24,569 ( 0.00%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::evaluate_call_arguments (1x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+11,205,695,887 (1599.0%)  *  src/session.rs:rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::execute_function_body'2
+11,205,660,189 (1599.0%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::stmt_with_label'2 (805x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+         7,740 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/value.rs:rascal_wasm_interpreter::value::Value::ty (258x)
+
+10,270,602,037 (1465.6%)  *  src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_condition_clauses'2 [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+ 4,272,956,701 (609.7%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_boolean'2 (1,279x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+ 4,189,840,417 (597.9%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::condition_statement::{{closure}}'2 (253x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   768,436,445 (109.7%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_enumerator'2 (583x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   758,748,409 (108.3%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/accumulation.rs:rascal_wasm_interpreter::session::accumulation::<impl rascal_wasm_interpreter::session::Evaluator>::accumulating_for::{{closure}}'2 (135x)
+   677,625,480 (96.69%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::condition_statement::{{closure}} (1x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   675,487,364 (96.39%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/functions.rs:rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::switch_statement::{{closure}}::{{closure}} (1x)
+   380,169,534 (54.25%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_enumerator (278x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   369,722,787 (52.76%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/accumulation.rs:rascal_wasm_interpreter::session::accumulation::<impl rascal_wasm_interpreter::session::Evaluator>::accumulating_for::{{closure}} (12x)
+   121,494,002 (17.34%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/functions.rs:rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::switch_statement::{{closure}}::{{closure}}'2 (2x)
+     2,833,413 ( 0.40%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session.rs:rascal_wasm_interpreter::session::Evaluator::comprehension::{{closure}} (151x)
+       375,532 ( 0.05%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session.rs:rascal_wasm_interpreter::session::Evaluator::reducer::{{closure}} (1x)
+       226,020 ( 0.03%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/functions.rs:rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::execute_bound_body::{{closure}} (2x)
+        73,501 ( 0.01%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session.rs:rascal_wasm_interpreter::session::Evaluator::render_template::{{closure}}::{{closure}} (23x)
+
+ 6,875,090,491 (981.0%)  *  src/session/matching.rs:rascal_wasm_interpreter::session::Evaluator::stmt_with_label'2
+ 4,232,593,693 (604.0%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_condition_clauses'2 (1,024x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+ 1,554,185,293 (221.8%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session.rs:rascal_wasm_interpreter::session::Evaluator::control_stmt'2 (179x)
+   678,264,638 (96.78%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_condition_clauses (5x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   409,963,598 (58.50%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session.rs:rascal_wasm_interpreter::session::Evaluator::control_stmt (28x)
+        35,784 ( 0.01%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session.rs:rascal_wasm_interpreter::session::TypedValue::plain (568x)
+        17,040 ( 0.00%)  >   /usr/src/debug/glibc/glibc/string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (568x) [/usr/lib/libc.so.6]
+
+ 5,442,445,280 (776.6%)  *  src/session.rs:rascal_wasm_interpreter::session::Evaluator::expression_statement'2 [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+ 5,442,400,438 (776.6%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::expr'2 (255x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+ 5,360,425,028 (764.9%)  *  src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_condition_clauses::{{closure}}'2 [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+ 5,360,382,827 (764.9%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_condition_clauses'2 (821x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+ 4,316,961,141 (616.0%)  *  src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_boolean'2 [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+ 2,196,094,533 (313.4%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_condition_clauses::{{closure}}'2 (358x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+ 2,040,801,543 (291.2%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_match'2 (184x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+    42,222,609 ( 6.02%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session.rs:rascal_wasm_interpreter::session::Evaluator::expr'2 (1,712x)
+    30,772,564 ( 4.39%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_boolean'2 (879x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+     4,723,586 ( 0.67%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_boolean::{{closure}} (155x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+     1,101,988 ( 0.16%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_boolean::{{closure}}'2 (93x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       608,207 ( 0.09%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_enumerator (43x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       221,471 ( 0.03%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_enumerator'2 (15x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+         7,817 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session.rs:rascal_wasm_interpreter::session::Evaluator::expr (1x)
+           639 ( 0.00%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::boolean_value::{{closure}} (71x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+ 4,189,840,417 (597.9%)  *  src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::condition_statement::{{closure}}'2 [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+         7,590 ( 0.00%)  >   /usr/src/debug/glibc/glibc/string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (253x) [/usr/lib/libc.so.6]
+
+ 4,189,819,418 (597.9%)  *  src/session.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::condition_statement::{{closure}}'2
+ 4,189,812,081 (597.9%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::stmt_with_label'2 (253x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+ 3,015,663,690 (430.3%)  *  src/session.rs:rascal_wasm_interpreter::session::Evaluator::other_statement'2 [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+ 3,004,894,026 (428.8%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::expr'2 (1,584x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+     8,247,625 ( 1.18%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::assign (975x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       986,794 ( 0.14%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/declarations.rs:rascal_wasm_interpreter::session::declarations::<impl rascal_wasm_interpreter::session::Evaluator>::resolve_type (610x)
+       498,317 ( 0.07%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::insert (610x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       136,916 ( 0.02%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/value.rs:<rascal_wasm_interpreter::value::Value as core::clone::Clone>::clone (610x)
+       131,650 ( 0.02%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/command.rs:<rascal_wasm_interpreter::command::Type as core::clone::Clone>::clone (610x)
+       110,702 ( 0.02%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::command::Type> (610x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        91,133 ( 0.01%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/types.rs:rascal_wasm_interpreter::types::<impl rascal_wasm_interpreter::command::Type>::is_subtype_of (609x)
+        87,339 ( 0.01%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::function_statement (4x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        45,750 ( 0.01%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::session::Flow> (610x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        18,330 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/value.rs:rascal_wasm_interpreter::value::Value::ty (611x)
+        18,300 ( 0.00%)  >   /usr/src/debug/glibc/glibc/string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (610x) [/usr/lib/libc.so.6]
+            25 ( 0.00%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::value::Value> (1x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+ 2,614,817,798 (373.1%)  *  /home/jbdod/CWI/rascal-wasm-interpreter/src/session.rs:rascal_wasm_interpreter::session::Evaluator::expr'2
+
+ 2,040,801,543 (291.2%)  *  src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_match'2 [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+ 2,030,958,524 (289.8%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_condition_clauses::{{closure}}'2 (80x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+     7,613,563 ( 1.09%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session.rs:rascal_wasm_interpreter::session::Evaluator::expr'2 (184x)
+       963,926 ( 0.14%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::matcher_next (188x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       785,576 ( 0.11%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::resolve_pattern_inner (184x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        98,159 ( 0.01%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::session::patterns::Matcher> (184x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        72,365 ( 0.01%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::pattern_may_match (184x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        69,483 ( 0.01%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/patterns.rs:rascal_wasm_interpreter::session::patterns::Matcher::new (184x)
+        60,582 ( 0.01%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::install_matches (188x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        30,206 ( 0.00%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::has_interpolated_string (184x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        26,731 ( 0.00%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::command::Type> (184x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        16,560 ( 0.00%)  >   /usr/src/debug/glibc/glibc/string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (552x) [/usr/lib/libc.so.6]
+            26 ( 0.00%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::pattern_has_list (1x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+             9 ( 0.00%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::boolean_value::{{closure}} (1x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+ 1,947,764,045 (277.9%)  *  /home/jbdod/CWI/rascal-wasm-interpreter/src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_condition_clauses'2
+
+ 1,662,872,278 (237.3%)  *  src/session.rs:rascal_wasm_interpreter::session::Evaluator::return_statement'2 [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+ 1,662,840,552 (237.3%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::expr'2 (547x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+ 1,554,185,293 (221.8%)  *  /home/jbdod/CWI/rascal-wasm-interpreter/src/session.rs:rascal_wasm_interpreter::session::Evaluator::control_stmt'2
+
+ 1,554,185,114 (221.8%)  *  src/session.rs:rascal_wasm_interpreter::session::Evaluator::control_stmt'2 [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+ 1,554,176,343 (221.8%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::stmt_with_label'2 (179x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+         5,370 ( 0.00%)  >   /usr/src/debug/glibc/glibc/string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (179x) [/usr/lib/libc.so.6]
+
+   797,187,392 (113.8%)  *  src/session/functions.rs:rascal_wasm_interpreter::session::Evaluator::stmt_with_label'2
+   675,523,375 (96.39%)  >   src/session/functions.rs:rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::switch_statement::{{closure}} (1x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   121,646,724 (17.36%)  >   src/session/functions.rs:rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::switch_statement::{{closure}}'2 (2x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        12,660 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session.rs:rascal_wasm_interpreter::session::Evaluator::expr'2 (3x)
+         4,394 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/matching.rs:rascal_wasm_interpreter::session::matching::has_interpolated_string (23x)
+            90 ( 0.00%)  >   /usr/src/debug/glibc/glibc/string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (3x) [/usr/lib/libc.so.6]
+
+   768,657,916 (109.7%)  *  src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_enumerator'2 [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   761,305,078 (108.6%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_condition_clauses::{{closure}}'2 (232x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+     3,057,945 ( 0.44%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session.rs:rascal_wasm_interpreter::session::Evaluator::expr'2 (598x)
+     1,211,067 ( 0.17%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::resolve_pattern_inner (598x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       783,878 ( 0.11%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::matcher_next (542x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       444,773 ( 0.06%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::install_matches (542x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       261,019 ( 0.04%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::session::patterns::Matcher> (310x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       157,544 ( 0.02%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::command::Type> (1,800x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       145,231 ( 0.02%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::pattern_may_match (598x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        88,063 ( 0.01%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/patterns.rs:rascal_wasm_interpreter::session::patterns::Matcher::new (310x)
+        19,718 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/command.rs:<rascal_wasm_interpreter::command::Type as core::clone::Clone>::clone (310x)
+        17,940 ( 0.00%)  >   /usr/src/debug/glibc/glibc/string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (598x) [/usr/lib/libc.so.6]
+        13,160 ( 0.00%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::pattern_has_list (310x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+         2,049 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/concrete.rs:rascal_wasm_interpreter::session::concrete::list_elements (1x)
+         1,190 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/types.rs:rascal_wasm_interpreter::types::<impl rascal_wasm_interpreter::command::Type>::lub (3x)
+         1,182 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/value.rs:rascal_wasm_interpreter::value::Value::ty (3x)
+           333 ( 0.00%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::value::Value> (1x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+   758,748,409 (108.3%)  *  /home/jbdod/CWI/rascal-wasm-interpreter/src/session/accumulation.rs:rascal_wasm_interpreter::session::accumulation::<impl rascal_wasm_interpreter::session::Evaluator>::accumulating_for::{{closure}}'2
+
+   758,721,825 (108.3%)  *  src/session.rs:rascal_wasm_interpreter::session::accumulation::<impl rascal_wasm_interpreter::session::Evaluator>::accumulating_for::{{closure}}'2
+   758,718,045 (108.3%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::stmt_with_label'2 (135x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+   700,799,925 (100.0%)  *  experiments/runtime-performance/tools/native/src/main.rs:rascal_runtime_profile::main [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   700,799,829 (100.0%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/interactive_content.rs:rascal_wasm_interpreter::session::interactive_content::<impl rascal_wasm_interpreter::session::Session>::content_request_with_interrupt (1x)
+            50 ( 0.00%)  >   ???:rascal_profile_now_ns (2x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+            18 ( 0.00%)  >   ???:rascal_profile_start (1x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+   700,799,829 (100.0%)  *  /home/jbdod/CWI/rascal-wasm-interpreter/src/session/interactive_content.rs:rascal_wasm_interpreter::session::interactive_content::<impl rascal_wasm_interpreter::session::Session>::content_request_with_interrupt
+
+   678,925,406 (96.88%)  *  src/session/functions.rs:rascal_wasm_interpreter::session::interactive_content::<impl rascal_wasm_interpreter::session::Session>::content_request_with_interrupt
+   678,925,399 (96.88%)  >   src/session/functions.rs:rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::call_with_keywords (1x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+   678,925,399 (96.88%)  *  src/session/functions.rs:rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::call_with_keywords [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   678,268,586 (96.78%)  >   src/session/functions.rs:rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::execute_bound_body (1x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       344,830 ( 0.05%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/modules.rs:rascal_wasm_interpreter::session::modules::<impl rascal_wasm_interpreter::session::Evaluator>::environment_for_scope (1x)
+       302,004 ( 0.04%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::session::modules::ModuleEnvironment> (1x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+         4,126 ( 0.00%)  >   src/session/functions.rs:rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::prepare_function_arguments (1x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+           675 ( 0.00%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::command::Type> (1x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+           455 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session.rs:rascal_wasm_interpreter::session::Evaluator::insert (1x)
+           387 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/value.rs:rascal_wasm_interpreter::value::Value::matches (1x)
+           293 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/value.rs:<rascal_wasm_interpreter::value::Value as core::clone::Clone>::clone (1x)
+           125 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/command.rs:<rascal_wasm_interpreter::command::Type as core::clone::Clone>::clone (1x)
+            94 ( 0.00%)  >   /rustc/29483883eed69d5fb4db01964cdf2af4d86e9cb2/library/alloc/src/string.rs:<alloc::string::String as core::clone::Clone>::clone (1x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+            60 ( 0.00%)  >   /usr/src/debug/glibc/glibc/string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (2x) [/usr/lib/libc.so.6]
+            49 ( 0.00%)  >   src/session/functions.rs:rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::restore_call_result (1x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+            40 ( 0.00%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/vec/mod.rs:<alloc::vec::Vec<T,A> as core::clone::Clone>::clone (1x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+   678,268,586 (96.78%)  *  src/session/functions.rs:rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::execute_bound_body [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   678,268,516 (96.78%)  >   src/session/functions.rs:rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::execute_function_body (1x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+            30 ( 0.00%)  >   /usr/src/debug/glibc/glibc/string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (1x) [/usr/lib/libc.so.6]
+
+   678,268,516 (96.78%)  *  src/session/functions.rs:rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::execute_function_body [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+         1,080 ( 0.00%)  >   src/session/functions.rs:rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::check_function_result (1x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+   678,267,326 (96.78%)  *  src/session.rs:rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::execute_function_body
+   678,267,298 (96.78%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::stmt_with_label (1x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+   678,267,298 (96.78%)  *  src/session.rs:rascal_wasm_interpreter::session::Evaluator::stmt_with_label [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   678,267,250 (96.78%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::block_statement (1x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+             5 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/src/main.rs:rascal_runtime_profile::main::{{closure}} (1x)
+
+   678,267,250 (96.78%)  *  src/session.rs:rascal_wasm_interpreter::session::Evaluator::block_statement [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   678,267,097 (96.78%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::block_statements (1x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+   678,267,097 (96.78%)  *  src/session.rs:rascal_wasm_interpreter::session::Evaluator::block_statements [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   678,266,192 (96.78%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::stmt_with_label'2 (5x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+           375 ( 0.00%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::session::Flow> (5x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+            60 ( 0.00%)  >   /usr/src/debug/glibc/glibc/string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (2x) [/usr/lib/libc.so.6]
+            30 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/value.rs:rascal_wasm_interpreter::value::Value::ty (1x)
+
+   678,264,638 (96.78%)  *  src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_condition_clauses [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   678,263,577 (96.78%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_boolean (5x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+   678,263,577 (96.78%)  *  src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_boolean [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   678,263,282 (96.78%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_match (5x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+   678,263,282 (96.78%)  *  src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_match [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   677,625,574 (96.69%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_condition_clauses::{{closure}} (1x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       519,432 ( 0.07%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::resolve_pattern_inner (5x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        87,041 ( 0.01%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::matcher_next (5x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        16,508 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session.rs:rascal_wasm_interpreter::session::Evaluator::expr (5x)
+         3,571 ( 0.00%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::session::patterns::Matcher> (5x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+         2,815 ( 0.00%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::install_matches (5x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+         2,811 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/patterns.rs:rascal_wasm_interpreter::session::patterns::Matcher::new (5x)
+         1,226 ( 0.00%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::pattern_may_match (5x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+           957 ( 0.00%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::has_interpolated_string (5x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+           614 ( 0.00%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::command::Type> (5x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+           450 ( 0.00%)  >   /usr/src/debug/glibc/glibc/string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (15x) [/usr/lib/libc.so.6]
+
+   677,625,574 (96.69%)  *  src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_condition_clauses::{{closure}} [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   677,625,517 (96.69%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_condition_clauses'2 (1x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+   677,625,480 (96.69%)  *  src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::condition_statement::{{closure}} [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+            30 ( 0.00%)  >   /usr/src/debug/glibc/glibc/string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (1x) [/usr/lib/libc.so.6]
+
+   677,625,397 (96.69%)  *  src/session.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::condition_statement::{{closure}}
+   677,625,368 (96.69%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::stmt_with_label'2 (1x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+   677,612,146 (96.69%)  *  src/session.rs:rascal_wasm_interpreter::session::Evaluator::expr [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   677,436,432 (96.67%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::evaluate_call_arguments (2x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       150,737 ( 0.02%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/functions.rs:rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::call_with_keywords'2 (2x)
+        57,504 ( 0.01%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::other_expression (30x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        15,793 ( 0.00%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::resolve_name (5x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        15,765 ( 0.00%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::expr'2 (2x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+         7,562 ( 0.00%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::binary_expr (1x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+           190 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/src/main.rs:rascal_runtime_profile::main::{{closure}} (38x)
+           124 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/source.rs:rascal_wasm_interpreter::source::Source::slice (4x)
+           120 ( 0.00%)  >   /usr/src/debug/glibc/glibc/string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (4x) [/usr/lib/libc.so.6]
+
+   677,572,132 (96.69%)  *  src/session.rs:rascal_wasm_interpreter::session::Evaluator::return_statement [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   677,572,074 (96.69%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::expr (1x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+   677,461,001 (96.67%)  *  src/session.rs:rascal_wasm_interpreter::session::Evaluator::evaluate_call_arguments [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   677,459,335 (96.67%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::expr'2 (5x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+           485 ( 0.00%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/map.rs:alloc::collections::btree::map::BTreeMap<K,V,A>::insert (1x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+           150 ( 0.00%)  >   /usr/src/debug/glibc/glibc/string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (5x) [/usr/lib/libc.so.6]
+            91 ( 0.00%)  >   /rustc/29483883eed69d5fb4db01964cdf2af4d86e9cb2/library/alloc/src/string.rs:<alloc::string::String as core::clone::Clone>::clone (1x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+   675,842,214 (96.44%)  *  src/session.rs:rascal_wasm_interpreter::session::Evaluator::other_statement [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   675,689,907 (96.42%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::expr'2 (7x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       101,478 ( 0.01%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::assign (5x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        40,072 ( 0.01%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::expr (2x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+         3,733 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/declarations.rs:rascal_wasm_interpreter::session::declarations::<impl rascal_wasm_interpreter::session::Evaluator>::resolve_type (4x)
+         2,061 ( 0.00%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::insert (4x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+           747 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/value.rs:<rascal_wasm_interpreter::value::Value as core::clone::Clone>::clone (4x)
+           493 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/command.rs:<rascal_wasm_interpreter::command::Type as core::clone::Clone>::clone (4x)
+           429 ( 0.00%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::command::Type> (4x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+           415 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/types.rs:rascal_wasm_interpreter::types::<impl rascal_wasm_interpreter::command::Type>::is_subtype_of (4x)
+           300 ( 0.00%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::session::Flow> (4x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+           120 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/value.rs:rascal_wasm_interpreter::value::Value::ty (4x)
+           120 ( 0.00%)  >   /usr/src/debug/glibc/glibc/string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (4x) [/usr/lib/libc.so.6]
+
+   675,523,375 (96.39%)  *  src/session/functions.rs:rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::switch_statement::{{closure}} [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   675,487,401 (96.39%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_condition_clauses'2 (1x)
+        10,551 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::matcher_next (3x)
+         1,191 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/patterns.rs:rascal_wasm_interpreter::session::patterns::Matcher::new (3x)
+           878 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::install_matches (1x)
+           210 ( 0.00%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::command::Type> (3x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+           120 ( 0.00%)  >   /usr/src/debug/glibc/glibc/string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (4x) [/usr/lib/libc.so.6]
+
+   675,487,364 (96.39%)  *  /home/jbdod/CWI/rascal-wasm-interpreter/src/session/functions.rs:rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::switch_statement::{{closure}}::{{closure}}
+
+   675,487,100 (96.39%)  *  src/session.rs:rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::switch_statement::{{closure}}::{{closure}}
+   675,487,021 (96.39%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::stmt_with_label'2 (1x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+            30 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/value.rs:rascal_wasm_interpreter::value::Value::ty (1x)
+
+   621,479,293 (88.68%)  *  src/session.rs:rascal_wasm_interpreter::session::Evaluator::evaluate_call_arguments'2 [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   620,284,536 (88.51%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::expr'2 (3,220x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       295,125 ( 0.04%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/map.rs:alloc::collections::btree::map::BTreeMap<K,V,A>::insert (401x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        96,600 ( 0.01%)  >   /usr/src/debug/glibc/glibc/string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (3,220x) [/usr/lib/libc.so.6]
+        37,883 ( 0.01%)  >   /rustc/29483883eed69d5fb4db01964cdf2af4d86e9cb2/library/alloc/src/string.rs:<alloc::string::String as core::clone::Clone>::clone (401x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+   500,672,754 (71.44%)  *  src/session/functions.rs:rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::match_formals'2 [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   264,246,705 (37.71%)  >   src/session/functions.rs:rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::match_formals'2 (26x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   176,917,415 (25.25%)  >   src/session/functions.rs:rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::execute_bound_body'2 (19x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       645,973 ( 0.09%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::matcher_next (54x)
+        65,044 ( 0.01%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::session::patterns::Matcher> (54x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        39,487 ( 0.01%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::install_matches (26x)
+        15,591 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/patterns.rs:rascal_wasm_interpreter::session::patterns::Matcher::new (54x)
+         9,328 ( 0.00%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::command::Type> (54x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+         4,020 ( 0.00%)  >   /usr/src/debug/glibc/glibc/string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (134x) [/usr/lib/libc.so.6]
+
+   429,033,636 (61.22%)  *  /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/map.rs:<alloc::collections::btree::map::BTreeMap<K,V,A> as core::clone::Clone>::clone::clone_subtree'2 [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   114,239,348 (16.30%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/map.rs:<alloc::collections::btree::map::BTreeMap<K,V,A> as core::clone::Clone>::clone::clone_subtree'2 (13,385x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   105,759,289 (15.09%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/fields.rs:<rascal_wasm_interpreter::fields::Datatype as core::clone::Clone>::clone (22,152x)
+    36,218,823 ( 5.17%)  >   /rustc/29483883eed69d5fb4db01964cdf2af4d86e9cb2/library/alloc/src/string.rs:<alloc::string::String as core::clone::Clone>::clone (166,130x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+     1,678,108 ( 0.24%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/vec/mod.rs:<alloc::vec::Vec<T,A> as core::clone::Clone>::clone (568x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        35,064 ( 0.01%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/grammar_values.rs:<rascal_wasm_interpreter::grammar_values::SyntaxType as core::clone::Clone>::clone (154x)
+
+   409,963,598 (58.50%)  *  /home/jbdod/CWI/rascal-wasm-interpreter/src/session.rs:rascal_wasm_interpreter::session::Evaluator::control_stmt
+
+   409,963,570 (58.50%)  *  src/session.rs:rascal_wasm_interpreter::session::Evaluator::control_stmt [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   409,962,198 (58.50%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::stmt_with_label'2 (28x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+           840 ( 0.00%)  >   /usr/src/debug/glibc/glibc/string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (28x) [/usr/lib/libc.so.6]
+
+   380,777,741 (54.33%)  *  src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_enumerator [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   372,066,893 (53.09%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_condition_clauses::{{closure}}'2 (151x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+     3,491,481 ( 0.50%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session.rs:rascal_wasm_interpreter::session::Evaluator::expr'2 (321x)
+     1,590,160 ( 0.23%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::matcher_next (548x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+     1,428,932 ( 0.20%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::resolve_pattern_inner (321x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       429,557 ( 0.06%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::install_matches (548x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       250,800 ( 0.04%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::session::patterns::Matcher> (397x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       118,298 ( 0.02%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::command::Type> (971x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       116,550 ( 0.02%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/patterns.rs:rascal_wasm_interpreter::session::patterns::Matcher::new (397x)
+        87,163 ( 0.01%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::pattern_may_match (321x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        50,402 ( 0.01%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/command.rs:<rascal_wasm_interpreter::command::Type as core::clone::Clone>::clone (397x)
+        24,583 ( 0.00%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::pattern_has_list (374x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+         9,630 ( 0.00%)  >   /usr/src/debug/glibc/glibc/string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (321x) [/usr/lib/libc.so.6]
+         2,671 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/concrete.rs:rascal_wasm_interpreter::session::concrete::list_elements (1x)
+         1,675 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/types.rs:rascal_wasm_interpreter::types::<impl rascal_wasm_interpreter::command::Type>::lub (4x)
+         1,458 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/value.rs:rascal_wasm_interpreter::value::Value::ty (4x)
+           337 ( 0.00%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::value::Value> (1x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+           207 ( 0.00%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::boolean_value::{{closure}} (23x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+   369,722,787 (52.76%)  *  /home/jbdod/CWI/rascal-wasm-interpreter/src/session/accumulation.rs:rascal_wasm_interpreter::session::accumulation::<impl rascal_wasm_interpreter::session::Evaluator>::accumulating_for::{{closure}}
+
+   369,716,687 (52.76%)  *  src/session.rs:rascal_wasm_interpreter::session::accumulation::<impl rascal_wasm_interpreter::session::Evaluator>::accumulating_for::{{closure}}
+   369,716,351 (52.76%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::stmt_with_label'2 (12x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+   365,439,160 (52.15%)  *  src/session.rs:rascal_wasm_interpreter::session::Evaluator::expression_statement [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   365,437,050 (52.15%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::expr'2 (12x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+   221,951,709 (31.67%)  *  /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/map.rs:<alloc::collections::btree::map::BTreeMap<K,V,A> as core::clone::Clone>::clone::clone_subtree [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   201,656,391 (28.78%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/map.rs:<alloc::collections::btree::map::BTreeMap<K,V,A> as core::clone::Clone>::clone::clone_subtree'2 (5,752x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+    15,903,895 ( 2.27%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/fields.rs:<rascal_wasm_interpreter::fields::Datatype as core::clone::Clone>::clone (2,840x)
+     2,371,090 ( 0.34%)  >   /rustc/29483883eed69d5fb4db01964cdf2af4d86e9cb2/library/alloc/src/string.rs:<alloc::string::String as core::clone::Clone>::clone (11,894x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        85,530 ( 0.01%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/command.rs:<rascal_wasm_interpreter::command::Type as core::clone::Clone>::clone (386x)
+         3,018 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/value.rs:<rascal_wasm_interpreter::value::Value as core::clone::Clone>::clone (86x)
+         3,000 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/grammar_values.rs:<rascal_wasm_interpreter::grammar_values::SyntaxType as core::clone::Clone>::clone (14x)
+
+   220,981,807 (31.53%)  *  /home/jbdod/CWI/rascal-wasm-interpreter/src/session/modules.rs:<rascal_wasm_interpreter::session::modules::ModuleEnvironment as core::clone::Clone>::clone
+
+   220,873,168 (31.52%)  *  /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/map.rs:<rascal_wasm_interpreter::session::modules::ModuleEnvironment as core::clone::Clone>::clone
+   220,858,978 (31.52%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/map.rs:<alloc::collections::btree::map::BTreeMap<K,V,A> as core::clone::Clone>::clone::clone_subtree (2,843x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+   220,048,592 (31.40%)  *  /home/jbdod/CWI/rascal-wasm-interpreter/src/session/modules.rs:rascal_wasm_interpreter::session::modules::<impl rascal_wasm_interpreter::session::Evaluator>::environment_for_scope
+
+   219,884,797 (31.38%)  *  /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/option.rs:rascal_wasm_interpreter::session::modules::<impl rascal_wasm_interpreter::session::Evaluator>::environment_for_scope
+   219,797,527 (31.36%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/modules.rs:<rascal_wasm_interpreter::session::modules::ModuleEnvironment as core::clone::Clone>::clone (566x)
+
+   187,472,825 (26.75%)  *  ???:__rustc::__rust_alloc [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   186,172,860 (26.57%)  >   /rustc/29483883eed69d5fb4db01964cdf2af4d86e9cb2/library/std/src/alloc.rs:__rustc::__rdl_alloc (1,299,965x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+   187,291,561 (26.73%)  *  src/value.rs:rascal_wasm_interpreter::value::Value::equal'2 [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+    90,159,155 (12.87%)  >   src/value.rs:rascal_wasm_interpreter::value::equal_values'2 (28,210x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+    77,531,424 (11.06%)  >   src/value.rs:rascal_wasm_interpreter::value::Value::equal'2 (21,736x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+     8,205,310 ( 1.17%)  >   src/value.rs:rascal_wasm_interpreter::value::equal_values (5x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+     1,117,630 ( 0.16%)  >   /home/jbdod/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/num-bigint-0.4.8/src/biguint.rs:<num_bigint::biguint::BigUint as core::cmp::PartialEq>::eq (24,776x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       433,104 ( 0.06%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/map.rs:<alloc::collections::btree::map::Iter<K,V> as core::iter::traits::iterator::Iterator>::next (29,765x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       168,318 ( 0.02%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/option.rs:alloc::collections::btree::map::BTreeMap<K,V,A>::get (2,052x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+         1,782 ( 0.00%)  >   src/value.rs:rascal_wasm_interpreter::value::callable_equal (2x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+   186,172,860 (26.57%)  *  /rustc/29483883eed69d5fb4db01964cdf2af4d86e9cb2/library/std/src/alloc.rs:__rustc::__rdl_alloc [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+   184,872,895 (26.38%)  *  /rustc/29483883eed69d5fb4db01964cdf2af4d86e9cb2/library/std/src/sys/alloc/unix.rs:__rustc::__rdl_alloc
+   174,473,175 (24.90%)  >   /usr/src/debug/glibc/glibc/malloc/malloc.c:malloc (1,299,965x) [/usr/lib/libc.so.6]
+
+   174,473,175 (24.90%)  *  /usr/src/debug/glibc/glibc/malloc/malloc.c:malloc [/usr/lib/libc.so.6]
+   145,554,773 (20.77%)  >   /usr/src/debug/glibc/glibc/malloc/malloc.c:__libc_malloc2 (948,494x) [/usr/lib/libc.so.6]
+
+   165,971,105 (23.68%)  *  src/session.rs:rascal_wasm_interpreter::session::Evaluator::binary_expr [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   156,249,937 (22.30%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::expr'2 (2,218x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+     9,586,979 ( 1.37%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::binary_typed (1,109x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        33,270 ( 0.00%)  >   /usr/src/debug/glibc/glibc/string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (1,109x) [/usr/lib/libc.so.6]
+
+   161,331,304 (23.02%)  *  /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::session::modules::ModuleEnvironment> [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+    93,049,445 (13.28%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/map.rs:<alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop (568x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+    65,229,382 ( 9.31%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/map.rs:<alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop (568x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       144,394 ( 0.02%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::session::runtime_grammar::GrammarEnvironment> (568x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+   157,088,542 (22.42%)  *  ???:__rustc::__rust_dealloc [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   155,788,646 (22.23%)  >   /rustc/29483883eed69d5fb4db01964cdf2af4d86e9cb2/library/std/src/sys/alloc/unix.rs:__rustc::__rdl_dealloc (1,299,896x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+   155,788,646 (22.23%)  *  /rustc/29483883eed69d5fb4db01964cdf2af4d86e9cb2/library/std/src/sys/alloc/unix.rs:__rustc::__rdl_dealloc [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   154,488,750 (22.04%)  >   /usr/src/debug/glibc/glibc/malloc/malloc.c:free (1,299,896x) [/usr/lib/libc.so.6]
+
+   154,488,750 (22.04%)  *  /usr/src/debug/glibc/glibc/malloc/malloc.c:free [/usr/lib/libc.so.6]
+   109,917,092 (15.68%)  >   /usr/src/debug/glibc/glibc/malloc/malloc.c:_int_free_chunk (1,013,721x) [/usr/lib/libc.so.6]
+
+   152,658,966 (21.78%)  *  /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/vec/mod.rs:<alloc::vec::Vec<T,A> as core::clone::Clone>::clone [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+   145,554,773 (20.77%)  *  /usr/src/debug/glibc/glibc/malloc/malloc.c:__libc_malloc2 [/usr/lib/libc.so.6]
+   126,584,893 (18.06%)  >   /usr/src/debug/glibc/glibc/malloc/malloc.c:_int_malloc (948,494x) [/usr/lib/libc.so.6]
+
+   132,591,786 (18.92%)  *  src/session/functions.rs:rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::match_formals [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+    90,559,246 (12.92%)  >   src/session/functions.rs:rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::match_formals'2 (13x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       650,576 ( 0.09%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::matcher_next (51x)
+        47,068 ( 0.01%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::session::patterns::Matcher> (48x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        24,159 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::install_matches (13x)
+        13,922 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/patterns.rs:rascal_wasm_interpreter::session::patterns::Matcher::new (48x)
+         5,743 ( 0.00%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::command::Type> (48x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+         3,180 ( 0.00%)  >   /usr/src/debug/glibc/glibc/string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (106x) [/usr/lib/libc.so.6]
+
+   128,855,578 (18.39%)  *  src/session.rs:rascal_wasm_interpreter::session::Evaluator::other_expression [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+    71,737,278 (10.24%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::field_result (1,079x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+    20,872,708 ( 2.98%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::expr'2 (3,053x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+    15,897,196 ( 2.27%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_condition_clauses'2 (527x)
+     6,772,998 ( 0.97%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::stmt_with_label'2 (204x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+     2,220,213 ( 0.32%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::lambda_expression (42x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+     2,173,321 ( 0.31%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::index_typed (621x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       748,848 ( 0.11%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::render_parts (78x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       415,104 ( 0.06%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/collections.rs:rascal_wasm_interpreter::collections::slice (140x)
+       134,616 ( 0.02%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/accumulation.rs:rascal_wasm_interpreter::session::accumulation::<impl rascal_wasm_interpreter::session::Evaluator>::begin_accumulation (78x)
+        98,428 ( 0.01%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::expression_defined (6x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        59,264 ( 0.01%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::session::TypedValue> (621x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        51,716 ( 0.01%)  >   /rustc/29483883eed69d5fb4db01964cdf2af4d86e9cb2/library/alloc/src/string.rs:<alloc::string::String as core::clone::Clone>::clone (411x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        36,324 ( 0.01%)  >   src/session.rs:rascal_wasm_interpreter::session::parse_integer (66x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        35,722 ( 0.01%)  >   src/session.rs:rascal_wasm_interpreter::session::TypedValue::plain (515x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        33,750 ( 0.00%)  >   /usr/src/debug/glibc/glibc/string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (1,125x) [/usr/lib/libc.so.6]
+        26,808 ( 0.00%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::range (51x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        17,190 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/runtime_grammar.rs:rascal_wasm_interpreter::session::runtime_grammar::<impl rascal_wasm_interpreter::session::Evaluator>::reify_with_grammar (6x)
+        16,030 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/value.rs:rascal_wasm_interpreter::value::Value::ty (503x)
+        14,823 ( 0.00%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::integer_value (243x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        10,508 ( 0.00%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::command::Type> (356x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+         9,450 ( 0.00%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<alloc::vec::Vec<(rascal_wasm_interpreter::value::Value,rascal_wasm_interpreter::value::Value)>> (350x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+         8,862 ( 0.00%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<core::option::Option<num_bigint::bigint::BigInt>> (420x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+         4,946 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/fields.rs:rascal_wasm_interpreter::fields::has (4x)
+         4,725 ( 0.00%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<alloc::vec::Vec<rascal_wasm_interpreter::value::Value>> (175x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+         4,620 ( 0.00%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::value::Value> (140x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+         3,481 ( 0.00%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::collection_value (1x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+         2,329 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/declarations.rs:rascal_wasm_interpreter::session::declarations::<impl rascal_wasm_interpreter::session::Evaluator>::resolve_type (6x)
+         1,986 ( 0.00%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::unary_expr (2x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+         1,632 ( 0.00%)  >   /home/jbdod/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/num-bigint-0.4.8/src/bigint/addition.rs:num_bigint::bigint::addition::<impl core::ops::arith::Add<num_bigint::bigint::BigInt> for &num_bigint::bigint::BigInt>::add (51x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+           789 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/relations.rs:rascal_wasm_interpreter::session::relations::<impl rascal_wasm_interpreter::session::Evaluator>::project_value (1x)
+            95 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/fields.rs:rascal_wasm_interpreter::fields::tuple_index (1x)
+             5 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/src/main.rs:rascal_runtime_profile::main::{{closure}} (1x)
+
+   127,589,761 (18.21%)  *  /usr/src/debug/glibc/glibc/malloc/malloc.c:_int_malloc [/usr/lib/libc.so.6]
+     6,878,542 ( 0.98%)  >   /usr/src/debug/glibc/glibc/malloc/malloc.c:unlink_chunk.isra.0 (350,848x) [/usr/lib/libc.so.6]
+
+   124,086,787 (17.71%)  *  /rustc/29483883eed69d5fb4db01964cdf2af4d86e9cb2/library/alloc/src/string.rs:<alloc::string::String as core::clone::Clone>::clone [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+   121,663,360 (17.36%)  *  /home/jbdod/CWI/rascal-wasm-interpreter/src/fields.rs:<rascal_wasm_interpreter::fields::Datatype as core::clone::Clone>::clone
+
+   121,646,724 (17.36%)  *  src/session/functions.rs:rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::switch_statement::{{closure}}'2 [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   121,494,076 (17.34%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_condition_clauses'2 (2x)
+        30,465 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::matcher_next (13x)
+         5,330 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/patterns.rs:rascal_wasm_interpreter::session::patterns::Matcher::new (13x)
+         3,855 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::install_matches (2x)
+           910 ( 0.00%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::command::Type> (13x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+           450 ( 0.00%)  >   /usr/src/debug/glibc/glibc/string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (15x) [/usr/lib/libc.so.6]
+
+   121,494,002 (17.34%)  *  /home/jbdod/CWI/rascal-wasm-interpreter/src/session/functions.rs:rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::switch_statement::{{closure}}::{{closure}}'2
+
+   121,493,474 (17.34%)  *  src/session.rs:rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::switch_statement::{{closure}}::{{closure}}'2
+   121,493,316 (17.34%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::stmt_with_label'2 (2x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+            60 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/value.rs:rascal_wasm_interpreter::value::Value::ty (2x)
+
+   117,716,709 (16.80%)  *  /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/map.rs:<alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+     2,873,769 ( 0.41%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/map.rs:alloc::collections::btree::map::IntoIter<K,V,A>::dying_next (53,002x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+   117,534,601 (16.77%)  *  src/session.rs:rascal_wasm_interpreter::session::Evaluator::binary_expr'2 [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   117,123,046 (16.71%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::expr'2 (600x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       375,255 ( 0.05%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::binary_typed (300x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+         9,000 ( 0.00%)  >   /usr/src/debug/glibc/glibc/string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (300x) [/usr/lib/libc.so.6]
+
+   115,113,996 (16.43%)  *  src/session.rs:rascal_wasm_interpreter::session::Evaluator::resolve_name [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+    10,380,253 ( 1.48%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/library.rs:rascal_wasm_interpreter::session::library::available (8,060x)
+     5,888,837 ( 0.84%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/modules.rs:rascal_wasm_interpreter::session::modules::<impl rascal_wasm_interpreter::session::Evaluator>::check_import_collision (9,617x)
+     3,595,302 ( 0.51%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/value.rs:rascal_wasm_interpreter::value::Value::ty (1,797x)
+     2,401,539 ( 0.34%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/scopes.rs:rascal_wasm_interpreter::scopes::Scopes::find (8,060x)
+     1,847,956 ( 0.26%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/command.rs:<rascal_wasm_interpreter::command::Type as core::clone::Clone>::clone (7,819x)
+     1,345,073 ( 0.19%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/value.rs:<rascal_wasm_interpreter::value::Value as core::clone::Clone>::clone (7,819x)
+       335,190 ( 0.05%)  >   /usr/src/debug/glibc/glibc/string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (11,173x) [/usr/lib/libc.so.6]
+       137,174 ( 0.02%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/reification.rs:rascal_wasm_interpreter::reification::schemas (1x)
+        61,394 ( 0.01%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/content.rs:rascal_wasm_interpreter::session::content::builtin_name (240x)
+        22,766 ( 0.00%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::qualified_constructor (3x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+           482 ( 0.00%)  >   src/session.rs:rascal_wasm_interpreter::session::TypedValue::plain (1x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+           328 ( 0.00%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/map.rs:alloc::collections::btree::map::BTreeMap<K,V,A>::get (1x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+           307 ( 0.00%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/option.rs:alloc::collections::btree::map::BTreeMap<K,V,A>::get (1x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+   113,337,849 (16.17%)  *  /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/map.rs:<rascal_wasm_interpreter::fields::Datatype as core::clone::Clone>::clone
+   113,137,897 (16.14%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/map.rs:<alloc::collections::btree::map::BTreeMap<K,V,A> as core::clone::Clone>::clone::clone_subtree'2 (12,261x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+   109,917,092 (15.68%)  *  /usr/src/debug/glibc/glibc/malloc/malloc.c:_int_free_chunk [/usr/lib/libc.so.6]
+    99,779,882 (14.24%)  >   /usr/src/debug/glibc/glibc/malloc/malloc.c:_int_free_merge_chunk (1,013,721x) [/usr/lib/libc.so.6]
+
+   109,828,635 (15.67%)  *  /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/mem/maybe_uninit.rs:<alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop
+   108,707,929 (15.51%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::fields::Datatype> (27,582x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       724,442 ( 0.10%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::value::Value>'2 (723x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       245,921 ( 0.04%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::command::Type> (1,522x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        59,782 ( 0.01%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::fields::ConstructorFields> (98x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        30,543 ( 0.00%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::grammar_values::SyntaxType> (168x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+   108,790,888 (15.52%)  *  /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::fields::Datatype> [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   100,353,881 (14.32%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/map.rs:<alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop'2 (27,582x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+     3,909,825 ( 0.56%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::command::Type> (11,731x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+     1,025,584 ( 0.15%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/vec/mod.rs:<alloc::vec::Vec<T,A> as core::ops::drop::Drop>::drop (568x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        80,007 ( 0.01%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/map.rs:<alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop (13x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+         1,817 ( 0.00%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/map.rs:<alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop (13x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+   106,056,969 (15.13%)  *  src/session/accumulation.rs:rascal_wasm_interpreter::session::Evaluator::stmt_with_label'2
+   105,480,337 (15.05%)  >   src/session/accumulation.rs:rascal_wasm_interpreter::session::accumulation::<impl rascal_wasm_interpreter::session::Evaluator>::iterate_do_while (1x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       417,854 ( 0.06%)  >   src/session/accumulation.rs:rascal_wasm_interpreter::session::accumulation::<impl rascal_wasm_interpreter::session::Evaluator>::begin_accumulation (270x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       132,108 ( 0.02%)  >   src/session/accumulation.rs:rascal_wasm_interpreter::session::accumulation::<impl rascal_wasm_interpreter::session::Evaluator>::finish_accumulation (270x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+         6,996 ( 0.00%)  >   src/session/accumulation.rs:rascal_wasm_interpreter::session::accumulation::<impl rascal_wasm_interpreter::session::Evaluator>::iterate_condition_while (1x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+         2,030 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/value.rs:<rascal_wasm_interpreter::value::Value as core::clone::Clone>::clone (7x)
+         1,573 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/types.rs:rascal_wasm_interpreter::types::<impl rascal_wasm_interpreter::command::Type>::lub (7x)
+         1,361 ( 0.00%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::command::Type> (14x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+         1,023 ( 0.00%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/vec/mod.rs:alloc::vec::Vec<T,A>::push (7x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+           966 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/value.rs:rascal_wasm_interpreter::value::Value::ty (7x)
+           553 ( 0.00%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/map.rs:alloc::collections::btree::map::BTreeMap<K,V,A>::get_mut (7x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+           210 ( 0.00%)  >   /usr/src/debug/glibc/glibc/string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (7x) [/usr/lib/libc.so.6]
+            84 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/scopes.rs:rascal_wasm_interpreter::scopes::Scopes::get (7x)
+            84 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/scopes.rs:rascal_wasm_interpreter::scopes::Scopes::get_mut (7x)
+
+   105,480,337 (15.05%)  *  src/session/accumulation.rs:rascal_wasm_interpreter::session::accumulation::<impl rascal_wasm_interpreter::session::Evaluator>::iterate_do_while [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+   105,459,245 (15.05%)  >   src/session/accumulation.rs:rascal_wasm_interpreter::session::accumulation::<impl rascal_wasm_interpreter::session::Evaluator>::accumulating_while::{{closure}} (1x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+           155 ( 0.00%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::session::Flow> (1x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+            30 ( 0.00%)  >   /usr/src/debug/glibc/glibc/string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (1x) [/usr/lib/libc.so.6]
+
+   105,459,245 (15.05%)  *  src/session/accumulation.rs:rascal_wasm_interpreter::session::accumulation::<impl rascal_wasm_interpreter::session::Evaluator>::accumulating_while::{{closure}} [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+   105,459,230 (15.05%)  *  src/session.rs:rascal_wasm_interpreter::session::accumulation::<impl rascal_wasm_interpreter::session::Evaluator>::accumulating_while::{{closure}}
+   105,459,191 (15.05%)  >   src/session.rs:rascal_wasm_interpreter::session::Evaluator::stmt_with_label'2 (1x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+            30 ( 0.00%)  >   /usr/src/debug/glibc/glibc/string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (1x) [/usr/lib/libc.so.6]
+
+   103,832,834 (14.82%)  *  src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::resolve_pattern_inner [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+     1,460,936 ( 0.21%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::resolve_pattern_inner'2 (629x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       529,768 ( 0.08%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/declarations.rs:rascal_wasm_interpreter::session::declarations::<impl rascal_wasm_interpreter::session::Evaluator>::resolve_type (653x)
+       496,308 ( 0.07%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/modules.rs:rascal_wasm_interpreter::session::modules::<impl rascal_wasm_interpreter::session::Evaluator>::check_import_collision (535x)
+       412,195 ( 0.06%)  >   /rustc/29483883eed69d5fb4db01964cdf2af4d86e9cb2/library/alloc/src/string.rs:<alloc::string::String as core::clone::Clone>::clone (3,291x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       203,719 ( 0.03%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session.rs:rascal_wasm_interpreter::session::Evaluator::lookup (207x)
+        81,258 ( 0.01%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/fields.rs:rascal_wasm_interpreter::fields::Datatype::fields (463x)
+        75,278 ( 0.01%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/command.rs:<rascal_wasm_interpreter::command::Type as core::clone::Clone>::clone (621x)
+        39,589 ( 0.01%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::command::Type> (629x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        38,580 ( 0.01%)  >   /usr/src/debug/glibc/glibc/string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (1,286x) [/usr/lib/libc.so.6]
+        37,592 ( 0.01%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<alloc::vec::Vec<rascal_wasm_interpreter::command::KeywordParameter>> (328x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        32,398 ( 0.00%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/vec/mod.rs:<alloc::vec::Vec<T,A> as core::clone::Clone>::clone (328x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+         7,965 ( 0.00%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<alloc::vec::Vec<rascal_wasm_interpreter::command::Type>> (295x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+           388 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session.rs:rascal_wasm_interpreter::session::Evaluator::expr'2 (1x)
+
+   103,805,078 (14.81%)  *  /home/jbdod/CWI/rascal-wasm-interpreter/src/command.rs:<rascal_wasm_interpreter::command::Type as core::clone::Clone>::clone
+
+   102,826,431 (14.67%)  *  /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/map.rs:<alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop'2 [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+     8,391,083 ( 1.20%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/map.rs:alloc::collections::btree::map::IntoIter<K,V,A>::dying_next (131,386x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+   100,330,946 (14.32%)  *  /usr/src/debug/glibc/glibc/malloc/malloc.c:_int_free_merge_chunk [/usr/lib/libc.so.6]
+    40,971,183 ( 5.85%)  >   /usr/src/debug/glibc/glibc/malloc/malloc.c:_int_free_create_chunk (1,020,520x) [/usr/lib/libc.so.6]
+    11,067,047 ( 1.58%)  >   /usr/src/debug/glibc/glibc/malloc/malloc.c:unlink_chunk.isra.0 (574,757x) [/usr/lib/libc.so.6]
+            72 ( 0.00%)  >   /usr/src/debug/glibc/glibc/malloc/malloc.c:_int_free_maybe_trim.part.0 (3x) [/usr/lib/libc.so.6]
+
+    98,856,403 (14.11%)  *  src/session/concrete.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::resolve_pattern_inner
+    92,264,468 (13.17%)  >   src/session/concrete.rs:rascal_wasm_interpreter::session::concrete::<impl rascal_wasm_interpreter::session::Evaluator>::concrete_template (44x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+     5,942,631 ( 0.85%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::value::Value> (44x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       648,028 ( 0.09%)  >   src/session/concrete.rs:rascal_wasm_interpreter::session::concrete::<impl rascal_wasm_interpreter::session::Evaluator>::resolve_concrete_tree (44x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+    93,774,846 (13.38%)  *  /rustc/29483883eed69d5fb4db01964cdf2af4d86e9cb2/library/alloc/src/alloc.rs:<alloc::string::String as core::clone::Clone>::clone
+    90,139,428 (12.86%)  >   ???:__rustc::__rust_alloc (605,903x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       605,903 ( 0.09%)  >   ???:__rustc::__rust_no_alloc_shim_is_unstable_v2 (605,903x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+    93,209,685 (13.30%)  *  /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::command::Type> [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+    43,123,260 ( 6.15%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::command::Type>'2 (206,710x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+    28,301,922 ( 4.04%)  >   ???:__rustc::__rust_dealloc (222,838x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       305,349 ( 0.04%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::grammar_values::SyntaxType> (1,795x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+    92,264,468 (13.17%)  *  src/session/concrete.rs:rascal_wasm_interpreter::session::concrete::<impl rascal_wasm_interpreter::session::Evaluator>::concrete_template [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+    63,252,454 ( 9.03%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/grammar_values.rs:rascal_wasm_interpreter::grammar_values::prepare (44x)
+    22,155,893 ( 3.16%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/grammar_values.rs:rascal_wasm_interpreter::grammar_values::PreparedGrammar::parse (44x)
+       665,709 ( 0.09%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::value::Value> (182x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       249,832 ( 0.04%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/value.rs:rascal_wasm_interpreter::value::Value::equal (2,348x)
+       160,969 ( 0.02%)  >   src/session/concrete.rs:rascal_wasm_interpreter::session::concrete::<impl rascal_wasm_interpreter::session::Evaluator>::concrete_type (138x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       147,680 ( 0.02%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::grammar_values::SyntaxType> (2,124x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       125,940 ( 0.02%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/value.rs:<rascal_wasm_interpreter::value::Value as core::clone::Clone>::clone (290x)
+       123,332 ( 0.02%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/grammar_values.rs:rascal_wasm_interpreter::grammar_values::SyntaxType::symbol (138x)
+        92,431 ( 0.01%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/content.rs:rascal_wasm_interpreter::session::content::data (188x)
+        77,444 ( 0.01%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/grammar_values.rs:rascal_wasm_interpreter::grammar_values::SyntaxType::is_subtype_of (1,015x)
+        22,957 ( 0.00%)  >   /rustc/29483883eed69d5fb4db01964cdf2af4d86e9cb2/library/alloc/src/string.rs:<alloc::string::String as core::clone::Clone>::clone (94x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+         9,818 ( 0.00%)  >   src/session/concrete.rs:rascal_wasm_interpreter::session::concrete::iterative (94x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+    90,159,155 (12.87%)  *  src/value.rs:rascal_wasm_interpreter::value::equal_values'2 [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+    88,740,446 (12.66%)  >   src/value.rs:rascal_wasm_interpreter::value::Value::equal'2 (46,413x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+    89,367,669 (12.75%)  *  src/fields.rs:<alloc::collections::btree::map::BTreeMap<K,V,A> as core::clone::Clone>::clone::clone_subtree'2
+    88,011,232 (12.56%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/vec/mod.rs:<alloc::vec::Vec<T,A> as core::clone::Clone>::clone (150,260x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+    82,957,950 (11.84%)  *  /home/jbdod/CWI/rascal-wasm-interpreter/src/command.rs:<rascal_wasm_interpreter::command::Type as core::clone::Clone>::clone'2
+
+    77,864,404 (11.11%)  *  /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/mem/maybe_uninit.rs:<alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop'2
+    75,293,811 (10.74%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::fields::ConstructorFields> (103,250x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+     2,363,383 ( 0.34%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::value::Value>'2 (355x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+    77,499,412 (11.06%)  *  src/session.rs:rascal_wasm_interpreter::session::Evaluator::field_result [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+    76,080,770 (10.86%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/declarations.rs:rascal_wasm_interpreter::session::declarations::<impl rascal_wasm_interpreter::session::Evaluator>::keyword_default (200x)
+     4,697,429 ( 0.67%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/fields.rs:rascal_wasm_interpreter::fields::read (2,052x)
+        55,560 ( 0.01%)  >   /usr/src/debug/glibc/glibc/string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (1,852x) [/usr/lib/libc.so.6]
+
+    76,080,770 (10.86%)  *  /home/jbdod/CWI/rascal-wasm-interpreter/src/session/declarations.rs:rascal_wasm_interpreter::session::declarations::<impl rascal_wasm_interpreter::session::Evaluator>::keyword_default
+
+    75,795,708 (10.82%)  *  src/session/declarations.rs:rascal_wasm_interpreter::session::declarations::<impl rascal_wasm_interpreter::session::Evaluator>::keyword_default [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+    41,434,705 ( 5.91%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session/modules.rs:rascal_wasm_interpreter::session::modules::<impl rascal_wasm_interpreter::session::Evaluator>::environment_for_scope (200x)
+    28,936,419 ( 4.13%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::session::modules::ModuleEnvironment> (115x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+     2,895,863 ( 0.41%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session.rs:rascal_wasm_interpreter::session::Evaluator::expr'2 (220x)
+     1,005,830 ( 0.14%)  >   src/session/declarations.rs:rascal_wasm_interpreter::session::declarations::<impl rascal_wasm_interpreter::session::Evaluator>::resolve_type (987x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       444,432 ( 0.06%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session.rs:rascal_wasm_interpreter::session::Evaluator::insert (787x)
+       370,901 ( 0.05%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/value.rs:rascal_wasm_interpreter::value::Value::ty (509x)
+       227,343 ( 0.03%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/value.rs:rascal_wasm_interpreter::value::Value::matches (755x)
+       119,517 ( 0.02%)  >   /rustc/29483883eed69d5fb4db01964cdf2af4d86e9cb2/library/alloc/src/string.rs:<alloc::string::String as core::clone::Clone>::clone (803x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       113,208 ( 0.02%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::command::Type> (755x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       107,650 ( 0.02%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/value.rs:<rascal_wasm_interpreter::value::Value as core::clone::Clone>::clone (741x)
+        33,890 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/session.rs:rascal_wasm_interpreter::session::Evaluator::expr (26x)
+        15,450 ( 0.00%)  >   /usr/src/debug/glibc/glibc/string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (515x) [/usr/lib/libc.so.6]
+         4,905 ( 0.00%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/map.rs:alloc::collections::btree::map::BTreeMap<K,V,A>::insert (16x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+         4,519 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/command.rs:<rascal_wasm_interpreter::command::Type as core::clone::Clone>::clone (16x)
+
+    75,353,593 (10.75%)  *  /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::fields::ConstructorFields> [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+    44,234,944 ( 6.31%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/vec/mod.rs:<alloc::vec::Vec<T,A> as core::ops::drop::Drop>::drop (103,348x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+    75,264,828 (10.74%)  *  src/grammar_values.rs:rascal_wasm_interpreter::grammar_values::Compiler::production'2 [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+    38,849,351 ( 5.54%)  >   src/grammar_values.rs:rascal_wasm_interpreter::grammar_values::Compiler::production'2 (1,760x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+    28,211,342 ( 4.03%)  >   src/grammar_values.rs:rascal_wasm_interpreter::grammar_values::Compiler::symbol'2 (5,671x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+     1,804,816 ( 0.26%)  >   src/grammar_values.rs:rascal_wasm_interpreter::grammar_values::Compiler::reject_repeated_recursion (360x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       921,211 ( 0.13%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/vec/mod.rs:alloc::vec::Vec<T,A>::push (5,941x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       861,768 ( 0.12%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/value.rs:<rascal_wasm_interpreter::value::Value as core::clone::Clone>::clone (1,653x)
+       761,763 ( 0.11%)  >   src/grammar_values.rs:rascal_wasm_interpreter::grammar_values::conditional_parts (5,671x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       733,564 ( 0.10%)  >   src/grammar_values.rs:rascal_wasm_interpreter::grammar_values::Compiler::rule (1,653x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       627,978 ( 0.09%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/value.rs:rascal_wasm_interpreter::value::Value::equal (2,429x)
+       253,939 ( 0.04%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/grammar.rs:rascal_wasm_interpreter::grammar::GrammarBuilder::priority (5,445x)
+       108,900 ( 0.02%)  >   src/grammar_values.rs:rascal_wasm_interpreter::grammar_values::checkpoint (5,445x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        91,116 ( 0.01%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/grammar.rs:rascal_wasm_interpreter::grammar::GrammarBuilder::associativity (315x)
+        37,459 ( 0.01%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/grammar.rs:rascal_wasm_interpreter::grammar::GrammarBuilder::condition (348x)
+        18,058 ( 0.00%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<alloc::vec::Vec<alloc::vec::Vec<rascal_wasm_interpreter::grammar::ProductionId>>> (45x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        15,390 ( 0.00%)  >   src/grammar_values.rs:rascal_wasm_interpreter::grammar_values::association (315x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        12,145 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/src/main.rs:rascal_runtime_profile::main::{{closure}} (2,429x)
+         7,830 ( 0.00%)  >   src/grammar_values.rs:rascal_wasm_interpreter::grammar_values::parts (270x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+    75,149,140 (10.72%)  *  /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/map.rs:<alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+    60,337,452 ( 8.61%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/node.rs:alloc::collections::btree::node::Handle<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Dying,K,V,NodeType>,alloc::collections::btree::node::marker::KV>::drop_key_val (60,363x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+     6,136,489 ( 0.88%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/map.rs:alloc::collections::btree::map::IntoIter<K,V,A>::dying_next (88,481x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+    68,861,794 ( 9.83%)  *  src/session.rs:<alloc::collections::btree::map::BTreeMap<K,V,A> as core::clone::Clone>::clone::clone_subtree'2
+    56,443,548 ( 8.05%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/command.rs:<rascal_wasm_interpreter::command::Type as core::clone::Clone>::clone (59,795x)
+    11,335,569 ( 1.62%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/vec/mod.rs:<alloc::vec::Vec<T,A> as core::clone::Clone>::clone (59,795x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+    67,355,609 ( 9.61%)  *  /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::command::Type>'2 [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+    24,232,349 ( 3.46%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::command::Type>'2 (125,936x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+    20,736,092 ( 2.96%)  >   ???:__rustc::__rust_dealloc (164,684x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        94,427 ( 0.01%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::grammar_values::SyntaxType> (610x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+    64,767,158 ( 9.24%)  *  /home/jbdod/CWI/rascal-wasm-interpreter/src/grammar_values.rs:rascal_wasm_interpreter::grammar_values::prepare
+
+    64,698,758 ( 9.23%)  *  src/grammar_values.rs:rascal_wasm_interpreter::grammar_values::prepare [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+    45,547,541 ( 6.50%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/grammar.rs:rascal_wasm_interpreter::grammar::GrammarBuilder::build (45x)
+    18,372,917 ( 2.62%)  >   src/grammar_values.rs:rascal_wasm_interpreter::grammar_values::Compiler::symbol (45x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       490,158 ( 0.07%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/value.rs:rascal_wasm_interpreter::value::Value::equal (4,725x)
+       251,962 ( 0.04%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<alloc::vec::Vec<(rascal_wasm_interpreter::value::Value,rascal_wasm_interpreter::grammar::Nonterminal)>> (45x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+         3,600 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/src/main.rs:rascal_runtime_profile::main::{{closure}} (720x)
+         2,700 ( 0.00%)  >   /usr/src/debug/glibc/glibc/string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (90x) [/usr/lib/libc.so.6]
+         1,800 ( 0.00%)  >   src/grammar_values.rs:rascal_wasm_interpreter::grammar_values::checkpoint (90x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+           315 ( 0.00%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::grammar::Symbol> (45x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+    60,337,452 ( 8.61%)  *  /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/node.rs:alloc::collections::btree::node::Handle<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Dying,K,V,NodeType>,alloc::collections::btree::node::marker::KV>::drop_key_val [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+    58,549,000 ( 8.35%)  *  src/session/matching.rs:rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::match_formals'2
+    58,548,838 ( 8.35%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::resolve_pattern_inner (54x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+    54,381,429 ( 7.76%)  *  src/session/modules.rs:rascal_wasm_interpreter::session::Evaluator::resolve_name
+    53,446,392 ( 7.63%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/reification.rs:rascal_wasm_interpreter::reification::schemas (369x)
+        46,710 ( 0.01%)  >   /usr/src/debug/glibc/glibc/string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (1,557x) [/usr/lib/libc.so.6]
+
+    53,722,576 ( 7.67%)  *  /home/jbdod/CWI/rascal-wasm-interpreter/src/reification.rs:rascal_wasm_interpreter::reification::schemas
+
+    51,183,931 ( 7.30%)  *  /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/slice.rs:<alloc::vec::Vec<T,A> as core::clone::Clone>::clone
+    34,821,649 ( 4.97%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/command.rs:<rascal_wasm_interpreter::command::Type as core::clone::Clone>::clone'2 (49,515x)
+    14,054,502 ( 2.01%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/command.rs:<rascal_wasm_interpreter::command::Type as core::clone::Clone>::clone (32,714x)
+       425,402 ( 0.06%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/value.rs:<rascal_wasm_interpreter::value::Value as core::clone::Clone>::clone (1,959x)
+        27,652 ( 0.00%)  >   /rustc/29483883eed69d5fb4db01964cdf2af4d86e9cb2/library/alloc/src/string.rs:<alloc::string::String as core::clone::Clone>::clone (168x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        13,710 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/command.rs:<rascal_wasm_interpreter::command::Pattern as core::clone::Clone>::clone'2 (27x)
+         1,869 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/grammar_values.rs:<rascal_wasm_interpreter::grammar_values::SyntaxType as core::clone::Clone>::clone'2 (14x)
+
+    48,610,801 ( 6.94%)  *  /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::value::Value>'2 [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       216,458 ( 0.03%)  >   ???:__rustc::__rust_dealloc (1,975x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        13,515 ( 0.00%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::command::Type> (85x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+    48,545,404 ( 6.93%)  *  /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:alloc::collections::btree::node::Handle<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Dying,K,V,NodeType>,alloc::collections::btree::node::marker::KV>::drop_key_val
+    47,597,058 ( 6.79%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::command::Type> (75,115x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+    47,150,919 ( 6.73%)  *  /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/vec/mod.rs:<alloc::vec::Vec<T,A> as core::ops::drop::Drop>::drop [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       419,641 ( 0.06%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<[rascal_wasm_interpreter::command::KeywordParameter]> (569x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+    45,789,870 ( 6.53%)  *  src/reification.rs:rascal_wasm_interpreter::reification::schemas [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+    44,947,700 ( 6.41%)  >   src/reification.rs:rascal_wasm_interpreter::reification::schemas::{{closure}} (28,196x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+         8,533 ( 0.00%)  >   ???:__rustc::__rust_no_alloc_shim_is_unstable_v2 (8,533x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+    45,547,541 ( 6.50%)  *  /home/jbdod/CWI/rascal-wasm-interpreter/src/grammar.rs:rascal_wasm_interpreter::grammar::GrammarBuilder::build
+
+    44,947,700 ( 6.41%)  *  src/reification.rs:rascal_wasm_interpreter::reification::schemas::{{closure}} [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+    12,974,390 ( 1.85%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/map.rs:alloc::collections::btree::map::BTreeMap<K,V,A>::insert (28,196x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+    44,921,967 ( 6.41%)  *  /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/sync.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::value::Value>'2
+    44,850,047 ( 6.40%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/sync.rs:alloc::sync::Arc<T,A>::drop_slow'2 (14,104x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+    44,853,223 ( 6.40%)  *  /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/sync.rs:alloc::sync::Arc<T,A>::drop_slow'2 [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+           898 ( 0.00%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/sync.rs:alloc::sync::Arc<T,A>::drop_slow'2 (2x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+    44,239,704 ( 6.31%)  *  src/grammar_values.rs:rascal_wasm_interpreter::grammar_values::Compiler::symbol'2 [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+    18,404,274 ( 2.63%)  >   src/grammar_values.rs:rascal_wasm_interpreter::grammar_values::Compiler::production'2 (461x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+    16,028,362 ( 2.29%)  >   src/grammar_values.rs:rascal_wasm_interpreter::grammar_values::Compiler::symbol'2 (2,433x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+     2,723,936 ( 0.39%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/value.rs:rascal_wasm_interpreter::value::Value::equal (23,417x)
+     1,460,141 ( 0.21%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/value.rs:<rascal_wasm_interpreter::value::Value as core::clone::Clone>::clone (2,515x)
+     1,151,207 ( 0.16%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/grammar.rs:rascal_wasm_interpreter::grammar::GrammarBuilder::nonterminal (977x)
+       584,595 ( 0.08%)  >   src/grammar_values.rs:rascal_wasm_interpreter::grammar_values::Compiler::rule (1,245x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       537,112 ( 0.08%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/slice/iter/macros.rs:<core::slice::iter::Iter<T> as core::iter::traits::iterator::Iterator>::find (461x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       526,382 ( 0.08%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/slice/iter/macros.rs:<core::slice::iter::Iter<T> as core::iter::traits::iterator::Iterator>::any (428x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       241,973 ( 0.03%)  >   src/grammar_values.rs:rascal_wasm_interpreter::grammar_values::data (303x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       225,211 ( 0.03%)  >   /rustc/29483883eed69d5fb4db01964cdf2af4d86e9cb2/library/alloc/src/string.rs:<alloc::string::String as core::clone::Clone>::clone (1,402x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       112,592 ( 0.02%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/vec/mod.rs:alloc::vec::Vec<T,A>::push (830x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        65,274 ( 0.01%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::value::Value> (506x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        46,145 ( 0.01%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/src/main.rs:rascal_runtime_profile::main::{{closure}} (9,229x)
+        10,590 ( 0.00%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/vec/mod.rs:<alloc::vec::Vec<T,A> as core::clone::Clone>::clone (33x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+         2,250 ( 0.00%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::grammar::Symbol> (45x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+    44,096,235 ( 6.29%)  *  src/grammar.rs:rascal_wasm_interpreter::grammar::GrammarBuilder::build [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+    43,974,308 ( 6.27%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/restrictions.rs:rascal_wasm_interpreter::restrictions::prepare_nesting (45x)
+
+    43,977,059 ( 6.28%)  *  /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/clone.rs:<alloc::vec::Vec<T,A> as core::clone::Clone>::clone
+    24,309,260 ( 3.47%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/command.rs:<rascal_wasm_interpreter::command::Type as core::clone::Clone>::clone (84,961x)
+    18,320,739 ( 2.61%)  >   /rustc/29483883eed69d5fb4db01964cdf2af4d86e9cb2/library/alloc/src/string.rs:<alloc::string::String as core::clone::Clone>::clone (84,961x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       746,981 ( 0.11%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/value.rs:<rascal_wasm_interpreter::value::Value as core::clone::Clone>::clone (1,784x)
+
+    43,974,308 ( 6.27%)  *  /home/jbdod/CWI/rascal-wasm-interpreter/src/restrictions.rs:rascal_wasm_interpreter::restrictions::prepare_nesting
+
+    41,228,495 ( 5.88%)  *  src/session/matching.rs:rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::match_formals
+    41,228,351 ( 5.88%)  >   src/session/matching.rs:rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::resolve_pattern_inner (48x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+    41,183,034 ( 5.88%)  *  /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:alloc::sync::Arc<T,A>::drop_slow'2
+    36,926,345 ( 5.27%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::value::Value>'2 (13,739x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+     2,472,550 ( 0.35%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/map.rs:<alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop'2 (199x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       868,420 ( 0.12%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::command::StmtKind> (25x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       744,967 ( 0.11%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/map.rs:<alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop (5,247x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+         1,520 ( 0.00%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/vec/mod.rs:<alloc::vec::Vec<T,A> as core::ops::drop::Drop>::drop (27x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+           725 ( 0.00%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:core::ptr::drop_in_place<rascal_wasm_interpreter::command::Type> (25x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+            38 ( 0.00%)  >   /rust/deps/hashbrown-0.15.4/src/raw/mod.rs:<hashbrown::raw::RawTable<T,A> as core::ops::drop::Drop>::drop (2x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+    40,971,183 ( 5.85%)  *  /usr/src/debug/glibc/glibc/malloc/malloc.c:_int_free_create_chunk [/usr/lib/libc.so.6]
+     3,326,510 ( 0.47%)  >   /usr/src/debug/glibc/glibc/malloc/malloc.c:unlink_chunk.isra.0 (173,969x) [/usr/lib/libc.so.6]
+
+    37,233,349 ( 5.31%)  *  src/command.rs:<rascal_wasm_interpreter::command::Type as core::clone::Clone>::clone'2 [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+    22,482,695 ( 3.21%)  >   /rustc/29483883eed69d5fb4db01964cdf2af4d86e9cb2/library/alloc/src/string.rs:<alloc::string::String as core::clone::Clone>::clone (112,846x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+     4,597,070 ( 0.66%)  >   /home/jbdod/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/vec/mod.rs:<alloc::vec::Vec<T,A> as core::clone::Clone>::clone (2,153x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+        19,913 ( 0.00%)  >   /home/jbdod/CWI/rascal-wasm-interpreter/src/grammar_values.rs:<rascal_wasm_interpreter::grammar_values::SyntaxType as core::clone::Clone>::clone (73x)
+         8,541 ( 0.00%)  >   ???:__rustc::__rust_no_alloc_shim_is_unstable_v2 (8,541x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+
+    27,435,247 ( 3.91%)  *  src/command.rs:<alloc::vec::Vec<T,A> as core::clone::Clone>::clone
+    12,096,339 ( 1.73%)  >   src/command.rs:<rascal_wasm_interpreter::command::ExprKind as core::clone::Clone>::clone (26,043x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+     8,125,993 ( 1.16%)  >   src/command.rs:<rascal_wasm_interpreter::command::Type as core::clone::Clone>::clone (26,043x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+     5,676,378 ( 0.81%)  >   /rustc/29483883eed69d5fb4db01964cdf2af4d86e9cb2/library/alloc/src/string.rs:<alloc::string::String as core::clone::Clone>::clone (26,043x) [/home/jbdod/CWI/rascal-wasm-interpreter/experiments/runtime-performance/tools/native/target/release/rascal-runtime-profile]
+       781,290 ( 0.11%)  >   /usr/src/debug/glibc/glibc/string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (26,043x) [/usr/lib/libc.so.6]
+

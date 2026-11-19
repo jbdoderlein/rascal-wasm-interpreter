@@ -1,0 +1,308 @@
+//! Runtime grammar declarations and retained ParseTree callables.
+use super::*;
+use crate::grammar_values::SyntaxType;
+
+#[derive(Clone, Debug, Default)]
+pub(super) struct GrammarEnvironment {
+    pub types: BTreeMap<String, SyntaxType>,
+    pub declarations: Vec<String>,
+    pub definitions: crate::shared::Shared<Vec<(Value, Value)>>,
+}
+
+impl GrammarEnvironment {
+    pub(super) fn merge(&mut self, other: &Self) {
+        self.types.extend(other.types.clone());
+        for declaration in &other.declarations {
+            if !self.declarations.contains(declaration) {
+                self.declarations.push(declaration.clone());
+            }
+        }
+        for (symbol, production) in &other.definitions {
+            if let Some((_, existing)) = self
+                .definitions
+                .iter_mut()
+                .find(|(key, _)| key.equal(symbol).unwrap_or(false))
+            {
+                if let (
+                    Value::Data {
+                        constructor: a,
+                        fields: af,
+                        ..
+                    },
+                    Value::Data {
+                        constructor: b,
+                        fields: bf,
+                        ..
+                    },
+                ) = (existing, production)
+                {
+                    if a == "choice" && b == "choice" {
+                        if let (Some(Value::Set(alternatives)), Some(Value::Set(added))) =
+                            (af.get_mut(1), bf.get(1))
+                        {
+                            for production in added {
+                                if !alternatives
+                                    .iter()
+                                    .any(|old| old.equal(production).unwrap_or(false))
+                                {
+                                    alternatives.push(production.clone());
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                self.definitions.push((symbol.clone(), production.clone()));
+            }
+        }
+    }
+}
+
+impl Evaluator<'_> {
+    pub(super) fn declare_grammar(
+        &mut self,
+        code: &str,
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        let mut declarations = self.session.grammar_environment.declarations.clone();
+        declarations.push(code.into());
+        let source = format!("module RuntimeGrammar\n{}", declarations.join("\n"));
+        let (types, definitions) =
+            crate::grammar_values::declarations(self.source.name(), &source, self.interrupt)
+                .map_err(|diagnostic| self.error(span, &diagnostic.kind, diagnostic.message))?;
+        for name in types.keys() {
+            if self.session.datatypes.contains_key(name) || self.session.aliases.contains_key(name)
+            {
+                return Err(self.error(
+                    span,
+                    "RedeclaredType",
+                    "A grammar type conflicts with an existing type.",
+                ));
+            }
+        }
+        let Value::Map(definitions) = definitions else {
+            unreachable!("Grammar definitions form a map.")
+        };
+        self.check(span)?;
+        self.session.grammar_environment = GrammarEnvironment {
+            types,
+            declarations,
+            definitions,
+        }
+        .into();
+        Ok(TypedValue::plain(Value::Void))
+    }
+
+    pub(super) fn reify_with_grammar(&self, ty: &Type) -> Result<Value, &'static str> {
+        let mut value = crate::reification::reify(ty, &self.session.datatypes, self.interrupt)?;
+        let Value::Data { fields, .. } = &mut value else {
+            unreachable!()
+        };
+        let Value::Map(definitions) = &mut fields[1] else {
+            unreachable!()
+        };
+        // Definitions are ordinary immutable values. A later declaration cannot change this map.
+        // Include the current grammar only when the requested type contains a syntax type.
+        fn syntax(ty: &Type) -> bool {
+            match ty {
+                Type::Syntax(_) => true,
+                Type::List(t) | Type::Set(t) | Type::Label(t, _) | Type::Parameter(_, t) => {
+                    syntax(t)
+                }
+                Type::Map(a, b) => syntax(a) || syntax(b),
+                Type::Tuple(ts) | Type::Applied(_, ts) | Type::Overloaded(ts) => {
+                    ts.iter().any(syntax)
+                }
+                Type::Function(r, ts) => syntax(r) || ts.iter().any(syntax),
+                _ => false,
+            }
+        }
+        if syntax(ty) {
+            definitions.extend(self.session.grammar_environment.definitions.clone());
+        }
+        Ok(value)
+    }
+
+    pub(super) fn grammar_call(
+        &mut self,
+        name: &str,
+        args: &[TypedValue],
+        keywords: &BTreeMap<String, TypedValue>,
+        span: Span,
+    ) -> Option<Result<TypedValue, ExecutionError>> {
+        let member = name.strip_prefix("ParseTree::").unwrap_or(name);
+        if !matches!(member, "parse" | "parser") || !self.session.imports.contains("ParseTree") {
+            return None;
+        }
+        Some((|| {
+            if !keywords.is_empty() {
+                return Err(self.error(
+                    span,
+                    "UnsupportedOperation",
+                    "ParseTree keyword options are not supported.",
+                ));
+            }
+            let Some(reified) = args.first() else {
+                return Err(self.error(
+                    span,
+                    "CallFailed",
+                    "Parsing requires a reified syntax type.",
+                ));
+            };
+            let Value::Data {
+                datatype,
+                fields,
+                arguments,
+                ..
+            } = &reified.value
+            else {
+                return Err(self.error(
+                    span,
+                    "CallFailed",
+                    "Parsing requires a reified syntax type.",
+                ));
+            };
+            if datatype != "type"
+                || fields.len() != 2
+                || !matches!(arguments.first(), Some(Type::Syntax(_)))
+            {
+                return Err(self.error(
+                    span,
+                    "CallFailed",
+                    "Parsing requires a reified syntax type.",
+                ));
+            }
+            if member == "parser" {
+                if args.len() != 1 {
+                    return Err(self.error(
+                        span,
+                        "CallFailed",
+                        "parser requires one type argument.",
+                    ));
+                }
+                crate::grammar_values::prepare(&fields[0], &fields[1], self.interrupt)
+                    .map_err(|message| self.grammar_error(message, span))?;
+                return Ok(TypedValue::plain(Value::Parser(Arc::new(
+                    reified.value.clone(),
+                ))));
+            }
+            if args.len() == 3 && matches!(args[1].value, Value::Location(_)) {
+                return Err(self.error(
+                    span,
+                    "CallFailed",
+                    "parse accepts a resource location without a separate origin.",
+                ));
+            }
+            self.parse_reified(&reified.value, &args[1..], span)
+        })())
+    }
+
+    fn grammar_error(&self, message: String, span: Span) -> ExecutionError {
+        let kind = if (self.interrupt)() {
+            "Interrupted"
+        } else {
+            "UnsupportedGrammar"
+        };
+        self.error(span, kind, message)
+    }
+
+    fn parse_reified(
+        &self,
+        reified: &Value,
+        args: &[TypedValue],
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        let Value::Data { fields, .. } = reified else {
+            unreachable!()
+        };
+        let owned;
+        let (text, origin) = match args {
+            [TypedValue {
+                value: Value::String(text),
+                ..
+            }] => (text.as_str(), "unknown:///".into()),
+            [TypedValue {
+                value: Value::String(text),
+                ..
+            }, TypedValue {
+                value: Value::Location(origin),
+                ..
+            }] => (text.as_str(), origin.uri()),
+            [TypedValue { value: Value::Location(input), .. }] => {
+                owned = self.resource_text(input, span, true, true)?;
+                (owned.as_str(), input.uri())
+            }
+            [TypedValue { value: Value::Location(input), .. }, TypedValue { value: Value::Location(origin), .. }] => {
+                if input != origin {
+                    return Err(self.error(span,"IllegalArgumentException","input and origin should be equal: <input> != <origin>"));
+                }
+                owned = self.resource_text(input, span, true, true)?;
+                (owned.as_str(), origin.uri())
+            }
+            _ => {
+                return Err(self.error(
+                    span,
+                    "CallFailed",
+                    "Parsing requires input text or a resource location, and an optional source location.",
+                ))
+            }
+        };
+        let grammar = crate::grammar_values::prepare(&fields[0], &fields[1], self.interrupt)
+            .map_err(|message| self.grammar_error(message, span))?;
+        let value = grammar
+            .parse(&origin, text, self.interrupt)
+            .map_err(|diagnostic| self.parse_exception(diagnostic))?;
+        Ok(TypedValue::plain(value))
+    }
+
+    fn parse_exception(&self, diagnostic: Diagnostic) -> ExecutionError {
+        if diagnostic.kind == "ParseError" {
+            let position = &diagnostic.location;
+            let number = |n: usize| Value::Integer(BigInt::from(n));
+            if let Ok(location) = crate::location::SourceLocationValue::parse(&position.source)
+                .and_then(|location| {
+                    location.call(&[
+                        number(position.offset),
+                        number(position.length),
+                        Value::Tuple(
+                            vec![number(position.begin.line), number(position.begin.column)].into(),
+                        ),
+                        Value::Tuple(
+                            vec![number(position.end.line), number(position.end.column)].into(),
+                        ),
+                    ])
+                })
+            {
+                return ExecutionError::Thrown(Box::new(ThrownValue {
+                    value: Value::Data {
+                        datatype: "RuntimeException".into(),
+                        constructor: "ParseError".into(),
+                        arguments: vec![],
+                        fields: vec![Value::Location(Box::new(location))].into(),
+                        keywords: BTreeMap::new().into(),
+                        declaration: None,
+                    },
+                    diagnostic,
+                }));
+            }
+        }
+        ExecutionError::Diagnostic(Box::new(diagnostic))
+    }
+
+    pub(super) fn invoke_parser(
+        &self,
+        reified: &Value,
+        args: Vec<TypedValue>,
+        keywords: BTreeMap<String, TypedValue>,
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        if !keywords.is_empty() || args.len() != 2 {
+            return Err(self.error(
+                span,
+                "CallFailed",
+                "A parser requires text and a source location.",
+            ));
+        }
+        self.parse_reified(reified, &args, span)
+    }
+}

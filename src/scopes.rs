@@ -1,0 +1,401 @@
+//! Own variable scopes and remove unreachable scopes between commands.
+
+use crate::{session::Binding, value::Value};
+use std::collections::{BTreeMap, BTreeSet};
+
+pub(crate) type ScopeId = usize;
+#[derive(Debug)]
+pub(crate) struct Scope {
+    pub parent: Option<ScopeId>,
+    pub bindings: BTreeMap<String, Binding>,
+    pub environment: Option<crate::session::modules::ModuleEnvironment>,
+    pub exports: Option<BTreeSet<String>>,
+    pub module_name: Option<String>,
+    pub imports: BTreeMap<String, ScopeId>,
+}
+#[derive(Debug)]
+pub(crate) struct Scopes {
+    slots: Vec<Option<Scope>>,
+    free: Vec<ScopeId>,
+    content_root: Option<ScopeId>,
+}
+impl Scopes {
+    pub fn new() -> Self {
+        Self {
+            slots: vec![Some(Scope {
+                parent: None,
+                bindings: BTreeMap::new(),
+                environment: None,
+                exports: None,
+                module_name: None,
+                imports: BTreeMap::new(),
+            })],
+            free: Vec::new(),
+            content_root: None,
+        }
+    }
+    pub fn get(&self, id: ScopeId) -> &Scope {
+        self.slots[id].as_ref().expect("A retained scope is live.")
+    }
+    pub fn get_mut(&mut self, id: ScopeId) -> &mut Scope {
+        self.slots[id].as_mut().expect("A retained scope is live.")
+    }
+    pub fn allocate(&mut self, parent: ScopeId) -> ScopeId {
+        self.allocate_with_parent(Some(parent))
+    }
+    pub fn allocate_detached(&mut self) -> ScopeId {
+        self.allocate_with_parent(None)
+    }
+    fn allocate_with_parent(&mut self, parent: Option<ScopeId>) -> ScopeId {
+        let scope = Some(Scope {
+            parent,
+            bindings: BTreeMap::new(),
+            environment: None,
+            exports: None,
+            module_name: None,
+            imports: BTreeMap::new(),
+        });
+        if let Some(id) = self.free.pop() {
+            self.slots[id] = scope;
+            id
+        } else {
+            self.slots.push(scope);
+            self.slots.len() - 1
+        }
+    }
+    pub fn find(&self, mut id: ScopeId, name: &str) -> Option<ScopeId> {
+        loop {
+            let scope = self.get(id);
+            if scope.bindings.contains_key(name) {
+                return Some(id);
+            }
+            for imported in scope.imports.values() {
+                let dependency = self.get(*imported);
+                if dependency
+                    .exports
+                    .as_ref()
+                    .is_some_and(|names| names.contains(name))
+                    && dependency.bindings.contains_key(name)
+                {
+                    return Some(*imported);
+                }
+            }
+            let parent = scope.parent?;
+            if id == 0
+                && self
+                    .get(parent)
+                    .exports
+                    .as_ref()
+                    .is_some_and(|names| !names.contains(name))
+            {
+                return None;
+            }
+            id = parent;
+        }
+    }
+    pub fn set_content_root(&mut self, scope: Option<ScopeId>) {
+        self.content_root = scope;
+    }
+    pub fn collect(&mut self) {
+        let mut marked = vec![false; self.slots.len()];
+        let mut pending = vec![0];
+        pending.extend(self.content_root);
+        while let Some(id) = pending.pop() {
+            if std::mem::replace(&mut marked[id], true) {
+                continue;
+            }
+            let scope = self.get(id);
+            if let Some(parent) = scope.parent {
+                pending.push(parent);
+            }
+            pending.extend(scope.imports.values().copied());
+            if let Some(environment) = &scope.environment {
+                pending.extend(environment.extensions.values().copied());
+            }
+            let mut values: Vec<_> = scope.bindings.values().map(|b| &b.value).collect();
+            while let Some(v) = values.pop() {
+                match v {
+                    Value::Function(fs) => {
+                        pending.extend(fs.iter().map(|f| f.environment));
+                        pending.extend(
+                            fs.iter()
+                                .flat_map(|f| f.accumulators.iter().map(|a| a.scope)),
+                        );
+                    }
+                    Value::Constructor(c) => pending.push(c.environment),
+                    Value::Parser(value) => values.push(value.as_ref()),
+                    Value::List(xs) | Value::Set(xs) | Value::Tuple(xs) => values.extend(xs),
+                    Value::Map(xs) => {
+                        for (k, v) in xs {
+                            values.push(k);
+                            values.push(v);
+                        }
+                    }
+                    Value::Node {
+                        children, keywords, ..
+                    } => {
+                        values.extend(children);
+                        values.extend(keywords.values());
+                    }
+                    Value::Data {
+                        fields,
+                        keywords,
+                        declaration,
+                        ..
+                    } => {
+                        values.extend(fields);
+                        values.extend(keywords.values());
+                        if let Some(c) = declaration {
+                            pending.push(c.environment);
+                        }
+                    }
+                    _ => {}
+                }
+            }
+        }
+        for (id, slot) in self.slots.iter_mut().enumerate() {
+            if !marked[id] && slot.take().is_some() {
+                self.free.push(id);
+            }
+        }
+    }
+    #[cfg(test)]
+    fn live(&self) -> usize {
+        self.slots.iter().filter(|s| s.is_some()).count()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{
+        command::{Expr, ExprKind, FunctionBody, Type},
+        session::Function,
+        Source, Span,
+    };
+    use std::sync::Arc;
+    #[test]
+    fn content_root_keeps_its_callback_until_disposal() {
+        let mut scopes = Scopes::new();
+        let root = scopes.allocate_detached();
+        let captured = scopes.allocate_detached();
+        scopes
+            .get_mut(root)
+            .bindings
+            .insert("callback".into(), binding(function(captured)));
+        scopes.set_content_root(Some(root));
+        scopes.collect();
+        assert_eq!(scopes.live(), 3);
+        scopes.set_content_root(None);
+        scopes.collect();
+        assert_eq!(scopes.live(), 1);
+    }
+    #[test]
+    fn node_children_and_keywords_keep_closures_until_the_node_is_removed() {
+        let mut scopes = Scopes::new();
+        let child = scopes.allocate_detached();
+        let keyword = scopes.allocate_detached();
+        scopes.get_mut(0).bindings.insert(
+            "node".into(),
+            binding(Value::Node {
+                name: "callbacks".into(),
+                children: vec![function(child)].into(),
+                keywords: BTreeMap::from([(
+                    "callback".into(),
+                    Value::List(vec![function(keyword)].into()),
+                )])
+                .into(),
+            }),
+        );
+        scopes.collect();
+        assert_eq!(scopes.live(), 3);
+        assert_eq!(scopes.get(child).parent, None);
+        assert_eq!(scopes.get(keyword).parent, None);
+        scopes.get_mut(0).bindings.clear();
+        scopes.collect();
+        assert_eq!(scopes.live(), 1);
+    }
+
+    fn function(environment: usize) -> Value {
+        Value::Function(vec![Arc::new(Function {
+            syntax: "test-function".into(),
+            environment,
+            result: Type::Int,
+            parameters: vec![],
+            parameter_types: vec![],
+            keywords: vec![],
+            guard: vec![],
+            is_default: false,
+            name: None,
+            type_bindings: BTreeMap::new(),
+            body: FunctionBody::Expression(Expr {
+                kind: ExprKind::Integer("1".into()),
+                span: Span { start: 0, end: 1 },
+            }),
+            source: Arc::new(Source::new("test:///gc", "1")),
+            signature: "int ();".into(),
+            accumulators: vec![],
+        })])
+    }
+    fn binding(value: Value) -> Binding {
+        Binding {
+            ty: Type::Value,
+            value,
+            inferred: false,
+        }
+    }
+    #[test]
+    fn unreachable_recursive_scope_is_collected_and_slot_can_be_reused() {
+        let mut scopes = Scopes::new();
+        let id = scopes.allocate(0);
+        scopes
+            .get_mut(id)
+            .bindings
+            .insert("self".into(), binding(function(id)));
+        scopes.collect();
+        assert_eq!(scopes.live(), 1);
+        assert_eq!(scopes.allocate(0), id);
+    }
+    #[test]
+    fn nested_collection_closures_keep_scopes_until_removed() {
+        let mut scopes = Scopes::new();
+        let id = scopes.allocate(0);
+        scopes.get_mut(0).bindings.insert(
+            "keep".into(),
+            binding(Value::Map(
+                vec![(
+                    Value::List(vec![function(id)].into()),
+                    Value::Tuple(vec![function(id)].into()),
+                )]
+                .into(),
+            )),
+        );
+        scopes.collect();
+        assert_eq!(scopes.live(), 2);
+        scopes.get_mut(0).bindings.clear();
+        scopes.collect();
+        assert_eq!(scopes.live(), 1);
+    }
+    #[test]
+    fn captured_accumulator_cycles_are_traced_and_collected() {
+        let mut scopes = Scopes::new();
+        let target = scopes.allocate_detached();
+        let Value::Function(functions) = function(0) else {
+            unreachable!()
+        };
+        let mut closure = (*functions[0]).clone();
+        closure.accumulators = vec![crate::session::AccumulationFrame {
+            scope: target,
+            label: Some("result".into()),
+        }];
+        let closure = Value::Function(vec![Arc::new(closure)]);
+        scopes.get_mut(target).bindings.insert(
+            "$accumulator".into(),
+            binding(Value::List(vec![closure.clone()].into())),
+        );
+        scopes
+            .get_mut(0)
+            .bindings
+            .insert("saved".into(), binding(closure));
+        scopes.collect();
+        assert_eq!(scopes.live(), 2);
+        scopes.get_mut(0).bindings.remove("saved");
+        scopes.collect();
+        assert_eq!(scopes.live(), 1);
+    }
+    fn constructor(environment: usize) -> Arc<crate::value::Constructor> {
+        Arc::new(crate::value::Constructor {
+            declaration_only: false,
+            datatype: "Term".into(),
+            name: "term".into(),
+            type_parameters: vec![],
+            fields: vec![],
+            keywords: vec![],
+            common_keywords: 0,
+            environment,
+            source: Arc::new(Source::new("test:///gc", "")),
+        })
+    }
+
+    #[test]
+    fn all_function_alternatives_retain_their_scopes() {
+        let mut scopes = Scopes::new();
+        let first = scopes.allocate_detached();
+        let second = scopes.allocate_detached();
+        let Value::Function(mut alternatives) = function(first) else {
+            unreachable!()
+        };
+        let Value::Function(other) = function(second) else {
+            unreachable!()
+        };
+        alternatives.extend(other);
+        scopes
+            .get_mut(0)
+            .bindings
+            .insert("f".into(), binding(Value::Function(alternatives)));
+        scopes.collect();
+        assert_eq!(scopes.live(), 3);
+        scopes.get_mut(0).bindings.clear();
+        scopes.collect();
+        assert_eq!(scopes.live(), 1);
+    }
+
+    #[test]
+    fn constructor_and_data_declarations_retain_default_scopes() {
+        let mut scopes = Scopes::new();
+        let callable = scopes.allocate_detached();
+        let declared = scopes.allocate_detached();
+        scopes.get_mut(0).bindings.insert(
+            "ctor".into(),
+            binding(Value::Constructor(constructor(callable))),
+        );
+        scopes.get_mut(0).bindings.insert(
+            "data".into(),
+            binding(Value::Data {
+                datatype: "Term".into(),
+                constructor: "term".into(),
+                arguments: vec![],
+                fields: vec![].into(),
+                keywords: BTreeMap::new().into(),
+                declaration: Some(constructor(declared)),
+            }),
+        );
+        scopes.collect();
+        assert_eq!(scopes.live(), 3);
+        scopes.get_mut(0).bindings.remove("ctor");
+        scopes.collect();
+        assert_eq!(scopes.live(), 2);
+        assert_eq!(scopes.get(declared).parent, None);
+        scopes.get_mut(0).bindings.clear();
+        scopes.collect();
+        assert_eq!(scopes.live(), 1);
+    }
+
+    #[test]
+    fn data_traces_positional_and_explicit_keyword_closures() {
+        let mut scopes = Scopes::new();
+        let positional = scopes.allocate_detached();
+        let keyword = scopes.allocate_detached();
+        scopes.get_mut(0).bindings.insert(
+            "data".into(),
+            binding(Value::Data {
+                datatype: "Term".into(),
+                constructor: "term".into(),
+                arguments: vec![],
+                fields: vec![function(positional)].into(),
+                keywords: BTreeMap::from([(
+                    "callback".into(),
+                    Value::List(vec![function(keyword)].into()),
+                )])
+                .into(),
+                declaration: None,
+            }),
+        );
+        scopes.collect();
+        assert_eq!(scopes.live(), 3);
+        assert_eq!(scopes.get(keyword).parent, None);
+        scopes.get_mut(0).bindings.clear();
+        scopes.collect();
+        assert_eq!(scopes.live(), 1);
+    }
+}

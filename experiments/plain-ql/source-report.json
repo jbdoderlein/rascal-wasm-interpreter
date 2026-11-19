@@ -1,0 +1,459 @@
+{
+  "entry": "main();",
+  "target": "Plain QL Salix. No SpaceTime harness.",
+  "revisions": {
+    "spacetime": "68c141d7da1bb8d651af686851cc53a5950ecbbf",
+    "rascal": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "salix": "3a803dfd11ede584201f43a741a9ef56b62da5c2"
+  },
+  "source_modules": 15,
+  "native_modules": [
+    "Content",
+    "IO",
+    "List",
+    "ListRelation",
+    "Node",
+    "ParseTree",
+    "String",
+    "Type",
+    "lang::json::IO",
+    "util::Math",
+    "util::Maybe",
+    "util::Webserver"
+  ],
+  "edges": [
+    {
+      "from": "plainql::App",
+      "kind": "extend",
+      "to": "plainql::Base",
+      "native": false
+    },
+    {
+      "from": "plainql::App",
+      "kind": "import",
+      "to": "salix::HTML",
+      "native": false
+    },
+    {
+      "from": "plainql::App",
+      "kind": "import",
+      "to": "salix::Core",
+      "native": false
+    },
+    {
+      "from": "plainql::App",
+      "kind": "import",
+      "to": "salix::App",
+      "native": false
+    },
+    {
+      "from": "plainql::App",
+      "kind": "import",
+      "to": "salix::Index",
+      "native": false
+    },
+    {
+      "from": "plainql::App",
+      "kind": "import",
+      "to": "Content",
+      "native": true
+    },
+    {
+      "from": "plainql::App",
+      "kind": "import",
+      "to": "plainql::QL",
+      "native": false
+    },
+    {
+      "from": "plainql::App",
+      "kind": "import",
+      "to": "ParseTree",
+      "native": true
+    },
+    {
+      "from": "plainql::App",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "plainql::App",
+      "kind": "import",
+      "to": "Type",
+      "native": true
+    },
+    {
+      "from": "plainql::Base",
+      "kind": "import",
+      "to": "salix::HTML",
+      "native": false
+    },
+    {
+      "from": "plainql::Base",
+      "kind": "import",
+      "to": "salix::Core",
+      "native": false
+    },
+    {
+      "from": "plainql::Base",
+      "kind": "import",
+      "to": "plainql::QL",
+      "native": false
+    },
+    {
+      "from": "plainql::Base",
+      "kind": "import",
+      "to": "ParseTree",
+      "native": true
+    },
+    {
+      "from": "plainql::Base",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "plainql::Base",
+      "kind": "import",
+      "to": "Type",
+      "native": true
+    },
+    {
+      "from": "salix::HTML",
+      "kind": "import",
+      "to": "salix::Node",
+      "native": false
+    },
+    {
+      "from": "salix::HTML",
+      "kind": "import",
+      "to": "salix::Core",
+      "native": false
+    },
+    {
+      "from": "salix::HTML",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "salix::HTML",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "salix::Core",
+      "kind": "import",
+      "to": "salix::Node",
+      "native": false
+    },
+    {
+      "from": "salix::Core",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "salix::Core",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "salix::Core",
+      "kind": "import",
+      "to": "IO",
+      "native": true
+    },
+    {
+      "from": "salix::Core",
+      "kind": "import",
+      "to": "lang::json::IO",
+      "native": true
+    },
+    {
+      "from": "salix::Core",
+      "kind": "import",
+      "to": "Type",
+      "native": true
+    },
+    {
+      "from": "salix::App",
+      "kind": "import",
+      "to": "salix::Node",
+      "native": false
+    },
+    {
+      "from": "salix::App",
+      "kind": "import",
+      "to": "salix::Core",
+      "native": false
+    },
+    {
+      "from": "salix::App",
+      "kind": "import",
+      "to": "salix::Diff",
+      "native": false
+    },
+    {
+      "from": "salix::App",
+      "kind": "import",
+      "to": "util::Webserver",
+      "native": true
+    },
+    {
+      "from": "salix::App",
+      "kind": "import",
+      "to": "util::Maybe",
+      "native": true
+    },
+    {
+      "from": "salix::App",
+      "kind": "import",
+      "to": "lang::json::IO",
+      "native": true
+    },
+    {
+      "from": "salix::App",
+      "kind": "import",
+      "to": "IO",
+      "native": true
+    },
+    {
+      "from": "salix::App",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "salix::Index",
+      "kind": "import",
+      "to": "salix::Core",
+      "native": false
+    },
+    {
+      "from": "salix::Index",
+      "kind": "import",
+      "to": "salix::HTML",
+      "native": false
+    },
+    {
+      "from": "salix::Index",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "plainql::QL",
+      "kind": "extend",
+      "to": "lang::std::Layout",
+      "native": false
+    },
+    {
+      "from": "plainql::QL",
+      "kind": "extend",
+      "to": "lang::std::Id",
+      "native": false
+    },
+    {
+      "from": "salix::Node",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "salix::Diff",
+      "kind": "import",
+      "to": "salix::Node",
+      "native": false
+    },
+    {
+      "from": "salix::Diff",
+      "kind": "import",
+      "to": "salix::util::LCS",
+      "native": false
+    },
+    {
+      "from": "salix::Diff",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "salix::Diff",
+      "kind": "import",
+      "to": "util::Math",
+      "native": true
+    },
+    {
+      "from": "salix::Diff",
+      "kind": "import",
+      "to": "IO",
+      "native": true
+    },
+    {
+      "from": "salix::Diff",
+      "kind": "import",
+      "to": "vis::Text",
+      "native": false
+    },
+    {
+      "from": "lang::std::Layout",
+      "kind": "extend",
+      "to": "lang::std::Whitespace",
+      "native": false
+    },
+    {
+      "from": "lang::std::Layout",
+      "kind": "extend",
+      "to": "lang::std::Comment",
+      "native": false
+    },
+    {
+      "from": "salix::util::LCS",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "salix::util::LCS",
+      "kind": "import",
+      "to": "util::Math",
+      "native": true
+    },
+    {
+      "from": "vis::Text",
+      "kind": "import",
+      "to": "IO",
+      "native": true
+    },
+    {
+      "from": "vis::Text",
+      "kind": "import",
+      "to": "vis::Text",
+      "native": false
+    },
+    {
+      "from": "vis::Text",
+      "kind": "import",
+      "to": "Node",
+      "native": true
+    },
+    {
+      "from": "vis::Text",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "vis::Text",
+      "kind": "import",
+      "to": "ListRelation",
+      "native": true
+    },
+    {
+      "from": "vis::Text",
+      "kind": "import",
+      "to": "ParseTree",
+      "native": true
+    },
+    {
+      "from": "vis::Text",
+      "kind": "import",
+      "to": "Type",
+      "native": true
+    }
+  ],
+  "origins": [
+    {
+      "module": "lang::std::Comment",
+      "origin": "rascal",
+      "path": "src/org/rascalmpl/library/lang/std/Comment.rsc",
+      "sha256": "aaa21c622bb9ff05eeb626a405cf02489b118826f6973f2e23b538e2c8865433"
+    },
+    {
+      "module": "lang::std::Id",
+      "origin": "rascal",
+      "path": "src/org/rascalmpl/library/lang/std/Id.rsc",
+      "sha256": "b35aad0336d0176992a6d508b0fa112da6e6a1382234ee56170b69da03d3b777"
+    },
+    {
+      "module": "lang::std::Layout",
+      "origin": "rascal",
+      "path": "src/org/rascalmpl/library/lang/std/Layout.rsc",
+      "sha256": "e77789d13938e1689cc6d048998dba10b628ec2a4dc3c274dfcfeed2e96565fa"
+    },
+    {
+      "module": "lang::std::Whitespace",
+      "origin": "rascal",
+      "path": "src/org/rascalmpl/library/lang/std/Whitespace.rsc",
+      "sha256": "aa46882c42e4c5068f62601f61b2228a95032b384c9d3fe1203fd515dc6cf182"
+    },
+    {
+      "module": "salix::App",
+      "origin": "salix",
+      "path": "src/main/rascal/salix/App.rsc",
+      "sha256": "7a20a94712be9ee362785ce5b9b0277368c23fd30f277c86bfbd652a747f0e44"
+    },
+    {
+      "module": "salix::Core",
+      "origin": "salix",
+      "path": "src/main/rascal/salix/Core.rsc",
+      "sha256": "357b8ce17ab828d2594dcc00d119ab6202198ddd644b33fe4ceb07f7db1c07e1"
+    },
+    {
+      "module": "salix::Diff",
+      "origin": "salix",
+      "path": "src/main/rascal/salix/Diff.rsc",
+      "sha256": "aa68f4418c56108fb248ae24261d56c2fc714a86d81e6042c9342ff9f87433c4"
+    },
+    {
+      "module": "salix::HTML",
+      "origin": "salix",
+      "path": "src/main/rascal/salix/HTML.rsc",
+      "sha256": "cacc6eed9e5333e7baf6fd3ae3af32da2a3ea2efa31e91aaaddefdd060b35081"
+    },
+    {
+      "module": "salix::Index",
+      "origin": "salix",
+      "path": "src/main/rascal/salix/Index.rsc",
+      "sha256": "1f6f248968c00d61935998a61a78331830ee161b7a93eb92063f52844384265d"
+    },
+    {
+      "module": "salix::Node",
+      "origin": "salix",
+      "path": "src/main/rascal/salix/Node.rsc",
+      "sha256": "6b5429c9bf76bdd6ea9c1cf38089d7a3e2a0a1ce1fb05d55b08b22f1b8f8ede3"
+    },
+    {
+      "module": "salix::util::LCS",
+      "origin": "salix",
+      "path": "src/main/rascal/salix/util/LCS.rsc",
+      "sha256": "4707b092960798e7024e1be3c37ca4499767701802f40c3d2684bd25c91703a6"
+    },
+    {
+      "module": "vis::Text",
+      "origin": "rascal",
+      "path": "src/org/rascalmpl/library/vis/Text.rsc",
+      "sha256": "c2bb2ee426c97842565f0a9098b66c716cd455527a9daa025ee16b89bcc0ffd4"
+    }
+  ],
+  "adapted": {
+    "App": {
+      "original_sha256": "1c9052ff7225608b978b39979901ae84bd9d48ffe47119f3b5092a7f7ce3827e",
+      "adapted_sha256": "8ec4c9365ab0030be8000ee6f3daf2f8c75d3de5df7419a848d4a1a0b63b86e5"
+    },
+    "Base": {
+      "original_sha256": "d1b4f91e0251c535b78277c77570e91978eed05f9c1531e0eeb38256d158e8ab",
+      "adapted_sha256": "36f0db6a0dbdef9d3a152a8b89661955927f5db01de24a87d90c666e122ad97d"
+    },
+    "QL": {
+      "original_sha256": "f0e9d7e8e43bf87921ad7d5f33456081804f87c18eddeffeb8703ebe4264ea59",
+      "adapted_sha256": "b8436660ddcdddf86616ee650320c0d2c98d3a085b84500153ea3dd4e0ab1843"
+    }
+  },
+  "program_sha256": "a21e8f2865d289c86c948b9564622e5d25281201a7b2c22729f9b8ee945e014d",
+  "removed_factory_sha256": "2ef61fc4f9c6c49e61450a9623482ff315f72fc050b9fbbb4c6ac3972784779c",
+  "scanner": "Line-start import and extend declarations. Check against the JVM module graph."
+}

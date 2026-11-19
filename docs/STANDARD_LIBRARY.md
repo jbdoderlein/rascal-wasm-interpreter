@@ -1,0 +1,320 @@
+# Selected standard library
+
+Implemented: 2026-11-08.
+
+Import the required module before a call. Both unqualified and qualified calls are supported.
+These imports select Rust implementations. They do not load or execute the original library source files.
+No operation in this subset requires a JVM or a runtime server service.
+This increment extends the existing library bindings under decision D5.
+
+```rascal
+import List;
+import Map;
+import Set;
+List::reverse([1,2,3]);
+mapper([1,2,3], int(int x) { return x * 2; });
+domain(("a":1,"b":2)) == {"a","b"};
+invert(("a":1,"b":1)) == (1:{"a","b"});
+sort({3,1,2});
+intercalate("/", ["a","b","c"]);
+```
+
+The results are `[3,2,1]`, `[2,4,6]`, `true`, `true`, `[1,2,3]`, and `"a/b/c"`.
+
+## List
+
+| Functions | Supported signatures |
+| --- | --- |
+| Size | `size(xs)`, `isEmpty(xs)` |
+| Ends | `head(xs)`, `getFirstFrom(xs)`, `last(xs)`, `head(xs,n)`, `tail(xs)`, `tail(xs,n)`, `prefix(xs)` |
+| Selection | `elementAt(xs,index)`, `slice(xs,start,length)`, `take(n,xs)`, `drop(n,xs)` |
+| Updates | `delete(xs,index)`, `insertAt(xs,index,element)`, `remove(xs,index)`, `push(element,xs)` |
+| Indexes | `index(xs)`, `indexOf(xs,element)`, `lastIndexOf(xs,element)` |
+| Structure | `reverse(xs)`, `concat(xss)`, `dup(xs)`, `toSet(xs)`, `split(xs)`, `headTail(xs)`, `pop(xs)` |
+| Text and counts | `intercalate(separator,xs)`, `intersperse(separator,xs)`, `distribution(xs)` |
+| Callbacks | `mapper(xs,function)`, `reducer(xs,function,unit)` |
+| Order and sum | `min(xs)`, `max(xs)`, `sort(xs)`, `sum(xs)` |
+
+`head(xs,n)` returns the first `n` elements. `tail(xs,n)` returns the last `n` elements.
+Both require enough elements. `take` and `drop` permit a count above the list length.
+`slice` takes a start index and a length. The complete selected region must exist.
+`elementAt` accepts negative indexes. `delete` and `insertAt` require nonnegative indexes.
+`remove` leaves the list unchanged when the index does not exist.
+`dup` removes repeated values and preserves the first occurrence.
+Updates return new values. They do not change the input binding.
+
+## Map
+
+| Functions | Supported signatures |
+| --- | --- |
+| Size | `size(m)`, `isEmpty(m)` |
+| Keys and values | `domain(m)`, `range(m)`, `delete(m,key)` |
+| Restrictions | `domainR(m,keys)`, `domainX(m,keys)`, `rangeR(m,values)`, `rangeX(m,values)` |
+| Conversion | `invert(m)`, `invertUnique(m)`, `toList(m)` |
+| Callbacks | `mapper(m,keyFunction,valueFunction)` |
+
+`R` retains selected entries. `X` excludes selected entries.
+`invert` collects original keys into sets. `invertUnique` requires unique original values.
+Map `mapper` applies separate functions to keys and values.
+If transformed keys are equal, a later entry replaces the earlier entry.
+Map iteration order does not specify which unequal value survives that collision.
+
+## Set
+
+| Functions | Supported signatures |
+| --- | --- |
+| Size | `size(s)`, `isEmpty(s)` |
+| Conversion | `toList(s)`, `union(sets)` |
+| Callbacks | `mapper(s,function)`, `reducer(s,function,unit)` |
+| Order and sum | `min(s)`, `max(s)`, `sort(s)`, `sum(s)` |
+
+`mapper` removes repeated results. `union` combines a set of sets.
+Sets and maps do not promise an iteration order.
+Use `sort` when a list with a specified order is required.
+For set reducers, use an operation that does not depend on iteration order.
+
+## Additional collection functions
+
+List also supports `sort(xs,less)`, `takeWhile(xs,predicate)`, `merge(left,right)`, `merge(left,right,lessOrEqual)`, `mix(left,right)`, `upTill(n)`, `toMap(pairs)`, and `toMapUnique(pairs)`.
+`toMap` collects values for repeated keys into lists. `toMapUnique` requires distinct keys.
+`takeWhile` stops at the first false predicate.
+`dropWhile` is not a function in the pinned List source.
+
+Set also supports `sort(s,less)`, `power(s)`, and `power1(s)`.
+`power1` excludes the empty subset.
+The power-set result grows exponentially. Each construction loop checks interruption.
+Negative or oversized `upTill` counts produce `UnsupportedOperation`.
+The implementation does not reproduce the reference's private cache-dependent negative-count behavior.
+
+Comparator sorting uses a merge sort and checks interruption during comparisons.
+The comparator must return a Boolean and must not compare an element as less than itself.
+The reference List sort shuffles its input before sorting. Callback and tie order are not fixed by this API.
+Source evidence: [Prelude.java](../rascal/src/org/rascalmpl/library/Prelude.java:1674).
+
+## String
+
+The String bindings support these functions:
+
+- `size`, `isEmpty`, `reverse`, `charAt`, `chars`, `stringChar`, `stringChars`, and `isValidCharacter`.
+- `contains`, `startsWith`, `endsWith`, `findAll`, `findFirst`, and `findLast`.
+- `replaceAll`, `replaceFirst`, `replaceLast`, and two- or three-argument `substring`.
+- `split`, `trim`, `removeWhitespace`, and `escape`.
+- One- or two-argument `toInt`.
+- Two- or three-argument `left`, `right`, and `center`.
+- `capitalize` and `uncapitalize`.
+
+Character indexes count Unicode scalar values. Search includes overlapping matches.
+An empty search string matches every boundary. Replacement with an empty search string leaves the input unchanged.
+`split(separator,input)` removes trailing empty fields, as the pinned Java implementation does.
+`trim` removes boundary characters through U+0020. It does not use Rust's broader whitespace trim.
+`escape` replaces individual characters. It does not replace arbitrary substrings.
+`toInt` recognizes the reference decimal, octal, and hexadecimal forms. Its second argument selects a radix.
+Capitalization uses generated scalar case tables from the pinned JDK.
+Generate the tables with `experiments/reference/UnicodeCaseTables.java`.
+
+Isolated UTF-16 surrogates cannot be stored in Rust strings.
+`stringChar` and `stringChars` report `UnsupportedOperation` for such construction.
+An empty-separator split that would divide a surrogate pair reports `UnsupportedOperation`.
+Non-ASCII integer text remains unsupported. Empty padding reports an explicit limit when padding must grow.
+These limits remain separate from matching reference behavior.
+
+## Boolean and Node
+
+`import Boolean;` supplies `fromString(str)`, `toInt(bool)`, and `toString(bool)`.
+`fromString` accepts exactly `"true"` and `"false"`. Other strings raise `IllegalArgument`.
+Real conversion and random Boolean generation remain unsupported.
+
+`import Node;` supplies `arity`, `getName`, `getChildren`, `getKeywordParameters`, and `toString` for general nodes and supported ADT values.
+`getChildren` returns `list[value]`.
+`getKeywordParameters` returns only explicit keyword values. It does not evaluate ADT defaults.
+String calls construct general nodes. Functional updates can add and replace their keywords. See [general nodes](NODES.md).
+Additional Node library operations remain unsupported.
+
+## Content and the complete library
+
+[Content values and local callbacks](CONTENT_RUNTIME.md) support the selected App dependency.
+[Static Content](CONTENT.md) has a separate optional browser display feature.
+The [complete source inventory](STDLIB_PORTABILITY.md) covers all 479 library source modules.
+That inventory records dependencies. It does not establish runtime support.
+Many source-only modules require generic ADTs, advanced patterns, relations, visits, or general module loading.
+Those language requirements must be implemented before their complete library modules can run.
+
+## Types, errors, and limits
+
+The selected operations retain the applicable declared element types and tuple labels.
+Callbacks use the existing function evaluator, captured scopes, and collector.
+Callbacks can return closures or use data constructors. Function parameter patterns check runtime values.
+A broad argument type does not prevent a match when its value has the required type.
+Callback type compatibility follows the pinned function overlap rules.
+Interruption preserves the REPL context and completed assignments.
+An interrupt remains visible through fallback expressions.
+
+Only directly imported modules expose functions. Imports do not expose dependency functions.
+A call with an unavailable signature reports `CallFailed`.
+An unavailable qualified module reports `UndeclaredModule`.
+Empty-list access reports `EmptyList`. Empty-set minimum and maximum report `EmptySet`.
+Empty-list sum reports `EmptyList`. Empty-set sum reports `ArithmeticException`.
+Invalid list regions report `IndexOutOfBounds`. `invertUnique` collisions report `MultipleKey`.
+Fallback can handle these runtime errors.
+
+Ordering supports integer and string collections. Sum supports integer collections.
+Other Rascal numeric types remain unsupported.
+Random selection, shuffle, relation conversions, and other unlisted signatures remain unsupported.
+Negative `take` and `drop` counts produce `UnsupportedOperation`.
+Indexes outside the signed 64-bit range produce `UnsupportedOperation`.
+The implementation does not reproduce Java integer truncation or internal Java failures.
+The default sort uses insertion sort and checks interruption during comparisons.
+Its worst-case work grows with the square of the collection size.
+Library functions used as typed callback arguments remain unsupported. Use a Rascal closure as a callback.
+General module loading and execution of library source remain separate work.
+
+## Reference and checks
+
+Reference revision: `92135ec11c531a9d92697ba4ea158f16a496d119`.
+The [cases](../experiments/reference/stdlib-cases.json) and [results](../experiments/reference/stdlib-results.json) record JVM observations.
+Tests compare unordered collections through Rascal equality and membership.
+They do not require a set or map display order.
+Errors check the language error kind, source identity, and valid location bounds.
+Exact JVM location and message parity remain outside this suite.
+
+Source evidence:
+
+- [List.rsc](../rascal/src/org/rascalmpl/library/List.rsc): signatures, Rascal bodies, and overloads.
+- [Map.rsc](../rascal/src/org/rascalmpl/library/Map.rsc): restrictions, conversion, and callback behavior.
+- [Set.rsc](../rascal/src/org/rascalmpl/library/Set.rsc): set operations and the empty-set sum error.
+- [Prelude.java](../rascal/src/org/rascalmpl/library/Prelude.java:1652): collection primitives and bounds.
+- [OverloadedFunction.java](../rascal/src/org/rascalmpl/interpreter/result/OverloadedFunction.java:388): failed overload calls.
+
+The complete implementation passes 226 native tests, 764 production Wasm checks, and 208 Chromium checks.
+The enabled Content build passes the same 764 Wasm checks and 213 Chromium checks.
+The parser Wasm example passes 25 checks. Formatting and Clippy with warnings denied pass.
+
+The initial collection suite has 102 matching JVM observations.
+The collection expansion has 86 matching observations.
+The text suite has 96 observations. Native Rust and production Wasm match 92 cases and report four explicit limits separately.
+The static Content suite has 19 matching observations.
+Native Rust and production Wasm compare the same value/error targets.
+The observations include empty inputs, bounds, integer/string distinctions, import visibility, tuple labels, callback types, and error fallback.
+Additional tests cover closure retention, immutable input values, callback recursion, and interruption recovery.
+
+Repeat the JVM comparisons with the existing compiled reference:
+
+```sh
+python3 - <<'PYTHON'
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+
+root = Path.cwd()
+here = root / 'experiments/reference'
+classpath = ':'.join([str(here / 'build'), str(root / 'rascal/target/classes'), (here / 'build/classpath.txt').read_text().strip()])
+with tempfile.TemporaryDirectory(prefix='rascal-stdlib-') as directory:
+    outputs = Path(directory) / 'results.json'
+    subprocess.run(['java', '-Xmx2g', '-cp', classpath, 'ReferenceProbe', str(here / 'stdlib-cases.json'), str(here / 'modules'), str(outputs), str(root / 'rascal/target/classes'), str(root / 'examples')], check=True, timeout=180)
+    observed = json.loads(outputs.read_text())
+    assert len(observed) == 102
+    assert all(case['passed'] for case in observed)
+    print('102/102 standard-library reference comparisons passed.')
+PYTHON
+```
+
+The additional fixtures are `text-library-cases.json`, `collection-library-cases.json`, and `content-cases.json` in the same reference directory.
+Use the same ReferenceProbe invocation with the corresponding case and output paths.
+The source-only inventory has its own reproducible check in [the portability report](STDLIB_PORTABILITY.md).
+
+Run the implementation checks from the repository root:
+
+```sh
+cargo test --locked --test stdlib --test stdlib_extras --test text_library --test content
+./scripts/build-repl.sh
+node scripts/repl-wasm-smoke.cjs
+node experiments/browser-checks/run.cjs
+```
+
+## Type declarations
+
+`import Type;` supplies native Symbol, Production, and related constructors for the supported reification path.
+Use the reification constructors without a module qualifier.
+The selected `Type::typeOf` and `Type::typeCast` calls also accept a module qualifier.
+`#T`, `type[T]`, and `type(symbol, definitions)` are language forms.
+See [module dependencies and reification](MODULES_REIFICATION.md) for examples and limits.
+The complete upstream Type module remains outside this binding.
+See [the selected Salix library bindings](SALIX_LIBRARIES.md) for type inspection, casts, and limits.
+
+
+## Optional values and numeric bounds
+
+`import util::Maybe;` supplies `Maybe[&A]`, `nothing()`, and `just(&A val)`.
+`import util::Math;` supplies two-argument `min` and `max` for current integer values.
+Qualified calls and the qualified Maybe type are supported.
+These imports also work in workspace source modules.
+See [the implementation and reference checks](SALIX_LIBRARIES.md).
+
+
+## String JSON operations
+
+`import lang::json::IO;` supplies selected `parseJSON` and `asJSON` bindings.
+The reader supports current scalar and container types and general nodes.
+The writer also supports current ADT values and selected formatting options.
+Both calls accept module qualifiers and work in importing workspace modules.
+See [the JSON support record](JSON_LIBRARY.md) for null defaults, event-decoder checks, and explicit limits.
+
+
+## Real-number additions
+
+Selected `util::Math::min`, `max`, and one-argument `precision(num)` support current real values.
+String JSON operations read and write current decimal values.
+Real literals preserve scale and coefficient. Numeric equality and collection equality remain distinct.
+See [real-number semantics and limits](REAL_NUMBERS.md).
+
+## Diff dependency libraries
+
+`import ListRelation` provides `carrier` for list relations with two through five columns.
+The operation preserves row order and duplicates. It checks interruption while it flattens rows.
+
+`import ParseTree` provides selected Tree constructor declarations and related type schemas.
+Tree constructor signatures can pass through typed function arguments.
+Tree construction, parsing, and Tree reification remain outside the implemented scope.
+Three reification checks stop at the existing multiple-keyword ordering restriction.
+
+The [Diff report](SALIX_DIFF.md) records the exact supported and unsupported cases.
+The unchanged vis::Text node renderer and Salix Diff run against these selected interfaces.
+
+## Exception
+
+`import Exception` supplies selected `RuntimeException` declarations and field metadata.
+Supported constructors are `IndexOutOfBounds(int)`, `ArithmeticException(str)`, `NoSuchKey(value)`,
+`EmptyList()`, `EmptySet()`, `UnavailableInformation()`, `IO(str)`, `ParseError(loc)`, and `Java(str,str)`.
+The module does not supply all upstream constructors or overloaded declarations.
+Full datatype reification reports `UnsupportedOperation` for this incomplete native schema.
+See [exception handling](EXCEPTIONS.md) for generated failure values and catch limits.
+
+## ValueIO
+
+`import ValueIO` supplies typed and untyped `readTextValueString`.
+It reads the selected value syntax without executing expressions.
+It uses reified ADT definitions and preserves matching source constructor defaults.
+File operations remain explicitly unsupported.
+See [text value input](VALUE_IO.md) for types, errors, limits, and comparison cases.
+
+## Relation
+
+`import Relation` supplies `index`, `carrier`, `carrierR`, `carrierX`, `domain`, `range`, `invert`, and `ident`.
+These functions use Rust bindings. The other upstream Relation functions remain unsupported.
+See [the Relation subset](RELATION_LIBRARY.md) for arities, typing, dispatch, and checks.
+
+## Source modules with native declarations
+
+The original `analysis::graphs::Graph` module now executes its aliases and ordinary functions from source.
+Its `shortestPathPair` declaration maps to a fixed Rust operation through D20.
+Unknown mappings and unsupported signatures reject module loading.
+See [source native bindings](SOURCE_NATIVE_BINDINGS.md) for typing, comparison cases, and limits.
+
+## Project text files
+
+`IO.readFile` and location input for `ParseTree.parse` now use an explicitly configured resource provider.
+The native provider maps project names to filesystem roots. The browser maps them to relative HTTP roots.
+Selected UTF-8 decoding, BOM removal, codepoint regions, and error payloads match the pinned JVM.
+File metadata, directory listing, writes, binary ValueIO, OPFS, and other URI schemes remain unsupported.
+See [D21](PROJECT_RESOURCES.md) for the implemented ABI and checks.

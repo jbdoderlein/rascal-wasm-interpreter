@@ -1,0 +1,30 @@
+   Compiling parser-candidate-probes v0.1.0 (/home/jbdod/CWI/rascal-wasm-interpreter/experiments/parser-candidates)
+    Finished `release` profile [optimized] target(s) in 1.11s
+     Running unittests src/lib.rs (experiments/parser-candidates/target/release/deps/parser_candidate_probes-49bb2e5be5449d65)
+
+running 4 tests
+test tests::omnitool_empty_layout_dynamic ... ok
+test tests::earlgrey_trees ... FAILED
+test tests::omnitool_trees ... ok
+test tests::earlgrey_empty_layout_dynamic ... ok
+
+failures:
+
+---- tests::earlgrey_trees stdout ----
+recognized
+recognized
+recognized
+
+thread 'tests::earlgrey_trees' panicked at src/lib.rs:309:9:
+assertion `left == right` failed
+  left: ["r0(r0(r1(\"n\"),\"+\",r1(\"n\")),\"+\",r1(\"n\"))", "r0(r0(r1(\"n\"),\"+\",r1(\"n\")),\"+\",r1(\"n\"))", "r0(r1(\"n\"),\"+\",r0(r1(\"n\"),\"+\",r1(\"n\")))", "r0(r1(\"n\"),\"+\",r0(r1(\"n\"),\"+\",r1(\"n\")))"]
+ right: ["r0(r0(r1(\"n\"),\"+\",r1(\"n\")),\"+\",r1(\"n\"))", "r0(r1(\"n\"),\"+\",r0(r1(\"n\"),\"+\",r1(\"n\")))"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::earlgrey_trees
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`

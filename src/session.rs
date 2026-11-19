@@ -1,0 +1,3143 @@
+//! Evaluate the supported Rascal expressions and statements in one session.
+
+mod accumulation;
+mod collection_extras;
+mod content;
+mod interactive_content;
+pub(crate) use content::callable_type as content_callable_type;
+pub use interactive_content::{ContentPreview, ContentResponse, ContentResult};
+mod declarations;
+mod exceptions;
+mod functions;
+mod library;
+mod matching;
+pub(crate) mod modules;
+mod patterns;
+mod regex;
+mod resources;
+mod traversal;
+pub use modules::{
+    MissingModule, ModulePreparation, ModuleSource, ModuleStatus, WorkspaceEvaluation,
+};
+mod concrete;
+mod json_library;
+mod locations;
+mod native_functions;
+mod numeric;
+mod parse_tree;
+mod relation_library;
+mod relations;
+mod runtime_grammar;
+mod salix_libraries;
+mod string_library;
+mod value_io;
+
+use crate::shared::Shared;
+use crate::value::{contains, map_find, Value};
+use crate::{
+    command::{
+        Assignable, AssignableKind, CallArgument, Clause, CollectionKind, Command, CommandParser,
+        Expr, ExprKind, FunctionBody, KeywordParameter, Parameter, Stmt, StmtKind, StringPart,
+        StringTemplate, StringTextKind, TemplateBody, Type,
+    },
+    Diagnostic, Source, Span,
+};
+use num_bigint::BigInt;
+use num_traits::{ToPrimitive, Zero};
+use serde::Serialize;
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    sync::Arc,
+};
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Display {
+    pub mime_type: String,
+    pub content: String,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct Evaluation {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub preview: Option<ContentPreview>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub display: Option<Display>,
+    pub value: Option<String>,
+    pub output: String,
+    pub diagnostic: Option<Diagnostic>,
+}
+#[derive(Clone, Debug)]
+pub(crate) struct Binding {
+    pub ty: Type,
+    pub value: Value,
+    pub inferred: bool,
+}
+#[derive(Clone, Debug)]
+struct TypedValue {
+    value: Value,
+    ty: Type,
+}
+impl TypedValue {
+    fn plain(value: Value) -> Self {
+        let ty = value.ty();
+        Self { value, ty }
+    }
+    fn matches(&self, ty: &Type) -> bool {
+        self.ty.is_subtype_of(ty)
+    }
+    fn tuple(values: Vec<Self>) -> Self {
+        let ty = Type::Tuple(values.iter().map(|v| v.ty.clone()).collect());
+        Self {
+            value: Value::Tuple(values.into_iter().map(|v| v.value).collect()),
+            ty,
+        }
+    }
+}
+#[derive(Clone, Debug)]
+pub(crate) struct AccumulationFrame {
+    pub scope: usize,
+    pub label: Option<String>,
+}
+
+#[derive(Clone, Debug)]
+pub(crate) struct Function {
+    pub syntax: String,
+    pub result: Type,
+    pub parameters: Vec<Parameter>,
+    pub parameter_types: Vec<Type>,
+    pub keywords: Vec<KeywordParameter>,
+    pub guard: Vec<Clause>,
+    pub is_default: bool,
+    pub name: Option<String>,
+    pub type_bindings: BTreeMap<String, Type>,
+    pub body: FunctionBody,
+    pub source: Arc<Source>,
+    pub environment: usize,
+    pub signature: String,
+    pub accumulators: Vec<AccumulationFrame>,
+}
+
+#[derive(Clone, Debug)]
+pub(crate) struct Alias {
+    parameters: Vec<Type>,
+    ty: Type,
+}
+
+pub struct Session {
+    resource_reader: Option<Arc<dyn crate::ResourceReader>>,
+    parser: CommandParser,
+    concrete_patterns: std::cell::RefCell<concrete::PatternCache>,
+    grammar_environment: Shared<runtime_grammar::GrammarEnvironment>,
+    scopes: crate::scopes::Scopes,
+    imports: Shared<BTreeSet<String>>,
+    datatypes: Shared<crate::fields::Datatypes>,
+    aliases: Shared<BTreeMap<String, Alias>>,
+    visible_types: Option<Shared<BTreeSet<String>>>,
+    module: Option<modules::ActiveModule>,
+    repl_environment: Option<modules::ModuleEnvironment>,
+    capture_content: bool,
+    content_attachment: Option<interactive_content::Attachment>,
+    next_content_id: u64,
+    content_paused: bool,
+}
+impl Default for Session {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl Session {
+    pub fn new() -> Self {
+        Self {
+            resource_reader: None,
+            parser: CommandParser::new(),
+            concrete_patterns: std::cell::RefCell::default(),
+            grammar_environment: Shared::default(),
+            scopes: crate::scopes::Scopes::new(),
+            imports: Shared::default(),
+            datatypes: crate::reification::schemas().clone().into(),
+            aliases: Shared::default(),
+            visible_types: None,
+            module: None,
+            repl_environment: None,
+            capture_content: false,
+            content_attachment: None,
+            next_content_id: 1,
+            content_paused: false,
+        }
+    }
+    pub fn reset(&mut self) {
+        self.concrete_patterns.get_mut().clear();
+        self.scopes = crate::scopes::Scopes::new();
+        self.imports.clear();
+        self.grammar_environment = Shared::default();
+        self.datatypes = crate::reification::schemas().clone().into();
+        self.aliases.clear();
+        self.visible_types = None;
+        self.module = None;
+        self.repl_environment = None;
+        self.capture_content = false;
+        self.content_attachment = None;
+        self.content_paused = false;
+    }
+    /// Set host file access. Reset clears Rascal state and preserves this host configuration.
+    pub fn set_resource_reader(&mut self, reader: impl crate::ResourceReader + 'static) {
+        self.resource_reader = Some(Arc::new(reader));
+    }
+    pub fn evaluate(&mut self, source: &str, code: &str) -> Evaluation {
+        self.evaluate_with_interrupt(source, code, &|| false)
+    }
+    pub fn evaluate_with_interrupt(
+        &mut self,
+        source: &str,
+        code: &str,
+        interrupt: &dyn Fn() -> bool,
+    ) -> Evaluation {
+        let command = self.parser.parse(source, code, interrupt);
+        if matches!(&command,Ok(Command::Import(name,_)) if !modules::native_module(name) && crate::standard_library::source(name).is_some())
+        {
+            let (active, inputs) = self
+                .module
+                .as_ref()
+                .map(|m| (m.source.clone(), m.inputs.clone()))
+                .unwrap_or_else(|| {
+                    (
+                        "repl:///imports.rsc".into(),
+                        vec![ModuleSource {
+                            source: "repl:///imports.rsc".into(),
+                            code: "module Repl".into(),
+                        }],
+                    )
+                });
+            return self
+                .evaluate_workspace_with_interrupt(source, code, &active, &inputs, interrupt)
+                .result;
+        }
+        self.evaluate_repl(source, code, command, interrupt)
+    }
+    fn evaluate_current_with_interrupt(
+        &mut self,
+        source: &str,
+        code: &str,
+        command: Result<Command, Diagnostic>,
+        interrupt: &dyn Fn() -> bool,
+    ) -> Evaluation {
+        let command = match command {
+            Ok(c) => c,
+            Err(d) => {
+                return Evaluation {
+                    preview: None,
+                    display: None,
+                    value: None,
+                    output: String::new(),
+                    diagnostic: Some(d),
+                }
+            }
+        };
+        let mut e = Evaluator {
+            session: self,
+            source: Arc::new(Source::new(source, code)),
+            interrupt,
+            scope: 0,
+            output: String::new(),
+            depth: 0,
+            loops: 0,
+            accumulators: Vec::new(),
+            control_labels: Vec::new(),
+            visits: Vec::new(),
+            traversal_depth: 0,
+            active_tries: 0,
+            type_bindings: BTreeMap::new(),
+            function_name: None,
+            current_span: Span { start: 0, end: 0 },
+        };
+        let result = e.command(command);
+        let response = match result {
+            Ok(TypedValue {
+                value: Value::Void, ..
+            }) => Evaluation {
+                preview: None,
+                display: None,
+                value: None,
+                output: e.output,
+                diagnostic: None,
+            },
+            Ok(v) => {
+                let preview = e.capture_content_value(&v);
+                match preview {
+                    Ok(preview) => Evaluation {
+                        preview,
+                        display: content::display(&v.value),
+                        value: Some(v.value.display()),
+                        output: e.output,
+                        diagnostic: None,
+                    },
+                    Err(error) => Evaluation {
+                        preview: None,
+                        display: None,
+                        value: Some(v.value.display()),
+                        output: e.output,
+                        diagnostic: Some(error.into_diagnostic(&e.source)),
+                    },
+                }
+            }
+            Err(error) => {
+                let diagnostic = match error {
+                    ExecutionError::Diagnostic(d) => *d,
+                    ExecutionError::Thrown(exception) => exception.diagnostic,
+                    ExecutionError::Transfer(_) => Diagnostic::at(
+                        &e.source,
+                        Span { start: 0, end: 0 },
+                        "UnexpectedControlFlow",
+                        "Control flow has no enclosing target.",
+                    ),
+                };
+                Evaluation {
+                    preview: None,
+                    display: None,
+                    value: None,
+                    output: e.output,
+                    diagnostic: Some(diagnostic),
+                }
+            }
+        };
+        e.session.scopes.collect();
+        response
+    }
+}
+
+#[derive(Debug)]
+enum Flow {
+    Value(TypedValue),
+    Return(TypedValue),
+    Break(Option<String>),
+    Continue(Option<String>),
+    Fail(Option<String>),
+    Insert(TypedValue),
+}
+#[derive(Debug)]
+enum ExecutionError {
+    Diagnostic(Box<Diagnostic>),
+    Thrown(Box<ThrownValue>),
+    Transfer(Box<Flow>),
+}
+impl ExecutionError {
+    fn into_diagnostic(self, source: &Source) -> Diagnostic {
+        match self {
+            Self::Diagnostic(d) => *d,
+            Self::Thrown(e) => e.diagnostic,
+            Self::Transfer(_) => Diagnostic::at(
+                source,
+                Span { start: 0, end: 0 },
+                "UnexpectedControlFlow",
+                "Control flow has no enclosing target.",
+            ),
+        }
+    }
+    fn kind(&self) -> Option<&str> {
+        match self {
+            Self::Diagnostic(d) => Some(&d.kind),
+            Self::Thrown(e) => Some(&e.diagnostic.kind),
+            Self::Transfer(_) => None,
+        }
+    }
+}
+#[derive(Debug)]
+struct ThrownValue {
+    value: Value,
+    diagnostic: Diagnostic,
+}
+impl From<Diagnostic> for ExecutionError {
+    fn from(d: Diagnostic) -> Self {
+        Self::Diagnostic(Box::new(d))
+    }
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum ClauseMode {
+    // Comprehensions and for statements reuse each generator scope.
+    Shared,
+    // Reducers replace the final clause scope after each complete result.
+    Fresh,
+    // all uses result scopes and stops at the first failed clause.
+    Universal,
+    // any writes bindings in the current scope, as the reference does.
+    Any,
+}
+
+#[derive(Default)]
+struct WalkResult {
+    matched: bool,
+    rejected: bool,
+    stopped: bool,
+}
+type SliceBounds = (Option<BigInt>, Option<BigInt>, Option<BigInt>);
+
+#[derive(Default)]
+struct RenderedString {
+    text: String,
+    indent: String,
+}
+
+// Keep this bound consistent for calls and lazy keyword defaults.
+const FUNCTION_CALL_LIMIT: usize = 64;
+
+struct Evaluator<'a> {
+    session: &'a mut Session,
+    source: Arc<Source>,
+    interrupt: &'a dyn Fn() -> bool,
+    scope: usize,
+    output: String,
+    depth: usize,
+    loops: usize,
+    type_bindings: BTreeMap<String, Type>,
+    function_name: Option<String>,
+    current_span: Span,
+    accumulators: Vec<AccumulationFrame>,
+    control_labels: Vec<String>,
+    visits: Vec<Option<String>>,
+    traversal_depth: usize,
+    active_tries: usize,
+}
+impl Evaluator<'_> {
+    fn error(&self, span: Span, kind: &str, message: impl Into<String>) -> ExecutionError {
+        if matches!(kind, "EmptyList" | "EmptySet" | "UnavailableInformation") {
+            return self.runtime_error(span, kind, message, vec![]);
+        }
+        Diagnostic::at(&self.source, span, kind, message).into()
+    }
+    fn check(&self, span: Span) -> Result<(), ExecutionError> {
+        if (self.interrupt)() {
+            Err(self.error(span, "Interrupted", "Execution was interrupted."))
+        } else {
+            Ok(())
+        }
+    }
+    fn semantic(&self, message: &'static str, span: Span) -> ExecutionError {
+        self.error(span, "UnsupportedOperation", message)
+    }
+    fn lookup(&self, name: &str) -> Option<&Binding> {
+        let id = self.session.scopes.find(self.scope, name)?;
+        self.session.scopes.get(id).bindings.get(name)
+    }
+    fn lookup_mut(&mut self, name: &str) -> Option<&mut Binding> {
+        let id = self.session.scopes.find(self.scope, name)?;
+        self.session.scopes.get_mut(id).bindings.get_mut(name)
+    }
+    fn insert(&mut self, name: String, binding: Binding) {
+        self.session
+            .scopes
+            .get_mut(self.scope)
+            .bindings
+            .insert(name, binding);
+    }
+    fn exists_here(&self, name: &str) -> bool {
+        self.session
+            .scopes
+            .get(self.scope)
+            .bindings
+            .contains_key(name)
+    }
+    fn validate_type(&self, ty: &Type, span: Span) -> Result<(), ExecutionError> {
+        self.resolve_type(ty, span).map(|_| ())
+    }
+    fn command(&mut self, command: Command) -> Result<TypedValue, ExecutionError> {
+        self.check(Span { start: 0, end: 0 })?;
+        match command {
+            Command::Extend(name, span) => self.extend_module(&name, span),
+            Command::Grammar(_, code, span) => self.declare_grammar(&code, span),
+            Command::Expression(e) => {
+                let parent = self.scope;
+                self.scope = self.session.scopes.allocate(parent);
+                let result = self.expr(&e);
+                self.scope = parent;
+                result
+            }
+            Command::Statement(s) => match self.control_stmt(&s)? {
+                Flow::Value(v) => Ok(v),
+                _ => Err(self.error(
+                    s.span,
+                    "UnexpectedControlFlow",
+                    "This control statement requires an enclosing function or loop.",
+                )),
+            },
+            Command::Alias {
+                name,
+                parameters,
+                ty,
+                span,
+            } => self.declare_alias(name, parameters, ty, span),
+            Command::Import(name, span) => {
+                if self.repl_scope()
+                    && self.module_scope().is_some_and(|scope| {
+                        self.session.scopes.get(scope).module_name.as_deref() == Some(&name)
+                    })
+                {
+                    return Ok(TypedValue::plain(Value::Void));
+                }
+                let imported = self
+                    .session
+                    .scopes
+                    .get(self.scope)
+                    .imports
+                    .get(&name)
+                    .copied()
+                    .or_else(|| {
+                        self.repl_scope()
+                            .then(|| {
+                                self.session
+                                    .module
+                                    .as_ref()
+                                    .and_then(|m| m.modules.get(&name).copied())
+                            })
+                            .flatten()
+                    });
+                if let Some(id) = imported {
+                    self.session
+                        .scopes
+                        .get_mut(self.scope)
+                        .imports
+                        .insert(name.clone(), id);
+                    self.session.imports.insert(name);
+                    return Ok(TypedValue::plain(Value::Void));
+                }
+                if !modules::native_module(&name) {
+                    return Err(self.error(
+                        span,
+                        "UnsupportedModule",
+                        format!("Module {name:?} is not supported yet."),
+                    ));
+                }
+                if name == "Type" {
+                    self.import_reification(span)?;
+                }
+                if name == "ParseTree" {
+                    self.import_parse_tree(span)?;
+                }
+                if name == "Exception" {
+                    self.import_native_adt(
+                        "Exception",
+                        "RuntimeException",
+                        exceptions::runtime_schema(),
+                        span,
+                    )?;
+                }
+                if content::module(&name) {
+                    self.import_content(&name, span)?;
+                }
+                if name == "util::Maybe" {
+                    self.import_maybe(span)?;
+                }
+                self.session.imports.insert(name);
+                Ok(TypedValue::plain(Value::Void))
+            }
+            Command::Function {
+                syntax,
+                result,
+                name,
+                parameters,
+                keywords,
+                guard,
+                is_default,
+                body,
+                span,
+            } => self.declare_function(
+                syntax, result, name, parameters, keywords, guard, is_default, body, span,
+            ),
+            Command::Data {
+                name,
+                parameters,
+                keywords,
+                constructors,
+                span,
+            } => self.declare_data(name, parameters, keywords, constructors, span),
+        }
+    }
+    // ModuleEnvironment.getVariable checks an ADT prefix before a module prefix.
+    fn qualified_constructor(
+        &self,
+        datatype: &str,
+        member: &str,
+        span: Span,
+    ) -> Result<Option<TypedValue>, ExecutionError> {
+        // An alias is not an ADT namespace in the pinned interpreter.
+        let Some(schema) = self.session.datatypes.get(datatype) else {
+            return Ok(None);
+        };
+        if self
+            .resolve_type(&Type::Named(datatype.into()), span)
+            .is_err()
+        {
+            return Ok(None);
+        }
+        let missing = || {
+            self.error(
+                span,
+                "UndeclaredVariable",
+                format!("Name {datatype}::{member} is not declared in this scope."),
+            )
+        };
+        if schema.native_origin == Some("Content") {
+            // Native helpers also belong to the namespace of their return ADT.
+            let name = format!("Content::{member}");
+            let returns_datatype = |ty: &Type| match ty {
+                Type::Function(result, _) => {
+                    matches!(result.unlabel(), Type::Named(n) | Type::Applied(n, _) if n == datatype)
+                }
+                _ => false,
+            };
+            if let Some(ty) = content::callable_type(&name) {
+                let valid = match &ty {
+                    Type::Overloaded(alternatives) => alternatives.iter().all(returns_datatype),
+                    _ => returns_datatype(&ty),
+                };
+                if valid {
+                    return Ok(Some(TypedValue::plain(Value::Builtin(name))));
+                }
+            }
+            return Err(missing());
+        }
+        let mut cursor = Some(self.scope);
+        let mut external = false;
+        while let Some(id) = cursor {
+            let scope = self.session.scopes.get(id);
+            let mut candidates = Vec::new();
+            let mut consider = |binding: &Binding| {
+                if let Value::Constructor(constructor) = &binding.value {
+                    if constructor.datatype == datatype
+                        && constructor.name == member
+                        && !candidates.iter().any(|old| Arc::ptr_eq(old, constructor))
+                    {
+                        candidates.push(constructor.clone());
+                    }
+                }
+            };
+            if !external
+                || scope
+                    .exports
+                    .as_ref()
+                    .is_some_and(|names| names.contains(member))
+            {
+                if let Some(binding) = scope.bindings.get(member) {
+                    consider(binding);
+                }
+            }
+            if !external {
+                for target in scope.imports.values() {
+                    let imported = self.session.scopes.get(*target);
+                    if imported
+                        .exports
+                        .as_ref()
+                        .is_some_and(|names| names.contains(member))
+                    {
+                        if let Some(binding) = imported.bindings.get(member) {
+                            consider(binding);
+                        }
+                    }
+                }
+            }
+            if candidates.len() > 1 {
+                return Err(self.error(
+                    span,
+                    "UnsupportedOverloading",
+                    "Multiple visible declarations require constructor overload resolution.",
+                ));
+            }
+            if let Some(constructor) = candidates.pop() {
+                return Ok(Some(TypedValue::plain(Value::Constructor(constructor))));
+            }
+            if external {
+                break;
+            }
+            external = id == 0;
+            cursor = scope.parent;
+        }
+        Err(missing())
+    }
+    fn resolve_name(&self, name: &str, span: Span) -> Result<TypedValue, ExecutionError> {
+        let span = self.trim_span(span);
+        if let Some((module, member)) = name.rsplit_once("::") {
+            if let Some(constructor) = self.qualified_constructor(module, member, span)? {
+                return Ok(constructor);
+            }
+            let mut cursor = Some(self.scope);
+            while let Some(id) = cursor {
+                let scope = self.session.scopes.get(id);
+                let own = scope.module_name.as_deref() == Some(module);
+                let target = if own {
+                    Some(id)
+                } else {
+                    scope.imports.get(module).copied()
+                };
+                if let Some(target) = target {
+                    let target_scope = self.session.scopes.get(target);
+                    if let Some(binding) = target_scope.bindings.get(member) {
+                        return self.binding_value(binding, span);
+                    }
+                    return Err(self.error(
+                        span,
+                        "UndeclaredVariable",
+                        format!("Name {name:?} is not exported by this module."),
+                    ));
+                }
+                cursor = scope.parent;
+            }
+        }
+        self.check_import_collision(name, span)?;
+        if let Some(value) = self.imported_function(name) {
+            if let Value::Function(functions) = &value.value {
+                let local = self.module_scope();
+                for (index, a) in functions.iter().enumerate() {
+                    for b in &functions[index + 1..] {
+                        // Module-local and inherited clauses precede imported clauses.
+                        // Keep both environments: a local clause can fail and try the import.
+                        if local == Some(a.environment) || local == Some(b.environment) {
+                            continue;
+                        }
+                        let left = &self.session.scopes.get(a.environment).module_name;
+                        let right = &self.session.scopes.get(b.environment).module_name;
+                        let typed = |f: &Function| {
+                            f.parameters.iter().all(|p| {
+                                matches!(
+                                    p.pattern.kind,
+                                    crate::command::PatternKind::Typed(..)
+                                        | crate::command::PatternKind::Wildcard
+                                )
+                            })
+                        };
+                        if left.is_some()
+                            && right.is_some()
+                            && left != right
+                            && a.is_default == b.is_default
+                            && a.parameter_types == b.parameter_types
+                            && typed(a)
+                            && typed(b)
+                        {
+                            return Err(self.error(span,"UnsupportedOperation","Imported clauses with identical argument types require an unsupported candidate order."));
+                        }
+                    }
+                }
+            }
+            return Ok(value);
+        }
+        if let Some(b) = self.lookup(name) {
+            if !name.contains("::") && library::available(name, &self.session.imports) {
+                if let Value::Constructor(constructor) = &b.value {
+                    if crate::reification::schemas()
+                        .get(&constructor.datatype)
+                        .and_then(|s| s.constructors.get(name))
+                        .is_some_and(|fields| fields.positional == constructor.fields)
+                    {
+                        return Ok(TypedValue::plain(Value::Builtin(format!(
+                            "type-schema::{name}"
+                        ))));
+                    }
+                }
+            }
+            if matches!(b.value, Value::Uninitialized) {
+                return Err(self.error(
+                    span,
+                    "UninitializedVariable",
+                    format!("Variable {name:?} is not initialized."),
+                ));
+            }
+            return Ok(TypedValue {
+                value: b.value.clone(),
+                ty: b.ty.clone(),
+            });
+        }
+        if let Some((module, _)) = name.rsplit_once("::") {
+            if !self.session.imports.contains(module) {
+                return Err(self.error(
+                    span,
+                    "UndeclaredModule",
+                    format!("Module {module:?} is not imported."),
+                ));
+            }
+        }
+        let builtin = name == "type" || library::available(name, &self.session.imports);
+        if builtin {
+            if name.rsplit_once("::").is_some_and(|(module, member)| {
+                content::module(module) && content::constructor_only(member)
+            }) {
+                return Err(self.error(
+                    span,
+                    "UndeclaredVariable",
+                    format!("Name {name:?} is not declared in this scope."),
+                ));
+            }
+            let name =
+                content::builtin_name(name, &self.session.imports).unwrap_or_else(|| name.into());
+            return Ok(TypedValue::plain(Value::Builtin(name)));
+        }
+        Err(self.error(
+            span,
+            if name == "it" {
+                "UnguardedIt"
+            } else {
+                "UndeclaredVariable"
+            },
+            format!("Name {name:?} is not declared in this scope."),
+        ))
+    }
+    fn walk_clauses<F>(
+        &mut self,
+        clauses: &[Clause],
+        index: usize,
+        mode: ClauseMode,
+        visit: &mut F,
+    ) -> Result<WalkResult, ExecutionError>
+    where
+        F: FnMut(&mut Self) -> Result<bool, ExecutionError>,
+    {
+        self.walk_condition_clauses(clauses, index, mode, visit)
+    }
+    fn comprehension(
+        &mut self,
+        kind: &CollectionKind,
+        heads: &[Expr],
+        map_value: Option<&Expr>,
+        clauses: &[Clause],
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        let parent = self.scope;
+        self.scope = self.session.scopes.allocate(parent);
+        let mut elements = Vec::new();
+        let mut mappings = Vec::new();
+        let mut element_type = Type::Void;
+        let mut key_type = Type::Void;
+        let result = self.walk_clauses(clauses, 0, ClauseMode::Shared, &mut |e| {
+            e.check(span)?;
+            if let Some(value) = map_value {
+                let key = e.collection_value(&heads[0])?;
+                let value = e.collection_value(value)?;
+                key_type = key_type.lub(&key.ty);
+                element_type = element_type.lub(&value.ty);
+                if let Some(i) = map_find(&mappings, &key.value).map_err(|m| e.semantic(m, span))? {
+                    mappings[i].1 = value.value;
+                } else {
+                    mappings.push((key.value, value.value));
+                }
+            } else {
+                for value in e.elements(heads, &mut element_type)? {
+                    if matches!(kind, CollectionKind::List)
+                        || !contains(&elements, &value.value).map_err(|m| e.semantic(m, span))?
+                    {
+                        elements.push(value.value);
+                    }
+                }
+            }
+            Ok(false)
+        });
+        self.scope = parent;
+        result?;
+        Ok(match kind {
+            CollectionKind::List => TypedValue {
+                value: Value::List(elements.into()),
+                ty: Type::List(Box::new(element_type)),
+            },
+            CollectionKind::Set => TypedValue {
+                value: Value::Set(elements.into()),
+                ty: Type::Set(Box::new(element_type)),
+            },
+            CollectionKind::Map => TypedValue {
+                value: Value::Map(mappings.into()),
+                ty: Type::Map(Box::new(key_type), Box::new(element_type)),
+            },
+        })
+    }
+    fn quantifier(&mut self, all: bool, clauses: &[Clause]) -> Result<Value, ExecutionError> {
+        let parent = self.scope;
+        if all {
+            self.scope = self.session.scopes.allocate(parent);
+        }
+        let result = self.walk_clauses(
+            clauses,
+            0,
+            if all {
+                ClauseMode::Universal
+            } else {
+                ClauseMode::Any
+            },
+            &mut |_| Ok(!all),
+        );
+        self.scope = parent;
+        let result = result?;
+        Ok(Value::Boolean(result.matched && (!all || !result.rejected)))
+    }
+    fn reducer(
+        &mut self,
+        initial: &Expr,
+        result: &Expr,
+        clauses: &[Clause],
+    ) -> Result<TypedValue, ExecutionError> {
+        let mut accumulator = self.collection_value(initial)?;
+        let parent = self.scope;
+        self.scope = self.session.scopes.allocate(parent);
+        let evaluation = self.walk_clauses(clauses, 0, ClauseMode::Fresh, &mut |e| {
+            let scope = e.session.scopes.find(e.scope, "it").unwrap_or(e.scope);
+            e.session.scopes.get_mut(scope).bindings.insert(
+                "it".into(),
+                Binding {
+                    ty: accumulator.ty.clone(),
+                    value: accumulator.value.clone(),
+                    inferred: true,
+                },
+            );
+            accumulator = e.collection_value(result)?;
+            Ok(false)
+        });
+        self.scope = parent;
+        evaluation?;
+        Ok(accumulator)
+    }
+    fn render_parts(
+        &mut self,
+        parts: &[StringPart],
+        output: &mut RenderedString,
+    ) -> Result<(), ExecutionError> {
+        for part in parts {
+            match part {
+                StringPart::Text {
+                    value,
+                    indent,
+                    kind,
+                    ..
+                } => {
+                    output.text.push_str(value);
+                    output.indent = match kind {
+                        StringTextKind::Pre | StringTextKind::Middle => indent.clone(),
+                        StringTextKind::Post => String::new(),
+                    };
+                }
+                StringPart::Expression(expression) => {
+                    let value = self.collection_value(expression)?;
+                    let text = match value.value {
+                        Value::String(s) => s,
+                        other => other.tree_yield().unwrap_or_else(|| other.display()),
+                    };
+                    let mut lines = text.split_inclusive('\n').peekable();
+                    while let Some(line) = lines.next() {
+                        self.check(expression.span)?;
+                        output.text.push_str(line);
+                        if line.ends_with('\n') && lines.peek().is_some() {
+                            output.text.push_str(&output.indent);
+                        }
+                    }
+                }
+                StringPart::Template(template) => self.render_template(template, output)?,
+            }
+        }
+        Ok(())
+    }
+    fn render_body(
+        &mut self,
+        body: &TemplateBody,
+        output: &mut RenderedString,
+    ) -> Result<(), ExecutionError> {
+        let parent = self.scope;
+        self.scope = self.session.scopes.allocate(parent);
+        let result = (|| {
+            self.check(body.span)?;
+            for statement in &body.before {
+                let flow = self.control_stmt(statement)?;
+                if !matches!(flow, Flow::Value(_)) {
+                    return Err(ExecutionError::Transfer(Box::new(flow)));
+                }
+            }
+            self.render_parts(&body.parts, output)?;
+            for statement in &body.after {
+                let flow = self.control_stmt(statement)?;
+                if !matches!(flow, Flow::Value(_)) {
+                    return Err(ExecutionError::Transfer(Box::new(flow)));
+                }
+            }
+            Ok(())
+        })();
+        self.scope = parent;
+        result
+    }
+    fn render_template(
+        &mut self,
+        template: &StringTemplate,
+        output: &mut RenderedString,
+    ) -> Result<(), ExecutionError> {
+        let frame = if matches!(
+            template,
+            StringTemplate::For { .. }
+                | StringTemplate::While { .. }
+                | StringTemplate::DoWhile { .. }
+        ) {
+            Some(self.begin_accumulation(None))
+        } else {
+            None
+        };
+        let parent = self.scope;
+        self.scope = self.session.scopes.allocate(parent);
+        let result = (|| {
+            match template {
+                StringTemplate::If {
+                    clauses,
+                    then_body,
+                    else_body,
+                } => {
+                    let mut accepted = false;
+                    self.walk_clauses(clauses, 0, ClauseMode::Shared, &mut |e| match e
+                        .render_body(then_body, output)
+                    {
+                        Err(ExecutionError::Transfer(flow))
+                            if matches!(&*flow, Flow::Fail(None)) =>
+                        {
+                            Ok(false)
+                        }
+                        Err(error) => Err(error),
+                        Ok(()) => {
+                            accepted = true;
+                            Ok(true)
+                        }
+                    })?;
+                    if !accepted {
+                        if let Some(body) = else_body {
+                            self.render_body(body, output)?;
+                        }
+                    }
+                }
+                StringTemplate::For { clauses, body } => {
+                    self.loops += 1;
+                    let result =
+                        self.walk_clauses(clauses, 0, ClauseMode::Shared, &mut |e| match e
+                            .render_body(body, output)
+                        {
+                            Ok(()) => Ok(false),
+                            Err(ExecutionError::Transfer(flow)) => match *flow {
+                                Flow::Continue(None) | Flow::Fail(None) => Ok(false),
+                                Flow::Break(None) => Ok(true),
+                                other => Err(ExecutionError::Transfer(Box::new(other))),
+                            },
+                            Err(error) => Err(error),
+                        });
+                    self.loops -= 1;
+                    result?;
+                }
+                StringTemplate::While { condition, body }
+                | StringTemplate::DoWhile { condition, body } => {
+                    self.loops += 1;
+                    let result = self
+                        .iterate_while(
+                            condition,
+                            matches!(template, StringTemplate::DoWhile { .. }),
+                            None,
+                            body.span,
+                            &mut |e| match e.render_body(body, output) {
+                                Ok(()) => Ok(Flow::Value(TypedValue::plain(Value::Void))),
+                                Err(ExecutionError::Transfer(flow)) => Ok(*flow),
+                                Err(error) => Err(error),
+                            },
+                        )
+                        .and_then(|flow| match flow {
+                            Flow::Value(_) => Ok(()),
+                            other => Err(ExecutionError::Transfer(Box::new(other))),
+                        });
+                    self.loops -= 1;
+                    result?;
+                }
+            }
+            Ok(())
+        })();
+        self.scope = parent;
+        if let Some(frame) = frame {
+            self.finish_accumulation(
+                frame,
+                result.map(|()| Flow::Value(TypedValue::plain(Value::Void))),
+            )
+            .map(|_| ())
+        } else {
+            result
+        }
+    }
+    fn runtime_failure(error: &ExecutionError) -> bool {
+        matches!(error, ExecutionError::Thrown(_))
+            || matches!(error, ExecutionError::Diagnostic(d) if matches!(d.kind.as_str(),
+            "UnavailableInformation" | "NoParent" | "InvalidUseOfLocation" | "MalFormedURI" | "ArithmeticException" | "AssertionFailed" | "IndexOutOfBounds" | "NoSuchKey" | "MultipleKey" | "NoSuchField" | "NameMismatch" | "ArityMismatch" | "EmptyList" | "EmptySet" | "CallFailed" | "IllegalArgument" | "ParseError" | "IO"))
+    }
+    fn expression_defined(&mut self, expression: &Expr) -> Result<bool, ExecutionError> {
+        self.check(expression.span)?;
+        match &expression.kind {
+            ExprKind::Name(name) => match self.resolve_name(name, expression.span) {
+                Ok(_) => Ok(true),
+                Err(ExecutionError::Diagnostic(d))
+                    if matches!(
+                        d.kind.as_str(),
+                        "UndeclaredVariable" | "UninitializedVariable"
+                    ) =>
+                {
+                    Ok(false)
+                }
+                Err(error) => Err(error),
+            },
+            ExprKind::Index(receiver, index) => {
+                let value = self.expr(receiver)?;
+                let key = self.expr(index)?;
+                self.key_defined(&value, &key, index.span)
+            }
+            ExprKind::Field(receiver, name) => {
+                let value = self.expr(receiver)?;
+                crate::fields::defined(&value.value, &value.ty, name, &self.session.datatypes)
+                    .map_err(|error| {
+                        self.error(self.trim_span(receiver.span), error.kind, error.message)
+                    })
+            }
+            _ => match self.expr(expression) {
+                Ok(_) => Ok(true),
+                Err(error) if Self::runtime_failure(&error) => Ok(false),
+                Err(error) => Err(error),
+            },
+        }
+    }
+    fn validate_key_type(
+        &self,
+        ty: &Type,
+        key: &TypedValue,
+        span: Span,
+    ) -> Result<(), ExecutionError> {
+        if let Type::Map(expected, _) = ty.unlabel() {
+            if !types_overlap(expected, &key.ty) {
+                return Err(self.error(
+                    span,
+                    "UnexpectedType",
+                    "The key type does not match the map key type.",
+                ));
+            }
+        }
+        Ok(())
+    }
+    fn key_defined(
+        &self,
+        value: &TypedValue,
+        key: &TypedValue,
+        span: Span,
+    ) -> Result<bool, ExecutionError> {
+        let relation_arity = match (&value.value, value.ty.unlabel()) {
+            (Value::List(items), Type::List(element)) => match element.unlabel() {
+                Type::Tuple(fields) => Some(if items.is_empty() { 0 } else { fields.len() }),
+                _ => None,
+            },
+            (Value::Set(_), Type::Set(element)) => match element.unlabel() {
+                Type::Tuple(fields) => Some(fields.len()),
+                _ => None,
+            },
+            _ => None,
+        };
+        if let Some(arity) = relation_arity {
+            // The reference checks arity here. It does not search for a matching row.
+            if arity <= 1 {
+                return Err(self.error(
+                    span,
+                    "UnsupportedSubscriptArity",
+                    "Selection must leave at least one relation field.",
+                ));
+            }
+            return Ok(true);
+        }
+        self.validate_key_type(&value.ty, key, span)?;
+        if !matches!(value.ty.unlabel(), Type::Map(_, _)) && !matches!(key.ty.unlabel(), Type::Int)
+        {
+            return Err(self.error(span, "UnexpectedType", "The index must have type int."));
+        }
+        match (&value.value, value.ty.unlabel()) {
+            (Value::Map(entries), Type::Map(_, _)) => Ok(map_find(entries, &key.value)
+                .map_err(|m| self.semantic(m, span))?
+                .is_some()),
+            (Value::List(items), Type::List(_)) | (Value::Tuple(items), Type::Tuple(_)) => {
+                self.position_defined(&key.value, items.len(), span)
+            }
+            (
+                Value::Node {
+                    children: fields, ..
+                },
+                Type::Node,
+            )
+            | (Value::Data { fields, .. }, Type::Named(_) | Type::Applied(..) | Type::Node) => {
+                self.position_defined(&key.value, fields.len(), span)
+            }
+            (Value::String(text), Type::Str) => {
+                self.position_defined(&key.value, text.chars().count(), span)
+            }
+            _ => Err(self.error(
+                span,
+                "UnsupportedOperation",
+                "This value does not support a definedness check for a key.",
+            )),
+        }
+    }
+    fn position_defined(
+        &self,
+        key: &Value,
+        length: usize,
+        span: Span,
+    ) -> Result<bool, ExecutionError> {
+        let Value::Integer(index) = key else {
+            return Err(self.error(span, "UnexpectedType", "The index must have type int."));
+        };
+        let len = BigInt::from(length);
+        Ok(index >= &(-&len) && index < &len)
+    }
+    pub(super) fn field_result(
+        &mut self,
+        value: &TypedValue,
+        name: &str,
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        if let Type::List(element) | Type::Set(element) = value.ty.unlabel() {
+            if matches!(element.unlabel(), Type::Tuple(_)) {
+                let index = crate::fields::tuple_index(element, name)
+                    .map_err(|error| self.error(span, error.kind, error.message))?;
+                return self.project_value(value, &[index], span);
+            }
+        }
+        match crate::fields::read(&value.value, &value.ty, name, &self.session.datatypes) {
+            Ok((value, ty)) => Ok(TypedValue { value, ty }),
+            Err(error) if error.kind == "KeywordDefault" => self.keyword_default(value, name, span),
+            Err(error) if error.kind == "NoSuchField" => Err(self.runtime_error(
+                span,
+                "NoSuchField",
+                error.message,
+                vec![Value::String(name.into())],
+            )),
+            Err(error) => Err(self.error(span, error.kind, error.message)),
+        }
+    }
+    fn expr(&mut self, e: &Expr) -> Result<TypedValue, ExecutionError> {
+        self.check(e.span)?;
+        self.current_span = self.trim_span(e.span);
+        match &e.kind {
+            ExprKind::Name(name) => self.resolve_name(name, e.span),
+            ExprKind::Call(callee, arguments) => self.call_expr(callee, arguments, e.span),
+            ExprKind::Binary(op, left, right)
+                if !matches!(op.as_str(), "&&" | "||" | "==>" | "<==>") =>
+            {
+                self.binary_expr(op, left, right)
+            }
+            ExprKind::List(..) | ExprKind::Tuple(..) | ExprKind::Set(..) | ExprKind::Map(..) => {
+                self.collection_expr(e)
+            }
+            _ => self.other_expression(e),
+        }
+    }
+    #[inline(never)]
+    fn other_expression(&mut self, e: &Expr) -> Result<TypedValue, ExecutionError> {
+        match &e.kind {
+            ExprKind::Visit {
+                label,
+                strategy,
+                subject,
+                cases,
+            } => self.visit_expression(label.as_deref(), *strategy, subject, cases, e.span),
+            ExprKind::Location(parts) => self.location_literal(parts, e.span),
+            ExprKind::Concrete(ty, parts) => self.concrete_expression(ty, parts, e.span),
+            ExprKind::Reify(ty) => {
+                let ty = self.resolve_type(ty, e.span)?;
+                let value = self.reify_with_grammar(&ty).map_err(|message| {
+                    if message == "Execution was interrupted." {
+                        self.error(e.span, "Interrupted", message)
+                    } else {
+                        self.semantic(message, e.span)
+                    }
+                })?;
+                Ok(TypedValue::plain(value))
+            }
+            ExprKind::Real(raw) => {
+                let raw = raw.strip_suffix(['d', 'D']).unwrap_or(raw);
+                let value = crate::decimal::Decimal::parse(raw).map_err(|m| {
+                    if m.contains("limit") || m.contains("range") {
+                        self.decimal_error(m, e.span)
+                    } else {
+                        self.error(e.span, "NumberFormatException", m)
+                    }
+                })?;
+                Ok(TypedValue::plain(Value::Real(value)))
+            }
+            ExprKind::Integer(raw) => Ok(TypedValue::plain(Value::Integer(parse_integer(raw)))),
+            ExprKind::Boolean(value) => Ok(TypedValue::plain(Value::Boolean(*value))),
+            ExprKind::String(value) => Ok(TypedValue::plain(Value::String(value.clone()))),
+
+            ExprKind::Unary(op, _) if op == "!" => {
+                Ok(TypedValue::plain(Value::Boolean(self.boolean_value(e)?)))
+            }
+            ExprKind::Unary(op, operand) => self.unary_expr(op, operand, e.span),
+            ExprKind::Binary(op, _, _) if matches!(op.as_str(), "&&" | "||" | "==>" | "<==>") => {
+                Ok(TypedValue::plain(Value::Boolean(self.boolean_value(e)?)))
+            }
+            ExprKind::Binary(..) => {
+                unreachable!("The dispatcher evaluates ordinary binary expressions.")
+            }
+            ExprKind::Conditional(condition, yes, no) => {
+                if self.boolean(condition)? {
+                    self.expr(yes)
+                } else {
+                    self.expr(no)
+                }
+            }
+            ExprKind::Otherwise(value, otherwise) => {
+                if self.expression_defined(value)? {
+                    match self.expr(value) {
+                        Ok(value) => Ok(value),
+                        Err(error) if Self::runtime_failure(&error) => self.expr(otherwise),
+                        Err(error) => Err(error),
+                    }
+                } else {
+                    self.expr(otherwise)
+                }
+            }
+            ExprKind::Defined(value) => Ok(TypedValue::plain(Value::Boolean(
+                self.expression_defined(value)?,
+            ))),
+
+            ExprKind::Statement(statement) => self.statement_expression(statement),
+            ExprKind::Index(receiver, index) => {
+                let value = self.expr(receiver)?;
+                let key = self.expr(index)?;
+                let span = if matches!(value.ty.unlabel(), Type::Node) {
+                    self.current_span
+                } else {
+                    index.span
+                };
+                self.index_typed(&value, &key, span)
+            }
+            ExprKind::Match(_, _, _) | ExprKind::Enumerate(_, _) => {
+                Ok(TypedValue::plain(Value::Boolean(self.boolean_value(e)?)))
+            }
+            ExprKind::Lambda { .. } => self.lambda_expression(e),
+            ExprKind::Field(..)
+            | ExprKind::Has(..)
+            | ExprKind::Is(..)
+            | ExprKind::FieldUpdate(..)
+            | ExprKind::Project(..) => self.field_expr(e),
+
+            ExprKind::Range(..) | ExprKind::RangeStep(..) | ExprKind::Slice { .. } => {
+                self.range_expr(e)
+            }
+            ExprKind::Interpolated(parts) => self.interpolated_expr(parts),
+            ExprKind::Comprehension {
+                kind,
+                results,
+                map_value,
+                clauses,
+            } => self.comprehension(kind, results, map_value.as_deref(), clauses, e.span),
+            ExprKind::Quantifier { all, clauses } => {
+                self.quantifier(*all, clauses).map(TypedValue::plain)
+            }
+            ExprKind::Reducer {
+                initial,
+                result,
+                clauses,
+            } => self.reducer(initial, result, clauses),
+            ExprKind::Name(..)
+            | ExprKind::Call(..)
+            | ExprKind::List(..)
+            | ExprKind::Tuple(..)
+            | ExprKind::Set(..)
+            | ExprKind::Map(..) => unreachable!("The dispatcher selects the expression group."),
+            ExprKind::Splice(_) => Err(self.error(
+                e.span,
+                "UnsupportedOperation",
+                "Splicing requires a list or set literal.",
+            )),
+        }
+    }
+    // Closure construction does not need storage in every expression frame.
+    #[inline(never)]
+    fn lambda_expression(&mut self, e: &Expr) -> Result<TypedValue, ExecutionError> {
+        let ExprKind::Lambda {
+            syntax,
+            result,
+            parameters,
+            keywords,
+            guard,
+            is_default,
+            body,
+        } = &e.kind
+        else {
+            unreachable!()
+        };
+        self.make_function(
+            syntax.clone(),
+            result.clone(),
+            None,
+            parameters.clone(),
+            keywords.clone(),
+            guard.clone(),
+            *is_default,
+            FunctionBody::Block(body.clone()),
+            e.span,
+        )
+        .map(TypedValue::plain)
+    }
+    fn unary_expr(
+        &mut self,
+        op: &str,
+        operand: &Expr,
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        let operand = self.expr(operand)?;
+        if matches!(op, "+" | "*") {
+            return self.relation_closure(&operand, op == "*", span);
+        }
+        if matches!(operand.ty.unlabel(), Type::Value) {
+            return Err(self.error(
+                span,
+                "UnsupportedOperation",
+                "The declared value type does not support negation.",
+            ));
+        }
+        match (op, operand.value) {
+            ("-", Value::Real(value)) => Ok(TypedValue {
+                value: Value::Real(value.negate()),
+                ty: operand.ty,
+            }),
+            ("-", Value::Integer(value)) => Ok(TypedValue {
+                value: Value::Integer(-value),
+                ty: operand.ty.unlabel().clone(),
+            }),
+            _ => Err(self.error(span, "UnexpectedType", "Negation requires an integer.")),
+        }
+    }
+    fn binary_expr(
+        &mut self,
+        op: &str,
+        left: &Expr,
+        right: &Expr,
+    ) -> Result<TypedValue, ExecutionError> {
+        let left = self.expr(left)?;
+        let value = self.expr(right)?;
+        self.binary_typed(op, left, value, right.span)
+    }
+    fn call_expr(
+        &mut self,
+        callee: &Expr,
+        arguments: &[CallArgument],
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        let value = self.expr(callee)?;
+        if !matches!(
+            value.value,
+            Value::Function(_)
+                | Value::Builtin(_)
+                | Value::Parser(_)
+                | Value::Constructor(_)
+                | Value::String(_)
+                | Value::Location(_)
+        ) {
+            return Err(self.error(
+                callee.span,
+                "UnexpectedType",
+                "The selected value is not a function.",
+            ));
+        }
+        let (args, keywords) = self.evaluate_call_arguments(arguments)?;
+        self.current_span = self.trim_span(span);
+        let result = self.call_with_keywords(value, args, keywords, span);
+        self.current_span = self.trim_span(span);
+        result
+    }
+    // Argument temporaries do not remain on the stack during the invoked body.
+    #[inline(never)]
+    fn evaluate_call_arguments(
+        &mut self,
+        arguments: &[CallArgument],
+    ) -> Result<(Vec<TypedValue>, BTreeMap<String, TypedValue>), ExecutionError> {
+        let mut args = Vec::new();
+        let mut keywords = BTreeMap::new();
+        for argument in arguments {
+            match argument {
+                CallArgument::Positional(e) => {
+                    let value = self.expr(e)?;
+                    if matches!(value.ty.unlabel(), Type::Void) {
+                        return Err(self.error(
+                            e.span,
+                            "UninitializedPatternMatch",
+                            "A positional argument has type void.",
+                        ));
+                    }
+                    args.push(value);
+                }
+                CallArgument::Keyword(n, e) => {
+                    let v = self.expr(e)?;
+                    keywords.insert(n.clone(), v);
+                }
+            }
+        }
+        Ok((args, keywords))
+    }
+    fn field_expr(&mut self, e: &Expr) -> Result<TypedValue, ExecutionError> {
+        let value = match &e.kind {
+            ExprKind::Field(receiver, name) => {
+                let value = self.expr(receiver)?;
+                return self.field_result(&value, name, receiver.span);
+            }
+            ExprKind::Has(receiver, name) => {
+                let value = self.expr(receiver)?;
+                Value::Boolean(
+                    crate::fields::has(&value.value, &value.ty, name, &self.session.datatypes)
+                        .map_err(|error| {
+                            self.error(self.trim_span(receiver.span), error.kind, error.message)
+                        })?,
+                )
+            }
+            ExprKind::Is(receiver, name) => {
+                let value = self.expr(receiver)?;
+                match (&value.value, value.ty.unlabel()) {
+                    (Value::Data { datatype, .. }, Type::Syntax(_)) if datatype == "Tree" => {
+                        Value::Boolean(
+                            concrete::constructor_name(&value.value) == Some(name.as_str()),
+                        )
+                    }
+                    (
+                        Value::Data { constructor, .. },
+                        Type::Named(_) | Type::Applied(..) | Type::Node,
+                    ) => Value::Boolean(constructor == name),
+                    (Value::Node { name: actual, .. }, Type::Node) => {
+                        Value::Boolean(actual == name)
+                    }
+                    _ => {
+                        return Err(self.error(
+                            self.trim_span(receiver.span),
+                            "UnsupportedOperation",
+                            "The is operator requires a node or constructor value.",
+                        ))
+                    }
+                }
+            }
+            ExprKind::FieldUpdate(receiver, name, replacement) => {
+                let receiver = self.expr(receiver)?;
+                let replacement_value = self.expr(replacement)?;
+                if matches!(receiver.ty.unlabel(), Type::Loc) {
+                    return self.location_update(
+                        &receiver,
+                        name,
+                        replacement_value,
+                        replacement.span,
+                    );
+                }
+                if matches!(receiver.ty.unlabel(), Type::Node) {
+                    if matches!(replacement_value.value, Value::Void | Value::Uninitialized) {
+                        return Err(self.error(
+                            replacement.span,
+                            "NonVoidTypeRequired",
+                            "The replacement must have a value.",
+                        ));
+                    }
+                    let value = crate::fields::replace(
+                        &receiver.value,
+                        &receiver.ty,
+                        name,
+                        replacement_value.value,
+                        &self.session.datatypes,
+                    )
+                    .map_err(|error| self.error(replacement.span, error.kind, error.message))?;
+                    return Ok(TypedValue {
+                        value,
+                        ty: receiver.ty,
+                    });
+                }
+                let field = self
+                    .field_result(&receiver, name, replacement.span)
+                    .map_err(|error| {
+                        if matches!(receiver.value, Value::Data { .. })
+                            && matches!(error.kind(), Some("UndeclaredField" | "NoSuchField"))
+                        {
+                            self.runtime_error(
+                                replacement.span,
+                                "NoSuchField",
+                                format!("Field {name:?} is not present."),
+                                vec![Value::String(name.clone())],
+                            )
+                        } else {
+                            error
+                        }
+                    })?;
+                // TupleResult.fieldUpdate uses the reverse subtype test in the pinned interpreter.
+                let accepted = if matches!(receiver.value, Value::Tuple(_)) {
+                    field.ty.is_subtype_of(&replacement_value.ty)
+                } else {
+                    replacement_value.ty.is_subtype_of(&field.ty)
+                };
+                if !accepted {
+                    return Err(self.error(
+                        replacement.span,
+                        "UnexpectedType",
+                        "The replacement type does not match the field type.",
+                    ));
+                }
+                let value = crate::fields::replace(
+                    &receiver.value,
+                    &receiver.ty,
+                    name,
+                    replacement_value.value,
+                    &self.session.datatypes,
+                )
+                .map_err(|error| self.error(replacement.span, error.kind, error.message))?;
+                return Ok(TypedValue {
+                    value,
+                    ty: receiver.ty,
+                });
+            }
+            ExprKind::Project(receiver, selectors) => {
+                let receiver_value = self.expr(receiver)?;
+                let projection_type = match receiver_value.ty.unlabel() {
+                    Type::List(element) | Type::Set(element) => element.unlabel(),
+                    ty => ty,
+                };
+                let mut indices = Vec::new();
+                for selector in selectors {
+                    self.check(e.span)?;
+                    let index = match selector {
+                        crate::command::FieldSelector::Name(name) => {
+                            crate::fields::tuple_index(projection_type, name).map_err(|error| {
+                                self.error(self.trim_span(receiver.span), error.kind, error.message)
+                            })?
+                        }
+                        crate::command::FieldSelector::Index(raw) => {
+                            parse_integer(raw).to_usize().ok_or_else(|| {
+                                self.error(
+                                    e.span,
+                                    "IndexOutOfBounds",
+                                    "The projection index is outside the tuple.",
+                                )
+                            })?
+                        }
+                    };
+                    indices.push(index);
+                }
+                return self.project_value(&receiver_value, &indices, e.span);
+            }
+            _ => unreachable!("The dispatcher selects the expression group."),
+        };
+        Ok(TypedValue::plain(value))
+    }
+    fn collection_expr(&mut self, e: &Expr) -> Result<TypedValue, ExecutionError> {
+        match &e.kind {
+            ExprKind::List(elements) => {
+                let mut ty = Type::Void;
+                let values = self.elements(elements, &mut ty)?;
+                Ok(TypedValue {
+                    value: Value::List(values.into_iter().map(|v| v.value).collect()),
+                    ty: Type::List(Box::new(ty)),
+                })
+            }
+            ExprKind::Tuple(elements) => {
+                let values = self.values(elements)?;
+                Ok(TypedValue::tuple(values))
+            }
+            ExprKind::Set(elements) => {
+                let mut values = Vec::new();
+                let mut ty = Type::Void;
+                for value in self.elements(elements, &mut ty)? {
+                    self.check(e.span)?;
+                    if !contains(&values, &value.value).map_err(|m| self.semantic(m, e.span))? {
+                        values.push(value.value);
+                    }
+                }
+                Ok(TypedValue {
+                    value: Value::Set(values.into()),
+                    ty: Type::Set(Box::new(ty)),
+                })
+            }
+            ExprKind::Map(elements) => {
+                let mut values = Vec::new();
+                let mut key_type = Type::Void;
+                let mut value_type = Type::Void;
+                for (key, value) in elements {
+                    let key_value = self.collection_value(key)?;
+                    let value = self.collection_value(value)?;
+                    key_type = key_type.lub(&key_value.ty);
+                    value_type = value_type.lub(&value.ty);
+                    if map_find(&values, &key_value.value)
+                        .map_err(|m| self.semantic(m, e.span))?
+                        .is_some()
+                    {
+                        return Err(self.error(
+                            key.span,
+                            "MultipleKey",
+                            "A map literal contains the same key more than once.",
+                        ));
+                    }
+                    values.push((key_value.value, value.value));
+                }
+                Ok(TypedValue {
+                    value: Value::Map(values.into()),
+                    ty: Type::Map(Box::new(key_type), Box::new(value_type)),
+                })
+            }
+            _ => unreachable!("The dispatcher selects the expression group."),
+        }
+    }
+    fn range_expr(&mut self, e: &Expr) -> Result<TypedValue, ExecutionError> {
+        let value = match &e.kind {
+            ExprKind::Range(first, last) => {
+                let first = self.expr(first)?;
+                let last = self.expr(last)?;
+                if !matches!(first.ty.unlabel(), Type::Int)
+                    || !matches!(last.ty.unlabel(), Type::Int)
+                {
+                    return Err(self.error(
+                        e.span,
+                        "UnsupportedOperation",
+                        "The declared types do not support range construction.",
+                    ));
+                }
+                let start = self.integer_value(first, e.span)?;
+                let end = self.integer_value(last, e.span)?;
+                let next = &start
+                    + if start < end {
+                        BigInt::from(1)
+                    } else {
+                        BigInt::from(-1)
+                    };
+                self.range(start, next, end, e.span)?
+            }
+            ExprKind::RangeStep(first, second, last) => {
+                let first = self.expr(first)?;
+                let last = self.expr(last)?;
+                let next = self.expr(second)?;
+                if !matches!(first.ty.unlabel(), Type::Int)
+                    || !matches!(last.ty.unlabel(), Type::Int)
+                {
+                    return Err(self.error(
+                        e.span,
+                        "UnsupportedOperation",
+                        "The declared types do not support range construction.",
+                    ));
+                }
+                self.range(
+                    self.integer_value(first, second.span)?,
+                    self.integer_value(next, second.span)?,
+                    self.integer_value(last, second.span)?,
+                    e.span,
+                )?
+            }
+            ExprKind::Slice {
+                value,
+                start,
+                second,
+                end,
+            } => {
+                let receiver = self.expr(value)?;
+                let first = start.as_ref().map(|v| self.expr(v)).transpose()?;
+                let step = second.as_ref().map(|v| self.expr(v)).transpose()?;
+                let last = end.as_ref().map(|v| self.expr(v)).transpose()?;
+                let span = end
+                    .as_ref()
+                    .or(second.as_ref())
+                    .or(start.as_ref())
+                    .map_or(e.span, |v| v.span);
+                if matches!(receiver.ty.unlabel(), Type::Value) {
+                    return Err(self.error(
+                        e.span,
+                        "UnsupportedOperation",
+                        "The declared value type does not support slicing.",
+                    ));
+                }
+                let first = first.map(|v| self.integer_value(v, span)).transpose()?;
+                let step = step.map(|v| self.integer_value(v, span)).transpose()?;
+                let last = last.map(|v| self.integer_value(v, span)).transpose()?;
+                let value = crate::collections::slice(
+                    &receiver.value,
+                    first.as_ref(),
+                    step.as_ref(),
+                    last.as_ref(),
+                    self.interrupt,
+                )
+                .map_err(|error| self.error(e.span, error.kind, error.message))?;
+                let ty = if matches!(receiver.value, Value::Node { .. } | Value::Data { .. }) {
+                    Type::List(Box::new(Type::Value))
+                } else {
+                    receiver.ty
+                };
+                return Ok(TypedValue { value, ty });
+            }
+            _ => unreachable!("The dispatcher selects the expression group."),
+        };
+        Ok(TypedValue {
+            value,
+            ty: Type::List(Box::new(Type::Int)),
+        })
+    }
+    fn interpolated_expr(&mut self, parts: &[StringPart]) -> Result<TypedValue, ExecutionError> {
+        let frame = self.begin_accumulation(None);
+        let parent = self.scope;
+        self.scope = self.session.scopes.allocate(parent);
+        let mut rendered = RenderedString::default();
+        let result = self.render_parts(parts, &mut rendered);
+        self.scope = parent;
+        self.finish_string_accumulation(frame);
+        result?;
+        Ok(TypedValue::plain(Value::String(rendered.text)))
+    }
+    fn binary_typed(
+        &self,
+        op: &str,
+        left: TypedValue,
+        right: TypedValue,
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        if op == "o" {
+            return self.collection_composition(&left, &right, span);
+        }
+        if matches!(op, "==" | "!=")
+            && matches!(left.ty.unlabel(), Type::Syntax(_))
+            && matches!(right.ty.unlabel(), Type::Syntax(_))
+        {
+            let equal = self.concrete_equal(&left.value, &right.value, span)?;
+            return Ok(TypedValue::plain(Value::Boolean(if op == "==" {
+                equal
+            } else {
+                !equal
+            })));
+        }
+        if op == "+" {
+            let left_list = matches!(left.ty.unlabel(), Type::List(_));
+            let right_list = matches!(right.ty.unlabel(), Type::List(_));
+            if left_list != right_list {
+                let (list, element, append) = if left_list {
+                    (&left, &right, true)
+                } else {
+                    (&right, &left, false)
+                };
+                let callable = matches!(
+                    element.value,
+                    Value::Function(_) | Value::Constructor(_) | Value::Builtin(_)
+                );
+                if !callable || matches!(element.ty.unlabel(), Type::Value) {
+                    if matches!(element.value, Value::Void | Value::Uninitialized) {
+                        return Err(self.error(
+                            span,
+                            "NonVoidTypeRequired",
+                            "A list element must have a value.",
+                        ));
+                    }
+                    let (Value::List(values), Type::List(ty)) = (&list.value, list.ty.unlabel())
+                    else {
+                        unreachable!()
+                    };
+                    let mut result = Vec::with_capacity(values.len() + 1);
+                    if !append {
+                        result.push(element.value.clone());
+                    }
+                    for value in values {
+                        self.check(span)?;
+                        result.push(value.clone());
+                    }
+                    if append {
+                        result.push(element.value.clone());
+                    }
+                    return Ok(TypedValue {
+                        value: Value::List(result.into()),
+                        ty: Type::List(Box::new(ty.lub(&element.ty))),
+                    });
+                }
+            }
+        }
+        if matches!(op, "==" | "!=") {
+            let left_value = matches!(left.ty.unlabel(), Type::Value);
+            let right_value = matches!(right.ty.unlabel(), Type::Value);
+            let left_callable = matches!(left.value, Value::Function(_) | Value::Constructor(_));
+            let right_callable = matches!(right.value, Value::Function(_) | Value::Constructor(_));
+            // Result.nonEquals returns true for function and constructor results.
+            // A declared value uses ValueResult dispatch instead.
+            if op == "!=" && left_callable && !left_value {
+                return Ok(TypedValue::plain(Value::Boolean(true)));
+            }
+            if op == "!=" && right_callable && !left_callable && !left_value && !right_value {
+                return Err(self.error(
+                    self.current_span,
+                    "UnsupportedOperation",
+                    "This inequality with a callable right operand is not supported.",
+                ));
+            }
+            if (left_callable || right_callable) && left_value != right_value {
+                return Ok(TypedValue::plain(Value::Boolean(op == "!=")));
+            }
+        }
+        if matches!(op, "in" | "notin")
+            && matches!(left.ty.unlabel(), Type::Function(..) | Type::Overloaded(_))
+            && matches!(right.ty.unlabel(), Type::List(_) | Type::Set(_))
+        {
+            return Err(self.error(
+                self.current_span,
+                "UnsupportedOperation",
+                "Use a declared value for callable membership checks.",
+            ));
+        }
+        if (matches!(left.ty.unlabel(), Type::Value) || matches!(right.ty.unlabel(), Type::Value))
+            && matches!(op, "+" | "-" | "*" | "/" | "%" | "mod" | "&")
+        {
+            return Err(self.error(
+                span,
+                "UnsupportedOperation",
+                "This operation is not available on the declared value type.",
+            ));
+        }
+        if matches!(op, "in" | "notin") && matches!(right.ty.unlabel(), Type::Value) {
+            return Err(self.error(
+                span,
+                "UnsupportedOperation",
+                "The declared value type does not support membership checks.",
+            ));
+        }
+        if let Some(result) = self.location_binary(op, &left, &right, span) {
+            return result;
+        }
+        if let Some(result) = self.numeric_binary(op, &left, &right, span) {
+            return result;
+        }
+        if op == "*" {
+            if let Some(result) = self.collection_product(&left, &right, span) {
+                return result;
+            }
+        }
+        if (matches!(left.ty.unlabel(), Type::Num) || matches!(right.ty.unlabel(), Type::Num))
+            && matches!(op, "/" | "%" | "mod")
+        {
+            return Err(self.error(
+                span,
+                "UnsupportedOperation",
+                "This operation on declared num values is not supported yet.",
+            ));
+        }
+        let ty = match (left.ty.unlabel(), right.ty.unlabel(), op) {
+            (Type::Num, Type::Num | Type::Int, "+" | "-" | "*")
+            | (Type::Int, Type::Num, "+" | "-" | "*") => Some(Type::Num),
+            (Type::List(_), Type::List(_), "-")
+            | (Type::Set(_), Type::Set(_), "-")
+            | (Type::Map(_, _), Type::Map(_, _), "-" | "&") => Some(left.ty.clone()),
+            (Type::List(_), Type::List(_), "+" | "&")
+            | (Type::Set(_), Type::Set(_), "+" | "&")
+            | (Type::Map(_, _), Type::Map(_, _), "+") => Some(right.ty.lub(&left.ty)),
+            _ => None,
+        };
+        let value = self.binary(op, left.value, right.value, span)?;
+        Ok(TypedValue {
+            ty: ty.unwrap_or_else(|| value.ty()),
+            value,
+        })
+    }
+    fn integer_value(&self, value: TypedValue, span: Span) -> Result<BigInt, ExecutionError> {
+        if !matches!(value.ty.unlabel(), Type::Int) {
+            return Err(self.error(
+                span,
+                "UnexpectedType",
+                "This expression requires an integer.",
+            ));
+        }
+        match value.value {
+            Value::Integer(value) => Ok(value),
+            _ => Err(self.error(
+                span,
+                "UnexpectedType",
+                "This expression requires an integer.",
+            )),
+        }
+    }
+    fn range(
+        &self,
+        mut start: BigInt,
+        second: BigInt,
+        end: BigInt,
+        span: Span,
+    ) -> Result<Value, ExecutionError> {
+        let step = second - &start;
+        let mut result = Vec::new();
+        if step.is_zero() {
+            return Ok(Value::List(result.into()));
+        }
+        while (step > BigInt::zero() && start < end) || (step < BigInt::zero() && start > end) {
+            self.check(span)?;
+            result.push(Value::Integer(start.clone()));
+            start += &step;
+        }
+        Ok(Value::List(result.into()))
+    }
+    fn elements(
+        &mut self,
+        expressions: &[Expr],
+        element_type: &mut Type,
+    ) -> Result<Vec<TypedValue>, ExecutionError> {
+        let mut values = Vec::new();
+        for expression in expressions {
+            self.check(expression.span)?;
+            if let ExprKind::Splice(inner) = &expression.kind {
+                let value = self.expr(inner)?;
+                let element = match value.ty.unlabel() {
+                    Type::List(ty) | Type::Set(ty) => Some(*ty.clone()),
+                    _ => None,
+                };
+                if let Some(element) = element {
+                    *element_type = element_type.lub(&element);
+                    match value.value {
+                        Value::List(items) | Value::Set(items) => {
+                            for value in items {
+                                values.push(TypedValue {
+                                    value,
+                                    ty: element.clone(),
+                                });
+                            }
+                        }
+                        _ => {
+                            return Err(self.error(
+                                expression.span,
+                                "UnexpectedType",
+                                "The splice value does not match its declared collection type.",
+                            ))
+                        }
+                    }
+                } else {
+                    if matches!(value.value, Value::Void | Value::Uninitialized) {
+                        return Err(self.error(
+                            expression.span,
+                            "NonVoidTypeRequired",
+                            "A splice must produce a value.",
+                        ));
+                    }
+                    *element_type = element_type.lub(&value.ty);
+                    values.push(value);
+                }
+            } else {
+                let value = self.collection_value(expression)?;
+                *element_type = element_type.lub(&value.ty);
+                values.push(value);
+            }
+        }
+        Ok(values)
+    }
+    fn values(&mut self, expressions: &[Expr]) -> Result<Vec<TypedValue>, ExecutionError> {
+        expressions
+            .iter()
+            .map(|e| self.collection_value(e))
+            .collect()
+    }
+    fn collection_value(&mut self, expression: &Expr) -> Result<TypedValue, ExecutionError> {
+        let value = self.expr(expression)?;
+        if matches!(value.value, Value::Void | Value::Uninitialized) {
+            Err(self.error(
+                expression.span,
+                "NonVoidTypeRequired",
+                "This expression must produce a value.",
+            ))
+        } else {
+            Ok(value)
+        }
+    }
+    fn boolean(&mut self, expression: &Expr) -> Result<bool, ExecutionError> {
+        self.boolean_value(expression)
+    }
+    fn binary(&self, op: &str, a: Value, b: Value, span: Span) -> Result<Value, ExecutionError> {
+        if op == "==" || op == "!=" {
+            let same = a.language_equal(&b).map_err(|m| self.semantic(m, span))?;
+            return Ok(Value::Boolean(if op == "==" { same } else { !same }));
+        }
+        if op == "in" || op == "notin" {
+            let found = match &b {
+                Value::List(xs) | Value::Set(xs) => {
+                    contains(xs, &a).map_err(|m| self.semantic(m, span))?
+                }
+                Value::Map(xs) => map_find(xs, &a)
+                    .map_err(|m| self.semantic(m, span))?
+                    .is_some(),
+                _ => {
+                    return Err(self.error(
+                        span,
+                        "UnexpectedType",
+                        "Membership requires a list, set, or map.",
+                    ))
+                }
+            };
+            return Ok(Value::Boolean(if op == "in" { found } else { !found }));
+        }
+        if matches!(
+            (&a, &b),
+            (Value::List(_), Value::List(_))
+                | (Value::Set(_), Value::Set(_))
+                | (Value::Map(_), Value::Map(_))
+        ) {
+            return crate::collections::binary(op, &a, &b, self.interrupt)
+                .map_err(|e| self.error(span, e.kind, e.message));
+        }
+        match (a, b) {
+            (Value::Integer(a), Value::Integer(b)) => Ok(match op {
+                "+" => Value::Integer(a + b),
+                "-" => Value::Integer(a - b),
+                "*" => Value::Integer(a * b),
+                "mod" => {
+                    if b.is_zero() {
+                        return Err(self.runtime_error(
+                            span,
+                            "ArithmeticException",
+                            "Division or remainder by zero.",
+                            vec![Value::String("/ by zero".into())],
+                        ));
+                    }
+                    if b < BigInt::zero() {
+                        return Err(self.error(
+                            span,
+                            "UnsupportedOperation",
+                            "mod currently requires a positive divisor.",
+                        ));
+                    }
+                    let remainder = &a % &b;
+                    Value::Integer(if remainder < BigInt::zero() {
+                        remainder + b
+                    } else {
+                        remainder
+                    })
+                }
+                "/" | "%" => {
+                    if b.is_zero() {
+                        return Err(self.runtime_error(
+                            span,
+                            "ArithmeticException",
+                            "Division or remainder by zero.",
+                            vec![Value::String("/ by zero".into())],
+                        ));
+                    }
+                    Value::Integer(if op == "/" { a / b } else { a % b })
+                }
+                "<" => Value::Boolean(a < b),
+                "<=" => Value::Boolean(a <= b),
+                ">" => Value::Boolean(a > b),
+                ">=" => Value::Boolean(a >= b),
+                _ => {
+                    return Err(self.error(
+                        span,
+                        "UnsupportedOperation",
+                        "This integer operation is not supported.",
+                    ))
+                }
+            }),
+            (Value::Boolean(a), Value::Boolean(b)) if op == "<==>" => Ok(Value::Boolean(a == b)),
+            (Value::String(a), Value::String(b)) => match op {
+                "+" => Ok(Value::String(a + &b)),
+                "<" => Ok(Value::Boolean(a < b)),
+                "<=" => Ok(Value::Boolean(a <= b)),
+                ">" => Ok(Value::Boolean(a > b)),
+                ">=" => Ok(Value::Boolean(a >= b)),
+                _ => Err(self.error(
+                    span,
+                    "UnsupportedOperation",
+                    "This string operation is not supported.",
+                )),
+            },
+            _ => Err(self.error(
+                span,
+                "UnsupportedOperation",
+                "This operand combination is not supported.",
+            )),
+        }
+    }
+    fn integer_index(&self, key: &Value, len: usize, span: Span) -> Result<usize, ExecutionError> {
+        let Value::Integer(n) = key else {
+            return Err(self.error(span, "UnexpectedType", "The index must have type int."));
+        };
+        let n = if n < &BigInt::zero() {
+            n + BigInt::from(len)
+        } else {
+            n.clone()
+        };
+        n.to_usize().filter(|i| *i < len).ok_or_else(|| {
+            self.runtime_error(
+                span,
+                "IndexOutOfBounds",
+                "The index is outside the collection.",
+                vec![key.clone()],
+            )
+        })
+    }
+    fn index(&self, value: &Value, key: &Value, span: Span) -> Result<Value, ExecutionError> {
+        match value {
+            Value::List(xs) | Value::Tuple(xs) => {
+                Ok(xs[self.integer_index(key, xs.len(), span)?].clone())
+            }
+            Value::String(s) => {
+                let chars: Vec<_> = s.chars().collect();
+                Ok(Value::String(
+                    chars[self.integer_index(key, chars.len(), span)?].to_string(),
+                ))
+            }
+            Value::Map(xs) => map_find(xs, key)
+                .map_err(|m| self.semantic(m, span))?
+                .map(|i| xs[i].1.clone())
+                .ok_or_else(|| {
+                    self.runtime_error(
+                        span,
+                        "NoSuchKey",
+                        "The map does not contain this key.",
+                        vec![key.clone()],
+                    )
+                }),
+            _ => Err(self.error(
+                span,
+                "UnexpectedType",
+                "This value does not support indexing.",
+            )),
+        }
+    }
+    fn index_typed(
+        &self,
+        value: &TypedValue,
+        key: &TypedValue,
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        if let Some(result) = self.relation_index(value, key, span) {
+            return result;
+        }
+        self.validate_key_type(&value.ty, key, span)?;
+        if !matches!(value.ty.unlabel(), Type::Map(_, _)) && !matches!(key.ty.unlabel(), Type::Int)
+        {
+            return Err(self.error(
+                span,
+                if matches!(value.ty.unlabel(), Type::Tuple(_)) {
+                    "UnsupportedSubscript"
+                } else {
+                    "UnexpectedType"
+                },
+                "The index must have type int.",
+            ));
+        }
+        let ty = match value.ty.unlabel() {
+            Type::List(element) | Type::Map(_, element) => *element.clone(),
+            Type::Tuple(fields) => {
+                let i = self.integer_index(&key.value, fields.len(), span)?;
+                fields[i].unlabel().clone()
+            }
+            Type::Str => Type::Str,
+            Type::Node => Type::Value,
+            Type::Named(_) | Type::Applied(..) => Type::Value,
+            _ => {
+                return Err(self.error(
+                    span,
+                    "UnsupportedOperation",
+                    "This declared type does not support indexing.",
+                ))
+            }
+        };
+        let result = match &value.value {
+            Value::Data { fields, .. }
+            | Value::Node {
+                children: fields, ..
+            } => fields[self.integer_index(&key.value, fields.len(), span)?].clone(),
+            _ => self.index(&value.value, &key.value, span)?,
+        };
+        Ok(TypedValue { value: result, ty })
+    }
+    fn assignment_value(
+        &mut self,
+        previous: Option<TypedValue>,
+        op: &str,
+        rhs: TypedValue,
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        if matches!(rhs.value, Value::Void | Value::Uninitialized) {
+            return Err(self.error(span, "UnexpectedType", "The assignment requires a value."));
+        }
+        let previous = previous.filter(|v| !matches!(v.value, Value::Uninitialized));
+        match (op, previous) {
+            ("=", _) | ("?=", None) => Ok(rhs),
+            ("?=", Some(old)) => Ok(old),
+            (_, Some(old)) => self.binary_typed(op.trim_end_matches('='), old, rhs, span),
+            (_, None) => Err(self.error(
+                span,
+                "UninitializedVariable",
+                "A compound assignment requires an initialized value.",
+            )),
+        }
+    }
+    fn trim_span(&self, span: Span) -> Span {
+        let text = self
+            .source
+            .slice(span)
+            .expect("The span belongs to its source.");
+        Span {
+            start: span.start,
+            end: span.start + text.trim_end().chars().count(),
+        }
+    }
+    fn assignment_location(&self, target: &Assignable) -> Span {
+        self.trim_span(target.span)
+    }
+    fn assignable_value(&mut self, target: &Assignable) -> Result<TypedValue, ExecutionError> {
+        self.check(target.span)?;
+        match &target.kind {
+            AssignableKind::Name(name) => self.resolve_name(name, target.span),
+            AssignableKind::Index(receiver, index) => {
+                let value = self.assignable_value(receiver)?;
+                let key = self.expr(index)?;
+                let span = if matches!(value.value, Value::Map(_)) {
+                    self.assignment_location(target)
+                } else {
+                    index.span
+                };
+                self.index_typed(&value, &key, span)
+            }
+            AssignableKind::Field(receiver, name) => {
+                let value = self.assignable_value(receiver)?;
+                self.field_result(&value, name, target.span)
+                    .map_err(|error| match error {
+                        error if error.kind() == Some("NoSuchField") => self.error(
+                            target.span,
+                            "UndeclaredField",
+                            format!("Field {name:?} is not present."),
+                        ),
+                        other => other,
+                    })
+            }
+            AssignableKind::Slice { .. }
+            | AssignableKind::Default(..)
+            | AssignableKind::Tuple(..)
+            | AssignableKind::Constructor(..) => Err(self.error(
+                target.span,
+                "UnsupportedOperation",
+                "This assignment target cannot be read as a value.",
+            )),
+        }
+    }
+    fn assignment_bounds(
+        &mut self,
+        first: Option<&Expr>,
+        second: Option<&Expr>,
+        last: Option<&Expr>,
+    ) -> Result<SliceBounds, ExecutionError> {
+        let a = first.map(|e| self.expr(e)).transpose()?;
+        let b = second.map(|e| self.expr(e)).transpose()?;
+        let c = last.map(|e| self.expr(e)).transpose()?;
+        let convert = |e: Option<&Expr>, v: Option<TypedValue>| {
+            v.map(|v| {
+                if !matches!(v.ty.unlabel(), Type::Int) {
+                    return Err(self.error(
+                        e.unwrap().span,
+                        "UnsupportedSubscript",
+                        "A slice bound must have type int.",
+                    ));
+                }
+                match v.value {
+                    Value::Integer(index) => Ok(index),
+                    _ => Err(self.error(
+                        e.unwrap().span,
+                        "UnsupportedSubscript",
+                        "A slice bound must have type int.",
+                    )),
+                }
+            })
+            .transpose()
+        };
+        Ok((convert(first, a)?, convert(second, b)?, convert(last, c)?))
+    }
+    fn assignable_defined(&mut self, target: &Assignable) -> Result<bool, ExecutionError> {
+        self.check(target.span)?;
+        match &target.kind {
+            AssignableKind::Name(name) => {
+                if self.lookup(name).is_none() {
+                    return Err(self.error(
+                        self.assignment_location(target),
+                        "UndeclaredVariable",
+                        "The assignment target is not declared.",
+                    ));
+                }
+                Ok(true)
+            }
+            AssignableKind::Index(receiver, index) => {
+                let key = self.expr(index)?;
+                let value = self.assignable_value(receiver)?;
+                self.key_defined(&value, &key, index.span)
+            }
+            AssignableKind::Field(receiver, name) => {
+                let value = self.assignable_value(receiver)?;
+                crate::fields::defined(&value.value, &value.ty, name, &self.session.datatypes)
+                    .map_err(|error| self.error(target.span, error.kind, error.message))
+            }
+            _ => Err(self.error(
+                target.span,
+                "UnsupportedOperation",
+                "This assignment target does not support a default value.",
+            )),
+        }
+    }
+    fn target_inferred(&self, target: &Assignable) -> bool {
+        matches!(&target.kind,AssignableKind::Name(name) if self.lookup(name).is_some_and(|b|b.inferred))
+    }
+    fn assign(
+        &mut self,
+        target: &Assignable,
+        op: &str,
+        rhs: TypedValue,
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        self.check(target.span)?;
+        match &target.kind {
+            AssignableKind::Name(name) => {
+                self.check_import_collision(name, target.span)?;
+                let native_mime =
+                    name == "mimeTypes" && self.session.imports.iter().any(|m| content::module(m));
+                if native_mime
+                    && self
+                        .session
+                        .scopes
+                        .find(self.scope, name)
+                        .is_some_and(|id| {
+                            id == 0 || self.session.scopes.get(id).module_name.is_some()
+                        })
+                {
+                    return Err(self.semantic(
+                        "Mutation of native library globals is not implemented.",
+                        target.span,
+                    ));
+                }
+                let old = self.lookup(name).cloned();
+                let operation_span = if old
+                    .as_ref()
+                    .is_none_or(|b| matches!(b.value, Value::Uninitialized))
+                {
+                    self.assignment_location(target)
+                } else {
+                    span
+                };
+                let previous = old.as_ref().map(|b| TypedValue {
+                    value: b.value.clone(),
+                    ty: b.ty.clone(),
+                });
+                let mut next = self.assignment_value(previous, op, rhs, operation_span)?;
+                if let Some(old) = old {
+                    if old.inferred {
+                        next.ty = old.ty.lub(&next.ty);
+                    } else {
+                        if !next.matches(&old.ty) || !next.value.matches(&old.ty) {
+                            return Err(self.error(
+                                span,
+                                "UnexpectedType",
+                                format!("The assignment must have type {}.", old.ty.name()),
+                            ));
+                        }
+                        next.ty = old.ty;
+                    }
+                    let binding = self.lookup_mut(name).unwrap();
+                    binding.value = next.value.clone();
+                    binding.ty = next.ty.clone();
+                } else {
+                    self.insert(
+                        name.clone(),
+                        Binding {
+                            value: next.value.clone(),
+                            ty: next.ty.clone(),
+                            inferred: true,
+                        },
+                    );
+                }
+                Ok(next)
+            }
+            AssignableKind::Default(receiver, default) => {
+                if self.assignable_defined(receiver)? {
+                    self.assign(receiver, op, rhs, span)
+                } else {
+                    let initial = self.expr(default)?;
+                    let next = self.assignment_value(Some(initial), op, rhs, span)?;
+                    self.assign(receiver, "=", next, span)
+                }
+            }
+            AssignableKind::Field(receiver, name) => {
+                let value = self.assignable_value(receiver)?;
+                if matches!(value.ty.unlabel(), Type::Loc) {
+                    let previous = self.field_result(&value, name, target.span)?;
+                    let next = self.assignment_value(Some(previous), op, rhs, span)?;
+                    let updated = self.location_update(&value, name, next, target.span)?;
+                    return self.assign(receiver, "=", updated, span);
+                }
+                if matches!(value.ty.unlabel(), Type::Node) {
+                    return Err(self.error(
+                        target.span,
+                        "UndeclaredField",
+                        "A positional field assignment requires the declared ADT type.",
+                    ));
+                }
+                let old =
+                    self.field_result(&value, name, target.span)
+                        .map_err(|error| match error {
+                            error if error.kind() == Some("NoSuchField") => self.error(
+                                target.span,
+                                "UndeclaredField",
+                                format!("Field {name:?} is not present."),
+                            ),
+                            other => other,
+                        })?;
+                if matches!(value.value, Value::Data { .. }) && !rhs.ty.is_subtype_of(&old.ty) {
+                    return Err(self.error(
+                        target.span,
+                        "UnexpectedType",
+                        format!(
+                            "Field {name:?} requires {}, got {}.",
+                            old.ty.name(),
+                            rhs.ty.name()
+                        ),
+                    ));
+                }
+                let next = self.assignment_value(Some(old), op, rhs, span)?;
+                let updated = crate::fields::replace(
+                    &value.value,
+                    &value.ty,
+                    name,
+                    next.value,
+                    &self.session.datatypes,
+                )
+                .map_err(|error| self.error(target.span, error.kind, error.message))?;
+                self.assign(
+                    receiver,
+                    "=",
+                    TypedValue {
+                        value: updated,
+                        ty: value.ty,
+                    },
+                    span,
+                )
+            }
+            AssignableKind::Tuple(targets) => {
+                let Type::Tuple(types) = rhs.ty.unlabel() else {
+                    return Err(self.error(
+                        target.span,
+                        if matches!(rhs.ty, Type::Value) {
+                            "UnsupportedOperation"
+                        } else {
+                            "UnexpectedType"
+                        },
+                        "Tuple assignment requires a tuple type.",
+                    ));
+                };
+                let Value::Tuple(values) = rhs.value else {
+                    return Err(self.error(
+                        target.span,
+                        "UnexpectedType",
+                        "Tuple assignment requires a tuple value.",
+                    ));
+                };
+                if targets.len() != values.len() {
+                    return Err(self.error(
+                        target.span,
+                        "UnexpectedType",
+                        "The tuple assignment arities do not match.",
+                    ));
+                }
+                let mut result = Vec::new();
+                for ((target, value), ty) in targets.iter().zip(values).zip(types) {
+                    result.push(self.assign(
+                        target,
+                        "=",
+                        TypedValue {
+                            value,
+                            ty: ty.unlabel().clone(),
+                        },
+                        span,
+                    )?);
+                }
+                Ok(TypedValue::tuple(result))
+            }
+            AssignableKind::Constructor(name, targets) => {
+                if !matches!(
+                    rhs.ty.unlabel(),
+                    Type::Named(_) | Type::Applied(..) | Type::Node
+                ) {
+                    return Err(self.error(
+                        target.span,
+                        "UnexpectedType",
+                        "Constructor assignment requires a constructor value.",
+                    ));
+                }
+                let Value::Data {
+                    datatype,
+                    constructor,
+                    arguments,
+                    keywords,
+                    declaration,
+                    fields,
+                } = rhs.value
+                else {
+                    return Err(self.error(
+                        target.span,
+                        "UnexpectedType",
+                        "Constructor assignment requires a constructor value.",
+                    ));
+                };
+                if name != &constructor {
+                    let text = self.source.slice(target.span).unwrap();
+                    let length = text.split('(').next().unwrap().trim_end().chars().count();
+                    return Err(self.error(
+                        Span {
+                            start: target.span.start,
+                            end: target.span.start + length,
+                        },
+                        "NameMismatch",
+                        "The constructor names do not match.",
+                    ));
+                }
+                if targets.len() != fields.len() {
+                    return Err(self.error(
+                        target.span,
+                        "ArityMismatch",
+                        "The constructor assignment arities do not match.",
+                    ));
+                }
+                let types = self.session.datatypes[&datatype].constructors[&constructor]
+                    .positional
+                    .clone();
+                let mut result = Vec::new();
+                for ((target, value), (ty, _)) in targets.iter().zip(fields).zip(types) {
+                    let ty = self.data_field_type(&datatype, &arguments, &ty);
+                    result.push(
+                        self.assign(target, "=", TypedValue { value, ty }, span)?
+                            .value,
+                    );
+                }
+                Ok(TypedValue {
+                    value: Value::Data {
+                        datatype,
+                        constructor,
+                        arguments,
+                        keywords,
+                        declaration,
+                        fields: result.into(),
+                    },
+                    ty: rhs.ty,
+                })
+            }
+            AssignableKind::Index(receiver, index) => {
+                let value = self.assignable_value(receiver)?;
+                let key = self.expr(index)?;
+                if let Type::Map(expected, _) = value.ty.unlabel() {
+                    if !self.target_inferred(receiver) && !key.ty.is_subtype_of(expected) {
+                        return Err(self.error(
+                            index.span,
+                            "UnexpectedType",
+                            "The key type does not match the map key type.",
+                        ));
+                    }
+                } else if !matches!(key.ty.unlabel(), Type::Int) {
+                    return Err(self.error(
+                        target.span,
+                        "UnsupportedSubscript",
+                        "This assignment requires an integer index.",
+                    ));
+                }
+                let mut ty = value.ty.clone();
+                let updated = match value.value {
+                    Value::List(mut values) => {
+                        if !matches!(key.value, Value::Integer(_)) {
+                            return Err(self.error(
+                                target.span,
+                                "UnsupportedSubscript",
+                                "A list assignment requires an integer index.",
+                            ));
+                        }
+                        let i = self.integer_index(&key.value, values.len(), index.span)?;
+                        let element = match value.ty.unlabel() {
+                            Type::List(t) => *t.clone(),
+                            _ => {
+                                return Err(self.error(
+                                    target.span,
+                                    "UnsupportedOperation",
+                                    "The declared type does not support list assignment.",
+                                ))
+                            }
+                        };
+                        let next = self.assignment_value(
+                            Some(TypedValue {
+                                value: values[i].clone(),
+                                ty: element.clone(),
+                            }),
+                            op,
+                            rhs,
+                            span,
+                        )?;
+                        if self.target_inferred(receiver) {
+                            ty = Type::List(Box::new(element.lub(&next.ty)));
+                        }
+                        values[i] = next.value;
+                        Value::List(values)
+                    }
+                    Value::Map(mut values) => {
+                        let (key_type, element) = match value.ty.unlabel() {
+                            Type::Map(k, v) => (*k.clone(), *v.clone()),
+                            _ => {
+                                return Err(self.error(
+                                    target.span,
+                                    "UnsupportedOperation",
+                                    "The declared type does not support map assignment.",
+                                ))
+                            }
+                        };
+                        let i = map_find(&values, &key.value)
+                            .map_err(|m| self.semantic(m, index.span))?;
+                        let next = self.assignment_value(
+                            i.map(|i| TypedValue {
+                                value: values[i].1.clone(),
+                                ty: element.clone(),
+                            }),
+                            op,
+                            rhs,
+                            span,
+                        )?;
+                        if self.target_inferred(receiver) {
+                            ty = Type::Map(
+                                Box::new(key_type.lub(&key.ty)),
+                                Box::new(element.lub(&next.ty)),
+                            );
+                        }
+                        if let Some(i) = i {
+                            values[i].1 = next.value;
+                        } else {
+                            values.push((key.value, next.value));
+                        }
+                        Value::Map(values)
+                    }
+                    Value::Tuple(mut values) => {
+                        let i = self.integer_index(&key.value, values.len(), index.span)?;
+                        let Type::Tuple(types) = value.ty.unlabel() else {
+                            return Err(self.error(
+                                target.span,
+                                "UnsupportedOperation",
+                                "The declared type does not support tuple assignment.",
+                            ));
+                        };
+                        let next = self.assignment_value(
+                            Some(TypedValue {
+                                value: values[i].clone(),
+                                ty: types[i].unlabel().clone(),
+                            }),
+                            op,
+                            rhs,
+                            span,
+                        )?;
+                        values[i] = next.value;
+                        Value::Tuple(values)
+                    }
+                    Value::Data {
+                        datatype,
+                        constructor,
+                        arguments,
+                        keywords,
+                        declaration,
+                        mut fields,
+                    } => {
+                        let i = self.integer_index(&key.value, fields.len(), index.span)?;
+                        let field_type = self.session.datatypes[&datatype].constructors
+                            [&constructor]
+                            .positional[i]
+                            .0
+                            .clone();
+                        let field_type = self.data_field_type(&datatype, &arguments, &field_type);
+                        let next = self.assignment_value(
+                            Some(TypedValue {
+                                value: fields[i].clone(),
+                                ty: field_type.clone(),
+                            }),
+                            op,
+                            rhs,
+                            span,
+                        )?;
+                        if !next.value.matches(&field_type) {
+                            return Err(self.error(
+                                target.span,
+                                "UnexpectedType",
+                                "The replacement type does not match the constructor field.",
+                            ));
+                        }
+                        fields[i] = next.value;
+                        Value::Data {
+                            datatype,
+                            constructor,
+                            arguments,
+                            keywords,
+                            declaration,
+                            fields,
+                        }
+                    }
+                    Value::Node {..} => return Err(self.error(target.span,"UnsupportedOperation","The pinned interpreter does not support indexed assignment on a general node.")),
+                    Value::String(_) | Value::Integer(_) | Value::Boolean(_) => {
+                        return Err(self.error(
+                            target.span,
+                            "UnsupportedSubscript",
+                            "This value does not support indexed assignment.",
+                        ))
+                    }
+                    _ => {
+                        return Err(self.error(
+                            target.span,
+                            "UnsupportedOperation",
+                            "This value does not support indexed assignment.",
+                        ))
+                    }
+                };
+                self.assign(receiver, "=", TypedValue { value: updated, ty }, span)
+            }
+            AssignableKind::Slice {
+                target: receiver,
+                start,
+                second,
+                end,
+            } => {
+                let value = self.assignable_value(receiver)?;
+                let (first, next, last) =
+                    self.assignment_bounds(start.as_deref(), second.as_deref(), end.as_deref())?;
+                if !matches!(
+                    value.value,
+                    Value::List(_) | Value::String(_) | Value::Node { .. }
+                ) {
+                    return Err(self.error(
+                        target.span,
+                        "UnsupportedSlice",
+                        "Slice assignment requires a list, a string, or a general node.",
+                    ));
+                }
+                self.assignment_value(Some(value.clone()), op, rhs.clone(), span)?;
+                let updated = crate::collections::replace_slice(
+                    &value.value,
+                    first.as_ref(),
+                    next.as_ref(),
+                    last.as_ref(),
+                    &rhs.value,
+                    self.interrupt,
+                )
+                .map_err(|error| {
+                    self.error(
+                        end.as_ref()
+                            .or(second.as_ref())
+                            .or(start.as_ref())
+                            .map_or(target.span, |b| b.span),
+                        error.kind,
+                        error.message,
+                    )
+                })?;
+                self.assign(
+                    receiver,
+                    "=",
+                    TypedValue {
+                        value: updated,
+                        ty: value.ty,
+                    },
+                    span,
+                )
+            }
+        }
+    }
+    fn control_stmt(&mut self, s: &Stmt) -> Result<Flow, ExecutionError> {
+        match self.stmt(s) {
+            Err(ExecutionError::Transfer(flow)) => Ok(*flow),
+            other => other,
+        }
+    }
+    fn statement_expression(&mut self, s: &Stmt) -> Result<TypedValue, ExecutionError> {
+        match self.control_stmt(s)? {
+            Flow::Value(v) => Ok(v),
+            flow => Err(ExecutionError::Transfer(Box::new(flow))),
+        }
+    }
+    fn stmt(&mut self, s: &Stmt) -> Result<Flow, ExecutionError> {
+        self.stmt_with_label(s, None)
+    }
+    fn stmt_with_label(&mut self, s: &Stmt, label: Option<&str>) -> Result<Flow, ExecutionError> {
+        self.check(s.span)?;
+        match &s.kind {
+            StmtKind::Expr(e) => self.expression_statement(e),
+            StmtKind::Block(ss) => self.block_statement(ss),
+            StmtKind::Return(e) => self.return_statement(e, s.span),
+            StmtKind::If(clauses, yes, no) => {
+                self.condition_statement(clauses, yes, no.as_deref(), label)
+            }
+            StmtKind::Append(target, body) => {
+                self.append_statement(target.as_deref(), body, s.span)
+            }
+            StmtKind::While(condition, body) => {
+                self.accumulating_while(condition, body, label, false, s.span)
+            }
+            StmtKind::DoWhile(body, condition) => {
+                self.accumulating_while(condition, body, label, true, s.span)
+            }
+            StmtKind::For { clauses, body } => self.accumulating_for(clauses, body, label, s.span),
+            StmtKind::Try {
+                body,
+                handlers,
+                finally,
+            } => self.try_statement(body, handlers, finally.as_deref()),
+            StmtKind::Switch(subject, cases) => self.switch_statement(subject, cases),
+            _ => self.other_statement(s),
+        }
+    }
+    #[inline(never)]
+    fn other_statement(&mut self, s: &Stmt) -> Result<Flow, ExecutionError> {
+        Ok(match &s.kind {
+            StmtKind::Assert(condition, message) => {
+                let Value::Boolean(passed) = self.expr(condition)?.value else {
+                    return Err(self.error(
+                        s.span,
+                        "UnexpectedType",
+                        "An assertion requires a Boolean expression.",
+                    ));
+                };
+                if !passed {
+                    let (span, text) = if let Some(e) = message {
+                        let value = self.expr(e)?.value;
+                        let Value::String(text) = value else {
+                            return Err(self.error(
+                                e.span,
+                                "UnexpectedType",
+                                "An assertion message must have type str.",
+                            ));
+                        };
+                        (e.span, text)
+                    } else {
+                        (s.span, "Assertion failed.".into())
+                    };
+                    let fields = if message.is_some() {
+                        vec![Value::String(text.clone())]
+                    } else {
+                        vec![]
+                    };
+                    return Err(self.runtime_error(span, "AssertionFailed", text, fields));
+                }
+                Flow::Value(TypedValue::plain(Value::Boolean(true)))
+            }
+            StmtKind::Expr(..)
+            | StmtKind::Block(..)
+            | StmtKind::Return(..)
+            | StmtKind::If(..)
+            | StmtKind::Append(..)
+            | StmtKind::While(..)
+            | StmtKind::DoWhile(..)
+            | StmtKind::For { .. }
+            | StmtKind::Try { .. }
+            | StmtKind::Switch(..) => {
+                unreachable!("The dispatcher selects the statement group.")
+            }
+            StmtKind::Empty => Flow::Value(TypedValue::plain(Value::Void)),
+            StmtKind::Declare(ty, declarations) => {
+                let mut result = Flow::Value(TypedValue::plain(Value::Void));
+                for (name, expression) in declarations {
+                    result = self.declare(ty, name, expression.as_ref(), s.span)?;
+                }
+                result
+            }
+            StmtKind::Assign(target, op, expression) => {
+                let rhs = self.expr(expression)?;
+                Flow::Value(self.assign(target, op, rhs, self.current_span)?)
+            }
+
+            StmtKind::Labeled(name, body) => {
+                self.control_labels.push(name.clone());
+                let result = self.stmt_with_label(body, Some(name));
+                self.control_labels.pop();
+                result?
+            }
+
+            StmtKind::Insert(target, body) => {
+                // Statement.Insert in the pinned interpreter ignores the optional data target.
+                let _ = target;
+                if self.visits.is_empty() {
+                    return Err(self.error(
+                        s.span,
+                        "UnguardedInsert",
+                        "Insert requires an enclosing visit.",
+                    ));
+                }
+                match self.control_stmt(body)? {
+                    Flow::Value(value) => Flow::Insert(value),
+                    other => other,
+                }
+            }
+
+            StmtKind::Break(target) | StmtKind::Continue(target) => {
+                if self.loops == 0 {
+                    return Err(self.error(
+                        s.span,
+                        "UnexpectedControlFlow",
+                        "Loop control requires an enclosing loop.",
+                    ));
+                }
+                if matches!(s.kind, StmtKind::Break(_)) {
+                    Flow::Break(target.clone())
+                } else {
+                    Flow::Continue(target.clone())
+                }
+            }
+
+            StmtKind::Throw(expression) => {
+                let value = self.expr(expression)?;
+                return Err(self.thrown(value.value, expression.span));
+            }
+
+            StmtKind::Fail(label) => {
+                if label.is_some()
+                    && label != &self.function_name
+                    && self.loops == 0
+                    && self.visits.is_empty()
+                    && !self
+                        .control_labels
+                        .iter()
+                        .any(|name| Some(name) == label.as_ref())
+                {
+                    return Err(self.error(
+                        s.span,
+                        "UnguardedFail",
+                        "The fail label has no enclosing target.",
+                    ));
+                }
+                Flow::Fail(label.clone())
+            }
+            StmtKind::Function { .. } => self.function_statement(s)?,
+        })
+    }
+    #[inline(never)]
+    fn expression_statement(&mut self, e: &Expr) -> Result<Flow, ExecutionError> {
+        Ok({
+            let parent = self.scope;
+            self.scope = self.session.scopes.allocate(parent);
+            let result = self.expr(e);
+            self.scope = parent;
+            Flow::Value(result?)
+        })
+    }
+    #[inline(never)]
+    fn block_statement(&mut self, ss: &[Stmt]) -> Result<Flow, ExecutionError> {
+        let old = self.scope;
+        self.scope = self.session.scopes.allocate(old);
+        let result = self.block_statements(ss);
+        self.scope = old;
+        result
+    }
+    #[inline(never)]
+    fn block_statements(&mut self, ss: &[Stmt]) -> Result<Flow, ExecutionError> {
+        let mut result = Flow::Value(TypedValue::plain(Value::Void));
+        for statement in ss {
+            result = self.control_stmt(statement)?;
+            if !matches!(result, Flow::Value(_)) {
+                return Ok(result);
+            }
+        }
+        Ok(result)
+    }
+    #[inline(never)]
+    fn return_statement(&mut self, e: &Option<Expr>, span: Span) -> Result<Flow, ExecutionError> {
+        if self.depth == 0 {
+            return Err(self.error(
+                span,
+                "UnexpectedControlFlow",
+                "Return requires an enclosing function.",
+            ));
+        }
+        if let Some(e) = e {
+            self.expr(e).map(Flow::Return)
+        } else {
+            Ok(Flow::Return(TypedValue::plain(Value::Void)))
+        }
+    }
+    // Declaration storage is not needed while an existing function executes.
+    #[inline(never)]
+    fn function_statement(&mut self, s: &Stmt) -> Result<Flow, ExecutionError> {
+        let StmtKind::Function {
+            syntax,
+            result,
+            name,
+            parameters,
+            keywords,
+            guard,
+            is_default,
+            body,
+        } = &s.kind
+        else {
+            unreachable!()
+        };
+        Ok(Flow::Value(self.declare_function(
+            syntax.clone(),
+            result.clone(),
+            name.clone(),
+            parameters.clone(),
+            keywords.clone(),
+            guard.clone(),
+            *is_default,
+            body.clone(),
+            s.span,
+        )?))
+    }
+    fn declare(
+        &mut self,
+        ty: &Type,
+        name: &str,
+        expression: Option<&Expr>,
+        span: Span,
+    ) -> Result<Flow, ExecutionError> {
+        let ty = self.resolve_type(ty, span)?;
+        if self.exists_here(name) {
+            return Err(self.error(
+                span,
+                "RedeclaredVariable",
+                format!("Variable {name:?} is already declared in this scope."),
+            ));
+        }
+        let value = if let Some(expression) = expression {
+            let value = self.expr(expression)?;
+            if !value.matches(&ty) {
+                return Err(self.error(
+                    expression.span,
+                    "UnexpectedType",
+                    format!("The initializer must have type {}.", ty.name()),
+                ));
+            }
+            value.value
+        } else {
+            Value::Uninitialized
+        };
+        self.insert(
+            name.into(),
+            Binding {
+                ty: ty.clone(),
+                value: value.clone(),
+                inferred: false,
+            },
+        );
+        Ok(Flow::Value(if matches!(value, Value::Uninitialized) {
+            TypedValue::plain(Value::Void)
+        } else {
+            TypedValue { value, ty }
+        }))
+    }
+}
+fn display_type(t: &Type) -> String {
+    match t {
+        Type::Function(r, ps) => format!(
+            "{} ({})",
+            display_type(r),
+            ps.iter().map(display_type).collect::<Vec<_>>().join(", ")
+        ),
+        _ => t.name(),
+    }
+}
+
+fn parse_integer(s: &str) -> BigInt {
+    let (digits, radix) = if s.starts_with("0x") || s.starts_with("0X") {
+        (&s[2..], 16)
+    } else if s.len() > 1 && s.starts_with('0') {
+        (&s[1..], 8)
+    } else {
+        (s, 10)
+    };
+    BigInt::parse_bytes(digits.as_bytes(), radix)
+        .expect("The grammar validates the integer spelling.")
+}
+
+fn types_overlap(a: &Type, b: &Type) -> bool {
+    match (a, b) {
+        (Type::Label(a, _), b) => types_overlap(a, b),
+        (a, Type::Label(b, _)) => types_overlap(a, b),
+        (Type::Value | Type::Void, _) | (_, Type::Value | Type::Void) => true,
+        (Type::List(a), Type::List(b)) | (Type::Set(a), Type::Set(b)) => types_overlap(a, b),
+        (Type::Map(ak, av), Type::Map(bk, bv)) => types_overlap(ak, bk) && types_overlap(av, bv),
+        (Type::Tuple(a), Type::Tuple(b)) => {
+            a.len() == b.len() && a.iter().zip(b).all(|(a, b)| types_overlap(a, b))
+        }
+        _ => a == b,
+    }
+}

@@ -1,0 +1,40 @@
+{
+  "runs": [
+    {
+      "directory": "run-1",
+      "events": 4,
+      "errors": []
+    },
+    {
+      "directory": "run-2",
+      "events": 4,
+      "errors": []
+    },
+    {
+      "directory": "run-3",
+      "events": 4,
+      "errors": []
+    }
+  ],
+  "activeSamples": 621,
+  "residualSamples": 420,
+  "partitionsSumTo100": true,
+  "productionUnchanged": true,
+  "productionWasmSha256": "d12918e58fd92097bb4f00fa8537eb7ad1cd17a45132bf2cf8c5d51258dfb675",
+  "sourceHashes": {
+    "src/session.rs": "5c9aae5500b3daf86cc5ed5c98858d2b622e0af665b4c15e89fd9a0010ea8575",
+    "src/session/modules.rs": "51d026e4a54d3e00460cd048272f61e2e6b486d7ed181ee167ea7bceb4d04b8b",
+    "src/session/runtime_grammar.rs": "adf754fb119036c1ab8f7d1beff0c4e7fbc19b908a273d7e3fc69b856063e56f",
+    "src/shared.rs": "9b6e98d08a576cce35ffaa0649fd470a6736b0dde20bacfe68817225229c56b2",
+    "tests/module_metadata.rs": "e17bd1af4708b07f1615d05223d66f95220db2f7fa42ce6f7b90014ae2c197a2"
+  },
+  "referenceSourcesUnchanged": true,
+  "method": "Three actual production Wasm CPU profiles. Four checkbox changes per fresh browser context. Exclude concrete_template/concrete_pattern stacks, then attribute each remaining sample once in each independent view.",
+  "checks": [
+    "All browser runs completed without reported runtime errors.",
+    "Both category partitions sum to 100 percent.",
+    "Source and all five packaged Wasm hashes match D24.",
+    "Raw profile hashes retained in summary."
+  ],
+  "scope": "Profiling and analysis only. No runtime changes or new performance claim from an implementation."
+}

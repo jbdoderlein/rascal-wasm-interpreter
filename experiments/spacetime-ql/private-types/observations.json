@@ -1,0 +1,356 @@
+[
+  {
+    "name": "base-import",
+    "command": "import PTBase;",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "local-private-alias-function",
+    "command": "increment(3);",
+    "expected": "4",
+    "actual": "4",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "local-private-helper-wrapper",
+    "command": "localUse(3);",
+    "expected": "5",
+    "actual": "5",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "layout-columns-local-use",
+    "command": "column(<(1:2),(2:{1}),(2:7),()>, 2);",
+    "expected": "7",
+    "actual": "7",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "import-alias-unqualified",
+    "command": "{ Count x = 4; assert x == 4; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "import-alias-qualified",
+    "command": "{ PTBase::Count x = 4; assert x == 4; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "alias-does-not-create-value",
+    "command": "Count;",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: Count\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|test:///repl/alias-does-not-create-value|(0,5,<1,0>,<1,5>)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "alias-wrong-value",
+    "command": "{ Count x = \"wrong\"; }",
+    "expected": "UnexpectedType",
+    "actual": "Expected int, but got str\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/alias-wrong-value|(8,11,<1,8>,<1,19>)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "generic-alias-unqualified",
+    "command": "{ Bag[int] xs = identity([1,2]); assert xs == [1,2]; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "generic-alias-qualified",
+    "command": "{ PTBase::Bag[str] xs = [\"a\"]; assert xs == [\"a\"]; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "generic-alias-wrong-value",
+    "command": "{ Bag[int] xs = [\"wrong\"]; }",
+    "expected": "UnexpectedType",
+    "actual": "Expected Bag[int], but got list[str]\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/generic-alias-wrong-value|(11,14,<1,11>,<1,25>)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "private-data-unqualified",
+    "command": "{ Hidden x = hidden(3); assert x == makeHidden(3); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "private-data-qualified-type",
+    "command": "{ PTBase::Hidden x = hidden(3); assert x == makeHidden(3); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "private-constructor-module-qualified",
+    "command": "PTBase::hidden(3);",
+    "expected": "hidden(3)",
+    "actual": "hidden(3)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "private-constructor-type-qualified",
+    "command": "Hidden::hidden(3);",
+    "expected": "hidden(3)",
+    "actual": "hidden(3)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "private-constructor-first-class",
+    "command": "{ Hidden(int) f = PTBase::hidden; assert f(3) == hidden(3); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "private-generic-data",
+    "command": "{ SecretBox[int] x = secretBox(3); assert x == makeBox(3); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "private-generic-data-qualified",
+    "command": "{ PTBase::SecretBox[int] x = PTBase::secretBox(3); assert x == makeBox(3); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "private-data-wrong-value",
+    "command": "{ Hidden x = 3; }",
+    "expected": "UnexpectedType",
+    "actual": "Expected Hidden, but got int\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/private-data-wrong-value|(9,5,<1,9>,<1,14>)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "private-abstract-data-type",
+    "command": "{ Token(value) f = Token(value x) { throw x; }; assert true; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "private-function-unqualified",
+    "command": "helper(3);",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: helper\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|test:///repl/private-function-unqualified|(0,6,<1,0>,<1,6>)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "private-function-qualified",
+    "command": "PTBase::helper(3);",
+    "expected": "5",
+    "actual": "5",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "private-variable-unqualified",
+    "command": "secretVariable;",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: secretVariable\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|test:///repl/private-variable-unqualified|(0,14,<1,0>,<1,14>)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "private-variable-qualified",
+    "command": "PTBase::secretVariable;",
+    "expected": "9",
+    "actual": "9",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "public-variable-control",
+    "command": "PTBase::ordinary;",
+    "expected": "7",
+    "actual": "7",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "importing-module-load",
+    "command": "import PTImport;",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "importing-module-calls",
+    "command": "<importedAlias(3), importedGeneric([1,2]), importedData(3), importedBox(3)>;",
+    "expected": "<4,[1,2],hidden(3),secretBox(3)>",
+    "actual": "<4,[1,2],hidden(3),secretBox(3)>",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "qualified-module-load",
+    "command": "import PTQualified;",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "qualified-module-calls",
+    "command": "<qualifiedAlias(3), qualifiedGeneric([1,2]), qualifiedData(3), qualifiedBox(3)>;",
+    "expected": "<4,[1,2],hidden(3),secretBox(3)>",
+    "actual": "<4,[1,2],hidden(3),secretBox(3)>",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "extension-load",
+    "command": "import PTExtend;",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "extension-calls",
+    "command": "<extendedAlias(3), extendedGeneric([1,2]), extendedData(3), extendedToken(3)>;",
+    "expected": "<5,[1,2],hidden(3),token(3)>",
+    "actual": "<5,[1,2],hidden(3),token(3)>",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "extension-inherited-type",
+    "command": "{ Count x = increment(3); Hidden y = hidden(3); assert x == 4 && y == extendedData(3); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "extension-qualified-alias",
+    "command": "{ PTExtend::Count x = 4; assert x == 4; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "extension-qualified-generic-alias",
+    "command": "{ PTExtend::Bag[int] xs = [1,2]; assert xs == [1,2]; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "extension-qualified-data",
+    "command": "{ PTExtend::Hidden x = PTExtend::hidden(3); assert x == extendedData(3); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "extension-qualified-abstract-data",
+    "command": "{ PTExtend::Token x = PTExtend::token(3); assert x == extendedToken(3); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "extension-private-helper-unqualified",
+    "command": "helper(3);",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: helper\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|test:///repl/extension-private-helper-unqualified|(0,6,<1,0>,<1,6>)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "extension-private-helper-qualified",
+    "command": "PTExtend::helper(3);",
+    "expected": "5",
+    "actual": "5",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "bad-alias-module-load",
+    "command": "import PTBadAlias;",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "bad-alias-function-call",
+    "command": "invalidAlias();",
+    "expected": "UnexpectedType",
+    "actual": "Expected int, but got str\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|file://${ROOT}/experiments/spacetime-ql/private-types/modules/PTBadAlias.rsc|(33,38,<3,0>,<3,38>)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "bad-data-module-load",
+    "command": "import PTBadData;",
+    "expected": "void",
+    "actual": "void",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "bad-data-function-call",
+    "command": "invalidData();",
+    "expected": "UnexpectedType",
+    "actual": "Expected Hidden, but got int\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|file://${ROOT}/experiments/spacetime-ql/private-types/modules/PTBadData.rsc|(32,32,<3,0>,<3,32>)",
+    "category": "reference-observation",
+    "passed": true
+  }
+]

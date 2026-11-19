@@ -1,0 +1,936 @@
+[
+  {
+    "name": "literal-find",
+    "command": "/abc/ :\u003d \"xxabcxx\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "literal-miss",
+    "command": "/abc/ !:\u003d \"ab\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "named",
+    "command": "(bool(){return /^\u003cword:[a-z]+\u003e-\u003cdigits:[0-9]+\u003e$/ :\u003d \"item-42\" \u0026\u0026 word\u003d\u003d\"item\" \u0026\u0026 digits\u003d\u003d\"42\";})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "enumeration",
+    "command": "[digit | /\u003cdigit:[0-9]\u003e/ :\u003d \"a1b2\"];",
+    "expected": "[\"1\",\"2\"]",
+    "actual": "[\"1\",\"2\"]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "nonoverlap",
+    "command": "[x | /\u003cx:aa\u003e/ :\u003d \"aaaaa\"];",
+    "expected": "[\"aa\",\"aa\"]",
+    "actual": "[\"aa\",\"aa\"]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "reluctant",
+    "command": "[\u003cx,y\u003e | /\u003cx:[a-z]+?\u003e\u003cy:[a-z]+?\u003e/ :\u003d \"abcd\"];",
+    "expected": "[\u003c\"a\",\"b\"\u003e,\u003c\"c\",\"d\"\u003e]",
+    "actual": "[\u003c\"a\",\"b\"\u003e,\u003c\"c\",\"d\"\u003e]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "greedy",
+    "command": "[x | /\u003cx:a+\u003e/ :\u003d \"aaaa\"];",
+    "expected": "[\"aaaa\"]",
+    "actual": "[\"aaaa\"]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "alternation-order",
+    "command": "[x | /\u003cx:a|ab\u003e/ :\u003d \"ab\"];",
+    "expected": "[\"a\"]",
+    "actual": "[\"a\"]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "optional-unmatched",
+    "command": "[\u003cx,y\u003e | /\u003cx:a\u003e|\u003cy:b\u003e/ :\u003d \"abba\"];",
+    "expected": "[\u003c\"a\",\"\"\u003e,\u003c\"a\",\"b\"\u003e,\u003c\"a\",\"b\"\u003e,\u003c\"a\",\"b\"\u003e]",
+    "actual": "[\u003c\"a\",\"\"\u003e,\u003c\"a\",\"b\"\u003e,\u003c\"a\",\"b\"\u003e,\u003c\"a\",\"b\"\u003e]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "optional-repeat",
+    "command": "[\u003cx,y\u003e | /\u003cx:a\u003e?\u003cy:b\u003e/ :\u003d \"abb\"];",
+    "expected": "[\u003c\"a\",\"b\"\u003e,\u003c\"a\",\"b\"\u003e]",
+    "actual": "[\u003c\"a\",\"b\"\u003e,\u003c\"a\",\"b\"\u003e]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "zero-empty",
+    "command": "[x | /\u003cx:\u003e/ :\u003d \"\"];",
+    "expected": "[\"\"]",
+    "actual": "[\"\"]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "zero-ascii",
+    "command": "[x | /\u003cx:\u003e/ :\u003d \"ab\"];",
+    "expected": "[\"\",\"\",\"\"]",
+    "actual": "[\"\",\"\",\"\"]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "zero-after-nonempty",
+    "command": "[x | /\u003cx:a*\u003e/ :\u003d \"ab\"];",
+    "expected": "[\"a\",\"\",\"\"]",
+    "actual": "[\"a\",\"\",\"\"]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "zero-bmp",
+    "command": "[x | /\u003cx:\u003e/ :\u003d \"é\"];",
+    "expected": "[\"\",\"\"]",
+    "actual": "[\"\",\"\"]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "zero-supplementary",
+    "command": "[x | /\u003cx:\u003e/ :\u003d \"😀\"];",
+    "expected": "[\"\",\"\",\"\"]",
+    "actual": "[\"\",\"\",\"\"]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "dot-supplementary",
+    "command": "[x | /\u003cx:.\u003e/ :\u003d \"😀x\"];",
+    "expected": "[\"😀\",\"x\"]",
+    "actual": "[\"😀\",\"x\"]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "capture-shadow",
+    "command": "(bool(){str x\u003d\"old\";return /\u003cx:a\u003e/ :\u003d \"a\";})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "capture-duplicate",
+    "command": "(bool(){return /\u003cx:a\u003e\u003cx:b\u003e/ :\u003d \"ab\";})();",
+    "expected": "RedeclaredVariable",
+    "actual": "Redeclared variable: x\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/RedeclaredVariable|",
+    "error": "RedeclaredVariable",
+    "errorLocation": "|test:///repl/capture-duplicate|(15,12,\u003c1,15\u003e,\u003c1,27\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "capture-invalid-name",
+    "command": "(bool(){return /\u003cfoo_bar:a\u003e/ :\u003d \"a\";})();",
+    "expected": "false",
+    "actual": "false",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "capture-mismatch-type",
+    "command": "/a/ :\u003d 1;",
+    "expected": "UnexpectedType",
+    "actual": "Expected str, but got int\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/capture-mismatch-type|(7,1,\u003c1,7\u003e,\u003c1,8\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "capture-dynamic-type",
+    "command": "(bool(){value x\u003d1;return /a/ :\u003d x;})();",
+    "expected": "UnexpectedType",
+    "actual": "Expected str, but got value\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/capture-dynamic-type|(32,1,\u003c1,32\u003e,\u003c1,33\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "capture-uninitialized",
+    "command": "(bool(){str x;return /\u003cx:a\u003e/ :\u003d \"a\" \u0026\u0026 x\u003d\u003d\"a\";})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "capture-leak",
+    "command": "(bool(){bool hit\u003d/\u003cunique:a\u003e/ :\u003d \"a\";return unique\u003d\u003d\"a\";})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "capture-after-miss",
+    "command": "(bool(){bool hit\u003d/\u003cunique:a\u003e/ :\u003d \"b\";return unique\u003d\u003d\"\";})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "becomes",
+    "command": "[\u003cwhole,x\u003e|whole:/\u003cx:[0-9]\u003e/ :\u003d \"a1b2\"];",
+    "expected": "[\u003c\"a1b2\",\"1\"\u003e,\u003c\"a1b2\",\"2\"\u003e]",
+    "actual": "[\u003c\"a1b2\",\"1\"\u003e,\u003c\"a1b2\",\"2\"\u003e]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "tuple-nested",
+    "command": "(bool(){return \u003c/\u003cx:[0-9]\u003e/,int n\u003e :\u003d \u003c\"a1\",2\u003e \u0026\u0026 x\u003d\u003d\"1\" \u0026\u0026 n\u003d\u003d2;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "condition-backtrack",
+    "command": "(bool(){if(/\u003cx:[0-9]\u003e/ :\u003d \"a1b2\",x\u003d\u003d\"2\")return true;return false;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "negative-binding",
+    "command": "(bool(){bool hit\u003d/\u003cx:a\u003e/ !:\u003d \"b\";return hit \u0026\u0026 x\u003d\u003d\"\";})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "interpolation",
+    "command": "(bool(){str p\u003d\"a.b\";return /\u003cp\u003e/ :\u003d \"a.b\" \u0026\u0026 /\u003cp\u003e/ !:\u003d \"axb\";})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "interpolation-number",
+    "command": "(bool(){int n\u003d42;return /\u003cn\u003e/ :\u003d \"42\";})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "interpolation-inner",
+    "command": "(bool(){int n\u003d3;return /\u003cx:a{\u003cn\u003e}\u003e/ :\u003d \"aaa\" \u0026\u0026 x\u003d\u003d\"aaa\";})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "interpolation-undefined",
+    "command": "(bool(){return /\u003cmissing\u003e/ :\u003d \"x\";})();",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: missing\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|test:///repl/interpolation-undefined|(30,3,\u003c1,30\u003e,\u003c1,33\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "interpolation-uninitialized",
+    "command": "(bool(){str missing;return /\u003cmissing\u003e/ :\u003d \"x\";})();",
+    "expected": "UninitializedVariable",
+    "actual": "Uninitialized variable: missing\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UninitializedVariable|",
+    "error": "UninitializedVariable",
+    "errorLocation": "|test:///repl/interpolation-uninitialized|(42,3,\u003c1,42\u003e,\u003c1,45\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "interpolation-braces",
+    "command": "(bool(){str p\u003d\"a{2}\";return /\u003cp\u003e/ :\u003d \"aa\";})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "interpolation-dollar",
+    "command": "(bool(){str p\u003d\"a$\";return /\u003cp\u003e/ :\u003d \"a\";})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "backreference",
+    "command": "(bool(){return /\u003cx:[a-z]+\u003e-\u003cx\u003e/ :\u003d \"abc-abc\" \u0026\u0026 x\u003d\u003d\"abc\";})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "backreference-mismatch",
+    "command": "/\u003cx:[a-z]+\u003e-\u003cx\u003e/ !:\u003d \"abc-def\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "lookahead",
+    "command": "/a(?\u003db)/ :\u003d \"ab\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "lookbehind",
+    "command": "/(?\\\u003c\u003da)b/ :\u003d \"ab\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "possessive",
+    "command": "/a++a/ !:\u003d \"aaa\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "atomic",
+    "command": "/(?\\\u003ea+)a/ !:\u003d \"aaa\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "escaped-slash",
+    "command": "/a\\/b/ :\u003d \"a/b\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "escaped-angle",
+    "command": "/\\\u003cx\\\u003e/ :\u003d \"\\\u003cx\\\u003e\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "escaped-backslash",
+    "command": "/\\\\/ :\u003d \"\\\\\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "anonymous-group",
+    "command": "(bool(){return /(a|b)\u003cx:cd\u003e/ :\u003d \"acd\" \u0026\u0026 x\u003d\u003d\"cd\";})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "noncapturing-group",
+    "command": "(bool(){return /(?:a|b)\u003cx:cd\u003e/ :\u003d \"acd\" \u0026\u0026 x\u003d\u003d\"cd\";})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "nested-group",
+    "command": "(bool(){return /(\u003cx:([a-z]+)\u003e)/ :\u003d \"abc\" \u0026\u0026 x\u003d\u003d\"abc\";})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "flag-i",
+    "command": "/abc/i :\u003d \"ABC\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "flag-i-kelvin",
+    "command": "/k/i :\u003d \"K\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "flag-i-turkish",
+    "command": "/i/i :\u003d \"İ\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "flag-s",
+    "command": "/a.b/s :\u003d \"a\nb\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "dot-default-newline",
+    "command": "/a.b/ !:\u003d \"a\nb\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "dot-default-cr",
+    "command": "/a.b/ !:\u003d \"a\rb\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "dot-default-nel",
+    "command": "/a.b/ !:\u003d \"ab\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "flag-d-cr",
+    "command": "/a.b/d :\u003d \"a\rb\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "flag-m",
+    "command": "/^b/m :\u003d \"a\nb\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "flag-m-cr",
+    "command": "/^b/m :\u003d \"a\rb\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "flag-m-crlf",
+    "command": "[x | /^\u003cx:.*\u003e$/m :\u003d \"a\r\nb\"];",
+    "expected": "[\"a\",\"b\"]",
+    "actual": "[\"a\",\"b\"]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "anchor-final-lf",
+    "command": "/^a$/ :\u003d \"a\n\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "anchor-final-cr",
+    "command": "/^a$/ :\u003d \"a\r\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "anchor-final-nel",
+    "command": "/^a$/ :\u003d \"a\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "anchor-absolute",
+    "command": "/a\\z/ !:\u003d \"a\n\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "anchor-Z",
+    "command": "/a\\Z/ :\u003d \"a\n\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "unicode-digits",
+    "command": "/\\d+/ :\u003d \"١٢\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "unicode-word",
+    "command": "/\\w+/ :\u003d \"é\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "unicode-space",
+    "command": "/\\s/ :\u003d \" \";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "word-boundary",
+    "command": "/\\babc\\b/ :\u003d \" abc \";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "class-union",
+    "command": "/[a-d[m-p]]+/ :\u003d \"am\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "class-intersection",
+    "command": "/[a-z\u0026\u0026[^aeiou]]+/ :\u003d \"bc\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "java-quote",
+    "command": "/\\Q[a]+\\E/ :\u003d \"[a]+\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "java-property",
+    "command": "/\\p{javaLowerCase}+/ :\u003d \"abc\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "syntax-error",
+    "command": "/[a-/ :\u003d \"abc\";",
+    "expected": "SyntaxError",
+    "actual": "Parse error in Illegal character range near index 3\n[a-\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/SyntaxError|",
+    "error": "SyntaxError",
+    "errorLocation": "|test:///repl/syntax-error|(9,5,\u003c1,9\u003e,\u003c1,14\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "syntax-error-quantifier",
+    "command": "/a{2,1}/ :\u003d \"a\";",
+    "expected": "SyntaxError",
+    "actual": "Parse error in Illegal repetition range near index 5\na{2,1}\n     ^\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/SyntaxError|",
+    "error": "SyntaxError",
+    "errorLocation": "|test:///repl/syntax-error-quantifier|(12,3,\u003c1,12\u003e,\u003c1,15\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "standalone-regex",
+    "command": "/abc/;",
+    "expected": "SyntaxError",
+    "actual": "Parse error in regular expression. They are only allowed in a pattern (left of \u003c- and :\u003d or in a case statement).\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/SyntaxError|",
+    "error": "SyntaxError",
+    "errorLocation": "|test:///repl/standalone-regex|(0,5,\u003c1,0\u003e,\u003c1,5\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "app-route",
+    "command": "[\u003crest,ext\u003e | /^\\/salix\\/\u003crest:.*?\u003e\\.\u003cext:[^.]*\u003e$/ :\u003d \"/salix/assets/main.js\"];",
+    "expected": "[\u003c\"assets/main\",\"js\"\u003e]",
+    "actual": "[\u003c\"assets/main\",\"js\"\u003e]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "app-extension",
+    "command": "[\u003cp,ext\u003e | p:/\\.\u003cext:[^.]*\u003e$/ :\u003d \"/assets/a.css\"];",
+    "expected": "[\u003c\"/assets/a.css\",\"css\"\u003e]",
+    "actual": "[\u003c\"/assets/a.css\",\"css\"\u003e]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "app-route-miss",
+    "command": "/^\\/salix\\/\u003crest:.*?\u003e\\.\u003cext:[^.]*\u003e$/ !:\u003d \"/other/main.js\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "catch-regex",
+    "command": "(bool(){try{throw \"error42\";}catch /error\u003ccode:[0-9]+\u003e/:return code\u003d\u003d\"42\";return false;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "switch-regex",
+    "command": "(int(){switch(\"a42\"){case /\u003cn:[0-9]+\u003e/:return 1;default:return 0;}})();",
+    "expected": "1",
+    "actual": "1",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "function-regex",
+    "command": "(bool(){bool local(/\u003cn:[0-9]+\u003e/)\u003dn\u003d\u003d\"42\";return local(\"a42\");})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "capture-anonymous-name",
+    "command": "(bool(){return /(a)/ :\u003d \"a\" \u0026\u0026 _0\u003d\u003d\"a\";})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "capture-nested-optional",
+    "command": "[\u003cx,y\u003e | /\u003cx:a\u003e(?:\u003cy:b\u003e)?/ :\u003d \"aba\"];",
+    "expected": "[\u003c\"a\",\"b\"\u003e,\u003c\"a\",\"b\"\u003e]",
+    "actual": "[\u003c\"a\",\"b\"\u003e,\u003c\"a\",\"b\"\u003e]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "empty-before-supplementary",
+    "command": "[x | /\u003cx:a*\u003e/ :\u003d \"😀\"];",
+    "expected": "[\"\",\"\",\"\"]",
+    "actual": "[\"\",\"\",\"\"]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "anchor-empty-final-line",
+    "command": "[x | /^\u003cx:.*\u003e$/m :\u003d \"a\\n\"];",
+    "expected": "[\"a\"]",
+    "actual": "[\"a\"]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "empty-raw-regex",
+    "command": "// :\u003d \"a\";",
+    "expected": "ParseError",
+    "actual": "Parse error",
+    "error": "ParseError",
+    "errorLocation": "|test:///repl/empty-raw-regex|(10,0,\u003c1,10\u003e,\u003c1,10\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "escape-esc",
+    "command": "/\\e/ :\u003d \"\\a1b\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "escape-unicode",
+    "command": "/\\u0041/ :\u003d \"A\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "escape-rust-unicode",
+    "command": "/\\u{0041}/ :\u003d \"A\";",
+    "expected": "SyntaxError",
+    "actual": "Parse error in Illegal Unicode escape sequence near index 2\n\\u{0041}\n  ^\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/SyntaxError|",
+    "error": "SyntaxError",
+    "errorLocation": "|test:///repl/escape-rust-unicode|(14,3,\u003c1,14\u003e,\u003c1,17\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "escape-surrogate",
+    "command": "/\\uD800/ :\u003d \"A\";",
+    "expected": "false",
+    "actual": "false",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "class-backspace",
+    "command": "/[\\b]/ :\u003d \"\\b\";",
+    "expected": "SyntaxError",
+    "actual": "Parse error in Illegal/unsupported escape sequence near index 2\n[\\b]\n  ^\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/SyntaxError|",
+    "error": "SyntaxError",
+    "errorLocation": "|test:///repl/class-backspace|(10,4,\u003c1,10\u003e,\u003c1,14\u003e)",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "interpolated-class",
+    "command": "(bool(){str p\u003d\"a\";return /[\u003cp\u003e.]/ :\u003d \".\";})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "interpolated-unicode-case",
+    "command": "(bool(){str p\u003d\"İ\";return /\u003cp\u003e/i :\u003d \"i\";})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "unicode-literal",
+    "command": "/é/ :\u003d \"café\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "unicode-supplementary-literal",
+    "command": "/😀/ :\u003d \"hi😀\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "unicode-class",
+    "command": "[x | /\u003cx:[é😀]\u003e/ :\u003d \"é😀\"];",
+    "expected": "[\"é\",\"😀\"]",
+    "actual": "[\"é\",\"😀\"]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "repeated-capture-empty",
+    "command": "[x | /\u003cx:a\u003e*/ :\u003d \"a\"];",
+    "expected": "[\"a\",\"a\"]",
+    "actual": "[\"a\",\"a\"]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "nested-empty-repetition",
+    "command": "[x | /\u003cx:(?:a?)\u003e*/ :\u003d \"a\"];",
+    "expected": "[\"\",\"\"]",
+    "actual": "[\"\",\"\"]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "empty-alternative-first",
+    "command": "[x | /\u003cx:|a\u003e/ :\u003d \"a\"];",
+    "expected": "[\"\",\"\"]",
+    "actual": "[\"\",\"\"]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "anonymous-name-collision",
+    "command": "(str(){if(/(a)\u003cx:(b)\u003e/ :\u003d \"ab\")return _0;return \"miss\";})();",
+    "expected": "\"a\"",
+    "actual": "\"a\"",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "anchor-carriage-return",
+    "command": "[x | /^\u003cx:.*\u003e$/m :\u003d \"a\\rb\"];",
+    "expected": "[\"a\",\"b\"]",
+    "actual": "[\"a\",\"b\"]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "anchor-unix-carriage-return",
+    "command": "[x | /^\u003cx:.*\u003e$/md :\u003d \"a\\rb\"];",
+    "expected": "[\"a\\rb\"]",
+    "actual": "[\"a\\rb\"]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "anchor-unix-crlf",
+    "command": "[x | /^\u003cx:.*\u003e$/md :\u003d \"a\\r\\nb\"];",
+    "expected": "[\"a\\r\",\"b\"]",
+    "actual": "[\"a\\r\",\"b\"]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "anchor-ls",
+    "command": "[x | /^\u003cx:.*\u003e$/m :\u003d \"a\\u2028b\"];",
+    "expected": "[\"a\",\"b\"]",
+    "actual": "[\"a\",\"b\"]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "greedy-capture-backtrack",
+    "command": "[\u003cx,y\u003e | /\u003cx:a*\u003e\u003cy:ab\u003e/ :\u003d \"aaabaaab\"];",
+    "expected": "[\u003c\"aa\",\"ab\"\u003e,\u003c\"aa\",\"ab\"\u003e]",
+    "actual": "[\u003c\"aa\",\"ab\"\u003e,\u003c\"aa\",\"ab\"\u003e]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "alternative-capture-backtrack",
+    "command": "[\u003cx,y\u003e | /\u003cx:ab|a\u003e\u003cy:b\u003e/ :\u003d \"ab\"];",
+    "expected": "[\u003c\"a\",\"b\"\u003e]",
+    "actual": "[\u003c\"a\",\"b\"\u003e]",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "import-routes",
+    "command": "import RegexRoutes;",
+    "expected": "void",
+    "actual": "void",
+    "category": "module",
+    "passed": true
+  },
+  {
+    "name": "request-resource",
+    "command": "resource(get(\"/salix/assets/main.js\"));",
+    "expected": "\u003c\"assets/main\",\"js\"\u003e",
+    "actual": "\u003c\"assets/main\",\"js\"\u003e",
+    "category": "module",
+    "passed": true
+  },
+  {
+    "name": "request-resource-miss",
+    "command": "resource(get(\"/other/main.js\"));",
+    "expected": "\u003c\"\",\"\"\u003e",
+    "actual": "\u003c\"\",\"\"\u003e",
+    "category": "module",
+    "passed": true
+  },
+  {
+    "name": "request-extension",
+    "command": "extension(get(\"/assets/a.css\"));",
+    "expected": "\u003c\"/assets/a.css\",\"css\"\u003e",
+    "actual": "\u003c\"/assets/a.css\",\"css\"\u003e",
+    "category": "module",
+    "passed": true
+  },
+  {
+    "name": "retained-function",
+    "command": "remember();",
+    "expected": "void",
+    "actual": "void",
+    "category": "module",
+    "passed": true
+  },
+  {
+    "name": "retained-call",
+    "command": "retainedValue();",
+    "expected": "\"retained\"",
+    "actual": "\"retained\"",
+    "category": "module",
+    "passed": true
+  },
+  {
+    "name": "class-leading-close",
+    "command": "/[].]/ :\u003d \".\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "class-leading-negated-close",
+    "command": "/[^].]/ :\u003d \"x\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "reference-observation",
+    "passed": true
+  },
+  {
+    "name": "escape-hex-surrogate",
+    "command": "/\\x{D800}/ :\u003d \"A\";",
+    "expected": "false",
+    "actual": "false",
+    "category": "reference-observation",
+    "passed": true
+  }
+]

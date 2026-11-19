@@ -1,0 +1,8 @@
+{
+  "name": "salix",
+  "version": "0.1.0",
+  "dependencies": [],
+  "moduleRoot": "src/",
+  "assetRoots": { "/salix/": "assets/salix/" },
+  "projectRoots": {}
+}

@@ -1,0 +1,19 @@
+{
+  "active": "test:///LocationSources.rsc",
+  "modules": [
+    {
+      "source": "test:///LocationSources.rsc",
+      "code": "@examples{Locations identify resources. Constructing |browser:///notes/test.rsc| does not open a file.}\nmodule LocationSources\n\nloc echo(loc input)=input;\nstr classifyLocation(loc _)=\"location\";\nstr classifyLocation(str _)=\"string\";\npublic loc sourceRoot=|browser:///notes/test.rsc|;\n\n// This body follows the user's complete LanguageExercise location case.\nbool exerciseLocations() {\n  str scheme = \"memory\", part = \"example\";\n  loc base = |<scheme>:///<part>/file.rsc|;\n  loc region = base(3, 4, <1, 3>, <1, 7>);\n  return base.scheme == \"memory\" && base.path == \"/example/file.rsc\"\n    && region.offset == 3 && region.length == 4\n    && region.begin == <1, 3> && region.end == <1, 7>\n    && base[path=\"/other\"].path == \"/other\";\n}\nbool browserIdentity() = sourceRoot.scheme==\"browser\"\n  && sourceRoot.path==\"/notes/test.rsc\"\n  && echo(sourceRoot)==sourceRoot\n  && classifyLocation(sourceRoot)==\"location\"\n  && classifyLocation(\"text\")==\"string\";\n"
+    }
+  ],
+  "cases": [
+    {
+      "code": "exerciseLocations();",
+      "expected": "true"
+    },
+    {
+      "code": "browserIdentity();",
+      "expected": "true"
+    }
+  ]
+}

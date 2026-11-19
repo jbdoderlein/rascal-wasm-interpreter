@@ -1,0 +1,93 @@
+{
+  "nativeTests": 551,
+  "nativeCommand": "cargo test --locked --release --all-features",
+  "terminalWasm": {
+    "checks": 2353,
+    "command": "BROWSER_SALIX_EXPECTED=1 node scripts/repl-wasm-smoke.cjs"
+  },
+  "ideWasm": {
+    "checks": 1633,
+    "command": "BROWSER_SALIX_EXPECTED=1 node betterrascal/tests/wasm.cjs"
+  },
+  "formatCheck": true,
+  "clippy": {
+    "passed": true,
+    "command": "cargo clippy --locked --all-targets --all-features -- -D warnings -A clippy::nonminimal_bool -A clippy::needless_borrows_for_generic_args -A clippy::items_after_test_module",
+    "scope": "Three existing lint categories allowed. No source lint allowances added."
+  },
+  "nativeComparisons": [
+    {
+      "stage": "baseline",
+      "run": "run-1",
+      "replies": 7,
+      "matchPinnedJvm": true
+    },
+    {
+      "stage": "baseline",
+      "run": "run-2",
+      "replies": 7,
+      "matchPinnedJvm": true
+    },
+    {
+      "stage": "baseline",
+      "run": "run-3",
+      "replies": 7,
+      "matchPinnedJvm": true
+    },
+    {
+      "stage": "final",
+      "run": "run-1",
+      "replies": 7,
+      "matchPinnedJvm": true
+    },
+    {
+      "stage": "final",
+      "run": "run-2",
+      "replies": 7,
+      "matchPinnedJvm": true
+    },
+    {
+      "stage": "final",
+      "run": "run-3",
+      "replies": 7,
+      "matchPinnedJvm": true
+    }
+  ],
+  "actualBrowser": {
+    "checks": 7,
+    "eventRepliesMatchPinnedJvm": 5,
+    "passed": true
+  },
+  "newReferenceCases": {
+    "validCases": 4,
+    "observations": 2,
+    "allPassed": true,
+    "sharedWasmAssertionsPerSuite": 8
+  },
+  "profiles": {
+    "contexts": 3,
+    "callbacks": 12,
+    "summary": "profiles/summary.json"
+  },
+  "productionBytes": 6314401,
+  "productionHashes": {
+    "web/rascal_wasm_interpreter.wasm": "8fcf70b1ae0d1fc79419c27130c9ac75a4536b02562c34ac2a30659c9bf06ac6",
+    "betterrascal/src/rascal_wasm_interpreter.wasm": "8fcf70b1ae0d1fc79419c27130c9ac75a4536b02562c34ac2a30659c9bf06ac6",
+    "examples/standalone/dist/rascal_wasm_interpreter.wasm": "8fcf70b1ae0d1fc79419c27130c9ac75a4536b02562c34ac2a30659c9bf06ac6",
+    "examples/plain-ql/dist/rascal_wasm_interpreter.wasm": "8fcf70b1ae0d1fc79419c27130c9ac75a4536b02562c34ac2a30659c9bf06ac6",
+    "examples/spacetime-ql/dist/rascal_wasm_interpreter.wasm": "8fcf70b1ae0d1fc79419c27130c9ac75a4536b02562c34ac2a30659c9bf06ac6"
+  },
+  "sourceHashes": {
+    "src/session/functions.rs": "354e18c991956e7429f40d6fd1cb7b914779eeb9cca5981eca008c76a7df388d",
+    "src/value.rs": "1c0ab1a45607163caeccfbc9349806cb7b8329759562a22a718e1f65eb9d9a7a",
+    "src/types.rs": "bdf54e5eb87a8b3a5a9ac930065ffd731def71c048e1b88679efd5c9c216a892",
+    "src/generics.rs": "f4897f529748a89df59a856bfa0f416edcec9545f5c47acd7ce7b190e4ec97c8",
+    "tests/type_call_borrowing.rs": "2f970f1ca6cdc5bc8885a0d34dbe187481e619985a5e1688b46206838762a42c",
+    "betterrascal/tests/type-call-borrowing.cjs": "d4486badcf8dc464e15b15c40fcf05d407acefd4663cf41bd03bf576537efdee",
+    "betterrascal/tests/wasm.cjs": "2f468e85c1f2f4d691885dc3d8b33e3407e9271cf3b7a7b151aad16fff17e911",
+    "scripts/repl-wasm-smoke.cjs": "de99fbbe865f1c05c25941a36a8985945af7e24d4bcf55130fbce16a4fc71157"
+  },
+  "referenceSourcesUnchanged": true,
+  "interfaces": "No public API, module protocol, native binding, or type representation changes.",
+  "limitations": "Three-process native batches and one unprofiled browser sequence. CPU stack attribution is sampled. The bottom-signature observation is not a supported-case comparison."
+}

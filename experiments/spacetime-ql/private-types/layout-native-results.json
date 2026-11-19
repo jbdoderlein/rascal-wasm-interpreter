@@ -1,0 +1,12 @@
+{
+  "polls": 2873723,
+  "result": {
+    "diagnostic": null,
+    "module": {
+      "name": "spacetime::view::Layout",
+      "reloaded": true
+    },
+    "output": "",
+    "value": "[true,true,true]"
+  }
+}

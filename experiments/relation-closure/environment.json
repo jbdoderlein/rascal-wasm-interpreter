@@ -1,0 +1,14 @@
+{
+  "date": "2026-11-17",
+  "reference_evaluator_origin": "rascal/target/classes",
+  "wasm_bytes": 6260940,
+  "wasm_sha256": "05753c3dbcb94ea40bb71308aeeaf5e5a4615a2e6df062c6d07603f88da76891",
+  "native_tests": "tests/relation_closure.rs",
+  "sha256": {
+    "cases.json": "0385ee75fe64b0db6f9838cd7c2d60dd683cc4386a97f70b648ab27e380bd98b",
+    "results.json": "8e1603a127d52dde7df6c32c5bfaf566b86b8fbe86c63990324df83375b1a059",
+    "run.py": "b7d4e9464f957c520fe444e92cd9f0503b6d2f115b3e36cc400d8ca74cf25bda",
+    "wasm.cjs": "1c6494044768b9771aa8c70dd96cc94323c7b6e2a5d66a2e170c360601c3f41e",
+    "wasm-results.json": "d255efaa911cdc9436c415dad55416ea34648becd1b96dac1456847e8c164821"
+  }
+}

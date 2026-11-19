@@ -1,0 +1,244 @@
+//! Collect loop results in scopes owned by the existing session store.
+use super::*;
+
+const VALUES: &str = "$accumulator";
+const CLOSED: &str = "$closed";
+
+impl Evaluator<'_> {
+    pub(super) fn begin_accumulation(&mut self, label: Option<&str>) -> AccumulationFrame {
+        let scope = self.session.scopes.allocate_detached();
+        self.session.scopes.get_mut(scope).bindings.insert(
+            VALUES.into(),
+            Binding {
+                ty: Type::List(Box::new(Type::Void)),
+                value: Value::List(Vec::new().into()),
+                inferred: true,
+            },
+        );
+        let frame = AccumulationFrame {
+            scope,
+            label: label.map(str::to_owned),
+        };
+        self.session.scopes.get_mut(scope).bindings.insert(
+            CLOSED.into(),
+            Binding {
+                ty: Type::Bool,
+                value: Value::Boolean(false),
+                inferred: false,
+            },
+        );
+        self.accumulators.push(frame.clone());
+        frame
+    }
+    pub(super) fn finish_accumulation(
+        &mut self,
+        frame: AccumulationFrame,
+        result: Result<Flow, ExecutionError>,
+    ) -> Result<Flow, ExecutionError> {
+        let popped = self
+            .accumulators
+            .pop()
+            .expect("An active loop has an accumulation frame.");
+        debug_assert_eq!(popped.scope, frame.scope);
+        let written = matches!(&self.session.scopes.get(frame.scope).bindings[VALUES].value,Value::List(values) if !values.is_empty());
+        if written {
+            self.session
+                .scopes
+                .get_mut(frame.scope)
+                .bindings
+                .get_mut(CLOSED)
+                .unwrap()
+                .value = Value::Boolean(true);
+        }
+        match result {
+            Ok(Flow::Value(_)) => Ok(Flow::Value(TypedValue::plain(
+                self.session.scopes.get(frame.scope).bindings[VALUES]
+                    .value
+                    .clone(),
+            ))),
+            other => other,
+        }
+    }
+    pub(super) fn finish_string_accumulation(&mut self, frame: AccumulationFrame) {
+        // Accumulator.done returns its string before finalizing a separate list writer.
+        let popped = self
+            .accumulators
+            .pop()
+            .expect("A rendered string has an accumulation frame.");
+        debug_assert_eq!(popped.scope, frame.scope);
+    }
+    pub(super) fn append_statement(
+        &mut self,
+        target: Option<&str>,
+        body: &Stmt,
+        span: Span,
+    ) -> Result<Flow, ExecutionError> {
+        let span = self.trim_span(span);
+        // Resolve the target before evaluating its statement, as Statement.Append does.
+        let frame = self
+            .accumulators
+            .iter()
+            .rev()
+            .find(|frame| target.is_none() || frame.label.as_deref() == target)
+            .cloned()
+            .ok_or_else(|| {
+                self.error(
+                    span,
+                    "UnguardedAppend",
+                    "Append requires an active accumulation target.",
+                )
+            })?;
+        let result = self.control_stmt(body)?;
+        if let Flow::Value(value) = &result {
+            if matches!(
+                self.session.scopes.get(frame.scope).bindings[CLOSED].value,
+                Value::Boolean(true)
+            ) {
+                return Err(self.error(
+                    span,
+                    "UnsupportedOperation",
+                    "A finalized nonempty accumulation target cannot receive values.",
+                ));
+            }
+            if matches!(value.value, Value::Void | Value::Uninitialized) {
+                return Err(self.error(span, "UnexpectedType", "Append requires a value."));
+            }
+            let binding = self
+                .session
+                .scopes
+                .get_mut(frame.scope)
+                .bindings
+                .get_mut(VALUES)
+                .unwrap();
+            let Type::List(element) = &binding.ty else {
+                unreachable!()
+            };
+            binding.ty = Type::List(Box::new(element.lub(&value.value.ty())));
+            let Value::List(values) = &mut binding.value else {
+                unreachable!()
+            };
+            values.push(value.value.clone());
+        }
+        Ok(result)
+    }
+    pub(super) fn accumulating_for(
+        &mut self,
+        clauses: &[Clause],
+        body: &Stmt,
+        label: Option<&str>,
+        _span: Span,
+    ) -> Result<Flow, ExecutionError> {
+        let frame = self.begin_accumulation(label);
+        let parent = self.scope;
+        self.scope = self.session.scopes.allocate(parent);
+        self.loops += 1;
+        let result = self
+            .walk_clauses(
+                clauses,
+                0,
+                ClauseMode::Shared,
+                &mut |e| match e.control_stmt(body)? {
+                    Flow::Break(None)|Flow::Continue(None) if label.is_some()=>Err(e.error(_span,"UnsupportedOperation","Unlabeled control in this labeled loop exposes an upstream error. Use the explicit loop label.")),
+                    Flow::Value(_) => Ok(false),
+                    Flow::Continue(target) if target.as_deref() == label => Ok(false),
+                    Flow::Break(target) if target.as_deref() == label => Ok(true),
+                    Flow::Fail(target) if target.is_none() || target.as_deref() == label => {
+                        Ok(false)
+                    }
+                    flow => Err(ExecutionError::Transfer(Box::new(flow))),
+                },
+            )
+            .map(|_| Flow::Value(TypedValue::plain(Value::Void)));
+        self.loops -= 1;
+        self.scope = parent;
+        self.finish_accumulation(frame, result)
+    }
+    pub(super) fn accumulating_while(
+        &mut self,
+        condition: &Expr,
+        body: &Stmt,
+        label: Option<&str>,
+        do_first: bool,
+        _span: Span,
+    ) -> Result<Flow, ExecutionError> {
+        let frame = self.begin_accumulation(label);
+        let parent = self.scope;
+        self.loops += 1;
+        let result = self.iterate_while(condition, do_first, label, _span, &mut |e| {
+            e.control_stmt(body)
+        });
+        self.loops -= 1;
+        self.scope = parent;
+        self.finish_accumulation(frame, result)
+    }
+    pub(super) fn iterate_while(
+        &mut self,
+        condition: &Expr,
+        do_first: bool,
+        label: Option<&str>,
+        span: Span,
+        body: &mut dyn FnMut(&mut Self) -> Result<Flow, ExecutionError>,
+    ) -> Result<Flow, ExecutionError> {
+        if do_first {
+            self.iterate_do_while(condition, body)
+        } else {
+            self.iterate_condition_while(condition, label, span, body)
+        }
+    }
+    #[inline(never)]
+    fn iterate_do_while(
+        &mut self,
+        condition: &Expr,
+        body: &mut dyn FnMut(&mut Self) -> Result<Flow, ExecutionError>,
+    ) -> Result<Flow, ExecutionError> {
+        loop {
+            match body(self)? {
+                // The pinned do-while evaluator does not inspect break/continue labels.
+                Flow::Break(_) => break,
+                Flow::Continue(_) | Flow::Value(_) => {}
+                flow => return Ok(flow),
+            }
+            if !self.boolean(condition)? {
+                break;
+            }
+        }
+        Ok(Flow::Value(TypedValue::plain(Value::Void)))
+    }
+    #[inline(never)]
+    fn iterate_condition_while(
+        &mut self,
+        condition: &Expr,
+        label: Option<&str>,
+        span: Span,
+        body: &mut dyn FnMut(&mut Self) -> Result<Flow, ExecutionError>,
+    ) -> Result<Flow, ExecutionError> {
+        let clauses = [Clause::Filter(condition.clone())];
+        loop {
+            let mut ran = false;
+            let mut stop = false;
+            self.walk_clauses(&clauses, 0, ClauseMode::Shared, &mut |e| match body(e)?
+                    {
+                        Flow::Break(None)|Flow::Continue(None) if label.is_some()=>Err(e.error(span,"UnsupportedOperation","Unlabeled control in this labeled loop exposes an upstream error. Use the explicit loop label.")),
+                        Flow::Fail(target) if target.as_deref() == label => Ok(false),
+                        Flow::Value(_) => {
+                            ran = true;
+                            Ok(true)
+                        }
+                        Flow::Continue(target) if target.as_deref() == label => {
+                            ran = true;
+                            Ok(true)
+                        }
+                        Flow::Break(target) if target.as_deref() == label => {
+                            ran = true;
+                            stop = true;
+                            Ok(true)
+                        }
+                        flow => Err(ExecutionError::Transfer(Box::new(flow))),
+                    })?;
+            if !ran || stop {
+                break;
+            }
+        }
+        Ok(Flow::Value(TypedValue::plain(Value::Void)))
+    }
+}

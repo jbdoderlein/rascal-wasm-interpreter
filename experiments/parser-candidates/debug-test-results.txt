@@ -1,0 +1,24 @@
+   Compiling parser-candidate-probes v0.1.0 (/home/jbdod/CWI/rascal-wasm-interpreter/experiments/parser-candidates)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.85s
+     Running unittests src/lib.rs (experiments/parser-candidates/target/debug/deps/parser_candidate_probes-29626c2a46bc2fc8)
+
+running 4 tests
+test tests::earlgrey_empty_layout_dynamic ... ok
+test tests::earlgrey_trees ... ok
+test tests::omnitool_empty_layout_dynamic ... ok
+test tests::omnitool_trees ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (experiments/parser-candidates/target/debug/deps/parser_candidate_probes-3689a0a522e57e4d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests parser_candidate_probes
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

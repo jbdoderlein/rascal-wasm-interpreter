@@ -1,0 +1,70 @@
+[
+  {
+    "name": "real-divide-zero",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "message": "|test:///repl/real-divide-zero|:1,4: ArithmeticException(\"Division by zero\")",
+    "exceptionValue": "ArithmeticException(\"Division by zero\")",
+    "location": "|test:///repl/real-divide-zero|(4,3,<1,4>,<1,7>)"
+  },
+  {
+    "name": "real-match-int",
+    "class": "org.rascalmpl.interpreter.staticErrors.UnexpectedType",
+    "message": "Expected real, but got int\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "location": "|test:///repl/real-match-int|(8,1,<1,8>,<1,9>)"
+  },
+  {
+    "name": "real-num-mod",
+    "class": "org.rascalmpl.interpreter.staticErrors.UnsupportedOperation",
+    "message": "remainder not supported on num and int\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+    "location": "|test:///repl/real-num-mod|(24,1,<1,24>,<1,25>)"
+  },
+  {
+    "name": "real-remainder",
+    "class": "org.rascalmpl.interpreter.staticErrors.UnsupportedOperation",
+    "message": "remainder not supported on real and real\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+    "location": "|test:///repl/real-remainder|(6,3,<1,6>,<1,9>)"
+  },
+  {
+    "name": "real-suffix-f",
+    "class": "java.lang.NumberFormatException",
+    "message": "Character f is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+  },
+  {
+    "name": "real-suffix-F",
+    "class": "java.lang.NumberFormatException",
+    "message": "Character F is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+  },
+  {
+    "name": "real-bad-assign",
+    "class": "org.rascalmpl.interpreter.staticErrors.UnexpectedType",
+    "message": "Expected real, but got int\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "location": "|test:///repl/real-bad-assign|(5,6,<1,5>,<1,11>)"
+  },
+  {
+    "name": "real-function-int",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "message": "|test:///repl/real-function-int|:1,0: CallFailed([1])",
+    "exceptionValue": "CallFailed([1])",
+    "location": "|test:///repl/real-function-int|(0,8,<1,0>,<1,8>)"
+  },
+  {
+    "name": "real-int-cast",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "message": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/Type.rsc:308,8: typeCastException(\n  int(),\n  type(\n    real(),\n    ()))",
+    "exceptionValue": "typeCastException(int(),type(real(),()))",
+    "location": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/Type.rsc|(12562,33,<308,8>,<308,41>)"
+  },
+  {
+    "name": "real-precision-default",
+    "class": "org.rascalmpl.interpreter.staticErrors.UndeclaredVariable",
+    "message": "Undeclared variable: arbPrecision\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "location": "|test:///repl/real-precision-default|(0,12,<1,0>,<1,12>)"
+  },
+  {
+    "name": "real-json-whole",
+    "class": "org.rascalmpl.exceptions.Throw",
+    "message": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/lang/json/IO.rsc:182,0: Java(\"IllegalArgumentException\",\"String created by class org.rascalmpl.library.lang.json.internal.JsonValueWriter$RascalNumber is not a valid JSON number: 3.\")",
+    "exceptionValue": "Java(\"IllegalArgumentException\",\"String created by class org.rascalmpl.library.lang.json.internal.JsonValueWriter$RascalNumber is not a valid JSON number: 3.\")",
+    "location": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/lang/json/IO.rsc|(9856,655,<182,0>,<188,356>)"
+  }
+]

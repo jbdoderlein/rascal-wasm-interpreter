@@ -1,0 +1,15 @@
+[package]
+name = "parser-candidate-probes"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["rlib", "cdylib"]
+
+[workspace]
+
+[dependencies]
+earlgrey = "=0.4.1"
+earley-omnitool = "=0.0.6"
+cfg = "=0.6.1"

@@ -1,0 +1,1664 @@
+//! Load an explicit source graph. Publish the graph only after successful initialization.
+//!
+//! Reference: semantics/dynamic/Module.java initializes types, functions, then globals.
+//! Declaration.Variable makes default globals private. FunctionDeclaration makes default functions public.
+
+use super::*;
+use crate::command::{Module, ModuleVisibility};
+
+#[derive(Clone, Debug, Serialize)]
+pub struct WorkspaceEvaluation {
+    #[serde(flatten)]
+    pub result: Evaluation,
+    pub module: Option<ModuleStatus>,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct ModuleStatus {
+    pub name: String,
+    pub reloaded: bool,
+}
+
+#[derive(Clone, Debug, Default)]
+pub(crate) struct ModuleEnvironment {
+    imports: Shared<BTreeSet<String>>,
+    pub(crate) extensions: Shared<BTreeMap<String, usize>>,
+    datatypes: Shared<crate::fields::Datatypes>,
+    aliases: Shared<BTreeMap<String, Alias>>,
+    visible_types: Option<Shared<BTreeSet<String>>>,
+    local_types: Shared<BTreeSet<String>>,
+    grammar: Shared<super::runtime_grammar::GrammarEnvironment>,
+}
+
+pub(super) struct ActiveModule {
+    pub(super) source: String,
+    name: String,
+    scope: usize,
+    sources: BTreeMap<String, String>,
+    pub(super) inputs: Vec<ModuleSource>,
+    pub(super) modules: BTreeMap<String, usize>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, serde::Deserialize)]
+pub struct ModuleSource {
+    pub source: String,
+    pub code: String,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct MissingModule {
+    pub name: String,
+    pub location: crate::Location,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ModulePreparation {
+    pub missing_modules: Vec<MissingModule>,
+    pub diagnostic: Option<Diagnostic>,
+}
+
+fn source_for(
+    name: &str,
+    named: &BTreeMap<String, Vec<&ModuleSource>>,
+    location: &Source,
+    span: Span,
+    missing: &mut Vec<MissingModule>,
+) -> Result<Option<ModuleSource>, Diagnostic> {
+    if let Some(candidates) = named.get(name) {
+        if candidates.len() != 1 {
+            return Err(Diagnostic::at(
+                location,
+                span,
+                "ModuleImport",
+                format!("Module {name:?} has more than one supplied source."),
+            ));
+        }
+        return Ok(Some(candidates[0].clone()));
+    }
+    if let Some(code) = crate::standard_library::source(name) {
+        return Ok(Some(ModuleSource {
+            source: format!("stdlib:///{}.rsc", name.replace("::", "/")),
+            code: code.into(),
+        }));
+    }
+    let diagnostic = Diagnostic::at(
+        location,
+        span,
+        "ModuleImport",
+        format!("Module {name:?} has no supplied source."),
+    );
+    if !missing.iter().any(|module| module.name == name) {
+        missing.push(MissingModule {
+            name: name.into(),
+            location: diagnostic.location,
+        });
+    }
+    Ok(None)
+}
+
+struct PreparedModules {
+    root: String,
+    roots: Vec<String>,
+    modules: BTreeMap<String, (ModuleSource, Module)>,
+    order: Vec<String>,
+    sources: BTreeMap<String, String>,
+    inputs: Vec<ModuleSource>,
+}
+
+pub(super) fn native_module(name: &str) -> bool {
+    [
+        "IO",
+        "ValueIO",
+        "List",
+        "ListRelation",
+        "Relation",
+        "ParseTree",
+        "Exception",
+        "Map",
+        "Set",
+        "String",
+        "Boolean",
+        "Node",
+        "Content",
+        "util::Webserver",
+        "Type",
+        "util::Maybe",
+        "util::Math",
+        "lang::json::IO",
+    ]
+    .contains(&name)
+}
+
+fn module_exports(module: &Module) -> BTreeSet<String> {
+    let mut exports = BTreeSet::new();
+    for (command, visibility) in &module.declarations {
+        match command {
+            Command::Data { constructors, .. } => {
+                exports.extend(constructors.iter().map(|(n, _)| n.clone()))
+            }
+            Command::Function { name, .. } if !matches!(visibility, ModuleVisibility::Private) => {
+                exports.insert(name.clone());
+            }
+            Command::Statement(Stmt {
+                kind: StmtKind::Declare(_, variables),
+                ..
+            }) if matches!(visibility, ModuleVisibility::Public) => {
+                exports.extend(variables.iter().map(|(n, _)| n.clone()))
+            }
+            _ => {}
+        }
+    }
+    exports
+}
+
+// Type definitions belong to each module. Imports combine definitions in the importing context.
+// A module that declares an empty ADT does not acquire constructors from its importers.
+fn graph_environment(
+    name: &str,
+    graph: &PreparedModules,
+    stores: &BTreeMap<String, ModuleEnvironment>,
+    skeletons: &crate::fields::Datatypes,
+    qualified: &BTreeMap<String, Alias>,
+    local_types: &BTreeMap<String, BTreeSet<String>>,
+) -> ModuleEnvironment {
+    let mut visible = local_types[name].clone();
+    let mut native_aliases = BTreeMap::new();
+    visible.extend(crate::reification::schemas().keys().cloned());
+    let mut imports = BTreeSet::new();
+    for owner in extension_ancestors(name, graph) {
+        for (command, _) in &graph.modules[&owner].1.declarations {
+            if let Command::Import(dependency, _) | Command::Extend(dependency, _) = command {
+                if matches!(command, Command::Import(..)) {
+                    imports.insert(dependency.clone());
+                }
+                if super::content::module(dependency) {
+                    native_aliases.extend(super::content::aliases(dependency));
+                }
+                for (name, _) in super::salix_libraries::native_type_schemas(dependency) {
+                    visible.insert(name.into());
+                }
+                if let Some(types) = local_types.get(dependency) {
+                    visible.extend(types.iter().cloned());
+                }
+            }
+        }
+    }
+    let mut reachable = BTreeSet::new();
+    let mut pending = vec![name.to_owned()];
+    while let Some(current) = pending.pop() {
+        if !reachable.insert(current.clone()) {
+            continue;
+        }
+        for (command, _) in &graph.modules[&current].1.declarations {
+            if let Command::Import(dependency, _) | Command::Extend(dependency, _) = command {
+                if graph.modules.contains_key(dependency) {
+                    pending.push(dependency.clone());
+                }
+            }
+        }
+    }
+    let mut datatypes = skeletons.clone();
+    let mut aliases = qualified.clone();
+    visible.extend(native_aliases.keys().cloned());
+    aliases.extend(native_aliases);
+    for module in &graph.order {
+        if !reachable.contains(module) {
+            continue;
+        }
+        if let Some(store) = stores.get(module) {
+            aliases.extend(store.aliases.clone());
+            for (name, schema) in &store.datatypes {
+                let target = datatypes
+                    .entry(name.clone())
+                    .or_insert_with(|| schema.clone());
+                target.parameters = schema.parameters.clone();
+                target.native_origin = schema.native_origin;
+                target.constructors.extend(schema.constructors.clone());
+                target.overloads.extend(schema.overloads.clone());
+                target.reification_incomplete |= schema.reification_incomplete;
+            }
+        }
+    }
+    ModuleEnvironment {
+        imports: imports.into(),
+        extensions: Shared::default(),
+        datatypes: datatypes.into(),
+        aliases: aliases.into(),
+        visible_types: Some(visible.into()),
+        local_types: local_types[name].clone().into(),
+        grammar: Shared::default(),
+    }
+}
+
+// Extension ancestors contribute local declarations. Imports retain their own scope.
+fn extension_ancestors(name: &str, graph: &PreparedModules) -> BTreeSet<String> {
+    let mut result = BTreeSet::new();
+    let mut pending = vec![name.to_owned()];
+    while let Some(name) = pending.pop() {
+        if !result.insert(name.clone()) {
+            continue;
+        }
+        for (command, _) in &graph.modules[&name].1.declarations {
+            if let Command::Extend(dependency, _) = command {
+                if graph.modules.contains_key(dependency) {
+                    pending.push(dependency.clone());
+                }
+            }
+        }
+    }
+    result
+}
+
+fn dependency_path(
+    start: &str,
+    target: &str,
+    modules: &BTreeMap<String, (ModuleSource, Module)>,
+    extensions_only: bool,
+) -> bool {
+    let mut pending = vec![start.to_owned()];
+    let mut seen = BTreeSet::new();
+    while let Some(name) = pending.pop() {
+        if name == target {
+            return true;
+        }
+        if !seen.insert(name.clone()) {
+            continue;
+        }
+        let Some((_, module)) = modules.get(&name) else {
+            continue;
+        };
+        for (command, _) in &module.declarations {
+            match command {
+                Command::Extend(n, _) => pending.push(n.clone()),
+                Command::Import(n, _) if !extensions_only => pending.push(n.clone()),
+                _ => {}
+            }
+        }
+    }
+    false
+}
+
+fn empty_evaluation() -> Evaluation {
+    Evaluation {
+        preview: None,
+        display: None,
+        value: None,
+        output: String::new(),
+        diagnostic: None,
+    }
+}
+
+impl Session {
+    pub(super) fn current_environment(&self) -> ModuleEnvironment {
+        ModuleEnvironment {
+            extensions: Shared::default(),
+            imports: self.imports.clone(),
+            datatypes: self.datatypes.clone(),
+            aliases: self.aliases.clone(),
+            grammar: self.grammar_environment.clone(),
+            visible_types: self.visible_types.clone(),
+            local_types: Shared::default(),
+        }
+    }
+    pub(super) fn replace_environment(
+        &mut self,
+        environment: ModuleEnvironment,
+    ) -> ModuleEnvironment {
+        ModuleEnvironment {
+            extensions: Shared::default(),
+            imports: std::mem::replace(&mut self.imports, environment.imports),
+            datatypes: std::mem::replace(&mut self.datatypes, environment.datatypes),
+            aliases: std::mem::replace(&mut self.aliases, environment.aliases),
+            grammar: std::mem::replace(&mut self.grammar_environment, environment.grammar),
+            visible_types: std::mem::replace(&mut self.visible_types, environment.visible_types),
+            local_types: Shared::default(),
+        }
+    }
+
+    // Existing library bindings read the evaluator's current type and import environment.
+    // Keep that interface and select the environment at each function boundary.
+    pub(super) fn evaluate_repl(
+        &mut self,
+        source: &str,
+        code: &str,
+        command: Result<Command, Diagnostic>,
+        interrupt: &dyn Fn() -> bool,
+    ) -> Evaluation {
+        let native_import = match &command {
+            Ok(Command::Import(name, _)) if native_module(name) => Some(name.clone()),
+            _ => None,
+        };
+        let imported_types: BTreeSet<String> = native_import
+            .as_ref()
+            .into_iter()
+            .flat_map(|n| super::salix_libraries::native_type_schemas(n))
+            .map(|(name, _)| name.to_owned())
+            .collect();
+        let imported_aliases: BTreeSet<String> = native_import
+            .as_ref()
+            .filter(|m| super::content::module(m))
+            .map(|m| super::content::aliases(m).into_keys().collect())
+            .unwrap_or_default();
+        let declared_data = match &command {
+            Ok(Command::Data { name, .. }) => Some(name.clone()),
+            _ => None,
+        };
+        let own = self.replace_environment(ModuleEnvironment::default());
+        let mut visible = self
+            .module
+            .as_ref()
+            .and_then(|module| self.scopes.get(module.scope).environment.clone())
+            .unwrap_or_default();
+        // An import belongs to its module. Imported library functions are not re-exported.
+        visible.imports = own.imports.clone();
+        let mut names = visible.local_types.clone();
+        names.extend(own.datatypes.keys().cloned());
+        names.extend(own.aliases.keys().cloned());
+        names.extend(own.grammar.types.keys().cloned());
+        for scope in self.scopes.get(0).imports.values() {
+            if let Some(environment) = &self.scopes.get(*scope).environment {
+                names.extend(environment.local_types.iter().cloned());
+                visible.grammar.merge(&environment.grammar);
+                visible.aliases.extend(environment.aliases.clone());
+                for (name, schema) in &environment.datatypes {
+                    let target = visible
+                        .datatypes
+                        .entry(name.clone())
+                        .or_insert_with(|| schema.clone());
+                    target.constructors.extend(schema.constructors.clone());
+                    target.overloads.extend(schema.overloads.clone());
+                    target.reification_incomplete |= schema.reification_incomplete;
+                }
+            }
+        }
+        visible.visible_types = Some(names);
+        for (name, ty) in &own.grammar.types {
+            visible.grammar.types.insert(name.clone(), ty.clone());
+        }
+        for declaration in &own.grammar.declarations {
+            if !visible.grammar.declarations.contains(declaration) {
+                visible.grammar.declarations.push(declaration.clone());
+            }
+        }
+        for (key, value) in &own.grammar.definitions {
+            if let Some((_, old)) = visible
+                .grammar
+                .definitions
+                .iter_mut()
+                .find(|(k, _)| k.equal(key).unwrap_or(false))
+            {
+                *old = value.clone();
+            } else {
+                visible
+                    .grammar
+                    .definitions
+                    .push((key.clone(), value.clone()));
+            }
+        }
+        visible.aliases.extend(own.aliases.clone());
+        visible.datatypes.extend(own.datatypes.clone());
+        let inherited_aliases: BTreeSet<_> = visible
+            .aliases
+            .keys()
+            .filter(|name| !own.aliases.contains_key(*name))
+            .cloned()
+            .collect();
+        let inherited_data: BTreeSet<_> = visible
+            .datatypes
+            .keys()
+            .filter(|name| !own.datatypes.contains_key(*name))
+            .cloned()
+            .collect();
+        self.repl_environment = Some(visible.clone());
+        self.replace_environment(visible);
+        let grammar_declaration = match &command {
+            Ok(Command::Grammar(name, code, _)) => Some((name.clone(), code.clone())),
+            _ => None,
+        };
+        let response = self.evaluate_current_with_interrupt(source, code, command, interrupt);
+        let mut owned_grammar = own.grammar.clone();
+        if response.diagnostic.is_none() {
+            if let Some((name, code)) = grammar_declaration {
+                owned_grammar.declarations.push(code);
+                owned_grammar
+                    .types
+                    .insert(name.clone(), self.grammar_environment.types[&name].clone());
+                owned_grammar.definitions = self
+                    .grammar_environment
+                    .definitions
+                    .iter()
+                    .filter(|(symbol, _)| {
+                        crate::grammar_values::SyntaxType::from_symbol(symbol)
+                            .ok()
+                            .is_some_and(|ty| owned_grammar.types.values().any(|own| own == &ty))
+                    })
+                    .cloned()
+                    .collect();
+            }
+        }
+        self.grammar_environment = owned_grammar;
+        for name in inherited_aliases {
+            if response.diagnostic.is_none()
+                && (imported_aliases.contains(&name)
+                    || native_import
+                        .as_ref()
+                        .is_some_and(|m| name.starts_with(&format!("{m}::"))))
+            {
+                continue;
+            }
+            self.aliases.remove(&name);
+        }
+        for name in inherited_data {
+            if declared_data.as_ref() != Some(&name)
+                && !(response.diagnostic.is_none() && imported_types.contains(&name))
+            {
+                self.datatypes.remove(&name);
+            }
+        }
+        self.repl_environment = None;
+        self.visible_types = own.visible_types;
+        response
+    }
+
+    /// Prepare dependencies without running initializers or the command.
+    pub fn prepare_workspace_with_interrupt(
+        &self,
+        source: &str,
+        code: &str,
+        active: &str,
+        sources: &[ModuleSource],
+        expected: &BTreeMap<String, String>,
+        interrupt: &dyn Fn() -> bool,
+    ) -> ModulePreparation {
+        for input in sources {
+            if let Some(expected) = expected.get(&input.source) {
+                let actual = self
+                    .parser
+                    .module_header(&input.source, &input.code, interrupt);
+                if interrupt() {
+                    return ModulePreparation {
+                        missing_modules: Vec::new(),
+                        diagnostic: Some(Diagnostic::at(
+                            &Source::new(&input.source, &input.code),
+                            Span { start: 0, end: 0 },
+                            "Interrupted",
+                            "Module preparation was interrupted.",
+                        )),
+                    };
+                }
+                if actual.as_ref() != Some(expected) {
+                    return ModulePreparation {
+                        missing_modules: Vec::new(),
+                        diagnostic: Some(Diagnostic::at(
+                            &Source::new(&input.source, &input.code),
+                            Span { start: 0, end: 0 },
+                            "ModuleNameMismatch",
+                            format!(
+                                "Expected module {expected:?}, but the source declares {actual:?}."
+                            ),
+                        )),
+                    };
+                }
+            }
+        }
+        let parsed = if code.is_empty() {
+            None
+        } else {
+            match self.parser.parse(source, code, interrupt) {
+                Ok(c) => Some(c),
+                Err(d) => {
+                    return ModulePreparation {
+                        missing_modules: Vec::new(),
+                        diagnostic: Some(d),
+                    }
+                }
+            }
+        };
+        let origin = Source::new(source, code);
+        let requested = parsed.as_ref().and_then(|command| {
+            if let Command::Import(name, span) = command {
+                Some((name.as_str(), &origin, *span))
+            } else {
+                None
+            }
+        });
+        let mut missing = Vec::new();
+        let result = self.prepare_modules(active, sources, requested, interrupt, &mut missing);
+        ModulePreparation {
+            diagnostic: if missing.is_empty() {
+                result.err()
+            } else {
+                None
+            },
+            missing_modules: missing,
+        }
+    }
+
+    pub fn evaluate_workspace_with_interrupt(
+        &mut self,
+        source: &str,
+        code: &str,
+        active_source: &str,
+        sources: &[ModuleSource],
+        interrupt: &dyn Fn() -> bool,
+    ) -> WorkspaceEvaluation {
+        let mut result = empty_evaluation();
+        let parsed = self.parser.parse(source, code, interrupt);
+        let requested = parsed.as_ref().ok().and_then(|command| {
+            if let Command::Import(name, span) = command {
+                Some((name.clone(), *span))
+            } else {
+                None
+            }
+        });
+        let cached = self.module.as_ref().is_some_and(|module| {
+            module.source == active_source
+                && module.inputs == sources
+                && requested.as_ref().is_none_or(|(name, _)| {
+                    native_module(name) || module.modules.contains_key(name)
+                })
+        });
+        let command_source = Source::new(source, code);
+        let prepared = if cached {
+            None
+        } else {
+            Some(
+                self.prepare_modules(
+                    active_source,
+                    sources,
+                    requested
+                        .as_ref()
+                        .map(|(name, span)| (name.as_str(), &command_source, *span)),
+                    interrupt,
+                    &mut Vec::new(),
+                ),
+            )
+        };
+        let mut unchanged = cached;
+        match prepared {
+            Some(Ok(graph)) => {
+                unchanged = self
+                    .module
+                    .as_ref()
+                    .is_some_and(|m| m.source == active_source && m.sources == graph.sources);
+                if !unchanged {
+                    result = self.load_modules(active_source, graph, interrupt);
+                } else if let Some(module) = &mut self.module {
+                    module.inputs = sources.to_vec();
+                }
+            }
+            Some(Err(diagnostic)) => result.diagnostic = Some(diagnostic),
+            None => {}
+        }
+        if unchanged && code.is_empty() && result.diagnostic.is_none() && interrupt() {
+            result.diagnostic = Some(Diagnostic::at(
+                &Source::new(source, code),
+                Span { start: 0, end: 0 },
+                "Interrupted",
+                "Execution was interrupted.",
+            ));
+        }
+        let failed = result.diagnostic.is_some();
+        self.content_paused = failed;
+        let status = self
+            .module
+            .as_ref()
+            .filter(|_| !failed)
+            .map(|module| ModuleStatus {
+                name: module.name.clone(),
+                reloaded: !unchanged,
+            });
+        if !failed && !code.is_empty() {
+            let mut command = self.evaluate_repl(source, code, parsed, interrupt);
+            result.output.push_str(&command.output);
+            command.output = result.output;
+            result = command;
+        }
+        WorkspaceEvaluation {
+            result,
+            module: status,
+        }
+    }
+
+    fn prepare_modules(
+        &self,
+        active: &str,
+        sources: &[ModuleSource],
+        requested: Option<(&str, &Source, Span)>,
+        interrupt: &dyn Fn() -> bool,
+        missing: &mut Vec<MissingModule>,
+    ) -> Result<PreparedModules, Diagnostic> {
+        let active_input = sources.iter().find(|s| s.source == active).ok_or_else(|| {
+            Diagnostic::at(
+                &Source::new(active, ""),
+                Span { start: 0, end: 0 },
+                "ModuleImport",
+                "The active module source is not available.",
+            )
+        })?;
+        // Read module headers through the parser. Never derive semantic names from filenames.
+        // Unreachable editor files do not need to parse successfully.
+        let mut named = BTreeMap::new();
+        let mut locations = BTreeSet::new();
+        for input in sources {
+            if !locations.insert(&input.source) {
+                return Err(Diagnostic::at(
+                    &Source::new(&input.source, &input.code),
+                    Span { start: 0, end: 0 },
+                    "ModuleImport",
+                    "Each supplied module must have a distinct source URI.",
+                ));
+            }
+            if interrupt() {
+                return Err(Diagnostic::at(
+                    &Source::new(&input.source, &input.code),
+                    Span { start: 0, end: 0 },
+                    "Interrupted",
+                    "Execution was interrupted.",
+                ));
+            }
+            if let Some(name) = self
+                .parser
+                .module_header(&input.source, &input.code, interrupt)
+            {
+                named.entry(name).or_insert_with(Vec::new).push(input);
+            }
+        }
+        let active_module = self
+            .parser
+            .parse_module(active, &active_input.code, interrupt)?;
+        let root = active_module.name.clone();
+        let mut modules = BTreeMap::new();
+        modules.insert(root.clone(), (active_input.clone(), active_module));
+        if named
+            .get(&root)
+            .is_some_and(|candidates| candidates.len() != 1)
+        {
+            return Err(Diagnostic::at(
+                &Source::new(active, &active_input.code),
+                Span { start: 0, end: 0 },
+                "ModuleImport",
+                "The active module has more than one supplied source.",
+            ));
+        }
+        let mut roots = vec![root.clone()];
+        for name in self
+            .imports
+            .iter()
+            .map(String::as_str)
+            .chain(requested.map(|(name, _, _)| name))
+        {
+            let active_location = Source::new(active, &active_input.code);
+            let (location, span) = requested
+                .filter(|(requested, _, _)| *requested == name)
+                .map(|(_, location, span)| (location, span))
+                .unwrap_or((&active_location, Span { start: 0, end: 0 }));
+            if native_module(name) || modules.contains_key(name) {
+                continue;
+            }
+            let Some(input) = source_for(name, &named, location, span, missing)? else {
+                continue;
+            };
+            let parsed = self
+                .parser
+                .parse_module(&input.source, &input.code, interrupt)?;
+            if parsed.name != name {
+                return Err(Diagnostic::at(
+                    &Source::new(&input.source, &input.code),
+                    Span { start: 0, end: 0 },
+                    "ModuleNameMismatch",
+                    format!(
+                        "Expected module {name:?}, but the source declares {:?}.",
+                        parsed.name
+                    ),
+                ));
+            }
+            roots.push(name.into());
+            modules.insert(name.into(), (input.clone(), parsed));
+        }
+        let mut pending = roots.clone();
+        let mut order = Vec::new();
+        let mut visited = BTreeSet::new();
+        while let Some(name) = pending.pop() {
+            if !visited.insert(name.clone()) {
+                continue;
+            }
+            let (input, module) = &modules[&name];
+            let imports: Vec<_> = module
+                .declarations
+                .iter()
+                .filter_map(|(c, _)| {
+                    if let Command::Import(n, s) | Command::Extend(n, s) = c {
+                        Some((n.clone(), *s))
+                    } else {
+                        None
+                    }
+                })
+                .collect();
+            let location = Source::new(&input.source, &input.code);
+            for (dependency, span) in imports.into_iter().rev() {
+                if native_module(&dependency) {
+                    continue;
+                }
+                if !modules.contains_key(&dependency) {
+                    let Some(input) = source_for(&dependency, &named, &location, span, missing)?
+                    else {
+                        continue;
+                    };
+                    let parsed = self
+                        .parser
+                        .parse_module(&input.source, &input.code, interrupt)?;
+                    if parsed.name != dependency {
+                        return Err(Diagnostic::at(
+                            &Source::new(&input.source, &input.code),
+                            Span { start: 0, end: 0 },
+                            "ModuleNameMismatch",
+                            format!(
+                                "Expected module {dependency:?}, but the source declares {:?}.",
+                                parsed.name
+                            ),
+                        ));
+                    }
+                    modules.insert(dependency.clone(), (input.clone(), parsed));
+                }
+                pending.push(dependency);
+            }
+            order.push(name);
+        }
+        if let Some(first) = missing.first() {
+            return Err(Diagnostic {
+                kind: "ModuleImport".into(),
+                message: format!("Module {:?} has no supplied source.", first.name),
+                location: first.location.clone(),
+            });
+        }
+        // Reject pure extension cycles before initialization.
+        // Reference: semantics/dynamic/Import.java, extendCurrentModule.
+        for (name, (input, module)) in &modules {
+            for (command, _) in &module.declarations {
+                if let Command::Extend(dependency, span) = command {
+                    if dependency_path(dependency, name, &modules, true) {
+                        let kind = "CyclicExtend";
+                        return Err(Diagnostic::at(
+                            &Source::new(&input.source, &input.code),
+                            *span,
+                            kind,
+                            format!(
+                                "Module {name:?} has a cyclic extension through {dependency:?}."
+                            ),
+                        ));
+                    }
+                }
+            }
+        }
+        // A postorder initializes dependencies before their importers and visits diamonds once.
+        order.clear();
+        let mut seen = BTreeSet::new();
+        let mut initializing = BTreeSet::new();
+        let mut pending: Vec<_> = roots
+            .iter()
+            .rev()
+            .map(|name| (name.clone(), false))
+            .collect();
+        while let Some((name, expanded)) = pending.pop() {
+            if expanded {
+                initializing.remove(&name);
+                order.push(name);
+                continue;
+            }
+            if !seen.insert(name.clone()) {
+                continue;
+            }
+            initializing.insert(name.clone());
+            pending.push((name.clone(), true));
+            let declarations = &modules[&name].1.declarations;
+            for (command, _) in declarations
+                .iter()
+                .rev()
+                .filter(|(c, _)| matches!(c, Command::Import(..)))
+                .chain(
+                    declarations
+                        .iter()
+                        .rev()
+                        .filter(|(c, _)| matches!(c, Command::Extend(..))),
+                )
+            {
+                if let Command::Import(dependency, _) | Command::Extend(dependency, _) = command {
+                    if modules.contains_key(dependency) {
+                        if let Command::Extend(_, span) = command {
+                            if initializing.contains(dependency) {
+                                let input = &modules[&name].0;
+                                return Err(Diagnostic::at(&Source::new(&input.source, &input.code),
+                                    *span, "CyclicImportExtend",
+                                    format!("Module {dependency:?} is not initialized during extension.")));
+                            }
+                        }
+                        pending.push((dependency.clone(), false));
+                    }
+                }
+            }
+        }
+        let snapshots = modules
+            .values()
+            .map(|(i, _)| (i.source.clone(), i.code.clone()))
+            .collect();
+        Ok(PreparedModules {
+            root,
+            roots,
+            modules,
+            order,
+            sources: snapshots,
+            inputs: sources.to_vec(),
+        })
+    }
+
+    fn load_modules(
+        &mut self,
+        active: &str,
+        graph: PreparedModules,
+        interrupt: &dyn Fn() -> bool,
+    ) -> Evaluation {
+        let mut result = empty_evaluation();
+        let saved = self.replace_environment(ModuleEnvironment::default());
+        let mut scopes = BTreeMap::new();
+        for (name, (_, module)) in &graph.modules {
+            let id = self.scopes.allocate_detached();
+            let scope = self.scopes.get_mut(id);
+            scope.module_name = Some(name.clone());
+            scope.exports = Some(module_exports(module));
+            scopes.insert(name.clone(), id);
+        }
+        for (name, (_, module)) in &graph.modules {
+            for (command, _) in &module.declarations {
+                if let Command::Import(n, _) = command {
+                    if let Some(id) = scopes.get(n) {
+                        self.scopes
+                            .get_mut(scopes[name])
+                            .imports
+                            .insert(n.clone(), *id);
+                    }
+                }
+            }
+        }
+        // Predeclare ADTs for recursive fields and import cycles.
+        let mut types = crate::reification::schemas().clone();
+        for (_, module) in graph.modules.values() {
+            for (command, _) in &module.declarations {
+                if let Command::Import(dependency, _) | Command::Extend(dependency, _) = command {
+                    for (name, schema) in super::salix_libraries::native_type_schemas(dependency) {
+                        types.entry(name.into()).or_insert(schema);
+                    }
+                }
+            }
+        }
+        for (_, module) in graph.modules.values() {
+            for (command, _) in &module.declarations {
+                if let Command::Data {
+                    name, parameters, ..
+                } = command
+                {
+                    types
+                        .entry(name.clone())
+                        .or_insert_with(|| crate::fields::Datatype {
+                            native_origin: None,
+                            overloads: BTreeMap::new(),
+                            reification_incomplete: false,
+                            parameters: parameters.clone(),
+                            constructors: BTreeMap::new(),
+                        });
+                }
+            }
+        }
+        let mut local_types: BTreeMap<String, BTreeSet<String>> = graph
+            .modules
+            .iter()
+            .map(|(n, (_, m))| {
+                let names = m
+                    .declarations
+                    .iter()
+                    .filter_map(|(c, _)| match c {
+                        Command::Data { name, .. }
+                        | Command::Alias { name, .. }
+                        | Command::Grammar(name, _, _) => Some(name.clone()),
+                        _ => None,
+                    })
+                    .collect();
+                (n.clone(), names)
+            })
+            .collect();
+        for name in &graph.order {
+            let inherited: BTreeSet<_> = extension_ancestors(name, &graph)
+                .iter()
+                .flat_map(|n| local_types[n].iter().cloned())
+                .collect();
+            local_types.get_mut(name).unwrap().extend(inherited);
+        }
+        let mut aliases = BTreeMap::new();
+        for (_, module) in graph.modules.values() {
+            for (command, _) in &module.declarations {
+                if let Command::Import(dependency, _) | Command::Extend(dependency, _) = command {
+                    for (name, schema) in super::salix_libraries::native_type_schemas(dependency) {
+                        aliases.insert(
+                            format!("{dependency}::{name}"),
+                            Alias {
+                                parameters: schema.parameters.clone(),
+                                ty: if schema.parameters.is_empty() {
+                                    Type::Named(name.into())
+                                } else {
+                                    Type::Applied(name.into(), schema.parameters)
+                                },
+                            },
+                        );
+                    }
+                }
+            }
+        }
+        for (module, (_, parsed)) in &graph.modules {
+            for (command, _) in &parsed.declarations {
+                if let Command::Data {
+                    name, parameters, ..
+                } = command
+                {
+                    aliases.insert(
+                        format!("{module}::{name}"),
+                        Alias {
+                            parameters: parameters.clone(),
+                            ty: if parameters.is_empty() {
+                                Type::Named(name.clone())
+                            } else {
+                                Type::Applied(name.clone(), parameters.clone())
+                            },
+                        },
+                    );
+                }
+            }
+        }
+        let mut initialized = BTreeMap::new();
+        let mut stores: BTreeMap<String, ModuleEnvironment> = BTreeMap::new();
+        for name in &graph.order {
+            let (input, module) = &graph.modules[name];
+            let mut environment =
+                graph_environment(name, &graph, &stores, &types, &aliases, &local_types);
+            let grammar_entries: Vec<_> = graph
+                .order
+                .iter()
+                .filter(|dependency| {
+                    fn reachable(
+                        current: &str,
+                        target: &str,
+                        graph: &PreparedModules,
+                        seen: &mut BTreeSet<String>,
+                    ) -> bool {
+                        if current == target {
+                            return true;
+                        }
+                        if !seen.insert(current.into()) {
+                            return false;
+                        }
+                        graph.modules[current]
+                            .1
+                            .declarations
+                            .iter()
+                            .any(|(command, _)| {
+                                if let Command::Import(next, _) | Command::Extend(next, _) = command
+                                {
+                                    graph.modules.contains_key(next)
+                                        && reachable(next, target, graph, seen)
+                                } else {
+                                    false
+                                }
+                            })
+                    }
+                    reachable(name, dependency, &graph, &mut BTreeSet::new())
+                })
+                .flat_map(|dependency| {
+                    let (origin, module) = &graph.modules[dependency];
+                    module.declarations.iter().filter_map(move |(command, _)| {
+                        if let Command::Grammar(_, code, span) = command {
+                            Some((origin.clone(), code.clone(), *span))
+                        } else {
+                            None
+                        }
+                    })
+                })
+                .collect();
+            if !grammar_entries.is_empty() {
+                let mut grammar_source = String::from("module RuntimeGrammar\n");
+                let mut source_spans = Vec::new();
+                let mut grammar_codes = Vec::new();
+                for (origin, code, span) in grammar_entries {
+                    let start = grammar_source.chars().count();
+                    let end = start + code.chars().count();
+                    source_spans.push((start, end, origin, span));
+                    grammar_source.push_str(&code);
+                    grammar_source.push('\n');
+                    grammar_codes.push(code);
+                }
+                match crate::grammar_values::declarations(&input.source, &grammar_source, interrupt)
+                {
+                    Ok((types, Value::Map(definitions))) => {
+                        environment.grammar = super::runtime_grammar::GrammarEnvironment {
+                            types,
+                            declarations: grammar_codes,
+                            definitions,
+                        }
+                        .into()
+                    }
+                    Ok(_) => unreachable!(),
+                    Err(mut diagnostic) => {
+                        if let Some((start, _, origin, span)) =
+                            source_spans.iter().find(|(start, end, _, _)| {
+                                *start <= diagnostic.location.offset
+                                    && diagnostic.location.offset <= *end
+                            })
+                        {
+                            let offset =
+                                (span.start + diagnostic.location.offset - start).min(span.end);
+                            let end = (offset + diagnostic.location.length).min(span.end);
+                            diagnostic = Diagnostic::at(
+                                &Source::new(&origin.source, &origin.code),
+                                Span { start: offset, end },
+                                &diagnostic.kind,
+                                diagnostic.message,
+                            );
+                        }
+                        result.diagnostic = Some(diagnostic);
+                        break;
+                    }
+                }
+            }
+            environment.extensions = module
+                .declarations
+                .iter()
+                .filter_map(|(command, _)| {
+                    if let Command::Extend(dependency, _) = command {
+                        scopes.get(dependency).map(|id| (dependency.clone(), *id))
+                    } else {
+                        None
+                    }
+                })
+                .collect();
+            self.scopes.get_mut(scopes[name]).environment = Some(environment.clone());
+            self.replace_environment(environment);
+            let mut evaluator = Evaluator {
+                session: self,
+                source: Arc::new(Source::new(&input.source, &input.code)),
+                interrupt,
+                scope: scopes[name],
+                output: String::new(),
+                depth: 0,
+                loops: 0,
+                accumulators: Vec::new(),
+                control_labels: Vec::new(),
+                visits: Vec::new(),
+                traversal_depth: 0,
+                active_tries: 0,
+                type_bindings: BTreeMap::new(),
+                function_name: None,
+                current_span: Span { start: 0, end: 0 },
+            };
+            let outcome = evaluator.initialize_module(module.declarations.clone());
+            result.output.push_str(&evaluator.output);
+            if let Err(error) = outcome {
+                result.diagnostic = Some(match error {
+                    ExecutionError::Diagnostic(d) => *d,
+                    ExecutionError::Thrown(exception) => exception.diagnostic,
+                    ExecutionError::Transfer(_) => Diagnostic::at(
+                        &evaluator.source,
+                        Span { start: 0, end: 0 },
+                        "UnexpectedControlFlow",
+                        "Control flow has no enclosing target.",
+                    ),
+                });
+                break;
+            }
+            self.scopes.get_mut(scopes[name]).environment = Some(ModuleEnvironment {
+                extensions: self
+                    .scopes
+                    .get(scopes[name])
+                    .environment
+                    .as_ref()
+                    .unwrap()
+                    .extensions
+                    .clone(),
+                imports: self.imports.clone(),
+                datatypes: self.datatypes.clone(),
+                aliases: self.aliases.clone(),
+                grammar: self.grammar_environment.clone(),
+                visible_types: self.visible_types.clone(),
+                local_types: local_types[name].clone().into(),
+            });
+            let mut local_data = BTreeMap::new();
+            let mut local_aliases = BTreeMap::new();
+            for (command, _) in &module.declarations {
+                match command {
+                    Command::Data {
+                        name, constructors, ..
+                    } => {
+                        let names: BTreeSet<_> = constructors.iter().map(|(n, _)| n).collect();
+                        let mut schema = self.datatypes[name].clone();
+                        schema.constructors.retain(|n, _| names.contains(n));
+                        let target = local_data.entry(name.clone()).or_insert_with(|| {
+                            crate::fields::Datatype {
+                                native_origin: None,
+                                overloads: BTreeMap::new(),
+                                reification_incomplete: schema.reification_incomplete,
+                                parameters: schema.parameters.clone(),
+                                constructors: BTreeMap::new(),
+                            }
+                        });
+                        target.reification_incomplete |= schema.reification_incomplete;
+                        target.overloads.extend(schema.overloads.clone());
+                        target.constructors.extend(schema.constructors);
+                    }
+                    Command::Alias { name: local, .. } => {
+                        let alias = self.aliases[local].clone();
+                        local_aliases.insert(local.clone(), alias.clone());
+                        aliases.insert(format!("{name}::{local}"), alias);
+                    }
+                    _ => {}
+                }
+            }
+            // Qualified names belong to the extending module as well as the base.
+            for local in &local_types[name] {
+                if let Some(alias) = self.aliases.get(local) {
+                    aliases.insert(format!("{name}::{local}"), alias.clone());
+                } else if let Some(schema) = self.datatypes.get(local) {
+                    aliases.insert(
+                        format!("{name}::{local}"),
+                        Alias {
+                            parameters: schema.parameters.clone(),
+                            ty: if schema.parameters.is_empty() {
+                                Type::Named(local.clone())
+                            } else {
+                                Type::Applied(local.clone(), schema.parameters.clone())
+                            },
+                        },
+                    );
+                }
+            }
+            stores.insert(
+                name.clone(),
+                ModuleEnvironment {
+                    datatypes: local_data.into(),
+                    aliases: local_aliases.into(),
+                    ..ModuleEnvironment::default()
+                },
+            );
+            initialized.insert(
+                name.clone(),
+                ModuleEnvironment {
+                    extensions: self
+                        .scopes
+                        .get(scopes[name])
+                        .environment
+                        .as_ref()
+                        .unwrap()
+                        .extensions
+                        .clone(),
+                    imports: self.imports.clone(),
+                    datatypes: Shared::default(),
+                    aliases: Shared::default(),
+                    grammar: self.grammar_environment.clone(),
+                    visible_types: self.visible_types.clone(),
+                    local_types: local_types[name].clone().into(),
+                },
+            );
+        }
+        if result.diagnostic.is_none() {
+            self.dispose_current_content();
+            for (name, mut env) in initialized {
+                let context =
+                    graph_environment(&name, &graph, &stores, &types, &aliases, &local_types);
+                env.datatypes = context.datatypes;
+                env.aliases = context.aliases;
+                self.scopes.get_mut(scopes[&name]).environment = Some(env);
+            }
+            let scope = scopes[&graph.root];
+            self.scopes.get_mut(0).parent = Some(scope);
+            for name in &graph.roots {
+                if name != &graph.root {
+                    self.scopes
+                        .get_mut(0)
+                        .imports
+                        .insert(name.clone(), scopes[name]);
+                }
+            }
+            for (name, id) in &mut self.scopes.get_mut(0).imports {
+                if let Some(replacement) = scopes.get(name) {
+                    *id = *replacement;
+                }
+            }
+            self.module = Some(ActiveModule {
+                source: active.into(),
+                name: graph.root,
+                scope,
+                sources: graph.sources,
+                inputs: graph.inputs,
+                modules: scopes,
+            });
+        }
+        self.replace_environment(saved);
+        self.scopes.collect();
+        result
+    }
+}
+
+impl Evaluator<'_> {
+    // ModuleEnvironment.extend copies bindings and imports. Declared functions use
+    // cloneInto(this). Closures stored in variables keep their original environment.
+    pub(super) fn extend_module(
+        &mut self,
+        name: &str,
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        let target = self
+            .session
+            .scopes
+            .get(self.scope)
+            .environment
+            .as_ref()
+            .and_then(|environment| environment.extensions.get(name))
+            .copied();
+        let Some(target) = target else {
+            return Err(self.error(
+                span,
+                "UnsupportedModule",
+                format!("Module {name:?} is not available for extension."),
+            ));
+        };
+        self.check(span)?;
+        let base = self.session.scopes.get(target);
+        let mut bindings = base.bindings.clone();
+        let imports = base.imports.clone();
+        let exports = base.exports.clone().unwrap_or_default();
+        let environment = base.environment.clone().unwrap_or_default();
+        for (name, binding) in &mut bindings {
+            match &mut binding.value {
+                Value::Function(functions) => {
+                    for function in functions {
+                        if function.name.as_deref() == Some(name) {
+                            let mut inherited = (**function).clone();
+                            inherited.environment = self.scope;
+                            *function = Arc::new(inherited);
+                        }
+                    }
+                }
+                Value::Constructor(constructor) => {
+                    let mut inherited = (**constructor).clone();
+                    inherited.environment = self.scope;
+                    *constructor = Arc::new(inherited);
+                }
+                _ => {}
+            }
+        }
+        let scope = self.session.scopes.get_mut(self.scope);
+        scope.imports.extend(imports);
+        scope
+            .exports
+            .get_or_insert_with(BTreeSet::new)
+            .extend(exports);
+        for (name, mut binding) in bindings {
+            if let (
+                Value::Function(inherited),
+                Some(Binding {
+                    value: Value::Function(existing),
+                    ..
+                }),
+            ) = (&mut binding.value, scope.bindings.get(&name))
+            {
+                // A diamond contributes the same source declaration only once.
+                let mut joined = existing.clone();
+                for function in inherited.iter() {
+                    if !joined.iter().any(|old| {
+                        old.source.name() == function.source.name() && old.syntax == function.syntax
+                    }) {
+                        joined.push(function.clone());
+                    }
+                }
+                binding.value = Value::Function(joined);
+                binding.ty = binding.value.ty();
+            }
+            scope.bindings.insert(name, binding);
+        }
+        self.session.imports.extend(environment.imports);
+        Ok(TypedValue::plain(Value::Void))
+    }
+
+    pub(super) fn check_import_collision(
+        &self,
+        name: &str,
+        span: Span,
+    ) -> Result<(), ExecutionError> {
+        let mut cursor = Some(self.scope);
+        while let Some(id) = cursor {
+            let scope = self.session.scopes.get(id);
+            if scope.bindings.contains_key(name) {
+                return Ok(());
+            }
+            let bindings: Vec<_> = scope
+                .imports
+                .values()
+                .filter_map(|target| {
+                    let imported = self.session.scopes.get(*target);
+                    imported
+                        .exports
+                        .as_ref()
+                        .filter(|names| names.contains(name))?;
+                    imported.bindings.get(name)
+                })
+                .collect();
+            if bindings.len() > 1
+                && !bindings
+                    .iter()
+                    .all(|b| matches!(b.value, Value::Function(_)))
+            {
+                let equivalent =
+                    bindings
+                        .iter()
+                        .all(|binding| match (&bindings[0].value, &binding.value) {
+                            (Value::Constructor(a), Value::Constructor(b)) => {
+                                a.datatype == b.datatype
+                                    && a.fields == b.fields
+                                    && a.type_parameters == b.type_parameters
+                                    && a.keywords.is_empty()
+                                    && b.keywords.is_empty()
+                            }
+                            _ => false,
+                        });
+                if !equivalent {
+                    return Err(self.error(
+                        span,
+                        "UnsupportedOverloading",
+                        "These imported bindings require unsupported name disambiguation.",
+                    ));
+                }
+            }
+            if !bindings.is_empty() || id == 0 {
+                return Ok(());
+            }
+            cursor = scope.parent;
+        }
+        Ok(())
+    }
+    pub(super) fn imported_function(&self, name: &str) -> Option<TypedValue> {
+        let mut cursor = Some(self.scope);
+        let mut alternatives = Vec::new();
+        let mut external = false;
+        while let Some(id) = cursor {
+            let scope = self.session.scopes.get(id);
+            if external {
+                if scope
+                    .exports
+                    .as_ref()
+                    .is_some_and(|names| names.contains(name))
+                {
+                    if let Some(Binding {
+                        value: Value::Function(functions),
+                        ..
+                    }) = scope.bindings.get(name)
+                    {
+                        return Some(TypedValue::plain(Value::Function(functions.clone())));
+                    }
+                }
+                return None;
+            }
+            let mut schema_constructor = None;
+            if let Some(binding) = scope.bindings.get(name) {
+                match &binding.value {
+                    Value::Function(functions) => {
+                        alternatives.extend(functions.iter().cloned());
+                        scope.module_name.as_ref()?;
+                    }
+                    Value::Constructor(c)
+                        if crate::reification::schemas()
+                            .get(&c.datatype)
+                            .and_then(|s| s.constructors.get(name))
+                            .is_some_and(|fields| fields.positional == c.fields) =>
+                    {
+                        schema_constructor = Some(c.clone())
+                    }
+                    _ => return None,
+                }
+            }
+            for target in scope.imports.values() {
+                let imported = self.session.scopes.get(*target);
+                if imported
+                    .exports
+                    .as_ref()
+                    .is_some_and(|names| names.contains(name))
+                {
+                    if let Some(Binding {
+                        value: Value::Function(functions),
+                        ..
+                    }) = imported.bindings.get(name)
+                    {
+                        for function in functions {
+                            if !alternatives.iter().any(|f| Arc::ptr_eq(f, function)) {
+                                alternatives.push(function.clone());
+                            }
+                        }
+                    }
+                }
+            }
+            if !alternatives.is_empty() {
+                if let Some(constructor) = schema_constructor {
+                    alternatives.push(self.schema_constructor_function(&constructor));
+                }
+                return Some(TypedValue::plain(Value::Function(alternatives)));
+            }
+            if schema_constructor.is_some() {
+                return None;
+            }
+            external = id == 0;
+            cursor = scope.parent;
+        }
+        None
+    }
+    pub(super) fn module_scope(&self) -> Option<usize> {
+        let mut id = self.scope;
+        loop {
+            let scope = self.session.scopes.get(id);
+            if scope.module_name.is_some() {
+                return Some(id);
+            }
+            id = scope.parent?;
+        }
+    }
+    pub(super) fn repl_scope(&self) -> bool {
+        let mut id = self.scope;
+        loop {
+            if id == 0 {
+                return true;
+            }
+            let Some(parent) = self.session.scopes.get(id).parent else {
+                return false;
+            };
+            id = parent;
+        }
+    }
+    pub(super) fn environment_for_scope(&self, mut id: usize) -> Option<ModuleEnvironment> {
+        loop {
+            if id == 0 {
+                // Refresh this snapshot when a REPL closure is called from the REPL.
+                return if self.repl_scope() {
+                    None
+                } else {
+                    self.session.repl_environment.clone()
+                };
+            }
+            let scope = self.session.scopes.get(id);
+            if scope.module_name.is_some() {
+                if self.module_scope() == Some(id) && !self.repl_scope() {
+                    return None;
+                }
+                return scope.environment.clone();
+            }
+            id = scope.parent?;
+        }
+    }
+    pub(super) fn binding_value(
+        &self,
+        binding: &Binding,
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        if matches!(binding.value, Value::Uninitialized) {
+            return Err(self.error(
+                span,
+                "UninitializedVariable",
+                "The variable is not initialized.",
+            ));
+        }
+        Ok(TypedValue {
+            value: binding.value.clone(),
+            ty: binding.ty.clone(),
+        })
+    }
+
+    fn initialize_module(
+        &mut self,
+        declarations: Vec<(Command, ModuleVisibility)>,
+    ) -> Result<BTreeSet<String>, ExecutionError> {
+        let mut extensions = Vec::new();
+        let mut imports = Vec::new();
+        let mut data = Vec::new();
+        let mut aliases = Vec::new();
+        let mut functions = Vec::new();
+        let mut globals = Vec::new();
+        let mut exports = BTreeSet::new();
+        let mut types = BTreeSet::new();
+        let mut alias_names = BTreeSet::new();
+        for (command, visibility) in declarations {
+            self.check(Span { start: 0, end: 0 })?;
+            match &command {
+                Command::Import(..) => imports.push(command),
+                Command::Extend(..) => extensions.push(command),
+                Command::Grammar(..) => {}
+                Command::Data {
+                    name,
+                    constructors,
+                    span,
+                    ..
+                } => {
+                    if alias_names.contains(name) {
+                        return Err(self.error(
+                            *span,
+                            "RedeclaredType",
+                            "This type name is already declared.",
+                        ));
+                    }
+                    types.insert(name.clone());
+                    exports.extend(constructors.iter().map(|(name, _)| name.clone()));
+                    data.push(command);
+                }
+                Command::Alias { name, span, .. } => {
+                    if !types.insert(name.clone()) {
+                        return Err(self.error(
+                            *span,
+                            "RedeclaredType",
+                            "This type name is already declared.",
+                        ));
+                    }
+                    alias_names.insert(name.clone());
+                    aliases.push(command);
+                }
+                Command::Function { name, .. } => {
+                    if !matches!(visibility, ModuleVisibility::Private) {
+                        exports.insert(name.clone());
+                    }
+                    functions.push(command);
+                }
+                Command::Statement(Stmt {
+                    kind: StmtKind::Declare(_, variables),
+                    ..
+                }) => {
+                    if matches!(visibility, ModuleVisibility::Public) {
+                        exports.extend(variables.iter().map(|(name, _)| name.clone()));
+                    }
+                    globals.push(command);
+                }
+                _ => unreachable!("The module grammar accepts declarations only."),
+            }
+        }
+        for command in extensions {
+            self.command(command)?;
+        }
+        for command in imports {
+            self.command(command)?;
+        }
+        // Register all ADT names before fields and aliases can refer to them.
+        let mut registered = BTreeSet::new();
+        for command in &data {
+            if let Command::Data {
+                name,
+                parameters,
+                span,
+                ..
+            } = command
+            {
+                if !registered.insert(name.clone()) {
+                    continue;
+                }
+                if self.session.aliases.contains_key(name) {
+                    return Err(self.error(
+                        *span,
+                        "RedeclaredType",
+                        "This type name is already declared.",
+                    ));
+                }
+                self.session
+                    .datatypes
+                    .entry(name.clone())
+                    .or_insert_with(|| crate::fields::Datatype {
+                        native_origin: None,
+                        overloads: BTreeMap::new(),
+                        reification_incomplete: false,
+                        parameters: parameters.clone(),
+                        constructors: BTreeMap::new(),
+                    });
+            }
+        }
+        // The reference permits aliases that refer to later type declarations.
+        // Retry unresolved aliases. Reject a cycle or a missing type when no alias resolves.
+        while !aliases.is_empty() {
+            let before = aliases.len();
+            let mut pending = Vec::new();
+            let mut unresolved = None;
+            for command in aliases {
+                let Command::Alias {
+                    parameters,
+                    ty,
+                    span,
+                    ..
+                } = &command
+                else {
+                    unreachable!()
+                };
+                // A parameter bound can refer to an alias declared later.
+                let resolved = parameters
+                    .iter()
+                    .try_for_each(|parameter| self.resolve_type(parameter, *span).map(|_| ()))
+                    .and_then(|_| self.resolve_type(ty, *span));
+                match resolved {
+                    Ok(_) => {
+                        self.command(command)?;
+                    }
+                    Err(error) => {
+                        unresolved = Some(error);
+                        pending.push(command);
+                    }
+                }
+            }
+            if pending.len() == before {
+                return Err(unresolved.unwrap());
+            }
+            aliases = pending;
+        }
+        for command in data.into_iter().chain(functions).chain(globals) {
+            self.command(command)?;
+        }
+        self.check(Span { start: 0, end: 0 })?;
+        Ok(exports)
+    }
+}

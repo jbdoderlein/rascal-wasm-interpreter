@@ -1,0 +1,54 @@
+{
+  "date": "2026-11-16",
+  "native_all_features": {
+    "command": "cargo test --locked --all-features",
+    "passed": 439
+  },
+  "native_content_default": {
+    "command": "cargo test --locked --test content --test content_runtime",
+    "passed": 13
+  },
+  "reference": {
+    "command": "python3 experiments/content-runtime/run-reference.py",
+    "commands": 110,
+    "exact_diagnostics": 13,
+    "runtime_matched": 109,
+    "runtime_unsupported": [
+      "mime-global-mutation"
+    ]
+  },
+  "counter_reference": {
+    "command": "python3 experiments/content-runtime/run-counter.py",
+    "passed": 3
+  },
+  "wasm": {
+    "default_bytes": 3209569,
+    "browser_content_bytes": 3212138,
+    "betterrascal_checks_per_build": 1569,
+    "terminal_checks_per_build": 2288,
+    "imports": [
+      "host.interrupt_requested"
+    ]
+  },
+  "chromium": {
+    "version": "157.0.8103.78",
+    "betterrascal_default": 175,
+    "betterrascal_browser_content": 177,
+    "terminal_default": 208,
+    "terminal_browser_content": 213
+  },
+  "language_exercise": {
+    "command": "python3 experiments/language-exercise/run.py --check",
+    "matched": 63,
+    "unsupported": 19,
+    "wasm_comparisons": 82
+  },
+  "format": {
+    "command": "cargo fmt --all -- --check",
+    "passed": true
+  },
+  "clippy": {
+    "command": "cargo clippy --locked --all-targets --all-features -- -D warnings",
+    "passed": true
+  }
+}

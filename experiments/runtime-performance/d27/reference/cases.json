@@ -1,0 +1,22 @@
+[
+  {
+    "name": "borrowed-callable-declare",
+    "command": "bool borrowedCallableChecks(){ int broad(value x)=7; int invoke(int (int) f)=f(3); void exact(tuple[int,str] x){return;} bool accepts(void (tuple[int,str]) f)=true; return invoke(broad)==7 && accepts(exact); }",
+    "expected": "bool borrowedCallableChecks();"
+  },
+  {
+    "name": "borrowed-callable-call",
+    "command": "borrowedCallableChecks();",
+    "expected": "true"
+  },
+  {
+    "name": "borrowed-generic-declare",
+    "command": "bool borrowedGenericChecks(){ &T choose(&T left,&T right)=left; &T forward(&T x)=choose(x,x); list[&T] gather(&T xs...)=xs; return forward([1,2])==[1,2] && forward(\"text\")==\"text\" && gather()==[] && gather(1,2,3)==[1,2,3] && gather([1,2,3])==[1,2,3]; }",
+    "expected": "bool borrowedGenericChecks();"
+  },
+  {
+    "name": "borrowed-generic-call",
+    "command": "borrowedGenericChecks();",
+    "expected": "true"
+  }
+]

@@ -1,0 +1,37 @@
+[
+  {
+    "passed": true,
+    "path": "/",
+    "artifact": "reference-0.html"
+  },
+  {
+    "passed": true,
+    "path": "/QL/init",
+    "artifact": "reference-1.json"
+  },
+  {
+    "passed": true,
+    "path": "/QL/msg",
+    "artifact": "reference-2.json"
+  },
+  {
+    "passed": true,
+    "path": "/QL/msg",
+    "artifact": "reference-3.json"
+  },
+  {
+    "passed": true,
+    "path": "/QL/msg",
+    "artifact": "reference-4.json"
+  },
+  {
+    "passed": true,
+    "path": "/QL/msg",
+    "artifact": "reference-5.json"
+  },
+  {
+    "passed": true,
+    "path": "/QL/msg",
+    "artifact": "reference-6.json"
+  }
+]

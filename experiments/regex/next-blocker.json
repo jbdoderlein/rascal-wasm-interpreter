@@ -1,0 +1,24 @@
+{
+  "characters": 6066,
+  "diagnostic": {
+    "kind": "UnsupportedSyntax",
+    "location": {
+      "begin": {
+        "column": 12,
+        "line": 159
+      },
+      "end": {
+        "column": 28,
+        "line": 159
+      },
+      "length": 16,
+      "offset": 4962,
+      "source": "salix-core/src/main/rascal/salix/App.rsc"
+    },
+    "message": "String interpolation in patterns is not supported."
+  },
+  "elapsed_ms": 3767.1447279999998,
+  "module": null,
+  "polls": 1852902,
+  "source": "salix-core/src/main/rascal/salix/App.rsc"
+}

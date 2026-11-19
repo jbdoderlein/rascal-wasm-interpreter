@@ -1,0 +1,117 @@
+{
+  "bytes": 6308678,
+  "observations": [
+    {
+      "name": "import",
+      "passed": true
+    },
+    {
+      "name": "exceptions",
+      "passed": true
+    },
+    {
+      "name": "path",
+      "passed": true
+    },
+    {
+      "name": "direct",
+      "passed": true
+    },
+    {
+      "name": "cycle",
+      "passed": true
+    },
+    {
+      "name": "self",
+      "passed": true
+    },
+    {
+      "name": "missing-self",
+      "passed": true
+    },
+    {
+      "name": "missing-source",
+      "passed": true
+    },
+    {
+      "name": "missing-target",
+      "passed": true
+    },
+    {
+      "name": "unreachable",
+      "passed": true
+    },
+    {
+      "name": "empty",
+      "passed": true
+    },
+    {
+      "name": "empty-self",
+      "passed": true
+    },
+    {
+      "name": "strings",
+      "passed": true
+    },
+    {
+      "name": "numeric-keys",
+      "passed": true
+    },
+    {
+      "name": "tie",
+      "passed": true
+    },
+    {
+      "name": "first-class",
+      "passed": true
+    },
+    {
+      "name": "alias",
+      "passed": true
+    },
+    {
+      "name": "source-function",
+      "passed": true
+    },
+    {
+      "name": "source-function-roots",
+      "passed": true
+    },
+    {
+      "name": "source-function-invert",
+      "passed": true
+    },
+    {
+      "name": "qualified",
+      "passed": true
+    },
+    {
+      "name": "transitive-reduction",
+      "passed": true
+    },
+    {
+      "name": "type-import",
+      "passed": true
+    },
+    {
+      "name": "bad-argument",
+      "passed": true
+    },
+    {
+      "name": "declared-value-graph",
+      "passed": true
+    },
+    {
+      "name": "declared-value-endpoint",
+      "passed": true
+    },
+    {
+      "name": "unknown-keyword",
+      "passed": true
+    }
+  ],
+  "failedReload": "passed",
+  "retainedScope": "passed",
+  "interruption": "passed",
+  "reset": "passed"
+}

@@ -1,0 +1,581 @@
+//! Visit evaluation uses bounded recursion and the session match search.
+use super::patterns::Matcher;
+use super::*;
+use crate::command::{Pattern, PatternKind, VisitCase, VisitCaseBody, VisitStrategy};
+
+const VISIT_DEPTH_LIMIT: usize = 32;
+
+struct VisitResult {
+    value: Value,
+    matched: bool,
+    changed: bool,
+}
+impl VisitResult {
+    fn unchanged(value: Value) -> Self {
+        Self {
+            value,
+            matched: false,
+            changed: false,
+        }
+    }
+}
+
+impl Evaluator<'_> {
+    pub(super) fn visit_expression(
+        &mut self,
+        label: Option<&str>,
+        strategy: VisitStrategy,
+        subject: &Expr,
+        cases: &[VisitCase],
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        let parent = self.scope;
+        let result = (|| {
+            // Visit.java evaluates the subject in the caller's visit context.
+            let subject = self.expr(subject)?;
+            if let Some(pattern) = cases
+                .iter()
+                .filter_map(|c| c.pattern.as_ref())
+                .find(|p| super::matching::has_interpolated_string(p))
+            {
+                return Err(self.error(pattern.span,"UnsupportedOperation","Interpolated patterns in switch and visit require persistent matcher state and are not supported."));
+            }
+
+            if self.visits.len() >= VISIT_DEPTH_LIMIT {
+                return Err(self.error(
+                    span,
+                    "ResourceLimit",
+                    "Visit nesting exceeded the depth limit of 32.",
+                ));
+            }
+            self.visits.push(label.map(str::to_owned));
+            let result = (|| {
+                let result = self.visit_node(subject.value, strategy, cases, span, 0)?;
+                let ty = if matches!(strategy, VisitStrategy::Default) {
+                    if !result.value.matches(&subject.ty) {
+                        return Err(self.error(
+                            span,
+                            "UnexpectedType",
+                            "The visit result does not match the subject type.",
+                        ));
+                    }
+                    subject.ty
+                } else {
+                    result.value.ty()
+                };
+                Ok(TypedValue {
+                    value: result.value,
+                    ty,
+                })
+            })();
+            self.visits.pop();
+            result
+        })();
+        self.scope = parent;
+        result
+    }
+
+    fn visit_node(
+        &mut self,
+        value: Value,
+        strategy: VisitStrategy,
+        cases: &[VisitCase],
+        span: Span,
+        depth: usize,
+    ) -> Result<VisitResult, ExecutionError> {
+        self.check(span)?;
+        if self.traversal_depth >= VISIT_DEPTH_LIMIT {
+            return Err(self.error(
+                span,
+                "ResourceLimit",
+                "Visit traversal exceeded the depth limit of 32.",
+            ));
+        }
+        self.traversal_depth += 1;
+        let result = self.visit_node_inner(value, strategy, cases, span, depth);
+        self.traversal_depth -= 1;
+        result
+    }
+
+    fn visit_node_inner(
+        &mut self,
+        value: Value,
+        strategy: VisitStrategy,
+        cases: &[VisitCase],
+        span: Span,
+        depth: usize,
+    ) -> Result<VisitResult, ExecutionError> {
+        // TraversalEvaluator treats strings separately for every strategy.
+        if let Value::String(text) = value {
+            return self.visit_string(text, cases, span);
+        }
+        let top_down = matches!(
+            strategy,
+            VisitStrategy::TopDown | VisitStrategy::TopDownBreak | VisitStrategy::Outermost
+        );
+        let breaking = matches!(
+            strategy,
+            VisitStrategy::TopDownBreak | VisitStrategy::BottomUpBreak
+        );
+        let fixed = matches!(
+            strategy,
+            VisitStrategy::Innermost | VisitStrategy::Outermost
+        );
+        // The pinned evaluator selects child traversal from the original kind.
+        let original_kind = std::mem::discriminant(&value);
+        let has_children = matches!(
+            &value,
+            Value::List(_)
+                | Value::Set(_)
+                | Value::Map(_)
+                | Value::Tuple(_)
+                | Value::Data { .. }
+                | Value::Node { .. }
+        );
+        let mut result = VisitResult::unchanged(value);
+        if top_down {
+            result = self.visit_rules_fixed(result.value, cases, span, fixed)?;
+            if breaking && result.matched {
+                return Ok(result);
+            }
+            if !has_children {
+                return Ok(result);
+            }
+            if std::mem::discriminant(&result.value) != original_kind {
+                return Err(self.error(
+                    span,
+                    "UnsupportedOperation",
+                    "Top-down replacement changes the child traversal kind.",
+                ));
+            }
+        }
+        let mut children = self.visit_children(result.value, strategy, cases, span, depth)?;
+        if top_down {
+            children.matched |= result.matched;
+            children.changed |= result.changed;
+            return Ok(children);
+        }
+        if breaking && children.matched {
+            return Ok(children);
+        }
+        let mut top = self.visit_rules_fixed(children.value, cases, span, fixed)?;
+        top.matched |= children.matched;
+        top.changed |= children.changed;
+        Ok(top)
+    }
+
+    fn visit_rules_fixed(
+        &mut self,
+        value: Value,
+        cases: &[VisitCase],
+        span: Span,
+        fixed: bool,
+    ) -> Result<VisitResult, ExecutionError> {
+        let mut result = self.visit_rules(value, cases, span, false)?;
+        if fixed && result.changed {
+            loop {
+                self.check(span)?;
+                let next = self.visit_rules(result.value, cases, span, false)?;
+                result.value = next.value;
+                result.matched |= next.matched;
+                // An insert counts as a change, including an equal replacement.
+                if !next.changed {
+                    break;
+                }
+            }
+        }
+        Ok(result)
+    }
+
+    fn visit_rules(
+        &mut self,
+        value: Value,
+        cases: &[VisitCase],
+        span: Span,
+        string: bool,
+    ) -> Result<VisitResult, ExecutionError> {
+        let parent = self.scope;
+        let saved_span = self.current_span;
+        let result = (|| {
+            for case in cases {
+                self.check(case.span)?;
+                self.current_span = case.span;
+                self.scope = self.session.scopes.allocate(parent);
+                let (mut matcher, expected) = if let Some(pattern) = &case.pattern {
+                    let (resolved, expected) = self.resolved_pattern(pattern)?;
+                    // A visit can reach values with unrelated types. The matcher
+                    // rejects these values without a static type error.
+                    (
+                        Some(Matcher::new(resolved, TypedValue::plain(value.clone()))),
+                        expected,
+                    )
+                } else {
+                    (None, Type::Value)
+                };
+                let case_scope = self.scope;
+                loop {
+                    self.scope = case_scope;
+                    if let Some(matcher) = &mut matcher {
+                        let Some(bindings) = self.matcher_next(matcher)? else {
+                            break;
+                        };
+                        self.install_matches(&bindings);
+                    }
+                    let mut applied = None;
+                    self.walk_condition_clauses(&case.guard, 0, ClauseMode::Shared, &mut |e| {
+                        let execution = (|| {
+                            match &case.body {
+                                VisitCaseBody::Rewrite(expr) => Ok(Flow::Insert(e.expr(expr)?)),
+                                VisitCaseBody::Action(statements) => {
+                                    for statement in statements {
+                                        let flow = e.control_stmt(statement)?;
+                                        if !matches!(flow, Flow::Value(_)) { return Ok(flow); }
+                                    }
+                                    Ok(Flow::Value(TypedValue::plain(Value::Void)))
+                                }
+                            }
+                        })();
+                        // Expression evaluation can carry the same transfers as
+                        // statement evaluation. Restore scopes for both paths.
+                        let flow = match execution {
+                            Ok(flow) => flow,
+                            Err(ExecutionError::Transfer(flow)) => *flow,
+                            Err(error) => return Err(error),
+                        };
+                        match flow {
+                            // Cases.matchAndEval catches every named Failure.
+                            Flow::Fail(_) => Ok(false),
+                            Flow::Insert(replacement) => {
+                                if case.pattern.is_none() {
+                                    return Err(e.error(case.span, "UnsupportedOperation", "Insert from a default visit case is not supported."));
+                                }
+                                if string {
+                                    if !matches!(case.pattern.as_ref().map(|p| &p.kind), Some(PatternKind::Literal(_) | PatternKind::Typed(_, _))) {
+                                        return Err(e.error(case.span, "UnsupportedOperation", "String replacement requires a literal or typed pattern."));
+                                    }
+                                    if !matches!(replacement.value, Value::String(_)) {
+                                        return Err(e.error(span, "UnexpectedType", "A string visit requires a string replacement."));
+                                    }
+                                } else if !replacement.ty.is_subtype_of(&expected) {
+                                    return Err(e.error(span, "UnexpectedType", "The replacement type does not match the pattern type."));
+                                }
+                                applied = Some(VisitResult { value: replacement.value, matched: true, changed: true });
+                                Ok(true)
+                            }
+                            Flow::Value(_) => {
+                                applied = Some(VisitResult { value: value.clone(), matched: true, changed: false });
+                                Ok(true)
+                            }
+                            flow => Err(ExecutionError::Transfer(Box::new(flow))),
+                        }
+                    })?;
+                    if let Some(result) = applied {
+                        return Ok(result);
+                    }
+                    if matcher.is_none() {
+                        break;
+                    }
+                }
+            }
+            Ok(VisitResult::unchanged(value))
+        })();
+        self.scope = parent;
+        self.current_span = saved_span;
+        result
+    }
+
+    fn visit_string(
+        &mut self,
+        text: String,
+        cases: &[VisitCase],
+        span: Span,
+    ) -> Result<VisitResult, ExecutionError> {
+        // The pinned implementation advances Java UTF-16 positions. Rust
+        // strings cannot represent the isolated surrogates of those suffixes.
+        if text.chars().any(|c| c.len_utf16() != 1) {
+            if cases
+                .iter()
+                .all(|case| case.pattern.as_ref().is_some_and(cannot_match_string))
+            {
+                // Resolve each pattern to retain declaration and type errors.
+                // No suffix can match, so no guard or action can execute.
+                let saved_span = self.current_span;
+                let result = cases.iter().try_for_each(|case| {
+                    self.resolved_pattern(case.pattern.as_ref().unwrap())
+                        .map(|_| ())
+                });
+                self.current_span = saved_span;
+                result?;
+                return Ok(VisitResult::unchanged(Value::String(text)));
+            }
+            return Err(self.error(
+                span,
+                "UnsupportedOperation",
+                "String visit does not support supplementary Unicode characters.",
+            ));
+        }
+        if text.is_empty() {
+            return self.visit_rules(Value::String(text), cases, span, true);
+        }
+        let mut matched = false;
+        for (offset, _) in text.char_indices() {
+            self.check(span)?;
+            let result =
+                self.visit_rules(Value::String(text[offset..].to_owned()), cases, span, true)?;
+            matched |= result.matched;
+            if result.changed {
+                // Literal and typed matchers consume the suffix. The pinned
+                // implementation uses the original length for its end cursor.
+                let Value::String(replacement) = result.value else {
+                    unreachable!()
+                };
+                return Ok(VisitResult {
+                    value: Value::String(format!("{}{replacement}", &text[..offset])),
+                    matched: true,
+                    changed: true,
+                });
+            }
+        }
+        Ok(VisitResult {
+            value: Value::String(text),
+            matched,
+            changed: false,
+        })
+    }
+
+    fn visit_children(
+        &mut self,
+        value: Value,
+        strategy: VisitStrategy,
+        cases: &[VisitCase],
+        span: Span,
+        depth: usize,
+    ) -> Result<VisitResult, ExecutionError> {
+        let mut matched = false;
+        let mut changed = false;
+        let mut child = |e: &mut Self, value| {
+            let result = e.visit_node(value, strategy, cases, span, depth + 1)?;
+            matched |= result.matched;
+            changed |= result.changed;
+            Ok::<_, ExecutionError>(result.value)
+        };
+        let value = match value {
+            Value::List(values) => Value::List(
+                values
+                    .into_iter()
+                    .map(|v| child(self, v))
+                    .collect::<Result<_, _>>()?,
+            ),
+            Value::Tuple(values) => Value::Tuple(
+                values
+                    .into_iter()
+                    .map(|v| child(self, v))
+                    .collect::<Result<_, _>>()?,
+            ),
+            Value::Set(values) => {
+                let values: Vec<_> = values
+                    .into_iter()
+                    .map(|v| child(self, v))
+                    .collect::<Result<_, _>>()?;
+                if !changed {
+                    return Ok(VisitResult {
+                        value: Value::Set(values.into()),
+                        matched,
+                        changed,
+                    });
+                }
+                let mut result = Vec::new();
+                for value in values {
+                    if !contains(&result, &value).map_err(|m| self.semantic(m, span))? {
+                        result.push(value);
+                    }
+                }
+                Value::Set(result.into())
+            }
+            Value::Map(values) => {
+                let values: Vec<_> = values
+                    .into_iter()
+                    .map(|(k, v)| Ok((child(self, k)?, child(self, v)?)))
+                    .collect::<Result<_, ExecutionError>>()?;
+                if !changed {
+                    return Ok(VisitResult {
+                        value: Value::Map(values.into()),
+                        matched,
+                        changed,
+                    });
+                }
+                let mut result = Vec::new();
+                for (key, value) in values {
+                    if let Some(index) =
+                        map_find(&result, &key).map_err(|m| self.semantic(m, span))?
+                    {
+                        result[index] = (key, value);
+                    } else {
+                        result.push((key, value));
+                    }
+                }
+                Value::Map(result.into())
+            }
+            Value::Node {
+                name,
+                children,
+                keywords,
+            } => {
+                let children = children
+                    .into_iter()
+                    .map(|v| child(self, v))
+                    .collect::<Result<_, _>>()?;
+                let keywords = keywords
+                    .into_iter()
+                    .map(|(name, value)| Ok((name, child(self, value)?)))
+                    .collect::<Result<_, ExecutionError>>()?;
+                Value::Node {
+                    name,
+                    children,
+                    keywords,
+                }
+            }
+            Value::Data {
+                datatype,
+                constructor,
+                fields,
+                arguments,
+                keywords,
+                declaration,
+            } => {
+                let fields: Vec<_> = fields
+                    .into_iter()
+                    .map(|v| child(self, v))
+                    .collect::<Result<_, _>>()?;
+                let keywords: BTreeMap<_, _> = keywords
+                    .into_iter()
+                    .map(|(n, v)| Ok((n, child(self, v)?)))
+                    .collect::<Result<_, ExecutionError>>()?;
+                if changed {
+                    if datatype == "type" && constructor == "type" {
+                        let [symbol, definitions] = fields.as_slice() else {
+                            return Err(self.error(
+                                span,
+                                "UnexpectedType",
+                                "A reified type requires two fields.",
+                            ));
+                        };
+                        let mut value =
+                            crate::reification::from_parts(symbol.clone(), definitions.clone())
+                                .map_err(|m| self.semantic(m, span))?;
+                        if let Value::Data {
+                            declaration: stored,
+                            arguments: stored_arguments,
+                            keywords: stored_keywords,
+                            ..
+                        } = &mut value
+                        {
+                            *stored = declaration;
+                            // The pinned traversal retains the original type
+                            // arguments even when the represented symbol changes.
+                            *stored_arguments = arguments;
+                            **stored_keywords = keywords;
+                        }
+                        return Ok(VisitResult {
+                            value,
+                            matched,
+                            changed,
+                        });
+                    }
+                    // Positional children determine generic type arguments.
+                    // Explicit keywords retain their values without changing
+                    // those arguments in the pinned constructor reconstruction.
+                    if let Some(c) = &declaration {
+                        for parameter in &c.keywords {
+                            if let Some(value) = keywords.get(&parameter.name) {
+                                if !value.matches(&parameter.ty) {
+                                    return Err(self.error(
+                                        span,
+                                        "UnexpectedType",
+                                        "A visited keyword field has an incompatible type.",
+                                    ));
+                                }
+                            }
+                        }
+                        // construct does not evaluate absent keyword defaults.
+                        let result = self
+                            .construct(
+                                c.clone(),
+                                fields.into_iter().map(TypedValue::plain).collect(),
+                                BTreeMap::new(),
+                                span,
+                            )
+                            .map_err(|error| match error {
+                                ExecutionError::Diagnostic(d) if d.kind == "CallFailed" => self
+                                    .error(
+                                        span,
+                                        "UnexpectedType",
+                                        "A visited constructor field has an incompatible type.",
+                                    ),
+                                error => error,
+                            })?;
+                        let mut value = result.value;
+                        if let Value::Data {
+                            keywords: stored, ..
+                        } = &mut value
+                        {
+                            **stored = keywords;
+                        }
+                        return Ok(VisitResult {
+                            value,
+                            matched,
+                            changed,
+                        });
+                    }
+                }
+                Value::Data {
+                    datatype,
+                    constructor,
+                    fields: fields.into(),
+                    arguments,
+                    keywords: keywords.into(),
+                    declaration,
+                }
+            }
+            value => value,
+        };
+        Ok(VisitResult {
+            value,
+            matched,
+            changed,
+        })
+    }
+}
+
+// Unknown names and aliases can denote string types or string values.
+fn cannot_match_string(pattern: &Pattern) -> bool {
+    match &pattern.kind {
+        PatternKind::Constructor(..)
+        | PatternKind::Node(..)
+        | PatternKind::List(_)
+        | PatternKind::Set(_)
+        | PatternKind::Tuple(_) => true,
+        PatternKind::Literal(expression) => {
+            matches!(
+                &expression.kind,
+                ExprKind::Integer(_) | ExprKind::Boolean(_)
+            ) || matches!(&expression.kind, ExprKind::Unary(op, inner) if op == "-" && matches!(inner.kind, ExprKind::Integer(_)))
+        }
+        PatternKind::Typed(ty, _) => matches!(
+            ty.unlabel(),
+            Type::Int
+                | Type::Num
+                | Type::Bool
+                | Type::Void
+                | Type::Node
+                | Type::List(_)
+                | Type::Set(_)
+                | Type::Map(_, _)
+                | Type::Tuple(_)
+                | Type::Function(_, _)
+                | Type::Overloaded(_)
+        ),
+        PatternKind::Becomes(_, _, inner) => cannot_match_string(inner),
+        _ => false,
+    }
+}

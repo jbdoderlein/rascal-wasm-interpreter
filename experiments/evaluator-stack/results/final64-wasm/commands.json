@@ -1,0 +1,2261 @@
+{
+  "active": "test:///EvaluatorStack.rsc",
+  "modules": [
+    {
+      "source": "test:///EvaluatorStack.rsc",
+      "code": "module EvaluatorStack\n\npublic int n=777;\nint ordinary(int n)=n==0 ? 0 : 1+ordinary(n-1);\npublic int(int) recursiveClosure=int(int n){return n==0 ? 0 : 1+recursiveClosure(n-1);};\nint withDefault(int n,int step=n+1)=n==0 ? step : step+withDefault(n-1);\nint defaultValue(int n)=n+1;\nint calledDefault(int n,int step=defaultValue(n))=n==0 ? step : step+calledDefault(n-1);\nint keywordExplicit(int n,int step=1)=n==0 ? step : step+keywordExplicit(n-1,step=step);\n&T generic(int n,&T item)=n==0 ? item : generic(n-1,item);\nint pattern([])=0;\nint pattern([int head,*int tail])=head+pattern(tail);\ndata Packet=packet(int number,int score=number+1);\nint constructorDefault(int n)=n==0 ? packet(n).score : 1+constructorDefault(n-1);\n\npublic int() read=int(){return -1;};\nint retainAndDescend(int n){\n  int captured=n;\n  read=int(){return captured;};\n  captured+=1;\n  return retainAndDescend(n+1);\n}\nint retainAndSpin(int n){\n  int captured=0;\n  if(n>0) return retainAndSpin(n-1);\n  read=int(){return captured;};\n  while(true){captured+=1;}\n  return captured;\n}\nlist[int()] makePair(){\n  int captured=0;\n  return [int(){return captured;},int(){captured+=1;return 1/(captured-1);}];\n}\n\nlist[value] nestedCollection(int n)=n==0 ? [] : [nestedCollection(n-1)];\nint loopBlock(int n){\n  int local=n;\n  while(local>0){\n    { int next=local-1; return 1+loopBlock(next); }\n  }\n  return 0;\n}\n"
+    }
+  ],
+  "cases": [
+    {
+      "name": "ordinary-32-load",
+      "command": "0;",
+      "source": "test:///repl/ordinary-32-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "ordinary-32",
+      "command": "ordinary(31);",
+      "source": "test:///repl/ordinary-32",
+      "expected": "31",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "ordinary-32-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/ordinary-32-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "ordinary-32-global",
+      "command": "n;",
+      "source": "test:///repl/ordinary-32-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "nested-collection-32-load",
+      "command": "0;",
+      "source": "test:///repl/nested-collection-32-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "nested-collection-32",
+      "command": "nestedCollection(31);",
+      "source": "test:///repl/nested-collection-32",
+      "expected": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "nested-collection-32-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/nested-collection-32-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "nested-collection-32-global",
+      "command": "n;",
+      "source": "test:///repl/nested-collection-32-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "loop-block-32-load",
+      "command": "0;",
+      "source": "test:///repl/loop-block-32-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "loop-block-32",
+      "command": "loopBlock(31);",
+      "source": "test:///repl/loop-block-32",
+      "expected": "31",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "loop-block-32-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/loop-block-32-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "loop-block-32-global",
+      "command": "n;",
+      "source": "test:///repl/loop-block-32-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "closure-32-load",
+      "command": "0;",
+      "source": "test:///repl/closure-32-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "closure-32",
+      "command": "recursiveClosure(31);",
+      "source": "test:///repl/closure-32",
+      "expected": "31",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "closure-32-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/closure-32-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "closure-32-global",
+      "command": "n;",
+      "source": "test:///repl/closure-32-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "keyword-32-load",
+      "command": "0;",
+      "source": "test:///repl/keyword-32-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "keyword-32",
+      "command": "withDefault(31);",
+      "source": "test:///repl/keyword-32",
+      "expected": "528",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "keyword-32-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/keyword-32-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "keyword-32-global",
+      "command": "n;",
+      "source": "test:///repl/keyword-32-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "called-default-32-load",
+      "command": "0;",
+      "source": "test:///repl/called-default-32-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "called-default-32",
+      "command": "calledDefault(31);",
+      "source": "test:///repl/called-default-32",
+      "expected": "528",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "called-default-32-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/called-default-32-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "called-default-32-global",
+      "command": "n;",
+      "source": "test:///repl/called-default-32-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "keyword-explicit-32-load",
+      "command": "0;",
+      "source": "test:///repl/keyword-explicit-32-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "keyword-explicit-32",
+      "command": "keywordExplicit(31,step=2);",
+      "source": "test:///repl/keyword-explicit-32",
+      "expected": "64",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "keyword-explicit-32-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/keyword-explicit-32-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "keyword-explicit-32-global",
+      "command": "n;",
+      "source": "test:///repl/keyword-explicit-32-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "generic-int-32-load",
+      "command": "0;",
+      "source": "test:///repl/generic-int-32-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "generic-int-32",
+      "command": "generic(31,42);",
+      "source": "test:///repl/generic-int-32",
+      "expected": "42",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "generic-int-32-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/generic-int-32-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "generic-int-32-global",
+      "command": "n;",
+      "source": "test:///repl/generic-int-32-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "generic-str-32-load",
+      "command": "0;",
+      "source": "test:///repl/generic-str-32-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "generic-str-32",
+      "command": "generic(31,\"kept\");",
+      "source": "test:///repl/generic-str-32",
+      "expected": "\"kept\"",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "generic-str-32-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/generic-str-32-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "generic-str-32-global",
+      "command": "n;",
+      "source": "test:///repl/generic-str-32-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "pattern-32-load",
+      "command": "0;",
+      "source": "test:///repl/pattern-32-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "pattern-32",
+      "command": "pattern([1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]);",
+      "source": "test:///repl/pattern-32",
+      "expected": "31",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "pattern-32-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/pattern-32-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "pattern-32-global",
+      "command": "n;",
+      "source": "test:///repl/pattern-32-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "constructor-default-32-load",
+      "command": "0;",
+      "source": "test:///repl/constructor-default-32-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "constructor-default-32",
+      "command": "constructorDefault(31);",
+      "source": "test:///repl/constructor-default-32",
+      "expected": "32",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "constructor-default-32-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/constructor-default-32-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "constructor-default-32-global",
+      "command": "n;",
+      "source": "test:///repl/constructor-default-32-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "ordinary-48-load",
+      "command": "0;",
+      "source": "test:///repl/ordinary-48-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "ordinary-48",
+      "command": "ordinary(47);",
+      "source": "test:///repl/ordinary-48",
+      "expected": "47",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "ordinary-48-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/ordinary-48-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "ordinary-48-global",
+      "command": "n;",
+      "source": "test:///repl/ordinary-48-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "nested-collection-48-load",
+      "command": "0;",
+      "source": "test:///repl/nested-collection-48-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "nested-collection-48",
+      "command": "nestedCollection(47);",
+      "source": "test:///repl/nested-collection-48",
+      "expected": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "nested-collection-48-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/nested-collection-48-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "nested-collection-48-global",
+      "command": "n;",
+      "source": "test:///repl/nested-collection-48-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "loop-block-48-load",
+      "command": "0;",
+      "source": "test:///repl/loop-block-48-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "loop-block-48",
+      "command": "loopBlock(47);",
+      "source": "test:///repl/loop-block-48",
+      "expected": "47",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "loop-block-48-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/loop-block-48-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "loop-block-48-global",
+      "command": "n;",
+      "source": "test:///repl/loop-block-48-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "closure-48-load",
+      "command": "0;",
+      "source": "test:///repl/closure-48-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "closure-48",
+      "command": "recursiveClosure(47);",
+      "source": "test:///repl/closure-48",
+      "expected": "47",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "closure-48-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/closure-48-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "closure-48-global",
+      "command": "n;",
+      "source": "test:///repl/closure-48-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "keyword-48-load",
+      "command": "0;",
+      "source": "test:///repl/keyword-48-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "keyword-48",
+      "command": "withDefault(47);",
+      "source": "test:///repl/keyword-48",
+      "expected": "1176",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "keyword-48-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/keyword-48-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "keyword-48-global",
+      "command": "n;",
+      "source": "test:///repl/keyword-48-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "called-default-48-load",
+      "command": "0;",
+      "source": "test:///repl/called-default-48-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "called-default-48",
+      "command": "calledDefault(47);",
+      "source": "test:///repl/called-default-48",
+      "expected": "1176",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "called-default-48-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/called-default-48-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "called-default-48-global",
+      "command": "n;",
+      "source": "test:///repl/called-default-48-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "keyword-explicit-48-load",
+      "command": "0;",
+      "source": "test:///repl/keyword-explicit-48-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "keyword-explicit-48",
+      "command": "keywordExplicit(47,step=2);",
+      "source": "test:///repl/keyword-explicit-48",
+      "expected": "96",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "keyword-explicit-48-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/keyword-explicit-48-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "keyword-explicit-48-global",
+      "command": "n;",
+      "source": "test:///repl/keyword-explicit-48-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "generic-int-48-load",
+      "command": "0;",
+      "source": "test:///repl/generic-int-48-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "generic-int-48",
+      "command": "generic(47,42);",
+      "source": "test:///repl/generic-int-48",
+      "expected": "42",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "generic-int-48-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/generic-int-48-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "generic-int-48-global",
+      "command": "n;",
+      "source": "test:///repl/generic-int-48-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "generic-str-48-load",
+      "command": "0;",
+      "source": "test:///repl/generic-str-48-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "generic-str-48",
+      "command": "generic(47,\"kept\");",
+      "source": "test:///repl/generic-str-48",
+      "expected": "\"kept\"",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "generic-str-48-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/generic-str-48-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "generic-str-48-global",
+      "command": "n;",
+      "source": "test:///repl/generic-str-48-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "pattern-48-load",
+      "command": "0;",
+      "source": "test:///repl/pattern-48-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "pattern-48",
+      "command": "pattern([1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]);",
+      "source": "test:///repl/pattern-48",
+      "expected": "47",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "pattern-48-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/pattern-48-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "pattern-48-global",
+      "command": "n;",
+      "source": "test:///repl/pattern-48-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "constructor-default-48-load",
+      "command": "0;",
+      "source": "test:///repl/constructor-default-48-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "constructor-default-48",
+      "command": "constructorDefault(47);",
+      "source": "test:///repl/constructor-default-48",
+      "expected": "48",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "constructor-default-48-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/constructor-default-48-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "constructor-default-48-global",
+      "command": "n;",
+      "source": "test:///repl/constructor-default-48-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "ordinary-64-load",
+      "command": "0;",
+      "source": "test:///repl/ordinary-64-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "ordinary-64",
+      "command": "ordinary(63);",
+      "source": "test:///repl/ordinary-64",
+      "expected": "63",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "ordinary-64-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/ordinary-64-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "ordinary-64-global",
+      "command": "n;",
+      "source": "test:///repl/ordinary-64-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "nested-collection-64-load",
+      "command": "0;",
+      "source": "test:///repl/nested-collection-64-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "nested-collection-64",
+      "command": "nestedCollection(63);",
+      "source": "test:///repl/nested-collection-64",
+      "expected": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "nested-collection-64-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/nested-collection-64-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "nested-collection-64-global",
+      "command": "n;",
+      "source": "test:///repl/nested-collection-64-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "loop-block-64-load",
+      "command": "0;",
+      "source": "test:///repl/loop-block-64-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "loop-block-64",
+      "command": "loopBlock(63);",
+      "source": "test:///repl/loop-block-64",
+      "expected": "63",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "loop-block-64-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/loop-block-64-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "loop-block-64-global",
+      "command": "n;",
+      "source": "test:///repl/loop-block-64-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "closure-64-load",
+      "command": "0;",
+      "source": "test:///repl/closure-64-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "closure-64",
+      "command": "recursiveClosure(63);",
+      "source": "test:///repl/closure-64",
+      "expected": "63",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "closure-64-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/closure-64-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "closure-64-global",
+      "command": "n;",
+      "source": "test:///repl/closure-64-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "keyword-64-load",
+      "command": "0;",
+      "source": "test:///repl/keyword-64-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "keyword-64",
+      "command": "withDefault(63);",
+      "source": "test:///repl/keyword-64",
+      "expected": "2080",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "keyword-64-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/keyword-64-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "keyword-64-global",
+      "command": "n;",
+      "source": "test:///repl/keyword-64-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "called-default-64-load",
+      "command": "0;",
+      "source": "test:///repl/called-default-64-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "called-default-64",
+      "command": "calledDefault(63);",
+      "source": "test:///repl/called-default-64",
+      "expected": null,
+      "error": "ResourceLimit",
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "called-default-64-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/called-default-64-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "called-default-64-global",
+      "command": "n;",
+      "source": "test:///repl/called-default-64-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "keyword-explicit-64-load",
+      "command": "0;",
+      "source": "test:///repl/keyword-explicit-64-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "keyword-explicit-64",
+      "command": "keywordExplicit(63,step=2);",
+      "source": "test:///repl/keyword-explicit-64",
+      "expected": "128",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "keyword-explicit-64-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/keyword-explicit-64-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "keyword-explicit-64-global",
+      "command": "n;",
+      "source": "test:///repl/keyword-explicit-64-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "generic-int-64-load",
+      "command": "0;",
+      "source": "test:///repl/generic-int-64-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "generic-int-64",
+      "command": "generic(63,42);",
+      "source": "test:///repl/generic-int-64",
+      "expected": "42",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "generic-int-64-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/generic-int-64-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "generic-int-64-global",
+      "command": "n;",
+      "source": "test:///repl/generic-int-64-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "generic-str-64-load",
+      "command": "0;",
+      "source": "test:///repl/generic-str-64-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "generic-str-64",
+      "command": "generic(63,\"kept\");",
+      "source": "test:///repl/generic-str-64",
+      "expected": "\"kept\"",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "generic-str-64-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/generic-str-64-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "generic-str-64-global",
+      "command": "n;",
+      "source": "test:///repl/generic-str-64-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "pattern-64-load",
+      "command": "0;",
+      "source": "test:///repl/pattern-64-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "pattern-64",
+      "command": "pattern([1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]);",
+      "source": "test:///repl/pattern-64",
+      "expected": "63",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "pattern-64-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/pattern-64-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "pattern-64-global",
+      "command": "n;",
+      "source": "test:///repl/pattern-64-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "constructor-default-64-load",
+      "command": "0;",
+      "source": "test:///repl/constructor-default-64-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "constructor-default-64",
+      "command": "constructorDefault(63);",
+      "source": "test:///repl/constructor-default-64",
+      "expected": null,
+      "error": "ResourceLimit",
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "constructor-default-64-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/constructor-default-64-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "constructor-default-64-global",
+      "command": "n;",
+      "source": "test:///repl/constructor-default-64-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "ordinary-128-load",
+      "command": "0;",
+      "source": "test:///repl/ordinary-128-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "ordinary-128",
+      "command": "ordinary(127);",
+      "source": "test:///repl/ordinary-128",
+      "expected": null,
+      "error": "ResourceLimit",
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "ordinary-128-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/ordinary-128-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "ordinary-128-global",
+      "command": "n;",
+      "source": "test:///repl/ordinary-128-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "nested-collection-128-load",
+      "command": "0;",
+      "source": "test:///repl/nested-collection-128-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "nested-collection-128",
+      "command": "nestedCollection(127);",
+      "source": "test:///repl/nested-collection-128",
+      "expected": null,
+      "error": "ResourceLimit",
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "nested-collection-128-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/nested-collection-128-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "nested-collection-128-global",
+      "command": "n;",
+      "source": "test:///repl/nested-collection-128-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "loop-block-128-load",
+      "command": "0;",
+      "source": "test:///repl/loop-block-128-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "loop-block-128",
+      "command": "loopBlock(127);",
+      "source": "test:///repl/loop-block-128",
+      "expected": null,
+      "error": "ResourceLimit",
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "loop-block-128-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/loop-block-128-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "loop-block-128-global",
+      "command": "n;",
+      "source": "test:///repl/loop-block-128-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "closure-128-load",
+      "command": "0;",
+      "source": "test:///repl/closure-128-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "closure-128",
+      "command": "recursiveClosure(127);",
+      "source": "test:///repl/closure-128",
+      "expected": null,
+      "error": "ResourceLimit",
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "closure-128-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/closure-128-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "closure-128-global",
+      "command": "n;",
+      "source": "test:///repl/closure-128-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "keyword-128-load",
+      "command": "0;",
+      "source": "test:///repl/keyword-128-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "keyword-128",
+      "command": "withDefault(127);",
+      "source": "test:///repl/keyword-128",
+      "expected": null,
+      "error": "ResourceLimit",
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "keyword-128-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/keyword-128-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "keyword-128-global",
+      "command": "n;",
+      "source": "test:///repl/keyword-128-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "called-default-128-load",
+      "command": "0;",
+      "source": "test:///repl/called-default-128-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "called-default-128",
+      "command": "calledDefault(127);",
+      "source": "test:///repl/called-default-128",
+      "expected": null,
+      "error": "ResourceLimit",
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "called-default-128-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/called-default-128-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "called-default-128-global",
+      "command": "n;",
+      "source": "test:///repl/called-default-128-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "keyword-explicit-128-load",
+      "command": "0;",
+      "source": "test:///repl/keyword-explicit-128-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "keyword-explicit-128",
+      "command": "keywordExplicit(127,step=2);",
+      "source": "test:///repl/keyword-explicit-128",
+      "expected": null,
+      "error": "ResourceLimit",
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "keyword-explicit-128-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/keyword-explicit-128-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "keyword-explicit-128-global",
+      "command": "n;",
+      "source": "test:///repl/keyword-explicit-128-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "generic-int-128-load",
+      "command": "0;",
+      "source": "test:///repl/generic-int-128-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "generic-int-128",
+      "command": "generic(127,42);",
+      "source": "test:///repl/generic-int-128",
+      "expected": null,
+      "error": "ResourceLimit",
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "generic-int-128-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/generic-int-128-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "generic-int-128-global",
+      "command": "n;",
+      "source": "test:///repl/generic-int-128-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "generic-str-128-load",
+      "command": "0;",
+      "source": "test:///repl/generic-str-128-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "generic-str-128",
+      "command": "generic(127,\"kept\");",
+      "source": "test:///repl/generic-str-128",
+      "expected": null,
+      "error": "ResourceLimit",
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "generic-str-128-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/generic-str-128-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "generic-str-128-global",
+      "command": "n;",
+      "source": "test:///repl/generic-str-128-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "pattern-128-load",
+      "command": "0;",
+      "source": "test:///repl/pattern-128-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "pattern-128",
+      "command": "pattern([1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]);",
+      "source": "test:///repl/pattern-128",
+      "expected": null,
+      "error": "ResourceLimit",
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "pattern-128-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/pattern-128-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "pattern-128-global",
+      "command": "n;",
+      "source": "test:///repl/pattern-128-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "constructor-default-128-load",
+      "command": "0;",
+      "source": "test:///repl/constructor-default-128-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "constructor-default-128",
+      "command": "constructorDefault(127);",
+      "source": "test:///repl/constructor-default-128",
+      "expected": null,
+      "error": "ResourceLimit",
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "constructor-default-128-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/constructor-default-128-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "constructor-default-128-global",
+      "command": "n;",
+      "source": "test:///repl/constructor-default-128-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "ordinary-256-load",
+      "command": "0;",
+      "source": "test:///repl/ordinary-256-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "ordinary-256",
+      "command": "ordinary(255);",
+      "source": "test:///repl/ordinary-256",
+      "expected": null,
+      "error": "ResourceLimit",
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "ordinary-256-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/ordinary-256-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "ordinary-256-global",
+      "command": "n;",
+      "source": "test:///repl/ordinary-256-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "nested-collection-256-load",
+      "command": "0;",
+      "source": "test:///repl/nested-collection-256-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "nested-collection-256",
+      "command": "nestedCollection(255);",
+      "source": "test:///repl/nested-collection-256",
+      "expected": null,
+      "error": "ResourceLimit",
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "nested-collection-256-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/nested-collection-256-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "nested-collection-256-global",
+      "command": "n;",
+      "source": "test:///repl/nested-collection-256-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "loop-block-256-load",
+      "command": "0;",
+      "source": "test:///repl/loop-block-256-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "loop-block-256",
+      "command": "loopBlock(255);",
+      "source": "test:///repl/loop-block-256",
+      "expected": null,
+      "error": "ResourceLimit",
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "loop-block-256-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/loop-block-256-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "loop-block-256-global",
+      "command": "n;",
+      "source": "test:///repl/loop-block-256-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "closure-256-load",
+      "command": "0;",
+      "source": "test:///repl/closure-256-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "closure-256",
+      "command": "recursiveClosure(255);",
+      "source": "test:///repl/closure-256",
+      "expected": null,
+      "error": "ResourceLimit",
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "closure-256-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/closure-256-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "closure-256-global",
+      "command": "n;",
+      "source": "test:///repl/closure-256-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "keyword-256-load",
+      "command": "0;",
+      "source": "test:///repl/keyword-256-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "keyword-256",
+      "command": "withDefault(255);",
+      "source": "test:///repl/keyword-256",
+      "expected": null,
+      "error": "ResourceLimit",
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "keyword-256-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/keyword-256-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "keyword-256-global",
+      "command": "n;",
+      "source": "test:///repl/keyword-256-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "called-default-256-load",
+      "command": "0;",
+      "source": "test:///repl/called-default-256-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "called-default-256",
+      "command": "calledDefault(255);",
+      "source": "test:///repl/called-default-256",
+      "expected": null,
+      "error": "ResourceLimit",
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "called-default-256-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/called-default-256-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "called-default-256-global",
+      "command": "n;",
+      "source": "test:///repl/called-default-256-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "keyword-explicit-256-load",
+      "command": "0;",
+      "source": "test:///repl/keyword-explicit-256-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "keyword-explicit-256",
+      "command": "keywordExplicit(255,step=2);",
+      "source": "test:///repl/keyword-explicit-256",
+      "expected": null,
+      "error": "ResourceLimit",
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "keyword-explicit-256-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/keyword-explicit-256-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "keyword-explicit-256-global",
+      "command": "n;",
+      "source": "test:///repl/keyword-explicit-256-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "generic-int-256-load",
+      "command": "0;",
+      "source": "test:///repl/generic-int-256-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "generic-int-256",
+      "command": "generic(255,42);",
+      "source": "test:///repl/generic-int-256",
+      "expected": null,
+      "error": "ResourceLimit",
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "generic-int-256-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/generic-int-256-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "generic-int-256-global",
+      "command": "n;",
+      "source": "test:///repl/generic-int-256-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "generic-str-256-load",
+      "command": "0;",
+      "source": "test:///repl/generic-str-256-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "generic-str-256",
+      "command": "generic(255,\"kept\");",
+      "source": "test:///repl/generic-str-256",
+      "expected": null,
+      "error": "ResourceLimit",
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "generic-str-256-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/generic-str-256-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "generic-str-256-global",
+      "command": "n;",
+      "source": "test:///repl/generic-str-256-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "pattern-256-load",
+      "command": "0;",
+      "source": "test:///repl/pattern-256-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "pattern-256",
+      "command": "pattern([1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]);",
+      "source": "test:///repl/pattern-256",
+      "expected": null,
+      "error": "ResourceLimit",
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "pattern-256-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/pattern-256-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "pattern-256-global",
+      "command": "n;",
+      "source": "test:///repl/pattern-256-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "constructor-default-256-load",
+      "command": "0;",
+      "source": "test:///repl/constructor-default-256-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "constructor-default-256",
+      "command": "constructorDefault(255);",
+      "source": "test:///repl/constructor-default-256",
+      "expected": null,
+      "error": "ResourceLimit",
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "constructor-default-256-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/constructor-default-256-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "constructor-default-256-global",
+      "command": "n;",
+      "source": "test:///repl/constructor-default-256-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "limit-retain-load",
+      "command": "0;",
+      "source": "test:///repl/limit-retain-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "limit-retain",
+      "command": "retainAndDescend(0);",
+      "source": "test:///repl/limit-retain",
+      "expected": null,
+      "error": "ResourceLimit",
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "limit-capture",
+      "command": "read()>0;",
+      "source": "test:///repl/limit-capture",
+      "expected": "true",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "limit-local",
+      "command": "captured;",
+      "source": "test:///repl/limit-local",
+      "expected": null,
+      "error": "UndeclaredVariable",
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "limit-global",
+      "command": "n;",
+      "source": "test:///repl/limit-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "limit-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/limit-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "error-pair-load",
+      "command": "0;",
+      "source": "test:///repl/error-pair-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "error-pair",
+      "command": "list[int()] pair=makePair();",
+      "source": "test:///repl/error-pair",
+      "expected": null,
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "error-update",
+      "command": "pair[1]();",
+      "source": "test:///repl/error-update",
+      "expected": null,
+      "error": "ArithmeticException",
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "error-captured",
+      "command": "pair[0]();",
+      "source": "test:///repl/error-captured",
+      "expected": "1",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "error-recover",
+      "command": "pair[1]();",
+      "source": "test:///repl/error-recover",
+      "expected": "1",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "error-retained",
+      "command": "pair[0]();",
+      "source": "test:///repl/error-retained",
+      "expected": "2",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "cancel-0-load",
+      "command": "0;",
+      "source": "test:///repl/cancel-0-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "cancel-0",
+      "command": "retainAndSpin(63);",
+      "source": "test:///repl/cancel-0",
+      "expected": null,
+      "error": "Interrupted",
+      "freshSession": false,
+      "cancel": true
+    },
+    {
+      "name": "cancel-0-capture",
+      "command": "read()>1;",
+      "source": "test:///repl/cancel-0-capture",
+      "expected": "true",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "cancel-0-local",
+      "command": "captured;",
+      "source": "test:///repl/cancel-0-local",
+      "expected": null,
+      "error": "UndeclaredVariable",
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "cancel-0-global",
+      "command": "n;",
+      "source": "test:///repl/cancel-0-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "cancel-0-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/cancel-0-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "cancel-0-collect",
+      "command": "int unrelated=9;",
+      "source": "test:///repl/cancel-0-collect",
+      "expected": "9",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "cancel-0-retained",
+      "command": "read()>1;",
+      "source": "test:///repl/cancel-0-retained",
+      "expected": "true",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "cancel-0-source",
+      "command": "1/0;",
+      "source": "test:///repl/cancel-0-source",
+      "expected": null,
+      "error": "ArithmeticException",
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "cancel-1-load",
+      "command": "0;",
+      "source": "test:///repl/cancel-1-load",
+      "expected": "0",
+      "error": null,
+      "freshSession": true,
+      "cancel": false
+    },
+    {
+      "name": "cancel-1",
+      "command": "retainAndSpin(63);",
+      "source": "test:///repl/cancel-1",
+      "expected": null,
+      "error": "Interrupted",
+      "freshSession": false,
+      "cancel": true
+    },
+    {
+      "name": "cancel-1-capture",
+      "command": "read()>1;",
+      "source": "test:///repl/cancel-1-capture",
+      "expected": "true",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "cancel-1-local",
+      "command": "captured;",
+      "source": "test:///repl/cancel-1-local",
+      "expected": null,
+      "error": "UndeclaredVariable",
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "cancel-1-global",
+      "command": "n;",
+      "source": "test:///repl/cancel-1-global",
+      "expected": "777",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "cancel-1-recover",
+      "command": "ordinary(3);",
+      "source": "test:///repl/cancel-1-recover",
+      "expected": "3",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "cancel-1-collect",
+      "command": "int unrelated=9;",
+      "source": "test:///repl/cancel-1-collect",
+      "expected": "9",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "cancel-1-retained",
+      "command": "read()>1;",
+      "source": "test:///repl/cancel-1-retained",
+      "expected": "true",
+      "error": null,
+      "freshSession": false,
+      "cancel": false
+    },
+    {
+      "name": "cancel-1-source",
+      "command": "1/0;",
+      "source": "test:///repl/cancel-1-source",
+      "expected": null,
+      "error": "ArithmeticException",
+      "freshSession": false,
+      "cancel": false
+    }
+  ]
+}

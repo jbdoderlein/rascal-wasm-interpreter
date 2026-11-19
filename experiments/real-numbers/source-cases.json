@@ -1,0 +1,22 @@
+[
+  {
+    "name": "source-import",
+    "command": "import CoreCounter;",
+    "expected": "void"
+  },
+  {
+    "name": "source-cycle",
+    "command": "exercise();",
+    "expected": "true"
+  },
+  {
+    "name": "source-repeat",
+    "command": "exercise();",
+    "expected": "true"
+  },
+  {
+    "name": "source-real-event",
+    "command": "realEvent();",
+    "expected": "true"
+  }
+]

@@ -1,0 +1,99 @@
+{
+  "patternOnlyNativeTests": 546,
+  "combinedNativeTests": 547,
+  "nativeCommand": "cargo test --locked --release --all-features",
+  "borrowCleanup": {
+    "focusedTests": 4,
+    "command": "cargo test --locked --release --all-features --test type_reification",
+    "wasmBytesIdenticalToTestedBuild": true
+  },
+  "terminalWasm": {
+    "checks": 2345,
+    "command": "BROWSER_SALIX_EXPECTED=1 node scripts/repl-wasm-smoke.cjs"
+  },
+  "ideWasm": {
+    "checks": 1625,
+    "command": "BROWSER_SALIX_EXPECTED=1 node betterrascal/tests/wasm.cjs"
+  },
+  "formatCheck": true,
+  "clippy": {
+    "passed": true,
+    "command": "cargo clippy --locked --all-targets --all-features -- -D warnings -A clippy::nonminimal_bool -A clippy::needless_borrows_for_generic_args -A clippy::items_after_test_module",
+    "scope": "Three existing lint categories allowed. No new source allowances."
+  },
+  "nativeReplyComparisons": [
+    {
+      "stage": "patterns",
+      "run": "run-1",
+      "replies": 7,
+      "matchPinnedJvm": true
+    },
+    {
+      "stage": "patterns",
+      "run": "run-2",
+      "replies": 7,
+      "matchPinnedJvm": true
+    },
+    {
+      "stage": "patterns",
+      "run": "run-3",
+      "replies": 7,
+      "matchPinnedJvm": true
+    },
+    {
+      "stage": "final",
+      "run": "run-1",
+      "replies": 7,
+      "matchPinnedJvm": true
+    },
+    {
+      "stage": "final",
+      "run": "run-2",
+      "replies": 7,
+      "matchPinnedJvm": true
+    },
+    {
+      "stage": "final",
+      "run": "run-3",
+      "replies": 7,
+      "matchPinnedJvm": true
+    }
+  ],
+  "browser": {
+    "checks": 7,
+    "matchingPinnedJvmEventReplies": 5,
+    "passed": true
+  },
+  "timing": {
+    "patternOnlyAndFinal": true,
+    "callbacksPerBrowserRun": 4
+  },
+  "profiles": {
+    "freshContexts": 3,
+    "totalCallbacks": 12,
+    "summary": "final-profiles/summary.json"
+  },
+  "productionBytes": 6312582,
+  "productionHashes": {
+    "web/rascal_wasm_interpreter.wasm": "85ce472e20d8259b30422a0b9e6cafb28a116352575fda9c31ec645ae530eeb4",
+    "betterrascal/src/rascal_wasm_interpreter.wasm": "85ce472e20d8259b30422a0b9e6cafb28a116352575fda9c31ec645ae530eeb4",
+    "examples/standalone/dist/rascal_wasm_interpreter.wasm": "85ce472e20d8259b30422a0b9e6cafb28a116352575fda9c31ec645ae530eeb4",
+    "examples/plain-ql/dist/rascal_wasm_interpreter.wasm": "85ce472e20d8259b30422a0b9e6cafb28a116352575fda9c31ec645ae530eeb4",
+    "examples/spacetime-ql/dist/rascal_wasm_interpreter.wasm": "85ce472e20d8259b30422a0b9e6cafb28a116352575fda9c31ec645ae530eeb4"
+  },
+  "sourceHashes": {
+    "src/session.rs": "84882fe9acfad073036c8f2461745676d1fe0ff8b8df00b90d0d4140bb87823d",
+    "src/session/concrete.rs": "e3e197d95187eaa73540129c2a3a8c592f266ce8bb24d6ec20a2ee71c597a9c8",
+    "src/session/declarations.rs": "c5a6fbf66bebf54fc970e8ea77d1dd6cd28a85970aa981ac7a1a8013ee499559",
+    "src/session/functions.rs": "8d0ca2fa4fd800df5a72fa658fbab41639ea14f6c8ff9444bce98e9664094b1e",
+    "src/session/modules.rs": "7322a7dcc1bef6c0fb0d9a11bd91833cc64d247c056d286c4587192b708ed14b",
+    "src/shared.rs": "9a060bbb0930b3750e793179a8e864126804c1fd43457da1a462e3a1abf20335",
+    "src/command.rs": "fc15030f6814e7d374ed4e2a32b94c2a5ba2e93735797124624a03b3e08b1bd4",
+    "src/reification.rs": "09f37335b830cc9779b24fad748bf2faf8f6ce3a4eb6bddae17e446578272a5d",
+    "tests/concrete_cache.rs": "18acdd613c53b70bb681f42bfebceb5cd05c76c91a2f09160cc009129b9a9bae",
+    "tests/type_reification.rs": "6db0cbab36f0bf728b68d32525e0bba48f55431a518be94dd0e41ab6242b20d1"
+  },
+  "referenceSourcesUnchanged": true,
+  "interfaces": "No public API, native binding, module source, or Wasm protocol changes.",
+  "limitations": "Pattern reuse uses snapshot/source identity and can miss equivalent rebuilt contexts. Cache has 256 entries. Cold parser startup and peak state-table memory remain separate targets."
+}

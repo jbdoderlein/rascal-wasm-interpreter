@@ -1,0 +1,757 @@
+[
+  {
+    "name": "import-type",
+    "command": "import Type;",
+    "category": "reference-observation",
+    "expected": "void"
+  },
+  {
+    "name": "loc-symbol",
+    "command": "(#loc).symbol;",
+    "category": "reference-observation",
+    "expected": "\\loc()"
+  },
+  {
+    "name": "plain",
+    "command": "|memory:///example/file.rsc|;",
+    "category": "reference-observation",
+    "expected": "|memory:///example/file.rsc|"
+  },
+  {
+    "name": "base",
+    "command": "loc base=|memory:///example/file.rsc|;",
+    "category": "reference-observation",
+    "expected": "|memory:///example/file.rsc|"
+  },
+  {
+    "name": "scheme",
+    "command": "base.scheme;",
+    "category": "reference-observation",
+    "expected": "\"memory\""
+  },
+  {
+    "name": "authority",
+    "command": "base.authority;",
+    "category": "reference-observation",
+    "expected": "\"\""
+  },
+  {
+    "name": "path",
+    "command": "base.path;",
+    "category": "reference-observation",
+    "expected": "\"/example/file.rsc\""
+  },
+  {
+    "name": "query",
+    "command": "base.query;",
+    "category": "reference-observation",
+    "expected": "\"\""
+  },
+  {
+    "name": "fragment",
+    "command": "base.fragment;",
+    "category": "reference-observation",
+    "expected": "\"\""
+  },
+  {
+    "name": "uri",
+    "command": "base.uri;",
+    "category": "reference-observation",
+    "expected": "\"memory:///example/file.rsc\""
+  },
+  {
+    "name": "top",
+    "command": "base.top==base;",
+    "category": "reference-observation",
+    "expected": "true"
+  },
+  {
+    "name": "file",
+    "command": "base.file;",
+    "category": "reference-observation",
+    "expected": "\"file.rsc\""
+  },
+  {
+    "name": "parent",
+    "command": "base.parent;",
+    "category": "reference-observation",
+    "expected": "|memory:///example|"
+  },
+  {
+    "name": "extension",
+    "command": "base.extension;",
+    "category": "reference-observation",
+    "expected": "\"rsc\""
+  },
+  {
+    "name": "no-extension",
+    "command": "|memory:///dir/file|.extension;",
+    "category": "reference-observation",
+    "expected": "\"\""
+  },
+  {
+    "name": "root-file",
+    "command": "|memory:///|.file;",
+    "category": "reference-observation",
+    "expected": "\"\""
+  },
+  {
+    "name": "root-parent",
+    "command": "|memory:///|.parent;",
+    "category": "reference-observation",
+    "nativeError": "NoParent",
+    "expectedError": "Throw"
+  },
+  {
+    "name": "http",
+    "command": "|https://User@EXAMPLE.COM:443/a%20b?q=hello%20world#frag|;",
+    "category": "reference-observation",
+    "expected": "|https://User@example.com:443/a%20b?q=hello%20world#frag|"
+  },
+  {
+    "name": "http-fields",
+    "command": "<|https://User@EXAMPLE.COM:443/a%20b?q=hello%20world#frag|.scheme, |https://User@EXAMPLE.COM:443/a%20b?q=hello%20world#frag|.authority,|https://User@EXAMPLE.COM:443/a%20b?q=hello%20world#frag|.path>;",
+    "category": "reference-observation",
+    "expected": "<\"https\",\"User@example.com:443\",\"/a b\">"
+  },
+  {
+    "name": "encoded-fields",
+    "command": "<|memory:///a%20b?q=a%2Fb#x%20y|.path,|memory:///a%20b?q=a%2Fb#x%20y|.query,|memory:///a%20b?q=a%2Fb#x%20y|.fragment>;",
+    "category": "reference-observation",
+    "expected": "<\"/a b\",\"q=a/b\",\"x y\">"
+  },
+  {
+    "name": "case-normalization",
+    "command": "|HTTP://EXAMPLE.COM/a|==|http://example.com/a|;",
+    "category": "reference-observation",
+    "expected": "true"
+  },
+  {
+    "name": "path-case",
+    "command": "|memory:///A|==|memory:///a|;",
+    "category": "reference-observation",
+    "expected": "false"
+  },
+  {
+    "name": "escape-case",
+    "command": "|memory:///a%2fb|==|memory:///a%2Fb|;",
+    "category": "reference-observation",
+    "expected": "true"
+  },
+  {
+    "name": "escaped-slash",
+    "command": "|memory:///a%2Fb|==|memory:///a/b|;",
+    "category": "reference-observation",
+    "expected": "true"
+  },
+  {
+    "name": "dot-path",
+    "command": "|memory:///a/../b|;",
+    "category": "reference-observation",
+    "expected": "|memory:///a/../b|"
+  },
+  {
+    "name": "double-slash",
+    "command": "|memory:///a//b|;",
+    "category": "reference-observation",
+    "expected": "|memory:///a/b|"
+  },
+  {
+    "name": "empty-path",
+    "command": "|memory://host|;",
+    "category": "reference-observation",
+    "expected": "|memory://host|"
+  },
+  {
+    "name": "query-absent-empty",
+    "command": "|memory:///a|==|memory:///a?|;",
+    "category": "reference-observation",
+    "expected": "true"
+  },
+  {
+    "name": "fragment-absent-empty",
+    "command": "|memory:///a|==|memory:///a#|;",
+    "category": "reference-observation",
+    "expected": "true"
+  },
+  {
+    "name": "unicode",
+    "command": "|memory:///caf\u00e9/\u03bb|;",
+    "category": "reference-observation",
+    "expected": "|memory:///caf%C3%A9/%CE%BB|"
+  },
+  {
+    "name": "space-literal",
+    "command": "|memory:///a b|;",
+    "category": "reference-observation",
+    "nativeError": "UnsupportedSyntax",
+    "expectedError": "ParseError"
+  },
+  {
+    "name": "malformed-escape",
+    "command": "|memory:///a%GG|;",
+    "category": "reference-observation",
+    "nativeError": "MalFormedURI",
+    "expectedError": "Throw"
+  },
+  {
+    "name": "bad-scheme",
+    "command": "|1bad:///a|;",
+    "category": "reference-observation",
+    "nativeError": "MalFormedURI",
+    "expectedError": "Throw"
+  },
+  {
+    "name": "region2",
+    "command": "loc short=base(3,4);",
+    "category": "reference-observation",
+    "expected": "|memory:///example/file.rsc|(3,4)"
+  },
+  {
+    "name": "region2-fields",
+    "command": "<short.offset,short.length,short.top>;",
+    "category": "reference-observation",
+    "expected": "<3,4,|memory:///example/file.rsc|>"
+  },
+  {
+    "name": "region4",
+    "command": "loc region=base(3,4,<1,3>,<1,7>);",
+    "category": "reference-observation",
+    "expected": "|memory:///example/file.rsc|(3,4,<1,3>,<1,7>)"
+  },
+  {
+    "name": "region4-fields",
+    "command": "<region.offset,region.length,region.begin,region.end>;",
+    "category": "reference-observation",
+    "expected": "<3,4,<1,3>,<1,7>>"
+  },
+  {
+    "name": "line-labels",
+    "command": "region.begin.line==1 && region.begin.column==3;",
+    "category": "reference-observation",
+    "expected": "true"
+  },
+  {
+    "name": "zero-region",
+    "command": "base(0,0,<0,0>,<0,0>);",
+    "category": "reference-observation",
+    "expected": "|memory:///example/file.rsc|(0,0,<0,0>,<0,0>)"
+  },
+  {
+    "name": "negative-offset",
+    "command": "base(-1,2);",
+    "category": "reference-observation",
+    "nativeError": "IllegalArgument",
+    "expectedError": "Throw"
+  },
+  {
+    "name": "negative-length",
+    "command": "base(1,-2);",
+    "category": "reference-observation",
+    "nativeError": "IllegalArgument",
+    "expectedError": "Throw"
+  },
+  {
+    "name": "negative-line",
+    "command": "base(1,2,<-1,0>,<1,2>);",
+    "category": "reference-observation",
+    "nativeError": "IllegalArgument",
+    "expectedError": "Throw"
+  },
+  {
+    "name": "backwards-lines",
+    "command": "base(1,2,<3,0>,<1,2>);",
+    "category": "reference-observation",
+    "nativeError": "IllegalArgument",
+    "expectedError": "Throw"
+  },
+  {
+    "name": "backwards-columns",
+    "command": "base(1,2,<1,3>,<1,2>);",
+    "category": "reference-observation",
+    "nativeError": "IllegalArgument",
+    "expectedError": "Throw"
+  },
+  {
+    "name": "big-offset",
+    "command": "base(2147483648,1);",
+    "category": "reference-observation",
+    "expectedError": "NumberFormatException"
+  },
+  {
+    "name": "max-offset",
+    "command": "base(2147483647,1);",
+    "category": "reference-observation",
+    "expected": "|memory:///example/file.rsc|(2147483647,1)"
+  },
+  {
+    "name": "missing-offset",
+    "command": "base.offset;",
+    "category": "reference-observation",
+    "nativeError": "UnavailableInformation",
+    "expectedError": "Throw"
+  },
+  {
+    "name": "missing-begin",
+    "command": "short.begin;",
+    "category": "reference-observation",
+    "nativeError": "UnavailableInformation",
+    "expectedError": "Throw"
+  },
+  {
+    "name": "defined-base",
+    "command": "base.path? && base.scheme? && !base.offset? && !base.begin?;",
+    "category": "reference-observation",
+    "expected": "true"
+  },
+  {
+    "name": "defined-region",
+    "command": "region.offset? && region.begin? && !region.nonexistent?;",
+    "category": "reference-observation",
+    "expected": "true"
+  },
+  {
+    "name": "has-field",
+    "command": "base has path;",
+    "category": "reference-observation",
+    "expectedError": "UnsupportedOperation"
+  },
+  {
+    "name": "bad-field",
+    "command": "base.nonexistent;",
+    "category": "reference-observation",
+    "expectedError": "UndeclaredField"
+  },
+  {
+    "name": "wrong-arg-type",
+    "command": "base(\"a\",2);",
+    "category": "reference-observation",
+    "expectedError": "UnexpectedType"
+  },
+  {
+    "name": "wrong-arity",
+    "command": "base(1);",
+    "category": "reference-observation",
+    "expectedError": "SyntaxError"
+  },
+  {
+    "name": "replace-region",
+    "command": "region(9,2);",
+    "category": "reference-observation",
+    "expected": "|memory:///example/file.rsc|(9,2)"
+  },
+  {
+    "name": "equality-regions",
+    "command": "base==short && short==region;",
+    "category": "reference-observation",
+    "expected": "false"
+  },
+  {
+    "name": "equal-regions",
+    "command": "region==base(3,4,<1,3>,<1,7>);",
+    "category": "reference-observation",
+    "expected": "true"
+  },
+  {
+    "name": "region-containment",
+    "command": "base(5,2)<base(3,8);",
+    "category": "reference-observation",
+    "expected": "true"
+  },
+  {
+    "name": "region-versus-top",
+    "command": "short<base;",
+    "category": "reference-observation",
+    "expected": "false"
+  },
+  {
+    "name": "path-update",
+    "command": "base[path=\"/other\"].path;",
+    "category": "reference-observation",
+    "expected": "\"/other\""
+  },
+  {
+    "name": "path-update-relative",
+    "command": "base[path=\"other\"].path;",
+    "category": "reference-observation",
+    "expected": "\"/other\""
+  },
+  {
+    "name": "path-update-space",
+    "command": "base[path=\"/a b\"].uri;",
+    "category": "reference-observation",
+    "expected": "\"memory:///a%20b\""
+  },
+  {
+    "name": "path-update-double",
+    "command": "base[path=\"/a//b\"].path;",
+    "category": "reference-observation",
+    "expected": "\"/a/b\""
+  },
+  {
+    "name": "query-update",
+    "command": "base[query=\"a b&x=2\"].uri;",
+    "category": "reference-observation",
+    "expected": "\"memory:///example/file.rsc?a%20b&x=2\""
+  },
+  {
+    "name": "fragment-update",
+    "command": "base[fragment=\"a b\"].uri;",
+    "category": "reference-observation",
+    "expected": "\"memory:///example/file.rsc#a%20b\""
+  },
+  {
+    "name": "scheme-update",
+    "command": "base[scheme=\"MEMORY\"].scheme;",
+    "category": "reference-observation",
+    "expected": "\"memory\""
+  },
+  {
+    "name": "authority-update",
+    "command": "base[authority=\"HOST\"].authority;",
+    "category": "reference-observation",
+    "expected": "\"host\""
+  },
+  {
+    "name": "update-preserves-region",
+    "command": "region[path=\"/other\"].offset==3 && region[path=\"/other\"].begin==<1,3>;",
+    "category": "reference-observation",
+    "expected": "true"
+  },
+  {
+    "name": "update-immutable",
+    "command": "base.path==\"/example/file.rsc\" && region.path==\"/example/file.rsc\";",
+    "category": "reference-observation",
+    "expected": "true"
+  },
+  {
+    "name": "offset-update",
+    "command": "region[offset=9].offset;",
+    "category": "reference-observation",
+    "expected": "9"
+  },
+  {
+    "name": "begin-update",
+    "command": "region[begin=<0,0>].begin;",
+    "category": "reference-observation",
+    "expected": "<0,0>"
+  },
+  {
+    "name": "add-offset",
+    "command": "base[offset=5];",
+    "category": "reference-observation",
+    "expected": "|memory:///example/file.rsc|(5,0)"
+  },
+  {
+    "name": "add-length",
+    "command": "base[length=4];",
+    "category": "reference-observation",
+    "expected": "|memory:///example/file.rsc|(0,4)"
+  },
+  {
+    "name": "add-begin",
+    "command": "base[begin=<1,0>];",
+    "category": "reference-observation",
+    "nativeError": "InvalidUseOfLocation",
+    "expectedError": "Throw"
+  },
+  {
+    "name": "wrong-field-type",
+    "command": "base[path=1];",
+    "category": "reference-observation",
+    "expectedError": "UnexpectedType"
+  },
+  {
+    "name": "interpolation",
+    "command": "str scheme=\"memory\", part=\"example\";",
+    "category": "reference-observation",
+    "expected": "\"example\""
+  },
+  {
+    "name": "interpolated-uri",
+    "command": "|<scheme>:///<part>/file.rsc|==base;",
+    "category": "reference-observation",
+    "expected": "true"
+  },
+  {
+    "name": "string-render",
+    "command": "\"<region>\";",
+    "category": "reference-observation",
+    "expected": "\"|memory:///example/file.rsc|(3,4,\\<1,3\\>,\\<1,7\\>)\""
+  },
+  {
+    "name": "path-concat",
+    "command": "(base+\"child\").path;",
+    "category": "reference-observation",
+    "expected": "\"/example/file.rsc/child\""
+  },
+  {
+    "name": "path-concat-slash",
+    "command": "(base+\"/child\").path;",
+    "category": "reference-observation",
+    "expected": "\"/example/file.rsc/child\""
+  },
+  {
+    "name": "location-map",
+    "command": "map[loc,int] lookup=();",
+    "category": "reference-observation",
+    "expected": "()"
+  },
+  {
+    "name": "location-map-populate-definition",
+    "command": "bool populateLocations(){lookup=(base:1,region:2);return true;}",
+    "category": "reference-observation",
+    "expected": "bool populateLocations();"
+  },
+  {
+    "name": "location-map-populate",
+    "command": "populateLocations();",
+    "category": "reference-observation",
+    "expected": "true"
+  },
+  {
+    "name": "location-map-lookup",
+    "command": "lookup[base]==1 && lookup[region]==2;",
+    "category": "reference-observation",
+    "expected": "true"
+  },
+  {
+    "name": "type-of",
+    "command": "typeOf(region)==(#loc).symbol;",
+    "category": "reference-observation",
+    "expected": "true"
+  },
+  {
+    "name": "type-pattern",
+    "command": "loc location := base && location==base;",
+    "category": "reference-observation",
+    "expected": "true"
+  },
+  {
+    "name": "value-field",
+    "command": "value widened=base;",
+    "category": "reference-observation",
+    "expected": "|memory:///example/file.rsc|"
+  },
+  {
+    "name": "value-field-error",
+    "command": "widened.path;",
+    "category": "reference-observation",
+    "expectedError": "UnsupportedOperation"
+  },
+  {
+    "name": "line-overflow",
+    "command": "base(0,0,<2147483648,0>,<2147483648,0>);",
+    "category": "reference-observation",
+    "nativeError": "IllegalArgument",
+    "expectedError": "Throw"
+  },
+  {
+    "name": "http-host",
+    "command": "<|https://user@example.com:443/a|.host,|https://user@example.com:443/a|.user,|https://user@example.com:443/a|.port>;",
+    "category": "reference-observation",
+    "expected": "<\"example.com\",\"user\",443>"
+  },
+  {
+    "name": "memory-host",
+    "command": "base.host;",
+    "category": "reference-observation",
+    "expectedError": "UndeclaredField"
+  },
+  {
+    "name": "missing-empty-path",
+    "command": "<|memory://host|.path,|memory://host|.uri>;",
+    "category": "reference-observation",
+    "expected": "<\"/\",\"memory://host\">"
+  },
+  {
+    "name": "empty-authority",
+    "command": "|memory:///a|.authority;",
+    "category": "reference-observation",
+    "expected": "\"\""
+  },
+  {
+    "name": "prefix-path-case",
+    "command": "|memory:///a/b| < |memory:///a|;",
+    "category": "reference-observation",
+    "expected": "true"
+  },
+  {
+    "name": "greater-equal-identical",
+    "command": "region>=region;",
+    "category": "reference-observation",
+    "expected": "true"
+  },
+  {
+    "name": "less-equal-identical",
+    "command": "region<=region;",
+    "category": "reference-observation",
+    "expected": "true"
+  },
+  {
+    "name": "less-equal-lines",
+    "command": "base(3,4,<1,3>,<1,7>)<=base(3,4,<9,0>,<9,4>);",
+    "category": "reference-observation",
+    "expected": "true"
+  },
+  {
+    "name": "literal-pattern",
+    "command": "|memory:///example/file.rsc| := base;",
+    "category": "reference-observation",
+    "expectedError": "UnsupportedPattern"
+  },
+  {
+    "name": "nested-region-call",
+    "command": "(|memory:///x|)(1,2).offset;",
+    "category": "reference-observation",
+    "expected": "1"
+  },
+  {
+    "name": "assign-loc",
+    "command": "loc assigned=base;",
+    "category": "reference-observation",
+    "expected": "|memory:///example/file.rsc|"
+  },
+  {
+    "name": "assign-path",
+    "command": "assigned.path=\"/changed\";",
+    "category": "reference-observation",
+    "expected": "|memory:///changed|"
+  },
+  {
+    "name": "assign-check",
+    "command": "assigned.path==\"/changed\" && base.path==\"/example/file.rsc\";",
+    "category": "reference-observation",
+    "expected": "true"
+  },
+  {
+    "name": "assign-offset",
+    "command": "assigned.offset=2;",
+    "category": "reference-observation",
+    "nativeError": "UnavailableInformation",
+    "expectedError": "Throw"
+  },
+  {
+    "name": "assign-offset-check",
+    "command": "assigned.offset==2 && assigned.length==0;",
+    "category": "reference-observation",
+    "nativeError": "UnavailableInformation",
+    "expectedError": "Throw"
+  },
+  {
+    "name": "loc-argument",
+    "command": "loc passLocation(loc x)=x;",
+    "category": "reference-observation",
+    "expected": "loc passLocation(loc);"
+  },
+  {
+    "name": "call-loc-argument",
+    "command": "passLocation(region)==region;",
+    "category": "reference-observation",
+    "expected": "true"
+  },
+  {
+    "name": "unknown-scheme",
+    "command": "|browser:///notes/test.rsc|.scheme;",
+    "category": "reference-observation",
+    "expected": "\"browser\""
+  },
+  {
+    "name": "browser-scheme-path",
+    "command": "|browser:///notes/test.rsc|.path;",
+    "category": "reference-observation",
+    "expected": "\"/notes/test.rsc\""
+  },
+  {
+    "name": "top-update",
+    "command": "region[top=|memory:///other|].top==|memory:///other| && region[top=|memory:///other|].offset==3;",
+    "category": "reference-observation",
+    "expected": "true"
+  },
+  {
+    "name": "uri-update",
+    "command": "region[uri=\"memory:///new\"].path==\"/new\" && region[uri=\"memory:///new\"].length==4;",
+    "category": "reference-observation",
+    "expected": "true"
+  },
+  {
+    "name": "query-empty-update",
+    "command": "base[query=\"\"]==base;",
+    "category": "reference-observation",
+    "expected": "true"
+  },
+  {
+    "name": "widened-call",
+    "command": "widened(1,2);",
+    "category": "reference-observation",
+    "expectedError": "UnsupportedOperation"
+  },
+  {
+    "name": "empty-uri",
+    "command": "|memory://|;",
+    "category": "reference-observation",
+    "nativeError": "MalFormedURI",
+    "expectedError": "Throw"
+  },
+  {
+    "name": "double-fragment",
+    "command": "|memory:///a#b#c|;",
+    "category": "reference-observation",
+    "nativeError": "MalFormedURI",
+    "expectedError": "Throw"
+  },
+  {
+    "name": "ipv6",
+    "command": "|http://[::1]:8080/a|.host;",
+    "category": "reference-observation",
+    "expected": "\"[::1]\""
+  },
+  {
+    "name": "import-location-source",
+    "command": "import LocationSources;",
+    "category": "acceptance",
+    "expected": "void"
+  },
+  {
+    "name": "source-exercise",
+    "command": "exerciseLocations();",
+    "category": "acceptance",
+    "expected": "true"
+  },
+  {
+    "name": "source-browser-identity",
+    "command": "browserIdentity();",
+    "category": "acceptance",
+    "expected": "true"
+  },
+  {
+    "name": "overflow-offset-update",
+    "command": "region[offset=4294967299].offset;",
+    "category": "reference-observation",
+    "expectedError": "ArithmeticException"
+  },
+  {
+    "name": "overflow-length-update",
+    "command": "region[length=4294967300].length;",
+    "category": "reference-observation",
+    "expectedError": "ArithmeticException"
+  },
+  {
+    "name": "overflow-line-update",
+    "command": "region[begin=<4294967297,3>].begin;",
+    "category": "reference-observation",
+    "expectedError": "ArithmeticException"
+  },
+  {
+    "name": "call-three-args",
+    "command": "base(1,2,3);",
+    "category": "reference-observation",
+    "expectedError": "SyntaxError"
+  },
+  {
+    "name": "unknown-field-update",
+    "command": "base[unknownField=1];",
+    "category": "reference-observation",
+    "expectedError": "UndeclaredField"
+  }
+]

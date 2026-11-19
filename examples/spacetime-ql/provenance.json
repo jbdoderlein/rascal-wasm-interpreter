@@ -1,0 +1,36 @@
+{
+  "description": "Owned snapshots of the prepared example. Preserve source text and notices.",
+  "revisions": {
+    "rascal": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "salix": "3a803dfd11ede584201f43a741a9ef56b62da5c2",
+    "spacetime": "86849238d1977acec6e31021c7a97596e5489a43"
+  },
+  "adaptations": "See sources/dependency-report.json. The snapshot retains the prepared adaptations.",
+  "files": [
+    {
+      "file": "dependency-report.json",
+      "origin": "examples/spacetime-ql/generated/dependency-report.json",
+      "sha256": "31a402c7e2754e9c52ca73abf0c3215ebbadc4202f8195083301a5940a0f6361"
+    },
+    {
+      "file": "modules.json",
+      "origin": "examples/spacetime-ql/generated/modules.json",
+      "sha256": "26b5298b273bc6c78379757defdab8addf4e76f05e12f42b42be974988614ccc"
+    },
+    {
+      "file": "native-workspace.json",
+      "origin": "examples/spacetime-ql/generated/native-workspace.json",
+      "sha256": "14cd866681dac7a04bb2ed55b8ed9eff09097d7294688bdf9c38c128689945d7"
+    },
+    {
+      "file": "project/src/main/rascal/spacetime/demo/ql/tax.myql",
+      "origin": "examples/spacetime-ql/generated/project/src/main/rascal/spacetime/demo/ql/tax.myql",
+      "sha256": "a21e8f2865d289c86c948b9564622e5d25281201a7b2c22729f9b8ee945e014d"
+    }
+  ],
+  "origins": {
+    "rascal": "https://github.com/jbdoderlein/rascal",
+    "salix": "https://github.com/jbdoderlein/salix-core",
+    "spacetime": "https://github.com/jbdoderlein/rascal-spacetime"
+  }
+}

@@ -1,0 +1,54 @@
+[
+  {
+    "name": "load",
+    "command": "import OpenResults;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "higher-order-generic-model",
+    "command": "result();",
+    "expected": "UnexpectedType",
+    "actual": "Expected Payload[int], but got Payload[value]\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/open-function-results/fixtures/OpenResults.rsc|(323,57,\u003c9,0\u003e,\u003c9,57\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "higher-order-generic-model-field",
+    "command": "result().item;",
+    "expected": "UnexpectedType",
+    "actual": "Expected Payload[int], but got Payload[value]\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/open-function-results/fixtures/OpenResults.rsc|(323,57,\u003c9,0\u003e,\u003c9,57\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "self-application",
+    "command": "selfApply();",
+    "expected": "7",
+    "actual": "7",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "direct",
+    "command": "direct();",
+    "expected": "5",
+    "actual": "5",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "returned-callback",
+    "command": "returnedCallback();",
+    "expected": "5",
+    "actual": "5",
+    "category": "acceptance",
+    "passed": true
+  }
+]

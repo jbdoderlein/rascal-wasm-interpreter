@@ -1,0 +1,470 @@
+[
+  {
+    "name": "basic-import",
+    "command": "import QBasic;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "basic-call",
+    "command": "Shape::shape(3) \u003d\u003d shape(3)",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "basic-value",
+    "command": "Shape(int) f \u003d Shape::shape;",
+    "expected": "Shape \u003d shape(int n)",
+    "actual": "Shape \u003d shape(int n)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "basic-value-call",
+    "command": "f(4) \u003d\u003d shape(4)",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "generic",
+    "command": "Box::box(3) \u003d\u003d box(3)",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "alias-declare",
+    "command": "alias Alias \u003d Shape;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "alias-qualified",
+    "command": "Alias::shape(2) \u003d\u003d shape(2)",
+    "expected": "UndeclaredModule",
+    "actual": "Undeclared module: Alias\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredModule|",
+    "error": "UndeclaredModule",
+    "errorLocation": "|test:///repl/alias-qualified|(0,12,\u003c1,0\u003e,\u003c1,12\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "module-qualified-constructor",
+    "command": "QBasic::shape(3) \u003d\u003d shape(3)",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "module-qualified-return",
+    "command": "QBasic::saved()(5) \u003d\u003d shape(5)",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unknown-member",
+    "command": "Shape::absent;",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: Shape::absent\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|test:///repl/unknown-member|(0,13,\u003c1,0\u003e,\u003c1,13\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "wrong-adt",
+    "command": "Shape::box(1);",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: Shape::box\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|test:///repl/wrong-adt|(0,10,\u003c1,0\u003e,\u003c1,10\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unknown-prefix",
+    "command": "Absent::shape(1);",
+    "expected": "UndeclaredModule",
+    "actual": "Undeclared module: Absent\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredModule|",
+    "error": "UndeclaredModule",
+    "errorLocation": "|test:///repl/unknown-prefix|(0,13,\u003c1,0\u003e,\u003c1,13\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "open-import",
+    "command": "import QOpen;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "open-root-import",
+    "command": "import QRoot;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "open-self-import",
+    "command": "import QSelf;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "open-sub-import",
+    "command": "import QSub;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "open-calls",
+    "command": "Msg::selfMessage(Msg::subMessage(base())) \u003d\u003d selfMessage(subMessage(base()))",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "open-return",
+    "command": "QOpen::retained()(base()) \u003d\u003d selfMessage(base())",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "both-import",
+    "command": "import QBoth;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "left-import",
+    "command": "import QLeft;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "right-import",
+    "command": "import QRight;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "same-name-left",
+    "command": "Left::shared(1) is shared",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "same-name-right",
+    "command": "Right::shared(2) is shared",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "same-name-different",
+    "command": "Left::shared(1) !\u003d Right::shared(1)",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collision-import",
+    "command": "import QCollisionMain;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collision-type-import",
+    "command": "import QCollisionType;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collision-module-import",
+    "command": "import QCollision;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collision-pick",
+    "command": "QCollision::pick(2);",
+    "expected": "pick(2)",
+    "actual": "pick(2)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collision-function",
+    "command": "QCollision::ordinary();",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: QCollision::ordinary\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|test:///repl/collision-function|(0,20,\u003c1,0\u003e,\u003c1,20\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "content-import",
+    "command": "import Content;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "request-get",
+    "command": "Request::get(\"/\") \u003d\u003d get(\"/\")",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "response-json",
+    "command": "Response::jsonResponse(ok(), (), (\"x\":1)) \u003d\u003d jsonResponse(ok(), (), (\"x\":1))",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "content-content",
+    "command": "Content::content(\"app\", Response(Request r) { return response(\"ok\"); }) is content",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "module-get-rejected",
+    "command": "Content::get(\"/\");",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: Content::get\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|test:///repl/module-get-rejected|(0,12,\u003c1,0\u003e,\u003c1,12\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "wrong-content-class",
+    "command": "Response::get(\"/\");",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: Response::get\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|test:///repl/wrong-content-class|(0,13,\u003c1,0\u003e,\u003c1,13\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "module-function",
+    "command": "Content::response(\"ok\") \u003d\u003d response(\"ok\")",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: Content::response\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|test:///repl/module-function|(0,17,\u003c1,0\u003e,\u003c1,17\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "native-helper-content",
+    "command": "Content::html(\"x\") \u003d\u003d html(\"x\")",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "native-helper-response",
+    "command": "Response::response(\"x\") \u003d\u003d response(\"x\")",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "native-json-value",
+    "command": "{ Response(Status,map[str,str],value) fjson \u003d Response::jsonResponse; assert fjson(ok(), (), 1) \u003d\u003d jsonResponse(ok(), (), 1); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "module-prefix-without-type",
+    "command": "import QBasic;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "module-helper",
+    "command": "QBasic::saved()(1) \u003d\u003d shape(1)",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "private-import",
+    "command": "import QPrivate;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "private-constructor",
+    "command": "Secret::secret();",
+    "expected": "secret()",
+    "actual": "secret()",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "private-visible",
+    "command": "Visible::shown() \u003d\u003d shown()",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "indirect-import",
+    "command": "import QIndirect;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "indirect-type",
+    "command": "Msg::base();",
+    "expected": "UndeclaredModule",
+    "actual": "Undeclared module: Msg\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredModule|",
+    "error": "UndeclaredModule",
+    "errorLocation": "|test:///repl/indirect-type|(0,9,\u003c1,0\u003e,\u003c1,9\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "local-shadow-import",
+    "command": "import QBasic;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "local-shadow-constructor",
+    "command": "{ int shape \u003d 9; assert Shape::shape(1) \u003d\u003d QBasic::shape(1); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "native-returned-constructor-import",
+    "command": "import Content;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "native-returned-constructor",
+    "command": "{ Request(str) maker() \u003d Request::get; assert maker()(\"/\") \u003d\u003d get(\"/\"); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "user-content-type",
+    "command": "data Content \u003d mine();",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "user-content-missing-helper",
+    "command": "Content::html(\"x\");",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: Content::html\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|test:///repl/user-content-missing-helper|(0,13,\u003c1,0\u003e,\u003c1,13\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "user-content-merge-import",
+    "command": "import Content;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "user-content-after-merge",
+    "command": "Content::html(\"x\");",
+    "expected": "content(response(ok(),\"text/html\",(),\"x\"))",
+    "actual": "content(response(ok(),\"text/html\",(),\"x\"))",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "maybe-import",
+    "command": "import util::Maybe;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "maybe-constructor",
+    "command": "Maybe::just(3) \u003d\u003d just(3)",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  }
+]

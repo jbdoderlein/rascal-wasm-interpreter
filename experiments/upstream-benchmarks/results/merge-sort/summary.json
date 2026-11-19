@@ -1,0 +1,654 @@
+{
+  "environment": {
+    "platform": "Linux-7.3.4-arch1-1-x86_64-with-glibc2.44",
+    "cpuModel": "Intel(R) Core(TM) Ultra 7 165H",
+    "rustc": "rustc 1.89.0 (29483883e 2025-08-04)\nbinary: rustc\ncommit-hash: 29483883eed69d5fb4db01964cdf2af4d86e9cb2\ncommit-date: 2025-08-04\nhost: x86_64-unknown-linux-gnu\nrelease: 1.89.0\nLLVM version: 20.1.7",
+    "node": "v24.11.1",
+    "java": "openjdk version \"11.0.33\" 2026-10-20 LTS\nOpenJDK Runtime Environment Corretto-11.0.33.0.10 (build 11.0.33+10-LTS)\nOpenJDK 64-Bit Server VM Corretto-11.0.33.0.10 (build 11.0.33+10-LTS, mixed mode)"
+  },
+  "cases": [
+    {
+      "name": "factorial-20",
+      "category": "upstream-kernel",
+      "command": "benchmark20(1000);",
+      "batch": 1000,
+      "engines": {
+        "native": {
+          "status": "ok",
+          "medianMs": 0.036680424,
+          "minMs": 0.035267769,
+          "maxMs": 0.038327973,
+          "diagnostic": null,
+          "count": 15
+        },
+        "jvm": {
+          "status": "ok",
+          "medianMs": 0.053585721999999995,
+          "minMs": 0.03026754,
+          "maxMs": 0.10332052,
+          "diagnostic": null,
+          "count": 15
+        },
+        "wasm": {
+          "status": "ok",
+          "medianMs": 0.043263759999999936,
+          "minMs": 0.04239919999999995,
+          "maxMs": 0.04480537900000001,
+          "diagnostic": null,
+          "count": 15
+        }
+      }
+    },
+    {
+      "name": "fibonacci-15",
+      "category": "upstream-kernel",
+      "command": "benchmark15(5);",
+      "batch": 5,
+      "engines": {
+        "native": {
+          "status": "ok",
+          "medianMs": 3.6157522,
+          "minMs": 3.4849522,
+          "maxMs": 3.8384504,
+          "diagnostic": null,
+          "count": 15
+        },
+        "jvm": {
+          "status": "ok",
+          "medianMs": 3.8821754,
+          "minMs": 2.4014698,
+          "maxMs": 11.9698774,
+          "diagnostic": null,
+          "count": 15
+        },
+        "wasm": {
+          "status": "ok",
+          "medianMs": 8.96080280000001,
+          "minMs": 8.064591800000017,
+          "maxMs": 9.831393199999956,
+          "diagnostic": null,
+          "count": 15
+        }
+      }
+    },
+    {
+      "name": "fibonacci-20",
+      "category": "upstream-kernel",
+      "command": "benchmark20(1);",
+      "batch": 1,
+      "engines": {
+        "native": {
+          "status": "ok",
+          "medianMs": 40.342647,
+          "minMs": 39.243575,
+          "maxMs": 40.95132,
+          "diagnostic": null,
+          "count": 15
+        },
+        "jvm": {
+          "status": "ok",
+          "medianMs": 25.587133,
+          "minMs": 11.742478,
+          "maxMs": 29.71878,
+          "diagnostic": null,
+          "count": 15
+        },
+        "wasm": {
+          "status": "ok",
+          "medianMs": 98.37467199999992,
+          "minMs": 94.11451500000021,
+          "maxMs": 102.30387800000017,
+          "diagnostic": null,
+          "count": 15
+        }
+      }
+    },
+    {
+      "name": "reverse-32",
+      "category": "upstream-kernel",
+      "command": "benchmark32(100);",
+      "batch": 100,
+      "engines": {
+        "native": {
+          "status": "ok",
+          "medianMs": 0.17647902999999998,
+          "minMs": 0.17142067,
+          "maxMs": 0.18539004000000003,
+          "diagnostic": null,
+          "count": 15
+        },
+        "jvm": {
+          "status": "ok",
+          "medianMs": 0.46871526,
+          "minMs": 0.29550227,
+          "maxMs": 0.6050268599999999,
+          "diagnostic": null,
+          "count": 15
+        },
+        "wasm": {
+          "status": "ok",
+          "medianMs": 0.20800248999999893,
+          "minMs": 0.20227908999999727,
+          "maxMs": 0.38242037999999867,
+          "diagnostic": null,
+          "count": 15
+        }
+      }
+    },
+    {
+      "name": "reverse-48",
+      "category": "upstream-kernel",
+      "command": "benchmark48(100);",
+      "batch": 100,
+      "engines": {
+        "native": {
+          "status": "ok",
+          "medianMs": 0.28490117,
+          "minMs": 0.28244399000000003,
+          "maxMs": 0.30270672,
+          "diagnostic": null,
+          "count": 15
+        },
+        "jvm": {
+          "status": "ok",
+          "medianMs": 0.33117588,
+          "minMs": 0.2516499,
+          "maxMs": 0.46664627000000003,
+          "diagnostic": null,
+          "count": 15
+        },
+        "wasm": {
+          "status": "ok",
+          "medianMs": 0.3275768700000026,
+          "minMs": 0.31814490000000206,
+          "maxMs": 0.3454530599999998,
+          "diagnostic": null,
+          "count": 15
+        }
+      }
+    },
+    {
+      "name": "visit-count-127-nodes",
+      "category": "upstream-kernel",
+      "command": "benchmarkCount6(10);",
+      "batch": 10,
+      "engines": {
+        "native": {
+          "status": "ok",
+          "medianMs": 0.6062273,
+          "minMs": 0.5894689,
+          "maxMs": 0.6295821,
+          "diagnostic": null,
+          "count": 15
+        },
+        "jvm": {
+          "status": "ok",
+          "medianMs": 0.49434560000000005,
+          "minMs": 0.2938615,
+          "maxMs": 0.6591307,
+          "diagnostic": null,
+          "count": 15
+        },
+        "wasm": {
+          "status": "ok",
+          "medianMs": 0.9090983999999935,
+          "minMs": 0.8665042999999969,
+          "maxMs": 1.0505200999999942,
+          "diagnostic": null,
+          "count": 15
+        }
+      }
+    },
+    {
+      "name": "visit-rewrite-and-count-511-nodes",
+      "category": "upstream-combination",
+      "command": "benchmarkBlack8(2);",
+      "batch": 2,
+      "engines": {
+        "native": {
+          "status": "ok",
+          "medianMs": 8.427628499999999,
+          "minMs": 8.263033499999999,
+          "maxMs": 8.8600965,
+          "diagnostic": null,
+          "count": 15
+        },
+        "jvm": {
+          "status": "ok",
+          "medianMs": 5.067688,
+          "minMs": 3.399938,
+          "maxMs": 7.5876645,
+          "diagnostic": null,
+          "count": 15
+        },
+        "wasm": {
+          "status": "ok",
+          "medianMs": 10.592451500000152,
+          "minMs": 10.197547500000155,
+          "maxMs": 11.238941000000068,
+          "diagnostic": null,
+          "count": 15
+        }
+      }
+    },
+    {
+      "name": "visit-two-swaps-511-nodes",
+      "category": "upstream-combination",
+      "command": "benchmarkSwap8(2);",
+      "batch": 2,
+      "engines": {
+        "native": {
+          "status": "ok",
+          "medianMs": 13.807552000000001,
+          "minMs": 13.346844,
+          "maxMs": 14.059472,
+          "diagnostic": null,
+          "count": 15
+        },
+        "jvm": {
+          "status": "ok",
+          "medianMs": 5.5615695,
+          "minMs": 4.2876795,
+          "maxMs": 8.954105,
+          "diagnostic": null,
+          "count": 15
+        },
+        "wasm": {
+          "status": "ok",
+          "medianMs": 15.133546000000024,
+          "minMs": 14.838240499999984,
+          "maxMs": 16.234805499999993,
+          "diagnostic": null,
+          "count": 15
+        }
+      }
+    },
+    {
+      "name": "sort-descending-1000",
+      "category": "stdlib-supplement",
+      "command": "benchmarkSort1000(1);",
+      "batch": 1,
+      "engines": {
+        "native": {
+          "status": "ok",
+          "medianMs": 2.34161,
+          "minMs": 2.188654,
+          "maxMs": 2.660196,
+          "diagnostic": null,
+          "count": 15
+        },
+        "jvm": {
+          "status": "ok",
+          "medianMs": 78.782851,
+          "minMs": 68.413186,
+          "maxMs": 94.225074,
+          "diagnostic": null,
+          "count": 15
+        },
+        "wasm": {
+          "status": "ok",
+          "medianMs": 2.184150000000045,
+          "minMs": 2.1558169999998427,
+          "maxMs": 2.2971249999991414,
+          "diagnostic": null,
+          "count": 15
+        }
+      }
+    },
+    {
+      "name": "sort-descending-4000",
+      "category": "stdlib-supplement",
+      "command": "benchmarkSort4000(1);",
+      "batch": 1,
+      "engines": {
+        "native": {
+          "status": "ok",
+          "medianMs": 3.0824030000000002,
+          "minMs": 3.040097,
+          "maxMs": 3.500708,
+          "diagnostic": null,
+          "count": 15
+        },
+        "jvm": {
+          "status": "ok",
+          "medianMs": 120.135802,
+          "minMs": 108.412206,
+          "maxMs": 192.149156,
+          "diagnostic": null,
+          "count": 15
+        },
+        "wasm": {
+          "status": "ok",
+          "medianMs": 3.239832999999635,
+          "minMs": 3.177793999999267,
+          "maxMs": 3.9208580000004076,
+          "diagnostic": null,
+          "count": 15
+        }
+      }
+    },
+    {
+      "name": "sort-ordered-4000",
+      "category": "stdlib-supplement",
+      "command": "benchmarkSortOrdered4000(1);",
+      "batch": 1,
+      "engines": {
+        "native": {
+          "status": "ok",
+          "medianMs": 2.4309969999999996,
+          "minMs": 2.362266,
+          "maxMs": 2.677722,
+          "diagnostic": null,
+          "count": 15
+        },
+        "jvm": {
+          "status": "ok",
+          "medianMs": 120.628224,
+          "minMs": 108.605284,
+          "maxMs": 134.088195,
+          "diagnostic": null,
+          "count": 15
+        },
+        "wasm": {
+          "status": "ok",
+          "medianMs": 2.236189999999624,
+          "minMs": 2.129891999999927,
+          "maxMs": 2.2841019999996206,
+          "diagnostic": null,
+          "count": 15
+        }
+      }
+    },
+    {
+      "name": "sort-duplicates-4000",
+      "category": "stdlib-supplement",
+      "command": "benchmarkSortDuplicate4000(1);",
+      "batch": 1,
+      "engines": {
+        "native": {
+          "status": "ok",
+          "medianMs": 3.5339859999999996,
+          "minMs": 3.377628,
+          "maxMs": 3.814763,
+          "diagnostic": null,
+          "count": 15
+        },
+        "jvm": {
+          "status": "ok",
+          "medianMs": 110.664068,
+          "minMs": 99.238916,
+          "maxMs": 141.475988,
+          "diagnostic": null,
+          "count": 15
+        },
+        "wasm": {
+          "status": "ok",
+          "medianMs": 3.7855859999999666,
+          "minMs": 3.654558000000179,
+          "maxMs": 3.90605400000004,
+          "diagnostic": null,
+          "count": 15
+        }
+      }
+    },
+    {
+      "name": "shortest-chain-100",
+      "category": "stdlib-supplement",
+      "command": "benchmarkGraph100(1);",
+      "batch": 1,
+      "engines": {
+        "native": {
+          "status": "ok",
+          "medianMs": 2.366825,
+          "minMs": 2.2954630000000003,
+          "maxMs": 2.6907039999999998,
+          "diagnostic": null,
+          "count": 15
+        },
+        "jvm": {
+          "status": "ok",
+          "medianMs": 0.657049,
+          "minMs": 0.468614,
+          "maxMs": 7.466712,
+          "diagnostic": null,
+          "count": 15
+        },
+        "wasm": {
+          "status": "ok",
+          "medianMs": 2.050460999999814,
+          "minMs": 2.005674999999428,
+          "maxMs": 2.1591959999996106,
+          "diagnostic": null,
+          "count": 15
+        }
+      }
+    },
+    {
+      "name": "shortest-chain-500",
+      "category": "stdlib-supplement",
+      "command": "benchmarkGraph500(1);",
+      "batch": 1,
+      "engines": {
+        "native": {
+          "status": "ok",
+          "medianMs": 3.733386,
+          "minMs": 3.67747,
+          "maxMs": 4.093077,
+          "diagnostic": null,
+          "count": 15
+        },
+        "jvm": {
+          "status": "ok",
+          "medianMs": 1.916829,
+          "minMs": 0.973693,
+          "maxMs": 6.908532,
+          "diagnostic": null,
+          "count": 15
+        },
+        "wasm": {
+          "status": "ok",
+          "medianMs": 7.614792999999736,
+          "minMs": 4.5146169999998165,
+          "maxMs": 14.0800449999997,
+          "diagnostic": null,
+          "count": 15
+        }
+      }
+    },
+    {
+      "name": "shortest-chain-2000",
+      "category": "stdlib-supplement",
+      "command": "benchmarkGraph2000(1);",
+      "batch": 1,
+      "engines": {
+        "native": {
+          "status": "ok",
+          "medianMs": 26.388583,
+          "minMs": 25.49757,
+          "maxMs": 27.081734,
+          "diagnostic": null,
+          "count": 15
+        },
+        "jvm": {
+          "status": "ok",
+          "medianMs": 5.590568,
+          "minMs": 2.681701,
+          "maxMs": 9.161796,
+          "diagnostic": null,
+          "count": 15
+        },
+        "wasm": {
+          "status": "ok",
+          "medianMs": 44.48687599999994,
+          "minMs": 43.748561999999765,
+          "maxMs": 48.255678000000444,
+          "diagnostic": null,
+          "count": 15
+        }
+      }
+    },
+    {
+      "name": "factorial-original-overloads",
+      "category": "coverage-only",
+      "command": "fac(20)==2432902008176640000;",
+      "batch": 1,
+      "engines": {
+        "native": {
+          "status": "diagnostic",
+          "medianMs": null,
+          "minMs": null,
+          "maxMs": null,
+          "diagnostic": {
+            "kind": "UnsupportedSyntax",
+            "location": {
+              "begin": {
+                "column": 23,
+                "line": 43
+              },
+              "end": {
+                "column": 24,
+                "line": 43
+              },
+              "length": 1,
+              "offset": 906,
+              "source": "benchmark:///Factorial/Factorial.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "count": 0
+        },
+        "jvm": {
+          "status": "ok",
+          "medianMs": null,
+          "minMs": null,
+          "maxMs": null,
+          "diagnostic": null,
+          "count": 0
+        },
+        "wasm": {
+          "status": "diagnostic",
+          "medianMs": null,
+          "minMs": null,
+          "maxMs": null,
+          "diagnostic": {
+            "kind": "UnsupportedSyntax",
+            "message": "The module is incomplete, invalid, or outside the supported module syntax.",
+            "location": {
+              "source": "benchmark:///Factorial/Factorial.rsc",
+              "offset": 906,
+              "length": 1,
+              "begin": {
+                "line": 43,
+                "column": 23
+              },
+              "end": {
+                "line": 43,
+                "column": 24
+              }
+            }
+          },
+          "count": 0
+        }
+      }
+    },
+    {
+      "name": "reverse-original-size-100",
+      "category": "coverage-only",
+      "command": "rev([0..100])==[99..-1];",
+      "batch": 1,
+      "engines": {
+        "native": {
+          "status": "diagnostic",
+          "medianMs": null,
+          "minMs": null,
+          "maxMs": null,
+          "diagnostic": {
+            "kind": "ResourceLimit",
+            "location": {
+              "begin": {
+                "column": 9,
+                "line": 17
+              },
+              "end": {
+                "column": 17,
+                "line": 17
+              },
+              "length": 8,
+              "offset": 560,
+              "source": "benchmark:///Reverse/Reverse.rsc"
+            },
+            "message": "The evaluator permits at most 64 nested function calls."
+          },
+          "count": 0
+        },
+        "jvm": {
+          "status": "ok",
+          "medianMs": null,
+          "minMs": null,
+          "maxMs": null,
+          "diagnostic": null,
+          "count": 0
+        },
+        "wasm": {
+          "status": "diagnostic",
+          "medianMs": null,
+          "minMs": null,
+          "maxMs": null,
+          "diagnostic": {
+            "kind": "ResourceLimit",
+            "message": "The evaluator permits at most 64 nested function calls.",
+            "location": {
+              "source": "benchmark:///Reverse/Reverse.rsc",
+              "offset": 560,
+              "length": 8,
+              "begin": {
+                "line": 17,
+                "column": 9
+              },
+              "end": {
+                "line": 17,
+                "column": 17
+              }
+            }
+          },
+          "count": 0
+        }
+      }
+    }
+  ],
+  "repetitions": 3,
+  "warmups": 3,
+  "samplesPerRun": 5,
+  "cpu": 0,
+  "scope": "Same scalar-result wrappers and input modules. Module setup and input construction excluded from measured samples. One correctness call then warmups. Times include host evaluation and parsing of one small batch command, plus result construction. Per-operation samples divide by the common batch count. Engine order rotates between process runs.",
+  "hashes": {
+    "web/rascal_wasm_interpreter.wasm": "9db94c8a1426721ded787b35b3ecf3c2667f0288d93f7cf93af37bae5761de17",
+    "target/release/examples/benchmark_probe": "88e68f869543b837e77209ff0a1c9c434412fc1c3ebcb0c52c3876b21d179488",
+    "src/session/library.rs": "4655d653e753a89898da6bdd1b5ab1b1dffb23fe9ba1e33524d64102697bd8df",
+    "src/session/native_functions.rs": "d7b1e033b496a5e06491b9f57ef4f52d2fba112f18cedc39bae7943c9461037a",
+    "src/session/modules.rs": "679a52cb1ecc34e80196f9d563c279bd399d8af29f55455f080afbe7a6c4ca70",
+    "src/parser.rs": "ce8f7e7f9c45b1fee70652945a8b5dd01232ad4d6261b6b6655706b59adff475"
+  },
+  "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+  "commands": {
+    "native": [
+      "/home/jbdod/CWI/rascal-wasm-interpreter/target/release/examples/benchmark_probe",
+      "/home/jbdod/CWI/rascal-wasm-interpreter/experiments/upstream-benchmarks/results/merge-sort/manifest.json"
+    ],
+    "jvm": [
+      "java",
+      "-Xmx2g",
+      "-cp",
+      "/home/jbdod/CWI/rascal-wasm-interpreter/experiments/upstream-benchmarks/build/java:/home/jbdod/CWI/rascal-wasm-interpreter/experiments/reference/build:/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes:/home/jbdod/.m2/repository/org/rascalmpl/typepal/0.17.3/typepal-0.17.3.jar:/home/jbdod/.m2/repository/junit/junit/4.13.2/junit-4.13.2.jar:/home/jbdod/.m2/repository/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar:/home/jbdod/.m2/repository/io/usethesource/vallang/1.1.1/vallang-1.1.1.jar:/home/jbdod/.m2/repository/io/usethesource/capsule/0.7.2/capsule-0.7.2.jar:/home/jbdod/.m2/repository/com/github/ben-manes/caffeine/caffeine/3.1.1/caffeine-3.1.1.jar:/home/jbdod/.m2/repository/org/checkerframework/checker-qual/3.53.1/checker-qual-3.53.1.jar:/home/jbdod/.m2/repository/org/apache/commons/commons-math/2.2/commons-math-2.2.jar:/home/jbdod/.m2/repository/org/apache/commons/commons-compress/1.28.0/commons-compress-1.28.0.jar:/home/jbdod/.m2/repository/commons-io/commons-io/2.20.0/commons-io-2.20.0.jar:/home/jbdod/.m2/repository/org/apache/commons/commons-lang3/3.18.0/commons-lang3-3.18.0.jar:/home/jbdod/.m2/repository/com/github/luben/zstd-jni/1.5.7-9/zstd-jni-1.5.7-9.jar:/home/jbdod/.m2/repository/org/tukaani/xz/1.12/xz-1.12.jar:/home/jbdod/.m2/repository/commons-codec/commons-codec/1.22.0/commons-codec-1.22.0.jar:/home/jbdod/.m2/repository/com/google/code/gson/gson/2.14.0/gson-2.14.0.jar:/home/jbdod/.m2/repository/com/google/errorprone/error_prone_annotations/2.48.0/error_prone_annotations-2.48.0.jar:/home/jbdod/.m2/repository/org/jline/jline-reader/3.29.0/jline-reader-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jline-terminal/3.29.0/jline-terminal-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jline-native/3.29.0/jline-native-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jline-terminal-jni/3.29.0/jline-terminal-jni-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jline-style/3.29.0/jline-style-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jline-console/3.29.0/jline-console-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jline-builtins/3.29.0/jline-builtins-3.29.0.jar:/home/jbdod/.m2/repository/org/jline/jansi-core/3.29.0/jansi-core-3.29.0.jar:/home/jbdod/.m2/repository/org/yaml/snakeyaml/2.6/snakeyaml-2.6.jar:/home/jbdod/.m2/repository/org/jsoup/jsoup/1.23.2/jsoup-1.23.2.jar:/home/jbdod/.m2/repository/org/jdom/jdom2/2.0.6.1/jdom2-2.0.6.1.jar:/home/jbdod/.m2/repository/org/nanohttpd/nanohttpd/2.3.1/nanohttpd-2.3.1.jar:/home/jbdod/.m2/repository/com/ibm/icu/icu4j/78.3/icu4j-78.3.jar:/home/jbdod/.m2/repository/org/apache/maven/maven-model/3.9.16/maven-model-3.9.16.jar:/home/jbdod/.m2/repository/org/codehaus/plexus/plexus-utils/3.6.1/plexus-utils-3.6.1.jar:/home/jbdod/.m2/repository/org/apache/maven/maven-model-builder/3.9.16/maven-model-builder-3.9.16.jar:/home/jbdod/.m2/repository/org/codehaus/plexus/plexus-interpolation/1.29/plexus-interpolation-1.29.jar:/home/jbdod/.m2/repository/javax/inject/javax.inject/1/javax.inject-1.jar:/home/jbdod/.m2/repository/org/apache/maven/maven-artifact/3.9.16/maven-artifact-3.9.16.jar:/home/jbdod/.m2/repository/org/apache/maven/maven-builder-support/3.9.16/maven-builder-support-3.9.16.jar:/home/jbdod/.m2/repository/org/ow2/asm/asm/9.9.1/asm-9.9.1.jar:/home/jbdod/.m2/repository/org/apache/maven/maven-repository-metadata/3.9.16/maven-repository-metadata-3.9.16.jar:/home/jbdod/.m2/repository/org/apache/maven/maven-settings/3.9.16/maven-settings-3.9.16.jar:/home/jbdod/.m2/repository/engineering/swat/java-watch/0.9.7/java-watch-0.9.7.jar:/home/jbdod/.m2/repository/org/apache/logging/log4j/log4j-api/2.25.3/log4j-api-2.25.3.jar:/home/jbdod/.m2/repository/org/eclipse/lsp4j/org.eclipse.lsp4j.debug/1.0.0/org.eclipse.lsp4j.debug-1.0.0.jar:/home/jbdod/.m2/repository/org/eclipse/lsp4j/org.eclipse.lsp4j.jsonrpc.debug/1.0.0/org.eclipse.lsp4j.jsonrpc.debug-1.0.0.jar:/home/jbdod/.m2/repository/org/eclipse/lsp4j/org.eclipse.lsp4j.jsonrpc/1.0.0/org.eclipse.lsp4j.jsonrpc-1.0.0.jar",
+      "BenchmarkProbe",
+      "/home/jbdod/CWI/rascal-wasm-interpreter",
+      "/home/jbdod/CWI/rascal-wasm-interpreter/experiments/upstream-benchmarks/results/merge-sort/manifest.json"
+    ],
+    "wasm": [
+      "node",
+      "/home/jbdod/CWI/rascal-wasm-interpreter/experiments/upstream-benchmarks/wasm.cjs",
+      "/home/jbdod/CWI/rascal-wasm-interpreter/experiments/upstream-benchmarks/results/merge-sort/manifest.json",
+      "/home/jbdod/CWI/rascal-wasm-interpreter/web/rascal_wasm_interpreter.wasm"
+    ]
+  }
+}

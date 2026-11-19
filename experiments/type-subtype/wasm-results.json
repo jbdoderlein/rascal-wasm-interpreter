@@ -1,0 +1,95 @@
+{
+  "bytes": 6308082,
+  "observations": [
+    {
+      "name": "setup-type",
+      "status": "matched",
+      "passed": true
+    },
+    {
+      "name": "setup-local-adt",
+      "status": "matched",
+      "passed": true
+    },
+    {
+      "name": "bool-dynamic-symbol",
+      "status": "matched",
+      "passed": true
+    },
+    {
+      "name": "int-num-symbol-and-type",
+      "status": "matched",
+      "passed": true
+    },
+    {
+      "name": "real-not-int",
+      "status": "matched",
+      "passed": true
+    },
+    {
+      "name": "list-bottom",
+      "status": "matched",
+      "passed": true
+    },
+    {
+      "name": "set-covariance",
+      "status": "matched",
+      "passed": true
+    },
+    {
+      "name": "map-covariance",
+      "status": "matched",
+      "passed": true
+    },
+    {
+      "name": "tuple-labels",
+      "status": "matched",
+      "passed": true
+    },
+    {
+      "name": "adt-covariance",
+      "status": "matched",
+      "passed": true
+    },
+    {
+      "name": "function-parameter-overlap",
+      "status": "matched",
+      "passed": true
+    },
+    {
+      "name": "function-result-and-arity",
+      "status": "matched",
+      "passed": true
+    },
+    {
+      "name": "bound-parameter-symbol",
+      "status": "matched",
+      "passed": true
+    },
+    {
+      "name": "invalid-integer-arguments",
+      "status": "CallFailed",
+      "passed": true
+    },
+    {
+      "name": "mixed-symbol-type",
+      "status": "CallFailed",
+      "passed": true
+    },
+    {
+      "name": "mixed-type-symbol",
+      "status": "CallFailed",
+      "passed": true
+    },
+    {
+      "name": "reference-only-datetime",
+      "status": "unsupported",
+      "passed": true
+    },
+    {
+      "name": "reference-only-constructor-symbol",
+      "status": "unsupported",
+      "passed": true
+    }
+  ]
+}

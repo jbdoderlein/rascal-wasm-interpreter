@@ -1,0 +1,26 @@
+--- rascal/test/org/rascalmpl/benchmark/Factorial/Factorial.rsc
++++ generated/modules/Factorial/Factorial.rsc
+@@ -10,8 +10,6 @@
+ @contributor{Arnold Lankamp - Arnold.Lankamp@cwi.nl}
+ module Factorial::Factorial
+ 
+-import IO;
+-import util::Benchmark;
+ 
+ /*
+  * fac -- function definition for factorial
+@@ -78,14 +76,3 @@
+ }
+ */
+ 
+-public void measure()
+-{
+-    int n = 20;
+-	begin = realTime();
+-	for(int i <- [1 .. 10000])
+-	    fac(n);
+-	used = (realTime() - begin)/1000;
+-		
+-	println("10000 x fac(<n>) <used> seconds)");
+-}
+-

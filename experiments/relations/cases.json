@@ -1,0 +1,268 @@
+[
+  {
+    "name": "import-type",
+    "command": "import Type;",
+    "expected": "void"
+  },
+  {
+    "name": "type-equivalence",
+    "command": "#lrel[int,str] == #list[tuple[int,str]] && #rel[int,str] == #set[tuple[int,str]];",
+    "expected": "true"
+  },
+  {
+    "name": "reified-list-relation",
+    "command": "(#lrel[int source,str target]).symbol;",
+    "expected": "list(tuple([label(\"source\",int()),label(\"target\",str())]))"
+  },
+  {
+    "name": "reified-relation",
+    "command": "(#rel[int source,str target]).symbol;",
+    "expected": "set(tuple([label(\"source\",int()),label(\"target\",str())]))"
+  },
+  {
+    "name": "declare-list-relation",
+    "command": "lrel[int source,str target] rows=[<1,\"a\">,<1,\"b\">,<2,\"c\">];",
+    "expected": "[<1,\"a\">,<1,\"b\">,<2,\"c\">]"
+  },
+  {
+    "name": "declare-relation",
+    "command": "rel[int source,str target] pairs={};",
+    "expected": "{}"
+  },
+  {
+    "name": "define-fill",
+    "command": "bool fillPairs(){pairs={<1,\"a\">,<1,\"b\">,<2,\"c\">}; return true;}",
+    "expected": "bool fillPairs();"
+  },
+  {
+    "name": "fill-relation",
+    "command": "fillPairs();",
+    "expected": "true"
+  },
+  {
+    "name": "filled-relation",
+    "command": "pairs=={<1,\"a\">,<1,\"b\">,<2,\"c\">};",
+    "expected": "true"
+  },
+  {
+    "name": "list-projection",
+    "command": "rows<target>;",
+    "expected": "[\"a\",\"b\",\"c\"]"
+  },
+  {
+    "name": "set-projection",
+    "command": "pairs<source>=={1,2};",
+    "expected": "true"
+  },
+  {
+    "name": "list-reorder",
+    "command": "rows<target,source> == [<\"a\",1>,<\"b\",1>,<\"c\",2>];",
+    "expected": "true"
+  },
+  {
+    "name": "list-duplicates",
+    "command": "rows<source>;",
+    "expected": "[1,1,2]"
+  },
+  {
+    "name": "list-index",
+    "command": "rows[1];",
+    "expected": "<1,\"b\">"
+  },
+  {
+    "name": "list-set-index",
+    "command": "rows[{1}];",
+    "expected": "[\"a\",\"b\"]"
+  },
+  {
+    "name": "set-index",
+    "command": "pairs[1]=={\"a\",\"b\"};",
+    "expected": "true"
+  },
+  {
+    "name": "list-numeric-projection",
+    "command": "rows<1>;",
+    "expected": "[\"a\",\"b\",\"c\"]"
+  },
+  {
+    "name": "projection-labels",
+    "command": "(rows<target,source>)[0].target;",
+    "expected": "\"a\""
+  },
+  {
+    "name": "projection-duplicate-labels",
+    "command": "rows<source,source>;",
+    "expected": "[<1,1>,<1,1>,<2,2>]"
+  },
+  {
+    "name": "bad-projection-index",
+    "command": "rows<2>;",
+    "expectedError": "Throw",
+    "nativeError": "IndexOutOfBounds"
+  },
+  {
+    "name": "bad-projection-name",
+    "command": "rows<missing>;",
+    "expectedError": "UndeclaredField"
+  },
+  {
+    "name": "widened-list",
+    "command": "list[value] broad=[<1,2>];",
+    "expected": "[<1,2>]"
+  },
+  {
+    "name": "widened-projection",
+    "command": "broad<0>;",
+    "expectedError": "UnsupportedOperation"
+  },
+  {
+    "name": "empty-projection",
+    "command": "lrel[int x,str y] emptyRows=[];",
+    "expected": "[]"
+  },
+  {
+    "name": "empty-project",
+    "command": "emptyRows<y>;",
+    "expected": "[]"
+  },
+  {
+    "name": "empty-set-project",
+    "command": "rel[int x,str y] emptyPairs={};",
+    "expected": "{}"
+  },
+  {
+    "name": "empty-project-set",
+    "command": "emptyPairs<y>;",
+    "expected": "{}"
+  },
+  {
+    "name": "list-product",
+    "command": "[1,2]*[3]==[<1,3>,<2,3>];",
+    "expected": "true"
+  },
+  {
+    "name": "set-product",
+    "command": "({1,2}*{3})=={<1,3>,<2,3>};",
+    "expected": "true"
+  },
+  {
+    "name": "list-product-order",
+    "command": "[2,1,2]*[4,3]==[<2,4>,<2,3>,<1,4>,<1,3>,<2,4>,<2,3>];",
+    "expected": "true"
+  },
+  {
+    "name": "product-empty",
+    "command": "[]*[1,2]==[] && {1,2}*{}=={};",
+    "expected": "true"
+  },
+  {
+    "name": "list-selection-empty",
+    "command": "rows[{99}]==[];",
+    "expected": "true"
+  },
+  {
+    "name": "set-selection-empty",
+    "command": "pairs[99]=={};",
+    "expected": "true"
+  },
+  {
+    "name": "selection-wrong-type",
+    "command": "pairs[true];",
+    "expectedError": "UnexpectedType"
+  },
+  {
+    "name": "list-negative-index",
+    "command": "rows[-1];",
+    "expected": "<2,\"c\">"
+  },
+  {
+    "name": "list-string-index",
+    "command": "[<\"a\",1>,<\"b\",2>,<\"a\",3>][\"a\"];",
+    "expected": "[1,3]"
+  },
+  {
+    "name": "selection-ternary",
+    "command": "({<1,2,3>,<1,4,5>}[1])=={<2,3>,<4,5>};",
+    "expected": "true"
+  },
+  {
+    "name": "selection-labels",
+    "command": "lrel[int a,int b,str c] labelled=[<1,2,\"x\">];",
+    "expected": "[<1,2,\"x\">]"
+  },
+  {
+    "name": "selected-labels",
+    "command": "labelled[{1}][0].c;",
+    "expectedError": "UndeclaredField"
+  },
+  {
+    "name": "set-real-key-scales",
+    "command": "({<1.0,\"a\">,<1.00,\"b\">}[1.0])=={\"a\"};",
+    "expected": "true"
+  },
+  {
+    "name": "set-real-projection-scales",
+    "command": "({<1,1.0>,<2,1.00>}<1>)=={1.0,1.00};",
+    "expected": "true"
+  },
+  {
+    "name": "projection-error-recovery",
+    "command": "rows<target>;",
+    "expected": "[\"a\",\"b\",\"c\"]"
+  },
+  {
+    "name": "field-list",
+    "command": "rows.target;",
+    "expected": "[\"a\",\"b\",\"c\"]"
+  },
+  {
+    "name": "field-set",
+    "command": "pairs.source=={1,2};",
+    "expected": "true"
+  },
+  {
+    "name": "has-fields",
+    "command": "rows has target && pairs has source && !(rows has missing);",
+    "expected": "true"
+  },
+  {
+    "name": "field-empty",
+    "command": "emptyRows.y==[] && emptyPairs.y=={};",
+    "expected": "true"
+  },
+  {
+    "name": "defined-list-index",
+    "command": "rows[999]?;",
+    "expected": "true"
+  },
+  {
+    "name": "defined-list-select",
+    "command": "rows[{99}]?;",
+    "expected": "true"
+  },
+  {
+    "name": "defined-set-select",
+    "command": "pairs[99]?;",
+    "expected": "true"
+  },
+  {
+    "name": "defined-wrong-type",
+    "command": "pairs[true]?;",
+    "expected": "true"
+  },
+  {
+    "name": "defined-empty-list",
+    "command": "emptyRows[0]?;",
+    "expectedError": "UnsupportedSubscriptArity"
+  },
+  {
+    "name": "defined-empty-set",
+    "command": "emptyPairs[0]?;",
+    "expected": "true"
+  },
+  {
+    "name": "defined-relation-field",
+    "command": "rows.target?;",
+    "expectedError": "UnsupportedOperation"
+  }
+]

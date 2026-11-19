@@ -1,0 +1,28 @@
+[
+  {
+    "file": "cytoscape-3.23.0.umd.js",
+    "url": "https://cdn.jsdelivr.net/npm/cytoscape@3.23.0/dist/cytoscape.umd.js",
+    "bytes": 980824,
+    "sha256": "27814e5c88ff7959f68e810928b854971a59b528b3acd32fa55c518f47ca91fd"
+  },
+  {
+    "file": "CYTOSCAPE-LICENSE",
+    "url": "https://cdn.jsdelivr.net/npm/cytoscape@3.23.0/LICENSE",
+    "bytes": 1082,
+    "sha256": "c2fb96596d9d7762c795504208244fbb79d6331277da190a1b10766a67920a6f"
+  },
+  {
+    "file": "layout.js",
+    "source": "../spacetime/src/main/rascal/spacetime/layout.js",
+    "revision": "86849238d1977acec6e31021c7a97596e5489a43",
+    "sha256": "dd91f518861f07d06895f552d7623d9e441efc089eb271c7033009100deed59f",
+    "bytes": 3016
+  },
+  {
+    "file": "spacetime.css",
+    "source": "../spacetime/src/main/rascal/spacetime/spacetime.css",
+    "revision": "86849238d1977acec6e31021c7a97596e5489a43",
+    "sha256": "9b56fa698d4bf713865a61d94f57ea21bb05a10ab919f86859507b92046b8a42",
+    "bytes": 8135
+  }
+]

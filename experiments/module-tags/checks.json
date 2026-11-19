@@ -1,0 +1,577 @@
+{
+  "groups": [
+    {
+      "cases": [
+        {
+          "name": "simple",
+          "code": "int i <- [1,4] && int k := i && k >= 4;",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "all-empty",
+          "code": "all((_ <- []));",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "all-simple",
+          "code": "all((int x <- [1,2]));",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "all-list",
+          "code": "all(([int x] <- [[1],[2]]));",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "all-skip",
+          "code": "all((1 <- [2,1]));",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "all-tail",
+          "code": "all((1 <- [1,2]));",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "all-combined",
+          "code": "all((int x <- [1,2]) && x > 0);",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "any-combined",
+          "code": "any((int x <- [1,2]) && x == 2);",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "all-filter",
+          "code": "all((1 <- [2,1]) && true);",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "all-or",
+          "code": "all((1 <- [1,2]) || false);",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "split",
+          "code": "([*int a,int x,*int b] <- [[1,2],[3]]) && x == 2 && a == [1] && b == [];",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "set",
+          "code": "({int x,*int rest} <- [{1,2}]) && x == 2 && rest == {1};",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "mixed",
+          "code": "(int x <- [\"skip\",2]) && x == 2;",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "all-reject",
+          "code": "all((int x <- [1,2]) && x == 2);",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "any-list",
+          "code": "any(([int x] <- [[1],[2]]) && x == 2);",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "comprehension",
+          "code": "[x | (int x <- [1,2]) && x > 1];",
+          "value": "[2]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "reducer",
+          "code": "(0 | it+x | (int x <- [1,2]) && true);",
+          "value": "3"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "fail",
+          "code": "(int(){choice: if((int x <- [1,2,3]) && true){if(x<3) fail choice;return x;}return 0;})();",
+          "value": "3"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "continue",
+          "code": "for((int x <- [1,2,3]) && true){if(x==2) continue;append x;}",
+          "value": "[1,3]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "break",
+          "code": "for((int x <- [1,2,3]) && true){append x;break;}",
+          "value": "[1]"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "all-last-reject",
+          "code": "all((int x <- [1,2]) && x == 1);",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "direct-scope",
+          "code": "(int(){bool b=(int x <- [7]);return x;})();",
+          "error": "UndeclaredVariable",
+          "referenceLocation": "|test:///repl/direct-scope|(36,1,<1,36>,<1,37>)"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "conditional-scope",
+          "code": "(int x <- [7]) ? x : 0;",
+          "error": "UndeclaredVariable",
+          "referenceLocation": "|test:///repl/conditional-scope|(17,1,<1,17>,<1,18>)"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "guard",
+          "code": "(int(){int selected(int n) = x when (int x <- [1,2]) && x == n;return selected(2);})();",
+          "value": "2"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "type-error",
+          "code": "str x <- [1];",
+          "error": "UnexpectedType",
+          "referenceLocation": "|test:///repl/type-error|(10,1,<1,10>,<1,11>)"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "not-enumerable",
+          "code": "int x <- 1;",
+          "error": "NotEnumerable",
+          "referenceLocation": "|test:///repl/not-enumerable|(9,1,<1,9>,<1,10>)"
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "name": "salix-declaration",
+          "code": "data Attr = attr(str name,str text);",
+          "value": null
+        },
+        {
+          "name": "salix-present",
+          "code": "(attr(\"class\",_) <- [attr(\"id\",\"x\"),attr(\"class\",\"a\")]) ? \"present\" : \"absent\";",
+          "value": "\"present\""
+        },
+        {
+          "name": "salix-absent",
+          "code": "(attr(\"class\",_) <- [attr(\"id\",\"x\")]) ? \"present\" : \"absent\";",
+          "value": "\"absent\""
+        }
+      ]
+    },
+    {
+      "active": "workspace:///ModuleTag.rsc",
+      "modules": [
+        {
+          "source": "workspace:///ModuleTag.rsc",
+          "code": "module ModuleTag\n@doc{hello} int f()=7;\n"
+        }
+      ],
+      "cases": [
+        {
+          "name": "tags-doc-module",
+          "code": "f()==7;",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "active": "workspace:///ModuleTag.rsc",
+      "modules": [
+        {
+          "source": "workspace:///ModuleTag.rsc",
+          "code": "module ModuleTag\n@license{BSD} int f()=7;\n"
+        }
+      ],
+      "cases": [
+        {
+          "name": "tags-license-module",
+          "code": "f()==7;",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "active": "workspace:///ModuleTag.rsc",
+      "modules": [
+        {
+          "source": "workspace:///ModuleTag.rsc",
+          "code": "module ModuleTag\n@contributor{A} int f()=7;\n"
+        }
+      ],
+      "cases": [
+        {
+          "name": "tags-contributor-module",
+          "code": "f()==7;",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "active": "workspace:///ModuleTag.rsc",
+      "modules": [
+        {
+          "source": "workspace:///ModuleTag.rsc",
+          "code": "module ModuleTag\n@synopsis{S} int f()=7;\n"
+        }
+      ],
+      "cases": [
+        {
+          "name": "tags-synopsis-module",
+          "code": "f()==7;",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "active": "workspace:///ModuleTag.rsc",
+      "modules": [
+        {
+          "source": "workspace:///ModuleTag.rsc",
+          "code": "module ModuleTag\n@exercise{E} int f()=7;\n"
+        }
+      ],
+      "cases": [
+        {
+          "name": "tags-exercise-module",
+          "code": "f()==7;",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "active": "workspace:///ModuleTag.rsc",
+      "modules": [
+        {
+          "source": "workspace:///ModuleTag.rsc",
+          "code": "module ModuleTag\n@doc{} int f()=7;\n"
+        }
+      ],
+      "cases": [
+        {
+          "name": "tags-empty-module",
+          "code": "f()==7;",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "active": "workspace:///ModuleTag.rsc",
+      "modules": [
+        {
+          "source": "workspace:///ModuleTag.rsc",
+          "code": "module ModuleTag\n@doc{ \n\t } int f()=7;\n"
+        }
+      ],
+      "cases": [
+        {
+          "name": "tags-whitespace-module",
+          "code": "f()==7;",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "active": "workspace:///ModuleTag.rsc",
+      "modules": [
+        {
+          "source": "workspace:///ModuleTag.rsc",
+          "code": "module ModuleTag\n@doc{a {b {c}} d} int f()=7;\n"
+        }
+      ],
+      "cases": [
+        {
+          "name": "tags-nested-module",
+          "code": "f()==7;",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "active": "workspace:///ModuleTag.rsc",
+      "modules": [
+        {
+          "source": "workspace:///ModuleTag.rsc",
+          "code": "module ModuleTag\n@doc{a \\{b\\} c} int f()=7;\n"
+        }
+      ],
+      "cases": [
+        {
+          "name": "tags-escaped-braces-module",
+          "code": "f()==7;",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "active": "workspace:///ModuleTag.rsc",
+      "modules": [
+        {
+          "source": "workspace:///ModuleTag.rsc",
+          "code": "module ModuleTag\n@doc{a\\nb\\\\c} int f()=7;\n"
+        }
+      ],
+      "cases": [
+        {
+          "name": "tags-backslash-module",
+          "code": "f()==7;",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "active": "workspace:///ModuleTag.rsc",
+      "modules": [
+        {
+          "source": "workspace:///ModuleTag.rsc",
+          "code": "module ModuleTag\n@doc{first\nsecond\nthird} int f()=7;\n"
+        }
+      ],
+      "cases": [
+        {
+          "name": "tags-multiline-module",
+          "code": "f()==7;",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "active": "workspace:///ModuleTag.rsc",
+      "modules": [
+        {
+          "source": "workspace:///ModuleTag.rsc",
+          "code": "module ModuleTag\n@doc{first} @doc{last} int f()=7;\n"
+        }
+      ],
+      "cases": [
+        {
+          "name": "tags-duplicate-module",
+          "code": "f()==7;",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "active": "workspace:///ModuleTag.rsc",
+      "modules": [
+        {
+          "source": "workspace:///ModuleTag.rsc",
+          "code": "module ModuleTag\n@ doc { spaced } int f()=7;\n"
+        }
+      ],
+      "cases": [
+        {
+          "name": "tags-spaced-module",
+          "code": "f()==7;",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "active": "workspace:///TagsFixture.rsc",
+      "modules": [
+        {
+          "source": "workspace:///TagsFixture.rsc",
+          "code": "@license{fixture license}\n@contributor{fixture contributor}\n@synopsis{fixture synopsis}\n@exercise{module metadata}\nmodule TagsFixture\n\n@doc{type}\npublic data Tagged = tagged(int n);\n@doc{alias}\npublic alias TaggedInt = int;\n@doc{global}\npublic int global = 7;\n@doc{function}\npublic int visible(TaggedInt n) = n + global;\n@doc{private}\nprivate int hidden() = 3;\npublic bool fixtureCheck() = visible(2) == 9 && tagged(1).n == 1 && hidden() == 3;\n"
+        }
+      ],
+      "cases": [
+        {
+          "name": "tags-fixture-check",
+          "code": "fixtureCheck();",
+          "value": "true"
+        },
+        {
+          "name": "tags-fixture-visible",
+          "code": "visible(2)==9;",
+          "value": "true"
+        },
+        {
+          "name": "tags-fixture-fields",
+          "code": "tagged(1).n==1 && global==7;",
+          "value": "true"
+        },
+        {
+          "name": "tags-module-private",
+          "code": "hidden();",
+          "error": "UndeclaredVariable",
+          "referenceLocation": "|test:///repl/tags-module-private|(0,6,<1,0>,<1,6>)"
+        }
+      ]
+    },
+    {
+      "active": "workspace:///TagsNode.rsc",
+      "modules": [
+        {
+          "source": "workspace:///TagsNode.rsc",
+          "code": "module TagsNode\nimport salix::Node;\ndata Hnd = fixtureHandler(int n);\npublic bool attrsCheck() = attrsOf([attr(\"class\", \"a\"), null(), attr(\"id\", \"x\"), attr(\"class\", \"b\"), prop(\"p\", \"q\")]) == (\"class\":\"a b\", \"id\":\"x\");\npublic bool singleClassCheck() = attrsOf([attr(\"class\", \"a\"), attr(\"id\", \"x\")]) == (\"class\":\"a\", \"id\":\"x\");\npublic bool noClassCheck() = attrsOf([attr(\"id\", \"x\"), null()]) == (\"id\":\"x\");\npublic bool propsCheck() = propsOf([prop(\"value\", \"x\"), attr(\"id\", \"a\"), null()]) == (\"value\":\"x\");\npublic bool eventsCheck() = eventsOf([event(\"click\", fixtureHandler(1), options=(\"once\":\"true\")), attr(\"id\", \"a\"), null()]) == (\"click\":fixtureHandler(1));\npublic bool htmlCheck() = toHtml(hnode(element(), tagName=\"div\", attrs=(\"id\":\"x\"), kids=[hnode(txt(), contents=\"hello\")])) == \"\\<div id=\\\"x\\\"\\>hello\\</div\\>\";\npublic bool textCheck() = toHtml(hnode(txt(), contents=\"\\<&raw\\>\")) == \"\\<&raw\\>\";\npublic bool bareCheck() {\n  Node text = hnode(txt(), contents=\"hello\", id=\"text-id\");\n  Node original = hnode(element(), tagName=\"div\", attrs=(\"class\":\"a\"), props=(\"p\":\"v\"), events=(\"click\":fixtureHandler(1)), extra=(\"x\":1), id=\"outer\", kind=\"native\", contents=\"ignored\", kids=[hnode(element(), tagName=\"span\", props=(\"x\":\"y\"), id=\"inner\", kids=[text])]);\n  return bareHtml(original) == hnode(element(), tagName=\"div\", attrs=(\"class\":\"a\"), kids=[hnode(element(), tagName=\"span\", attrs=(), kids=[text])]);\n}\n"
+        },
+        {
+          "source": "workspace:///salix/Node.rsc",
+          "code": "@license{\n  Copyright (c) Tijs van der Storm <Centrum Wiskunde & Informatica>.\n  All rights reserved.\n  This file is licensed under the BSD 2-Clause License, which accompanies this project\n  and is available under https://opensource.org/licenses/BSD-2-Clause.\n}\n@contributor{Tijs van der Storm - storm@cwi.nl - CWI}\n\nmodule salix::Node\n\nimport List;\n\n@doc{The basic Html node type, defining constructors for\nelements, text nodes, and native nodes (which are managed in js).}\ndata Node\n  = hnode(NodeType \\type, str tagName=\"\", list[Node] kids=[], map[str,str] attrs=(),\n          map[str,str] props=(), map[str,Hnd] events=(), map[str,value] extra=(),\n          str id=\"\", str kind=\"\", str contents=\"\");\n\ndata NodeType\n  = element() | txt() | empty();\n\n@doc{An abstract type for represent event handlers.}\ndata Hnd;  \n\n@doc{Generalized attributes to be produced by explicit attribute construction\nfunctions (such as class(str), onClick(Msg), or \\value(str)).\nnull() acts as a zero element and is always ignored.}\ndata Attr\n  = attr(str name, str val)\n  | prop(str name, str val)\n  | event(str name, Hnd handler, map[str,str] options = ())\n  | null()\n  ;\n\n@doc{Helper functions to partition list of Attrs into attrs, props and events} \nmap[str,str] attrsOf(list[Attr] attrs) = ( k: v | attr(str k, str v) <- attrs ) \n    + ((attr(\"class\", _) <- attrs) ? ( \"class\" : \"<for (attr(\"class\", str v) <- attrs) {><v> <}>\"[..-1])\n                                  : ());\n\nmap[str,str] propsOf(list[Attr] attrs) = ( k: v | prop(str k, str v) <- attrs );\n\nmap[str,Hnd] eventsOf(list[Attr] attrs) = ( k: v | event(str k, Hnd v) <- attrs );\n\n\n\nNode bareHtml(Node n) {\n  return visit(n) {\n  \tcase h:hnode(element()) => hnode(element(),tagName=h.tagName, kids=h.kids, attrs=h.attrs)\n  }\n}\n\nstr toHtml(h:hnode(element())) \n  = \"\\<<h.tagName> <attrs2str(h.attrs)>\\><kids2html(h.kids)>\\</<h.tagName>\\>\";\n\nstr toHtml(h:hnode(txt())) = h.contents;\n  \nstr kids2html(list[Node] kids)\n  = ( \"\" | it + toHtml(k) | Node k <- kids );\n\nstr attrs2str(map[str, str] attrs)\n  = intercalate(\" \", [ \"<a>=\\\"<attrs[a]>\\\"\" | str a <- attrs ]);  \n"
+        }
+      ],
+      "cases": [
+        {
+          "name": "tags-node-attrs",
+          "code": "attrsCheck();",
+          "value": "true"
+        },
+        {
+          "name": "tags-node-props",
+          "code": "propsCheck();",
+          "value": "true"
+        },
+        {
+          "name": "tags-node-events",
+          "code": "eventsCheck();",
+          "value": "true"
+        },
+        {
+          "name": "tags-node-html",
+          "code": "htmlCheck();",
+          "value": "true"
+        },
+        {
+          "name": "tags-node-text",
+          "code": "textCheck();",
+          "value": "true"
+        },
+        {
+          "name": "tags-node-bare",
+          "code": "bareCheck();",
+          "value": "true"
+        },
+        {
+          "name": "tags-node-singleClass",
+          "code": "singleClassCheck();",
+          "value": "true"
+        },
+        {
+          "name": "tags-node-noClass",
+          "code": "noClassCheck();",
+          "value": "true"
+        }
+      ]
+    }
+  ],
+  "adaptedReferenceCases": [
+    "tags-doc",
+    "tags-license",
+    "tags-contributor",
+    "tags-synopsis",
+    "tags-exercise",
+    "tags-empty",
+    "tags-whitespace",
+    "tags-nested",
+    "tags-escaped-braces",
+    "tags-backslash",
+    "tags-multiline",
+    "tags-duplicate",
+    "tags-spaced"
+  ],
+  "remainingScope": [
+    "REPL/local tagged declarations",
+    "Expression tags",
+    "Tags outside doc/license/contributor/synopsis/exercise",
+    "Tag reflection"
+  ]
+}

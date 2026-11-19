@@ -1,0 +1,42 @@
+[
+  {
+    "name": "bubble-original-import",
+    "command": "import BubbleSort::BubbleSort;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "bubble-original-call",
+    "command": "bubble([3,2,1]);",
+    "expected": "bubble([3,2,1])",
+    "actual": "bubble([3,2,1])",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "bubble-original-elements",
+    "command": "bubble([3,2,1]).elements;",
+    "expected": "[3,2,1]",
+    "actual": "[3,2,1]",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "bubble-original-harness-input",
+    "command": "bubble([10,9,8,7,6,5,4,3,2,1]);",
+    "expected": "bubble([10,9,8,7,6,5,4,3,2,1])",
+    "actual": "bubble([10,9,8,7,6,5,4,3,2,1])",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "bubble-original-empty",
+    "command": "bubble([]);",
+    "expected": "bubble([])",
+    "actual": "bubble([])",
+    "category": "acceptance",
+    "passed": true
+  }
+]
