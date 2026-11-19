@@ -758,3 +758,18 @@ Requested on 2026-11-19. The user selected the existing Rascal checker as a subs
 The study uses the pinned Rascal checker and TypePal 0.17.3. It records static dependencies, bounded production-API probes, and JVM comparison cases.
 This request authorizes the feasibility study. It does not select a new checker adapter, native service policy, runtime API, or editor integration.
 See CHECKER_FEASIBILITY.md for measured results and recommended increments.
+
+## Chained assignment
+
+Confirmed on 2026-11-19. The user approved the next checker-coverage increment: chained assignment.
+Follow the pinned Rascal Statement.Assignment evaluation order and assignable result values.
+Use the existing statement-expression representation for an assignment on the right side.
+Keep assignment as a statement, rather than adding assignment to general expressions.
+Compare compound/default assignment, receiver results, side effects, failure state, and source locations with the pinned evaluator.
+Rerun the unchanged checker after implementation and record its next preparation frontier.
+
+Implementation checkpoint: chained assignment uses the existing statement-expression path.
+All 555 native tests and 2,393 Wasm checks pass. All 36 selected JVM cases pass.
+The extracted SDK passes chained assignment in Chromium.
+The unchanged checker now stops at the unsupported `bootstrapParser` tag after parsing its source.
+See CHAINED_ASSIGNMENT.md for the comparison scope and the recorded parser range difference.

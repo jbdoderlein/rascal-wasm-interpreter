@@ -2409,7 +2409,8 @@ impl Evaluator<'_> {
                     if old.inferred {
                         next.ty = old.ty.lub(&next.ty);
                     } else {
-                        if !next.matches(&old.ty) || !next.value.matches(&old.ty) {
+                        // AssignableEvaluator.newResult checks the runtime value type.
+                        if !next.value.matches(&old.ty) {
                             return Err(self.error(
                                 span,
                                 "UnexpectedType",

@@ -1679,12 +1679,16 @@ fn command_grammar(start: &str) -> Grammar {
         "initialized",
         vec![n("Name"), l("="), n("W"), n("Expr")],
     );
-    for op in ["=", "?=", "+=", "-=", "*=", "/=", "%=", "&="] {
-        b.production(
-            nt["SimpleStmt"],
-            op,
-            vec![n("Assignable"), l(op), n("W"), n("TerminatedExpr")],
-        );
+    // Rascal Statement.Assignment accepts another assignment as its statement operand.
+    // The recursive right side owns the single final terminator.
+    for op in ["=", "?=", "+=", "-=", "*=", "/=", "&="] {
+        for target in ["SimpleStmt", "TerminatedExpr"] {
+            b.production(
+                nt[target],
+                op,
+                vec![n("Assignable"), l(op), n("W"), n("TerminatedExpr")],
+            );
+        }
     }
     // Rascal.rsc: Assignable requires nonempty tuple and constructor targets.
     b.production(nt["Assignable"], "name", vec![n("Name")]);
@@ -3426,10 +3430,13 @@ impl Reader<'_> {
         }
     }
     fn terminated_expr(&self, node: NodeId) -> Result<Expr, Diagnostic> {
-        if matches!(self.label(node), "statement" | "visit") {
-            self.expr(node)
-        } else {
-            self.expr(self.children(node)[0])
+        match self.label(node) {
+            "value" => self.expr(self.children(node)[0]),
+            "statement" | "visit" => self.expr(node),
+            _ => Ok(Expr {
+                kind: ExprKind::Statement(Box::new(self.stmt(node)?)),
+                span: self.span(node),
+            }),
         }
     }
     fn clauses(&self, node: NodeId) -> Result<Vec<Clause>, Diagnostic> {
@@ -6602,6 +6609,33 @@ mod tests {
     }
 
     #[test]
+    fn chained_assignments_are_right_associative_statements() {
+        let parser = CommandParser::new();
+        let outer = statement(&parser, "a += b *= c = 3;");
+        let StmtKind::Assign(_, op, rhs) = outer.kind else {
+            panic!("Expected an assignment.")
+        };
+        assert_eq!(op, "+=");
+        let ExprKind::Statement(inner) = rhs.kind else {
+            panic!("Expected a statement operand.")
+        };
+        let StmtKind::Assign(_, op, rhs) = inner.kind else {
+            panic!("Expected an assignment.")
+        };
+        assert_eq!(op, "*=");
+        let ExprKind::Statement(inner) = rhs.kind else {
+            panic!("Expected a statement operand.")
+        };
+        assert!(matches!(inner.kind, StmtKind::Assign(_, ref op, _) if op == "="));
+        for code in ["a = b = 3;;", "(a = 3);", "a %= 3;"] {
+            assert!(
+                parser.parse("test:///invalid", code, &|| false).is_err(),
+                "{code}"
+            );
+        }
+    }
+
+    #[test]
     fn control_statements_and_assignments() {
         let parser = CommandParser::new();
         assert!(matches!(
@@ -6637,7 +6671,7 @@ mod tests {
             statement(&parser, "break;").kind,
             StmtKind::Break(None)
         ));
-        for op in ["=", "+=", "-=", "*=", "/=", "%="] {
+        for op in ["=", "+=", "-=", "*=", "/="] {
             let text = format!("items[1][2] {op} 3;");
             assert!(
                 matches!(statement(&parser, &text).kind, StmtKind::Assign(Assignable { kind: AssignableKind::Index(target, _), .. }, actual, _)
@@ -6895,7 +6929,7 @@ mod tests {
     fn nested_fields_and_destructuring_keep_assignable_structure() {
         // Rascal.rsc: Assignable.fieldAccess, constructor, and tuple.
         let parser = CommandParser::new();
-        for op in ["=", "?=", "+=", "-=", "*=", "/=", "%=", "&="] {
+        for op in ["=", "?=", "+=", "-=", "*=", "/=", "&="] {
             let text = format!("root.items[0].count {op} 1;");
             let StmtKind::Assign(target, actual, _) = statement(&parser, &text).kind else {
                 panic!("Expected assignment.");
@@ -7585,7 +7619,7 @@ mod tests {
     fn recursive_assignables_retain_targets_and_slice_bounds() {
         // Rascal.rsc: Assignable defines subscripts, slices, and defaults.
         let parser = CommandParser::new();
-        for op in ["=", "?=", "+=", "-=", "*=", "/=", "%=", "&="] {
+        for op in ["=", "?=", "+=", "-=", "*=", "/=", "&="] {
             let text = format!("items[0][1..3] {op} [9];");
             let StmtKind::Assign(target, actual, value) = statement(&parser, &text).kind else {
                 panic!("Expected assignment.");

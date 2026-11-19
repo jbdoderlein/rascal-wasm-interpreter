@@ -1,0 +1,76 @@
+{
+  "pollLimit": 100000000,
+  "timeoutSeconds": 30,
+  "addressSpaceBytes": 2147483648,
+  "workspaceSha256": "7a83fe5ba5858da12086a9ac4bdb70141ab5da8584cad1e2b9d4b5a0fbb9656e",
+  "probes": [
+    {
+      "mode": "prepare",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 14726.945211004931,
+      "observation": {
+        "elapsedMs": 14651.823565,
+        "limit": 100000000,
+        "mode": "prepare",
+        "polls": 42660553,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedOperation",
+            "location": {
+              "begin": {
+                "column": 0,
+                "line": 27
+              },
+              "end": {
+                "column": 0,
+                "line": 28
+              },
+              "length": 17,
+              "offset": 1338,
+              "source": "checker:///lang/rascalcore/check/Checker.rsc"
+            },
+            "message": "Tag \"bootstrapParser\" is outside the supported inert module tag subset."
+          },
+          "missingModules": []
+        }
+      },
+      "context": "LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)\nARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE\nPOSSIBILITY OF SUCH DAMAGE.\n}\n@bootstrapParser\nmodule lang::rascalcore::check::Checker\n\n/*\n    Top level driver for the checker (rascalTModelForLocs).\n    Note that the checker calls the code generator (given as parameter) when there are no type errors.\n*/\n\nextend lang:"
+    },
+    {
+      "mode": "load",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 18560.96711801365,
+      "observation": {
+        "elapsedMs": 18440.958332000002,
+        "limit": 100000000,
+        "mode": "load",
+        "polls": 42661979,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedOperation",
+            "location": {
+              "begin": {
+                "column": 0,
+                "line": 27
+              },
+              "end": {
+                "column": 0,
+                "line": 28
+              },
+              "length": 17,
+              "offset": 1338,
+              "source": "checker:///lang/rascalcore/check/Checker.rsc"
+            },
+            "message": "Tag \"bootstrapParser\" is outside the supported inert module tag subset."
+          },
+          "module": null,
+          "output": "",
+          "value": null
+        }
+      },
+      "context": "LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)\nARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE\nPOSSIBILITY OF SUCH DAMAGE.\n}\n@bootstrapParser\nmodule lang::rascalcore::check::Checker\n\n/*\n    Top level driver for the checker (rascalTModelForLocs).\n    Note that the checker calls the code generator (given as parameter) when there are no type errors.\n*/\n\nextend lang:"
+    }
+  ]
+}

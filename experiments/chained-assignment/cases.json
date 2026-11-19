@@ -1,0 +1,227 @@
+[
+  {
+    "name": "two-names",
+    "command": "{ int a=0; int b=0; a=b=3; <a,b>; }",
+    "freshSession": true,
+    "expected": "<3,3>"
+  },
+  {
+    "name": "three-names",
+    "command": "{ int a=0; int b=0; int c=0; a=b=c=7; <a,b,c>; }",
+    "freshSession": true,
+    "expected": "<7,7,7>"
+  },
+  {
+    "name": "compound-right-associativity",
+    "command": "{ int a=3; int b=4; int c=2; a+=b*=c+=1; <a,b,c>; }",
+    "freshSession": true,
+    "expected": "<15,12,3>"
+  },
+  {
+    "name": "same-binding-read-after-inner-write",
+    "command": "{ int a=1; a+=a*=2; a; }",
+    "freshSession": true,
+    "expected": "4"
+  },
+  {
+    "name": "single-rhs-evaluation",
+    "command": "{ int calls=0; int next(){calls+=1;return calls;} int a=0; int b=0; a=b=next(); <a,b,calls>; }",
+    "freshSession": true,
+    "expected": "<1,1,1>"
+  },
+  {
+    "name": "default-rhs-still-evaluated",
+    "command": "{ int a=7; int b=2; a?=b=3; <a,b>; }",
+    "freshSession": true,
+    "expected": "<7,3>"
+  },
+  {
+    "name": "default-inner-result",
+    "command": "{ int a=0; int b=7; a=b?=3; <a,b>; }",
+    "freshSession": true,
+    "expected": "<7,7>"
+  },
+  {
+    "name": "default-uninitialized",
+    "command": "{ int a; int b; a?=b?=9; <a,b>; }",
+    "freshSession": true,
+    "expected": "<9,9>"
+  },
+  {
+    "name": "rhs-before-subscript",
+    "command": "{ list[int] xs=[0,0]; int i=0; xs[i]=i=1; <xs,i>; }",
+    "freshSession": true,
+    "expected": "<[0,1],1>"
+  },
+  {
+    "name": "call-order",
+    "command": "{ int log=0; int index(){log=log*10+2;return 0;} int next(){log=log*10+1;return 9;} list[int] xs=[0]; int a=0; xs[index()]=a=next(); <log,a,xs>; }",
+    "freshSession": true,
+    "expected": "<12,9,[9]>"
+  },
+  {
+    "name": "subscript-result-is-receiver",
+    "command": "{ list[int] xs=[0,1]; list[int] copy=[]; copy=xs[0]=9; <xs,copy>; }",
+    "freshSession": true,
+    "expected": "<[9,1],[9,1]>"
+  },
+  {
+    "name": "field-result-is-receiver",
+    "command": "{ tuple[int first,int second] t=<0,1>; tuple[int first,int second] copy=<2,3>; copy=t.first=9; <t,copy>; }",
+    "freshSession": true,
+    "expected": "<<9,1>,<9,1>>"
+  },
+  {
+    "name": "slice-result-is-receiver",
+    "command": "{ list[int] xs=[0,1,2,3]; list[int] copy=[]; copy=xs[1..3]=[8,9]; <xs,copy>; }",
+    "freshSession": true,
+    "expected": "<[0,8,9,3],[0,8,9,3]>"
+  },
+  {
+    "name": "map-default-result-is-receiver",
+    "command": "{ map[str,int] m=(); map[str,int] copy=(); copy=m[\"x\"]?=4; copy==(\"x\":4) && m==copy; }",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "tuple-target-result",
+    "command": "{ int a=0; int b=0; value copy=0; copy=<a,b>=<3,4>; <copy,a,b>; }",
+    "freshSession": true,
+    "expected": "<<3,4>,3,4>"
+  },
+  {
+    "name": "nested-tuple-target-result",
+    "command": "{ list[int] xs=[0]; int n=0; value copy=0; copy=<xs[0],n>=<9,1>; <copy,xs,n>; }",
+    "freshSession": true,
+    "expected": "<<[9],1>,[9],1>"
+  },
+  {
+    "name": "set-compound-chain",
+    "command": "{ set[int] a={1,2,3}; set[int] b={2,3,4}; a&=b-={4}; a=={2,3} && b=={2,3}; }",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "division-chain",
+    "command": "{ int a=10; int b=3; a/=b+=1; <a,b>; }",
+    "freshSession": true,
+    "expected": "<2,4>"
+  },
+  {
+    "name": "remainder-chain",
+    "command": "{ int a=10; int b=3; a%=b+=1; <a,b>; }",
+    "freshSession": true,
+    "expectedError": "ParseError",
+    "expectedLanguageError": "UnsupportedSyntax"
+  },
+  {
+    "name": "numeric-result-type",
+    "command": "{ num a=0; real b=0.0; a=b=1.5; <a,b>; }",
+    "freshSession": true,
+    "expected": "<1.5,1.5>"
+  },
+  {
+    "name": "return-chain",
+    "command": "{ int f(){int a=0;int b=0;return a=b=7;} f(); }",
+    "freshSession": true,
+    "expected": "7"
+  },
+  {
+    "name": "if-operand-chain",
+    "command": "{ int a=0; int b=0; int c=0; a=if(true) b=c=3; else b=c=4; <a,b,c>; }",
+    "freshSession": true,
+    "expected": "<3,3,3>"
+  },
+  {
+    "name": "rhs-runtime-error-preserves-targets",
+    "command": "{ int a=1; int b=2; try {a=b=1/0;} catch: ; <a,b>; }",
+    "freshSession": true,
+    "expected": "<1,2>"
+  },
+  {
+    "name": "outer-index-error-keeps-inner-write",
+    "command": "{ list[int] xs=[0]; int b=0; try {xs[5]=b=9;} catch: ; <xs,b>; }",
+    "freshSession": true,
+    "expected": "<[0],9>"
+  },
+  {
+    "name": "outer-type-state-setup",
+    "command": "int outer=1;",
+    "freshSession": true,
+    "expected": "1"
+  },
+  {
+    "name": "inner-type-state-setup",
+    "command": "str inner=\"\";",
+    "freshSession": false,
+    "expected": "\"\""
+  },
+  {
+    "name": "outer-type-error",
+    "command": "outer=inner=\"changed\";",
+    "freshSession": false,
+    "expectedError": "UnexpectedType",
+    "expectedLanguageError": "UnexpectedType"
+  },
+  {
+    "name": "inner-write-survives-outer-type-error",
+    "command": "<outer,inner>;",
+    "freshSession": false,
+    "expected": "<1,\"changed\">"
+  },
+  {
+    "name": "inner-type-error",
+    "command": "outer=inner=9;",
+    "freshSession": false,
+    "expectedError": "UnexpectedType",
+    "expectedLanguageError": "UnexpectedType"
+  },
+  {
+    "name": "inner-type-error-preserves-state",
+    "command": "<outer,inner>;",
+    "freshSession": false,
+    "expected": "<1,\"changed\">"
+  },
+  {
+    "name": "static-type-of-inner-result",
+    "command": "{ int n=0; value v=0; int target=0; target=v=n=3; }",
+    "freshSession": true,
+    "expected": "3"
+  },
+  {
+    "name": "assignment-not-general-expression",
+    "command": "{ int a=0; int b=(a=1); b; }",
+    "freshSession": true,
+    "expectedError": "ParseError",
+    "expectedLanguageError": "UnsupportedSyntax",
+    "expectedLanguageRange": {
+      "offset": 20,
+      "length": 1
+    },
+    "rangeNote": "The JVM parser reports the equals sign. The shared parser reports the following digit. Both reject the expression."
+  },
+  {
+    "name": "constructor-declaration",
+    "command": "data ChainBox=chainBox(int item);",
+    "freshSession": true,
+    "expected": "void"
+  },
+  {
+    "name": "constructor-target-result",
+    "command": "{ int item=0; ChainBox copy=chainBox(0); copy=chainBox(item)=chainBox(9); <copy,item>; }",
+    "freshSession": false,
+    "expected": "<chainBox(9),9>"
+  },
+  {
+    "name": "throw-chain",
+    "command": "{ int a=0; int b=0; int caught=0; try {throw a=b=3;} catch int n: caught=n; <a,b,caught>; }",
+    "expected": "<3,3,3>",
+    "freshSession": true
+  },
+  {
+    "name": "append-chain",
+    "command": "{ list[int] xs={ for(i <- [1,2]) {int a=0;int b=0;append a=b=i;} }; xs; }",
+    "expected": "[1,2]",
+    "freshSession": true
+  }
+]

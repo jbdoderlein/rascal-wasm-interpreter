@@ -2,6 +2,9 @@
 
 Date: 2026-11-19.
 Status: initial study complete. The checker does not execute in the Rust/Wasm runtime yet.
+Follow-up: [chained assignment](CHAINED_ASSIGNMENT.md) is implemented and compared.
+The unchanged complete checker group now stops at `bootstrapParser` after source parsing.
+The initial measurements below remain the study baseline.
 The user approved this feasibility study as a language-coverage target.
 No checker architecture or editor integration is implemented.
 

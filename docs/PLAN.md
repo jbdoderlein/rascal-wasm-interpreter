@@ -7,6 +7,8 @@ See [packaging](PACKAGING.md). BetterRascal implements Pages isolation with a se
 Updated: 2026-11-19.
 The user selected the upstream checker as a new language-coverage study target.
 The [initial checker feasibility study](CHECKER_FEASIBILITY.md) records the measured parser, AST, and native-service gates.
+[Chained assignment](CHAINED_ASSIGNMENT.md) now passes selected JVM, native, Wasm, and browser comparisons.
+The unchanged checker now reaches the unsupported `bootstrapParser` tag after source parsing.
 Status: Rust and the initial direction are approved. Detailed architecture choices remain open.
 The [parser core](PARSER_CORE.md) records the implemented parser increments.
 Stage criteria below describe the remaining product targets.

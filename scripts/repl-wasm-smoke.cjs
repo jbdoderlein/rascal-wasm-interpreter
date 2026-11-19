@@ -361,4 +361,5 @@ checks+=require('../tests/wasm/string-patterns.cjs')(jsonRequest,()=>runtime.rep
 checks+=require('../tests/wasm/content-runtime.cjs')(jsonRequest,()=>runtime.repl_reset(),fn=>{interrupt=fn;});
 checks+=require('../tests/wasm/interactive-content.cjs')(jsonRequest,payload=>requestBytes(encoder.encode(JSON.stringify(payload)),'content_request'),()=>runtime.repl_reset(),fn=>{interrupt=fn;});
 checks+=require('../tests/wasm/type-call-borrowing.cjs')(jsonRequest,()=>runtime.repl_reset());
+checks+=require('../tests/wasm/chained-assignment.cjs')(jsonRequest,()=>runtime.repl_reset(),fn=>{interrupt=fn;});
 console.log(`REPL Wasm: ${checks} checks passed. Imports=2. Bytes=${bytes.length}. Node=${process.version}.`);
