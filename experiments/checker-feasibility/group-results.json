@@ -1,0 +1,143 @@
+{
+  "pollLimit": 100000000,
+  "timeoutSeconds": 30,
+  "addressSpaceBytes": 2147483648,
+  "probes": [
+    {
+      "entry": "checker",
+      "mode": "prepare",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 7282.040884980233,
+      "observation": {
+        "elapsedMs": 7266.548407,
+        "limit": 100000000,
+        "mode": "prepare",
+        "polls": 29153100,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedSyntax",
+            "location": {
+              "begin": {
+                "column": 38,
+                "line": 195
+              },
+              "end": {
+                "column": 39,
+                "line": 195
+              },
+              "length": 1,
+              "offset": 6735,
+              "source": "checker:///lang/rascalcore/check/Checker.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "missingModules": []
+        }
+      }
+    },
+    {
+      "entry": "checker",
+      "mode": "load",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 7479.440711991629,
+      "observation": {
+        "elapsedMs": 7463.713943,
+        "limit": 100000000,
+        "mode": "load",
+        "polls": 29154527,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedSyntax",
+            "location": {
+              "begin": {
+                "column": 38,
+                "line": 195
+              },
+              "end": {
+                "column": 39,
+                "line": 195
+              },
+              "length": 1,
+              "offset": 6735,
+              "source": "checker:///lang/rascalcore/check/Checker.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "module": null,
+          "output": "",
+          "value": null
+        }
+      }
+    },
+    {
+      "entry": "summary",
+      "mode": "prepare",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 7125.416934984969,
+      "observation": {
+        "elapsedMs": 7110.042155,
+        "limit": 100000000,
+        "mode": "prepare",
+        "polls": 26981600,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedSyntax",
+            "location": {
+              "begin": {
+                "column": 85,
+                "line": 75
+              },
+              "end": {
+                "column": 86,
+                "line": 75
+              },
+              "length": 1,
+              "offset": 2777,
+              "source": "checker:///lang/rascalcore/check/Summary.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "missingModules": []
+        }
+      }
+    },
+    {
+      "entry": "summary",
+      "mode": "load",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 7239.691347000189,
+      "observation": {
+        "elapsedMs": 7227.621229,
+        "limit": 100000000,
+        "mode": "load",
+        "polls": 26983027,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedSyntax",
+            "location": {
+              "begin": {
+                "column": 85,
+                "line": 75
+              },
+              "end": {
+                "column": 86,
+                "line": 75
+              },
+              "length": 1,
+              "offset": 2777,
+              "source": "checker:///lang/rascalcore/check/Summary.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "module": null,
+          "output": "",
+          "value": null
+        }
+      }
+    }
+  ]
+}

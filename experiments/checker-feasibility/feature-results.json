@@ -1,0 +1,66 @@
+[
+  {
+    "name": "chained-assignment",
+    "command": "{ int a\u003d0; int b\u003d0; a\u003db\u003d3; \u003ca,b\u003e; }",
+    "expected": "\u003c3,3\u003e",
+    "actual": "\u003c3,3\u003e",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "multi-column-relation-index",
+    "command": "{ rel[int,int,int] r\u003d{\u003c1,2,3\u003e,\u003c1,4,5\u003e}; r[1,2] \u003d\u003d {3}; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "map-generator-control",
+    "command": "{ map[str,int] facts\u003d(\"x\":1); (key: facts[key] | key \u003c- facts) \u003d\u003d (\"x\":1); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "field-map-generator",
+    "command": "{ tuple[map[str,int] facts] tm\u003d\u003c (\"x\":1) \u003e; (key:tm.facts[key] | key \u003c- tm.facts) \u003d\u003d (\"x\":1); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "map-generator-call-fallback",
+    "command": "{ int id(int x)\u003dx; map[str,int] facts\u003d(\"x\":1); map[str,int] specialized\u003d(); (key:id(specialized[key] ? facts[key]) | key \u003c- facts) \u003d\u003d (\"x\":1); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "partial-relation-projection-control",
+    "command": "{ rel[int,int,int] r\u003d{\u003c1,2,3\u003e,\u003c1,4,5\u003e}; r[1] \u003d\u003d {\u003c2,3\u003e,\u003c4,5\u003e}; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "assignment-statement-control",
+    "command": "{ int a\u003d0; int b\u003d0; b\u003d3; a\u003db; \u003ca,b\u003e; }",
+    "expected": "\u003c3,3\u003e",
+    "actual": "\u003c3,3\u003e",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "field-map-call-fallback",
+    "command": "{ int id(int x)\u003dx; tuple[map[str,int] facts,map[str,int] specializedFacts] tm\u003d\u003c (\"x\":1), () \u003e; (key : id(tm.specializedFacts[key] ? tm.facts[key]) | key \u003c- tm.facts) \u003d\u003d (\"x\":1); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  }
+]

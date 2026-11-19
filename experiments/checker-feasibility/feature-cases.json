@@ -1,0 +1,56 @@
+[
+  {
+    "name": "chained-assignment",
+    "command": "{ int a=0; int b=0; a=b=3; <a,b>; }",
+    "expected": "<3,3>",
+    "freshSession": true
+  },
+  {
+    "name": "multi-column-relation-index",
+    "command": "{ rel[int,int,int] r={<1,2,3>,<1,4,5>}; r[1,2] == {3}; }",
+    "expected": "true",
+    "freshSession": true,
+    "comparison": "Rascal set equality."
+  },
+  {
+    "name": "map-generator-control",
+    "command": "{ map[str,int] facts=(\"x\":1); (key: facts[key] | key <- facts) == (\"x\":1); }",
+    "expected": "true",
+    "freshSession": true,
+    "comparison": "Rascal map equality."
+  },
+  {
+    "name": "field-map-generator",
+    "command": "{ tuple[map[str,int] facts] tm=< (\"x\":1) >; (key:tm.facts[key] | key <- tm.facts) == (\"x\":1); }",
+    "expected": "true",
+    "freshSession": true,
+    "comparison": "Rascal map equality."
+  },
+  {
+    "name": "map-generator-call-fallback",
+    "command": "{ int id(int x)=x; map[str,int] facts=(\"x\":1); map[str,int] specialized=(); (key:id(specialized[key] ? facts[key]) | key <- facts) == (\"x\":1); }",
+    "expected": "true",
+    "freshSession": true,
+    "comparison": "Rascal map equality."
+  },
+  {
+    "name": "partial-relation-projection-control",
+    "command": "{ rel[int,int,int] r={<1,2,3>,<1,4,5>}; r[1] == {<2,3>,<4,5>}; }",
+    "expected": "true",
+    "freshSession": true,
+    "comparison": "Rascal set equality."
+  },
+  {
+    "name": "assignment-statement-control",
+    "command": "{ int a=0; int b=0; b=3; a=b; <a,b>; }",
+    "expected": "<3,3>",
+    "freshSession": true
+  },
+  {
+    "name": "field-map-call-fallback",
+    "freshSession": true,
+    "command": "{ int id(int x)=x; tuple[map[str,int] facts,map[str,int] specializedFacts] tm=< (\"x\":1), () >; (key : id(tm.specializedFacts[key] ? tm.facts[key]) | key <- tm.facts) == (\"x\":1); }",
+    "expected": "true",
+    "comparison": "Rascal map equality."
+  }
+]

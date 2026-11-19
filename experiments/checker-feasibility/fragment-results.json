@@ -1,0 +1,236 @@
+[
+  {
+    "name": "local-helper-return-map",
+    "code": "module Probe\nmap[str,str] f(tuple[map[str,int] facts, map[str,int] specializedFacts] tm){ str cached(int x)=\"\"; return (key : cached(tm.specializedFacts[key] ? tm.facts[key]) | key <- tm.facts); }",
+    "observation": {
+      "elapsedMs": 5.005941,
+      "limit": 5000000,
+      "mode": "prepare",
+      "polls": 49411,
+      "result": {
+        "diagnostic": null,
+        "missingModules": []
+      }
+    }
+  },
+  {
+    "name": "memo-local-helper-return-map",
+    "code": "module Probe\nmap[str,str] f(tuple[map[str,int] facts, map[str,int] specializedFacts] tm){ @memo str cached(int x)=\"\"; return (key : cached(tm.specializedFacts[key] ? tm.facts[key]) | key <- tm.facts); }",
+    "observation": {
+      "elapsedMs": 0.798891,
+      "limit": 5000000,
+      "mode": "prepare",
+      "polls": 5959,
+      "result": {
+        "diagnostic": {
+          "kind": "UnsupportedSyntax",
+          "location": {
+            "begin": {
+              "column": 77,
+              "line": 2
+            },
+            "end": {
+              "column": 78,
+              "line": 2
+            },
+            "length": 1,
+            "offset": 90,
+            "source": "checker:///Probe.rsc"
+          },
+          "message": "The module is incomplete, invalid, or outside the supported module syntax."
+        },
+        "missingModules": []
+      }
+    }
+  },
+  {
+    "name": "map-comprehension-expression-function",
+    "code": "module Probe\nmap[str,int] f(map[str,int] facts) = (key : facts[key] | key <- facts);",
+    "observation": {
+      "elapsedMs": 2.29146,
+      "limit": 5000000,
+      "mode": "prepare",
+      "polls": 23198,
+      "result": {
+        "diagnostic": null,
+        "missingModules": []
+      }
+    }
+  },
+  {
+    "name": "map-comprehension-return",
+    "code": "module Probe\nmap[str,int] f(map[str,int] facts) {return (key : facts[key] | key <- facts);}",
+    "observation": {
+      "elapsedMs": 2.561208,
+      "limit": 5000000,
+      "mode": "prepare",
+      "polls": 26163,
+      "result": {
+        "diagnostic": null,
+        "missingModules": []
+      }
+    }
+  },
+  {
+    "name": "test-function-modifier",
+    "code": "module Probe\ntest bool ok()=true;",
+    "observation": {
+      "elapsedMs": 0.11655299999999999,
+      "limit": 5000000,
+      "mode": "prepare",
+      "polls": 586,
+      "result": {
+        "diagnostic": {
+          "kind": "UnsupportedSyntax",
+          "location": {
+            "begin": {
+              "column": 4,
+              "line": 2
+            },
+            "end": {
+              "column": 5,
+              "line": 2
+            },
+            "length": 1,
+            "offset": 17,
+            "source": "checker:///Probe.rsc"
+          },
+          "message": "The module is incomplete, invalid, or outside the supported module syntax."
+        },
+        "missingModules": []
+      }
+    }
+  },
+  {
+    "name": "bootstrap-module-tag",
+    "code": "@bootstrapParser\nmodule Probe\ndata Marker=marker();",
+    "observation": {
+      "elapsedMs": 0.273707,
+      "limit": 5000000,
+      "mode": "prepare",
+      "polls": 1431,
+      "result": {
+        "diagnostic": {
+          "kind": "UnsupportedOperation",
+          "location": {
+            "begin": {
+              "column": 0,
+              "line": 1
+            },
+            "end": {
+              "column": 0,
+              "line": 2
+            },
+            "length": 17,
+            "offset": 0,
+            "source": "checker:///Probe.rsc"
+          },
+          "message": "Tag \"bootstrapParser\" is outside the supported inert module tag subset."
+        },
+        "missingModules": []
+      }
+    }
+  },
+  {
+    "name": "rational-type",
+    "code": "module Probe\nrat same(rat x)=x;",
+    "observation": {
+      "elapsedMs": 0.118785,
+      "limit": 5000000,
+      "mode": "prepare",
+      "polls": 567,
+      "result": {
+        "diagnostic": {
+          "kind": "UnsupportedSyntax",
+          "location": {
+            "begin": {
+              "column": 3,
+              "line": 2
+            },
+            "end": {
+              "column": 4,
+              "line": 2
+            },
+            "length": 1,
+            "offset": 16,
+            "source": "checker:///Probe.rsc"
+          },
+          "message": "The module is incomplete, invalid, or outside the supported module syntax."
+        },
+        "missingModules": []
+      }
+    }
+  },
+  {
+    "name": "datetime-type",
+    "code": "module Probe\ndatetime same(datetime x)=x;",
+    "observation": {
+      "elapsedMs": 0.136685,
+      "limit": 5000000,
+      "mode": "prepare",
+      "polls": 677,
+      "result": {
+        "diagnostic": {
+          "kind": "UnsupportedSyntax",
+          "location": {
+            "begin": {
+              "column": 8,
+              "line": 2
+            },
+            "end": {
+              "column": 9,
+              "line": 2
+            },
+            "length": 1,
+            "offset": 21,
+            "source": "checker:///Probe.rsc"
+          },
+          "message": "The module is incomplete, invalid, or outside the supported module syntax."
+        },
+        "missingModules": []
+      }
+    }
+  },
+  {
+    "name": "int-type-control",
+    "code": "module Probe\nint identityValue(int x)=x;",
+    "observation": {
+      "elapsedMs": 0.767872,
+      "limit": 5000000,
+      "mode": "prepare",
+      "polls": 3262,
+      "result": {
+        "diagnostic": null,
+        "missingModules": []
+      }
+    }
+  },
+  {
+    "name": "real-type-control",
+    "code": "module Probe\nreal identityValue(real x)=x;",
+    "observation": {
+      "elapsedMs": 0.504711,
+      "limit": 5000000,
+      "mode": "prepare",
+      "polls": 3293,
+      "result": {
+        "diagnostic": null,
+        "missingModules": []
+      }
+    }
+  },
+  {
+    "name": "plain-function-control",
+    "code": "module Probe\nbool ok()=true;",
+    "observation": {
+      "elapsedMs": 0.425439,
+      "limit": 5000000,
+      "mode": "prepare",
+      "polls": 2991,
+      "result": {
+        "diagnostic": null,
+        "missingModules": []
+      }
+    }
+  }
+]

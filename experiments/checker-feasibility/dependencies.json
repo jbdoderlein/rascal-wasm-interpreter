@@ -1,0 +1,3331 @@
+{
+  "rascalRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+  "typepalVersion": "0.17.3",
+  "typepalArchiveSha256": "c822c59ba070aca8b5421bad9d1b28e231f1589c6a067ce1068b311d4c6460e4",
+  "roots": [
+    "lang::rascalcore::check::Checker",
+    "lang::rascalcore::check::Summary"
+  ],
+  "sourceModules": 80,
+  "sourceCharacters": 1206863,
+  "nativeModules": [
+    "Content",
+    "Exception",
+    "IO",
+    "List",
+    "ListRelation",
+    "Map",
+    "Node",
+    "ParseTree",
+    "Relation",
+    "Set",
+    "String",
+    "Type",
+    "ValueIO",
+    "lang::json::IO",
+    "util::Math",
+    "util::Maybe"
+  ],
+  "missingModules": [],
+  "modules": [
+    {
+      "name": "DateTime",
+      "origin": "stdlib",
+      "path": "stdlib/DateTime.rsc",
+      "sha256": "6a0b31dd0ed7f96466e00162aa6c421919443c6ecfc06894495eff14c30c74e6",
+      "characters": 15277
+    },
+    {
+      "name": "Location",
+      "origin": "stdlib",
+      "path": "stdlib/Location.rsc",
+      "sha256": "b9ccc7e622288ada9faeaf0dc6224e858730654e5ba39a6cd449144222d05f16",
+      "characters": 7526
+    },
+    {
+      "name": "Message",
+      "origin": "stdlib",
+      "path": "stdlib/Message.rsc",
+      "sha256": "82f4eb22b158a6335a7fcbda34862a7d03bba8c414bef5d372fcec7a0d8a32ca",
+      "characters": 4775
+    },
+    {
+      "name": "analysis::diff::edits::ExecuteTextEdits",
+      "origin": "stdlib",
+      "path": "stdlib/analysis/diff/edits/ExecuteTextEdits.rsc",
+      "sha256": "370e177a26fd89056a5120401195b9cf9a0c4fdd558a9f8ae8ea12994ee3b2d0",
+      "characters": 3260
+    },
+    {
+      "name": "analysis::diff::edits::FileSystemChanges",
+      "origin": "stdlib",
+      "path": "stdlib/analysis/diff/edits/FileSystemChanges.rsc",
+      "sha256": "40bd720146a256ce3cf27b9aaf4593c1093c66f932226d2c1142261968fcdd77",
+      "characters": 1727
+    },
+    {
+      "name": "analysis::diff::edits::TextEdits",
+      "origin": "stdlib",
+      "path": "stdlib/analysis/diff/edits/TextEdits.rsc",
+      "sha256": "4671aea363ad8040abc0d3c0187ed5e3ab6c8e9c11cc9b8f59d225be9963659a",
+      "characters": 4154
+    },
+    {
+      "name": "analysis::graphs::Graph",
+      "origin": "stdlib",
+      "path": "stdlib/analysis/graphs/Graph.rsc",
+      "sha256": "2d70564ce9edd964faf70efa5d0f938072b7f8f2f813f9093e6e0865d06fbe9a",
+      "characters": 8909
+    },
+    {
+      "name": "analysis::typepal::AType",
+      "origin": "typepal",
+      "path": "experiments/checker-feasibility/build/typepal/analysis/typepal/AType.rsc",
+      "sha256": "d8f643d234fe7ad3a031c07b443c00db89d8571a98c75dd4ad50bf33b6738ad9",
+      "characters": 3837
+    },
+    {
+      "name": "analysis::typepal::Collector",
+      "origin": "typepal",
+      "path": "experiments/checker-feasibility/build/typepal/analysis/typepal/Collector.rsc",
+      "sha256": "6169bcbb1ebc19047e135b9f22d35b66e7cfc42a24a938d71e9ff1f22c3245f7",
+      "characters": 54157
+    },
+    {
+      "name": "analysis::typepal::ConfigurableScopeGraph",
+      "origin": "typepal",
+      "path": "experiments/checker-feasibility/build/typepal/analysis/typepal/ConfigurableScopeGraph.rsc",
+      "sha256": "508306d63f23e0f12a5d809728d4793268a9be2358689952f003d25049e5ee21",
+      "characters": 25389
+    },
+    {
+      "name": "analysis::typepal::ConvertTModel",
+      "origin": "typepal",
+      "path": "experiments/checker-feasibility/build/typepal/analysis/typepal/ConvertTModel.rsc",
+      "sha256": "b2352a2f2a74d8a04c0c0b59b3ee50a6378bfbd75041da591042b9184a3d8955",
+      "characters": 3356
+    },
+    {
+      "name": "analysis::typepal::Exception",
+      "origin": "typepal",
+      "path": "experiments/checker-feasibility/build/typepal/analysis/typepal/Exception.rsc",
+      "sha256": "b5ffebc44421c1344ce7ae77eb754034fd74de328acc91a63eba52c80d9693e9",
+      "characters": 2084
+    },
+    {
+      "name": "analysis::typepal::FailMessage",
+      "origin": "typepal",
+      "path": "experiments/checker-feasibility/build/typepal/analysis/typepal/FailMessage.rsc",
+      "sha256": "3c6f04820a6808bbae59d4f6c5a7c54aed5ca5de302d31decac76f4c81333240",
+      "characters": 2713
+    },
+    {
+      "name": "analysis::typepal::GetLoc",
+      "origin": "typepal",
+      "path": "experiments/checker-feasibility/build/typepal/analysis/typepal/GetLoc.rsc",
+      "sha256": "503b0f80ca6655252504c8af2fe6e9d46d23cf8863f0c392868a953bd9b0334e",
+      "characters": 2239
+    },
+    {
+      "name": "analysis::typepal::ICollector",
+      "origin": "typepal",
+      "path": "experiments/checker-feasibility/build/typepal/analysis/typepal/ICollector.rsc",
+      "sha256": "7e49a05ead73115ef4e376fcf9c823fdf3503f0457d3d251d08d2a31dff39b45",
+      "characters": 4905
+    },
+    {
+      "name": "analysis::typepal::ISolver",
+      "origin": "typepal",
+      "path": "experiments/checker-feasibility/build/typepal/analysis/typepal/ISolver.rsc",
+      "sha256": "b59780ed7491543518092d20c3f7224ac0c0b0437bbc08ff31db3748a71383d2",
+      "characters": 4249
+    },
+    {
+      "name": "analysis::typepal::LocationChecks",
+      "origin": "typepal",
+      "path": "experiments/checker-feasibility/build/typepal/analysis/typepal/LocationChecks.rsc",
+      "sha256": "4981f7ec03c3b100fd94662cc4e6eae1e3c1c75c99e420492e3f32c1a27db352",
+      "characters": 440
+    },
+    {
+      "name": "analysis::typepal::Messenger",
+      "origin": "typepal",
+      "path": "experiments/checker-feasibility/build/typepal/analysis/typepal/Messenger.rsc",
+      "sha256": "d288c2113d18d8c15e02528e0e945de501da5807dacd61ec2f2bde19028ebc59",
+      "characters": 8137
+    },
+    {
+      "name": "analysis::typepal::Solver",
+      "origin": "typepal",
+      "path": "experiments/checker-feasibility/build/typepal/analysis/typepal/Solver.rsc",
+      "sha256": "fbec6dfc3b65da23bca08d326428bcf7086f630fed74c41cde6d888a0b29a23d",
+      "characters": 75497
+    },
+    {
+      "name": "analysis::typepal::StringSimilarity",
+      "origin": "typepal",
+      "path": "experiments/checker-feasibility/build/typepal/analysis/typepal/StringSimilarity.rsc",
+      "sha256": "bfb14ab46c2794ed545b0cbdf16e5e2417134dbe5bf1783d1ec471a3fc6f119e",
+      "characters": 3626
+    },
+    {
+      "name": "analysis::typepal::TModel",
+      "origin": "typepal",
+      "path": "experiments/checker-feasibility/build/typepal/analysis/typepal/TModel.rsc",
+      "sha256": "cca041470f8ffa219d8ad6ab9624a3e203f3ce4f6f4b89cb49fdff0719f68120",
+      "characters": 5565
+    },
+    {
+      "name": "analysis::typepal::TypePal",
+      "origin": "typepal",
+      "path": "experiments/checker-feasibility/build/typepal/analysis/typepal/TypePal.rsc",
+      "sha256": "9e1ec6221476715b84cbcd36241b3e1c19ff16a5c0f2e53a03ce791617b527c3",
+      "characters": 2177
+    },
+    {
+      "name": "analysis::typepal::Version",
+      "origin": "typepal",
+      "path": "experiments/checker-feasibility/build/typepal/analysis/typepal/Version.rsc",
+      "sha256": "0b533d0fae4d8c6b0c8b250fccd56f5d1c3400e0148b46f376344ec156bc9862",
+      "characters": 1540
+    },
+    {
+      "name": "lang::html::AST",
+      "origin": "stdlib",
+      "path": "stdlib/lang/html/AST.rsc",
+      "sha256": "55853e20f3f6a00fcae9d907d41dba9c1d5db6250990a4449ddbe0cf25d37a02",
+      "characters": 9520
+    },
+    {
+      "name": "lang::html::IO",
+      "origin": "stdlib",
+      "path": "stdlib/lang/html/IO.rsc",
+      "sha256": "f4375004f2cf56446b3aaa95303a1d6784b875f26aab2f00f156869777872ec5",
+      "characters": 2868
+    },
+    {
+      "name": "lang::manifest::IO",
+      "origin": "stdlib",
+      "path": "stdlib/lang/manifest/IO.rsc",
+      "sha256": "58cb1508ce77e3d71b11df7f5eba64385fc838a41718229596120b65e24f9489",
+      "characters": 1405
+    },
+    {
+      "name": "lang::rascal::syntax::Rascal",
+      "origin": "stdlib",
+      "path": "stdlib/lang/rascal/syntax/Rascal.rsc",
+      "sha256": "bde78be0fa4452b76f449cd022005ec47ec3ef9cf42e6acc461511e3b989d642",
+      "characters": 31427
+    },
+    {
+      "name": "lang::rascalcore::CompilerPathConfig",
+      "origin": "checker",
+      "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/CompilerPathConfig.rsc",
+      "sha256": "f0113f3976af3140e352c96041282aaf6318d98396e75e34015ed0e60f4f7155",
+      "characters": 281
+    },
+    {
+      "name": "lang::rascalcore::agrammar::definition::Attributes",
+      "origin": "checker",
+      "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/agrammar/definition/Attributes.rsc",
+      "sha256": "1fe3c099933335cf9509d4960aa98d3d1392b6977e728f62718813a833a0e3e6",
+      "characters": 3638
+    },
+    {
+      "name": "lang::rascalcore::agrammar::definition::Characters",
+      "origin": "checker",
+      "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/agrammar/definition/Characters.rsc",
+      "sha256": "b97f6260b4854dcbbe1c683d64fb30f8519ddd5484296d45cbef54f27d00cdc7",
+      "characters": 14065
+    },
+    {
+      "name": "lang::rascalcore::agrammar::definition::Keywords",
+      "origin": "checker",
+      "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/agrammar/definition/Keywords.rsc",
+      "sha256": "88bf2821c424dcb542ad282db886035aef94ea3e3ff7aa3e4c02f638882c3e8d",
+      "characters": 2582
+    },
+    {
+      "name": "lang::rascalcore::agrammar::definition::Layout",
+      "origin": "checker",
+      "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/agrammar/definition/Layout.rsc",
+      "sha256": "8ff7f31f0ce237a4ee4ea4aa33b9c49525786f780accb38c40fbf7dc28ed69fb",
+      "characters": 3466
+    },
+    {
+      "name": "lang::rascalcore::agrammar::definition::Literals",
+      "origin": "checker",
+      "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/agrammar/definition/Literals.rsc",
+      "sha256": "74e04c0292e4608c5672613c853ccde2dbd4aabc8c50081d6ea3ea349c9262f2",
+      "characters": 3927
+    },
+    {
+      "name": "lang::rascalcore::agrammar::definition::Symbols",
+      "origin": "checker",
+      "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/agrammar/definition/Symbols.rsc",
+      "sha256": "878de7d4b122eb540b06c1db97ea6c135797270564eac35de7e6c262bc5acd24",
+      "characters": 6851
+    },
+    {
+      "name": "lang::rascalcore::check::ADTandGrammar",
+      "origin": "checker",
+      "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/ADTandGrammar.rsc",
+      "sha256": "f5e9d9e4861c01ea9c30eac6ece2e47210d12c2073573169b4d04562087be9e6",
+      "characters": 17206
+    },
+    {
+      "name": "lang::rascalcore::check::AType",
+      "origin": "checker",
+      "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/AType.rsc",
+      "sha256": "8f28ce955177a2d6a3349780e2298feeaa1e1dab23a0002738d872c178d59746",
+      "characters": 34370
+    },
+    {
+      "name": "lang::rascalcore::check::ATypeBase",
+      "origin": "checker",
+      "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/ATypeBase.rsc",
+      "sha256": "705dc9a4045630bfa10303a417bcdda3d1413cf9442e2b1510306ba831524579",
+      "characters": 17436
+    },
+    {
+      "name": "lang::rascalcore::check::ATypeExceptions",
+      "origin": "checker",
+      "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/ATypeExceptions.rsc",
+      "sha256": "9d9a57a9721750daf92f2396fcab1498d6a5ad2737b56e1b91cfed05c50118c3",
+      "characters": 1793
+    },
+    {
+      "name": "lang::rascalcore::check::ATypeInstantiation",
+      "origin": "checker",
+      "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/ATypeInstantiation.rsc",
+      "sha256": "3040ea29849b1b12f80e0347524dfd36acf97168acbe1b59dcc569303d8e7317",
+      "characters": 11211
+    },
+    {
+      "name": "lang::rascalcore::check::ATypeParamBase",
+      "origin": "checker",
+      "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/ATypeParamBase.rsc",
+      "sha256": "3f6f50f7966e2abb44c90bbc680a868f92fd5e75cb741f602b31b1fcff15e27b",
+      "characters": 3907
+    },
+    {
+      "name": "lang::rascalcore::check::ATypeUtils",
+      "origin": "checker",
+      "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/ATypeUtils.rsc",
+      "sha256": "c078c1e1ddc2480d7b822e0ace0d660189831274616901d3a54bd756e23e91d7",
+      "characters": 67123
+    },
+    {
+      "name": "lang::rascalcore::check::BacktrackFree",
+      "origin": "checker",
+      "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/BacktrackFree.rsc",
+      "sha256": "dde2d51ccbd80441e299d3a694131e982dd54d151c516d3e3b63566029b2eea1",
+      "characters": 8813
+    },
+    {
+      "name": "lang::rascalcore::check::BasicRascalConfig",
+      "origin": "checker",
+      "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/BasicRascalConfig.rsc",
+      "sha256": "f645999b4f110d12410d2583f7d1196fec8bbdcb01db270f8c2db96be7a3ce2b",
+      "characters": 8171
+    },
+    {
+      "name": "lang::rascalcore::check::BuiltinFields",
+      "origin": "checker",
+      "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/BuiltinFields.rsc",
+      "sha256": "1bd6d8b169f5c6d8fbbd3908389e44c89510328301491669f309db6daf2f934a",
+      "characters": 2738
+    },
+    {
+      "name": "lang::rascalcore::check::Checker",
+      "origin": "checker",
+      "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/Checker.rsc",
+      "sha256": "76373cbf56f09f59abdd7e4b57e87cdf0ec83257e6b41cf0ca2c09f2345773b3",
+      "characters": 29001
+    },
+    {
+      "name": "lang::rascalcore::check::CheckerCommon",
+      "origin": "checker",
+      "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/CheckerCommon.rsc",
+      "sha256": "6861c848e710ddaf4acbfee413b64f5444c722d81f80b66918b5be560e8582a4",
+      "characters": 19991
+    },
+    {
+      "name": "lang::rascalcore::check::CollectDataDeclaration",
+      "origin": "checker",
+      "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/CollectDataDeclaration.rsc",
+      "sha256": "1bb94a82dd87d89b88318edc1c4ad2a833c868309a5a550be6fc8a42bda0f917",
+      "characters": 8604
+    },
+    {
+      "name": "lang::rascalcore::check::CollectDeclaration",
+      "origin": "checker",
+      "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/CollectDeclaration.rsc",
+      "sha256": "c1da7889b0b2228f4f2f4161084c338197b54715cd9bae31f47fb765040789c7",
+      "characters": 32949
+    },
+    {
+      "name": "lang::rascalcore::check::CollectExpression",
+      "origin": "checker",
+      "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/CollectExpression.rsc",
+      "sha256": "f6fe0f90444fb16b67d572ad075f5ec7a19282d2902b28405ef1ecf5d178ddb4",
+      "characters": 57388
+    },
+    {
+      "name": "lang::rascalcore::check::CollectLiteral",
+      "origin": "checker",
+      "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/CollectLiteral.rsc",
+      "sha256": "25c5b336d2892763ce99fdceac0a7ea479b0840af02402d84690a4d36365129a",
+      "characters": 3888
+    },
+    {
+      "name": "lang::rascalcore::check::CollectOperators",
+      "origin": "checker",
+      "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/CollectOperators.rsc",
+      "sha256": "89aa3e6fe7c2cd731f603e560d66207146daa30bc048e46f7ec0912a3ef9c547",
+      "characters": 36209
+    },
+    {
+      "name": "lang::rascalcore::check::CollectPattern",
+      "origin": "checker",
+      "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/CollectPattern.rsc",
+      "sha256": "72c1d1048b408858ad6f300f9ae6bfed54a4cc9b35feb132ab750b20298ea543",
+      "characters": 15891
+    },
+    {
+      "name": "lang::rascalcore::check::CollectStatement",
+      "origin": "checker",
+      "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/CollectStatement.rsc",
+      "sha256": "1b0e095c3d060745ad48d7ad3a6c6fc3740bd7fd9bd375707e2e06209de83561",
+      "characters": 59772
+    },
+    {
+      "name": "lang::rascalcore::check::CollectSyntaxDeclaration",
+      "origin": "checker",
+      "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/CollectSyntaxDeclaration.rsc",
+      "sha256": "47948741db8efa00be1caac6a28c8f9e7f4ff5fc7ea105a988051382e93ca8d7",
+      "characters": 12496
+    },
+    {
+      "name": "lang::rascalcore::check::CollectType",
+      "origin": "checker",
+      "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/CollectType.rsc",
+      "sha256": "3822754476ee7173d416160777dc760e600b6061478ba1ff62f1dd8cbfacee09",
+      "characters": 36057
+    },
+    {
+      "name": "lang::rascalcore::check::ComputeType",
+      "origin": "checker",
+      "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/ComputeType.rsc",
+      "sha256": "d5c285a0ed4da56804c634896fa17a77b5b533272ac2d8c792bc366ae04c6f75",
+      "characters": 64777
+    },
+    {
+      "name": "lang::rascalcore::check::DependencyViewer",
+      "origin": "checker",
+      "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/DependencyViewer.rsc",
+      "sha256": "6132fcc7c358fe16c936058721af4c3ceec1780fe1c1f77367d562868e201ee4",
+      "characters": 7679
+    },
+    {
+      "name": "lang::rascalcore::check::Fingerprint",
+      "origin": "checker",
+      "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/Fingerprint.rsc",
+      "sha256": "0243b72e1626449e5c09620d6e8a6533e000ccff70e9d8912a4397b20f5bd0af",
+      "characters": 5106
+    },
+    {
+      "name": "lang::rascalcore::check::Import",
+      "origin": "checker",
+      "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/Import.rsc",
+      "sha256": "a2c03751b937fc9c7ecf2fdbda97b6579b1d16bc8bdd27f202a012c88e7eaca0",
+      "characters": 23999
+    },
+    {
+      "name": "lang::rascalcore::check::LogicalLocations",
+      "origin": "checker",
+      "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/LogicalLocations.rsc",
+      "sha256": "fefebd8bb440462c9bec0189d54b12efefe7565088c4383589817275e7d757b4",
+      "characters": 1384
+    },
+    {
+      "name": "lang::rascalcore::check::ModuleLocations",
+      "origin": "checker",
+      "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/ModuleLocations.rsc",
+      "sha256": "62abbd254e9d88dd0e8173382a0b70ed398974e551af88df5ea1ed28fc1a53c0",
+      "characters": 10772
+    },
+    {
+      "name": "lang::rascalcore::check::NameUtils",
+      "origin": "checker",
+      "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/NameUtils.rsc",
+      "sha256": "7a946f5470ba020fe8ee4357e5564006c926b8de7d35ac7ea79171e50ec57a55",
+      "characters": 3091
+    },
+    {
+      "name": "lang::rascalcore::check::PathAnalysis",
+      "origin": "checker",
+      "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/PathAnalysis.rsc",
+      "sha256": "f9fd263b5a1bcc17b96ae642854261d9c0153a36988e403b83f18bd8450c182b",
+      "characters": 7985
+    },
+    {
+      "name": "lang::rascalcore::check::RascalConfig",
+      "origin": "checker",
+      "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/RascalConfig.rsc",
+      "sha256": "680f9b359de6becacf21c7de1adeef6528418d060c67cb4c2f1b1651779022c6",
+      "characters": 29871
+    },
+    {
+      "name": "lang::rascalcore::check::ScopeInfo",
+      "origin": "checker",
+      "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/ScopeInfo.rsc",
+      "sha256": "1554a2adec03a0213a490cf93315a202b9b0b5913af7b633b29400a2f01ba380",
+      "characters": 6203
+    },
+    {
+      "name": "lang::rascalcore::check::Summary",
+      "origin": "checker",
+      "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/Summary.rsc",
+      "sha256": "8d5a78b493fdef9427cb53c459edfda611c71a57d74dab8c68382bf15cefac63",
+      "characters": 7431
+    },
+    {
+      "name": "lang::rascalcore::check::SyntaxGetters",
+      "origin": "checker",
+      "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/SyntaxGetters.rsc",
+      "sha256": "0b3ab85ba17b69bad42d1536f39e5fe8f7e23907e96ef5cfe3604f9f0c67587a",
+      "characters": 5314
+    },
+    {
+      "name": "lang::rascalcore::compile::CompileTimeError",
+      "origin": "checker",
+      "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/compile/CompileTimeError.rsc",
+      "sha256": "16d545c59ab85ddd38e461828530db8d55f60c9ca1aa4e5032159ccb7af814ad",
+      "characters": 1579
+    },
+    {
+      "name": "lang::rascalcore::compile::muRascal::AST",
+      "origin": "checker",
+      "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/compile/muRascal/AST.rsc",
+      "sha256": "c8e34f7ec27ab53ea0e40e2ca10fc02928c2116248d3bf05538a1d25f95a5833",
+      "characters": 89776
+    },
+    {
+      "name": "lang::rascalcore::compile::util::Names",
+      "origin": "checker",
+      "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/compile/util/Names.rsc",
+      "sha256": "9e6d252123222434e400e92e53d8763aee868424ad2aaba3aa89d8d3d682a0fe",
+      "characters": 9245
+    },
+    {
+      "name": "util::Benchmark",
+      "origin": "stdlib",
+      "path": "stdlib/util/Benchmark.rsc",
+      "sha256": "4cf1806fb1bdeaaf5b56ad5c5d9d775a9669395ac453dd633084d919cf82c0fb",
+      "characters": 9920
+    },
+    {
+      "name": "util::FileSystem",
+      "origin": "stdlib",
+      "path": "stdlib/util/FileSystem.rsc",
+      "sha256": "379797daf441189d5d87c17a9d164c3bf343e4f26d17c4debc0cb11e9e9bc295",
+      "characters": 1430
+    },
+    {
+      "name": "util::IDEServices",
+      "origin": "stdlib",
+      "path": "stdlib/util/IDEServices.rsc",
+      "sha256": "cc7992068717659d7a0bd01212cdfd24ae6a878ec084488ea7953a5597f63f93",
+      "characters": 6270
+    },
+    {
+      "name": "util::Memo",
+      "origin": "stdlib",
+      "path": "stdlib/util/Memo.rsc",
+      "sha256": "25fc6087f72173b257a91054823be8582887162848a647eba9914eaba7b41d0f",
+      "characters": 385
+    },
+    {
+      "name": "util::Monitor",
+      "origin": "stdlib",
+      "path": "stdlib/util/Monitor.rsc",
+      "sha256": "92977642a3d97bfbfdcb9d44709612288b20fb76f0eb50fb57cdee6b154cbf75",
+      "characters": 11772
+    },
+    {
+      "name": "util::PathConfig",
+      "origin": "stdlib",
+      "path": "stdlib/util/PathConfig.rsc",
+      "sha256": "6fe0188ecbb9d328b180eef24731dca0459030ef995d95dd5f8a0ffa132f8c08",
+      "characters": 17497
+    },
+    {
+      "name": "util::Reflective",
+      "origin": "stdlib",
+      "path": "stdlib/util/Reflective.rsc",
+      "sha256": "1acb2aacc7a444a117230c8ecb6094e15451530e895285ce99ac4e67fb5430dc",
+      "characters": 22282
+    },
+    {
+      "name": "util::SemVer",
+      "origin": "stdlib",
+      "path": "stdlib/util/SemVer.rsc",
+      "sha256": "8933b5ec91c4a0e7443fd89ae983c018a576bcfc6dec37401a6cf8af35e7ead0",
+      "characters": 1787
+    },
+    {
+      "name": "util::UUID",
+      "origin": "stdlib",
+      "path": "stdlib/util/UUID.rsc",
+      "sha256": "1678eff9b5afa68309e3f9f8ed90bce3f493b6c9dc2a8e38102632b3426c2281",
+      "characters": 2184
+    },
+    {
+      "name": "vis::Graphs",
+      "origin": "stdlib",
+      "path": "stdlib/vis/Graphs.rsc",
+      "sha256": "be73bd868e68a588b1b350984924a0ae86b6e77a10ece5ae8144f03cc342a1d1",
+      "characters": 48541
+    }
+  ],
+  "edges": [
+    {
+      "from": "lang::rascalcore::check::Checker",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::ADTandGrammar",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::Checker",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::CollectDeclaration",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::Checker",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::CollectExpression",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::Checker",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::CollectOperators",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::Checker",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::CollectPattern",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::Checker",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::CollectStatement",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::Checker",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::Import",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::Checker",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::RascalConfig",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::Checker",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::CheckerCommon",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::Checker",
+      "kind": "import",
+      "to": "lang::rascalcore::compile::CompileTimeError",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::Checker",
+      "kind": "import",
+      "to": "lang::rascalcore::check::ModuleLocations",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::Checker",
+      "kind": "import",
+      "to": "analysis::typepal::Exception",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::Checker",
+      "kind": "import",
+      "to": "IO",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::Checker",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::Checker",
+      "kind": "import",
+      "to": "Map",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::Checker",
+      "kind": "import",
+      "to": "Message",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::Checker",
+      "kind": "import",
+      "to": "Node",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::Checker",
+      "kind": "import",
+      "to": "Relation",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::Checker",
+      "kind": "import",
+      "to": "Set",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::Checker",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::Checker",
+      "kind": "import",
+      "to": "util::Reflective",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::Checker",
+      "kind": "import",
+      "to": "util::FileSystem",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::Checker",
+      "kind": "import",
+      "to": "util::Monitor",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::Checker",
+      "kind": "import",
+      "to": "util::Benchmark",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::Checker",
+      "kind": "import",
+      "to": "analysis::graphs::Graph",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::Checker",
+      "kind": "import",
+      "to": "lang::rascalcore::CompilerPathConfig",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::Summary",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::CheckerCommon",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::Summary",
+      "kind": "import",
+      "to": "lang::rascalcore::check::Import",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::Summary",
+      "kind": "import",
+      "to": "analysis::typepal::TModel",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::Summary",
+      "kind": "import",
+      "to": "analysis::typepal::ConvertTModel",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::Summary",
+      "kind": "import",
+      "to": "util::Reflective",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::Summary",
+      "kind": "import",
+      "to": "IO",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::Summary",
+      "kind": "import",
+      "to": "Relation",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::Summary",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::Summary",
+      "kind": "import",
+      "to": "ValueIO",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::ADTandGrammar",
+      "kind": "import",
+      "to": "lang::rascalcore::check::ModuleLocations",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::ADTandGrammar",
+      "kind": "import",
+      "to": "lang::rascalcore::agrammar::definition::Layout",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::ADTandGrammar",
+      "kind": "import",
+      "to": "lang::rascalcore::agrammar::definition::Keywords",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::ADTandGrammar",
+      "kind": "import",
+      "to": "IO",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::ADTandGrammar",
+      "kind": "import",
+      "to": "Node",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::ADTandGrammar",
+      "kind": "import",
+      "to": "Set",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::ADTandGrammar",
+      "kind": "import",
+      "to": "ListRelation",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::ADTandGrammar",
+      "kind": "import",
+      "to": "Location",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::ADTandGrammar",
+      "kind": "import",
+      "to": "Relation",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::ADTandGrammar",
+      "kind": "import",
+      "to": "Message",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::ADTandGrammar",
+      "kind": "import",
+      "to": "Map",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::ADTandGrammar",
+      "kind": "import",
+      "to": "util::Reflective",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::ADTandGrammar",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::CheckerCommon",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CollectDeclaration",
+      "kind": "import",
+      "to": "lang::rascalcore::check::PathAnalysis",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CollectDeclaration",
+      "kind": "import",
+      "to": "lang::rascalcore::check::CollectOperators",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CollectDeclaration",
+      "kind": "import",
+      "to": "lang::rascalcore::check::CollectExpression",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CollectDeclaration",
+      "kind": "import",
+      "to": "lang::rascalcore::check::CollectPattern",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CollectDeclaration",
+      "kind": "import",
+      "to": "lang::rascalcore::agrammar::definition::Symbols",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CollectDeclaration",
+      "kind": "import",
+      "to": "lang::rascalcore::agrammar::definition::Attributes",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CollectDeclaration",
+      "kind": "import",
+      "to": "lang::rascalcore::check::SyntaxGetters",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CollectDeclaration",
+      "kind": "import",
+      "to": "lang::rascalcore::check::ATypeBase",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CollectDeclaration",
+      "kind": "import",
+      "to": "IO",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::CollectDeclaration",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::CollectDeclaration",
+      "kind": "import",
+      "to": "Map",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::CollectDeclaration",
+      "kind": "import",
+      "to": "Relation",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::CollectDeclaration",
+      "kind": "import",
+      "to": "Node",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::CollectDeclaration",
+      "kind": "import",
+      "to": "Set",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::CollectDeclaration",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::CollectDeclaration",
+      "kind": "import",
+      "to": "util::Reflective",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CollectDeclaration",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::CheckerCommon",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CollectDeclaration",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::CollectDataDeclaration",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CollectDeclaration",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::CollectSyntaxDeclaration",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CollectDeclaration",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::Fingerprint",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CollectExpression",
+      "kind": "import",
+      "to": "lang::rascalcore::check::CollectOperators",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CollectExpression",
+      "kind": "import",
+      "to": "lang::rascalcore::check::CollectStatement",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CollectExpression",
+      "kind": "import",
+      "to": "Map",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::CollectExpression",
+      "kind": "import",
+      "to": "Node",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::CollectExpression",
+      "kind": "import",
+      "to": "Set",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::CollectExpression",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::CollectExpression",
+      "kind": "import",
+      "to": "util::Math",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::CollectExpression",
+      "kind": "import",
+      "to": "IO",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::CollectExpression",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::CheckerCommon",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CollectExpression",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::PathAnalysis",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CollectExpression",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::CollectLiteral",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CollectOperators",
+      "kind": "import",
+      "to": "lang::rascalcore::check::BacktrackFree",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CollectOperators",
+      "kind": "import",
+      "to": "lang::rascalcore::check::CollectPattern",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CollectOperators",
+      "kind": "import",
+      "to": "lang::rascalcore::check::CollectExpression",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CollectOperators",
+      "kind": "import",
+      "to": "Node",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::CollectOperators",
+      "kind": "import",
+      "to": "Set",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::CollectOperators",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::CheckerCommon",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CollectPattern",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::CheckerCommon",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CollectPattern",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::CollectLiteral",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CollectPattern",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::CollectStatement",
+      "kind": "import",
+      "to": "lang::rascalcore::check::CollectExpression",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CollectStatement",
+      "kind": "import",
+      "to": "lang::rascalcore::check::CollectPattern",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CollectStatement",
+      "kind": "import",
+      "to": "lang::rascalcore::check::CollectDeclaration",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CollectStatement",
+      "kind": "import",
+      "to": "lang::rascalcore::check::PathAnalysis",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CollectStatement",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::CollectStatement",
+      "kind": "import",
+      "to": "Set",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::CollectStatement",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::CollectStatement",
+      "kind": "import",
+      "to": "Map",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::CollectStatement",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::CheckerCommon",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::Import",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::CheckerCommon",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::Import",
+      "kind": "import",
+      "to": "lang::rascalcore::check::RascalConfig",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::Import",
+      "kind": "import",
+      "to": "lang::rascalcore::check::ADTandGrammar",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::Import",
+      "kind": "import",
+      "to": "lang::rascalcore::compile::CompileTimeError",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::Import",
+      "kind": "import",
+      "to": "lang::rascalcore::check::ModuleLocations",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::Import",
+      "kind": "import",
+      "to": "DateTime",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::Import",
+      "kind": "import",
+      "to": "IO",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::Import",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::Import",
+      "kind": "import",
+      "to": "ListRelation",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::Import",
+      "kind": "import",
+      "to": "Location",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::Import",
+      "kind": "import",
+      "to": "Map",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::Import",
+      "kind": "import",
+      "to": "Set",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::Import",
+      "kind": "import",
+      "to": "Relation",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::Import",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::Import",
+      "kind": "import",
+      "to": "analysis::graphs::Graph",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::Import",
+      "kind": "import",
+      "to": "util::Reflective",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::Import",
+      "kind": "import",
+      "to": "util::Benchmark",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::Import",
+      "kind": "import",
+      "to": "lang::rascalcore::compile::util::Names",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::RascalConfig",
+      "kind": "import",
+      "to": "lang::rascalcore::check::ADTandGrammar",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::RascalConfig",
+      "kind": "import",
+      "to": "lang::rascalcore::compile::muRascal::AST",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::RascalConfig",
+      "kind": "import",
+      "to": "lang::rascalcore::check::CheckerCommon",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::RascalConfig",
+      "kind": "import",
+      "to": "lang::rascalcore::check::BasicRascalConfig",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::RascalConfig",
+      "kind": "import",
+      "to": "lang::rascalcore::check::ModuleLocations",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::RascalConfig",
+      "kind": "import",
+      "to": "Location",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::RascalConfig",
+      "kind": "import",
+      "to": "util::FileSystem",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::RascalConfig",
+      "kind": "import",
+      "to": "util::Reflective",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::RascalConfig",
+      "kind": "import",
+      "to": "lang::rascalcore::compile::util::Names",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::RascalConfig",
+      "kind": "import",
+      "to": "analysis::typepal::StringSimilarity",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::RascalConfig",
+      "kind": "import",
+      "to": "analysis::typepal::LocationChecks",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::RascalConfig",
+      "kind": "import",
+      "to": "lang::rascalcore::check::DependencyViewer",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::RascalConfig",
+      "kind": "import",
+      "to": "IO",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::RascalConfig",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::RascalConfig",
+      "kind": "import",
+      "to": "Map",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::RascalConfig",
+      "kind": "import",
+      "to": "Set",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::RascalConfig",
+      "kind": "import",
+      "to": "Relation",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::RascalConfig",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::RascalConfig",
+      "kind": "import",
+      "to": "util::Memo",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CheckerCommon",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::CollectType",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CheckerCommon",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::ComputeType",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CheckerCommon",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::SyntaxGetters",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CheckerCommon",
+      "kind": "extend",
+      "to": "analysis::typepal::FailMessage",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CheckerCommon",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::BasicRascalConfig",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CheckerCommon",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::ModuleLocations",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CheckerCommon",
+      "kind": "extend",
+      "to": "lang::rascalcore::CompilerPathConfig",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CheckerCommon",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::LogicalLocations",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CheckerCommon",
+      "kind": "extend",
+      "to": "analysis::typepal::Collector",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CheckerCommon",
+      "kind": "extend",
+      "to": "lang::rascal::syntax::Rascal",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CheckerCommon",
+      "kind": "import",
+      "to": "DateTime",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CheckerCommon",
+      "kind": "import",
+      "to": "Exception",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::CheckerCommon",
+      "kind": "import",
+      "to": "IO",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::CheckerCommon",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::CheckerCommon",
+      "kind": "import",
+      "to": "ListRelation",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::CheckerCommon",
+      "kind": "import",
+      "to": "Location",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CheckerCommon",
+      "kind": "import",
+      "to": "Map",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::CheckerCommon",
+      "kind": "import",
+      "to": "Set",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::CheckerCommon",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::CheckerCommon",
+      "kind": "import",
+      "to": "ValueIO",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::CheckerCommon",
+      "kind": "import",
+      "to": "util::Reflective",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CheckerCommon",
+      "kind": "import",
+      "to": "lang::rascalcore::compile::util::Names",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CheckerCommon",
+      "kind": "import",
+      "to": "lang::rascalcore::compile::CompileTimeError",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::compile::CompileTimeError",
+      "kind": "import",
+      "to": "Message",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::ModuleLocations",
+      "kind": "import",
+      "to": "IO",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::ModuleLocations",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::ModuleLocations",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::ModuleLocations",
+      "kind": "import",
+      "to": "Message",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::ModuleLocations",
+      "kind": "import",
+      "to": "util::Reflective",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::ModuleLocations",
+      "kind": "import",
+      "to": "util::FileSystem",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::ModuleLocations",
+      "kind": "import",
+      "to": "lang::rascalcore::check::BasicRascalConfig",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::ModuleLocations",
+      "kind": "import",
+      "to": "lang::rascalcore::check::LogicalLocations",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::ModuleLocations",
+      "kind": "import",
+      "to": "util::Memo",
+      "native": false
+    },
+    {
+      "from": "analysis::typepal::Exception",
+      "kind": "extend",
+      "to": "analysis::typepal::FailMessage",
+      "native": false
+    },
+    {
+      "from": "Message",
+      "kind": "import",
+      "to": "IO",
+      "native": true
+    },
+    {
+      "from": "util::Reflective",
+      "kind": "extend",
+      "to": "util::PathConfig",
+      "native": false
+    },
+    {
+      "from": "util::Reflective",
+      "kind": "import",
+      "to": "IO",
+      "native": true
+    },
+    {
+      "from": "util::Reflective",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "util::Reflective",
+      "kind": "import",
+      "to": "ParseTree",
+      "native": true
+    },
+    {
+      "from": "util::Reflective",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "util::Reflective",
+      "kind": "import",
+      "to": "util::FileSystem",
+      "native": false
+    },
+    {
+      "from": "util::Reflective",
+      "kind": "import",
+      "to": "Message",
+      "native": false
+    },
+    {
+      "from": "util::Reflective",
+      "kind": "import",
+      "to": "lang::rascal::syntax::Rascal",
+      "native": false
+    },
+    {
+      "from": "util::Reflective",
+      "kind": "import",
+      "to": "lang::manifest::IO",
+      "native": false
+    },
+    {
+      "from": "util::Reflective",
+      "kind": "import",
+      "to": "lang::json::IO",
+      "native": true
+    },
+    {
+      "from": "util::FileSystem",
+      "kind": "import",
+      "to": "IO",
+      "native": true
+    },
+    {
+      "from": "util::Monitor",
+      "kind": "import",
+      "to": "Exception",
+      "native": true
+    },
+    {
+      "from": "util::Monitor",
+      "kind": "import",
+      "to": "IO",
+      "native": true
+    },
+    {
+      "from": "util::Monitor",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "util::Monitor",
+      "kind": "import",
+      "to": "Set",
+      "native": true
+    },
+    {
+      "from": "util::Monitor",
+      "kind": "import",
+      "to": "util::Math",
+      "native": true
+    },
+    {
+      "from": "analysis::graphs::Graph",
+      "kind": "import",
+      "to": "Set",
+      "native": true
+    },
+    {
+      "from": "analysis::graphs::Graph",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "analysis::graphs::Graph",
+      "kind": "import",
+      "to": "Relation",
+      "native": true
+    },
+    {
+      "from": "analysis::graphs::Graph",
+      "kind": "import",
+      "to": "util::Math",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::CompilerPathConfig",
+      "kind": "extend",
+      "to": "util::PathConfig",
+      "native": false
+    },
+    {
+      "from": "analysis::typepal::TModel",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "analysis::typepal::TModel",
+      "kind": "import",
+      "to": "Location",
+      "native": false
+    },
+    {
+      "from": "analysis::typepal::TModel",
+      "kind": "import",
+      "to": "Message",
+      "native": false
+    },
+    {
+      "from": "analysis::typepal::TModel",
+      "kind": "import",
+      "to": "Node",
+      "native": true
+    },
+    {
+      "from": "analysis::typepal::TModel",
+      "kind": "import",
+      "to": "IO",
+      "native": true
+    },
+    {
+      "from": "analysis::typepal::TModel",
+      "kind": "import",
+      "to": "analysis::typepal::Version",
+      "native": false
+    },
+    {
+      "from": "analysis::typepal::ConvertTModel",
+      "kind": "import",
+      "to": "analysis::typepal::TModel",
+      "native": false
+    },
+    {
+      "from": "analysis::typepal::ConvertTModel",
+      "kind": "import",
+      "to": "analysis::typepal::AType",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::agrammar::definition::Layout",
+      "kind": "import",
+      "to": "lang::rascalcore::check::ATypeBase",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::agrammar::definition::Layout",
+      "kind": "import",
+      "to": "lang::rascalcore::check::ATypeUtils",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::agrammar::definition::Keywords",
+      "kind": "import",
+      "to": "lang::rascalcore::check::ATypeBase",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::agrammar::definition::Keywords",
+      "kind": "import",
+      "to": "lang::rascalcore::check::ATypeUtils",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::agrammar::definition::Keywords",
+      "kind": "import",
+      "to": "lang::rascalcore::agrammar::definition::Symbols",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::agrammar::definition::Keywords",
+      "kind": "import",
+      "to": "Node",
+      "native": true
+    },
+    {
+      "from": "Location",
+      "kind": "import",
+      "to": "IO",
+      "native": true
+    },
+    {
+      "from": "Location",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "Location",
+      "kind": "import",
+      "to": "Set",
+      "native": true
+    },
+    {
+      "from": "Location",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "Location",
+      "kind": "import",
+      "to": "Exception",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::PathAnalysis",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::CheckerCommon",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::PathAnalysis",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::agrammar::definition::Symbols",
+      "kind": "import",
+      "to": "lang::rascalcore::agrammar::definition::Literals",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::agrammar::definition::Symbols",
+      "kind": "import",
+      "to": "lang::rascalcore::agrammar::definition::Characters",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::agrammar::definition::Symbols",
+      "kind": "import",
+      "to": "lang::rascal::syntax::Rascal",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::agrammar::definition::Symbols",
+      "kind": "import",
+      "to": "lang::rascalcore::check::ATypeBase",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::agrammar::definition::Symbols",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::agrammar::definition::Symbols",
+      "kind": "import",
+      "to": "IO",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::agrammar::definition::Symbols",
+      "kind": "import",
+      "to": "Node",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::agrammar::definition::Attributes",
+      "kind": "import",
+      "to": "lang::rascal::syntax::Rascal",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::agrammar::definition::Attributes",
+      "kind": "import",
+      "to": "lang::rascalcore::agrammar::definition::Literals",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::agrammar::definition::Attributes",
+      "kind": "import",
+      "to": "lang::rascalcore::check::ATypeBase",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::agrammar::definition::Attributes",
+      "kind": "import",
+      "to": "IO",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::agrammar::definition::Attributes",
+      "kind": "import",
+      "to": "ValueIO",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::agrammar::definition::Attributes",
+      "kind": "import",
+      "to": "util::Maybe",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::SyntaxGetters",
+      "kind": "import",
+      "to": "ParseTree",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::SyntaxGetters",
+      "kind": "import",
+      "to": "lang::rascalcore::check::BasicRascalConfig",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::SyntaxGetters",
+      "kind": "import",
+      "to": "lang::rascal::syntax::Rascal",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::SyntaxGetters",
+      "kind": "import",
+      "to": "Map",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::SyntaxGetters",
+      "kind": "import",
+      "to": "Set",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::ATypeBase",
+      "kind": "extend",
+      "to": "analysis::typepal::TypePal",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::ATypeBase",
+      "kind": "extend",
+      "to": "lang::rascal::syntax::Rascal",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::ATypeBase",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::ATypeBase",
+      "kind": "import",
+      "to": "Set",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::ATypeBase",
+      "kind": "import",
+      "to": "util::Memo",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::ATypeBase",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::CollectDataDeclaration",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::CheckerCommon",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CollectDataDeclaration",
+      "kind": "import",
+      "to": "lang::rascalcore::compile::util::Names",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CollectDataDeclaration",
+      "kind": "import",
+      "to": "lang::rascalcore::agrammar::definition::Attributes",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CollectDataDeclaration",
+      "kind": "import",
+      "to": "IO",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::CollectDataDeclaration",
+      "kind": "import",
+      "to": "Map",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::CollectSyntaxDeclaration",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::CheckerCommon",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CollectSyntaxDeclaration",
+      "kind": "import",
+      "to": "IO",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::CollectSyntaxDeclaration",
+      "kind": "import",
+      "to": "Set",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::CollectSyntaxDeclaration",
+      "kind": "import",
+      "to": "util::Maybe",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::CollectSyntaxDeclaration",
+      "kind": "import",
+      "to": "lang::rascalcore::agrammar::definition::Symbols",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CollectSyntaxDeclaration",
+      "kind": "import",
+      "to": "lang::rascalcore::agrammar::definition::Attributes",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CollectSyntaxDeclaration",
+      "kind": "import",
+      "to": "lang::rascalcore::check::ATypeBase",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::Fingerprint",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::CheckerCommon",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::Fingerprint",
+      "kind": "import",
+      "to": "util::Reflective",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::Fingerprint",
+      "kind": "import",
+      "to": "ValueIO",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::CollectLiteral",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::CheckerCommon",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CollectLiteral",
+      "kind": "import",
+      "to": "Exception",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::CollectLiteral",
+      "kind": "import",
+      "to": "ValueIO",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::CollectLiteral",
+      "kind": "import",
+      "to": "Set",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::BacktrackFree",
+      "kind": "import",
+      "to": "lang::rascal::syntax::Rascal",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::BacktrackFree",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::BacktrackFree",
+      "kind": "import",
+      "to": "ParseTree",
+      "native": true
+    },
+    {
+      "from": "DateTime",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::compile::util::Names",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::compile::util::Names",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::compile::util::Names",
+      "kind": "import",
+      "to": "util::Reflective",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::compile::util::Names",
+      "kind": "import",
+      "to": "lang::rascalcore::CompilerPathConfig",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::compile::util::Names",
+      "kind": "import",
+      "to": "lang::rascalcore::check::LogicalLocations",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::compile::muRascal::AST",
+      "kind": "import",
+      "to": "Message",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::compile::muRascal::AST",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::compile::muRascal::AST",
+      "kind": "import",
+      "to": "Set",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::compile::muRascal::AST",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::compile::muRascal::AST",
+      "kind": "import",
+      "to": "Node",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::compile::muRascal::AST",
+      "kind": "import",
+      "to": "ParseTree",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::compile::muRascal::AST",
+      "kind": "import",
+      "to": "IO",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::compile::muRascal::AST",
+      "kind": "import",
+      "to": "lang::rascalcore::check::ATypeBase",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::compile::muRascal::AST",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::ATypeUtils",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::compile::muRascal::AST",
+      "kind": "import",
+      "to": "lang::rascalcore::check::LogicalLocations",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::BasicRascalConfig",
+      "kind": "import",
+      "to": "lang::rascal::syntax::Rascal",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::BasicRascalConfig",
+      "kind": "import",
+      "to": "Location",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::BasicRascalConfig",
+      "kind": "import",
+      "to": "util::SemVer",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::BasicRascalConfig",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::BasicRascalConfig",
+      "kind": "extend",
+      "to": "analysis::typepal::TypePal",
+      "native": false
+    },
+    {
+      "from": "analysis::typepal::StringSimilarity",
+      "kind": "import",
+      "to": "Location",
+      "native": false
+    },
+    {
+      "from": "analysis::typepal::StringSimilarity",
+      "kind": "import",
+      "to": "Set",
+      "native": true
+    },
+    {
+      "from": "analysis::typepal::StringSimilarity",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "analysis::typepal::StringSimilarity",
+      "kind": "import",
+      "to": "util::Memo",
+      "native": false
+    },
+    {
+      "from": "analysis::typepal::StringSimilarity",
+      "kind": "import",
+      "to": "analysis::typepal::LocationChecks",
+      "native": false
+    },
+    {
+      "from": "analysis::typepal::StringSimilarity",
+      "kind": "import",
+      "to": "analysis::typepal::ConfigurableScopeGraph",
+      "native": false
+    },
+    {
+      "from": "analysis::typepal::LocationChecks",
+      "kind": "import",
+      "to": "Location",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::DependencyViewer",
+      "kind": "import",
+      "to": "analysis::typepal::TModel",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::DependencyViewer",
+      "kind": "import",
+      "to": "analysis::typepal::Collector",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::DependencyViewer",
+      "kind": "import",
+      "to": "vis::Graphs",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::DependencyViewer",
+      "kind": "import",
+      "to": "IO",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::DependencyViewer",
+      "kind": "import",
+      "to": "util::IDEServices",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::DependencyViewer",
+      "kind": "import",
+      "to": "ListRelation",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::DependencyViewer",
+      "kind": "import",
+      "to": "Map",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::DependencyViewer",
+      "kind": "import",
+      "to": "Relation",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::DependencyViewer",
+      "kind": "import",
+      "to": "Set",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::CollectType",
+      "kind": "import",
+      "to": "lang::rascalcore::check::BasicRascalConfig",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CollectType",
+      "kind": "import",
+      "to": "lang::rascal::syntax::Rascal",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CollectType",
+      "kind": "import",
+      "to": "lang::rascalcore::agrammar::definition::Symbols",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CollectType",
+      "kind": "import",
+      "to": "lang::rascalcore::agrammar::definition::Characters",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CollectType",
+      "kind": "import",
+      "to": "lang::rascalcore::agrammar::definition::Literals",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CollectType",
+      "kind": "import",
+      "to": "lang::rascalcore::check::ScopeInfo",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::CollectType",
+      "kind": "import",
+      "to": "IO",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::CollectType",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::CollectType",
+      "kind": "import",
+      "to": "Node",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::CollectType",
+      "kind": "import",
+      "to": "Set",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::CollectType",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::CollectType",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::ATypeInstantiation",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::ComputeType",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::ATypeInstantiation",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::ComputeType",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::BuiltinFields",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::ComputeType",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::ScopeInfo",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::ComputeType",
+      "kind": "import",
+      "to": "lang::rascalcore::check::ATypeUtils",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::ComputeType",
+      "kind": "import",
+      "to": "Map",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::ComputeType",
+      "kind": "import",
+      "to": "Set",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::ComputeType",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::ComputeType",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::ComputeType",
+      "kind": "import",
+      "to": "Node",
+      "native": true
+    },
+    {
+      "from": "analysis::typepal::FailMessage",
+      "kind": "import",
+      "to": "Message",
+      "native": false
+    },
+    {
+      "from": "analysis::typepal::FailMessage",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "analysis::typepal::FailMessage",
+      "kind": "import",
+      "to": "util::IDEServices",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::LogicalLocations",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::LogicalLocations",
+      "kind": "import",
+      "to": "lang::rascalcore::check::ATypeUtils",
+      "native": false
+    },
+    {
+      "from": "analysis::typepal::Collector",
+      "kind": "import",
+      "to": "Node",
+      "native": true
+    },
+    {
+      "from": "analysis::typepal::Collector",
+      "kind": "import",
+      "to": "Map",
+      "native": true
+    },
+    {
+      "from": "analysis::typepal::Collector",
+      "kind": "import",
+      "to": "ParseTree",
+      "native": true
+    },
+    {
+      "from": "analysis::typepal::Collector",
+      "kind": "import",
+      "to": "Set",
+      "native": true
+    },
+    {
+      "from": "analysis::typepal::Collector",
+      "kind": "import",
+      "to": "Relation",
+      "native": true
+    },
+    {
+      "from": "analysis::typepal::Collector",
+      "kind": "import",
+      "to": "IO",
+      "native": true
+    },
+    {
+      "from": "analysis::typepal::Collector",
+      "kind": "import",
+      "to": "Type",
+      "native": true
+    },
+    {
+      "from": "analysis::typepal::Collector",
+      "kind": "import",
+      "to": "Location",
+      "native": false
+    },
+    {
+      "from": "analysis::typepal::Collector",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "analysis::typepal::Collector",
+      "kind": "import",
+      "to": "analysis::typepal::Version",
+      "native": false
+    },
+    {
+      "from": "analysis::typepal::Collector",
+      "kind": "import",
+      "to": "analysis::typepal::Messenger",
+      "native": false
+    },
+    {
+      "from": "analysis::typepal::Collector",
+      "kind": "import",
+      "to": "analysis::typepal::LocationChecks",
+      "native": false
+    },
+    {
+      "from": "analysis::typepal::Collector",
+      "kind": "extend",
+      "to": "analysis::typepal::ConfigurableScopeGraph",
+      "native": false
+    },
+    {
+      "from": "analysis::typepal::Collector",
+      "kind": "extend",
+      "to": "analysis::typepal::ICollector",
+      "native": false
+    },
+    {
+      "from": "util::PathConfig",
+      "kind": "import",
+      "to": "Exception",
+      "native": true
+    },
+    {
+      "from": "util::PathConfig",
+      "kind": "import",
+      "to": "IO",
+      "native": true
+    },
+    {
+      "from": "util::PathConfig",
+      "kind": "import",
+      "to": "Location",
+      "native": false
+    },
+    {
+      "from": "util::PathConfig",
+      "kind": "import",
+      "to": "Message",
+      "native": false
+    },
+    {
+      "from": "util::PathConfig",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "util::PathConfig",
+      "kind": "import",
+      "to": "util::UUID",
+      "native": false
+    },
+    {
+      "from": "lang::manifest::IO",
+      "kind": "import",
+      "to": "Type",
+      "native": true
+    },
+    {
+      "from": "lang::manifest::IO",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "analysis::typepal::Version",
+      "kind": "import",
+      "to": "util::SemVer",
+      "native": false
+    },
+    {
+      "from": "analysis::typepal::AType",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "analysis::typepal::AType",
+      "kind": "extend",
+      "to": "analysis::typepal::GetLoc",
+      "native": false
+    },
+    {
+      "from": "analysis::typepal::AType",
+      "kind": "extend",
+      "to": "analysis::typepal::TModel",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::ATypeUtils",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::AType",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::ATypeUtils",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::ATypeExceptions",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::ATypeUtils",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::BasicRascalConfig",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::ATypeUtils",
+      "kind": "extend",
+      "to": "ParseTree",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::ATypeUtils",
+      "kind": "import",
+      "to": "analysis::typepal::Messenger",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::ATypeUtils",
+      "kind": "extend",
+      "to": "lang::rascal::syntax::Rascal",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::ATypeUtils",
+      "kind": "import",
+      "to": "lang::rascalcore::compile::util::Names",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::ATypeUtils",
+      "kind": "import",
+      "to": "IO",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::ATypeUtils",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::ATypeUtils",
+      "kind": "import",
+      "to": "Node",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::ATypeUtils",
+      "kind": "import",
+      "to": "Set",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::ATypeUtils",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::agrammar::definition::Literals",
+      "kind": "import",
+      "to": "lang::rascal::syntax::Rascal",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::agrammar::definition::Literals",
+      "kind": "import",
+      "to": "lang::rascalcore::check::ATypeBase",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::agrammar::definition::Literals",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::agrammar::definition::Characters",
+      "kind": "import",
+      "to": "lang::rascal::syntax::Rascal",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::agrammar::definition::Characters",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::ATypeBase",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::agrammar::definition::Characters",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::agrammar::definition::Characters",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "analysis::typepal::TypePal",
+      "kind": "import",
+      "to": "ParseTree",
+      "native": true
+    },
+    {
+      "from": "analysis::typepal::TypePal",
+      "kind": "import",
+      "to": "Message",
+      "native": false
+    },
+    {
+      "from": "analysis::typepal::TypePal",
+      "kind": "extend",
+      "to": "analysis::typepal::Solver",
+      "native": false
+    },
+    {
+      "from": "analysis::typepal::TypePal",
+      "kind": "extend",
+      "to": "analysis::typepal::Version",
+      "native": false
+    },
+    {
+      "from": "analysis::typepal::ConfigurableScopeGraph",
+      "kind": "extend",
+      "to": "analysis::typepal::Exception",
+      "native": false
+    },
+    {
+      "from": "analysis::typepal::ConfigurableScopeGraph",
+      "kind": "extend",
+      "to": "analysis::typepal::ISolver",
+      "native": false
+    },
+    {
+      "from": "analysis::typepal::ConfigurableScopeGraph",
+      "kind": "import",
+      "to": "IO",
+      "native": true
+    },
+    {
+      "from": "analysis::typepal::ConfigurableScopeGraph",
+      "kind": "import",
+      "to": "Set",
+      "native": true
+    },
+    {
+      "from": "analysis::typepal::ConfigurableScopeGraph",
+      "kind": "import",
+      "to": "Relation",
+      "native": true
+    },
+    {
+      "from": "analysis::typepal::ConfigurableScopeGraph",
+      "kind": "import",
+      "to": "Map",
+      "native": true
+    },
+    {
+      "from": "analysis::typepal::ConfigurableScopeGraph",
+      "kind": "import",
+      "to": "util::PathConfig",
+      "native": false
+    },
+    {
+      "from": "analysis::typepal::ConfigurableScopeGraph",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "analysis::typepal::ConfigurableScopeGraph",
+      "kind": "extend",
+      "to": "ParseTree",
+      "native": true
+    },
+    {
+      "from": "analysis::typepal::ConfigurableScopeGraph",
+      "kind": "import",
+      "to": "analysis::typepal::StringSimilarity",
+      "native": false
+    },
+    {
+      "from": "vis::Graphs",
+      "kind": "import",
+      "to": "Content",
+      "native": true
+    },
+    {
+      "from": "vis::Graphs",
+      "kind": "import",
+      "to": "IO",
+      "native": true
+    },
+    {
+      "from": "vis::Graphs",
+      "kind": "import",
+      "to": "Node",
+      "native": true
+    },
+    {
+      "from": "vis::Graphs",
+      "kind": "import",
+      "to": "Set",
+      "native": true
+    },
+    {
+      "from": "vis::Graphs",
+      "kind": "import",
+      "to": "ValueIO",
+      "native": true
+    },
+    {
+      "from": "vis::Graphs",
+      "kind": "import",
+      "to": "lang::html::AST",
+      "native": false
+    },
+    {
+      "from": "vis::Graphs",
+      "kind": "import",
+      "to": "lang::html::IO",
+      "native": false
+    },
+    {
+      "from": "vis::Graphs",
+      "kind": "import",
+      "to": "util::IDEServices",
+      "native": false
+    },
+    {
+      "from": "util::IDEServices",
+      "kind": "extend",
+      "to": "analysis::diff::edits::TextEdits",
+      "native": false
+    },
+    {
+      "from": "util::IDEServices",
+      "kind": "import",
+      "to": "analysis::diff::edits::ExecuteTextEdits",
+      "native": false
+    },
+    {
+      "from": "util::IDEServices",
+      "kind": "extend",
+      "to": "Content",
+      "native": true
+    },
+    {
+      "from": "util::IDEServices",
+      "kind": "extend",
+      "to": "Message",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::ScopeInfo",
+      "kind": "import",
+      "to": "lang::rascalcore::check::BasicRascalConfig",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::ScopeInfo",
+      "kind": "import",
+      "to": "lang::rascalcore::check::NameUtils",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::ScopeInfo",
+      "kind": "import",
+      "to": "lang::rascal::syntax::Rascal",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::ATypeInstantiation",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::ATypeParamBase",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::ATypeInstantiation",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::NameUtils",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::ATypeInstantiation",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::ATypeUtils",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::ATypeInstantiation",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::ATypeInstantiation",
+      "kind": "import",
+      "to": "Map",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::ATypeInstantiation",
+      "kind": "import",
+      "to": "Set",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::ATypeInstantiation",
+      "kind": "import",
+      "to": "Node",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::ATypeInstantiation",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::BuiltinFields",
+      "kind": "import",
+      "to": "lang::rascalcore::check::ATypeUtils",
+      "native": false
+    },
+    {
+      "from": "analysis::typepal::Messenger",
+      "kind": "import",
+      "to": "ParseTree",
+      "native": true
+    },
+    {
+      "from": "analysis::typepal::Messenger",
+      "kind": "import",
+      "to": "Message",
+      "native": false
+    },
+    {
+      "from": "analysis::typepal::Messenger",
+      "kind": "import",
+      "to": "Exception",
+      "native": true
+    },
+    {
+      "from": "analysis::typepal::Messenger",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "analysis::typepal::Messenger",
+      "kind": "import",
+      "to": "Set",
+      "native": true
+    },
+    {
+      "from": "analysis::typepal::Messenger",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "analysis::typepal::Messenger",
+      "kind": "import",
+      "to": "Location",
+      "native": false
+    },
+    {
+      "from": "analysis::typepal::Messenger",
+      "kind": "import",
+      "to": "util::IDEServices",
+      "native": false
+    },
+    {
+      "from": "analysis::typepal::Messenger",
+      "kind": "extend",
+      "to": "analysis::typepal::AType",
+      "native": false
+    },
+    {
+      "from": "analysis::typepal::Messenger",
+      "kind": "extend",
+      "to": "analysis::typepal::Exception",
+      "native": false
+    },
+    {
+      "from": "analysis::typepal::ICollector",
+      "kind": "extend",
+      "to": "analysis::typepal::ConfigurableScopeGraph",
+      "native": false
+    },
+    {
+      "from": "analysis::typepal::GetLoc",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "analysis::typepal::GetLoc",
+      "kind": "import",
+      "to": "ParseTree",
+      "native": true
+    },
+    {
+      "from": "analysis::typepal::GetLoc",
+      "kind": "import",
+      "to": "IO",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::AType",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::ATypeBase",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::AType",
+      "kind": "extend",
+      "to": "lang::rascalcore::agrammar::definition::Characters",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::AType",
+      "kind": "import",
+      "to": "lang::rascalcore::check::ATypeParamBase",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::AType",
+      "kind": "import",
+      "to": "IO",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::AType",
+      "kind": "import",
+      "to": "Node",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::AType",
+      "kind": "import",
+      "to": "Set",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::AType",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::AType",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "analysis::typepal::Solver",
+      "kind": "extend",
+      "to": "analysis::typepal::Collector",
+      "native": false
+    },
+    {
+      "from": "analysis::typepal::Solver",
+      "kind": "extend",
+      "to": "analysis::typepal::Messenger",
+      "native": false
+    },
+    {
+      "from": "analysis::typepal::Solver",
+      "kind": "import",
+      "to": "Exception",
+      "native": true
+    },
+    {
+      "from": "analysis::typepal::Solver",
+      "kind": "import",
+      "to": "IO",
+      "native": true
+    },
+    {
+      "from": "analysis::typepal::Solver",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "analysis::typepal::Solver",
+      "kind": "import",
+      "to": "Location",
+      "native": false
+    },
+    {
+      "from": "analysis::typepal::Solver",
+      "kind": "import",
+      "to": "Map",
+      "native": true
+    },
+    {
+      "from": "analysis::typepal::Solver",
+      "kind": "import",
+      "to": "Message",
+      "native": false
+    },
+    {
+      "from": "analysis::typepal::Solver",
+      "kind": "import",
+      "to": "Node",
+      "native": true
+    },
+    {
+      "from": "analysis::typepal::Solver",
+      "kind": "import",
+      "to": "ParseTree",
+      "native": true
+    },
+    {
+      "from": "analysis::typepal::Solver",
+      "kind": "import",
+      "to": "Set",
+      "native": true
+    },
+    {
+      "from": "analysis::typepal::Solver",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "analysis::typepal::Solver",
+      "kind": "import",
+      "to": "Type",
+      "native": true
+    },
+    {
+      "from": "analysis::typepal::Solver",
+      "kind": "import",
+      "to": "analysis::typepal::StringSimilarity",
+      "native": false
+    },
+    {
+      "from": "analysis::typepal::Solver",
+      "kind": "import",
+      "to": "util::IDEServices",
+      "native": false
+    },
+    {
+      "from": "analysis::typepal::ISolver",
+      "kind": "extend",
+      "to": "analysis::typepal::AType",
+      "native": false
+    },
+    {
+      "from": "analysis::typepal::ISolver",
+      "kind": "extend",
+      "to": "analysis::typepal::FailMessage",
+      "native": false
+    },
+    {
+      "from": "analysis::typepal::ISolver",
+      "kind": "import",
+      "to": "ParseTree",
+      "native": true
+    },
+    {
+      "from": "lang::html::IO",
+      "kind": "extend",
+      "to": "lang::html::AST",
+      "native": false
+    },
+    {
+      "from": "lang::html::IO",
+      "kind": "import",
+      "to": "Content",
+      "native": true
+    },
+    {
+      "from": "analysis::diff::edits::TextEdits",
+      "kind": "extend",
+      "to": "analysis::diff::edits::FileSystemChanges",
+      "native": false
+    },
+    {
+      "from": "analysis::diff::edits::ExecuteTextEdits",
+      "kind": "extend",
+      "to": "analysis::diff::edits::TextEdits",
+      "native": false
+    },
+    {
+      "from": "analysis::diff::edits::ExecuteTextEdits",
+      "kind": "import",
+      "to": "DateTime",
+      "native": false
+    },
+    {
+      "from": "analysis::diff::edits::ExecuteTextEdits",
+      "kind": "import",
+      "to": "IO",
+      "native": true
+    },
+    {
+      "from": "analysis::diff::edits::ExecuteTextEdits",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "analysis::diff::edits::ExecuteTextEdits",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::NameUtils",
+      "kind": "import",
+      "to": "lang::rascal::syntax::Rascal",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::NameUtils",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::NameUtils",
+      "kind": "import",
+      "to": "String",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::ATypeParamBase",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::ATypeBase",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::ATypeParamBase",
+      "kind": "extend",
+      "to": "lang::rascalcore::check::ATypeExceptions",
+      "native": false
+    }
+  ],
+  "scanner": "Static import/extend declarations ending in a semicolon. Comments, double-quoted strings, concrete text, and tag bodies are masked. Dynamic imports are outside this graph. Production preparation validates source inputs."
+}

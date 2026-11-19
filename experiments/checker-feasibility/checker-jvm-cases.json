@@ -1,0 +1,62 @@
+[
+  {
+    "name": "import-checker-utils",
+    "command": "import lang::rascalcore::check::tests::StaticTestingUtils;",
+    "expected": "void"
+  },
+  {
+    "name": "import-checker-test-config",
+    "command": "import lang::rascalcore::check::TestConfigs;",
+    "expected": "void"
+  },
+  {
+    "name": "import-path-config-constructor",
+    "command": "import util::PathConfig;",
+    "expected": "void"
+  },
+  {
+    "name": "import-messages",
+    "command": "import Message;",
+    "expected": "void"
+  },
+  {
+    "name": "import-checker-config",
+    "command": "import lang::rascalcore::check::RascalConfig;",
+    "expected": "void"
+  },
+  {
+    "name": "import-checker-api",
+    "command": "import lang::rascalcore::check::Checker;",
+    "expected": "void"
+  },
+  {
+    "name": "import-summary",
+    "command": "import lang::rascalcore::check::Summary;",
+    "expected": "void"
+  },
+  {
+    "name": "valid-module",
+    "command": "checkModuleOK(writeModule(\"module FeasibilityGood\\nint increment(int n)=n+1;\"), pathConfig=pathConfigForTesting()[srcs=[testModulesRoot]]);",
+    "expected": "true"
+  },
+  {
+    "name": "wrong-return-type",
+    "command": "unexpectedTypeInModule(writeModule(\"module FeasibilityBad\\nint f()=\\\"oops\\\";\"), pathConfig=pathConfigForTesting()[srcs=[testModulesRoot]]);",
+    "expected": "true"
+  },
+  {
+    "name": "undeclared-variable",
+    "command": "undeclaredVariableInModule(writeModule(\"module FeasibilityMissing\\nint f()=absent;\"), pathConfig=pathConfigForTesting()[srcs=[testModulesRoot]]);",
+    "expected": "true"
+  },
+  {
+    "name": "initializer-not-executed",
+    "command": "checkModuleOK(writeModule(\"module FeasibilityNoExecute\\nint n=1/0;\"),pathConfig=pathConfigForTesting()[srcs=[testModulesRoot]]);",
+    "expected": "true"
+  },
+  {
+    "name": "diagnostic-source-ranges",
+    "command": "{ loc sourceFile=writeModule(\"module FeasibilityLocated\\nint f()=\\\"oops\\\";\"); ModuleStatus status=rascalTModelForLocs([sourceFile],rascalCompilerConfig(pathConfigForTesting()[srcs=[testModulesRoot]]),dummy_compile1); set[Message] errors=getErrorMessages(status); errors != {} && all(message <- errors, message.at.path==sourceFile.path, message.at.length>0); }",
+    "expected": "true"
+  }
+]

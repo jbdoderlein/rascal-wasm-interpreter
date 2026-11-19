@@ -1,0 +1,98 @@
+[
+  {
+    "name": "import-checker-utils",
+    "command": "import lang::rascalcore::check::tests::StaticTestingUtils;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "import-checker-test-config",
+    "command": "import lang::rascalcore::check::TestConfigs;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "import-path-config-constructor",
+    "command": "import util::PathConfig;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "import-messages",
+    "command": "import Message;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "import-checker-config",
+    "command": "import lang::rascalcore::check::RascalConfig;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "import-checker-api",
+    "command": "import lang::rascalcore::check::Checker;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "import-summary",
+    "command": "import lang::rascalcore::check::Summary;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "valid-module",
+    "command": "checkModuleOK(writeModule(\"module FeasibilityGood\\nint increment(int n)\u003dn+1;\"), pathConfig\u003dpathConfigForTesting()[srcs\u003d[testModulesRoot]]);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "wrong-return-type",
+    "command": "unexpectedTypeInModule(writeModule(\"module FeasibilityBad\\nint f()\u003d\\\"oops\\\";\"), pathConfig\u003dpathConfigForTesting()[srcs\u003d[testModulesRoot]]);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "undeclared-variable",
+    "command": "undeclaredVariableInModule(writeModule(\"module FeasibilityMissing\\nint f()\u003dabsent;\"), pathConfig\u003dpathConfigForTesting()[srcs\u003d[testModulesRoot]]);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "initializer-not-executed",
+    "command": "checkModuleOK(writeModule(\"module FeasibilityNoExecute\\nint n\u003d1/0;\"),pathConfig\u003dpathConfigForTesting()[srcs\u003d[testModulesRoot]]);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "diagnostic-source-ranges",
+    "command": "{ loc sourceFile\u003dwriteModule(\"module FeasibilityLocated\\nint f()\u003d\\\"oops\\\";\"); ModuleStatus status\u003drascalTModelForLocs([sourceFile],rascalCompilerConfig(pathConfigForTesting()[srcs\u003d[testModulesRoot]]),dummy_compile1); set[Message] errors\u003dgetErrorMessages(status); errors !\u003d {} \u0026\u0026 all(message \u003c- errors, message.at.path\u003d\u003dsourceFile.path, message.at.length\u003e0); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  }
+]

@@ -1,0 +1,65 @@
+[
+  {
+    "name": "analysis::graphs::Graph",
+    "status": "completed",
+    "exitCode": 0,
+    "wallMs": 210.9236379910726,
+    "observation": {
+      "elapsedMs": 199.699017,
+      "limit": 15000000,
+      "mode": "load",
+      "polls": 1949439,
+      "result": {
+        "diagnostic": null,
+        "module": {
+          "name": "analysis::graphs::Graph",
+          "reloaded": true
+        },
+        "output": "",
+        "value": null
+      }
+    }
+  },
+  {
+    "name": "lang::html::AST",
+    "status": "completed",
+    "exitCode": 0,
+    "wallMs": 138.45505300560035,
+    "observation": {
+      "elapsedMs": 125.56026700000001,
+      "limit": 15000000,
+      "mode": "load",
+      "polls": 1007080,
+      "result": {
+        "diagnostic": null,
+        "module": {
+          "name": "lang::html::AST",
+          "reloaded": true
+        },
+        "output": "",
+        "value": null
+      }
+    }
+  },
+  {
+    "name": "util::Memo",
+    "status": "completed",
+    "exitCode": 0,
+    "wallMs": 10.283692012308165,
+    "observation": {
+      "elapsedMs": 3.565028,
+      "limit": 15000000,
+      "mode": "load",
+      "polls": 28382,
+      "result": {
+        "diagnostic": null,
+        "module": {
+          "name": "util::Memo",
+          "reloaded": true
+        },
+        "output": "",
+        "value": null
+      }
+    }
+  }
+]

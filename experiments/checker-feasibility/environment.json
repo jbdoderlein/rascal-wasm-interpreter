@@ -1,0 +1,7 @@
+{
+  "runtimeCommit": "be5e1fb5af25559b7053b4aa74fef0e2f765d725",
+  "rustVersion": "rustc 1.89.0 (29483883e 2025-08-04)",
+  "probeSha256": "c3ed3a9658dc936cca647e94ebdbd3ae79db1da307e99800efe1386a3527e97b",
+  "dependencyReportSha256": "1e7c40eb54b0bac1d56fb8544ea239e654125921633813cab5b960e3076cb7d2",
+  "platform": "Linux; RLIMIT_AS and subprocess wall-clock bounds."
+}

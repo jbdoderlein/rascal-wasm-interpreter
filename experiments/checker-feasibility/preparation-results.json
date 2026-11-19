@@ -1,0 +1,2959 @@
+{
+  "scope": "Each source supplied alone to production non-executing workspace preparation. A missing dependency or an error in another source establishes only that this source passed its own syntax conversion. It does not establish executable support.",
+  "pollLimit": 15000000,
+  "timeoutSeconds": 15,
+  "addressSpaceBytes": 2147483648,
+  "summary": {
+    "own-source-preparation-blocked": 50,
+    "own-source-syntax-accepted": 27,
+    "budget-exhausted": 3
+  },
+  "modules": [
+    {
+      "name": "DateTime",
+      "origin": "stdlib",
+      "source": "checker:///DateTime.rsc",
+      "input": "build/individual/000.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 49.87719398923218,
+      "observation": {
+        "elapsedMs": 37.806406,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 146119,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedSyntax",
+            "location": {
+              "begin": {
+                "column": 20,
+                "line": 29
+              },
+              "end": {
+                "column": 21,
+                "line": 29
+              },
+              "length": 1,
+              "offset": 714,
+              "source": "checker:///DateTime.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "l-shell\nimport DateTime;\nnow();\n```\n}\n@javaClass{org.rascalmpl.library.Prelude}\npublic java datetime now();\n\n\n@synopsis{Create a new date.}\n@examples{\n```rascal-shell\nimport DateTime;\ncreateDate(2012,1,1);\n```\n}\n@javaClass{org.rascalmpl.library.Prelude}\npublic"
+    },
+    {
+      "name": "Location",
+      "origin": "stdlib",
+      "source": "checker:///Location.rsc",
+      "input": "build/individual/001.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 127.5312420038972,
+      "observation": {
+        "elapsedMs": 117.305108,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 1275630,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedOperation",
+            "location": {
+              "begin": {
+                "column": 0,
+                "line": 33
+              },
+              "end": {
+                "column": 0,
+                "line": 35
+              },
+              "length": 47,
+              "offset": 1030,
+              "source": "checker:///Location.rsc"
+            },
+            "message": "No Rust binding is registered for native declaration Location::relativize."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": " envelop the inside, then the original loc is returned.\n}\n@javaClass{org.rascalmpl.library.Prelude}\njava loc relativize(loc outside, loc inside);\n\n@synopsis{Find the first `haystack` folder the `needle` can be found in and relativize it, or fail.}\n@description"
+    },
+    {
+      "name": "Message",
+      "origin": "stdlib",
+      "source": "checker:///Message.rsc",
+      "input": "build/individual/002.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 35.844689002260566,
+      "observation": {
+        "elapsedMs": 23.187503000000003,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 214696,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedSyntax",
+            "location": {
+              "begin": {
+                "column": 27,
+                "line": 88
+              },
+              "end": {
+                "column": 28,
+                "line": 88
+              },
+              "length": 1,
+              "offset": 4103,
+              "source": "checker:///Message.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "eturn FAILURE;\n  }\n\n  println(write(messages, projectRoot=projectRoot));\n  hasErrors = hasWarnings = false;\n  if(messages != []){\n    hasErrors   = any(error  (_, _) <- messages);\n    hasWarnings = any(warning(_, _) <- messages);\n  }\n\n  switch (<hasErrors, has"
+    },
+    {
+      "name": "analysis::diff::edits::ExecuteTextEdits",
+      "origin": "stdlib",
+      "source": "checker:///analysis/diff/edits/ExecuteTextEdits.rsc",
+      "input": "build/individual/003.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 52.1614619938191,
+      "observation": {
+        "elapsedMs": 41.964231999999996,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 399098,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedOperation",
+            "location": {
+              "begin": {
+                "column": 0,
+                "line": 23
+              },
+              "end": {
+                "column": 0,
+                "line": 24
+              },
+              "length": 86,
+              "offset": 810,
+              "source": "checker:///analysis/diff/edits/ExecuteTextEdits.rsc"
+            },
+            "message": "Tag \"deprecated\" is outside the supported inert module tag subset."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "\nimport List; \nimport String;\n\n@synopsis{Execute file changes, including in-file edits if present.}\n@deprecated{Replaced by ((executeFileSystemChanges)) due to a rename of the concept.}\nvoid executeDocumentEdits(list[FileSystemChange] edits) {\n    executeFileS"
+    },
+    {
+      "name": "analysis::diff::edits::FileSystemChanges",
+      "origin": "stdlib",
+      "source": "checker:///analysis/diff/edits/FileSystemChanges.rsc",
+      "input": "build/individual/004.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 18.371527025010437,
+      "observation": {
+        "elapsedMs": 10.144884999999999,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 49070,
+        "result": {
+          "diagnostic": null,
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-syntax-accepted"
+    },
+    {
+      "name": "analysis::diff::edits::TextEdits",
+      "origin": "stdlib",
+      "source": "checker:///analysis/diff/edits/TextEdits.rsc",
+      "input": "build/individual/005.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 37.75419501471333,
+      "observation": {
+        "elapsedMs": 30.347753,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 294187,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedOperation",
+            "location": {
+              "begin": {
+                "column": 0,
+                "line": 33
+              },
+              "end": {
+                "column": 0,
+                "line": 34
+              },
+              "length": 79,
+              "offset": 2331,
+              "source": "checker:///analysis/diff/edits/TextEdits.rsc"
+            },
+            "message": "Tag \"deprecated\" is outside the supported inert module tag subset."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": ":edits::FileSystemChanges;\n\n@synopsis{For compatibility we rename FileSystemChange to DocumentEdit}\n@deprecated{It's better to use ((FileSystemChange)) for future compatibility.}\nalias DocumentEdit = FileSystemChange;\n\n@synopsis{For some FileSystemChanges we k"
+    },
+    {
+      "name": "analysis::graphs::Graph",
+      "origin": "stdlib",
+      "source": "checker:///analysis/graphs/Graph.rsc",
+      "input": "build/individual/006.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 204.39950699801557,
+      "observation": {
+        "elapsedMs": 191.064875,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 1947950,
+        "result": {
+          "diagnostic": null,
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-syntax-accepted"
+    },
+    {
+      "name": "analysis::typepal::AType",
+      "origin": "typepal",
+      "source": "checker:///analysis/typepal/AType.rsc",
+      "input": "build/individual/007.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 68.02586797857657,
+      "observation": {
+        "elapsedMs": 57.649946,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 564990,
+        "result": {
+          "diagnostic": null,
+          "missingModules": [
+            {
+              "location": {
+                "begin": {
+                  "column": 0,
+                  "line": 22
+                },
+                "end": {
+                  "column": 0,
+                  "line": 24
+                },
+                "length": 35,
+                "offset": 1485,
+                "source": "checker:///analysis/typepal/AType.rsc"
+              },
+              "name": "analysis::typepal::TModel"
+            },
+            {
+              "location": {
+                "begin": {
+                  "column": 0,
+                  "line": 21
+                },
+                "end": {
+                  "column": 0,
+                  "line": 22
+                },
+                "length": 34,
+                "offset": 1451,
+                "source": "checker:///analysis/typepal/AType.rsc"
+              },
+              "name": "analysis::typepal::GetLoc"
+            }
+          ]
+        }
+      },
+      "classification": "own-source-syntax-accepted"
+    },
+    {
+      "name": "analysis::typepal::Collector",
+      "origin": "typepal",
+      "source": "checker:///analysis/typepal/Collector.rsc",
+      "input": "build/individual/008.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 2236.210517003201,
+      "observation": {
+        "elapsedMs": 2202.2273729999997,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 15000001,
+        "result": {
+          "diagnostic": {
+            "kind": "Interrupted",
+            "location": {
+              "begin": {
+                "column": 21,
+                "line": 734
+              },
+              "end": {
+                "column": 21,
+                "line": 734
+              },
+              "length": 0,
+              "offset": 29722,
+              "source": "checker:///analysis/typepal/Collector.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "budget-exhausted",
+      "context": "gment = \"<ntypevar>\";\n            ntypevar += 1;\n            tv = tvar(tvLoc);\n            return tv;\n        } else {\n            throw TypePalUsage(\"Cannot call `newTypeVar` on Collector after `run`\");\n        }\n    }\n\n    void collector_push(str key, value "
+    },
+    {
+      "name": "analysis::typepal::ConfigurableScopeGraph",
+      "origin": "typepal",
+      "source": "checker:///analysis/typepal/ConfigurableScopeGraph.rsc",
+      "input": "build/individual/009.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 280.49078400363214,
+      "observation": {
+        "elapsedMs": 267.71913,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 1681694,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedSyntax",
+            "location": {
+              "begin": {
+                "column": 41,
+                "line": 208
+              },
+              "end": {
+                "column": 42,
+                "line": 208
+              },
+              "length": 1,
+              "offset": 8643,
+              "source": "checker:///analysis/typepal/ConfigurableScopeGraph.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "c) pred) {\n    current = from;\n    path = [from];\n    do {\n        defs = tm.paths[current, pathRole]; // TODO: avoided set matching in test due to compiler issue\n        if(size(defs) == 1){\n           def = getFirstFrom(defs);\n           path += [def];\n     "
+    },
+    {
+      "name": "analysis::typepal::ConvertTModel",
+      "origin": "typepal",
+      "source": "checker:///analysis/typepal/ConvertTModel.rsc",
+      "input": "build/individual/010.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 153.60138399410062,
+      "observation": {
+        "elapsedMs": 142.39324100000002,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 1521196,
+        "result": {
+          "diagnostic": null,
+          "missingModules": [
+            {
+              "location": {
+                "begin": {
+                  "column": 0,
+                  "line": 4
+                },
+                "end": {
+                  "column": 0,
+                  "line": 6
+                },
+                "length": 34,
+                "offset": 75,
+                "source": "checker:///analysis/typepal/ConvertTModel.rsc"
+              },
+              "name": "analysis::typepal::AType"
+            },
+            {
+              "location": {
+                "begin": {
+                  "column": 0,
+                  "line": 3
+                },
+                "end": {
+                  "column": 0,
+                  "line": 4
+                },
+                "length": 34,
+                "offset": 41,
+                "source": "checker:///analysis/typepal/ConvertTModel.rsc"
+              },
+              "name": "analysis::typepal::TModel"
+            }
+          ]
+        }
+      },
+      "classification": "own-source-syntax-accepted"
+    },
+    {
+      "name": "analysis::typepal::Exception",
+      "origin": "typepal",
+      "source": "checker:///analysis/typepal/Exception.rsc",
+      "input": "build/individual/011.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 18.961304012918845,
+      "observation": {
+        "elapsedMs": 8.348359,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 54591,
+        "result": {
+          "diagnostic": null,
+          "missingModules": [
+            {
+              "location": {
+                "begin": {
+                  "column": 0,
+                  "line": 20
+                },
+                "end": {
+                  "column": 0,
+                  "line": 22
+                },
+                "length": 40,
+                "offset": 1386,
+                "source": "checker:///analysis/typepal/Exception.rsc"
+              },
+              "name": "analysis::typepal::FailMessage"
+            }
+          ]
+        }
+      },
+      "classification": "own-source-syntax-accepted"
+    },
+    {
+      "name": "analysis::typepal::FailMessage",
+      "origin": "typepal",
+      "source": "checker:///analysis/typepal/FailMessage.rsc",
+      "input": "build/individual/012.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 63.70626299758442,
+      "observation": {
+        "elapsedMs": 53.634194,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 576189,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedOperation",
+            "location": {
+              "begin": {
+                "column": 0,
+                "line": 15
+              },
+              "end": {
+                "column": 0,
+                "line": 17
+              },
+              "length": 94,
+              "offset": 520,
+              "source": "stdlib:///util/IDEServices.rsc"
+            },
+            "message": "No Rust binding is registered for native declaration util::IDEServices::browse."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-syntax-accepted"
+    },
+    {
+      "name": "analysis::typepal::GetLoc",
+      "origin": "typepal",
+      "source": "checker:///analysis/typepal/GetLoc.rsc",
+      "input": "build/individual/013.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 66.57633700524457,
+      "observation": {
+        "elapsedMs": 54.570684,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 628391,
+        "result": {
+          "diagnostic": null,
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-syntax-accepted"
+    },
+    {
+      "name": "analysis::typepal::ICollector",
+      "origin": "typepal",
+      "source": "checker:///analysis/typepal/ICollector.rsc",
+      "input": "build/individual/014.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 50.475826021283865,
+      "observation": {
+        "elapsedMs": 39.674293999999996,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 245156,
+        "result": {
+          "diagnostic": null,
+          "missingModules": [
+            {
+              "location": {
+                "begin": {
+                  "column": 0,
+                  "line": 19
+                },
+                "end": {
+                  "column": 0,
+                  "line": 21
+                },
+                "length": 51,
+                "offset": 1450,
+                "source": "checker:///analysis/typepal/ICollector.rsc"
+              },
+              "name": "analysis::typepal::ConfigurableScopeGraph"
+            }
+          ]
+        }
+      },
+      "classification": "own-source-syntax-accepted"
+    },
+    {
+      "name": "analysis::typepal::ISolver",
+      "origin": "typepal",
+      "source": "checker:///analysis/typepal/ISolver.rsc",
+      "input": "build/individual/015.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 65.26187399867922,
+      "observation": {
+        "elapsedMs": 47.995841999999996,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 219156,
+        "result": {
+          "diagnostic": null,
+          "missingModules": [
+            {
+              "location": {
+                "begin": {
+                  "column": 0,
+                  "line": 20
+                },
+                "end": {
+                  "column": 0,
+                  "line": 21
+                },
+                "length": 39,
+                "offset": 1465,
+                "source": "checker:///analysis/typepal/ISolver.rsc"
+              },
+              "name": "analysis::typepal::FailMessage"
+            },
+            {
+              "location": {
+                "begin": {
+                  "column": 0,
+                  "line": 19
+                },
+                "end": {
+                  "column": 0,
+                  "line": 20
+                },
+                "length": 33,
+                "offset": 1432,
+                "source": "checker:///analysis/typepal/ISolver.rsc"
+              },
+              "name": "analysis::typepal::AType"
+            }
+          ]
+        }
+      },
+      "classification": "own-source-syntax-accepted"
+    },
+    {
+      "name": "analysis::typepal::LocationChecks",
+      "origin": "typepal",
+      "source": "checker:///analysis/typepal/LocationChecks.rsc",
+      "input": "build/individual/016.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 121.45365399192087,
+      "observation": {
+        "elapsedMs": 108.485971,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 1297998,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedOperation",
+            "location": {
+              "begin": {
+                "column": 0,
+                "line": 33
+              },
+              "end": {
+                "column": 0,
+                "line": 35
+              },
+              "length": 47,
+              "offset": 1030,
+              "source": "stdlib:///Location.rsc"
+            },
+            "message": "No Rust binding is registered for native declaration Location::relativize."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-syntax-accepted"
+    },
+    {
+      "name": "analysis::typepal::Messenger",
+      "origin": "typepal",
+      "source": "checker:///analysis/typepal/Messenger.rsc",
+      "input": "build/individual/017.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 287.4133129953407,
+      "observation": {
+        "elapsedMs": 273.616717,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 3015219,
+        "result": {
+          "diagnostic": null,
+          "missingModules": [
+            {
+              "location": {
+                "begin": {
+                  "column": 0,
+                  "line": 28
+                },
+                "end": {
+                  "column": 0,
+                  "line": 32
+                },
+                "length": 119,
+                "offset": 1551,
+                "source": "checker:///analysis/typepal/Messenger.rsc"
+              },
+              "name": "analysis::typepal::Exception"
+            },
+            {
+              "location": {
+                "begin": {
+                  "column": 0,
+                  "line": 27
+                },
+                "end": {
+                  "column": 0,
+                  "line": 28
+                },
+                "length": 33,
+                "offset": 1518,
+                "source": "checker:///analysis/typepal/Messenger.rsc"
+              },
+              "name": "analysis::typepal::AType"
+            }
+          ]
+        }
+      },
+      "classification": "own-source-syntax-accepted"
+    },
+    {
+      "name": "analysis::typepal::Solver",
+      "origin": "typepal",
+      "source": "checker:///analysis/typepal/Solver.rsc",
+      "input": "build/individual/018.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 2129.998075979529,
+      "observation": {
+        "elapsedMs": 2096.9020619999997,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 13539619,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedSyntax",
+            "location": {
+              "begin": {
+                "column": 6,
+                "line": 692
+              },
+              "end": {
+                "column": 7,
+                "line": 692
+              },
+              "length": 1,
+              "offset": 25271,
+              "source": "checker:///analysis/typepal/Solver.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "\n    Get type of a tree as inferred by specified type checker\n\n    .Description\n    xxx\n    }\n    //@memo\n    AType solver_getType(value v){\n        try {\n            switch(v){\n                case Tree tree:   {\n                    loc l = getLogicalLoc(tree"
+    },
+    {
+      "name": "analysis::typepal::StringSimilarity",
+      "origin": "typepal",
+      "source": "checker:///analysis/typepal/StringSimilarity.rsc",
+      "input": "build/individual/019.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 27.451254980405793,
+      "observation": {
+        "elapsedMs": 17.269406,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 153310,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedSyntax",
+            "location": {
+              "begin": {
+                "column": 4,
+                "line": 31
+              },
+              "end": {
+                "column": 5,
+                "line": 31
+              },
+              "length": 1,
+              "offset": 1763,
+              "source": "checker:///analysis/typepal/StringSimilarity.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "istance of 2 strings}\nint lev(str a, str b){\n    int sizea = size(a);\n    int sizeb = size(b);\n\n    @memo={expireAfter(minutes=1),maximumSize(50)}\n    int lev(int ia, int ib){\n        if(ib == sizeb) return sizea - ia;\n        if(ia == sizea) return sizeb - ib"
+    },
+    {
+      "name": "analysis::typepal::TModel",
+      "origin": "typepal",
+      "source": "checker:///analysis/typepal/TModel.rsc",
+      "input": "build/individual/020.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 129.2700569902081,
+      "observation": {
+        "elapsedMs": 116.91148199999999,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 1108833,
+        "result": {
+          "diagnostic": null,
+          "missingModules": [
+            {
+              "location": {
+                "begin": {
+                  "column": 0,
+                  "line": 25
+                },
+                "end": {
+                  "column": 0,
+                  "line": 27
+                },
+                "length": 36,
+                "offset": 1572,
+                "source": "checker:///analysis/typepal/TModel.rsc"
+              },
+              "name": "analysis::typepal::Version"
+            }
+          ]
+        }
+      },
+      "classification": "own-source-syntax-accepted"
+    },
+    {
+      "name": "analysis::typepal::TypePal",
+      "origin": "typepal",
+      "source": "checker:///analysis/typepal/TypePal.rsc",
+      "input": "build/individual/021.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 49.91806999896653,
+      "observation": {
+        "elapsedMs": 37.687657,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 378124,
+        "result": {
+          "diagnostic": null,
+          "missingModules": [
+            {
+              "location": {
+                "begin": {
+                  "column": 0,
+                  "line": 24
+                },
+                "end": {
+                  "column": 0,
+                  "line": 28
+                },
+                "length": 97,
+                "offset": 1548,
+                "source": "checker:///analysis/typepal/TypePal.rsc"
+              },
+              "name": "analysis::typepal::Version"
+            },
+            {
+              "location": {
+                "begin": {
+                  "column": 0,
+                  "line": 23
+                },
+                "end": {
+                  "column": 0,
+                  "line": 24
+                },
+                "length": 34,
+                "offset": 1514,
+                "source": "checker:///analysis/typepal/TypePal.rsc"
+              },
+              "name": "analysis::typepal::Solver"
+            }
+          ]
+        }
+      },
+      "classification": "own-source-syntax-accepted"
+    },
+    {
+      "name": "analysis::typepal::Version",
+      "origin": "typepal",
+      "source": "checker:///analysis/typepal/Version.rsc",
+      "input": "build/individual/022.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 18.647835997398943,
+      "observation": {
+        "elapsedMs": 9.228523000000001,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 87216,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedOperation",
+            "location": {
+              "begin": {
+                "column": 0,
+                "line": 28
+              },
+              "end": {
+                "column": 0,
+                "line": 30
+              },
+              "length": 56,
+              "offset": 874,
+              "source": "stdlib:///util/SemVer.rsc"
+            },
+            "message": "No Rust binding is registered for native declaration util::SemVer::satisfiesVersion."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-syntax-accepted"
+    },
+    {
+      "name": "lang::html::AST",
+      "origin": "stdlib",
+      "source": "checker:///lang/html/AST.rsc",
+      "input": "build/individual/023.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 126.8460699939169,
+      "observation": {
+        "elapsedMs": 117.70966800000001,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 1005648,
+        "result": {
+          "diagnostic": null,
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-syntax-accepted"
+    },
+    {
+      "name": "lang::html::IO",
+      "origin": "stdlib",
+      "source": "checker:///lang/html/IO.rsc",
+      "input": "build/individual/024.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 29.458712990162894,
+      "observation": {
+        "elapsedMs": 18.947136999999998,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 151309,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedOperation",
+            "location": {
+              "begin": {
+                "column": 0,
+                "line": 32
+              },
+              "end": {
+                "column": 0,
+                "line": 34
+              },
+              "length": 108,
+              "offset": 917,
+              "source": "checker:///lang/html/IO.rsc"
+            },
+            "message": "No Rust binding is registered for native declaration lang::html::IO::readHTMLFile."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "ich is robust\nagainst errors in the HTML, and complete in the sense that it supports all of HTML.\n}\njava HTMLElement readHTMLFile(loc file, loc base=file, bool trackOrigins=false, bool includeEndTags=true);\n\n@synopsis{Parse a HTML string and return an HTMLElem"
+    },
+    {
+      "name": "lang::manifest::IO",
+      "origin": "stdlib",
+      "source": "checker:///lang/manifest/IO.rsc",
+      "input": "build/individual/025.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 34.800606983480975,
+      "observation": {
+        "elapsedMs": 23.983399,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 314914,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedOperation",
+            "location": {
+              "begin": {
+                "column": 0,
+                "line": 18
+              },
+              "end": {
+                "column": 0,
+                "line": 20
+              },
+              "length": 53,
+              "offset": 665,
+              "source": "checker:///lang/manifest/IO.rsc"
+            },
+            "message": "No Rust binding is registered for native declaration lang::manifest::IO::readManifest."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "t file and returns its main attributes as a map}\n@javaClass{org.rascalmpl.library.lang.manifest.IO}\njava map[str key, str val] readManifest(loc input);\n\n@synopsis{reads a manifest and converts the resulting map to keyword parameters for the given type}\n(&T <: "
+    },
+    {
+      "name": "lang::rascal::syntax::Rascal",
+      "origin": "stdlib",
+      "source": "checker:///lang/rascal/syntax/Rascal.rsc",
+      "input": "build/individual/026.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 173.4157460159622,
+      "observation": {
+        "elapsedMs": 164.025741,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 571815,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedSyntax",
+            "location": {
+              "begin": {
+                "column": 22,
+                "line": 24
+              },
+              "end": {
+                "column": 23,
+                "line": 24
+              },
+              "length": 1,
+              "offset": 918,
+              "source": "checker:///lang/rascal/syntax/Rascal.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "al integerLiteral \n\t| @category=\"regexp\" regExp: RegExpLiteral regExpLiteral \n\t| @category=\"number\" \\real: RealLiteral realLiteral \n\t| boolean: BooleanLiteral booleanLiteral \n\t| string: StringLiteral stringLiteral \n\t| dateTime: DateTimeLiteral dateTimeLiteral "
+    },
+    {
+      "name": "lang::rascalcore::CompilerPathConfig",
+      "origin": "checker",
+      "source": "checker:///lang/rascalcore/CompilerPathConfig.rsc",
+      "input": "build/individual/027.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 125.45978100388311,
+      "observation": {
+        "elapsedMs": 115.651723,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 1260520,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedSyntax",
+            "location": {
+              "begin": {
+                "column": 37,
+                "line": 246
+              },
+              "end": {
+                "column": 38,
+                "line": 246
+              },
+              "length": 1,
+              "offset": 13463,
+              "source": "stdlib:///util/PathConfig.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-syntax-accepted"
+    },
+    {
+      "name": "lang::rascalcore::agrammar::definition::Attributes",
+      "origin": "checker",
+      "source": "checker:///lang/rascalcore/agrammar/definition/Attributes.rsc",
+      "input": "build/individual/028.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 30.95009599928744,
+      "observation": {
+        "elapsedMs": 19.160052,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 100282,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedSyntax",
+            "location": {
+              "begin": {
+                "column": 43,
+                "line": 40
+              },
+              "end": {
+                "column": 44,
+                "line": 40
+              },
+              "length": 1,
+              "offset": 1828,
+              "source": "checker:///lang/rascalcore/agrammar/definition/Attributes.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "// TODO: the result set is always empty it seems. FixMe!\npublic set[AAttr] mods2attrs(ProdModifier* mods) = {mod2attr(m) | ProdModifier m <- mods};\n \npublic AAttr mod2attr(ProdModifier m) {\n  switch (m) {\n    case \\associativity(\\left())                : retur"
+    },
+    {
+      "name": "lang::rascalcore::agrammar::definition::Characters",
+      "origin": "checker",
+      "source": "checker:///lang/rascalcore/agrammar/definition/Characters.rsc",
+      "input": "build/individual/029.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 427.6687229867093,
+      "observation": {
+        "elapsedMs": 410.482481,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 3478556,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedSyntax",
+            "location": {
+              "begin": {
+                "column": 41,
+                "line": 364
+              },
+              "end": {
+                "column": 42,
+                "line": 364
+              },
+              "length": 1,
+              "offset": 12215,
+              "source": "checker:///lang/rascalcore/agrammar/definition/Characters.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "50)]);\n\npublic AType cc2ranges(Class cc) {\n   switch(cc) {\n     case Class::\\simpleCharclass(Range* ranges) : return \\new-char-class([range(r) | r <- ranges]);\n     case Class::\\bracket(Class c): return cc2ranges(c);\n     case Class::\\complement(Class c) : ret"
+    },
+    {
+      "name": "lang::rascalcore::agrammar::definition::Keywords",
+      "origin": "checker",
+      "source": "checker:///lang/rascalcore/agrammar/definition/Keywords.rsc",
+      "input": "build/individual/030.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 29.8074460006319,
+      "observation": {
+        "elapsedMs": 18.19542,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 187367,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedSyntax",
+            "location": {
+              "begin": {
+                "column": 15,
+                "line": 51
+              },
+              "end": {
+                "column": 16,
+                "line": 51
+              },
+              "length": 1,
+              "offset": 2144,
+              "source": "checker:///lang/rascalcore/agrammar/definition/Keywords.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "t[ACondition] conds) {\n  names = {};\n  done = {};\n  todo = conds;\n\n  solve(todo) {  \n    for (cond <- todo, !(cond in done)) {\n      todo -= {cond};\n      \n      if (cond has atype, aadt(name,_,keywordSyntax()) := cond.atype) {\n        if (name notin names) {\n"
+    },
+    {
+      "name": "lang::rascalcore::agrammar::definition::Layout",
+      "origin": "checker",
+      "source": "checker:///lang/rascalcore/agrammar/definition/Layout.rsc",
+      "input": "build/individual/031.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 40.305506001459435,
+      "observation": {
+        "elapsedMs": 30.180486,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 328126,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedSyntax",
+            "location": {
+              "begin": {
+                "column": 2,
+                "line": 60
+              },
+              "end": {
+                "column": 3,
+                "line": 60
+              },
+              "length": 1,
+              "offset": 2511,
+              "source": "checker:///lang/rascalcore/agrammar/definition/Layout.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "in others || sym2 in others)) {\n      syms = [*pre, sym1, l, sym2, *pst];\n  }\n  \n  return syms;\n}\n//Moved to ATypeUtils;\n//private AType inheritLabel(AType x, AType y) = (x.alabel?) ? y[alabel=x.alabel] : y;\n\nprivate bool isValidSep(AType sep,  set[AType] othe"
+    },
+    {
+      "name": "lang::rascalcore::agrammar::definition::Literals",
+      "origin": "checker",
+      "source": "checker:///lang/rascalcore/agrammar/definition/Literals.rsc",
+      "input": "build/individual/032.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 61.102545994799584,
+      "observation": {
+        "elapsedMs": 49.67514,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 531823,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedSyntax",
+            "location": {
+              "begin": {
+                "column": 28,
+                "line": 64
+              },
+              "end": {
+                "column": 29,
+                "line": 64
+              },
+              "length": 1,
+              "offset": 2661,
+              "source": "checker:///lang/rascalcore/agrammar/definition/Literals.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "ter(ch)><}>\";\n\npublic str character(StringCharacter c) {\n  switch (c) {\n    case [StringCharacter] /^<ch:[^\"'\\\\\\>\\<]>/        : return \"<ch>\";\n    case [StringCharacter] /^\\\\n/ : return \"\\n\";\n    case [StringCharacter] /^\\\\t/ : return \"\\t\";\n    case [StringCha"
+    },
+    {
+      "name": "lang::rascalcore::agrammar::definition::Symbols",
+      "origin": "checker",
+      "source": "checker:///lang/rascalcore/agrammar/definition/Symbols.rsc",
+      "input": "build/individual/033.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 57.897538994438946,
+      "observation": {
+        "elapsedMs": 48.921805,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 384397,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedSyntax",
+            "location": {
+              "begin": {
+                "column": 43,
+                "line": 69
+              },
+              "end": {
+                "column": 44,
+                "line": 69
+              },
+              "length": 1,
+              "offset": 2912,
+              "source": "checker:///lang/rascalcore/agrammar/definition/Symbols.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "ant l): \n      return AType::acilit(unescapeLiteral(l));\n    case \\parametrized(Nonterminal n, {Sym \",\"}+ syms) : \n        return AType::aadt(\"<n>\",separgs2ATypes(syms), dataSyntax()); \n    case labeled(Sym s, NonterminalLabel n) : \n      return sym2AType(s)[a"
+    },
+    {
+      "name": "lang::rascalcore::check::ADTandGrammar",
+      "origin": "checker",
+      "source": "checker:///lang/rascalcore/check/ADTandGrammar.rsc",
+      "input": "build/individual/034.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 995.6098879920319,
+      "observation": {
+        "elapsedMs": 972.82791,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 7229584,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedSyntax",
+            "location": {
+              "begin": {
+                "column": 9,
+                "line": 357
+              },
+              "end": {
+                "column": 10,
+                "line": 357
+              },
+              "length": 1,
+              "offset": 15902,
+              "source": "checker:///lang/rascalcore/check/ADTandGrammar.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "del checkKeywords(rel[AType, AProduction] allProductions, TModel tm){\n    allLiteral = {};\n    solve(allLiteral){\n        forADT:\n        for(AType adtType <- domain(allProductions), adtType notin allLiteral){\n            for(prod(AType _, list[AType] asymbols"
+    },
+    {
+      "name": "lang::rascalcore::check::AType",
+      "origin": "checker",
+      "source": "checker:///lang/rascalcore/check/AType.rsc",
+      "input": "build/individual/035.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 1481.5429549780674,
+      "observation": {
+        "elapsedMs": 1454.187854,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 10761278,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedOperation",
+            "location": {
+              "begin": {
+                "column": 0,
+                "line": 27
+              },
+              "end": {
+                "column": 0,
+                "line": 28
+              },
+              "length": 17,
+              "offset": 1338,
+              "source": "checker:///lang/rascalcore/check/AType.rsc"
+            },
+            "message": "Tag \"bootstrapParser\" is outside the supported inert module tag subset."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "NG IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE\nPOSSIBILITY OF SUCH DAMAGE.\n}\n@bootstrapParser\nmodule lang::rascalcore::check::AType\n\n/*\n    Every needed to operate on ATypes, including asubtype, alub,\n*/\n\nextend lang::rascalcore::check::"
+    },
+    {
+      "name": "lang::rascalcore::check::ATypeBase",
+      "origin": "checker",
+      "source": "checker:///lang/rascalcore/check/ATypeBase.rsc",
+      "input": "build/individual/036.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 352.6465999893844,
+      "observation": {
+        "elapsedMs": 336.889993,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 2624124,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedOperation",
+            "location": {
+              "begin": {
+                "column": 0,
+                "line": 27
+              },
+              "end": {
+                "column": 0,
+                "line": 28
+              },
+              "length": 17,
+              "offset": 1338,
+              "source": "checker:///lang/rascalcore/check/ATypeBase.rsc"
+            },
+            "message": "Tag \"bootstrapParser\" is outside the supported inert module tag subset."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "NG IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE\nPOSSIBILITY OF SUCH DAMAGE.\n}\n@bootstrapParser\nmodule lang::rascalcore::check::ATypeBase\n \n/*\n    Basic declarations for the ATypes used in the checker. They extend the datat type AType intr"
+    },
+    {
+      "name": "lang::rascalcore::check::ATypeExceptions",
+      "origin": "checker",
+      "source": "checker:///lang/rascalcore/check/ATypeExceptions.rsc",
+      "input": "build/individual/037.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 23.597352992510423,
+      "observation": {
+        "elapsedMs": 15.545364000000001,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 74503,
+        "result": {
+          "diagnostic": null,
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-syntax-accepted"
+    },
+    {
+      "name": "lang::rascalcore::check::ATypeInstantiation",
+      "origin": "checker",
+      "source": "checker:///lang/rascalcore/check/ATypeInstantiation.rsc",
+      "input": "build/individual/038.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 587.8952690109145,
+      "observation": {
+        "elapsedMs": 566.754966,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 5250161,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedOperation",
+            "location": {
+              "begin": {
+                "column": 0,
+                "line": 37
+              },
+              "end": {
+                "column": 0,
+                "line": 38
+              },
+              "length": 17,
+              "offset": 1782,
+              "source": "checker:///lang/rascalcore/check/ATypeInstantiation.rsc"
+            },
+            "message": "Tag \"bootstrapParser\" is outside the supported inert module tag subset."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "ontributor{Mark Hills - Mark.Hills@cwi.nl (CWI)}\n@contributor{Paul Klint - Paul Klint@cwi.nl (CWI)}\n@bootstrapParser\nmodule lang::rascalcore::check::ATypeInstantiation\n\n/*\n    Implement matching and instantiation of type parameters\n    Note: it is assumed that"
+    },
+    {
+      "name": "lang::rascalcore::check::ATypeParamBase",
+      "origin": "checker",
+      "source": "checker:///lang/rascalcore/check/ATypeParamBase.rsc",
+      "input": "build/individual/039.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 125.92670699814335,
+      "observation": {
+        "elapsedMs": 112.85815600000001,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 1236933,
+        "result": {
+          "diagnostic": null,
+          "missingModules": [
+            {
+              "location": {
+                "begin": {
+                  "column": 0,
+                  "line": 4
+                },
+                "end": {
+                  "column": 0,
+                  "line": 6
+                },
+                "length": 50,
+                "offset": 91,
+                "source": "checker:///lang/rascalcore/check/ATypeParamBase.rsc"
+              },
+              "name": "lang::rascalcore::check::ATypeExceptions"
+            },
+            {
+              "location": {
+                "begin": {
+                  "column": 0,
+                  "line": 3
+                },
+                "end": {
+                  "column": 0,
+                  "line": 4
+                },
+                "length": 43,
+                "offset": 48,
+                "source": "checker:///lang/rascalcore/check/ATypeParamBase.rsc"
+              },
+              "name": "lang::rascalcore::check::ATypeBase"
+            }
+          ]
+        }
+      },
+      "classification": "own-source-syntax-accepted"
+    },
+    {
+      "name": "lang::rascalcore::check::ATypeUtils",
+      "origin": "checker",
+      "source": "checker:///lang/rascalcore/check/ATypeUtils.rsc",
+      "input": "build/individual/040.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 2741.2993010075297,
+      "observation": {
+        "elapsedMs": 2703.519064,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 14070872,
+        "result": {
+          "diagnostic": {
+            "kind": "Ambiguity",
+            "location": {
+              "begin": {
+                "column": 0,
+                "line": 1
+              },
+              "end": {
+                "column": 69,
+                "line": 1506
+              },
+              "length": 67123,
+              "offset": 0,
+              "source": "checker:///lang/rascalcore/check/ATypeUtils.rsc"
+            },
+            "message": "The module has more than one parse."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "@license{\nCopyright (c) 2018-2025, NWO-I CWI, Swat.engineering and Paul Klint\nAll rights reserved.\n\nRedistribution and use in source and binary forms, with or w"
+    },
+    {
+      "name": "lang::rascalcore::check::BacktrackFree",
+      "origin": "checker",
+      "source": "checker:///lang/rascalcore/check/BacktrackFree.rsc",
+      "input": "build/individual/041.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 66.27497999579646,
+      "observation": {
+        "elapsedMs": 55.251318,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 226180,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedSyntax",
+            "location": {
+              "begin": {
+                "column": 30,
+                "line": 44
+              },
+              "end": {
+                "column": 31,
+                "line": 44
+              },
+              "length": 1,
+              "offset": 1708,
+              "source": "checker:///lang/rascalcore/check/BacktrackFree.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "cases?\n\nbool backtrackFree(Expression e){\n    top-down visit(e){\n    \n    case (Expression) `all ( <{Expression \",\"}+ _> )`: \n        return true;\n    case (Expression) `any ( <{Expression \",\"}+ _> )`: \n        return true;\n    case Comprehension _:\n        re"
+    },
+    {
+      "name": "lang::rascalcore::check::BasicRascalConfig",
+      "origin": "checker",
+      "source": "checker:///lang/rascalcore/check/BasicRascalConfig.rsc",
+      "input": "build/individual/042.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 205.75781099614687,
+      "observation": {
+        "elapsedMs": 194.775644,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 1656651,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedOperation",
+            "location": {
+              "begin": {
+                "column": 0,
+                "line": 27
+              },
+              "end": {
+                "column": 0,
+                "line": 28
+              },
+              "length": 17,
+              "offset": 1338,
+              "source": "checker:///lang/rascalcore/check/BasicRascalConfig.rsc"
+            },
+            "message": "Tag \"bootstrapParser\" is outside the supported inert module tag subset."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "NG IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE\nPOSSIBILITY OF SUCH DAMAGE.\n}\n@bootstrapParser\nmodule lang::rascalcore::check::BasicRascalConfig\n\n/*\n    Basic configuration information as required by TypePal, including IdRole, PathRole, S"
+    },
+    {
+      "name": "lang::rascalcore::check::BuiltinFields",
+      "origin": "checker",
+      "source": "checker:///lang/rascalcore/check/BuiltinFields.rsc",
+      "input": "build/individual/043.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 85.15049199922942,
+      "observation": {
+        "elapsedMs": 74.215213,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 844835,
+        "result": {
+          "diagnostic": null,
+          "missingModules": [
+            {
+              "location": {
+                "begin": {
+                  "column": 0,
+                  "line": 32
+                },
+                "end": {
+                  "column": 0,
+                  "line": 35
+                },
+                "length": 46,
+                "offset": 1461,
+                "source": "checker:///lang/rascalcore/check/BuiltinFields.rsc"
+              },
+              "name": "lang::rascalcore::check::ATypeUtils"
+            }
+          ]
+        }
+      },
+      "classification": "own-source-syntax-accepted"
+    },
+    {
+      "name": "lang::rascalcore::check::Checker",
+      "origin": "checker",
+      "source": "checker:///lang/rascalcore/check/Checker.rsc",
+      "input": "build/individual/044.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 419.00236799847335,
+      "observation": {
+        "elapsedMs": 407.844526,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 3036645,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedSyntax",
+            "location": {
+              "begin": {
+                "column": 38,
+                "line": 195
+              },
+              "end": {
+                "column": 39,
+                "line": 195
+              },
+              "length": 1,
+              "offset": 6735,
+              "source": "checker:///lang/rascalcore/check/Checker.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "\n        ms.messages[mid] = {};\n    }\n\n    str jobName = \"\";\n\n    ms.changedModules = topModuleIds = toSet(mids);\n    topModuleNames = mnames;\n    try {\n        ms = getImportAndExtendGraph(topModuleIds, ms);\n\n        // if(/error(_,_) := ms.messages){\n       "
+    },
+    {
+      "name": "lang::rascalcore::check::CheckerCommon",
+      "origin": "checker",
+      "source": "checker:///lang/rascalcore/check/CheckerCommon.rsc",
+      "input": "build/individual/045.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 191.85011100489646,
+      "observation": {
+        "elapsedMs": 179.359007,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 711446,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedSyntax",
+            "location": {
+              "begin": {
+                "column": 24,
+                "line": 99
+              },
+              "end": {
+                "column": 25,
+                "line": 99
+              },
+              "length": 1,
+              "offset": 3394,
+              "source": "checker:///lang/rascalcore/check/CheckerCommon.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "odelLIFO,\n      set[MODID] changedModules,\n      map[MODID,loc] moduleLocs,\n      map[MODID,datetime] moduleLastModified,\n      map[MODID, set[Message]] messages,\n      map[MODID, set[ModuleProperty]] status,\n      PathConfig pathConfig,\n      RascalCompilerCo"
+    },
+    {
+      "name": "lang::rascalcore::check::CollectDataDeclaration",
+      "origin": "checker",
+      "source": "checker:///lang/rascalcore/check/CollectDataDeclaration.rsc",
+      "input": "build/individual/046.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 67.77210798463784,
+      "observation": {
+        "elapsedMs": 55.969283000000004,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 286707,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedSyntax",
+            "location": {
+              "begin": {
+                "column": 148,
+                "line": 50
+              },
+              "end": {
+                "column": 149,
+                "line": 50
+              },
+              "length": 1,
+              "offset": 2179,
+              "source": "checker:///lang/rascalcore/check/CollectDataDeclaration.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "> <Visibility visibility> data <UserType user> <CommonKeywordParameters commonKeywordParameters> = <{Variant \"|\"}+ variants> ;`, Collector c)\n    = dataDeclaration(tags, current, [v | v <- variants], c);\n\nint dataCounter = 0;\n\nvoid dataDeclaration(Tags tags, D"
+    },
+    {
+      "name": "lang::rascalcore::check::CollectDeclaration",
+      "origin": "checker",
+      "source": "checker:///lang/rascalcore/check/CollectDeclaration.rsc",
+      "input": "build/individual/047.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 379.1149430035148,
+      "observation": {
+        "elapsedMs": 364.466356,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 2359249,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedSyntax",
+            "location": {
+              "begin": {
+                "column": 89,
+                "line": 177
+              },
+              "end": {
+                "column": 90,
+                "line": 177
+              },
+              "length": 1,
+              "offset": 6301,
+              "source": "checker:///lang/rascalcore/check/CollectDeclaration.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "---------\n\nvoid collect(current: (Declaration) `<Tags tags> <Visibility visibility> <Type varType> <{Variable \",\"}+ variables> ;`, Collector c){\n    tagsMap = getTags(tags);\n    if(hasIgnoreCompilerTag(tagsMap)) {\n        c.report(info(current, \"Ignoring varia"
+    },
+    {
+      "name": "lang::rascalcore::check::CollectExpression",
+      "origin": "checker",
+      "source": "checker:///lang/rascalcore/check/CollectExpression.rsc",
+      "input": "build/individual/048.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 494.8850760119967,
+      "observation": {
+        "elapsedMs": 479.891606,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 1764582,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedSyntax",
+            "location": {
+              "begin": {
+                "column": 44,
+                "line": 83
+              },
+              "end": {
+                "column": 45,
+                "line": 83
+              },
+              "length": 1,
+              "offset": 3037,
+              "source": "checker:///lang/rascalcore/check/CollectExpression.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "ail>`, Collector c){\n    collect(template, tail, c);\n}\n\nvoid collect(current: (StringTemplate) `if(<{Expression \",\"}+ conditions>){ <Statement* preStats> <StringMiddle body> <Statement* postStats> }`, Collector c){\n    c.enterScope(conditions);  // thenPart ma"
+    },
+    {
+      "name": "lang::rascalcore::check::CollectLiteral",
+      "origin": "checker",
+      "source": "checker:///lang/rascalcore/check/CollectLiteral.rsc",
+      "input": "build/individual/049.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 116.10936798388138,
+      "observation": {
+        "elapsedMs": 105.422469,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 1194564,
+        "result": {
+          "diagnostic": null,
+          "missingModules": [
+            {
+              "location": {
+                "begin": {
+                  "column": 0,
+                  "line": 29
+                },
+                "end": {
+                  "column": 0,
+                  "line": 30
+                },
+                "length": 47,
+                "offset": 1386,
+                "source": "checker:///lang/rascalcore/check/CollectLiteral.rsc"
+              },
+              "name": "lang::rascalcore::check::CheckerCommon"
+            }
+          ]
+        }
+      },
+      "classification": "own-source-syntax-accepted"
+    },
+    {
+      "name": "lang::rascalcore::check::CollectOperators",
+      "origin": "checker",
+      "source": "checker:///lang/rascalcore/check/CollectOperators.rsc",
+      "input": "build/individual/050.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 2069.5419539988507,
+      "observation": {
+        "elapsedMs": 2031.682757,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 14577006,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedSyntax",
+            "location": {
+              "begin": {
+                "column": 48,
+                "line": 790
+              },
+              "end": {
+                "column": 49,
+                "line": 790
+              },
+              "length": 1,
+              "offset": 33334,
+              "source": "checker:///lang/rascalcore/check/CollectOperators.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "      vars += introducedVars(pattern, c);\n        }\n        case (Pattern) `<Pattern expression> ( <{Pattern \",\"}* arguments> <KeywordArguments[Pattern] keywordArguments> )`: {\n            if(!(expression is qualifiedName)) vars += introducedVars(expression, c"
+    },
+    {
+      "name": "lang::rascalcore::check::CollectPattern",
+      "origin": "checker",
+      "source": "checker:///lang/rascalcore/check/CollectPattern.rsc",
+      "input": "build/individual/051.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 138.8087609957438,
+      "observation": {
+        "elapsedMs": 129.162047,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 738314,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedSyntax",
+            "location": {
+              "begin": {
+                "column": 36,
+                "line": 68
+              },
+              "end": {
+                "column": 37,
+                "line": 68
+              },
+              "length": 1,
+              "offset": 2440,
+              "source": "checker:///lang/rascalcore/check/CollectPattern.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "       c.use(name, variableRoles);\n   }\n}\n\n// ---- set pattern\n\nvoid collect(current: (Pattern) `{ <{Pattern \",\"}* elements0> }`, Collector c){\n    if(size([e | e <- elements0]) == 0){    // TODO rewrite\n       c.fact(current, aset(avoid()));\n    }\n    c.push("
+    },
+    {
+      "name": "lang::rascalcore::check::CollectStatement",
+      "origin": "checker",
+      "source": "checker:///lang/rascalcore/check/CollectStatement.rsc",
+      "input": "build/individual/052.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 981.4772630052175,
+      "observation": {
+        "elapsedMs": 961.2716369999999,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 6914498,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedSyntax",
+            "location": {
+              "begin": {
+                "column": 78,
+                "line": 256
+              },
+              "end": {
+                "column": 79,
+                "line": 256
+              },
+              "length": 1,
+              "offset": 12077,
+              "source": "checker:///lang/rascalcore/check/CollectStatement.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": " visit context\"));\n}\n\nvoid collect(current: (Replacement) `<Expression replacementExpression> when <{Expression \",\"}+ conditions>`, Collector c){\n    collect(replacementExpression, conditions, c);\n}\n\n// TODO actually: \"insert\" DataTarget dataTarget Statement s"
+    },
+    {
+      "name": "lang::rascalcore::check::CollectSyntaxDeclaration",
+      "origin": "checker",
+      "source": "checker:///lang/rascalcore/check/CollectSyntaxDeclaration.rsc",
+      "input": "build/individual/053.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 180.64158500055782,
+      "observation": {
+        "elapsedMs": 168.286514,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 1461059,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedSyntax",
+            "location": {
+              "begin": {
+                "column": 77,
+                "line": 122
+              },
+              "end": {
+                "column": 78,
+                "line": 122
+              },
+              "length": 1,
+              "offset": 4983,
+              "source": "checker:///lang/rascalcore/check/CollectSyntaxDeclaration.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "owed %v\", u, msg));\n}\n\nAProduction computeProd(Tree current, str name, AType adtType, ProdModifier* modifiers, list[Sym] symbols, Solver s) {\n    args = [s.getType(sym) | sym <- symbols, !(sym is empty)];\n    m2a = mods2attrs(modifiers);\n    src = getLoc(curre"
+    },
+    {
+      "name": "lang::rascalcore::check::CollectType",
+      "origin": "checker",
+      "source": "checker:///lang/rascalcore/check/CollectType.rsc",
+      "input": "build/individual/054.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 421.6926569934003,
+      "observation": {
+        "elapsedMs": 407.57181799999995,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 1843632,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedSyntax",
+            "location": {
+              "begin": {
+                "column": 37,
+                "line": 138
+              },
+              "end": {
+                "column": 38,
+                "line": 138
+              },
+              "length": 1,
+              "offset": 4796,
+              "source": "checker:///lang/rascalcore/check/CollectType.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "e) {\n    done = done + {e};\n    append e;\n  }\n}\n\n// ---- list\n\nvoid collect(current:(Type)`list [ < {TypeArg \",\"}+ tas > ]`, Collector c){\n   targs = [ta | ta <- tas];\n\n   collect(targs[0], c);\n   try {\n        dt = c.getType(targs[0]);\n        if (!isEmpty(dt"
+    },
+    {
+      "name": "lang::rascalcore::check::ComputeType",
+      "origin": "checker",
+      "source": "checker:///lang/rascalcore/check/ComputeType.rsc",
+      "input": "build/individual/055.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 2333.7062989885453,
+      "observation": {
+        "elapsedMs": 2298.743048,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 15000001,
+        "result": {
+          "diagnostic": {
+            "kind": "Interrupted",
+            "location": {
+              "begin": {
+                "column": 12,
+                "line": 613
+              },
+              "end": {
+                "column": 12,
+                "line": 613
+              },
+              "length": 0,
+              "offset": 29588,
+              "source": "checker:///lang/rascalcore/check/ComputeType.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "budget-exhausted",
+      "context": "else if ((size(relFields) - size(tl)) == 1) {\n                rftype = last(relFields);\n                //if (alabel(_,rft) := rftype) rftype = rft;\n                return makeSetType(rftype);\n            } else {\n                return arel(atypeList(tail(rel"
+    },
+    {
+      "name": "lang::rascalcore::check::DependencyViewer",
+      "origin": "checker",
+      "source": "checker:///lang/rascalcore/check/DependencyViewer.rsc",
+      "input": "build/individual/056.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 295.3578890010249,
+      "observation": {
+        "elapsedMs": 280.791601,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 3092264,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedOperation",
+            "location": {
+              "begin": {
+                "column": 0,
+                "line": 15
+              },
+              "end": {
+                "column": 0,
+                "line": 17
+              },
+              "length": 94,
+              "offset": 520,
+              "source": "stdlib:///util/IDEServices.rsc"
+            },
+            "message": "No Rust binding is registered for native declaration util::IDEServices::browse."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-syntax-accepted"
+    },
+    {
+      "name": "lang::rascalcore::check::Fingerprint",
+      "origin": "checker",
+      "source": "checker:///lang/rascalcore/check/Fingerprint.rsc",
+      "input": "build/individual/057.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 62.38845200277865,
+      "observation": {
+        "elapsedMs": 51.057856,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 339222,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedSyntax",
+            "location": {
+              "begin": {
+                "column": 62,
+                "line": 63
+              },
+              "end": {
+                "column": 63,
+                "line": 63
+              },
+              "length": 1,
+              "offset": 2615,
+              "source": "checker:///lang/rascalcore/check/Fingerprint.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "rete(concrete));\n    //return res;\n}\n\nprivate int fingerprint1(p:(Pattern) `<Pattern expression> ( <{Pattern \",\"}+ arguments> <KeywordArguments[Pattern] keywordArguments> )`, AType atype, bool useConcreteFingerprint) { \n    args = [a | a <- arguments];    // T"
+    },
+    {
+      "name": "lang::rascalcore::check::Import",
+      "origin": "checker",
+      "source": "checker:///lang/rascalcore/check/Import.rsc",
+      "input": "build/individual/058.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 339.29959099623375,
+      "observation": {
+        "elapsedMs": 325.174305,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 2540357,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedSyntax",
+            "location": {
+              "begin": {
+                "column": 49,
+                "line": 152
+              },
+              "end": {
+                "column": 50,
+                "line": 152
+              },
+              "length": 1,
+              "offset": 6041,
+              "source": "checker:///lang/rascalcore/check/Import.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "uleId] = getLastModified(moduleId, ms);\n        }\n\n        if(tm.store[key_bom]? && rel[str,datetime,PathRole] bom := tm.store[key_bom]){\n           for(<str m, datetime timestampInBom, PathRole pathRole> <- bom){\n               mid = moduleName2moduleId(m);\n "
+    },
+    {
+      "name": "lang::rascalcore::check::LogicalLocations",
+      "origin": "checker",
+      "source": "checker:///lang/rascalcore/check/LogicalLocations.rsc",
+      "input": "build/individual/059.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 51.35572899598628,
+      "observation": {
+        "elapsedMs": 38.330368,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 424927,
+        "result": {
+          "diagnostic": null,
+          "missingModules": [
+            {
+              "location": {
+                "begin": {
+                  "column": 0,
+                  "line": 4
+                },
+                "end": {
+                  "column": 0,
+                  "line": 6
+                },
+                "length": 45,
+                "offset": 65,
+                "source": "checker:///lang/rascalcore/check/LogicalLocations.rsc"
+              },
+              "name": "lang::rascalcore::check::ATypeUtils"
+            }
+          ]
+        }
+      },
+      "classification": "own-source-syntax-accepted"
+    },
+    {
+      "name": "lang::rascalcore::check::ModuleLocations",
+      "origin": "checker",
+      "source": "checker:///lang/rascalcore/check/ModuleLocations.rsc",
+      "input": "build/individual/060.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 461.83881800970994,
+      "observation": {
+        "elapsedMs": 441.566919,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 4107110,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedOperation",
+            "location": {
+              "begin": {
+                "column": 0,
+                "line": 27
+              },
+              "end": {
+                "column": 0,
+                "line": 28
+              },
+              "length": 17,
+              "offset": 1338,
+              "source": "checker:///lang/rascalcore/check/ModuleLocations.rsc"
+            },
+            "message": "Tag \"bootstrapParser\" is outside the supported inert module tag subset."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "NG IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE\nPOSSIBILITY OF SUCH DAMAGE.\n}\n@bootstrapParser\nmodule lang::rascalcore::check::ModuleLocations\n\nimport IO;\nimport List;\nimport String;\nimport Message;\nimport util::Reflective;\nimport util::F"
+    },
+    {
+      "name": "lang::rascalcore::check::NameUtils",
+      "origin": "checker",
+      "source": "checker:///lang/rascalcore/check/NameUtils.rsc",
+      "input": "build/individual/061.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 65.1133689971175,
+      "observation": {
+        "elapsedMs": 51.626211,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 547175,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedOperation",
+            "location": {
+              "begin": {
+                "column": 0,
+                "line": 27
+              },
+              "end": {
+                "column": 0,
+                "line": 28
+              },
+              "length": 17,
+              "offset": 1338,
+              "source": "checker:///lang/rascalcore/check/NameUtils.rsc"
+            },
+            "message": "Tag \"bootstrapParser\" is outside the supported inert module tag subset."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "NG IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE\nPOSSIBILITY OF SUCH DAMAGE.\n}\n@bootstrapParser\nmodule lang::rascalcore::check::NameUtils\n\n/*\n    Utilities related to Name and QualifiedName\n*/\n\nimport lang::rascal::\\syntax::Rascal;\n\nimport"
+    },
+    {
+      "name": "lang::rascalcore::check::PathAnalysis",
+      "origin": "checker",
+      "source": "checker:///lang/rascalcore/check/PathAnalysis.rsc",
+      "input": "build/individual/062.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 91.20206101215445,
+      "observation": {
+        "elapsedMs": 79.674858,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 527504,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedSyntax",
+            "location": {
+              "begin": {
+                "column": 58,
+                "line": 70
+              },
+              "end": {
+                "column": 59,
+                "line": 70
+              },
+              "length": 1,
+              "offset": 3300,
+              "source": "checker:///lang/rascalcore/check/PathAnalysis.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "llPath(finallyBody, fname, c)\n       );\n\n\nbool returnsViaAllPath((Statement) `<Label label> while( <{Expression \",\"}+ conditions> ) <Statement body>`, str fname,  Collector c){\n    returnsViaAllPath(body, fname, c);\n    return false;\n}\n\nbool returnsViaAllPath("
+    },
+    {
+      "name": "lang::rascalcore::check::RascalConfig",
+      "origin": "checker",
+      "source": "checker:///lang/rascalcore/check/RascalConfig.rsc",
+      "input": "build/individual/063.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 1350.0716270064004,
+      "observation": {
+        "elapsedMs": 1328.1777350000002,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 10166949,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedSyntax",
+            "location": {
+              "begin": {
+                "column": 63,
+                "line": 521
+              },
+              "end": {
+                "column": 64,
+                "line": 521
+              },
+              "length": 1,
+              "offset": 22784,
+              "source": "checker:///lang/rascalcore/check/RascalConfig.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "ors(Tree t, Solver s){\n    visit(t){\n        case current: (Expression) `<Expression expression> ( <{Expression \",\"}* arguments> <KeywordArguments[Expression] keywordArguments>)`: {\n            try {\n                tp = s.getType(current);\n                if("
+    },
+    {
+      "name": "lang::rascalcore::check::ScopeInfo",
+      "origin": "checker",
+      "source": "checker:///lang/rascalcore/check/ScopeInfo.rsc",
+      "input": "build/individual/064.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 132.29324499843642,
+      "observation": {
+        "elapsedMs": 115.100037,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 1014163,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedOperation",
+            "location": {
+              "begin": {
+                "column": 0,
+                "line": 27
+              },
+              "end": {
+                "column": 0,
+                "line": 28
+              },
+              "length": 17,
+              "offset": 1338,
+              "source": "checker:///lang/rascalcore/check/ScopeInfo.rsc"
+            },
+            "message": "Tag \"bootstrapParser\" is outside the supported inert module tag subset."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "NG IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE\nPOSSIBILITY OF SUCH DAMAGE.\n}\n@bootstrapParser\nmodule lang::rascalcore::check::ScopeInfo\n\n/*\n    Manage information related to specific scopes\n*/\n\nimport lang::rascalcore::check::BasicRascal"
+    },
+    {
+      "name": "lang::rascalcore::check::Summary",
+      "origin": "checker",
+      "source": "checker:///lang/rascalcore/check/Summary.rsc",
+      "input": "build/individual/065.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 60.753277997719124,
+      "observation": {
+        "elapsedMs": 49.790511,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 272555,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedSyntax",
+            "location": {
+              "begin": {
+                "column": 85,
+                "line": 75
+              },
+              "end": {
+                "column": 86,
+                "line": 75
+              },
+              "length": 1,
+              "offset": 2777,
+              "source": "checker:///lang/rascalcore/check/Summary.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "ttyAType(tp);\n\n    return (key : cachedPrettyAType(tm.specializedFacts[key] ? tm.facts[key]) | key <- tm.facts);\n}\n\nModuleSummary makeSummary(TModel tm, str qualifiedModuleName) {\n    if (!tm.usesPhysicalLocs) {\n        tm = convertTModel2PhysicalLocs(tm);\n   "
+    },
+    {
+      "name": "lang::rascalcore::check::SyntaxGetters",
+      "origin": "checker",
+      "source": "checker:///lang/rascalcore/check/SyntaxGetters.rsc",
+      "input": "build/individual/066.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 44.723770988639444,
+      "observation": {
+        "elapsedMs": 32.979892,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 228661,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedSyntax",
+            "location": {
+              "begin": {
+                "column": 26,
+                "line": 52
+              },
+              "end": {
+                "column": 27,
+                "line": 52
+              },
+              "length": 1,
+              "offset": 2103,
+              "source": "checker:///lang/rascalcore/check/SyntaxGetters.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "s(Parameters parameters){\n    if(parameters.keywordFormals is \\default) {\n        if({KeywordFormal \",\"}+ keywordFormalList := parameters.keywordFormals.keywordFormalList){\n            return [kwf | kwf <- keywordFormalList];\n        }\n    }\n    return [];\n}\n\n"
+    },
+    {
+      "name": "lang::rascalcore::compile::CompileTimeError",
+      "origin": "checker",
+      "source": "checker:///lang/rascalcore/compile/CompileTimeError.rsc",
+      "input": "build/individual/067.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 31.73892098129727,
+      "observation": {
+        "elapsedMs": 19.804921,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 192732,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedSyntax",
+            "location": {
+              "begin": {
+                "column": 27,
+                "line": 88
+              },
+              "end": {
+                "column": 28,
+                "line": 88
+              },
+              "length": 1,
+              "offset": 4103,
+              "source": "stdlib:///Message.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-syntax-accepted"
+    },
+    {
+      "name": "lang::rascalcore::compile::muRascal::AST",
+      "origin": "checker",
+      "source": "checker:///lang/rascalcore/compile/muRascal/AST.rsc",
+      "input": "build/individual/068.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 2826.2869080062956,
+      "observation": {
+        "elapsedMs": 2786.571194,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 15000001,
+        "result": {
+          "diagnostic": {
+            "kind": "Interrupted",
+            "location": {
+              "begin": {
+                "column": 13,
+                "line": 1608
+              },
+              "end": {
+                "column": 13,
+                "line": 1608
+              },
+              "length": 0,
+              "offset": 73048,
+              "source": "checker:///lang/rascalcore/compile/muRascal/AST.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "budget-exhausted",
+      "context": "Block(avalue(), post1));\n                 } else {\n                    newArgs += arg;\n                 }\n            } \n            case muInsert(AType tp, MuExp exp): {\n                <fl1, aux1, pre1, post1> = flattenArgs([exp]);\n                if(fl1){\n "
+    },
+    {
+      "name": "lang::rascalcore::compile::util::Names",
+      "origin": "checker",
+      "source": "checker:///lang/rascalcore/compile/util/Names.rsc",
+      "input": "build/individual/069.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 874.3486070015933,
+      "observation": {
+        "elapsedMs": 854.9114079999999,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 8318737,
+        "result": {
+          "diagnostic": null,
+          "missingModules": [
+            {
+              "location": {
+                "begin": {
+                  "column": 0,
+                  "line": 33
+                },
+                "end": {
+                  "column": 0,
+                  "line": 35
+                },
+                "length": 51,
+                "offset": 1483,
+                "source": "checker:///lang/rascalcore/compile/util/Names.rsc"
+              },
+              "name": "lang::rascalcore::check::LogicalLocations"
+            },
+            {
+              "location": {
+                "begin": {
+                  "column": 0,
+                  "line": 32
+                },
+                "end": {
+                  "column": 0,
+                  "line": 33
+                },
+                "length": 45,
+                "offset": 1438,
+                "source": "checker:///lang/rascalcore/compile/util/Names.rsc"
+              },
+              "name": "lang::rascalcore::CompilerPathConfig"
+            }
+          ]
+        }
+      },
+      "classification": "own-source-syntax-accepted"
+    },
+    {
+      "name": "util::Benchmark",
+      "origin": "stdlib",
+      "source": "checker:///util/Benchmark.rsc",
+      "input": "build/individual/070.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 77.81658502062783,
+      "observation": {
+        "elapsedMs": 66.328841,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 495957,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedOperation",
+            "location": {
+              "begin": {
+                "column": 0,
+                "line": 28
+              },
+              "end": {
+                "column": 0,
+                "line": 30
+              },
+              "length": 47,
+              "offset": 887,
+              "source": "checker:///util/Benchmark.rsc"
+            },
+            "message": "No Rust binding is registered for native declaration util::Benchmark::heapDump."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "rameter restricts the dump to only live objects.\n}\n@javaClass{org.rascalmpl.library.util.Benchmark}\njava void heapDump(loc file, bool live=true);\n\n@synopsis{Returns the free memory of the current JVM}\n@description{\nThis returns the number of bytes that can be "
+    },
+    {
+      "name": "util::FileSystem",
+      "origin": "stdlib",
+      "source": "checker:///util/FileSystem.rsc",
+      "input": "build/individual/071.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 33.08419600944035,
+      "observation": {
+        "elapsedMs": 24.883082,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 306960,
+        "result": {
+          "diagnostic": null,
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-syntax-accepted"
+    },
+    {
+      "name": "util::IDEServices",
+      "origin": "stdlib",
+      "source": "checker:///util/IDEServices.rsc",
+      "input": "build/individual/072.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 53.844378009671345,
+      "observation": {
+        "elapsedMs": 44.263957,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 345345,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedOperation",
+            "location": {
+              "begin": {
+                "column": 0,
+                "line": 15
+              },
+              "end": {
+                "column": 0,
+                "line": 17
+              },
+              "length": 94,
+              "offset": 520,
+              "source": "checker:///util/IDEServices.rsc"
+            },
+            "message": "No Rust binding is registered for native declaration util::IDEServices::browse."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "efault browser will be started instead.\n}\n@javaClass{org.rascalmpl.library.util.IDEServicesLibrary}\njava void browse(loc uri, str title = \"<uri>\", ViewColumn viewColumn = normalViewColumn(1));\n\n@synopsis{Open an editor for file at a given location.}\n@descripti"
+    },
+    {
+      "name": "util::Memo",
+      "origin": "stdlib",
+      "source": "checker:///util/Memo.rsc",
+      "input": "build/individual/073.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 11.460226989584044,
+      "observation": {
+        "elapsedMs": 3.576718,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 26952,
+        "result": {
+          "diagnostic": null,
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-syntax-accepted"
+    },
+    {
+      "name": "util::Monitor",
+      "origin": "stdlib",
+      "source": "checker:///util/Monitor.rsc",
+      "input": "build/individual/074.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 208.5874440090265,
+      "observation": {
+        "elapsedMs": 197.882047,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 1999989,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedSyntax",
+            "location": {
+              "begin": {
+                "column": 37,
+                "line": 285
+              },
+              "end": {
+                "column": 38,
+                "line": 285
+              },
+              "length": 1,
+              "offset": 9976,
+              "source": "checker:///util/Monitor.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "() {\n  distance  = 3000000;\n  stride    = 50;\n  horses    = 5;\n  handicaps = [ arbInt(stride * 15 / 100)    | _ <- [0..horses]];\n  labels    = [ \"Horse <h> (handicap is <handicaps[h]>)\" | h <- [0..horses]];\n  progress  = [ 0                            | _ <- ["
+    },
+    {
+      "name": "util::PathConfig",
+      "origin": "stdlib",
+      "source": "checker:///util/PathConfig.rsc",
+      "input": "build/individual/075.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 164.26251200027764,
+      "observation": {
+        "elapsedMs": 152.67199300000001,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 1441750,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedSyntax",
+            "location": {
+              "begin": {
+                "column": 37,
+                "line": 246
+              },
+              "end": {
+                "column": 38,
+                "line": 246
+              },
+              "length": 1,
+              "offset": 13463,
+              "source": "checker:///util/PathConfig.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "/|;\n\ntest bool inverseBinFileModule() {\n    pcfg = pathConfig(\n        bin=testLibraryLoc + \"target/classes\",\n        srcs=[|project://rascal/src/org/rascalmpl/library/|]\n    );\n    fcfg = fileConfig();\n\n    tgt = binFile(\"util::Monitor\", pcfg, fcfg);\n    writ"
+    },
+    {
+      "name": "util::Reflective",
+      "origin": "stdlib",
+      "source": "checker:///util/Reflective.rsc",
+      "input": "build/individual/076.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 600.8989510009997,
+      "observation": {
+        "elapsedMs": 583.019644,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 5369791,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedOperation",
+            "location": {
+              "begin": {
+                "column": 0,
+                "line": 12
+              },
+              "end": {
+                "column": 0,
+                "line": 13
+              },
+              "length": 17,
+              "offset": 505,
+              "source": "checker:///util/Reflective.rsc"
+            },
+            "message": "Tag \"bootstrapParser\" is outside the supported inert module tag subset."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "ontributor{Mark Hills - Mark.Hills@cwi.nl (CWI)}\n@contributor{Paul Klint - Paul.Klint@cwi.nl (CWI)}\n@bootstrapParser\nmodule util::Reflective\n\nextend util::PathConfig;\n\nimport IO;\nimport List;\nimport ParseTree;\nimport String;\nimport util::FileSystem;\nimport Mes"
+    },
+    {
+      "name": "util::SemVer",
+      "origin": "stdlib",
+      "source": "checker:///util/SemVer.rsc",
+      "input": "build/individual/077.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 17.790391022572294,
+      "observation": {
+        "elapsedMs": 10.150292,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 54444,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedOperation",
+            "location": {
+              "begin": {
+                "column": 0,
+                "line": 28
+              },
+              "end": {
+                "column": 0,
+                "line": 30
+              },
+              "length": 56,
+              "offset": 874,
+              "source": "checker:///util/SemVer.rsc"
+            },
+            "message": "No Rust binding is registered for native declaration util::SemVer::satisfiesVersion."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "art ) *\npart       ::= nr | [-0-9A-Za-z]+\n``````\n}\n@javaClass{org.rascalmpl.library.util.SemVerLib}\njava bool satisfiesVersion(str version, str rangeSet);\n\n@javaClass{org.rascalmpl.library.util.SemVerLib}\njava bool lessVersion(str version1, str version2);\n\n@ja"
+    },
+    {
+      "name": "util::UUID",
+      "origin": "stdlib",
+      "source": "checker:///util/UUID.rsc",
+      "input": "build/individual/078.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 15.149929997278377,
+      "observation": {
+        "elapsedMs": 8.105453,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 49415,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedOperation",
+            "location": {
+              "begin": {
+                "column": 0,
+                "line": 44
+              },
+              "end": {
+                "column": 0,
+                "line": 46
+              },
+              "length": 18,
+              "offset": 1857,
+              "source": "checker:///util/UUID.rsc"
+            },
+            "message": "No Rust binding is registered for native declaration util::UUID::uuid."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-preparation-blocked",
+      "context": "e and the other is transparent. A transparent naming scheme is preferable for\ndebugging purposes.\n}\njava loc uuid();\n\n@javaClass{org.rascalmpl.library.Prelude}\n\n@synopsis{see [uuid], this function does the same except return the UUID as an int.}\n@pitfalls{\n*  "
+    },
+    {
+      "name": "vis::Graphs",
+      "origin": "stdlib",
+      "source": "checker:///vis/Graphs.rsc",
+      "input": "build/individual/079.json",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 1289.3412830017041,
+      "observation": {
+        "elapsedMs": 1270.478035,
+        "limit": 15000000,
+        "mode": "prepare",
+        "polls": 9388852,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedOperation",
+            "location": {
+              "begin": {
+                "column": 0,
+                "line": 15
+              },
+              "end": {
+                "column": 0,
+                "line": 17
+              },
+              "length": 94,
+              "offset": 520,
+              "source": "stdlib:///util/IDEServices.rsc"
+            },
+            "message": "No Rust binding is registered for native declaration util::IDEServices::browse."
+          },
+          "missingModules": []
+        }
+      },
+      "classification": "own-source-syntax-accepted"
+    }
+  ]
+}

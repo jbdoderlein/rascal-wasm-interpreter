@@ -1,0 +1,216 @@
+[
+  {
+    "name": "chained-assignment",
+    "command": "{ int a=0; int b=0; a=b=3; <a,b>; }",
+    "expected": "<3,3>",
+    "freshSession": true,
+    "classification": "unsupported",
+    "observation": {
+      "elapsedMs": 1.555687,
+      "limit": 5000000,
+      "mode": "load",
+      "polls": 17820,
+      "result": {
+        "diagnostic": {
+          "kind": "UnsupportedSyntax",
+          "location": {
+            "begin": {
+              "column": 24,
+              "line": 1
+            },
+            "end": {
+              "column": 25,
+              "line": 1
+            },
+            "length": 1,
+            "offset": 24,
+            "source": "test:///checker-study"
+          },
+          "message": "The input is incomplete, invalid, or outside the supported command syntax."
+        },
+        "module": {
+          "name": "Probe",
+          "reloaded": true
+        },
+        "output": "",
+        "value": null
+      }
+    }
+  },
+  {
+    "name": "multi-column-relation-index",
+    "command": "{ rel[int,int,int] r={<1,2,3>,<1,4,5>}; r[1,2] == {3}; }",
+    "expected": "true",
+    "freshSession": true,
+    "comparison": "Rascal set equality.",
+    "classification": "unsupported",
+    "observation": {
+      "elapsedMs": 2.96848,
+      "limit": 5000000,
+      "mode": "load",
+      "polls": 33565,
+      "result": {
+        "diagnostic": {
+          "kind": "UnsupportedSyntax",
+          "location": {
+            "begin": {
+              "column": 45,
+              "line": 1
+            },
+            "end": {
+              "column": 46,
+              "line": 1
+            },
+            "length": 1,
+            "offset": 45,
+            "source": "test:///checker-study"
+          },
+          "message": "The input is incomplete, invalid, or outside the supported command syntax."
+        },
+        "module": {
+          "name": "Probe",
+          "reloaded": true
+        },
+        "output": "",
+        "value": null
+      }
+    }
+  },
+  {
+    "name": "map-generator-control",
+    "command": "{ map[str,int] facts=(\"x\":1); (key: facts[key] | key <- facts) == (\"x\":1); }",
+    "expected": "true",
+    "freshSession": true,
+    "comparison": "Rascal map equality.",
+    "classification": "supported",
+    "observation": {
+      "elapsedMs": 3.469549,
+      "limit": 5000000,
+      "mode": "load",
+      "polls": 43293,
+      "result": {
+        "diagnostic": null,
+        "module": {
+          "name": "Probe",
+          "reloaded": true
+        },
+        "output": "",
+        "value": "true"
+      }
+    }
+  },
+  {
+    "name": "field-map-generator",
+    "command": "{ tuple[map[str,int] facts] tm=< (\"x\":1) >; (key:tm.facts[key] | key <- tm.facts) == (\"x\":1); }",
+    "expected": "true",
+    "freshSession": true,
+    "comparison": "Rascal map equality.",
+    "classification": "supported",
+    "observation": {
+      "elapsedMs": 4.71788,
+      "limit": 5000000,
+      "mode": "load",
+      "polls": 48228,
+      "result": {
+        "diagnostic": null,
+        "module": {
+          "name": "Probe",
+          "reloaded": true
+        },
+        "output": "",
+        "value": "true"
+      }
+    }
+  },
+  {
+    "name": "map-generator-call-fallback",
+    "command": "{ int id(int x)=x; map[str,int] facts=(\"x\":1); map[str,int] specialized=(); (key:id(specialized[key] ? facts[key]) | key <- facts) == (\"x\":1); }",
+    "expected": "true",
+    "freshSession": true,
+    "comparison": "Rascal map equality.",
+    "classification": "supported",
+    "observation": {
+      "elapsedMs": 5.411417,
+      "limit": 5000000,
+      "mode": "load",
+      "polls": 65951,
+      "result": {
+        "diagnostic": null,
+        "module": {
+          "name": "Probe",
+          "reloaded": true
+        },
+        "output": "",
+        "value": "true"
+      }
+    }
+  },
+  {
+    "name": "partial-relation-projection-control",
+    "command": "{ rel[int,int,int] r={<1,2,3>,<1,4,5>}; r[1] == {<2,3>,<4,5>}; }",
+    "expected": "true",
+    "freshSession": true,
+    "comparison": "Rascal set equality.",
+    "classification": "supported",
+    "observation": {
+      "elapsedMs": 4.808819,
+      "limit": 5000000,
+      "mode": "load",
+      "polls": 54044,
+      "result": {
+        "diagnostic": null,
+        "module": {
+          "name": "Probe",
+          "reloaded": true
+        },
+        "output": "",
+        "value": "true"
+      }
+    }
+  },
+  {
+    "name": "assignment-statement-control",
+    "command": "{ int a=0; int b=0; b=3; a=b; <a,b>; }",
+    "expected": "<3,3>",
+    "freshSession": true,
+    "classification": "supported",
+    "observation": {
+      "elapsedMs": 2.897217,
+      "limit": 5000000,
+      "mode": "load",
+      "polls": 35573,
+      "result": {
+        "diagnostic": null,
+        "module": {
+          "name": "Probe",
+          "reloaded": true
+        },
+        "output": "",
+        "value": "<3,3>"
+      }
+    }
+  },
+  {
+    "name": "field-map-call-fallback",
+    "freshSession": true,
+    "command": "{ int id(int x)=x; tuple[map[str,int] facts,map[str,int] specializedFacts] tm=< (\"x\":1), () >; (key : id(tm.specializedFacts[key] ? tm.facts[key]) | key <- tm.facts) == (\"x\":1); }",
+    "expected": "true",
+    "comparison": "Rascal map equality.",
+    "classification": "supported",
+    "observation": {
+      "elapsedMs": 7.4706030000000005,
+      "limit": 5000000,
+      "mode": "load",
+      "polls": 73850,
+      "result": {
+        "diagnostic": null,
+        "module": {
+          "name": "Probe",
+          "reloaded": true
+        },
+        "output": "",
+        "value": "true"
+      }
+    }
+  }
+]

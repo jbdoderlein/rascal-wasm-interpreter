@@ -1,0 +1,106 @@
+{
+  "pollLimit": 60000000,
+  "timeoutSeconds": 30,
+  "addressSpaceBytes": 2147483648,
+  "probes": [
+    {
+      "name": "analysis::typepal::Collector",
+      "source": "checker:///analysis/typepal/Collector.rsc",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 2793.9376970170997,
+      "observation": {
+        "elapsedMs": 2753.8564599999995,
+        "limit": 60000000,
+        "mode": "prepare",
+        "polls": 17775151,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedSyntax",
+            "location": {
+              "begin": {
+                "column": 57,
+                "line": 881
+              },
+              "end": {
+                "column": 58,
+                "line": 881
+              },
+              "length": 1,
+              "offset": 36058,
+              "source": "checker:///analysis/typepal/Collector.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "missingModules": []
+        }
+      }
+    },
+    {
+      "name": "lang::rascalcore::check::ComputeType",
+      "source": "checker:///lang/rascalcore/check/ComputeType.rsc",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 3548.8470480195247,
+      "observation": {
+        "elapsedMs": 3508.4929620000003,
+        "limit": 60000000,
+        "mode": "prepare",
+        "polls": 22472879,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedSyntax",
+            "location": {
+              "begin": {
+                "column": 53,
+                "line": 1021
+              },
+              "end": {
+                "column": 54,
+                "line": 1021
+              },
+              "length": 1,
+              "offset": 49189,
+              "source": "checker:///lang/rascalcore/check/ComputeType.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "missingModules": []
+        }
+      }
+    },
+    {
+      "name": "lang::rascalcore::compile::muRascal::AST",
+      "source": "checker:///lang/rascalcore/compile/muRascal/AST.rsc",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 3754.7384640201926,
+      "observation": {
+        "elapsedMs": 3713.593017,
+        "limit": 60000000,
+        "mode": "prepare",
+        "polls": 20092312,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedSyntax",
+            "location": {
+              "begin": {
+                "column": 53,
+                "line": 1865
+              },
+              "end": {
+                "column": 54,
+                "line": 1865
+              },
+              "length": 1,
+              "offset": 85747,
+              "source": "checker:///lang/rascalcore/compile/muRascal/AST.rsc"
+            },
+            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          },
+          "missingModules": []
+        }
+      }
+    }
+  ]
+}

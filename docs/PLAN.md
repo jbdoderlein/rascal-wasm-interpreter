@@ -5,6 +5,8 @@ The runtime archive and optional library packs use owned source snapshots.
 See [packaging](PACKAGING.md). BetterRascal implements Pages isolation with a service worker.
 
 Updated: 2026-11-19.
+The user selected the upstream checker as a new language-coverage study target.
+The [initial checker feasibility study](CHECKER_FEASIBILITY.md) records the measured parser, AST, and native-service gates.
 Status: Rust and the initial direction are approved. Detailed architecture choices remain open.
 The [parser core](PARSER_CORE.md) records the implemented parser increments.
 Stage criteria below describe the remaining product targets.

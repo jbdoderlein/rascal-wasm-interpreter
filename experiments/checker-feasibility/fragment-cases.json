@@ -1,0 +1,46 @@
+[
+  {
+    "name": "local-helper-return-map",
+    "code": "module Probe\nmap[str,str] f(tuple[map[str,int] facts, map[str,int] specializedFacts] tm){ str cached(int x)=\"\"; return (key : cached(tm.specializedFacts[key] ? tm.facts[key]) | key <- tm.facts); }"
+  },
+  {
+    "name": "memo-local-helper-return-map",
+    "code": "module Probe\nmap[str,str] f(tuple[map[str,int] facts, map[str,int] specializedFacts] tm){ @memo str cached(int x)=\"\"; return (key : cached(tm.specializedFacts[key] ? tm.facts[key]) | key <- tm.facts); }"
+  },
+  {
+    "name": "map-comprehension-expression-function",
+    "code": "module Probe\nmap[str,int] f(map[str,int] facts) = (key : facts[key] | key <- facts);"
+  },
+  {
+    "name": "map-comprehension-return",
+    "code": "module Probe\nmap[str,int] f(map[str,int] facts) {return (key : facts[key] | key <- facts);}"
+  },
+  {
+    "name": "test-function-modifier",
+    "code": "module Probe\ntest bool ok()=true;"
+  },
+  {
+    "name": "bootstrap-module-tag",
+    "code": "@bootstrapParser\nmodule Probe\ndata Marker=marker();"
+  },
+  {
+    "name": "rational-type",
+    "code": "module Probe\nrat same(rat x)=x;"
+  },
+  {
+    "name": "datetime-type",
+    "code": "module Probe\ndatetime same(datetime x)=x;"
+  },
+  {
+    "name": "int-type-control",
+    "code": "module Probe\nint identityValue(int x)=x;"
+  },
+  {
+    "name": "real-type-control",
+    "code": "module Probe\nreal identityValue(real x)=x;"
+  },
+  {
+    "name": "plain-function-control",
+    "code": "module Probe\nbool ok()=true;"
+  }
+]

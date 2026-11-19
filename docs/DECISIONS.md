@@ -751,3 +751,10 @@ Verify the repository URL prefix, first visits, reloads, worker execution, inter
 The Pages server check passes first and repeat visits, worker updates, interruption, lazy module loading, project resource reads, and a Salix Counter frame.
 Runtime 0.1.1 adds anonymous CORS defaults for application scripts and stylesheets. Explicit crossorigin attributes remain unchanged.
 All 2,353 Wasm checks, the extracted SDK check, and 12 application document checks pass for this release.
+
+## Checker feasibility study
+
+Requested on 2026-11-19. The user selected the existing Rascal checker as a substantial language-coverage target.
+The study uses the pinned Rascal checker and TypePal 0.17.3. It records static dependencies, bounded production-API probes, and JVM comparison cases.
+This request authorizes the feasibility study. It does not select a new checker adapter, native service policy, runtime API, or editor integration.
+See CHECKER_FEASIBILITY.md for measured results and recommended increments.

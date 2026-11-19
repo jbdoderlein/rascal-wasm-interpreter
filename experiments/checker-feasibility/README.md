@@ -1,0 +1,72 @@
+# Checker feasibility study
+
+The user requested this study on 2026-11-19.
+Use the pinned Rascal checker as a language-coverage target for the browser runtime.
+This study does not select a new checker architecture or add editor diagnostics.
+Keep source inspection, syntax preparation, module loading, and successful type checking as separate results.
+Do not treat an import graph or a successful parse as evidence that the checker executes.
+
+The reference checkout is optional and ignored. Fetch it with `python3 scripts/fetch-references.py rascal`.
+The checker uses Rascal revision `92135ec11c531a9d92697ba4ea158f16a496d119` and TypePal `0.17.3`, as specified in its POM.
+The current Java language server is an integration reference, not a pinned execution oracle.
+
+## Reproduce
+
+Use Linux, Rust, Python 3, Git, Java 11 or later, Maven, and the selected TypePal artifact.
+The native runner uses RLIMIT_AS. Its address-space bound is not a measured Wasm memory requirement.
+
+```sh
+python3 scripts/fetch-references.py rascal
+python3 experiments/checker-feasibility/prepare.py
+cargo build --locked --release --example checker_probe
+python3 experiments/checker-feasibility/run.py
+python3 experiments/checker-feasibility/run_followup.py
+python3 experiments/checker-feasibility/run_features.py
+python3 experiments/checker-feasibility/run_grammar.py
+```
+
+`prepare.py` accepts `--typepal-jar /path/to/typepal-0.17.3.jar`.
+It defaults to the Maven cache and verifies the recorded SHA-256.
+Maven compilation below downloads that dependency if it is absent. Run preparation again afterward.
+
+Build the pinned JVM and its classpath from the repository root:
+
+```sh
+mvn -B -f references/rascal/pom.xml \
+  -Drascal.compile.skip -Drascal.tutor.skip -DskipTests -Dlicense.skip=true \
+  compile dependency:build-classpath \
+  -Dmdep.outputFile="$PWD/experiments/checker-feasibility/build/classpath.txt"
+python3 experiments/checker-feasibility/run_jvm.py
+python3 experiments/checker-feasibility/run_jvm.py feature-cases.json
+```
+
+The JVM helper is generated from `experiments/reference/ReferenceProbe.java` with a new class name and exception stack traces.
+It verifies that Evaluator loads from the pinned source build.
+The native source probes do not execute module initializers. The separate load probes can execute initializers if preparation succeeds.
+The checker JVM cases use memory-backed source and generated-resource locations.
+
+## Results
+
+- `dependencies.json`: static closure and source hashes.
+- `preparation-results.json`: 80 bounded individual-source preparation attempts.
+- `higher-budget-results.json`: follow-up for the three initial interruption bounds.
+- `group-results.json`: complete Checker and Summary preparation/load frontiers.
+- `load-controls.json`: three successful unchanged module loads.
+- `feature-cases.json`, `feature-results.json`, `feature-rust-results.json`: JVM/native language comparisons.
+- `fragment-cases.json`, `fragment-results.json`: module syntax reductions.
+- `summary-frontier.json`: original Summary and a preparation-only local-memo reduction.
+- `grammar-results.json`: grammar API contract and rules-only probes.
+- `checker-jvm-cases.json`, `checker-jvm-results.json`: imports and five checker behavior checks.
+- `environment.json`: runtime revision, probe/source hashes, compiler version, and host bounds.
+
+The initial 15-million-poll scan reports 27 own-source syntax acceptances, 50 preparation failures, and three interruptions.
+All three interruptions reach syntax failures with the larger recorded bounds. The combined result is 27 accepted and 53 blocked sources.
+Acceptance here does not mean that a source module initializes or that its functions execute.
+The complete checker still fails in Rust before type checking.
+
+See [the study report](../../docs/CHECKER_FEASIBILITY.md), [language audit](language-audit.md), and [dependency audit](dependency-audit.md).
+Raw generated inputs, extracted upstream sources, JVM classes, and logs stay in ignored `build/`.
+No compiler or TypePal source is added to the production package.
+
+`runtimeCommit` identifies the unchanged interpreter baseline. The new study probe is identified separately by its source hash.
+Only the example probe, study files, plan, and decision record are changed. The production interpreter is unchanged.

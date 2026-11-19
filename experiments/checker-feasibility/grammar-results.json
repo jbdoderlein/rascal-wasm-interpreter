@@ -1,0 +1,91 @@
+{
+  "scope": "Grammar API probes. Full annotated module text is outside this API contract. Adapted specimens diagnose that contract and the grammar rules. No upstream source is changed and no interpreter-visible official Tree value is produced.",
+  "probes": [
+    {
+      "name": "original",
+      "adaptation": "No source change.",
+      "status": "completed",
+      "exitCode": 0,
+      "observation": {
+        "elapsedMs": 0.237701,
+        "limit": 60000000,
+        "mode": "grammar",
+        "polls": 18,
+        "result": {
+          "error": "Parse error in /home/jbdod/CWI/rascal-wasm-interpreter/stdlib/lang/rascal/syntax/Rascal.rsc at line 1, column 1. Expected [Literal(\"//\"), Literal(\"module\"), CharClass([(' ', ' '), ('\\t', '\\n'), ('\\r', '\\r')])].",
+          "phase": "prepareGrammar"
+        }
+      },
+      "stderr": ""
+    },
+    {
+      "name": "without-bootstrap-annotation",
+      "adaptation": "Remove only the bootstrap annotation. The annotated module header remains outside the grammar-only API contract.",
+      "status": "completed",
+      "exitCode": 0,
+      "observation": {
+        "elapsedMs": 0.20441900000000002,
+        "limit": 60000000,
+        "mode": "grammar",
+        "polls": 18,
+        "result": {
+          "error": "Parse error in /home/jbdod/CWI/rascal-wasm-interpreter/experiments/checker-feasibility/build/without-bootstrap-annotation.rsc at line 1, column 1. Expected [Literal(\"//\"), Literal(\"module\"), CharClass([(' ', ' '), ('\\t', '\\n'), ('\\r', '\\r')])].",
+          "phase": "prepareGrammar"
+        }
+      },
+      "stderr": ""
+    },
+    {
+      "name": "grammar-rules-only",
+      "adaptation": "Replace only the annotated, escaped module header. Keep every following grammar rule unchanged.",
+      "status": "completed",
+      "exitCode": 0,
+      "observation": {
+        "elapsedMs": 1.1927780000000001,
+        "limit": 60000000,
+        "mode": "grammar",
+        "polls": 4400,
+        "result": {
+          "error": "Parse error in /home/jbdod/CWI/rascal-wasm-interpreter/experiments/checker-feasibility/build/grammar-rules-only.rsc at line 11, column 22. Expected [Literal(\"!\"), Literal(\"\\\"\"), Literal(\"(\"), Literal(\"//\"), Literal(\";\"), Literal(\">\"), Literal(\"@\"), Literal(\"[\"), Literal(\"bracket\"), Literal(\"left\"), Literal(\"non-assoc\"), Literal(\"right\"), Literal(\"|\"), CharClass([(' ', ' '), ('\\t', '\\n'), ('\\r', '\\r')]), CharClass([('A', 'Z')]), CharClass([('a', 'z'), ('A', 'Z'), ('_', '_')])].",
+          "phase": "prepareGrammar"
+        }
+      },
+      "stderr": ""
+    },
+    {
+      "name": "escaped-label",
+      "adaptation": "Reduced escaped production label specimen.",
+      "status": "completed",
+      "exitCode": 0,
+      "observation": {
+        "elapsedMs": 0.151268,
+        "limit": 60000000,
+        "mode": "grammar",
+        "polls": 338,
+        "result": {
+          "error": "Parse error in /home/jbdod/CWI/rascal-wasm-interpreter/experiments/checker-feasibility/build/escaped-label.rsc at line 2, column 16. Expected [Literal(\"!\"), Literal(\"\\\"\"), Literal(\"(\"), Literal(\"//\"), Literal(\";\"), Literal(\">\"), Literal(\"@\"), Literal(\"[\"), Literal(\"bracket\"), Literal(\"left\"), Literal(\"non-assoc\"), Literal(\"right\"), Literal(\"|\"), CharClass([(' ', ' '), ('\\t', '\\n'), ('\\r', '\\r')]), CharClass([('A', 'Z')]), CharClass([('a', 'z'), ('A', 'Z'), ('_', '_')])].",
+          "phase": "prepareGrammar"
+        }
+      },
+      "stderr": ""
+    },
+    {
+      "name": "ordinary-label-control",
+      "adaptation": "Ordinary production label control.",
+      "status": "completed",
+      "exitCode": 0,
+      "observation": {
+        "elapsedMs": 0.226368,
+        "limit": 60000000,
+        "mode": "grammar",
+        "polls": 749,
+        "result": {
+          "ambiguity": false,
+          "cycles": false,
+          "phase": "parsed"
+        }
+      },
+      "stderr": ""
+    }
+  ]
+}
