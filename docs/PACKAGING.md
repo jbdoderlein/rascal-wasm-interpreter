@@ -87,8 +87,9 @@ Optional JVM comparison tooling requires separate pinned checkouts. See `experim
 Archived measurements retain the source paths and commands used at the time.
 They do not establish that an old command works unchanged with this package layout.
 
-The interpreter license and the SpaceTime project license remain unresolved for public redistribution.
-See [the notices](../THIRD_PARTY.md). No license was assigned by this packaging work.
+The original interpreter code is licensed under MIT. See [LICENSE](../LICENSE).
+Copied upstream code retains its own license. The SpaceTime project license remains unresolved for public redistribution.
+See [the notices](../THIRD_PARTY.md).
 
 ## Executed checks on 2026-11-19
 

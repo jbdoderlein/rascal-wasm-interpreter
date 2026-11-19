@@ -731,3 +731,10 @@ GitHub Pages cannot configure the required COOP/COEP response headers directly.
 A service worker that supplies isolation headers is a deployment candidate. Its first-load reload and worker/iframe/resource behavior still require verification.
 Recording this candidate does not mark it implemented or authorize an unverified Pages deployment.
 A host with configurable headers can serve the packaged application now.
+
+## Project license
+
+Confirmed on 2026-11-19. The user selected MIT for the original code in the runtime and BetterRascal repositories.
+Keep upstream licenses and notices for copied libraries, sources, and assets.
+Include the MIT license in the runtime SDK and IDE distribution.
+This selection does not change the license of the SpaceTime source snapshot.

@@ -154,3 +154,8 @@ Run [plain QL](examples/plain-ql/README.md) without the SpaceTime harness:
 python3 scripts/build-standalone.py --example plain-ql
 python3 scripts/serve-standalone.py --example plain-ql --port 8003
 ```
+
+## License
+
+Original project code is licensed under [MIT](LICENSE).
+Copied upstream code and assets retain their own licenses. See [third-party notices](THIRD_PARTY.md).

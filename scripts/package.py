@@ -53,6 +53,7 @@ def main():
     # The standard library is embedded in Wasm. Retain its source and notices in the archive.
     shutil.copytree(ROOT / 'stdlib', runtime / 'stdlib')
     shutil.copyfile(ROOT / 'THIRD_PARTY.md', runtime / 'THIRD_PARTY.md')
+    shutil.copyfile(ROOT / 'LICENSE', runtime / 'LICENSE')
     metadata = json.loads(subprocess.check_output(['cargo', 'metadata', '--locked', '--format-version=1'], cwd=ROOT))
     dependencies = []
     for package in metadata['packages']:
@@ -68,7 +69,7 @@ def main():
         dependencies.append({k: package[k] for k in ['name', 'version', 'license', 'repository']})
     write_json(runtime / 'licenses/dependencies.json', dependencies)
     write_json(runtime / 'manifest.json', {
-        'name': 'rascal-wasm-runtime', 'version': version, 'private': True,
+        'name': 'rascal-wasm-runtime', 'version': version, 'private': True, 'license': 'MIT',
         'entry': 'index.js', 'wasm': 'rascal_wasm_interpreter.wasm',
         'features': ['browser-content', 'browser-salix'],
         'requiresCrossOriginIsolation': True, 'optionalLibraries': sorted(selected),

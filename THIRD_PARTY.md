@@ -1,7 +1,8 @@
 # Source and distribution notices
 
 This repository is prepared for private distribution.
-No license has been selected here for the new interpreter code.
+The original interpreter code is licensed under MIT. See `LICENSE`.
+Copied upstream sources, dependencies, and assets retain their own licenses.
 A public site exposes each deployed JavaScript, Wasm, Rascal, and asset file.
 A private source repository does not restrict access to those deployed files.
 
