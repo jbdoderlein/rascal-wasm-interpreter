@@ -1,0 +1,43 @@
+[
+  {
+    "name": "load-generic-contract",
+    "command": "import GenericContract;",
+    "freshSession": true,
+    "expected": "void"
+  },
+  {
+    "name": "generic-contract-boot",
+    "command": "boot();",
+    "expected": "7"
+  },
+  {
+    "name": "keyword-does-not-widen-positional",
+    "command": "concreteKeyword().item;",
+    "expected": "1"
+  },
+  {
+    "name": "keyword-does-not-bind",
+    "command": "keywordDoesNotBind() == keywordOnly();",
+    "expected": "false"
+  },
+  {
+    "name": "keyword-function-does-not-bind",
+    "command": "overlappingKeyword().item;",
+    "expected": "1"
+  },
+  {
+    "name": "keyword-subtype-without-match",
+    "command": "overlappingFunctionKeyword();",
+    "expected": "9"
+  },
+  {
+    "name": "static-keyword-type",
+    "command": "staticKeywordError();",
+    "expectedError": "UnexpectedType"
+  },
+  {
+    "name": "incompatible-keyword-type",
+    "command": "incompatibleKeyword();",
+    "expectedError": "UnexpectedType"
+  }
+]

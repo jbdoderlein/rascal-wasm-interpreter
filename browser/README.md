@@ -137,6 +137,31 @@ the worker implements it through `resource_result_resize` and a separate result 
 Directory operations, writes, and OPFS are not implemented.
 See [D21](../docs/PROJECT_RESOURCES.md) for supported text encodings, errors, and checks.
 
+Every current Wasm host must also supply `host.random_bytes() -> i64` for UUID generation.
+The JavaScript function returns a `BigInt` with eight random bytes:
+
+```js
+random_bytes: () => crypto.getRandomValues(new BigUint64Array(1))[0]
+```
+
+Rust uses two calls for each version-4 UUID. Native Rust uses operating-system randomness.
+The runtime still requires `host.interrupt_requested` and `host.read_resource`.
+
 Application document scripts and stylesheets use anonymous CORS unless they specify a `crossorigin` attribute.
 This permits opaque Salix frames to load assets under COEP require-corp on GitHub Pages.
 Asset hosts must supply suitable CORS response headers.
+
+## Loading animation
+
+Include `logo-loader.css` in the document head. Put the contents of `logo-loader.html`
+inside the launch target before the startup script. `launchSalix` controls that overlay.
+It removes the overlay after the application frame becomes ready or startup fails.
+Targets without this markup do not show an overlay.
+
+For another startup path, import `startLoader` from `index.js`.
+Call `const finish = startLoader(element)` when startup begins. Call `await finish()`
+when startup ends. Repeated finish calls return the same promise.
+Set `--logo-loader-bg` to the application background color.
+For a panel, use `position: relative` on the panel and `position: absolute` on its overlay.
+Reduced-motion mode skips animation. An overlay in a hidden panel finishes immediately.
+The controller preserves the supplied SVG structure.

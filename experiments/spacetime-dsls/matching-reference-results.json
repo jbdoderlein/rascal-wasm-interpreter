@@ -1,0 +1,306 @@
+[
+  {
+    "name": "import-parsetree",
+    "command": "import ParseTree;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "import-map",
+    "command": "import Map;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "import-set",
+    "command": "import Set;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "import-grammar",
+    "command": "import MatchingGrammar;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "tree-pin",
+    "command": "{ Id a\u003dparse(#Id,\"Persona\",|memory:///first|); Id b\u003dparse(#Id,\"Persona\",|memory:///second|); a :\u003d b; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "tree-strict-equality",
+    "command": "{ Id a\u003dparse(#Id,\"Persona\",|memory:///first|); Id b\u003dparse(#Id,\"Persona\",|memory:///second|); a !\u003d b; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "tree-pin-negative",
+    "command": "{ Id a\u003dparse(#Id,\"Persona\",|memory:///first|); Id b\u003dparse(#Id,\"Other\",|memory:///second|); !(a :\u003d b); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "kata-find-class",
+    "command": "{ Id c\u003dparse(#Id,\"Persona\",|memory:///name|); start[Kata] k\u003dparse(#start[Kata],\"class Persona\",|memory:///program|); \"\u003cfindClass(c,k)\u003e\"\u003d\u003d\"class Persona\"; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "adt-declaration",
+    "command": "data MatchData\u003dbox(value child,int note\u003d0);",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "adt-pin",
+    "command": "{ MatchData a\u003dbox(1,note\u003d1); MatchData b\u003dbox(1,note\u003d2); a :\u003d b; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "adt-strict",
+    "command": "{ MatchData a\u003dbox(1,note\u003d1); MatchData b\u003dbox(1,note\u003d2); a !\u003d b; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "node-pin",
+    "command": "{ node a\u003d\"n\"(1,note\u003d1); node b\u003d\"n\"(1,note\u003d2); a :\u003d b; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "nested-list",
+    "command": "{ list[value] a\u003d[box(\"n\"(1,note\u003d1),note\u003d1)]; list[value] b\u003d[box(\"n\"(1,note\u003d2),note\u003d2)]; a :\u003d b; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "nested-tuple",
+    "command": "{ tuple[value,value] a\u003d\u003cbox(1,note\u003d1),\"n\"(2,note\u003d1)\u003e; tuple[value,value] b\u003d\u003cbox(1,note\u003d2),\"n\"(2,note\u003d2)\u003e; a :\u003d b; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "set-pin",
+    "command": "{ set[MatchData] a\u003d{box(1,note\u003d1),box(2,note\u003d1)}; set[MatchData] b\u003d{box(2,note\u003d2),box(1,note\u003d2)}; a :\u003d b; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "map-values",
+    "command": "{ map[int,MatchData] a\u003d(1:box(1,note\u003d1)); map[int,MatchData] b\u003d(1:box(1,note\u003d2)); a :\u003d b; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "map-keys",
+    "command": "{ map[MatchData,int] a\u003d(box(1,note\u003d1):7); map[MatchData,int] b\u003d(box(1,note\u003d2):7); a :\u003d b; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "map-strict-keys",
+    "command": "{ map[MatchData,int] a\u003d(box(1,note\u003d1):7); !(box(1,note\u003d2) in a); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "map-strict-size",
+    "command": "{ map[MatchData,int] a\u003d(box(1,note\u003d1):7,box(1,note\u003d2):8); size(a)\u003d\u003d2; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "set-strict-membership",
+    "command": "{ set[MatchData] a\u003d{box(1,note\u003d1)}; !(box(1,note\u003d2) in a); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "set-strict-size",
+    "command": "size({box(1,note\u003d1),box(1,note\u003d2)})\u003d\u003d2;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "repeated-bind",
+    "command": "\u003cx,x\u003e :\u003d \u003cbox(1,note\u003d1),box(1,note\u003d2)\u003e;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "repeated-bind-list",
+    "command": "[y,y] :\u003d [box(1,note\u003d1),box(1,note\u003d2)];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "repeated-bind-negative",
+    "command": "!(\u003cz,z\u003e :\u003d \u003cbox(1,note\u003d1),box(2,note\u003d2)\u003e);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "explicit-adt-keyword-negative",
+    "command": "!(box(1,note\u003d1) :\u003d box(1,note\u003d2));",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "explicit-node-keyword-negative",
+    "command": "!(\"n\"(1,note\u003d1) :\u003d \"n\"(1,note\u003d2));",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "explicit-keyword-nested-pin",
+    "command": "{ node a\u003d\"n\"(1,note\u003d1); \"outer\"(child\u003da) :\u003d \"outer\"(child\u003d\"n\"(1,note\u003d2)); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "constructor-node-negative",
+    "command": "{ node a\u003dbox(1,note\u003d1); node b\u003d\"box\"(1,note\u003d2); !(a :\u003d b); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "node-constructor-negative",
+    "command": "{ node a\u003d\"box\"(1,note\u003d1); node b\u003dbox(1,note\u003d2); !(a :\u003d b); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "scalar-type-negative",
+    "command": "{ num a\u003d1.0; num b\u003d1; !(a :\u003d b); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "constructor-name-negative",
+    "command": "{ node a\u003d\"a\"(1,note\u003d1); node b\u003d\"b\"(1,note\u003d2); !(a :\u003d b); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "map-values-negative",
+    "command": "{ map[MatchData,int] a\u003d(box(1,note\u003d1):7); map[MatchData,int] b\u003d(box(1,note\u003d2):8); !(a :\u003d b); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "fixed-set-distinct",
+    "command": "{ MatchData a\u003dbox(1,note\u003d1); MatchData b\u003dbox(1,note\u003d2); !({a,b} :\u003d {box(1,note\u003d3)}); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "fixed-set-two-elements",
+    "command": "{ MatchData a\u003dbox(1,note\u003d1); MatchData b\u003dbox(1,note\u003d2); {a,b} :\u003d {box(1,note\u003d3),box(1,note\u003d4)}; }",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "repeated-nested-map",
+    "command": "\u003cm,m\u003e :\u003d \u003c(box(1,note\u003d1):[\"n\"(1,note\u003d1)]),(box(1,note\u003d2):[\"n\"(1,note\u003d2)])\u003e;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "tree-list",
+    "command": "{ list[Id] a\u003d[parse(#Id,\"Persona\",|memory:///first|)]; list[Id] b\u003d[parse(#Id,\"Persona\",|memory:///second|)]; a :\u003d b; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "fixed-set-splice-keyword-match",
+    "command": "{ set[MatchData] a\u003d{box(1,note\u003d1)}; !({*a} :\u003d {box(1,note\u003d2)}); }",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "fixed-set-splice-positive",
+    "command": "{ set[MatchData] a\u003d{box(1,note\u003d1)}; {*a} :\u003d {box(1,note\u003d1)}; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  }
+]

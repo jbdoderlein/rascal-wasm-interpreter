@@ -1,0 +1,43 @@
+{
+  "polls": 63587607,
+  "requests": [
+    {
+      "path": "/",
+      "result": {
+        "diagnostic": {
+          "kind": "Throw",
+          "location": {
+            "begin": {
+              "column": 8,
+              "line": 77
+            },
+            "end": {
+              "column": 11,
+              "line": 77
+            },
+            "length": 3,
+            "offset": 2846,
+            "source": "example:///spacetime/VM.rsc"
+          },
+          "message": "CallFailed([just(\"Persona\")])"
+        },
+        "output": "",
+        "response": null
+      }
+    }
+  ],
+  "result": {
+    "diagnostic": null,
+    "module": {
+      "name": "browser::SpacetimeKata",
+      "reloaded": true
+    },
+    "output": "",
+    "preview": {
+      "applicationId": "Kata",
+      "handle": "p1",
+      "title": "Kata"
+    },
+    "value": "content(\"Kata\",Response _handle(Request);)"
+  }
+}

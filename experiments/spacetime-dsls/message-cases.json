@@ -1,0 +1,260 @@
+[
+  {
+    "name": "message-import",
+    "command": "import Message;",
+    "freshSession": true,
+    "expected": "void"
+  },
+  {
+    "name": "message-empty",
+    "command": "write([]);",
+    "freshSession": false,
+    "expected": "\"\""
+  },
+  {
+    "name": "message-unknown",
+    "command": "write([error(\"failure\",|unknown:///|),warning(\"careful\",|unknown:///|),info(\"note\",|unknown:///|)]);",
+    "freshSession": false,
+    "expected": "\"[ERROR] failure\\n[WARNING] careful\\n[INFO] note\\n\""
+  },
+  {
+    "name": "message-path",
+    "command": "write([error(\"failure\",|file:///work/a.rsc|)]);",
+    "freshSession": false,
+    "expected": "\"[ERROR] work/a.rsc: failure\\n\""
+  },
+  {
+    "name": "message-offset-only",
+    "command": "write([warning(\"offset\",|test:///a|(4,2))]);",
+    "freshSession": false,
+    "expected": "\"[WARNING] a: offset\\n\""
+  },
+  {
+    "name": "message-line-column",
+    "command": "write([info(\"position\",|test:///a|(4,2,<3,7>,<3,9>))]);",
+    "freshSession": false,
+    "expected": "\"[INFO] a:3:7: position\\n\""
+  },
+  {
+    "name": "message-zero-position",
+    "command": "write([info(\"zero\",|test:///a|(0,0,<0,0>,<0,0>))]);",
+    "freshSession": false,
+    "expected": "\"[INFO] a: zero\\n\""
+  },
+  {
+    "name": "message-zero-line",
+    "command": "write([info(\"column\",|test:///a|(0,0,<0,4>,<0,4>))]);",
+    "freshSession": false,
+    "expected": "\"[INFO] a:0:4: column\\n\""
+  },
+  {
+    "name": "message-unknown-position",
+    "command": "write([error(\"unknown\",|unknown:///|(0,0,<9,9>,<9,9>))]);",
+    "freshSession": false,
+    "expected": "\"[ERROR] unknown\\n\""
+  },
+  {
+    "name": "message-width-boundaries",
+    "command": "write([error(\"nine\",|test:///a|(0,0,<9,9>,<9,9>)),info(\"one\",|test:///b|(0,0,<1,1>,<1,1>))]);",
+    "freshSession": false,
+    "expected": "\"[ERROR] a:09:09: nine\\n[INFO] b:01:01: one\\n\""
+  },
+  {
+    "name": "message-width-hundred",
+    "command": "write([info(\"large\",|test:///a|(0,0,<99,100>,<99,100>)),info(\"small\",|test:///b|(0,0,<1,0>,<1,0>))]);",
+    "freshSession": false,
+    "expected": "\"[INFO] a:099:100: large\\n[INFO] b:001:000: small\\n\""
+  },
+  {
+    "name": "message-sort-scheme-authority-path",
+    "command": "write([info(\"scheme-z\",|z:///a|),info(\"authority-z\",|a://z/a|),warning(\"path-z\",|a://a/z|),error(\"path-a\",|a://a/a|)]);",
+    "freshSession": false,
+    "expected": "\"[ERROR] a: path-a\\n[WARNING] z: path-z\\n[INFO] a: authority-z\\n[INFO] a: scheme-z\\n\""
+  },
+  {
+    "name": "message-sort-lines-columns",
+    "command": "write([info(\"later-line\",|test:///a|(0,0,<4,0>,<4,0>)),info(\"later-column\",|test:///a|(8,0,<2,8>,<2,8>)),info(\"earlier\",|test:///a|(9,0,<2,1>,<2,1>))]);",
+    "freshSession": false,
+    "expected": "\"[INFO] a:2:1: earlier\\n[INFO] a:2:8: later-column\\n[INFO] a:4:0: later-line\\n\""
+  },
+  {
+    "name": "message-sort-offsets-and-top",
+    "command": "write([info(\"top\",|test:///a|),info(\"later\",|test:///a|(8,0)),info(\"earlier\",|test:///a|(2,0))]);",
+    "freshSession": false,
+    "expected": "\"[INFO] a: earlier\\n[INFO] a: later\\n[INFO] a: top\\n\""
+  },
+  {
+    "name": "message-stable-ties",
+    "command": "write([warning(\"first\",|test:///a|),error(\"second\",|test:///a|),info(\"third\",|test:///a|)]);",
+    "freshSession": false,
+    "expected": "\"[WARNING] a: first\\n[ERROR] a: second\\n[INFO] a: third\\n\""
+  },
+  {
+    "name": "message-query-fragment-sort",
+    "command": "write([info(\"first\",|test:///a?z#z|),info(\"second\",|test:///a?a#a|)]);",
+    "freshSession": false,
+    "expected": "\"[INFO] a: first\\n[INFO] a: second\\n\""
+  },
+  {
+    "name": "message-root-relative",
+    "command": "write([error(\"child\",|file:///work/project/src/a.rsc|(0,1,<2,3>,<2,4>))],projectRoot=|file:///work/project|);",
+    "freshSession": false,
+    "expected": "\"[ERROR] src/a.rsc:2:3: child\\n\""
+  },
+  {
+    "name": "message-root-trailing-slashes",
+    "command": "write([info(\"child\",|file:///work/project/sub/|)],projectRoot=|file:///work/project/|);",
+    "freshSession": false,
+    "expected": "\"[INFO] sub: child\\n\""
+  },
+  {
+    "name": "message-root-equal",
+    "command": "write([info(\"same\",|test:///root/|)],projectRoot=|test:///root|);",
+    "freshSession": false,
+    "expected": "\"[INFO] same\\n\""
+  },
+  {
+    "name": "message-root-equal-region",
+    "command": "write([info(\"same-region\",|test:///root|(0,1,<2,3>,<2,4>))],projectRoot=|test:///root|);",
+    "freshSession": false,
+    "expected": "\"[INFO] root:2:3: same-region\\n\""
+  },
+  {
+    "name": "message-root-prefix-not-parent",
+    "command": "write([info(\"outside\",|file:///work/project2/a|)],projectRoot=|file:///work/project|);",
+    "freshSession": false,
+    "expected": "\"[INFO] work/project2/a: outside\\n\""
+  },
+  {
+    "name": "message-root-other-authority",
+    "command": "write([info(\"outside\",|test://other/root/a|)],projectRoot=|test://host/root|);",
+    "freshSession": false,
+    "expected": "\"[INFO] root/a: outside\\n\""
+  },
+  {
+    "name": "message-root-other-scheme",
+    "command": "write([info(\"outside\",|other:///root/a|)],projectRoot=|test:///root|);",
+    "freshSession": false,
+    "expected": "\"[INFO] root/a: outside\\n\""
+  },
+  {
+    "name": "message-root-unknown-child",
+    "command": "write([info(\"child\",|unknown:///a/b|)],projectRoot=|unknown:///|);",
+    "freshSession": false,
+    "expected": "\"[INFO] a/b: child\\n\""
+  },
+  {
+    "name": "message-unknown-scheme-path",
+    "command": "write([info(\"custom\",|arbitrary+uri://host/a/b|)]);",
+    "freshSession": false,
+    "expected": "\"[INFO] a/b: custom\\n\""
+  },
+  {
+    "name": "message-percent-decoding",
+    "command": "write([info(\"space\",|test:///a%20b/%C3%A9|)]);",
+    "freshSession": false,
+    "expected": "\"[INFO] a b/é: space\\n\""
+  },
+  {
+    "name": "message-causes",
+    "command": "write([error(\"parent\",|test:///p|(0,0,<9,9>,<9,9>),causes=[warning(\"second\",|test:///z|(0,0,<100,100>,<100,100>)),info(\"first\",|test:///a|(0,0,<1,2>,<1,2>)),error(\"unknown\",|unknown:///|)])]);",
+    "freshSession": false,
+    "expected": "\"[ERROR] p:09:09: parent\\n    * z:100:100: second\\n    * a:01:02: first\\n    * unknown\\n\""
+  },
+  {
+    "name": "message-nested-causes",
+    "command": "write([info(\"parent\",|test:///p|,causes=[error(\"child\",|test:///c|,causes=[info(\"grandchild\",|test:///g|)])])]);",
+    "freshSession": false,
+    "expected": "\"[INFO] p: parent\\n    * c: child\\n\""
+  },
+  {
+    "name": "message-cause-root-relative",
+    "command": "write([warning(\"parent\",|test:///root/p|,causes=[info(\"child\",|test:///root/c|)])],projectRoot=|test:///root/|);",
+    "freshSession": false,
+    "expected": "\"[WARNING] p: parent\\n    * c: child\\n\""
+  },
+  {
+    "name": "message-line-overflow-width",
+    "command": "write([info(\"large\",|test:///a|(0,0,<2147483647,2147483647>,<2147483647,2147483647>)),info(\"small\",|test:///b|(0,0,<1,1>,<1,1>))]);",
+    "freshSession": false,
+    "expected": "\"[INFO] a:2147483647:2147483647: large\\n[INFO] b:1:1: small\\n\""
+  },
+  {
+    "name": "message-utf16-path-sort",
+    "command": "write([info(\"bmp\",|test:///|),info(\"supplementary\",|test:///𐀀|)]);",
+    "freshSession": false,
+    "expected": "\"[INFO] 𐀀: supplementary\\n[INFO] : bmp\\n\""
+  },
+  {
+    "name": "message-mixed-regions",
+    "command": "write([info(\"top\",|test:///a|),info(\"offset\",|test:///a|(2,0)),info(\"lines\",|test:///a|(1,0,<9,3>,<9,3>))]);",
+    "freshSession": false,
+    "expected": "\"[INFO] a:09:3: lines\\n[INFO] a: offset\\n[INFO] a: top\\n\""
+  },
+  {
+    "name": "message-equal-root-query",
+    "command": "write([info(\"same\",|test:///root?q#f|)],projectRoot=|test:///root?q#f|);",
+    "freshSession": false,
+    "expected": "\"[INFO] same\\n\""
+  },
+  {
+    "name": "message-different-root-query",
+    "command": "write([info(\"different\",|test:///root?q#f|)],projectRoot=|test:///root?other#f|);",
+    "freshSession": false,
+    "expected": "\"[INFO] root: different\\n\""
+  },
+  {
+    "name": "message-child-root-query",
+    "command": "write([info(\"child\",|test:///root/a?q#f|)],projectRoot=|test:///root?other#f|);",
+    "freshSession": false,
+    "expected": "\"[INFO] a: child\\n\""
+  },
+  {
+    "name": "message-nonchild-trailing-slash",
+    "command": "write([info(\"other\",|test:///other/|)],projectRoot=|test:///root|);",
+    "freshSession": false,
+    "expected": "\"[INFO] other/: other\\n\""
+  },
+  {
+    "name": "message-equal-roots-with-region",
+    "command": "write([info(\"same\",|test:///root|(0,1,<2,3>,<2,4>))],projectRoot=|test:///root|(0,1,<2,3>,<2,4>));",
+    "freshSession": false,
+    "expected": "\"[INFO] same\\n\""
+  },
+  {
+    "name": "message-message-newline",
+    "command": "write([error(\"first\\nsecond\",|test:///a|)]);",
+    "freshSession": false,
+    "expected": "\"[ERROR] a: first\\nsecond\\n\""
+  },
+  {
+    "name": "message-caught-bad-list",
+    "command": "(str(){try{write(7);}catch value failure:return \"<failure>\";return \"missing\";})();",
+    "freshSession": false,
+    "expected": "\"CallFailed([7])\""
+  },
+  {
+    "name": "message-caught-bad-element",
+    "command": "(str(){try{write([7]);}catch value failure:return \"<failure>\";return \"missing\";})();",
+    "freshSession": false,
+    "expected": "\"CallFailed([[7]])\""
+  },
+  {
+    "name": "message-bad-list",
+    "command": "write(7);",
+    "freshSession": false,
+    "expectedError": "CallFailed"
+  },
+  {
+    "name": "message-bad-element",
+    "command": "write([7]);",
+    "freshSession": false,
+    "expectedError": "CallFailed"
+  },
+  {
+    "name": "message-bad-root",
+    "command": "write([],projectRoot=7);",
+    "freshSession": false,
+    "expectedError": "UnexpectedType"
+  }
+]

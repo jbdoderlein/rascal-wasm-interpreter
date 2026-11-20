@@ -32,6 +32,7 @@ Selected library bindings supply collection operations, text operations, Boolean
 The default-off `browser-content` feature displays static HTML in a sandboxed iframe.
 The separate `browser-salix` feature runs interactive application documents with their original CSS and JavaScript.
 [SpaceTime QL](examples/spacetime-ql/README.md) now has a standalone page with selected answer and trace interaction checks.
+The [SpaceTime DSL gallery](examples/spacetime-dsls/README.md) adds tabs for QL, Kata, Logo, SSLogo, and Meta Logo.
 Parsed modules are reused within a session. Nested runtime values share immutable storage.
 See [the performance result](docs/PERFORMANCE.md) for measured startup and native/JVM callback comparisons.
 See [the browser adapter](browser/README.md) for source roots, project resources, and asset mappings.

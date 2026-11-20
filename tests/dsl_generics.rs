@@ -1,0 +1,57 @@
+use rascal_wasm_interpreter::{ModuleSource, Session};
+
+#[test]
+fn constructor_keywords_match_the_pinned_jvm() {
+    let modules = [ModuleSource {
+        source: "test:///GenericContract.rsc".into(),
+        code: include_str!("../experiments/spacetime-dsls/generic-modules/GenericContract.rsc")
+            .into(),
+    }];
+    let cases: Vec<serde_json::Value> = serde_json::from_str(include_str!(
+        "../experiments/spacetime-dsls/generic-cases.json"
+    ))
+    .unwrap();
+    let reference: Vec<serde_json::Value> = serde_json::from_str(include_str!(
+        "../experiments/spacetime-dsls/generic-reference-results.json"
+    ))
+    .unwrap();
+    assert_eq!(cases.len(), reference.len());
+    let mut session = Session::new();
+    for (case, expected) in cases.iter().zip(reference) {
+        let name = case["name"].as_str().unwrap();
+        assert_eq!(expected["passed"], true, "{name}: {expected}");
+        assert_eq!(case["command"], expected["command"]);
+        let result = session
+            .evaluate_workspace_with_interrupt(
+                &format!("test:///repl/{name}"),
+                case["command"].as_str().unwrap(),
+                &modules[0].source,
+                &modules,
+                &|| false,
+            )
+            .result;
+        if let Some(kind) = case["expectedError"].as_str() {
+            let error = result.diagnostic.as_ref().expect(name);
+            assert_eq!(error.kind, kind, "{name}: {result:?}");
+            assert_eq!(error.location.source, modules[0].source);
+            let location = expected["errorLocation"].as_str().unwrap();
+            let range = location.rsplit_once("|(").unwrap().1;
+            let mut parts = range.split(',');
+            assert_eq!(
+                error.location.offset,
+                parts.next().unwrap().parse::<usize>().unwrap()
+            );
+            assert_eq!(
+                error.location.length,
+                parts.next().unwrap().parse::<usize>().unwrap()
+            );
+        } else {
+            assert!(result.diagnostic.is_none(), "{name}: {result:?}");
+            assert_eq!(
+                result.value.as_deref().unwrap_or("void"),
+                expected["actual"].as_str().unwrap(),
+                "{name}"
+            );
+        }
+    }
+}

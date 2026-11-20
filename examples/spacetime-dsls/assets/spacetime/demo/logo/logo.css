@@ -1,0 +1,35 @@
+html, body { height: 100%; margin: 0; }
+* { box-sizing: border-box; }
+
+.logo-app {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.logo-app .logo-toolbar {
+  flex: 0 0 10%;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 0 16px;
+}
+.logo-app .logo-toolbar p { margin: 0; }
+.logo-app .logo-var {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.logo-app .logo-canvas {
+  flex: 1 1 auto;
+  min-height: 0;
+  background: #fbfcfe;
+}
+.logo-app .logo-canvas svg { display: block; width: 100%; height: 100%; }

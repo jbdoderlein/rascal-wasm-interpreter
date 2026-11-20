@@ -1,0 +1,205 @@
+[
+  {
+    "name": "import-parsetree",
+    "command": "import ParseTree;",
+    "expected": "void"
+  },
+  {
+    "name": "import-list",
+    "command": "import List;",
+    "expected": "void"
+  },
+  {
+    "name": "import-combined",
+    "command": "import CombinedGrammar;",
+    "expected": "void"
+  },
+  {
+    "name": "import-space",
+    "command": "import SpaceGrammar;",
+    "expected": "void"
+  },
+  {
+    "name": "import-comment",
+    "command": "import CommentGrammar;",
+    "expected": "void"
+  },
+  {
+    "name": "module-boundaries",
+    "command": "{ Tree t=parse(#start[Combined],\"_a b_c#note\nd_\"); t.prod.symbols == [layouts(\"Underscores\"),label(\"top\",sort(\"Combined\")),layouts(\"Underscores\")]; }",
+    "expected": "true"
+  },
+  {
+    "name": "alpha-symbol",
+    "command": "{ Tree t=parse(#Alpha,\"a b\"); t.prod.symbols == [lit(\"a\"),layouts(\"Spaces\"),lit(\"b\")]; }",
+    "expected": "true"
+  },
+  {
+    "name": "beta-symbol",
+    "command": "{ Tree t=parse(#Beta,\"c#note\nd\"); t.prod.symbols == [lit(\"c\"),layouts(\"Comments\"),lit(\"d\")]; }",
+    "expected": "true"
+  },
+  {
+    "name": "alpha-start",
+    "command": "{ Tree t=parse(#start[Alpha],\" a b \"); t.prod.symbols == [layouts(\"Spaces\"),label(\"top\",sort(\"Alpha\")),layouts(\"Spaces\")]; }",
+    "expected": "true"
+  },
+  {
+    "name": "beta-start",
+    "command": "{ Tree t=parse(#start[Beta],\"#head\nc#mid\nd#tail\n\"); t.prod.symbols == [layouts(\"Comments\"),label(\"top\",sort(\"Beta\")),layouts(\"Comments\")]; }",
+    "expected": "true"
+  },
+  {
+    "name": "alpha-reject-comment",
+    "command": "{ bool accepted=true; try { parse(#Alpha,\"a#note\\nb\"); } catch ParseError(_): { accepted=false; } !accepted; }",
+    "expected": "true"
+  },
+  {
+    "name": "beta-reject-space",
+    "command": "{ bool accepted=true; try { parse(#Beta,\"c d\"); } catch ParseError(_): { accepted=false; } !accepted; }",
+    "expected": "true"
+  },
+  {
+    "name": "combined-reject-space",
+    "command": "{ bool accepted=true; try { parse(#Combined,\"a b c#note\\nd\"); } catch ParseError(_): { accepted=false; } !accepted; }",
+    "expected": "true"
+  },
+  {
+    "name": "multiple-import",
+    "command": "import MultipleLayouts;",
+    "expected": "void"
+  },
+  {
+    "name": "multiple-symbol",
+    "command": "{ Tree t=parse(#Both,\"xy\"); t.prod.symbols[1] == layouts(\"One\"); }",
+    "expected": "true"
+  },
+  {
+    "name": "import-InheritedGrammar",
+    "command": "import InheritedGrammar;",
+    "expected": "void",
+    "freshSession": false
+  },
+  {
+    "name": "symbol-InheritedGrammar",
+    "command": "{ Tree t=parse(#Inherited,\"i j\"); t.prod.symbols[1] == layouts(\"Spaces\"); }",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "import-ExtendedGrammar",
+    "command": "import ExtendedGrammar;",
+    "expected": "void",
+    "freshSession": false
+  },
+  {
+    "name": "symbol-ExtendedGrammar",
+    "command": "{ Tree t=parse(#Extended,\"e f\"); t.prod.symbols[1] == layouts(\"Spaces\"); }",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "import-IndirectGrammar",
+    "command": "import IndirectGrammar;",
+    "expected": "void",
+    "freshSession": false
+  },
+  {
+    "name": "symbol-IndirectGrammar",
+    "command": "{ Tree t=parse(#Indirect,\"nm\"); t.prod.symbols[1] == layouts(\"$default$\"); }",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "import-ManualGrammar",
+    "command": "import ManualGrammar;",
+    "expected": "void",
+    "freshSession": false
+  },
+  {
+    "name": "symbol-ManualGrammar",
+    "command": "{ Tree t=parse(#Automatic,\"g h\"); t.prod.symbols[1] == layouts(\"Spaces\"); }",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "override-extend-import",
+    "command": "import OverrideExtended;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "override-extend-parsetree",
+    "command": "import ParseTree;",
+    "expected": "void",
+    "freshSession": false
+  },
+  {
+    "name": "override-extend-own",
+    "command": "{ Tree t=parse(#OwnExtended,\"o_p\"); t.prod.symbols[1] == layouts(\"Override\"); }",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "override-extend-inherited",
+    "command": "{ Tree t=parse(#Alpha,\"a b\"); t.prod.symbols[1] == layouts(\"Spaces\"); }",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "keyword-import",
+    "command": "import KeywordGrammar;",
+    "expected": "void",
+    "freshSession": false
+  },
+  {
+    "name": "keyword-valid",
+    "command": "{ Tree t=parse(#Reference,\"integer\"); t.prod.symbols[0] == conditional(label(\"class\",lex(\"Identifier\")),{delete(keywords(\"Prim\"))}); }",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "keyword-reject-int",
+    "command": "{ bool accepted=true; try { parse(#Reference,\"int\"); } catch ParseError(_): { accepted=false; } !accepted; }",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "keyword-reject-bool",
+    "command": "{ bool accepted=true; try { parse(#Reference,\"bool\"); } catch ParseError(_): { accepted=false; } !accepted; }",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "keyword-reject-str",
+    "command": "{ bool accepted=true; try { parse(#Reference,\"str\"); } catch ParseError(_): { accepted=false; } !accepted; }",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "keyword-definitions",
+    "command": "(#Reference).definitions[keywords(\"Prim\")] == choice(keywords(\"Prim\"),{prod(keywords(\"Prim\"),[lit(\"int\")],{}),prod(keywords(\"Prim\"),[lit(\"bool\")],{}),prod(keywords(\"Prim\"),[lit(\"str\")],{})});",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "combined-reimport-for-definitions",
+    "command": "import CombinedGrammar;",
+    "expected": "void"
+  },
+  {
+    "name": "imported-definition-layout",
+    "command": "(#Combined).definitions[sort(\"Alpha\")] == choice(sort(\"Alpha\"),{prod(sort(\"Alpha\"),[lit(\"a\"),layouts(\"Spaces\"),lit(\"b\")],{})});",
+    "expected": "true"
+  },
+  {
+    "name": "imported-start-definition-layout",
+    "command": "(#start[Combined]).definitions[\\start(sort(\"Alpha\"))] == choice(\\start(sort(\"Alpha\")),{prod(\\start(sort(\"Alpha\")),[layouts(\"Spaces\"),label(\"top\",sort(\"Alpha\")),layouts(\"Spaces\")],{})});",
+    "expected": "true"
+  },
+  {
+    "name": "local-start-definition-layout",
+    "command": "(#start[Combined]).definitions[\\start(sort(\"Combined\"))] == choice(\\start(sort(\"Combined\")),{prod(\\start(sort(\"Combined\")),[layouts(\"Underscores\"),label(\"top\",sort(\"Combined\")),layouts(\"Underscores\")],{})});",
+    "expected": "true"
+  }
+]

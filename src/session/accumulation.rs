@@ -13,6 +13,7 @@ impl Evaluator<'_> {
                 ty: Type::List(Box::new(Type::Void)),
                 value: Value::List(Vec::new().into()),
                 inferred: true,
+                callable_declaration: false,
             },
         );
         let frame = AccumulationFrame {
@@ -25,6 +26,7 @@ impl Evaluator<'_> {
                 ty: Type::Bool,
                 value: Value::Boolean(false),
                 inferred: false,
+                callable_declaration: false,
             },
         );
         self.accumulators.push(frame.clone());

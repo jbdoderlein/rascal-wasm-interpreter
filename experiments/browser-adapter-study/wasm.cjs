@@ -11,7 +11,7 @@ for(const module of fixture.modules.filter(m=>m.source!==fixture.active)) {
 const source='test:///BrowserAdapterStudy.rsc';
 const workspace={active:source,modules:[{source,code:fs.readFileSync(path.join(__dirname,'modules/BrowserAdapterStudy.rsc'),'utf8')},...fixture.modules.filter(m=>m.source!==fixture.active)]};
 const encoder=new TextEncoder(),decoder=new TextDecoder();
-const runtime=new WebAssembly.Instance(new WebAssembly.Module(fs.readFileSync(path.join(root,'web/rascal_wasm_interpreter.wasm'))),{host:{read_resource:()=>3, interrupt_requested:()=>0}}).exports;
+const runtime=new WebAssembly.Instance(new WebAssembly.Module(fs.readFileSync(path.join(root,'web/rascal_wasm_interpreter.wasm'))),{host:{read_resource:()=>3, random_bytes: () => crypto.getRandomValues(new BigUint64Array(1))[0], interrupt_requested:()=>0}}).exports;
 const results=[];
 for(const code of ['documentJSON();','initialJSON();','incrementJSON();']) {
   const bytes=encoder.encode(JSON.stringify({source:'test:///browser-adapter-study',code,workspace}));

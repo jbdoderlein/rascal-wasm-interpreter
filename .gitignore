@@ -22,6 +22,8 @@ __pycache__/
 /examples/spacetime-ql/generated/
 /examples/plain-ql/generated/
 /examples/plain-ql/dist/
+/examples/spacetime-dsls/dist/
+/examples/spacetime-dsls/generated/
 
 # Packaged original browser client.
 /examples/spacetime-ql/dist/

@@ -1,0 +1,18 @@
+class Persona
+   "Name" name: str
+   "Is fun?" fun: bool  
+   "Age" age: int
+   "Age + 2" age1: int = age + 2
+   "Room" room: Room
+   "Friends" friends: Persona*
+
+class Employee: Persona
+   "Job" job: str
+   "Employee id" id: int
+   "Age + 2" age2: int = age + 1
+
+class Room
+   "Name" name: str
+   "Size" size: int
+
+ 

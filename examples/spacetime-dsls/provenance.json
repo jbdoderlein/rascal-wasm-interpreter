@@ -1,0 +1,36 @@
+{
+  "origin": "https://github.com/jbdoderlein/rascal-spacetime",
+  "revision": "86849238d1977acec6e31021c7a97596e5489a43",
+  "files": [
+    {
+      "file": "project/src/main/rascal/spacetime/demo/logo/c0.logo",
+      "origin": "src/main/rascal/spacetime/demo/logo/c0.logo",
+      "sha256": "38f971c58de06a220e996c1910e7468a51f54204151c9c46c19cb21d7d5c64c5"
+    },
+    {
+      "file": "project/src/main/rascal/spacetime/demo/logo/c1.logo",
+      "origin": "src/main/rascal/spacetime/demo/logo/c1.logo",
+      "sha256": "6d8939391cdb7f6369d9be455e641eadd83f7feb8e405a33fb57b44b7b50862c"
+    },
+    {
+      "file": "project/src/main/rascal/spacetime/demo/kata/person.kata",
+      "origin": "src/main/rascal/spacetime/demo/kata/person.kata",
+      "sha256": "9d4c446932936ad55568bf465c1b4dbfb86fbcf7482c0725ce3c18c6c5d489e4"
+    },
+    {
+      "file": "assets/spacetime/demo/logo/logo.css",
+      "origin": "src/main/rascal/spacetime/demo/logo/logo.css",
+      "sha256": "23b71cee865b92495361bcf4018093cc3cc266b0d66ee400e9cd2708c3fa04b1"
+    },
+    {
+      "file": "assets/spacetime/demo/kata/kata.css",
+      "origin": "src/main/rascal/spacetime/demo/kata/kata.css",
+      "sha256": "90872e325f505a7bf741cd0aade1274daafc24af99e4a529bc3c1f562493a8fb"
+    },
+    {
+      "file": "assets/spacetime/meta.css",
+      "origin": "src/main/rascal/spacetime/meta.css",
+      "sha256": "3277ae25ab666dfe70e20891bdefd3fb26e4bd496f30b0a59a63dcd65adf32bd"
+    }
+  ]
+}

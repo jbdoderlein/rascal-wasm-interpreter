@@ -1,0 +1,70 @@
+[
+  {
+    "name": "load-generic-contract",
+    "command": "import GenericContract;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "generic-contract-boot",
+    "command": "boot();",
+    "expected": "7",
+    "actual": "7",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "keyword-does-not-widen-positional",
+    "command": "concreteKeyword().item;",
+    "expected": "1",
+    "actual": "1",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "keyword-does-not-bind",
+    "command": "keywordDoesNotBind() \u003d\u003d keywordOnly();",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "keyword-function-does-not-bind",
+    "command": "overlappingKeyword().item;",
+    "expected": "1",
+    "actual": "1",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "keyword-subtype-without-match",
+    "command": "overlappingFunctionKeyword();",
+    "expected": "9",
+    "actual": "9",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "static-keyword-type",
+    "command": "staticKeywordError();",
+    "expected": "UnexpectedType",
+    "actual": "Expected int (int), but got value\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/spacetime-dsls/generic-modules/GenericContract.rsc|(1132,20,\u003c24,75\u003e,\u003c24,95\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "incompatible-keyword-type",
+    "command": "incompatibleKeyword();",
+    "expected": "UnexpectedType",
+    "actual": "Expected int (int), but got str (str)\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/spacetime-dsls/generic-modules/GenericContract.rsc|(1189,43,\u003c25,33\u003e,\u003c25,76\u003e)",
+    "category": "acceptance",
+    "passed": true
+  }
+]

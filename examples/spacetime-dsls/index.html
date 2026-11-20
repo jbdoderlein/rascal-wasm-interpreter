@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SpaceTime · DSL examples</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./gallery.css">
+<body>
+<header>
+  <a class="brand" href="#ql">SpaceTime<span>DSL examples</span></a>
+  <nav role="tablist" aria-label="DSL examples">
+    <button id="tab-ql" role="tab" aria-controls="panel-ql" aria-selected="true" data-dsl="QL">QL</button>
+    <button id="tab-kata" role="tab" aria-controls="panel-kata" aria-selected="false" tabindex="-1" data-dsl="Kata">Kata</button>
+    <button id="tab-logo" role="tab" aria-controls="panel-logo" aria-selected="false" tabindex="-1" data-dsl="Logo">Logo</button>
+    <button id="tab-sslogo" role="tab" aria-controls="panel-sslogo" aria-selected="false" tabindex="-1" data-dsl="SSLogo">SSLogo</button>
+    <button id="tab-metalogo" role="tab" aria-controls="panel-metalogo" aria-selected="false" tabindex="-1" data-dsl="MetaLogo">Meta Logo</button>
+  </nav>
+</header>
+<main>
+  <section id="panel-ql" role="tabpanel" aria-labelledby="tab-ql"><!-- APP_LOADER --></section>
+  <section id="panel-kata" role="tabpanel" aria-labelledby="tab-kata" hidden><!-- APP_LOADER --></section>
+  <section id="panel-logo" role="tabpanel" aria-labelledby="tab-logo" hidden><!-- APP_LOADER --></section>
+  <section id="panel-sslogo" role="tabpanel" aria-labelledby="tab-sslogo" hidden><!-- APP_LOADER --></section>
+  <section id="panel-metalogo" role="tabpanel" aria-labelledby="tab-metalogo" hidden><!-- APP_LOADER --></section>
+</main>
+<script type="module" src="./gallery.js"></script>
+</body>
+</html>

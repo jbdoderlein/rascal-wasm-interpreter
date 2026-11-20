@@ -11,6 +11,36 @@ struct PreparedCall<'a> {
 }
 
 impl Evaluator<'_> {
+    pub(super) fn type_of_function(&self) -> Arc<Function> {
+        let span = Span { start: 0, end: 0 };
+        Arc::new(Function {
+            syntax: "native:Type::typeOf".into(),
+            result: Type::Named("Symbol".into()),
+            parameter_types: vec![Type::Value],
+            parameters: vec![Parameter {
+                pattern: Pattern {
+                    kind: PatternKind::Typed(Type::Value, "v".into()),
+                    span,
+                },
+                varargs: false,
+                span,
+            }],
+            keywords: vec![],
+            guard: vec![],
+            is_default: false,
+            name: Some("typeOf".into()),
+            type_bindings: BTreeMap::new(),
+            body: FunctionBody::Native {
+                binding: crate::standard_native::NativeBinding::TypeOf,
+                span,
+            },
+            signature: "Symbol typeOf(value);".into(),
+            source: Source::new("stdlib:///Type.rsc", "").into(),
+            environment: self.scope,
+            accumulators: vec![],
+        })
+    }
+
     pub(super) fn schema_constructor_function(
         &self,
         constructor: &Arc<crate::value::Constructor>,
@@ -261,6 +291,7 @@ impl Evaluator<'_> {
                 ty: value.ty(),
                 value: value.clone(),
                 inferred: false,
+                callable_declaration: true,
             },
         );
         Ok(TypedValue::plain(value))
@@ -599,12 +630,12 @@ impl Evaluator<'_> {
             )
         }) {
             match self.bind_typed_formals(f, args) {
-                Ok(true) => self.execute_bound_body(f, keywords, span),
+                Ok(true) => self.execute_bound_body(f, keywords, &old_source, span),
                 Ok(false) => Ok(None),
                 Err(error) => Err(error),
             }
         } else {
-            self.match_formals(f, args, 0, keywords, span)
+            self.match_formals(f, args, 0, keywords, &old_source, span)
         };
         let result = match result {
             Err(ExecutionError::Transfer(flow)) if matches!(&*flow,Flow::Fail(n) if n.is_some() && n.as_ref()!=f.name.as_ref()) => {
@@ -635,10 +666,11 @@ impl Evaluator<'_> {
         args: &[TypedValue],
         index: usize,
         keywords: &BTreeMap<String, TypedValue>,
+        call_source: &Source,
         span: Span,
     ) -> Result<Option<TypedValue>, ExecutionError> {
         if index == args.len() {
-            return self.execute_bound_body(f, keywords, span);
+            return self.execute_bound_body(f, keywords, call_source, span);
         }
         let pattern = &f.parameters[index].pattern;
         let (resolved, _) = self.resolved_pattern(pattern)?;
@@ -650,7 +682,7 @@ impl Evaluator<'_> {
             self.scope = scope;
             self.session.scopes.get_mut(scope).bindings = before.clone();
             self.install_matches(&matches);
-            match self.match_formals(f, args, index + 1, keywords, span) {
+            match self.match_formals(f, args, index + 1, keywords, call_source, span) {
                 Ok(Some(result)) => return Ok(Some(result)),
                 Ok(None) => {}
                 Err(ExecutionError::Transfer(flow)) if matches!(&*flow,Flow::Fail(n) if n.is_none()||n.as_ref()==f.name.as_ref()) => {
@@ -686,6 +718,7 @@ impl Evaluator<'_> {
                             ty: ty.clone(),
                             value: actual.value.clone(),
                             inferred: false,
+                            callable_declaration: false,
                         },
                     );
                 }
@@ -697,9 +730,10 @@ impl Evaluator<'_> {
         &mut self,
         f: &Function,
         keywords: &BTreeMap<String, TypedValue>,
+        call_source: &Source,
         span: Span,
     ) -> Result<Option<TypedValue>, ExecutionError> {
-        self.bind_keywords(&f.keywords, keywords, span)?;
+        self.bind_keywords(&f.keywords, keywords, call_source, span)?;
         if f.guard.is_empty() {
             return self.execute_function_body(f).map(Some);
         }
@@ -783,6 +817,7 @@ impl Evaluator<'_> {
         &mut self,
         parameters: &[KeywordParameter],
         provided: &BTreeMap<String, TypedValue>,
+        call_source: &Source,
         span: Span,
     ) -> Result<(), ExecutionError> {
         for p in parameters {
@@ -793,11 +828,18 @@ impl Evaluator<'_> {
                 self.expr(&p.default)?
             };
             if !value.value.matches(&expected) {
-                return Err(self.error(
+                let source = if provided.contains_key(&p.name) {
+                    call_source
+                } else {
+                    &self.source
+                };
+                return Err(Diagnostic::at(
+                    source,
                     span,
                     "UnexpectedType",
                     format!("Keyword {:?} requires {}.", p.name, expected.name()),
-                ));
+                )
+                .into());
             }
             self.insert(
                 p.name.clone(),
@@ -805,6 +847,7 @@ impl Evaluator<'_> {
                     ty: expected,
                     value: value.value,
                     inferred: false,
+                    callable_declaration: false,
                 },
             );
         }

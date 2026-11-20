@@ -1,3 +1,4 @@
+import { startLoader } from './logo-loader.js';
 import { applicationDocument } from './document-source.js';
 import { RascalRuntime } from './runtime-client.js';
 
@@ -19,13 +20,25 @@ export async function mountContent({ runtime, preview, target, onError, assetBas
   const ready = new Promise((resolve,reject) => { resolveReady=resolve; rejectReady=reject; });
   // Boot errors can occur before the ready promise is awaited.
   ready.catch(() => {});
+  function deadline(milliseconds, message) {
+    clearInterval(timer);
+    let remaining = milliseconds, previous = performance.now();
+    let visible = false;
+    timer = setInterval(() => {
+      const now = performance.now();
+      const current = !document.hidden && frame.getClientRects().length > 0;
+      if (visible && current) remaining -= now - previous;
+      previous = now; visible = current;
+      if (remaining <= 0) fail(new Error(message));
+    }, 250);
+  }
   function send(data) { if (!closed) port?.postMessage(data); }
   function revoke() {
     if (!disposePromise) disposePromise = runtime.disposePreview(preview.handle);
     disposePromise.catch(() => {}); return disposePromise;
   }
   function detach() {
-    clearTimeout(timer); queue.length = 0;
+    clearInterval(timer); queue.length = 0;
     window.removeEventListener('message', handshake);
     runtime.removeEventListener?.('busychange', busyChange);
     runtime.removeEventListener?.('dispose', runtimeDisposed);
@@ -66,9 +79,9 @@ export async function mountContent({ runtime, preview, target, onError, assetBas
   function receive({data}) {
     if (closed) return;
     if (data.type === 'connected') {
-      clearTimeout(timer); timer=setTimeout(()=>fail(new Error('The application did not become ready.')),30000);
+      deadline(30000, 'The application did not become ready.');
       busyChange(); if (frozen) send({type:'freeze',message:frame.title});
-    } else if (data.type === 'ready') { clearTimeout(timer); resolveReady(); }
+    } else if (data.type === 'ready') { clearInterval(timer); resolveReady(); }
     else if (data.type === 'request') {
       if (!Number.isSafeInteger(data.id) || data.id <= lastId || typeof data.path !== 'string'
           || !data.path.startsWith(`/${preview.applicationId}/`) || !data.parameters
@@ -115,7 +128,7 @@ export async function mountContent({ runtime, preview, target, onError, assetBas
     else if (mime!=='text/html') throw new Error('The document MIME type is not supported.');
     const source=applicationDocument(html,{nonce,applicationId:preview.applicationId,assetBaseURL,assetRoots});
     window.addEventListener('message',handshake);
-    timer=setTimeout(()=>fail(new Error('The preview handshake timed out.')),10000);
+    deadline(10000, 'The preview handshake timed out.');
     frame.srcdoc=source;target.appendChild(frame);
     await ready;return controller;
   } catch (error) { fail(error);frame.remove();throw error; }
@@ -125,7 +138,8 @@ export async function mountContent({ runtime, preview, target, onError, assetBas
 export async function launchSalix({ target, wasmURL, workspace, entryModule, moduleRoots, projectRoots = {}, assetBaseURL = document.baseURI, assetRoots = {}, expression }) {
   if (!(target instanceof Element)) throw new Error('The application target must be a DOM element.');
   if (workspace && entryModule) throw new Error('Supply an editor workspace or an entry module.');
-  const runtime = new RascalRuntime({ wasmURL, entryModule, moduleRoots, projectRoots });
+  const finishLoading = startLoader(target.querySelector(':scope > .logo-loader'));
+  let runtime;
   let preview;
   let controller;
   let errorBox;
@@ -142,6 +156,7 @@ export async function launchSalix({ target, wasmURL, workspace, entryModule, mod
     target.prepend(errorBox);
   }
   try {
+    runtime = new RascalRuntime({ wasmURL, entryModule, moduleRoots, projectRoots });
     const capabilities = await runtime.ready;
     if (!capabilities.interactiveContent) throw new Error('Interactive Content is disabled in this runtime.');
     const result = await runtime.evaluate({ source: 'repl:///standalone', code: expression, workspace, captureContent: true });
@@ -149,12 +164,14 @@ export async function launchSalix({ target, wasmURL, workspace, entryModule, mod
     preview = result.preview;
     if (!preview) throw new Error('The expression did not return interactive Content.');
     controller = await mountContent({ runtime, preview, target, onError: showError, assetBaseURL, assetRoots });
+    await finishLoading();
     return { runtime, preview, controller, async close() {
       try { await controller.close(); } finally { errorBox?.remove(); Object.assign(target.style, previousLayout); runtime.dispose(); }
     } };
   } catch (error) {
     if (preview) await runtime.disposePreview(preview.handle).catch(() => {});
-    runtime.dispose();
+    runtime?.dispose();
+    await finishLoading();
     throw error;
   }
 }

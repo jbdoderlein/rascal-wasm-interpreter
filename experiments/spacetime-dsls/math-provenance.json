@@ -1,0 +1,9 @@
+{
+  "comparisonArtifact": "io.usethesource:vallang:1.1.1",
+  "inspectedSourceOrigin": "https://github.com/usethesource/vallang",
+  "inspectedSourceRevision": "542040f61d716efaa8727cf1ddf6bc46de02a3a7",
+  "source": "src/main/java/io/usethesource/vallang/impl/util/BigDecimalCalculations.java",
+  "sourceSha256": "fe4747de0de4ea2bc3c2324674c03beec567a9c17ed9753b3eb500864026d2e5",
+  "license": "EPL-1.0",
+  "scope": "Decimal Taylor series and square-root steps. Selected outputs are compared against the pinned Rascal JVM dependency."
+}

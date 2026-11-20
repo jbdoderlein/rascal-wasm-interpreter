@@ -1,0 +1,15 @@
+table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+th, td {
+  overflow-wrap: anywhere;
+}
+
+td input, td select {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}

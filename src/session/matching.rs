@@ -93,7 +93,7 @@ impl<'e> Evaluator<'e> {
                 let program = super::regex::Program::compile(
                     raw,
                     &|name| {
-                        self.lookup(name).map(|b| TypedValue {
+                        self.lookup_variable(name).map(|b| TypedValue {
                             value: b.value.clone(),
                             ty: b.ty.clone(),
                         })
@@ -134,7 +134,7 @@ impl<'e> Evaluator<'e> {
                         },
                         Type::Value,
                     )
-                } else if let Some(binding) = self.lookup(name).cloned() {
+                } else if let Some(binding) = self.lookup_variable(name).cloned() {
                     if matches!(binding.value, Value::Uninitialized) {
                         introduced.insert(name.clone());
                         (
@@ -445,6 +445,7 @@ impl<'e> Evaluator<'e> {
                     ty: value.ty.clone(),
                     value: value.value.clone(),
                     inferred: true,
+                    callable_declaration: false,
                 },
             );
         }
@@ -460,10 +461,13 @@ impl<'e> Evaluator<'e> {
         let result = matcher.next(
             interrupt,
             &|name| {
-                evaluator.borrow().lookup(name).map(|b| TypedValue {
-                    value: b.value.clone(),
-                    ty: b.ty.clone(),
-                })
+                evaluator
+                    .borrow()
+                    .lookup_variable(name)
+                    .map(|b| TypedValue {
+                        value: b.value.clone(),
+                        ty: b.ty.clone(),
+                    })
             },
             &mut |value, name| {
                 let mut e = evaluator.borrow_mut();

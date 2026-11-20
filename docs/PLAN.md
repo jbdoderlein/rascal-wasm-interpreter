@@ -5,6 +5,8 @@ The runtime archive and optional library packs use owned source snapshots.
 See [packaging](PACKAGING.md). BetterRascal implements Pages isolation with a service worker.
 
 Updated: 2026-11-19.
+On 2026-11-19, the user paused checker work and requested the [SpaceTime DSL gallery](../examples/spacetime-dsls/README.md).
+The gallery uses independent Content frames for QL, Kata, Logo, SSLogo, and the two-level Meta Logo application.
 The user selected the upstream checker as a new language-coverage study target.
 The [initial checker feasibility study](CHECKER_FEASIBILITY.md) records the measured parser, AST, and native-service gates.
 [Chained assignment](CHAINED_ASSIGNMENT.md) now passes selected JVM, native, Wasm, and browser comparisons.
@@ -27,7 +29,7 @@ The full source group loads and application construction reads `tax.myql` throug
 [D21](PROJECT_RESOURCES.md) is implemented. Actual browser reads and cancellation pass.
 SpaceTime constructs Content in native Rust, Wasm, and Chromium.
 [Inherited/imported function dispatch and Type.subtype](IMPORTED_DISPATCH.md) now pass the selected reference cases.
-[Reduced evaluator stack use](EVALUATOR_STACK.md) permits 64 active call/default levels.
+[Reduced evaluator stack use](EVALUATOR_STACK.md) permits 96 active call/default levels. The gallery checks record the revised stack requirements.
 SpaceTime boot and initialization now pass the selected JVM reply comparisons.
 [D22](SPACETIME_FRAME.md) is confirmed. The browser host now executes application-provided CSS and JavaScript.
 The original Salix client, SpaceTime layout, and Cytoscape execute inside the opaque frame.
@@ -451,3 +453,8 @@ The selected native first-answer median changes from 17.85 ms to 16.44 ms.
 The final selected browser callbacks take 23–26 ms.
 All 551 native tests, both Wasm suites, actual SpaceTime checks, and selected JVM comparisons pass.
 The remaining broad evaluator, type, matching, comparison, lookup, and collector costs need another measured choice before implementation.
+
+The SpaceTime DSL gallery now runs QL, Kata, Logo, SSLogo, and Meta Logo in separate frames.
+Browser events and state retention pass. The supplied animation covers standalone and IDE startup.
+The full native release suite passes 577 tests. The Wasm suite passes 2,512 checks.
+See [the gallery verification record](../experiments/spacetime-dsls/README.md) for limits and reproduction commands.

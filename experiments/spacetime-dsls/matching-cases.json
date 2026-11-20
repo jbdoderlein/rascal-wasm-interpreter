@@ -1,0 +1,192 @@
+[
+  {
+    "name": "import-parsetree",
+    "command": "import ParseTree;",
+    "expected": "void"
+  },
+  {
+    "name": "import-map",
+    "command": "import Map;",
+    "expected": "void"
+  },
+  {
+    "name": "import-set",
+    "command": "import Set;",
+    "expected": "void"
+  },
+  {
+    "name": "import-grammar",
+    "command": "import MatchingGrammar;",
+    "expected": "void"
+  },
+  {
+    "name": "tree-pin",
+    "command": "{ Id a=parse(#Id,\"Persona\",|memory:///first|); Id b=parse(#Id,\"Persona\",|memory:///second|); a := b; }",
+    "expected": "true"
+  },
+  {
+    "name": "tree-strict-equality",
+    "command": "{ Id a=parse(#Id,\"Persona\",|memory:///first|); Id b=parse(#Id,\"Persona\",|memory:///second|); a != b; }",
+    "expected": "true"
+  },
+  {
+    "name": "tree-pin-negative",
+    "command": "{ Id a=parse(#Id,\"Persona\",|memory:///first|); Id b=parse(#Id,\"Other\",|memory:///second|); !(a := b); }",
+    "expected": "true"
+  },
+  {
+    "name": "kata-find-class",
+    "command": "{ Id c=parse(#Id,\"Persona\",|memory:///name|); start[Kata] k=parse(#start[Kata],\"class Persona\",|memory:///program|); \"<findClass(c,k)>\"==\"class Persona\"; }",
+    "expected": "true"
+  },
+  {
+    "name": "adt-declaration",
+    "command": "data MatchData=box(value child,int note=0);",
+    "expected": "void"
+  },
+  {
+    "name": "adt-pin",
+    "command": "{ MatchData a=box(1,note=1); MatchData b=box(1,note=2); a := b; }",
+    "expected": "true"
+  },
+  {
+    "name": "adt-strict",
+    "command": "{ MatchData a=box(1,note=1); MatchData b=box(1,note=2); a != b; }",
+    "expected": "true"
+  },
+  {
+    "name": "node-pin",
+    "command": "{ node a=\"n\"(1,note=1); node b=\"n\"(1,note=2); a := b; }",
+    "expected": "true"
+  },
+  {
+    "name": "nested-list",
+    "command": "{ list[value] a=[box(\"n\"(1,note=1),note=1)]; list[value] b=[box(\"n\"(1,note=2),note=2)]; a := b; }",
+    "expected": "true"
+  },
+  {
+    "name": "nested-tuple",
+    "command": "{ tuple[value,value] a=<box(1,note=1),\"n\"(2,note=1)>; tuple[value,value] b=<box(1,note=2),\"n\"(2,note=2)>; a := b; }",
+    "expected": "true"
+  },
+  {
+    "name": "set-pin",
+    "command": "{ set[MatchData] a={box(1,note=1),box(2,note=1)}; set[MatchData] b={box(2,note=2),box(1,note=2)}; a := b; }",
+    "expected": "true"
+  },
+  {
+    "name": "map-values",
+    "command": "{ map[int,MatchData] a=(1:box(1,note=1)); map[int,MatchData] b=(1:box(1,note=2)); a := b; }",
+    "expected": "true"
+  },
+  {
+    "name": "map-keys",
+    "command": "{ map[MatchData,int] a=(box(1,note=1):7); map[MatchData,int] b=(box(1,note=2):7); a := b; }",
+    "expected": "true"
+  },
+  {
+    "name": "map-strict-keys",
+    "command": "{ map[MatchData,int] a=(box(1,note=1):7); !(box(1,note=2) in a); }",
+    "expected": "true"
+  },
+  {
+    "name": "map-strict-size",
+    "command": "{ map[MatchData,int] a=(box(1,note=1):7,box(1,note=2):8); size(a)==2; }",
+    "expected": "true"
+  },
+  {
+    "name": "set-strict-membership",
+    "command": "{ set[MatchData] a={box(1,note=1)}; !(box(1,note=2) in a); }",
+    "expected": "true"
+  },
+  {
+    "name": "set-strict-size",
+    "command": "size({box(1,note=1),box(1,note=2)})==2;",
+    "expected": "true"
+  },
+  {
+    "name": "repeated-bind",
+    "command": "<x,x> := <box(1,note=1),box(1,note=2)>;",
+    "expected": "true"
+  },
+  {
+    "name": "repeated-bind-list",
+    "command": "[y,y] := [box(1,note=1),box(1,note=2)];",
+    "expected": "true"
+  },
+  {
+    "name": "repeated-bind-negative",
+    "command": "!(<z,z> := <box(1,note=1),box(2,note=2)>);",
+    "expected": "true"
+  },
+  {
+    "name": "explicit-adt-keyword-negative",
+    "command": "!(box(1,note=1) := box(1,note=2));",
+    "expected": "true"
+  },
+  {
+    "name": "explicit-node-keyword-negative",
+    "command": "!(\"n\"(1,note=1) := \"n\"(1,note=2));",
+    "expected": "true"
+  },
+  {
+    "name": "explicit-keyword-nested-pin",
+    "command": "{ node a=\"n\"(1,note=1); \"outer\"(child=a) := \"outer\"(child=\"n\"(1,note=2)); }",
+    "expected": "true"
+  },
+  {
+    "name": "constructor-node-negative",
+    "command": "{ node a=box(1,note=1); node b=\"box\"(1,note=2); !(a := b); }",
+    "expected": "true"
+  },
+  {
+    "name": "node-constructor-negative",
+    "command": "{ node a=\"box\"(1,note=1); node b=box(1,note=2); !(a := b); }",
+    "expected": "true"
+  },
+  {
+    "name": "scalar-type-negative",
+    "command": "{ num a=1.0; num b=1; !(a := b); }",
+    "expected": "true"
+  },
+  {
+    "name": "constructor-name-negative",
+    "command": "{ node a=\"a\"(1,note=1); node b=\"b\"(1,note=2); !(a := b); }",
+    "expected": "true"
+  },
+  {
+    "name": "map-values-negative",
+    "command": "{ map[MatchData,int] a=(box(1,note=1):7); map[MatchData,int] b=(box(1,note=2):8); !(a := b); }",
+    "expected": "true"
+  },
+  {
+    "name": "fixed-set-distinct",
+    "command": "{ MatchData a=box(1,note=1); MatchData b=box(1,note=2); !({a,b} := {box(1,note=3)}); }",
+    "expected": "true"
+  },
+  {
+    "name": "fixed-set-two-elements",
+    "command": "{ MatchData a=box(1,note=1); MatchData b=box(1,note=2); {a,b} := {box(1,note=3),box(1,note=4)}; }",
+    "expected": "false"
+  },
+  {
+    "name": "repeated-nested-map",
+    "command": "<m,m> := <(box(1,note=1):[\"n\"(1,note=1)]),(box(1,note=2):[\"n\"(1,note=2)])>;",
+    "expected": "true"
+  },
+  {
+    "name": "tree-list",
+    "command": "{ list[Id] a=[parse(#Id,\"Persona\",|memory:///first|)]; list[Id] b=[parse(#Id,\"Persona\",|memory:///second|)]; a := b; }",
+    "expected": "true"
+  },
+  {
+    "name": "fixed-set-splice-keyword-match",
+    "command": "{ set[MatchData] a={box(1,note=1)}; !({*a} := {box(1,note=2)}); }",
+    "expected": "false"
+  },
+  {
+    "name": "fixed-set-splice-positive",
+    "command": "{ set[MatchData] a={box(1,note=1)}; {*a} := {box(1,note=1)}; }",
+    "expected": "true"
+  }
+]

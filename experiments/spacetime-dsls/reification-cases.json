@@ -1,0 +1,99 @@
+[
+  {
+    "name": "reification-load",
+    "command": "import KeywordDefinitions;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "reification-symbols",
+    "command": "import ParseTree;",
+    "expected": "void"
+  },
+  {
+    "name": "reification-Eleven",
+    "command": "#Eleven.definitions == (\\adt(\"Eleven\",[]):\\choice(\\adt(\"Eleven\",[]),{\\cons(\\label(\"eleven\",\\adt(\"Eleven\",[])),[],[\\label(\"align\",\\int()),\\label(\"migrateMsg\",\\int()),\\label(\"nesting\",\\int()),\\label(\"typeCheck\",\\int()),\\label(\"migrateModel\",\\int()),\\label(\"printer\",\\int()),\\label(\"compareView\",\\int()),\\label(\"parser\",\\int()),\\label(\"safePoint\",\\int()),\\label(\"parseRegion\",\\int()),\\label(\"editor\",\\int())],{})}));",
+    "expected": "true"
+  },
+  {
+    "name": "reification-Collision",
+    "command": "#Collision.definitions == (\\adt(\"Collision\",[]):\\choice(\\adt(\"Collision\",[]),{\\cons(\\label(\"collision\",\\adt(\"Collision\",[])),[],[\\label(\"z\",\\int()),\\label(\"q\",\\int()),\\label(\"a\",\\int()),\\label(\"BB\",\\int()),\\label(\"Aa\",\\int())],{})}));",
+    "expected": "true"
+  },
+  {
+    "name": "reification-Common",
+    "command": "#Common.definitions == (\\adt(\"Common\",[]):\\choice(\\adt(\"Common\",[]),{\\cons(\\label(\"sibling\",\\adt(\"Common\",[])),[],[\\label(\"local\",\\int()),\\label(\"a\",\\int()),\\label(\"Aa\",\\int())],{}),\\cons(\\label(\"common\",\\adt(\"Common\",[])),[],[\\label(\"z\",\\int()),\\label(\"a\",\\int()),\\label(\"q\",\\int()),\\label(\"Aa\",\\int()),\\label(\"BB\",\\int())],{})}));",
+    "expected": "true"
+  },
+  {
+    "name": "reification-ReversedCommon",
+    "command": "#ReversedCommon.definitions == (\\adt(\"ReversedCommon\",[]):\\choice(\\adt(\"ReversedCommon\",[]),{\\cons(\\label(\"reversedCommon\",\\adt(\"ReversedCommon\",[])),[],[\\label(\"z\",\\int()),\\label(\"q\",\\int()),\\label(\"a\",\\int()),\\label(\"BB\",\\int()),\\label(\"Aa\",\\int())],{})}));",
+    "expected": "true"
+  },
+  {
+    "name": "reification-Size12",
+    "command": "#Size12.definitions == (\\adt(\"Size12\",[]):\\choice(\\adt(\"Size12\",[]),{\\cons(\\label(\"size12\",\\adt(\"Size12\",[])),[],[\\label(\"k9\",\\int()),\\label(\"k8\",\\int()),\\label(\"k7\",\\int()),\\label(\"k10\",\\int()),\\label(\"k6\",\\int()),\\label(\"k11\",\\int()),\\label(\"k5\",\\int()),\\label(\"k4\",\\int()),\\label(\"k3\",\\int()),\\label(\"k2\",\\int()),\\label(\"k1\",\\int()),\\label(\"k0\",\\int())],{})}));",
+    "expected": "true"
+  },
+  {
+    "name": "reification-Size13",
+    "command": "#Size13.definitions == (\\adt(\"Size13\",[]):\\choice(\\adt(\"Size13\",[]),{\\cons(\\label(\"size13\",\\adt(\"Size13\",[])),[],[\\label(\"k9\",\\int()),\\label(\"k12\",\\int()),\\label(\"k8\",\\int()),\\label(\"k7\",\\int()),\\label(\"k10\",\\int()),\\label(\"k6\",\\int()),\\label(\"k11\",\\int()),\\label(\"k5\",\\int()),\\label(\"k4\",\\int()),\\label(\"k3\",\\int()),\\label(\"k2\",\\int()),\\label(\"k1\",\\int()),\\label(\"k0\",\\int())],{})}));",
+    "expected": "true"
+  },
+  {
+    "name": "reification-Size24",
+    "command": "#Size24.definitions == (\\adt(\"Size24\",[]):\\choice(\\adt(\"Size24\",[]),{\\cons(\\label(\"size24\",\\adt(\"Size24\",[])),[],[\\label(\"k9\",\\int()),\\label(\"k23\",\\int()),\\label(\"k8\",\\int()),\\label(\"k7\",\\int()),\\label(\"k21\",\\int()),\\label(\"k6\",\\int()),\\label(\"k22\",\\int()),\\label(\"k5\",\\int()),\\label(\"k4\",\\int()),\\label(\"k20\",\\int()),\\label(\"k3\",\\int()),\\label(\"k2\",\\int()),\\label(\"k1\",\\int()),\\label(\"k0\",\\int()),\\label(\"k18\",\\int()),\\label(\"k19\",\\int()),\\label(\"k16\",\\int()),\\label(\"k17\",\\int()),\\label(\"k14\",\\int()),\\label(\"k15\",\\int()),\\label(\"k12\",\\int()),\\label(\"k13\",\\int()),\\label(\"k10\",\\int()),\\label(\"k11\",\\int())],{})}));",
+    "expected": "true"
+  },
+  {
+    "name": "reification-Size25",
+    "command": "#Size25.definitions == (\\adt(\"Size25\",[]):\\choice(\\adt(\"Size25\",[]),{\\cons(\\label(\"size25\",\\adt(\"Size25\",[])),[],[\\label(\"k9\",\\int()),\\label(\"k23\",\\int()),\\label(\"k8\",\\int()),\\label(\"k24\",\\int()),\\label(\"k7\",\\int()),\\label(\"k21\",\\int()),\\label(\"k6\",\\int()),\\label(\"k22\",\\int()),\\label(\"k5\",\\int()),\\label(\"k4\",\\int()),\\label(\"k20\",\\int()),\\label(\"k3\",\\int()),\\label(\"k2\",\\int()),\\label(\"k1\",\\int()),\\label(\"k0\",\\int()),\\label(\"k18\",\\int()),\\label(\"k19\",\\int()),\\label(\"k16\",\\int()),\\label(\"k17\",\\int()),\\label(\"k14\",\\int()),\\label(\"k15\",\\int()),\\label(\"k12\",\\int()),\\label(\"k13\",\\int()),\\label(\"k10\",\\int()),\\label(\"k11\",\\int())],{})}));",
+    "expected": "true"
+  },
+  {
+    "name": "reification-Generic[int]",
+    "command": "#Generic[int].definitions == (\\adt(\"Generic\",[\\parameter(\"T\",\\value())]):\\choice(\\adt(\"Generic\",[\\parameter(\"T\",\\value())]),{\\cons(\\label(\"branch\",\\adt(\"Generic\",[\\parameter(\"T\",\\value())])),[\\label(\"children\",\\list(\\adt(\"Generic\",[\\parameter(\"T\",\\value())])))],[\\label(\"history\",\\list(\\parameter(\"T\",\\value()))),\\label(\"inspect\",\\func(\\int(),[\\adt(\"Generic\",[\\parameter(\"T\",\\value())])],[]))],{}),\\cons(\\label(\"leaf\",\\adt(\"Generic\",[\\parameter(\"T\",\\value())])),[\\label(\"item\",\\parameter(\"T\",\\value()))],[\\label(\"history\",\\list(\\parameter(\"T\",\\value()))),\\label(\"transform\",\\func(\\parameter(\"T\",\\value()),[\\parameter(\"T\",\\value())],[]))],{})}));",
+    "expected": "true"
+  },
+  {
+    "name": "reification-Recursive",
+    "command": "#Recursive.definitions == (\\adt(\"Recursive\",[]):\\choice(\\adt(\"Recursive\",[]),{\\cons(\\label(\"recursive\",\\adt(\"Recursive\",[])),[\\label(\"children\",\\list(\\adt(\"Recursive\",[])))],[\\label(\"more\",\\list(\\adt(\"Recursive\",[]))),\\label(\"inspect\",\\func(\\int(),[\\adt(\"Recursive\",[])],[]))],{})}));",
+    "expected": "true"
+  },
+  {
+    "name": "reification-Defaults",
+    "command": "#Defaults.definitions == (\\adt(\"Defaults\",[]):\\choice(\\adt(\"Defaults\",[]),{\\cons(\\label(\"defaults\",\\adt(\"Defaults\",[])),[],[\\label(\"second\",\\str()),\\label(\"first\",\\int())],{})}));",
+    "expected": "true"
+  },
+  {
+    "name": "reification-Collision9",
+    "command": "#Collision9.definitions == (\\adt(\"Collision9\",[]):\\choice(\\adt(\"Collision9\",[]),{\\cons(\\label(\"collision9\",\\adt(\"Collision9\",[])),[],[\\label(\"BBAaAaAa\",\\int()),\\label(\"AaBBBBBB\",\\int()),\\label(\"AaBBBBAa\",\\int()),\\label(\"AaBBAaBB\",\\int()),\\label(\"AaBBAaAa\",\\int()),\\label(\"AaAaBBBB\",\\int()),\\label(\"AaAaBBAa\",\\int()),\\label(\"AaAaAaBB\",\\int()),\\label(\"AaAaAaAa\",\\int())],{})}));",
+    "expected": "true"
+  },
+  {
+    "name": "reification-Collision10",
+    "command": "#Collision10.definitions == (\\adt(\"Collision10\",[]):\\choice(\\adt(\"Collision10\",[]),{\\cons(\\label(\"collision10\",\\adt(\"Collision10\",[])),[],[\\label(\"BBAaAaBB\",\\int()),\\label(\"BBAaAaAa\",\\int()),\\label(\"AaBBBBBB\",\\int()),\\label(\"AaBBBBAa\",\\int()),\\label(\"AaBBAaBB\",\\int()),\\label(\"AaBBAaAa\",\\int()),\\label(\"AaAaBBBB\",\\int()),\\label(\"AaAaBBAa\",\\int()),\\label(\"AaAaAaBB\",\\int()),\\label(\"AaAaAaAa\",\\int())],{})}));",
+    "expected": "true"
+  },
+  {
+    "name": "reification-Collision11",
+    "command": "#Collision11.definitions == (\\adt(\"Collision11\",[]):\\choice(\\adt(\"Collision11\",[]),{\\cons(\\label(\"collision11\",\\adt(\"Collision11\",[])),[],[\\label(\"BBAaBBAa\",\\int()),\\label(\"BBAaAaBB\",\\int()),\\label(\"BBAaAaAa\",\\int()),\\label(\"AaBBBBBB\",\\int()),\\label(\"AaBBBBAa\",\\int()),\\label(\"AaBBAaBB\",\\int()),\\label(\"AaBBAaAa\",\\int()),\\label(\"AaAaBBAa\",\\int()),\\label(\"AaAaAaBB\",\\int()),\\label(\"AaAaAaAa\",\\int()),\\label(\"AaAaBBBB\",\\int())],{})}));",
+    "expected": "true",
+    "category": "unsupported-in-rust",
+    "runtimeExpectedError": "UnsupportedOperation",
+    "runtimeMessage": "Reification of constructor keyword hash tree bins is not supported."
+  },
+  {
+    "name": "reification-MixedCapacity",
+    "command": "#MixedCapacity.definitions == (\\adt(\"MixedCapacity\",[]):\\choice(\\adt(\"MixedCapacity\",[]),{\\cons(\\label(\"mixedCapacity\",\\adt(\"MixedCapacity\",[])),[],[\\label(\"x7\",\\int()),\\label(\"x6\",\\int()),\\label(\"x5\",\\int()),\\label(\"x4\",\\int()),\\label(\"x3\",\\int()),\\label(\"x2\",\\int()),\\label(\"x1\",\\int()),\\label(\"x0\",\\int()),\\label(\"c9\",\\int()),\\label(\"c8\",\\int()),\\label(\"c7\",\\int()),\\label(\"c6\",\\int()),\\label(\"c5\",\\int()),\\label(\"c4\",\\int()),\\label(\"c3\",\\int()),\\label(\"c2\",\\int()),\\label(\"c1\",\\int()),\\label(\"c0\",\\int()),\\label(\"x11\",\\int()),\\label(\"x12\",\\int()),\\label(\"x10\",\\int()),\\label(\"c10\",\\int()),\\label(\"c11\",\\int()),\\label(\"x9\",\\int()),\\label(\"x8\",\\int())],{})}));",
+    "expected": "true"
+  },
+  {
+    "name": "reification-Distributed",
+    "command": "#Distributed.definitions == (\\adt(\"Distributed\",[]):\\choice(\\adt(\"Distributed\",[]),{\\cons(\\label(\"base\",\\adt(\"Distributed\",[])),[],[\\label(\"Aa\",\\int())],{}),\\cons(\\label(\"extra\",\\adt(\"Distributed\",[])),[],[\\label(\"Aa\",\\int()),\\label(\"BB\",\\int())],{})}));",
+    "expected": "true",
+    "category": "unsupported-in-rust",
+    "runtimeExpectedError": "UnsupportedOperation",
+    "runtimeMessage": "Reification of incomplete datatype definitions is not supported."
+  }
+]

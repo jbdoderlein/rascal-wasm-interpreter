@@ -16,6 +16,10 @@ Inclusion in the archive does not mean that every standard-library module is exe
 
 ## Optional libraries
 
+`src/decimal_math.rs` adapts selected vallang decimal mathematics routines under EPL-1.0.
+`licenses/vallang/` retains their notices. Runtime archives include the adapted source and these notices.
+The comparison provenance is in `experiments/spacetime-dsls/math-provenance.json`.
+
 `libraries/salix/` retains its BSD-2-Clause license, source notices, and original browser client.
 `libraries/spacetime/` records its provenance and includes the Cytoscape MIT license.
 See its `NOTICE.md` for the unresolved SpaceTime project license.

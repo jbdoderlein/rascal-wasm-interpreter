@@ -170,7 +170,7 @@ impl Builder<'_> {
             .get(name)
             .ok_or("The datatype is not declared. Resolve aliases before reification.")?;
         if declaration.reification_incomplete {
-            return Err("Reification of incomplete native datatype definitions is not supported.");
+            return Err("Reification of incomplete datatype definitions is not supported.");
         }
         if declaration.parameters.len() != arguments.len() {
             return Err("The datatype has an incorrect number of type arguments.");
@@ -189,10 +189,6 @@ impl Builder<'_> {
         );
         let mut alternatives = vec![];
         for (constructor, fields) in &declaration.constructors {
-            // TypeStore uses a HashMap. Its keyword order needs a reference probe.
-            if fields.keywords.len() > 1 {
-                return Err("Reification of multiple constructor keyword fields is not supported.");
-            }
             let positional = fields
                 .positional
                 .iter()
@@ -205,11 +201,8 @@ impl Builder<'_> {
                     })
                 })
                 .collect::<Result<Vec<_>, &'static str>>()?;
-            // vallang inserts each keyword at the front of its list writer.
-            let keywords = fields
-                .keywords
-                .iter()
-                .rev()
+            let keywords = keyword_order(fields)?
+                .into_iter()
                 .map(|kw| Ok(label(&kw.name, self.symbol(&kw.ty)?)))
                 .collect::<Result<Vec<_>, &'static str>>()?;
             alternatives.push(data(
@@ -235,6 +228,98 @@ impl Builder<'_> {
             ));
         }
         Ok(result)
+    }
+}
+
+/// Reproduce TypeStore.getKeywordParameters and ConstructorType.asProductions.
+/// Keep Java HashMap details local to this observable keyword list order.
+fn keyword_order(
+    fields: &ConstructorFields,
+) -> Result<Vec<&crate::command::KeywordParameter>, &'static str> {
+    if fields.common_keywords > fields.keywords.len() {
+        return Err(INVALID);
+    }
+    let (common, local) = fields.keywords.split_at(fields.common_keywords);
+    let mut result = KeywordBuckets::default();
+    // TypeStore copies constructor keywords first, then common ADT keywords.
+    for group in [local, common] {
+        let mut source = KeywordBuckets::default();
+        for keyword in group {
+            source.insert(keyword)?;
+        }
+        result.put_all(source)?;
+    }
+    // ConstructorType inserts each visited keyword at the front of the list.
+    Ok(result.buckets.into_iter().flatten().rev().collect())
+}
+
+#[derive(Default)]
+struct KeywordBuckets<'a> {
+    buckets: Vec<Vec<&'a crate::command::KeywordParameter>>,
+    size: usize,
+}
+
+fn keyword_hash(name: &str) -> usize {
+    let hash = name.encode_utf16().fold(0u32, |hash, ch| {
+        hash.wrapping_mul(31).wrapping_add(ch as u32)
+    });
+    (hash ^ (hash >> 16)) as usize
+}
+
+impl<'a> KeywordBuckets<'a> {
+    fn resize(&mut self, capacity: usize) {
+        let mut buckets = vec![vec![]; capacity];
+        for keyword in self.buckets.drain(..).flatten() {
+            buckets[keyword_hash(&keyword.name) & (capacity - 1)].push(keyword);
+        }
+        self.buckets = buckets;
+    }
+
+    fn insert(
+        &mut self,
+        keyword: &'a crate::command::KeywordParameter,
+    ) -> Result<(), &'static str> {
+        if self.buckets.is_empty() {
+            self.resize(16);
+        }
+        let capacity = self.buckets.len();
+        let bucket = &mut self.buckets[keyword_hash(&keyword.name) & (capacity - 1)];
+        if let Some(previous) = bucket.iter_mut().find(|old| old.name == keyword.name) {
+            *previous = keyword;
+            return Ok(());
+        }
+        bucket.push(keyword);
+        if bucket.len() >= 9 {
+            // HashMap.treeifyBin grows small tables before it builds a tree.
+            // Tree iteration can move a root to the front. Do not approximate it.
+            if capacity >= 64 {
+                return Err("Reification of constructor keyword hash tree bins is not supported.");
+            }
+            self.resize(capacity * 2);
+        }
+        self.size += 1;
+        if self.size > self.buckets.len() * 3 / 4 {
+            self.resize(self.buckets.len() * 2);
+        }
+        Ok(())
+    }
+
+    fn put_all(&mut self, source: Self) -> Result<(), &'static str> {
+        if source.size == 0 {
+            return Ok(());
+        }
+        // OpenJDK 11 HashMap.putMapEntries pre-sizes an empty destination.
+        // A copy of twelve entries has 32 buckets, although its source has 16.
+        if self.buckets.is_empty() {
+            let target = (source.size as f32 / 0.75 + 1.0) as usize;
+            self.resize(target.next_power_of_two());
+        } else if source.size > self.buckets.len() * 3 / 4 {
+            self.resize(self.buckets.len() * 2);
+        }
+        for keyword in source.buckets.into_iter().flatten() {
+            self.insert(keyword)?;
+        }
+        Ok(())
     }
 }
 
@@ -375,11 +460,11 @@ pub(crate) fn symbol_type(value: &Value) -> Result<Type, &'static str> {
             Type::Parameter(name.clone(), Box::new(symbol_type(bound)?))
         }
         ("adt", [Value::String(name), parameters]) => {
-            let args = match tuple_type(types(parameters)?) {
-                Type::Tuple(args) => args,
-                Type::Void => vec![],
-                _ => unreachable!(),
-            };
+            // ADT parameters retain void. An empty constructor can bind &T to void.
+            let args = types(parameters)?
+                .into_iter()
+                .map(|t| t.unlabel().clone())
+                .collect::<Vec<_>>();
             if name == "type" {
                 return Err(UNSUPPORTED);
             }
@@ -427,6 +512,7 @@ fn build_schemas() -> Datatypes {
             .insert(
                 constructor.into(),
                 ConstructorFields {
+                    common_keywords: 0,
                     positional: fields
                         .into_iter()
                         .map(|(ty, name)| (ty, name.into()))
@@ -919,6 +1005,7 @@ mod tests {
                     (
                         "leaf".into(),
                         ConstructorFields {
+                            common_keywords: 0,
                             positional: vec![(parameter(), "item".into())],
                             keywords: vec![],
                         },
@@ -926,6 +1013,7 @@ mod tests {
                     (
                         "branch".into(),
                         ConstructorFields {
+                            common_keywords: 0,
                             positional: vec![(
                                 Type::List(Box::new(Type::Applied(
                                     "Tree".into(),
@@ -1059,6 +1147,7 @@ mod tests {
                     constructors: BTreeMap::from([(
                         "next".into(),
                         ConstructorFields {
+                            common_keywords: 0,
                             positional: vec![(Type::Named(other.into()), "child".into())],
                             keywords: vec![],
                         },
@@ -1118,14 +1207,11 @@ mod tests {
         let mut second = leaf.keywords[0].clone();
         second.name = "other".into();
         leaf.keywords.push(second);
-        assert_eq!(
-            reify(
-                &Type::Applied("Tree".into(), vec![Type::Int]),
-                &declarations
-            )
-            .unwrap_err(),
-            "Reification of multiple constructor keyword fields is not supported."
-        );
+        reify(
+            &Type::Applied("Tree".into(), vec![Type::Int]),
+            &declarations,
+        )
+        .unwrap();
     }
     #[test]
     fn complete_builtin_schemas_reify_without_missing_dependencies() {
@@ -1201,7 +1287,10 @@ mod tests {
                 Value::List(vec![symbol("void", vec![])].into()),
             ],
         );
-        assert_eq!(symbol_type(&adt).unwrap(), Type::Named("Tree".into()));
+        assert_eq!(
+            symbol_type(&adt).unwrap(),
+            Type::Applied("Tree".into(), vec![Type::Void])
+        );
         assert!(reify(
             &Type::Function(Box::new(Type::Int), vec![Type::Void]),
             &Datatypes::new()

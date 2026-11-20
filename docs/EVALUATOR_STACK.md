@@ -1,5 +1,11 @@
 # Evaluator stack use
 
+Current limit, 2026-11-20: 96 active call/default levels, approved for Meta Logo.
+The selected 162-observation suite passes in release Rust on 2 MiB and in Wasm with the existing allocation.
+Debug Rust requires a 4 MiB thread stack for this suite. The native regression uses that allocation.
+A 2 MiB debug run aborts in nested collection, loop-block, and closure recursion.
+See `experiments/evaluator-stack/results/dsl-96-*`. Earlier measurements below retain their original limits.
+
 Updated: 2026-11-18.
 Status: implemented. Selected native and Wasm stack checks pass.
 

@@ -250,6 +250,20 @@ fn extension_ancestors(name: &str, graph: &PreparedModules) -> BTreeSet<String> 
     result
 }
 
+// Grammar.dependencies: imports, transitive extends, and imports followed by extends.
+fn grammar_dependencies(name: &str, graph: &PreparedModules) -> Vec<String> {
+    let mut dependencies = extension_ancestors(name, graph);
+    for (command, _) in &graph.modules[name].1.declarations {
+        if let Command::Import(imported, _) = command {
+            if graph.modules.contains_key(imported) {
+                dependencies.extend(extension_ancestors(imported, graph));
+            }
+        }
+    }
+    dependencies.remove(name);
+    dependencies.into_iter().collect()
+}
+
 fn dependency_path(
     start: &str,
     target: &str,
@@ -420,7 +434,14 @@ impl Session {
         let mut owned_grammar = own.grammar.clone();
         if response.diagnostic.is_none() {
             if let Some((name, code)) = grammar_declaration {
-                owned_grammar.declarations.push(code);
+                owned_grammar.declarations.push(
+                    self.grammar_environment
+                        .declarations
+                        .iter()
+                        .find(|entry| entry.module == "$repl$" && entry.code == code)
+                        .expect("The successful declaration retains its context.")
+                        .clone(),
+                );
                 owned_grammar
                     .types
                     .insert(name.clone(), self.grammar_environment.types[&name].clone());
@@ -431,7 +452,8 @@ impl Session {
                     .filter(|(symbol, _)| {
                         crate::grammar_values::SyntaxType::from_symbol(symbol)
                             .ok()
-                            .is_some_and(|ty| owned_grammar.types.values().any(|own| own == &ty))
+                            .is_some_and(|ty| matches!(&ty, crate::grammar_values::SyntaxType::Layouts(name) if name == "$default$")
+                                || owned_grammar.types.values().any(|own| own == &ty))
                     })
                     .cloned()
                     .collect();
@@ -1014,9 +1036,18 @@ impl Session {
                 })
                 .flat_map(|dependency| {
                     let (origin, module) = &graph.modules[dependency];
+                    let dependencies = grammar_dependencies(dependency, &graph);
                     module.declarations.iter().filter_map(move |(command, _)| {
                         if let Command::Grammar(_, code, span) = command {
-                            Some((origin.clone(), code.clone(), *span))
+                            Some((
+                                origin.clone(),
+                                super::runtime_grammar::GrammarEntry {
+                                    code: code.clone(),
+                                    module: dependency.clone(),
+                                    dependencies: dependencies.clone(),
+                                },
+                                *span,
+                            ))
                         } else {
                             None
                         }
@@ -1024,19 +1055,25 @@ impl Session {
                 })
                 .collect();
             if !grammar_entries.is_empty() {
-                let mut grammar_source = String::from("module RuntimeGrammar\n");
-                let mut source_spans = Vec::new();
-                let mut grammar_codes = Vec::new();
-                for (origin, code, span) in grammar_entries {
-                    let start = grammar_source.chars().count();
-                    let end = start + code.chars().count();
-                    source_spans.push((start, end, origin, span));
-                    grammar_source.push_str(&code);
-                    grammar_source.push('\n');
-                    grammar_codes.push(code);
-                }
-                match crate::grammar_values::declarations(&input.source, &grammar_source, interrupt)
-                {
+                let grammar_codes: Vec<_> = grammar_entries
+                    .iter()
+                    .map(|(_, entry, _)| entry.clone())
+                    .collect();
+                let (grammar_source, contexts) =
+                    super::runtime_grammar::grammar_source(&grammar_codes);
+                let source_spans: Vec<_> = grammar_entries
+                    .into_iter()
+                    .zip(&contexts)
+                    .map(|((origin, _, span), context)| {
+                        (context.span.start, context.span.end, origin, span)
+                    })
+                    .collect();
+                match crate::grammar_values::declarations_with_contexts(
+                    &input.source,
+                    &grammar_source,
+                    &contexts,
+                    interrupt,
+                ) {
                     Ok((types, Value::Map(definitions))) => {
                         environment.grammar = super::runtime_grammar::GrammarEnvironment {
                             types,
@@ -1396,6 +1433,7 @@ impl Evaluator<'_> {
                 {
                     if let Some(Binding {
                         value: Value::Function(functions),
+                        callable_declaration: true,
                         ..
                     }) = scope.bindings.get(name)
                     {
@@ -1406,10 +1444,17 @@ impl Evaluator<'_> {
             }
             let mut schema_constructor = None;
             if let Some(binding) = scope.bindings.get(name) {
+                if !binding.callable_declaration {
+                    return None;
+                }
                 match &binding.value {
                     Value::Function(functions) => {
                         alternatives.extend(functions.iter().cloned());
-                        scope.module_name.as_ref()?;
+                        if scope.module_name.is_none()
+                            && !(name == "typeOf" && self.session.imports.contains("Type"))
+                        {
+                            return None;
+                        }
                     }
                     Value::Constructor(c)
                         if crate::reification::schemas()
@@ -1431,6 +1476,7 @@ impl Evaluator<'_> {
                 {
                     if let Some(Binding {
                         value: Value::Function(functions),
+                        callable_declaration: true,
                         ..
                     }) = imported.bindings.get(name)
                     {
@@ -1443,6 +1489,10 @@ impl Evaluator<'_> {
                 }
             }
             if !alternatives.is_empty() {
+                // Type.typeOf(value) participates in source overload dispatch.
+                if name == "typeOf" && self.session.imports.contains("Type") {
+                    alternatives.push(self.type_of_function());
+                }
                 if let Some(constructor) = schema_constructor {
                     alternatives.push(self.schema_constructor_function(&constructor));
                 }

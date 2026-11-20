@@ -1,0 +1,104 @@
+{
+  "factoryPassed": true,
+  "requests": [
+    {
+      "path": "/",
+      "diagnostic": null,
+      "responseKeys": [
+        "body",
+        "header",
+        "mimeType",
+        "status"
+      ],
+      "bodyCharacters": 10207,
+      "status": "ok"
+    },
+    {
+      "path": "/MetaLogo/init",
+      "diagnostic": null,
+      "responseKeys": [
+        "body",
+        "header",
+        "mimeType",
+        "status"
+      ],
+      "bodyCharacters": 8327,
+      "status": "ok",
+      "jsonBodyParsed": true,
+      "jsonBodyKeys": [
+        "commands",
+        "subs",
+        "patch"
+      ]
+    }
+  ],
+  "stages": [
+    {
+      "stage": "factory",
+      "elapsedMs": 10181,
+      "polls": 62502855,
+      "calls": 12,
+      "maxDepth": 5,
+      "sampledAddressSpanBytes": 20272,
+      "maxActiveAddressSpanBytes": 20272,
+      "deepestCall": {
+        "activeSpanBytes": 20272,
+        "depth": 5,
+        "function": "metaContract",
+        "source": "example:///spacetime/meta/Meta.rsc",
+        "stageSpanBytes": 20272
+      }
+    },
+    {
+      "stage": "boot",
+      "elapsedMs": 55,
+      "polls": 173003,
+      "calls": 1955,
+      "maxDepth": 66,
+      "sampledAddressSpanBytes": 468816,
+      "maxActiveAddressSpanBytes": 468816,
+      "deepestCall": {
+        "activeSpanBytes": 462896,
+        "depth": 66,
+        "function": "top",
+        "source": "example:///salix/Core.rsc",
+        "stageSpanBytes": 468816
+      }
+    },
+    {
+      "stage": "init",
+      "elapsedMs": 29,
+      "polls": 69874,
+      "calls": 2374,
+      "maxDepth": 67,
+      "sampledAddressSpanBytes": 474080,
+      "maxActiveAddressSpanBytes": 474080,
+      "deepestCall": {
+        "activeSpanBytes": 468160,
+        "depth": 67,
+        "function": "top",
+        "source": "example:///salix/Core.rsc",
+        "stageSpanBytes": 474080
+      }
+    }
+  ],
+  "maxRecordedDepth": 67,
+  "maxSampledStageAddressSpanBytes": 474080,
+  "maxActiveCallMarkerSpanBytes": 474080,
+  "totalPolls": 62745732,
+  "elapsedSeconds": 10.334301238995977,
+  "pollLimit": 150000000,
+  "timeLimitSeconds": 180,
+  "processExitCode": 0,
+  "timedOut": false,
+  "candidateGuardMargins": {
+    "96": 29,
+    "128": 61
+  },
+  "productionFilesUnchanged": {
+    "src/lib.rs": true,
+    "src/session.rs": true,
+    "src/session/functions.rs": true,
+    "examples/workspace_probe.rs": true
+  }
+}

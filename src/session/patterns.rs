@@ -251,9 +251,9 @@ impl Matcher {
                         if let Some(name) = name {
                             if ty.is_none() {
                                 if let Some(bound) = self.bindings.get(&name) {
-                                    return equal(
-                                        &bound.value,
+                                    return pin_matches(
                                         &subject.value,
+                                        &bound.value,
                                         interrupt,
                                         pattern.span,
                                     );
@@ -286,7 +286,7 @@ impl Matcher {
                                 message: format!("Variable {name} is not initialized."),
                             });
                         }
-                        equal(&pin.value, &subject.value, interrupt, pattern.span)
+                        pin_matches(&subject.value, &pin.value, interrupt, pattern.span)
                     }
                     ResolvedPatternKind::Regex(program) => {
                         let Value::String(text) = subject.value else {
@@ -538,12 +538,36 @@ impl Matcher {
             }
             Task::Set {
                 ref patterns,
+                ref values,
                 ref remaining,
+                ref ty,
                 pattern,
-                ..
             } => {
                 if pattern == patterns.len() {
                     return Ok(remaining.is_empty());
+                }
+                if let ResolvedPatternKind::Pin(pin) = &patterns[pattern].kind {
+                    // SetPattern keeps initialized fixed elements in a strict set.
+                    for (position, &index) in remaining.iter().enumerate() {
+                        if equal(
+                            &pin.value,
+                            &values[index],
+                            interrupt,
+                            patterns[pattern].span,
+                        )? {
+                            let mut next = remaining.clone();
+                            next.remove(position);
+                            self.pending.push(Task::Set {
+                                patterns: patterns.clone(),
+                                values: values.clone(),
+                                pattern: pattern + 1,
+                                remaining: next,
+                                ty: ty.clone(),
+                            });
+                            return Ok(true);
+                        }
+                    }
+                    return Ok(false);
                 }
                 let cursor = if matches!(patterns[pattern].kind, ResolvedPatternKind::Splice(_)) {
                     Cursor::Subset {
@@ -815,6 +839,155 @@ fn dynamic_matches(
             Ok(true)
         }
         _ => Ok(value.matches(ty)),
+    }
+}
+
+// QualifiedNamePattern.next checks the dynamic subtype before IValue.match.
+fn pin_matches(
+    subject: &Value,
+    pin: &Value,
+    interrupt: &dyn Fn() -> bool,
+    span: Span,
+) -> Result<bool, MatchError> {
+    check_interrupt(interrupt, span)?;
+    if !subject.ty().is_subtype_of(&pin.ty()) {
+        return Ok(false);
+    }
+    value_match(subject, pin, interrupt, span)
+}
+
+// IValue.match ignores keyword parameters recursively. Collection membership and
+// fixed set-pattern deduplication still use strict equality below.
+fn value_match(
+    subject: &Value,
+    pin: &Value,
+    interrupt: &dyn Fn() -> bool,
+    span: Span,
+) -> Result<bool, MatchError> {
+    check_interrupt(interrupt, span)?;
+    let fields_match = |a: &[Value], b: &[Value]| -> Result<bool, MatchError> {
+        if a.len() != b.len() {
+            return Ok(false);
+        }
+        for (a, b) in a.iter().zip(b) {
+            if !value_match(a, b, interrupt, span)? {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    };
+    match (subject, pin) {
+        (Value::List(a), Value::List(b)) => fields_match(a, b),
+        (Value::Tuple(a), Value::Tuple(b)) => {
+            if subject.ty() != pin.ty() {
+                return Ok(false);
+            }
+            fields_match(a, b)
+        }
+        (Value::Set(a), Value::Set(b)) => {
+            if a.len() != b.len() {
+                return Ok(false);
+            }
+            for a in a {
+                let mut found = false;
+                for b in b {
+                    // ISet.containsMatch calls the peer element's match method.
+                    if value_match(b, a, interrupt, span)? {
+                        found = true;
+                        break;
+                    }
+                }
+                if !found {
+                    return Ok(false);
+                }
+            }
+            Ok(true)
+        }
+        (Value::Map(a), Value::Map(b)) => {
+            if a.len() != b.len() {
+                return Ok(false);
+            }
+            for (key, value) in a {
+                let mut found = false;
+                for (other_key, other_value) in b {
+                    // IMap.match selects the first matching key and then checks its value.
+                    if value_match(other_key, key, interrupt, span)? {
+                        if !value_match(other_value, value, interrupt, span)? {
+                            return Ok(false);
+                        }
+                        found = true;
+                        break;
+                    }
+                }
+                if !found {
+                    return Ok(false);
+                }
+            }
+            Ok(true)
+        }
+        (
+            Value::Node {
+                name: a,
+                children: ac,
+                ..
+            },
+            Value::Node {
+                name: b,
+                children: bc,
+                ..
+            },
+        ) => Ok(a == b && fields_match(ac, bc)?),
+        (
+            Value::Data {
+                datatype: a,
+                constructor: an,
+                fields: af,
+                arguments: aa,
+                declaration: ad,
+                ..
+            },
+            Value::Data {
+                datatype: b,
+                constructor: bn,
+                fields: bf,
+                arguments: ba,
+                declaration: bd,
+                ..
+            },
+        ) => {
+            // IConstructor.match requires the same instantiated constructor type.
+            if a != b || an != bn || aa != ba || af.len() != bf.len() {
+                return Ok(false);
+            }
+            if let (Some(ad), Some(bd)) = (ad, bd) {
+                let instantiate = |declaration: &crate::value::Constructor, arguments: &[Type]| {
+                    let bindings = declaration
+                        .type_parameters
+                        .iter()
+                        .zip(arguments)
+                        .filter_map(|(parameter, argument)| {
+                            if let Type::Parameter(name, _) = parameter {
+                                Some((name.clone(), argument.clone()))
+                            } else {
+                                None
+                            }
+                        })
+                        .collect();
+                    declaration
+                        .fields
+                        .iter()
+                        .map(|(ty, name)| {
+                            (crate::generics::substitute(ty, &bindings), name.clone())
+                        })
+                        .collect::<Vec<_>>()
+                };
+                if instantiate(ad, aa) != instantiate(bd, ba) {
+                    return Ok(false);
+                }
+            }
+            fields_match(af, bf)
+        }
+        _ => equal(subject, pin, interrupt, span),
     }
 }
 

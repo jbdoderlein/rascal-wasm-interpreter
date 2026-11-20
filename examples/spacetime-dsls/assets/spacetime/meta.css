@@ -1,0 +1,2 @@
+/* The inner SpaceTime app lives in a panel of the outer one, not in the viewport. */
+.st-app .st-app { height: 100%; min-height: 600px; padding: 0; }

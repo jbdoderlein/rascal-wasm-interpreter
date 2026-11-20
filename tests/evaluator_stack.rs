@@ -1,10 +1,10 @@
 use rascal_wasm_interpreter::{ModuleSource, Session};
 
 #[test]
-fn deep_calls_and_limit_recovery_use_a_two_mib_thread_stack() {
+fn deep_calls_and_limit_recovery_use_a_four_mib_thread_stack() {
     std::thread::Builder::new()
         .name("evaluator-depth".into())
-        .stack_size(2 * 1024 * 1024)
+        .stack_size(4 * 1024 * 1024)
         .spawn(|| {
             let modules = [ModuleSource {
                 source: "test:///EvaluatorStack.rsc".into(),
@@ -18,6 +18,7 @@ fn deep_calls_and_limit_recovery_use_a_two_mib_thread_stack() {
                 ("generic(47, \"retained\");", "\"retained\""),
                 ("loopBlock(47);", "47"),
                 ("loopBlock(63);", "63"),
+                ("loopBlock(95);", "95"),
                 ("constructorDefault(46);", "47"),
             ] {
                 let result = session

@@ -149,6 +149,42 @@ impl Decimal {
         }
         Ok(result)
     }
+    /// Round to a decimal scale with HALF_EVEN, as required by vallang's math functions.
+    pub fn rescale(&self, scale: i32) -> Result<Self, &'static str> {
+        let shift = i64::from(scale) - i64::from(self.scale);
+        let coefficient = if shift >= 0 {
+            &self.coefficient * power(shift)?
+        } else {
+            rounded_even(&self.coefficient, &power(-shift)?)
+        };
+        Self::checked(coefficient, scale)
+    }
+    /// Divide at an explicit scale with HALF_EVEN. Keep ordinary division unchanged.
+    pub fn divide_at_scale(&self, other: &Self, scale: i32) -> Result<Self, &'static str> {
+        if other.coefficient.is_zero() {
+            return Err("Division by zero");
+        }
+        let shift = i64::from(scale) + i64::from(other.scale) - i64::from(self.scale);
+        let (numerator, denominator) = if shift >= 0 {
+            (&self.coefficient * power(shift)?, other.coefficient.clone())
+        } else {
+            (
+                self.coefficient.clone(),
+                &other.coefficient * power(-shift)?,
+            )
+        };
+        Self::checked(rounded_even(&numerator, &denominator), scale)
+    }
+    /// Return the coefficient at the requested scale. Truncate toward zero.
+    pub fn truncated_coefficient(&self, scale: i32) -> Result<BigInt, &'static str> {
+        let shift = i64::from(scale) - i64::from(self.scale);
+        if shift >= 0 {
+            let result = &self.coefficient * power(shift)?;
+            Self::checked(result, scale).map(|value| value.coefficient)
+        } else {
+            Ok(&self.coefficient / power(-shift)?)
+        }
+    }
     pub fn divide(&self, other: &Self) -> Result<Self, &'static str> {
         if other.coefficient.is_zero() {
             return Err("Division by zero");
@@ -200,6 +236,15 @@ impl Decimal {
             coefficient,
             i32::try_from(scale).map_err(|_| "The real scale is outside the supported range.")?,
         )
+    }
+}
+fn rounded_even(a: &BigInt, b: &BigInt) -> BigInt {
+    let quotient = a / b;
+    let twice_remainder = (a % b).abs() * 2;
+    if twice_remainder > b.abs() || (twice_remainder == b.abs() && !(&quotient % 2u32).is_zero()) {
+        quotient + if a.sign() == b.sign() { 1 } else { -1 }
+    } else {
+        quotient
     }
 }
 fn rounded_div(a: &BigInt, b: &BigInt) -> BigInt {

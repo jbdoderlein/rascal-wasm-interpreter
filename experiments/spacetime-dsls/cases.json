@@ -1,0 +1,254 @@
+[
+  {
+    "name": "solve-fixed-point",
+    "command": "{ int n=0; int count=0; solve(n){count+=1;if(n<3){n+=1;}} n == 3 && count == 4; }",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "solve-bound",
+    "command": "{ int n=0; solve(n;3)n+=1; n; }",
+    "freshSession": true,
+    "expected": "3"
+  },
+  {
+    "name": "solve-multiple-values",
+    "command": "{int n=0;int m=0;int count=0;solve(n,m){count+=1;if(n<2){n+=1;}else if(m<2){m+=1;}} n == 2 && m == 2 && count == 5;}",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "solve-stable-once",
+    "command": "{int n=4;int count=0;solve(n){count+=1;}count;}",
+    "freshSession": true,
+    "expected": "1"
+  },
+  {
+    "name": "solve-does-not-leak",
+    "command": "{int n=0;solve(n){int local=1;}local;}",
+    "freshSession": true,
+    "expectedError": "UndeclaredVariable"
+  },
+  {
+    "name": "solve-returns-through-function",
+    "command": "int solveReturn(){int n=0;solve(n){return 7;}return 9;}",
+    "freshSession": true,
+    "expected": "int solveReturn();"
+  },
+  {
+    "name": "solve-return-call",
+    "command": "solveReturn();",
+    "freshSession": false,
+    "expected": "7"
+  },
+  {
+    "name": "solve-invalid-zero",
+    "command": "{int n=0;int result=0;try{solve(n;0)n+=1;}catch IndexOutOfBounds(int x):result=x+7;result;}",
+    "freshSession": true,
+    "expected": "7"
+  },
+  {
+    "name": "solve-negative-bound",
+    "command": "{int n=0;bool caught=false;try{solve(n;-1)n+=1;}catch IndexOutOfBounds(int x):caught=x == -1;caught;}",
+    "freshSession": true,
+    "expected": "true"
+  },
+  {
+    "name": "solve-bound-type",
+    "command": "{int n=0;solve(n;true)n+=1;}",
+    "freshSession": true,
+    "expectedError": "UnexpectedType"
+  },
+  {
+    "name": "solve-uninitialized",
+    "command": "{int n;solve(n)n=1;}",
+    "freshSession": true,
+    "expectedError": "UninitializedVariable"
+  },
+  {
+    "name": "solve-missing",
+    "command": "solve(missing) ;",
+    "freshSession": true,
+    "expectedError": "UndeclaredVariable"
+  },
+  {
+    "name": "test-function-declaration",
+    "command": "test bool exampleTest()=true;",
+    "freshSession": true,
+    "expected": "bool exampleTest();"
+  },
+  {
+    "name": "test-function-call",
+    "command": "exampleTest();",
+    "freshSession": false,
+    "expected": "true"
+  },
+  {
+    "name": "test-is-not-eager",
+    "command": "test bool neverCalled(){throw 7;}",
+    "freshSession": false,
+    "expected": "bool neverCalled();"
+  },
+  {
+    "name": "import-uuid",
+    "command": "import util::UUID;",
+    "freshSession": true,
+    "expected": "void"
+  },
+  {
+    "name": "uuid-locations",
+    "command": "{loc a=uuid();loc b=uuid();a != b && a.scheme == \"uuid\" && /^([a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/ := a.authority;}",
+    "freshSession": false,
+    "expected": "true"
+  },
+  {
+    "name": "uuid-integer",
+    "command": "{int a=uuidi();int b=uuidi();a != b && a >= -170141183460469231731687303715884105728 && a < 170141183460469231731687303715884105728;}",
+    "freshSession": false,
+    "expected": "true"
+  },
+  {
+    "name": "function-name-setup",
+    "command": "int generatorName(int n)=n;",
+    "expected": "int generatorName(int);",
+    "freshSession": true
+  },
+  {
+    "name": "generator-shadows-function",
+    "command": "[generatorName | generatorName <- [1,2]];",
+    "expected": "[1,2]",
+    "freshSession": false
+  },
+  {
+    "name": "function-restored-after-generator",
+    "command": "generatorName(7);",
+    "expected": "7",
+    "freshSession": false
+  },
+  {
+    "name": "function-variable-setup",
+    "command": "int (int) selectedFunction=generatorName;",
+    "expected": "int generatorName(int);",
+    "freshSession": false
+  },
+  {
+    "name": "other-function-setup",
+    "command": "int anotherFunction(int n)=n+1;",
+    "expected": "int anotherFunction(int);",
+    "freshSession": false
+  },
+  {
+    "name": "function-variable-remains-pinned",
+    "command": "[true | selectedFunction <- [generatorName,anotherFunction]];",
+    "expected": "[true]",
+    "freshSession": false
+  },
+  {
+    "name": "constructor-name-setup",
+    "command": "data GeneratorPoint=generatorPoint(int n);",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "generator-shadows-constructor",
+    "command": "[generatorPoint | generatorPoint <- [1,2]];",
+    "expected": "[1,2]",
+    "freshSession": false
+  },
+  {
+    "name": "set-import",
+    "command": "import Set;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "set-first-single",
+    "command": "getFirstFrom({\"one\"});",
+    "expected": "\"one\""
+  },
+  {
+    "name": "set-first-stable",
+    "command": "{set[int] xs={1,2,3};getFirstFrom(xs) in xs && getFirstFrom(xs)==getFirstFrom(xs);}",
+    "expected": "true"
+  },
+  {
+    "name": "set-first-empty",
+    "command": "{bool caught=false;try{getFirstFrom({});}catch EmptySet():caught=true;caught;}",
+    "expected": "true"
+  },
+  {
+    "name": "map-project-key",
+    "command": "(\"a\":1,\"b\":1)<0> == {\"a\",\"b\"};",
+    "expected": "true",
+    "freshSession": true
+  },
+  {
+    "name": "map-project-value",
+    "command": "(\"a\":1,\"b\":1)<1> == {1};",
+    "expected": "true",
+    "freshSession": true
+  },
+  {
+    "name": "map-project-reverse",
+    "command": "(\"a\":1,\"b\":2)<1,0> == {<1,\"a\">,<2,\"b\">};",
+    "expected": "true",
+    "freshSession": true
+  },
+  {
+    "name": "map-project-repeat",
+    "command": "(\"a\":1)<1,1> == {<1,1>};",
+    "freshSession": true,
+    "expectedError": "IllegalStateException",
+    "expectedLanguageError": "UnsupportedOperation",
+    "note": "The pinned evaluator fails internally. The runtime rejects this unsupported projection explicitly."
+  },
+  {
+    "name": "map-project-label",
+    "command": "{map[str key,int amount] m=(\"a\":1,\"b\":1);m<key> == {\"a\",\"b\"} && m<amount> == {1};}",
+    "expected": "true",
+    "freshSession": true
+  },
+  {
+    "name": "map-project-empty",
+    "command": "{map[str,int] m=();m<0> == {} && m<1> == {}; }",
+    "expected": "true",
+    "freshSession": true
+  },
+  {
+    "name": "map-project-bounds",
+    "command": "{bool caught=false;try{(\"a\":1)<2>;}catch IndexOutOfBounds(int n):caught=n == 2;caught;}",
+    "expected": "true",
+    "freshSession": true
+  },
+  {
+    "name": "type-native-overload-import",
+    "command": "import Type;",
+    "freshSession": true,
+    "expected": "void"
+  },
+  {
+    "name": "type-native-overload-declare",
+    "command": "int typeOf(int x, int y)=x+y;",
+    "expected": "int typeOf(int, int);"
+  },
+  {
+    "name": "type-native-overload-both",
+    "command": "typeOf(3) == \\int() && typeOf(2,3) == 5;",
+    "expected": "true"
+  },
+  {
+    "name": "bottom-adt-declaration",
+    "command": "data Optional[&T] = absent() | present(&T item);",
+    "expected": "void"
+  },
+  {
+    "name": "bottom-adt-subtype",
+    "command": "subtype(typeOf(absent()), (#Optional[int]).symbol);",
+    "expected": "true"
+  },
+  {
+    "name": "bottom-adt-distinction",
+    "command": "!subtype(typeOf(present(\"x\")), (#Optional[int]).symbol);",
+    "expected": "true"
+  }
+]

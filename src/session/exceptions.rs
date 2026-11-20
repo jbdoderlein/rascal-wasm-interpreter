@@ -139,6 +139,7 @@ pub(super) fn runtime_schema() -> crate::fields::Datatype {
                 (
                     name.into(),
                     ConstructorFields {
+                        common_keywords: 0,
                         positional: fields
                             .into_iter()
                             .map(|(ty, name)| (ty, name.into()))

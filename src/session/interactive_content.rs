@@ -262,6 +262,7 @@ impl Evaluator<'_> {
                 ty: value.ty.clone(),
                 value: value.value.clone(),
                 inferred: false,
+                callable_declaration: false,
             },
         );
         let attachment = Attachment {

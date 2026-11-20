@@ -1,0 +1,393 @@
+[
+  {
+    "name": "message-import",
+    "command": "import Message;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "message-empty",
+    "command": "write([]);",
+    "expected": "\"\"",
+    "actual": "\"\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "message-unknown",
+    "command": "write([error(\"failure\",|unknown:///|),warning(\"careful\",|unknown:///|),info(\"note\",|unknown:///|)]);",
+    "expected": "\"[ERROR] failure\\n[WARNING] careful\\n[INFO] note\\n\"",
+    "actual": "\"[ERROR] failure\\n[WARNING] careful\\n[INFO] note\\n\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "message-path",
+    "command": "write([error(\"failure\",|file:///work/a.rsc|)]);",
+    "expected": "\"[ERROR] work/a.rsc: failure\\n\"",
+    "actual": "\"[ERROR] work/a.rsc: failure\\n\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "message-offset-only",
+    "command": "write([warning(\"offset\",|test:///a|(4,2))]);",
+    "expected": "\"[WARNING] a: offset\\n\"",
+    "actual": "\"[WARNING] a: offset\\n\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "message-line-column",
+    "command": "write([info(\"position\",|test:///a|(4,2,<3,7>,<3,9>))]);",
+    "expected": "\"[INFO] a:3:7: position\\n\"",
+    "actual": "\"[INFO] a:3:7: position\\n\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "message-zero-position",
+    "command": "write([info(\"zero\",|test:///a|(0,0,<0,0>,<0,0>))]);",
+    "expected": "\"[INFO] a: zero\\n\"",
+    "actual": "\"[INFO] a: zero\\n\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "message-zero-line",
+    "command": "write([info(\"column\",|test:///a|(0,0,<0,4>,<0,4>))]);",
+    "expected": "\"[INFO] a:0:4: column\\n\"",
+    "actual": "\"[INFO] a:0:4: column\\n\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "message-unknown-position",
+    "command": "write([error(\"unknown\",|unknown:///|(0,0,<9,9>,<9,9>))]);",
+    "expected": "\"[ERROR] unknown\\n\"",
+    "actual": "\"[ERROR] unknown\\n\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "message-width-boundaries",
+    "command": "write([error(\"nine\",|test:///a|(0,0,<9,9>,<9,9>)),info(\"one\",|test:///b|(0,0,<1,1>,<1,1>))]);",
+    "expected": "\"[ERROR] a:09:09: nine\\n[INFO] b:01:01: one\\n\"",
+    "actual": "\"[ERROR] a:09:09: nine\\n[INFO] b:01:01: one\\n\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "message-width-hundred",
+    "command": "write([info(\"large\",|test:///a|(0,0,<99,100>,<99,100>)),info(\"small\",|test:///b|(0,0,<1,0>,<1,0>))]);",
+    "expected": "\"[INFO] a:099:100: large\\n[INFO] b:001:000: small\\n\"",
+    "actual": "\"[INFO] a:099:100: large\\n[INFO] b:001:000: small\\n\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "message-sort-scheme-authority-path",
+    "command": "write([info(\"scheme-z\",|z:///a|),info(\"authority-z\",|a://z/a|),warning(\"path-z\",|a://a/z|),error(\"path-a\",|a://a/a|)]);",
+    "expected": "\"[ERROR] a: path-a\\n[WARNING] z: path-z\\n[INFO] a: authority-z\\n[INFO] a: scheme-z\\n\"",
+    "actual": "\"[ERROR] a: path-a\\n[WARNING] z: path-z\\n[INFO] a: authority-z\\n[INFO] a: scheme-z\\n\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "message-sort-lines-columns",
+    "command": "write([info(\"later-line\",|test:///a|(0,0,<4,0>,<4,0>)),info(\"later-column\",|test:///a|(8,0,<2,8>,<2,8>)),info(\"earlier\",|test:///a|(9,0,<2,1>,<2,1>))]);",
+    "expected": "\"[INFO] a:2:1: earlier\\n[INFO] a:2:8: later-column\\n[INFO] a:4:0: later-line\\n\"",
+    "actual": "\"[INFO] a:2:1: earlier\\n[INFO] a:2:8: later-column\\n[INFO] a:4:0: later-line\\n\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "message-sort-offsets-and-top",
+    "command": "write([info(\"top\",|test:///a|),info(\"later\",|test:///a|(8,0)),info(\"earlier\",|test:///a|(2,0))]);",
+    "expected": "\"[INFO] a: earlier\\n[INFO] a: later\\n[INFO] a: top\\n\"",
+    "actual": "\"[INFO] a: earlier\\n[INFO] a: later\\n[INFO] a: top\\n\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "message-stable-ties",
+    "command": "write([warning(\"first\",|test:///a|),error(\"second\",|test:///a|),info(\"third\",|test:///a|)]);",
+    "expected": "\"[WARNING] a: first\\n[ERROR] a: second\\n[INFO] a: third\\n\"",
+    "actual": "\"[WARNING] a: first\\n[ERROR] a: second\\n[INFO] a: third\\n\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "message-query-fragment-sort",
+    "command": "write([info(\"first\",|test:///a?z#z|),info(\"second\",|test:///a?a#a|)]);",
+    "expected": "\"[INFO] a: first\\n[INFO] a: second\\n\"",
+    "actual": "\"[INFO] a: first\\n[INFO] a: second\\n\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "message-root-relative",
+    "command": "write([error(\"child\",|file:///work/project/src/a.rsc|(0,1,<2,3>,<2,4>))],projectRoot=|file:///work/project|);",
+    "expected": "\"[ERROR] src/a.rsc:2:3: child\\n\"",
+    "actual": "\"[ERROR] src/a.rsc:2:3: child\\n\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "message-root-trailing-slashes",
+    "command": "write([info(\"child\",|file:///work/project/sub/|)],projectRoot=|file:///work/project/|);",
+    "expected": "\"[INFO] sub: child\\n\"",
+    "actual": "\"[INFO] sub: child\\n\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "message-root-equal",
+    "command": "write([info(\"same\",|test:///root/|)],projectRoot=|test:///root|);",
+    "expected": "\"[INFO] same\\n\"",
+    "actual": "\"[INFO] same\\n\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "message-root-equal-region",
+    "command": "write([info(\"same-region\",|test:///root|(0,1,<2,3>,<2,4>))],projectRoot=|test:///root|);",
+    "expected": "\"[INFO] root:2:3: same-region\\n\"",
+    "actual": "\"[INFO] root:2:3: same-region\\n\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "message-root-prefix-not-parent",
+    "command": "write([info(\"outside\",|file:///work/project2/a|)],projectRoot=|file:///work/project|);",
+    "expected": "\"[INFO] work/project2/a: outside\\n\"",
+    "actual": "\"[INFO] work/project2/a: outside\\n\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "message-root-other-authority",
+    "command": "write([info(\"outside\",|test://other/root/a|)],projectRoot=|test://host/root|);",
+    "expected": "\"[INFO] root/a: outside\\n\"",
+    "actual": "\"[INFO] root/a: outside\\n\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "message-root-other-scheme",
+    "command": "write([info(\"outside\",|other:///root/a|)],projectRoot=|test:///root|);",
+    "expected": "\"[INFO] root/a: outside\\n\"",
+    "actual": "\"[INFO] root/a: outside\\n\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "message-root-unknown-child",
+    "command": "write([info(\"child\",|unknown:///a/b|)],projectRoot=|unknown:///|);",
+    "expected": "\"[INFO] a/b: child\\n\"",
+    "actual": "\"[INFO] a/b: child\\n\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "message-unknown-scheme-path",
+    "command": "write([info(\"custom\",|arbitrary+uri://host/a/b|)]);",
+    "expected": "\"[INFO] a/b: custom\\n\"",
+    "actual": "\"[INFO] a/b: custom\\n\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "message-percent-decoding",
+    "command": "write([info(\"space\",|test:///a%20b/%C3%A9|)]);",
+    "expected": "\"[INFO] a b/\u00e9: space\\n\"",
+    "actual": "\"[INFO] a b/\u00e9: space\\n\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "message-causes",
+    "command": "write([error(\"parent\",|test:///p|(0,0,<9,9>,<9,9>),causes=[warning(\"second\",|test:///z|(0,0,<100,100>,<100,100>)),info(\"first\",|test:///a|(0,0,<1,2>,<1,2>)),error(\"unknown\",|unknown:///|)])]);",
+    "expected": "\"[ERROR] p:09:09: parent\\n    * z:100:100: second\\n    * a:01:02: first\\n    * unknown\\n\"",
+    "actual": "\"[ERROR] p:09:09: parent\\n    * z:100:100: second\\n    * a:01:02: first\\n    * unknown\\n\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "message-nested-causes",
+    "command": "write([info(\"parent\",|test:///p|,causes=[error(\"child\",|test:///c|,causes=[info(\"grandchild\",|test:///g|)])])]);",
+    "expected": "\"[INFO] p: parent\\n    * c: child\\n\"",
+    "actual": "\"[INFO] p: parent\\n    * c: child\\n\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "message-cause-root-relative",
+    "command": "write([warning(\"parent\",|test:///root/p|,causes=[info(\"child\",|test:///root/c|)])],projectRoot=|test:///root/|);",
+    "expected": "\"[WARNING] p: parent\\n    * c: child\\n\"",
+    "actual": "\"[WARNING] p: parent\\n    * c: child\\n\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "message-line-overflow-width",
+    "command": "write([info(\"large\",|test:///a|(0,0,<2147483647,2147483647>,<2147483647,2147483647>)),info(\"small\",|test:///b|(0,0,<1,1>,<1,1>))]);",
+    "expected": "\"[INFO] a:2147483647:2147483647: large\\n[INFO] b:1:1: small\\n\"",
+    "actual": "\"[INFO] a:2147483647:2147483647: large\\n[INFO] b:1:1: small\\n\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "message-utf16-path-sort",
+    "command": "write([info(\"bmp\",|test:///\ue000|),info(\"supplementary\",|test:///\ud800\udc00|)]);",
+    "expected": "\"[INFO] \ud800\udc00: supplementary\\n[INFO] \ue000: bmp\\n\"",
+    "actual": "\"[INFO] \ud800\udc00: supplementary\\n[INFO] \ue000: bmp\\n\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "message-mixed-regions",
+    "command": "write([info(\"top\",|test:///a|),info(\"offset\",|test:///a|(2,0)),info(\"lines\",|test:///a|(1,0,<9,3>,<9,3>))]);",
+    "expected": "\"[INFO] a:09:3: lines\\n[INFO] a: offset\\n[INFO] a: top\\n\"",
+    "actual": "\"[INFO] a:09:3: lines\\n[INFO] a: offset\\n[INFO] a: top\\n\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "message-equal-root-query",
+    "command": "write([info(\"same\",|test:///root?q#f|)],projectRoot=|test:///root?q#f|);",
+    "expected": "\"[INFO] same\\n\"",
+    "actual": "\"[INFO] same\\n\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "message-different-root-query",
+    "command": "write([info(\"different\",|test:///root?q#f|)],projectRoot=|test:///root?other#f|);",
+    "expected": "\"[INFO] root: different\\n\"",
+    "actual": "\"[INFO] root: different\\n\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "message-child-root-query",
+    "command": "write([info(\"child\",|test:///root/a?q#f|)],projectRoot=|test:///root?other#f|);",
+    "expected": "\"[INFO] a: child\\n\"",
+    "actual": "\"[INFO] a: child\\n\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "message-nonchild-trailing-slash",
+    "command": "write([info(\"other\",|test:///other/|)],projectRoot=|test:///root|);",
+    "expected": "\"[INFO] other/: other\\n\"",
+    "actual": "\"[INFO] other/: other\\n\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "message-equal-roots-with-region",
+    "command": "write([info(\"same\",|test:///root|(0,1,<2,3>,<2,4>))],projectRoot=|test:///root|(0,1,<2,3>,<2,4>));",
+    "expected": "\"[INFO] same\\n\"",
+    "actual": "\"[INFO] same\\n\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "message-message-newline",
+    "command": "write([error(\"first\\nsecond\",|test:///a|)]);",
+    "expected": "\"[ERROR] a: first\\nsecond\\n\"",
+    "actual": "\"[ERROR] a: first\\nsecond\\n\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "message-caught-bad-list",
+    "command": "(str(){try{write(7);}catch value failure:return \"<failure>\";return \"missing\";})();",
+    "expected": "\"CallFailed([7])\"",
+    "actual": "\"CallFailed([7])\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "message-caught-bad-element",
+    "command": "(str(){try{write([7]);}catch value failure:return \"<failure>\";return \"missing\";})();",
+    "expected": "\"CallFailed([[7]])\"",
+    "actual": "\"CallFailed([[7]])\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "message-bad-list",
+    "command": "write(7);",
+    "expected": "CallFailed",
+    "actual": "|test:///repl/message-bad-list|:1,0: CallFailed([7])",
+    "error": "CallFailed",
+    "errorLocation": "|test:///repl/message-bad-list|(0,8,<1,0>,<1,8>)",
+    "exceptionValue": "CallFailed([7])",
+    "category": "acceptance",
+    "passed": true,
+    "sourceLocation": {
+      "source": "test:///repl/message-bad-list",
+      "offset": 0,
+      "length": 8,
+      "begin": {
+        "line": 1,
+        "column": 0
+      },
+      "end": {
+        "line": 1,
+        "column": 8
+      }
+    }
+  },
+  {
+    "name": "message-bad-element",
+    "command": "write([7]);",
+    "expected": "CallFailed",
+    "actual": "|test:///repl/message-bad-element|:1,0: CallFailed([[7]])",
+    "error": "CallFailed",
+    "errorLocation": "|test:///repl/message-bad-element|(0,10,<1,0>,<1,10>)",
+    "exceptionValue": "CallFailed([[7]])",
+    "category": "acceptance",
+    "passed": true,
+    "sourceLocation": {
+      "source": "test:///repl/message-bad-element",
+      "offset": 0,
+      "length": 10,
+      "begin": {
+        "line": 1,
+        "column": 0
+      },
+      "end": {
+        "line": 1,
+        "column": 10
+      }
+    }
+  },
+  {
+    "name": "message-bad-root",
+    "command": "write([],projectRoot=7);",
+    "expected": "UnexpectedType",
+    "actual": "Expected loc, but got int\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/message-bad-root|(0,23,<1,0>,<1,23>)",
+    "category": "acceptance",
+    "passed": true,
+    "sourceLocation": {
+      "source": "test:///repl/message-bad-root",
+      "offset": 0,
+      "length": 23,
+      "begin": {
+        "line": 1,
+        "column": 0
+      },
+      "end": {
+        "line": 1,
+        "column": 23
+      }
+    }
+  }
+]

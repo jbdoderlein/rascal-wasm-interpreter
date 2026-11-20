@@ -336,12 +336,11 @@ fn switching_source_identity_reloads_and_replaces_the_active_module() {
 }
 
 #[test]
-fn unsupported_imports_and_flags_fail_without_executing_the_command() {
+fn unsupported_imports_and_import_order_fail_without_executing_the_command() {
     let mut session = Session::new();
     repl(&mut session, "int preserved = 1;");
     for module in [
         "module Main import Missing;",
-        "module Main test bool testIt() = true;",
         "module Main int answer() = 1; import List;",
     ] {
         let failed = workspace(&mut session, module, "preserved = 0;");

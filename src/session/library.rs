@@ -54,7 +54,17 @@ const MAP: &[&str] = &[
     "mapper",
 ];
 const SET: &[&str] = &[
-    "size", "isEmpty", "toList", "union", "mapper", "reducer", "min", "max", "sum", "sort",
+    "size",
+    "isEmpty",
+    "getFirstFrom",
+    "toList",
+    "union",
+    "mapper",
+    "reducer",
+    "min",
+    "max",
+    "sum",
+    "sort",
 ];
 fn exports(module: &str, name: &str) -> bool {
     match module {
@@ -68,7 +78,18 @@ fn exports(module: &str, name: &str) -> bool {
         "ValueIO" => super::value_io::exports(name),
         "Content" => super::content::exports(name),
         "util::Webserver" => super::content::exports(name) || matches!(name, "serve" | "shutdown"),
-        "util::Math" => ["min", "max", "precision"].contains(&name),
+        "util::Math" => [
+            "min",
+            "max",
+            "precision",
+            "PI",
+            "sin",
+            "cos",
+            "sqrt",
+            "toInt",
+            "toReal",
+        ]
+        .contains(&name),
         "Type" => ["typeOf", "typeCast", "subtype"].contains(&name),
         "ParseTree" => ["parse", "parser"].contains(&name),
         "lang::json::IO" => ["parseJSON", "asJSON"].contains(&name),
@@ -644,6 +665,11 @@ impl Evaluator<'_> {
             ));
         }
         match name {
+            "getFirstFrom" => xs
+                .first()
+                .cloned()
+                .map(|value| typed(value, element.clone()))
+                .ok_or_else(|| self.runtime_error(span, "EmptySet", "The set is empty.", vec![])),
             "toList" => Ok(list(xs.to_vec(), element)),
             "union" => {
                 let inner = match element {

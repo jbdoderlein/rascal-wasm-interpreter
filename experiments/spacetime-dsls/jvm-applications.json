@@ -1,0 +1,257 @@
+[
+  {
+    "dsl": "QL",
+    "stage": "content",
+    "command": "import Content;",
+    "passed": true,
+    "type": "void"
+  },
+  {
+    "dsl": "QL",
+    "stage": "json",
+    "command": "import lang::json::IO;",
+    "passed": true,
+    "type": "void"
+  },
+  {
+    "dsl": "QL",
+    "stage": "module",
+    "command": "import browser::SpacetimeQL;",
+    "passed": true,
+    "type": "void"
+  },
+  {
+    "dsl": "QL",
+    "stage": "factory",
+    "command": "Content gallery\u003dmain();",
+    "passed": true,
+    "type": "Content"
+  },
+  {
+    "dsl": "QL",
+    "stage": "boot",
+    "command": "Response boot\u003dgallery.callback(get(\"/\"));",
+    "passed": true,
+    "type": "Response"
+  },
+  {
+    "dsl": "QL",
+    "stage": "document",
+    "command": "boot.content;",
+    "passed": true,
+    "characters": 5367,
+    "artifact": "experiments/spacetime-dsls/build/applications/QL-document.html"
+  },
+  {
+    "dsl": "QL",
+    "stage": "init",
+    "command": "asJSON(gallery.callback(get(\"/QL/init\")).val);",
+    "passed": true,
+    "characters": 4955,
+    "artifact": "experiments/spacetime-dsls/build/applications/QL-init.json"
+  },
+  {
+    "dsl": "Kata",
+    "stage": "content",
+    "command": "import Content;",
+    "passed": true,
+    "type": "void"
+  },
+  {
+    "dsl": "Kata",
+    "stage": "json",
+    "command": "import lang::json::IO;",
+    "passed": true,
+    "type": "void"
+  },
+  {
+    "dsl": "Kata",
+    "stage": "module",
+    "command": "import browser::SpacetimeKata;",
+    "passed": true,
+    "type": "void"
+  },
+  {
+    "dsl": "Kata",
+    "stage": "factory",
+    "command": "Content gallery\u003dmain();",
+    "passed": true,
+    "type": "Content"
+  },
+  {
+    "dsl": "Kata",
+    "stage": "boot",
+    "command": "Response boot\u003dgallery.callback(get(\"/\"));",
+    "passed": true,
+    "type": "Response"
+  },
+  {
+    "dsl": "Kata",
+    "stage": "document",
+    "command": "boot.content;",
+    "passed": true,
+    "characters": 5493,
+    "artifact": "experiments/spacetime-dsls/build/applications/Kata-document.html"
+  },
+  {
+    "dsl": "Kata",
+    "stage": "init",
+    "command": "asJSON(gallery.callback(get(\"/Kata/init\")).val);",
+    "passed": true,
+    "characters": 4798,
+    "artifact": "experiments/spacetime-dsls/build/applications/Kata-init.json"
+  },
+  {
+    "dsl": "Logo",
+    "stage": "content",
+    "command": "import Content;",
+    "passed": true,
+    "type": "void"
+  },
+  {
+    "dsl": "Logo",
+    "stage": "json",
+    "command": "import lang::json::IO;",
+    "passed": true,
+    "type": "void"
+  },
+  {
+    "dsl": "Logo",
+    "stage": "module",
+    "command": "import browser::SpacetimeLogo;",
+    "passed": true,
+    "type": "void"
+  },
+  {
+    "dsl": "Logo",
+    "stage": "factory",
+    "command": "Content gallery\u003dmain();",
+    "passed": true,
+    "type": "Content"
+  },
+  {
+    "dsl": "Logo",
+    "stage": "boot",
+    "command": "Response boot\u003dgallery.callback(get(\"/\"));",
+    "passed": true,
+    "type": "Response"
+  },
+  {
+    "dsl": "Logo",
+    "stage": "document",
+    "command": "boot.content;",
+    "passed": true,
+    "characters": 5568,
+    "artifact": "experiments/spacetime-dsls/build/applications/Logo-document.html"
+  },
+  {
+    "dsl": "Logo",
+    "stage": "init",
+    "command": "asJSON(gallery.callback(get(\"/Logo/init\")).val);",
+    "passed": true,
+    "characters": 4659,
+    "artifact": "experiments/spacetime-dsls/build/applications/Logo-init.json"
+  },
+  {
+    "dsl": "SSLogo",
+    "stage": "content",
+    "command": "import Content;",
+    "passed": true,
+    "type": "void"
+  },
+  {
+    "dsl": "SSLogo",
+    "stage": "json",
+    "command": "import lang::json::IO;",
+    "passed": true,
+    "type": "void"
+  },
+  {
+    "dsl": "SSLogo",
+    "stage": "module",
+    "command": "import browser::SpacetimeSSLogo;",
+    "passed": true,
+    "type": "void"
+  },
+  {
+    "dsl": "SSLogo",
+    "stage": "factory",
+    "command": "Content gallery\u003dmain();",
+    "passed": true,
+    "type": "Content"
+  },
+  {
+    "dsl": "SSLogo",
+    "stage": "boot",
+    "command": "Response boot\u003dgallery.callback(get(\"/\"));",
+    "passed": true,
+    "type": "Response"
+  },
+  {
+    "dsl": "SSLogo",
+    "stage": "document",
+    "command": "boot.content;",
+    "passed": true,
+    "characters": 5653,
+    "artifact": "experiments/spacetime-dsls/build/applications/SSLogo-document.html"
+  },
+  {
+    "dsl": "SSLogo",
+    "stage": "init",
+    "command": "asJSON(gallery.callback(get(\"/SSLogo/init\")).val);",
+    "passed": true,
+    "characters": 4862,
+    "artifact": "experiments/spacetime-dsls/build/applications/SSLogo-init.json"
+  },
+  {
+    "dsl": "MetaLogo",
+    "stage": "content",
+    "command": "import Content;",
+    "passed": true,
+    "type": "void"
+  },
+  {
+    "dsl": "MetaLogo",
+    "stage": "json",
+    "command": "import lang::json::IO;",
+    "passed": true,
+    "type": "void"
+  },
+  {
+    "dsl": "MetaLogo",
+    "stage": "module",
+    "command": "import browser::SpacetimeMetaLogo;",
+    "passed": true,
+    "type": "void"
+  },
+  {
+    "dsl": "MetaLogo",
+    "stage": "factory",
+    "command": "Content gallery\u003dmain();",
+    "passed": true,
+    "type": "Content"
+  },
+  {
+    "dsl": "MetaLogo",
+    "stage": "boot",
+    "command": "Response boot\u003dgallery.callback(get(\"/\"));",
+    "passed": true,
+    "type": "Response"
+  },
+  {
+    "dsl": "MetaLogo",
+    "stage": "document",
+    "command": "boot.content;",
+    "passed": true,
+    "characters": 10207,
+    "artifact": "experiments/spacetime-dsls/build/applications/MetaLogo-document.html"
+  },
+  {
+    "dsl": "MetaLogo",
+    "stage": "init",
+    "command": "asJSON(gallery.callback(get(\"/MetaLogo/init\")).val);",
+    "passed": true,
+    "characters": 8327,
+    "artifact": "experiments/spacetime-dsls/build/applications/MetaLogo-init.json"
+  }
+]

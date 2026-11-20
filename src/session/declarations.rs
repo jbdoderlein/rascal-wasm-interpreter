@@ -27,7 +27,7 @@ impl Evaluator<'_> {
                         type_parameters: schema.parameters.clone(),
                         fields: fields.positional.clone(),
                         keywords: fields.keywords.clone(),
-                        common_keywords: 0,
+                        common_keywords: fields.common_keywords,
                         environment: self.scope,
                         source: self.source.clone(),
                     }));
@@ -48,6 +48,7 @@ impl Evaluator<'_> {
                     ty: value.ty(),
                     value,
                     inferred: false,
+                    callable_declaration: true,
                 },
             );
         }
@@ -320,6 +321,18 @@ impl Evaluator<'_> {
                 "The datatype parameters do not match its previous declaration.",
             ));
         }
+        // Separate declarations can add common keywords through other type stores.
+        // This metadata retains one declaration's common/local boundary only.
+        if (!common.is_empty() && constructors.is_empty())
+            || (!data.constructors.is_empty()
+                && (!common.is_empty()
+                    || data
+                        .constructors
+                        .values()
+                        .any(|fields| fields.common_keywords > 0)))
+        {
+            data.reification_incomplete = true;
+        }
         for (constructor, fields) in constructors {
             let mut positional = Vec::new();
             let mut keywords = common.clone();
@@ -393,6 +406,7 @@ impl Evaluator<'_> {
                 .insert(
                     constructor.clone(),
                     ConstructorFields {
+                        common_keywords: common.len(),
                         positional,
                         keywords,
                     },
@@ -404,6 +418,7 @@ impl Evaluator<'_> {
                     ty: value.ty(),
                     value,
                     inferred: false,
+                    callable_declaration: true,
                 },
             );
         }
@@ -450,11 +465,17 @@ impl Evaluator<'_> {
             let Some(p) = c.keywords.iter().find(|p| &p.name == name) else {
                 continue;
             };
-            if !crate::generics::match_type(&p.ty, &value.value.ty(), &mut bindings) {
+            // Expression.CallOrTree checks static keyword types before the call.
+            // ConstructorFunction.call infers ADT parameters from positional fields only.
+            if !value.ty.is_subtype_of(&p.ty) {
                 return Err(self.error(
                     span,
                     "UnexpectedType",
-                    format!("Keyword {name:?} has an incompatible type."),
+                    format!(
+                        "Keyword {name:?} expects {}, but received {}.",
+                        p.ty.name(),
+                        value.ty.name()
+                    ),
                 ));
             }
         }
@@ -554,6 +575,7 @@ impl Evaluator<'_> {
                         ty,
                         value: v.clone(),
                         inferred: false,
+                        callable_declaration: false,
                     },
                 );
             }
@@ -583,6 +605,7 @@ impl Evaluator<'_> {
                         ty,
                         value: v.value,
                         inferred: false,
+                        callable_declaration: false,
                     },
                 );
             }

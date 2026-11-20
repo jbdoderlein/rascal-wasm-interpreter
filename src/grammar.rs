@@ -135,7 +135,7 @@ impl GrammarBuilder {
         id
     }
 
-    /// Apply a lexical condition to one symbol occurrence.
+    /// Apply a condition to one symbol occurrence.
     pub fn condition(&mut self, production: ProductionId, position: usize, condition: Condition) {
         self.conditions.push((production, position, condition));
     }
@@ -155,7 +155,7 @@ impl GrammarBuilder {
         self.groups.push((associativity, productions.to_vec()));
     }
 
-    pub fn build(self, start: Nonterminal) -> Result<Grammar, GrammarError> {
+    pub fn build(mut self, start: Nonterminal) -> Result<Grammar, GrammarError> {
         if start.0 >= self.names.len() {
             return Err(GrammarError::InvalidStart);
         }
@@ -205,6 +205,17 @@ impl GrammarBuilder {
                 if first > last {
                     return Err(GrammarError::ReversedCharacterRange(first, last));
                 }
+            }
+            if let Condition::Except(label) = &condition {
+                let Symbol::Nonterminal(head) = self.productions[id.0].symbols[position] else {
+                    return Err(GrammarError::InvalidNesting);
+                };
+                for (index, child) in self.productions.iter().enumerate() {
+                    if child.head == head && child.label == *label {
+                        self.nesting.push((id, position, ProductionId(index)));
+                    }
+                }
+                continue;
             }
             if !target.contains(&condition) {
                 target.push(condition);

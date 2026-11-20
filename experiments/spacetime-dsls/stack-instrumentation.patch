@@ -1,0 +1,161 @@
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -52,3 +52,61 @@
+     ContentPreview, ContentResponse, ContentResult, Display, Evaluation, MissingModule,
+     ModulePreparation, ModuleSource, ModuleStatus, Session, WorkspaceEvaluation,
+ };
++
++
++// Temporary native stack measurement. This code is not a production interface.
++#[derive(Default)]
++struct StackProbe {
++    stage: String,
++    max_depth: usize,
++    low: Option<usize>,
++    high: usize,
++    active_ranges: Vec<(usize, usize)>,
++    max_active_span: usize,
++    calls: usize,
++    depth_events: Vec<serde_json::Value>,
++}
++thread_local! {
++    static STACK_PROBE: std::cell::RefCell<StackProbe> = std::cell::RefCell::new(StackProbe::default());
++}
++pub fn stack_probe_reset(stage: &str) {
++    STACK_PROBE.with(|state| {
++        assert!(state.borrow().active_ranges.is_empty());
++        *state.borrow_mut() = StackProbe { stage: stage.into(), ..StackProbe::default() };
++    });
++    eprintln!("STACK_PROBE stage={stage} begin");
++}
++#[inline(never)]
++pub(crate) fn stack_probe_enter(depth: usize, address: usize, name: &str, source: &str) {
++    STACK_PROBE.with(|state| {
++        let mut state = state.borrow_mut();
++        state.calls += 1;
++        state.low = Some(state.low.map_or(address, |old| old.min(address)));
++        state.high = state.high.max(address);
++        let (low, high) = state.active_ranges.last().copied().unwrap_or((address, address));
++        let (low, high) = (low.min(address), high.max(address));
++        state.active_ranges.push((low, high));
++        state.max_active_span = state.max_active_span.max(high - low);
++        if depth > state.max_depth {
++            state.max_depth = depth;
++            let row = serde_json::json!({"depth":depth,"activeSpanBytes":high-low,
++                "stageSpanBytes":state.high-state.low.unwrap(),"function":name,"source":source});
++            eprintln!("STACK_PROBE stage={} newMax={}", state.stage, row);
++            state.depth_events.push(row);
++        }
++    });
++}
++#[inline(never)]
++pub(crate) fn stack_probe_exit() {
++    STACK_PROBE.with(|state| { state.borrow_mut().active_ranges.pop().unwrap(); });
++}
++pub fn stack_probe_snapshot() -> serde_json::Value {
++    STACK_PROBE.with(|state| {
++        let state = state.borrow();
++        assert!(state.active_ranges.is_empty());
++        serde_json::json!({"stage":state.stage,"maxDepth":state.max_depth,
++            "sampledAddressSpanBytes":state.low.map_or(0, |low| state.high-low),
++            "maxActiveAddressSpanBytes":state.max_active_span,
++            "calls":state.calls,"newDepthMaxima":state.depth_events})
++    })
++}
+--- a/src/session.rs
++++ b/src/session.rs
+@@ -382,7 +382,7 @@
+ }
+ 
+ // Keep this bound consistent for calls and lazy keyword defaults.
+-const FUNCTION_CALL_LIMIT: usize = 64;
++const FUNCTION_CALL_LIMIT: usize = 256;
+ 
+ struct Evaluator<'a> {
+     session: &'a mut Session,
+--- a/src/session/functions.rs
++++ b/src/session/functions.rs
+@@ -593,6 +593,14 @@
+         let old_labels = std::mem::take(&mut self.control_labels);
+         let old_function = std::mem::replace(&mut self.function_name, f.name.clone());
+         self.depth += 1;
++        let mut stack_probe_marker = 0u8;
++        std::hint::black_box(&mut stack_probe_marker);
++        crate::stack_probe_enter(
++            self.depth,
++            std::ptr::addr_of!(stack_probe_marker) as usize,
++            f.name.as_deref().unwrap_or("<lambda>"),
++            self.source.name(),
++        );
+         let result = if f.parameters.iter().all(|p| {
+             matches!(
+                 p.pattern.kind,
+@@ -617,6 +625,8 @@
+             }
+             other => other,
+         };
++        std::hint::black_box(&stack_probe_marker);
++        crate::stack_probe_exit();
+         self.depth -= 1;
+         self.scope = old_scope;
+         self.source = old_source;
+--- a/examples/workspace_probe.rs
++++ b/examples/workspace_probe.rs
+@@ -31,13 +31,17 @@
+             .collect();
+         session.set_resource_reader(ProjectFileReader::new(roots).expect("Open project roots."));
+     }
++    let started = std::time::Instant::now();
+     let polls = Cell::new(0usize);
+     let interrupt = || {
+         polls.set(polls.get() + 1);
+-        polls.get() > 150_000_000
++        polls.get() > 150_000_000 || started.elapsed().as_secs() >= 180
+     };
+     let mode = env::args().nth(3);
+     let capture = matches!(mode.as_deref(), Some("--content" | "--requests"));
++    rascal_wasm_interpreter::stack_probe_reset("factory");
++    let mut stages = Vec::new();
++    let stage_started = std::time::Instant::now();
+     let result = if capture {
+         session.evaluate_content_with_interrupt(
+             "test:///workspace-probe",
+@@ -54,6 +58,8 @@
+             &interrupt,
+         )
+     };
++    stages.push(serde_json::json!({"stats":rascal_wasm_interpreter::stack_probe_snapshot(),
++        "elapsedMs":stage_started.elapsed().as_millis(),"polls":polls.get()}));
+     let mut output = serde_json::json!({"result":result,"polls":polls.get()});
+     if capture {
+         let mut requests = Vec::new();
+@@ -74,12 +80,18 @@
+                     .collect()
+             };
+             for ContentRequest { path, parameters } in calls {
++                let stage = if path == "/" { "boot" } else { "init" };
++                rascal_wasm_interpreter::stack_probe_reset(stage);
++                let stage_started = std::time::Instant::now();
++                let stage_polls = polls.get();
+                 let response = session.content_request_with_interrupt(
+                     &preview.handle,
+                     &path,
+                     parameters,
+                     &interrupt,
+                 );
++                stages.push(serde_json::json!({"stats":rascal_wasm_interpreter::stack_probe_snapshot(),
++                    "elapsedMs":stage_started.elapsed().as_millis(),"polls":polls.get()-stage_polls}));
+                 let failed = response.diagnostic.is_some();
+                 requests.push(serde_json::json!({"path":path,"result":response}));
+                 if failed {
+@@ -90,5 +102,10 @@
+         output["requests"] = serde_json::json!(requests);
+         output["polls"] = serde_json::json!(polls.get());
+     }
++    output["stackProbe"] = serde_json::json!(stages);
++    output["elapsedMs"] = serde_json::json!(started.elapsed().as_millis());
++    output["callGuard"] = serde_json::json!(256);
++    output["pollLimit"] = serde_json::json!(150_000_000);
++    output["timeLimitSeconds"] = serde_json::json!(180);
+     println!("{}", serde_json::to_string_pretty(&output).unwrap());
+ }

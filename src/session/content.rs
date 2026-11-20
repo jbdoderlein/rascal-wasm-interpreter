@@ -168,6 +168,7 @@ fn callback_type() -> Type {
 }
 fn fields(pos: Vec<(Type, &str)>, keywords: Vec<KeywordParameter>) -> ConstructorFields {
     ConstructorFields {
+        common_keywords: 0,
         positional: pos.into_iter().map(|(t, n)| (t, n.into())).collect(),
         keywords,
     }
@@ -443,6 +444,7 @@ impl Evaluator<'_> {
                     ty: string_map(),
                     value: mime_types(),
                     inferred: false,
+                    callable_declaration: false,
                 },
             );
         }

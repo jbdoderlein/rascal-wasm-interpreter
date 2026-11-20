@@ -1,0 +1,298 @@
+[
+  {
+    "name": "import-parsetree",
+    "command": "import ParseTree;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "import-list",
+    "command": "import List;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "import-combined",
+    "command": "import CombinedGrammar;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "import-space",
+    "command": "import SpaceGrammar;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "import-comment",
+    "command": "import CommentGrammar;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "module-boundaries",
+    "command": "{ Tree t\u003dparse(#start[Combined],\"_a b_c#note\nd_\"); t.prod.symbols \u003d\u003d [layouts(\"Underscores\"),label(\"top\",sort(\"Combined\")),layouts(\"Underscores\")]; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "alpha-symbol",
+    "command": "{ Tree t\u003dparse(#Alpha,\"a b\"); t.prod.symbols \u003d\u003d [lit(\"a\"),layouts(\"Spaces\"),lit(\"b\")]; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "beta-symbol",
+    "command": "{ Tree t\u003dparse(#Beta,\"c#note\nd\"); t.prod.symbols \u003d\u003d [lit(\"c\"),layouts(\"Comments\"),lit(\"d\")]; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "alpha-start",
+    "command": "{ Tree t\u003dparse(#start[Alpha],\" a b \"); t.prod.symbols \u003d\u003d [layouts(\"Spaces\"),label(\"top\",sort(\"Alpha\")),layouts(\"Spaces\")]; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "beta-start",
+    "command": "{ Tree t\u003dparse(#start[Beta],\"#head\nc#mid\nd#tail\n\"); t.prod.symbols \u003d\u003d [layouts(\"Comments\"),label(\"top\",sort(\"Beta\")),layouts(\"Comments\")]; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "alpha-reject-comment",
+    "command": "{ bool accepted\u003dtrue; try { parse(#Alpha,\"a#note\\nb\"); } catch ParseError(_): { accepted\u003dfalse; } !accepted; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "beta-reject-space",
+    "command": "{ bool accepted\u003dtrue; try { parse(#Beta,\"c d\"); } catch ParseError(_): { accepted\u003dfalse; } !accepted; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "combined-reject-space",
+    "command": "{ bool accepted\u003dtrue; try { parse(#Combined,\"a b c#note\\nd\"); } catch ParseError(_): { accepted\u003dfalse; } !accepted; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "multiple-import",
+    "command": "import MultipleLayouts;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "multiple-symbol",
+    "command": "{ Tree t\u003dparse(#Both,\"xy\"); t.prod.symbols[1] \u003d\u003d layouts(\"One\"); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "import-InheritedGrammar",
+    "command": "import InheritedGrammar;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "symbol-InheritedGrammar",
+    "command": "{ Tree t\u003dparse(#Inherited,\"i j\"); t.prod.symbols[1] \u003d\u003d layouts(\"Spaces\"); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "import-ExtendedGrammar",
+    "command": "import ExtendedGrammar;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "symbol-ExtendedGrammar",
+    "command": "{ Tree t\u003dparse(#Extended,\"e f\"); t.prod.symbols[1] \u003d\u003d layouts(\"Spaces\"); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "import-IndirectGrammar",
+    "command": "import IndirectGrammar;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "symbol-IndirectGrammar",
+    "command": "{ Tree t\u003dparse(#Indirect,\"nm\"); t.prod.symbols[1] \u003d\u003d layouts(\"$default$\"); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "import-ManualGrammar",
+    "command": "import ManualGrammar;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "symbol-ManualGrammar",
+    "command": "{ Tree t\u003dparse(#Automatic,\"g h\"); t.prod.symbols[1] \u003d\u003d layouts(\"Spaces\"); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "override-extend-import",
+    "command": "import OverrideExtended;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "override-extend-parsetree",
+    "command": "import ParseTree;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "override-extend-own",
+    "command": "{ Tree t\u003dparse(#OwnExtended,\"o_p\"); t.prod.symbols[1] \u003d\u003d layouts(\"Override\"); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "override-extend-inherited",
+    "command": "{ Tree t\u003dparse(#Alpha,\"a b\"); t.prod.symbols[1] \u003d\u003d layouts(\"Spaces\"); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "keyword-import",
+    "command": "import KeywordGrammar;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "keyword-valid",
+    "command": "{ Tree t\u003dparse(#Reference,\"integer\"); t.prod.symbols[0] \u003d\u003d conditional(label(\"class\",lex(\"Identifier\")),{delete(keywords(\"Prim\"))}); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "keyword-reject-int",
+    "command": "{ bool accepted\u003dtrue; try { parse(#Reference,\"int\"); } catch ParseError(_): { accepted\u003dfalse; } !accepted; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "keyword-reject-bool",
+    "command": "{ bool accepted\u003dtrue; try { parse(#Reference,\"bool\"); } catch ParseError(_): { accepted\u003dfalse; } !accepted; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "keyword-reject-str",
+    "command": "{ bool accepted\u003dtrue; try { parse(#Reference,\"str\"); } catch ParseError(_): { accepted\u003dfalse; } !accepted; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "keyword-definitions",
+    "command": "(#Reference).definitions[keywords(\"Prim\")] \u003d\u003d choice(keywords(\"Prim\"),{prod(keywords(\"Prim\"),[lit(\"int\")],{}),prod(keywords(\"Prim\"),[lit(\"bool\")],{}),prod(keywords(\"Prim\"),[lit(\"str\")],{})});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "combined-reimport-for-definitions",
+    "command": "import CombinedGrammar;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "imported-definition-layout",
+    "command": "(#Combined).definitions[sort(\"Alpha\")] \u003d\u003d choice(sort(\"Alpha\"),{prod(sort(\"Alpha\"),[lit(\"a\"),layouts(\"Spaces\"),lit(\"b\")],{})});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "imported-start-definition-layout",
+    "command": "(#start[Combined]).definitions[\\start(sort(\"Alpha\"))] \u003d\u003d choice(\\start(sort(\"Alpha\")),{prod(\\start(sort(\"Alpha\")),[layouts(\"Spaces\"),label(\"top\",sort(\"Alpha\")),layouts(\"Spaces\")],{})});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "local-start-definition-layout",
+    "command": "(#start[Combined]).definitions[\\start(sort(\"Combined\"))] \u003d\u003d choice(\\start(sort(\"Combined\")),{prod(\\start(sort(\"Combined\")),[layouts(\"Underscores\"),label(\"top\",sort(\"Combined\")),layouts(\"Underscores\")],{})});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  }
+]

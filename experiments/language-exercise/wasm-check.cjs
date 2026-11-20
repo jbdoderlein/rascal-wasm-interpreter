@@ -9,7 +9,7 @@ const native=JSON.parse(fs.readFileSync(process.argv[2]));
 const bytes=fs.readFileSync(path.join(directory,'../../web/rascal_wasm_interpreter.wasm'));
 const module_=new WebAssembly.Module(bytes);
 let work=0;
-const runtime=new WebAssembly.Instance(module_,{host:{read_resource:()=>3, interrupt_requested:()=>Number(++work>=1000000)}}).exports;
+const runtime=new WebAssembly.Instance(module_,{host:{read_resource:()=>3, random_bytes: () => crypto.getRandomValues(new BigUint64Array(1))[0], interrupt_requested:()=>Number(++work>=1000000)}}).exports;
 const encoder=new TextEncoder(),decoder=new TextDecoder();
 function evaluate(source,code){
   work=0;

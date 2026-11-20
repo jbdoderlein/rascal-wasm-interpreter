@@ -63,10 +63,20 @@ impl Scopes {
             self.slots.len() - 1
         }
     }
-    pub fn find(&self, mut id: ScopeId, name: &str) -> Option<ScopeId> {
+    pub fn find(&self, id: ScopeId, name: &str) -> Option<ScopeId> {
+        self.find_kind(id, name, false)
+    }
+    pub fn find_variable(&self, id: ScopeId, name: &str) -> Option<ScopeId> {
+        self.find_kind(id, name, true)
+    }
+    fn find_kind(&self, mut id: ScopeId, name: &str, variables_only: bool) -> Option<ScopeId> {
         loop {
             let scope = self.get(id);
-            if scope.bindings.contains_key(name) {
+            if scope
+                .bindings
+                .get(name)
+                .is_some_and(|b| !variables_only || !b.callable_declaration)
+            {
                 return Some(id);
             }
             for imported in scope.imports.values() {
@@ -75,7 +85,10 @@ impl Scopes {
                     .exports
                     .as_ref()
                     .is_some_and(|names| names.contains(name))
-                    && dependency.bindings.contains_key(name)
+                    && dependency
+                        .bindings
+                        .get(name)
+                        .is_some_and(|b| !variables_only || !b.callable_declaration)
                 {
                     return Some(*imported);
                 }
@@ -242,6 +255,7 @@ mod tests {
             ty: Type::Value,
             value,
             inferred: false,
+            callable_declaration: false,
         }
     }
     #[test]

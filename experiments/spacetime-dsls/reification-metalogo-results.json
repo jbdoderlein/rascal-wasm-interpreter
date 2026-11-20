@@ -1,0 +1,43 @@
+{
+  "polls": 62521590,
+  "requests": [
+    {
+      "path": "/",
+      "result": {
+        "diagnostic": {
+          "kind": "ResourceLimit",
+          "location": {
+            "begin": {
+              "column": 20,
+              "line": 179
+            },
+            "end": {
+              "column": 25,
+              "line": 179
+            },
+            "length": 5,
+            "offset": 5423,
+            "source": "example:///salix/Core.rsc"
+          },
+          "message": "The evaluator permits at most 64 nested function calls."
+        },
+        "output": "",
+        "response": null
+      }
+    }
+  ],
+  "result": {
+    "diagnostic": null,
+    "module": {
+      "name": "browser::SpacetimeMetaLogo",
+      "reloaded": true
+    },
+    "output": "",
+    "preview": {
+      "applicationId": "MetaLogo",
+      "handle": "p1",
+      "title": "MetaLogo"
+    },
+    "value": "content(\"MetaLogo\",Response _handle(Request);)"
+  }
+}

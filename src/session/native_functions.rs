@@ -29,7 +29,34 @@ impl Evaluator<'_> {
             });
         }
         match binding {
+            NativeBinding::TypeOf => Ok(TypedValue {
+                value: self.dynamic_symbol(&arguments[0].value, span)?,
+                ty: Type::Named("Symbol".into()),
+            }),
+            NativeBinding::MessageWrite => self.message_write(&arguments, span),
             NativeBinding::GraphShortestPathPair => self.graph_shortest_path(&arguments, span),
+            NativeBinding::Uuid | NativeBinding::UuidInteger => {
+                let bytes = crate::entropy::uuid_bytes().map_err(|message| {
+                    self.runtime_error(span, "IO", &message, vec![Value::String(message.clone())])
+                })?;
+                if binding == NativeBinding::UuidInteger {
+                    return Ok(TypedValue::plain(Value::Integer(
+                        BigInt::from_signed_bytes_be(&bytes),
+                    )));
+                }
+                let hex: String = bytes.iter().map(|byte| format!("{byte:02x}")).collect();
+                let uri = format!(
+                    "uuid://{}-{}-{}-{}-{}",
+                    &hex[..8],
+                    &hex[8..12],
+                    &hex[12..16],
+                    &hex[16..20],
+                    &hex[20..]
+                );
+                let location = crate::location::SourceLocationValue::parse(&uri)
+                    .map_err(|error| self.error(span, error.kind, error.message))?;
+                Ok(TypedValue::plain(Value::Location(Box::new(location))))
+            }
         }
     }
 

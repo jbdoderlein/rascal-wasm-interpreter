@@ -367,6 +367,7 @@ pub(crate) enum StmtKind {
     Assign(Assignable, String, Expr),
     Block(Vec<Stmt>),
     While(Expr, Box<Stmt>),
+    Solve(Vec<(String, Span)>, Option<Expr>, Box<Stmt>),
     DoWhile(Box<Stmt>, Expr),
     If(Vec<Clause>, Box<Stmt>, Option<Box<Stmt>>),
     For {
@@ -830,6 +831,8 @@ fn command_grammar(start: &str) -> Grammar {
         "FieldSelector",
         "FieldSelectors",
         "Variables",
+        "SolveNames",
+        "SolveBound",
         "Variable",
         "Pattern",
         "Patterns",
@@ -1659,6 +1662,12 @@ fn command_grammar(start: &str) -> Grammar {
         0,
         Condition::NotFollow(name_chars.clone()),
     );
+    let test_function = b.production(
+        nt["Function"],
+        "test_function",
+        vec![l("test"), n("W"), n("Function")],
+    );
+    b.condition(test_function, 0, Condition::NotFollow(name_chars.clone()));
     b.production(nt["SimpleStmt"], "function", vec![n("Function")]);
     let statement_expr = b.production(nt["SimpleStmt"], "expr", vec![n("Expr"), l(";"), n("W")]);
     // Rascal.rsc: Declarator and Variable retain declaration order.
@@ -1872,6 +1881,22 @@ fn command_grammar(start: &str) -> Grammar {
     b.production(nt["ClosedStmt"], "statement", vec![n("ClosedLoop")]);
     b.production(nt["OpenStmt"], "statement", vec![n("OpenLoop")]);
     for (head, body) in [("ClosedLoop", "ClosedStmt"), ("OpenLoop", "OpenStmt")] {
+        let solve = b.production(
+            nt[head],
+            "solve",
+            vec![
+                l("solve"),
+                n("W"),
+                l("("),
+                n("W"),
+                n("SolveNames"),
+                n("SolveBound"),
+                l(")"),
+                n("W"),
+                n(body),
+            ],
+        );
+        b.condition(solve, 0, Condition::NotFollow(name_chars.clone()));
         for (keyword, condition) in [("while", "Expr"), ("for", "Clauses")] {
             let id = b.production(
                 nt[head],
@@ -1891,6 +1916,14 @@ fn command_grammar(start: &str) -> Grammar {
             b.condition(id, 1, Condition::NotFollow(name_chars.clone()));
         }
     }
+    b.production(nt["SolveNames"], "one", vec![n("ModuleName")]);
+    b.production(
+        nt["SolveNames"],
+        "more",
+        vec![n("SolveNames"), l(","), n("W"), n("ModuleName")],
+    );
+    b.production(nt["SolveBound"], "empty", vec![]);
+    b.production(nt["SolveBound"], "bound", vec![l(";"), n("W"), n("Expr")]);
     // The trailing while clause closes the body, including an unmatched if.
     let do_while = b.production(
         nt["ClosedLoop"],
@@ -2969,8 +3002,8 @@ impl Reader<'_> {
                 )
             })?;
         let mut names = std::collections::BTreeSet::new();
-        if !keywords.is_empty() || parameters.iter().any(|p|p.varargs || !matches!(&p.pattern.kind,PatternKind::Typed(_,name) if name!="_" && names.insert(name.clone()))) {
-            return Err(Diagnostic::at(self.forest.source(),self.span(node),"UnsupportedOperation","This native binding requires fixed positional parameters with distinct names."));
+        if !binding.accepts_keywords(&keywords) || parameters.iter().any(|p|p.varargs || !matches!(&p.pattern.kind,PatternKind::Typed(_,name) if name!="_" && names.insert(name.clone()))) {
+            return Err(Diagnostic::at(self.forest.source(),self.span(node),"UnsupportedOperation","This native binding requires fixed positional parameters and its registered keyword signature."));
         }
         Ok(Command::Function {
             syntax: self.callable_syntax(node)?,
@@ -4103,8 +4136,9 @@ impl Reader<'_> {
             "declare" => StmtKind::Declare(self.ty(c[0]), self.variables(c[1])?),
             "function" => {
                 let mut function = c[0];
-                let is_default = self.label(function) == "default_function";
-                while self.label(function) == "default_function" {
+                let mut is_default = false;
+                while matches!(self.label(function), "default_function" | "test_function") {
+                    is_default |= self.label(function) == "default_function";
                     function = self.children(function)[2];
                 }
                 let c = self.children(function);
@@ -4205,6 +4239,36 @@ impl Reader<'_> {
                 StmtKind::Block(statements)
             }
             "while" => StmtKind::While(self.expr(c[4])?, Box::new(self.stmt(c[7])?)),
+            "solve" => {
+                let mut cursor = c[4];
+                let mut names = Vec::new();
+                loop {
+                    let nodes = self.children(cursor);
+                    let more = self.label(cursor) == "more";
+                    let name = if more { nodes[3] } else { nodes[0] };
+                    names.push((self.module_name(name), self.span(name)));
+                    if !more {
+                        break;
+                    }
+                    cursor = nodes[0];
+                }
+                names.reverse();
+                let bound = if self.label(c[5]) == "empty" {
+                    None
+                } else {
+                    Some(self.expr(self.children(c[5])[2])?)
+                };
+                let body = self.stmt(c[8])?;
+                if matches!(body.kind, StmtKind::Declare(..) | StmtKind::Function { .. }) {
+                    return Err(Diagnostic::at(
+                        self.forest.source(),
+                        body.span,
+                        "UnsupportedSyntax",
+                        "A solve body cannot be a bare declaration.",
+                    ));
+                }
+                StmtKind::Solve(names, bound, Box::new(body))
+            }
             "do" => StmtKind::DoWhile(Box::new(self.stmt(c[2])?), self.expr(c[7])?),
             "if" | "ifelse" => StmtKind::If(
                 self.clauses(c[4])?,

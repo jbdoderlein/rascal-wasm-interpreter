@@ -11,6 +11,8 @@ use crate::{
 
 #[derive(Clone, Debug)]
 pub(crate) struct ConstructorFields {
+    /// The keyword vector starts with this many common ADT keywords.
+    pub common_keywords: usize,
     pub positional: Vec<(Type, String)>,
     pub keywords: Vec<KeywordParameter>,
 }
@@ -563,6 +565,7 @@ mod tests {
                     (
                         "leaf".into(),
                         ConstructorFields {
+                            common_keywords: 0,
                             positional: vec![(Type::Int, "number".into())],
                             keywords: vec![],
                         },
@@ -570,6 +573,7 @@ mod tests {
                     (
                         "empty".into(),
                         ConstructorFields {
+                            common_keywords: 0,
                             positional: vec![],
                             keywords: vec![],
                         },
@@ -647,6 +651,7 @@ mod tests {
                 constructors: BTreeMap::from([(
                     "box".into(),
                     ConstructorFields {
+                        common_keywords: 0,
                         positional: vec![(parameter, "item".into())],
                         keywords: vec![keyword],
                     },

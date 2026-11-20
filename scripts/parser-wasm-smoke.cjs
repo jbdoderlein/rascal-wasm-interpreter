@@ -11,8 +11,8 @@ const file = process.argv[2] || path.join(
 const bytes = fs.readFileSync(file);
 const start = performance.now();
 const module_ = new WebAssembly.Module(bytes);
-assert.deepEqual(WebAssembly.Module.imports(module_).sort((a,b)=>a.name.localeCompare(b.name)), [{module:'host',name:'interrupt_requested',kind:'function'},{module:'host',name:'read_resource',kind:'function'}]);
-const probes = new WebAssembly.Instance(module_, {host:{read_resource:()=>3, interrupt_requested:()=>0}}).exports;
+assert.deepEqual(WebAssembly.Module.imports(module_).sort((a,b)=>a.name.localeCompare(b.name)), [{module:'host',name:'interrupt_requested',kind:'function'},{module:'host',name:'random_bytes',kind:'function'},{module:'host',name:'read_resource',kind:'function'}]);
+const probes = new WebAssembly.Instance(module_, {host:{read_resource:()=>3, random_bytes: () => crypto.getRandomValues(new BigUint64Array(1))[0], interrupt_requested:()=>0}}).exports;
 const cases = [
     ['probe_left_recursion', 1],
     ['probe_ambiguity', 1],
@@ -41,6 +41,6 @@ for (const codepoint of [0xd800, 0xdfff, 0x110000, 0xffffffff]) {
     checks += 2;
 }
 const elapsed = performance.now() - start;
-console.log(`Parser Wasm: ${checks} checks passed. Imports=2. Wasm bytes=${bytes.length}.`);
+console.log(`Parser Wasm: ${checks} checks passed. Imports=${WebAssembly.Module.imports(module_).length}. Wasm bytes=${bytes.length}.`);
 console.log(`Node=${process.version}. Compile, instantiate, and probes=${elapsed.toFixed(3)} ms.`);
 console.log('Node validation does not establish browser behavior.');

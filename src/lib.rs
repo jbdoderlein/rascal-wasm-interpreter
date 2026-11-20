@@ -6,7 +6,9 @@
 mod collections;
 mod command;
 mod decimal;
+mod decimal_math;
 mod diagnostic;
+mod entropy;
 mod fields;
 mod forest;
 mod generics;

@@ -6,7 +6,7 @@ const workspace=JSON.parse(fs.readFileSync(path.join(root,'examples/spacetime-ql
 let polls=0;
 const bytes=fs.readFileSync(path.join(root,'web/rascal_wasm_interpreter.wasm'));
 const readResource=require('../project-resources/node-host.cjs')({spacetime:path.join(root,'examples/spacetime-ql/generated/project')},()=>runtime);
-const runtime=new WebAssembly.Instance(new WebAssembly.Module(bytes),{host:{read_resource:readResource, interrupt_requested:()=>Number(++polls>150000000)}}).exports;
+const runtime=new WebAssembly.Instance(new WebAssembly.Module(bytes),{host:{read_resource:readResource, random_bytes: () => crypto.getRandomValues(new BigUint64Array(1))[0], interrupt_requested:()=>Number(++polls>150000000)}}).exports;
 function exchange(operation, request) {
  const input=new TextEncoder().encode(JSON.stringify(request));
  const ptr=runtime.repl_input_resize(input.length);

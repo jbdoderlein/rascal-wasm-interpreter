@@ -5,8 +5,36 @@ use crate::grammar_values::SyntaxType;
 #[derive(Clone, Debug, Default)]
 pub(super) struct GrammarEnvironment {
     pub types: BTreeMap<String, SyntaxType>,
-    pub declarations: Vec<String>,
+    pub declarations: Vec<GrammarEntry>,
     pub definitions: crate::shared::Shared<Vec<(Value, Value)>>,
+}
+
+/// Keep each declaration in its defining module when grammars are combined.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct GrammarEntry {
+    pub code: String,
+    pub module: String,
+    pub dependencies: Vec<String>,
+}
+
+pub(super) fn grammar_source(
+    entries: &[GrammarEntry],
+) -> (String, Vec<crate::grammar_module::GrammarContext>) {
+    let mut code = String::from("module RuntimeGrammar\n");
+    let mut contexts = Vec::new();
+    let mut offset = code.chars().count();
+    for entry in entries {
+        let end = offset + entry.code.chars().count();
+        contexts.push(crate::grammar_module::GrammarContext {
+            module: entry.module.clone(),
+            dependencies: entry.dependencies.clone(),
+            span: Span { start: offset, end },
+        });
+        code.push_str(&entry.code);
+        code.push('\n');
+        offset = end + 1;
+    }
+    (code, contexts)
 }
 
 impl GrammarEnvironment {
@@ -65,11 +93,19 @@ impl Evaluator<'_> {
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
         let mut declarations = self.session.grammar_environment.declarations.clone();
-        declarations.push(code.into());
-        let source = format!("module RuntimeGrammar\n{}", declarations.join("\n"));
-        let (types, definitions) =
-            crate::grammar_values::declarations(self.source.name(), &source, self.interrupt)
-                .map_err(|diagnostic| self.error(span, &diagnostic.kind, diagnostic.message))?;
+        declarations.push(GrammarEntry {
+            code: code.into(),
+            module: "$repl$".into(),
+            dependencies: self.session.imports.iter().cloned().collect(),
+        });
+        let (source, contexts) = grammar_source(&declarations);
+        let (types, definitions) = crate::grammar_values::declarations_with_contexts(
+            self.source.name(),
+            &source,
+            &contexts,
+            self.interrupt,
+        )
+        .map_err(|diagnostic| self.error(span, &diagnostic.kind, diagnostic.message))?;
         for name in types.keys() {
             if self.session.datatypes.contains_key(name) || self.session.aliases.contains_key(name)
             {

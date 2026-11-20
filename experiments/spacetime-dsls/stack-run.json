@@ -1,0 +1,13 @@
+{
+  "exitCode": 0,
+  "timedOut": false,
+  "elapsedSeconds": 10.334301238995977,
+  "command": [
+    "/tmp/rascal-reification-check-jzdc28z3/target/release/examples/workspace_probe",
+    "/home/jbdod/CWI/rascal-wasm-interpreter/examples/spacetime-dsls/generated/MetaLogo.json",
+    "main();",
+    "--content"
+  ],
+  "executableSha256": "90158d0aabb9de0ed16bf40746046a2cf1d7cc7709642bc3b902aa110fe405f0",
+  "nativeStackSoftLimitBytes": 16777216
+}

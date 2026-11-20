@@ -773,3 +773,37 @@ All 555 native tests and 2,393 Wasm checks pass. All 36 selected JVM cases pass.
 The extracted SDK passes chained assignment in Chromium.
 The unchanged checker now stops at the unsupported `bootstrapParser` tag after parsing its source.
 See CHAINED_ASSIGNMENT.md for the comparison scope and the recorded parser range difference.
+
+## SpaceTime DSL gallery and UUID randomness
+
+Requested on 2026-11-19. The user paused checker work and requested tabs for QL, Kata, Logo, SSLogo, and Meta Logo.
+Use the existing standalone launcher and Content iframe host. Each tab has an independent application.
+Start an application on its first tab visit. Preserve it when the user selects another tab.
+Meta Logo uses the upstream `spacetime2` function with Logo's contract.
+Retain the approved removal of saved-image persistence and the layout memo annotation.
+
+Confirmed on 2026-11-19. The user approved a fixed `random_bytes` host function for UUID generation.
+Browser workers use `crypto.getRandomValues`. Native Rust uses the operating system's random source.
+Rust constructs UUID locations. This is a fixed standard-library binding, not a general FFI.
+
+Confirmed on 2026-11-20. The user approved qualified HTML helper calls in the gallery's prepared Logo copies.
+Qualify the identical HTML/SVG helpers `class`, `min`, and `max` with `salix::HTML::`.
+Keep the owned library snapshots unchanged. Keep general ambiguous import ordering explicitly unsupported.
+
+Confirmed on 2026-11-20. The user approved a 96-call evaluator guard for Meta Logo.
+Keep the recursive evaluator. Check native stack limits, Wasm execution, interruption, and recovery.
+The temporary native sample reached 67 calls and a stack span of about 474 KB.
+This sample is not a worst-case bound.
+
+The 96-call guard passes 162 selected observations in release Rust on a 2 MiB thread stack.
+It passes the same 162 observations in Wasm with the existing stack allocation.
+The observations include interruption, limit diagnostics, retained captures, and session recovery.
+Unoptimized debug Rust exceeds a 2 MiB thread stack in nested collection, loop-block, and closure recursion.
+The debug checks pass with a 4 MiB thread stack. The native debug regression uses that explicit allocation.
+See experiments/evaluator-stack/results/dsl-96-* for the measured scope.
+
+The supplied loading animation uses initial HTML and local CSS and JavaScript.
+Standalone launchers remove it after the Content frame becomes ready, or after startup fails.
+Gallery panels each own one overlay. BetterRascal owns local copies for initial IDE startup.
+Reduced-motion mode removes the overlay without animation. Hidden panels do not delay completion.
+Content readiness deadlines count visible time because browsers can suspend hidden iframe rendering.

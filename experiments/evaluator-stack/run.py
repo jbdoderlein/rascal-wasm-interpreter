@@ -153,8 +153,8 @@ def reference(depths, output):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--backend',choices=['generate','native','wasm','jvm'],required=True)
-    parser.add_argument('--depths',type=int,nargs='+',default=[32,48,64,128,256])
-    parser.add_argument('--expected-limit',type=int,default=64)
+    parser.add_argument('--depths',type=int,nargs='+',default=[32,64,96,128])
+    parser.add_argument('--expected-limit',type=int,default=96)
     parser.add_argument('--family',nargs='+',choices=FAMILIES)
     parser.add_argument('--stack-bytes',type=int,default=2097152)
     parser.add_argument('--profile',choices=['debug','release'],default='debug')

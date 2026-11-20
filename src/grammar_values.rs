@@ -1,9 +1,9 @@
 //! Immutable UPTR grammar values. Reference: ParseTree.rsc and TypeReifier.java.
 //!
 //! Support named syntax, lexical, and layout symbols, alternatives, literals,
-//! character classes, repetition, optional symbols, and start wrappers.
+//! character classes, sequences, repetition, optional symbols, and start wrappers.
 //! Support fields, precedence, and flat associativity groups.
-//! Support selected lexical conditions. Reject character-class difference and nested associativity groups.
+//! Support label exclusions and selected lexical conditions. Reject character-class difference and nested associativity groups.
 //! Definitions contain no source snapshots or session references.
 use crate::{value::Value, Diagnostic, Grammar, Nonterminal, Source, Span};
 use std::collections::BTreeMap;
@@ -12,6 +12,7 @@ use std::collections::BTreeMap;
 pub(crate) enum SyntaxType {
     Sort(String),
     Lex(String),
+    Keywords(String),
     Layouts(String),
     Start(Box<SyntaxType>),
     Iter(Box<SyntaxType>, bool),
@@ -27,7 +28,10 @@ impl SyntaxType {
         }
         match (self, other) {
             (Layouts(_), Layouts(_)) => true,
-            (Sort(a) | Lex(a) | Layouts(a), Sort(b) | Lex(b) | Layouts(b)) => a == b,
+            (
+                Sort(a) | Lex(a) | Layouts(a) | Keywords(a),
+                Sort(b) | Lex(b) | Layouts(b) | Keywords(b),
+            ) => a == b,
             (Start(a), Start(b)) | (Optional(a), Optional(b)) => a.is_subtype_of(b),
             (Iter(a, ap), Iter(b, bp)) => (*ap || !*bp) && a.is_subtype_of(b),
             (Separated(a, aseps, ap), Separated(b, bseps, bp)) => {
@@ -41,7 +45,7 @@ impl SyntaxType {
     }
     pub(crate) fn name(&self) -> String {
         match self {
-            Self::Sort(n) | Self::Lex(n) | Self::Layouts(n) => n.clone(),
+            Self::Sort(n) | Self::Lex(n) | Self::Layouts(n) | Self::Keywords(n) => n.clone(),
             Self::Start(s) => format!("start[{}]", s.name()),
             Self::Iter(s, plus) => format!("{}{}", s.name(), if *plus { "+" } else { "*" }),
             Self::Optional(s) => format!("{}?", s.name()),
@@ -72,6 +76,7 @@ impl SyntaxType {
         }
         let (name, field) = match self {
             Self::Sort(n) => ("sort", Value::String(n.clone())),
+            Self::Keywords(n) => ("keywords", Value::String(n.clone())),
             Self::Lex(n) => ("lex", Value::String(n.clone())),
             Self::Layouts(n) => ("layouts", Value::String(n.clone())),
             Self::Start(s) => ("start", s.symbol()),
@@ -92,6 +97,7 @@ impl SyntaxType {
         let (name, fields) = parts(value, "Symbol")?;
         match (name, fields) {
             ("sort", [Value::String(n)]) => Ok(Self::Sort(n.clone())),
+            ("keywords", [Value::String(n)]) => Ok(Self::Keywords(n.clone())),
             ("lex", [Value::String(n)]) => Ok(Self::Lex(n.clone())),
             ("layouts", [Value::String(n)]) => Ok(Self::Layouts(n.clone())),
             ("label", [Value::String(_), s]) => Self::from_symbol_at(s, depth + 1),
@@ -218,35 +224,48 @@ fn class_symbol(ranges: &[(char, char)]) -> Value {
 }
 
 /// Lower a complete pure grammar module to ordinary UPTR definitions.
+#[cfg(test)]
 pub(crate) fn declarations(
     source: &str,
     code: &str,
     interrupt: &dyn Fn() -> bool,
 ) -> Result<(BTreeMap<String, SyntaxType>, Value), Diagnostic> {
-    use crate::grammar_module::{prepare_grammar_module_with_interrupt, GrammarModuleError};
+    declarations_with_contexts(source, code, &[], interrupt)
+}
+
+pub(crate) fn declarations_with_contexts(
+    source: &str,
+    code: &str,
+    contexts: &[crate::grammar_module::GrammarContext],
+    interrupt: &dyn Fn() -> bool,
+) -> Result<(BTreeMap<String, SyntaxType>, Value), Diagnostic> {
+    use crate::grammar_module::{prepare_grammar_module_with_contexts, GrammarModuleError};
+
     let origin = Source::new(source, code);
     let fail = |message: String| diagnostic(&origin, Span { start: 0, end: 0 }, message);
     let module =
-        prepare_grammar_module_with_interrupt(source, code, interrupt).map_err(|e| match e {
-            GrammarModuleError::Parse(e) => parse_diagnostic(e),
-            GrammarModuleError::Definition { message, location } => Diagnostic {
-                kind: "UnsupportedOperation".into(),
-                message,
-                location,
-            },
-            GrammarModuleError::AmbiguousSource(location) => Diagnostic {
-                kind: "Ambiguity".into(),
-                message: "The grammar source is ambiguous.".into(),
-                location,
-            },
-            e => fail(e.to_string()),
-        })?;
+        prepare_grammar_module_with_contexts(source.into(), code.into(), contexts, interrupt)
+            .map_err(|e| match e {
+                GrammarModuleError::Parse(e) => parse_diagnostic(e),
+                GrammarModuleError::Definition { message, location } => Diagnostic {
+                    kind: "UnsupportedOperation".into(),
+                    message,
+                    location,
+                },
+                GrammarModuleError::AmbiguousSource(location) => Diagnostic {
+                    kind: "Ambiguity".into(),
+                    message: "The grammar source is ambiguous.".into(),
+                    location,
+                },
+                e => fail(e.to_string()),
+            })?;
     let types: BTreeMap<_, _> = module
         .kinds
         .iter()
         .map(|(name, kind)| {
             let ty = match kind.as_str() {
                 "lexical" => SyntaxType::Lex(name.clone()),
+                "keyword" => SyntaxType::Keywords(name.clone()),
                 "layout" => SyntaxType::Layouts(name.clone()),
                 _ => SyntaxType::Sort(name.clone()),
             };
@@ -254,20 +273,19 @@ pub(crate) fn declarations(
         })
         .collect();
     let default_layout = SyntaxType::Layouts("$default$".into()).symbol();
-    let layout = types
-        .values()
-        .find(|t| matches!(t, SyntaxType::Layouts(_)))
-        .map(SyntaxType::symbol)
-        .unwrap_or_else(|| default_layout.clone());
     let mut defs = vec![];
     add_definition(
         &mut defs,
         default_layout.clone(),
-        prod(default_layout, vec![]),
+        prod(default_layout.clone(), vec![]),
     );
     let empty = sym("empty", vec![]);
     add_definition(&mut defs, empty.clone(), prod(empty, vec![]));
     for declaration in &module.declarations {
+        let layout = declaration
+            .layout
+            .map(|nt| types[module.symbol_name(nt)].symbol())
+            .unwrap_or_else(|| default_layout.clone());
         let fail = |message: String| Diagnostic {
             kind: if message == "Interrupted" {
                 "Interrupted"
@@ -285,68 +303,8 @@ pub(crate) fn declarations(
         for level in &declaration.levels {
             let mut entries: Vec<(Option<usize>, Value)> = vec![];
             for rule in level {
-                let mut symbols = vec![];
-                for atom in &rule.atoms {
-                    checkpoint(interrupt).map_err(&fail)?;
-                    let raw = if atom.empty {
-                        sym("empty", vec![])
-                    } else {
-                        match &atom.symbol {
-                            crate::Symbol::Nonterminal(n) => types[module.symbol_name(*n)].symbol(),
-                            crate::Symbol::Literal(s) => sym("lit", vec![Value::String(s.clone())]),
-                            crate::Symbol::CharClass(ranges) => class_symbol(ranges),
-                        }
-                    };
-                    let repeated = match atom.repeat.as_str() {
-                        "" => raw,
-                        "?" => sym("opt", vec![raw]),
-                        "+" | "*" if syntax => sym(
-                            if atom.repeat == "+" {
-                                "iter-seps"
-                            } else {
-                                "iter-star-seps"
-                            },
-                            vec![raw, Value::List(vec![layout.clone()].into())],
-                        ),
-                        "+" | "*" => sym(
-                            if atom.repeat == "+" {
-                                "iter"
-                            } else {
-                                "iter-star"
-                            },
-                            vec![raw],
-                        ),
-                        _ => return Err(fail("This grammar repetition is not supported.".into())),
-                    };
-                    let current = if atom.field.is_empty() {
-                        repeated
-                    } else {
-                        labelled(&atom.field, repeated)
-                    };
-                    let current = if atom.conditions.is_empty() {
-                        current
-                    } else {
-                        sym(
-                            "conditional",
-                            vec![
-                                current,
-                                Value::Set(atom.conditions.iter().map(condition_value).collect()),
-                            ],
-                        )
-                    };
-                    let bare = match parts(&current, "Symbol").map_err(&fail)? {
-                        ("label", [_, s]) => s,
-                        _ => &current,
-                    };
-                    if syntax
-                        && !symbols.is_empty()
-                        && !same(symbols.last().unwrap(), &layout)
-                        && !same(bare, &layout)
-                    {
-                        symbols.push(layout.clone());
-                    }
-                    symbols.push(current);
-                }
+                let symbols = reify_atoms(&rule.atoms, &module, &types, syntax, &layout, interrupt)
+                    .map_err(&fail)?;
                 let head = if rule.label.is_empty() {
                     def.clone()
                 } else {
@@ -458,6 +416,139 @@ pub(crate) fn declarations(
     Ok((types, Value::Map(defs.into())))
 }
 
+fn reify_atoms(
+    atoms: &[crate::grammar_module::Atom],
+    module: &crate::grammar_module::GrammarModule,
+    types: &BTreeMap<String, SyntaxType>,
+    syntax: bool,
+    layout: &Value,
+    interrupt: &dyn Fn() -> bool,
+) -> Result<Vec<Value>, String> {
+    let mut symbols = vec![];
+    for atom in atoms {
+        checkpoint(interrupt)?;
+        let raw = if let Some((element, _)) = &atom.separated {
+            reify_atoms(
+                std::slice::from_ref(element.as_ref()),
+                module,
+                types,
+                syntax,
+                layout,
+                interrupt,
+            )?
+            .pop()
+            .unwrap()
+        } else if let Some(nested) = &atom.sequence {
+            let children = reify_atoms(nested, module, types, syntax, layout, interrupt)?;
+            let mut flattened = vec![];
+            for child in children {
+                if let ("seq", [Value::List(items)]) = parts(&child, "Symbol")? {
+                    flattened.extend(items.iter().cloned());
+                } else {
+                    flattened.push(child);
+                }
+            }
+            sym("seq", vec![Value::List(flattened.into())])
+        } else if atom.empty {
+            sym("empty", vec![])
+        } else {
+            match &atom.symbol {
+                crate::Symbol::Nonterminal(n) => types[module.symbol_name(*n)].symbol(),
+                crate::Symbol::Literal(s) => sym("lit", vec![Value::String(s.clone())]),
+                crate::Symbol::CharClass(ranges) => class_symbol(ranges),
+            }
+        };
+        let repeated = if let Some((_, separator)) = &atom.separated {
+            let separator = reify_atoms(
+                std::slice::from_ref(separator.as_ref()),
+                module,
+                types,
+                syntax,
+                layout,
+                interrupt,
+            )?
+            .pop()
+            .unwrap();
+            let separators = if syntax {
+                vec![layout.clone(), separator, layout.clone()]
+            } else {
+                vec![separator]
+            };
+            sym(
+                if atom.repeat == "+" {
+                    "iter-seps"
+                } else {
+                    "iter-star-seps"
+                },
+                vec![raw, Value::List(separators.into())],
+            )
+        } else {
+            match atom.repeat.as_str() {
+                "" => raw,
+                "?" => sym("opt", vec![raw]),
+                "+" | "*" if syntax => sym(
+                    if atom.repeat == "+" {
+                        "iter-seps"
+                    } else {
+                        "iter-star-seps"
+                    },
+                    vec![raw, Value::List(vec![layout.clone()].into())],
+                ),
+                "+" | "*" => sym(
+                    if atom.repeat == "+" {
+                        "iter"
+                    } else {
+                        "iter-star"
+                    },
+                    vec![raw],
+                ),
+                _ => return Err("This grammar repetition is not supported.".into()),
+            }
+        };
+
+        let excepts: Vec<_> = atom
+            .conditions
+            .iter()
+            .filter(|c| matches!(c, crate::Condition::Except(_)))
+            .map(condition_value)
+            .collect();
+        let repeated = if excepts.is_empty() {
+            repeated
+        } else {
+            sym("conditional", vec![repeated, Value::Set(excepts.into())])
+        };
+        let current = if atom.field.is_empty() {
+            repeated
+        } else {
+            labelled(&atom.field, repeated)
+        };
+        let checks: Vec<_> = atom
+            .conditions
+            .iter()
+            .filter(|c| !matches!(c, crate::Condition::Except(_)))
+            .map(condition_value)
+            .collect();
+        let current = if checks.is_empty() {
+            current
+        } else {
+            sym("conditional", vec![current, Value::Set(checks.into())])
+        };
+        let bare = match parts(&current, "Symbol")? {
+            ("label", [_, s]) => s,
+            _ => &current,
+        };
+        if syntax
+            && !symbols.is_empty()
+            && !same(symbols.last().unwrap(), &layout)
+            && !same(bare, &layout)
+        {
+            symbols.push(layout.clone());
+        }
+        symbols.push(current);
+    }
+    Ok(symbols)
+}
+
 fn association(value: &Value) -> Result<crate::Associativity, String> {
     match parts(value, "Associativity")? {
         ("left", []) => Ok(crate::Associativity::Left),
@@ -496,7 +587,17 @@ impl Compiler<'_> {
         if self.outputs.len() >= MAX_PRODUCTIONS {
             return Err("The grammar has too many productions.".into());
         }
-        let p = self.builder.production(head, "", sequence);
+        let label = match &output {
+            Output::Production(p) => match parts(p, "Production")?.1.first() {
+                Some(def) => match parts(def, "Symbol")? {
+                    ("label", [Value::String(label), _]) => label.as_str(),
+                    _ => "",
+                },
+                None => "",
+            },
+            _ => "",
+        };
+        let p = self.builder.production(head, label, sequence);
         self.outputs.insert(p, output);
         Ok(p)
     }
@@ -537,7 +638,7 @@ impl Compiler<'_> {
                 let mut sequence = vec![];
                 let mut conditions = Vec::new();
                 for s in body {
-                    let (inner, checks) = conditional_parts(s)?;
+                    let (inner, checks) = conditional_parts(s, self.definitions)?;
                     let position = sequence.len();
                     sequence.push(self.symbol(inner, depth + 1)?);
                     for condition in checks {
@@ -677,7 +778,7 @@ impl Compiler<'_> {
         if self.symbols.len() >= MAX_DEFINITIONS {
             return Err("The grammar has too many symbols.".into());
         }
-        if matches!(name, "sort" | "lex" | "layouts")
+        if matches!(name, "sort" | "lex" | "layouts" | "keywords")
             && !self.definitions.iter().any(|(s, _)| same(s, value))
         {
             if let Ok(requested) = SyntaxType::from_symbol(value) {
@@ -697,11 +798,42 @@ impl Compiler<'_> {
         self.symbols.push((value.clone(), nt));
         match (name, fields) {
             ("conditional", [_, Value::Set(_)]) => {
-                let (inner, checks) = conditional_parts(value)?;
+                let (inner, checks) = conditional_parts(value, self.definitions)?;
                 let child = self.symbol(inner, depth + 1)?;
                 let id = self.rule(nt, vec![child], Output::Transparent)?;
                 for condition in checks {
                     self.builder.condition(id, 0, condition);
+                }
+            }
+            ("empty", []) => {
+                self.rule(
+                    nt,
+                    vec![],
+                    Output::Regular {
+                        production: data("Production", "regular", vec![value.clone()]),
+                        tail: false,
+                    },
+                )?;
+            }
+            ("seq", [Value::List(items)]) => {
+                let mut body = vec![];
+                let mut conditions = vec![];
+                for item in items {
+                    let (inner, checks) = conditional_parts(item, self.definitions)?;
+                    let position = body.len();
+                    body.push(self.symbol(inner, depth + 1)?);
+                    conditions.extend(checks.into_iter().map(|c| (position, c)));
+                }
+                let id = self.rule(
+                    nt,
+                    body,
+                    Output::Regular {
+                        production: data("Production", "regular", vec![value.clone()]),
+                        tail: false,
+                    },
+                )?;
+                for (position, condition) in conditions {
+                    self.builder.condition(id, position, condition);
                 }
             }
             ("iter" | "iter-star" | "opt", [inner]) => {
@@ -820,7 +952,7 @@ impl Compiler<'_> {
                     )?;
                 }
             }
-            ("sort" | "lex" | "layouts", [Value::String(_)]) | ("start", [_]) | ("empty", []) => {
+            ("sort" | "lex" | "layouts" | "keywords", [Value::String(_)]) | ("start", [_]) => {
                 let definition = self
                     .definitions
                     .iter()
@@ -1545,6 +1677,11 @@ fn condition_value(condition: &crate::Condition) -> Value {
         NotFollow(ranges) => ("not-follow", Some(class_symbol(ranges))),
         Precede(ranges) => ("precede", Some(class_symbol(ranges))),
         NotPrecede(ranges) => ("not-precede", Some(class_symbol(ranges))),
+        Except(label) => ("except", Some(Value::String(label.clone()))),
+        ExcludeKeywords { name, .. } => (
+            "delete",
+            Some(sym("keywords", vec![Value::String(name.clone())])),
+        ),
         Exclude(text) => (
             "delete",
             Some(sym("lit", vec![Value::String(text.clone())])),
@@ -1561,11 +1698,13 @@ fn condition_value(condition: &crate::Condition) -> Value {
     };
     data("Condition", name, symbol.into_iter().collect())
 }
-fn conditional_parts(value: &Value) -> Result<(&Value, Vec<crate::Condition>), String> {
+fn conditional_parts<'a>(
+    value: &'a Value,
+    definitions: &[(Value, Value)],
+) -> Result<(&'a Value, Vec<crate::Condition>), String> {
     let (kind, fields) = parts(value, "Symbol")?;
     if let ("label", [_, inner]) = (kind, fields) {
-        let (_, checks) = conditional_parts(inner)?;
-        return Ok((value, checks));
+        return conditional_parts(inner, definitions);
     }
     if let ("conditional", [inner, Value::Set(conditions)]) = (kind, fields) {
         let mut checks = Vec::new();
@@ -1578,8 +1717,46 @@ fn conditional_parts(value: &Value) -> Result<(&Value, Vec<crate::Condition>), S
             let [operand] = fields else {
                 return Err("Invalid grammar condition.".into());
             };
+            if let ("except", Value::String(label)) = (name, operand) {
+                checks.push(crate::Condition::Except(label.clone()));
+                continue;
+            }
             let (kind, fields) = parts(operand, "Symbol")?;
             let check = match (kind, fields) {
+                ("keywords", [Value::String(keyword)]) if name == "delete" => {
+                    fn literals(production: &Value, words: &mut Vec<String>) -> Result<(), String> {
+                        match parts(production, "Production")? {
+                            ("choice", [_, Value::Set(alternatives)]) => {
+                                for alternative in alternatives {
+                                    literals(alternative, words)?;
+                                }
+                                Ok(())
+                            }
+                            ("prod", [_, Value::List(body), Value::Set(_)]) => {
+                                if let [literal] = body.as_slice() {
+                                    if let ("lit", [Value::String(text)]) =
+                                        parts(literal, "Symbol")?
+                                    {
+                                        words.push(text.clone());
+                                        return Ok(());
+                                    }
+                                }
+                                Err("Only literal keyword alternatives are supported.".into())
+                            }
+                            _ => Err("Only literal keyword alternatives are supported.".into()),
+                        }
+                    }
+                    let definition = definitions
+                        .iter()
+                        .find(|(key, _)| same(key, operand))
+                        .ok_or("The excluded keyword symbol has no definition.")?;
+                    let mut words = Vec::new();
+                    literals(&definition.1, &mut words)?;
+                    crate::Condition::ExcludeKeywords {
+                        name: keyword.clone(),
+                        words,
+                    }
+                }
                 ("lit", [Value::String(text)]) => match name {
                     "follow" => crate::Condition::FollowText(text.clone()),
                     "not-follow" => crate::Condition::NotFollowText(text.clone()),
@@ -1616,7 +1793,7 @@ fn conditional_parts(value: &Value) -> Result<(&Value, Vec<crate::Condition>), S
             };
             checks.push(check);
         }
-        let (inner, mut more) = conditional_parts(inner)?;
+        let (inner, mut more) = conditional_parts(inner, definitions)?;
         checks.append(&mut more);
         Ok((inner, checks))
     } else {

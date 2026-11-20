@@ -2,7 +2,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::{GrammarError, Production, ProductionId, Source, Span, Symbol};
 
-/// A lexical condition on one symbol occurrence.
+/// A condition on one symbol occurrence.
 /// Boundary classes match one Unicode scalar value. Exclusion matches the complete symbol text.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Condition {
@@ -11,6 +11,12 @@ pub enum Condition {
     Precede(Vec<(char, char)>),
     NotPrecede(Vec<(char, char)>),
     Exclude(String),
+    ExcludeKeywords {
+        name: String,
+        words: Vec<String>,
+    },
+    /// Forbid child productions with this label. Preparation uses nesting contexts.
+    Except(String),
     FollowText(String),
     NotFollowText(String),
     EndLine,
@@ -23,7 +29,12 @@ impl Condition {
             | Self::NotFollow(ranges)
             | Self::Precede(ranges)
             | Self::NotPrecede(ranges) => ranges,
-            Self::Exclude(_) | Self::FollowText(_) | Self::NotFollowText(_) | Self::EndLine => &[],
+            Self::Except(_)
+            | Self::ExcludeKeywords { .. }
+            | Self::Exclude(_)
+            | Self::FollowText(_)
+            | Self::NotFollowText(_)
+            | Self::EndLine => &[],
         }
     }
 
@@ -46,6 +57,9 @@ impl Condition {
             Self::NotFollow(ranges) => !in_class(Some(span.end), ranges),
             Self::Precede(ranges) => in_class(span.start.checked_sub(1), ranges),
             Self::NotPrecede(ranges) => !in_class(span.start.checked_sub(1), ranges),
+            Self::ExcludeKeywords { words, .. } => !words
+                .iter()
+                .any(|text| source.slice(span) == Some(text.as_str())),
             Self::Exclude(text) => source.slice(span) != Some(text.as_str()),
             Self::FollowText(text) => source.characters[span.end..]
                 .iter()
@@ -57,6 +71,7 @@ impl Condition {
                 .copied()
                 .take(text.chars().count())
                 .eq(text.chars()),
+            Self::Except(_) => unreachable!("Label exclusions use nesting contexts."),
             Self::EndLine => source
                 .characters
                 .get(span.end)

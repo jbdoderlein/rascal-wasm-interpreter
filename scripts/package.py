@@ -48,12 +48,16 @@ def main():
     (output / 'archives').mkdir()
     for source in (ROOT / 'browser').glob('*.js'):
         shutil.copyfile(source, runtime / source.name)
+    for name in ['logo-loader.html', 'logo-loader.css']:
+        shutil.copyfile(ROOT / 'browser' / name, runtime / name)
     shutil.copyfile(ROOT / 'target/wasm32-unknown-unknown/release/rascal_wasm_interpreter.wasm',
                     runtime / 'rascal_wasm_interpreter.wasm')
     # The standard library is embedded in Wasm. Retain its source and notices in the archive.
     shutil.copytree(ROOT / 'stdlib', runtime / 'stdlib')
     shutil.copyfile(ROOT / 'THIRD_PARTY.md', runtime / 'THIRD_PARTY.md')
     shutil.copyfile(ROOT / 'LICENSE', runtime / 'LICENSE')
+    shutil.copytree(ROOT / 'licenses/vallang', runtime / 'licenses/vallang')
+    shutil.copyfile(ROOT / 'src/decimal_math.rs', runtime / 'licenses/vallang/decimal_math.rs')
     metadata = json.loads(subprocess.check_output(['cargo', 'metadata', '--locked', '--format-version=1'], cwd=ROOT))
     dependencies = []
     for package in metadata['packages']:

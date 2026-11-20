@@ -107,10 +107,7 @@ fn source_errors_keep_the_source_identity() {
 
 #[test]
 fn unsupported_source_constructs_are_rejected() {
-    for input in [
-        "module Bad import Other; syntax A = \"a\";",
-        "module Bad syntax A = A!excluded;",
-    ] {
+    for input in ["module Bad import Other; syntax A = \"a\";"] {
         assert!(prepare_grammar_module("test:///unsupported.rsc", input).is_err());
     }
 }

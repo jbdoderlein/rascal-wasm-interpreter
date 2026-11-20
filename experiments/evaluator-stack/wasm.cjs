@@ -4,7 +4,7 @@ const request=JSON.parse(fs.readFileSync(0,'utf8'));
 let checks=0, threshold=Infinity;
 const bytes=fs.readFileSync(process.argv[2]);
 const runtime=new WebAssembly.Instance(new WebAssembly.Module(bytes),{host:{
-  interrupt_requested:()=>++checks>=threshold ? 1 : 0,
+  random_bytes: () => crypto.getRandomValues(new BigUint64Array(1))[0], interrupt_requested:()=>++checks>=threshold ? 1 : 0,
   read_resource:()=>3,
 }}).exports;
 function evaluate(source,code,workspace) {
@@ -20,7 +20,7 @@ for(const test of request.cases) {
   if(test.cancel) {
     // The generated cancellation group starts in a new session.
     // Use a separate instance for calibration, so retained scopes remain intact.
-    const scratch=new WebAssembly.Instance(new WebAssembly.Module(bytes),{host:{interrupt_requested:()=>{parsing++;return 0;},read_resource:()=>3}}).exports;
+    const scratch=new WebAssembly.Instance(new WebAssembly.Module(bytes),{host:{random_bytes: () => crypto.getRandomValues(new BigUint64Array(1))[0], interrupt_requested:()=>{parsing++;return 0;},read_resource:()=>3}}).exports;
     const input=new TextEncoder().encode(JSON.stringify({source:test.source,code:test.command}));
     const ptr=scratch.repl_input_resize(input.length);
     new Uint8Array(scratch.memory.buffer,ptr,input.length).set(input);

@@ -1,0 +1,28 @@
+{
+  "temporaryWorkspace": "/tmp/rascal-reification-check-jzdc28z3",
+  "productionSourceSha256": {
+    "src/lib.rs": "8ea05855bf4e10ada0610410294703da363c50d1f19da81693e75fa2ce407ce6",
+    "src/session.rs": "a61cea28f1a4f4b31f73c48a0acf44d9c07dd7538f6cea4fa5350589cf7a97bc",
+    "src/session/functions.rs": "70cd2b1ce9baf623eccd6c08d343195170a8374f515d1ad6e5a3d13fe2f73dfe",
+    "examples/workspace_probe.rs": "453f2cc4d81c24b11707044c8840576553ef609394ae6f2fd1a01651ddacdcb2"
+  },
+  "instrumentedSourceSha256": {
+    "src/lib.rs": "0d56f34092c3bb08e2c302b662466188dd5e345335b25d8939d5aa95e17b337f",
+    "src/session.rs": "8376b17bd12e72160071e33493fdaeec86bc13df96d7685accfbdb6347c85510",
+    "src/session/functions.rs": "6549b3392c20fc3038b7be7f6fecedbc5ff3d479842c4fa1f1923c9a201b42c2",
+    "examples/workspace_probe.rs": "5e7519be1f13a55abda87569690fd1eb9107ddac815778f140f0616aa37c9b86"
+  },
+  "workspace": "examples/spacetime-dsls/generated/MetaLogo.json",
+  "workspaceSha256": "5d78ba3d1d8cfa7891fded6ff5e3b02499fafc49add3164b9687f9149a9157d0",
+  "guard": 256,
+  "pollLimit": 150000000,
+  "timeLimitSeconds": 180,
+  "rustc": "rustc 1.89.0 (29483883e 2025-08-04)",
+  "targetHost": "rustc 1.89.0 (29483883e 2025-08-04)\nbinary: rustc\ncommit-hash: 29483883eed69d5fb4db01964cdf2af4d86e9cb2\ncommit-date: 2025-08-04\nhost: x86_64-unknown-linux-gnu\nrelease: 1.89.0\nLLVM version: 20.1.7",
+  "nativePlatform": "Linux 7.3.4-arch1-1 x86_64",
+  "nativeStackSoftLimitBytes": 16777216,
+  "buildCommand": "cargo build --locked --release --all-features --example workspace_probe",
+  "profile": "release",
+  "productionGuard": 64,
+  "productionSourceHashesUnchanged": true
+}

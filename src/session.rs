@@ -22,6 +22,7 @@ pub use modules::{
 mod concrete;
 mod json_library;
 mod locations;
+mod message_library;
 mod native_functions;
 mod numeric;
 mod parse_tree;
@@ -72,6 +73,7 @@ pub(crate) struct Binding {
     pub ty: Type,
     pub value: Value,
     pub inferred: bool,
+    pub callable_declaration: bool,
 }
 #[derive(Clone, Debug)]
 struct TypedValue {
@@ -380,7 +382,7 @@ struct RenderedString {
 }
 
 // Keep this bound consistent for calls and lazy keyword defaults.
-const FUNCTION_CALL_LIMIT: usize = 64;
+const FUNCTION_CALL_LIMIT: usize = 96;
 
 struct Evaluator<'a> {
     session: &'a mut Session,
@@ -418,6 +420,11 @@ impl Evaluator<'_> {
     }
     fn lookup(&self, name: &str) -> Option<&Binding> {
         let id = self.session.scopes.find(self.scope, name)?;
+        self.session.scopes.get(id).bindings.get(name)
+    }
+    // QualifiedNamePattern uses getSimpleVariable, which excludes named functions.
+    fn lookup_variable(&self, name: &str) -> Option<&Binding> {
+        let id = self.session.scopes.find_variable(self.scope, name)?;
         self.session.scopes.get(id).bindings.get(name)
     }
     fn lookup_mut(&mut self, name: &str) -> Option<&mut Binding> {
@@ -882,6 +889,7 @@ impl Evaluator<'_> {
                     ty: accumulator.ty.clone(),
                     value: accumulator.value.clone(),
                     inferred: true,
+                    callable_declaration: false,
                 },
             );
             accumulator = e.collection_value(result)?;
@@ -1584,8 +1592,14 @@ impl Evaluator<'_> {
             }
             ExprKind::Project(receiver, selectors) => {
                 let receiver_value = self.expr(receiver)?;
+                let map_fields = if let Type::Map(key, value) = receiver_value.ty.unlabel() {
+                    Some(Type::Tuple(vec![*key.clone(), *value.clone()]))
+                } else {
+                    None
+                };
                 let projection_type = match receiver_value.ty.unlabel() {
                     Type::List(element) | Type::Set(element) => element.unlabel(),
+                    Type::Map(..) => map_fields.as_ref().unwrap(),
                     ty => ty,
                 };
                 let mut indices = Vec::new();
@@ -2429,6 +2443,7 @@ impl Evaluator<'_> {
                             value: next.value.clone(),
                             ty: next.ty.clone(),
                             inferred: true,
+                            callable_declaration: false,
                         },
                     );
                 }
@@ -2855,6 +2870,9 @@ impl Evaluator<'_> {
             StmtKind::While(condition, body) => {
                 self.accumulating_while(condition, body, label, false, s.span)
             }
+            StmtKind::Solve(names, bound, body) => {
+                self.solve_statement(names, bound.as_ref(), body, s.span)
+            }
             StmtKind::DoWhile(body, condition) => {
                 self.accumulating_while(condition, body, label, true, s.span)
             }
@@ -2908,6 +2926,7 @@ impl Evaluator<'_> {
             | StmtKind::If(..)
             | StmtKind::Append(..)
             | StmtKind::While(..)
+            | StmtKind::Solve(..)
             | StmtKind::DoWhile(..)
             | StmtKind::For { .. }
             | StmtKind::Try { .. }
@@ -3000,6 +3019,81 @@ impl Evaluator<'_> {
             self.scope = parent;
             Flow::Value(result?)
         })
+    }
+    // Statement.Solve compares values after each body execution, in one enclosing scope.
+    #[inline(never)]
+    fn solve_statement(
+        &mut self,
+        names: &[(String, Span)],
+        bound: Option<&Expr>,
+        body: &Stmt,
+        span: Span,
+    ) -> Result<Flow, ExecutionError> {
+        let mut previous = names
+            .iter()
+            .map(|(name, location)| self.resolve_name(name, *location).map(|v| v.value))
+            .collect::<Result<Vec<_>, _>>()?;
+        let parent = self.scope;
+        self.scope = self.session.scopes.allocate(parent);
+        let result = (|| {
+            let limit = if let Some(bound) = bound {
+                let value = self.expr(bound)?;
+                if value.ty != Type::Int {
+                    return Err(self.error(
+                        self.current_span,
+                        "UnexpectedType",
+                        "The solve bound must have type int.",
+                    ));
+                }
+                let Value::Integer(number) = &value.value else {
+                    unreachable!()
+                };
+                if number <= &BigInt::zero() {
+                    return Err(self.runtime_error(
+                        self.current_span,
+                        "IndexOutOfBounds",
+                        "The solve bound must be positive.",
+                        vec![value.value],
+                    ));
+                }
+                Some(
+                    number
+                        .to_i32()
+                        .and_then(|number| usize::try_from(number).ok())
+                        .ok_or_else(|| {
+                            self.error(
+                                self.current_span,
+                                "ResourceLimit",
+                                "The solve bound exceeds the supported iteration limit.",
+                            )
+                        })?,
+                )
+            } else {
+                None
+            };
+            let mut iterations = 0usize;
+            loop {
+                self.check(span)?;
+                let result = self.control_stmt(body)?;
+                if !matches!(result, Flow::Value(_)) {
+                    return Ok(result);
+                }
+                let mut changed = false;
+                for ((name, location), previous) in names.iter().zip(&mut previous) {
+                    let current = self.resolve_name(name, *location)?.value;
+                    changed |= !current
+                        .equal(previous)
+                        .map_err(|message| self.semantic(message, span))?;
+                    *previous = current;
+                }
+                iterations += 1;
+                if !changed || limit.is_some_and(|limit| iterations >= limit) {
+                    return Ok(result);
+                }
+            }
+        })();
+        self.scope = parent;
+        result
     }
     #[inline(never)]
     fn block_statement(&mut self, ss: &[Stmt]) -> Result<Flow, ExecutionError> {
@@ -3097,6 +3191,7 @@ impl Evaluator<'_> {
                 ty: ty.clone(),
                 value: value.clone(),
                 inferred: false,
+                callable_declaration: false,
             },
         );
         Ok(Flow::Value(if matches!(value, Value::Uninitialized) {

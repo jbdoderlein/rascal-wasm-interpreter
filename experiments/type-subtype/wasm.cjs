@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'), fs=require('node:fs'), path=require('node:path');
 const bytes=fs.readFileSync(path.join(__dirname,'../../web/rascal_wasm_interpreter.wasm'));
-const runtime=new WebAssembly.Instance(new WebAssembly.Module(bytes),{host:{read_resource:()=>3,interrupt_requested:()=>0}}).exports;
+const runtime=new WebAssembly.Instance(new WebAssembly.Module(bytes),{host:{read_resource:()=>3,random_bytes: () => crypto.getRandomValues(new BigUint64Array(1))[0], interrupt_requested:()=>0}}).exports;
 const cases=JSON.parse(fs.readFileSync(path.join(__dirname,'cases.json'))), observations=[];
 for(const test of cases) {
  if(test.freshSession)runtime.repl_reset();

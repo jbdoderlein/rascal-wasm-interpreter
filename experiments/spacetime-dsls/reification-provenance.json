@@ -1,0 +1,28 @@
+{
+  "referenceEvaluatorRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+  "runtimeVallangJar": "/home/jbdod/.m2/repository/io/usethesource/vallang/1.1.1/vallang-1.1.1.jar",
+  "runtimeVallangSha256": "0788ac4f9f521c87ff8ba0a3d05ca28cf667ea1a0347c95d424081533e4b517b",
+  "inspectedSources": [
+    {
+      "path": "../vallang/src/main/java/io/usethesource/vallang/type/TypeStore.java",
+      "sha256": "9c9873cd7cbe8ae9819f6da79acb90e93722c1ab1944274cca9fb78ea8256197"
+    },
+    {
+      "path": "../vallang/src/main/java/io/usethesource/vallang/type/ConstructorType.java",
+      "sha256": "dfb4a9b3d2a9133008a32f49ebcf80496b86b634eea51844354c000068acc0de"
+    },
+    {
+      "path": "references/rascal/src/org/rascalmpl/types/TypeReifier.java",
+      "sha256": "6ea9d6ead032e1c473bf4552af56372230b4c4bb0760ce39378fe1068267da85"
+    }
+  ],
+  "javaVersion": [
+    "openjdk version \"11.0.33\" 2026-10-20 LTS",
+    "OpenJDK Runtime Environment Corretto-11.0.33.0.10 (build 11.0.33+10-LTS)",
+    "OpenJDK 64-Bit Server VM Corretto-11.0.33.0.10 (build 11.0.33+10-LTS, mixed mode)"
+  ],
+  "hashMapSource": {
+    "entry": "java.base/java/util/HashMap.java",
+    "sha256": "aa5445544d14201896013cb11295eefb4807e40110db53fa2a2cc302c458785c"
+  }
+}

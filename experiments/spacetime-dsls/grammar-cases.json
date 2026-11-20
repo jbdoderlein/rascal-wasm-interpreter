@@ -1,0 +1,207 @@
+[
+  {
+    "name": "import",
+    "command": "import ParseTree;",
+    "expected": "void"
+  },
+  {
+    "name": "import-list",
+    "command": "import List;",
+    "expected": "void"
+  },
+  {
+    "name": "layout-declaration",
+    "command": "layout WS=[\\ ]*;",
+    "expected": "void"
+  },
+  {
+    "name": "name-declaration",
+    "command": "lexical Name = @category=\"Variable\" name: ([a-zA-Z][a-zA-Z0-9]*);",
+    "expected": "void"
+  },
+  {
+    "name": "name-tree",
+    "command": "{ Tree t=parse(#Name,\"a12\"); t.prod.def == label(\"name\",lex(\"Name\")) && t.args[0].prod is regular && t.args[0].prod.def is seq && size(t.args[0].args)==2; }",
+    "expected": "true"
+  },
+  {
+    "name": "name-symbol",
+    "command": "{ Tree t=parse(#Name,\"a12\"); t.prod.symbols[0] == t.args[0].prod.def && size(t.args[0].prod.def.symbols)==2; }",
+    "expected": "true"
+  },
+  {
+    "name": "name-source",
+    "command": "{ Tree t=parse(#Name,\"a12\",|test:///input|); t.args[0].src == |test:///input|(0,3,<1,0>,<1,3>); }",
+    "expected": "true"
+  },
+  {
+    "name": "type-declaration",
+    "command": "syntax Type = base: \"i\" | ref: \"&\" Type!ref!multi operand | multi: \"[\" Type!multi \"]\";",
+    "expected": "void"
+  },
+  {
+    "name": "type-base",
+    "command": "{ bool accepted=true; try { parse(#Type,\"i\"); } catch ParseError(_): { accepted=false; } accepted == true; }",
+    "expected": "true"
+  },
+  {
+    "name": "type-ref",
+    "command": "{ bool accepted=true; try { parse(#Type,\"&i\"); } catch ParseError(_): { accepted=false; } accepted == true; }",
+    "expected": "true"
+  },
+  {
+    "name": "type-multi",
+    "command": "{ bool accepted=true; try { parse(#Type,\"[i]\"); } catch ParseError(_): { accepted=false; } accepted == true; }",
+    "expected": "true"
+  },
+  {
+    "name": "type-ref-ref",
+    "command": "{ bool accepted=true; try { parse(#Type,\"&&i\"); } catch ParseError(_): { accepted=false; } accepted == false; }",
+    "expected": "true"
+  },
+  {
+    "name": "type-ref-multi",
+    "command": "{ bool accepted=true; try { parse(#Type,\"&[i]\"); } catch ParseError(_): { accepted=false; } accepted == false; }",
+    "expected": "true"
+  },
+  {
+    "name": "type-multi-ref",
+    "command": "{ bool accepted=true; try { parse(#Type,\"[&i]\"); } catch ParseError(_): { accepted=false; } accepted == true; }",
+    "expected": "true"
+  },
+  {
+    "name": "type-multi-multi",
+    "command": "{ bool accepted=true; try { parse(#Type,\"[[i]]\"); } catch ParseError(_): { accepted=false; } accepted == false; }",
+    "expected": "true"
+  },
+  {
+    "name": "ambiguous-labels",
+    "command": "syntax Choice = keep: \"x\" | drop: \"x\";",
+    "expected": "void"
+  },
+  {
+    "name": "restricted-label",
+    "command": "syntax Selected = Choice!drop;",
+    "expected": "void"
+  },
+  {
+    "name": "selected-tree",
+    "command": "{ Tree t=parse(#Selected,\"x\"); t.args[0].prod.def == label(\"keep\",sort(\"Choice\")); }",
+    "expected": "true"
+  },
+  {
+    "name": "seq-pair-declaration",
+    "command": "syntax Pair = (\"a\" \"b\");",
+    "expected": "void"
+  },
+  {
+    "name": "seq-layout-tree",
+    "command": "{ Tree t=parse(#Pair,\"a b\"); t.args[0].prod is regular && size(t.args[0].args)==3 && t.args[0].prod.def == seq([lit(\"a\"),layouts(\"WS\"),lit(\"b\")]); }",
+    "expected": "true"
+  },
+  {
+    "name": "nested-seq-declaration",
+    "command": "lexical Nested = ((\"a\" \"b\") \"c\");",
+    "expected": "void"
+  },
+  {
+    "name": "nested-seq-tree",
+    "command": "{ Tree t=parse(#Nested,\"abc\"); size(t.args[0].args)==3 && t.args[0].prod.def == seq([lit(\"a\"),lit(\"b\"),lit(\"c\")]); }",
+    "expected": "true"
+  },
+  {
+    "name": "seq-repeated-declaration",
+    "command": "lexical Pairs = (\"a\" \"b\")+;",
+    "expected": "void"
+  },
+  {
+    "name": "seq-repeated-tree",
+    "command": "{ Tree t=parse(#Pairs,\"abab\"); size(t.args[0].args)==2 && t.args[0].args[0].prod is regular && t.args[0].args[0].prod.def is seq; }",
+    "expected": "true"
+  },
+  {
+    "name": "field-restriction-symbol",
+    "command": "{ Tree t=parse(#Type,\"&i\"); t.prod.symbols[2] == label(\"operand\",conditional(sort(\"Type\"),{except(\"ref\"),except(\"multi\")})); }",
+    "expected": "true"
+  },
+  {
+    "name": "seq-exclusion-declaration",
+    "command": "syntax SelectedPair = (Choice!drop Choice!drop);",
+    "expected": "void"
+  },
+  {
+    "name": "seq-exclusion-tree",
+    "command": "{ Tree t=parse(#SelectedPair,\"x x\"); t.args[0].args[0].prod.def == label(\"keep\",sort(\"Choice\")) && t.args[0].args[2].prod.def == label(\"keep\",sort(\"Choice\")); }",
+    "expected": "true"
+  },
+  {
+    "name": "iter-exclusion-declaration",
+    "command": "syntax SelectedList = (Choice!drop \"z\")+;",
+    "expected": "void"
+  },
+  {
+    "name": "iter-exclusion-tree",
+    "command": "{ Tree t=parse(#SelectedList,\"xz xz\"); t.args[0].args[0].args[0].prod.def == label(\"keep\",sort(\"Choice\")); }",
+    "expected": "true"
+  },
+  {
+    "name": "empty-seq-declaration",
+    "command": "lexical EmptyParts = (() \"x\");",
+    "expected": "void"
+  },
+  {
+    "name": "empty-seq-tree",
+    "command": "{ Tree t=parse(#EmptyParts,\"x\"); size(t.args[0].args)==2 && t.args[0].args[0].prod is regular && t.args[0].args[0].prod.def is empty; }",
+    "expected": "true"
+  },
+  {
+    "name": "formal-declaration",
+    "command": "syntax Formal = \"i\";",
+    "expected": "void"
+  },
+  {
+    "name": "formals-declaration",
+    "command": "syntax Formals = {Formal \",\"}* formals;",
+    "expected": "void"
+  },
+  {
+    "name": "args-declaration",
+    "command": "syntax Args = {Formal \",\"}+ args;",
+    "expected": "void"
+  },
+  {
+    "name": "formals-symbol",
+    "command": "{ Tree t=parse(#Formals,\"i, i\"); t.prod.symbols[0] == label(\"formals\",\\iter-star-seps(sort(\"Formal\"),[layouts(\"WS\"),lit(\",\"),layouts(\"WS\")])) && t.args[0].prod == regular(\\iter-star-seps(sort(\"Formal\"),[layouts(\"WS\"),lit(\",\"),layouts(\"WS\")])) && size(t.args[0].args)==5; }",
+    "expected": "true"
+  },
+  {
+    "name": "formals-empty",
+    "command": "{ Tree t=parse(#Formals,\"\"); size(t.args[0].args)==0; }",
+    "expected": "true"
+  },
+  {
+    "name": "args-single",
+    "command": "{ Tree t=parse(#Args,\"i\"); t.prod.symbols[0] == label(\"args\",\\iter-seps(sort(\"Formal\"),[layouts(\"WS\"),lit(\",\"),layouts(\"WS\")])) && size(t.args[0].args)==1; }",
+    "expected": "true"
+  },
+  {
+    "name": "args-empty",
+    "command": "{ bool accepted=true; try { parse(#Args,\"\"); } catch ParseError(_): { accepted=false; } !accepted; }",
+    "expected": "true"
+  },
+  {
+    "name": "args-trailing-separator",
+    "command": "{ bool accepted=true; try { parse(#Args,\"i,\"); } catch ParseError(_): { accepted=false; } !accepted; }",
+    "expected": "true"
+  },
+  {
+    "name": "lexical-seps-declaration",
+    "command": "lexical Digits = {[0-9] \",\"}+;",
+    "expected": "void"
+  },
+  {
+    "name": "lexical-seps-tree",
+    "command": "{ Tree t=parse(#Digits,\"1,2\"); t.args[0].prod.def == \\iter-seps(\\char-class([range(48,57)]),[lit(\",\")]) && size(t.args[0].args)==3; }",
+    "expected": "true"
+  }
+]

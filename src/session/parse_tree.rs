@@ -72,6 +72,7 @@ pub(super) fn schema() -> Datatype {
                 (
                     name.into(),
                     ConstructorFields {
+                        common_keywords: keywords.len(),
                         positional: fields
                             .into_iter()
                             .map(|(ty, name)| (ty, name.into()))

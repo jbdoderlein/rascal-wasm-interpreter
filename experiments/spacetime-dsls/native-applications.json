@@ -1,0 +1,92 @@
+[
+  {
+    "dsl": "QL",
+    "stage": "factory",
+    "passed": true,
+    "diagnostic": null
+  },
+  {
+    "dsl": "QL",
+    "stage": "boot",
+    "passed": true,
+    "diagnostic": null
+  },
+  {
+    "dsl": "QL",
+    "stage": "init",
+    "passed": true,
+    "diagnostic": null
+  },
+  {
+    "dsl": "Kata",
+    "stage": "factory",
+    "passed": true,
+    "diagnostic": null
+  },
+  {
+    "dsl": "Kata",
+    "stage": "boot",
+    "passed": true,
+    "diagnostic": null
+  },
+  {
+    "dsl": "Kata",
+    "stage": "init",
+    "passed": true,
+    "diagnostic": null
+  },
+  {
+    "dsl": "Logo",
+    "stage": "factory",
+    "passed": true,
+    "diagnostic": null
+  },
+  {
+    "dsl": "Logo",
+    "stage": "boot",
+    "passed": true,
+    "diagnostic": null
+  },
+  {
+    "dsl": "Logo",
+    "stage": "init",
+    "passed": true,
+    "diagnostic": null
+  },
+  {
+    "dsl": "SSLogo",
+    "stage": "factory",
+    "passed": true,
+    "diagnostic": null
+  },
+  {
+    "dsl": "SSLogo",
+    "stage": "boot",
+    "passed": true,
+    "diagnostic": null
+  },
+  {
+    "dsl": "SSLogo",
+    "stage": "init",
+    "passed": true,
+    "diagnostic": null
+  },
+  {
+    "dsl": "MetaLogo",
+    "stage": "factory",
+    "passed": true,
+    "diagnostic": null
+  },
+  {
+    "dsl": "MetaLogo",
+    "stage": "boot",
+    "passed": true,
+    "diagnostic": null
+  },
+  {
+    "dsl": "MetaLogo",
+    "stage": "init",
+    "passed": true,
+    "diagnostic": null
+  }
+]

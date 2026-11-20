@@ -126,23 +126,20 @@
   {
     "name": "tree-symbol",
     "command": "(#Tree).symbol;",
-    "category": "unsupported",
-    "expected": "adt(\"Tree\",[])",
-    "nativeError": "UnsupportedOperation"
+    "category": "acceptance",
+    "expected": "adt(\"Tree\",[])"
   },
   {
     "name": "tree-qualified-type",
     "command": "#ParseTree::Tree==#Tree;",
-    "category": "unsupported",
-    "expected": "true",
-    "nativeError": "UnsupportedOperation"
+    "category": "acceptance",
+    "expected": "true"
   },
   {
     "name": "tree-type-distinction",
     "command": "#Tree!=#node;",
-    "category": "unsupported",
-    "expected": "true",
-    "nativeError": "UnsupportedOperation"
+    "category": "acceptance",
+    "expected": "true"
   },
   {
     "name": "tree-callable-type",
@@ -160,8 +157,8 @@
     "name": "tree-construction",
     "command": "char(97);",
     "category": "unsupported",
-    "nativeError": "UnsupportedOperation",
-    "expected": "char(97)"
+    "expected": "char(97)",
+    "nativeError": "UnsupportedOperation"
   },
   {
     "name": "tree-interpolation",

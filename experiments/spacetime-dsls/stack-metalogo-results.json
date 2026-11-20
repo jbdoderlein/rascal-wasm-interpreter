@@ -1,0 +1,1056 @@
+{
+  "callGuard": 256,
+  "elapsedMs": 10266,
+  "pollLimit": 150000000,
+  "polls": 62745732,
+  "requests": [
+    {
+      "path": "/",
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "response": {
+          "body": "<html ><head ><title >SpaceTime</title><link rel=\"stylesheet\" href=\"/spacetime/spacetime.css\"></link><link rel=\"stylesheet\" href=\"/spacetime/meta.css\"></link><link rel=\"stylesheet\" href=\"/spacetime/demo/logo/logo.css\"></link><script type=\"text/javascript\" src=\"/spacetime/layout.js\"></script><script type=\"text/javascript\" src=\"/salix/salix.js\"></script><script >document.addEventListener(\"DOMContentLoaded\", function() {\n  window.$salix = new Salix(\"MetaLogo\");\n  $salix.start();\n});</script></head><body ><div class=\"st-app\"><div class=\"st-header\"><h1 >SpaceTime</h1><span class=\"st-sub\">interactive state-space explorer</span></div><div class=\"st-top\"><div class=\"st-panel\"><div class=\"st-panel-head\"><button class=\"st-toggle\" data-st-toggle=\"\" title=\"Collapse / expand\">▾</button><h2 >Application</h2><span class=\"st-badge\">#0, live</span><button >Edit model</button><span class=\"st-status\">running</span><button >Pause</button></div><div class=\"st-panel-body\"><div class=\"st-app\"><div class=\"st-header\"><h1 >SpaceTime</h1><span class=\"st-sub\">interactive state-space explorer</span></div><div class=\"st-top\"><div class=\"st-panel\"><div class=\"st-panel-head\"><button class=\"st-toggle\" data-st-toggle=\"\" title=\"Collapse / expand\">▾</button><h2 >Application</h2><span class=\"st-badge\">#0, live</span><button >Edit model</button><span class=\"st-status\">running</span><button >Pause</button></div><div class=\"st-panel-body\"><div class=\"logo-app\"><div class=\"logo-toolbar\"><div class=\"logo-var\"><p >size:</p><input type=\"range\" min=\"0\" max=\"30\"></input></div><div class=\"logo-var\"><p >angle:</p><input type=\"range\" min=\"0\" max=\"90\"></input></div></div><div class=\"logo-canvas\"><svg viewBox=\"-10 -10 120 120\" width=\"100%\"><rect x=\"-10\" y=\"-10\" width=\"120\" height=\"120\" fill=\"#fbfcfe\"></rect><circle cx=\"20\" cy=\"20\" r=\"2.4\" fill=\"#e2574c\"></circle><line x1=\"20\" y1=\"20\" x2=\"29\" y2=\"20\" stroke=\"#e2574c\" stroke-width=\"1.2\" stroke-linecap=\"round\"></line></svg></div></div></div></div><div class=\"st-gutter\" data-st-gutter=\"col\"></div><div class=\"st-panel\"><div class=\"st-panel-head\"><button class=\"st-toggle\" data-st-toggle=\"\" title=\"Collapse / expand\">▾</button><h2 >Source code</h2></div><div class=\"st-panel-body st-flush\"><textarea class=\"st-code\" spellcheck=\"false\"></textarea></div></div></div><div class=\"st-gutter\" data-st-gutter=\"row\"></div><div class=\"st-panel st-trace\"><div class=\"st-panel-head\"><button class=\"st-toggle\" data-st-toggle=\"\" title=\"Collapse / expand\">▾</button><h2 >Trace</h2><span class=\"st-badge\">leaf state</span></div><div class=\"st-panel-body st-flush\"><div class=\"salix-alien\" id=\"trace1\" onclick=\"var cy_trace1 = cytoscape({container: document.getElementById('cyto_trace1')});\n$salix.registerAlien('trace1', edits => $cytopatch_trace1(cy_trace1, edits));\"><script src=\"https://cdn.jsdelivr.net/npm/cytoscape@3.23.0/dist/cytoscape.umd.js\"></script><script >window.$cystate_trace1 = {graph: [], nodes: [], cystyle: [], nodeclasses: [], positions: [], labels: [], boxes: [], parents: [], highlight: \"\", handler: '{\"name\":\"targetValue\",\"handle\":{\"id\":11,\"maps\":[4]}}'};\nfunction $cytorender_trace1(cy, S, relayout) {\n  var ncls = {}, seen = {}, g = {elements: []};\n  var col = {}, lane = {}, lbl = {}, par = {};\n  for (const r of S.nodeclasses) { (ncls[r[0]] = ncls[r[0]] || []).push(r[1]); }\n  for (const r of S.positions) { col[r[0]] = r[1]; lane[r[0]] = r[2]; }\n  for (const r of (S.labels || [])) { lbl[r[0]] = r[1]; }\n  for (const r of (S.parents || [])) { par[r[0]] = r[1]; }\n  // boxes (compound nodes) go first, so that their content can refer to them\n  for (const b of (S.boxes || [])) {\n    seen[b[0]] = true;\n    let data = {id: b[0], label: b[1]};\n    if (b[2]) { data.parent = b[2]; }\n    g.elements.push({data: data, classes: 'box'});\n  }\n  function node(id) {\n    if (seen[id]) return;\n    seen[id] = true;\n    let data = {id: id, label: (id in lbl) ? lbl[id] : id};\n    if (id in col) { data.col = col[id]; data.lane = lane[id]; }\n    if (id in par) { data.parent = par[id]; }\n    g.elements.push({data: data, classes: (ncls[id] || []).join(' ')});\n  }\n  for (const n of S.nodes) { node(n); }\n  for (const t of S.graph) {\n    let a = t[0], label = t[1], b = t[2];\n    node(a); node(b);\n    g.elements.push({data: {id: 'e' + a + '_' + b, source: a, target: b, label: label}});\n  }\n  g.style = S.cystyle.map(s => ({selector: s.selector, style: s.style}));\n  cy.json(g);\n  cy.nodes().removeClass('current');\n  if (S.highlight) { cy.getElementById(S.highlight).addClass('current'); }\n  // The column and lane of each node are graph information from Rascal; the preset\n  // layout turns them into geometry. It runs on every render so positions always\n  // match the data, but only refits the viewport when the graph itself changed.\n  // Not animated: a click should show its result at once.\n  cy.maxZoom(2);\n  cy.layout({name: 'preset',\n             positions: n => ({x: (n.data('col') || 0) * 80, y: (n.data('lane') || 0) * 60}),\n             fit: relayout, padding: 24, animate: false}).run();\n}\nfunction $cytopatch_trace1(cy, patch) {\n  var S = window.$cystate_trace1;\n  if (!S.bound) {\n    // bind once: cy.on is a delegated core listener, it survives cy.json()\n    // re-binding per patch would send one selectState per past render.\n    // The handler is read at click time: it arrives as an extra, because salix\n    // never patches inside an alien, so this script keeps its first rendering.\n    S.bound = true;\n    cy.on('click', 'node', function(evt){\n       // a box is not a state: clicking it selects nothing\n       if (evt.target.hasClass('box')) { return; }\n       $salix.send(JSON.parse(S.handler), {target: {value: evt.target.id()}});\n    });\n  }\n  var relayout = false;\n  for (const e of (patch.edits || [])) {\n    if (e.type === 'setExtra') {\n      S[e.name] = e.extra;\n      if (['graph', 'nodes', 'positions', 'boxes', 'parents'].includes(e.name)) { relayout = true; }\n    }\n  }\n  $cytorender_trace1(cy, S, relayout);\n}</script><div style=\"width: 100%; height: 100%; min-height: 100%\" id=\"cyto_trace1\"></div></div></div></div></div></div></div><div class=\"st-gutter\" data-st-gutter=\"col\"></div><div class=\"st-panel\"><div class=\"st-panel-head\"><button class=\"st-toggle\" data-st-toggle=\"\" title=\"Collapse / expand\">▾</button><h2 >Source code</h2></div><div class=\"st-panel-body st-flush\"><textarea class=\"st-code\" spellcheck=\"false\"></textarea></div></div></div><div class=\"st-gutter\" data-st-gutter=\"row\"></div><div class=\"st-panel st-trace\"><div class=\"st-panel-head\"><button class=\"st-toggle\" data-st-toggle=\"\" title=\"Collapse / expand\">▾</button><h2 >Trace</h2><span class=\"st-badge\">leaf state</span></div><div class=\"st-panel-body st-flush\"><div class=\"salix-alien\" id=\"trace\" onclick=\"var cy_trace = cytoscape({container: document.getElementById('cyto_trace')});\n$salix.registerAlien('trace', edits => $cytopatch_trace(cy_trace, edits));\"><script src=\"https://cdn.jsdelivr.net/npm/cytoscape@3.23.0/dist/cytoscape.umd.js\"></script><script >window.$cystate_trace = {graph: [], nodes: [], cystyle: [], nodeclasses: [], positions: [], labels: [], boxes: [], parents: [], highlight: \"\", handler: '{\"name\":\"targetValue\",\"handle\":{\"id\":11,\"maps\":[]}}'};\nfunction $cytorender_trace(cy, S, relayout) {\n  var ncls = {}, seen = {}, g = {elements: []};\n  var col = {}, lane = {}, lbl = {}, par = {};\n  for (const r of S.nodeclasses) { (ncls[r[0]] = ncls[r[0]] || []).push(r[1]); }\n  for (const r of S.positions) { col[r[0]] = r[1]; lane[r[0]] = r[2]; }\n  for (const r of (S.labels || [])) { lbl[r[0]] = r[1]; }\n  for (const r of (S.parents || [])) { par[r[0]] = r[1]; }\n  // boxes (compound nodes) go first, so that their content can refer to them\n  for (const b of (S.boxes || [])) {\n    seen[b[0]] = true;\n    let data = {id: b[0], label: b[1]};\n    if (b[2]) { data.parent = b[2]; }\n    g.elements.push({data: data, classes: 'box'});\n  }\n  function node(id) {\n    if (seen[id]) return;\n    seen[id] = true;\n    let data = {id: id, label: (id in lbl) ? lbl[id] : id};\n    if (id in col) { data.col = col[id]; data.lane = lane[id]; }\n    if (id in par) { data.parent = par[id]; }\n    g.elements.push({data: data, classes: (ncls[id] || []).join(' ')});\n  }\n  for (const n of S.nodes) { node(n); }\n  for (const t of S.graph) {\n    let a = t[0], label = t[1], b = t[2];\n    node(a); node(b);\n    g.elements.push({data: {id: 'e' + a + '_' + b, source: a, target: b, label: label}});\n  }\n  g.style = S.cystyle.map(s => ({selector: s.selector, style: s.style}));\n  cy.json(g);\n  cy.nodes().removeClass('current');\n  if (S.highlight) { cy.getElementById(S.highlight).addClass('current'); }\n  // The column and lane of each node are graph information from Rascal; the preset\n  // layout turns them into geometry. It runs on every render so positions always\n  // match the data, but only refits the viewport when the graph itself changed.\n  // Not animated: a click should show its result at once.\n  cy.maxZoom(2);\n  cy.layout({name: 'preset',\n             positions: n => ({x: (n.data('col') || 0) * 80, y: (n.data('lane') || 0) * 60}),\n             fit: relayout, padding: 24, animate: false}).run();\n}\nfunction $cytopatch_trace(cy, patch) {\n  var S = window.$cystate_trace;\n  if (!S.bound) {\n    // bind once: cy.on is a delegated core listener, it survives cy.json()\n    // re-binding per patch would send one selectState per past render.\n    // The handler is read at click time: it arrives as an extra, because salix\n    // never patches inside an alien, so this script keeps its first rendering.\n    S.bound = true;\n    cy.on('click', 'node', function(evt){\n       // a box is not a state: clicking it selects nothing\n       if (evt.target.hasClass('box')) { return; }\n       $salix.send(JSON.parse(S.handler), {target: {value: evt.target.id()}});\n    });\n  }\n  var relayout = false;\n  for (const e of (patch.edits || [])) {\n    if (e.type === 'setExtra') {\n      S[e.name] = e.extra;\n      if (['graph', 'nodes', 'positions', 'boxes', 'parents'].includes(e.name)) { relayout = true; }\n    }\n  }\n  $cytorender_trace(cy, S, relayout);\n}</script><div style=\"width: 100%; height: 100%; min-height: 100%\" id=\"cyto_trace\"></div></div></div></div></div></body></html>",
+          "header": {},
+          "mimeType": "text/html",
+          "status": "ok"
+        }
+      }
+    },
+    {
+      "path": "/MetaLogo/init",
+      "result": {
+        "diagnostic": null,
+        "output": "",
+        "response": {
+          "body": "{\"commands\":[],\"subs\":[],\"patch\":{\"pos\":-1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":3,\"edits\":[{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":1,\"maps\":[]}},\"name\":\"click\"}]},{\"pos\":5,\"edits\":[{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":2,\"maps\":[]}},\"name\":\"click\"}]}]},{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":3,\"edits\":[{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":1,\"maps\":[4]}},\"name\":\"click\"}]},{\"pos\":5,\"edits\":[{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":2,\"maps\":[4]}},\"name\":\"click\"}]}]},{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[{\"type\":\"setProp\",\"name\":\"value\",\"val\":\"0\"},{\"type\":\"setEvent\",\"handler\":{\"name\":\"targetValue\",\"handle\":{\"id\":7,\"maps\":[4,4]}},\"name\":\"change\"}]}]},{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[{\"type\":\"setProp\",\"name\":\"value\",\"val\":\"0\"},{\"type\":\"setEvent\",\"handler\":{\"name\":\"targetValue\",\"handle\":{\"id\":9,\"maps\":[4,4]}},\"name\":\"change\"}]}]}]},{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setProp\",\"name\":\"namespace\",\"val\":\"http://www.w3.org/2000/svg\"}],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setProp\",\"name\":\"namespace\",\"val\":\"http://www.w3.org/2000/svg\"}]},{\"pos\":1,\"edits\":[{\"type\":\"setProp\",\"name\":\"namespace\",\"val\":\"http://www.w3.org/2000/svg\"}]},{\"pos\":2,\"edits\":[{\"type\":\"setProp\",\"name\":\"namespace\",\"val\":\"http://www.w3.org/2000/svg\"}]}]}]}]}]}]},{\"pos\":2,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setProp\",\"name\":\"value\",\"val\":\"\\nrepeat 3 {\\n    forward size(0,30)\\n    turn angle(0,90)\\n}\"},{\"type\":\"setEvent\",\"handler\":{\"name\":\"targetValue\",\"handle\":{\"id\":10,\"maps\":[4]}},\"name\":\"input\"}]}]}]}]},{\"pos\":3,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setExtra\",\"extra\":[],\"name\":\"graph\"},{\"type\":\"setExtra\",\"extra\":[\"0\"],\"name\":\"nodes\"},{\"type\":\"setExtra\",\"extra\":[{\"selector\":\"node\",\"style\":{\"label\":\"data(label)\",\"text-valign\":\"center\",\"text-halign\":\"center\",\"font-size\":\"11px\",\"font-weight\":\"600\",\"color\":\"#1c2430\",\"width\":\"30px\",\"height\":\"30px\",\"background-color\":\"#ffffff\",\"border-width\":\"2px\",\"border-color\":\"#c6d6e4\"}},{\"selector\":\"node.safe\",\"style\":{\"background-color\":\"#eef7f1\"}},{\"selector\":\"edge\",\"style\":{\"label\":\"data(label)\",\"curve-style\":\"bezier\",\"width\":\"2px\",\"line-color\":\"#c6d6e4\",\"target-arrow-color\":\"#c6d6e4\",\"target-arrow-shape\":\"triangle\",\"arrow-scale\":\"0.9\",\"font-size\":\"9px\",\"color\":\"#6b7686\",\"text-background-color\":\"#ffffff\",\"text-background-opacity\":\"1\",\"text-background-padding\":\"2px\"}},{\"selector\":\"node.migrated\",\"style\":{\"background-color\":\"#f7e9c9\",\"border-color\":\"#d99a2b\"}},{\"selector\":\"node.inlinemigrated\",\"style\":{\"background-color\":\"#fffaf0\",\"border-color\":\"#d99a2b\"}},{\"selector\":\"node.stateedited\",\"style\":{\"background-color\":\"#ece4f7\",\"border-color\":\"#7d55c7\"}},{\"selector\":\"node.inlinestateedited\",\"style\":{\"background-color\":\"#faf7fe\",\"border-color\":\"#7d55c7\"}},{\"selector\":\"node.draft\",\"style\":{\"background-color\":\"#ffffff\",\"border-color\":\"#9aa7b8\",\"border-style\":\"dashed\",\"color\":\"#6b7686\",\"opacity\":\"0.75\"}},{\"selector\":\"node.draftmigrated\",\"style\":{\"background-color\":\"#fdf3e0\",\"border-color\":\"#d99a2b\",\"border-style\":\"dashed\",\"border-width\":\"3px\",\"color\":\"#8a6d3b\",\"opacity\":\"0.9\"}},{\"selector\":\"node.head\",\"style\":{\"border-color\":\"#2e9d5b\",\"border-width\":\"4px\",\"border-style\":\"solid\",\"opacity\":\"1\"}},{\"selector\":\"node.compared\",\"style\":{\"border-color\":\"#023963\",\"border-width\":\"4px\",\"border-style\":\"double\",\"opacity\":\"1\"}},{\"selector\":\"node.current\",\"style\":{\"background-color\":\"#023963\",\"border-color\":\"#e2574c\",\"border-width\":\"3px\",\"color\":\"#ffffff\"}},{\"selector\":\"node:selected\",\"style\":{\"border-color\":\"#6b7686\"}},{\"selector\":\"node.group\",\"style\":{\"color\":\"#1c2430\",\"shape\":\"round-rectangle\",\"width\":\"40px\",\"border-width\":\"3px\",\"border-style\":\"double\",\"text-valign\":\"bottom\",\"text-margin-y\":\"4px\",\"font-weight\":\"500\",\"font-size\":\"10px\",\"text-wrap\":\"ellipsis\",\"text-max-width\":\"76px\"}},{\"selector\":\"node.box\",\"style\":{\"shape\":\"round-rectangle\",\"background-color\":\"#023963\",\"background-opacity\":\"0.04\",\"border-width\":\"1px\",\"border-style\":\"dashed\",\"border-color\":\"#9aa7b8\",\"padding\":\"10px\",\"text-valign\":\"top\",\"text-halign\":\"center\",\"font-size\":\"10px\",\"font-weight\":\"500\",\"color\":\"#6b7686\"}}],\"name\":\"cystyle\"},{\"type\":\"setExtra\",\"extra\":[[\"0\",\"safe\"],[\"0\",\"head\"]],\"name\":\"nodeclasses\"},{\"type\":\"setExtra\",\"extra\":[[\"0\",0,0]],\"name\":\"positions\"},{\"type\":\"setExtra\",\"extra\":[],\"name\":\"labels\"},{\"type\":\"setExtra\",\"extra\":[],\"name\":\"boxes\"},{\"type\":\"setExtra\",\"extra\":[],\"name\":\"parents\"},{\"type\":\"setExtra\",\"extra\":\"0\",\"name\":\"highlight\"},{\"type\":\"setExtra\",\"extra\":\"{\\\"name\\\":\\\"targetValue\\\",\\\"handle\\\":{\\\"id\\\":11,\\\"maps\\\":[4]}}\",\"name\":\"handler\"}]}]}]}]}]}]},{\"pos\":2,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setProp\",\"name\":\"value\",\"val\":\"\"},{\"type\":\"setEvent\",\"handler\":{\"name\":\"targetValue\",\"handle\":{\"id\":10,\"maps\":[]}},\"name\":\"input\"}]}]}]}]},{\"pos\":3,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setExtra\",\"extra\":[],\"name\":\"graph\"},{\"type\":\"setExtra\",\"extra\":[\"0\"],\"name\":\"nodes\"},{\"type\":\"setExtra\",\"extra\":[{\"selector\":\"node\",\"style\":{\"label\":\"data(label)\",\"text-valign\":\"center\",\"text-halign\":\"center\",\"font-size\":\"11px\",\"font-weight\":\"600\",\"color\":\"#1c2430\",\"width\":\"30px\",\"height\":\"30px\",\"background-color\":\"#ffffff\",\"border-width\":\"2px\",\"border-color\":\"#c6d6e4\"}},{\"selector\":\"node.safe\",\"style\":{\"background-color\":\"#eef7f1\"}},{\"selector\":\"edge\",\"style\":{\"label\":\"data(label)\",\"curve-style\":\"bezier\",\"width\":\"2px\",\"line-color\":\"#c6d6e4\",\"target-arrow-color\":\"#c6d6e4\",\"target-arrow-shape\":\"triangle\",\"arrow-scale\":\"0.9\",\"font-size\":\"9px\",\"color\":\"#6b7686\",\"text-background-color\":\"#ffffff\",\"text-background-opacity\":\"1\",\"text-background-padding\":\"2px\"}},{\"selector\":\"node.migrated\",\"style\":{\"background-color\":\"#f7e9c9\",\"border-color\":\"#d99a2b\"}},{\"selector\":\"node.inlinemigrated\",\"style\":{\"background-color\":\"#fffaf0\",\"border-color\":\"#d99a2b\"}},{\"selector\":\"node.stateedited\",\"style\":{\"background-color\":\"#ece4f7\",\"border-color\":\"#7d55c7\"}},{\"selector\":\"node.inlinestateedited\",\"style\":{\"background-color\":\"#faf7fe\",\"border-color\":\"#7d55c7\"}},{\"selector\":\"node.draft\",\"style\":{\"background-color\":\"#ffffff\",\"border-color\":\"#9aa7b8\",\"border-style\":\"dashed\",\"color\":\"#6b7686\",\"opacity\":\"0.75\"}},{\"selector\":\"node.draftmigrated\",\"style\":{\"background-color\":\"#fdf3e0\",\"border-color\":\"#d99a2b\",\"border-style\":\"dashed\",\"border-width\":\"3px\",\"color\":\"#8a6d3b\",\"opacity\":\"0.9\"}},{\"selector\":\"node.head\",\"style\":{\"border-color\":\"#2e9d5b\",\"border-width\":\"4px\",\"border-style\":\"solid\",\"opacity\":\"1\"}},{\"selector\":\"node.compared\",\"style\":{\"border-color\":\"#023963\",\"border-width\":\"4px\",\"border-style\":\"double\",\"opacity\":\"1\"}},{\"selector\":\"node.current\",\"style\":{\"background-color\":\"#023963\",\"border-color\":\"#e2574c\",\"border-width\":\"3px\",\"color\":\"#ffffff\"}},{\"selector\":\"node:selected\",\"style\":{\"border-color\":\"#6b7686\"}},{\"selector\":\"node.group\",\"style\":{\"color\":\"#1c2430\",\"shape\":\"round-rectangle\",\"width\":\"40px\",\"border-width\":\"3px\",\"border-style\":\"double\",\"text-valign\":\"bottom\",\"text-margin-y\":\"4px\",\"font-weight\":\"500\",\"font-size\":\"10px\",\"text-wrap\":\"ellipsis\",\"text-max-width\":\"76px\"}},{\"selector\":\"node.box\",\"style\":{\"shape\":\"round-rectangle\",\"background-color\":\"#023963\",\"background-opacity\":\"0.04\",\"border-width\":\"1px\",\"border-style\":\"dashed\",\"border-color\":\"#9aa7b8\",\"padding\":\"10px\",\"text-valign\":\"top\",\"text-halign\":\"center\",\"font-size\":\"10px\",\"font-weight\":\"500\",\"color\":\"#6b7686\"}}],\"name\":\"cystyle\"},{\"type\":\"setExtra\",\"extra\":[[\"0\",\"safe\"],[\"0\",\"head\"]],\"name\":\"nodeclasses\"},{\"type\":\"setExtra\",\"extra\":[[\"0\",0,0]],\"name\":\"positions\"},{\"type\":\"setExtra\",\"extra\":[],\"name\":\"labels\"},{\"type\":\"setExtra\",\"extra\":[],\"name\":\"boxes\"},{\"type\":\"setExtra\",\"extra\":[],\"name\":\"parents\"},{\"type\":\"setExtra\",\"extra\":\"0\",\"name\":\"highlight\"},{\"type\":\"setExtra\",\"extra\":\"{\\\"name\\\":\\\"targetValue\\\",\\\"handle\\\":{\\\"id\\\":11,\\\"maps\\\":[]}}\",\"name\":\"handler\"}]}]}]}]}]}}",
+          "header": {},
+          "mimeType": "application/json",
+          "status": "ok"
+        }
+      }
+    }
+  ],
+  "result": {
+    "diagnostic": null,
+    "module": {
+      "name": "browser::SpacetimeMetaLogo",
+      "reloaded": true
+    },
+    "output": "",
+    "preview": {
+      "applicationId": "MetaLogo",
+      "handle": "p1",
+      "title": "MetaLogo"
+    },
+    "value": "content(\"MetaLogo\",Response _handle(Request);)"
+  },
+  "stackProbe": [
+    {
+      "elapsedMs": 10181,
+      "polls": 62502855,
+      "stats": {
+        "calls": 12,
+        "maxActiveAddressSpanBytes": 20272,
+        "maxDepth": 5,
+        "newDepthMaxima": [
+          {
+            "activeSpanBytes": 0,
+            "depth": 1,
+            "function": "main",
+            "source": "example:///browser/SpacetimeMetaLogo.rsc",
+            "stageSpanBytes": 0
+          },
+          {
+            "activeSpanBytes": 5408,
+            "depth": 2,
+            "function": "example",
+            "source": "example:///spacetime/demo/logo/App.rsc",
+            "stageSpanBytes": 5408
+          },
+          {
+            "activeSpanBytes": 8416,
+            "depth": 3,
+            "function": "spacetimeControl",
+            "source": "example:///spacetime/meta/ControlMeta.rsc",
+            "stageSpanBytes": 8416
+          },
+          {
+            "activeSpanBytes": 13824,
+            "depth": 4,
+            "function": "controlContract",
+            "source": "example:///spacetime/meta/ControlMeta.rsc",
+            "stageSpanBytes": 13824
+          },
+          {
+            "activeSpanBytes": 20272,
+            "depth": 5,
+            "function": "metaContract",
+            "source": "example:///spacetime/meta/Meta.rsc",
+            "stageSpanBytes": 20272
+          }
+        ],
+        "sampledAddressSpanBytes": 20272,
+        "stage": "factory"
+      }
+    },
+    {
+      "elapsedMs": 55,
+      "polls": 173003,
+      "stats": {
+        "calls": 1955,
+        "maxActiveAddressSpanBytes": 468816,
+        "maxDepth": 66,
+        "newDepthMaxima": [
+          {
+            "activeSpanBytes": 0,
+            "depth": 1,
+            "function": "_handle",
+            "source": "example:///salix/App.rsc",
+            "stageSpanBytes": 0
+          },
+          {
+            "activeSpanBytes": 11792,
+            "depth": 2,
+            "function": "reply",
+            "source": "example:///salix/App.rsc",
+            "stageSpanBytes": 11792
+          },
+          {
+            "activeSpanBytes": 16880,
+            "depth": 3,
+            "function": "switchTo",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 16880
+          },
+          {
+            "activeSpanBytes": 31808,
+            "depth": 4,
+            "function": "execute",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 31808
+          },
+          {
+            "activeSpanBytes": 38256,
+            "depth": 5,
+            "function": "<lambda>",
+            "source": "example:///spacetime/VM.rsc",
+            "stageSpanBytes": 38256
+          },
+          {
+            "activeSpanBytes": 44704,
+            "depth": 6,
+            "function": "asSelf",
+            "source": "example:///spacetime/VM.rsc",
+            "stageSpanBytes": 44704
+          },
+          {
+            "activeSpanBytes": 51152,
+            "depth": 7,
+            "function": "mapCmds",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 51152
+          },
+          {
+            "activeSpanBytes": 55360,
+            "depth": 8,
+            "function": "withMapper",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 55360
+          },
+          {
+            "activeSpanBytes": 61808,
+            "depth": 9,
+            "function": "<lambda>",
+            "source": "example:///spacetime/VM.rsc",
+            "stageSpanBytes": 61808
+          },
+          {
+            "activeSpanBytes": 70592,
+            "depth": 10,
+            "function": "<lambda>",
+            "source": "example:///spacetime/VM.rsc",
+            "stageSpanBytes": 70592
+          },
+          {
+            "activeSpanBytes": 75856,
+            "depth": 11,
+            "function": "<lambda>",
+            "source": "example:///spacetime/meta/ControlMeta.rsc",
+            "stageSpanBytes": 75856
+          },
+          {
+            "activeSpanBytes": 82928,
+            "depth": 12,
+            "function": "configure",
+            "source": "example:///spacetime/meta/ControlMeta.rsc",
+            "stageSpanBytes": 82928
+          },
+          {
+            "activeSpanBytes": 87568,
+            "depth": 13,
+            "function": "asSelf",
+            "source": "example:///spacetime/VM.rsc",
+            "stageSpanBytes": 87568
+          },
+          {
+            "activeSpanBytes": 94016,
+            "depth": 14,
+            "function": "mapCmds",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 94016
+          },
+          {
+            "activeSpanBytes": 98224,
+            "depth": 15,
+            "function": "withMapper",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 98224
+          },
+          {
+            "activeSpanBytes": 104672,
+            "depth": 16,
+            "function": "<lambda>",
+            "source": "example:///spacetime/VM.rsc",
+            "stageSpanBytes": 104672
+          },
+          {
+            "activeSpanBytes": 113456,
+            "depth": 17,
+            "function": "<lambda>",
+            "source": "example:///spacetime/VM.rsc",
+            "stageSpanBytes": 113456
+          },
+          {
+            "activeSpanBytes": 118720,
+            "depth": 18,
+            "function": "init",
+            "source": "example:///spacetime/demo/logo/App.rsc",
+            "stageSpanBytes": 118720
+          },
+          {
+            "activeSpanBytes": 125168,
+            "depth": 19,
+            "function": "schema",
+            "source": "example:///spacetime/demo/logo/App.rsc",
+            "stageSpanBytes": 125168
+          },
+          {
+            "activeSpanBytes": 136976,
+            "depth": 20,
+            "function": "defaultValue",
+            "source": "example:///spacetime/lib/holes/Hole.rsc",
+            "stageSpanBytes": 136976
+          },
+          {
+            "activeSpanBytes": 143712,
+            "depth": 21,
+            "function": "carrier",
+            "source": "example:///spacetime/lib/holes/Hole.rsc",
+            "stageSpanBytes": 143712
+          },
+          {
+            "activeSpanBytes": 150064,
+            "depth": 22,
+            "function": "reify",
+            "source": "example:///spacetime/lib/holes/Hole.rsc",
+            "stageSpanBytes": 150064
+          },
+          {
+            "activeSpanBytes": 179152,
+            "depth": 23,
+            "function": "pop",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 179152
+          },
+          {
+            "activeSpanBytes": 185600,
+            "depth": 24,
+            "function": "top",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 185600
+          },
+          {
+            "activeSpanBytes": 186864,
+            "depth": 25,
+            "function": "panelToggle",
+            "source": "example:///spacetime/view/View.rsc",
+            "stageSpanBytes": 186864
+          },
+          {
+            "activeSpanBytes": 192272,
+            "depth": 26,
+            "function": "class",
+            "source": "example:///salix/HTML.rsc",
+            "stageSpanBytes": 192272
+          },
+          {
+            "activeSpanBytes": 195280,
+            "depth": 27,
+            "function": "build",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 195280
+          },
+          {
+            "activeSpanBytes": 200368,
+            "depth": 28,
+            "function": "push",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 200368
+          },
+          {
+            "activeSpanBytes": 225056,
+            "depth": 29,
+            "function": "add",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 225056
+          },
+          {
+            "activeSpanBytes": 230976,
+            "depth": 30,
+            "function": "pop",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 230976
+          },
+          {
+            "activeSpanBytes": 237424,
+            "depth": 31,
+            "function": "top",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 237424
+          },
+          {
+            "activeSpanBytes": 226992,
+            "depth": 32,
+            "function": "stateAt",
+            "source": "example:///spacetime/VM.rsc",
+            "stageSpanBytes": 237424
+          },
+          {
+            "activeSpanBytes": 230720,
+            "depth": 33,
+            "function": "push",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 237424
+          },
+          {
+            "activeSpanBytes": 246432,
+            "depth": 34,
+            "function": "class",
+            "source": "example:///salix/HTML.rsc",
+            "stageSpanBytes": 246432
+          },
+          {
+            "activeSpanBytes": 249440,
+            "depth": 35,
+            "function": "build",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 249440
+          },
+          {
+            "activeSpanBytes": 254528,
+            "depth": 36,
+            "function": "push",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 254528
+          },
+          {
+            "activeSpanBytes": 269040,
+            "depth": 37,
+            "function": "h1",
+            "source": "example:///salix/HTML.rsc",
+            "stageSpanBytes": 269040
+          },
+          {
+            "activeSpanBytes": 273248,
+            "depth": 38,
+            "function": "build",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 273248
+          },
+          {
+            "activeSpanBytes": 278336,
+            "depth": 39,
+            "function": "push",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 278336
+          },
+          {
+            "activeSpanBytes": 303024,
+            "depth": 40,
+            "function": "add",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 303024
+          },
+          {
+            "activeSpanBytes": 308944,
+            "depth": 41,
+            "function": "pop",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 308944
+          },
+          {
+            "activeSpanBytes": 315392,
+            "depth": 42,
+            "function": "top",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 315392
+          },
+          {
+            "activeSpanBytes": 316656,
+            "depth": 43,
+            "function": "panelToggle",
+            "source": "example:///spacetime/view/View.rsc",
+            "stageSpanBytes": 316656
+          },
+          {
+            "activeSpanBytes": 322064,
+            "depth": 44,
+            "function": "class",
+            "source": "example:///salix/HTML.rsc",
+            "stageSpanBytes": 322064
+          },
+          {
+            "activeSpanBytes": 325072,
+            "depth": 45,
+            "function": "build",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 325072
+          },
+          {
+            "activeSpanBytes": 330160,
+            "depth": 46,
+            "function": "push",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 330160
+          },
+          {
+            "activeSpanBytes": 354848,
+            "depth": 47,
+            "function": "add",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 354848
+          },
+          {
+            "activeSpanBytes": 360768,
+            "depth": 48,
+            "function": "pop",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 360768
+          },
+          {
+            "activeSpanBytes": 367216,
+            "depth": 49,
+            "function": "top",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 367216
+          },
+          {
+            "activeSpanBytes": 355424,
+            "depth": 50,
+            "function": "push",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 367216
+          },
+          {
+            "activeSpanBytes": 371136,
+            "depth": 51,
+            "function": "class",
+            "source": "example:///salix/HTML.rsc",
+            "stageSpanBytes": 371136
+          },
+          {
+            "activeSpanBytes": 374144,
+            "depth": 52,
+            "function": "build",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 374144
+          },
+          {
+            "activeSpanBytes": 379232,
+            "depth": 53,
+            "function": "push",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 379232
+          },
+          {
+            "activeSpanBytes": 399856,
+            "depth": 54,
+            "function": "class",
+            "source": "example:///salix/HTML.rsc",
+            "stageSpanBytes": 399856
+          },
+          {
+            "activeSpanBytes": 402864,
+            "depth": 55,
+            "function": "build",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 402864
+          },
+          {
+            "activeSpanBytes": 407952,
+            "depth": 56,
+            "function": "push",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 407952
+          },
+          {
+            "activeSpanBytes": 422464,
+            "depth": 57,
+            "function": "p",
+            "source": "example:///salix/HTML.rsc",
+            "stageSpanBytes": 422464
+          },
+          {
+            "activeSpanBytes": 426672,
+            "depth": 58,
+            "function": "build",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 426672
+          },
+          {
+            "activeSpanBytes": 431760,
+            "depth": 59,
+            "function": "push",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 431760
+          },
+          {
+            "activeSpanBytes": 456448,
+            "depth": 60,
+            "function": "add",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 456448
+          },
+          {
+            "activeSpanBytes": 462368,
+            "depth": 61,
+            "function": "pop",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 462368
+          },
+          {
+            "activeSpanBytes": 468816,
+            "depth": 62,
+            "function": "top",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 468816
+          },
+          {
+            "activeSpanBytes": 449360,
+            "depth": 63,
+            "function": "top",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 468816
+          },
+          {
+            "activeSpanBytes": 452720,
+            "depth": 64,
+            "function": "top",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 468816
+          },
+          {
+            "activeSpanBytes": 459536,
+            "depth": 65,
+            "function": "top",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 468816
+          },
+          {
+            "activeSpanBytes": 462896,
+            "depth": 66,
+            "function": "top",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 468816
+          }
+        ],
+        "sampledAddressSpanBytes": 468816,
+        "stage": "boot"
+      }
+    },
+    {
+      "elapsedMs": 29,
+      "polls": 69874,
+      "stats": {
+        "calls": 2374,
+        "maxActiveAddressSpanBytes": 474080,
+        "maxDepth": 67,
+        "newDepthMaxima": [
+          {
+            "activeSpanBytes": 0,
+            "depth": 1,
+            "function": "_handle",
+            "source": "example:///salix/App.rsc",
+            "stageSpanBytes": 0
+          },
+          {
+            "activeSpanBytes": 11808,
+            "depth": 2,
+            "function": "reply",
+            "source": "example:///salix/App.rsc",
+            "stageSpanBytes": 11808
+          },
+          {
+            "activeSpanBytes": 16896,
+            "depth": 3,
+            "function": "switchTo",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 16896
+          },
+          {
+            "activeSpanBytes": 28928,
+            "depth": 4,
+            "function": "<lambda>",
+            "source": "example:///spacetime/App.rsc",
+            "stageSpanBytes": 28928
+          },
+          {
+            "activeSpanBytes": 36336,
+            "depth": 5,
+            "function": "mapSubs",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 36336
+          },
+          {
+            "activeSpanBytes": 40544,
+            "depth": 6,
+            "function": "withMapper",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 40544
+          },
+          {
+            "activeSpanBytes": 46992,
+            "depth": 7,
+            "function": "<lambda>",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 46992
+          },
+          {
+            "activeSpanBytes": 52256,
+            "depth": 8,
+            "function": "<lambda>",
+            "source": "example:///spacetime/App.rsc",
+            "stageSpanBytes": 52256
+          },
+          {
+            "activeSpanBytes": 53488,
+            "depth": 9,
+            "function": "push",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 53488
+          },
+          {
+            "activeSpanBytes": 68000,
+            "depth": 10,
+            "function": "head",
+            "source": "example:///salix/HTML.rsc",
+            "stageSpanBytes": 68000
+          },
+          {
+            "activeSpanBytes": 72208,
+            "depth": 11,
+            "function": "build",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 72208
+          },
+          {
+            "activeSpanBytes": 77296,
+            "depth": 12,
+            "function": "push",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 77296
+          },
+          {
+            "activeSpanBytes": 91808,
+            "depth": 13,
+            "function": "title_",
+            "source": "example:///salix/HTML.rsc",
+            "stageSpanBytes": 91808
+          },
+          {
+            "activeSpanBytes": 96016,
+            "depth": 14,
+            "function": "build",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 96016
+          },
+          {
+            "activeSpanBytes": 101104,
+            "depth": 15,
+            "function": "push",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 101104
+          },
+          {
+            "activeSpanBytes": 125792,
+            "depth": 16,
+            "function": "add",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 125792
+          },
+          {
+            "activeSpanBytes": 131712,
+            "depth": 17,
+            "function": "pop",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 131712
+          },
+          {
+            "activeSpanBytes": 138160,
+            "depth": 18,
+            "function": "top",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 138160
+          },
+          {
+            "activeSpanBytes": 130000,
+            "depth": 19,
+            "function": "push",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 138160
+          },
+          {
+            "activeSpanBytes": 144512,
+            "depth": 20,
+            "function": "h1",
+            "source": "example:///salix/HTML.rsc",
+            "stageSpanBytes": 144512
+          },
+          {
+            "activeSpanBytes": 148720,
+            "depth": 21,
+            "function": "build",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 148720
+          },
+          {
+            "activeSpanBytes": 153808,
+            "depth": 22,
+            "function": "push",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 153808
+          },
+          {
+            "activeSpanBytes": 178496,
+            "depth": 23,
+            "function": "add",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 178496
+          },
+          {
+            "activeSpanBytes": 184416,
+            "depth": 24,
+            "function": "pop",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 184416
+          },
+          {
+            "activeSpanBytes": 190864,
+            "depth": 25,
+            "function": "top",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 190864
+          },
+          {
+            "activeSpanBytes": 192128,
+            "depth": 26,
+            "function": "panelToggle",
+            "source": "example:///spacetime/view/View.rsc",
+            "stageSpanBytes": 192128
+          },
+          {
+            "activeSpanBytes": 197536,
+            "depth": 27,
+            "function": "class",
+            "source": "example:///salix/HTML.rsc",
+            "stageSpanBytes": 197536
+          },
+          {
+            "activeSpanBytes": 200544,
+            "depth": 28,
+            "function": "build",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 200544
+          },
+          {
+            "activeSpanBytes": 205632,
+            "depth": 29,
+            "function": "push",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 205632
+          },
+          {
+            "activeSpanBytes": 230320,
+            "depth": 30,
+            "function": "add",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 230320
+          },
+          {
+            "activeSpanBytes": 236240,
+            "depth": 31,
+            "function": "pop",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 236240
+          },
+          {
+            "activeSpanBytes": 242688,
+            "depth": 32,
+            "function": "top",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 242688
+          },
+          {
+            "activeSpanBytes": 232256,
+            "depth": 33,
+            "function": "stateAt",
+            "source": "example:///spacetime/VM.rsc",
+            "stageSpanBytes": 242688
+          },
+          {
+            "activeSpanBytes": 235984,
+            "depth": 34,
+            "function": "push",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 242688
+          },
+          {
+            "activeSpanBytes": 251696,
+            "depth": 35,
+            "function": "class",
+            "source": "example:///salix/HTML.rsc",
+            "stageSpanBytes": 251696
+          },
+          {
+            "activeSpanBytes": 254704,
+            "depth": 36,
+            "function": "build",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 254704
+          },
+          {
+            "activeSpanBytes": 259792,
+            "depth": 37,
+            "function": "push",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 259792
+          },
+          {
+            "activeSpanBytes": 274304,
+            "depth": 38,
+            "function": "h1",
+            "source": "example:///salix/HTML.rsc",
+            "stageSpanBytes": 274304
+          },
+          {
+            "activeSpanBytes": 278512,
+            "depth": 39,
+            "function": "build",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 278512
+          },
+          {
+            "activeSpanBytes": 283600,
+            "depth": 40,
+            "function": "push",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 283600
+          },
+          {
+            "activeSpanBytes": 308288,
+            "depth": 41,
+            "function": "add",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 308288
+          },
+          {
+            "activeSpanBytes": 314208,
+            "depth": 42,
+            "function": "pop",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 314208
+          },
+          {
+            "activeSpanBytes": 320656,
+            "depth": 43,
+            "function": "top",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 320656
+          },
+          {
+            "activeSpanBytes": 321920,
+            "depth": 44,
+            "function": "panelToggle",
+            "source": "example:///spacetime/view/View.rsc",
+            "stageSpanBytes": 321920
+          },
+          {
+            "activeSpanBytes": 327328,
+            "depth": 45,
+            "function": "class",
+            "source": "example:///salix/HTML.rsc",
+            "stageSpanBytes": 327328
+          },
+          {
+            "activeSpanBytes": 330336,
+            "depth": 46,
+            "function": "build",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 330336
+          },
+          {
+            "activeSpanBytes": 335424,
+            "depth": 47,
+            "function": "push",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 335424
+          },
+          {
+            "activeSpanBytes": 360112,
+            "depth": 48,
+            "function": "add",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 360112
+          },
+          {
+            "activeSpanBytes": 366032,
+            "depth": 49,
+            "function": "pop",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 366032
+          },
+          {
+            "activeSpanBytes": 372480,
+            "depth": 50,
+            "function": "top",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 372480
+          },
+          {
+            "activeSpanBytes": 360688,
+            "depth": 51,
+            "function": "push",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 372480
+          },
+          {
+            "activeSpanBytes": 376400,
+            "depth": 52,
+            "function": "class",
+            "source": "example:///salix/HTML.rsc",
+            "stageSpanBytes": 376400
+          },
+          {
+            "activeSpanBytes": 379408,
+            "depth": 53,
+            "function": "build",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 379408
+          },
+          {
+            "activeSpanBytes": 384496,
+            "depth": 54,
+            "function": "push",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 384496
+          },
+          {
+            "activeSpanBytes": 405120,
+            "depth": 55,
+            "function": "class",
+            "source": "example:///salix/HTML.rsc",
+            "stageSpanBytes": 405120
+          },
+          {
+            "activeSpanBytes": 408128,
+            "depth": 56,
+            "function": "build",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 408128
+          },
+          {
+            "activeSpanBytes": 413216,
+            "depth": 57,
+            "function": "push",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 413216
+          },
+          {
+            "activeSpanBytes": 427728,
+            "depth": 58,
+            "function": "p",
+            "source": "example:///salix/HTML.rsc",
+            "stageSpanBytes": 427728
+          },
+          {
+            "activeSpanBytes": 431936,
+            "depth": 59,
+            "function": "build",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 431936
+          },
+          {
+            "activeSpanBytes": 437024,
+            "depth": 60,
+            "function": "push",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 437024
+          },
+          {
+            "activeSpanBytes": 461712,
+            "depth": 61,
+            "function": "add",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 461712
+          },
+          {
+            "activeSpanBytes": 467632,
+            "depth": 62,
+            "function": "pop",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 467632
+          },
+          {
+            "activeSpanBytes": 474080,
+            "depth": 63,
+            "function": "top",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 474080
+          },
+          {
+            "activeSpanBytes": 454624,
+            "depth": 64,
+            "function": "top",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 474080
+          },
+          {
+            "activeSpanBytes": 457984,
+            "depth": 65,
+            "function": "top",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 474080
+          },
+          {
+            "activeSpanBytes": 464800,
+            "depth": 66,
+            "function": "top",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 474080
+          },
+          {
+            "activeSpanBytes": 468160,
+            "depth": 67,
+            "function": "top",
+            "source": "example:///salix/Core.rsc",
+            "stageSpanBytes": 474080
+          }
+        ],
+        "sampledAddressSpanBytes": 474080,
+        "stage": "init"
+      }
+    }
+  ],
+  "timeLimitSeconds": 180
+}

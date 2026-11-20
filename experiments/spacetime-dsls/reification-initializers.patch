@@ -1,0 +1,56 @@
+--- a/src/session/content.rs
++++ b/src/session/content.rs
+@@ -168,6 +168,7 @@
+ }
+ fn fields(pos: Vec<(Type, &str)>, keywords: Vec<KeywordParameter>) -> ConstructorFields {
+     ConstructorFields {
++        common_keywords: 0,
+         positional: pos.into_iter().map(|(t, n)| (t, n.into())).collect(),
+         keywords,
+     }
+--- a/src/session/exceptions.rs
++++ b/src/session/exceptions.rs
+@@ -139,6 +139,7 @@
+                 (
+                     name.into(),
+                     ConstructorFields {
++                        common_keywords: 0,
+                         positional: fields
+                             .into_iter()
+                             .map(|(ty, name)| (ty, name.into()))
+--- a/src/session/parse_tree.rs
++++ b/src/session/parse_tree.rs
+@@ -72,6 +72,7 @@
+                 (
+                     name.into(),
+                     ConstructorFields {
++                        common_keywords: keywords.len(),
+                         positional: fields
+                             .into_iter()
+                             .map(|(ty, name)| (ty, name.into()))
+--- a/src/session/salix_libraries.rs
++++ b/src/session/salix_libraries.rs
+@@ -14,6 +14,7 @@
+             (
+                 "nothing".into(),
+                 ConstructorFields {
++                    common_keywords: 0,
+                     positional: vec![],
+                     keywords: vec![],
+                 },
+@@ -21,6 +22,7 @@
+             (
+                 "just".into(),
+                 ConstructorFields {
++                    common_keywords: 0,
+                     positional: vec![(parameter, "val".into())],
+                     keywords: vec![],
+                 },
+@@ -61,6 +63,7 @@
+                 constructors: BTreeMap::from([(
+                     "typeCastException".into(),
+                     ConstructorFields {
++                        common_keywords: 0,
+                         positional: vec![
+                             (Type::Named("Symbol".into()), "from".into()),
+                             (Type::Applied("type".into(), vec![Type::Value]), "to".into()),

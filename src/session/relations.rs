@@ -352,6 +352,49 @@ impl Evaluator<'_> {
         indices: &[usize],
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
+        // MapResult.fieldSelect projects the binary relation of map entries.
+        if let (Value::Map(entries), Type::Map(key, value)) =
+            (&receiver.value, receiver.ty.unlabel())
+        {
+            let fields = [*key.clone(), *value.clone()];
+            if indices
+                .iter()
+                .enumerate()
+                .any(|(position, index)| indices[..position].contains(index))
+            {
+                return Err(self.semantic(
+                    "Repeated map projection fields are not supported by the pinned evaluator.",
+                    span,
+                ));
+            }
+            if let Some(index) = indices.iter().find(|index| **index > 1) {
+                return Err(self.runtime_error(
+                    span,
+                    "IndexOutOfBounds",
+                    "The map projection index must be zero or one.",
+                    vec![Value::Integer((*index).into())],
+                ));
+            }
+            let element = crate::fields::projection_type(&fields, indices)
+                .map_err(|error| self.error(span, error.kind, error.message))?;
+            let mut result = Vec::new();
+            for (key, value) in entries {
+                self.check(span)?;
+                let field = |index: usize| if index == 0 { key } else { value };
+                let projected = if let [index] = indices {
+                    field(*index).clone()
+                } else {
+                    Value::Tuple(indices.iter().map(|index| field(*index).clone()).collect())
+                };
+                if !contains(&result, &projected).map_err(|message| self.semantic(message, span))? {
+                    result.push(projected);
+                }
+            }
+            return Ok(TypedValue {
+                value: Value::Set(result.into()),
+                ty: Type::Set(Box::new(element)),
+            });
+        }
         let (items, element, is_set) = match (&receiver.value, receiver.ty.unlabel()) {
             (Value::List(items), Type::List(element)) => (items, element, false),
             (Value::Set(items), Type::Set(element)) => (items, element, true),
