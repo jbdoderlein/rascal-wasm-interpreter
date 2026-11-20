@@ -25,3 +25,11 @@ Callback staticKeywordError() { value f = int(int x) { return x; }; return callb
 Callback incompatibleKeyword() = callback(action = str(str x) { return x; });
 data Lists = lists(int(list[int]) action = int(list[int] _) { return 0; });
 int overlappingFunctionKeyword() = lists(action = int(list[bool] _) { return 9; }).action([]);
+
+Box[&T] keepBox(Box[&T] first, Box[&T] second) = first;
+data BoxFrame[&T] = boxFrame(Box[&T] current);
+BoxFrame[&T] commitBox(BoxFrame[&T] frame, value other) {
+  if (Box[&T] selected := other) frame.current = keepBox(frame.current, selected);
+  return frame;
+}
+int genericCommit() = commitBox(boxFrame(box(1)), box(2)).current.item;

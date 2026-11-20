@@ -30,6 +30,14 @@ module.exports = function(request, reset, setInterrupt) {
     }
   }
   reset();
+  const source = 'test:///GenericContract.rsc';
+  const code = fs.readFileSync(path.join(directory, 'generic-modules/GenericContract.rsc'), 'utf8');
+  const committed = request({source:'test:///generic-commit',code:'genericCommit();',
+    workspace:{active:source,modules:[{source,code}]}});
+  assert.equal(committed.diagnostic, null, JSON.stringify(committed));
+  assert.equal(committed.value, '1');
+  checks++;
+  reset();
   assert.equal(request({source:'test:///setup',code:'int counter=0;'}).diagnostic, null);
   let polls = 0;
   setInterrupt(() => ++polls > 100000);

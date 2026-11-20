@@ -3,6 +3,7 @@
   "checks": [
     "Default entry starts QL only. The host is isolated and the frame has an opaque origin.",
     "A QL answer creates a trace transition.",
+    "Editing QL source from a past state creates and commits an aligned branch.",
     "Kata Add creates an object and a trace transition.",
     "A Logo slider change changes SVG lines and the trace.",
     "SSLogo changes the slider, processes successive send commands, and draws the completed run.",
@@ -10,7 +11,476 @@
     "Tab keys select and focus tabs. Each application retains its state, runtime, controller, and frame.",
     "Direct #logo entry starts Logo only."
   ],
-  "console": [],
+  "console": [
+    {
+      "page": "gallery",
+      "type": "log",
+      "text": "Stale event",
+      "location": {
+        "url": "http://127.0.0.1:39475/assets/salix/salix.js",
+        "line": 399,
+        "column": 13,
+        "lineNumber": 399,
+        "columnNumber": 13
+      }
+    },
+    {
+      "page": "gallery",
+      "type": "log",
+      "text": "Stale event",
+      "location": {
+        "url": "http://127.0.0.1:39475/assets/salix/salix.js",
+        "line": 399,
+        "column": 13,
+        "lineNumber": 399,
+        "columnNumber": 13
+      }
+    },
+    {
+      "page": "gallery",
+      "type": "log",
+      "text": "Stale event",
+      "location": {
+        "url": "http://127.0.0.1:39475/assets/salix/salix.js",
+        "line": 399,
+        "column": 13,
+        "lineNumber": 399,
+        "columnNumber": 13
+      }
+    },
+    {
+      "page": "gallery",
+      "type": "log",
+      "text": "Stale event",
+      "location": {
+        "url": "http://127.0.0.1:39475/assets/salix/salix.js",
+        "line": 399,
+        "column": 13,
+        "lineNumber": 399,
+        "columnNumber": 13
+      }
+    },
+    {
+      "page": "gallery",
+      "type": "log",
+      "text": "Stale event",
+      "location": {
+        "url": "http://127.0.0.1:39475/assets/salix/salix.js",
+        "line": 399,
+        "column": 13,
+        "lineNumber": 399,
+        "columnNumber": 13
+      }
+    },
+    {
+      "page": "gallery",
+      "type": "log",
+      "text": "Stale event",
+      "location": {
+        "url": "http://127.0.0.1:39475/assets/salix/salix.js",
+        "line": 399,
+        "column": 13,
+        "lineNumber": 399,
+        "columnNumber": 13
+      }
+    },
+    {
+      "page": "gallery",
+      "type": "log",
+      "text": "Stale event",
+      "location": {
+        "url": "http://127.0.0.1:39475/assets/salix/salix.js",
+        "line": 399,
+        "column": 13,
+        "lineNumber": 399,
+        "columnNumber": 13
+      }
+    },
+    {
+      "page": "gallery",
+      "type": "log",
+      "text": "Stale event",
+      "location": {
+        "url": "http://127.0.0.1:39475/assets/salix/salix.js",
+        "line": 399,
+        "column": 13,
+        "lineNumber": 399,
+        "columnNumber": 13
+      }
+    },
+    {
+      "page": "gallery",
+      "type": "log",
+      "text": "Stale event",
+      "location": {
+        "url": "http://127.0.0.1:39475/assets/salix/salix.js",
+        "line": 399,
+        "column": 13,
+        "lineNumber": 399,
+        "columnNumber": 13
+      }
+    },
+    {
+      "page": "gallery",
+      "type": "log",
+      "text": "Stale event",
+      "location": {
+        "url": "http://127.0.0.1:39475/assets/salix/salix.js",
+        "line": 399,
+        "column": 13,
+        "lineNumber": 399,
+        "columnNumber": 13
+      }
+    },
+    {
+      "page": "gallery",
+      "type": "log",
+      "text": "Stale event",
+      "location": {
+        "url": "http://127.0.0.1:39475/assets/salix/salix.js",
+        "line": 399,
+        "column": 13,
+        "lineNumber": 399,
+        "columnNumber": 13
+      }
+    },
+    {
+      "page": "gallery",
+      "type": "log",
+      "text": "Stale event",
+      "location": {
+        "url": "http://127.0.0.1:39475/assets/salix/salix.js",
+        "line": 399,
+        "column": 13,
+        "lineNumber": 399,
+        "columnNumber": 13
+      }
+    },
+    {
+      "page": "gallery",
+      "type": "log",
+      "text": "Stale event",
+      "location": {
+        "url": "http://127.0.0.1:39475/assets/salix/salix.js",
+        "line": 399,
+        "column": 13,
+        "lineNumber": 399,
+        "columnNumber": 13
+      }
+    },
+    {
+      "page": "gallery",
+      "type": "log",
+      "text": "Stale event",
+      "location": {
+        "url": "http://127.0.0.1:39475/assets/salix/salix.js",
+        "line": 399,
+        "column": 13,
+        "lineNumber": 399,
+        "columnNumber": 13
+      }
+    },
+    {
+      "page": "gallery",
+      "type": "log",
+      "text": "Stale event",
+      "location": {
+        "url": "http://127.0.0.1:39475/assets/salix/salix.js",
+        "line": 399,
+        "column": 13,
+        "lineNumber": 399,
+        "columnNumber": 13
+      }
+    },
+    {
+      "page": "gallery",
+      "type": "log",
+      "text": "Stale event",
+      "location": {
+        "url": "http://127.0.0.1:39475/assets/salix/salix.js",
+        "line": 399,
+        "column": 13,
+        "lineNumber": 399,
+        "columnNumber": 13
+      }
+    },
+    {
+      "page": "gallery",
+      "type": "log",
+      "text": "Stale event",
+      "location": {
+        "url": "http://127.0.0.1:39475/assets/salix/salix.js",
+        "line": 399,
+        "column": 13,
+        "lineNumber": 399,
+        "columnNumber": 13
+      }
+    },
+    {
+      "page": "gallery",
+      "type": "log",
+      "text": "Stale event",
+      "location": {
+        "url": "http://127.0.0.1:39475/assets/salix/salix.js",
+        "line": 399,
+        "column": 13,
+        "lineNumber": 399,
+        "columnNumber": 13
+      }
+    },
+    {
+      "page": "gallery",
+      "type": "log",
+      "text": "Stale event",
+      "location": {
+        "url": "http://127.0.0.1:39475/assets/salix/salix.js",
+        "line": 399,
+        "column": 13,
+        "lineNumber": 399,
+        "columnNumber": 13
+      }
+    },
+    {
+      "page": "gallery",
+      "type": "log",
+      "text": "Stale event",
+      "location": {
+        "url": "http://127.0.0.1:39475/assets/salix/salix.js",
+        "line": 399,
+        "column": 13,
+        "lineNumber": 399,
+        "columnNumber": 13
+      }
+    },
+    {
+      "page": "gallery",
+      "type": "log",
+      "text": "Stale event",
+      "location": {
+        "url": "http://127.0.0.1:39475/assets/salix/salix.js",
+        "line": 399,
+        "column": 13,
+        "lineNumber": 399,
+        "columnNumber": 13
+      }
+    },
+    {
+      "page": "gallery",
+      "type": "log",
+      "text": "Stale event",
+      "location": {
+        "url": "http://127.0.0.1:39475/assets/salix/salix.js",
+        "line": 399,
+        "column": 13,
+        "lineNumber": 399,
+        "columnNumber": 13
+      }
+    },
+    {
+      "page": "gallery",
+      "type": "log",
+      "text": "Stale event",
+      "location": {
+        "url": "http://127.0.0.1:39475/assets/salix/salix.js",
+        "line": 399,
+        "column": 13,
+        "lineNumber": 399,
+        "columnNumber": 13
+      }
+    },
+    {
+      "page": "gallery",
+      "type": "log",
+      "text": "Stale event",
+      "location": {
+        "url": "http://127.0.0.1:39475/assets/salix/salix.js",
+        "line": 399,
+        "column": 13,
+        "lineNumber": 399,
+        "columnNumber": 13
+      }
+    },
+    {
+      "page": "gallery",
+      "type": "log",
+      "text": "Stale event",
+      "location": {
+        "url": "http://127.0.0.1:39475/assets/salix/salix.js",
+        "line": 399,
+        "column": 13,
+        "lineNumber": 399,
+        "columnNumber": 13
+      }
+    },
+    {
+      "page": "gallery",
+      "type": "log",
+      "text": "Stale event",
+      "location": {
+        "url": "http://127.0.0.1:39475/assets/salix/salix.js",
+        "line": 399,
+        "column": 13,
+        "lineNumber": 399,
+        "columnNumber": 13
+      }
+    },
+    {
+      "page": "gallery",
+      "type": "log",
+      "text": "Stale event",
+      "location": {
+        "url": "http://127.0.0.1:39475/assets/salix/salix.js",
+        "line": 399,
+        "column": 13,
+        "lineNumber": 399,
+        "columnNumber": 13
+      }
+    },
+    {
+      "page": "gallery",
+      "type": "log",
+      "text": "Stale event",
+      "location": {
+        "url": "http://127.0.0.1:39475/assets/salix/salix.js",
+        "line": 399,
+        "column": 13,
+        "lineNumber": 399,
+        "columnNumber": 13
+      }
+    },
+    {
+      "page": "gallery",
+      "type": "log",
+      "text": "Stale event",
+      "location": {
+        "url": "http://127.0.0.1:39475/assets/salix/salix.js",
+        "line": 399,
+        "column": 13,
+        "lineNumber": 399,
+        "columnNumber": 13
+      }
+    },
+    {
+      "page": "gallery",
+      "type": "log",
+      "text": "Stale event",
+      "location": {
+        "url": "http://127.0.0.1:39475/assets/salix/salix.js",
+        "line": 399,
+        "column": 13,
+        "lineNumber": 399,
+        "columnNumber": 13
+      }
+    },
+    {
+      "page": "gallery",
+      "type": "log",
+      "text": "Stale event",
+      "location": {
+        "url": "http://127.0.0.1:39475/assets/salix/salix.js",
+        "line": 399,
+        "column": 13,
+        "lineNumber": 399,
+        "columnNumber": 13
+      }
+    },
+    {
+      "page": "gallery",
+      "type": "log",
+      "text": "Stale event",
+      "location": {
+        "url": "http://127.0.0.1:39475/assets/salix/salix.js",
+        "line": 399,
+        "column": 13,
+        "lineNumber": 399,
+        "columnNumber": 13
+      }
+    },
+    {
+      "page": "gallery",
+      "type": "log",
+      "text": "Stale event",
+      "location": {
+        "url": "http://127.0.0.1:39475/assets/salix/salix.js",
+        "line": 399,
+        "column": 13,
+        "lineNumber": 399,
+        "columnNumber": 13
+      }
+    },
+    {
+      "page": "gallery",
+      "type": "log",
+      "text": "Stale event",
+      "location": {
+        "url": "http://127.0.0.1:39475/assets/salix/salix.js",
+        "line": 399,
+        "column": 13,
+        "lineNumber": 399,
+        "columnNumber": 13
+      }
+    },
+    {
+      "page": "gallery",
+      "type": "log",
+      "text": "Stale event",
+      "location": {
+        "url": "http://127.0.0.1:39475/assets/salix/salix.js",
+        "line": 399,
+        "column": 13,
+        "lineNumber": 399,
+        "columnNumber": 13
+      }
+    },
+    {
+      "page": "gallery",
+      "type": "log",
+      "text": "Stale event",
+      "location": {
+        "url": "http://127.0.0.1:39475/assets/salix/salix.js",
+        "line": 399,
+        "column": 13,
+        "lineNumber": 399,
+        "columnNumber": 13
+      }
+    },
+    {
+      "page": "gallery",
+      "type": "log",
+      "text": "Stale event",
+      "location": {
+        "url": "http://127.0.0.1:39475/assets/salix/salix.js",
+        "line": 399,
+        "column": 13,
+        "lineNumber": 399,
+        "columnNumber": 13
+      }
+    },
+    {
+      "page": "gallery",
+      "type": "log",
+      "text": "Stale event",
+      "location": {
+        "url": "http://127.0.0.1:39475/assets/salix/salix.js",
+        "line": 399,
+        "column": 13,
+        "lineNumber": 399,
+        "columnNumber": 13
+      }
+    },
+    {
+      "page": "gallery",
+      "type": "log",
+      "text": "Stale event",
+      "location": {
+        "url": "http://127.0.0.1:39475/assets/salix/salix.js",
+        "line": 399,
+        "column": 13,
+        "lineNumber": 399,
+        "columnNumber": 13
+      }
+    }
+  ],
   "pageErrors": [],
   "screenshots": [
     "tests/artifacts/spacetime-dsls-ql.png",
@@ -37,6 +507,86 @@
             "mimeType": "application/json",
             "header": {},
             "body": "{\"commands\":[],\"subs\":[],\"patch\":{\"pos\":-1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":2,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"#1, live\"}]}]}]},{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setProp\",\"name\":\"checked\",\"val\":\"true\"},{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":13,\"maps\":[6]}},\"name\":\"click\"}]}]}]}]}]}]}]}]},{\"pos\":3,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setExtra\",\"extra\":[[\"0\",\"\",\"1\"]],\"name\":\"graph\"},{\"type\":\"setExtra\",\"extra\":[\"1\",\"0\"],\"name\":\"nodes\"},{\"type\":\"setExtra\",\"extra\":[[\"0\",\"safe\"],[\"1\",\"safe\"],[\"1\",\"head\"]],\"name\":\"nodeclasses\"},{\"type\":\"setExtra\",\"extra\":[[\"0\",0,0],[\"1\",1,0]],\"name\":\"positions\"},{\"type\":\"setExtra\",\"extra\":\"1\",\"name\":\"highlight\"}]}]}]}]}]}}"
+          },
+          "output": "",
+          "diagnostic": null
+        }
+      },
+      {
+        "request": {
+          "op": "request",
+          "handle": "p1",
+          "path": "/QL/msg",
+          "parameters": {
+            "payload": "{\"id\":12,\"maps\":\"\",\"type\":\"string\",\"value\":\"0\"}"
+          }
+        },
+        "result": {
+          "response": {
+            "status": "ok",
+            "mimeType": "application/json",
+            "header": {},
+            "body": "{\"commands\":[],\"subs\":[],\"patch\":{\"pos\":-1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"appendNode\",\"html\":{\"type\":\"element\",\"attrs\":{\"class\":\"st-status\"},\"events\":{},\"kids\":[{\"type\":\"txt\",\"contents\":\"running\"}],\"props\":{},\"tagName\":\"span\"}},{\"type\":\"appendNode\",\"html\":{\"type\":\"element\",\"attrs\":{},\"events\":{\"click\":{\"name\":\"succeed\",\"handle\":{\"id\":2,\"maps\":[]}}},\"kids\":[{\"type\":\"txt\",\"contents\":\"Pause\"}],\"props\":{},\"tagName\":\"button\"}}],\"patches\":[{\"pos\":2,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"#0, live at #1\"}]}]},{\"pos\":3,\"edits\":[{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":14,\"maps\":[]}},\"name\":\"click\"}],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"Go live\"}]}]},{\"pos\":4,\"edits\":[{\"type\":\"replace\",\"html\":{\"type\":\"element\",\"attrs\":{},\"events\":{\"click\":{\"name\":\"succeed\",\"handle\":{\"id\":15,\"maps\":[]}}},\"kids\":[{\"type\":\"txt\",\"contents\":\"Resume here\"}],\"props\":{},\"tagName\":\"button\"}}]},{\"pos\":5,\"edits\":[{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":1,\"maps\":[]}},\"name\":\"click\"}],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"Edit model\"}]}]}]},{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setProp\",\"name\":\"checked\",\"val\":\"\"},{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":5,\"maps\":[16]}},\"name\":\"click\"}]}]}]},{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":8,\"maps\":[16]}},\"name\":\"click\"}]}]}]},{\"pos\":2,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":10,\"maps\":[16]}},\"name\":\"click\"}]}]}]}]}]}]}]}]},{\"pos\":3,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":2,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"has successors\"}]}]}]},{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setExtra\",\"extra\":\"0\",\"name\":\"highlight\"}]}]}]}]}]}}"
+          },
+          "output": "",
+          "diagnostic": null
+        }
+      },
+      {
+        "request": {
+          "op": "request",
+          "handle": "p1",
+          "path": "/QL/msg",
+          "parameters": {
+            "payload": "{\"id\":11,\"maps\":\"\",\"type\":\"string\",\"value\":\"form \\\"Tax Office branch\\\" { \\n  \\\"Did you dfkkjbuy a house in 2010?\\\"\\n    hasBoughtHouse: boolean\\n  \\n  \\\"Did dnter a loan?\\\"\\n    hasMaintLoan: boolean\\n    \\n  \\\"Did you sell a house in 2010?\\\"\\n    hasoldHouse: boolean \\n\\n   \\n  if (hasoldHouse) {\\n    \\\"What was the selling price?\\\"\\n      sellingPrice: integer\\n    \\\"Private debts for the sold house:\\\"\\n      privateDebt: integer\\n    \\\"Value residue:\\\"\\n      valueResidue: integer = sellingPrice - privateDebt\\n      \\n  }\\n}\"}"
+          }
+        },
+        "result": {
+          "response": {
+            "status": "ok",
+            "mimeType": "application/json",
+            "header": {},
+            "body": "{\"commands\":[],\"subs\":[],\"patch\":{\"pos\":-1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"removeNode\"},{\"type\":\"removeNode\"}],\"patches\":[{\"pos\":2,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"#3, draft view of live #1\"}]}]},{\"pos\":4,\"edits\":[{\"type\":\"replace\",\"html\":{\"type\":\"element\",\"attrs\":{\"class\":\"st-status paused\"},\"events\":{},\"kids\":[{\"type\":\"txt\",\"contents\":\"paused\"}],\"props\":{},\"tagName\":\"span\"}}]},{\"pos\":5,\"edits\":[{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":2,\"maps\":[]}},\"name\":\"click\"}],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"Run\"}]}]}]},{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"appendNode\",\"html\":{\"type\":\"element\",\"attrs\":{},\"events\":{},\"kids\":[{\"type\":\"txt\",\"contents\":\"Previous Value\"}],\"props\":{},\"tagName\":\"th\"}}],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"Question (always new prompt)\"}]}]}]}]},{\"pos\":1,\"edits\":[{\"type\":\"appendNode\",\"html\":{\"type\":\"element\",\"attrs\":{},\"events\":{},\"kids\":[{\"type\":\"element\",\"attrs\":{},\"events\":{},\"kids\":[{\"type\":\"txt\",\"contents\":\"\\\"Private debts for the sold house:\\\"\"}],\"props\":{},\"tagName\":\"td\"},{\"type\":\"element\",\"attrs\":{\"style\":\"background: lightgray\"},\"events\":{},\"kids\":[],\"props\":{},\"tagName\":\"td\"},{\"type\":\"element\",\"attrs\":{\"style\":\"background: lightgray\"},\"events\":{},\"kids\":[],\"props\":{},\"tagName\":\"td\"}],\"props\":{},\"tagName\":\"tr\"}},{\"type\":\"appendNode\",\"html\":{\"type\":\"element\",\"attrs\":{},\"events\":{},\"kids\":[{\"type\":\"element\",\"attrs\":{},\"events\":{},\"kids\":[{\"type\":\"txt\",\"contents\":\"\\\"What was the selling price?\\\"\"}],\"props\":{},\"tagName\":\"td\"},{\"type\":\"element\",\"attrs\":{\"style\":\"background: lightgray\"},\"events\":{},\"kids\":[],\"props\":{},\"tagName\":\"td\"},{\"type\":\"element\",\"attrs\":{\"style\":\"background: lightgray\"},\"events\":{},\"kids\":[],\"props\":{},\"tagName\":\"td\"}],\"props\":{},\"tagName\":\"tr\"}},{\"type\":\"appendNode\",\"html\":{\"type\":\"element\",\"attrs\":{},\"events\":{},\"kids\":[{\"type\":\"element\",\"attrs\":{},\"events\":{},\"kids\":[{\"type\":\"txt\",\"contents\":\"\\\"Value residue:\\\"\"}],\"props\":{},\"tagName\":\"td\"},{\"type\":\"element\",\"attrs\":{\"style\":\"background: lightgray\"},\"events\":{},\"kids\":[],\"props\":{},\"tagName\":\"td\"},{\"type\":\"element\",\"attrs\":{\"style\":\"background: lightgray\"},\"events\":{},\"kids\":[],\"props\":{},\"tagName\":\"td\"}],\"props\":{},\"tagName\":\"tr\"}}],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"appendNode\",\"html\":{\"type\":\"element\",\"attrs\":{},\"events\":{},\"kids\":[{\"type\":\"element\",\"attrs\":{},\"events\":{},\"kids\":[{\"type\":\"txt\",\"contents\":\"true\"}],\"props\":{},\"tagName\":\"p\"}],\"props\":{},\"tagName\":\"td\"}}],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setProp\",\"name\":\"checked\",\"val\":\"true\"},{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":13,\"maps\":[6]}},\"name\":\"click\"}]}]}]},{\"pos\":1,\"edits\":[{\"type\":\"appendNode\",\"html\":{\"type\":\"element\",\"attrs\":{},\"events\":{},\"kids\":[{\"type\":\"element\",\"attrs\":{},\"events\":{},\"kids\":[{\"type\":\"txt\",\"contents\":\"false\"}],\"props\":{},\"tagName\":\"p\"}],\"props\":{},\"tagName\":\"td\"}}],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":8,\"maps\":[6]}},\"name\":\"click\"}]}]}]},{\"pos\":2,\"edits\":[{\"type\":\"appendNode\",\"html\":{\"type\":\"element\",\"attrs\":{},\"events\":{},\"kids\":[{\"type\":\"element\",\"attrs\":{},\"events\":{},\"kids\":[{\"type\":\"txt\",\"contents\":\"false\"}],\"props\":{},\"tagName\":\"p\"}],\"props\":{},\"tagName\":\"td\"}}],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":10,\"maps\":[6]}},\"name\":\"click\"}]}]}]}]}]}]}]},{\"pos\":2,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"appendNode\",\"html\":{\"type\":\"element\",\"attrs\":{\"class\":\"st-badge\"},\"events\":{},\"kids\":[{\"type\":\"txt\",\"contents\":\"draft from #0\"}],\"props\":{},\"tagName\":\"span\"}},{\"type\":\"appendNode\",\"html\":{\"type\":\"element\",\"attrs\":{},\"events\":{\"click\":{\"name\":\"succeed\",\"handle\":{\"id\":18,\"maps\":[]}}},\"kids\":[{\"type\":\"txt\",\"contents\":\"Commit\"}],\"props\":{},\"tagName\":\"button\"}},{\"type\":\"appendNode\",\"html\":{\"type\":\"element\",\"attrs\":{},\"events\":{\"click\":{\"name\":\"succeed\",\"handle\":{\"id\":19,\"maps\":[]}}},\"kids\":[{\"type\":\"txt\",\"contents\":\"Discard\"}],\"props\":{},\"tagName\":\"button\"}}]},{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"replace\",\"html\":{\"type\":\"element\",\"attrs\":{\"class\":\"st-split\"},\"events\":{},\"kids\":[{\"type\":\"element\",\"attrs\":{\"class\":\"st-half\"},\"events\":{},\"kids\":[{\"type\":\"element\",\"attrs\":{\"class\":\"st-half-label\"},\"events\":{},\"kids\":[{\"type\":\"txt\",\"contents\":\"#3\"}],\"props\":{},\"tagName\":\"div\"},{\"type\":\"element\",\"attrs\":{\"class\":\"st-code\",\"spellcheck\":\"false\"},\"events\":{\"input\":{\"name\":\"targetValue\",\"handle\":{\"id\":11,\"maps\":[]}}},\"kids\":[],\"props\":{\"value\":\"form \\\"Tax Office branch\\\" { \\n  \\\"Did you dfkkjbuy a house in 2010?\\\"\\n    hasBoughtHouse: boolean\\n  \\n  \\\"Did dnter a loan?\\\"\\n    hasMaintLoan: boolean\\n    \\n  \\\"Did you sell a house in 2010?\\\"\\n    hasoldHouse: boolean \\n\\n   \\n  if (hasoldHouse) {\\n    \\\"What was the selling price?\\\"\\n      sellingPrice: integer\\n    \\\"Private debts for the sold house:\\\"\\n      privateDebt: integer\\n    \\\"Value residue:\\\"\\n      valueResidue: integer = sellingPrice - privateDebt\\n      \\n  }\\n}\"},\"tagName\":\"textarea\"}],\"props\":{},\"tagName\":\"div\"},{\"type\":\"element\",\"attrs\":{\"class\":\"st-half\"},\"events\":{},\"kids\":[{\"type\":\"element\",\"attrs\":{\"class\":\"st-half-label\"},\"events\":{},\"kids\":[{\"type\":\"txt\",\"contents\":\"aligned with #1\"}],\"props\":{},\"tagName\":\"div\"},{\"type\":\"element\",\"attrs\":{\"class\":\"st-code\",\"spellcheck\":\"false\",\"readonly\":\"true\"},\"events\":{},\"kids\":[],\"props\":{\"value\":\"form \\\"Tax Office example\\\" { \\n  \\\"Did you dfkkjbuy a house in 2010?\\\"\\n    hasBoughtHouse: boolean\\n  \\n  \\\"Did dnter a loan?\\\"\\n    hasMaintLoan: boolean\\n    \\n  \\\"Did you sell a house in 2010?\\\"\\n    hasoldHouse: boolean \\n\\n   \\n  if (hasoldHouse) {\\n    \\\"What was the selling price?\\\"\\n      sellingPrice: integer\\n    \\\"Private debts for the sold house:\\\"\\n      privateDebt: integer\\n    \\\"Value residue:\\\"\\n      valueResidue: integer = sellingPrice - privateDebt\\n      \\n  }\\n}\"},\"tagName\":\"textarea\"}],\"props\":{},\"tagName\":\"div\"}],\"props\":{},\"tagName\":\"div\"}}]}]}]}]},{\"pos\":3,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":2,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"draft state\"}]}]}]},{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setExtra\",\"extra\":[[\"0\",\"\",\"1\"],[\"0\",\"\",\"2\"],[\"2\",\"\",\"3\"]],\"name\":\"graph\"},{\"type\":\"setExtra\",\"extra\":[[\"0\",\"safe\"],[\"1\",\"safe\"],[\"2\",\"safe\"],[\"3\",\"safe\"],[\"2\",\"draft\"],[\"3\",\"draft\"],[\"2\",\"draftmigrated\"],[\"1\",\"compared\"],[\"1\",\"head\"]],\"name\":\"nodeclasses\"},{\"type\":\"setExtra\",\"extra\":[[\"0\",0,0],[\"1\",1,0],[\"2\",0,1],[\"3\",1,1]],\"name\":\"positions\"},{\"type\":\"setExtra\",\"extra\":\"3\",\"name\":\"highlight\"}]}]}]}]}]}}"
+          },
+          "output": "",
+          "diagnostic": null
+        }
+      },
+      {
+        "request": {
+          "op": "request",
+          "handle": "p1",
+          "path": "/QL/msg",
+          "parameters": {
+            "payload": "{\"id\":18,\"maps\":\"\",\"type\":\"nothing\"}"
+          }
+        },
+        "result": {
+          "response": {
+            "status": "ok",
+            "mimeType": "application/json",
+            "header": {},
+            "body": "{\"commands\":[],\"subs\":[],\"patch\":{\"pos\":-1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"appendNode\",\"html\":{\"type\":\"element\",\"attrs\":{\"class\":\"st-status paused\"},\"events\":{},\"kids\":[{\"type\":\"txt\",\"contents\":\"paused\"}],\"props\":{},\"tagName\":\"span\"}},{\"type\":\"appendNode\",\"html\":{\"type\":\"element\",\"attrs\":{},\"events\":{\"click\":{\"name\":\"succeed\",\"handle\":{\"id\":2,\"maps\":[]}}},\"kids\":[{\"type\":\"txt\",\"contents\":\"Run\"}],\"props\":{},\"tagName\":\"button\"}}],\"patches\":[{\"pos\":2,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"#3, live at #1\"}]}]},{\"pos\":4,\"edits\":[{\"type\":\"replace\",\"html\":{\"type\":\"element\",\"attrs\":{},\"events\":{\"click\":{\"name\":\"succeed\",\"handle\":{\"id\":15,\"maps\":[]}}},\"kids\":[{\"type\":\"txt\",\"contents\":\"Resume here\"}],\"props\":{},\"tagName\":\"button\"}}]},{\"pos\":5,\"edits\":[{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":1,\"maps\":[]}},\"name\":\"click\"}],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"Edit model\"}]}]}]},{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":13,\"maps\":[16]}},\"name\":\"click\"}]}]}]},{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":8,\"maps\":[16]}},\"name\":\"click\"}]}]}]},{\"pos\":2,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":10,\"maps\":[16]}},\"name\":\"click\"}]}]}]}]}]}]}]},{\"pos\":2,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"removeNode\"},{\"type\":\"removeNode\"},{\"type\":\"removeNode\"}]}]}]},{\"pos\":3,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":2,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"leaf state\"}]}]}]},{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setExtra\",\"extra\":[[\"2\",\"migrated\"],[\"0\",\"safe\"],[\"1\",\"safe\"],[\"2\",\"safe\"],[\"3\",\"safe\"],[\"1\",\"compared\"],[\"1\",\"head\"]],\"name\":\"nodeclasses\"}]}]}]}]}]}}"
+          },
+          "output": "",
+          "diagnostic": null
+        }
+      },
+      {
+        "request": {
+          "op": "request",
+          "handle": "p1",
+          "path": "/QL/msg",
+          "parameters": {
+            "payload": "{\"id\":14,\"maps\":\"\",\"type\":\"nothing\"}"
+          }
+        },
+        "result": {
+          "response": {
+            "status": "ok",
+            "mimeType": "application/json",
+            "header": {},
+            "body": "{\"commands\":[],\"subs\":[],\"patch\":{\"pos\":-1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"removeNode\"},{\"type\":\"removeNode\"}],\"patches\":[{\"pos\":2,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"#1, live\"}]}]},{\"pos\":3,\"edits\":[{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":1,\"maps\":[]}},\"name\":\"click\"}],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"Edit model\"}]}]},{\"pos\":4,\"edits\":[{\"type\":\"replace\",\"html\":{\"type\":\"element\",\"attrs\":{\"class\":\"st-status paused\"},\"events\":{},\"kids\":[{\"type\":\"txt\",\"contents\":\"paused\"}],\"props\":{},\"tagName\":\"span\"}}]},{\"pos\":5,\"edits\":[{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":2,\"maps\":[]}},\"name\":\"click\"}],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"Run\"}]}]}]},{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"removeNode\"}],\"patches\":[{\"pos\":0,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setText\",\"contents\":\"Question\"}]}]}]}]},{\"pos\":1,\"edits\":[{\"type\":\"removeNode\"},{\"type\":\"removeNode\"},{\"type\":\"removeNode\"}],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"removeNode\"}],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":13,\"maps\":[6]}},\"name\":\"click\"}]}]}]},{\"pos\":1,\"edits\":[{\"type\":\"removeNode\"}],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":8,\"maps\":[6]}},\"name\":\"click\"}]}]}]},{\"pos\":2,\"edits\":[{\"type\":\"removeNode\"}],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setEvent\",\"handler\":{\"name\":\"succeed\",\"handle\":{\"id\":10,\"maps\":[6]}},\"name\":\"click\"}]}]}]}]}]}]}]},{\"pos\":2,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"replace\",\"html\":{\"type\":\"element\",\"attrs\":{\"class\":\"st-code\",\"spellcheck\":\"false\"},\"events\":{\"input\":{\"name\":\"targetValue\",\"handle\":{\"id\":11,\"maps\":[]}}},\"kids\":[],\"props\":{\"value\":\"form \\\"Tax Office example\\\" { \\n  \\\"Did you dfkkjbuy a house in 2010?\\\"\\n    hasBoughtHouse: boolean\\n  \\n  \\\"Did dnter a loan?\\\"\\n    hasMaintLoan: boolean\\n    \\n  \\\"Did you sell a house in 2010?\\\"\\n    hasoldHouse: boolean \\n\\n   \\n  if (hasoldHouse) {\\n    \\\"What was the selling price?\\\"\\n      sellingPrice: integer\\n    \\\"Private debts for the sold house:\\\"\\n      privateDebt: integer\\n    \\\"Value residue:\\\"\\n      valueResidue: integer = sellingPrice - privateDebt\\n      \\n  }\\n}\"},\"tagName\":\"textarea\"}}]}]}]}]},{\"pos\":3,\"edits\":[],\"patches\":[{\"pos\":1,\"edits\":[],\"patches\":[{\"pos\":0,\"edits\":[{\"type\":\"setExtra\",\"extra\":[[\"2\",\"migrated\"],[\"0\",\"safe\"],[\"1\",\"safe\"],[\"2\",\"safe\"],[\"3\",\"safe\"],[\"1\",\"head\"]],\"name\":\"nodeclasses\"},{\"type\":\"setExtra\",\"extra\":\"1\",\"name\":\"highlight\"}]}]}]}]}]}}"
           },
           "output": "",
           "diagnostic": null
@@ -394,6 +944,6 @@
   },
   "visualQA": "Screenshots are available for coordinator review. This test does not perform visual approval.",
   "stage": "final diagnostics",
-  "elapsedMs": 72528,
-  "serverLog": "Standalone Salix at http://127.0.0.1:35847\n127.0.0.1 - - [20/Nov/2026 17:45:01] \"GET / HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:01] \"GET /runtime/logo-loader.css HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:01] \"GET /gallery.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:01] \"GET /gallery.css HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:01] \"GET /runtime/content-host.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:01] \"GET /runtime/document-source.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:01] \"GET /runtime/runtime-client.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:01] \"GET /runtime/logo-loader.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:01] \"GET /runtime/resource-host.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:01] \"GET /runtime/frame-bootstrap.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:01] \"GET /runtime/resource-protocol.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:01] \"GET /runtime/resource-io.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:01] \"GET /runtime/runtime-worker.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:01] \"GET /runtime/module-loader.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:01] \"GET /rascal_wasm_interpreter.wasm HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:01] \"GET /src/browser/SpacetimeQL.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:02] \"GET /src/spacetime/demo/ql/App.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:02] \"GET /src/spacetime/demo/ql/QL.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:02] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:45:02] \"GET /src/salix/App.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:45:02] \"GET /lib/salix/App.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:02] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:45:02] \"GET /src/salix/Core.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:45:02] \"GET /lib/salix/Core.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:02] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:45:02] \"GET /src/salix/HTML.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:45:02] \"GET /lib/salix/HTML.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:02] \"GET /src/spacetime/demo/ql/Base.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:02] \"GET /src/spacetime/demo/Demo.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:02] \"GET /src/spacetime/App.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:02] \"GET /src/spacetime/core/Contract.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:02] \"GET /src/spacetime/VM.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:05] \"GET /src/spacetime/view/TraceCache.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:05] \"GET /src/spacetime/view/Step.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:05] \"GET /src/spacetime/core/Exception.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:05] \"GET /src/spacetime/core/Replay.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:05] \"GET /src/spacetime/core/Trace.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:05] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:45:05] \"GET /src/salix/Node.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:45:05] \"GET /lib/salix/Node.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:05] \"GET /src/spacetime/view/View.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:05] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:45:05] \"GET /src/salix/Index.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:45:05] \"GET /lib/salix/Index.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:05] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:45:05] \"GET /src/salix/Diff.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:45:05] \"GET /lib/salix/Diff.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:05] \"GET /src/spacetime/lib/holes/SalixHole.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:05] \"GET /src/spacetime/lib/holes/Hole.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:09] \"GET /src/spacetime/view/Layout.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:09] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:45:09] \"GET /src/salix/util/LCS.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:45:09] \"GET /lib/salix/util/LCS.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:09] \"GET /src/spacetime/view/Cyto.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:10] \"GET /project/src/main/rascal/spacetime/demo/ql/tax.myql HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:10] \"GET /assets/spacetime/spacetime.css HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:10] \"GET /assets/spacetime/layout.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:10] \"GET /assets/salix/salix.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:10] \"GET /assets/cytoscape/cytoscape.umd.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:13] \"GET /runtime/resource-io.js HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:13] \"GET /runtime/runtime-worker.js HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:13] \"GET /runtime/resource-protocol.js HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:13] \"GET /runtime/module-loader.js HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:13] \"GET /runtime/resource-host.js HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:13] \"GET /rascal_wasm_interpreter.wasm HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:13] \"GET /src/browser/SpacetimeKata.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:13] \"GET /src/spacetime/demo/kata/Env.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:13] \"GET /src/spacetime/demo/kata/Check.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:13] \"GET /src/spacetime/meta/ControlMeta.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:13] \"GET /src/spacetime/demo/kata/App.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:14] \"GET /src/spacetime/demo/kata/Kata.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:14] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:45:14] \"GET /src/salix/App.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:45:14] \"GET /lib/salix/App.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:14] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:45:14] \"GET /src/salix/Core.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:45:14] \"GET /lib/salix/Core.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:14] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:45:14] \"GET /src/salix/HTML.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:45:14] \"GET /lib/salix/HTML.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:14] \"GET /src/spacetime/lib/holes/SalixHole.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:14] \"GET /src/spacetime/lib/holes/Hole.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:14] \"GET /src/spacetime/demo/Demo.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:14] \"GET /src/spacetime/App.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:14] \"GET /src/spacetime/core/Contract.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:14] \"GET /src/spacetime/VM.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:14] \"GET /src/spacetime/meta/Meta.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:14] \"GET /src/spacetime/core/Trace.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:17] \"GET /src/spacetime/view/TraceCache.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:17] \"GET /src/spacetime/view/Step.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:17] \"GET /src/spacetime/core/Exception.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:17] \"GET /src/spacetime/core/Replay.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:17] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:45:17] \"GET /src/salix/Node.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:45:17] \"GET /lib/salix/Node.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:17] \"GET /src/spacetime/view/View.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:17] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:45:17] \"GET /src/salix/Index.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:45:17] \"GET /lib/salix/Index.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:17] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:45:17] \"GET /src/salix/Diff.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:45:17] \"GET /lib/salix/Diff.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:21] \"GET /src/spacetime/view/Layout.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:21] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:45:21] \"GET /src/salix/util/LCS.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:45:21] \"GET /lib/salix/util/LCS.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:21] \"GET /src/spacetime/view/Cyto.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:22] \"GET /project/src/main/rascal/spacetime/demo/kata/person.kata HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:22] \"GET /assets/spacetime/spacetime.css HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:22] \"GET /assets/spacetime/layout.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:22] \"GET /assets/salix/salix.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:22] \"GET /assets/cytoscape/cytoscape.umd.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:22] \"GET /assets/spacetime/demo/kata/kata.css HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:25] \"GET /runtime/resource-io.js HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:25] \"GET /runtime/runtime-worker.js HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:25] \"GET /runtime/module-loader.js HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:25] \"GET /runtime/resource-host.js HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:25] \"GET /runtime/resource-protocol.js HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:25] \"GET /rascal_wasm_interpreter.wasm HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:25] \"GET /src/browser/SpacetimeLogo.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:25] \"GET /src/spacetime/demo/logo/Env.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:25] \"GET /src/spacetime/demo/logo/Diff.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:25] \"GET /src/spacetime/demo/logo/App.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:25] \"GET /src/spacetime/demo/logo/Logo.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:25] \"GET /src/spacetime/lib/holes/Hole.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:25] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:45:25] \"GET /src/salix/SVG.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:45:25] \"GET /lib/salix/SVG.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:25] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:45:25] \"GET /src/salix/App.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:45:25] \"GET /lib/salix/App.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:25] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:45:25] \"GET /src/salix/Core.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:45:25] \"GET /lib/salix/Core.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:25] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:45:25] \"GET /src/salix/HTML.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:45:25] \"GET /lib/salix/HTML.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:25] \"GET /src/spacetime/demo/Demo.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:25] \"GET /src/spacetime/App.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:25] \"GET /src/spacetime/core/Contract.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:25] \"GET /src/spacetime/VM.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:29] \"GET /src/spacetime/view/TraceCache.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:29] \"GET /src/spacetime/view/Step.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:29] \"GET /src/spacetime/core/Exception.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:29] \"GET /src/spacetime/core/Replay.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:29] \"GET /src/spacetime/core/Trace.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:29] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:45:29] \"GET /src/salix/Node.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:45:29] \"GET /lib/salix/Node.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:29] \"GET /src/spacetime/view/View.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:29] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:45:29] \"GET /src/salix/Index.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:45:29] \"GET /lib/salix/Index.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:29] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:45:29] \"GET /src/salix/Diff.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:45:29] \"GET /lib/salix/Diff.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:32] \"GET /src/spacetime/view/Layout.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:32] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:45:32] \"GET /src/salix/util/LCS.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:45:32] \"GET /lib/salix/util/LCS.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:32] \"GET /src/spacetime/view/Cyto.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:33] \"GET /project/src/main/rascal/spacetime/demo/logo/c0.logo HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:33] \"GET /assets/spacetime/demo/logo/logo.css HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:33] \"GET /assets/spacetime/layout.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:33] \"GET /assets/spacetime/spacetime.css HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:33] \"GET /assets/salix/salix.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:33] \"GET /assets/cytoscape/cytoscape.umd.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:35] \"GET /runtime/resource-io.js HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:35] \"GET /runtime/runtime-worker.js HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:35] \"GET /runtime/module-loader.js HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:35] \"GET /runtime/resource-host.js HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:35] \"GET /runtime/resource-protocol.js HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:35] \"GET /rascal_wasm_interpreter.wasm HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:35] \"GET /src/browser/SpacetimeSSLogo.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:35] \"GET /src/spacetime/demo/logo/SSEnv.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:35] \"GET /src/spacetime/lib/alignment/EditDistance.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:35] \"GET /src/spacetime/demo/logo/Diff.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:35] \"GET /src/spacetime/demo/logo/SSApp.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:36] \"GET /src/spacetime/demo/logo/Logo.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:36] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:45:36] \"GET /src/salix/SVG.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:45:36] \"GET /lib/salix/SVG.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:36] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:45:36] \"GET /src/salix/App.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:45:36] \"GET /lib/salix/App.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:36] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:45:36] \"GET /src/salix/Core.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:45:36] \"GET /lib/salix/Core.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:36] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:45:36] \"GET /src/salix/HTML.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:45:36] \"GET /lib/salix/HTML.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:36] \"GET /src/spacetime/demo/Demo.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:36] \"GET /src/spacetime/App.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:36] \"GET /src/spacetime/core/Contract.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:36] \"GET /src/spacetime/VM.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:36] \"GET /src/spacetime/core/Trace.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:40] \"GET /src/spacetime/view/TraceCache.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:40] \"GET /src/spacetime/view/Step.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:40] \"GET /src/spacetime/core/Exception.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:40] \"GET /src/spacetime/core/Replay.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:40] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:45:40] \"GET /src/salix/Node.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:45:40] \"GET /lib/salix/Node.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:40] \"GET /src/spacetime/view/View.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:40] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:45:40] \"GET /src/salix/Index.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:45:40] \"GET /lib/salix/Index.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:40] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:45:40] \"GET /src/salix/Diff.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:45:40] \"GET /lib/salix/Diff.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:45] \"GET /src/spacetime/view/Layout.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:45] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:45:45] \"GET /src/salix/util/LCS.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:45:45] \"GET /lib/salix/util/LCS.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:45] \"GET /src/spacetime/view/Cyto.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:46] \"GET /project/src/main/rascal/spacetime/demo/logo/c1.logo HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:46] \"GET /assets/salix/salix.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:46] \"GET /assets/spacetime/spacetime.css HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:46] \"GET /assets/cytoscape/cytoscape.umd.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:46] \"GET /assets/spacetime/demo/logo/logo.css HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:46] \"GET /assets/spacetime/layout.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:49] \"GET /runtime/resource-io.js HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:49] \"GET /runtime/runtime-worker.js HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:49] \"GET /runtime/resource-protocol.js HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:49] \"GET /runtime/module-loader.js HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:49] \"GET /runtime/resource-host.js HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:49] \"GET /rascal_wasm_interpreter.wasm HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:49] \"GET /src/browser/SpacetimeMetaLogo.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:49] \"GET /src/spacetime/meta/ControlMeta.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:49] \"GET /src/spacetime/demo/logo/Env.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:49] \"GET /src/spacetime/demo/logo/Diff.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:49] \"GET /src/spacetime/demo/logo/App.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:49] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:45:49] \"GET /src/salix/App.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:45:49] \"GET /lib/salix/App.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:49] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:45:49] \"GET /src/salix/Core.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:45:49] \"GET /lib/salix/Core.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:49] \"GET /src/spacetime/meta/Meta.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:49] \"GET /src/spacetime/core/Trace.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:49] \"GET /src/spacetime/App.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:49] \"GET /src/spacetime/core/Contract.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:49] \"GET /src/spacetime/VM.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:52] \"GET /src/spacetime/demo/logo/Logo.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:52] \"GET /src/spacetime/lib/holes/Hole.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:52] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:45:52] \"GET /src/salix/SVG.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:45:52] \"GET /lib/salix/SVG.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:52] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:45:52] \"GET /src/salix/HTML.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:45:52] \"GET /lib/salix/HTML.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:52] \"GET /src/spacetime/demo/Demo.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:52] \"GET /src/spacetime/view/TraceCache.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:52] \"GET /src/spacetime/view/Step.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:52] \"GET /src/spacetime/core/Exception.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:52] \"GET /src/spacetime/core/Replay.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:52] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:45:52] \"GET /src/salix/Node.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:45:52] \"GET /lib/salix/Node.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:52] \"GET /src/spacetime/view/View.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:52] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:45:52] \"GET /src/salix/Index.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:45:52] \"GET /lib/salix/Index.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:52] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:45:52] \"GET /src/salix/Diff.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:45:52] \"GET /lib/salix/Diff.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:57] \"GET /src/spacetime/view/Layout.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:57] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:45:57] \"GET /src/salix/util/LCS.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:45:57] \"GET /lib/salix/util/LCS.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:57] \"GET /src/spacetime/view/Cyto.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 17:45:58] \"GET /project/src/main/rascal/spacetime/demo/logo/c0.logo HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:58] \"GET /assets/spacetime/layout.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:58] \"GET /assets/salix/salix.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:58] \"GET /assets/spacetime/meta.css HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:58] \"GET /assets/spacetime/spacetime.css HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:58] \"GET /assets/cytoscape/cytoscape.umd.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:45:58] \"GET /assets/spacetime/demo/logo/logo.css HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:01] \"GET / HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:01] \"GET /runtime/logo-loader.css HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:01] \"GET /gallery.css HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:01] \"GET /gallery.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:01] \"GET /runtime/content-host.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:01] \"GET /runtime/document-source.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:01] \"GET /runtime/logo-loader.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:01] \"GET /runtime/runtime-client.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:01] \"GET /runtime/frame-bootstrap.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:01] \"GET /runtime/resource-host.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:01] \"GET /runtime/resource-protocol.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:01] \"GET /runtime/resource-io.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:01] \"GET /runtime/runtime-worker.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:01] \"GET /runtime/module-loader.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:01] \"GET /rascal_wasm_interpreter.wasm HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:02] \"GET /src/browser/SpacetimeLogo.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:02] \"GET /src/spacetime/demo/logo/Env.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:02] \"GET /src/spacetime/demo/logo/Diff.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:02] \"GET /src/spacetime/demo/logo/App.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:02] \"GET /src/spacetime/demo/logo/Logo.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:02] \"GET /src/spacetime/lib/holes/Hole.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:02] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:46:02] \"GET /src/salix/SVG.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:46:02] \"GET /lib/salix/SVG.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:02] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:46:02] \"GET /src/salix/App.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:46:02] \"GET /lib/salix/App.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:02] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:46:02] \"GET /src/salix/Core.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:46:02] \"GET /lib/salix/Core.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:02] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:46:02] \"GET /src/salix/HTML.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:46:02] \"GET /lib/salix/HTML.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:02] \"GET /src/spacetime/demo/Demo.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:02] \"GET /src/spacetime/App.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:02] \"GET /src/spacetime/core/Contract.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:02] \"GET /src/spacetime/VM.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:06] \"GET /src/spacetime/view/TraceCache.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:06] \"GET /src/spacetime/view/Step.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:06] \"GET /src/spacetime/core/Exception.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:06] \"GET /src/spacetime/core/Replay.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:06] \"GET /src/spacetime/core/Trace.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:06] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:46:06] \"GET /src/salix/Node.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:46:06] \"GET /lib/salix/Node.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:06] \"GET /src/spacetime/view/View.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:06] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:46:06] \"GET /src/salix/Index.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:46:06] \"GET /lib/salix/Index.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:06] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:46:06] \"GET /src/salix/Diff.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:46:06] \"GET /lib/salix/Diff.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:09] \"GET /src/spacetime/view/Layout.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:09] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 17:46:09] \"GET /src/salix/util/LCS.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 17:46:09] \"GET /lib/salix/util/LCS.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:09] \"GET /src/spacetime/view/Cyto.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:10] \"GET /project/src/main/rascal/spacetime/demo/logo/c0.logo HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:10] \"GET /assets/spacetime/layout.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:10] \"GET /assets/spacetime/spacetime.css HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:10] \"GET /assets/spacetime/demo/logo/logo.css HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:10] \"GET /assets/cytoscape/cytoscape.umd.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 17:46:10] \"GET /assets/salix/salix.js HTTP/1.1\" 200 -\n"
+  "elapsedMs": 77401,
+  "serverLog": "Standalone Salix at http://127.0.0.1:39475\n127.0.0.1 - - [20/Nov/2026 18:15:52] \"GET / HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:15:52] \"GET /gallery.css HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:15:52] \"GET /gallery.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:15:52] \"GET /runtime/logo-loader.css HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:15:52] \"GET /runtime/content-host.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:15:52] \"GET /runtime/logo-loader.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:15:52] \"GET /runtime/runtime-client.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:15:52] \"GET /runtime/document-source.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:15:52] \"GET /runtime/frame-bootstrap.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:15:52] \"GET /runtime/resource-host.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:15:52] \"GET /runtime/resource-protocol.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:15:52] \"GET /runtime/resource-io.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:15:52] \"GET /runtime/runtime-worker.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:15:52] \"GET /runtime/module-loader.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:15:52] \"GET /rascal_wasm_interpreter.wasm HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:15:52] \"GET /src/browser/SpacetimeQL.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:15:52] \"GET /src/spacetime/demo/ql/App.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:15:53] \"GET /src/spacetime/demo/ql/QL.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:15:53] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:15:53] \"GET /src/salix/App.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:15:53] \"GET /lib/salix/App.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:15:53] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:15:53] \"GET /src/salix/Core.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:15:53] \"GET /lib/salix/Core.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:15:53] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:15:53] \"GET /src/salix/HTML.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:15:53] \"GET /lib/salix/HTML.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:15:53] \"GET /src/spacetime/demo/ql/Base.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:15:53] \"GET /src/spacetime/demo/Demo.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:15:53] \"GET /src/spacetime/App.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:15:53] \"GET /src/spacetime/core/Contract.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:15:53] \"GET /src/spacetime/VM.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:15:55] \"GET /src/spacetime/view/TraceCache.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:15:55] \"GET /src/spacetime/view/Step.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:15:55] \"GET /src/spacetime/core/Exception.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:15:55] \"GET /src/spacetime/core/Replay.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:15:55] \"GET /src/spacetime/core/Trace.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:15:55] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:15:55] \"GET /src/salix/Node.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:15:55] \"GET /lib/salix/Node.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:15:55] \"GET /src/spacetime/view/View.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:15:55] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:15:55] \"GET /src/salix/Index.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:15:55] \"GET /lib/salix/Index.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:15:55] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:15:55] \"GET /src/salix/Diff.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:15:55] \"GET /lib/salix/Diff.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:15:55] \"GET /src/spacetime/lib/holes/SalixHole.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:15:55] \"GET /src/spacetime/lib/holes/Hole.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:00] \"GET /src/spacetime/view/Layout.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:00] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:16:00] \"GET /src/salix/util/LCS.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:16:00] \"GET /lib/salix/util/LCS.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:00] \"GET /src/spacetime/view/Cyto.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:01] \"GET /project/src/main/rascal/spacetime/demo/ql/tax.myql HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:01] \"GET /assets/spacetime/layout.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:01] \"GET /assets/spacetime/spacetime.css HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:01] \"GET /assets/salix/salix.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:01] \"GET /assets/cytoscape/cytoscape.umd.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:12] \"GET /runtime/runtime-worker.js HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:12] \"GET /runtime/resource-io.js HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:12] \"GET /runtime/resource-protocol.js HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:12] \"GET /runtime/module-loader.js HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:12] \"GET /runtime/resource-host.js HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:12] \"GET /rascal_wasm_interpreter.wasm HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:12] \"GET /src/browser/SpacetimeKata.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:12] \"GET /src/spacetime/demo/kata/Env.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:12] \"GET /src/spacetime/demo/kata/Check.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:12] \"GET /src/spacetime/meta/ControlMeta.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:12] \"GET /src/spacetime/demo/kata/App.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:13] \"GET /src/spacetime/demo/kata/Kata.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:13] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:16:13] \"GET /src/salix/App.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:16:13] \"GET /lib/salix/App.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:13] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:16:13] \"GET /src/salix/Core.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:16:13] \"GET /lib/salix/Core.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:13] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:16:13] \"GET /src/salix/HTML.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:16:13] \"GET /lib/salix/HTML.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:13] \"GET /src/spacetime/lib/holes/SalixHole.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:13] \"GET /src/spacetime/lib/holes/Hole.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:13] \"GET /src/spacetime/demo/Demo.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:13] \"GET /src/spacetime/App.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:13] \"GET /src/spacetime/core/Contract.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:13] \"GET /src/spacetime/VM.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:13] \"GET /src/spacetime/meta/Meta.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:13] \"GET /src/spacetime/core/Trace.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:17] \"GET /src/spacetime/view/TraceCache.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:17] \"GET /src/spacetime/view/Step.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:17] \"GET /src/spacetime/core/Exception.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:17] \"GET /src/spacetime/core/Replay.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:17] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:16:17] \"GET /src/salix/Node.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:16:17] \"GET /lib/salix/Node.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:17] \"GET /src/spacetime/view/View.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:17] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:16:17] \"GET /src/salix/Index.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:16:17] \"GET /lib/salix/Index.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:17] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:16:17] \"GET /src/salix/Diff.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:16:17] \"GET /lib/salix/Diff.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:21] \"GET /src/spacetime/view/Layout.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:21] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:16:21] \"GET /src/salix/util/LCS.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:16:21] \"GET /lib/salix/util/LCS.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:21] \"GET /src/spacetime/view/Cyto.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:21] \"GET /project/src/main/rascal/spacetime/demo/kata/person.kata HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:21] \"GET /assets/spacetime/spacetime.css HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:21] \"GET /assets/spacetime/demo/kata/kata.css HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:21] \"GET /assets/salix/salix.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:21] \"GET /assets/spacetime/layout.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:21] \"GET /assets/cytoscape/cytoscape.umd.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:24] \"GET /runtime/runtime-worker.js HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:24] \"GET /runtime/resource-io.js HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:24] \"GET /runtime/resource-protocol.js HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:24] \"GET /runtime/module-loader.js HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:24] \"GET /runtime/resource-host.js HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:24] \"GET /rascal_wasm_interpreter.wasm HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:24] \"GET /src/browser/SpacetimeLogo.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:24] \"GET /src/spacetime/demo/logo/Env.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:24] \"GET /src/spacetime/demo/logo/Diff.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:24] \"GET /src/spacetime/demo/logo/App.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:24] \"GET /src/spacetime/demo/logo/Logo.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:24] \"GET /src/spacetime/lib/holes/Hole.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:24] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:16:24] \"GET /src/salix/SVG.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:16:24] \"GET /lib/salix/SVG.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:24] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:16:24] \"GET /src/salix/App.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:16:24] \"GET /lib/salix/App.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:24] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:16:24] \"GET /src/salix/Core.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:16:24] \"GET /lib/salix/Core.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:24] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:16:24] \"GET /src/salix/HTML.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:16:24] \"GET /lib/salix/HTML.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:24] \"GET /src/spacetime/demo/Demo.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:24] \"GET /src/spacetime/App.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:24] \"GET /src/spacetime/core/Contract.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:24] \"GET /src/spacetime/VM.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:27] \"GET /src/spacetime/view/TraceCache.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:27] \"GET /src/spacetime/view/Step.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:27] \"GET /src/spacetime/core/Exception.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:27] \"GET /src/spacetime/core/Replay.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:27] \"GET /src/spacetime/core/Trace.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:27] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:16:27] \"GET /src/salix/Node.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:16:27] \"GET /lib/salix/Node.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:27] \"GET /src/spacetime/view/View.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:27] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:16:27] \"GET /src/salix/Index.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:16:27] \"GET /lib/salix/Index.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:27] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:16:27] \"GET /src/salix/Diff.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:16:27] \"GET /lib/salix/Diff.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:31] \"GET /src/spacetime/view/Layout.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:31] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:16:31] \"GET /src/salix/util/LCS.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:16:31] \"GET /lib/salix/util/LCS.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:31] \"GET /src/spacetime/view/Cyto.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:32] \"GET /project/src/main/rascal/spacetime/demo/logo/c0.logo HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:32] \"GET /assets/spacetime/spacetime.css HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:32] \"GET /assets/spacetime/demo/logo/logo.css HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:32] \"GET /assets/spacetime/layout.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:32] \"GET /assets/salix/salix.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:32] \"GET /assets/cytoscape/cytoscape.umd.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:34] \"GET /runtime/runtime-worker.js HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:34] \"GET /runtime/resource-io.js HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:34] \"GET /runtime/module-loader.js HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:34] \"GET /runtime/resource-host.js HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:34] \"GET /runtime/resource-protocol.js HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:34] \"GET /rascal_wasm_interpreter.wasm HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:34] \"GET /src/browser/SpacetimeSSLogo.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:34] \"GET /src/spacetime/demo/logo/SSEnv.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:34] \"GET /src/spacetime/lib/alignment/EditDistance.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:34] \"GET /src/spacetime/demo/logo/Diff.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:34] \"GET /src/spacetime/demo/logo/SSApp.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:35] \"GET /src/spacetime/demo/logo/Logo.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:35] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:16:35] \"GET /src/salix/SVG.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:16:35] \"GET /lib/salix/SVG.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:35] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:16:35] \"GET /src/salix/App.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:16:35] \"GET /lib/salix/App.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:35] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:16:35] \"GET /src/salix/Core.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:16:35] \"GET /lib/salix/Core.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:35] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:16:35] \"GET /src/salix/HTML.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:16:35] \"GET /lib/salix/HTML.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:35] \"GET /src/spacetime/demo/Demo.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:35] \"GET /src/spacetime/App.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:35] \"GET /src/spacetime/core/Contract.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:35] \"GET /src/spacetime/VM.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:35] \"GET /src/spacetime/core/Trace.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:38] \"GET /src/spacetime/view/TraceCache.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:38] \"GET /src/spacetime/view/Step.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:38] \"GET /src/spacetime/core/Exception.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:38] \"GET /src/spacetime/core/Replay.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:38] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:16:38] \"GET /src/salix/Node.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:16:38] \"GET /lib/salix/Node.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:38] \"GET /src/spacetime/view/View.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:38] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:16:38] \"GET /src/salix/Index.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:16:38] \"GET /lib/salix/Index.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:38] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:16:38] \"GET /src/salix/Diff.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:16:38] \"GET /lib/salix/Diff.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:42] \"GET /src/spacetime/view/Layout.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:42] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:16:42] \"GET /src/salix/util/LCS.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:16:42] \"GET /lib/salix/util/LCS.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:42] \"GET /src/spacetime/view/Cyto.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:42] \"GET /project/src/main/rascal/spacetime/demo/logo/c1.logo HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:42] \"GET /assets/cytoscape/cytoscape.umd.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:42] \"GET /assets/spacetime/layout.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:42] \"GET /assets/spacetime/demo/logo/logo.css HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:42] \"GET /assets/spacetime/spacetime.css HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:42] \"GET /assets/salix/salix.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:45] \"GET /runtime/resource-io.js HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:45] \"GET /runtime/runtime-worker.js HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:45] \"GET /runtime/resource-protocol.js HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:45] \"GET /runtime/module-loader.js HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:45] \"GET /runtime/resource-host.js HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:45] \"GET /rascal_wasm_interpreter.wasm HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:45] \"GET /src/browser/SpacetimeMetaLogo.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:45] \"GET /src/spacetime/meta/ControlMeta.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:45] \"GET /src/spacetime/demo/logo/Env.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:45] \"GET /src/spacetime/demo/logo/Diff.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:45] \"GET /src/spacetime/demo/logo/App.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:45] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:16:45] \"GET /src/salix/App.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:16:45] \"GET /lib/salix/App.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:45] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:16:45] \"GET /src/salix/Core.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:16:45] \"GET /lib/salix/Core.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:45] \"GET /src/spacetime/meta/Meta.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:45] \"GET /src/spacetime/core/Trace.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:45] \"GET /src/spacetime/App.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:45] \"GET /src/spacetime/core/Contract.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:45] \"GET /src/spacetime/VM.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:48] \"GET /src/spacetime/demo/logo/Logo.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:48] \"GET /src/spacetime/lib/holes/Hole.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:48] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:16:48] \"GET /src/salix/SVG.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:16:48] \"GET /lib/salix/SVG.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:48] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:16:48] \"GET /src/salix/HTML.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:16:48] \"GET /lib/salix/HTML.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:48] \"GET /src/spacetime/demo/Demo.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:48] \"GET /src/spacetime/view/TraceCache.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:48] \"GET /src/spacetime/view/Step.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:48] \"GET /src/spacetime/core/Exception.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:48] \"GET /src/spacetime/core/Replay.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:48] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:16:48] \"GET /src/salix/Node.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:16:48] \"GET /lib/salix/Node.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:48] \"GET /src/spacetime/view/View.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:48] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:16:48] \"GET /src/salix/Index.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:16:48] \"GET /lib/salix/Index.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:48] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:16:48] \"GET /src/salix/Diff.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:16:48] \"GET /lib/salix/Diff.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:52] \"GET /src/spacetime/view/Layout.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:52] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:16:52] \"GET /src/salix/util/LCS.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:16:52] \"GET /lib/salix/util/LCS.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:52] \"GET /src/spacetime/view/Cyto.rsc HTTP/1.1\" 304 -\n127.0.0.1 - - [20/Nov/2026 18:16:53] \"GET /project/src/main/rascal/spacetime/demo/logo/c0.logo HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:53] \"GET /assets/cytoscape/cytoscape.umd.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:53] \"GET /assets/spacetime/layout.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:53] \"GET /assets/spacetime/spacetime.css HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:53] \"GET /assets/spacetime/demo/logo/logo.css HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:53] \"GET /assets/salix/salix.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:53] \"GET /assets/spacetime/meta.css HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:56] \"GET / HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:56] \"GET /runtime/logo-loader.css HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:56] \"GET /gallery.css HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:56] \"GET /gallery.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:56] \"GET /runtime/content-host.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:56] \"GET /runtime/document-source.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:56] \"GET /runtime/logo-loader.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:56] \"GET /runtime/runtime-client.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:56] \"GET /runtime/resource-host.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:56] \"GET /runtime/frame-bootstrap.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:56] \"GET /runtime/resource-protocol.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:56] \"GET /runtime/resource-io.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:56] \"GET /runtime/runtime-worker.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:56] \"GET /runtime/module-loader.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:56] \"GET /rascal_wasm_interpreter.wasm HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:57] \"GET /src/browser/SpacetimeLogo.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:57] \"GET /src/spacetime/demo/logo/Env.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:57] \"GET /src/spacetime/demo/logo/Diff.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:57] \"GET /src/spacetime/demo/logo/App.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:57] \"GET /src/spacetime/demo/logo/Logo.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:57] \"GET /src/spacetime/lib/holes/Hole.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:57] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:16:57] \"GET /src/salix/SVG.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:16:57] \"GET /lib/salix/SVG.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:57] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:16:57] \"GET /src/salix/App.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:16:57] \"GET /lib/salix/App.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:57] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:16:57] \"GET /src/salix/Core.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:16:57] \"GET /lib/salix/Core.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:57] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:16:57] \"GET /src/salix/HTML.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:16:57] \"GET /lib/salix/HTML.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:57] \"GET /src/spacetime/demo/Demo.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:57] \"GET /src/spacetime/App.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:57] \"GET /src/spacetime/core/Contract.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:16:57] \"GET /src/spacetime/VM.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:17:02] \"GET /src/spacetime/view/TraceCache.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:17:02] \"GET /src/spacetime/view/Step.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:17:02] \"GET /src/spacetime/core/Exception.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:17:02] \"GET /src/spacetime/core/Replay.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:17:02] \"GET /src/spacetime/core/Trace.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:17:02] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:17:02] \"GET /src/salix/Node.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:17:02] \"GET /lib/salix/Node.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:17:02] \"GET /src/spacetime/view/View.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:17:02] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:17:02] \"GET /src/salix/Index.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:17:02] \"GET /lib/salix/Index.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:17:02] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:17:02] \"GET /src/salix/Diff.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:17:02] \"GET /lib/salix/Diff.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:17:06] \"GET /src/spacetime/view/Layout.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:17:06] code 404, message File not found\n127.0.0.1 - - [20/Nov/2026 18:17:06] \"GET /src/salix/util/LCS.rsc HTTP/1.1\" 404 -\n127.0.0.1 - - [20/Nov/2026 18:17:06] \"GET /lib/salix/util/LCS.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:17:06] \"GET /src/spacetime/view/Cyto.rsc HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:17:07] \"GET /project/src/main/rascal/spacetime/demo/logo/c0.logo HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:17:07] \"GET /assets/salix/salix.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:17:07] \"GET /assets/spacetime/demo/logo/logo.css HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:17:07] \"GET /assets/spacetime/spacetime.css HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:17:07] \"GET /assets/cytoscape/cytoscape.umd.js HTTP/1.1\" 200 -\n127.0.0.1 - - [20/Nov/2026 18:17:07] \"GET /assets/spacetime/layout.js HTTP/1.1\" 200 -\n"
 }

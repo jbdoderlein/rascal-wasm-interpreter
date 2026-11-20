@@ -403,5 +403,103 @@
     "actual": "true",
     "category": "acceptance",
     "passed": true
+  },
+  {
+    "name": "random-set-import",
+    "command": "import Set;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "random-set-single",
+    "command": "getOneFrom({42});",
+    "expected": "42",
+    "actual": "42",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "random-set-membership",
+    "command": "all(i <- [0..64], getOneFrom({1,2,3}) in {1,2,3});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "random-set-empty",
+    "command": "getOneFrom({});",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/stdlib/Set.rsc:273,0: EmptySet()",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "random-set-catch",
+    "command": "bool catchEmptySet(){try {getOneFrom({});}catch EmptySet():return true;return false;}",
+    "expected": "bool catchEmptySet();",
+    "actual": "bool catchEmptySet();",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "random-set-catch-call",
+    "command": "catchEmptySet();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "random-list-import",
+    "command": "import List;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "random-list-single",
+    "command": "List::getOneFrom([\"x\"]);",
+    "expected": "\"x\"",
+    "actual": "\"x\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "random-list-membership",
+    "command": "all(i <- [0..64], List::getOneFrom([1,2,3]) in [1,2,3]);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "random-list-empty",
+    "command": "List::getOneFrom([]);",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/stdlib/List.rsc:112,0: EmptyList()",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "random-list-catch",
+    "command": "bool catchEmptyList(){try {List::getOneFrom([]);}catch EmptyList():return true;return false;}",
+    "expected": "bool catchEmptyList();",
+    "actual": "bool catchEmptyList();",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "random-list-catch-call",
+    "command": "catchEmptyList();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
   }
 ]

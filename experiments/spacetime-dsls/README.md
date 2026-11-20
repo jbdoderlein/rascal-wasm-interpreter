@@ -69,3 +69,24 @@ These checks do not establish complete language coverage for every optional Spac
 
 The full unoptimized debug-suite attempt did not complete. Targeted debug prerequisite and stack checks pass.
 Reference programs, license text, and instrumentation patches retain their source whitespace.
+
+## QL source edits from a past state
+
+The trace-layout alignment path calls `Set.getOneFrom`. The runtime now supplies random selection
+for lists and sets through the existing entropy host function. Empty inputs throw `EmptyList` or `EmptySet`.
+The 55 scalar JVM cases include membership, singleton, and catch checks.
+`tests/ql_layout.rs` checks alignment and column propagation in the prepared SpaceTime layout source.
+
+The browser regression selects state 0 after an answer, changes the form title, and commits the new draft.
+The commit also requires the static type-matching pass in formal declaration order.
+`TypedVariablePattern.next` performs that pass after `AbstractFunction.bindTypeParameters` matches the tuple.
+The interpreter now performs the same pass for typed formals.
+The ninth generic JVM case reduces this failure to a typed field assignment after a pattern binding.
+
+Run `python3 experiments/spacetime-dsls/run_ql_branch.py` to replay the actual QL callbacks in the JVM.
+`QLBranchProbe.java` retains the request sequence. Large reply artifacts remain under ignored `build/`.
+
+Verification after the QL branch fix: all nine gallery browser scenarios pass.
+The full native release suite passes 578 tests. The Wasm suite passes 2,525 checks.
+The pinned JVM passes all 55 scalar cases, nine generic cases, and the QL callback replay.
+The extracted SDK check passes. Gallery, standalone QL, and BetterRascal output use the rebuilt runtime.

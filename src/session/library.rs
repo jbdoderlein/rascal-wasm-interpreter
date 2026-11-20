@@ -8,6 +8,7 @@ const LIST: &[&str] = &[
     "reverse",
     "head",
     "getFirstFrom",
+    "getOneFrom",
     "tail",
     "last",
     "prefix",
@@ -57,6 +58,7 @@ const SET: &[&str] = &[
     "size",
     "isEmpty",
     "getFirstFrom",
+    "getOneFrom",
     "toList",
     "union",
     "mapper",
@@ -125,6 +127,22 @@ fn map(values: Vec<(Value, Value)>, key: &Type, value: &Type) -> TypedValue {
     )
 }
 impl Evaluator<'_> {
+    fn random_collection_element(
+        &self,
+        values: &[Value],
+        element: &Type,
+        empty: &str,
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        if values.is_empty() {
+            return Err(self.runtime_error(span, empty, "The collection is empty.", vec![]));
+        }
+        let index = crate::entropy::random_index(values.len()).map_err(|message| {
+            self.runtime_error(span, "IO", &message, vec![Value::String(message.clone())])
+        })?;
+        Ok(typed(values[index].clone(), element.clone()))
+    }
+
     pub(super) fn library_call(
         &mut self,
         name: &str,
@@ -287,6 +305,7 @@ impl Evaluator<'_> {
         let empty = || self.error(span, "EmptyList", "The list is empty.");
         let bounds = || self.error(span, "IndexOutOfBounds", "The index is outside the list.");
         let result = match name {
+            "getOneFrom" => return self.random_collection_element(xs, element, "EmptyList", span),
             "head" | "getFirstFrom" | "last" if args.len() == 1 => {
                 let value = if name == "last" {
                     xs.last()
@@ -665,6 +684,7 @@ impl Evaluator<'_> {
             ));
         }
         match name {
+            "getOneFrom" => self.random_collection_element(xs, element, "EmptySet", span),
             "getFirstFrom" => xs
                 .first()
                 .cloned()

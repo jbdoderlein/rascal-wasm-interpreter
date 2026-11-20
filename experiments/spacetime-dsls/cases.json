@@ -250,5 +250,68 @@
     "name": "bottom-adt-distinction",
     "command": "!subtype(typeOf(present(\"x\")), (#Optional[int]).symbol);",
     "expected": "true"
+  },
+  {
+    "name": "random-set-import",
+    "command": "import Set;",
+    "freshSession": true,
+    "expected": "void"
+  },
+  {
+    "name": "random-set-single",
+    "command": "getOneFrom({42});",
+    "expected": "42"
+  },
+  {
+    "name": "random-set-membership",
+    "command": "all(i <- [0..64], getOneFrom({1,2,3}) in {1,2,3});",
+    "expected": "true"
+  },
+  {
+    "name": "random-set-empty",
+    "command": "getOneFrom({});",
+    "expectedError": "Throw",
+    "expectedLanguageError": "EmptySet"
+  },
+  {
+    "name": "random-set-catch",
+    "command": "bool catchEmptySet(){try {getOneFrom({});}catch EmptySet():return true;return false;}",
+    "expected": "bool catchEmptySet();"
+  },
+  {
+    "name": "random-set-catch-call",
+    "command": "catchEmptySet();",
+    "expected": "true"
+  },
+  {
+    "name": "random-list-import",
+    "command": "import List;",
+    "expected": "void"
+  },
+  {
+    "name": "random-list-single",
+    "command": "List::getOneFrom([\"x\"]);",
+    "expected": "\"x\""
+  },
+  {
+    "name": "random-list-membership",
+    "command": "all(i <- [0..64], List::getOneFrom([1,2,3]) in [1,2,3]);",
+    "expected": "true"
+  },
+  {
+    "name": "random-list-empty",
+    "command": "List::getOneFrom([]);",
+    "expectedError": "Throw",
+    "expectedLanguageError": "EmptyList"
+  },
+  {
+    "name": "random-list-catch",
+    "command": "bool catchEmptyList(){try {List::getOneFrom([]);}catch EmptyList():return true;return false;}",
+    "expected": "bool catchEmptyList();"
+  },
+  {
+    "name": "random-list-catch-call",
+    "command": "catchEmptyList();",
+    "expected": "true"
   }
 ]

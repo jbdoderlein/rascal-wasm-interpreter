@@ -204,10 +204,30 @@ async function main() {
     await checkbox.setChecked(!await checkbox.isChecked());
     await waitGraphChange(frame, qlBefore);
     await idle(frame);
+    report.checks.push('A QL answer creates a trace transition.');
+
+    stage = 'QL source edit from a past state';
+    await frame.locator('#cyto_trace').evaluate(node => node._cyreg.cy.getElementById('0').emit('click'));
+    await frame.getByRole('button', {name:'Go live', exact:true}).waitFor();
+    await idle(frame);
+    const beforeEdit = (await graphs(frame))[0];
+    const source = frame.locator('textarea.st-code:not([readonly])').first();
+    const code = await source.inputValue();
+    assert.ok(code.includes('Tax Office example'));
+    await source.fill(code.replace('Tax Office example', 'Tax Office branch'));
+    await frame.getByRole('button', {name:'Commit', exact:true}).waitFor();
+    await waitGraphChange(frame, beforeEdit);
+    await idle(frame);
+    await frame.getByRole('button', {name:'Commit', exact:true}).click();
+    await idle(frame);
+    assert.equal(await frame.getByRole('button', {name:'Commit', exact:true}).count(), 0);
+    assert.ok((await graphs(frame))[0].nodes.length > qlBefore.nodes.length + 1);
+    const live = frame.getByRole('button', {name:'Go live', exact:true});
+    if (await live.count()) { await live.click(); await idle(frame); }
     const qlChecked = await checkbox.isChecked();
     const qlGraph = await graphs(frame);
     await screenshot('ql');
-    report.checks.push('A QL answer creates a trace transition.');
+    report.checks.push('Editing QL source from a past state creates and commits an aligned branch.');
 
     stage = 'Kata object';
     frame = await select(1);

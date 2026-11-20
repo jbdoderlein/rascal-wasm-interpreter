@@ -1,0 +1,85 @@
+[
+  {
+    "dsl": "QL",
+    "stage": "content",
+    "command": "import Content;",
+    "passed": true,
+    "type": "void"
+  },
+  {
+    "dsl": "QL",
+    "stage": "json",
+    "command": "import lang::json::IO;",
+    "passed": true,
+    "type": "void"
+  },
+  {
+    "dsl": "QL",
+    "stage": "module",
+    "command": "import browser::SpacetimeQL;",
+    "passed": true,
+    "type": "void"
+  },
+  {
+    "dsl": "QL",
+    "stage": "factory",
+    "command": "Content gallery\u003dmain();",
+    "passed": true,
+    "type": "Content"
+  },
+  {
+    "dsl": "QL",
+    "stage": "boot",
+    "command": "Response boot\u003dgallery.callback(get(\"/\"));",
+    "passed": true,
+    "type": "Response"
+  },
+  {
+    "dsl": "QL",
+    "stage": "document",
+    "command": "boot.content;",
+    "passed": true,
+    "characters": 5367,
+    "artifact": "experiments/spacetime-dsls/build/applications/QL-document.html"
+  },
+  {
+    "dsl": "QL",
+    "stage": "init",
+    "command": "asJSON(gallery.callback(get(\"/QL/init\")).val);",
+    "passed": true,
+    "characters": 4955,
+    "artifact": "experiments/spacetime-dsls/build/applications/QL-init.json"
+  },
+  {
+    "dsl": "QL",
+    "stage": "event0",
+    "command": "asJSON(gallery.callback(get(\"/QL/msg\", parameters\u003d(\"payload\": \"{\\\"id\\\":5,\\\"maps\\\":\\\"6\\\",\\\"type\\\":\\\"nothing\\\"}\"))).val);",
+    "passed": true,
+    "characters": 1028,
+    "artifact": "experiments/spacetime-dsls/build/applications/QL-event0.html"
+  },
+  {
+    "dsl": "QL",
+    "stage": "event1",
+    "command": "asJSON(gallery.callback(get(\"/QL/msg\", parameters\u003d(\"payload\": \"{\\\"id\\\":12,\\\"maps\\\":\\\"\\\",\\\"type\\\":\\\"string\\\",\\\"value\\\":\\\"0\\\"}\"))).val);",
+    "passed": true,
+    "characters": 2208,
+    "artifact": "experiments/spacetime-dsls/build/applications/QL-event1.html"
+  },
+  {
+    "dsl": "QL",
+    "stage": "event2",
+    "command": "asJSON(gallery.callback(get(\"/QL/msg\", parameters\u003d(\"payload\": \"{\\\"id\\\":11,\\\"maps\\\":\\\"\\\",\\\"type\\\":\\\"string\\\",\\\"value\\\":\\\"form \\\\\\\"Tax Office branch\\\\\\\" { \\\\n  \\\\\\\"Did you dfkkjbuy a house in 2010?\\\\\\\"\\\\n    hasBoughtHouse: boolean\\\\n  \\\\n  \\\\\\\"Did dnter a loan?\\\\\\\"\\\\n    hasMaintLoan: boolean\\\\n    \\\\n  \\\\\\\"Did you sell a house in 2010?\\\\\\\"\\\\n    hasoldHouse: boolean \\\\n\\\\n   \\\\n  if (hasoldHouse) {\\\\n    \\\\\\\"What was the selling price?\\\\\\\"\\\\n      sellingPrice: integer\\\\n    \\\\\\\"Private debts for the sold house:\\\\\\\"\\\\n      privateDebt: integer\\\\n    \\\\\\\"Value residue:\\\\\\\"\\\\n      valueResidue: integer \u003d sellingPrice - privateDebt\\\\n      \\\\n  }\\\\n}\\\"}\"))).val);",
+    "passed": true,
+    "characters": 6960,
+    "artifact": "experiments/spacetime-dsls/build/applications/QL-event2.html"
+  },
+  {
+    "dsl": "QL",
+    "stage": "event3",
+    "command": "asJSON(gallery.callback(get(\"/QL/msg\", parameters\u003d(\"payload\": \"{\\\"id\\\":18,\\\"maps\\\":\\\"\\\",\\\"type\\\":\\\"nothing\\\"}\"))).val);",
+    "passed": true,
+    "characters": 2197,
+    "artifact": "experiments/spacetime-dsls/build/applications/QL-event3.html"
+  }
+]

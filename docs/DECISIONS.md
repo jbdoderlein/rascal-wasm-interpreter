@@ -807,3 +807,9 @@ Standalone launchers remove it after the Content frame becomes ready, or after s
 Gallery panels each own one overlay. BetterRascal owns local copies for initial IDE startup.
 Reduced-motion mode removes the overlay without animation. Hidden panels do not delay completion.
 Content readiness deadlines count visible time because browsers can suspend hidden iframe rendering.
+
+QL branch-edit checkpoint, 2026-11-20: `List.getOneFrom` and `Set.getOneFrom` use the existing entropy host.
+They select a random member and throw the reference empty-collection exceptions. No host ABI changed.
+Typed formal binding repeats static matching in declaration order, as the pinned interpreter does.
+This preserves open caller parameters when a QL draft is committed.
+The browser check now covers selecting a past QL state, changing its source, and committing its aligned draft.

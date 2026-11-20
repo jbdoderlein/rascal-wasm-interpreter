@@ -66,5 +66,13 @@
     "errorLocation": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/spacetime-dsls/generic-modules/GenericContract.rsc|(1189,43,\u003c25,33\u003e,\u003c25,76\u003e)",
     "category": "acceptance",
     "passed": true
+  },
+  {
+    "name": "generic-field-commit",
+    "command": "genericCommit();",
+    "expected": "1",
+    "actual": "1",
+    "category": "acceptance",
+    "passed": true
   }
 ]

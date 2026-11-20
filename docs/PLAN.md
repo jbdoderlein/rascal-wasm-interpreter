@@ -38,7 +38,8 @@ The document host passes the selected Counter, plain QL, and recorded SpaceTime 
 The actual SpaceTime browser check now passes answer changes, trace selection, Go live, Pause/Run, and close.
 Seven native replies and five actual browser event replies match the pinned JVM.
 [Generic function types and map ordering](GENERIC_FUNCTION_TYPES.md) resolve the event blockers.
-Drafts, source edits, and state edits remain unverified.
+The gallery regression now checks a source edit from a past QL state and its draft commit.
+State edits and other draft operations remain unverified.
 HTTP dependency discovery returns missing sources in batches. Before D23, browser startup took 63–75 seconds.
 The final D23 browser startup measurement is 7.25 seconds. Native first-answer latency has a median of 85.8 ms, compared with 82.4 ms in the JVM.
 This observation is not a controlled performance comparison.

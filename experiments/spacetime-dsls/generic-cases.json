@@ -39,5 +39,10 @@
     "name": "incompatible-keyword-type",
     "command": "incompatibleKeyword();",
     "expectedError": "UnexpectedType"
+  },
+  {
+    "name": "generic-field-commit",
+    "command": "genericCommit();",
+    "expected": "1"
   }
 ]

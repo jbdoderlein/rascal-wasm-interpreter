@@ -711,6 +711,9 @@ impl Evaluator<'_> {
                 if !actual.value.matches(ty) {
                     return Ok(false);
                 }
+                // TypedVariablePattern.next repeats static matching in formal order.
+                // Keep open caller parameters after the initial tuple match.
+                crate::generics::match_type(ty, &actual.ty, &mut self.type_bindings);
                 if name != "_" {
                     self.insert(
                         name.clone(),
