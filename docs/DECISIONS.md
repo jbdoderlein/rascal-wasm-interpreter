@@ -813,3 +813,11 @@ They select a random member and throw the reference empty-collection exceptions.
 Typed formal binding repeats static matching in declaration order, as the pinned interpreter does.
 This preserves open caller parameters when a QL draft is committed.
 The browser check now covers selecting a past QL state, changing its source, and committing its aligned draft.
+
+## Runtime GitHub Pages site
+
+Confirmed on 2026-11-20. The user selected a separate site in the runtime repository.
+Its home page explains browser execution and includes a small REPL.
+The Examples menu links to one SpaceTime DSL gallery page. BetterRascal keeps its own repository and site.
+Use the existing SDK and the checked isolation service worker. Keep URLs relative to the Pages project directory.
+The workflow builds from this repository's owned sources and publishes the static site.

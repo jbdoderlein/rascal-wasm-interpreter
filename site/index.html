@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Run Rascal in your browser with a Rust and WebAssembly interpreter. Try the REPL and explore SpaceTime DSL applications.">
+  <title>Rascal in your browser</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./runtime/logo-loader.css">
+  <script src="./isolation.js"></script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="Rascal Wasm home">Rascal <span>/ Wasm</span></a>
+    <nav aria-label="Main navigation">
+      <a href="./" aria-current="page">Home</a>
+      <details class="menu">
+        <summary>Examples</summary>
+        <a href="./examples/spacetime/">SpaceTime DSLs</a>
+      </details>
+      <a href="https://jbdoderlein.github.io/BetterRascal/">BetterRascal ↗</a>
+    </nav>
+  </header>
+  <main>
+    <section class="introduction">
+      <p class="eyebrow">Rust + WebAssembly</p>
+      <h1>Rascal, in your browser.</h1>
+      <p class="lead">Run Rascal code locally with a WebAssembly interpreter written in Rust.
+        Try a command below, or explore a complete application.</p>
+      <p class="scope">This interpreter supports a growing subset of Rascal, including collections,
+        closures, pattern matching, and user-defined syntax.</p>
+    </section>
+    <section class="repl" aria-labelledby="repl-title">
+      <!-- REPL_LOADER -->
+      <div class="terminal-bar">
+        <h2 id="repl-title">Try Rascal</h2>
+        <span id="status" role="status">Loading…</span>
+        <button id="stop" type="button" hidden>Interrupt</button>
+        <button id="reset" type="button">Reset</button>
+      </div>
+      <div id="transcript" role="log" aria-label="REPL output" aria-live="polite"></div>
+      <form id="repl-form">
+        <span class="prompt" aria-hidden="true">rascal&gt;</span>
+        <label class="sr-only" for="command">Rascal command</label>
+        <textarea id="command" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="repl-help" disabled>[n * n | n &lt;- [1..6]];</textarea>
+        <button id="run" type="submit" disabled>Run</button>
+      </form>
+      <p id="repl-help">Enter to run · Shift+Enter for a new line · ↑/↓ for history · Ctrl+C to interrupt</p>
+    </section>
+    <div class="suggestions" aria-label="Commands to try">
+      <span>Try:</span>
+      <button type="button" data-code="[n * n | n &lt;- [1..6]];">Lists</button>
+      <button type="button" data-code="(int (int n) { return n * 2; })(21);">Closures</button>
+      <button type="button" data-code='("rascal": 42, "wasm": 7);'>Maps</button>
+    </div>
+    <section class="examples" aria-labelledby="examples-title">
+      <div><p class="eyebrow">Explore an application</p><h2 id="examples-title">SpaceTime DSLs</h2>
+        <p>Run QL, Kata, Logo, SSLogo, and Meta Logo. Change a program, inspect its trace, and explore its history.</p></div>
+      <a class="example-link" href="./examples/spacetime/">Open the demo <span aria-hidden="true">→</span></a>
+    </section>
+    <footer>For a module editor and a larger workspace, open <a href="https://jbdoderlein.github.io/BetterRascal/">BetterRascal</a>.</footer>
+  </main>
+  <noscript>Enable JavaScript to use the REPL and the application examples.</noscript>
+</body>
+</html>

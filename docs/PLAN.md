@@ -459,3 +459,7 @@ The SpaceTime DSL gallery now runs QL, Kata, Logo, SSLogo, and Meta Logo in sepa
 Browser events and state retention pass. The supplied animation covers standalone and IDE startup.
 The full native release suite passes 577 tests. The Wasm suite passes 2,512 checks.
 See [the gallery verification record](../experiments/spacetime-dsls/README.md) for limits and reproduction commands.
+
+The runtime has a separate GitHub Pages site. Its home page contains a small REPL.
+The Examples menu opens the SpaceTime DSL gallery. Both pages share the packaged runtime.
+See [the website instructions](WEBSITE.md) for its build, checks, and deployment.

@@ -5,7 +5,8 @@
   "scripts": {
     "test": "BROWSER_CONTENT_EXPECTED=1 BROWSER_SALIX_EXPECTED=1 node scripts/repl-wasm-smoke.cjs dist/runtime/rascal_wasm_interpreter.wasm",
     "test:package": "node tests/package.cjs",
-    "test:loading": "node tests/loading.cjs"
+    "test:loading": "node tests/loading.cjs",
+    "test:site": "node tests/site.cjs"
   },
   "devDependencies": {
     "playwright": "^1.65.0"

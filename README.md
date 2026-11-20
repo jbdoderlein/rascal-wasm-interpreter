@@ -1,5 +1,10 @@
 # Rascal in WebAssembly
 
+The [runtime website](https://jbdoderlein.github.io/rascal-wasm-interpreter/) includes a small browser REPL
+and the [SpaceTime DSL gallery](https://jbdoderlein.github.io/rascal-wasm-interpreter/examples/spacetime/).
+BetterRascal remains a separate IDE and repository.
+See [the website build and deployment instructions](docs/WEBSITE.md).
+
 This project implements a useful Rascal subset in Rust for execution in a browser through WebAssembly.
 The first product target is a browser REPL.
 BetterRascal (in the separate `../BetterRascal` repository) supplies the BetterOCaml editor interface with a module editor and a Rascal REPL.
