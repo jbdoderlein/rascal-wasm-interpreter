@@ -57,6 +57,6 @@ The JVM probe imports the unchanged module and calls each test separately.
 These two execution paths are recorded explicitly in the report.
 
 Unsupported syntax and operations are separate from false results, unexpected runtime errors, work-budget limits, and reference failures.
-Each command has a 250,000-checkpoint budget. This is a work bound, not a wall-clock timeout.
+Each command has a 1,000,000-checkpoint budget. This is a work bound, not a wall-clock timeout.
 A future supported case must remain supported. An unsupported case can become supported without failing the regression guard.
 Unexpected errors and false results must not be reclassified as unsupported to pass a check.

@@ -1,0 +1,78 @@
+{
+  "date": "2026-11-22",
+  "runtimeCommit": "735ee043a25234a06ecdc3afe028a6ff0a09df12",
+  "runtimeChanges": false,
+  "rascalRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+  "exercise": {
+    "sourceSha256": "9f6aa500b0bba6486d884a04a3e9126de28d273455fb1529e27740a78a709afc",
+    "native": {
+      "passed": 67,
+      "unsupported": 15
+    },
+    "jvm": {
+      "passed": 82
+    },
+    "wasmComparedCases": 82,
+    "newPasses": [
+      "descendantPatterns",
+      "solveFixedPoint",
+      "concreteSyntax",
+      "concreteRewrite"
+    ],
+    "commandPollLimit": 1000000,
+    "adapterSha256": "8921803b3c13e1b857aee000dc3ae9daed39e2a23fc29449ed364d9e8b9d5d83",
+    "wasmFeatures": [],
+    "wasmSha256": "379247d8c8fb68fb08b50926795af46e78fa68c26d3f5059120078a09b9c1083",
+    "baselineExpectedPassed": 63
+  },
+  "checker": {
+    "sourceModules": 80,
+    "ownSyntaxAccepted": 31,
+    "ownPreparationBlocked": 49,
+    "initialBudgetExhausted": 4,
+    "higherBudgetResolved": 4,
+    "checkerExecutes": false,
+    "jvmHarnessCases": 12,
+    "jvmFeatureCases": 8,
+    "primaryTag": "bootstrapParser",
+    "summaryLocalMemoStillBlocked": true,
+    "typepalVersion": "0.17.3",
+    "initialOwnPreparationBlocked": 45,
+    "nativeReducedFeatureCasesPassed": 7,
+    "nativeReducedFeatureCasesUnsupported": 1
+  },
+  "commands": [
+    "python3 experiments/language-exercise/run.py --reference --check",
+    "python3 experiments/checker-feasibility/prepare.py",
+    "cargo build --locked --release --example checker_probe",
+    "python3 experiments/checker-feasibility/run.py",
+    "python3 experiments/checker-feasibility/run_followup.py",
+    "python3 experiments/checker-feasibility/run_features.py",
+    "python3 experiments/checker-feasibility/run_grammar.py",
+    "python3 experiments/checker-feasibility/run_jvm.py",
+    "python3 experiments/checker-feasibility/run_jvm.py feature-cases.json"
+  ],
+  "artifactHashes": {
+    "experiments/language-exercise/native-results.json": "5aaffa6922e6279569a5adf7b15d55f8982d6f8ae0228c91ef76f23f8ec774bb",
+    "experiments/language-exercise/reference-results.json": "7d9bef800ab63df7c5011fd96dd8ff0af83ea70e8af9edf4b328852f11c67f0c",
+    "experiments/language-exercise/wasm-results.json": "83ccd68717d0bcaaa70d1f6b72f119ed9cf7e17e93bbda2cbb94b038d6c6c689",
+    "experiments/checker-feasibility/preparation-results.json": "ad66483bba981c09ef0e5451b6c5789f4ca20dc9fbbdb90f921949061c52526d",
+    "experiments/checker-feasibility/higher-budget-results.json": "4df07dfa5358b2c2b817e67945aedc6e28e21b24cf4c2c4cb342c37d5dd5ac84",
+    "experiments/checker-feasibility/group-results.json": "964dd4bba4603ab8c72a228fd89eb65a58b0d036888fd9bcff0a6ff0fe7add2b",
+    "experiments/checker-feasibility/feature-rust-results.json": "4248605fa7d5446f6229b70a159a7a6969756236f89281a2a740cbc8ee64d4fc",
+    "experiments/checker-feasibility/fragment-results.json": "2da23cea2145f5fe720bba972d214f3409397af78f8082b631623ca1d684eee6",
+    "experiments/checker-feasibility/grammar-results.json": "f23fb42f541bafdb3244ab09f6d28661da1514441203bb9b02ca68eb44970d04",
+    "experiments/checker-feasibility/checker-jvm-results.json": "e671d0c172359db85d4ded78b57251987ccf0a7fd68f57951b1975476c08f206",
+    "experiments/checker-feasibility/environment.json": "f6ea7c10155d5a5cd25ff6035c9cdaf90a1f661d573956ce9a168e3cab67f0c3",
+    "experiments/checker-feasibility/dependencies.json": "1e7c40eb54b0bac1d56fb8544ea239e654125921633813cab5b960e3076cb7d2",
+    "experiments/checker-feasibility/summary-frontier.json": "0d2f080a1a0aec547d62335b578f63c9c2230d33fd5d6e564b477551117edb21",
+    "experiments/checker-feasibility/load-controls.json": "4a4d4a4b8e3a88fe1f2eb9db505de421719673dfd01708468b538d952231d881",
+    "experiments/checker-feasibility/feature-results.json": "993c5d2dfc2be8582899322731b08cf3c7eac3bfbde2d931f130da5ef4f24da3"
+  },
+  "validation": {
+    "expectationsCommand": "cargo test --locked --release --test language_exercise",
+    "expectationsPassed": true,
+    "reportLinksChecked": true,
+    "runtimeSourceUnchanged": true
+  }
+}

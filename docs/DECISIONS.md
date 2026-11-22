@@ -821,3 +821,10 @@ Its home page explains browser execution and includes a small REPL.
 The Examples menu links to one SpaceTime DSL gallery page. BetterRascal keeps its own repository and site.
 Use the existing SDK and the checked isolation service worker. Keep URLs relative to the Pages project directory.
 The workflow builds from this repository's owned sources and publishes the static site.
+
+## Coverage refresh and checker milestone
+
+Confirmed on 2026-11-22. The user requested a fresh language exercise and checker assessment.
+Consolidate the current plan after measuring the results.
+Set the next checker milestone: parse a small module with the official Rascal grammar and compare its public tree with the pinned JVM.
+This task records the milestone. It does not select a checker service adapter or add editor diagnostics.

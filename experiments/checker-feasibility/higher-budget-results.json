@@ -8,12 +8,12 @@
       "source": "checker:///analysis/typepal/Collector.rsc",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 2793.9376970170997,
+      "wallMs": 2531.212695990689,
       "observation": {
-        "elapsedMs": 2753.8564599999995,
+        "elapsedMs": 2492.4764339999997,
         "limit": 60000000,
         "mode": "prepare",
-        "polls": 17775151,
+        "polls": 17833250,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedSyntax",
@@ -37,16 +37,49 @@
       }
     },
     {
+      "name": "lang::rascalcore::check::Checker",
+      "source": "checker:///lang/rascalcore/check/Checker.rsc",
+      "status": "completed",
+      "exitCode": 0,
+      "wallMs": 2271.9346350058913,
+      "observation": {
+        "elapsedMs": 2228.4212820000002,
+        "limit": 60000000,
+        "mode": "prepare",
+        "polls": 16586772,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedOperation",
+            "location": {
+              "begin": {
+                "column": 0,
+                "line": 27
+              },
+              "end": {
+                "column": 0,
+                "line": 28
+              },
+              "length": 17,
+              "offset": 1338,
+              "source": "checker:///lang/rascalcore/check/Checker.rsc"
+            },
+            "message": "Tag \"bootstrapParser\" is outside the supported inert module tag subset."
+          },
+          "missingModules": []
+        }
+      }
+    },
+    {
       "name": "lang::rascalcore::check::ComputeType",
       "source": "checker:///lang/rascalcore/check/ComputeType.rsc",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 3548.8470480195247,
+      "wallMs": 3126.777855999535,
       "observation": {
-        "elapsedMs": 3508.4929620000003,
+        "elapsedMs": 3076.5185229999997,
         "limit": 60000000,
         "mode": "prepare",
-        "polls": 22472879,
+        "polls": 22544633,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedSyntax",
@@ -74,12 +107,12 @@
       "source": "checker:///lang/rascalcore/compile/muRascal/AST.rsc",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 3754.7384640201926,
+      "wallMs": 3297.5752349884715,
       "observation": {
-        "elapsedMs": 3713.593017,
+        "elapsedMs": 3247.755637,
         "limit": 60000000,
         "mode": "prepare",
-        "polls": 20092312,
+        "polls": 20145593,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedSyntax",

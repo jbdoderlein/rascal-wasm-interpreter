@@ -3,10 +3,10 @@
     "name": "local-helper-return-map",
     "code": "module Probe\nmap[str,str] f(tuple[map[str,int] facts, map[str,int] specializedFacts] tm){ str cached(int x)=\"\"; return (key : cached(tm.specializedFacts[key] ? tm.facts[key]) | key <- tm.facts); }",
     "observation": {
-      "elapsedMs": 5.005941,
+      "elapsedMs": 4.7469790000000005,
       "limit": 5000000,
       "mode": "prepare",
-      "polls": 49411,
+      "polls": 49491,
       "result": {
         "diagnostic": null,
         "missingModules": []
@@ -17,10 +17,10 @@
     "name": "memo-local-helper-return-map",
     "code": "module Probe\nmap[str,str] f(tuple[map[str,int] facts, map[str,int] specializedFacts] tm){ @memo str cached(int x)=\"\"; return (key : cached(tm.specializedFacts[key] ? tm.facts[key]) | key <- tm.facts); }",
     "observation": {
-      "elapsedMs": 0.798891,
+      "elapsedMs": 1.389403,
       "limit": 5000000,
       "mode": "prepare",
-      "polls": 5959,
+      "polls": 5977,
       "result": {
         "diagnostic": {
           "kind": "UnsupportedSyntax",
@@ -47,10 +47,10 @@
     "name": "map-comprehension-expression-function",
     "code": "module Probe\nmap[str,int] f(map[str,int] facts) = (key : facts[key] | key <- facts);",
     "observation": {
-      "elapsedMs": 2.29146,
+      "elapsedMs": 2.161727,
       "limit": 5000000,
       "mode": "prepare",
-      "polls": 23198,
+      "polls": 23210,
       "result": {
         "diagnostic": null,
         "missingModules": []
@@ -61,10 +61,10 @@
     "name": "map-comprehension-return",
     "code": "module Probe\nmap[str,int] f(map[str,int] facts) {return (key : facts[key] | key <- facts);}",
     "observation": {
-      "elapsedMs": 2.561208,
+      "elapsedMs": 2.227429,
       "limit": 5000000,
       "mode": "prepare",
-      "polls": 26163,
+      "polls": 26221,
       "result": {
         "diagnostic": null,
         "missingModules": []
@@ -75,28 +75,12 @@
     "name": "test-function-modifier",
     "code": "module Probe\ntest bool ok()=true;",
     "observation": {
-      "elapsedMs": 0.11655299999999999,
+      "elapsedMs": 0.432428,
       "limit": 5000000,
       "mode": "prepare",
-      "polls": 586,
+      "polls": 3177,
       "result": {
-        "diagnostic": {
-          "kind": "UnsupportedSyntax",
-          "location": {
-            "begin": {
-              "column": 4,
-              "line": 2
-            },
-            "end": {
-              "column": 5,
-              "line": 2
-            },
-            "length": 1,
-            "offset": 17,
-            "source": "checker:///Probe.rsc"
-          },
-          "message": "The module is incomplete, invalid, or outside the supported module syntax."
-        },
+        "diagnostic": null,
         "missingModules": []
       }
     }
@@ -105,10 +89,10 @@
     "name": "bootstrap-module-tag",
     "code": "@bootstrapParser\nmodule Probe\ndata Marker=marker();",
     "observation": {
-      "elapsedMs": 0.273707,
+      "elapsedMs": 0.422285,
       "limit": 5000000,
       "mode": "prepare",
-      "polls": 1431,
+      "polls": 1443,
       "result": {
         "diagnostic": {
           "kind": "UnsupportedOperation",
@@ -135,10 +119,10 @@
     "name": "rational-type",
     "code": "module Probe\nrat same(rat x)=x;",
     "observation": {
-      "elapsedMs": 0.118785,
+      "elapsedMs": 0.106235,
       "limit": 5000000,
       "mode": "prepare",
-      "polls": 567,
+      "polls": 575,
       "result": {
         "diagnostic": {
           "kind": "UnsupportedSyntax",
@@ -165,10 +149,10 @@
     "name": "datetime-type",
     "code": "module Probe\ndatetime same(datetime x)=x;",
     "observation": {
-      "elapsedMs": 0.136685,
+      "elapsedMs": 0.11747300000000001,
       "limit": 5000000,
       "mode": "prepare",
-      "polls": 677,
+      "polls": 685,
       "result": {
         "diagnostic": {
           "kind": "UnsupportedSyntax",
@@ -195,10 +179,10 @@
     "name": "int-type-control",
     "code": "module Probe\nint identityValue(int x)=x;",
     "observation": {
-      "elapsedMs": 0.767872,
+      "elapsedMs": 0.468621,
       "limit": 5000000,
       "mode": "prepare",
-      "polls": 3262,
+      "polls": 3274,
       "result": {
         "diagnostic": null,
         "missingModules": []
@@ -209,10 +193,10 @@
     "name": "real-type-control",
     "code": "module Probe\nreal identityValue(real x)=x;",
     "observation": {
-      "elapsedMs": 0.504711,
+      "elapsedMs": 0.458904,
       "limit": 5000000,
       "mode": "prepare",
-      "polls": 3293,
+      "polls": 3305,
       "result": {
         "diagnostic": null,
         "missingModules": []
@@ -223,10 +207,10 @@
     "name": "plain-function-control",
     "code": "module Probe\nbool ok()=true;",
     "observation": {
-      "elapsedMs": 0.425439,
+      "elapsedMs": 0.35847100000000004,
       "limit": 5000000,
       "mode": "prepare",
-      "polls": 2991,
+      "polls": 3003,
       "result": {
         "diagnostic": null,
         "missingModules": []

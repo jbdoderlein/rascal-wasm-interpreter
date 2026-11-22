@@ -16,7 +16,7 @@ Salix support is a long-term target.
 Build the private SDK with `python3 scripts/package.py`.
 Add `--library salix --library spacetime` to produce optional library packs.
 Build the separate IDE from `dist/runtime/`.
-See [packaging and hosting](docs/PACKAGING.md) for the commands, archive layout, notices, and pending Pages isolation work.
+See [packaging and hosting](docs/PACKAGING.md) for the commands, archive layout, notices, and hosting requirements.
 
 ## Current state
 

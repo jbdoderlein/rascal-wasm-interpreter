@@ -1,115 +1,117 @@
 # Rascal checker feasibility
 
-Date: 2026-11-19.
-Status: initial study complete. The checker does not execute in the Rust/Wasm runtime yet.
-Follow-up: [chained assignment](CHAINED_ASSIGNMENT.md) is implemented and compared.
-The unchanged complete checker group now stops at `bootstrapParser` after source parsing.
-The initial measurements below remain the study baseline.
-The user approved this feasibility study as a language-coverage target.
-No checker architecture or editor integration is implemented.
+Updated: 2026-11-22. The initial study was completed on 2026-11-19.
+Status: the checker does not execute in the Rust/Wasm runtime yet.
+The next selected target is [official Rascal Module trees](CHECKER_MILESTONE.md).
 
-## Result
+## Current result
 
-Reusing the Rascal checker is a viable direction for further work.
-The pinned JVM successfully imports it and checks small modules.
-The checker and TypePal are substantial Rascal source programs, so they provide a useful coverage target.
-The current gaps include source syntax, official syntax trees, and native/resource services.
-Adding editor underlines alone will not clear those gates.
+The pinned JVM imports the checker and checks small modules.
+The Rust runtime still stops before checker initialization.
+Checker and TypePal remain useful language-coverage targets because they contain substantial Rascal source.
+The remaining work includes source declarations, official syntax trees, concrete patterns, types, and host services.
 
-The study uses Rascal revision `92135ec11c531a9d92697ba4ea158f16a496d119` and the TypePal `0.17.3` artifact selected by its POM.
-The current Java LSP source was inspected only as an integration reference. It is not the execution baseline.
+The reference is Rascal revision `92135ec11c531a9d92697ba4ea158f16a496d119` with TypePal `0.17.3`.
+The current Java LSP source is an integration reference. It is not the execution oracle.
+No checker adapter or BetterRascal diagnostic service is implemented.
 
-## Executed evidence
+## Refreshed evidence
 
-The static closure of Checker and Summary has 80 source modules and 1,206,863 source characters.
+The 2026-11-22 probes used runtime commit `735ee043a25234a06ecdc3afe028a6ff0a09df12`.
+No interpreter implementation changed during this refresh.
+See [coverage-refresh.json](../experiments/checker-feasibility/coverage-refresh.json) for commands and artifact hashes.
+
+The static closure remains 80 source modules and 1,206,863 source characters.
 It contains 43 compiler modules, 16 TypePal modules, and 21 standard-library modules.
-Another 16 module names use the runtime's native module registry.
-No static source import is missing. The scan does not establish native support or cover dynamic dependencies.
+Another 16 imported module names use the native module registry. No static source dependency is missing.
+This inventory does not establish native service coverage or dynamic dependency coverage.
 
-All 80 source modules were submitted individually to the production non-executing preparation API.
-The initial limits were 15 million interruption polls, 15 seconds, and 2 GiB address space per process.
-The three interrupted cases were rerun with 60 million polls and 30 seconds:
+Each source was submitted alone to production non-executing workspace preparation.
+The initial bounds were 15 million interruption polls, 15 seconds, and 2 GiB address space per process.
+Four budget-limited cases were rerun with 60 million polls and 30 seconds.
+All four reached explicit preparation diagnostics.
 
-| Result | Source modules | Limit of the result |
-| --- | ---: | --- |
-| Own syntax conversion accepted | 27 | Imports, initializers, function calls, and checker behavior can still fail. |
-| Own preparation blocked | 53 | A concrete syntax, conversion, annotation, or binding diagnostic was reached. |
+| Combined individual-source result | Initial study | Current refresh |
+| --- | ---: | ---: |
+| Own syntax conversion accepted | 27 | 31 |
+| Own preparation blocked | 53 | 49 |
+| Unresolved after the higher-budget pass | 0 | 0 |
 
-These counts describe source modules. They are not the LanguageExercise coverage count or a language-support percentage.
+The initial current scan contains 31 syntax acceptances, 45 own-source blockers, and four budget limits.
+The combined table includes the higher-budget results.
+The new own-syntax acceptances are Message, the compiler Keywords module, util::PathConfig, and util::UUID.
+A missing dependency after syntax conversion counts only as own-syntax acceptance.
+It does not establish module loading, function execution, or successful type checking.
 
-Both complete-group preparation and loading stop in Checker at line 195, before checking any input program.
-Summary also fails before initialization. No Rust/Wasm type-checking success is claimed.
-Unchanged Graph, HTML AST, and Memo modules load successfully as controls.
+All three unchanged load controls still pass: Graph, the HTML AST module, and Memo.
+The pinned JVM passes all 12 checker harness cases and all eight reduced feature cases.
+The native reduced features now pass seven of eight cases. Multi-column relation selection remains unsupported.
+A preparation-only `test` function specimen now passes too. This does not establish a Rascal test runner.
 
-The pinned JVM passes 12 harness cases: seven imports and five analysis checks.
-It accepts a valid module, detects a wrong return type and an undeclared name, supplies nonempty diagnostic ranges in the submitted source, and checks a module containing `1/0` without executing its initializer.
-The invalid-module helpers return true when they detect the intended error.
-The study also compares eight reduced language cases with the JVM. Collection results use Rascal equality, not display order.
+## Current complete-group frontiers
 
-## Measured blockers
+The Checker and Summary groups were each submitted in prepare and load modes.
+The bounds were 100 million polls, 30 seconds, and 2 GiB address space per process.
+Both modes reach the same first blocker for each group:
 
-| Blocker | Evidence | Consequence |
+| Group | Diagnostic | Original source location |
 | --- | --- | --- |
-| Chained assignment | Checker line 195: `ms.changedModules = topModuleIds = toSet(mids);`. Reduced case passes on the JVM and fails in Rust. | Blocks the checker driver itself. |
-| Selection on multiple relation columns | TypePal ConfigurableScopeGraph line 208 and Collector line 881. The ternary-relation case selecting two columns passes on the JVM and fails in Rust. | Blocks scope graph operations. Single-column selection already works. |
-| Annotations on local functions | Summary line 73 uses a local @memo helper. The reduced annotated case fails; the unannotated control prepares. | The original error points later at a comprehension. That comprehension is supported in reduced controls. |
-| Test function modifiers | A diagnostic-only Summary copy without the local memo token reaches the test function at line 177. The reduced test declaration also fails. | Embedded source tests prevent loading the unchanged module, even when those tests are not run. |
-| Additional module tags | bootstrapParser and deprecated are observed preparation failures. | Official grammar and helper modules do not prepare unchanged. Their semantics must be handled explicitly. |
-| Rat and datetime types | Reduced declarations fail. The larger muRascal AST probe reaches a rat parameter; ModuleStatus contains datetime fields. | These primitive types are needed by the source closure. |
-| Escaped grammar labels | The official grammar's unchanged rule body fails at `\\real`. A reduced escaped label fails and an ordinary-label control parses. | The grammar engine cannot yet load that rule body. |
-| Concrete patterns with regular-symbol antiquotations | The higher-budget ComputeType probe reaches its separated-list Pattern antiquotation at line 1021. | The checker needs more concrete-pattern coverage than the current QL cases establish. |
-| Source native bindings | Individual probes fail at unregistered declarations such as Benchmark heapDump and IDE browse. | Even unused functions can prevent an imported source module from preparing. |
+| Checker | `UnsupportedOperation`: `bootstrapParser` is outside the supported inert-tag subset. | Checker.rsc, line 27, offset 1338, length 17 |
+| Summary | `UnsupportedSyntax` at the local helper with `@memo`. | Summary.rsc, line 75, column 85, offset 2777, length 1 |
 
-No upstream source is changed. Altered specimens are preparation-only reductions, with explicit notes and hashes.
-Removing an annotation from a diagnostic specimen does not establish support for ignoring that annotation in production.
+Chained assignment is implemented and no longer blocks Checker at line 195.
+A diagnostic-only Summary copy replaces its one local `@memo` token with spaces.
+That copy now reaches its original `@bootstrapParser` tag. It no longer stops at the later `test` declaration.
+This copy is a preparation reduction. The unchanged Summary source remains blocked.
+No checker analysis ran in Rust or Wasm.
 
-## Official syntax trees are a separate gate
+## Remaining measured language gates
 
-The checker dispatches on the official Rascal Module, Declaration, Expression, and Pattern sorts.
-It uses concrete patterns, production labels, fields, syntax lists, and Tree source locations.
-Our internal evaluator AST is not that public tree representation.
-The shared grammar engine and current UPTR-style values are useful foundations, but they do not prove compatibility with the complete official grammar.
+| Gate | Evidence | Consequence |
+| --- | --- | --- |
+| Module and declaration annotations | Checker and reduced Summary reach `bootstrapParser`; the original Summary fails at its local `@memo`. Other audited sources use `deprecated`. | Establish and implement their reference semantics before loading these sources unchanged. |
+| Multi-column relation selection | The reduced ternary-relation case fails natively. The higher-budget TypePal Collector probe stops at line 881, column 57. | Scope graph operations remain blocked. |
+| Rat and datetime types | Both reduced declarations fail. The muRascal AST probe stops at its rat parameter, line 1865. | Required source types remain unsupported. |
+| Escaped grammar labels | The rules-only official grammar specimen fails at `\real`. A reduced escaped label fails while an ordinary label works. | The official grammar is not ready for the Module-tree milestone. |
+| Regular-symbol antiquotations | ComputeType stops at its separated-list Pattern antiquotation, line 1021, column 53. | Checker concrete patterns need broader coverage than the gallery cases establish. |
+| Native and resource services | The dependency audit includes timing, IDE services, timestamps, and value persistence. Selected source-native bindings do not cover every declaration. | Import closure alone cannot establish complete driver support. |
 
-The grammar-only API intentionally rejects annotated full module text.
-The study therefore also supplies a rules-only diagnostic specimen with a simple module header and the original rule body.
-That specimen still fails at the escaped label.
-No official interpreter-visible Module tree was produced in this study.
+These are observed first failures and reduced probes. They are not an exhaustive list of later blockers.
+Keep further unsupported cases explicit as each gate is cleared.
 
-A later AST gate must compare parse structure, labels, separated-list bindings, reified symbols, and source ranges against the pinned JVM.
-Unicode source ranges and incomplete editor text remain untested.
+## Official syntax-tree gate
 
-## Native and resource services
+The checker consumes the official Rascal Module, Declaration, Expression, and Pattern syntax types.
+It reads concrete labels, lists, production information, and source locations.
+The interpreter's internal evaluator AST is a separate representation.
 
-The TypePal source modules in this closure contain no Java declarations.
-The JVM dependencies enter through checker configuration and libraries.
+The grammar-only API still rejects full annotated module text by contract.
+A rules-only diagnostic specimen retains the official rule body but replaces its annotated module header.
+It fails at an escaped label before parsing the sample module.
+The ordinary-label control recognizes `module Tiny`, but produces only a parser forest observation.
+No interpreter-visible official Module tree was produced by these probes.
 
-The complete driver expects module/path resolution, source parsing, timestamps, progress reporting, timing, and TPL value persistence.
-The current browser resource interface supplies individual reads. It does not supply the complete filesystem contract.
-ValueIO file operations explicitly remain unsupported.
-The native source binding registry currently registers the Graph shortest-path binding.
-Because unregistered declarations fail during preparation, implementing only cpuTime would not make the complete Benchmark source module load.
+[CHECKER_MILESTONE.md](CHECKER_MILESTONE.md) sets the native, Wasm, browser, and JVM comparison requirements.
+It includes layout, labels, public types, and Unicode source ranges.
+Recognition or a reduced grammar alone will not complete the milestone.
 
-`rascalTModelComponent` shows a smaller core: named official trees, a configured Collector, Rascal pre-collection, import handling, collection, and Solver execution.
-TypePal also provides `collectAndSolve` as a smaller helper.
-An adapter around that core could reduce filesystem/cache requirements, but would still need correct module semantics and ASTs.
-Choosing that adapter or the complete upstream driver is future design work.
-Neither approach requires the Java LSP transport for the first BetterRascal integration.
+## Service boundary after the tree milestone
 
-See [the dependency audit](../experiments/checker-feasibility/dependency-audit.md) for source locations and the service matrix.
+TypePal's source modules in this closure contain no Java declarations.
+The checker driver still depends on module resolution, parsing, timestamps, progress, timing, and TPL persistence.
+The current browser resource interface supplies individual reads. It does not supply that complete filesystem contract.
 
-## Recommended next increments
+`rascalTModelComponent` exposes a smaller core around official trees, a configured Collector, import handling, and Solver execution.
+TypePal also provides `collectAndSolve`.
+A future adapter could reduce driver filesystem requirements. It would still require correct trees and module semantics.
+Selecting that adapter or the complete driver remains future design work.
+The first BetterRascal integration does not require the Java LSP transport.
 
-1. Implement and compare chained assignment, then rerun the unchanged checker frontier.
-2. Add multi-column relation selection and the required declaration/annotation syntax. Include evaluation order, type checks, errors, and source ranges in the comparison cases.
-3. Extend grammar and concrete-pattern coverage until the official AST gate can run. Add the required primitive types along this path.
-4. Select the checker service boundary from actual calls. Keep unavailable host operations explicit.
-5. Run a small official checker test set in native Rust, then Wasm. Compare messages and source ranges before adding editor diagnostics.
+## Records and reproduction
 
-Keep the checker in Rascal as the coverage target. A Rust rewrite of its rules would remove much of the language-coverage value and require a separate semantics maintenance effort.
-This is a recommendation, not approval of a new runtime design.
-
-## Reproduction and records
-
-[experiments/checker-feasibility](../experiments/checker-feasibility/README.md) contains the source graph, bounds, exact results, reduced cases, and reproduction commands.
-The probe is an example program using existing public Session and grammar APIs.
-No interpreter implementation, BetterRascal source, public site, package feature, or runtime API changed in this study.
+The [checker experiment guide](../experiments/checker-feasibility/README.md) lists the commands, inputs, bounds, and result files.
+Its latest JSON records describe the 2026-11-22 run.
+The [initial language audit](../experiments/checker-feasibility/language-audit.md) retains dated source investigation and earlier measurements.
+The [dependency audit](../experiments/checker-feasibility/dependency-audit.md) identifies the service call sites.
+Raw extracted sources, JVM classes, generated inputs, and logs remain in ignored `build/` directories.
+No compiler or TypePal source was added to the production package.

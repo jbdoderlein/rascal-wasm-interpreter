@@ -59,14 +59,19 @@ The checker JVM cases use memory-backed source and generated-resource locations.
 - `checker-jvm-cases.json`, `checker-jvm-results.json`: imports and five checker behavior checks.
 - `environment.json`: runtime revision, probe/source hashes, compiler version, and host bounds.
 
-The initial 15-million-poll scan reports 27 own-source syntax acceptances, 50 preparation failures, and three interruptions.
-All three interruptions reach syntax failures with the larger recorded bounds. The combined result is 27 accepted and 53 blocked sources.
-Acceptance here does not mean that a source module initializes or that its functions execute.
-The complete checker still fails in Rust before type checking.
+The 2026-11-22 scan reports 31 own-source syntax acceptances, 45 own-source blockers, and four budget limits.
+All four budget limits reach explicit preparation diagnostics in the higher-budget pass.
+The combined result is 31 accepted and 49 blocked sources. Acceptance does not establish executable checker support.
+Checker stops at its `bootstrapParser` tag. Summary stops at its local annotated helper.
+The JVM passes all 12 checker harness cases and eight reduced feature cases.
+The runtime passes seven of those eight reduced cases. Multi-column relation selection remains unsupported.
+
+`coverage-refresh.json` records the refresh commands, baseline runtime revision, and artifact hashes.
+The selected next milestone is [official Module-tree parity](../../docs/CHECKER_MILESTONE.md).
 
 See [the study report](../../docs/CHECKER_FEASIBILITY.md), [language audit](language-audit.md), and [dependency audit](dependency-audit.md).
 Raw generated inputs, extracted upstream sources, JVM classes, and logs stay in ignored `build/`.
 No compiler or TypePal source is added to the production package.
 
 `runtimeCommit` identifies the unchanged interpreter baseline. The new study probe is identified separately by its source hash.
-Only the example probe, study files, plan, and decision record are changed. The production interpreter is unchanged.
+The current refresh changes probe records, reviewed expectations, documentation, and the plan. The production interpreter is unchanged.

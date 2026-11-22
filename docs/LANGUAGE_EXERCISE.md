@@ -15,8 +15,8 @@ Source SHA-256: `9f6aa500b0bba6486d884a04a3e9126de28d273455fb1529e27740a78a709af
 
 | Native case status | Count |
 | --- | ---: |
-| passed | 63 |
-| unsupported | 19 |
+| passed | 67 |
+| unsupported | 15 |
 
 Pinned JVM module import: **passed**.
 
@@ -28,7 +28,7 @@ Pinned JVM module import: **passed**.
 `failure` records a false result or an unexpected diagnostic. `resource_limit` records the evaluation budget or call-depth limit.
 Reference errors remain separate. A native pass is a reference match only when the JVM case also passes.
 The production Wasm run checks the same cases, values, diagnostics, source locations, and stopping phases against the native result.
-Cases stopped during test declaration: 19. Cases stopped during helper setup: 0. Runtime behavior is not tested past the stopping point.
+Cases stopped during test declaration: 14. Cases stopped during helper setup: 1. Runtime behavior is not tested past the stopping point.
 
 ## Complete case inventory
 
@@ -56,7 +56,7 @@ Cases stopped during test declaration: 19. Cases stopped during helper setup: 0.
 | `setOperations` | [L215](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L215) | passed | passed | call |
 | `mapOperations` | [L220](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L220) | passed | passed | call |
 | `tupleOperations` | [L227](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L227) | passed | passed | call |
-| `relationOperations` | [L233](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L233) | unsupported | passed | test_declaration: UnsupportedSyntax ([L236](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L236)) |
+| `relationOperations` | [L233](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L233) | unsupported | passed | test_declaration: UnsupportedSyntax ([L239](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L239)) |
 | `listRelationOperations` | [L241](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L241) | passed | passed | call |
 | `nodesAndConstructors` | [L246](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L246) | passed | passed | call |
 | `definedness` | [L256](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L256) | passed | passed | call |
@@ -73,13 +73,13 @@ Cases stopped during test declaration: 19. Cases stopped during helper setup: 0.
 | `constructorPatterns` | [L286](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L286) | passed | passed | call |
 | `becomesPatterns` | [L289](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L289) | passed | passed | call |
 | `antiPatterns` | [L291](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L291) | unsupported | passed | test_declaration: UnsupportedSyntax ([L291](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L291)) |
-| `descendantPatterns` | [L292](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L292) | unsupported | passed | test_declaration: IncompleteInput ([L292](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L292)) |
+| `descendantPatterns` | [L292](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L292) | passed | passed | call |
 | `regularExpressionPatterns` | [L293](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L293) | passed | passed | call |
 | `regularExpressionEnumeration` | [L295](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L295) | passed | passed | call |
 | `listPatternBacktracking` | [L296](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L296) | passed | passed | call |
 | `functionDispatch` | [L300](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L300) | passed | passed | call |
 | `functionArguments` | [L303](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L303) | passed | passed | call |
-| `higherOrderFunctions` | [L305](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L305) | unsupported | passed | test_declaration: UnsupportedSyntax ([L306](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L306)) |
+| `higherOrderFunctions` | [L305](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L305) | unsupported | passed | dependency: UnsupportedSyntax ([L127](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L127)) |
 | `genericFunctions` | [L307](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L307) | unsupported | passed | test_declaration: UnsupportedSyntax ([L308](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L308)) |
 | `closuresAndScope` | [L309](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L309) | passed | passed | call |
 | `globalAssignment` | [L318](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L318) | passed | passed | call |
@@ -92,7 +92,7 @@ Cases stopped during test declaration: 19. Cases stopped during helper setup: 0.
 | `loopsAndLabels` | [L381](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L381) | passed | passed | call |
 | `failAndBacktracking` | [L400](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L400) | passed | passed | call |
 | `accumulatingStatements` | [L413](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L413) | passed | passed | call |
-| `solveFixedPoint` | [L420](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L420) | unsupported | passed | test_declaration: UnsupportedSyntax ([L423](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L423)) |
+| `solveFixedPoint` | [L420](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L420) | passed | passed | call |
 | `switchCases` | [L428](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L428) | passed | passed | call |
 | `exceptionsAndFinally` | [L441](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L441) | passed | passed | call |
 | `runtimeErrors` | [L453](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L453) | passed | passed | call |
@@ -106,8 +106,8 @@ Cases stopped during test declaration: 19. Cases stopped during helper setup: 0.
 | `visitActions` | [L483](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L483) | passed | passed | call |
 | `reifiedTypes` | [L495](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L495) | passed | passed | call |
 | `inlineParsing` | [L502](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L502) | unsupported | passed | test_declaration: UnsupportedSyntax ([L503](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L503)) |
-| `concreteSyntax` | [L507](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L507) | unsupported | passed | test_declaration: UnsupportedSyntax ([L508](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L508)) |
-| `concreteRewrite` | [L513](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L513) | unsupported | passed | test_declaration: UnsupportedSyntax ([L514](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L514)) |
+| `concreteSyntax` | [L507](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L507) | passed | passed | call |
+| `concreteRewrite` | [L513](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L513) | passed | passed | call |
 | `regularSyntaxSymbols` | [L520](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L520) | unsupported | passed | test_declaration: UnsupportedSyntax ([L520](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L520)) |
 | `lexicalSyntaxSymbols` | [L526](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L526) | unsupported | passed | test_declaration: UnsupportedSyntax ([L526](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L526)) |
 | `heterogeneousValues` | [L533](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L533) | unsupported | passed | test_declaration: UnsupportedSyntax ([L535](../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc#L535)) |

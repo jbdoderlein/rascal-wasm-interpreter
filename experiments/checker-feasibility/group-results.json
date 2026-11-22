@@ -8,29 +8,29 @@
       "mode": "prepare",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 7282.040884980233,
+      "wallMs": 8980.909470003098,
       "observation": {
-        "elapsedMs": 7266.548407,
+        "elapsedMs": 8941.972074000001,
         "limit": 100000000,
         "mode": "prepare",
-        "polls": 29153100,
+        "polls": 42703227,
         "result": {
           "diagnostic": {
-            "kind": "UnsupportedSyntax",
+            "kind": "UnsupportedOperation",
             "location": {
               "begin": {
-                "column": 38,
-                "line": 195
+                "column": 0,
+                "line": 27
               },
               "end": {
-                "column": 39,
-                "line": 195
+                "column": 0,
+                "line": 28
               },
-              "length": 1,
-              "offset": 6735,
+              "length": 17,
+              "offset": 1338,
               "source": "checker:///lang/rascalcore/check/Checker.rsc"
             },
-            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+            "message": "Tag \"bootstrapParser\" is outside the supported inert module tag subset."
           },
           "missingModules": []
         }
@@ -41,29 +41,29 @@
       "mode": "load",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 7479.440711991629,
+      "wallMs": 8945.9729490045,
       "observation": {
-        "elapsedMs": 7463.713943,
+        "elapsedMs": 8905.393958999999,
         "limit": 100000000,
         "mode": "load",
-        "polls": 29154527,
+        "polls": 42704661,
         "result": {
           "diagnostic": {
-            "kind": "UnsupportedSyntax",
+            "kind": "UnsupportedOperation",
             "location": {
               "begin": {
-                "column": 38,
-                "line": 195
+                "column": 0,
+                "line": 27
               },
               "end": {
-                "column": 39,
-                "line": 195
+                "column": 0,
+                "line": 28
               },
-              "length": 1,
-              "offset": 6735,
+              "length": 17,
+              "offset": 1338,
               "source": "checker:///lang/rascalcore/check/Checker.rsc"
             },
-            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+            "message": "Tag \"bootstrapParser\" is outside the supported inert module tag subset."
           },
           "module": null,
           "output": "",
@@ -76,12 +76,12 @@
       "mode": "prepare",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 7125.416934984969,
+      "wallMs": 6900.022988003911,
       "observation": {
-        "elapsedMs": 7110.042155,
+        "elapsedMs": 6884.917499,
         "limit": 100000000,
         "mode": "prepare",
-        "polls": 26981600,
+        "polls": 26981850,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedSyntax",
@@ -109,12 +109,12 @@
       "mode": "load",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 7239.691347000189,
+      "wallMs": 7071.634245017776,
       "observation": {
-        "elapsedMs": 7227.621229,
+        "elapsedMs": 7060.590902999999,
         "limit": 100000000,
         "mode": "load",
-        "polls": 26983027,
+        "polls": 26983284,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedSyntax",

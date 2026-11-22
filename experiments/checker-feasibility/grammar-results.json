@@ -7,7 +7,7 @@
       "status": "completed",
       "exitCode": 0,
       "observation": {
-        "elapsedMs": 0.237701,
+        "elapsedMs": 0.24751200000000004,
         "limit": 60000000,
         "mode": "grammar",
         "polls": 18,
@@ -24,7 +24,7 @@
       "status": "completed",
       "exitCode": 0,
       "observation": {
-        "elapsedMs": 0.20441900000000002,
+        "elapsedMs": 0.400213,
         "limit": 60000000,
         "mode": "grammar",
         "polls": 18,
@@ -41,12 +41,12 @@
       "status": "completed",
       "exitCode": 0,
       "observation": {
-        "elapsedMs": 1.1927780000000001,
+        "elapsedMs": 1.141159,
         "limit": 60000000,
         "mode": "grammar",
-        "polls": 4400,
+        "polls": 4654,
         "result": {
-          "error": "Parse error in /home/jbdod/CWI/rascal-wasm-interpreter/experiments/checker-feasibility/build/grammar-rules-only.rsc at line 11, column 22. Expected [Literal(\"!\"), Literal(\"\\\"\"), Literal(\"(\"), Literal(\"//\"), Literal(\";\"), Literal(\">\"), Literal(\"@\"), Literal(\"[\"), Literal(\"bracket\"), Literal(\"left\"), Literal(\"non-assoc\"), Literal(\"right\"), Literal(\"|\"), CharClass([(' ', ' '), ('\\t', '\\n'), ('\\r', '\\r')]), CharClass([('A', 'Z')]), CharClass([('a', 'z'), ('A', 'Z'), ('_', '_')])].",
+          "error": "Parse error in /home/jbdod/CWI/rascal-wasm-interpreter/experiments/checker-feasibility/build/grammar-rules-only.rsc at line 11, column 22. Expected [Literal(\"!\"), Literal(\"\\\"\"), Literal(\"(\"), Literal(\"//\"), Literal(\";\"), Literal(\">\"), Literal(\"@\"), Literal(\"[\"), Literal(\"bracket\"), Literal(\"left\"), Literal(\"non-assoc\"), Literal(\"right\"), Literal(\"{\"), Literal(\"|\"), CharClass([(' ', ' '), ('\\t', '\\n'), ('\\r', '\\r')]), CharClass([('A', 'Z')]), CharClass([('a', 'z'), ('A', 'Z'), ('_', '_')])].",
           "phase": "prepareGrammar"
         }
       },
@@ -58,12 +58,12 @@
       "status": "completed",
       "exitCode": 0,
       "observation": {
-        "elapsedMs": 0.151268,
+        "elapsedMs": 0.20291800000000002,
         "limit": 60000000,
         "mode": "grammar",
-        "polls": 338,
+        "polls": 350,
         "result": {
-          "error": "Parse error in /home/jbdod/CWI/rascal-wasm-interpreter/experiments/checker-feasibility/build/escaped-label.rsc at line 2, column 16. Expected [Literal(\"!\"), Literal(\"\\\"\"), Literal(\"(\"), Literal(\"//\"), Literal(\";\"), Literal(\">\"), Literal(\"@\"), Literal(\"[\"), Literal(\"bracket\"), Literal(\"left\"), Literal(\"non-assoc\"), Literal(\"right\"), Literal(\"|\"), CharClass([(' ', ' '), ('\\t', '\\n'), ('\\r', '\\r')]), CharClass([('A', 'Z')]), CharClass([('a', 'z'), ('A', 'Z'), ('_', '_')])].",
+          "error": "Parse error in /home/jbdod/CWI/rascal-wasm-interpreter/experiments/checker-feasibility/build/escaped-label.rsc at line 2, column 16. Expected [Literal(\"!\"), Literal(\"\\\"\"), Literal(\"(\"), Literal(\"//\"), Literal(\";\"), Literal(\">\"), Literal(\"@\"), Literal(\"[\"), Literal(\"bracket\"), Literal(\"left\"), Literal(\"non-assoc\"), Literal(\"right\"), Literal(\"{\"), Literal(\"|\"), CharClass([(' ', ' '), ('\\t', '\\n'), ('\\r', '\\r')]), CharClass([('A', 'Z')]), CharClass([('a', 'z'), ('A', 'Z'), ('_', '_')])].",
           "phase": "prepareGrammar"
         }
       },
@@ -75,10 +75,10 @@
       "status": "completed",
       "exitCode": 0,
       "observation": {
-        "elapsedMs": 0.226368,
+        "elapsedMs": 0.23499099999999998,
         "limit": 60000000,
         "mode": "grammar",
-        "polls": 749,
+        "polls": 781,
         "result": {
           "ambiguity": false,
           "cycles": false,

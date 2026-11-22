@@ -4,36 +4,20 @@
     "command": "{ int a=0; int b=0; a=b=3; <a,b>; }",
     "expected": "<3,3>",
     "freshSession": true,
-    "classification": "unsupported",
+    "classification": "supported",
     "observation": {
-      "elapsedMs": 1.555687,
+      "elapsedMs": 2.979862,
       "limit": 5000000,
       "mode": "load",
-      "polls": 17820,
+      "polls": 32088,
       "result": {
-        "diagnostic": {
-          "kind": "UnsupportedSyntax",
-          "location": {
-            "begin": {
-              "column": 24,
-              "line": 1
-            },
-            "end": {
-              "column": 25,
-              "line": 1
-            },
-            "length": 1,
-            "offset": 24,
-            "source": "test:///checker-study"
-          },
-          "message": "The input is incomplete, invalid, or outside the supported command syntax."
-        },
+        "diagnostic": null,
         "module": {
           "name": "Probe",
           "reloaded": true
         },
         "output": "",
-        "value": null
+        "value": "<3,3>"
       }
     }
   },
@@ -45,10 +29,10 @@
     "comparison": "Rascal set equality.",
     "classification": "unsupported",
     "observation": {
-      "elapsedMs": 2.96848,
+      "elapsedMs": 3.0282820000000004,
       "limit": 5000000,
       "mode": "load",
-      "polls": 33565,
+      "polls": 33599,
       "result": {
         "diagnostic": {
           "kind": "UnsupportedSyntax",
@@ -84,10 +68,10 @@
     "comparison": "Rascal map equality.",
     "classification": "supported",
     "observation": {
-      "elapsedMs": 3.469549,
+      "elapsedMs": 3.7039180000000003,
       "limit": 5000000,
       "mode": "load",
-      "polls": 43293,
+      "polls": 43334,
       "result": {
         "diagnostic": null,
         "module": {
@@ -107,10 +91,10 @@
     "comparison": "Rascal map equality.",
     "classification": "supported",
     "observation": {
-      "elapsedMs": 4.71788,
+      "elapsedMs": 4.3793690000000005,
       "limit": 5000000,
       "mode": "load",
-      "polls": 48228,
+      "polls": 48270,
       "result": {
         "diagnostic": null,
         "module": {
@@ -130,10 +114,10 @@
     "comparison": "Rascal map equality.",
     "classification": "supported",
     "observation": {
-      "elapsedMs": 5.411417,
+      "elapsedMs": 6.412148,
       "limit": 5000000,
       "mode": "load",
-      "polls": 65951,
+      "polls": 66012,
       "result": {
         "diagnostic": null,
         "module": {
@@ -153,10 +137,10 @@
     "comparison": "Rascal set equality.",
     "classification": "supported",
     "observation": {
-      "elapsedMs": 4.808819,
+      "elapsedMs": 8.131786,
       "limit": 5000000,
       "mode": "load",
-      "polls": 54044,
+      "polls": 54107,
       "result": {
         "diagnostic": null,
         "module": {
@@ -175,10 +159,10 @@
     "freshSession": true,
     "classification": "supported",
     "observation": {
-      "elapsedMs": 2.897217,
+      "elapsedMs": 3.5733840000000003,
       "limit": 5000000,
       "mode": "load",
-      "polls": 35573,
+      "polls": 35701,
       "result": {
         "diagnostic": null,
         "module": {
@@ -198,10 +182,10 @@
     "comparison": "Rascal map equality.",
     "classification": "supported",
     "observation": {
-      "elapsedMs": 7.4706030000000005,
+      "elapsedMs": 5.9678379999999995,
       "limit": 5000000,
       "mode": "load",
-      "polls": 73850,
+      "polls": 73902,
       "result": {
         "diagnostic": null,
         "module": {

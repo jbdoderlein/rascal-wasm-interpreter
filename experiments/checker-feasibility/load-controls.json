@@ -3,12 +3,12 @@
     "name": "analysis::graphs::Graph",
     "status": "completed",
     "exitCode": 0,
-    "wallMs": 210.9236379910726,
+    "wallMs": 210.32968600047752,
     "observation": {
-      "elapsedMs": 199.699017,
+      "elapsedMs": 195.88935800000002,
       "limit": 15000000,
       "mode": "load",
-      "polls": 1949439,
+      "polls": 1956796,
       "result": {
         "diagnostic": null,
         "module": {
@@ -24,12 +24,12 @@
     "name": "lang::html::AST",
     "status": "completed",
     "exitCode": 0,
-    "wallMs": 138.45505300560035,
+    "wallMs": 130.81777698243968,
     "observation": {
-      "elapsedMs": 125.56026700000001,
+      "elapsedMs": 119.5666,
       "limit": 15000000,
       "mode": "load",
-      "polls": 1007080,
+      "polls": 1007139,
       "result": {
         "diagnostic": null,
         "module": {
@@ -45,12 +45,12 @@
     "name": "util::Memo",
     "status": "completed",
     "exitCode": 0,
-    "wallMs": 10.283692012308165,
+    "wallMs": 12.071094010025263,
     "observation": {
-      "elapsedMs": 3.565028,
+      "elapsedMs": 3.848134,
       "limit": 15000000,
       "mode": "load",
-      "polls": 28382,
+      "polls": 28449,
       "result": {
         "diagnostic": null,
         "module": {

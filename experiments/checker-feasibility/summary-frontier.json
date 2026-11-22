@@ -5,12 +5,12 @@
     "submittedSha256": "8d5a78b493fdef9427cb53c459edfda611c71a57d74dab8c68382bf15cefac63",
     "status": "completed",
     "exitCode": 0,
-    "wallMs": 64.48315700981766,
+    "wallMs": 63.90853301854804,
     "observation": {
-      "elapsedMs": 53.915198,
+      "elapsedMs": 51.100511000000004,
       "limit": 15000000,
       "mode": "prepare",
-      "polls": 272555,
+      "polls": 272805,
       "result": {
         "diagnostic": {
           "kind": "UnsupportedSyntax",
@@ -39,29 +39,29 @@
     "submittedSha256": "89fc764ebbb9dfd78b24e082df6c88cd47415e2a275421133fbc2805160c7634",
     "status": "completed",
     "exitCode": 0,
-    "wallMs": 198.7272949772887,
+    "wallMs": 227.28738200385123,
     "observation": {
-      "elapsedMs": 185.18167599999998,
+      "elapsedMs": 214.005958,
       "limit": 15000000,
       "mode": "prepare",
-      "polls": 1652623,
+      "polls": 2041956,
       "result": {
         "diagnostic": {
-          "kind": "UnsupportedSyntax",
+          "kind": "UnsupportedOperation",
           "location": {
             "begin": {
-              "column": 4,
-              "line": 177
+              "column": 0,
+              "line": 27
             },
             "end": {
-              "column": 5,
-              "line": 177
+              "column": 0,
+              "line": 28
             },
-            "length": 1,
-            "offset": 5743,
+            "length": 17,
+            "offset": 1338,
             "source": "checker:///lang/rascalcore/check/Summary.rsc"
           },
-          "message": "The module is incomplete, invalid, or outside the supported module syntax."
+          "message": "Tag \"bootstrapParser\" is outside the supported inert module tag subset."
         },
         "missingModules": []
       }

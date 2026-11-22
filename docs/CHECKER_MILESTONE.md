@@ -1,0 +1,90 @@
+# Checker milestone: official Rascal Module trees
+
+Selected by the user on 2026-11-22. Status: defined, not implemented.
+The purpose is to supply the public syntax-tree input that the existing Rascal checker requires.
+
+## Observable result
+
+Load the pinned official grammar and parse a small Rascal module locally in native Rust and Wasm.
+Make the result available to ordinary Rascal code as the official Module syntax type.
+Compare that tree with the pinned JVM tree for the same source and source URI.
+
+The first input is:
+
+```rascal
+module Tiny
+int answer() = 42;
+```
+
+The grammar source is `stdlib/lang/rascal/syntax/Rascal.rsc` from Rascal revision
+`92135ec11c531a9d92697ba4ea158f16a496d119`.
+The checker accepts `lang::rascal::\syntax::Rascal::Module`, as shown in Checker.rsc's `dummy_compile1` and driver signatures.
+The JVM reference must establish the exact parse entry and start-wrapper behavior before comparison fixtures are fixed.
+
+## Current measured gates
+
+The 2026-11-22 refresh establishes these limits:
+
+| Gate | Current observation | Required progress |
+| --- | --- | --- |
+| Checker source loading | The original Checker stops at `@bootstrapParser`, line 27. | Establish its reference semantics and implement the equivalent supported path. |
+| Full grammar input | The grammar-only API rejects the annotated module header by contract. | Use the source-loading and grammar pipeline that retains the official source and its metadata. |
+| Grammar rules | A rules-only diagnostic specimen stops at escaped production labels. The reduced `\real` label fails too. | Support escaped labels and investigate each subsequent reader diagnostic. |
+| Public tree | No interpreter-visible official Module tree was produced. | Construct the public tree through the existing grammar and ParseTree value path. |
+| Checker execution | Checker and Summary do not initialize successfully. | Keep this result separate from the Module-tree milestone. |
+
+The grammar-only control can recognize `module Tiny` with a small ordinary-label grammar.
+Recognition by that control does not establish official grammar or public-tree compatibility.
+Removing a tag or replacing the module header in a diagnostic specimen does not complete a production gate.
+
+## Bounded comparison cases
+
+Keep a small fixed corpus. Record every source byte and URI.
+
+| Case | Required observation |
+| --- | --- |
+| Empty module | The official Module tree has the expected header, body, and syntax type. |
+| Expression-bodied function | The `answer` example produces the expected declaration, signature, expression, and labels. |
+| Data declaration and block body | A small ADT and a function containing `return` produce the expected public tree shapes. |
+| Comments and layout | Leading, internal, and trailing layout retain the reference tree structure and source text. |
+| Unicode string content | BMP and non-BMP characters have the reference offsets, lengths, and line/column ranges. |
+| Invalid and incomplete source | Rejection identifies the reference error position and source URI. No replacement tree is supplied. |
+
+This corpus tests ordinary Rascal source. Concrete fragments can follow in a separate checker increment.
+The official grammar must retain its full production set when parsing the corpus.
+Do not create a reduced grammar that accepts only these examples.
+
+## Comparison contract
+
+Compare the following observations:
+
+- Public syntax type and the Module/start-wrapper relationship.
+- UPTR constructor and production structure, including labels and attributes.
+- Ordered children, syntax lists, separators, and layout nodes.
+- Yielded source text.
+- Root and selected child source locations.
+- Unordered attributes and collections by Rascal equality.
+- Invalid-input diagnostics and the documented ambiguity behavior.
+
+Use reduced reference cases to establish an unresolved semantic detail before implementation.
+Keep syntax preparation, recognition, forest construction, and public-tree conversion as separate probe phases.
+The internal evaluator AST is not the public tree contract.
+
+## Completion criteria
+
+1. All corpus cases have pinned JVM records and source hashes.
+2. The runtime loads the official grammar through the supported source pipeline without dropping productions or metadata.
+3. Native Rust and Wasm produce matching public trees and error observations for the corpus.
+4. An ordinary Rascal function can pattern-match and read fields from the resulting Module tree.
+5. The browser parses the same source locally. No JVM or remote parser runs for browser execution.
+6. Interruption during preparation or parsing leaves the session usable. Existing user grammars still pass their regression cases.
+7. Reports identify remaining checker blockers. A tree match does not claim successful type checking.
+
+Record actual preparation cost and memory use under explicit bounds.
+A resource limit is a separate result. Do not convert it into unsupported syntax or a successful parse.
+
+## Architecture status
+
+Rust, the shared parser engine, session scopes, explicit module sources, and cooperative interruption remain confirmed.
+This milestone does not select a second parser, checker service adapter, persistence protocol, or editor integration.
+Explain any required architecture change and obtain confirmation before implementing it.

@@ -4,9 +4,9 @@
   "timeoutSeconds": 15,
   "addressSpaceBytes": 2147483648,
   "summary": {
-    "own-source-preparation-blocked": 50,
-    "own-source-syntax-accepted": 27,
-    "budget-exhausted": 3
+    "own-source-preparation-blocked": 45,
+    "own-source-syntax-accepted": 31,
+    "budget-exhausted": 4
   },
   "modules": [
     {
@@ -16,12 +16,12 @@
       "input": "build/individual/000.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 49.87719398923218,
+      "wallMs": 50.25503199431114,
       "observation": {
-        "elapsedMs": 37.806406,
+        "elapsedMs": 39.388704,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 146119,
+        "polls": 146179,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedSyntax",
@@ -53,12 +53,12 @@
       "input": "build/individual/001.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 127.5312420038972,
+      "wallMs": 131.7538709845394,
       "observation": {
-        "elapsedMs": 117.305108,
+        "elapsedMs": 120.092831,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 1275630,
+        "polls": 1279737,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedOperation",
@@ -90,35 +90,18 @@
       "input": "build/individual/002.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 35.844689002260566,
+      "wallMs": 64.22643200494349,
       "observation": {
-        "elapsedMs": 23.187503000000003,
+        "elapsedMs": 51.617097,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 214696,
+        "polls": 502378,
         "result": {
-          "diagnostic": {
-            "kind": "UnsupportedSyntax",
-            "location": {
-              "begin": {
-                "column": 27,
-                "line": 88
-              },
-              "end": {
-                "column": 28,
-                "line": 88
-              },
-              "length": 1,
-              "offset": 4103,
-              "source": "checker:///Message.rsc"
-            },
-            "message": "The module is incomplete, invalid, or outside the supported module syntax."
-          },
+          "diagnostic": null,
           "missingModules": []
         }
       },
-      "classification": "own-source-preparation-blocked",
-      "context": "eturn FAILURE;\n  }\n\n  println(write(messages, projectRoot=projectRoot));\n  hasErrors = hasWarnings = false;\n  if(messages != []){\n    hasErrors   = any(error  (_, _) <- messages);\n    hasWarnings = any(warning(_, _) <- messages);\n  }\n\n  switch (<hasErrors, has"
+      "classification": "own-source-syntax-accepted"
     },
     {
       "name": "analysis::diff::edits::ExecuteTextEdits",
@@ -127,12 +110,12 @@
       "input": "build/individual/003.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 52.1614619938191,
+      "wallMs": 53.493284998694435,
       "observation": {
-        "elapsedMs": 41.964231999999996,
+        "elapsedMs": 42.540775000000004,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 399098,
+        "polls": 400259,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedOperation",
@@ -164,12 +147,12 @@
       "input": "build/individual/004.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 18.371527025010437,
+      "wallMs": 20.124348026001826,
       "observation": {
-        "elapsedMs": 10.144884999999999,
+        "elapsedMs": 10.063012,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 49070,
+        "polls": 49130,
         "result": {
           "diagnostic": null,
           "missingModules": []
@@ -184,12 +167,12 @@
       "input": "build/individual/005.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 37.75419501471333,
+      "wallMs": 37.617134978063405,
       "observation": {
-        "elapsedMs": 30.347753,
+        "elapsedMs": 29.567941,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 294187,
+        "polls": 294407,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedOperation",
@@ -221,12 +204,12 @@
       "input": "build/individual/006.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 204.39950699801557,
+      "wallMs": 208.1831170071382,
       "observation": {
-        "elapsedMs": 191.064875,
+        "elapsedMs": 195.89844100000002,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 1947950,
+        "polls": 1955300,
         "result": {
           "diagnostic": null,
           "missingModules": []
@@ -241,12 +224,12 @@
       "input": "build/individual/007.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 68.02586797857657,
+      "wallMs": 72.21844600280747,
       "observation": {
-        "elapsedMs": 57.649946,
+        "elapsedMs": 59.381772,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 564990,
+        "polls": 566043,
         "result": {
           "diagnostic": null,
           "missingModules": [
@@ -294,9 +277,9 @@
       "input": "build/individual/008.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 2236.210517003201,
+      "wallMs": 2522.7518669853453,
       "observation": {
-        "elapsedMs": 2202.2273729999997,
+        "elapsedMs": 2488.4351589999997,
         "limit": 15000000,
         "mode": "prepare",
         "polls": 15000001,
@@ -305,15 +288,15 @@
             "kind": "Interrupted",
             "location": {
               "begin": {
-                "column": 21,
-                "line": 734
+                "column": 2,
+                "line": 733
               },
               "end": {
-                "column": 21,
-                "line": 734
+                "column": 2,
+                "line": 733
               },
               "length": 0,
-              "offset": 29722,
+              "offset": 29673,
               "source": "checker:///analysis/typepal/Collector.rsc"
             },
             "message": "The module is incomplete, invalid, or outside the supported module syntax."
@@ -322,7 +305,7 @@
         }
       },
       "classification": "budget-exhausted",
-      "context": "gment = \"<ntypevar>\";\n            ntypevar += 1;\n            tv = tvar(tvLoc);\n            return tv;\n        } else {\n            throw TypePalUsage(\"Cannot call `newTypeVar` on Collector after `run`\");\n        }\n    }\n\n    void collector_push(str key, value "
+      "context": "` or `loc`\");\n            }\n            tvLoc.fragment = \"<ntypevar>\";\n            ntypevar += 1;\n            tv = tvar(tvLoc);\n            return tv;\n        } else {\n            throw TypePalUsage(\"Cannot call `newTypeVar` on Collector after `run`\");\n       "
     },
     {
       "name": "analysis::typepal::ConfigurableScopeGraph",
@@ -331,12 +314,12 @@
       "input": "build/individual/009.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 280.49078400363214,
+      "wallMs": 340.7204740215093,
       "observation": {
-        "elapsedMs": 267.71913,
+        "elapsedMs": 331.703358,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 1681694,
+        "polls": 1685826,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedSyntax",
@@ -368,12 +351,12 @@
       "input": "build/individual/010.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 153.60138399410062,
+      "wallMs": 176.721613999689,
       "observation": {
-        "elapsedMs": 142.39324100000002,
+        "elapsedMs": 165.987996,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 1521196,
+        "polls": 1523838,
         "result": {
           "diagnostic": null,
           "missingModules": [
@@ -421,12 +404,12 @@
       "input": "build/individual/011.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 18.961304012918845,
+      "wallMs": 29.0863570116926,
       "observation": {
-        "elapsedMs": 8.348359,
+        "elapsedMs": 16.989981,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 54591,
+        "polls": 54651,
         "result": {
           "diagnostic": null,
           "missingModules": [
@@ -458,12 +441,12 @@
       "input": "build/individual/012.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 63.70626299758442,
+      "wallMs": 76.42982300603762,
       "observation": {
-        "elapsedMs": 53.634194,
+        "elapsedMs": 66.13909699999999,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 576189,
+        "polls": 577329,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedOperation",
@@ -494,12 +477,12 @@
       "input": "build/individual/013.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 66.57633700524457,
+      "wallMs": 70.63214198569767,
       "observation": {
-        "elapsedMs": 54.570684,
+        "elapsedMs": 60.035691,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 628391,
+        "polls": 630605,
         "result": {
           "diagnostic": null,
           "missingModules": []
@@ -514,12 +497,12 @@
       "input": "build/individual/014.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 50.475826021283865,
+      "wallMs": 58.74590598978102,
       "observation": {
-        "elapsedMs": 39.674293999999996,
+        "elapsedMs": 48.408003,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 245156,
+        "polls": 245208,
         "result": {
           "diagnostic": null,
           "missingModules": [
@@ -551,12 +534,12 @@
       "input": "build/individual/015.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 65.26187399867922,
+      "wallMs": 50.352738006040454,
       "observation": {
-        "elapsedMs": 47.995841999999996,
+        "elapsedMs": 39.746608,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 219156,
+        "polls": 219220,
         "result": {
           "diagnostic": null,
           "missingModules": [
@@ -604,12 +587,12 @@
       "input": "build/individual/016.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 121.45365399192087,
+      "wallMs": 160.27799100265838,
       "observation": {
-        "elapsedMs": 108.485971,
+        "elapsedMs": 146.060096,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 1297998,
+        "polls": 1302165,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedOperation",
@@ -640,12 +623,12 @@
       "input": "build/individual/017.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 287.4133129953407,
+      "wallMs": 381.463044002885,
       "observation": {
-        "elapsedMs": 273.616717,
+        "elapsedMs": 368.060371,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 3015219,
+        "polls": 3026524,
         "result": {
           "diagnostic": null,
           "missingModules": [
@@ -693,12 +676,12 @@
       "input": "build/individual/018.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 2129.998075979529,
+      "wallMs": 2581.5974690194707,
       "observation": {
-        "elapsedMs": 2096.9020619999997,
+        "elapsedMs": 2537.6690000000003,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 13539619,
+        "polls": 13580633,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedSyntax",
@@ -730,12 +713,12 @@
       "input": "build/individual/019.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 27.451254980405793,
+      "wallMs": 29.678765014978126,
       "observation": {
-        "elapsedMs": 17.269406,
+        "elapsedMs": 19.991543,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 153310,
+        "polls": 153505,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedSyntax",
@@ -767,12 +750,12 @@
       "input": "build/individual/020.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 129.2700569902081,
+      "wallMs": 294.2521180084441,
       "observation": {
-        "elapsedMs": 116.91148199999999,
+        "elapsedMs": 281.45930200000004,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 1108833,
+        "polls": 2610585,
         "result": {
           "diagnostic": null,
           "missingModules": [
@@ -804,12 +787,12 @@
       "input": "build/individual/021.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 49.91806999896653,
+      "wallMs": 103.46445901086554,
       "observation": {
-        "elapsedMs": 37.687657,
+        "elapsedMs": 94.22717,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 378124,
+        "polls": 666564,
         "result": {
           "diagnostic": null,
           "missingModules": [
@@ -857,12 +840,12 @@
       "input": "build/individual/022.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 18.647835997398943,
+      "wallMs": 23.62029900541529,
       "observation": {
-        "elapsedMs": 9.228523000000001,
+        "elapsedMs": 14.770107,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 87216,
+        "polls": 87715,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedOperation",
@@ -893,12 +876,12 @@
       "input": "build/individual/023.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 126.8460699939169,
+      "wallMs": 196.11295298091136,
       "observation": {
-        "elapsedMs": 117.70966800000001,
+        "elapsedMs": 182.646734,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 1005648,
+        "polls": 1005700,
         "result": {
           "diagnostic": null,
           "missingModules": []
@@ -913,12 +896,12 @@
       "input": "build/individual/024.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 29.458712990162894,
+      "wallMs": 31.436502991709858,
       "observation": {
-        "elapsedMs": 18.947136999999998,
+        "elapsedMs": 23.873884,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 151309,
+        "polls": 151529,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedOperation",
@@ -950,12 +933,12 @@
       "input": "build/individual/025.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 34.800606983480975,
+      "wallMs": 43.474485020851716,
       "observation": {
-        "elapsedMs": 23.983399,
+        "elapsedMs": 31.404443999999998,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 314914,
+        "polls": 315712,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedOperation",
@@ -987,12 +970,12 @@
       "input": "build/individual/026.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 173.4157460159622,
+      "wallMs": 215.39684501476586,
       "observation": {
-        "elapsedMs": 164.025741,
+        "elapsedMs": 201.676427,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 571815,
+        "polls": 572091,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedSyntax",
@@ -1024,29 +1007,29 @@
       "input": "build/individual/027.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 125.45978100388311,
+      "wallMs": 479.1878120158799,
       "observation": {
-        "elapsedMs": 115.651723,
+        "elapsedMs": 467.33690900000005,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 1260520,
+        "polls": 4454392,
         "result": {
           "diagnostic": {
-            "kind": "UnsupportedSyntax",
+            "kind": "UnsupportedOperation",
             "location": {
               "begin": {
-                "column": 37,
-                "line": 246
+                "column": 0,
+                "line": 33
               },
               "end": {
-                "column": 38,
-                "line": 246
+                "column": 0,
+                "line": 35
               },
-              "length": 1,
-              "offset": 13463,
-              "source": "stdlib:///util/PathConfig.rsc"
+              "length": 47,
+              "offset": 1030,
+              "source": "stdlib:///Location.rsc"
             },
-            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+            "message": "No Rust binding is registered for native declaration Location::relativize."
           },
           "missingModules": []
         }
@@ -1060,12 +1043,12 @@
       "input": "build/individual/028.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 30.95009599928744,
+      "wallMs": 29.59689500858076,
       "observation": {
-        "elapsedMs": 19.160052,
+        "elapsedMs": 21.000007,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 100282,
+        "polls": 100417,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedSyntax",
@@ -1097,12 +1080,12 @@
       "input": "build/individual/029.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 427.6687229867093,
+      "wallMs": 515.6525580096059,
       "observation": {
-        "elapsedMs": 410.482481,
+        "elapsedMs": 499.30447,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 3478556,
+        "polls": 3492444,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedSyntax",
@@ -1134,35 +1117,67 @@
       "input": "build/individual/030.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 29.8074460006319,
+      "wallMs": 66.35684199864045,
       "observation": {
-        "elapsedMs": 18.19542,
+        "elapsedMs": 55.199193,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 187367,
+        "polls": 543853,
         "result": {
-          "diagnostic": {
-            "kind": "UnsupportedSyntax",
-            "location": {
-              "begin": {
-                "column": 15,
-                "line": 51
+          "diagnostic": null,
+          "missingModules": [
+            {
+              "location": {
+                "begin": {
+                  "column": 0,
+                  "line": 31
+                },
+                "end": {
+                  "column": 0,
+                  "line": 33
+                },
+                "length": 69,
+                "offset": 1482,
+                "source": "checker:///lang/rascalcore/agrammar/definition/Keywords.rsc"
               },
-              "end": {
-                "column": 16,
-                "line": 51
-              },
-              "length": 1,
-              "offset": 2144,
-              "source": "checker:///lang/rascalcore/agrammar/definition/Keywords.rsc"
+              "name": "lang::rascalcore::agrammar::definition::Symbols"
             },
-            "message": "The module is incomplete, invalid, or outside the supported module syntax."
-          },
-          "missingModules": []
+            {
+              "location": {
+                "begin": {
+                  "column": 0,
+                  "line": 30
+                },
+                "end": {
+                  "column": 0,
+                  "line": 31
+                },
+                "length": 44,
+                "offset": 1438,
+                "source": "checker:///lang/rascalcore/agrammar/definition/Keywords.rsc"
+              },
+              "name": "lang::rascalcore::check::ATypeUtils"
+            },
+            {
+              "location": {
+                "begin": {
+                  "column": 0,
+                  "line": 29
+                },
+                "end": {
+                  "column": 0,
+                  "line": 30
+                },
+                "length": 43,
+                "offset": 1395,
+                "source": "checker:///lang/rascalcore/agrammar/definition/Keywords.rsc"
+              },
+              "name": "lang::rascalcore::check::ATypeBase"
+            }
+          ]
         }
       },
-      "classification": "own-source-preparation-blocked",
-      "context": "t[ACondition] conds) {\n  names = {};\n  done = {};\n  todo = conds;\n\n  solve(todo) {  \n    for (cond <- todo, !(cond in done)) {\n      todo -= {cond};\n      \n      if (cond has atype, aadt(name,_,keywordSyntax()) := cond.atype) {\n        if (name notin names) {\n"
+      "classification": "own-source-syntax-accepted"
     },
     {
       "name": "lang::rascalcore::agrammar::definition::Layout",
@@ -1171,12 +1186,12 @@
       "input": "build/individual/031.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 40.305506001459435,
+      "wallMs": 42.51174899400212,
       "observation": {
-        "elapsedMs": 30.180486,
+        "elapsedMs": 33.263926999999995,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 328126,
+        "polls": 328758,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedSyntax",
@@ -1208,12 +1223,12 @@
       "input": "build/individual/032.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 61.102545994799584,
+      "wallMs": 69.47615099488758,
       "observation": {
-        "elapsedMs": 49.67514,
+        "elapsedMs": 58.711553,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 531823,
+        "polls": 532848,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedSyntax",
@@ -1245,12 +1260,12 @@
       "input": "build/individual/033.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 57.897538994438946,
+      "wallMs": 63.21299300179817,
       "observation": {
-        "elapsedMs": 48.921805,
+        "elapsedMs": 55.130338,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 384397,
+        "polls": 385156,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedSyntax",
@@ -1282,35 +1297,35 @@
       "input": "build/individual/034.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 995.6098879920319,
+      "wallMs": 1274.3230730120558,
       "observation": {
-        "elapsedMs": 972.82791,
+        "elapsedMs": 1246.95372,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 7229584,
+        "polls": 8127810,
         "result": {
           "diagnostic": {
-            "kind": "UnsupportedSyntax",
+            "kind": "Ambiguity",
             "location": {
               "begin": {
-                "column": 9,
-                "line": 357
+                "column": 0,
+                "line": 1
               },
               "end": {
-                "column": 10,
-                "line": 357
+                "column": 1,
+                "line": 384
               },
-              "length": 1,
-              "offset": 15902,
+              "length": 17206,
+              "offset": 0,
               "source": "checker:///lang/rascalcore/check/ADTandGrammar.rsc"
             },
-            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+            "message": "The module has more than one parse."
           },
           "missingModules": []
         }
       },
       "classification": "own-source-preparation-blocked",
-      "context": "del checkKeywords(rel[AType, AProduction] allProductions, TModel tm){\n    allLiteral = {};\n    solve(allLiteral){\n        forADT:\n        for(AType adtType <- domain(allProductions), adtType notin allLiteral){\n            for(prod(AType _, list[AType] asymbols"
+      "context": "@license{\nCopyright (c) 2018-2025, NWO-I CWI, Swat.engineering and Paul Klint\nAll rights reserved.\n\nRedistribution and use in source and binary forms, with or w"
     },
     {
       "name": "lang::rascalcore::check::AType",
@@ -1319,12 +1334,12 @@
       "input": "build/individual/035.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 1481.5429549780674,
+      "wallMs": 1930.6038969953079,
       "observation": {
-        "elapsedMs": 1454.187854,
+        "elapsedMs": 1902.175261,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 10761278,
+        "polls": 10803540,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedOperation",
@@ -1356,12 +1371,12 @@
       "input": "build/individual/036.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 352.6465999893844,
+      "wallMs": 476.2604010174982,
       "observation": {
-        "elapsedMs": 336.889993,
+        "elapsedMs": 461.544016,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 2624124,
+        "polls": 2630677,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedOperation",
@@ -1393,12 +1408,12 @@
       "input": "build/individual/037.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 23.597352992510423,
+      "wallMs": 27.316707011777908,
       "observation": {
-        "elapsedMs": 15.545364000000001,
+        "elapsedMs": 19.289494,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 74503,
+        "polls": 74539,
         "result": {
           "diagnostic": null,
           "missingModules": []
@@ -1413,12 +1428,12 @@
       "input": "build/individual/038.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 587.8952690109145,
+      "wallMs": 927.6719799963757,
       "observation": {
-        "elapsedMs": 566.754966,
+        "elapsedMs": 906.07823,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 5250161,
+        "polls": 5270549,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedOperation",
@@ -1450,12 +1465,12 @@
       "input": "build/individual/039.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 125.92670699814335,
+      "wallMs": 129.8188030195888,
       "observation": {
-        "elapsedMs": 112.85815600000001,
+        "elapsedMs": 118.67813600000001,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 1236933,
+        "polls": 1240724,
         "result": {
           "diagnostic": null,
           "missingModules": [
@@ -1503,12 +1518,12 @@
       "input": "build/individual/040.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 2741.2993010075297,
+      "wallMs": 2944.0924559894484,
       "observation": {
-        "elapsedMs": 2703.519064,
+        "elapsedMs": 2908.617556,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 14070872,
+        "polls": 14106417,
         "result": {
           "diagnostic": {
             "kind": "Ambiguity",
@@ -1540,12 +1555,12 @@
       "input": "build/individual/041.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 66.27497999579646,
+      "wallMs": 59.8630559979938,
       "observation": {
-        "elapsedMs": 55.251318,
+        "elapsedMs": 49.594121,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 226180,
+        "polls": 226293,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedSyntax",
@@ -1577,12 +1592,12 @@
       "input": "build/individual/042.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 205.75781099614687,
+      "wallMs": 207.26837302208878,
       "observation": {
-        "elapsedMs": 194.775644,
+        "elapsedMs": 194.878301,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 1656651,
+        "polls": 1657677,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedOperation",
@@ -1614,12 +1629,12 @@
       "input": "build/individual/043.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 85.15049199922942,
+      "wallMs": 90.65406199079007,
       "observation": {
-        "elapsedMs": 74.215213,
+        "elapsedMs": 79.01443499999999,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 844835,
+        "polls": 844903,
         "result": {
           "diagnostic": null,
           "missingModules": [
@@ -1651,26 +1666,26 @@
       "input": "build/individual/044.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 419.00236799847335,
+      "wallMs": 2086.2736999988556,
       "observation": {
-        "elapsedMs": 407.844526,
+        "elapsedMs": 2045.964689,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 3036645,
+        "polls": 15000001,
         "result": {
           "diagnostic": {
-            "kind": "UnsupportedSyntax",
+            "kind": "Interrupted",
             "location": {
               "begin": {
-                "column": 38,
-                "line": 195
+                "column": 8,
+                "line": 563
               },
               "end": {
-                "column": 39,
-                "line": 195
+                "column": 8,
+                "line": 563
               },
-              "length": 1,
-              "offset": 6735,
+              "length": 0,
+              "offset": 23876,
               "source": "checker:///lang/rascalcore/check/Checker.rsc"
             },
             "message": "The module is incomplete, invalid, or outside the supported module syntax."
@@ -1678,8 +1693,8 @@
           "missingModules": []
         }
       },
-      "classification": "own-source-preparation-blocked",
-      "context": "\n        ms.messages[mid] = {};\n    }\n\n    str jobName = \"\";\n\n    ms.changedModules = topModuleIds = toSet(mids);\n    topModuleNames = mnames;\n    try {\n        ms = getImportAndExtendGraph(topModuleIds, ms);\n\n        // if(/error(_,_) := ms.messages){\n       "
+      "classification": "budget-exhausted",
+      "context": "] candidates, ModuleStatus ms){\n    pcfg = ms.pathConfig;\n    for(candidate <- candidates){\n        try {\n            <found, tm, ms> = getTModelForModule(candidate, ms);\n            if(found){ // TODO: needed?\n                imports_and_extends = tm.paths<0,"
     },
     {
       "name": "lang::rascalcore::check::CheckerCommon",
@@ -1688,12 +1703,12 @@
       "input": "build/individual/045.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 191.85011100489646,
+      "wallMs": 194.2844119912479,
       "observation": {
-        "elapsedMs": 179.359007,
+        "elapsedMs": 179.76217499999998,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 711446,
+        "polls": 712053,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedSyntax",
@@ -1725,12 +1740,12 @@
       "input": "build/individual/046.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 67.77210798463784,
+      "wallMs": 71.79647500743158,
       "observation": {
-        "elapsedMs": 55.969283000000004,
+        "elapsedMs": 58.86799,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 286707,
+        "polls": 287142,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedSyntax",
@@ -1762,12 +1777,12 @@
       "input": "build/individual/047.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 379.1149430035148,
+      "wallMs": 381.1794299981557,
       "observation": {
-        "elapsedMs": 364.466356,
+        "elapsedMs": 367.231164,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 2359249,
+        "polls": 2364317,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedSyntax",
@@ -1799,12 +1814,12 @@
       "input": "build/individual/048.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 494.8850760119967,
+      "wallMs": 491.59673700341955,
       "observation": {
-        "elapsedMs": 479.891606,
+        "elapsedMs": 473.957016,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 1764582,
+        "polls": 1765141,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedSyntax",
@@ -1836,12 +1851,12 @@
       "input": "build/individual/049.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 116.10936798388138,
+      "wallMs": 123.31078900024295,
       "observation": {
-        "elapsedMs": 105.422469,
+        "elapsedMs": 111.029422,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 1194564,
+        "polls": 1197440,
         "result": {
           "diagnostic": null,
           "missingModules": [
@@ -1873,12 +1888,12 @@
       "input": "build/individual/050.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 2069.5419539988507,
+      "wallMs": 2105.825297010597,
       "observation": {
-        "elapsedMs": 2031.682757,
+        "elapsedMs": 2069.983062,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 14577006,
+        "polls": 14619636,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedSyntax",
@@ -1910,12 +1925,12 @@
       "input": "build/individual/051.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 138.8087609957438,
+      "wallMs": 143.8061730004847,
       "observation": {
-        "elapsedMs": 129.162047,
+        "elapsedMs": 133.75979900000002,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 738314,
+        "polls": 739001,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedSyntax",
@@ -1947,12 +1962,12 @@
       "input": "build/individual/052.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 981.4772630052175,
+      "wallMs": 930.547326017404,
       "observation": {
-        "elapsedMs": 961.2716369999999,
+        "elapsedMs": 914.879111,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 6914498,
+        "polls": 6929205,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedSyntax",
@@ -1984,12 +1999,12 @@
       "input": "build/individual/053.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 180.64158500055782,
+      "wallMs": 186.2711170106195,
       "observation": {
-        "elapsedMs": 168.286514,
+        "elapsedMs": 176.625342,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 1461059,
+        "polls": 1464541,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedSyntax",
@@ -2021,12 +2036,12 @@
       "input": "build/individual/054.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 421.6926569934003,
+      "wallMs": 422.77579300571233,
       "observation": {
-        "elapsedMs": 407.57181799999995,
+        "elapsedMs": 412.384776,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 1843632,
+        "polls": 1845380,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedSyntax",
@@ -2058,9 +2073,9 @@
       "input": "build/individual/055.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 2333.7062989885453,
+      "wallMs": 2267.9270310036372,
       "observation": {
-        "elapsedMs": 2298.743048,
+        "elapsedMs": 2231.867472,
         "limit": 15000000,
         "mode": "prepare",
         "polls": 15000001,
@@ -2069,15 +2084,15 @@
             "kind": "Interrupted",
             "location": {
               "begin": {
-                "column": 12,
-                "line": 613
+                "column": 4,
+                "line": 612
               },
               "end": {
-                "column": 12,
-                "line": 613
+                "column": 4,
+                "line": 612
               },
               "length": 0,
-              "offset": 29588,
+              "offset": 29538,
               "source": "checker:///lang/rascalcore/check/ComputeType.rsc"
             },
             "message": "The module is incomplete, invalid, or outside the supported module syntax."
@@ -2086,7 +2101,7 @@
         }
       },
       "classification": "budget-exhausted",
-      "context": "else if ((size(relFields) - size(tl)) == 1) {\n                rftype = last(relFields);\n                //if (alabel(_,rft) := rftype) rftype = rft;\n                return makeSetType(rftype);\n            } else {\n                return arel(atypeList(tail(rel"
+      "context": "               s.reports(failures);\n            } else if ((size(relFields) - size(tl)) == 1) {\n                rftype = last(relFields);\n                //if (alabel(_,rft) := rftype) rftype = rft;\n                return makeSetType(rftype);\n            } els"
     },
     {
       "name": "lang::rascalcore::check::DependencyViewer",
@@ -2095,12 +2110,12 @@
       "input": "build/individual/056.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 295.3578890010249,
+      "wallMs": 301.44611600553617,
       "observation": {
-        "elapsedMs": 280.791601,
+        "elapsedMs": 285.49952099999996,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 3092264,
+        "polls": 3102964,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedOperation",
@@ -2131,12 +2146,12 @@
       "input": "build/individual/057.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 62.38845200277865,
+      "wallMs": 64.63065699790604,
       "observation": {
-        "elapsedMs": 51.057856,
+        "elapsedMs": 51.148703,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 339222,
+        "polls": 339962,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedSyntax",
@@ -2168,12 +2183,12 @@
       "input": "build/individual/058.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 339.29959099623375,
+      "wallMs": 340.53103599580936,
       "observation": {
-        "elapsedMs": 325.174305,
+        "elapsedMs": 329.752726,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 2540357,
+        "polls": 2546435,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedSyntax",
@@ -2205,12 +2220,12 @@
       "input": "build/individual/059.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 51.35572899598628,
+      "wallMs": 52.670241973828524,
       "observation": {
-        "elapsedMs": 38.330368,
+        "elapsedMs": 40.237548999999994,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 424927,
+        "polls": 426961,
         "result": {
           "diagnostic": null,
           "missingModules": [
@@ -2242,12 +2257,12 @@
       "input": "build/individual/060.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 461.83881800970994,
+      "wallMs": 421.10985598992556,
       "observation": {
-        "elapsedMs": 441.566919,
+        "elapsedMs": 404.514122,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 4107110,
+        "polls": 4121382,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedOperation",
@@ -2279,12 +2294,12 @@
       "input": "build/individual/061.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 65.1133689971175,
+      "wallMs": 65.78926101792604,
       "observation": {
-        "elapsedMs": 51.626211,
+        "elapsedMs": 55.469210999999994,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 547175,
+        "polls": 549103,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedOperation",
@@ -2316,12 +2331,12 @@
       "input": "build/individual/062.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 91.20206101215445,
+      "wallMs": 90.71561699965969,
       "observation": {
-        "elapsedMs": 79.674858,
+        "elapsedMs": 78.75434200000001,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 527504,
+        "polls": 527895,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedSyntax",
@@ -2353,12 +2368,12 @@
       "input": "build/individual/063.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 1350.0716270064004,
+      "wallMs": 1319.6316359972116,
       "observation": {
-        "elapsedMs": 1328.1777350000002,
+        "elapsedMs": 1292.8407370000002,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 10166949,
+        "polls": 10198939,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedSyntax",
@@ -2390,12 +2405,12 @@
       "input": "build/individual/064.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 132.29324499843642,
+      "wallMs": 128.9381030073855,
       "observation": {
-        "elapsedMs": 115.100037,
+        "elapsedMs": 116.86626899999999,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 1014163,
+        "polls": 1017920,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedOperation",
@@ -2427,12 +2442,12 @@
       "input": "build/individual/065.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 60.753277997719124,
+      "wallMs": 67.69954800256528,
       "observation": {
-        "elapsedMs": 49.790511,
+        "elapsedMs": 55.739342,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 272555,
+        "polls": 272805,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedSyntax",
@@ -2464,12 +2479,12 @@
       "input": "build/individual/066.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 44.723770988639444,
+      "wallMs": 45.942572003696114,
       "observation": {
-        "elapsedMs": 32.979892,
+        "elapsedMs": 37.263589,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 228661,
+        "polls": 228904,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedSyntax",
@@ -2501,30 +2516,14 @@
       "input": "build/individual/067.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 31.73892098129727,
+      "wallMs": 55.57168502127752,
       "observation": {
-        "elapsedMs": 19.804921,
+        "elapsedMs": 43.890864,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 192732,
+        "polls": 480454,
         "result": {
-          "diagnostic": {
-            "kind": "UnsupportedSyntax",
-            "location": {
-              "begin": {
-                "column": 27,
-                "line": 88
-              },
-              "end": {
-                "column": 28,
-                "line": 88
-              },
-              "length": 1,
-              "offset": 4103,
-              "source": "stdlib:///Message.rsc"
-            },
-            "message": "The module is incomplete, invalid, or outside the supported module syntax."
-          },
+          "diagnostic": null,
           "missingModules": []
         }
       },
@@ -2537,9 +2536,9 @@
       "input": "build/individual/068.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 2826.2869080062956,
+      "wallMs": 2751.5379179967567,
       "observation": {
-        "elapsedMs": 2786.571194,
+        "elapsedMs": 2710.622788,
         "limit": 15000000,
         "mode": "prepare",
         "polls": 15000001,
@@ -2548,15 +2547,15 @@
             "kind": "Interrupted",
             "location": {
               "begin": {
-                "column": 13,
-                "line": 1608
+                "column": 12,
+                "line": 1607
               },
               "end": {
-                "column": 13,
-                "line": 1608
+                "column": 12,
+                "line": 1607
               },
               "length": 0,
-              "offset": 73048,
+              "offset": 73011,
               "source": "checker:///lang/rascalcore/compile/muRascal/AST.rsc"
             },
             "message": "The module is incomplete, invalid, or outside the supported module syntax."
@@ -2565,7 +2564,7 @@
         }
       },
       "classification": "budget-exhausted",
-      "context": "Block(avalue(), post1));\n                 } else {\n                    newArgs += arg;\n                 }\n            } \n            case muInsert(AType tp, MuExp exp): {\n                <fl1, aux1, pre1, post1> = flattenArgs([exp]);\n                if(fl1){\n "
+      "context": "size(post1) == 1 ? post1[0] : muValueBlock(avalue(), post1));\n                 } else {\n                    newArgs += arg;\n                 }\n            } \n            case muInsert(AType tp, MuExp exp): {\n                <fl1, aux1, pre1, post1> = flattenAr"
     },
     {
       "name": "lang::rascalcore::compile::util::Names",
@@ -2574,12 +2573,12 @@
       "input": "build/individual/069.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 874.3486070015933,
+      "wallMs": 817.6484319847077,
       "observation": {
-        "elapsedMs": 854.9114079999999,
+        "elapsedMs": 802.529007,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 8318737,
+        "polls": 8352368,
         "result": {
           "diagnostic": null,
           "missingModules": [
@@ -2627,12 +2626,12 @@
       "input": "build/individual/070.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 77.81658502062783,
+      "wallMs": 78.4162700001616,
       "observation": {
-        "elapsedMs": 66.328841,
+        "elapsedMs": 66.69159900000001,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 495957,
+        "polls": 497910,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedOperation",
@@ -2664,12 +2663,12 @@
       "input": "build/individual/071.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 33.08419600944035,
+      "wallMs": 33.173328993143514,
       "observation": {
-        "elapsedMs": 24.883082,
+        "elapsedMs": 25.539689,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 306960,
+        "polls": 308881,
         "result": {
           "diagnostic": null,
           "missingModules": []
@@ -2684,12 +2683,12 @@
       "input": "build/individual/072.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 53.844378009671345,
+      "wallMs": 51.43567902268842,
       "observation": {
-        "elapsedMs": 44.263957,
+        "elapsedMs": 40.301033,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 345345,
+        "polls": 346353,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedOperation",
@@ -2721,12 +2720,12 @@
       "input": "build/individual/073.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 11.460226989584044,
+      "wallMs": 16.31527501740493,
       "observation": {
-        "elapsedMs": 3.576718,
+        "elapsedMs": 5.812989999999999,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 26952,
+        "polls": 27012,
         "result": {
           "diagnostic": null,
           "missingModules": []
@@ -2741,35 +2740,35 @@
       "input": "build/individual/074.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 208.5874440090265,
+      "wallMs": 324.97287800651975,
       "observation": {
-        "elapsedMs": 197.882047,
+        "elapsedMs": 313.603746,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 1999989,
+        "polls": 3007476,
         "result": {
           "diagnostic": {
-            "kind": "UnsupportedSyntax",
+            "kind": "UnsupportedOperation",
             "location": {
               "begin": {
-                "column": 37,
-                "line": 285
+                "column": 0,
+                "line": 11
               },
               "end": {
-                "column": 38,
-                "line": 285
+                "column": 0,
+                "line": 12
               },
-              "length": 1,
-              "offset": 9976,
+              "length": 17,
+              "offset": 390,
               "source": "checker:///util/Monitor.rsc"
             },
-            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+            "message": "Tag \"bootstrapParser\" is outside the supported inert module tag subset."
           },
           "missingModules": []
         }
       },
       "classification": "own-source-preparation-blocked",
-      "context": "() {\n  distance  = 3000000;\n  stride    = 50;\n  horses    = 5;\n  handicaps = [ arbInt(stride * 15 / 100)    | _ <- [0..horses]];\n  labels    = [ \"Horse <h> (handicap is <handicaps[h]>)\" | h <- [0..horses]];\n  progress  = [ 0                            | _ <- ["
+      "context": "ibutor{Jurgen J. Vinju - Jurgen.Vinju@cwi.nl - CWI}\n\n@synopsis{Monitor the progress of a task/job.}\n@bootstrapParser\nmodule util::Monitor\n\nimport Exception;\nimport IO;\nimport List;\nimport Set;\nimport util::Math;\n\n@synopsis{Log the start of a job.}\n@description"
     },
     {
       "name": "util::PathConfig",
@@ -2778,35 +2777,34 @@
       "input": "build/individual/075.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 164.26251200027764,
+      "wallMs": 448.7518309906591,
       "observation": {
-        "elapsedMs": 152.67199300000001,
+        "elapsedMs": 433.00119,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 1441750,
+        "polls": 4635586,
         "result": {
           "diagnostic": {
-            "kind": "UnsupportedSyntax",
+            "kind": "UnsupportedOperation",
             "location": {
               "begin": {
-                "column": 37,
-                "line": 246
+                "column": 0,
+                "line": 33
               },
               "end": {
-                "column": 38,
-                "line": 246
+                "column": 0,
+                "line": 35
               },
-              "length": 1,
-              "offset": 13463,
-              "source": "checker:///util/PathConfig.rsc"
+              "length": 47,
+              "offset": 1030,
+              "source": "stdlib:///Location.rsc"
             },
-            "message": "The module is incomplete, invalid, or outside the supported module syntax."
+            "message": "No Rust binding is registered for native declaration Location::relativize."
           },
           "missingModules": []
         }
       },
-      "classification": "own-source-preparation-blocked",
-      "context": "/|;\n\ntest bool inverseBinFileModule() {\n    pcfg = pathConfig(\n        bin=testLibraryLoc + \"target/classes\",\n        srcs=[|project://rascal/src/org/rascalmpl/library/|]\n    );\n    fcfg = fileConfig();\n\n    tgt = binFile(\"util::Monitor\", pcfg, fcfg);\n    writ"
+      "classification": "own-source-syntax-accepted"
     },
     {
       "name": "util::Reflective",
@@ -2815,12 +2813,12 @@
       "input": "build/individual/076.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 600.8989510009997,
+      "wallMs": 558.171773009235,
       "observation": {
-        "elapsedMs": 583.019644,
+        "elapsedMs": 537.8539450000001,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 5369791,
+        "polls": 5386499,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedOperation",
@@ -2852,12 +2850,12 @@
       "input": "build/individual/077.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 17.790391022572294,
+      "wallMs": 22.52723599667661,
       "observation": {
-        "elapsedMs": 10.150292,
+        "elapsedMs": 9.629862,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 54444,
+        "polls": 54676,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedOperation",
@@ -2889,35 +2887,18 @@
       "input": "build/individual/078.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 15.149929997278377,
+      "wallMs": 22.37705999868922,
       "observation": {
-        "elapsedMs": 8.105453,
+        "elapsedMs": 13.892978,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 49415,
+        "polls": 53689,
         "result": {
-          "diagnostic": {
-            "kind": "UnsupportedOperation",
-            "location": {
-              "begin": {
-                "column": 0,
-                "line": 44
-              },
-              "end": {
-                "column": 0,
-                "line": 46
-              },
-              "length": 18,
-              "offset": 1857,
-              "source": "checker:///util/UUID.rsc"
-            },
-            "message": "No Rust binding is registered for native declaration util::UUID::uuid."
-          },
+          "diagnostic": null,
           "missingModules": []
         }
       },
-      "classification": "own-source-preparation-blocked",
-      "context": "e and the other is transparent. A transparent naming scheme is preferable for\ndebugging purposes.\n}\njava loc uuid();\n\n@javaClass{org.rascalmpl.library.Prelude}\n\n@synopsis{see [uuid], this function does the same except return the UUID as an int.}\n@pitfalls{\n*  "
+      "classification": "own-source-syntax-accepted"
     },
     {
       "name": "vis::Graphs",
@@ -2926,12 +2907,12 @@
       "input": "build/individual/079.json",
       "status": "completed",
       "exitCode": 0,
-      "wallMs": 1289.3412830017041,
+      "wallMs": 1220.7953070173971,
       "observation": {
-        "elapsedMs": 1270.478035,
+        "elapsedMs": 1200.102815,
         "limit": 15000000,
         "mode": "prepare",
-        "polls": 9388852,
+        "polls": 9394293,
         "result": {
           "diagnostic": {
             "kind": "UnsupportedOperation",

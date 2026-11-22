@@ -1,5 +1,10 @@
 # Checker language audit
 
+Historical source audit from 2026-11-19. Its measurements below describe the initial study.
+The JSON result files now contain the 2026-11-22 refresh.
+Use [the current checker report](../../docs/CHECKER_FEASIBILITY.md) and `coverage-refresh.json` for current counts and frontiers.
+The initial result files remain available in Git history before this refresh.
+
 Date: 2026-11-19.
 Status: source audit. This audit adds no runtime implementation or checker architecture decision.
 
