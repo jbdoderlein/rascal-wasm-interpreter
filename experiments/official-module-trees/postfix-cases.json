@@ -1,0 +1,143 @@
+[
+  {
+    "name": "import",
+    "command": "import ParseTree;",
+    "expected": "void"
+  },
+  {
+    "name": "term",
+    "command": "lexical Term = selector: \"s\" | keep: \"k\";",
+    "expected": "void"
+  },
+  {
+    "name": "Before-decl",
+    "command": "lexical Before = Term!selector item !>> \"x\";",
+    "expected": "void"
+  },
+  {
+    "name": "Before-shape",
+    "command": "(# Before).definitions[lex(\"Before\")] == choice(lex(\"Before\"),{prod(lex(\"Before\"),[conditional(label(\"item\",conditional(lex(\"Term\"),{except(\"selector\")})),{\\not-follow(lit(\"x\"))})],{})});",
+    "expected": "true"
+  },
+  {
+    "name": "fresh-working-import",
+    "command": "import ParseTree;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "fresh-term",
+    "command": "lexical Term = selector: \"s\" | keep: \"k\";",
+    "expected": "void"
+  },
+  {
+    "name": "Middle-decl",
+    "command": "lexical Middle = Term item!selector !>> \"x\";",
+    "expected": "void"
+  },
+  {
+    "name": "Middle-shape",
+    "command": "(# Middle).definitions[lex(\"Middle\")] == choice(lex(\"Middle\"),{prod(lex(\"Middle\"),[conditional(label(\"item\",lex(\"Term\")),{\\not-follow(lit(\"x\")),except(\"selector\")})],{})});",
+    "expected": "true"
+  },
+  {
+    "name": "Middle-field",
+    "command": "{ Tree t=parse(#Middle,\"k\",|test:///postfix-input|); t has item && t.item is keep && t.item.src == |test:///postfix-input|(0,1,<1,0>,<1,1>); }",
+    "expected": "true"
+  },
+  {
+    "name": "Middle-rejected",
+    "command": "parse(#Middle,\"s\",|test:///postfix-rejected|);",
+    "expected": "true",
+    "expectedError": "Throw",
+    "runtimeExpectedError": "ParseError"
+  },
+  {
+    "name": "After-decl",
+    "command": "lexical After = Term item !>> \"x\" !selector;",
+    "expected": "void"
+  },
+  {
+    "name": "After-shape",
+    "command": "(# After).definitions[lex(\"After\")] == choice(lex(\"After\"),{prod(lex(\"After\"),[conditional(label(\"item\",lex(\"Term\")),{\\not-follow(lit(\"x\")),except(\"selector\")})],{})});",
+    "expected": "true"
+  },
+  {
+    "name": "After-field",
+    "command": "{ Tree t=parse(#After,\"k\",|test:///postfix-input|); t has item && t.item is keep && t.item.src == |test:///postfix-input|(0,1,<1,0>,<1,1>); }",
+    "expected": "true"
+  },
+  {
+    "name": "After-rejected",
+    "command": "parse(#After,\"s\",|test:///postfix-rejected|);",
+    "expected": "true",
+    "expectedError": "Throw",
+    "runtimeExpectedError": "ParseError"
+  },
+  {
+    "name": "plain-decl",
+    "command": "lexical PlainAfter = Term !>> \"x\" !selector;",
+    "expected": "void"
+  },
+  {
+    "name": "plain-shape",
+    "command": "(#PlainAfter).definitions[lex(\"PlainAfter\")] == choice(lex(\"PlainAfter\"),{prod(lex(\"PlainAfter\"),[conditional(lex(\"Term\"),{\\not-follow(lit(\"x\")),except(\"selector\")})],{})});",
+    "expected": "true"
+  },
+  {
+    "name": "plain-value",
+    "command": "parse(#PlainAfter,\"k\").args[0] is keep;",
+    "expected": "true"
+  },
+  {
+    "name": "plain-rejected",
+    "command": "parse(#PlainAfter,\"s\",|test:///postfix-rejected|);",
+    "expected": "true",
+    "expectedError": "Throw",
+    "runtimeExpectedError": "ParseError"
+  },
+  {
+    "name": "class-decl",
+    "command": "lexical ClassAfter = Term item !>> [x] !selector;",
+    "expected": "void"
+  },
+  {
+    "name": "class-shape",
+    "command": "(#ClassAfter).definitions[lex(\"ClassAfter\")] == choice(lex(\"ClassAfter\"),{prod(lex(\"ClassAfter\"),[conditional(label(\"item\",lex(\"Term\")),{\\not-follow(\\char-class([range(120,120)])),except(\"selector\")})],{})});",
+    "expected": "true"
+  },
+  {
+    "name": "class-rejected",
+    "command": "parse(#ClassAfter,\"s\",|test:///postfix-rejected|);",
+    "expected": "true",
+    "expectedError": "Throw",
+    "runtimeExpectedError": "ParseError"
+  },
+  {
+    "name": "input-decl",
+    "command": "lexical Input = After [xy]?;",
+    "expected": "void"
+  },
+  {
+    "name": "input-accepted",
+    "command": "\"<parse(#Input,\"ky\")>\" == \"ky\";",
+    "expected": "true"
+  },
+  {
+    "name": "input-follow-rejected",
+    "command": "parse(#Input,\"kx\",|test:///postfix-rejected|);",
+    "expected": "true",
+    "expectedError": "Throw",
+    "runtimeExpectedError": "ParseError"
+  },
+  {
+    "name": "multiple-decl",
+    "command": "lexical Multiple = Term item!selector!missing !>> \"x\" !missing;",
+    "expected": "void"
+  },
+  {
+    "name": "multiple-shape",
+    "command": "(#Multiple).definitions[lex(\"Multiple\")] == choice(lex(\"Multiple\"),{prod(lex(\"Multiple\"),[conditional(label(\"item\",lex(\"Term\")),{\\not-follow(lit(\"x\")),except(\"selector\"),except(\"missing\")})],{})});",
+    "expected": "true"
+  }
+]

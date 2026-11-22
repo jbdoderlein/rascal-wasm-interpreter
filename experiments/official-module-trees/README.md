@@ -19,6 +19,7 @@ python3 experiments/official-module-trees/alternatives-reference.py
 python3 experiments/official-module-trees/bootstrap-reference.py
 python3 experiments/official-module-trees/groups-reference.py
 python3 experiments/official-module-trees/comments-reference.py
+python3 experiments/official-module-trees/postfix-reference.py
 python3 experiments/official-module-trees/module-reference.py
 ```
 
@@ -110,10 +111,19 @@ Separate JVM-only controls retain ambiguity counts and a known error-range diffe
 See [groups-implementation.md](groups-implementation.md) for the executed checks and limits.
 The previous broad checkpoint above was not rerun for this increment.
 
-## Current focused increment: grammar block comments
+## Previous focused increment: grammar block comments
 
 Block comments now work in the grammar reader's layout rules.
 The selected checks pass: 22 native tests and 14 reduced JVM cases.
 The unchanged official source advances from line 188 to line 211, where a production-label exclusion follows a lookahead.
 See [comments-report.md](comments-report.md) for commands, semantics, and limits.
+The previous broad checkpoint was not rerun.
+
+## Current focused increment: postfix conditions
+
+Exclusions after labels and supported lookahead operands now work.
+The selected checks pass: 29 native tests and 26 shared JVM cases.
+The unchanged official source reaches parameterized symbols at line 214.
+A separate JVM control records a parser-generator failure for one exclusion-before-label form.
+See [postfix-report.md](postfix-report.md) for scope, checks, and limits.
 The previous broad checkpoint was not rerun.

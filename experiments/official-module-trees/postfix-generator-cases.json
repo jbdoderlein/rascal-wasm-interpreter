@@ -1,0 +1,27 @@
+[
+  {
+    "name": "import",
+    "command": "import ParseTree;",
+    "expected": "void"
+  },
+  {
+    "name": "term",
+    "command": "lexical Term = selector: \"s\" | keep: \"k\";",
+    "expected": "void"
+  },
+  {
+    "name": "Before-decl",
+    "command": "lexical Before = Term!selector item !>> \"x\";",
+    "expected": "void"
+  },
+  {
+    "name": "Before-shape",
+    "command": "(# Before).definitions[lex(\"Before\")] == choice(lex(\"Before\"),{prod(lex(\"Before\"),[conditional(label(\"item\",conditional(lex(\"Term\"),{except(\"selector\")})),{\\not-follow(lit(\"x\"))})],{})});",
+    "expected": "true"
+  },
+  {
+    "name": "before-label-generator-failure",
+    "command": "parse(#Before,\"k\");",
+    "expectedError": "ImplementationError"
+  }
+]

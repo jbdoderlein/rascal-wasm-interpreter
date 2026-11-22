@@ -1,0 +1,43 @@
+[
+  {
+    "name": "import",
+    "command": "import ParseTree;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "term",
+    "command": "lexical Term \u003d selector: \"s\" | keep: \"k\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "Before-decl",
+    "command": "lexical Before \u003d Term!selector item !\u003e\u003e \"x\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "Before-shape",
+    "command": "(# Before).definitions[lex(\"Before\")] \u003d\u003d choice(lex(\"Before\"),{prod(lex(\"Before\"),[conditional(label(\"item\",conditional(lex(\"Term\"),{except(\"selector\")})),{\\not-follow(lit(\"x\"))})],{})});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "before-label-generator-failure",
+    "command": "parse(#Before,\"k\");",
+    "expected": "ImplementationError",
+    "actual": "Unexpected error in Rascal interpreter: parser generator: /home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/lang/rascal/grammar/ParserGenerator.rsc:621,41: \"unexpected symbol conditional(lex(\\\"Term\\\",id\u003d12),{except(\\\"selector\\\")},id\u003d13) while generating parser code\"\tat sym2newitem(|file:///home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/lang/rascal/grammar/ParserGenerator.rsc|(21741,7516,\u003c518,0\u003e,\u003c623,1\u003e))\n\tat generateNewItems(|file:///home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/lang/rascal/grammar/ParserGenerator.rsc|(15931,44,\u003c337,35\u003e,\u003c337,79\u003e))\n\tat Anonymous Function(|file:///home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/lang/rascal/grammar/ParserGenerator.rsc|(3960,21,\u003c99,15\u003e,\u003c99,36\u003e))\n\tat job(|file:///home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/util/Monitor.rsc|(3468,91,\u003c80,11\u003e,\u003c82,7\u003e))\n\tat newGenerate(|file:///home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/lang/rascal/grammar/ParserGenerator.rsc|(2829,10127,\u003c71,11\u003e,\u003c281,20\u003e))\n\tat $parsergenerator$(|main:///_dollar_parsergenerator_dollar_|)\n",
+    "error": "ImplementationError",
+    "category": "acceptance",
+    "passed": true
+  }
+]

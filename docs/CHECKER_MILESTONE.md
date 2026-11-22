@@ -95,6 +95,22 @@ The reader does not yet accept that production-label exclusion after the lookahe
 See [the comment report](../experiments/official-module-trees/comments-report.md).
 The official Module-tree milestone remains incomplete.
 
+## Postfix conditions, 2026-11-22
+
+The reader now accepts exclusions after field labels and supported lookahead operands.
+Reification retains the distinction between an exclusion inside a field label and one outside it.
+The condition normalization follows `Symbols.rsc`: restrictions on a lookahead operand are lifted to the subject.
+The focused checks pass: 29 native tests and 26 shared JVM cases.
+
+A separate five-case JVM control records a parser-generator failure for the exclusion-before-label form.
+Its reified value matches the reference, but successful JVM execution is not established for that form.
+See [the postfix report](../experiments/official-module-trees/postfix-report.md).
+
+The unchanged official grammar now reaches line 214, column 46, offset 7823, within
+`{Mapping[Expression] ","}*`.
+The reader does not yet support parameterized symbols and their definitions.
+No official public Module tree was produced. The milestone remains incomplete.
+
 ## Bounded comparison cases
 
 Keep a small fixed corpus. Record every source byte and URI.

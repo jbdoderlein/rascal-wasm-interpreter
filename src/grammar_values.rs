@@ -612,12 +612,7 @@ fn reify_atoms(
             }
         };
 
-        let excepts: Vec<_> = atom
-            .conditions
-            .iter()
-            .filter(|c| matches!(c, crate::Condition::Except(_)))
-            .map(condition_value)
-            .collect();
+        let excepts: Vec<_> = atom.before_field.iter().map(condition_value).collect();
         let repeated = if excepts.is_empty() {
             repeated
         } else {
@@ -628,12 +623,7 @@ fn reify_atoms(
         } else {
             labelled(&atom.field, repeated)
         };
-        let checks: Vec<_> = atom
-            .conditions
-            .iter()
-            .filter(|c| !matches!(c, crate::Condition::Except(_)))
-            .map(condition_value)
-            .collect();
+        let checks: Vec<_> = atom.conditions.iter().map(condition_value).collect();
         let current = if checks.is_empty() {
             current
         } else {

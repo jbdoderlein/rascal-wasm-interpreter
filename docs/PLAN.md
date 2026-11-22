@@ -72,7 +72,8 @@ The official public-tree JVM corpus is recorded. Native and Wasm official-tree e
 Nested associativity groups now follow the reference normalization rules.
 Generic `Tree` values expose grammar labels and fields.
 Block comments in grammar layout are implemented. Focused native checks pass.
-The original grammar now stops at a production-label exclusion after lookahead on line 211.
+Production-label exclusions after lookahead are implemented, with field-label scope retained.
+The original grammar now stops at parameterized symbols on line 214.
 A rejected operator chain still has a native/JVM error-range difference.
 See [the implementation records](../experiments/official-module-trees/README.md) for the current source gate and executed checks.
 

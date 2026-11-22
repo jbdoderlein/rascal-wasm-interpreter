@@ -254,7 +254,6 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
         "Nonterminal",
         "FieldToken",
         "FieldWord",
-        "Field",
         "Assoc",
         "GrammarTags",
         "GrammarTag",
@@ -313,8 +312,6 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
         vec![n("Nonterminal"), n("W")],
     );
     b.production(nt["FieldToken"], "token", vec![n("FieldWord"), n("W")]);
-    b.production(nt["Field"], "empty", vec![]);
-    b.production(nt["Field"], "field", vec![n("FieldToken")]);
     let name = b.production(nt["Name"], "name", vec![n("Word")]);
     b.condition(name, 0, Condition::NotFollow(name_chars.clone()));
     // Keyword spellings follow Rascal.rsc. Modifier words are reserved in this subset.
@@ -565,9 +562,14 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
             n("Primary"),
             n("Repeat"),
             n("Excepts"),
-            n("Field"),
+            n("FieldToken"),
             n("Conditions"),
         ],
+    );
+    b.production(
+        nt["Atom"],
+        "unlabeled",
+        vec![n("Primary"), n("Repeat"), n("Conditions")],
     );
     for raw in ["NameToken", "StringToken", "ClassToken"] {
         b.production(
@@ -641,6 +643,11 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
         "except",
         vec![l("!"), n("W"), n("FieldToken"), n("Excepts")],
     );
+    b.production(
+        nt["Condition"],
+        "except",
+        vec![l("!"), n("W"), n("FieldToken")],
+    );
     b.production(nt["Condition"], "endline", vec![l("$"), n("W")]);
     b.production(
         nt["Condition"],
@@ -672,6 +679,7 @@ pub(crate) struct Atom {
     pub(crate) repeat: String,
     pub(crate) field: String,
     pub(crate) conditions: Vec<Condition>,
+    pub(crate) before_field: Vec<Condition>,
 }
 
 impl Atom {
@@ -1129,7 +1137,7 @@ impl Reader<'_> {
             };
             let position = sequence.len();
             sequence.push(symbol);
-            for condition in atom.conditions {
+            for condition in atom.before_field.into_iter().chain(atom.conditions) {
                 self.check_interrupt(node)?;
                 conditions.push((position, condition));
             }
@@ -1369,19 +1377,21 @@ impl Reader<'_> {
             return Err(self.error(atom, "A separated symbol requires * or +."));
         }
         let mut conditions = prefix_conditions;
-        let mut excepts = children[2];
-        while self.label(excepts) != "empty" {
-            self.check_interrupt(excepts)?;
-            let parts = self.children(excepts);
-            conditions.push(Condition::Except(self.token(parts[2]).to_owned()));
-            excepts = parts[3];
-        }
-        let field = if self.label(children[3]) == "empty" {
-            String::new()
+        let mut before_field = Vec::new();
+        let labeled = self.label(atom) == "atom";
+        let field = if labeled {
+            let mut excepts = children[2];
+            while self.label(excepts) != "empty" {
+                self.check_interrupt(excepts)?;
+                let parts = self.children(excepts);
+                before_field.push(Condition::Except(self.token(parts[2]).to_owned()));
+                excepts = parts[3];
+            }
+            self.token(children[3]).to_owned()
         } else {
-            self.token(self.children(children[3])[0]).to_owned()
+            String::new()
         };
-        let mut cursor = children[4];
+        let mut cursor = children[if labeled { 4 } else { 2 }];
         while self.label(cursor) != "empty" {
             self.check_interrupt(cursor)?;
             let condition = self.children(cursor)[0];
@@ -1392,6 +1402,7 @@ impl Reader<'_> {
             }
             let operand = self.children(condition)[2];
             conditions.push(match self.label(condition) {
+                "except" => Condition::Except(self.token(operand).to_owned()),
                 "!>>" => Condition::NotFollow(self.class(operand)?),
                 "!>>complement" | ">>complement" => {
                     let operand = self.children(condition)[4];
@@ -1430,6 +1441,8 @@ impl Reader<'_> {
             });
             cursor = self.children(cursor)[1];
         }
+        before_field.sort();
+        before_field.dedup();
         conditions.sort();
         conditions.dedup();
         Ok(Atom {
@@ -1441,6 +1454,7 @@ impl Reader<'_> {
             repeat,
             field,
             conditions,
+            before_field,
         })
     }
 

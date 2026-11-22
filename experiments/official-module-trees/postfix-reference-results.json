@@ -1,0 +1,215 @@
+[
+  {
+    "name": "import",
+    "command": "import ParseTree;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "term",
+    "command": "lexical Term \u003d selector: \"s\" | keep: \"k\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "Before-decl",
+    "command": "lexical Before \u003d Term!selector item !\u003e\u003e \"x\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "Before-shape",
+    "command": "(# Before).definitions[lex(\"Before\")] \u003d\u003d choice(lex(\"Before\"),{prod(lex(\"Before\"),[conditional(label(\"item\",conditional(lex(\"Term\"),{except(\"selector\")})),{\\not-follow(lit(\"x\"))})],{})});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "fresh-working-import",
+    "command": "import ParseTree;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "fresh-term",
+    "command": "lexical Term \u003d selector: \"s\" | keep: \"k\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "Middle-decl",
+    "command": "lexical Middle \u003d Term item!selector !\u003e\u003e \"x\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "Middle-shape",
+    "command": "(# Middle).definitions[lex(\"Middle\")] \u003d\u003d choice(lex(\"Middle\"),{prod(lex(\"Middle\"),[conditional(label(\"item\",lex(\"Term\")),{\\not-follow(lit(\"x\")),except(\"selector\")})],{})});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "Middle-field",
+    "command": "{ Tree t\u003dparse(#Middle,\"k\",|test:///postfix-input|); t has item \u0026\u0026 t.item is keep \u0026\u0026 t.item.src \u003d\u003d |test:///postfix-input|(0,1,\u003c1,0\u003e,\u003c1,1\u003e); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "Middle-rejected",
+    "command": "parse(#Middle,\"s\",|test:///postfix-rejected|);",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/ParseTree.rsc:491,0: ParseError(|test:///postfix-rejected|(1,0,\u003c1,1\u003e,\u003c1,1\u003e))",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "After-decl",
+    "command": "lexical After \u003d Term item !\u003e\u003e \"x\" !selector;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "After-shape",
+    "command": "(# After).definitions[lex(\"After\")] \u003d\u003d choice(lex(\"After\"),{prod(lex(\"After\"),[conditional(label(\"item\",lex(\"Term\")),{\\not-follow(lit(\"x\")),except(\"selector\")})],{})});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "After-field",
+    "command": "{ Tree t\u003dparse(#After,\"k\",|test:///postfix-input|); t has item \u0026\u0026 t.item is keep \u0026\u0026 t.item.src \u003d\u003d |test:///postfix-input|(0,1,\u003c1,0\u003e,\u003c1,1\u003e); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "After-rejected",
+    "command": "parse(#After,\"s\",|test:///postfix-rejected|);",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/ParseTree.rsc:491,0: ParseError(|test:///postfix-rejected|(1,0,\u003c1,1\u003e,\u003c1,1\u003e))",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "plain-decl",
+    "command": "lexical PlainAfter \u003d Term !\u003e\u003e \"x\" !selector;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "plain-shape",
+    "command": "(#PlainAfter).definitions[lex(\"PlainAfter\")] \u003d\u003d choice(lex(\"PlainAfter\"),{prod(lex(\"PlainAfter\"),[conditional(lex(\"Term\"),{\\not-follow(lit(\"x\")),except(\"selector\")})],{})});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "plain-value",
+    "command": "parse(#PlainAfter,\"k\").args[0] is keep;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "plain-rejected",
+    "command": "parse(#PlainAfter,\"s\",|test:///postfix-rejected|);",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/ParseTree.rsc:491,0: ParseError(|test:///postfix-rejected|(1,0,\u003c1,1\u003e,\u003c1,1\u003e))",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "class-decl",
+    "command": "lexical ClassAfter \u003d Term item !\u003e\u003e [x] !selector;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "class-shape",
+    "command": "(#ClassAfter).definitions[lex(\"ClassAfter\")] \u003d\u003d choice(lex(\"ClassAfter\"),{prod(lex(\"ClassAfter\"),[conditional(label(\"item\",lex(\"Term\")),{\\not-follow(\\char-class([range(120,120)])),except(\"selector\")})],{})});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "class-rejected",
+    "command": "parse(#ClassAfter,\"s\",|test:///postfix-rejected|);",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/ParseTree.rsc:491,0: ParseError(|test:///postfix-rejected|(1,0,\u003c1,1\u003e,\u003c1,1\u003e))",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "input-decl",
+    "command": "lexical Input \u003d After [xy]?;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "input-accepted",
+    "command": "\"\u003cparse(#Input,\"ky\")\u003e\" \u003d\u003d \"ky\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "input-follow-rejected",
+    "command": "parse(#Input,\"kx\",|test:///postfix-rejected|);",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/ParseTree.rsc:491,0: ParseError(|test:///postfix-rejected|(1,1,\u003c1,1\u003e,\u003c1,2\u003e))",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "multiple-decl",
+    "command": "lexical Multiple \u003d Term item!selector!missing !\u003e\u003e \"x\" !missing;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "multiple-shape",
+    "command": "(#Multiple).definitions[lex(\"Multiple\")] \u003d\u003d choice(lex(\"Multiple\"),{prod(lex(\"Multiple\"),[conditional(label(\"item\",lex(\"Term\")),{\\not-follow(lit(\"x\")),except(\"selector\"),except(\"missing\")})],{})});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  }
+]
