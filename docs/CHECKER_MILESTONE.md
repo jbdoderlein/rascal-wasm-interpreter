@@ -80,6 +80,21 @@ One rejected non-associative chain has a known diagnostic difference.
 The native parser reports offset 3, length 1. The JVM reports offset 5, length 0.
 The input URI agrees. This case is recorded separately from passing conformance cases.
 
+## Grammar block comments, 2026-11-22
+
+The grammar reader now accepts block comments in layout.
+Comments close at the first `*/`; nested openers are ordinary comment text.
+Comment delimiters inside string literals remain literal text.
+The reference complement rule excludes NUL from comment bodies.
+The selected checks pass: 22 native tests and 14 reduced JVM cases.
+An interrupted comment parse preserves the previous session grammar.
+
+The unchanged official grammar now reaches line 211, column 43, offset 7643:
+`Type type !>> "[" !selector`.
+The reader does not yet accept that production-label exclusion after the lookahead.
+See [the comment report](../experiments/official-module-trees/comments-report.md).
+The official Module-tree milestone remains incomplete.
+
 ## Bounded comparison cases
 
 Keep a small fixed corpus. Record every source byte and URI.

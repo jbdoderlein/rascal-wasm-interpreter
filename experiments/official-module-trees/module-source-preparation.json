@@ -1,22 +1,22 @@
 {
-  "elapsedMs": 215.534615,
+  "elapsedMs": 285.957268,
   "limit": 10000000,
   "mode": "prepare",
-  "polls": 731657,
+  "polls": 773950,
   "result": {
     "diagnostic": {
       "kind": "UnsupportedSyntax",
       "location": {
         "begin": {
-          "column": 4,
-          "line": 188
+          "column": 43,
+          "line": 211
         },
         "end": {
-          "column": 5,
-          "line": 188
+          "column": 44,
+          "line": 211
         },
         "length": 1,
-        "offset": 6235,
+        "offset": 7643,
         "source": "stdlib:///lang/rascal/syntax/Rascal.rsc"
       },
       "message": "The module is incomplete, invalid, or outside the supported module syntax."

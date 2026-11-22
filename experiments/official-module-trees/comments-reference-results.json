@@ -1,0 +1,120 @@
+[
+  {
+    "name": "import",
+    "command": "import ParseTree;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "empty",
+    "command": "lexical EmptyComment \u003d /**/ item: \"x\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "empty-parse",
+    "command": "parse(#EmptyComment,\"x\") is item;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "multiline",
+    "command": "lexical MultiComment \u003d /* 🦀\n** slash / text */ item: \"x\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "multiline-tree",
+    "command": "{ Tree t\u003dparse(#MultiComment,\"x\",|test:///comment-input|); t is item \u0026\u0026 t.src \u003d\u003d |test:///comment-input|(0,1,\u003c1,0\u003e,\u003c1,1\u003e); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "nonnested",
+    "command": "lexical NonNested \u003d /* outer /* inner */ item: \"x\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "nonnested-parse",
+    "command": "parse(#NonNested,\"x\") is item;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "literal",
+    "command": "lexical CommentLiteral \u003d text: \"/*\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "literal-parse",
+    "command": "\"\u003cparse(#CommentLiteral,\"/*\")\u003e\" \u003d\u003d \"/*\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "star-run",
+    "command": "lexical Stars \u003d /*****/ item: \"x\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "star-run-parse",
+    "command": "parse(#Stars,\"x\") is item;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unterminated",
+    "command": "lexical Bad \u003d /* never closed \"x\";",
+    "expected": "ParseError",
+    "actual": "Parse error",
+    "error": "ParseError",
+    "errorLocation": "|test:///repl/unterminated|(34,0,\u003c1,34\u003e,\u003c1,34\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "extra-close",
+    "command": "lexical Bad \u003d /* outer /* inner */ extra */ \"x\";",
+    "expected": "ParseError",
+    "actual": "Parse error",
+    "error": "ParseError",
+    "errorLocation": "|test:///repl/extra-close|(41,1,\u003c1,41\u003e,\u003c1,42\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "nul",
+    "command": "lexical Bad \u003d /*\u0000*/ \"x\";",
+    "expected": "ParseError",
+    "actual": "Parse error",
+    "error": "ParseError",
+    "errorLocation": "|test:///repl/nul|(16,1,\u003c1,16\u003e,\u003c1,17\u003e)",
+    "category": "acceptance",
+    "passed": true
+  }
+]

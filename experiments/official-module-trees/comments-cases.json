@@ -1,0 +1,75 @@
+[
+  {
+    "name": "import",
+    "command": "import ParseTree;",
+    "expected": "void"
+  },
+  {
+    "name": "empty",
+    "command": "lexical EmptyComment = /**/ item: \"x\";",
+    "expected": "void"
+  },
+  {
+    "name": "empty-parse",
+    "command": "parse(#EmptyComment,\"x\") is item;",
+    "expected": "true"
+  },
+  {
+    "name": "multiline",
+    "command": "lexical MultiComment = /* 🦀\n** slash / text */ item: \"x\";",
+    "expected": "void"
+  },
+  {
+    "name": "multiline-tree",
+    "command": "{ Tree t=parse(#MultiComment,\"x\",|test:///comment-input|); t is item && t.src == |test:///comment-input|(0,1,<1,0>,<1,1>); }",
+    "expected": "true"
+  },
+  {
+    "name": "nonnested",
+    "command": "lexical NonNested = /* outer /* inner */ item: \"x\";",
+    "expected": "void"
+  },
+  {
+    "name": "nonnested-parse",
+    "command": "parse(#NonNested,\"x\") is item;",
+    "expected": "true"
+  },
+  {
+    "name": "literal",
+    "command": "lexical CommentLiteral = text: \"/*\";",
+    "expected": "void"
+  },
+  {
+    "name": "literal-parse",
+    "command": "\"<parse(#CommentLiteral,\"/*\")>\" == \"/*\";",
+    "expected": "true"
+  },
+  {
+    "name": "star-run",
+    "command": "lexical Stars = /*****/ item: \"x\";",
+    "expected": "void"
+  },
+  {
+    "name": "star-run-parse",
+    "command": "parse(#Stars,\"x\") is item;",
+    "expected": "true"
+  },
+  {
+    "name": "unterminated",
+    "command": "lexical Bad = /* never closed \"x\";",
+    "expectedError": "ParseError",
+    "runtimeExpectedError": "IncompleteInput"
+  },
+  {
+    "name": "extra-close",
+    "command": "lexical Bad = /* outer /* inner */ extra */ \"x\";",
+    "expectedError": "ParseError",
+    "runtimeExpectedError": "UnsupportedSyntax"
+  },
+  {
+    "name": "nul",
+    "command": "lexical Bad = /*\u0000*/ \"x\";",
+    "expectedError": "ParseError",
+    "runtimeExpectedError": "UnsupportedSyntax"
+  }
+]

@@ -22,7 +22,7 @@ complemented follow conditions, grouped alternatives, and bootstrap module metad
 Its official public-tree JVM corpus is recorded.
 Production preparation of the original Checker closure now advances to the unregistered
 `util::Benchmark::heapDump` native declaration, at Benchmark.rsc line 28.
-The official grammar's separate source gate now stops at a block comment, line 188.
+The official grammar's separate source gate now stops at a production-label exclusion after lookahead, line 211.
 Nested associativity groups are implemented. One rejected-chain error range still differs from the JVM.
 The full official grammar and checker remain incomplete.
 The tables below retain the initial refresh observations. They are not a rerun of the complete source inventory.

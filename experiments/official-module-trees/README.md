@@ -18,6 +18,7 @@ python3 experiments/official-module-trees/classes-reference.py
 python3 experiments/official-module-trees/alternatives-reference.py
 python3 experiments/official-module-trees/bootstrap-reference.py
 python3 experiments/official-module-trees/groups-reference.py
+python3 experiments/official-module-trees/comments-reference.py
 python3 experiments/official-module-trees/module-reference.py
 ```
 
@@ -100,7 +101,7 @@ At commit `73c81f3`, the combined checks passed:
 That checkpoint reached the nested associativity group at original line 131.
 The fixed bootstrap concrete parser path and native/Wasm official-tree comparisons remain incomplete.
 
-## Current focused increment: nested groups
+## Previous focused increment: nested groups
 
 Nested associativity groups and generic `Tree` labels and fields now pass focused native checks.
 The official source gate reaches a block comment at line 188.
@@ -108,3 +109,11 @@ The 27 shared cases in `groups-cases.json` match the pinned JVM.
 Separate JVM-only controls retain ambiguity counts and a known error-range difference.
 See [groups-implementation.md](groups-implementation.md) for the executed checks and limits.
 The previous broad checkpoint above was not rerun for this increment.
+
+## Current focused increment: grammar block comments
+
+Block comments now work in the grammar reader's layout rules.
+The selected checks pass: 22 native tests and 14 reduced JVM cases.
+The unchanged official source advances from line 188 to line 211, where a production-label exclusion follows a lookahead.
+See [comments-report.md](comments-report.md) for commands, semantics, and limits.
+The previous broad checkpoint was not rerun.

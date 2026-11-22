@@ -274,6 +274,7 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
         "W",
         "Comment",
         "Line",
+        "BlockCommentBody",
     ];
     let nt: BTreeMap<_, _> = names
         .iter()
@@ -364,6 +365,27 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
     );
     let comment = b.production(nt["Comment"], "comment", vec![l("//"), n("Line")]);
     b.condition(comment, 1, Condition::NotFollow(line_chars));
+    // Rascal.rsc Comment: close at the first */. Comments do not nest.
+    b.production(
+        nt["Comment"],
+        "block",
+        vec![l("/*"), n("BlockCommentBody"), l("*/")],
+    );
+    b.production(nt["BlockCommentBody"], "empty", vec![]);
+    b.production(
+        nt["BlockCommentBody"],
+        "char",
+        vec![
+            Symbol::CharClass(vec![('\u{1}', ')'), ('+', '\u{10ffff}')]),
+            n("BlockCommentBody"),
+        ],
+    );
+    let star = b.production(
+        nt["BlockCommentBody"],
+        "star",
+        vec![l("*"), n("BlockCommentBody")],
+    );
+    b.condition(star, 0, Condition::NotFollow(vec![('/', '/')]));
     b.production(
         nt["String"],
         "string",

@@ -71,7 +71,8 @@ The source loader retains bootstrap module metadata. Its fixed concrete parser p
 The official public-tree JVM corpus is recorded. Native and Wasm official-tree equality remain incomplete.
 Nested associativity groups now follow the reference normalization rules.
 Generic `Tree` values expose grammar labels and fields.
-Focused native checks pass. The original grammar now stops at a block comment on line 188.
+Block comments in grammar layout are implemented. Focused native checks pass.
+The original grammar now stops at a production-label exclusion after lookahead on line 211.
 A rejected operator chain still has a native/JVM error-range difference.
 See [the implementation records](../experiments/official-module-trees/README.md) for the current source gate and executed checks.
 
