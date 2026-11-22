@@ -68,6 +68,16 @@ The coordinating contributor must review the changes before integration.
 
 ## Verification
 
+Select checks from the changed behavior. Follow [the test strategy](docs/TESTING.md).
+For a small language change, run focused native tests and the relevant reference cases.
+Reuse verified JVM fixtures when their inputs and reference revision have not changed.
+Do not run the full suite or browser checks for every language increment.
+Run selected Wasm checks when target-specific behavior can change, or at a feature-batch checkpoint.
+Run browser checks when browser integration changes, or at a milestone or release checkpoint.
+Run broad regression suites after changes to shared runtime behavior, at milestone or release checkpoints, or on explicit request.
+After a failure, rerun the failed checks and affected neighbors first.
+Do not repeat passing broad checks without a specific reason. State that reason before the run.
+
 Use selected upstream tests and small comparison cases for supported language features.
 Compare values by Rascal semantics.
 Do not compare unordered collections by display order.

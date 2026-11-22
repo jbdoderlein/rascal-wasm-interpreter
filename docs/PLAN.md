@@ -84,7 +84,7 @@ A new checker implementation, LSP transport, or editor service architecture is n
 
 ## Application regression work
 
-Continue application checks alongside language work:
+Select application checks when the changed behavior can affect them, or at a milestone or release checkpoint:
 
 - Model editing and invalid model input.
 - Repeated source edits, draft discard, and branch navigation.
@@ -107,6 +107,10 @@ Saved-image persistence remains removed from the prepared SpaceTime example, as 
 | Remaining portable library support | Use the source inventory and exact native signatures. A Java annotation alone does not exclude a portable operation. |
 
 ## Verification and records
+
+Use [the test strategy](TESTING.md) to select local checks.
+Small language increments use focused native tests by default.
+Reserve Wasm, browser, and broad regression runs for the affected behavior and defined checkpoints.
 
 Compare reduced cases with the pinned JVM before widening each feature target.
 Keep unsupported cases, false results, resource limits, and reference failures separate.
