@@ -1,0 +1,220 @@
+[
+  {
+    "name": "import",
+    "command": "import ParseTree;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "import-type",
+    "command": "import Type;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "official-pattern-declaration",
+    "command": "lexical Mixed = assoc (left (l: Mixed lhs \"+\" Mixed rhs) | right (r: Mixed lhs \"^\" Mixed rhs)) | atom: \"n\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "official-pattern-definitions",
+    "command": "(#Mixed).definitions[lex(\"Mixed\")] == choice(lex(\"Mixed\"),{associativity(lex(\"Mixed\"),\\left(),{prod(label(\"l\",lex(\"Mixed\")),[label(\"lhs\",lex(\"Mixed\")),lit(\"+\"),label(\"rhs\",lex(\"Mixed\"))],{}),prod(label(\"r\",lex(\"Mixed\")),[label(\"lhs\",lex(\"Mixed\")),lit(\"^\"),label(\"rhs\",lex(\"Mixed\"))],{})}),prod(label(\"atom\",lex(\"Mixed\")),[lit(\"n\")],{})});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "inner-right-overridden",
+    "command": "{ Tree t=parse(#Mixed,\"n^n^n\"); t is r && t.lhs is r; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "cross-left-then-right",
+    "command": "{ Tree t=parse(#Mixed,\"n+n^n\"); t is r && t.lhs is l; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "cross-right-then-left",
+    "command": "{ Tree t=parse(#Mixed,\"n^n+n\"); t is l && t.lhs is r; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "outer-right-declaration",
+    "command": "lexical OuterRight = right (left (l: OuterRight lhs \"+\" OuterRight rhs) | non-assoc (r: OuterRight lhs \"^\" OuterRight rhs)) | atom: \"n\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "outer-right-definitions",
+    "command": "(#OuterRight).definitions[lex(\"OuterRight\")] == choice(lex(\"OuterRight\"),{associativity(lex(\"OuterRight\"),\\right(),{prod(label(\"l\",lex(\"OuterRight\")),[label(\"lhs\",lex(\"OuterRight\")),lit(\"+\"),label(\"rhs\",lex(\"OuterRight\"))],{}),prod(label(\"r\",lex(\"OuterRight\")),[label(\"lhs\",lex(\"OuterRight\")),lit(\"^\"),label(\"rhs\",lex(\"OuterRight\"))],{})}),prod(label(\"atom\",lex(\"OuterRight\")),[lit(\"n\")],{})});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "inner-nonassoc-overridden",
+    "command": "{ Tree t=parse(#OuterRight,\"n^n^n\"); t is r && t.rhs is r; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "right-cross-members",
+    "command": "{ Tree t=parse(#OuterRight,\"n+n^n\"); t is l && t.rhs is r; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "outer-nonassoc-declaration",
+    "command": "lexical OuterNon = non-assoc (left (l: OuterNon lhs \"+\" OuterNon rhs) | right (r: OuterNon lhs \"^\" OuterNon rhs)) | atom: \"n\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "outer-nonassoc-definitions",
+    "command": "(#OuterNon).definitions[lex(\"OuterNon\")] == choice(lex(\"OuterNon\"),{associativity(lex(\"OuterNon\"),\\non-assoc(),{prod(label(\"l\",lex(\"OuterNon\")),[label(\"lhs\",lex(\"OuterNon\")),lit(\"+\"),label(\"rhs\",lex(\"OuterNon\"))],{}),prod(label(\"r\",lex(\"OuterNon\")),[label(\"lhs\",lex(\"OuterNon\")),lit(\"^\"),label(\"rhs\",lex(\"OuterNon\"))],{})}),prod(label(\"atom\",lex(\"OuterNon\")),[lit(\"n\")],{})});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "nonassoc-cross-members",
+    "command": "{ bool accepted=true; try { parse(#OuterNon,\"n+n^n\"); } catch ParseError(_): { accepted=false; } !accepted; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "nonassoc-same-member",
+    "command": "{ bool accepted=true; try { parse(#OuterNon,\"n^n^n\"); } catch ParseError(_): { accepted=false; } !accepted; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "modifier-declaration",
+    "command": "lexical Modified = left (right r: Modified lhs \"^\" Modified rhs | non-assoc l: Modified lhs \"+\" Modified rhs | bracket par: \"(\" Modified body \")\") | atom: \"n\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "modifier-definitions-retain-attrs",
+    "command": "(#Modified).definitions[lex(\"Modified\")] == choice(lex(\"Modified\"),{associativity(lex(\"Modified\"),\\left(),{prod(label(\"r\",lex(\"Modified\")),[label(\"lhs\",lex(\"Modified\")),lit(\"^\"),label(\"rhs\",lex(\"Modified\"))],{\\assoc(\\right())}),prod(label(\"l\",lex(\"Modified\")),[label(\"lhs\",lex(\"Modified\")),lit(\"+\"),label(\"rhs\",lex(\"Modified\"))],{\\assoc(\\non-assoc())}),prod(label(\"par\",lex(\"Modified\")),[lit(\"(\"),label(\"body\",lex(\"Modified\")),lit(\")\")],{\\bracket()})}),prod(label(\"atom\",lex(\"Modified\")),[lit(\"n\")],{})});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "modifier-right-attr-does-not-filter",
+    "command": "{ Tree t=parse(#Modified,\"n^n^n\"); t is r && t.lhs is r; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "modifier-nonassoc-attr-does-not-filter",
+    "command": "{ Tree t=parse(#Modified,\"n+n+n\"); t is l && t.lhs is l; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "priority-in-group-declaration",
+    "command": "lexical Flattened = left (add: Flattened lhs \"+\" Flattened rhs > mul: Flattened lhs \"*\" Flattened rhs) | atom: \"n\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "priority-in-group-definitions",
+    "command": "(#Flattened).definitions[lex(\"Flattened\")] == choice(lex(\"Flattened\"),{associativity(lex(\"Flattened\"),\\left(),{prod(label(\"add\",lex(\"Flattened\")),[label(\"lhs\",lex(\"Flattened\")),lit(\"+\"),label(\"rhs\",lex(\"Flattened\"))],{}),prod(label(\"mul\",lex(\"Flattened\")),[label(\"lhs\",lex(\"Flattened\")),lit(\"*\"),label(\"rhs\",lex(\"Flattened\"))],{})}),prod(label(\"atom\",lex(\"Flattened\")),[lit(\"n\")],{})});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "priority-in-group-erased",
+    "command": "{ Tree t=parse(#Flattened,\"n*n+n\"); t is add && t.lhs is mul; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "ungrouped-control-declaration",
+    "command": "lexical Loose = left l: Loose lhs \"+\" Loose rhs | right r: Loose lhs \"^\" Loose rhs | atom: \"n\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "ungrouped-cross-is-ambiguous",
+    "command": "parse(#Loose,\"n+n^n\",|test:///groups-ambiguous|);",
+    "expected": "Throw",
+    "actual": "|rascalfillinlater:///|: Ambiguity(\n  |test:///groups-ambiguous|(0,5,<1,0>,<1,5>),\n  \"Loose\",\n  \"n+n^n\")",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "manual-attrs-only-ambiguous",
+    "command": "{ plain=type(lex(\"Manual\"),(lex(\"Manual\"):choice(lex(\"Manual\"),{prod(label(\"r\",lex(\"Manual\")),[label(\"lhs\",lex(\"Manual\")),lit(\"^\"),label(\"rhs\",lex(\"Manual\"))],{\\assoc(\\right())}),prod(label(\"atom\",lex(\"Manual\")),[lit(\"n\")],{})}))); parse(plain,\"n^n^n\",|test:///groups-manual-ambiguous|); }",
+    "expected": "Throw",
+    "actual": "|rascalfillinlater:///|: Ambiguity(\n  |test:///groups-manual-ambiguous|(0,5,<1,0>,<1,5>),\n  \"Manual\",\n  \"n^n^n\")",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "manual-wrapped-left-shape-and-attrs",
+    "command": "{ wrapped=type(lex(\"Manual\"),(lex(\"Manual\"):choice(lex(\"Manual\"),{associativity(lex(\"Manual\"),\\left(),{prod(label(\"r\",lex(\"Manual\")),[label(\"lhs\",lex(\"Manual\")),lit(\"^\"),label(\"rhs\",lex(\"Manual\"))],{\\assoc(\\right())})}),prod(label(\"atom\",lex(\"Manual\")),[lit(\"n\")],{})}))); Tree t=parse(wrapped,\"n^n^n\"); t is r && t.lhs is r && t.rhs is atom && t.prod.attributes == {\\assoc(\\right())} && t.lhs.prod.attributes == {\\assoc(\\right())}; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "nested-group-source-ranges",
+    "command": "{ Tree t=parse(#Mixed,\"n+n^n\",|test:///groups-input|); t.src == |test:///groups-input|(0,5,<1,0>,<1,5>) && t.lhs.src == |test:///groups-input|(0,3,<1,0>,<1,3>) && t.rhs.src == |test:///groups-input|(4,1,<1,4>,<1,5>); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  }
+]

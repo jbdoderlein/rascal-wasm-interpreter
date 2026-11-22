@@ -1,0 +1,17 @@
+[
+  {
+    "name": "import",
+    "command": "import ParseTree;",
+    "expected": "void"
+  },
+  {
+    "name": "outer-nonassoc-declaration",
+    "command": "lexical OuterNon = non-assoc (left (l: OuterNon lhs \"+\" OuterNon rhs) | right (r: OuterNon lhs \"^\" OuterNon rhs)) | atom: \"n\";",
+    "expected": "void"
+  },
+  {
+    "name": "nonassoc-error-source-range",
+    "command": "{ loc observed=|unknown:///|; try { parse(#OuterNon,\"n+n^n\",|test:///groups-rejected|); } catch ParseError(loc at): { observed=at; } observed; }",
+    "expected": "|test:///groups-rejected|(5,0,<1,5>,<1,5>)"
+  }
+]

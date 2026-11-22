@@ -2,8 +2,8 @@
 //!
 //! Support named syntax, lexical, and layout symbols, alternatives, literals,
 //! character classes, sequences, repetition, optional symbols, and start wrappers.
-//! Support fields, precedence, and flat associativity groups.
-//! Support label exclusions and selected lexical conditions. Reject character-class difference and nested associativity groups.
+//! Support fields, precedence, and normalized associativity groups.
+//! Support label exclusions and selected lexical conditions. Reject character-class difference.
 //! Definitions contain no source snapshots or session references.
 use crate::{value::Value, Diagnostic, Grammar, Nonterminal, Source, Span};
 use std::collections::BTreeMap;
@@ -391,7 +391,8 @@ pub(crate) fn declarations_with_contexts(
                         ));
                     }
                 }
-                let assoc = match rule.modifier.as_str() {
+                let modifier_assoc = match rule.modifier.as_str() {
+                    "assoc" => Some(data("Associativity", "left", vec![])),
                     "left" | "right" | "non-assoc" => {
                         Some(data("Associativity", &rule.modifier, vec![]))
                     }
@@ -399,19 +400,36 @@ pub(crate) fn declarations_with_contexts(
                 };
                 let attr = if rule.modifier == "bracket" {
                     Some(data("Attr", "bracket", vec![]))
-                } else if rule.group.is_none() {
-                    assoc.clone().map(|a| data("Attr", "assoc", vec![a]))
                 } else {
-                    None
+                    modifier_assoc
+                        .clone()
+                        .map(|a| data("Attr", "assoc", vec![a]))
                 };
                 if let Some(attr) = attr {
                     if let Value::Data { fields, .. } = &mut production {
-                        fields[2] = Value::Set(vec![attr].into());
+                        let Value::Set(attrs) = &mut fields[2] else {
+                            unreachable!()
+                        };
+                        attrs.push(attr);
                     }
                 }
+                let group = rule.group.map(|(id, _)| id);
+                let assoc = rule
+                    .group
+                    .map(|(_, a)| {
+                        data(
+                            "Associativity",
+                            match a {
+                                crate::Associativity::Left => "left",
+                                crate::Associativity::Right => "right",
+                                crate::Associativity::NonAssoc => "non-assoc",
+                            },
+                            vec![],
+                        )
+                    })
+                    .or(modifier_assoc);
                 if let Some(assoc) = assoc {
-                    if rule.group.is_some() && entries.last().is_some_and(|(g, _)| *g == rule.group)
-                    {
+                    if group.is_some() && entries.last().is_some_and(|(g, _)| *g == group) {
                         let (_, Value::Data { fields, .. }) = entries.last_mut().unwrap() else {
                             unreachable!()
                         };
@@ -423,7 +441,7 @@ pub(crate) fn declarations_with_contexts(
                         }
                     } else {
                         entries.push((
-                            rule.group,
+                            group,
                             data(
                                 "Production",
                                 "associativity",
@@ -737,10 +755,8 @@ impl Compiler<'_> {
                 for (position, condition) in conditions {
                     self.builder.condition(id, position, condition);
                 }
-                if let Some(assoc) = assoc {
-                    self.reject_repeated_recursion(&[id], def)?;
-                    self.builder.associativity(assoc, &[id]);
-                }
+                // Attr::assoc remains metadata. Priorities.extract derives filters
+                // from Production::associativity, not from these attributes.
                 Ok(vec![id])
             }
             ("choice", [_, Value::Set(ps)]) => {

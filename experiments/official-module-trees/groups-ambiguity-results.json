@@ -1,0 +1,42 @@
+[
+  {
+    "name": "import",
+    "command": "import ParseTree;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "import-type",
+    "command": "import Type;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "ungrouped-control-declaration",
+    "command": "lexical Loose \u003d left l: Loose lhs \"+\" Loose rhs | right r: Loose lhs \"^\" Loose rhs | atom: \"n\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "ungrouped-cross-is-ambiguous",
+    "command": "{ Tree t\u003dparse(#Loose,\"n+n^n\",allowAmbiguity\u003dtrue); amb({Tree a,Tree b}) :\u003d t \u0026\u0026 {a.prod.def.name,b.prod.def.name} \u003d\u003d {\"l\",\"r\"}; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "manual-attrs-only-ambiguous",
+    "command": "{ plain\u003dtype(lex(\"Manual\"),(lex(\"Manual\"):choice(lex(\"Manual\"),{prod(label(\"r\",lex(\"Manual\")),[label(\"lhs\",lex(\"Manual\")),lit(\"^\"),label(\"rhs\",lex(\"Manual\"))],{\\assoc(\\right())}),prod(label(\"atom\",lex(\"Manual\")),[lit(\"n\")],{})}))); Tree t\u003dparse(plain,\"n^n^n\",allowAmbiguity\u003dtrue); amb({Tree a,Tree b}) :\u003d t \u0026\u0026 {a.lhs is r,b.lhs is r} \u003d\u003d {true,false} \u0026\u0026 a.prod.attributes \u003d\u003d {\\assoc(\\right())} \u0026\u0026 b.prod.attributes \u003d\u003d {\\assoc(\\right())}; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  }
+]

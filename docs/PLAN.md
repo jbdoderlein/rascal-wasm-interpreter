@@ -22,7 +22,7 @@ See [AGENTS.md](../AGENTS.md) for shared contributor rules and [DECISIONS.md](DE
 | Standard library | Standard-library source ships with the runtime. Selected source modules and native bindings work. Full library coverage is not established. | [Supported signatures](STANDARD_LIBRARY.md), [portability inventory](STDLIB_PORTABILITY.md) |
 | Checker | The pinned checker is a language-coverage target. It does not execute in Rust or Wasm yet. | [Checker assessment](CHECKER_FEASIBILITY.md) |
 
-The latest broad runtime regression, from 2026-11-22, passes 589 native release tests and 2,643 Wasm checks.
+The last broad runtime checkpoint, commit `73c81f3` from 2026-11-22, passed 589 native release tests and 2,643 Wasm checks.
 The Module-tree increment also passes 114 reduced checks in each of Chromium and Firefox.
 See [the check record](../experiments/official-module-trees/checks.json).
 The website was checked in Chromium, Firefox, GitHub Actions, and at its public URL after deployment.
@@ -69,6 +69,10 @@ Do not omit unsupported official productions or silently ignore their metadata.
 Implementation is in progress. Escaped grammar labels, complemented follow conditions, and grouped alternatives now have reduced JVM comparisons.
 The source loader retains bootstrap module metadata. Its fixed concrete parser path remains unsupported.
 The official public-tree JVM corpus is recorded. Native and Wasm official-tree equality remain incomplete.
+Nested associativity groups now follow the reference normalization rules.
+Generic `Tree` values expose grammar labels and fields.
+Focused native checks pass. The original grammar now stops at a block comment on line 188.
+A rejected operator chain still has a native/JVM error-range difference.
 See [the implementation records](../experiments/official-module-trees/README.md) for the current source gate and executed checks.
 
 ## After the Module-tree milestone

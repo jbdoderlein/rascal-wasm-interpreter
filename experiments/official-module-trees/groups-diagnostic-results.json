@@ -1,0 +1,26 @@
+[
+  {
+    "name": "import",
+    "command": "import ParseTree;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "outer-nonassoc-declaration",
+    "command": "lexical OuterNon \u003d non-assoc (left (l: OuterNon lhs \"+\" OuterNon rhs) | right (r: OuterNon lhs \"^\" OuterNon rhs)) | atom: \"n\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "nonassoc-error-source-range",
+    "command": "{ loc observed\u003d|unknown:///|; try { parse(#OuterNon,\"n+n^n\",|test:///groups-rejected|); } catch ParseError(loc at): { observed\u003dat; } observed; }",
+    "expected": "|test:///groups-rejected|(5,0,\u003c1,5\u003e,\u003c1,5\u003e)",
+    "actual": "|test:///groups-rejected|(5,0,\u003c1,5\u003e,\u003c1,5\u003e)",
+    "category": "acceptance",
+    "passed": true
+  }
+]

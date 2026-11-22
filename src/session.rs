@@ -1495,11 +1495,9 @@ impl Evaluator<'_> {
             ExprKind::Is(receiver, name) => {
                 let value = self.expr(receiver)?;
                 match (&value.value, value.ty.unlabel()) {
-                    (Value::Data { datatype, .. }, Type::Syntax(_)) if datatype == "Tree" => {
-                        Value::Boolean(
-                            concrete::constructor_name(&value.value) == Some(name.as_str()),
-                        )
-                    }
+                    (tree, ty) if crate::fields::is_concrete_tree(tree, ty) => Value::Boolean(
+                        concrete::constructor_name(&value.value) == Some(name.as_str()),
+                    ),
                     (
                         Value::Data { constructor, .. },
                         Type::Named(_) | Type::Applied(..) | Type::Node,

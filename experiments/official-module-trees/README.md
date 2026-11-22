@@ -17,6 +17,7 @@ python3 experiments/official-module-trees/names-reference.py
 python3 experiments/official-module-trees/classes-reference.py
 python3 experiments/official-module-trees/alternatives-reference.py
 python3 experiments/official-module-trees/bootstrap-reference.py
+python3 experiments/official-module-trees/groups-reference.py
 python3 experiments/official-module-trees/module-reference.py
 ```
 
@@ -84,9 +85,9 @@ It advances beyond the bootstrap tag and stops at the unregistered `util::Benchm
 The probe uses `checker_probe prepare`, 100 million polls, 30 seconds, and 2 GiB address space.
 It does not establish initialization or checking. The first official grammar blocker remains separate.
 
-## Combined verification, 2026-11-22
+## Previous broad checkpoint, 2026-11-22
 
-The final combined checks pass:
+At commit `73c81f3`, the combined checks passed:
 
 - 589 native release tests with all features.
 - 2,643 Wasm smoke checks with `browser-content,browser-salix`.
@@ -96,5 +97,14 @@ The final combined checks pass:
 
 `checks.json` records the source hashes, Wasm hash, tool versions, commands, and counts.
 `browser-results.json` contains the browser observations.
-The official source gate reaches the nested associativity group at original line 131.
+That checkpoint reached the nested associativity group at original line 131.
 The fixed bootstrap concrete parser path and native/Wasm official-tree comparisons remain incomplete.
+
+## Current focused increment: nested groups
+
+Nested associativity groups and generic `Tree` labels and fields now pass focused native checks.
+The official source gate reaches a block comment at line 188.
+The 27 shared cases in `groups-cases.json` match the pinned JVM.
+Separate JVM-only controls retain ambiguity counts and a known error-range difference.
+See [groups-implementation.md](groups-implementation.md) for the executed checks and limits.
+The previous broad checkpoint above was not rerun for this increment.

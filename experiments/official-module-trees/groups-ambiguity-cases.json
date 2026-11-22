@@ -1,0 +1,27 @@
+[
+  {
+    "name": "import",
+    "command": "import ParseTree;",
+    "expected": "void"
+  },
+  {
+    "name": "import-type",
+    "command": "import Type;",
+    "expected": "void"
+  },
+  {
+    "name": "ungrouped-control-declaration",
+    "command": "lexical Loose = left l: Loose lhs \"+\" Loose rhs | right r: Loose lhs \"^\" Loose rhs | atom: \"n\";",
+    "expected": "void"
+  },
+  {
+    "name": "ungrouped-cross-is-ambiguous",
+    "command": "{ Tree t=parse(#Loose,\"n+n^n\",allowAmbiguity=true); amb({Tree a,Tree b}) := t && {a.prod.def.name,b.prod.def.name} == {\"l\",\"r\"}; }",
+    "expected": "true"
+  },
+  {
+    "name": "manual-attrs-only-ambiguous",
+    "command": "{ plain=type(lex(\"Manual\"),(lex(\"Manual\"):choice(lex(\"Manual\"),{prod(label(\"r\",lex(\"Manual\")),[label(\"lhs\",lex(\"Manual\")),lit(\"^\"),label(\"rhs\",lex(\"Manual\"))],{\\assoc(\\right())}),prod(label(\"atom\",lex(\"Manual\")),[lit(\"n\")],{})}))); Tree t=parse(plain,\"n^n^n\",allowAmbiguity=true); amb({Tree a,Tree b}) := t && {a.lhs is r,b.lhs is r} == {true,false} && a.prod.attributes == {\\assoc(\\right())} && b.prod.attributes == {\\assoc(\\right())}; }",
+    "expected": "true"
+  }
+]

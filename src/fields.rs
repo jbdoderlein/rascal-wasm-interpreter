@@ -113,6 +113,15 @@ fn field_type(value: &Value, ty: &Type, definitions: &Datatypes) -> Type {
     crate::generics::substitute(ty, &bindings)
 }
 
+// ResultFactory.visitAbstractData gives ParseTree.Tree the concrete syntax view.
+// Source ADTs with the same spelling retain their own constructor behavior.
+pub(crate) fn is_concrete_tree(value: &Value, ty: &Type) -> bool {
+    let tree_type = matches!(unlabel(ty), Type::Syntax(_))
+        || matches!(unlabel(ty), Type::Named(name) if name == "Tree");
+    tree_type
+        && matches!(value, Value::Data { datatype, declaration: None, .. } if datatype == "Tree")
+}
+
 // ConcreteSyntaxResult.fieldAccess checks labels before generic Tree fields.
 fn tree_label(value: &Value, name: &str) -> Result<Option<(Value, Type)>, FieldError> {
     let Value::Data {
@@ -192,11 +201,13 @@ pub(crate) fn read(
     name: &str,
     definitions: &Datatypes,
 ) -> Result<(Value, Type), FieldError> {
+    if is_concrete_tree(value, ty) {
+        if let Some(field) = tree_label(value, name)? {
+            return Ok(field);
+        }
+    }
     match (value, unlabel(ty)) {
         (Value::Data { datatype, .. }, Type::Syntax(_)) if datatype == "Tree" => {
-            if let Some(field) = tree_label(value, name)? {
-                return Ok(field);
-            }
             read(value, &Type::Named("Tree".into()), name, definitions)
         }
         (Value::Location(location), Type::Loc) => location.read(name).map_err(|e| FieldError {
@@ -272,11 +283,11 @@ pub(crate) fn has(
     name: &str,
     definitions: &Datatypes,
 ) -> Result<bool, FieldError> {
+    if is_concrete_tree(value, ty) && tree_label(value, name)?.is_some() {
+        return Ok(true);
+    }
     match (value, unlabel(ty)) {
         (Value::Data { datatype, .. }, Type::Syntax(_)) if datatype == "Tree" => {
-            if tree_label(value, name)?.is_some() {
-                return Ok(true);
-            }
             has(value, &Type::Named("Tree".into()), name, definitions)
         }
         (Value::Node { keywords, .. }, Type::Node) => Ok(keywords.contains_key(name)),
@@ -310,6 +321,9 @@ pub(crate) fn defined(
     }
     if matches!((value, unlabel(ty)), (Value::Tuple(_), Type::Tuple(_))) {
         tuple_index(ty, name)?;
+    }
+    if is_concrete_tree(value, ty) && tree_label(value, name)?.is_some() {
+        return Ok(true);
     }
     // ConstructorResult.isDefined checks positional and explicit keyword fields.
     match (value, unlabel(ty)) {

@@ -53,10 +53,32 @@ The direct Module cases omit final newlines. The start cases retain surrounding 
 Native and Wasm equality against these official trees is not yet established.
 
 The original annotated grammar is also submitted through public workspace preparation.
-The first current diagnostic is the nested associativity group in `Sym`, line 131, column 6.
+The first increment reached the nested associativity group in `Sym`, line 131, column 6.
 It is recorded in `module-source-preparation.json` with the original source URI and hash.
 This is the production source gate. The rules-only controls are diagnostic reductions.
 See [the experiment records](../experiments/official-module-trees/README.md).
+
+## Nested group increment, 2026-11-22
+
+Nested associativity groups now follow the pinned normalization rules.
+The outer group controls every member. Nested priority under the group is flattened.
+Leaf attributes remain metadata; they do not add parser filters independently of the group wrapper.
+The reader traverses groups iteratively through the existing parser engine.
+
+Values declared as `Tree` now expose grammar constructor names and labeled fields.
+UPTR fields remain accessible. A source ADT named `Tree` retains its own constructor behavior.
+The 27 shared reduced JVM cases match native execution.
+Focused native checks cover the reader, reification, generic trees, fields, and existing concrete syntax.
+See [the implementation report](../experiments/official-module-trees/groups-implementation.md).
+
+The unchanged official grammar now reaches line 188, column 4, at `/*prefer()*/`.
+Block comments remain unsupported by the grammar reader's own layout rules.
+The production preparation record retains the original source URI and hash.
+The official public-tree milestone remains incomplete.
+
+One rejected non-associative chain has a known diagnostic difference.
+The native parser reports offset 3, length 1. The JVM reports offset 5, length 0.
+The input URI agrees. This case is recorded separately from passing conformance cases.
 
 ## Bounded comparison cases
 

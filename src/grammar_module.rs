@@ -520,9 +520,9 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
     b.production(
         nt["Prod"],
         "group",
-        vec![n("Assoc"), l("("), n("W"), n("Alts"), l(")"), n("W")],
+        vec![n("Assoc"), l("("), n("W"), n("Levels"), l(")"), n("W")],
     );
-    for modifier in ["left", "right", "non-assoc", "bracket"] {
+    for modifier in ["left", "right", "non-assoc", "assoc", "bracket"] {
         let id = b.production(nt["Mod"], modifier, vec![l(modifier), n("W")]);
         b.condition(id, 0, Condition::NotFollow(name_chars.clone()));
         if modifier != "bracket" {
@@ -662,7 +662,7 @@ pub(crate) struct Rule {
     pub(crate) label: String,
     pub(crate) tags: Vec<(String, Option<String>)>,
     pub(crate) modifier: String,
-    pub(crate) group: Option<usize>,
+    pub(crate) group: Option<(usize, Associativity)>,
     pub(crate) atoms: Vec<Atom>,
 }
 #[derive(Clone, Debug)]
@@ -928,7 +928,7 @@ impl Reader<'_> {
                 let mut productions = Vec::new();
                 for rule in level {
                     self.check_interrupt(declaration.node)?;
-                    if (ordered || !rule.modifier.is_empty())
+                    if (ordered || !rule.modifier.is_empty() || rule.group.is_some())
                         && rule.atoms.iter().any(|atom| {
                             !atom.repeat.is_empty()
                                 && atom.symbol == Symbol::Nonterminal(symbols[&declaration.name])
@@ -953,20 +953,20 @@ impl Reader<'_> {
                         self.check_interrupt(declaration.node)?;
                         builder.condition(production, position, condition);
                     }
-                    let assoc = match rule.modifier.as_str() {
-                        "left" => Some(Associativity::Left),
-                        "right" => Some(Associativity::Right),
-                        "non-assoc" => Some(Associativity::NonAssoc),
-                        _ => None,
-                    };
-                    if let Some(assoc) = assoc {
-                        if let Some(group) = rule.group {
-                            groups
-                                .entry(group)
-                                .or_insert((assoc, vec![]))
-                                .1
-                                .push(production);
-                        } else {
+                    if let Some((group, assoc)) = rule.group {
+                        groups
+                            .entry(group)
+                            .or_insert((assoc, vec![]))
+                            .1
+                            .push(production);
+                    } else {
+                        let assoc = match rule.modifier.as_str() {
+                            "left" | "assoc" => Some(Associativity::Left),
+                            "right" => Some(Associativity::Right),
+                            "non-assoc" => Some(Associativity::NonAssoc),
+                            _ => None,
+                        };
+                        if let Some(assoc) = assoc {
                             builder.associativity(assoc, &[production]);
                         }
                     }
@@ -1154,31 +1154,32 @@ impl Reader<'_> {
         symbols: &BTreeMap<String, Nonterminal>,
         result: &mut Vec<Rule>,
     ) -> Result<(), GrammarModuleError> {
-        self.check_interrupt(node)?;
-        if self.label(node) != "group" {
-            result.push(self.rule(node, symbols)?);
-            return Ok(());
-        }
-        let children = self.children(node);
-        let modifier = self.label(children[0]).to_owned();
-        let mut nodes = vec![];
-        self.collect(children[3], "alternatives", 0, 3, &mut nodes)?;
-        for production in nodes {
-            if self.label(production) == "group" {
-                return Err(
-                    self.error(production, "Nested associativity groups are not supported.")
-                );
+        let mut pending = vec![(node, None)];
+        while let Some((node, outer)) = pending.pop() {
+            self.check_interrupt(node)?;
+            if self.label(node) != "group" {
+                let mut rule = self.rule(node, symbols)?;
+                rule.group = outer;
+                result.push(rule);
+                continue;
             }
-            let mut rule = self.rule(production, symbols)?;
-            if !rule.modifier.is_empty() {
-                return Err(self.error(
-                    production,
-                    "Modifiers inside associativity groups are not supported.",
-                ));
+            let children = self.children(node);
+            let associativity = match self.label(children[0]) {
+                "left" | "assoc" => Associativity::Left,
+                "right" => Associativity::Right,
+                "non-assoc" => Associativity::NonAssoc,
+                _ => unreachable!(),
+            };
+            // ParseTree.associativity flattens nested groups and priorities.
+            // The outer direction replaces inner directions. Leaf attributes remain.
+            let group = outer.or(Some((node.0, associativity)));
+            let mut levels = vec![];
+            self.collect(children[3], "levels", 0, 3, &mut levels)?;
+            let mut nodes = vec![];
+            for level in levels {
+                self.collect(level, "alternatives", 0, 3, &mut nodes)?;
             }
-            rule.modifier = modifier.clone();
-            rule.group = Some(node.0);
-            result.push(rule);
+            pending.extend(nodes.into_iter().rev().map(|node| (node, group)));
         }
         Ok(())
     }
