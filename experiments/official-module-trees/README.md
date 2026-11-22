@@ -128,7 +128,7 @@ A separate JVM control records a parser-generator failure for one exclusion-befo
 See [postfix-report.md](postfix-report.md) for scope, checks, and limits.
 The previous broad checkpoint was not rerun.
 
-## Current focused increment: parameterized grammar definitions
+## Previous focused increment: parameterized grammar definitions
 
 Syntax and lexical templates now use the shared reified-grammar compiler.
 The focused checks pass: 53 native tests, 26 reduced JVM cases, and 33 selected Wasm checks.
@@ -136,3 +136,12 @@ The unchanged official source reaches the valid production label `left:` at line
 See [parameters-implementation.md](parameters-implementation.md) for commands and limits.
 See [parameters-report.md](parameters-report.md) for the pinned JVM semantics and source citations.
 The previous broad checkpoint was not rerun. No browser checks ran for this increment.
+
+## Current focused increment: associativity words as labels
+
+The reader now accepts unescaped `left` and `right` production labels.
+The focused checks pass: 22 native tests and 16 reduced JVM cases.
+The unchanged official source reaches a prefix precede condition at line 430.
+See [modifier-labels-implementation.md](modifier-labels-implementation.md) for commands and limits.
+See [modifier-labels-report.md](modifier-labels-report.md) for the reference evidence.
+No full suite, Wasm check, or browser check ran for this increment.

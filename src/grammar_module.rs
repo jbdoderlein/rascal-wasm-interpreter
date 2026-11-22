@@ -357,8 +357,8 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
     b.production(nt["FieldToken"], "token", vec![n("FieldWord"), n("W")]);
     let name = b.production(nt["Name"], "name", vec![n("Word")]);
     b.condition(name, 0, Condition::NotFollow(name_chars.clone()));
-    // Keyword spellings follow Rascal.rsc. Modifier words are reserved in this subset.
-    for word in RASCAL_KEYWORDS.iter().copied().chain(["left", "right"]) {
+    // Keyword spellings follow Rascal.rsc. Associativity words remain valid names.
+    for word in RASCAL_KEYWORDS.iter().copied() {
         b.condition(name, 0, Condition::Exclude(word.into()));
     }
     // Escaped Name permits keywords and hyphens. NonterminalLabel does not.

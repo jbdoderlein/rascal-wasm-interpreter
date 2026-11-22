@@ -130,6 +130,20 @@ The next blocker is the valid production label `left:` in `syntax Assoc`.
 The grammar reader currently reserves `left` and `right` in label names.
 No official public Module tree was produced. The milestone remains incomplete.
 
+## Associativity words as labels, 2026-11-22
+
+The grammar reader now accepts unescaped `left` and `right` production labels.
+It continues to recognize these words as modifiers where the grammar requires a modifier.
+Escaped labels, field labels, prefix names, and recursive associativity retain their reference meaning.
+The focused checks pass: 22 native tests and 16 reduced JVM cases.
+The cases compare public productions, attributes, selected tree fields, and one rejected-input source range.
+No Wasm or browser checks ran for this small grammar-reader change.
+See [the label report](../experiments/official-module-trees/modifier-labels-implementation.md).
+
+The unchanged official source reaches line 430, column 55, offset 16067.
+The next blocker is the prefix precede condition in `syntax KeywordFormals`.
+No official public Module tree was produced. The milestone remains incomplete.
+
 ## Bounded comparison cases
 
 Keep a small fixed corpus. Record every source byte and URI.

@@ -22,7 +22,8 @@ complemented follow conditions, grouped alternatives, and bootstrap module metad
 Its official public-tree JVM corpus is recorded.
 Production preparation of the original Checker closure now advances to the unregistered
 `util::Benchmark::heapDump` native declaration, at Benchmark.rsc line 28.
-The official grammar's separate source gate now stops at the valid production label `left:`, line 382.
+The official grammar's separate source gate now stops at a prefix precede condition, line 430.
+Unescaped `left` and `right` production labels pass focused native and JVM checks.
 Parameterized grammar definitions and uses pass reduced native and Wasm checks.
 Production-label exclusions after lookahead are implemented.
 Nested associativity groups are implemented. One rejected-chain error range still differs from the JVM.

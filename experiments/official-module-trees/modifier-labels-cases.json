@@ -1,0 +1,82 @@
+[
+  {
+    "name": "import",
+    "command": "import ParseTree;",
+    "expected": "void"
+  },
+  {
+    "name": "unescaped-and-escaped-labels",
+    "command": "lexical Bare = left: \"l\" | right: \"r\" | \\left: \"e\";",
+    "expected": "void"
+  },
+  {
+    "name": "bare-reified-labels-and-empty-attrs",
+    "command": "(#Bare).definitions[lex(\"Bare\")] == choice(lex(\"Bare\"),{prod(label(\"left\",lex(\"Bare\")),[lit(\"l\")],{}),prod(label(\"right\",lex(\"Bare\")),[lit(\"r\")],{}),prod(label(\"left\",lex(\"Bare\")),[lit(\"e\")],{})});",
+    "expected": "true"
+  },
+  {
+    "name": "field-declaration",
+    "command": "syntax Fields = pair: Bare left Bare right;",
+    "expected": "void"
+  },
+  {
+    "name": "field-symbols-and-ranges",
+    "command": "{ Tree t=parse(#Fields,\"lr\",|test:///modifier-labels-fields|); t.prod.symbols == [label(\"left\",lex(\"Bare\")),layouts(\"$default$\"),label(\"right\",lex(\"Bare\"))] && t.left is left && t.right is right && t.left.src == |test:///modifier-labels-fields|(0,1,<1,0>,<1,1>) && t.right.src == |test:///modifier-labels-fields|(1,1,<1,1>,<1,2>); }",
+    "expected": "true"
+  },
+  {
+    "name": "prefix-declaration",
+    "command": "lexical Prefix = leftover: \"x\" | rightward: \"y\" | left2: \"z\";",
+    "expected": "void"
+  },
+  {
+    "name": "prefix-reification-and-parse",
+    "command": "(#Prefix).definitions[lex(\"Prefix\")] == choice(lex(\"Prefix\"),{prod(label(\"leftover\",lex(\"Prefix\")),[lit(\"x\")],{}),prod(label(\"rightward\",lex(\"Prefix\")),[lit(\"y\")],{}),prod(label(\"left2\",lex(\"Prefix\")),[lit(\"z\")],{})}) && parse(#Prefix,\"x\") is leftover && parse(#Prefix,\"y\") is rightward && parse(#Prefix,\"z\") is left2;",
+    "expected": "true"
+  },
+  {
+    "name": "left-left-declaration",
+    "command": "lexical L = left left: L left \"+\" L right | atom: \"n\";",
+    "expected": "void"
+  },
+  {
+    "name": "left-left-reification",
+    "command": "(#L).definitions[lex(\"L\")] == choice(lex(\"L\"),{associativity(lex(\"L\"),\\left(),{prod(label(\"left\",lex(\"L\")),[label(\"left\",lex(\"L\")),lit(\"+\"),label(\"right\",lex(\"L\"))],{\\assoc(\\left())})}),prod(label(\"atom\",lex(\"L\")),[lit(\"n\")],{})});",
+    "expected": "true"
+  },
+  {
+    "name": "left-associativity-and-fields",
+    "command": "{ Tree t=parse(#L,\"n+n+n\"); t is left && t.left is left && t.right is atom && t.prod.attributes == {\\assoc(\\left())}; }",
+    "expected": "true"
+  },
+  {
+    "name": "right-right-declaration",
+    "command": "lexical R = right right: R left \"^\" R right | atom: \"n\";",
+    "expected": "void"
+  },
+  {
+    "name": "right-right-reification",
+    "command": "(#R).definitions[lex(\"R\")] == choice(lex(\"R\"),{associativity(lex(\"R\"),\\right(),{prod(label(\"right\",lex(\"R\")),[label(\"left\",lex(\"R\")),lit(\"^\"),label(\"right\",lex(\"R\"))],{\\assoc(\\right())})}),prod(label(\"atom\",lex(\"R\")),[lit(\"n\")],{})});",
+    "expected": "true"
+  },
+  {
+    "name": "right-associativity-and-fields",
+    "command": "{ Tree t=parse(#R,\"n^n^n\"); t is right && t.right is right && t.left is atom && t.prod.attributes == {\\assoc(\\right())}; }",
+    "expected": "true"
+  },
+  {
+    "name": "escaped-recursive-declaration",
+    "command": "lexical Escaped = right \\right: Escaped left \"^\" Escaped right | atom: \"n\";",
+    "expected": "void"
+  },
+  {
+    "name": "escaped-recursive-reification-and-parse",
+    "command": "{ Tree t=parse(#Escaped,\"n^n^n\"); (#Escaped).definitions[lex(\"Escaped\")] == choice(lex(\"Escaped\"),{associativity(lex(\"Escaped\"),\\right(),{prod(label(\"right\",lex(\"Escaped\")),[label(\"left\",lex(\"Escaped\")),lit(\"^\"),label(\"right\",lex(\"Escaped\"))],{\\assoc(\\right())})}),prod(label(\"atom\",lex(\"Escaped\")),[lit(\"n\")],{})}) && t is right && t.right is right && parse(#Bare,\"e\") is left; }",
+    "expected": "true"
+  },
+  {
+    "name": "invalid-input-source-range",
+    "command": "{ loc observed=|unknown:///|; try { parse(#Bare,\"x\",|test:///modifier-labels-invalid|); } catch ParseError(loc at): { observed=at; } observed; }",
+    "expected": "|test:///modifier-labels-invalid|(0,1,<1,0>,<1,1>)"
+  }
+]
