@@ -1,0 +1,835 @@
+[
+  {
+    "name": "empty",
+    "entry": "Module",
+    "uri": "test:///module-corpus/empty.rsc",
+    "sourceSha256": "b6d3557c5139ebaab52209d7fd22204ff13af0ce78e2f6ea360f9d722d86e162",
+    "elapsedMs": 6584.377291,
+    "type": "Module",
+    "top": false,
+    "yield": "module Tiny",
+    "production": {
+      "children": [
+        {
+          "children": [
+            {
+              "string": "default"
+            },
+            {
+              "children": [
+                {
+                  "string": "Module"
+                }
+              ],
+              "constructor": "sort",
+              "datatype": "Symbol"
+            }
+          ],
+          "constructor": "label",
+          "datatype": "Symbol"
+        },
+        {
+          "list": [
+            {
+              "children": [
+                {
+                  "string": "header"
+                },
+                {
+                  "children": [
+                    {
+                      "string": "Header"
+                    }
+                  ],
+                  "constructor": "sort",
+                  "datatype": "Symbol"
+                }
+              ],
+              "constructor": "label",
+              "datatype": "Symbol"
+            },
+            {
+              "children": [
+                {
+                  "string": "LAYOUTLIST"
+                }
+              ],
+              "constructor": "layouts",
+              "datatype": "Symbol"
+            },
+            {
+              "children": [
+                {
+                  "string": "body"
+                },
+                {
+                  "children": [
+                    {
+                      "string": "Body"
+                    }
+                  ],
+                  "constructor": "sort",
+                  "datatype": "Symbol"
+                }
+              ],
+              "constructor": "label",
+              "datatype": "Symbol"
+            }
+          ]
+        },
+        {
+          "set": []
+        }
+      ],
+      "constructor": "prod",
+      "datatype": "Production"
+    },
+    "location": {
+      "location": "|test:///module-corpus/empty.rsc|(0,11,<1,0>,<1,11>)"
+    },
+    "functionInspection": {
+      "bool": true
+    }
+  },
+  {
+    "name": "empty",
+    "entry": "start[Module]",
+    "uri": "test:///module-corpus/empty.rsc",
+    "sourceSha256": "bca537f2d84f103684f919ea54704d723db74f4d23705efacf78bb9a9f748563",
+    "elapsedMs": 9.989615,
+    "type": "start[Module]",
+    "top": true,
+    "yield": "module Tiny\n",
+    "production": {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "string": "Module"
+                }
+              ],
+              "constructor": "sort",
+              "datatype": "Symbol"
+            }
+          ],
+          "constructor": "start",
+          "datatype": "Symbol"
+        },
+        {
+          "list": [
+            {
+              "children": [
+                {
+                  "string": "LAYOUTLIST"
+                }
+              ],
+              "constructor": "layouts",
+              "datatype": "Symbol"
+            },
+            {
+              "children": [
+                {
+                  "string": "top"
+                },
+                {
+                  "children": [
+                    {
+                      "string": "Module"
+                    }
+                  ],
+                  "constructor": "sort",
+                  "datatype": "Symbol"
+                }
+              ],
+              "constructor": "label",
+              "datatype": "Symbol"
+            },
+            {
+              "children": [
+                {
+                  "string": "LAYOUTLIST"
+                }
+              ],
+              "constructor": "layouts",
+              "datatype": "Symbol"
+            }
+          ]
+        },
+        {
+          "set": []
+        }
+      ],
+      "constructor": "prod",
+      "datatype": "Production"
+    },
+    "location": {
+      "location": "|test:///module-corpus/empty.rsc|(0,12,<1,0>,<2,0>)"
+    }
+  },
+  {
+    "name": "function",
+    "entry": "Module",
+    "uri": "test:///module-corpus/function.rsc",
+    "sourceSha256": "ebc6fc93de518b85b2c2b4c4fab53337b9be9fab9aeeb271196220206ed54ea4",
+    "elapsedMs": 17.554156,
+    "type": "Module",
+    "top": false,
+    "yield": "module Tiny\nint answer() = 42;",
+    "production": {
+      "children": [
+        {
+          "children": [
+            {
+              "string": "default"
+            },
+            {
+              "children": [
+                {
+                  "string": "Module"
+                }
+              ],
+              "constructor": "sort",
+              "datatype": "Symbol"
+            }
+          ],
+          "constructor": "label",
+          "datatype": "Symbol"
+        },
+        {
+          "list": [
+            {
+              "children": [
+                {
+                  "string": "header"
+                },
+                {
+                  "children": [
+                    {
+                      "string": "Header"
+                    }
+                  ],
+                  "constructor": "sort",
+                  "datatype": "Symbol"
+                }
+              ],
+              "constructor": "label",
+              "datatype": "Symbol"
+            },
+            {
+              "children": [
+                {
+                  "string": "LAYOUTLIST"
+                }
+              ],
+              "constructor": "layouts",
+              "datatype": "Symbol"
+            },
+            {
+              "children": [
+                {
+                  "string": "body"
+                },
+                {
+                  "children": [
+                    {
+                      "string": "Body"
+                    }
+                  ],
+                  "constructor": "sort",
+                  "datatype": "Symbol"
+                }
+              ],
+              "constructor": "label",
+              "datatype": "Symbol"
+            }
+          ]
+        },
+        {
+          "set": []
+        }
+      ],
+      "constructor": "prod",
+      "datatype": "Production"
+    },
+    "location": {
+      "location": "|test:///module-corpus/function.rsc|(0,30,<1,0>,<2,18>)"
+    },
+    "functionInspection": {
+      "bool": true
+    }
+  },
+  {
+    "name": "function",
+    "entry": "start[Module]",
+    "uri": "test:///module-corpus/function.rsc",
+    "sourceSha256": "a4eafe1c9877c16442dbddeaa7e05c4970048270e752d48e4528d9b340da92c6",
+    "elapsedMs": 5.75222,
+    "type": "start[Module]",
+    "top": true,
+    "yield": "module Tiny\nint answer() = 42;\n",
+    "production": {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "string": "Module"
+                }
+              ],
+              "constructor": "sort",
+              "datatype": "Symbol"
+            }
+          ],
+          "constructor": "start",
+          "datatype": "Symbol"
+        },
+        {
+          "list": [
+            {
+              "children": [
+                {
+                  "string": "LAYOUTLIST"
+                }
+              ],
+              "constructor": "layouts",
+              "datatype": "Symbol"
+            },
+            {
+              "children": [
+                {
+                  "string": "top"
+                },
+                {
+                  "children": [
+                    {
+                      "string": "Module"
+                    }
+                  ],
+                  "constructor": "sort",
+                  "datatype": "Symbol"
+                }
+              ],
+              "constructor": "label",
+              "datatype": "Symbol"
+            },
+            {
+              "children": [
+                {
+                  "string": "LAYOUTLIST"
+                }
+              ],
+              "constructor": "layouts",
+              "datatype": "Symbol"
+            }
+          ]
+        },
+        {
+          "set": []
+        }
+      ],
+      "constructor": "prod",
+      "datatype": "Production"
+    },
+    "location": {
+      "location": "|test:///module-corpus/function.rsc|(0,31,<1,0>,<3,0>)"
+    }
+  },
+  {
+    "name": "adt-block",
+    "entry": "Module",
+    "uri": "test:///module-corpus/adt-block.rsc",
+    "sourceSha256": "6b09affb69355d4ecaf2a32930cac7f457354cb0f9a64ee7755988c6f006b9ff",
+    "elapsedMs": 13.966433,
+    "type": "Module",
+    "top": false,
+    "yield": "module Tiny\ndata Term = leaf(int n);\nint answer() { return 42; }",
+    "production": {
+      "children": [
+        {
+          "children": [
+            {
+              "string": "default"
+            },
+            {
+              "children": [
+                {
+                  "string": "Module"
+                }
+              ],
+              "constructor": "sort",
+              "datatype": "Symbol"
+            }
+          ],
+          "constructor": "label",
+          "datatype": "Symbol"
+        },
+        {
+          "list": [
+            {
+              "children": [
+                {
+                  "string": "header"
+                },
+                {
+                  "children": [
+                    {
+                      "string": "Header"
+                    }
+                  ],
+                  "constructor": "sort",
+                  "datatype": "Symbol"
+                }
+              ],
+              "constructor": "label",
+              "datatype": "Symbol"
+            },
+            {
+              "children": [
+                {
+                  "string": "LAYOUTLIST"
+                }
+              ],
+              "constructor": "layouts",
+              "datatype": "Symbol"
+            },
+            {
+              "children": [
+                {
+                  "string": "body"
+                },
+                {
+                  "children": [
+                    {
+                      "string": "Body"
+                    }
+                  ],
+                  "constructor": "sort",
+                  "datatype": "Symbol"
+                }
+              ],
+              "constructor": "label",
+              "datatype": "Symbol"
+            }
+          ]
+        },
+        {
+          "set": []
+        }
+      ],
+      "constructor": "prod",
+      "datatype": "Production"
+    },
+    "location": {
+      "location": "|test:///module-corpus/adt-block.rsc|(0,64,<1,0>,<3,27>)"
+    },
+    "functionInspection": {
+      "bool": true
+    }
+  },
+  {
+    "name": "adt-block",
+    "entry": "start[Module]",
+    "uri": "test:///module-corpus/adt-block.rsc",
+    "sourceSha256": "0d9f59b8bbc861c0ede4fe879c8ca3707697dd324ad58c2fe8c5a98e3fa29e04",
+    "elapsedMs": 7.435776,
+    "type": "start[Module]",
+    "top": true,
+    "yield": "module Tiny\ndata Term = leaf(int n);\nint answer() { return 42; }\n",
+    "production": {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "string": "Module"
+                }
+              ],
+              "constructor": "sort",
+              "datatype": "Symbol"
+            }
+          ],
+          "constructor": "start",
+          "datatype": "Symbol"
+        },
+        {
+          "list": [
+            {
+              "children": [
+                {
+                  "string": "LAYOUTLIST"
+                }
+              ],
+              "constructor": "layouts",
+              "datatype": "Symbol"
+            },
+            {
+              "children": [
+                {
+                  "string": "top"
+                },
+                {
+                  "children": [
+                    {
+                      "string": "Module"
+                    }
+                  ],
+                  "constructor": "sort",
+                  "datatype": "Symbol"
+                }
+              ],
+              "constructor": "label",
+              "datatype": "Symbol"
+            },
+            {
+              "children": [
+                {
+                  "string": "LAYOUTLIST"
+                }
+              ],
+              "constructor": "layouts",
+              "datatype": "Symbol"
+            }
+          ]
+        },
+        {
+          "set": []
+        }
+      ],
+      "constructor": "prod",
+      "datatype": "Production"
+    },
+    "location": {
+      "location": "|test:///module-corpus/adt-block.rsc|(0,65,<1,0>,<4,0>)"
+    }
+  },
+  {
+    "name": "layout",
+    "entry": "Module",
+    "uri": "test:///module-corpus/layout.rsc",
+    "sourceSha256": "2d16e508e7adf2f1c4787f425ea24864da78dcaae97f54b2e6caef49f6ea910d",
+    "elapsedMs": 4.616925,
+    "exception": {
+      "children": [
+        {
+          "location": "|test:///module-corpus/layout.rsc|(78,0,<4,0>,<4,0>)"
+        }
+      ],
+      "constructor": "ParseError",
+      "datatype": "RuntimeException"
+    }
+  },
+  {
+    "name": "layout",
+    "entry": "start[Module]",
+    "uri": "test:///module-corpus/layout.rsc",
+    "sourceSha256": "2d16e508e7adf2f1c4787f425ea24864da78dcaae97f54b2e6caef49f6ea910d",
+    "elapsedMs": 5.005926,
+    "type": "start[Module]",
+    "top": true,
+    "yield": "// before\nmodule Tiny // header\n/* declaration */ int answer() = 42; // after\n",
+    "production": {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "string": "Module"
+                }
+              ],
+              "constructor": "sort",
+              "datatype": "Symbol"
+            }
+          ],
+          "constructor": "start",
+          "datatype": "Symbol"
+        },
+        {
+          "list": [
+            {
+              "children": [
+                {
+                  "string": "LAYOUTLIST"
+                }
+              ],
+              "constructor": "layouts",
+              "datatype": "Symbol"
+            },
+            {
+              "children": [
+                {
+                  "string": "top"
+                },
+                {
+                  "children": [
+                    {
+                      "string": "Module"
+                    }
+                  ],
+                  "constructor": "sort",
+                  "datatype": "Symbol"
+                }
+              ],
+              "constructor": "label",
+              "datatype": "Symbol"
+            },
+            {
+              "children": [
+                {
+                  "string": "LAYOUTLIST"
+                }
+              ],
+              "constructor": "layouts",
+              "datatype": "Symbol"
+            }
+          ]
+        },
+        {
+          "set": []
+        }
+      ],
+      "constructor": "prod",
+      "datatype": "Production"
+    },
+    "location": {
+      "location": "|test:///module-corpus/layout.rsc|(0,78,<1,0>,<4,0>)"
+    }
+  },
+  {
+    "name": "unicode",
+    "entry": "Module",
+    "uri": "test:///module-corpus/unicode.rsc",
+    "sourceSha256": "c5df4c5c4cc32a6acf81e760fc5fd70304374513840fb0dc9f9976ecb2c50aa3",
+    "elapsedMs": 9.985669,
+    "type": "Module",
+    "top": false,
+    "yield": "module Tiny\nstr text() = \"é😀\";",
+    "production": {
+      "children": [
+        {
+          "children": [
+            {
+              "string": "default"
+            },
+            {
+              "children": [
+                {
+                  "string": "Module"
+                }
+              ],
+              "constructor": "sort",
+              "datatype": "Symbol"
+            }
+          ],
+          "constructor": "label",
+          "datatype": "Symbol"
+        },
+        {
+          "list": [
+            {
+              "children": [
+                {
+                  "string": "header"
+                },
+                {
+                  "children": [
+                    {
+                      "string": "Header"
+                    }
+                  ],
+                  "constructor": "sort",
+                  "datatype": "Symbol"
+                }
+              ],
+              "constructor": "label",
+              "datatype": "Symbol"
+            },
+            {
+              "children": [
+                {
+                  "string": "LAYOUTLIST"
+                }
+              ],
+              "constructor": "layouts",
+              "datatype": "Symbol"
+            },
+            {
+              "children": [
+                {
+                  "string": "body"
+                },
+                {
+                  "children": [
+                    {
+                      "string": "Body"
+                    }
+                  ],
+                  "constructor": "sort",
+                  "datatype": "Symbol"
+                }
+              ],
+              "constructor": "label",
+              "datatype": "Symbol"
+            }
+          ]
+        },
+        {
+          "set": []
+        }
+      ],
+      "constructor": "prod",
+      "datatype": "Production"
+    },
+    "location": {
+      "location": "|test:///module-corpus/unicode.rsc|(0,30,<1,0>,<2,18>)"
+    },
+    "functionInspection": {
+      "bool": true
+    }
+  },
+  {
+    "name": "unicode",
+    "entry": "start[Module]",
+    "uri": "test:///module-corpus/unicode.rsc",
+    "sourceSha256": "ae604e0ba93c48ff6d01ac776b7b0cd8828517acbf742850329d5d110f9bec48",
+    "elapsedMs": 5.638362,
+    "type": "start[Module]",
+    "top": true,
+    "yield": "module Tiny\nstr text() = \"é😀\";\n",
+    "production": {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "string": "Module"
+                }
+              ],
+              "constructor": "sort",
+              "datatype": "Symbol"
+            }
+          ],
+          "constructor": "start",
+          "datatype": "Symbol"
+        },
+        {
+          "list": [
+            {
+              "children": [
+                {
+                  "string": "LAYOUTLIST"
+                }
+              ],
+              "constructor": "layouts",
+              "datatype": "Symbol"
+            },
+            {
+              "children": [
+                {
+                  "string": "top"
+                },
+                {
+                  "children": [
+                    {
+                      "string": "Module"
+                    }
+                  ],
+                  "constructor": "sort",
+                  "datatype": "Symbol"
+                }
+              ],
+              "constructor": "label",
+              "datatype": "Symbol"
+            },
+            {
+              "children": [
+                {
+                  "string": "LAYOUTLIST"
+                }
+              ],
+              "constructor": "layouts",
+              "datatype": "Symbol"
+            }
+          ]
+        },
+        {
+          "set": []
+        }
+      ],
+      "constructor": "prod",
+      "datatype": "Production"
+    },
+    "location": {
+      "location": "|test:///module-corpus/unicode.rsc|(0,31,<1,0>,<3,0>)"
+    }
+  },
+  {
+    "name": "invalid",
+    "entry": "Module",
+    "uri": "test:///module-corpus/invalid.rsc",
+    "sourceSha256": "bce2dcce8cf864ee302616af6ff43f162bbd7b6033cbb57e15150fdc9d927b34",
+    "elapsedMs": 2.305278,
+    "exception": {
+      "children": [
+        {
+          "location": "|test:///module-corpus/invalid.rsc|(27,1,<2,15>,<2,16>)"
+        }
+      ],
+      "constructor": "ParseError",
+      "datatype": "RuntimeException"
+    }
+  },
+  {
+    "name": "invalid",
+    "entry": "start[Module]",
+    "uri": "test:///module-corpus/invalid.rsc",
+    "sourceSha256": "3b826418171abddccb370aaf44d63c01bebf4fbc4c1c1fc7d2b606e4a971ba19",
+    "elapsedMs": 4.254447,
+    "exception": {
+      "children": [
+        {
+          "location": "|test:///module-corpus/invalid.rsc|(27,1,<2,15>,<2,16>)"
+        }
+      ],
+      "constructor": "ParseError",
+      "datatype": "RuntimeException"
+    }
+  },
+  {
+    "name": "incomplete",
+    "entry": "Module",
+    "uri": "test:///module-corpus/incomplete.rsc",
+    "sourceSha256": "31e409a79c44bd912124dc37361ecb180f7101b0e53117785f2123b34847bea6",
+    "elapsedMs": 3.441997,
+    "exception": {
+      "children": [
+        {
+          "location": "|test:///module-corpus/incomplete.rsc|(37,0,<2,25>,<2,25>)"
+        }
+      ],
+      "constructor": "ParseError",
+      "datatype": "RuntimeException"
+    }
+  },
+  {
+    "name": "incomplete",
+    "entry": "start[Module]",
+    "uri": "test:///module-corpus/incomplete.rsc",
+    "sourceSha256": "83c5886e568cc8f15c7484c4ddc1148436a8aa15f3f38ae146f25747f25c7a09",
+    "elapsedMs": 2.599929,
+    "exception": {
+      "children": [
+        {
+          "location": "|test:///module-corpus/incomplete.rsc|(38,0,<3,0>,<3,0>)"
+        }
+      ],
+      "constructor": "ParseError",
+      "datatype": "RuntimeException"
+    }
+  }
+]

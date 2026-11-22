@@ -1,0 +1,2 @@
+module BootstrapExtend
+extend BootstrapBase;

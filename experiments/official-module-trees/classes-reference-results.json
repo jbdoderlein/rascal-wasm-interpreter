@@ -1,0 +1,354 @@
+[
+  {
+    "name": "import",
+    "command": "import ParseTree;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "complement",
+    "command": "lexical Outside \u003d ![a-c];",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "complement-before",
+    "command": "{ bool accepted\u003dtrue; try { parse(#Outside,\"`\"); } catch ParseError(_): { accepted\u003dfalse; } accepted \u003d\u003d true; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "complement-after",
+    "command": "{ bool accepted\u003dtrue; try { parse(#Outside,\"d\"); } catch ParseError(_): { accepted\u003dfalse; } accepted \u003d\u003d true; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "complement-included",
+    "command": "{ bool accepted\u003dtrue; try { parse(#Outside,\"b\"); } catch ParseError(_): { accepted\u003dfalse; } accepted \u003d\u003d false; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "complement-unicode",
+    "command": "{ bool accepted\u003dtrue; try { parse(#Outside,\"😀\"); } catch ParseError(_): { accepted\u003dfalse; } accepted \u003d\u003d true; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "complement-empty",
+    "command": "{ bool accepted\u003dtrue; try { parse(#Outside,\"\"); } catch ParseError(_): { accepted\u003dfalse; } accepted \u003d\u003d false; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "complement-reified",
+    "command": "(#Outside).definitions[lex(\"Outside\")] \u003d\u003d choice(lex(\"Outside\"),{prod(lex(\"Outside\"),[\\char-class([range(1,96),range(100,1114111)])],{})});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "Stop-declaration",
+    "command": "lexical Stop \u003d \"x\" !\u003e\u003e ![a-c];",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "Stop-input",
+    "command": "lexical StopInput \u003d Stop [a-z]?;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "Stop-a",
+    "command": "{ bool accepted\u003dtrue; try { parse(#StopInput,\"xa\"); } catch ParseError(_): { accepted\u003dfalse; } accepted \u003d\u003d true; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "Stop-b",
+    "command": "{ bool accepted\u003dtrue; try { parse(#StopInput,\"xb\"); } catch ParseError(_): { accepted\u003dfalse; } accepted \u003d\u003d true; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "Stop-c",
+    "command": "{ bool accepted\u003dtrue; try { parse(#StopInput,\"xc\"); } catch ParseError(_): { accepted\u003dfalse; } accepted \u003d\u003d true; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "Stop-d",
+    "command": "{ bool accepted\u003dtrue; try { parse(#StopInput,\"xd\"); } catch ParseError(_): { accepted\u003dfalse; } accepted \u003d\u003d false; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "Stop-z",
+    "command": "{ bool accepted\u003dtrue; try { parse(#StopInput,\"xz\"); } catch ParseError(_): { accepted\u003dfalse; } accepted \u003d\u003d false; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "Stop-eof",
+    "command": "{ bool accepted\u003dtrue; try { parse(#StopInput,\"x\"); } catch ParseError(_): { accepted\u003dfalse; } accepted \u003d\u003d true; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "Stop-reified",
+    "command": "(#Stop).definitions[lex(\"Stop\")] \u003d\u003d choice(lex(\"Stop\"),{prod(lex(\"Stop\"),[conditional(lit(\"x\"),{\\not-follow(\\char-class([range(1,96),range(100,1114111)]))})],{})});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "Go-declaration",
+    "command": "lexical Go \u003d \"x\" \u003e\u003e ![a-c];",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "Go-input",
+    "command": "lexical GoInput \u003d Go [a-z]?;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "Go-a",
+    "command": "{ bool accepted\u003dtrue; try { parse(#GoInput,\"xa\"); } catch ParseError(_): { accepted\u003dfalse; } accepted \u003d\u003d false; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "Go-b",
+    "command": "{ bool accepted\u003dtrue; try { parse(#GoInput,\"xb\"); } catch ParseError(_): { accepted\u003dfalse; } accepted \u003d\u003d false; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "Go-c",
+    "command": "{ bool accepted\u003dtrue; try { parse(#GoInput,\"xc\"); } catch ParseError(_): { accepted\u003dfalse; } accepted \u003d\u003d false; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "Go-d",
+    "command": "{ bool accepted\u003dtrue; try { parse(#GoInput,\"xd\"); } catch ParseError(_): { accepted\u003dfalse; } accepted \u003d\u003d true; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "Go-z",
+    "command": "{ bool accepted\u003dtrue; try { parse(#GoInput,\"xz\"); } catch ParseError(_): { accepted\u003dfalse; } accepted \u003d\u003d true; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "Go-eof",
+    "command": "{ bool accepted\u003dtrue; try { parse(#GoInput,\"x\"); } catch ParseError(_): { accepted\u003dfalse; } accepted \u003d\u003d false; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "Go-reified",
+    "command": "(#Go).definitions[lex(\"Go\")] \u003d\u003d choice(lex(\"Go\"),{prod(lex(\"Go\"),[conditional(lit(\"x\"),{\\follow(\\char-class([range(1,96),range(100,1114111)]))})],{})});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unicode-condition",
+    "command": "lexical UnicodeNext \u003d \"x\" \u003e\u003e ![\\U01f600];",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unicode-input",
+    "command": "lexical UnicodeInput \u003d UnicodeNext ![];",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unicode-accept",
+    "command": "{ bool accepted\u003dtrue; try { parse(#UnicodeInput,\"xβ\"); } catch ParseError(_): { accepted\u003dfalse; } accepted \u003d\u003d true; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unicode-reject",
+    "command": "{ bool accepted\u003dtrue; try { parse(#UnicodeInput,\"x😀\"); } catch ParseError(_): { accepted\u003dfalse; } accepted \u003d\u003d false; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "empty-class",
+    "command": "lexical All \u003d ![];",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "all-nul",
+    "command": "{ bool accepted\u003dtrue; try { parse(#All,\"\\u0000\"); } catch ParseError(_): { accepted\u003dfalse; } accepted \u003d\u003d false; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "full-class",
+    "command": "lexical None \u003d ![\\u0000-\\U10ffff];",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "none",
+    "command": "{ bool accepted\u003dtrue; try { parse(#None,\"z\"); } catch ParseError(_): { accepted\u003dfalse; } accepted \u003d\u003d false; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "empty-follow",
+    "command": "lexical EmptyFollow \u003d \"x\" \u003e\u003e ![];",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "empty-follow-eof",
+    "command": "{ bool accepted\u003dtrue; try { parse(#EmptyFollow,\"x\"); } catch ParseError(_): { accepted\u003dfalse; } accepted \u003d\u003d false; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "empty-not-follow",
+    "command": "lexical EmptyNotFollow \u003d \"x\" !\u003e\u003e ![];",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "empty-not-follow-eof",
+    "command": "{ bool accepted\u003dtrue; try { parse(#EmptyNotFollow,\"x\"); } catch ParseError(_): { accepted\u003dfalse; } accepted \u003d\u003d true; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "full-follow",
+    "command": "lexical FullFollow \u003d \"x\" \u003e\u003e ![\\u0000-\\U10ffff];",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "full-follow-eof",
+    "command": "{ bool accepted\u003dtrue; try { parse(#FullFollow,\"x\"); } catch ParseError(_): { accepted\u003dfalse; } accepted \u003d\u003d false; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "full-not-follow",
+    "command": "lexical FullNotFollow \u003d \"x\" !\u003e\u003e ![\\u0000-\\U10ffff];",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "full-not-follow-eof",
+    "command": "{ bool accepted\u003dtrue; try { parse(#FullNotFollow,\"x\"); } catch ParseError(_): { accepted\u003dfalse; } accepted \u003d\u003d true; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "not-follow-location",
+    "command": "parse(#StopInput,\"xa\",|test:///classes-input|).src \u003d\u003d |test:///classes-input|(0,2,\u003c1,0\u003e,\u003c1,2\u003e);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "follow-location",
+    "command": "parse(#GoInput,\"xz\",|test:///classes-input|).args[0].src \u003d\u003d |test:///classes-input|(0,1,\u003c1,0\u003e,\u003c1,1\u003e);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  }
+]

@@ -1,0 +1,932 @@
+[
+  {
+    "browser": "chromium",
+    "version": "159.0.8154.6",
+    "observations": [
+      {
+        "name": "names/import",
+        "passed": true
+      },
+      {
+        "name": "names/escaped-keyword",
+        "passed": true
+      },
+      {
+        "name": "names/runtime-label",
+        "passed": true
+      },
+      {
+        "name": "names/reified-label",
+        "passed": true
+      },
+      {
+        "name": "names/tree-test",
+        "passed": true
+      },
+      {
+        "name": "names/field-declaration",
+        "passed": true
+      },
+      {
+        "name": "names/field-label",
+        "passed": true
+      },
+      {
+        "name": "names/field-access",
+        "passed": true
+      },
+      {
+        "name": "names/field-location",
+        "passed": true
+      },
+      {
+        "name": "names/hyphen-label",
+        "passed": true
+      },
+      {
+        "name": "names/hyphen-normalized",
+        "passed": true
+      },
+      {
+        "name": "names/ordinary-escape",
+        "passed": true
+      },
+      {
+        "name": "names/ordinary-normalized",
+        "passed": true
+      },
+      {
+        "name": "names/exclusion-declaration",
+        "passed": true
+      },
+      {
+        "name": "names/selected-declaration",
+        "passed": true
+      },
+      {
+        "name": "names/exclusion-accept",
+        "passed": true
+      },
+      {
+        "name": "names/exclusion-reject",
+        "passed": true
+      },
+      {
+        "name": "names/escaped-field-rejected",
+        "passed": true
+      },
+      {
+        "name": "names/escaped-exclusion-rejected",
+        "passed": true
+      },
+      {
+        "name": "names/bare-keyword-rejected",
+        "passed": true
+      },
+      {
+        "name": "classes/import",
+        "passed": true
+      },
+      {
+        "name": "classes/complement",
+        "passed": true
+      },
+      {
+        "name": "classes/complement-before",
+        "passed": true
+      },
+      {
+        "name": "classes/complement-after",
+        "passed": true
+      },
+      {
+        "name": "classes/complement-included",
+        "passed": true
+      },
+      {
+        "name": "classes/complement-unicode",
+        "passed": true
+      },
+      {
+        "name": "classes/complement-empty",
+        "passed": true
+      },
+      {
+        "name": "classes/complement-reified",
+        "passed": true
+      },
+      {
+        "name": "classes/Stop-declaration",
+        "passed": true
+      },
+      {
+        "name": "classes/Stop-input",
+        "passed": true
+      },
+      {
+        "name": "classes/Stop-a",
+        "passed": true
+      },
+      {
+        "name": "classes/Stop-b",
+        "passed": true
+      },
+      {
+        "name": "classes/Stop-c",
+        "passed": true
+      },
+      {
+        "name": "classes/Stop-d",
+        "passed": true
+      },
+      {
+        "name": "classes/Stop-z",
+        "passed": true
+      },
+      {
+        "name": "classes/Stop-eof",
+        "passed": true
+      },
+      {
+        "name": "classes/Stop-reified",
+        "passed": true
+      },
+      {
+        "name": "classes/Go-declaration",
+        "passed": true
+      },
+      {
+        "name": "classes/Go-input",
+        "passed": true
+      },
+      {
+        "name": "classes/Go-a",
+        "passed": true
+      },
+      {
+        "name": "classes/Go-b",
+        "passed": true
+      },
+      {
+        "name": "classes/Go-c",
+        "passed": true
+      },
+      {
+        "name": "classes/Go-d",
+        "passed": true
+      },
+      {
+        "name": "classes/Go-z",
+        "passed": true
+      },
+      {
+        "name": "classes/Go-eof",
+        "passed": true
+      },
+      {
+        "name": "classes/Go-reified",
+        "passed": true
+      },
+      {
+        "name": "classes/unicode-condition",
+        "passed": true
+      },
+      {
+        "name": "classes/unicode-input",
+        "passed": true
+      },
+      {
+        "name": "classes/unicode-accept",
+        "passed": true
+      },
+      {
+        "name": "classes/unicode-reject",
+        "passed": true
+      },
+      {
+        "name": "classes/empty-class",
+        "passed": true
+      },
+      {
+        "name": "classes/all-nul",
+        "passed": true
+      },
+      {
+        "name": "classes/full-class",
+        "passed": true
+      },
+      {
+        "name": "classes/none",
+        "passed": true
+      },
+      {
+        "name": "classes/empty-follow",
+        "passed": true
+      },
+      {
+        "name": "classes/empty-follow-eof",
+        "passed": true
+      },
+      {
+        "name": "classes/empty-not-follow",
+        "passed": true
+      },
+      {
+        "name": "classes/empty-not-follow-eof",
+        "passed": true
+      },
+      {
+        "name": "classes/full-follow",
+        "passed": true
+      },
+      {
+        "name": "classes/full-follow-eof",
+        "passed": true
+      },
+      {
+        "name": "classes/full-not-follow",
+        "passed": true
+      },
+      {
+        "name": "classes/full-not-follow-eof",
+        "passed": true
+      },
+      {
+        "name": "classes/not-follow-location",
+        "passed": true
+      },
+      {
+        "name": "classes/follow-location",
+        "passed": true
+      },
+      {
+        "name": "alternatives/import",
+        "passed": true
+      },
+      {
+        "name": "alternatives/digits-declaration",
+        "passed": true
+      },
+      {
+        "name": "alternatives/digits-00",
+        "passed": true
+      },
+      {
+        "name": "alternatives/digits-09",
+        "passed": true
+      },
+      {
+        "name": "alternatives/digits-10",
+        "passed": true
+      },
+      {
+        "name": "alternatives/digits-0",
+        "passed": true
+      },
+      {
+        "name": "alternatives/digits-11",
+        "passed": true
+      },
+      {
+        "name": "alternatives/digits-reified",
+        "passed": true
+      },
+      {
+        "name": "alternatives/digits-tree",
+        "passed": true
+      },
+      {
+        "name": "alternatives/digits-children",
+        "passed": true
+      },
+      {
+        "name": "alternatives/simple-declaration",
+        "passed": true
+      },
+      {
+        "name": "alternatives/simple-reified",
+        "passed": true
+      },
+      {
+        "name": "alternatives/duplicate-declaration",
+        "passed": true
+      },
+      {
+        "name": "alternatives/duplicate-reified",
+        "passed": true
+      },
+      {
+        "name": "alternatives/duplicate-parse",
+        "passed": true
+      },
+      {
+        "name": "alternatives/repeated-declaration",
+        "passed": true
+      },
+      {
+        "name": "alternatives/repeated-parse",
+        "passed": true
+      },
+      {
+        "name": "alternatives/repeated-symbol",
+        "passed": true
+      },
+      {
+        "name": "alternatives/empty-declaration",
+        "passed": true
+      },
+      {
+        "name": "alternatives/empty-parse",
+        "passed": true
+      },
+      {
+        "name": "alternatives/empty-branch",
+        "passed": true
+      },
+      {
+        "name": "alternatives/empty-symbol",
+        "passed": true
+      },
+      {
+        "name": "alternatives/nested-declaration",
+        "passed": true
+      },
+      {
+        "name": "alternatives/nested-symbol",
+        "passed": true
+      },
+      {
+        "name": "alternatives/layout-declaration",
+        "passed": true
+      },
+      {
+        "name": "alternatives/field-declaration",
+        "passed": true
+      },
+      {
+        "name": "alternatives/layout-parse",
+        "passed": true
+      },
+      {
+        "name": "alternatives/field-symbol",
+        "passed": true
+      },
+      {
+        "name": "alternatives/field-access",
+        "passed": true
+      },
+      {
+        "name": "alternatives/field-source",
+        "passed": true
+      },
+      {
+        "name": "alternatives/sequence-must-be-grouped",
+        "passed": true
+      },
+      {
+        "name": "alternatives/equivalent-class-declaration",
+        "passed": true
+      },
+      {
+        "name": "alternatives/equivalent-class-symbol",
+        "passed": true
+      },
+      {
+        "name": "alternatives/equivalent-class-parse",
+        "passed": true
+      },
+      {
+        "name": "alternatives/equivalent-sequence-declaration",
+        "passed": true
+      },
+      {
+        "name": "alternatives/equivalent-sequence-symbol",
+        "passed": true
+      },
+      {
+        "name": "alternatives/equivalent-sequence-parse",
+        "passed": true
+      },
+      {
+        "name": "alternatives/branch-condition-declaration",
+        "passed": true
+      },
+      {
+        "name": "alternatives/branch-condition-parse",
+        "passed": true
+      },
+      {
+        "name": "alternatives/reordered-repeat-declaration",
+        "passed": true
+      },
+      {
+        "name": "alternatives/reordered-repeat-parse",
+        "passed": true
+      },
+      {
+        "name": "bootstrap/Base/answer();",
+        "passed": true
+      },
+      {
+        "name": "bootstrap/Base/explicitParse();",
+        "passed": true
+      },
+      {
+        "name": "bootstrap/Base/syntax ShellLetter = letter: \"x\";",
+        "passed": true
+      },
+      {
+        "name": "bootstrap/Base/((ShellLetter) `x`) is letter;",
+        "passed": true
+      },
+      {
+        "name": "bootstrap/Extend/answer();",
+        "passed": true
+      },
+      {
+        "name": "bootstrap/Comment/answer();",
+        "passed": true
+      },
+      {
+        "name": "bootstrap/String/getMarker();",
+        "passed": true
+      },
+      {
+        "name": "bootstrap/Ordinary/answer();",
+        "passed": true
+      },
+      {
+        "name": "interrupt-and-recover",
+        "passed": true
+      }
+    ],
+    "elapsedMs": 413.3400000035763,
+    "memoryBytes": 11272192,
+    "isolated": true
+  },
+  {
+    "browser": "firefox",
+    "version": "159.0",
+    "observations": [
+      {
+        "name": "names/import",
+        "passed": true
+      },
+      {
+        "name": "names/escaped-keyword",
+        "passed": true
+      },
+      {
+        "name": "names/runtime-label",
+        "passed": true
+      },
+      {
+        "name": "names/reified-label",
+        "passed": true
+      },
+      {
+        "name": "names/tree-test",
+        "passed": true
+      },
+      {
+        "name": "names/field-declaration",
+        "passed": true
+      },
+      {
+        "name": "names/field-label",
+        "passed": true
+      },
+      {
+        "name": "names/field-access",
+        "passed": true
+      },
+      {
+        "name": "names/field-location",
+        "passed": true
+      },
+      {
+        "name": "names/hyphen-label",
+        "passed": true
+      },
+      {
+        "name": "names/hyphen-normalized",
+        "passed": true
+      },
+      {
+        "name": "names/ordinary-escape",
+        "passed": true
+      },
+      {
+        "name": "names/ordinary-normalized",
+        "passed": true
+      },
+      {
+        "name": "names/exclusion-declaration",
+        "passed": true
+      },
+      {
+        "name": "names/selected-declaration",
+        "passed": true
+      },
+      {
+        "name": "names/exclusion-accept",
+        "passed": true
+      },
+      {
+        "name": "names/exclusion-reject",
+        "passed": true
+      },
+      {
+        "name": "names/escaped-field-rejected",
+        "passed": true
+      },
+      {
+        "name": "names/escaped-exclusion-rejected",
+        "passed": true
+      },
+      {
+        "name": "names/bare-keyword-rejected",
+        "passed": true
+      },
+      {
+        "name": "classes/import",
+        "passed": true
+      },
+      {
+        "name": "classes/complement",
+        "passed": true
+      },
+      {
+        "name": "classes/complement-before",
+        "passed": true
+      },
+      {
+        "name": "classes/complement-after",
+        "passed": true
+      },
+      {
+        "name": "classes/complement-included",
+        "passed": true
+      },
+      {
+        "name": "classes/complement-unicode",
+        "passed": true
+      },
+      {
+        "name": "classes/complement-empty",
+        "passed": true
+      },
+      {
+        "name": "classes/complement-reified",
+        "passed": true
+      },
+      {
+        "name": "classes/Stop-declaration",
+        "passed": true
+      },
+      {
+        "name": "classes/Stop-input",
+        "passed": true
+      },
+      {
+        "name": "classes/Stop-a",
+        "passed": true
+      },
+      {
+        "name": "classes/Stop-b",
+        "passed": true
+      },
+      {
+        "name": "classes/Stop-c",
+        "passed": true
+      },
+      {
+        "name": "classes/Stop-d",
+        "passed": true
+      },
+      {
+        "name": "classes/Stop-z",
+        "passed": true
+      },
+      {
+        "name": "classes/Stop-eof",
+        "passed": true
+      },
+      {
+        "name": "classes/Stop-reified",
+        "passed": true
+      },
+      {
+        "name": "classes/Go-declaration",
+        "passed": true
+      },
+      {
+        "name": "classes/Go-input",
+        "passed": true
+      },
+      {
+        "name": "classes/Go-a",
+        "passed": true
+      },
+      {
+        "name": "classes/Go-b",
+        "passed": true
+      },
+      {
+        "name": "classes/Go-c",
+        "passed": true
+      },
+      {
+        "name": "classes/Go-d",
+        "passed": true
+      },
+      {
+        "name": "classes/Go-z",
+        "passed": true
+      },
+      {
+        "name": "classes/Go-eof",
+        "passed": true
+      },
+      {
+        "name": "classes/Go-reified",
+        "passed": true
+      },
+      {
+        "name": "classes/unicode-condition",
+        "passed": true
+      },
+      {
+        "name": "classes/unicode-input",
+        "passed": true
+      },
+      {
+        "name": "classes/unicode-accept",
+        "passed": true
+      },
+      {
+        "name": "classes/unicode-reject",
+        "passed": true
+      },
+      {
+        "name": "classes/empty-class",
+        "passed": true
+      },
+      {
+        "name": "classes/all-nul",
+        "passed": true
+      },
+      {
+        "name": "classes/full-class",
+        "passed": true
+      },
+      {
+        "name": "classes/none",
+        "passed": true
+      },
+      {
+        "name": "classes/empty-follow",
+        "passed": true
+      },
+      {
+        "name": "classes/empty-follow-eof",
+        "passed": true
+      },
+      {
+        "name": "classes/empty-not-follow",
+        "passed": true
+      },
+      {
+        "name": "classes/empty-not-follow-eof",
+        "passed": true
+      },
+      {
+        "name": "classes/full-follow",
+        "passed": true
+      },
+      {
+        "name": "classes/full-follow-eof",
+        "passed": true
+      },
+      {
+        "name": "classes/full-not-follow",
+        "passed": true
+      },
+      {
+        "name": "classes/full-not-follow-eof",
+        "passed": true
+      },
+      {
+        "name": "classes/not-follow-location",
+        "passed": true
+      },
+      {
+        "name": "classes/follow-location",
+        "passed": true
+      },
+      {
+        "name": "alternatives/import",
+        "passed": true
+      },
+      {
+        "name": "alternatives/digits-declaration",
+        "passed": true
+      },
+      {
+        "name": "alternatives/digits-00",
+        "passed": true
+      },
+      {
+        "name": "alternatives/digits-09",
+        "passed": true
+      },
+      {
+        "name": "alternatives/digits-10",
+        "passed": true
+      },
+      {
+        "name": "alternatives/digits-0",
+        "passed": true
+      },
+      {
+        "name": "alternatives/digits-11",
+        "passed": true
+      },
+      {
+        "name": "alternatives/digits-reified",
+        "passed": true
+      },
+      {
+        "name": "alternatives/digits-tree",
+        "passed": true
+      },
+      {
+        "name": "alternatives/digits-children",
+        "passed": true
+      },
+      {
+        "name": "alternatives/simple-declaration",
+        "passed": true
+      },
+      {
+        "name": "alternatives/simple-reified",
+        "passed": true
+      },
+      {
+        "name": "alternatives/duplicate-declaration",
+        "passed": true
+      },
+      {
+        "name": "alternatives/duplicate-reified",
+        "passed": true
+      },
+      {
+        "name": "alternatives/duplicate-parse",
+        "passed": true
+      },
+      {
+        "name": "alternatives/repeated-declaration",
+        "passed": true
+      },
+      {
+        "name": "alternatives/repeated-parse",
+        "passed": true
+      },
+      {
+        "name": "alternatives/repeated-symbol",
+        "passed": true
+      },
+      {
+        "name": "alternatives/empty-declaration",
+        "passed": true
+      },
+      {
+        "name": "alternatives/empty-parse",
+        "passed": true
+      },
+      {
+        "name": "alternatives/empty-branch",
+        "passed": true
+      },
+      {
+        "name": "alternatives/empty-symbol",
+        "passed": true
+      },
+      {
+        "name": "alternatives/nested-declaration",
+        "passed": true
+      },
+      {
+        "name": "alternatives/nested-symbol",
+        "passed": true
+      },
+      {
+        "name": "alternatives/layout-declaration",
+        "passed": true
+      },
+      {
+        "name": "alternatives/field-declaration",
+        "passed": true
+      },
+      {
+        "name": "alternatives/layout-parse",
+        "passed": true
+      },
+      {
+        "name": "alternatives/field-symbol",
+        "passed": true
+      },
+      {
+        "name": "alternatives/field-access",
+        "passed": true
+      },
+      {
+        "name": "alternatives/field-source",
+        "passed": true
+      },
+      {
+        "name": "alternatives/sequence-must-be-grouped",
+        "passed": true
+      },
+      {
+        "name": "alternatives/equivalent-class-declaration",
+        "passed": true
+      },
+      {
+        "name": "alternatives/equivalent-class-symbol",
+        "passed": true
+      },
+      {
+        "name": "alternatives/equivalent-class-parse",
+        "passed": true
+      },
+      {
+        "name": "alternatives/equivalent-sequence-declaration",
+        "passed": true
+      },
+      {
+        "name": "alternatives/equivalent-sequence-symbol",
+        "passed": true
+      },
+      {
+        "name": "alternatives/equivalent-sequence-parse",
+        "passed": true
+      },
+      {
+        "name": "alternatives/branch-condition-declaration",
+        "passed": true
+      },
+      {
+        "name": "alternatives/branch-condition-parse",
+        "passed": true
+      },
+      {
+        "name": "alternatives/reordered-repeat-declaration",
+        "passed": true
+      },
+      {
+        "name": "alternatives/reordered-repeat-parse",
+        "passed": true
+      },
+      {
+        "name": "bootstrap/Base/answer();",
+        "passed": true
+      },
+      {
+        "name": "bootstrap/Base/explicitParse();",
+        "passed": true
+      },
+      {
+        "name": "bootstrap/Base/syntax ShellLetter = letter: \"x\";",
+        "passed": true
+      },
+      {
+        "name": "bootstrap/Base/((ShellLetter) `x`) is letter;",
+        "passed": true
+      },
+      {
+        "name": "bootstrap/Extend/answer();",
+        "passed": true
+      },
+      {
+        "name": "bootstrap/Comment/answer();",
+        "passed": true
+      },
+      {
+        "name": "bootstrap/String/getMarker();",
+        "passed": true
+      },
+      {
+        "name": "bootstrap/Ordinary/answer();",
+        "passed": true
+      },
+      {
+        "name": "interrupt-and-recover",
+        "passed": true
+      }
+    ],
+    "elapsedMs": 440.52,
+    "memoryBytes": 11272192,
+    "isolated": true
+  }
+]

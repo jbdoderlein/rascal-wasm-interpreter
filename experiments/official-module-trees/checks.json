@@ -1,0 +1,48 @@
+{
+  "baseCommit": "15ab0502ba7c6c3b58197c17fe68099eebde0835",
+  "sourceHashes": {
+    "src/command.rs": "a8faa3f6cac3d57a2efa4c13e3dfd0e31f59340fcd5c03c0ba0cf232fb21b41d",
+    "src/scopes.rs": "721c34ff12b16e5020c68a515f812caeea94206da57642413b03ee87d4d33580",
+    "src/session/modules.rs": "ee758ce03b73259473165c1c889e1a42145cd7d3798a69bc97cea7d05498ed61",
+    "src/session/concrete.rs": "e86d37100e1c52e8a7585af820bb3a8c299cdc59276a57fe95c88f68ea524ad5",
+    "src/grammar_module.rs": "6e6dd41009a6756dd752c5d8edf211fd782200303535c57d9a72c0550a52960e",
+    "src/grammar_values.rs": "01dd8b241ab5660ced76843a4bf73737a2f76076c4b14fab8ca7dfa224494b1a"
+  },
+  "rustVersion": "rustc 1.89.0 (29483883e 2025-08-04)",
+  "nodeVersion": "v24.11.1",
+  "native": {
+    "command": "cargo test --locked --release --all-features",
+    "passed": 589,
+    "failed": 0,
+    "suites": 89
+  },
+  "wasm": {
+    "command": "BROWSER_CONTENT_EXPECTED=1 BROWSER_SALIX_EXPECTED=1 node scripts/repl-wasm-smoke.cjs target/wasm32-unknown-unknown/release/rascal_wasm_interpreter.wasm",
+    "summary": "REPL Wasm: 2643 checks passed. Imports=3. Bytes=6498471. Node=v24.11.1.",
+    "sha256": "79cb12f9968415d0ff647466324990ffdc4b908bade5908638754e879324701f",
+    "features": [
+      "browser-content",
+      "browser-salix"
+    ]
+  },
+  "browsers": [
+    {
+      "browser": "chromium",
+      "version": "159.0.8154.6",
+      "passed": 114
+    },
+    {
+      "browser": "firefox",
+      "version": "159.0",
+      "passed": 114
+    }
+  ],
+  "referenceCases": {
+    "names": 20,
+    "classes": 44,
+    "alternatives": 41,
+    "bootstrap": 11
+  },
+  "officialTreeReferenceCases": 14,
+  "officialTreesMatchedInRuntime": false
+}

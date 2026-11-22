@@ -1,0 +1,36 @@
+{
+  "status": "completed",
+  "exitCode": 0,
+  "wallMs": 10798.20134799229,
+  "observation": {
+    "elapsedMs": 10749.562826,
+    "limit": 100000000,
+    "mode": "prepare",
+    "polls": 44952256,
+    "result": {
+      "diagnostic": {
+        "kind": "UnsupportedOperation",
+        "location": {
+          "begin": {
+            "column": 0,
+            "line": 28
+          },
+          "end": {
+            "column": 0,
+            "line": 30
+          },
+          "length": 47,
+          "offset": 887,
+          "source": "checker:///util/Benchmark.rsc"
+        },
+        "message": "No Rust binding is registered for native declaration util::Benchmark::heapDump."
+      },
+      "missingModules": []
+    }
+  },
+  "scope": "Original Checker dependency closure through production preparation. This is not an initialization or checker execution result.",
+  "workspaceSha256": "7a83fe5ba5858da12086a9ac4bdb70141ab5da8584cad1e2b9d4b5a0fbb9656e",
+  "pollLimit": 100000000,
+  "timeoutSeconds": 30,
+  "addressSpaceBytes": 2147483648
+}

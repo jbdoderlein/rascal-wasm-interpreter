@@ -558,6 +558,7 @@ impl CommandParser {
 #[derive(Clone, Debug)]
 pub(crate) struct Module {
     pub name: String,
+    pub bootstrap_parser: bool,
     pub declarations: Vec<(Command, ModuleVisibility)>,
 }
 #[derive(Clone, Copy, Debug)]
@@ -674,7 +675,7 @@ impl CommandParser {
             ));
         }
         let c = r.children(forest.root());
-        r.validate_tags(c[1])?;
+        r.validate_header_tags(c[1])?;
         let name = r.module_name(c[4]);
         let mut cursor = c[5];
         let mut declarations = Vec::new();
@@ -721,7 +722,12 @@ impl CommandParser {
             cursor = c[1];
         }
         r.check_interrupt(forest.root())?;
-        let module = Module { name, declarations };
+        let module = Module {
+            name,
+            // Import.needBootstrapParser checks the full source, including comments.
+            bootstrap_parser: text.contains("@bootstrapParser"),
+            declarations,
+        };
         self.module_cache.borrow_mut().insert(source, text).module = Some(module.clone());
         Ok(module)
     }
@@ -2924,10 +2930,18 @@ impl Reader<'_> {
         }
         Ok(result)
     }
-    fn validate_tags(&self, tags: NodeId) -> Result<(), Diagnostic> {
-        self.validate_tags_with_native(tags, false)
+    fn validate_header_tags(&self, tags: NodeId) -> Result<(), Diagnostic> {
+        self.validate_tags(tags, false, true)
     }
-    fn validate_tags_with_native(&self, mut tags: NodeId, native: bool) -> Result<(), Diagnostic> {
+    fn validate_tags_with_native(&self, tags: NodeId, native: bool) -> Result<(), Diagnostic> {
+        self.validate_tags(tags, native, false)
+    }
+    fn validate_tags(
+        &self,
+        mut tags: NodeId,
+        native: bool,
+        header: bool,
+    ) -> Result<(), Diagnostic> {
         while self.label(tags) != "empty" {
             self.check_interrupt(tags)?;
             let children = self.children(tags);
@@ -2948,6 +2962,7 @@ impl Reader<'_> {
                 ]
                 .contains(&name.as_str())
                     && !(native && name == "javaClass" && self.label(tag) == "contents")
+                    && !(header && name == "bootstrapParser")
             {
                 return Err(Diagnostic::at(
                     self.forest.source(),

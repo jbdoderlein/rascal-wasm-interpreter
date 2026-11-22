@@ -1,0 +1,17 @@
+{
+  "elapsedMs": 12.552297000000001,
+  "limit": 60000000,
+  "observation": "Parse(ParseError { kind: Syntax, location: Location { source: \"probe:///classes-rules.rsc\", offset: 1762, length: 1, begin: Position { line: 59, column: 43 }, end: Position { line: 59, column: 44 } }, expected: [Literal(\"!\"), Literal(\"!>>\"), Literal(\"\\\"\"), Literal(\"$\"), Literal(\"(\"), Literal(\"*\"), Literal(\"+\"), Literal(\"//\"), Literal(\">>\"), Literal(\"?\"), Literal(\"[\"), Literal(\"\\\\\"), Literal(\"{\"), CharClass([(' ', ' '), ('\\t', '\\n'), ('\\r', '\\r')]), CharClass([('A', 'Z')]), CharClass([('a', 'z')])] })",
+  "phase": "prepareGrammar",
+  "polls": 41469,
+  "scope": "Replace the annotated module header only. Retain all grammar rules. This probe does not produce a public Module tree.",
+  "peakProcessKiB": 16104,
+  "source": "stdlib/lang/rascal/syntax/Rascal.rsc",
+  "sourceSha256": "bde78be0fa4452b76f449cd022005ec47ec3ef9cf42e6acc461511e3b989d642",
+  "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+  "originalLocation": {
+    "offset": 2445,
+    "line": 72,
+    "column": 43
+  }
+}

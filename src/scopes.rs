@@ -11,6 +11,7 @@ pub(crate) struct Scope {
     pub environment: Option<crate::session::modules::ModuleEnvironment>,
     pub exports: Option<BTreeSet<String>>,
     pub module_name: Option<String>,
+    pub bootstrap_parser: bool,
     pub imports: BTreeMap<String, ScopeId>,
 }
 #[derive(Debug)]
@@ -28,6 +29,7 @@ impl Scopes {
                 environment: None,
                 exports: None,
                 module_name: None,
+                bootstrap_parser: false,
                 imports: BTreeMap::new(),
             })],
             free: Vec::new(),
@@ -53,6 +55,7 @@ impl Scopes {
             environment: None,
             exports: None,
             module_name: None,
+            bootstrap_parser: false,
             imports: BTreeMap::new(),
         });
         if let Some(id) = self.free.pop() {

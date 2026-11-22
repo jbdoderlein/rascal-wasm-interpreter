@@ -15,6 +15,17 @@ The reference is Rascal revision `92135ec11c531a9d92697ba4ea158f16a496d119` with
 The current Java LSP source is an integration reference. It is not the execution oracle.
 No checker adapter or BetterRascal diagnostic service is implemented.
 
+## Implementation after the refresh
+
+The [Module-tree work](../experiments/official-module-trees/README.md) now implements escaped production labels,
+complemented follow conditions, grouped alternatives, and bootstrap module metadata.
+Its official public-tree JVM corpus is recorded.
+Production preparation of the original Checker closure now advances to the unregistered
+`util::Benchmark::heapDump` native declaration, at Benchmark.rsc line 28.
+The official grammar's separate source gate stops at its nested associativity group, line 131.
+The full official grammar and checker remain incomplete.
+The tables below retain the initial refresh observations. They are not a rerun of the complete source inventory.
+
 ## Refreshed evidence
 
 The 2026-11-22 probes used runtime commit `735ee043a25234a06ecdc3afe028a6ff0a09df12`.
@@ -48,7 +59,7 @@ The pinned JVM passes all 12 checker harness cases and all eight reduced feature
 The native reduced features now pass seven of eight cases. Multi-column relation selection remains unsupported.
 A preparation-only `test` function specimen now passes too. This does not establish a Rascal test runner.
 
-## Current complete-group frontiers
+## Complete-group frontiers at the initial refresh
 
 The Checker and Summary groups were each submitted in prepare and load modes.
 The bounds were 100 million polls, 30 seconds, and 2 GiB address space per process.

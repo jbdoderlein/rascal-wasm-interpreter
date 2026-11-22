@@ -1,6 +1,6 @@
 # Checker milestone: official Rascal Module trees
 
-Selected by the user on 2026-11-22. Status: defined, not implemented.
+Selected by the user on 2026-11-22. Status: implementation in progress.
 The purpose is to supply the public syntax-tree input that the existing Rascal checker requires.
 
 ## Observable result
@@ -21,9 +21,9 @@ The grammar source is `stdlib/lang/rascal/syntax/Rascal.rsc` from Rascal revisio
 The checker accepts `lang::rascal::\syntax::Rascal::Module`, as shown in Checker.rsc's `dummy_compile1` and driver signatures.
 The JVM reference must establish the exact parse entry and start-wrapper behavior before comparison fixtures are fixed.
 
-## Current measured gates
+## Initial measured gates
 
-The 2026-11-22 refresh establishes these limits:
+The initial 2026-11-22 refresh established these limits. The implementation increment below supersedes selected blockers:
 
 | Gate | Current observation | Required progress |
 | --- | --- | --- |
@@ -36,6 +36,27 @@ The 2026-11-22 refresh establishes these limits:
 The grammar-only control can recognize `module Tiny` with a small ordinary-label grammar.
 Recognition by that control does not establish official grammar or public-tree compatibility.
 Removing a tag or replacing the module header in a diagnostic specimen does not complete a production gate.
+
+## First implementation increment, 2026-11-22
+
+The reduced grammar comparisons now cover escaped production labels, complemented follow conditions, and grouped alternatives.
+The source loader accepts `@bootstrapParser` and retains its effective flag with the defining module scope.
+Extensions inherit that flag. Imports do not. Retained closures keep their original flag after reload.
+Ordinary `ParseTree.parse` in a marked module still uses its user grammar, as the JVM does.
+The fixed Rascal parser path for concrete expressions and patterns remains explicitly unsupported.
+This limit must be removed before bootstrap concrete-pattern compatibility is claimed.
+
+The JVM baseline now contains 14 official grammar observations.
+It records complete public trees or parse exceptions for both `Module` and `start[Module]` entries.
+The records include layout, production attributes, source locations, Unicode, and rejected input.
+The direct Module cases omit final newlines. The start cases retain surrounding layout.
+Native and Wasm equality against these official trees is not yet established.
+
+The original annotated grammar is also submitted through public workspace preparation.
+The first current diagnostic is the nested associativity group in `Sym`, line 131, column 6.
+It is recorded in `module-source-preparation.json` with the original source URI and hash.
+This is the production source gate. The rules-only controls are diagnostic reductions.
+See [the experiment records](../experiments/official-module-trees/README.md).
 
 ## Bounded comparison cases
 

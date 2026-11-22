@@ -1,0 +1,17 @@
+{
+  "elapsedMs": 25.549970000000002,
+  "limit": 60000000,
+  "observation": "Parse(ParseError { kind: Syntax, location: Location { source: \"probe:///alternatives-rules.rsc\", offset: 3799, length: 1, begin: Position { line: 118, column: 6 }, end: Position { line: 118, column: 7 } }, expected: [CharClass([('a', 'z'), ('A', 'Z'), ('0', '9'), ('_', '_')]), Condition(Exclude(\"assoc\"))] })",
+  "phase": "prepareGrammar",
+  "polls": 101680,
+  "scope": "Replace the annotated module header only. Retain all grammar rules. This probe does not produce a public Module tree.",
+  "peakProcessKiB": 31216,
+  "source": "stdlib/lang/rascal/syntax/Rascal.rsc",
+  "sourceSha256": "bde78be0fa4452b76f449cd022005ec47ec3ef9cf42e6acc461511e3b989d642",
+  "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+  "originalLocation": {
+    "offset": 4477,
+    "line": 131,
+    "column": 6
+  }
+}

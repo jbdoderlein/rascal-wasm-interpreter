@@ -1,0 +1,16 @@
+{
+  "elapsedMs": 5.9731630000000004,
+  "limit": 60000000,
+  "observation": "Parse(ParseError { kind: Syntax, location: Location { source: \"probe:///names-rules.rsc\", offset: 816, length: 1, begin: Position { line: 26, column: 50 }, end: Position { line: 26, column: 51 } }, expected: [Literal(\"\\\"\"), Literal(\"//\"), Literal(\"[\"), CharClass([(' ', ' '), ('\\t', '\\n'), ('\\r', '\\r')])] })",
+  "phase": "prepareGrammar",
+  "polls": 16742,
+  "scope": "Replace the annotated module header only. Retain all grammar rules. This probe does not produce a public Module tree.",
+  "source": "stdlib/lang/rascal/syntax/Rascal.rsc",
+  "sourceSha256": "bde78be0fa4452b76f449cd022005ec47ec3ef9cf42e6acc461511e3b989d642",
+  "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+  "originalLocation": {
+    "offset": 1501,
+    "line": 39,
+    "column": 50
+  }
+}

@@ -828,3 +828,13 @@ Confirmed on 2026-11-22. The user requested a fresh language exercise and checke
 Consolidate the current plan after measuring the results.
 Set the next checker milestone: parse a small module with the official Rascal grammar and compare its public tree with the pinned JVM.
 This task records the milestone. It does not select a checker service adapter or add editor diagnostics.
+
+
+Implementation started after the user's request to continue the Module-tree milestone.
+The source loader retains the pinned interpreter's bootstrap flag on the defining module scope.
+It propagates through extensions, not imports. Scope retention preserves the flag after reload.
+Ordinary `ParseTree.parse` remains independent of that flag.
+Concrete parsing in flagged scopes remains explicitly unsupported until the fixed Rascal grammar path is available.
+This is a measured implementation limit, not a selected change to Rascal semantics.
+See experiments/official-module-trees/bootstrap-report.md for source and JVM evidence.
+The shared parser engine, public UPTR tree target, and explicit module-source architecture remain unchanged.

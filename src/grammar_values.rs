@@ -8,7 +8,7 @@
 use crate::{value::Value, Diagnostic, Grammar, Nonterminal, Source, Span};
 use std::collections::BTreeMap;
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum SyntaxType {
     Sort(String),
     Lex(String),
@@ -19,6 +19,10 @@ pub(crate) enum SyntaxType {
     Separated(Box<SyntaxType>, Vec<SyntaxType>, bool),
     Literal(String),
     Optional(Box<SyntaxType>),
+    Alternative(Vec<SyntaxType>),
+    Sequence(Vec<SyntaxType>),
+    CharClass(Vec<(char, char)>),
+    Empty,
 }
 impl SyntaxType {
     pub(crate) fn is_subtype_of(&self, other: &Self) -> bool {
@@ -50,6 +54,16 @@ impl SyntaxType {
             Self::Iter(s, plus) => format!("{}{}", s.name(), if *plus { "+" } else { "*" }),
             Self::Optional(s) => format!("{}?", s.name()),
             Self::Literal(s) => format!("{s:?}"),
+            Self::Alternative(items) => format!(
+                "({})",
+                items.iter().map(Self::name).collect::<Vec<_>>().join(" | ")
+            ),
+            Self::Sequence(items) => format!(
+                "({})",
+                items.iter().map(Self::name).collect::<Vec<_>>().join(" ")
+            ),
+            Self::CharClass(ranges) => format!("{ranges:?}"),
+            Self::Empty => "()".into(),
             Self::Separated(s, seps, plus) => {
                 if seps.iter().all(|s| matches!(s, Self::Layouts(_))) {
                     format!("{}{}", s.name(), if *plus { "+" } else { "*" })
@@ -83,6 +97,12 @@ impl SyntaxType {
             Self::Iter(s, plus) => (if *plus { "iter" } else { "iter-star" }, s.symbol()),
             Self::Optional(s) => ("opt", s.symbol()),
             Self::Literal(s) => ("lit", Value::String(s.clone())),
+            Self::Alternative(items) => {
+                ("alt", Value::Set(items.iter().map(Self::symbol).collect()))
+            }
+            Self::Sequence(items) => ("seq", Value::List(items.iter().map(Self::symbol).collect())),
+            Self::CharClass(ranges) => return class_symbol(ranges),
+            Self::Empty => return sym("empty", vec![]),
             Self::Separated(..) => unreachable!(),
         };
         data("Symbol", name, vec![field])
@@ -114,6 +134,31 @@ impl SyntaxType {
                 name == "iter-seps",
             )),
             ("lit", [Value::String(s)]) => Ok(Self::Literal(s.clone())),
+            ("alt", [Value::Set(items)]) => {
+                let mut alternatives = Vec::new();
+                for item in items {
+                    match Self::from_symbol_at(item, depth + 1)? {
+                        Self::Alternative(nested) => alternatives.extend(nested),
+                        item => alternatives.push(item),
+                    }
+                }
+                alternatives.sort();
+                alternatives.dedup();
+                Ok(Self::Alternative(alternatives))
+            }
+            ("seq", [Value::List(items)]) => Ok(Self::Sequence(
+                items
+                    .iter()
+                    .map(|item| Self::from_symbol_at(item, depth + 1))
+                    .collect::<Result<_, _>>()?,
+            )),
+            ("char-class", [Value::List(ranges)]) => Ok(Self::CharClass(
+                ranges
+                    .iter()
+                    .map(character_range)
+                    .collect::<Result<_, _>>()?,
+            )),
+            ("empty", []) => Ok(Self::Empty),
             ("conditional", [s, _]) => Self::from_symbol_at(s, depth + 1),
             ("opt", [s]) => Ok(Self::Optional(Box::new(Self::from_symbol_at(
                 s,
@@ -221,6 +266,25 @@ fn class_symbol(ranges: &[(char, char)]) -> Value {
                 .collect(),
         )],
     )
+}
+
+fn character_range(value: &Value) -> Result<(char, char), String> {
+    use num_traits::ToPrimitive;
+    let ("range", [Value::Integer(a), Value::Integer(b)]) = parts(value, "CharRange")? else {
+        return Err("Invalid character range.".into());
+    };
+    let a = a
+        .to_u32()
+        .and_then(char::from_u32)
+        .ok_or("Invalid character range start.")?;
+    let b = b
+        .to_u32()
+        .and_then(char::from_u32)
+        .ok_or("Invalid character range end.")?;
+    if a > b {
+        return Err("The character range is reversed.".into());
+    }
+    Ok((a, b))
 }
 
 /// Lower a complete pure grammar module to ordinary UPTR definitions.
@@ -427,7 +491,31 @@ fn reify_atoms(
     let mut symbols = vec![];
     for atom in atoms {
         checkpoint(interrupt)?;
-        let raw = if let Some((element, _)) = &atom.separated {
+        let raw = if let Some(branches) = &atom.alternatives {
+            let mut alternatives = Vec::new();
+            for branch in branches {
+                checkpoint(interrupt)?;
+                let mut symbols = reify_atoms(
+                    std::slice::from_ref(branch),
+                    module,
+                    types,
+                    syntax,
+                    layout,
+                    interrupt,
+                )?;
+                let symbol = symbols.pop().unwrap();
+                let nested = match parts(&symbol, "Symbol")? {
+                    ("alt", [Value::Set(items)]) => items.to_vec(),
+                    _ => vec![symbol],
+                };
+                for item in nested {
+                    if !alternatives.iter().any(|other| same(other, &item)) {
+                        alternatives.push(item);
+                    }
+                }
+            }
+            sym("alt", vec![Value::Set(alternatives.into())])
+        } else if let Some((element, _)) = &atom.separated {
             reify_atoms(
                 std::slice::from_ref(element.as_ref()),
                 module,
@@ -750,23 +838,7 @@ impl Compiler<'_> {
                 let mut result = vec![];
                 for r in ranges {
                     checkpoint(self.interrupt)?;
-                    use num_traits::ToPrimitive;
-                    let ("range", [Value::Integer(a), Value::Integer(b)]) = parts(r, "CharRange")?
-                    else {
-                        return Err("Invalid character range.".into());
-                    };
-                    let a = a
-                        .to_u32()
-                        .and_then(char::from_u32)
-                        .ok_or("Invalid character range start.")?;
-                    let b = b
-                        .to_u32()
-                        .and_then(char::from_u32)
-                        .ok_or("Invalid character range end.")?;
-                    if a > b {
-                        return Err("The character range is reversed.".into());
-                    }
-                    result.push((a, b));
+                    result.push(character_range(r)?);
                 }
                 return Ok(crate::Symbol::CharClass(result));
             }
@@ -797,6 +869,29 @@ impl Compiler<'_> {
             .nonterminal(format!("$value{}", self.symbols.len()));
         self.symbols.push((value.clone(), nt));
         match (name, fields) {
+            ("alt", [Value::Set(items)]) => {
+                let mut branches = Vec::new();
+                for item in items {
+                    checkpoint(self.interrupt)?;
+                    if branches.iter().any(|other| same(other, item)) {
+                        continue;
+                    }
+                    branches.push(item.clone());
+                    let (inner, checks) = conditional_parts(item, self.definitions)?;
+                    let child = self.symbol(inner, depth + 1)?;
+                    let id = self.rule(
+                        nt,
+                        vec![child],
+                        Output::Regular {
+                            production: data("Production", "regular", vec![value.clone()]),
+                            tail: false,
+                        },
+                    )?;
+                    for condition in checks {
+                        self.builder.condition(id, 0, condition);
+                    }
+                }
+            }
             ("conditional", [_, Value::Set(_)]) => {
                 let (inner, checks) = conditional_parts(value, self.definitions)?;
                 let child = self.symbol(inner, depth + 1)?;
@@ -1590,11 +1685,7 @@ mod tests {
     }
     #[test]
     fn unsupported_source_forms_and_definition_values_fail_explicitly() {
-        for code in [
-            "module M lexical A=[a] @ 2;",
-            "module M syntax A=(\"a\" | \"b\");",
-            "module M syntax A=\"a\" !2;",
-        ] {
+        for code in ["module M lexical A=[a] @ 2;", "module M syntax A=\"a\" !2;"] {
             assert!(
                 declarations("test:///grammar", code, &|| false).is_err(),
                 "{code}"

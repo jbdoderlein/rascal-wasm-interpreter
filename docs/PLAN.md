@@ -22,8 +22,9 @@ See [AGENTS.md](../AGENTS.md) for shared contributor rules and [DECISIONS.md](DE
 | Standard library | Standard-library source ships with the runtime. Selected source modules and native bindings work. Full library coverage is not established. | [Supported signatures](STANDARD_LIBRARY.md), [portability inventory](STDLIB_PORTABILITY.md) |
 | Checker | The pinned checker is a language-coverage target. It does not execute in Rust or Wasm yet. | [Checker assessment](CHECKER_FEASIBILITY.md) |
 
-The latest broad runtime regression record, from 2026-11-20, contains 578 native release tests and 2,525 Wasm checks.
-Those suites were not rerun for this documentation and coverage refresh.
+The latest broad runtime regression, from 2026-11-22, passes 589 native release tests and 2,643 Wasm checks.
+The Module-tree increment also passes 114 reduced checks in each of Chromium and Firefox.
+See [the check record](../experiments/official-module-trees/checks.json).
 The website was checked in Chromium, Firefox, GitHub Actions, and at its public URL after deployment.
 
 ## Coverage refresh, 2026-11-22
@@ -43,7 +44,7 @@ See [the generated inventory](LANGUAGE_EXERCISE.md) for each first stopping poin
 The checker closure still contains 80 source modules and has no missing static source dependency.
 With the recorded higher budgets, 31 modules pass their own syntax preparation and 49 reach preparation blockers.
 Syntax acceptance does not establish module initialization or type-checking support.
-Checker still stops at `@bootstrapParser`. Summary still stops at its annotated local helper.
+At that refresh, Checker stopped at `@bootstrapParser`. Summary stopped at its annotated local helper.
 See [the refreshed checker report](CHECKER_FEASIBILITY.md) and [the refresh manifest](../experiments/checker-feasibility/coverage-refresh.json).
 
 ## Active milestone: official Rascal Module trees
@@ -56,7 +57,7 @@ The user selected this milestone on 2026-11-22:
 The result must be a public Rascal syntax tree that the checker can consume.
 An internal evaluator AST or a successful grammar recognition result does not complete the milestone.
 
-The next implementation work starts with the measured grammar and source-loading gates:
+Implementation follows the measured grammar and source-loading gates:
 
 1. Establish the pinned meaning of `@bootstrapParser` and the required grammar attributes.
 2. Resolve escaped production labels and subsequent grammar-reader blockers with reduced reference cases.
@@ -65,7 +66,10 @@ The next implementation work starts with the measured grammar and source-loading
 
 Keep diagnostic source reductions separate from executable compatibility claims.
 Do not omit unsupported official productions or silently ignore their metadata.
-The current task sets this milestone. It does not implement these language features.
+Implementation is in progress. Escaped grammar labels, complemented follow conditions, and grouped alternatives now have reduced JVM comparisons.
+The source loader retains bootstrap module metadata. Its fixed concrete parser path remains unsupported.
+The official public-tree JVM corpus is recorded. Native and Wasm official-tree equality remain incomplete.
+See [the implementation records](../experiments/official-module-trees/README.md) for the current source gate and executed checks.
 
 ## After the Module-tree milestone
 

@@ -354,12 +354,27 @@ impl Evaluator<'_> {
             .map_err(|d| self.error(span, &d.kind, d.message))?;
         Ok(Template { ty, tree, holes })
     }
+    fn check_concrete_parser(&self, span: Span) -> Result<(), ExecutionError> {
+        if !self.repl_scope()
+            && self
+                .module_scope()
+                .is_some_and(|scope| self.session.scopes.get(scope).bootstrap_parser)
+        {
+            return Err(self.error(
+                span,
+                "UnsupportedOperation",
+                "Concrete syntax in a bootstrap module requires the fixed Rascal grammar. This parser path is not implemented.",
+            ));
+        }
+        Ok(())
+    }
     pub(super) fn concrete_expression(
         &mut self,
         ty: &Type,
         fragments: &[ConcretePart],
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
+        self.check_concrete_parser(span)?;
         let template = self.concrete_template(ty, fragments, span)?;
         let value = self.fill_concrete(&template.tree, &template.holes, span, 0)?;
         Ok(TypedValue {
@@ -466,6 +481,7 @@ impl Evaluator<'_> {
         fragments: &[ConcretePart],
         span: Span,
     ) -> Result<(ResolvedPattern, Type), ExecutionError> {
+        self.check_concrete_parser(span)?;
         self.check(span)?;
         // Resolve aliases and generic bindings before selecting a cached pattern.
         let ty = self.concrete_type(ty, span)?;

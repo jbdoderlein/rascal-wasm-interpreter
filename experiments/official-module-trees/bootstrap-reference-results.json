@@ -1,0 +1,96 @@
+[
+  {
+    "name": "import-BootstrapBase",
+    "command": "import BootstrapBase;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true,
+    "bootstrap": true
+  },
+  {
+    "name": "shell-grammar",
+    "command": "syntax ShellLetter \u003d letter: \"x\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "shell-does-not-inherit-bootstrap",
+    "command": "((ShellLetter) `x`) is letter;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "import-BootstrapImport",
+    "command": "import BootstrapImport;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true,
+    "bootstrap": false
+  },
+  {
+    "name": "import-BootstrapExtend",
+    "command": "import BootstrapExtend;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true,
+    "bootstrap": true
+  },
+  {
+    "name": "import-BootstrapComment",
+    "command": "import BootstrapComment;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true,
+    "bootstrap": true
+  },
+  {
+    "name": "import-BootstrapString",
+    "command": "import BootstrapString;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true,
+    "bootstrap": true
+  },
+  {
+    "name": "import-BootstrapOrdinary",
+    "command": "import BootstrapOrdinary;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true,
+    "bootstrap": false
+  },
+  {
+    "name": "tagged-function",
+    "command": "BootstrapBase::answer();",
+    "expected": "42",
+    "actual": "42",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "explicit-parse",
+    "command": "BootstrapBase::explicitParse();",
+    "expected": "\"x\"",
+    "actual": "\"x\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "string-marker",
+    "command": "BootstrapString::getMarker();",
+    "expected": "\"@bootstrapParser\"",
+    "actual": "\"@bootstrapParser\"",
+    "category": "acceptance",
+    "passed": true
+  }
+]

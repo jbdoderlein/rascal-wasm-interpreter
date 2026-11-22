@@ -243,6 +243,7 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
         "Label",
         "Seq",
         "Sequence",
+        "Alternatives",
         "Atom",
         "Primary",
         "Repeat",
@@ -260,6 +261,7 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
         "GrammarTagValue",
         "GrammarTagChars",
         "NameToken",
+        "EscapedNameTail",
         "StringToken",
         "ClassToken",
         "Name",
@@ -284,7 +286,7 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
     b.production(
         nt["Word"],
         "word",
-        vec![Symbol::CharClass(letters), n("Tail")],
+        vec![Symbol::CharClass(letters.clone()), n("Tail")],
     );
     b.production(nt["Tail"], "empty", vec![]);
     b.production(
@@ -318,6 +320,24 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
     for word in RASCAL_KEYWORDS.iter().copied().chain(["left", "right"]) {
         b.condition(name, 0, Condition::Exclude(word.into()));
     }
+    // Escaped Name permits keywords and hyphens. NonterminalLabel does not.
+    let mut escaped_chars = name_chars.clone();
+    escaped_chars.push(('-', '-'));
+    b.production(nt["EscapedNameTail"], "empty", vec![]);
+    b.production(
+        nt["EscapedNameTail"],
+        "tail",
+        vec![
+            Symbol::CharClass(escaped_chars.clone()),
+            n("EscapedNameTail"),
+        ],
+    );
+    let escaped_name = b.production(
+        nt["Name"],
+        "escaped",
+        vec![l("\\"), Symbol::CharClass(letters), n("EscapedNameTail")],
+    );
+    b.condition(escaped_name, 2, Condition::NotFollow(escaped_chars));
     for (token, raw) in [
         ("NameToken", "Name"),
         ("StringToken", "String"),
@@ -550,6 +570,17 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
     );
     b.production(
         nt["Primary"],
+        "alternative",
+        vec![l("("), n("W"), n("Atom"), n("Alternatives"), l(")"), n("W")],
+    );
+    b.production(nt["Alternatives"], "last", vec![l("|"), n("W"), n("Atom")]);
+    b.production(
+        nt["Alternatives"],
+        "more",
+        vec![l("|"), n("W"), n("Atom"), n("Alternatives")],
+    );
+    b.production(
+        nt["Primary"],
         "separated",
         vec![l("{"), n("W"), n("Atom"), n("Atom"), l("}"), n("W")],
     );
@@ -573,6 +604,11 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
         b.production(nt["Condition"], op, vec![l(op), n("W"), n("ClassToken")]);
         b.production(
             nt["Condition"],
+            format!("{op}complement"),
+            vec![l(op), n("W"), l("!"), n("W"), n("ClassToken")],
+        );
+        b.production(
+            nt["Condition"],
             format!("{op}text"),
             vec![l(op), n("W"), n("StringToken")],
         );
@@ -581,7 +617,7 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
     b.production(
         nt["Excepts"],
         "except",
-        vec![l("!"), n("W"), n("NameToken"), n("Excepts")],
+        vec![l("!"), n("W"), n("FieldToken"), n("Excepts")],
     );
     b.production(nt["Condition"], "endline", vec![l("$"), n("W")]);
     b.production(
@@ -604,15 +640,22 @@ struct Reader<'a> {
     contexts: &'a [GrammarContext],
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) struct Atom {
     pub(crate) symbol: Symbol,
     pub(crate) empty: bool,
     pub(crate) sequence: Option<Vec<Atom>>,
+    pub(crate) alternatives: Option<Vec<Atom>>,
     pub(crate) separated: Option<(Box<Atom>, Box<Atom>)>,
     pub(crate) repeat: String,
     pub(crate) field: String,
     pub(crate) conditions: Vec<Condition>,
+}
+
+impl Atom {
+    fn unmodified(&self) -> bool {
+        self.repeat.is_empty() && self.field.is_empty() && self.conditions.is_empty()
+    }
 }
 #[derive(Clone, Debug)]
 pub(crate) struct Rule {
@@ -649,7 +692,13 @@ impl Reader<'_> {
             .unwrap()
     }
     fn token(&self, node: NodeId) -> &str {
-        self.text(self.children(node)[0])
+        let raw = self.children(node)[0];
+        let text = self.text(raw);
+        if self.label(raw) == "escaped" {
+            &text[1..]
+        } else {
+            text
+        }
     }
     fn error(&self, node: NodeId, message: impl Into<String>) -> GrammarModuleError {
         GrammarModuleError::Definition {
@@ -768,6 +817,7 @@ impl Reader<'_> {
                             repeat,
                             conditions,
                             sequence: None,
+                            alternatives: None,
                             separated: None,
                             empty: false,
                             ..
@@ -976,6 +1026,18 @@ impl Reader<'_> {
                 }
             }
             let mut atom = atom;
+            if let Some(alternatives) = atom.alternatives.take() {
+                let child = fresh(builder, helper);
+                for branch in alternatives {
+                    let (body, checks) =
+                        self.lower_atoms(vec![branch], syntax, layout, builder, helper, node)?;
+                    let id = builder.production(child, "$alternative", body);
+                    for (position, condition) in checks {
+                        builder.condition(id, position, condition);
+                    }
+                }
+                atom.symbol = child.into();
+            }
             let separator = if let Some((element, separator)) = atom.separated.take() {
                 let mut lowered = Vec::new();
                 for part in [element, separator] {
@@ -1205,7 +1267,48 @@ impl Reader<'_> {
             None
         };
         let nested = if self.label(children[0]) == "sequence" {
-            Some(self.atoms(self.children(children[0])[2], symbols)?)
+            let atoms = self.atoms(self.children(children[0])[2], symbols)?;
+            let mut flattened = Vec::new();
+            for mut atom in atoms {
+                let nested = if atom.unmodified() {
+                    atom.sequence.take()
+                } else {
+                    None
+                };
+                flattened.extend(nested.unwrap_or_else(|| vec![atom]));
+            }
+            Some(flattened)
+        } else {
+            None
+        };
+        let alternatives = if self.label(children[0]) == "alternative" {
+            let parts = self.children(children[0]);
+            let mut branches = vec![self.atom(parts[2], symbols)?];
+            let mut cursor = parts[3];
+            loop {
+                self.check_interrupt(cursor)?;
+                let parts = self.children(cursor);
+                branches.push(self.atom(parts[2], symbols)?);
+                if self.label(cursor) == "last" {
+                    break;
+                }
+                cursor = parts[3];
+            }
+            let mut normalized = Vec::new();
+            for mut branch in branches {
+                let flattened = if branch.unmodified() {
+                    branch.alternatives.take()
+                } else {
+                    None
+                };
+                for branch in flattened.unwrap_or_else(|| vec![branch]) {
+                    if !normalized.contains(&branch) {
+                        normalized.push(branch);
+                    }
+                }
+            }
+            normalized.sort();
+            Some(normalized)
         } else {
             None
         };
@@ -1231,7 +1334,7 @@ impl Reader<'_> {
                 complement_class(self.class(self.children(children[0])[2])?)
                     .map_err(|message| self.error(primary, message))?,
             ),
-            "separated" | "sequence" | "empty" => Symbol::Literal(String::new()),
+            "separated" | "sequence" | "alternative" | "empty" => Symbol::Literal(String::new()),
             _ => unreachable!(),
         };
         let repeat = match self.label(children[1]) {
@@ -1267,6 +1370,16 @@ impl Reader<'_> {
             let operand = self.children(condition)[2];
             conditions.push(match self.label(condition) {
                 "!>>" => Condition::NotFollow(self.class(operand)?),
+                "!>>complement" | ">>complement" => {
+                    let operand = self.children(condition)[4];
+                    let ranges = complement_class(self.class(operand)?)
+                        .map_err(|message| self.error(operand, message))?;
+                    if self.label(condition) == "!>>complement" {
+                        Condition::NotFollow(ranges)
+                    } else {
+                        Condition::Follow(ranges)
+                    }
+                }
                 "!>>text" => Condition::NotFollowText(
                     self.decode(operand, false)?
                         .into_iter()
@@ -1294,10 +1407,13 @@ impl Reader<'_> {
             });
             cursor = self.children(cursor)[1];
         }
+        conditions.sort();
+        conditions.dedup();
         Ok(Atom {
             empty: self.label(children[0]) == "empty",
             symbol,
             sequence: nested,
+            alternatives,
             separated,
             repeat,
             field,
@@ -1395,7 +1511,21 @@ impl Reader<'_> {
                 index += 1;
             }
         }
-        Ok(ranges)
+        if ranges.iter().any(|(a, b)| a > b) {
+            return Ok(ranges);
+        }
+        ranges.sort_unstable();
+        let mut normalized: Vec<(char, char)> = Vec::new();
+        for (a, b) in ranges {
+            if let Some(last) = normalized.last_mut() {
+                if a as u32 <= (last.1 as u32).saturating_add(1) {
+                    last.1 = last.1.max(b);
+                    continue;
+                }
+            }
+            normalized.push((a, b));
+        }
+        Ok(normalized)
     }
 }
 
@@ -1408,7 +1538,8 @@ fn fresh(builder: &mut GrammarBuilder, index: &mut usize) -> Nonterminal {
 fn complement_class(mut ranges: Vec<(char, char)>) -> Result<Vec<(char, char)>, &'static str> {
     ranges.sort_unstable();
     let mut result = Vec::new();
-    let mut cursor = 0u32;
+    // Characters.rsc defines complement over 1..=0x10ffff. NUL is excluded.
+    let mut cursor = 1u32;
     let scalar = |n| {
         char::from_u32(n)
             .ok_or("Complement boundaries at UTF-16 surrogate code points are not supported.")

@@ -888,6 +888,10 @@ impl Session {
             let id = self.scopes.allocate_detached();
             let scope = self.scopes.get_mut(id);
             scope.module_name = Some(name.clone());
+            // ModuleEnvironment.extend inherits this flag. Imports do not.
+            scope.bootstrap_parser = extension_ancestors(name, &graph)
+                .iter()
+                .any(|ancestor| graph.modules[ancestor].1.bootstrap_parser);
             scope.exports = Some(module_exports(module));
             scopes.insert(name.clone(), id);
         }

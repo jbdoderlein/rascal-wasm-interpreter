@@ -1,0 +1,332 @@
+[
+  {
+    "name": "import",
+    "command": "import ParseTree;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "digits-declaration",
+    "command": "lexical Digits \u003d ((\"0\" [0-9]) | \"10\");",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "digits-00",
+    "command": "{ bool accepted\u003dtrue; try { parse(#Digits,\"00\"); } catch ParseError(_): { accepted\u003dfalse; } accepted \u003d\u003d true; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "digits-09",
+    "command": "{ bool accepted\u003dtrue; try { parse(#Digits,\"09\"); } catch ParseError(_): { accepted\u003dfalse; } accepted \u003d\u003d true; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "digits-10",
+    "command": "{ bool accepted\u003dtrue; try { parse(#Digits,\"10\"); } catch ParseError(_): { accepted\u003dfalse; } accepted \u003d\u003d true; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "digits-0",
+    "command": "{ bool accepted\u003dtrue; try { parse(#Digits,\"0\"); } catch ParseError(_): { accepted\u003dfalse; } accepted \u003d\u003d false; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "digits-11",
+    "command": "{ bool accepted\u003dtrue; try { parse(#Digits,\"11\"); } catch ParseError(_): { accepted\u003dfalse; } accepted \u003d\u003d false; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "digits-reified",
+    "command": "(#Digits).definitions[lex(\"Digits\")] \u003d\u003d choice(lex(\"Digits\"),{prod(lex(\"Digits\"),[alt({seq([lit(\"0\"),\\char-class([range(48,57)])]),lit(\"10\")})],{})});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "digits-tree",
+    "command": "parse(#Digits,\"09\").args[0].prod \u003d\u003d regular(alt({seq([lit(\"0\"),\\char-class([range(48,57)])]),lit(\"10\")}));",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "digits-children",
+    "command": "parse(#Digits,\"09\").args[0].args[0].prod \u003d\u003d regular(seq([lit(\"0\"),\\char-class([range(48,57)])]));",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "simple-declaration",
+    "command": "lexical Simple \u003d (\"a\" | \"b\" | \"c\");",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "simple-reified",
+    "command": "(#Simple).definitions[lex(\"Simple\")] \u003d\u003d choice(lex(\"Simple\"),{prod(lex(\"Simple\"),[alt({lit(\"a\"),lit(\"b\"),lit(\"c\")})],{})});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "duplicate-declaration",
+    "command": "lexical Duplicate \u003d (\"a\" | \"a\");",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "duplicate-reified",
+    "command": "(#Duplicate).definitions[lex(\"Duplicate\")] \u003d\u003d choice(lex(\"Duplicate\"),{prod(lex(\"Duplicate\"),[alt({lit(\"a\")})],{})});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "duplicate-parse",
+    "command": "{ bool accepted\u003dtrue; try { parse(#Duplicate,\"a\"); } catch ParseError(_): { accepted\u003dfalse; } accepted \u003d\u003d true; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "repeated-declaration",
+    "command": "lexical Repeated \u003d (\"a\" | \"b\")+;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "repeated-parse",
+    "command": "{ bool accepted\u003dtrue; try { parse(#Repeated,\"aba\"); } catch ParseError(_): { accepted\u003dfalse; } accepted \u003d\u003d true; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "repeated-symbol",
+    "command": "(#Repeated).definitions[lex(\"Repeated\")] \u003d\u003d choice(lex(\"Repeated\"),{prod(lex(\"Repeated\"),[iter(alt({lit(\"a\"),lit(\"b\")}))],{})});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "empty-declaration",
+    "command": "lexical OptionalAlt \u003d (() | \"x\");",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "empty-parse",
+    "command": "{ bool accepted\u003dtrue; try { parse(#OptionalAlt,\"\"); } catch ParseError(_): { accepted\u003dfalse; } accepted \u003d\u003d true; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "empty-branch",
+    "command": "{ bool accepted\u003dtrue; try { parse(#OptionalAlt,\"x\"); } catch ParseError(_): { accepted\u003dfalse; } accepted \u003d\u003d true; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "empty-symbol",
+    "command": "(#OptionalAlt).definitions[lex(\"OptionalAlt\")] \u003d\u003d choice(lex(\"OptionalAlt\"),{prod(lex(\"OptionalAlt\"),[alt({empty(),lit(\"x\")})],{})});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "nested-declaration",
+    "command": "lexical Nested \u003d ((\"a\" | \"b\") | \"c\");",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "nested-symbol",
+    "command": "(#Nested).definitions[lex(\"Nested\")] \u003d\u003d choice(lex(\"Nested\"),{prod(lex(\"Nested\"),[alt({lit(\"a\"),lit(\"b\"),lit(\"c\")})],{})});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "layout-declaration",
+    "command": "layout WS \u003d [\\ ]*;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "field-declaration",
+    "command": "syntax Box \u003d grouped: ((\"0\" [0-9]) | \"10\") choice;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "layout-parse",
+    "command": "{ bool accepted\u003dtrue; try { parse(#Box,\"0 9\"); } catch ParseError(_): { accepted\u003dfalse; } accepted \u003d\u003d true; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "field-symbol",
+    "command": "parse(#Box,\"0 9\").prod.symbols \u003d\u003d [label(\"choice\",alt({seq([lit(\"0\"),layouts(\"WS\"),\\char-class([range(48,57)])]),lit(\"10\")}))];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "field-access",
+    "command": "parse(#Box,\"0 9\").choice.prod \u003d\u003d regular(alt({seq([lit(\"0\"),layouts(\"WS\"),\\char-class([range(48,57)])]),lit(\"10\")}));",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "field-source",
+    "command": "parse(#Box,\"0 9\",|test:///alternatives-input|).choice.src \u003d\u003d |test:///alternatives-input|(0,3,\u003c1,0\u003e,\u003c1,3\u003e);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "sequence-must-be-grouped",
+    "command": "lexical Bad \u003d (\"a\" \"b\" | \"c\");",
+    "expected": "ParseError",
+    "actual": "Parse error",
+    "error": "ParseError",
+    "errorLocation": "|test:///repl/sequence-must-be-grouped|(23,1,\u003c1,23\u003e,\u003c1,24\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "equivalent-class-declaration",
+    "command": "lexical ClassAlt \u003d ([ba] | [a-b]);",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "equivalent-class-symbol",
+    "command": "(#ClassAlt).definitions[lex(\"ClassAlt\")] \u003d\u003d choice(lex(\"ClassAlt\"),{prod(lex(\"ClassAlt\"),[alt({\\char-class([range(97,98)])})],{})});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "equivalent-class-parse",
+    "command": "parse(#ClassAlt,\"a\").args[0].prod \u003d\u003d regular(alt({\\char-class([range(97,98)])}));",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "equivalent-sequence-declaration",
+    "command": "lexical SeqAlt \u003d (((\"a\" \"b\") \"c\") | (\"a\" \"b\" \"c\"));",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "equivalent-sequence-symbol",
+    "command": "(#SeqAlt).definitions[lex(\"SeqAlt\")] \u003d\u003d choice(lex(\"SeqAlt\"),{prod(lex(\"SeqAlt\"),[alt({seq([lit(\"a\"),lit(\"b\"),lit(\"c\")])})],{})});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "equivalent-sequence-parse",
+    "command": "parse(#SeqAlt,\"abc\").args[0].prod \u003d\u003d regular(alt({seq([lit(\"a\"),lit(\"b\"),lit(\"c\")])}));",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "branch-condition-declaration",
+    "command": "lexical ConditionAlt \u003d (\"a\" !\u003e\u003e [b] | \"ab\");",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "branch-condition-parse",
+    "command": "parse(#ConditionAlt,\"ab\").args[0].args[0].prod.def \u003d\u003d lit(\"ab\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "reordered-repeat-declaration",
+    "command": "lexical RepeatedDuplicate \u003d ((\"a\" | \"b\")+ | (\"b\" | \"a\")+);",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "reordered-repeat-parse",
+    "command": "parse(#RepeatedDuplicate,\"aba\").args[0].prod \u003d\u003d regular(alt({iter(alt({lit(\"a\"),lit(\"b\")}))}));",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  }
+]

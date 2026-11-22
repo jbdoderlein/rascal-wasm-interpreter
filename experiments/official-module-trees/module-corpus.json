@@ -1,0 +1,114 @@
+[
+  {
+    "name": "empty",
+    "entry": "Module",
+    "source": "module Tiny",
+    "uri": "test:///module-corpus/empty.rsc",
+    "accepted": true,
+    "sourceSha256": "b6d3557c5139ebaab52209d7fd22204ff13af0ce78e2f6ea360f9d722d86e162"
+  },
+  {
+    "name": "empty",
+    "entry": "start[Module]",
+    "source": "module Tiny\n",
+    "uri": "test:///module-corpus/empty.rsc",
+    "accepted": true,
+    "sourceSha256": "bca537f2d84f103684f919ea54704d723db74f4d23705efacf78bb9a9f748563"
+  },
+  {
+    "name": "function",
+    "entry": "Module",
+    "source": "module Tiny\nint answer() = 42;",
+    "uri": "test:///module-corpus/function.rsc",
+    "accepted": true,
+    "sourceSha256": "ebc6fc93de518b85b2c2b4c4fab53337b9be9fab9aeeb271196220206ed54ea4"
+  },
+  {
+    "name": "function",
+    "entry": "start[Module]",
+    "source": "module Tiny\nint answer() = 42;\n",
+    "uri": "test:///module-corpus/function.rsc",
+    "accepted": true,
+    "sourceSha256": "a4eafe1c9877c16442dbddeaa7e05c4970048270e752d48e4528d9b340da92c6"
+  },
+  {
+    "name": "adt-block",
+    "entry": "Module",
+    "source": "module Tiny\ndata Term = leaf(int n);\nint answer() { return 42; }",
+    "uri": "test:///module-corpus/adt-block.rsc",
+    "accepted": true,
+    "sourceSha256": "6b09affb69355d4ecaf2a32930cac7f457354cb0f9a64ee7755988c6f006b9ff"
+  },
+  {
+    "name": "adt-block",
+    "entry": "start[Module]",
+    "source": "module Tiny\ndata Term = leaf(int n);\nint answer() { return 42; }\n",
+    "uri": "test:///module-corpus/adt-block.rsc",
+    "accepted": true,
+    "sourceSha256": "0d9f59b8bbc861c0ede4fe879c8ca3707697dd324ad58c2fe8c5a98e3fa29e04"
+  },
+  {
+    "name": "layout",
+    "entry": "Module",
+    "source": "// before\nmodule Tiny // header\n/* declaration */ int answer() = 42; // after\n",
+    "uri": "test:///module-corpus/layout.rsc",
+    "accepted": false,
+    "sourceSha256": "2d16e508e7adf2f1c4787f425ea24864da78dcaae97f54b2e6caef49f6ea910d"
+  },
+  {
+    "name": "layout",
+    "entry": "start[Module]",
+    "source": "// before\nmodule Tiny // header\n/* declaration */ int answer() = 42; // after\n",
+    "uri": "test:///module-corpus/layout.rsc",
+    "accepted": true,
+    "sourceSha256": "2d16e508e7adf2f1c4787f425ea24864da78dcaae97f54b2e6caef49f6ea910d"
+  },
+  {
+    "name": "unicode",
+    "entry": "Module",
+    "source": "module Tiny\nstr text() = \"é😀\";",
+    "uri": "test:///module-corpus/unicode.rsc",
+    "accepted": true,
+    "sourceSha256": "c5df4c5c4cc32a6acf81e760fc5fd70304374513840fb0dc9f9976ecb2c50aa3"
+  },
+  {
+    "name": "unicode",
+    "entry": "start[Module]",
+    "source": "module Tiny\nstr text() = \"é😀\";\n",
+    "uri": "test:///module-corpus/unicode.rsc",
+    "accepted": true,
+    "sourceSha256": "ae604e0ba93c48ff6d01ac776b7b0cd8828517acbf742850329d5d110f9bec48"
+  },
+  {
+    "name": "invalid",
+    "entry": "Module",
+    "source": "module Tiny\nint answer() = ;",
+    "uri": "test:///module-corpus/invalid.rsc",
+    "accepted": false,
+    "sourceSha256": "bce2dcce8cf864ee302616af6ff43f162bbd7b6033cbb57e15150fdc9d927b34"
+  },
+  {
+    "name": "invalid",
+    "entry": "start[Module]",
+    "source": "module Tiny\nint answer() = ;\n",
+    "uri": "test:///module-corpus/invalid.rsc",
+    "accepted": false,
+    "sourceSha256": "3b826418171abddccb370aaf44d63c01bebf4fbc4c1c1fc7d2b606e4a971ba19"
+  },
+  {
+    "name": "incomplete",
+    "entry": "Module",
+    "source": "module Tiny\nint answer() { return 42;",
+    "uri": "test:///module-corpus/incomplete.rsc",
+    "accepted": false,
+    "sourceSha256": "31e409a79c44bd912124dc37361ecb180f7101b0e53117785f2123b34847bea6"
+  },
+  {
+    "name": "incomplete",
+    "entry": "start[Module]",
+    "source": "module Tiny\nint answer() { return 42;\n",
+    "uri": "test:///module-corpus/incomplete.rsc",
+    "accepted": false,
+    "sourceSha256": "83c5886e568cc8f15c7484c4ddc1148436a8aa15f3f38ae146f25747f25c7a09"
+  }
+]

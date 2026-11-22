@@ -1,0 +1,208 @@
+[
+  {
+    "name": "import",
+    "command": "import ParseTree;",
+    "expected": "void"
+  },
+  {
+    "name": "digits-declaration",
+    "command": "lexical Digits = ((\"0\" [0-9]) | \"10\");",
+    "expected": "void"
+  },
+  {
+    "name": "digits-00",
+    "command": "{ bool accepted=true; try { parse(#Digits,\"00\"); } catch ParseError(_): { accepted=false; } accepted == true; }",
+    "expected": "true"
+  },
+  {
+    "name": "digits-09",
+    "command": "{ bool accepted=true; try { parse(#Digits,\"09\"); } catch ParseError(_): { accepted=false; } accepted == true; }",
+    "expected": "true"
+  },
+  {
+    "name": "digits-10",
+    "command": "{ bool accepted=true; try { parse(#Digits,\"10\"); } catch ParseError(_): { accepted=false; } accepted == true; }",
+    "expected": "true"
+  },
+  {
+    "name": "digits-0",
+    "command": "{ bool accepted=true; try { parse(#Digits,\"0\"); } catch ParseError(_): { accepted=false; } accepted == false; }",
+    "expected": "true"
+  },
+  {
+    "name": "digits-11",
+    "command": "{ bool accepted=true; try { parse(#Digits,\"11\"); } catch ParseError(_): { accepted=false; } accepted == false; }",
+    "expected": "true"
+  },
+  {
+    "name": "digits-reified",
+    "command": "(#Digits).definitions[lex(\"Digits\")] == choice(lex(\"Digits\"),{prod(lex(\"Digits\"),[alt({seq([lit(\"0\"),\\char-class([range(48,57)])]),lit(\"10\")})],{})});",
+    "expected": "true"
+  },
+  {
+    "name": "digits-tree",
+    "command": "parse(#Digits,\"09\").args[0].prod == regular(alt({seq([lit(\"0\"),\\char-class([range(48,57)])]),lit(\"10\")}));",
+    "expected": "true"
+  },
+  {
+    "name": "digits-children",
+    "command": "parse(#Digits,\"09\").args[0].args[0].prod == regular(seq([lit(\"0\"),\\char-class([range(48,57)])]));",
+    "expected": "true"
+  },
+  {
+    "name": "simple-declaration",
+    "command": "lexical Simple = (\"a\" | \"b\" | \"c\");",
+    "expected": "void"
+  },
+  {
+    "name": "simple-reified",
+    "command": "(#Simple).definitions[lex(\"Simple\")] == choice(lex(\"Simple\"),{prod(lex(\"Simple\"),[alt({lit(\"a\"),lit(\"b\"),lit(\"c\")})],{})});",
+    "expected": "true"
+  },
+  {
+    "name": "duplicate-declaration",
+    "command": "lexical Duplicate = (\"a\" | \"a\");",
+    "expected": "void"
+  },
+  {
+    "name": "duplicate-reified",
+    "command": "(#Duplicate).definitions[lex(\"Duplicate\")] == choice(lex(\"Duplicate\"),{prod(lex(\"Duplicate\"),[alt({lit(\"a\")})],{})});",
+    "expected": "true"
+  },
+  {
+    "name": "duplicate-parse",
+    "command": "{ bool accepted=true; try { parse(#Duplicate,\"a\"); } catch ParseError(_): { accepted=false; } accepted == true; }",
+    "expected": "true"
+  },
+  {
+    "name": "repeated-declaration",
+    "command": "lexical Repeated = (\"a\" | \"b\")+;",
+    "expected": "void"
+  },
+  {
+    "name": "repeated-parse",
+    "command": "{ bool accepted=true; try { parse(#Repeated,\"aba\"); } catch ParseError(_): { accepted=false; } accepted == true; }",
+    "expected": "true"
+  },
+  {
+    "name": "repeated-symbol",
+    "command": "(#Repeated).definitions[lex(\"Repeated\")] == choice(lex(\"Repeated\"),{prod(lex(\"Repeated\"),[iter(alt({lit(\"a\"),lit(\"b\")}))],{})});",
+    "expected": "true"
+  },
+  {
+    "name": "empty-declaration",
+    "command": "lexical OptionalAlt = (() | \"x\");",
+    "expected": "void"
+  },
+  {
+    "name": "empty-parse",
+    "command": "{ bool accepted=true; try { parse(#OptionalAlt,\"\"); } catch ParseError(_): { accepted=false; } accepted == true; }",
+    "expected": "true"
+  },
+  {
+    "name": "empty-branch",
+    "command": "{ bool accepted=true; try { parse(#OptionalAlt,\"x\"); } catch ParseError(_): { accepted=false; } accepted == true; }",
+    "expected": "true"
+  },
+  {
+    "name": "empty-symbol",
+    "command": "(#OptionalAlt).definitions[lex(\"OptionalAlt\")] == choice(lex(\"OptionalAlt\"),{prod(lex(\"OptionalAlt\"),[alt({empty(),lit(\"x\")})],{})});",
+    "expected": "true"
+  },
+  {
+    "name": "nested-declaration",
+    "command": "lexical Nested = ((\"a\" | \"b\") | \"c\");",
+    "expected": "void"
+  },
+  {
+    "name": "nested-symbol",
+    "command": "(#Nested).definitions[lex(\"Nested\")] == choice(lex(\"Nested\"),{prod(lex(\"Nested\"),[alt({lit(\"a\"),lit(\"b\"),lit(\"c\")})],{})});",
+    "expected": "true"
+  },
+  {
+    "name": "layout-declaration",
+    "command": "layout WS = [\\ ]*;",
+    "expected": "void"
+  },
+  {
+    "name": "field-declaration",
+    "command": "syntax Box = grouped: ((\"0\" [0-9]) | \"10\") choice;",
+    "expected": "void"
+  },
+  {
+    "name": "layout-parse",
+    "command": "{ bool accepted=true; try { parse(#Box,\"0 9\"); } catch ParseError(_): { accepted=false; } accepted == true; }",
+    "expected": "true"
+  },
+  {
+    "name": "field-symbol",
+    "command": "parse(#Box,\"0 9\").prod.symbols == [label(\"choice\",alt({seq([lit(\"0\"),layouts(\"WS\"),\\char-class([range(48,57)])]),lit(\"10\")}))];",
+    "expected": "true"
+  },
+  {
+    "name": "field-access",
+    "command": "parse(#Box,\"0 9\").choice.prod == regular(alt({seq([lit(\"0\"),layouts(\"WS\"),\\char-class([range(48,57)])]),lit(\"10\")}));",
+    "expected": "true"
+  },
+  {
+    "name": "field-source",
+    "command": "parse(#Box,\"0 9\",|test:///alternatives-input|).choice.src == |test:///alternatives-input|(0,3,<1,0>,<1,3>);",
+    "expected": "true"
+  },
+  {
+    "name": "sequence-must-be-grouped",
+    "command": "lexical Bad = (\"a\" \"b\" | \"c\");",
+    "expected": "true",
+    "expectedError": "ParseError"
+  },
+  {
+    "name": "equivalent-class-declaration",
+    "command": "lexical ClassAlt = ([ba] | [a-b]);",
+    "expected": "void"
+  },
+  {
+    "name": "equivalent-class-symbol",
+    "command": "(#ClassAlt).definitions[lex(\"ClassAlt\")] == choice(lex(\"ClassAlt\"),{prod(lex(\"ClassAlt\"),[alt({\\char-class([range(97,98)])})],{})});",
+    "expected": "true"
+  },
+  {
+    "name": "equivalent-class-parse",
+    "command": "parse(#ClassAlt,\"a\").args[0].prod == regular(alt({\\char-class([range(97,98)])}));",
+    "expected": "true"
+  },
+  {
+    "name": "equivalent-sequence-declaration",
+    "command": "lexical SeqAlt = (((\"a\" \"b\") \"c\") | (\"a\" \"b\" \"c\"));",
+    "expected": "void"
+  },
+  {
+    "name": "equivalent-sequence-symbol",
+    "command": "(#SeqAlt).definitions[lex(\"SeqAlt\")] == choice(lex(\"SeqAlt\"),{prod(lex(\"SeqAlt\"),[alt({seq([lit(\"a\"),lit(\"b\"),lit(\"c\")])})],{})});",
+    "expected": "true"
+  },
+  {
+    "name": "equivalent-sequence-parse",
+    "command": "parse(#SeqAlt,\"abc\").args[0].prod == regular(alt({seq([lit(\"a\"),lit(\"b\"),lit(\"c\")])}));",
+    "expected": "true"
+  },
+  {
+    "name": "branch-condition-declaration",
+    "command": "lexical ConditionAlt = (\"a\" !>> [b] | \"ab\");",
+    "expected": "void"
+  },
+  {
+    "name": "branch-condition-parse",
+    "command": "parse(#ConditionAlt,\"ab\").args[0].args[0].prod.def == lit(\"ab\");",
+    "expected": "true"
+  },
+  {
+    "name": "reordered-repeat-declaration",
+    "command": "lexical RepeatedDuplicate = ((\"a\" | \"b\")+ | (\"b\" | \"a\")+);",
+    "expected": "void"
+  },
+  {
+    "name": "reordered-repeat-parse",
+    "command": "parse(#RepeatedDuplicate,\"aba\").args[0].prod == regular(alt({iter(alt({lit(\"a\"),lit(\"b\")}))}));",
+    "expected": "true"
+  }
+]

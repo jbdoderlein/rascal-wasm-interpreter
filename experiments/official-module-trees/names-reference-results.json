@@ -1,0 +1,169 @@
+[
+  {
+    "name": "import",
+    "command": "import ParseTree;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "escaped-keyword",
+    "command": "lexical Number \u003d \\real: [0-9]+;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "runtime-label",
+    "command": "parse(#Number,\"12\").prod.def \u003d\u003d label(\"real\",lex(\"Number\"));",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "reified-label",
+    "command": "(#Number).definitions[lex(\"Number\")] \u003d\u003d choice(lex(\"Number\"),{prod(label(\"real\",lex(\"Number\")),[iter(\\char-class([range(48,57)]))],{})});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "tree-test",
+    "command": "parse(#Number,\"12\") is \\real;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "field-declaration",
+    "command": "syntax Box \u003d \\default: Number real;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "field-label",
+    "command": "parse(#Box,\"12\").prod.symbols \u003d\u003d [label(\"real\",lex(\"Number\"))];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "field-access",
+    "command": "parse(#Box,\"12\").\\real \u003d\u003d parse(#Number,\"12\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "field-location",
+    "command": "parse(#Box,\"12\",|test:///names-input|).\\real.src \u003d\u003d |test:///names-input|(0,2,\u003c1,0\u003e,\u003c1,2\u003e);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "hyphen-label",
+    "command": "syntax Dashed \u003d \\non-assoc: \"x\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "hyphen-normalized",
+    "command": "parse(#Dashed,\"x\").prod.def \u003d\u003d label(\"non-assoc\",sort(\"Dashed\"));",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "ordinary-escape",
+    "command": "syntax Ordinary \u003d \\item: \"y\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "ordinary-normalized",
+    "command": "parse(#Ordinary,\"y\").prod.def \u003d\u003d label(\"item\",sort(\"Ordinary\"));",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "exclusion-declaration",
+    "command": "syntax Choice \u003d \\real: \"r\" | keep: \"k\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "selected-declaration",
+    "command": "syntax Selected \u003d Choice!real;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "exclusion-accept",
+    "command": "parse(#Selected,\"k\").args[0].prod.def \u003d\u003d label(\"keep\",sort(\"Choice\"));",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "exclusion-reject",
+    "command": "parse(#Selected,\"r\",|test:///names-rejected-input|);",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/ParseTree.rsc:491,0: ParseError(|test:///names-rejected-input|(1,0,\u003c1,1\u003e,\u003c1,1\u003e))",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "escaped-field-rejected",
+    "command": "syntax BadField \u003d Number \\real; ",
+    "expected": "ParseError",
+    "actual": "Parse error",
+    "error": "ParseError",
+    "errorLocation": "|test:///repl/escaped-field-rejected|(26,1,\u003c1,26\u003e,\u003c1,27\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "escaped-exclusion-rejected",
+    "command": "syntax BadExclusion \u003d Choice!\\real;",
+    "expected": "ParseError",
+    "actual": "Parse error",
+    "error": "ParseError",
+    "errorLocation": "|test:///repl/escaped-exclusion-rejected|(29,1,\u003c1,29\u003e,\u003c1,30\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "bare-keyword-rejected",
+    "command": "syntax BadLabel \u003d real: \"r\";",
+    "expected": "ParseError",
+    "actual": "Parse error",
+    "error": "ParseError",
+    "errorLocation": "|test:///repl/bare-keyword-rejected|(22,1,\u003c1,22\u003e,\u003c1,23\u003e)",
+    "category": "acceptance",
+    "passed": true
+  }
+]

@@ -1,0 +1,106 @@
+[
+  {
+    "name": "import",
+    "command": "import ParseTree;",
+    "expected": "void"
+  },
+  {
+    "name": "escaped-keyword",
+    "command": "lexical Number = \\real: [0-9]+;",
+    "expected": "void"
+  },
+  {
+    "name": "runtime-label",
+    "command": "parse(#Number,\"12\").prod.def == label(\"real\",lex(\"Number\"));",
+    "expected": "true"
+  },
+  {
+    "name": "reified-label",
+    "command": "(#Number).definitions[lex(\"Number\")] == choice(lex(\"Number\"),{prod(label(\"real\",lex(\"Number\")),[iter(\\char-class([range(48,57)]))],{})});",
+    "expected": "true"
+  },
+  {
+    "name": "tree-test",
+    "command": "parse(#Number,\"12\") is \\real;",
+    "expected": "true"
+  },
+  {
+    "name": "field-declaration",
+    "command": "syntax Box = \\default: Number real;",
+    "expected": "void"
+  },
+  {
+    "name": "field-label",
+    "command": "parse(#Box,\"12\").prod.symbols == [label(\"real\",lex(\"Number\"))];",
+    "expected": "true"
+  },
+  {
+    "name": "field-access",
+    "command": "parse(#Box,\"12\").\\real == parse(#Number,\"12\");",
+    "expected": "true"
+  },
+  {
+    "name": "field-location",
+    "command": "parse(#Box,\"12\",|test:///names-input|).\\real.src == |test:///names-input|(0,2,<1,0>,<1,2>);",
+    "expected": "true"
+  },
+  {
+    "name": "hyphen-label",
+    "command": "syntax Dashed = \\non-assoc: \"x\";",
+    "expected": "void"
+  },
+  {
+    "name": "hyphen-normalized",
+    "command": "parse(#Dashed,\"x\").prod.def == label(\"non-assoc\",sort(\"Dashed\"));",
+    "expected": "true"
+  },
+  {
+    "name": "ordinary-escape",
+    "command": "syntax Ordinary = \\item: \"y\";",
+    "expected": "void"
+  },
+  {
+    "name": "ordinary-normalized",
+    "command": "parse(#Ordinary,\"y\").prod.def == label(\"item\",sort(\"Ordinary\"));",
+    "expected": "true"
+  },
+  {
+    "name": "exclusion-declaration",
+    "command": "syntax Choice = \\real: \"r\" | keep: \"k\";",
+    "expected": "void"
+  },
+  {
+    "name": "selected-declaration",
+    "command": "syntax Selected = Choice!real;",
+    "expected": "void"
+  },
+  {
+    "name": "exclusion-accept",
+    "command": "parse(#Selected,\"k\").args[0].prod.def == label(\"keep\",sort(\"Choice\"));",
+    "expected": "true"
+  },
+  {
+    "name": "exclusion-reject",
+    "command": "parse(#Selected,\"r\",|test:///names-rejected-input|);",
+    "expected": "true",
+    "expectedError": "Throw"
+  },
+  {
+    "name": "escaped-field-rejected",
+    "command": "syntax BadField = Number \\real; ",
+    "expected": "true",
+    "expectedError": "ParseError"
+  },
+  {
+    "name": "escaped-exclusion-rejected",
+    "command": "syntax BadExclusion = Choice!\\real;",
+    "expected": "true",
+    "expectedError": "ParseError"
+  },
+  {
+    "name": "bare-keyword-rejected",
+    "command": "syntax BadLabel = real: \"r\";",
+    "expected": "true",
+    "expectedError": "ParseError"
+  }
+]

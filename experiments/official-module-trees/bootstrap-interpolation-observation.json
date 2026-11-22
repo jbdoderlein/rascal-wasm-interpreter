@@ -1,0 +1,14 @@
+{
+  "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+  "scope": "Diagnostic only: concrete quotation inside string interpolation. It is not part of the passing bootstrap subset.",
+  "observation": {
+    "name": "shell-does-not-inherit-bootstrap",
+    "command": "\"<(ShellLetter) `x`>\" == \"x\";",
+    "expected": "true",
+    "actual": "Parse error in concrete syntax fragment\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/SyntaxError|",
+    "error": "SyntaxError",
+    "errorLocation": "|test:///repl/shell-does-not-inherit-bootstrap|(2,17,<1,2>,<1,19>)",
+    "category": "acceptance",
+    "passed": false
+  }
+}
