@@ -79,6 +79,21 @@ pub(super) fn list_elements(value: &Value) -> Option<Vec<Value>> {
     Some(args.iter().step_by(step).cloned().collect())
 }
 
+// ConcreteSyntaxResult.subscript uses TreeAdapter.getListASTArgs.
+pub(super) fn subscript_list_elements(value: &Value) -> Option<Vec<Value>> {
+    let (_, args) = tree_application(value)?;
+    let symbol = tree_symbol(value)?;
+    let (_, step) = iterative(symbol)?;
+    let step = if parts(unlabel(symbol), "Symbol", "iter").is_some()
+        || parts(unlabel(symbol), "Symbol", "iter-star").is_some()
+    {
+        2
+    } else {
+        step
+    };
+    Some(args.iter().step_by(step).cloned().collect())
+}
+
 // Entries contain structural patterns only. Match values remain per invocation.
 #[derive(Default)]
 pub(super) struct PatternCache {

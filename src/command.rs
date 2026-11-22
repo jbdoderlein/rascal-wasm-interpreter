@@ -3210,8 +3210,13 @@ impl Reader<'_> {
                 } else {
                     children[2]
                 };
+                let raw_name = if self.label(name) == "plain" {
+                    self.children(self.children(name)[0])[0]
+                } else {
+                    self.children(name)[0]
+                };
                 Command::Grammar(
-                    self.text(self.children(name)[0]).into(),
+                    self.text(raw_name).trim_start_matches('\\').into(),
                     self.text(node).into(),
                     self.span(node),
                 )

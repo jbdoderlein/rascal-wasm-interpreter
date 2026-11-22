@@ -2,7 +2,7 @@
 //!
 //! Support named syntax, lexical, and layout symbols, alternatives, literals,
 //! character classes, sequences, repetition, optional symbols, and start wrappers.
-//! Support fields, precedence, and normalized associativity groups.
+//! Support fields, precedence, normalized associativity groups, and parameterized templates.
 //! Support label exclusions and selected lexical conditions. Reject character-class difference.
 //! Definitions contain no source snapshots or session references.
 use crate::{value::Value, Diagnostic, Grammar, Nonterminal, Source, Span};
@@ -11,6 +11,8 @@ use std::collections::BTreeMap;
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum SyntaxType {
     Sort(String),
+    Parameter(String),
+    Parameterized(String, Vec<SyntaxType>, bool),
     Lex(String),
     Keywords(String),
     Layouts(String),
@@ -36,6 +38,9 @@ impl SyntaxType {
                 Sort(a) | Lex(a) | Layouts(a) | Keywords(a),
                 Sort(b) | Lex(b) | Layouts(b) | Keywords(b),
             ) => a == b,
+            (Parameterized(a, aa, _), Parameterized(b, ba, _)) => {
+                a == b && aa.len() == ba.len() && aa.iter().zip(ba).all(|(a, b)| a.is_subtype_of(b))
+            }
             (Start(a), Start(b)) | (Optional(a), Optional(b)) => a.is_subtype_of(b),
             (Iter(a, ap), Iter(b, bp)) => (*ap || !*bp) && a.is_subtype_of(b),
             (Separated(a, aseps, ap), Separated(b, bseps, bp)) => {
@@ -50,6 +55,11 @@ impl SyntaxType {
     pub(crate) fn name(&self) -> String {
         match self {
             Self::Sort(n) | Self::Lex(n) | Self::Layouts(n) | Self::Keywords(n) => n.clone(),
+            Self::Parameter(n) => format!("&{n}"),
+            Self::Parameterized(n, args, _) => format!(
+                "{n}[{}]",
+                args.iter().map(Self::name).collect::<Vec<_>>().join(",")
+            ),
             Self::Start(s) => format!("start[{}]", s.name()),
             Self::Iter(s, plus) => format!("{}{}", s.name(), if *plus { "+" } else { "*" }),
             Self::Optional(s) => format!("{}?", s.name()),
@@ -89,6 +99,31 @@ impl SyntaxType {
             );
         }
         let (name, field) = match self {
+            Self::Parameter(n) => {
+                return sym(
+                    "parameter",
+                    vec![
+                        Value::String(n.clone()),
+                        sym(
+                            "adt",
+                            vec![Value::String("Tree".into()), Value::List(vec![].into())],
+                        ),
+                    ],
+                )
+            }
+            Self::Parameterized(n, args, lexical) => {
+                return sym(
+                    if *lexical {
+                        "parameterized-lex"
+                    } else {
+                        "parameterized-sort"
+                    },
+                    vec![
+                        Value::String(n.clone()),
+                        Value::List(args.iter().map(Self::symbol).collect()),
+                    ],
+                )
+            }
             Self::Sort(n) => ("sort", Value::String(n.clone())),
             Self::Keywords(n) => ("keywords", Value::String(n.clone())),
             Self::Lex(n) => ("lex", Value::String(n.clone())),
@@ -116,6 +151,18 @@ impl SyntaxType {
         }
         let (name, fields) = parts(value, "Symbol")?;
         match (name, fields) {
+            ("parameterized-sort" | "parameterized-lex", [Value::String(n), Value::List(args)]) => {
+                Ok(Self::Parameterized(
+                    n.clone(),
+                    args.iter()
+                        .map(|a| Self::from_symbol_at(a, depth + 1))
+                        .collect::<Result<_, _>>()?,
+                    name == "parameterized-lex",
+                ))
+            }
+            ("parameter", [Value::String(n), bound]) if matches!(parts(bound,"Symbol"), Ok(("adt",[Value::String(tree), Value::List(args)])) if tree == "Tree" && args.is_empty()) => {
+                Ok(Self::Parameter(n.clone()))
+            }
             ("sort", [Value::String(n)]) => Ok(Self::Sort(n.clone())),
             ("keywords", [Value::String(n)]) => Ok(Self::Keywords(n.clone())),
             ("lex", [Value::String(n)]) => Ok(Self::Lex(n.clone())),
@@ -303,12 +350,12 @@ pub(crate) fn declarations_with_contexts(
     contexts: &[crate::grammar_module::GrammarContext],
     interrupt: &dyn Fn() -> bool,
 ) -> Result<(BTreeMap<String, SyntaxType>, Value), Diagnostic> {
-    use crate::grammar_module::{prepare_grammar_module_with_contexts, GrammarModuleError};
+    use crate::grammar_module::{read_grammar_definitions_with_contexts, GrammarModuleError};
 
     let origin = Source::new(source, code);
     let fail = |message: String| diagnostic(&origin, Span { start: 0, end: 0 }, message);
     let module =
-        prepare_grammar_module_with_contexts(source.into(), code.into(), contexts, interrupt)
+        read_grammar_definitions_with_contexts(source.into(), code.into(), contexts, interrupt)
             .map_err(|e| match e {
                 GrammarModuleError::Parse(e) => parse_diagnostic(e),
                 GrammarModuleError::Definition { message, location } => Diagnostic {
@@ -323,7 +370,24 @@ pub(crate) fn declarations_with_contexts(
                 },
                 e => fail(e.to_string()),
             })?;
-    let types: BTreeMap<_, _> = module
+    definition_values(&module, interrupt)
+}
+
+pub(crate) fn definition_values(
+    module: &crate::grammar_module::GrammarDefinitions,
+    interrupt: &dyn Fn() -> bool,
+) -> Result<(BTreeMap<String, SyntaxType>, Value), Diagnostic> {
+    let fail = |message: String| Diagnostic {
+        kind: if message == "Interrupted" {
+            "Interrupted"
+        } else {
+            "UnsupportedOperation"
+        }
+        .into(),
+        message,
+        location: module.declarations[0].location.clone(),
+    };
+    let mut types: BTreeMap<_, _> = module
         .kinds
         .iter()
         .map(|(name, kind)| {
@@ -332,6 +396,25 @@ pub(crate) fn declarations_with_contexts(
                 "keyword" => SyntaxType::Keywords(name.clone()),
                 "layout" => SyntaxType::Layouts(name.clone()),
                 _ => SyntaxType::Sort(name.clone()),
+            };
+            let parameters = &module
+                .declarations
+                .iter()
+                .find(|d| &d.name == name)
+                .unwrap()
+                .parameters;
+            let ty = if parameters.is_empty() {
+                ty
+            } else {
+                SyntaxType::Parameterized(
+                    name.clone(),
+                    parameters
+                        .iter()
+                        .cloned()
+                        .map(SyntaxType::Parameter)
+                        .collect(),
+                    kind == "lexical",
+                )
             };
             (name.clone(), ty)
         })
@@ -495,12 +578,18 @@ pub(crate) fn declarations_with_contexts(
     if defs.len() > MAX_DEFINITIONS {
         return Err(fail("The grammar has too many definitions.".into()));
     }
+    types.retain(|name, _| {
+        module
+            .declarations
+            .iter()
+            .any(|d| &d.name == name && d.parameters.is_empty())
+    });
     Ok((types, Value::Map(defs.into())))
 }
 
 fn reify_atoms(
     atoms: &[crate::grammar_module::Atom],
-    module: &crate::grammar_module::GrammarModule,
+    module: &crate::grammar_module::GrammarDefinitions,
     types: &BTreeMap<String, SyntaxType>,
     syntax: bool,
     layout: &Value,
@@ -509,7 +598,37 @@ fn reify_atoms(
     let mut symbols = vec![];
     for atom in atoms {
         checkpoint(interrupt)?;
-        let raw = if let Some(branches) = &atom.alternatives {
+        let raw = if let Some(parameter) = &atom.parameter {
+            SyntaxType::Parameter(parameter.clone()).symbol()
+        } else if let Some((name, args)) = &atom.application {
+            let lexical = matches!(
+                types.get(name),
+                Some(SyntaxType::Lex(_)) | Some(SyntaxType::Parameterized(_, _, true))
+            );
+            let mut parameters = Vec::new();
+            for arg in args {
+                parameters.push(
+                    reify_atoms(
+                        std::slice::from_ref(arg),
+                        module,
+                        types,
+                        false,
+                        layout,
+                        interrupt,
+                    )?
+                    .pop()
+                    .unwrap(),
+                );
+            }
+            sym(
+                if lexical {
+                    "parameterized-lex"
+                } else {
+                    "parameterized-sort"
+                },
+                vec![Value::String(name.clone()), Value::List(parameters.into())],
+            )
+        } else if let Some(branches) = &atom.alternatives {
             let mut alternatives = Vec::new();
             for branch in branches {
                 checkpoint(interrupt)?;
@@ -856,8 +975,10 @@ impl Compiler<'_> {
         if self.symbols.len() >= MAX_DEFINITIONS {
             return Err("The grammar has too many symbols.".into());
         }
-        if matches!(name, "sort" | "lex" | "layouts" | "keywords")
-            && !self.definitions.iter().any(|(s, _)| same(s, value))
+        if matches!(
+            name,
+            "sort" | "lex" | "layouts" | "keywords" | "parameterized-sort" | "parameterized-lex"
+        ) && !self.definitions.iter().any(|(s, _)| same(s, value))
         {
             if let Ok(requested) = SyntaxType::from_symbol(value) {
                 if let Some((actual, _)) = self.definitions.iter().find(|(s, _)| {
@@ -1053,7 +1174,9 @@ impl Compiler<'_> {
                     )?;
                 }
             }
-            ("sort" | "lex" | "layouts" | "keywords", [Value::String(_)]) | ("start", [_]) => {
+            ("sort" | "lex" | "layouts" | "keywords", [Value::String(_)])
+            | ("start", [_])
+            | ("parameterized-sort" | "parameterized-lex", [Value::String(_), Value::List(_)]) => {
                 let definition = self
                     .definitions
                     .iter()
@@ -1066,6 +1189,233 @@ impl Compiler<'_> {
         }
         Ok(nt.into())
     }
+}
+
+fn parameterized(value: &Value) -> Option<(&str, &[Value])> {
+    match parts(value, "Symbol").ok()? {
+        ("parameterized-sort" | "parameterized-lex", [Value::String(name), Value::List(args)]) => {
+            Some((name, args))
+        }
+        _ => None,
+    }
+}
+
+fn parameter_uses(
+    value: &Value,
+    uses: &mut Vec<Value>,
+    interrupt: &dyn Fn() -> bool,
+    depth: usize,
+    remaining: &mut usize,
+) -> Result<(), String> {
+    checkpoint(interrupt)?;
+    if depth > MAX_DEPTH || *remaining == 0 {
+        return Err("The grammar parameter expansion limit was exceeded.".into());
+    }
+    *remaining -= 1;
+    if parameterized(value).is_some() && !uses.iter().any(|v| same(v, value)) {
+        if uses.len() >= MAX_DEFINITIONS {
+            return Err("The grammar has too many parameter instances.".into());
+        }
+        uses.push(value.clone());
+    }
+    match value {
+        Value::Data {
+            fields, keywords, ..
+        } => {
+            for child in fields {
+                parameter_uses(child, uses, interrupt, depth + 1, remaining)?;
+            }
+            for child in keywords.values() {
+                parameter_uses(child, uses, interrupt, depth + 1, remaining)?;
+            }
+        }
+        Value::Node {
+            children, keywords, ..
+        } => {
+            for child in children {
+                parameter_uses(child, uses, interrupt, depth + 1, remaining)?;
+            }
+            for child in keywords.values() {
+                parameter_uses(child, uses, interrupt, depth + 1, remaining)?;
+            }
+        }
+        Value::Map(entries) => {
+            for (key, child) in entries {
+                parameter_uses(key, uses, interrupt, depth + 1, remaining)?;
+                parameter_uses(child, uses, interrupt, depth + 1, remaining)?;
+            }
+        }
+        Value::List(items) | Value::Set(items) | Value::Tuple(items) => {
+            for child in items {
+                parameter_uses(child, uses, interrupt, depth + 1, remaining)?;
+            }
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
+fn substitute_parameters(
+    value: &Value,
+    bindings: &[(&Value, &Value)],
+    interrupt: &dyn Fn() -> bool,
+    depth: usize,
+    remaining: &mut usize,
+) -> Result<Value, String> {
+    checkpoint(interrupt)?;
+    if depth > MAX_DEPTH || *remaining == 0 {
+        return Err("The grammar parameter expansion limit was exceeded.".into());
+    }
+    *remaining -= 1;
+    if let Ok(("parameter", _)) = parts(value, "Symbol") {
+        if let Some((_, actual)) = bindings.iter().find(|(formal, _)| same(formal, value)) {
+            return Ok((*actual).clone());
+        }
+        return Err("A grammar parameter has no actual symbol.".into());
+    }
+    let mut result = value.clone();
+    match &mut result {
+        Value::Data {
+            fields, keywords, ..
+        } => {
+            for child in fields.iter_mut() {
+                *child = substitute_parameters(child, bindings, interrupt, depth + 1, remaining)?;
+            }
+            for child in keywords.values_mut() {
+                *child = substitute_parameters(child, bindings, interrupt, depth + 1, remaining)?;
+            }
+        }
+        Value::Node {
+            children, keywords, ..
+        } => {
+            for child in children.iter_mut() {
+                *child = substitute_parameters(child, bindings, interrupt, depth + 1, remaining)?;
+            }
+            for child in keywords.values_mut() {
+                *child = substitute_parameters(child, bindings, interrupt, depth + 1, remaining)?;
+            }
+        }
+        Value::List(items) | Value::Tuple(items) => {
+            for child in items.iter_mut() {
+                *child = substitute_parameters(child, bindings, interrupt, depth + 1, remaining)?;
+            }
+        }
+        Value::Set(items) => {
+            let mut unique = Vec::new();
+            for child in items.iter() {
+                let child =
+                    substitute_parameters(child, bindings, interrupt, depth + 1, remaining)?;
+                if !unique.iter().any(|other| same(other, &child)) {
+                    unique.push(child);
+                }
+            }
+            *items = unique.into();
+        }
+        Value::Map(entries) => {
+            for (key, child) in entries.iter_mut() {
+                *key = substitute_parameters(key, bindings, interrupt, depth + 1, remaining)?;
+                *child = substitute_parameters(child, bindings, interrupt, depth + 1, remaining)?;
+            }
+        }
+        _ => {}
+    }
+    Ok(result)
+}
+
+fn expand_parameters(
+    definitions: &[(Value, Value)],
+    interrupt: &dyn Fn() -> bool,
+) -> Result<Vec<(Value, Value)>, String> {
+    if !definitions.iter().any(|(s, _)| parameterized(s).is_some()) {
+        return Ok(definitions.to_vec());
+    }
+    let mut expanded = Vec::new();
+    let mut uses = Vec::new();
+    let mut remaining = MAX_TREE_NODES;
+    for (symbol, production) in definitions {
+        checkpoint(interrupt)?;
+        if parameterized(symbol).is_none() {
+            expanded.push((symbol.clone(), production.clone()));
+            parameter_uses(production, &mut uses, interrupt, 0, &mut remaining)?;
+        }
+    }
+    let mut cursor = 0;
+    while cursor < uses.len() {
+        checkpoint(interrupt)?;
+        let actual = uses[cursor].clone();
+        cursor += 1;
+        let (name, arguments) = parameterized(&actual).unwrap();
+        let mut found = false;
+        for (formal, production) in definitions {
+            let Some((template, parameters)) = parameterized(formal) else {
+                continue;
+            };
+            if template != name {
+                continue;
+            }
+            found = true;
+            if parameters.len() != arguments.len() {
+                return Err("The number of grammar arguments does not match the template.".into());
+            }
+            let bindings: Vec<_> = parameters.iter().zip(arguments).collect();
+            let head = substitute_parameters(formal, &bindings, interrupt, 0, &mut remaining)?;
+            let instance =
+                substitute_parameters(production, &bindings, interrupt, 0, &mut remaining)?;
+            parameter_uses(&instance, &mut uses, interrupt, 0, &mut remaining)?;
+            if expanded.len() >= MAX_DEFINITIONS {
+                return Err("The grammar has too many parameter instances.".into());
+            }
+            add_definition(&mut expanded, head, instance);
+        }
+        if !found {
+            return Err(format!("Grammar template {name:?} has no definition."));
+        }
+    }
+    Ok(expanded)
+}
+
+pub(crate) fn compile_module(
+    module: &crate::grammar_module::GrammarDefinitions,
+    interrupt: &dyn Fn() -> bool,
+) -> Result<(Grammar, BTreeMap<String, Nonterminal>), String> {
+    let (types, definitions) = definition_values(module, interrupt).map_err(|d| {
+        if d.kind == "Interrupted" {
+            "Interrupted".into()
+        } else {
+            d.message
+        }
+    })?;
+    let Value::Map(definitions) = definitions else {
+        unreachable!()
+    };
+    let definitions = expand_parameters(&definitions, interrupt)?;
+    let mut c = Compiler {
+        builder: crate::GrammarBuilder::new(),
+        definitions: &definitions,
+        symbols: vec![],
+        outputs: BTreeMap::new(),
+        interrupt,
+    };
+    let mut symbols = BTreeMap::new();
+    for (name, ty) in types {
+        let crate::Symbol::Nonterminal(nt) = c.symbol(&ty.symbol(), 0)? else {
+            return Err("A grammar start must be a nonterminal.".into());
+        };
+        symbols.insert(name, nt);
+    }
+    let start = module
+        .declarations
+        .iter()
+        .filter(|d| d.parameters.is_empty())
+        .find(|d| d.kind == "start")
+        .or_else(|| module.declarations.iter().find(|d| d.parameters.is_empty()))
+        .and_then(|d| symbols.get(&d.name))
+        .copied()
+        .ok_or("The grammar module has no closed nonterminal entry.")?;
+    checkpoint(interrupt)?;
+    let grammar = c.builder.build(start).map_err(|e| e.to_string())?;
+    checkpoint(interrupt)?;
+    Ok((grammar, symbols))
 }
 
 pub(crate) fn prepare(
@@ -1086,9 +1436,10 @@ pub(crate) fn prepare(
             return Err("The grammar contains duplicate definition keys.".into());
         }
     }
+    let definitions = expand_parameters(definitions, interrupt)?;
     let mut c = Compiler {
         builder: crate::GrammarBuilder::new(),
-        definitions,
+        definitions: &definitions,
         symbols: vec![],
         outputs: BTreeMap::new(),
         interrupt,
@@ -1290,6 +1641,22 @@ impl Converter<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn parameter_expansion_stops_during_specialization() {
+        use std::cell::Cell;
+        let (_, definitions) = declarations("test:///parameter-budget", "module Budget lexical Digit=[0-9]; syntax Grow[&T]=grow: Grow[Grow[&T]]; syntax Root=Grow[Digit];", &||false).unwrap();
+        let Value::Map(definitions) = definitions else {
+            panic!()
+        };
+        let polls = Cell::new(0);
+        let error = expand_parameters(&definitions, &|| {
+            polls.set(polls.get() + 1);
+            polls.get() >= 200
+        })
+        .unwrap_err();
+        assert_eq!(error, "Interrupted");
+        assert_eq!(polls.get(), 200);
+    }
     const EXPR: &str = "module Example lexical IntegerLiteral=[0-9]+; start syntax Exp=number: IntegerLiteral | add: Exp \"+\" Exp;";
     fn load(code: &str, name: &str) -> (Value, Value) {
         let (types, definitions) = declarations("test:///grammar", code, &|| false).unwrap();

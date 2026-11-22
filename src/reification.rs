@@ -380,7 +380,9 @@ fn validate(value: &Value, ty: &Type, schemas: &Datatypes) -> Result<(), &'stati
 /// Decode supported symbols. This function does not reconstruct declarations.
 pub(crate) fn symbol_type(value: &Value) -> Result<Type, &'static str> {
     if let Ok(symbol) = crate::grammar_values::SyntaxType::from_symbol(value) {
-        return Ok(Type::Syntax(symbol));
+        if !matches!(symbol, crate::grammar_values::SyntaxType::Parameter(_)) {
+            return Ok(Type::Syntax(symbol));
+        }
     }
     let Value::Data {
         datatype,
@@ -1316,5 +1318,24 @@ mod tests {
         };
         alts.reverse();
         assert!(value.equal(&reordered).unwrap());
+    }
+    #[test]
+    fn tree_bounded_parameters_keep_general_type_parameter_semantics() {
+        let symbol = data(
+            "Symbol",
+            "parameter",
+            vec![
+                Value::String("T".into()),
+                data(
+                    "Symbol",
+                    "adt",
+                    vec![Value::String("Tree".into()), Value::List(vec![].into())],
+                ),
+            ],
+        );
+        assert_eq!(
+            symbol_type(&symbol).unwrap(),
+            Type::Parameter("T".into(), Box::new(Type::Named("Tree".into())))
+        );
     }
 }

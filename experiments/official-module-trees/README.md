@@ -119,7 +119,7 @@ The unchanged official source advances from line 188 to line 211, where a produc
 See [comments-report.md](comments-report.md) for commands, semantics, and limits.
 The previous broad checkpoint was not rerun.
 
-## Current focused increment: postfix conditions
+## Previous focused increment: postfix conditions
 
 Exclusions after labels and supported lookahead operands now work.
 The selected checks pass: 29 native tests and 26 shared JVM cases.
@@ -127,3 +127,12 @@ The unchanged official source reaches parameterized symbols at line 214.
 A separate JVM control records a parser-generator failure for one exclusion-before-label form.
 See [postfix-report.md](postfix-report.md) for scope, checks, and limits.
 The previous broad checkpoint was not rerun.
+
+## Current focused increment: parameterized grammar definitions
+
+Syntax and lexical templates now use the shared reified-grammar compiler.
+The focused checks pass: 53 native tests, 26 reduced JVM cases, and 33 selected Wasm checks.
+The unchanged official source reaches the valid production label `left:` at line 382.
+See [parameters-implementation.md](parameters-implementation.md) for commands and limits.
+See [parameters-report.md](parameters-report.md) for the pinned JVM semantics and source citations.
+The previous broad checkpoint was not rerun. No browser checks ran for this increment.

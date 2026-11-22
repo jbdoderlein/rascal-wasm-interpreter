@@ -73,7 +73,8 @@ Nested associativity groups now follow the reference normalization rules.
 Generic `Tree` values expose grammar labels and fields.
 Block comments in grammar layout are implemented. Focused native checks pass.
 Production-label exclusions after lookahead are implemented, with field-label scope retained.
-The original grammar now stops at parameterized symbols on line 214.
+Parameterized syntax and lexical templates now use the shared reified-grammar compiler.
+The original grammar now stops at the valid production label `left:` on line 382.
 A rejected operator chain still has a native/JVM error-range difference.
 See [the implementation records](../experiments/official-module-trees/README.md) for the current source gate and executed checks.
 

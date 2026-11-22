@@ -350,6 +350,7 @@ checks+=require('../tests/wasm/nodes.cjs')(jsonRequest,()=>runtime.repl_reset())
 checks+=require('../tests/wasm/salix-libraries.cjs')(jsonRequest,()=>runtime.repl_reset());
 checks+=require('../tests/wasm/module-tags.cjs')(jsonRequest,()=>runtime.repl_reset());
 checks+=require('../tests/wasm/checker-grammar.cjs')(jsonRequest,()=>runtime.repl_reset());
+checks+=require('../tests/wasm/grammar-parameters.cjs')(jsonRequest,()=>runtime.repl_reset(),fn=>{interrupt=fn;});
 checks+=require('../tests/wasm/json-library.cjs')(jsonRequest,()=>runtime.repl_reset(),fn=>{interrupt=fn;});
 checks+=require('../tests/wasm/module-sequences.cjs')(jsonRequest,()=>runtime.repl_reset(),{label:'terminal',interrupt:fn=>{interrupt=fn;},memory:()=>runtime.memory.buffer.byteLength});
 checks+=require('../tests/wasm/real-numbers.cjs')(jsonRequest,()=>runtime.repl_reset(),fn=>{interrupt=fn;});

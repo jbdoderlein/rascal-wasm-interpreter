@@ -442,9 +442,9 @@ impl Session {
                         .expect("The successful declaration retains its context.")
                         .clone(),
                 );
-                owned_grammar
-                    .types
-                    .insert(name.clone(), self.grammar_environment.types[&name].clone());
+                if let Some(ty) = self.grammar_environment.types.get(&name) {
+                    owned_grammar.types.insert(name.clone(), ty.clone());
+                }
                 owned_grammar.definitions = self
                     .grammar_environment
                     .definitions
@@ -453,6 +453,8 @@ impl Session {
                         crate::grammar_values::SyntaxType::from_symbol(symbol)
                             .ok()
                             .is_some_and(|ty| matches!(&ty, crate::grammar_values::SyntaxType::Layouts(name) if name == "$default$")
+                                || matches!(&ty, crate::grammar_values::SyntaxType::Empty)
+                                || matches!(&ty, crate::grammar_values::SyntaxType::Parameterized(base, _, _) if base == &name || owned_grammar.definitions.iter().any(|(own,_)| own.equal(symbol).unwrap_or(false)))
                                 || owned_grammar.types.values().any(|own| own == &ty))
                     })
                     .cloned()

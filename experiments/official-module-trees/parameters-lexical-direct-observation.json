@@ -1,0 +1,23 @@
+{
+  "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+  "scope": "Observed failure before any ordinary production used Pack[Digits]. This is a JVM diagnostic observation, not a failed runtime conformance case.",
+  "setupCaseNames": [
+    "import",
+    "digits",
+    "number",
+    "word",
+    "box-template",
+    "root",
+    "nested-template",
+    "nested-root",
+    "recursive-template",
+    "recursive-root",
+    "lexical-template"
+  ],
+  "command": "parse(type(\\parameterized-lex(\"Pack\",[lex(\"Digits\")]),(#Root).definitions),\"12\").prod.symbols == [label(\"item\",lex(\"Digits\"))];",
+  "observation": {
+    "actual": "Undeclared non-terminal: Pack_W2xleCgiRGlnaXRzIild in module $GENERATED_PARSER$1914189197\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredNonTerminal|",
+    "error": "UndeclaredNonTerminal",
+    "errorLocation": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/ParseTree.rsc|(24104,3103,<491,0>,<522,239>)"
+  }
+}

@@ -1147,6 +1147,15 @@ impl Evaluator<'_> {
             }
             return Ok(true);
         }
+        if crate::fields::is_concrete_tree(&value.value, &value.ty) {
+            // NodeResult.isKeyDefined uses constructor arity, including for syntax lists.
+            if !matches!(key.ty.unlabel(), Type::Int) {
+                return Err(self.error(span, "UnexpectedType", "The index must have type int."));
+            }
+            if let Value::Data { fields, .. } = &value.value {
+                return self.position_defined(&key.value, fields.len(), span);
+            }
+        }
         self.validate_key_type(&value.ty, key, span)?;
         if !matches!(value.ty.unlabel(), Type::Map(_, _)) && !matches!(key.ty.unlabel(), Type::Int)
         {
@@ -2199,6 +2208,22 @@ impl Evaluator<'_> {
         key: &TypedValue,
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
+        if crate::fields::is_concrete_tree(&value.value, &value.ty) {
+            if let Some(elements) = concrete::subscript_list_elements(&value.value) {
+                if !matches!(key.ty.unlabel(), Type::Int) {
+                    return Err(self.error(
+                        span,
+                        "UnexpectedType",
+                        "The index must have type int.",
+                    ));
+                }
+                let index = self.integer_index(&key.value, elements.len(), span)?;
+                return Ok(TypedValue {
+                    value: elements[index].clone(),
+                    ty: Type::Named("Tree".into()),
+                });
+            }
+        }
         if let Some(result) = self.relation_index(value, key, span) {
             return result;
         }

@@ -1,0 +1,218 @@
+[
+  {
+    "name": "import",
+    "command": "import ParseTree;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "digits",
+    "command": "lexical Digits \u003d [0-9]+;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "number",
+    "command": "syntax Number \u003d number: Digits;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "word",
+    "command": "syntax Word \u003d word: \"w\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "box-template",
+    "command": "syntax Box[\u0026T] \u003d box: \u0026T item;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "root",
+    "command": "syntax Root \u003d root: Box[Number] number Box[Word] word;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "root-formal-template",
+    "command": "(#Root).definitions[\\parameterized-sort(\"Box\",[\\parameter(\"T\",adt(\"Tree\",[]))])] \u003d\u003d choice(\\parameterized-sort(\"Box\",[\\parameter(\"T\",adt(\"Tree\",[]))]),{prod(label(\"box\",\\parameterized-sort(\"Box\",[\\parameter(\"T\",adt(\"Tree\",[]))])),[label(\"item\",\\parameter(\"T\",adt(\"Tree\",[])))],{})});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "direct-actual-type-unsupported",
+    "command": "#Box[Number];",
+    "expected": "UndeclaredType",
+    "actual": "Undeclared type: Box\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredType|",
+    "error": "UndeclaredType",
+    "errorLocation": "|test:///repl/direct-actual-type-unsupported|(1,11,\u003c1,1\u003e,\u003c1,12\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "complete-unexpanded-definition-keys",
+    "command": "{ s | s \u003c- (#Root).definitions } \u003d\u003d {sort(\"Root\"),sort(\"Number\"),sort(\"Word\"),lex(\"Digits\"),\\parameterized-sort(\"Box\",[\\parameter(\"T\",adt(\"Tree\",[]))]),layouts(\"$default$\"),empty()};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "instantiated-tree-and-fields",
+    "command": "{ Tree t\u003dparse(#Root,\"12w\"); t.number.prod.def \u003d\u003d label(\"box\",\\parameterized-sort(\"Box\",[sort(\"Number\")])) \u0026\u0026 t.number.prod.symbols \u003d\u003d [label(\"item\",sort(\"Number\"))] \u0026\u0026 t.word.prod.symbols \u003d\u003d [label(\"item\",sort(\"Word\"))]; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "explicit-actual-reified-type",
+    "command": "{ actual\u003dtype(\\parameterized-sort(\"Box\",[sort(\"Number\")]),(#Root).definitions); actual.symbol \u003d\u003d \\parameterized-sort(\"Box\",[sort(\"Number\")]) \u0026\u0026 actual.definitions \u003d\u003d (#Root).definitions \u0026\u0026 parse(actual,\"12\").prod.def \u003d\u003d label(\"box\",actual.symbol); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "field-actual-types",
+    "command": "{ Tree t\u003dparse(#Root,\"12w\",|test:///parameters-input|); Number n\u003dt.number.item; Word w\u003dt.word.item; n is number \u0026\u0026 w is word \u0026\u0026 t.src \u003d\u003d |test:///parameters-input|(0,3,\u003c1,0\u003e,\u003c1,3\u003e) \u0026\u0026 n.src \u003d\u003d |test:///parameters-input|(0,2,\u003c1,0\u003e,\u003c1,2\u003e) \u0026\u0026 w.src \u003d\u003d |test:///parameters-input|(2,1,\u003c1,2\u003e,\u003c1,3\u003e); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "nested-template",
+    "command": "syntax Wrapper[\u0026U] \u003d wrapper: Box[\u0026U] inner;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "nested-root",
+    "command": "syntax NestedRoot \u003d Wrapper[Number];",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "nested-template-definitions-and-parse",
+    "command": "{ Tree t\u003dparse(#NestedRoot,\"12\"); Number n\u003dt.args[0].inner.item; (#NestedRoot).definitions[\\parameterized-sort(\"Wrapper\",[\\parameter(\"U\",adt(\"Tree\",[]))])] \u003d\u003d choice(\\parameterized-sort(\"Wrapper\",[\\parameter(\"U\",adt(\"Tree\",[]))]),{prod(label(\"wrapper\",\\parameterized-sort(\"Wrapper\",[\\parameter(\"U\",adt(\"Tree\",[]))])),[label(\"inner\",\\parameterized-sort(\"Box\",[\\parameter(\"U\",adt(\"Tree\",[]))]))],{})}) \u0026\u0026 t.args[0].prod.def \u003d\u003d label(\"wrapper\",\\parameterized-sort(\"Wrapper\",[sort(\"Number\")])) \u0026\u0026 n is number \u0026\u0026 t.args[0].inner.prod.symbols \u003d\u003d [label(\"item\",sort(\"Number\"))]; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "recursive-template",
+    "command": "syntax Chain[\u0026T] \u003d single: \u0026T item | more: \u0026T item \",\" Chain[\u0026T] tail;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "recursive-root",
+    "command": "syntax ChainRoot \u003d Chain[Number];",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "recursive-template-definitions-and-parse",
+    "command": "{ Tree t\u003dparse(#ChainRoot,\"1,2\",|test:///parameters-chain|).args[0]; Number n\u003dt.tail.item; (#ChainRoot).definitions[\\parameterized-sort(\"Chain\",[\\parameter(\"T\",adt(\"Tree\",[]))])] \u003d\u003d choice(\\parameterized-sort(\"Chain\",[\\parameter(\"T\",adt(\"Tree\",[]))]),{prod(label(\"single\",\\parameterized-sort(\"Chain\",[\\parameter(\"T\",adt(\"Tree\",[]))])),[label(\"item\",\\parameter(\"T\",adt(\"Tree\",[])))],{}),prod(label(\"more\",\\parameterized-sort(\"Chain\",[\\parameter(\"T\",adt(\"Tree\",[]))])),[label(\"item\",\\parameter(\"T\",adt(\"Tree\",[]))),layouts(\"$default$\"),lit(\",\"),layouts(\"$default$\"),label(\"tail\",\\parameterized-sort(\"Chain\",[\\parameter(\"T\",adt(\"Tree\",[]))]))],{})}) \u0026\u0026 t.prod.def \u003d\u003d label(\"more\",\\parameterized-sort(\"Chain\",[sort(\"Number\")])) \u0026\u0026 t.tail.prod.def \u003d\u003d label(\"single\",\\parameterized-sort(\"Chain\",[sort(\"Number\")])) \u0026\u0026 t is more \u0026\u0026 t.tail is single \u0026\u0026 n is number \u0026\u0026 t.tail.src \u003d\u003d |test:///parameters-chain|(2,1,\u003c1,2\u003e,\u003c1,3\u003e); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "lexical-template",
+    "command": "lexical Pack[\u0026T] \u003d pack: \u0026T item;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "lexical-reification",
+    "command": "(#Root).definitions[\\parameterized-lex(\"Pack\",[\\parameter(\"T\",adt(\"Tree\",[]))])]?;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "missing-actuals",
+    "command": "#Box;",
+    "expected": "UndeclaredType",
+    "actual": "Undeclared type: Box\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredType|",
+    "error": "UndeclaredType",
+    "errorLocation": "|test:///repl/missing-actuals|(1,3,\u003c1,1\u003e,\u003c1,4\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "invalid-input-location",
+    "command": "{ loc observed\u003d|unknown:///|; try { parse(type(\\parameterized-sort(\"Box\",[sort(\"Number\")]),(#Root).definitions),\"w\",|test:///parameters-rejected|); } catch ParseError(loc at): { observed\u003dat; } observed; }",
+    "expected": "|test:///parameters-rejected|(0,1,\u003c1,0\u003e,\u003c1,1\u003e)",
+    "actual": "|test:///parameters-rejected|(0,1,\u003c1,0\u003e,\u003c1,1\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "parser-too-many-actuals",
+    "command": "parse(type(\\parameterized-sort(\"Box\",[sort(\"Number\"),sort(\"Word\")]),(#Root).definitions),\"12\",|test:///parameters-arity|);",
+    "expected": "UndeclaredNonTerminal",
+    "actual": "Undeclared non-terminal: Box_W3NvcnQoIk51bWJlciIpLHNvcnQoIldvcmQiKV000 in module $GENERATED_PARSER$1914189197\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredNonTerminal|",
+    "error": "UndeclaredNonTerminal",
+    "errorLocation": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/ParseTree.rsc|(24104,3103,\u003c491,0\u003e,\u003c522,239\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "parser-missing-actuals",
+    "command": "parse(type(\\parameterized-sort(\"Box\",[]),(#Root).definitions),\"12\",|test:///parameters-missing|);",
+    "expected": "UndeclaredNonTerminal",
+    "actual": "Undeclared non-terminal: Box_W1000 in module $GENERATED_PARSER$1914189197\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredNonTerminal|",
+    "error": "UndeclaredNonTerminal",
+    "errorLocation": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/ParseTree.rsc|(24104,3103,\u003c491,0\u003e,\u003c522,239\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "lexical-use-root",
+    "command": "syntax LexRoot \u003d Pack[Digits];",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "lexical-use-parse",
+    "command": "{ Tree t\u003dparse(#LexRoot,\"12\").args[0]; Digits d\u003dt.item; t.prod.def \u003d\u003d label(\"pack\",\\parameterized-lex(\"Pack\",[lex(\"Digits\")])) \u0026\u0026 t.prod.symbols \u003d\u003d [label(\"item\",lex(\"Digits\"))] \u0026\u0026 d.prod.def \u003d\u003d lex(\"Digits\") \u0026\u0026 parse(type(\\parameterized-lex(\"Pack\",[lex(\"Digits\")]),(#LexRoot).definitions),\"12\").prod.def \u003d\u003d t.prod.def; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  }
+]

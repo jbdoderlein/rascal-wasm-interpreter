@@ -1,0 +1,132 @@
+[
+  {
+    "name": "import",
+    "command": "import ParseTree;",
+    "expected": "void"
+  },
+  {
+    "name": "digits",
+    "command": "lexical Digits = [0-9]+;",
+    "expected": "void"
+  },
+  {
+    "name": "number",
+    "command": "syntax Number = number: Digits;",
+    "expected": "void"
+  },
+  {
+    "name": "word",
+    "command": "syntax Word = word: \"w\";",
+    "expected": "void"
+  },
+  {
+    "name": "box-template",
+    "command": "syntax Box[&T] = box: &T item;",
+    "expected": "void"
+  },
+  {
+    "name": "root",
+    "command": "syntax Root = root: Box[Number] number Box[Word] word;",
+    "expected": "void"
+  },
+  {
+    "name": "root-formal-template",
+    "command": "(#Root).definitions[\\parameterized-sort(\"Box\",[\\parameter(\"T\",adt(\"Tree\",[]))])] == choice(\\parameterized-sort(\"Box\",[\\parameter(\"T\",adt(\"Tree\",[]))]),{prod(label(\"box\",\\parameterized-sort(\"Box\",[\\parameter(\"T\",adt(\"Tree\",[]))])),[label(\"item\",\\parameter(\"T\",adt(\"Tree\",[])))],{})});",
+    "expected": "true"
+  },
+  {
+    "name": "direct-actual-type-unsupported",
+    "command": "#Box[Number];",
+    "expectedError": "UndeclaredType"
+  },
+  {
+    "name": "complete-unexpanded-definition-keys",
+    "command": "{ s | s <- (#Root).definitions } == {sort(\"Root\"),sort(\"Number\"),sort(\"Word\"),lex(\"Digits\"),\\parameterized-sort(\"Box\",[\\parameter(\"T\",adt(\"Tree\",[]))]),layouts(\"$default$\"),empty()};",
+    "expected": "true"
+  },
+  {
+    "name": "instantiated-tree-and-fields",
+    "command": "{ Tree t=parse(#Root,\"12w\"); t.number.prod.def == label(\"box\",\\parameterized-sort(\"Box\",[sort(\"Number\")])) && t.number.prod.symbols == [label(\"item\",sort(\"Number\"))] && t.word.prod.symbols == [label(\"item\",sort(\"Word\"))]; }",
+    "expected": "true"
+  },
+  {
+    "name": "explicit-actual-reified-type",
+    "command": "{ actual=type(\\parameterized-sort(\"Box\",[sort(\"Number\")]),(#Root).definitions); actual.symbol == \\parameterized-sort(\"Box\",[sort(\"Number\")]) && actual.definitions == (#Root).definitions && parse(actual,\"12\").prod.def == label(\"box\",actual.symbol); }",
+    "expected": "true"
+  },
+  {
+    "name": "field-actual-types",
+    "command": "{ Tree t=parse(#Root,\"12w\",|test:///parameters-input|); Number n=t.number.item; Word w=t.word.item; n is number && w is word && t.src == |test:///parameters-input|(0,3,<1,0>,<1,3>) && n.src == |test:///parameters-input|(0,2,<1,0>,<1,2>) && w.src == |test:///parameters-input|(2,1,<1,2>,<1,3>); }",
+    "expected": "true"
+  },
+  {
+    "name": "nested-template",
+    "command": "syntax Wrapper[&U] = wrapper: Box[&U] inner;",
+    "expected": "void"
+  },
+  {
+    "name": "nested-root",
+    "command": "syntax NestedRoot = Wrapper[Number];",
+    "expected": "void"
+  },
+  {
+    "name": "nested-template-definitions-and-parse",
+    "command": "{ Tree t=parse(#NestedRoot,\"12\"); Number n=t.args[0].inner.item; (#NestedRoot).definitions[\\parameterized-sort(\"Wrapper\",[\\parameter(\"U\",adt(\"Tree\",[]))])] == choice(\\parameterized-sort(\"Wrapper\",[\\parameter(\"U\",adt(\"Tree\",[]))]),{prod(label(\"wrapper\",\\parameterized-sort(\"Wrapper\",[\\parameter(\"U\",adt(\"Tree\",[]))])),[label(\"inner\",\\parameterized-sort(\"Box\",[\\parameter(\"U\",adt(\"Tree\",[]))]))],{})}) && t.args[0].prod.def == label(\"wrapper\",\\parameterized-sort(\"Wrapper\",[sort(\"Number\")])) && n is number && t.args[0].inner.prod.symbols == [label(\"item\",sort(\"Number\"))]; }",
+    "expected": "true"
+  },
+  {
+    "name": "recursive-template",
+    "command": "syntax Chain[&T] = single: &T item | more: &T item \",\" Chain[&T] tail;",
+    "expected": "void"
+  },
+  {
+    "name": "recursive-root",
+    "command": "syntax ChainRoot = Chain[Number];",
+    "expected": "void"
+  },
+  {
+    "name": "recursive-template-definitions-and-parse",
+    "command": "{ Tree t=parse(#ChainRoot,\"1,2\",|test:///parameters-chain|).args[0]; Number n=t.tail.item; (#ChainRoot).definitions[\\parameterized-sort(\"Chain\",[\\parameter(\"T\",adt(\"Tree\",[]))])] == choice(\\parameterized-sort(\"Chain\",[\\parameter(\"T\",adt(\"Tree\",[]))]),{prod(label(\"single\",\\parameterized-sort(\"Chain\",[\\parameter(\"T\",adt(\"Tree\",[]))])),[label(\"item\",\\parameter(\"T\",adt(\"Tree\",[])))],{}),prod(label(\"more\",\\parameterized-sort(\"Chain\",[\\parameter(\"T\",adt(\"Tree\",[]))])),[label(\"item\",\\parameter(\"T\",adt(\"Tree\",[]))),layouts(\"$default$\"),lit(\",\"),layouts(\"$default$\"),label(\"tail\",\\parameterized-sort(\"Chain\",[\\parameter(\"T\",adt(\"Tree\",[]))]))],{})}) && t.prod.def == label(\"more\",\\parameterized-sort(\"Chain\",[sort(\"Number\")])) && t.tail.prod.def == label(\"single\",\\parameterized-sort(\"Chain\",[sort(\"Number\")])) && t is more && t.tail is single && n is number && t.tail.src == |test:///parameters-chain|(2,1,<1,2>,<1,3>); }",
+    "expected": "true"
+  },
+  {
+    "name": "lexical-template",
+    "command": "lexical Pack[&T] = pack: &T item;",
+    "expected": "void"
+  },
+  {
+    "name": "lexical-reification",
+    "command": "(#Root).definitions[\\parameterized-lex(\"Pack\",[\\parameter(\"T\",adt(\"Tree\",[]))])]?;",
+    "expected": "true"
+  },
+  {
+    "name": "missing-actuals",
+    "command": "#Box;",
+    "expectedError": "UndeclaredType"
+  },
+  {
+    "name": "invalid-input-location",
+    "command": "{ loc observed=|unknown:///|; try { parse(type(\\parameterized-sort(\"Box\",[sort(\"Number\")]),(#Root).definitions),\"w\",|test:///parameters-rejected|); } catch ParseError(loc at): { observed=at; } observed; }",
+    "expected": "|test:///parameters-rejected|(0,1,<1,0>,<1,1>)"
+  },
+  {
+    "name": "parser-too-many-actuals",
+    "command": "parse(type(\\parameterized-sort(\"Box\",[sort(\"Number\"),sort(\"Word\")]),(#Root).definitions),\"12\",|test:///parameters-arity|);",
+    "expectedError": "UndeclaredNonTerminal"
+  },
+  {
+    "name": "parser-missing-actuals",
+    "command": "parse(type(\\parameterized-sort(\"Box\",[]),(#Root).definitions),\"12\",|test:///parameters-missing|);",
+    "expectedError": "UndeclaredNonTerminal"
+  },
+  {
+    "name": "lexical-use-root",
+    "command": "syntax LexRoot = Pack[Digits];",
+    "expected": "void"
+  },
+  {
+    "name": "lexical-use-parse",
+    "command": "{ Tree t=parse(#LexRoot,\"12\").args[0]; Digits d=t.item; t.prod.def == label(\"pack\",\\parameterized-lex(\"Pack\",[lex(\"Digits\")])) && t.prod.symbols == [label(\"item\",lex(\"Digits\"))] && d.prod.def == lex(\"Digits\") && parse(type(\\parameterized-lex(\"Pack\",[lex(\"Digits\")]),(#LexRoot).definitions),\"12\").prod.def == t.prod.def; }",
+    "expected": "true"
+  }
+]

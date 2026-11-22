@@ -181,7 +181,7 @@ fn source_associativity_controls_the_result_and_rejects_nonassoc_chains() {
     let forest = module.parse("Power", "test:///power", "n^n^n").unwrap();
     assert!(!forest.has_ambiguity());
     let children = &forest.node(forest.root()).alternatives()[0].children;
-    let right = &forest.node(children[2]).alternatives()[0];
+    let right = &forest.node(*children.last().unwrap()).alternatives()[0];
     assert_eq!(module.grammar().production(right.production).label, "power");
     assert!(module
         .parse("Compare", "test:///compare", "n==n==n")

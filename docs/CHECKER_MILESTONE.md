@@ -111,6 +111,25 @@ The unchanged official grammar now reaches line 214, column 46, offset 7823, wit
 The reader does not yet support parameterized symbols and their definitions.
 No official public Module tree was produced. The milestone remains incomplete.
 
+## Parameterized grammar definitions, 2026-11-22
+
+Syntax and lexical templates now retain their formal definitions in public grammar values.
+Parser construction substitutes actual symbols and expands nested uses through the shared compiler.
+Expansion has size and depth limits. It supports interruption and session recovery.
+Retained reified definitions remain valid after a module reload.
+
+The focused checks pass: 53 native tests, 26 reduced JVM cases, and 33 selected Wasm checks.
+These counts do not replace the earlier broad checkpoint.
+Direct `#Box[Number]` remains rejected, as in the pinned interpreter.
+An explicit reified use with the wrong arity reports `UnsupportedGrammar` here;
+the JVM reports `UndeclaredNonTerminal`. This diagnostic difference remains open.
+See [the implementation report](../experiments/official-module-trees/parameters-implementation.md).
+
+The unchanged official grammar reaches line 382, column 7, offset 14787.
+The next blocker is the valid production label `left:` in `syntax Assoc`.
+The grammar reader currently reserves `left` and `right` in label names.
+No official public Module tree was produced. The milestone remains incomplete.
+
 ## Bounded comparison cases
 
 Keep a small fixed corpus. Record every source byte and URI.

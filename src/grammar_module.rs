@@ -119,11 +119,17 @@ pub struct GrammarModule {
     name: String,
     grammar: Grammar,
     symbols: BTreeMap<String, Nonterminal>,
-    pub(crate) declarations: Vec<Declaration>,
-    pub(crate) kinds: BTreeMap<String, String>,
 }
 
-impl GrammarModule {
+#[derive(Debug)]
+pub(crate) struct GrammarDefinitions {
+    pub name: String,
+    pub symbols: BTreeMap<String, Nonterminal>,
+    pub declarations: Vec<Declaration>,
+    pub kinds: BTreeMap<String, String>,
+}
+
+impl GrammarDefinitions {
     pub(crate) fn symbol_name(&self, nt: Nonterminal) -> &str {
         self.symbols
             .iter()
@@ -131,7 +137,9 @@ impl GrammarModule {
             .map(|(name, _)| name.as_str())
             .unwrap()
     }
+}
 
+impl GrammarModule {
     pub fn name(&self) -> &str {
         &self.name
     }
@@ -168,8 +176,8 @@ impl GrammarModule {
     }
 }
 
-/// Support syntax, lexical, and one layout declaration, with flat priority levels.
-/// This function does not accept imports, fields, concrete fragments, or function declarations.
+/// Prepare syntax, lexical, layout, and keyword declarations through public grammar values.
+/// At least one closed nonterminal is required. Imports and executable declarations are not accepted.
 pub fn prepare_grammar_module(
     source: impl Into<String>,
     text: impl Into<String>,
@@ -200,6 +208,36 @@ pub(crate) fn prepare_grammar_module_with_contexts(
     contexts: &[GrammarContext],
     interrupt: &dyn Fn() -> bool,
 ) -> Result<GrammarModule, GrammarModuleError> {
+    let definitions = read_grammar_definitions_with_contexts(source, text, contexts, interrupt)?;
+    let location = definitions.declarations[0].location.clone();
+    let (grammar, symbols) = crate::grammar_values::compile_module(&definitions, interrupt)
+        .map_err(|message| {
+            if message == "Interrupted" {
+                let mut location = location;
+                location.length = 0;
+                location.end = location.begin.clone();
+                GrammarModuleError::Parse(ParseError {
+                    kind: ParseErrorKind::Interrupted,
+                    location,
+                    expected: vec![],
+                })
+            } else {
+                GrammarModuleError::Definition { message, location }
+            }
+        })?;
+    Ok(GrammarModule {
+        name: definitions.name,
+        grammar,
+        symbols,
+    })
+}
+
+pub(crate) fn read_grammar_definitions_with_contexts(
+    source: String,
+    text: String,
+    contexts: &[GrammarContext],
+    interrupt: &dyn Fn() -> bool,
+) -> Result<GrammarDefinitions, GrammarModuleError> {
     let meta = declaration_grammar();
     let forest = meta
         .parse_with_interrupt(source, text, interrupt)
@@ -218,7 +256,7 @@ pub(crate) fn prepare_grammar_module_with_contexts(
         contexts,
         interrupt,
     }
-    .prepare()
+    .read()
 }
 
 // All declaration syntax uses this engine. There is no separate hand-written recognizer.
@@ -236,6 +274,10 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
         "QName",
         "Decls",
         "Decl",
+        "Head",
+        "Formals",
+        "Formal",
+        "Actuals",
         "Levels",
         "Alts",
         "Prod",
@@ -306,11 +348,12 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
         vec![Symbol::CharClass(vec![('a', 'z')]), n("Tail")],
     );
     b.condition(field, 1, Condition::NotFollow(name_chars.clone()));
-    b.production(
+    let plain_nonterminal = b.production(
         nt["NonterminalToken"],
         "token",
         vec![n("Nonterminal"), n("W")],
     );
+    b.condition(plain_nonterminal, 0, Condition::NotFollow(vec![('[', '[')]));
     b.production(nt["FieldToken"], "token", vec![n("FieldWord"), n("W")]);
     let name = b.production(nt["Name"], "name", vec![n("Word")]);
     b.condition(name, 0, Condition::NotFollow(name_chars.clone()));
@@ -445,6 +488,36 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
     );
     b.production(nt["Decls"], "empty", vec![]);
     b.production(nt["Decls"], "declarations", vec![n("Decl"), n("Decls")]);
+    b.production(nt["Head"], "plain", vec![n("NameToken")]);
+    b.production(
+        nt["Head"],
+        "generic",
+        vec![
+            n("Nonterminal"),
+            l("["),
+            n("W"),
+            n("Formals"),
+            l("]"),
+            n("W"),
+        ],
+    );
+    b.production(
+        nt["Formal"],
+        "formal",
+        vec![l("&"), n("W"), n("NonterminalToken")],
+    );
+    b.production(nt["Formals"], "one", vec![n("Formal")]);
+    b.production(
+        nt["Formals"],
+        "more",
+        vec![n("Formal"), l(","), n("W"), n("Formals")],
+    );
+    b.production(nt["Actuals"], "one", vec![n("Atom")]);
+    b.production(
+        nt["Actuals"],
+        "more",
+        vec![n("Atom"), l(","), n("W"), n("Actuals")],
+    );
     for kind in ["syntax", "lexical", "layout", "keyword"] {
         let id = b.production(
             nt["Decl"],
@@ -452,7 +525,7 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
             vec![
                 l(kind),
                 n("W"),
-                n("NameToken"),
+                n("Head"),
                 l("="),
                 n("W"),
                 n("Levels"),
@@ -470,7 +543,7 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
             n("W"),
             l("syntax"),
             n("W"),
-            n("NameToken"),
+            n("Head"),
             l("="),
             n("W"),
             n("Levels"),
@@ -570,6 +643,23 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
         nt["Atom"],
         "unlabeled",
         vec![n("Primary"), n("Repeat"), n("Conditions")],
+    );
+    b.production(
+        nt["Primary"],
+        "parameter",
+        vec![l("&"), n("W"), n("NonterminalToken")],
+    );
+    b.production(
+        nt["Primary"],
+        "application",
+        vec![
+            n("Nonterminal"),
+            l("["),
+            n("W"),
+            n("Actuals"),
+            l("]"),
+            n("W"),
+        ],
     );
     for raw in ["NameToken", "StringToken", "ClassToken"] {
         b.production(
@@ -673,6 +763,8 @@ struct Reader<'a> {
 pub(crate) struct Atom {
     pub(crate) symbol: Symbol,
     pub(crate) empty: bool,
+    pub(crate) parameter: Option<String>,
+    pub(crate) application: Option<(String, Vec<Atom>)>,
     pub(crate) sequence: Option<Vec<Atom>>,
     pub(crate) alternatives: Option<Vec<Atom>>,
     pub(crate) separated: Option<(Box<Atom>, Box<Atom>)>,
@@ -699,6 +791,7 @@ pub(crate) struct Rule {
 pub(crate) struct Declaration {
     pub(crate) kind: String,
     pub(crate) name: String,
+    pub(crate) parameters: Vec<String>,
     pub(crate) levels: Vec<Vec<Rule>>,
     pub(crate) location: Location,
     pub(crate) layout: Option<Nonterminal>,
@@ -760,7 +853,7 @@ impl Reader<'_> {
         }))
     }
 
-    fn prepare(&self) -> Result<GrammarModule, GrammarModuleError> {
+    fn read(&self) -> Result<GrammarDefinitions, GrammarModuleError> {
         self.check_interrupt(self.forest.root())?;
         let root = self.children(self.forest.root());
         let name = self.qualified_name(root[3])?;
@@ -768,6 +861,7 @@ impl Reader<'_> {
         let mut symbols = BTreeMap::new();
         let mut definitions = Vec::new();
         let mut kinds = BTreeMap::new();
+        let mut formal_names = BTreeMap::new();
         let mut cursor = root[4];
         while self.label(cursor) != "empty" {
             self.check_interrupt(cursor)?;
@@ -779,7 +873,32 @@ impl Reader<'_> {
             } else {
                 children[2]
             };
-            let name = self.token(name_node).to_owned();
+            let (name, parameters) = self.head(name_node)?;
+            if !parameters.is_empty() && !matches!(kind.as_str(), "syntax" | "lexical") {
+                return Err(self.error(
+                    declaration,
+                    "Only syntax and lexical templates are supported.",
+                ));
+            }
+            if parameters
+                .iter()
+                .enumerate()
+                .any(|(i, p)| parameters[..i].contains(p))
+            {
+                return Err(self.error(
+                    declaration,
+                    "A grammar parameter is declared more than once.",
+                ));
+            }
+            if formal_names
+                .insert(name.clone(), parameters.clone())
+                .is_some_and(|old| old != parameters)
+            {
+                return Err(self.error(
+                    declaration,
+                    "A grammar name has incompatible formal parameters.",
+                ));
+            }
             let symbol = builder.nonterminal(&name);
             let normalized_kind = if kind == "start" { "syntax" } else { &kind };
             if let Some(previous) = kinds.insert(name.clone(), normalized_kind.to_owned()) {
@@ -804,10 +923,10 @@ impl Reader<'_> {
         for (kind, node) in definitions {
             self.check_interrupt(node)?;
             let children = self.children(node);
-            let (name, levels) = if kind == "start" {
-                (self.token(children[4]), children[7])
+            let ((name, parameters), levels) = if kind == "start" {
+                (self.head(children[4])?, children[7])
             } else {
-                (self.token(children[2]), children[5])
+                (self.head(children[2])?, children[5])
             };
             let mut levels_nodes = Vec::new();
             self.collect(levels, "levels", 0, 3, &mut levels_nodes)?;
@@ -825,7 +944,8 @@ impl Reader<'_> {
             }
             declarations.push(Declaration {
                 kind,
-                name: name.into(),
+                name,
+                parameters,
                 levels,
                 location: self
                     .forest
@@ -879,6 +999,12 @@ impl Reader<'_> {
                             })?
                             .clone();
                     }
+                }
+                if let Some((_, args)) = &mut atom.application {
+                    resolve_keywords(args, keywords)?;
+                }
+                if let Some(alternatives) = &mut atom.alternatives {
+                    resolve_keywords(alternatives, keywords)?;
                 }
                 if let Some(sequence) = &mut atom.sequence {
                     resolve_keywords(sequence, keywords)?;
@@ -938,211 +1064,33 @@ impl Reader<'_> {
         for (declaration, layout) in declarations.iter_mut().zip(selected) {
             declaration.layout = layout;
         }
-        let start = declarations
-            .iter()
-            .find(|declaration| declaration.kind == "start")
-            .unwrap_or(&declarations[0]);
-        let start_symbol = symbols[&start.name];
-        let mut helper = 0;
-        let retained_declarations = declarations.clone();
-        for declaration in declarations {
-            let layout = declaration.layout;
-            let mut groups: BTreeMap<usize, (Associativity, Vec<crate::ProductionId>)> =
-                BTreeMap::new();
-            self.check_interrupt(declaration.node)?;
-            let mut levels = Vec::new();
-            let ordered = declaration.levels.len() > 1;
-            let syntax = declaration.kind == "syntax" || declaration.kind == "start";
-            for level in declaration.levels {
-                self.check_interrupt(declaration.node)?;
-                let mut productions = Vec::new();
-                for rule in level {
-                    self.check_interrupt(declaration.node)?;
-                    if (ordered || !rule.modifier.is_empty() || rule.group.is_some())
-                        && rule.atoms.iter().any(|atom| {
-                            !atom.repeat.is_empty()
-                                && atom.symbol == Symbol::Nonterminal(symbols[&declaration.name])
-                        })
-                    {
-                        return Err(self.error(
-                            declaration.node,
-                            "Priority on repeated recursive symbols is not supported.",
-                        ));
-                    }
-                    let (sequence, conditions) = self.lower_atoms(
-                        rule.atoms,
-                        syntax,
-                        layout,
-                        &mut builder,
-                        &mut helper,
-                        declaration.node,
-                    )?;
-                    let production =
-                        builder.production(symbols[&declaration.name], rule.label, sequence);
-                    for (position, condition) in conditions {
-                        self.check_interrupt(declaration.node)?;
-                        builder.condition(production, position, condition);
-                    }
-                    if let Some((group, assoc)) = rule.group {
-                        groups
-                            .entry(group)
-                            .or_insert((assoc, vec![]))
-                            .1
-                            .push(production);
-                    } else {
-                        let assoc = match rule.modifier.as_str() {
-                            "left" | "assoc" => Some(Associativity::Left),
-                            "right" => Some(Associativity::Right),
-                            "non-assoc" => Some(Associativity::NonAssoc),
-                            _ => None,
-                        };
-                        if let Some(assoc) = assoc {
-                            builder.associativity(assoc, &[production]);
-                        }
-                    }
-                    productions.push(production);
-                }
-                levels.push(productions);
-            }
-            for (_, (assoc, productions)) in groups {
-                builder.associativity(assoc, &productions);
-            }
-            for (index, higher) in levels.iter().enumerate() {
-                for lower in &levels[index + 1..] {
-                    for &high in higher {
-                        for &low in lower {
-                            self.check_interrupt(declaration.node)?;
-                            builder.priority(high, low);
-                        }
-                    }
-                }
-            }
-        }
-        self.check_interrupt(self.forest.root())?;
-        // Grammar validation and relation closure run without internal checkpoints.
-        let grammar = builder.build(start_symbol);
-        self.check_interrupt(self.forest.root())?;
-        let grammar = grammar.map_err(GrammarModuleError::InvalidGrammar)?;
-        Ok(GrammarModule {
+        Ok(GrammarDefinitions {
             name,
-            grammar,
             symbols,
-            declarations: retained_declarations,
+            declarations,
             kinds,
         })
     }
 
-    fn lower_atoms(
-        &self,
-        atoms: Vec<Atom>,
-        syntax: bool,
-        layout: Option<Nonterminal>,
-        builder: &mut GrammarBuilder,
-        helper: &mut usize,
-        node: NodeId,
-    ) -> Result<(Vec<Symbol>, Vec<(usize, Condition)>), GrammarModuleError> {
-        let mut sequence = Vec::new();
-        let mut conditions = Vec::new();
-        for atom in atoms {
-            self.check_interrupt(node)?;
-            if !sequence.is_empty() && syntax {
-                if let Some(layout) = layout {
-                    let explicit_layout = Symbol::Nonterminal(layout);
-                    if sequence.last() != Some(&explicit_layout)
-                        && !(atom.repeat.is_empty() && atom.symbol == explicit_layout)
-                    {
-                        sequence.push(explicit_layout);
-                    }
-                }
-            }
-            let mut atom = atom;
-            if let Some(alternatives) = atom.alternatives.take() {
-                let child = fresh(builder, helper);
-                for branch in alternatives {
-                    let (body, checks) =
-                        self.lower_atoms(vec![branch], syntax, layout, builder, helper, node)?;
-                    let id = builder.production(child, "$alternative", body);
-                    for (position, condition) in checks {
-                        builder.condition(id, position, condition);
-                    }
-                }
-                atom.symbol = child.into();
-            }
-            let separator = if let Some((element, separator)) = atom.separated.take() {
-                let mut lowered = Vec::new();
-                for part in [element, separator] {
-                    let child = fresh(builder, helper);
-                    let (body, checks) =
-                        self.lower_atoms(vec![*part], syntax, layout, builder, helper, node)?;
-                    let id = builder.production(child, "$separated", body);
-                    for (position, condition) in checks {
-                        builder.condition(id, position, condition);
-                    }
-                    lowered.push(Symbol::from(child));
-                }
-                atom.symbol = lowered.remove(0);
-                Some(lowered.remove(0))
-            } else {
-                None
-            };
-            if let Some(nested) = atom.sequence.take() {
-                let child = fresh(builder, helper);
-                let (body, checks) =
-                    self.lower_atoms(nested, syntax, layout, builder, helper, node)?;
-                let id = builder.production(child, "$sequence", body);
-                for (position, condition) in checks {
-                    builder.condition(id, position, condition);
-                }
-                atom.symbol = child.into();
-            }
-            let symbol = if atom.repeat.is_empty() {
-                atom.symbol
-            } else {
-                let repeat = fresh(builder, helper);
-                match atom.repeat.as_str() {
-                    "?" => {
-                        builder.production(repeat, "$empty", vec![]);
-                        builder.production(repeat, "$one", vec![atom.symbol]);
-                    }
-                    "*" | "+" => {
-                        let nonempty = if atom.repeat == "*" {
-                            builder.production(repeat, "$empty", vec![]);
-                            let nonempty = fresh(builder, helper);
-                            builder.production(repeat, "$some", vec![nonempty.into()]);
-                            nonempty
-                        } else {
-                            repeat
-                        };
-                        builder.production(nonempty, "$one", vec![atom.symbol.clone()]);
-                        let mut body = vec![atom.symbol];
-                        if syntax {
-                            if let Some(layout) = layout {
-                                body.push(layout.into());
-                            }
-                        }
-                        if let Some(separator) = separator {
-                            body.push(separator);
-                            if syntax {
-                                if let Some(layout) = layout {
-                                    body.push(layout.into());
-                                }
-                            }
-                        }
-                        body.push(nonempty.into());
-                        builder.production(nonempty, "$more", body);
-                    }
-                    _ => unreachable!(),
-                }
-                repeat.into()
-            };
-            let position = sequence.len();
-            sequence.push(symbol);
-            for condition in atom.before_field.into_iter().chain(atom.conditions) {
-                self.check_interrupt(node)?;
-                conditions.push((position, condition));
-            }
+    fn head(&self, node: NodeId) -> Result<(String, Vec<String>), GrammarModuleError> {
+        self.check_interrupt(node)?;
+        let children = self.children(node);
+        if self.label(node) == "plain" {
+            return Ok((self.token(children[0]).to_owned(), vec![]));
         }
-        Ok((sequence, conditions))
+        let name = self.text(children[0]).to_owned();
+        let mut formals = children[3];
+        let mut parameters = Vec::new();
+        loop {
+            self.check_interrupt(formals)?;
+            let parts = self.children(formals);
+            parameters.push(self.token(self.children(parts[0])[2]).to_owned());
+            if self.label(formals) == "one" {
+                break;
+            }
+            formals = parts[3];
+        }
+        Ok((name, parameters))
     }
 
     fn qualified_name(&self, node: NodeId) -> Result<String, GrammarModuleError> {
@@ -1343,6 +1291,35 @@ impl Reader<'_> {
         } else {
             None
         };
+        let parameter = if self.label(children[0]) == "parameter" {
+            Some(self.token(self.children(children[0])[2]).to_owned())
+        } else {
+            None
+        };
+        let application = if self.label(children[0]) == "application" {
+            let parts = self.children(children[0]);
+            let name = self.text(parts[0]).to_owned();
+            if !symbols.contains_key(&name) {
+                return Err(self.error(
+                    children[0],
+                    format!("Nonterminal {name:?} is not declared."),
+                ));
+            }
+            let mut cursor = parts[3];
+            let mut actuals = Vec::new();
+            loop {
+                self.check_interrupt(cursor)?;
+                let nodes = self.children(cursor);
+                actuals.push(self.atom(nodes[0], symbols)?);
+                if self.label(cursor) == "one" {
+                    break;
+                }
+                cursor = nodes[3];
+            }
+            Some((name, actuals))
+        } else {
+            None
+        };
         let symbol = match self.label(children[0]) {
             "NameToken" => {
                 let name = self.token(primary);
@@ -1365,7 +1342,9 @@ impl Reader<'_> {
                 complement_class(self.class(self.children(children[0])[2])?)
                     .map_err(|message| self.error(primary, message))?,
             ),
-            "separated" | "sequence" | "alternative" | "empty" => Symbol::Literal(String::new()),
+            "separated" | "sequence" | "alternative" | "empty" | "parameter" | "application" => {
+                Symbol::Literal(String::new())
+            }
             _ => unreachable!(),
         };
         let repeat = match self.label(children[1]) {
@@ -1447,6 +1426,8 @@ impl Reader<'_> {
         conditions.dedup();
         Ok(Atom {
             empty: self.label(children[0]) == "empty",
+            parameter,
+            application,
             symbol,
             sequence: nested,
             alternatives,
@@ -1564,12 +1545,6 @@ impl Reader<'_> {
         }
         Ok(normalized)
     }
-}
-
-fn fresh(builder: &mut GrammarBuilder, index: &mut usize) -> Nonterminal {
-    let name = format!("$repeat{index}");
-    *index += 1;
-    builder.nonterminal(name)
 }
 
 fn complement_class(mut ranges: Vec<(char, char)>) -> Result<Vec<(char, char)>, &'static str> {

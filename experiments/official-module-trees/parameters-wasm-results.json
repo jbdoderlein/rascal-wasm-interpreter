@@ -1,0 +1,7 @@
+{
+  "checks": 33,
+  "elapsedMs": 1673.3946799999999,
+  "memoryBytes": 24444928,
+  "node": "v24.11.1",
+  "scope": "Selected parameter template cases, bounded expansion, interruption and recovery. No browser or full-suite run."
+}
