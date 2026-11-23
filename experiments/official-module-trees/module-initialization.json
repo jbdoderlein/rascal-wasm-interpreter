@@ -1,0 +1,30 @@
+{
+  "elapsedMs": 519.502828,
+  "limit": 10000000,
+  "mode": "load",
+  "polls": 2660070,
+  "result": {
+    "diagnostic": {
+      "kind": "UnsupportedOperation",
+      "location": {
+        "begin": {
+          "column": 0,
+          "line": 667
+        },
+        "end": {
+          "column": 0,
+          "line": 742
+        },
+        "length": 859,
+        "offset": 24762,
+        "source": "stdlib:///lang/rascal/syntax/Rascal.rsc"
+      },
+      "message": "Only literal alternatives are supported in a keyword declaration."
+    },
+    "module": null,
+    "output": "",
+    "value": null
+  },
+  "sourceSha256": "bde78be0fa4452b76f449cd022005ec47ec3ef9cf42e6acc461511e3b989d642",
+  "addressSpaceLimitBytes": 2147483648
+}

@@ -1,6 +1,6 @@
 # Rascal checker feasibility
 
-Updated: 2026-11-22. The initial study was completed on 2026-11-19.
+Updated: 2026-11-23. The initial study was completed on 2026-11-19.
 Status: the checker does not execute in the Rust/Wasm runtime yet.
 The next selected target is [official Rascal Module trees](CHECKER_MILESTONE.md).
 
@@ -22,7 +22,9 @@ complemented follow conditions, grouped alternatives, and bootstrap module metad
 Its official public-tree JVM corpus is recorded.
 Production preparation of the original Checker closure now advances to the unregistered
 `util::Benchmark::heapDump` native declaration, at Benchmark.rsc line 28.
-The official grammar's separate source gate now stops at a string precede operand, line 569.
+The unchanged official grammar now passes source preparation.
+Grammar initialization stops at the nonliteral `BasicType` alternative in `RascalKeywords`, line 667.
+String precede operands pass reduced native, JVM, and Wasm checks.
 Unambiguous line-start conditions use the existing source index.
 Positive and negative prefix class conditions use the existing parser restrictions.
 Unescaped `left` and `right` production labels pass focused native and JVM checks.

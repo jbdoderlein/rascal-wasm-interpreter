@@ -422,3 +422,34 @@ fn line_start_conditions_use_the_reference_line_index() {
         );
     }
 }
+
+#[test]
+fn string_precede_conditions_match_complete_unicode_prefixes() {
+    for (text, prefix, matched) in [
+        ("ab", "ab", true),
+        ("ab", "zzab", true),
+        ("ab", "ba", false),
+        ("ab", "a", false),
+        ("ab", "b", false),
+        ("ab", "", false),
+        ("😀a", "😀a", true),
+        ("😀a", "a😀", false),
+        ("😀a", "a", false),
+        ("", "", true),
+        ("", "ab", true),
+    ] {
+        let input = format!("{prefix}x");
+        for (condition, accepted) in [
+            (Condition::PrecedeText(text.into()), matched),
+            (Condition::NotPrecedeText(text.into()), !matched),
+        ] {
+            assert_eq!(
+                boundary(condition, prefix, "")
+                    .parse("test:///string-precede", &input)
+                    .is_ok(),
+                accepted,
+                "{text:?}: {prefix:?}"
+            );
+        }
+    }
+}

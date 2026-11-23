@@ -155,11 +155,21 @@ See [precede-implementation.md](precede-implementation.md) for commands and limi
 See [precede-report.md](precede-report.md) for the reference evidence.
 No full suite, Wasm check, or browser check ran for this increment.
 
-## Current focused increment: line-start conditions
+## Previous focused increment: line-start conditions
 
 Unambiguous line-start conditions use the reference line index.
 The focused checks pass: 26 native tests, 22 new JVM cases, and 47 selected Wasm observations.
 Three ambiguous source controls remain rejected with a documented diagnostic difference.
 The unchanged official source reaches string precede operands at line 569.
 See [line-start-report.md](line-start-report.md) for commands, source citations, and limits.
+No full suite or browser check ran for this increment.
+
+## Current focused increment: string precede conditions
+
+The reader and shared engine accept string operands for `<<` and `!<<`.
+The focused checks pass: 42 native tests, 26 new JVM cases, and 26 selected Wasm observations.
+The unchanged official grammar now passes source preparation.
+The separate initialization probe stops at the nonliteral `BasicType` alternative in `RascalKeywords`, line 667.
+See [string-precede-report.md](string-precede-report.md) for semantics, commands, and limits.
+`module-source-preparation.json` and `module-initialization.json` record the two separate stages.
 No full suite or browser check ran for this increment.

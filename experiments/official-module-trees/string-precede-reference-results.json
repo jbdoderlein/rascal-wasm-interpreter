@@ -1,0 +1,210 @@
+[
+  {
+    "name": "import",
+    "command": "import ParseTree;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "subject",
+    "command": "lexical X \u003d \"x\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "positive",
+    "command": "lexical Positive \u003d \"ab\" \u003c\u003c X;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "negative",
+    "command": "lexical Negative \u003d \"ab\" !\u003c\u003c X;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "definition-values",
+    "command": "(#Positive).definitions[lex(\"Positive\")] \u003d\u003d choice(lex(\"Positive\"),{prod(lex(\"Positive\"),[conditional(lex(\"X\"),{\\precede(lit(\"ab\"))})],{})}) \u0026\u0026 (#Negative).definitions[lex(\"Negative\")] \u003d\u003d choice(lex(\"Negative\"),{prod(lex(\"Negative\"),[conditional(lex(\"X\"),{\\not-precede(lit(\"ab\"))})],{})});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "positive-context",
+    "command": "lexical PositiveInput \u003d ![]* Positive item;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "negative-context",
+    "command": "lexical NegativeInput \u003d ![]* Negative item;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "complete-and-short-prefix",
+    "command": "{ Tree p\u003dparse(#PositiveInput,\"zzabx\"); Tree a\u003dparse(#NegativeInput,\"bax\"); Tree b\u003dparse(#NegativeInput,\"bx\"); Tree z\u003dparse(#Negative,\"x\"); \"\u003cp\u003e\"\u003d\u003d\"zzabx\" \u0026\u0026 \"\u003ca\u003e\"\u003d\u003d\"bax\" \u0026\u0026 \"\u003cb\u003e\"\u003d\u003d\"bx\" \u0026\u0026 \"\u003cz\u003e\"\u003d\u003d\"x\"; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unicode",
+    "command": "lexical Unicode \u003d \"😀a\" \u003c\u003c X;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unicode-context",
+    "command": "lexical UnicodeInput \u003d ![]* Unicode item;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unicode-range",
+    "command": "parse(#UnicodeInput,\"😀ax\",|test:///string-precede-unicode|).item.src \u003d\u003d |test:///string-precede-unicode|(2,1,\u003c1,2\u003e,\u003c1,3\u003e);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "scope",
+    "command": "lexical Scope \u003d \"ab\" \u003c\u003c X+ items;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "scope-context",
+    "command": "lexical ScopeInput \u003d \"ab\" Scope;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "scope-definition-and-list",
+    "command": "{ Tree t\u003dparse(#ScopeInput,\"abxx\"); (#Scope).definitions[lex(\"Scope\")] \u003d\u003d choice(lex(\"Scope\"),{prod(lex(\"Scope\"),[conditional(label(\"items\",iter(lex(\"X\"))),{\\precede(lit(\"ab\"))})],{})}) \u0026\u0026 \"\u003ct.args[1].items\u003e\" \u003d\u003d \"xx\"; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "mixed",
+    "command": "lexical Mixed \u003d \"ab\" \u003c\u003c [c] !\u003c\u003c X !\u003e\u003e \"z\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "mixed-context",
+    "command": "lexical MixedInput \u003d \"ab\" Mixed ![];",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "mixed-definition-and-parse",
+    "command": "{ Tree t\u003dparse(#MixedInput,\"abxq\"); (#Mixed).definitions[lex(\"Mixed\")] \u003d\u003d choice(lex(\"Mixed\"),{prod(lex(\"Mixed\"),[conditional(lex(\"X\"),{\\precede(lit(\"ab\")),\\not-precede(\\char-class([range(99,99)])),\\not-follow(lit(\"z\"))})],{})}) \u0026\u0026 \"\u003ct\u003e\" \u003d\u003d \"abxq\"; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "empty-positive",
+    "command": "lexical EmptyPositive \u003d \"\" \u003c\u003c X;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "empty-negative",
+    "command": "lexical EmptyNegative \u003d \"\" !\u003c\u003c X;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "empty-subject",
+    "command": "lexical EmptySubject \u003d \"ab\" \u003c\u003c ();",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "empty-subject-context",
+    "command": "lexical EmptyEnd \u003d \"ab\" EmptySubject;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "empty-strings",
+    "command": "{ Tree t\u003dparse(#EmptyPositive,\"x\"); Tree e\u003dparse(#EmptyEnd,\"ab\"); \"\u003ct\u003e\"\u003d\u003d\"x\" \u0026\u0026 \"\u003ce\u003e\"\u003d\u003d\"ab\"; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "tag",
+    "command": "lexical Tag \u003d \"\\\\\" !\u003c\u003c \"{\" [a-z]* contents \"\\\\\" !\u003c\u003c \"}\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "tag-context",
+    "command": "lexical TagInput \u003d ![]* Tag;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "tag-and-decoded-operand",
+    "command": "{ Tree t\u003dparse(#Tag,\"{abc}\"); \"\u003ct.contents\u003e\"\u003d\u003d\"abc\" \u0026\u0026 (#Tag).definitions[lex(\"Tag\")] \u003d\u003d choice(lex(\"Tag\"),{prod(lex(\"Tag\"),[conditional(lit(\"{\"),{\\not-precede(lit(\"\\\\\"))}),label(\"contents\",\\iter-star(\\char-class([range(97,122)]))),conditional(lit(\"}\"),{\\not-precede(lit(\"\\\\\"))})],{})}); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "rejected-locations",
+    "command": "{ list[loc] errors\u003d[]; try { parse(#PositiveInput,\"bax\",|test:///string-precede-reversed|); } catch ParseError(loc at): { errors +\u003d [at]; } try { parse(#Positive,\"x\",|test:///string-precede-start|); } catch ParseError(loc at): { errors +\u003d [at]; } try { parse(#NegativeInput,\"abx\",|test:///string-precede-negative|); } catch ParseError(loc at): { errors +\u003d [at]; } try { parse(#UnicodeInput,\"a😀x\",|test:///string-precede-unicode-reversed|); } catch ParseError(loc at): { errors +\u003d [at]; } try { parse(#EmptyNegative,\"x\",|test:///string-precede-empty|); } catch ParseError(loc at): { errors +\u003d [at]; } try { parse(#TagInput,\"\\\\{abc}\",|test:///string-precede-escaped-tag|); } catch ParseError(loc at): { errors +\u003d [at]; } try { parse(#MixedInput,\"abxz\",|test:///string-precede-follow|); } catch ParseError(loc at): { errors +\u003d [at]; } errors; }",
+    "expected": "[|test:///string-precede-reversed|(3,0,\u003c1,3\u003e,\u003c1,3\u003e),|test:///string-precede-start|(0,1,\u003c1,0\u003e,\u003c1,1\u003e),|test:///string-precede-negative|(3,0,\u003c1,3\u003e,\u003c1,3\u003e),|test:///string-precede-unicode-reversed|(3,0,\u003c1,3\u003e,\u003c1,3\u003e),|test:///string-precede-empty|(0,1,\u003c1,0\u003e,\u003c1,1\u003e),|test:///string-precede-escaped-tag|(6,0,\u003c1,6\u003e,\u003c1,6\u003e),|test:///string-precede-follow|(3,1,\u003c1,3\u003e,\u003c1,4\u003e)]",
+    "actual": "[|test:///string-precede-reversed|(3,0,\u003c1,3\u003e,\u003c1,3\u003e),|test:///string-precede-start|(0,1,\u003c1,0\u003e,\u003c1,1\u003e),|test:///string-precede-negative|(3,0,\u003c1,3\u003e,\u003c1,3\u003e),|test:///string-precede-unicode-reversed|(3,0,\u003c1,3\u003e,\u003c1,3\u003e),|test:///string-precede-empty|(0,1,\u003c1,0\u003e,\u003c1,1\u003e),|test:///string-precede-escaped-tag|(6,0,\u003c1,6\u003e,\u003c1,6\u003e),|test:///string-precede-follow|(3,1,\u003c1,3\u003e,\u003c1,4\u003e)]",
+    "category": "acceptance",
+    "passed": true
+  }
+]

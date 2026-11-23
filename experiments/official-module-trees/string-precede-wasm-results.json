@@ -1,0 +1,7 @@
+{
+  "checks": 26,
+  "elapsedMs": 162.669562,
+  "memoryBytes": 24313856,
+  "node": "v24.11.1",
+  "scope": "Selected string precede cases, including Unicode, empty operands, escaped delimiters and rejected-input ranges. No browser or full-suite run."
+}

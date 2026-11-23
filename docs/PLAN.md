@@ -1,6 +1,6 @@
 # Project plan
 
-Updated: 2026-11-22. This file records the current plan. Detailed reports retain dated implementation history.
+Updated: 2026-11-23. This file records the current plan. Detailed reports retain dated implementation history.
 
 ## Purpose
 
@@ -77,7 +77,8 @@ Parameterized syntax and lexical templates now use the shared reified-grammar co
 Associativity words such as `left` and `right` now work as production labels.
 Positive and negative class precede conditions now support complemented operands and labeled list subjects.
 Line-start conditions use the reference source index. Ambiguous repeated or labeled source forms remain rejected.
-The original grammar now stops at a string precede operand on line 569.
+String precede operands now support complete Unicode strings and empty operands.
+The unchanged official grammar passes source preparation. Initialization stops at the `BasicType` alternative in `RascalKeywords` on line 667.
 A rejected operator chain still has a native/JVM error-range difference.
 See [the implementation records](../experiments/official-module-trees/README.md) for the current source gate and executed checks.
 

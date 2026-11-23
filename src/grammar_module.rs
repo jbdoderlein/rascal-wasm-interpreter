@@ -708,6 +708,11 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
         );
         b.production(
             nt["Atom"],
+            format!("{label}-text"),
+            vec![n("StringToken"), l(operator), n("W"), n("Atom")],
+        );
+        b.production(
+            nt["Atom"],
             format!("{label}-complement"),
             vec![
                 l("!"),
@@ -1251,6 +1256,8 @@ impl Reader<'_> {
                 | "not-precede"
                 | "precede-complement"
                 | "not-precede-complement"
+                | "precede-text"
+                | "not-precede-text"
         ) {
             self.check_interrupt(atom)?;
             let children = self.children(atom);
@@ -1277,6 +1284,20 @@ impl Reader<'_> {
                 }
                 prefix_conditions.push(Condition::BeginLine);
                 atom = subject;
+                continue;
+            }
+            if self.label(atom).ends_with("-text") {
+                let text = self
+                    .decode(children[0], false)?
+                    .into_iter()
+                    .map(|(c, _)| c)
+                    .collect();
+                prefix_conditions.push(if self.label(atom).starts_with("not-") {
+                    Condition::NotPrecedeText(text)
+                } else {
+                    Condition::PrecedeText(text)
+                });
+                atom = children[3];
                 continue;
             }
             let complement = self.label(atom).ends_with("-complement");

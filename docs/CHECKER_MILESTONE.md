@@ -175,6 +175,22 @@ The unchanged official source reaches line 569, column 9, offset 20500.
 The next blocker is a string operand for `!<<` in `TagString`.
 No official public Module tree was produced. The milestone remains incomplete.
 
+## String precede conditions and source preparation, 2026-11-23
+
+String operands for `<<` and `!<<` now compare the complete preceding Unicode string.
+The checks cover empty operands, insufficient prefixes, escaped delimiters, repeated subjects, and public condition values.
+The focused checks pass: 42 native tests, 26 new JVM cases, and 26 selected Wasm observations.
+Seven rejected-input ranges agree with the pinned JVM.
+No full suite or browser check ran for this increment.
+See [the string-precede report](../experiments/official-module-trees/string-precede-report.md).
+
+The unchanged official grammar now passes source preparation with no missing modules.
+A regression test checks that result with a bounded poll budget.
+This result does not establish initialization or parser construction.
+The separate initialization probe stops at `RascalKeywords`, line 667.
+That keyword declaration contains a `BasicType` reference. Keyword handling currently requires literal alternatives.
+No official public Module tree was produced. The milestone remains incomplete.
+
 ## Bounded comparison cases
 
 Keep a small fixed corpus. Record every source byte and URI.

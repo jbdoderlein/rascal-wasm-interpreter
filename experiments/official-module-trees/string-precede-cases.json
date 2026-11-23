@@ -1,0 +1,132 @@
+[
+  {
+    "name": "import",
+    "command": "import ParseTree;",
+    "expected": "void"
+  },
+  {
+    "name": "subject",
+    "command": "lexical X = \"x\";",
+    "expected": "void"
+  },
+  {
+    "name": "positive",
+    "command": "lexical Positive = \"ab\" << X;",
+    "expected": "void"
+  },
+  {
+    "name": "negative",
+    "command": "lexical Negative = \"ab\" !<< X;",
+    "expected": "void"
+  },
+  {
+    "name": "definition-values",
+    "command": "(#Positive).definitions[lex(\"Positive\")] == choice(lex(\"Positive\"),{prod(lex(\"Positive\"),[conditional(lex(\"X\"),{\\precede(lit(\"ab\"))})],{})}) && (#Negative).definitions[lex(\"Negative\")] == choice(lex(\"Negative\"),{prod(lex(\"Negative\"),[conditional(lex(\"X\"),{\\not-precede(lit(\"ab\"))})],{})});",
+    "expected": "true"
+  },
+  {
+    "name": "positive-context",
+    "command": "lexical PositiveInput = ![]* Positive item;",
+    "expected": "void"
+  },
+  {
+    "name": "negative-context",
+    "command": "lexical NegativeInput = ![]* Negative item;",
+    "expected": "void"
+  },
+  {
+    "name": "complete-and-short-prefix",
+    "command": "{ Tree p=parse(#PositiveInput,\"zzabx\"); Tree a=parse(#NegativeInput,\"bax\"); Tree b=parse(#NegativeInput,\"bx\"); Tree z=parse(#Negative,\"x\"); \"<p>\"==\"zzabx\" && \"<a>\"==\"bax\" && \"<b>\"==\"bx\" && \"<z>\"==\"x\"; }",
+    "expected": "true"
+  },
+  {
+    "name": "unicode",
+    "command": "lexical Unicode = \"😀a\" << X;",
+    "expected": "void"
+  },
+  {
+    "name": "unicode-context",
+    "command": "lexical UnicodeInput = ![]* Unicode item;",
+    "expected": "void"
+  },
+  {
+    "name": "unicode-range",
+    "command": "parse(#UnicodeInput,\"😀ax\",|test:///string-precede-unicode|).item.src == |test:///string-precede-unicode|(2,1,<1,2>,<1,3>);",
+    "expected": "true"
+  },
+  {
+    "name": "scope",
+    "command": "lexical Scope = \"ab\" << X+ items;",
+    "expected": "void"
+  },
+  {
+    "name": "scope-context",
+    "command": "lexical ScopeInput = \"ab\" Scope;",
+    "expected": "void"
+  },
+  {
+    "name": "scope-definition-and-list",
+    "command": "{ Tree t=parse(#ScopeInput,\"abxx\"); (#Scope).definitions[lex(\"Scope\")] == choice(lex(\"Scope\"),{prod(lex(\"Scope\"),[conditional(label(\"items\",iter(lex(\"X\"))),{\\precede(lit(\"ab\"))})],{})}) && \"<t.args[1].items>\" == \"xx\"; }",
+    "expected": "true"
+  },
+  {
+    "name": "mixed",
+    "command": "lexical Mixed = \"ab\" << [c] !<< X !>> \"z\";",
+    "expected": "void"
+  },
+  {
+    "name": "mixed-context",
+    "command": "lexical MixedInput = \"ab\" Mixed ![];",
+    "expected": "void"
+  },
+  {
+    "name": "mixed-definition-and-parse",
+    "command": "{ Tree t=parse(#MixedInput,\"abxq\"); (#Mixed).definitions[lex(\"Mixed\")] == choice(lex(\"Mixed\"),{prod(lex(\"Mixed\"),[conditional(lex(\"X\"),{\\precede(lit(\"ab\")),\\not-precede(\\char-class([range(99,99)])),\\not-follow(lit(\"z\"))})],{})}) && \"<t>\" == \"abxq\"; }",
+    "expected": "true"
+  },
+  {
+    "name": "empty-positive",
+    "command": "lexical EmptyPositive = \"\" << X;",
+    "expected": "void"
+  },
+  {
+    "name": "empty-negative",
+    "command": "lexical EmptyNegative = \"\" !<< X;",
+    "expected": "void"
+  },
+  {
+    "name": "empty-subject",
+    "command": "lexical EmptySubject = \"ab\" << ();",
+    "expected": "void"
+  },
+  {
+    "name": "empty-subject-context",
+    "command": "lexical EmptyEnd = \"ab\" EmptySubject;",
+    "expected": "void"
+  },
+  {
+    "name": "empty-strings",
+    "command": "{ Tree t=parse(#EmptyPositive,\"x\"); Tree e=parse(#EmptyEnd,\"ab\"); \"<t>\"==\"x\" && \"<e>\"==\"ab\"; }",
+    "expected": "true"
+  },
+  {
+    "name": "tag",
+    "command": "lexical Tag = \"\\\\\" !<< \"{\" [a-z]* contents \"\\\\\" !<< \"}\";",
+    "expected": "void"
+  },
+  {
+    "name": "tag-context",
+    "command": "lexical TagInput = ![]* Tag;",
+    "expected": "void"
+  },
+  {
+    "name": "tag-and-decoded-operand",
+    "command": "{ Tree t=parse(#Tag,\"{abc}\"); \"<t.contents>\"==\"abc\" && (#Tag).definitions[lex(\"Tag\")] == choice(lex(\"Tag\"),{prod(lex(\"Tag\"),[conditional(lit(\"{\"),{\\not-precede(lit(\"\\\\\"))}),label(\"contents\",\\iter-star(\\char-class([range(97,122)]))),conditional(lit(\"}\"),{\\not-precede(lit(\"\\\\\"))})],{})}); }",
+    "expected": "true"
+  },
+  {
+    "name": "rejected-locations",
+    "command": "{ list[loc] errors=[]; try { parse(#PositiveInput,\"bax\",|test:///string-precede-reversed|); } catch ParseError(loc at): { errors += [at]; } try { parse(#Positive,\"x\",|test:///string-precede-start|); } catch ParseError(loc at): { errors += [at]; } try { parse(#NegativeInput,\"abx\",|test:///string-precede-negative|); } catch ParseError(loc at): { errors += [at]; } try { parse(#UnicodeInput,\"a😀x\",|test:///string-precede-unicode-reversed|); } catch ParseError(loc at): { errors += [at]; } try { parse(#EmptyNegative,\"x\",|test:///string-precede-empty|); } catch ParseError(loc at): { errors += [at]; } try { parse(#TagInput,\"\\\\{abc}\",|test:///string-precede-escaped-tag|); } catch ParseError(loc at): { errors += [at]; } try { parse(#MixedInput,\"abxz\",|test:///string-precede-follow|); } catch ParseError(loc at): { errors += [at]; } errors; }",
+    "expected": "[|test:///string-precede-reversed|(3,0,<1,3>,<1,3>),|test:///string-precede-start|(0,1,<1,0>,<1,1>),|test:///string-precede-negative|(3,0,<1,3>,<1,3>),|test:///string-precede-unicode-reversed|(3,0,<1,3>,<1,3>),|test:///string-precede-empty|(0,1,<1,0>,<1,1>),|test:///string-precede-escaped-tag|(6,0,<1,6>,<1,6>),|test:///string-precede-follow|(3,1,<1,3>,<1,4>)]"
+  }
+]

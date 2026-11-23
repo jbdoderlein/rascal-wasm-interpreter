@@ -2158,6 +2158,14 @@ fn condition_value(condition: &crate::Condition) -> Value {
             "not-follow",
             Some(sym("lit", vec![Value::String(text.clone())])),
         ),
+        PrecedeText(text) => (
+            "precede",
+            Some(sym("lit", vec![Value::String(text.clone())])),
+        ),
+        NotPrecedeText(text) => (
+            "not-precede",
+            Some(sym("lit", vec![Value::String(text.clone())])),
+        ),
         BeginLine => ("begin-of-line", None),
         EndLine => ("end-of-line", None),
     };
@@ -2230,6 +2238,8 @@ fn conditional_parts<'a>(
                     "follow" => crate::Condition::FollowText(text.clone()),
                     "not-follow" => crate::Condition::NotFollowText(text.clone()),
                     "delete" => crate::Condition::Exclude(text.clone()),
+                    "precede" => crate::Condition::PrecedeText(text.clone()),
+                    "not-precede" => crate::Condition::NotPrecedeText(text.clone()),
                     _ => return Err("This literal condition is not supported.".into()),
                 },
                 ("char-class", [Value::List(ranges)]) => {

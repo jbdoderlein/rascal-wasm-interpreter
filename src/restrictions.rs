@@ -19,6 +19,8 @@ pub enum Condition {
     Except(String),
     FollowText(String),
     NotFollowText(String),
+    PrecedeText(String),
+    NotPrecedeText(String),
     BeginLine,
     EndLine,
 }
@@ -35,6 +37,8 @@ impl Condition {
             | Self::Exclude(_)
             | Self::FollowText(_)
             | Self::NotFollowText(_)
+            | Self::PrecedeText(_)
+            | Self::NotPrecedeText(_)
             | Self::BeginLine
             | Self::EndLine => &[],
         }
@@ -43,7 +47,11 @@ impl Condition {
     pub(crate) fn is_enter(&self) -> bool {
         matches!(
             self,
-            Self::Precede(_) | Self::NotPrecede(_) | Self::BeginLine
+            Self::Precede(_)
+                | Self::NotPrecede(_)
+                | Self::PrecedeText(_)
+                | Self::NotPrecedeText(_)
+                | Self::BeginLine
         )
     }
 
@@ -76,6 +84,18 @@ impl Condition {
                 .copied()
                 .take(text.chars().count())
                 .eq(text.chars()),
+            Self::PrecedeText(text) => source.characters[..span.start]
+                .iter()
+                .rev()
+                .copied()
+                .take(text.chars().count())
+                .eq(text.chars().rev()),
+            Self::NotPrecedeText(text) => !source.characters[..span.start]
+                .iter()
+                .rev()
+                .copied()
+                .take(text.chars().count())
+                .eq(text.chars().rev()),
             Self::Except(_) => unreachable!("Label exclusions use nesting contexts."),
             Self::BeginLine => source.position(span.start).is_some_and(|p| p.column == 0),
             Self::EndLine => source
