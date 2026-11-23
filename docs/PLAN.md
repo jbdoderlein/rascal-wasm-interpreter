@@ -155,10 +155,20 @@ Ambiguous input remains explicitly rejected. Full JVM ambiguity support is not e
 The original checker preparation now stops at the multiple-index lookup in CheckerCommon.rsc at line 356.
 See [the inline parsing record](../experiments/inline-parsing/README.md) for limits and probe bounds.
 
+## Multiple-index relation selection increment, 2026-11-23
+
+Relation and list-relation expressions now accept multiple scalar, set, and wildcard indices.
+A block comment after a catch pattern no longer creates a regex ambiguity.
+Thirty-five JVM observations match native Rust and Wasm. Twenty-one focused native tests pass.
+No full suite or browser checks ran.
+The original checker preparation now passes CheckerCommon source and stops at a separated repetition type in a concrete pattern hole.
+The diagnostic is in RascalConfig.rsc at line 521, column 63.
+See [the selection record](../experiments/relation-selection/README.md) for limits and probe bounds.
+
 ## Active direction: bootstrap concrete patterns for the checker
 
 1. Extend official concrete-pattern support from the verified scalar/list and function-parameter cases to further checker cases.
-2. Resolve multiple-index relation lookup, manifest reading, and subsequent language or service blockers from actual failures.
+2. Resolve separated repetition types in concrete holes, manifest reading, and subsequent language or service blockers from actual failures.
 3. Select the checker service boundary from measured calls. The core adapter and complete upstream driver remain design alternatives.
 4. Execute small checker cases in native Rust and Wasm. Compare messages and source ranges with the JVM.
 5. Add BetterRascal diagnostics after the checker result and location contract is verified.

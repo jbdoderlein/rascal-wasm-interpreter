@@ -1,0 +1,300 @@
+[
+  {
+    "name": "declare-set",
+    "command": "import SelectionCases;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "two-scalars",
+    "command": "r[1,\"x\"]\u003d\u003d{\u003c10,\"a\"\u003e,\u003c10,\"d\"\u003e};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "three-scalars",
+    "command": "r[1,\"x\",10]\u003d\u003d{\"a\",\"d\"};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "missing",
+    "command": "r[9,\"x\"]\u003d\u003d{};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "set-index",
+    "command": "r[{1,2},\"x\"]\u003d\u003d{\u003c10,\"a\"\u003e,\u003c10,\"d\"\u003e,\u003c30,\"c\"\u003e};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "second-set",
+    "command": "r[1,{\"x\",\"y\"}] \u003d\u003d {\u003c10,\"a\"\u003e,\u003c10,\"d\"\u003e,\u003c20,\"b\"\u003e};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "empty-index",
+    "command": "r[{},\"x\"]\u003d\u003d{};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "wildcard-first",
+    "command": "r[_,\"x\"]\u003d\u003d{\u003c10,\"a\"\u003e,\u003c10,\"d\"\u003e,\u003c30,\"c\"\u003e};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "wildcard-second",
+    "command": "r[1,_]\u003d\u003d{\u003c10,\"a\"\u003e,\u003c10,\"d\"\u003e,\u003c20,\"b\"\u003e};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "single-wildcard",
+    "command": "r[_]\u003d\u003d{\u003c\"x\",10,\"a\"\u003e,\u003c\"y\",20,\"b\"\u003e,\u003c\"x\",30,\"c\"\u003e,\u003c\"x\",10,\"d\"\u003e};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "deduplicate",
+    "command": "r[_,_,10]\u003d\u003d{\"a\",\"d\"};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "declare-list",
+    "command": "rows\u003d\u003drows;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "list-order",
+    "command": "rows[1,\"x\"]\u003d\u003d[10,10];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "list-wildcard",
+    "command": "rows[_,\"x\"]\u003d\u003d[10,10,20];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "list-set",
+    "command": "rows[{1,2},{\"x\"}]\u003d\u003d[10,10,20];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "list-position",
+    "command": "rows[1]\u003d\u003d\u003c1,\"x\",10\u003e;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "list-single-set",
+    "command": "rows[{1}]\u003d\u003d[\u003c\"x\",10\u003e,\u003c\"x\",10\u003e,\u003c\"y\",30\u003e];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "empty-typed",
+    "command": "empty[1,\"x\"]\u003d\u003d{};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "empty-list",
+    "command": "emptyRows[1,\"x\"]\u003d\u003d[];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "set-valued-field",
+    "command": "nested[{1},\"x\"]\u003d\u003d{7} \u0026\u0026 nested[{{1},{2}},\"x\"]\u003d\u003d{7,8};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "numeric-key",
+    "command": "r[1.0,\"x\"]\u003d\u003d{};",
+    "expected": "UnexpectedType",
+    "actual": "Expected int, but got real\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/numeric-key|(6,3,\u003c1,6\u003e,\u003c1,9\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "defined-missing",
+    "command": "r[99,\"missing\"]?;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "defined-wrong-type",
+    "command": "r[true,false]?;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "defined-empty-list",
+    "command": "emptyRows[1,\"x\"]?;",
+    "expected": "UnsupportedSubscriptArity",
+    "actual": "Unsupported subscript arity of 2 on type lrel[int,str,int]\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedSubscriptArity|",
+    "error": "UnsupportedSubscriptArity",
+    "errorLocation": "|test:///repl/defined-empty-list|(12,3,\u003c1,12\u003e,\u003c1,15\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "wrong-second-type",
+    "command": "r[1,true];",
+    "expected": "UnexpectedType",
+    "actual": "Expected str, but got bool\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/wrong-second-type|(4,4,\u003c1,4\u003e,\u003c1,8\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "too-many",
+    "command": "r[1,\"x\",10,\"a\"];",
+    "expected": "UnsupportedSubscriptArity",
+    "actual": "Unsupported subscript arity of 4 on type rel[int a,str b,int c,str d]\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedSubscriptArity|",
+    "error": "UnsupportedSubscriptArity",
+    "errorLocation": "|test:///repl/too-many|(11,3,\u003c1,11\u003e,\u003c1,14\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "defined-too-many",
+    "command": "r[1,\"x\",10,\"a\"]?;",
+    "expected": "UnsupportedSubscriptArity",
+    "actual": "Unsupported subscript arity of 4 on type rel[int a,str b,int c,str d]\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedSubscriptArity|",
+    "error": "UnsupportedSubscriptArity",
+    "errorLocation": "|test:///repl/defined-too-many|(11,3,\u003c1,11\u003e,\u003c1,14\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "map-arity",
+    "command": "(1:2)[1,2];",
+    "expected": "UnsupportedSubscriptArity",
+    "actual": "Unsupported subscript arity of 2 on type map[int, int]\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedSubscriptArity|",
+    "error": "UnsupportedSubscriptArity",
+    "errorLocation": "|test:///repl/map-arity|(8,1,\u003c1,8\u003e,\u003c1,9\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "list-arity",
+    "command": "[1,2][0,1];",
+    "expected": "UnsupportedSubscriptArity",
+    "actual": "Unsupported subscript arity of 2 on type list[int]\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedSubscriptArity|",
+    "error": "UnsupportedSubscriptArity",
+    "errorLocation": "|test:///repl/list-arity|(8,1,\u003c1,8\u003e,\u003c1,9\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "effects",
+    "command": "numbers[key(1),key(2)]\u003d\u003d{3} \u0026\u0026 count\u003d\u003d12;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "numeric-supertype",
+    "command": "promoted[1,\"x\"]\u003d\u003d{7};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "numeric-supertype-set",
+    "command": "promoted[{1},\"x\"]\u003d\u003d{7};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "defined-map-arity",
+    "command": "(1:2)[1,2]?;",
+    "expected": "UnsupportedSubscriptArity",
+    "actual": "Unsupported subscript arity of 2 on type map[int, int]\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedSubscriptArity|",
+    "error": "UnsupportedSubscriptArity",
+    "errorLocation": "|test:///repl/defined-map-arity|(8,1,\u003c1,8\u003e,\u003c1,9\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "defined-list-arity",
+    "command": "[1,2][0,1]?;",
+    "expected": "UnsupportedSubscriptArity",
+    "actual": "Unsupported subscript arity of 2 on type list[int]\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedSubscriptArity|",
+    "error": "UnsupportedSubscriptArity",
+    "errorLocation": "|test:///repl/defined-list-arity|(8,1,\u003c1,8\u003e,\u003c1,9\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "comment-after-catch",
+    "command": "commentCatch();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  }
+]

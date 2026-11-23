@@ -51,6 +51,10 @@ This result does not establish DateTime library support or checker initializatio
 The subsequent [inline parsing increment](../experiments/inline-parsing/README.md) implements selected `[Type] expression` forms.
 Its bounded preparation probe stops at the multiple-index relation lookup in CheckerCommon.rsc at line 356.
 Nineteen JVM observations match native Rust and Wasm. Ambiguous input remains explicitly unsupported.
+The subsequent [relation selection increment](../experiments/relation-selection/README.md) implements multiple indices and corrects a comment boundary ambiguity.
+CheckerCommon now passes source preparation. The next diagnostic is in RascalConfig.rsc at line 521, column 63.
+It requires a separated repetition type inside a concrete pattern hole.
+Thirty-five reduced JVM observations match native Rust and Wasm. Checker initialization remains unverified.
 The parser adapter passes reduced JVM/native comparisons. Full Reflective initialization remains blocked by lang::manifest::IO::readManifest.
 This preparation result does not establish checker initialization or execution.
 Coverage beyond these reduced cases and checker execution remain incomplete.

@@ -924,3 +924,12 @@ The shared concrete grammar selector also serves inline parsing. No new cache or
 No host interface, scope ownership, or architecture decision changed.
 Ambiguous input remains explicitly rejected. This is a recorded limit, not full AsType parity.
 See experiments/inline-parsing/README.md for reference evidence and checks.
+
+## Multiple-index relation selection implementation
+
+The user requested the next checker increment on 2026-11-23.
+Subscript expressions now retain an ordered list of indices. Assignment targets remain unchanged.
+The implementation extends the existing typed relation selection and projection paths.
+Scalar, set, and wildcard selection follow the pinned Expression.Subscript and relation result implementations.
+No parser backend, host interface, scope owner, or architecture decision changed.
+See experiments/relation-selection/README.md for reference checks and explicit limits.

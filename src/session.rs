@@ -1086,10 +1086,19 @@ impl Evaluator<'_> {
                 }
                 Err(error) => Err(error),
             },
-            ExprKind::Index(receiver, index) => {
+            ExprKind::Index(receiver, indices) => {
                 let value = self.expr(receiver)?;
-                let key = self.expr(index)?;
-                self.key_defined(&value, &key, index.span)
+                let keys = self.subscript_keys(indices)?;
+                let span = if keys.len() == 1 {
+                    indices[0].span
+                } else {
+                    self.current_span
+                };
+                if let Some(result) = self.relation_keys_defined(&value, keys.len(), span) {
+                    return result;
+                }
+                let key = self.single_subscript(&keys, span)?;
+                self.key_defined(&value, key, indices[0].span)
             }
             ExprKind::Field(receiver, name) => {
                 let value = self.expr(receiver)?;
@@ -1128,27 +1137,8 @@ impl Evaluator<'_> {
         key: &TypedValue,
         span: Span,
     ) -> Result<bool, ExecutionError> {
-        let relation_arity = match (&value.value, value.ty.unlabel()) {
-            (Value::List(items), Type::List(element)) => match element.unlabel() {
-                Type::Tuple(fields) => Some(if items.is_empty() { 0 } else { fields.len() }),
-                _ => None,
-            },
-            (Value::Set(_), Type::Set(element)) => match element.unlabel() {
-                Type::Tuple(fields) => Some(fields.len()),
-                _ => None,
-            },
-            _ => None,
-        };
-        if let Some(arity) = relation_arity {
-            // The reference checks arity here. It does not search for a matching row.
-            if arity <= 1 {
-                return Err(self.error(
-                    span,
-                    "UnsupportedSubscriptArity",
-                    "Selection must leave at least one relation field.",
-                ));
-            }
-            return Ok(true);
+        if let Some(result) = self.relation_keys_defined(value, 1, span) {
+            return result;
         }
         if crate::fields::is_concrete_tree(&value.value, &value.ty) {
             // NodeResult.isKeyDefined uses constructor arity, including for syntax lists.
@@ -1318,15 +1308,25 @@ impl Evaluator<'_> {
             ))),
 
             ExprKind::Statement(statement) => self.statement_expression(statement),
-            ExprKind::Index(receiver, index) => {
+            ExprKind::Index(receiver, indices) => {
                 let value = self.expr(receiver)?;
-                let key = self.expr(index)?;
+                let keys = self.subscript_keys(indices)?;
+                // Preserve the established single-index error ranges.
+                let span = if keys.len() == 1 {
+                    indices[0].span
+                } else {
+                    self.current_span
+                };
+                if let Some(result) = self.relation_select(&value, &keys, span) {
+                    return result;
+                }
+                let key = self.single_subscript(&keys, span)?;
                 let span = if matches!(value.ty.unlabel(), Type::Node) {
                     self.current_span
                 } else {
-                    index.span
+                    span
                 };
-                self.index_typed(&value, &key, span)
+                self.index_typed(&value, key, span)
             }
             ExprKind::Match(_, _, _) | ExprKind::Enumerate(_, _) => {
                 Ok(TypedValue::plain(Value::Boolean(self.boolean_value(e)?)))
@@ -2248,7 +2248,7 @@ impl Evaluator<'_> {
                 });
             }
         }
-        if let Some(result) = self.relation_index(value, key, span) {
+        if let Some(result) = self.relation_select(value, &[Some(key.clone())], span) {
             return result;
         }
         self.validate_key_type(&value.ty, key, span)?;

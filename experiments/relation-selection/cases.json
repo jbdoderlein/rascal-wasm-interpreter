@@ -1,0 +1,177 @@
+[
+  {
+    "name": "declare-set",
+    "command": "import SelectionCases;",
+    "expected": "void"
+  },
+  {
+    "name": "two-scalars",
+    "command": "r[1,\"x\"]=={<10,\"a\">,<10,\"d\">};",
+    "expected": "true"
+  },
+  {
+    "name": "three-scalars",
+    "command": "r[1,\"x\",10]=={\"a\",\"d\"};",
+    "expected": "true"
+  },
+  {
+    "name": "missing",
+    "command": "r[9,\"x\"]=={};",
+    "expected": "true"
+  },
+  {
+    "name": "set-index",
+    "command": "r[{1,2},\"x\"]=={<10,\"a\">,<10,\"d\">,<30,\"c\">};",
+    "expected": "true"
+  },
+  {
+    "name": "second-set",
+    "command": "r[1,{\"x\",\"y\"}] == {<10,\"a\">,<10,\"d\">,<20,\"b\">};",
+    "expected": "true"
+  },
+  {
+    "name": "empty-index",
+    "command": "r[{},\"x\"]=={};",
+    "expected": "true"
+  },
+  {
+    "name": "wildcard-first",
+    "command": "r[_,\"x\"]=={<10,\"a\">,<10,\"d\">,<30,\"c\">};",
+    "expected": "true"
+  },
+  {
+    "name": "wildcard-second",
+    "command": "r[1,_]=={<10,\"a\">,<10,\"d\">,<20,\"b\">};",
+    "expected": "true"
+  },
+  {
+    "name": "single-wildcard",
+    "command": "r[_]=={<\"x\",10,\"a\">,<\"y\",20,\"b\">,<\"x\",30,\"c\">,<\"x\",10,\"d\">};",
+    "expected": "true"
+  },
+  {
+    "name": "deduplicate",
+    "command": "r[_,_,10]=={\"a\",\"d\"};",
+    "expected": "true"
+  },
+  {
+    "name": "declare-list",
+    "command": "rows==rows;",
+    "expected": "true"
+  },
+  {
+    "name": "list-order",
+    "command": "rows[1,\"x\"]==[10,10];",
+    "expected": "true"
+  },
+  {
+    "name": "list-wildcard",
+    "command": "rows[_,\"x\"]==[10,10,20];",
+    "expected": "true"
+  },
+  {
+    "name": "list-set",
+    "command": "rows[{1,2},{\"x\"}]==[10,10,20];",
+    "expected": "true"
+  },
+  {
+    "name": "list-position",
+    "command": "rows[1]==<1,\"x\",10>;",
+    "expected": "true"
+  },
+  {
+    "name": "list-single-set",
+    "command": "rows[{1}]==[<\"x\",10>,<\"x\",10>,<\"y\",30>];",
+    "expected": "true"
+  },
+  {
+    "name": "empty-typed",
+    "command": "empty[1,\"x\"]=={};",
+    "expected": "true"
+  },
+  {
+    "name": "empty-list",
+    "command": "emptyRows[1,\"x\"]==[];",
+    "expected": "true"
+  },
+  {
+    "name": "set-valued-field",
+    "command": "nested[{1},\"x\"]=={7} && nested[{{1},{2}},\"x\"]=={7,8};",
+    "expected": "true"
+  },
+  {
+    "name": "numeric-key",
+    "command": "r[1.0,\"x\"]=={};",
+    "expectedError": "UnexpectedType"
+  },
+  {
+    "name": "defined-missing",
+    "command": "r[99,\"missing\"]?;",
+    "expected": "true"
+  },
+  {
+    "name": "defined-wrong-type",
+    "command": "r[true,false]?;",
+    "expected": "true"
+  },
+  {
+    "name": "defined-empty-list",
+    "command": "emptyRows[1,\"x\"]?;",
+    "expectedError": "UnsupportedSubscriptArity"
+  },
+  {
+    "name": "wrong-second-type",
+    "command": "r[1,true];",
+    "expectedError": "UnexpectedType"
+  },
+  {
+    "name": "too-many",
+    "command": "r[1,\"x\",10,\"a\"];",
+    "expectedError": "UnsupportedSubscriptArity"
+  },
+  {
+    "name": "defined-too-many",
+    "command": "r[1,\"x\",10,\"a\"]?;",
+    "expectedError": "UnsupportedSubscriptArity"
+  },
+  {
+    "name": "map-arity",
+    "command": "(1:2)[1,2];",
+    "expectedError": "UnsupportedSubscriptArity"
+  },
+  {
+    "name": "list-arity",
+    "command": "[1,2][0,1];",
+    "expectedError": "UnsupportedSubscriptArity"
+  },
+  {
+    "name": "effects",
+    "command": "numbers[key(1),key(2)]=={3} && count==12;",
+    "expected": "true"
+  },
+  {
+    "name": "numeric-supertype",
+    "command": "promoted[1,\"x\"]=={7};",
+    "expected": "true"
+  },
+  {
+    "name": "numeric-supertype-set",
+    "command": "promoted[{1},\"x\"]=={7};",
+    "expected": "true"
+  },
+  {
+    "name": "defined-map-arity",
+    "command": "(1:2)[1,2]?;",
+    "expectedError": "UnsupportedSubscriptArity"
+  },
+  {
+    "name": "defined-list-arity",
+    "command": "[1,2][0,1]?;",
+    "expectedError": "UnsupportedSubscriptArity"
+  },
+  {
+    "name": "comment-after-catch",
+    "command": "commentCatch();",
+    "expected": "true"
+  }
+]

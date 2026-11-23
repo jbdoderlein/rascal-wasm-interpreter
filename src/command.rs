@@ -157,7 +157,7 @@ pub(crate) enum ExprKind {
     Set(Vec<Expr>),
     Map(Vec<(Expr, Expr)>),
     Tuple(Vec<Expr>),
-    Index(Box<Expr>, Box<Expr>),
+    Index(Box<Expr>, Vec<Expr>),
     Field(Box<Expr>, String),
     Has(Box<Expr>, String),
     Is(Box<Expr>, String),
@@ -1101,8 +1101,12 @@ fn command_grammar(start: &str) -> Grammar {
         "regex",
         vec![l("/"), n("RegExpChars"), l("/"), n("RegExpModifiers")],
     );
-    // A double slash starts a line comment in the pinned command parser.
-    b.condition(regex_literal, 0, Condition::NotFollow(vec![('/', '/')]));
+    // A comment opener belongs to layout, not to a regex literal.
+    b.condition(
+        regex_literal,
+        0,
+        Condition::NotFollow(vec![('/', '/'), ('*', '*')]),
+    );
     b.production(nt["RegExpModifiers"], "empty", vec![]);
     b.production(
         nt["RegExpModifiers"],
@@ -2657,7 +2661,7 @@ fn command_grammar(start: &str) -> Grammar {
     let index = b.production(
         nt["Expr"],
         "index",
-        vec![n("Expr"), l("["), n("W"), n("Expr"), l("]"), n("W")],
+        vec![n("Expr"), l("["), n("W"), n("ArgList"), l("]"), n("W")],
     );
     let field = b.production(
         nt["Expr"],
@@ -4071,7 +4075,13 @@ impl Reader<'_> {
                 Box::new(self.expr(c[6])?),
             ),
             "call" => ExprKind::Call(Box::new(self.expr(c[0])?), self.arguments(c[3])?),
-            "index" => ExprKind::Index(Box::new(self.expr(c[0])?), Box::new(self.expr(c[3])?)),
+            "index" => ExprKind::Index(
+                Box::new(self.expr(c[0])?),
+                self.list_nodes(c[3])
+                    .into_iter()
+                    .map(|node| self.expr(node))
+                    .collect::<Result<_, _>>()?,
+            ),
             "field" => ExprKind::Field(Box::new(self.expr(c[0])?), self.name(c[3])),
             "has" => ExprKind::Has(Box::new(self.expr(c[0])?), self.name(c[3])),
             "is" => ExprKind::Is(Box::new(self.expr(c[0])?), self.name(c[3])),
@@ -7050,7 +7060,7 @@ mod tests {
         let ExprKind::Index(value, index) = value.kind else {
             panic!("Expected a subscript.");
         };
-        assert!(matches!(index.kind, ExprKind::Integer(raw) if raw == "0"));
+        assert!(matches!(&index[0].kind, ExprKind::Integer(raw) if raw == "0"));
         assert!(matches!(value.kind, ExprKind::Field(value, name)
             if name == "items" && matches!(value.kind, ExprKind::Call(_, _))));
         assert!(matches!(expression(&parser, r"x has \if is \else").kind,

@@ -1,4 +1,4 @@
-//! Collection composition, relation projections, and single-key selection.
+//! Collection composition, relation projections, and relation selection.
 //! Reference: MapResult, RelationResult, and ListRelationResult.
 
 use super::*;
@@ -436,10 +436,82 @@ impl Evaluator<'_> {
         })
     }
 
-    pub(super) fn relation_index(
+    pub(super) fn subscript_keys(
+        &mut self,
+        indices: &[Expr],
+    ) -> Result<Vec<Option<TypedValue>>, ExecutionError> {
+        indices
+            .iter()
+            .map(|index| {
+                if matches!(&index.kind, ExprKind::Name(name) if name == "_") {
+                    Ok(None)
+                } else {
+                    self.expr(index).map(Some)
+                }
+            })
+            .collect()
+    }
+
+    pub(super) fn single_subscript<'a>(
+        &self,
+        keys: &'a [Option<TypedValue>],
+        span: Span,
+    ) -> Result<&'a TypedValue, ExecutionError> {
+        if keys.len() != 1 {
+            return Err(self.error(
+                span,
+                "UnsupportedSubscriptArity",
+                "This value requires one index.",
+            ));
+        }
+        keys[0].as_ref().ok_or_else(|| {
+            self.error(
+                span,
+                "UnsupportedOperation",
+                "This value does not support a wildcard index.",
+            )
+        })
+    }
+
+    pub(super) fn relation_keys_defined(
         &self,
         receiver: &TypedValue,
-        key: &TypedValue,
+        count: usize,
+        span: Span,
+    ) -> Option<Result<bool, ExecutionError>> {
+        let arity = match (&receiver.value, receiver.ty.unlabel()) {
+            (Value::List(items), Type::List(element)) => match element.unlabel() {
+                Type::Tuple(fields) => {
+                    if items.is_empty() {
+                        0
+                    } else {
+                        fields.len()
+                    }
+                }
+                _ => return None,
+            },
+            (Value::Set(_), Type::Set(element)) => match element.unlabel() {
+                Type::Tuple(fields) => fields.len(),
+                _ => return None,
+            },
+            _ => return None,
+        };
+        // The reference checks arity only. It does not validate key types or search rows.
+        Some(if count >= arity {
+            Err(self.error(
+                span,
+                "UnsupportedSubscriptArity",
+                "Selection must leave at least one relation field.",
+            ))
+        } else {
+            Ok(true)
+        })
+    }
+
+    pub(super) fn relation_select(
+        &self,
+        receiver: &TypedValue,
+        keys: &[Option<TypedValue>],
         span: Span,
     ) -> Option<Result<TypedValue, ExecutionError>> {
         let (items, element, is_set) = match (&receiver.value, receiver.ty.unlabel()) {
@@ -451,44 +523,71 @@ impl Evaluator<'_> {
             return None;
         };
         // A single integer indexes a list relation by position.
-        if !is_set && matches!(key.ty.unlabel(), Type::Int) {
+        if !is_set
+            && keys.len() == 1
+            && keys[0]
+                .as_ref()
+                .is_some_and(|key| matches!(key.ty.unlabel(), Type::Int))
+        {
             return None;
         }
         Some((|| {
-            if fields.len() <= 1 {
+            if keys.len() >= fields.len() {
                 return Err(self.error(
                     span,
                     "UnsupportedSubscriptArity",
                     "Selection must leave at least one relation field.",
                 ));
             }
-            let key_is_set = match key.ty.unlabel() {
-                Type::Set(element) if types_overlap(&fields[0], element) => true,
-                ty if types_overlap(&fields[0], ty) => false,
-                _ => {
-                    return Err(self.error(
-                        span,
-                        "UnexpectedType",
-                        "The key type does not match the first relation field.",
-                    ))
-                }
-            };
-            let indices: Vec<_> = (1..fields.len()).collect();
+            if !is_set && keys.len() == 1 && keys[0].is_none() {
+                return Err(self.error(
+                    span,
+                    "UnsupportedOperation",
+                    "A single wildcard on a list relation is not supported.",
+                ));
+            }
+            let mut set_keys = Vec::with_capacity(keys.len());
+            for (field, key) in fields.iter().zip(keys) {
+                let comparable = |ty: &Type| field.is_subtype_of(ty) || ty.is_subtype_of(field);
+                set_keys.push(match key {
+                    None => false,
+                    Some(key) => match key.ty.unlabel() {
+                        Type::Set(element) if comparable(element) => true,
+                        ty if comparable(ty) => false,
+                        _ => {
+                            return Err(self.error(
+                                span,
+                                "UnexpectedType",
+                                "The key type does not match the relation field.",
+                            ))
+                        }
+                    },
+                });
+            }
             let mut selected = Vec::new();
             for item in items {
                 self.check(span)?;
                 let Value::Tuple(values) = item else {
                     unreachable!("Relation values contain tuples.");
                 };
-                let matches = if key_is_set {
-                    let Value::Set(keys) = &key.value else {
-                        unreachable!();
-                    };
-                    contains(keys, &values[0])
-                } else {
-                    values[0].equal(&key.value)
+                let mut matches = true;
+                for (index, key) in keys.iter().enumerate() {
+                    self.check(span)?;
+                    let Some(key) = key else { continue };
+                    let equal = if set_keys[index] {
+                        let Value::Set(keys) = &key.value else {
+                            unreachable!()
+                        };
+                        contains(keys, &values[index])
+                    } else {
+                        values[index].equal(&key.value)
+                    }
+                    .map_err(|e| self.semantic(e, span))?;
+                    if !equal {
+                        matches = false;
+                        break;
+                    }
                 }
-                .map_err(|e| self.semantic(e, span))?;
                 if matches {
                     selected.push(item.clone());
                 }
@@ -501,9 +600,13 @@ impl Evaluator<'_> {
                 },
                 ty: receiver.ty.clone(),
             };
+            let indices: Vec<_> = (keys.len()..fields.len()).collect();
             let mut result = self.project_value(&selected, &indices, span)?;
-            // RelationResult.subscript builds the result from field types without labels.
-            let tail: Vec<_> = fields[1..].iter().map(|ty| ty.unlabel().clone()).collect();
+            // The reference builds result field types without labels.
+            let tail: Vec<_> = fields[keys.len()..]
+                .iter()
+                .map(|ty| ty.unlabel().clone())
+                .collect();
             let element = if tail.len() == 1 {
                 tail[0].clone()
             } else {

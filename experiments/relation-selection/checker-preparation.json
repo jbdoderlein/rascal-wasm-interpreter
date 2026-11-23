@@ -1,0 +1,40 @@
+{
+  "command": [
+    "target/release/examples/checker_probe",
+    "prepare",
+    "experiments/checker-feasibility/build/checker-workspace.json",
+    "",
+    "90000000"
+  ],
+  "seconds": 16.086124860012205,
+  "exitCode": 0,
+  "probe": {
+    "elapsedMs": 16043.62125,
+    "limit": 90000000,
+    "mode": "prepare",
+    "polls": 76028622,
+    "result": {
+      "diagnostic": {
+        "kind": "UnsupportedSyntax",
+        "location": {
+          "begin": {
+            "column": 63,
+            "line": 521
+          },
+          "end": {
+            "column": 64,
+            "line": 521
+          },
+          "length": 1,
+          "offset": 22784,
+          "source": "checker:///lang/rascalcore/check/RascalConfig.rsc"
+        },
+        "message": "The module is incomplete, invalid, or outside the supported module syntax."
+      },
+      "missingModules": []
+    }
+  },
+  "stderr": "",
+  "addressLimitBytes": 2147483648,
+  "timeoutSeconds": 30
+}

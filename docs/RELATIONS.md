@@ -1,6 +1,10 @@
 # Relations and Salix source dependencies
 
-This increment adds selected relation operations through the existing typed evaluator.
+This report records the initial relation increment.
+For current multiple-index and wildcard selection, see [the later selection record](../experiments/relation-selection/README.md).
+For the current application status, see [the project plan](PLAN.md).
+
+The initial increment adds selected relation operations through the existing typed evaluator.
 It does not change the value owner, parser engine, module interface, or browser protocol.
 
 ## Supported behavior
@@ -52,7 +56,7 @@ The loader must not ignore them.
 
 Diff and App do not yet execute. The interactive Salix host remains unimplemented.
 
-## Limits
+## Limits at the initial checkpoint
 
 Relation composition, transitive closure, joins, multiple selection keys, and wildcard selection remain unsupported.
 Products with relation operands also remain unsupported.

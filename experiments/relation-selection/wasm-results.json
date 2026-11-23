@@ -1,0 +1,4 @@
+{
+  "checks": 35,
+  "scope": "Pinned JVM relation selection values, definedness, key evaluation order, and diagnostic offsets and lengths. No browser or full suite."
+}
