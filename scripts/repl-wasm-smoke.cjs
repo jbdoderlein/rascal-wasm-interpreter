@@ -4,9 +4,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const bytes = fs.readFileSync(process.argv[2] || path.join(__dirname, '../web/rascal_wasm_interpreter.wasm'));
 const module_ = new WebAssembly.Module(bytes);
-assert.deepEqual(WebAssembly.Module.imports(module_).sort((a,b)=>a.name.localeCompare(b.name)), [{module:"host",name:"interrupt_requested",kind:"function"},{module:"host",name:"random_bytes",kind:"function"},{module:"host",name:"read_resource",kind:"function"}]);
+assert.deepEqual(WebAssembly.Module.imports(module_).sort((a,b)=>a.name.localeCompare(b.name)), [{module:"host",name:"interrupt_requested",kind:"function"},{module:"host",name:"monotonic_time_ms",kind:"function"},{module:"host",name:"random_bytes",kind:"function"},{module:"host",name:"read_resource",kind:"function"},{module:"host",name:"wall_time_ms",kind:"function"}]);
 let interrupt = () => false;
-const runtime = new WebAssembly.Instance(module_, {host:{read_resource:()=>3, random_bytes: () => crypto.getRandomValues(new BigUint64Array(1))[0], interrupt_requested:()=>Number(interrupt())}}).exports;
+const runtime = new WebAssembly.Instance(module_, {host:{read_resource:()=>3, wall_time_ms: () => Date.now(), monotonic_time_ms: () => performance.now(), random_bytes: () => crypto.getRandomValues(new BigUint64Array(1))[0], interrupt_requested:()=>Number(interrupt())}}).exports;
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 function requestBytes(bytes, operation="repl_evaluate") {
@@ -354,6 +354,7 @@ checks+=require('../tests/wasm/grammar-parameters.cjs')(jsonRequest,()=>runtime.
 checks+=require('../tests/wasm/grammar-line-start.cjs')(jsonRequest,()=>runtime.repl_reset(),fn=>{interrupt=fn;});
 checks+=require('../tests/wasm/grammar-string-precede.cjs')(jsonRequest,()=>runtime.repl_reset(),fn=>{interrupt=fn;});
 checks+=require('../tests/wasm/grammar-keywords.cjs')(jsonRequest,()=>runtime.repl_reset(),fn=>{interrupt=fn;});
+checks+=require('../tests/wasm/benchmark-clocks.cjs')(jsonRequest,()=>runtime.repl_reset());
 checks+=require('../tests/wasm/bootstrap-concrete.cjs')(jsonRequest,()=>runtime.repl_reset(),fn=>{interrupt=fn;});
 checks+=require('../tests/wasm/grammar-repeated-priority.cjs')(jsonRequest,()=>runtime.repl_reset(),fn=>{interrupt=fn;});
 { const suite=require('../tests/wasm/official-module-trees.cjs'); checks+=suite.run(jsonRequest,()=>runtime.repl_reset(),fn=>{interrupt=fn;},suite.fixture()).length; }

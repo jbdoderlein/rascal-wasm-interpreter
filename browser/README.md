@@ -145,7 +145,19 @@ random_bytes: () => crypto.getRandomValues(new BigUint64Array(1))[0]
 ```
 
 Rust uses two calls for each version-4 UUID. Native Rust uses operating-system randomness.
-The runtime still requires `host.interrupt_requested` and `host.read_resource`.
+The runtime also requires two clock imports. Both return a JavaScript Number in milliseconds:
+
+```js
+wall_time_ms: () => Date.now(),
+monotonic_time_ms: () => performance.now()
+```
+
+`realTime()` and `getMilliTime()` return Unix milliseconds.
+`getNanoTime()` converts monotonic milliseconds to integer nanoseconds.
+This conversion does not increase the host clock precision.
+CPU clocks remain unsupported in Wasm.
+Supply all five host imports when loading the current runtime, including `host.interrupt_requested` and `host.read_resource`.
+Rebuild and distribute the worker with its matching Wasm artifact.
 
 Application document scripts and stylesheets use anonymous CORS unless they specify a `crossorigin` attribute.
 This permits opaque Salix frames to load assets under COEP require-corp on GitHub Pages.

@@ -6,7 +6,7 @@ const root=path.resolve(__dirname,'../..');
 let interrupt=()=>false;
 const reader=require('./node-host.cjs')({'resource-reference':path.join(__dirname,'reference/fixtures')},()=>runtime);
 const runtime=new WebAssembly.Instance(new WebAssembly.Module(fs.readFileSync(path.join(root,'web/rascal_wasm_interpreter.wasm'))),
-  {host:{read_resource:reader,random_bytes: () => crypto.getRandomValues(new BigUint64Array(1))[0], interrupt_requested:()=>Number(interrupt())}}).exports;
+  {host:{read_resource:reader,wall_time_ms: () => Date.now(), monotonic_time_ms: () => performance.now(), random_bytes: () => crypto.getRandomValues(new BigUint64Array(1))[0], interrupt_requested:()=>Number(interrupt())}}).exports;
 const source='test:///ResourceGrammar.rsc';
 const workspace={active:source,modules:[{source,code:fs.readFileSync(path.join(__dirname,'reference/fixtures/ResourceGrammar.rsc'),'utf8')}]};
 const encoder=new TextEncoder(),decoder=new TextDecoder();

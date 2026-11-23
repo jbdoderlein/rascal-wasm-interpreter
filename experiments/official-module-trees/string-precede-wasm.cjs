@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const bytes=fs.readFileSync(process.argv[2]??'target/wasm32-unknown-unknown/release/rascal_wasm_interpreter.wasm');
 let interrupt=()=>false;
-const runtime=new WebAssembly.Instance(new WebAssembly.Module(bytes),{host:{interrupt_requested:()=>Number(interrupt()),read_resource:()=>3,random_bytes:()=>crypto.getRandomValues(new BigUint64Array(1))[0]}}).exports;
+const runtime=new WebAssembly.Instance(new WebAssembly.Module(bytes),{host:{interrupt_requested:()=>Number(interrupt()),read_resource:()=>3,wall_time_ms: () => Date.now(), monotonic_time_ms: () => performance.now(), random_bytes:()=>crypto.getRandomValues(new BigUint64Array(1))[0]}}).exports;
 const encoder=new TextEncoder(),decoder=new TextDecoder();
 function request(payload) {
   const input=encoder.encode(JSON.stringify(payload));

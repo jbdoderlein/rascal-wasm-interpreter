@@ -102,7 +102,9 @@ The checker does not execute yet. The follow-on Benchmark increment removes that
 The unchanged Benchmark source now imports. Native clocks and source benchmark helpers pass reduced JVM comparisons.
 A bounded preparation probe advances the original checker closure to `util::Monitor::jobStart`.
 Nine focused native tests and 30 selected Wasm checks pass.
-Wasm clock calls remain unsupported pending confirmation of the proposed fixed browser clock imports.
+The approved browser clocks now support elapsed-time benchmarks in Wasm.
+The follow-on checks pass 45 Benchmark Wasm cases, 25 parser Wasm cases, and 11 worker cases in each of Chromium and Firefox.
+CPU clocks remain unsupported in Wasm.
 See [the Benchmark record](../experiments/benchmark-library/README.md).
 
 ## Active direction: bootstrap concrete patterns for the checker

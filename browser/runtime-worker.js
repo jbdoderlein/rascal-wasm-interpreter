@@ -56,7 +56,7 @@ async function initialize({ interruptBuffer, wasmURL, entryModule, moduleRoots =
   const response = await fetch(wasmURL);
   if (!response.ok) throw new Error(`Wasm load failed: HTTP ${response.status}.`);
   const { instance } = await WebAssembly.instantiate(await response.arrayBuffer(), {
-    host: { random_bytes: () => crypto.getRandomValues(new BigUint64Array(1))[0], interrupt_requested: () => Atomics.load(flag, 0),
+    host: { wall_time_ms: () => Date.now(), monotonic_time_ms: () => performance.now(), random_bytes: () => crypto.getRandomValues(new BigUint64Array(1))[0], interrupt_requested: () => Atomics.load(flag, 0),
       read_resource: createResourceReader({ exports: () => runtime, flag, roots: projectRoots, post: data => self.postMessage(data) }) },
   });
   runtime = instance.exports;

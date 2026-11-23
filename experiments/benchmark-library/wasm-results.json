@@ -1,4 +1,4 @@
 {
-  "checks": 30,
-  "scope": "Benchmark import, explicit unsupported clocks and JVM services, session recovery. Browser clock imports await confirmation."
+  "checks": 45,
+  "scope": "Live Benchmark clocks and source helpers, controlled clock units and duration, invalid host values, unsupported JVM services and recovery. No full suite."
 }

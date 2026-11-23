@@ -1,7 +1,7 @@
 const fs=require('fs');
 const path=require('path');
 const module_=new WebAssembly.Module(fs.readFileSync(path.join(__dirname,'../../web/rascal_wasm_interpreter.wasm')));
-const runtime=new WebAssembly.Instance(module_,{host:{read_resource:()=>3, random_bytes: () => crypto.getRandomValues(new BigUint64Array(1))[0], interrupt_requested:()=>0}}).exports;
+const runtime=new WebAssembly.Instance(module_,{host:{read_resource:()=>3, wall_time_ms: () => Date.now(), monotonic_time_ms: () => performance.now(), random_bytes: () => crypto.getRandomValues(new BigUint64Array(1))[0], interrupt_requested:()=>0}}).exports;
 function run(code,module) {
  const bytes=new TextEncoder().encode(JSON.stringify({source:'assessment:///salix',code,module}));
  const ptr=runtime.repl_input_resize(bytes.length);new Uint8Array(runtime.memory.buffer,ptr,bytes.length).set(bytes);

@@ -29,7 +29,7 @@ const wasm = path.resolve(process.argv[2] ?? 'target/wasm32-unknown-unknown/rele
         const record = await page.evaluate(async ({data,runSource}) => {
           const start = performance.now();
           let interrupt = () => false;
-          const {instance} = await WebAssembly.instantiate(await (await fetch('/runtime.wasm')).arrayBuffer(),{host:{interrupt_requested:()=>Number(interrupt()),read_resource:()=>3,random_bytes:()=>crypto.getRandomValues(new BigUint64Array(1))[0]}});
+          const {instance} = await WebAssembly.instantiate(await (await fetch('/runtime.wasm')).arrayBuffer(),{host:{interrupt_requested:()=>Number(interrupt()),read_resource:()=>3,wall_time_ms: () => Date.now(), monotonic_time_ms: () => performance.now(), random_bytes:()=>crypto.getRandomValues(new BigUint64Array(1))[0]}});
           const runtime=instance.exports, encoder=new TextEncoder(), decoder=new TextDecoder();
           function request(payload) {
             const input=encoder.encode(JSON.stringify(payload));

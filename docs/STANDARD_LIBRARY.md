@@ -326,5 +326,6 @@ Native execution supports `realTime`, `getMilliTime`, and `getNanoTime`.
 Native Linux also supports `cpuTime`, `userTime`, and `systemTime` for the current thread.
 The source timing helpers and both `benchmark` overloads work with these clocks.
 JVM heap statistics, heap dumps, and forced GC return explicit unsupported-operation errors when called.
-Wasm can import the module. Its clocks remain unsupported pending the proposed browser host bindings.
+Wasm supports the wall and monotonic clocks through the approved browser host bindings.
+Wasm CPU timing helpers remain unsupported. Elapsed-time benchmark helpers work.
 See [the implementation and checks](../experiments/benchmark-library/README.md).

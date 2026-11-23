@@ -1,0 +1,12 @@
+[
+  {
+    "browser": "chromium",
+    "checks": 11,
+    "worker": "browser/runtime-worker.js"
+  },
+  {
+    "browser": "firefox",
+    "checks": 11,
+    "worker": "browser/runtime-worker.js"
+  }
+]

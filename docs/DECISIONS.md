@@ -863,8 +863,9 @@ Known JVM-only services remain explicit runtime errors. They do not block source
 Native CPU clocks measure the current thread. They do not substitute elapsed time for CPU time.
 The selected implementation and reference evidence are in experiments/benchmark-library/README.md.
 
-Browser clock extension status: proposed, awaiting user confirmation.
-The proposal adds two fixed host clocks: Unix milliseconds and monotonic elapsed time.
-The browser host would use Date.now() and performance.now().
-It would not provide CPU clocks, JVM heap statistics, heap dumps, or forced GC.
-No dependent host implementation is included before confirmation.
+Browser clock extension status: confirmed by the user on 2026-11-23.
+Add two fixed host clocks: Unix milliseconds and monotonic elapsed time.
+The browser host uses Date.now() and performance.now().
+CPU clocks, JVM heap statistics, heap dumps, and forced GC remain unsupported in Wasm.
+Both imports return f64 milliseconds. Rust converts monotonic milliseconds to integer nanoseconds.
+The reported unit does not imply nanosecond measurement precision.

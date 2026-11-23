@@ -5,7 +5,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '../..');
 const bytes = fs.readFileSync(path.join(root, 'web/rascal_wasm_interpreter.wasm'));
 const runtime = new WebAssembly.Instance(new WebAssembly.Module(bytes), {
-  host: {read_resource:()=>3, random_bytes: () => crypto.getRandomValues(new BigUint64Array(1))[0], interrupt_requested: () => 0},
+  host: {read_resource:()=>3, wall_time_ms: () => Date.now(), monotonic_time_ms: () => performance.now(), random_bytes: () => crypto.getRandomValues(new BigUint64Array(1))[0], interrupt_requested: () => 0},
 }).exports;
 const encoder = new TextEncoder(), decoder = new TextDecoder();
 const active = 'test:///Main.rsc';

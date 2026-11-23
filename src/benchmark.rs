@@ -80,13 +80,31 @@ fn nano_time() -> ClockResult {
 }
 
 #[cfg(target_arch = "wasm32")]
+#[link(wasm_import_module = "host")]
+extern "C" {
+    fn wall_time_ms() -> f64;
+    fn monotonic_time_ms() -> f64;
+}
+
+#[cfg(target_arch = "wasm32")]
+fn clock_integer(value: f64) -> ClockResult {
+    if !value.is_finite() || value < i128::MIN as f64 || value >= i128::MAX as f64 {
+        return Err((
+            "ClockError",
+            "The host clock returned an invalid value.".into(),
+        ));
+    }
+    Ok(value as i128)
+}
+
+#[cfg(target_arch = "wasm32")]
 fn real_time() -> ClockResult {
-    unsupported("The Wasm host does not provide a wall clock.")
+    clock_integer(unsafe { wall_time_ms() })
 }
 
 #[cfg(target_arch = "wasm32")]
 fn nano_time() -> ClockResult {
-    unsupported("The Wasm host does not provide a monotonic clock.")
+    clock_integer(unsafe { monotonic_time_ms() } * 1_000_000.0)
 }
 
 #[cfg(target_os = "linux")]
