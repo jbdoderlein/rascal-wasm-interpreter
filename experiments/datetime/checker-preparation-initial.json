@@ -1,0 +1,26 @@
+{
+  "elapsedMs": 12826.033228,
+  "limit": 60000000,
+  "mode": "prepare",
+  "polls": 60000001,
+  "result": {
+    "diagnostic": {
+      "kind": "Interrupted",
+      "location": {
+        "begin": {
+          "column": 3,
+          "line": 235
+        },
+        "end": {
+          "column": 3,
+          "line": 235
+        },
+        "length": 0,
+        "offset": 8477,
+        "source": "checker:///lang/rascalcore/check/CheckerCommon.rsc"
+      },
+      "message": "The module is incomplete, invalid, or outside the supported module syntax."
+    },
+    "missingModules": []
+  }
+}

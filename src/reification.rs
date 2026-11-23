@@ -96,6 +96,7 @@ impl Builder<'_> {
         Ok(match ty {
             Int => symbol("int", vec![]),
             Real => symbol("real", vec![]),
+            DateTime => symbol("datetime", vec![]),
             Loc => symbol("loc", vec![]),
             Num => symbol("num", vec![]),
             Bool => symbol("bool", vec![]),
@@ -435,6 +436,7 @@ pub(crate) fn symbol_type(value: &Value) -> Result<Type, &'static str> {
     Ok(match (constructor.as_str(), fields.as_slice()) {
         ("int", []) => Type::Int,
         ("real", []) => Type::Real,
+        ("datetime", []) => Type::DateTime,
         ("loc", []) => Type::Loc,
         ("num", []) => Type::Num,
         ("bool", []) => Type::Bool,

@@ -1,0 +1,224 @@
+[
+  {
+    "name": "import",
+    "command": "import DateTimeCases;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "fields",
+    "command": "fields();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "kinds",
+    "command": "kinds();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "offsets",
+    "command": "offsets();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collectionKeys",
+    "command": "collectionKeys();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "valueEquality",
+    "command": "valueEquality();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "containers",
+    "command": "containers();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "date-display",
+    "command": "$2024-02-29$;",
+    "expected": "$2024-02-29$",
+    "actual": "$2024-02-29$",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "stamp-display",
+    "command": "$2024-02-29T12:34:56.789+02:30$;",
+    "expected": "$2024-02-29T12:34:56.789+02:30$",
+    "actual": "$2024-02-29T12:34:56.789+02:30$",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "type-reification",
+    "command": "#datetime !\u003d #int;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "bad-date",
+    "command": "$2023-02-29$;",
+    "expected": "DateTimeSyntax",
+    "actual": "Invalid datetime input: Cannot create date with provided values.\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/DateTimeSyntax|",
+    "error": "DateTimeSyntax",
+    "errorLocation": "|test:///repl/bad-date|(0,12,\u003c1,0\u003e,\u003c1,12\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "zulu",
+    "command": "$2024-02-29T12:34:56Z$;",
+    "expected": "DateTimeSyntax",
+    "actual": "Invalid datetime input: Error reading time, expected \u0027.\u0027, found: 90\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/DateTimeSyntax|",
+    "error": "DateTimeSyntax",
+    "errorLocation": "|test:///repl/zulu|(0,22,\u003c1,0\u003e,\u003c1,22\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "time-only",
+    "command": "$T12:34:56$;",
+    "expected": "DateTimeSyntax",
+    "actual": "Invalid datetime input: Error reading time, expected \u0027:\u0027, found: 51\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/DateTimeSyntax|",
+    "error": "DateTimeSyntax",
+    "errorLocation": "|test:///repl/time-only|(0,11,\u003c1,0\u003e,\u003c1,11\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "compact-date",
+    "command": "$20240229$;",
+    "expected": "DateTimeSyntax",
+    "actual": "Invalid datetime input: Error reading date, expected \u0027-\u0027, found: 48\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/DateTimeSyntax|",
+    "error": "DateTimeSyntax",
+    "errorLocation": "|test:///repl/compact-date|(0,10,\u003c1,0\u003e,\u003c1,10\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "mixed-comparison",
+    "command": "$2024-02-29$ \u003d\u003d $2024-02-29T00:00:00.000+00:00$;",
+    "expected": "InvalidDateTimeComparison",
+    "actual": "Invalid comparison between date and datetime\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/InvalidDateTimeComparison|",
+    "error": "InvalidDateTimeComparison",
+    "errorLocation": "|test:///repl/mixed-comparison|(16,31,\u003c1,16\u003e,\u003c1,47\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "textValues",
+    "command": "textValues();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "missing-time-field",
+    "command": "$2024-02-29$.hour;",
+    "expected": "UnsupportedOperation",
+    "actual": "Can not retrieve the hour on a date value\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+    "error": "UnsupportedOperation",
+    "errorLocation": "|test:///repl/missing-time-field|(0,12,\u003c1,0\u003e,\u003c1,12\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unknown-field",
+    "command": "$2024-02-29$.missing;",
+    "expected": "UndeclaredField",
+    "actual": "Undeclared field: missing for datetime\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredField|",
+    "error": "UndeclaredField",
+    "errorLocation": "|test:///repl/unknown-field|(0,12,\u003c1,0\u003e,\u003c1,12\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "short-fraction-1",
+    "command": "$2024-02-29T12:34:56.1+00:00$;",
+    "expected": "DateTimeSyntax",
+    "actual": "Invalid datetime input: Error reading time, expected digit, found: 43\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/DateTimeSyntax|",
+    "error": "DateTimeSyntax",
+    "errorLocation": "|test:///repl/short-fraction-1|(0,29,\u003c1,0\u003e,\u003c1,29\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "short-fraction-2",
+    "command": "$2024-02-29T12:34:56.12+00:00$;",
+    "expected": "DateTimeSyntax",
+    "actual": "Invalid datetime input: Error reading time, expected digit, found: 43\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/DateTimeSyntax|",
+    "error": "DateTimeSyntax",
+    "errorLocation": "|test:///repl/short-fraction-2|(0,30,\u003c1,0\u003e,\u003c1,30\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "zulu-millis",
+    "command": "$2024-02-29T12:34:56.000Z$;",
+    "expected": "DateTimeSyntax",
+    "actual": "Invalid datetime input: Error reading time, expected \u0027+\u0027 or \u0027-\u0027, found: 90\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/DateTimeSyntax|",
+    "error": "DateTimeSyntax",
+    "errorLocation": "|test:///repl/zulu-millis|(0,26,\u003c1,0\u003e,\u003c1,26\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "no-fraction",
+    "command": "$2024-02-29T12:34:56+00:00$;",
+    "expected": "DateTimeSyntax",
+    "actual": "Invalid datetime input: Error reading time, expected \u0027.\u0027, found: 43\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/DateTimeSyntax|",
+    "error": "DateTimeSyntax",
+    "errorLocation": "|test:///repl/no-fraction|(0,27,\u003c1,0\u003e,\u003c1,27\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "datatypeFields",
+    "command": "datatypeFields();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "invalidOffsetText",
+    "command": "invalidOffsetText();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "calendarBoundaries",
+    "command": "calendarBoundaries();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  }
+]

@@ -219,9 +219,21 @@ impl Reader<'_> {
             }
             Some('|') => self.location(depth)?,
             Some('$') => {
-                return Err(ReadError::Unsupported(
-                    "Datetime text values are not supported.",
-                ))
+                let start = self.position;
+                self.position += 1;
+                while self.position < self.text.len() && self.text[self.position] != '$' {
+                    self.position += 1;
+                    self.check(depth)?;
+                }
+                if self.position == self.text.len() {
+                    return Err(self.syntax());
+                }
+                self.position += 1;
+                let text: String = self.text[start..self.position].iter().collect();
+                let date=crate::datetime::DateTimeValue::parse(&text,false).map_err(|error|{
+                    if error.kind=="UnsupportedOperation"{ReadError::Unsupported("Datetime text without an explicit numeric offset is not supported.")}else{ReadError::Syntax(start)}
+                })?;
+                Value::DateTime(Box::new(date))
             }
             Some(c) if c == '-' || c.is_ascii_digit() => self.number()?,
             Some(c) if c == '\\' || c.is_alphabetic() || c == '_' => {

@@ -904,3 +904,13 @@ JVM soft-reference behavior and Caffeine admission policy are not reproduced.
 The bounded survival order is not an API guarantee. Exact backend eviction parity remains outside the verified cases.
 See experiments/memo/README.md for the pinned comparisons and collector checks.
 The earlier SpaceTime annotation-removal adaptation remains until a separate application checkpoint.
+
+## Datetime scalar implementation
+
+The user requested the next checker increment on 2026-11-23.
+Datetime uses the existing primitive type, value, parser, field, and reification paths.
+Date values retain calendar components. Timestamp values retain a numeric timezone offset.
+Comparison operators and collection-key equality remain separate, as in the pinned interpreter.
+No host default timezone is assumed for floating timestamp input. That input remains explicitly unsupported.
+No host interface or ownership decision changed.
+See experiments/datetime/README.md for reference observations and remaining limits.

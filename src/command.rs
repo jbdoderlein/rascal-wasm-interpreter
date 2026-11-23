@@ -12,6 +12,7 @@ use crate::{
 pub(crate) enum Type {
     Int,
     Real,
+    DateTime,
     Loc,
     Num,
     Bool,
@@ -36,6 +37,7 @@ impl Type {
         match self {
             Self::Int => "int".into(),
             Self::Real => "real".into(),
+            Self::DateTime => "datetime".into(),
             Self::Loc => "loc".into(),
             Self::Num => "num".into(),
             Self::Bool => "bool".into(),
@@ -113,6 +115,7 @@ pub(crate) enum ConcretePart {
 
 #[derive(Clone, Debug)]
 pub(crate) enum ExprKind {
+    DateTime(String),
     Integer(String),
     Real(String),
     Boolean(bool),
@@ -808,6 +811,13 @@ fn command_grammar(start: &str) -> Grammar {
         "DigitsTail",
         "UriText",
         "RealLiteral",
+        "DateTimeLiteral",
+        "DatePart",
+        "TimePart",
+        "TimeFraction",
+        "TimeFractionTail",
+        "TimeZonePart",
+        "OptionalTimeZone",
         "RealDigits",
         "RealDigitsTail",
         "RealFraction",
@@ -1378,8 +1388,93 @@ fn command_grammar(start: &str) -> Grammar {
     );
     b.condition(star, 0, Condition::NotFollow(vec![('/', '/')]));
 
+    let digit = Symbol::CharClass(vec![('0', '9')]);
+    for dash in [false, true] {
+        let mut symbols = vec![digit.clone(); 4];
+        if dash {
+            symbols.push(l("-"));
+        }
+        symbols.extend([Symbol::CharClass(vec![('0', '1')]), digit.clone()]);
+        if dash {
+            symbols.push(l("-"));
+        }
+        symbols.extend([Symbol::CharClass(vec![('0', '3')]), digit.clone()]);
+        b.production(nt["DatePart"], "date", symbols);
+    }
+    b.production(nt["TimeFraction"], "empty", vec![]);
+    b.production(
+        nt["TimeFraction"],
+        "fraction",
+        vec![
+            Symbol::CharClass(vec![('.', '.'), (',', ',')]),
+            digit.clone(),
+            n("TimeFractionTail"),
+        ],
+    );
+    b.production(nt["TimeFractionTail"], "empty", vec![]);
+    b.production(nt["TimeFractionTail"], "one", vec![digit.clone()]);
+    b.production(
+        nt["TimeFractionTail"],
+        "two",
+        vec![digit.clone(), digit.clone()],
+    );
+    for colon in [false, true] {
+        let mut symbols = vec![Symbol::CharClass(vec![('0', '2')]), digit.clone()];
+        if colon {
+            symbols.push(l(":"));
+        }
+        symbols.extend([Symbol::CharClass(vec![('0', '5')]), digit.clone()]);
+        if colon {
+            symbols.push(l(":"));
+        }
+        symbols.extend([
+            Symbol::CharClass(vec![('0', '5')]),
+            digit.clone(),
+            n("TimeFraction"),
+        ]);
+        b.production(nt["TimePart"], "time", symbols);
+    }
+    for minutes in ["none", "colon", "compact"] {
+        let mut symbols = vec![
+            Symbol::CharClass(vec![('+', '+'), ('-', '-')]),
+            Symbol::CharClass(vec![('0', '1')]),
+            digit.clone(),
+        ];
+        if minutes == "colon" {
+            symbols.push(l(":"));
+        }
+        if minutes != "none" {
+            symbols.extend([Symbol::CharClass(vec![('0', '5')]), digit.clone()]);
+        }
+        b.production(nt["TimeZonePart"], "offset", symbols);
+    }
+    b.production(nt["TimeZonePart"], "utc", vec![l("Z")]);
+    b.production(nt["OptionalTimeZone"], "empty", vec![]);
+    b.production(nt["OptionalTimeZone"], "offset", vec![n("TimeZonePart")]);
+    b.production(
+        nt["DateTimeLiteral"],
+        "date",
+        vec![l("$"), n("DatePart"), l("$")],
+    );
+    b.production(
+        nt["DateTimeLiteral"],
+        "datetime",
+        vec![
+            l("$"),
+            n("DatePart"),
+            l("T"),
+            n("TimePart"),
+            n("OptionalTimeZone"),
+            l("$"),
+        ],
+    );
+    b.production(
+        nt["DateTimeLiteral"],
+        "time",
+        vec![l("$T"), n("TimePart"), n("OptionalTimeZone"), l("$")],
+    );
     for kind in [
-        "int", "real", "loc", "num", "bool", "str", "void", "value", "node",
+        "int", "real", "loc", "num", "bool", "str", "void", "value", "node", "datetime",
     ] {
         let id = b.production(nt["Type"], kind, vec![l(kind), n("W")]);
         b.condition(id, 0, Condition::NotFollow(name_chars.clone()));
@@ -2004,6 +2099,11 @@ fn command_grammar(start: &str) -> Grammar {
     b.production(nt["Pattern"], "real", vec![n("RealLiteral"), n("W")]);
     b.production(
         nt["Pattern"],
+        "datetime",
+        vec![n("DateTimeLiteral"), n("W")],
+    );
+    b.production(
+        nt["Pattern"],
         "negative_real",
         vec![l("-"), n("W"), n("RealLiteral"), n("W")],
     );
@@ -2295,6 +2395,7 @@ fn command_grammar(start: &str) -> Grammar {
         b.production(nt["Expr"], label, vec![n(symbol)]);
     }
     b.production(nt["Expr"], "real", vec![n("RealLiteral"), n("W")]);
+    b.production(nt["Expr"], "datetime", vec![n("DateTimeLiteral"), n("W")]);
     b.production(nt["ConcreteParts"], "empty", vec![]);
     b.production(
         nt["ConcreteParts"],
@@ -3109,6 +3210,7 @@ impl Reader<'_> {
         match self.label(node) {
             "int" => Type::Int,
             "real" => Type::Real,
+            "datetime" => Type::DateTime,
             "loc" => Type::Loc,
             "num" => Type::Num,
             "bool" => Type::Bool,
@@ -3595,6 +3697,10 @@ impl Reader<'_> {
                 kind: ExprKind::Location(self.location_parts(c[1])?),
                 span,
             })),
+            "datetime" => PatternKind::Literal(Box::new(Expr {
+                kind: ExprKind::DateTime(self.text(c[0]).into()),
+                span: self.span(node),
+            })),
             "real" => PatternKind::Literal(Box::new(Expr {
                 kind: ExprKind::Real(self.text(c[0]).into()),
                 span,
@@ -3882,6 +3988,7 @@ impl Reader<'_> {
             }
             "integer" => ExprKind::Integer(self.integer(c[0])),
             "real" => ExprKind::Real(self.text(c[0]).into()),
+            "datetime" => ExprKind::DateTime(self.text(c[0]).into()),
             "statement" => ExprKind::Statement(Box::new(self.stmt(c[0])?)),
             "string" => self.string_literal_kind(c[0])?,
             "location" => ExprKind::Location(self.location_parts(c[1])?),

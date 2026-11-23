@@ -207,6 +207,10 @@ pub(crate) fn read(
         }
     }
     match (value, unlabel(ty)) {
+        (Value::DateTime(date), Type::DateTime) => date.field(name).map_err(|e| FieldError {
+            kind: e.kind,
+            message: e.message,
+        }),
         (Value::Data { datatype, .. }, Type::Syntax(_)) if datatype == "Tree" => {
             read(value, &Type::Named("Tree".into()), name, definitions)
         }

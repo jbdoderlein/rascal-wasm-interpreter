@@ -44,7 +44,10 @@ Its bounded preparation probe stopped at `util::Reflective::getLineSeparator`, a
 The subsequent [Reflective increment](../experiments/reflective-library/README.md) implements selected native operations and fixes qualified syntax types.
 The Reflective checkpoint stopped at the configured `@memo` tag in ModuleLocations.rsc at line 105.
 The subsequent [memo increment](../experiments/memo/README.md) implements configured memoization with collector integration.
-The original checker preparation now stops at the datetime type in CheckerCommon.rsc at line 99.
+The memo checkpoint stopped at the datetime type in CheckerCommon.rsc at line 99.
+The subsequent [datetime increment](../experiments/datetime/README.md) implements the primitive and selected values.
+After a budget-limited probe, a higher-bound preparation probe reaches inline typed parsing at CheckerCommon.rsc line 272.
+This result does not establish DateTime library support or checker initialization.
 The parser adapter passes reduced JVM/native comparisons. Full Reflective initialization remains blocked by lang::manifest::IO::readManifest.
 This preparation result does not establish checker initialization or execution.
 Coverage beyond these reduced cases and checker execution remain incomplete.

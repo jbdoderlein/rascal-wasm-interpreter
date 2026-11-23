@@ -1231,6 +1231,9 @@ impl Evaluator<'_> {
         self.check(e.span)?;
         self.current_span = self.trim_span(e.span);
         match &e.kind {
+            ExprKind::DateTime(text) => crate::datetime::DateTimeValue::parse(text, true)
+                .map(|v| TypedValue::plain(Value::DateTime(Box::new(v))))
+                .map_err(|error| self.error(e.span, error.kind, error.message)),
             ExprKind::Name(name) => self.resolve_name(name, e.span),
             ExprKind::Call(callee, arguments) => self.call_expr(callee, arguments, e.span),
             ExprKind::Binary(op, left, right)
@@ -1352,7 +1355,8 @@ impl Evaluator<'_> {
                 result,
                 clauses,
             } => self.reducer(initial, result, clauses),
-            ExprKind::Name(..)
+            ExprKind::DateTime(..)
+            | ExprKind::Name(..)
             | ExprKind::Call(..)
             | ExprKind::List(..)
             | ExprKind::Tuple(..)
@@ -2056,6 +2060,21 @@ impl Evaluator<'_> {
         self.boolean_value(expression)
     }
     fn binary(&self, op: &str, a: Value, b: Value, span: Span) -> Result<Value, ExecutionError> {
+        if let (Value::DateTime(left), Value::DateTime(right)) = (&a, &b) {
+            if matches!(op, "==" | "!=" | "<" | "<=" | ">" | ">=") {
+                let order = left
+                    .compare(right)
+                    .map_err(|e| self.error(span, e.kind, e.message))?;
+                return Ok(Value::Boolean(match op {
+                    "==" => order.is_eq(),
+                    "!=" => !order.is_eq(),
+                    "<" => order.is_lt(),
+                    "<=" => !order.is_gt(),
+                    ">" => order.is_gt(),
+                    _ => !order.is_lt(),
+                }));
+            }
+        }
         if op == "==" || op == "!=" {
             let same = a.language_equal(&b).map_err(|m| self.semantic(m, span))?;
             return Ok(Value::Boolean(if op == "==" { same } else { !same }));

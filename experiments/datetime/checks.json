@@ -1,0 +1,13 @@
+{
+  "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+  "jvmObservations": 25,
+  "focusedNativeTests": 21,
+  "selectedWasmChecks": 27,
+  "fullSuiteRun": false,
+  "browserRun": false,
+  "deployment": false,
+  "fixtureSha256": {
+    "experiments/datetime/cases.json": "582ba08e0e517ae43b2f73ae0766ebf5711ac164a95a65adce9487574115efb5",
+    "experiments/datetime/DateTimeCases.rsc": "ffb3d8d3b7a252752fbf243c6d2e53932152f40f42839caaf161cbe9f08e6da2"
+  }
+}

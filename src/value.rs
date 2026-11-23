@@ -32,6 +32,7 @@ fn datatype_type(name: &str, arguments: &[Type]) -> Type {
 pub(crate) enum Value {
     Integer(BigInt),
     Real(crate::decimal::Decimal),
+    DateTime(Box<crate::datetime::DateTimeValue>),
     Location(Box<crate::location::SourceLocationValue>),
     Boolean(bool),
     String(String),
@@ -69,6 +70,7 @@ impl Value {
             (Self::Void | Self::Uninitialized, _) => false,
             (_, Type::Value) => true,
             (Self::Location(_), Type::Loc) => true,
+            (Self::DateTime(_), Type::DateTime) => true,
             (Self::Real(_), Type::Real | Type::Num)
             | (Self::Integer(_), Type::Int | Type::Num)
             | (Self::Boolean(_), Type::Bool)
@@ -128,6 +130,7 @@ impl Value {
         match self {
             Self::Integer(_) => Type::Int,
             Self::Real(_) => Type::Real,
+            Self::DateTime(_) => Type::DateTime,
             Self::Location(_) => Type::Loc,
             Self::Boolean(_) => Type::Bool,
             Self::String(_) => Type::Str,
@@ -244,6 +247,7 @@ impl Value {
     pub fn display(&self) -> String {
         match self {
             Self::Integer(n) => n.to_string(),
+            Self::DateTime(value) => value.display(),
             Self::Real(n) => n.repr(),
             Self::Location(location) => location.display(),
             Self::Boolean(v) => v.to_string(),
@@ -358,6 +362,7 @@ impl Value {
             (Self::Integer(a), Self::Integer(b)) => a == b,
             (Self::Real(a), Self::Real(b)) => a == b,
             (Self::Location(a), Self::Location(b)) => a == b,
+            (Self::DateTime(a), Self::DateTime(b)) => a == b,
             (Self::Boolean(a), Self::Boolean(b)) => a == b,
             (Self::String(a), Self::String(b)) => a == b,
             (Self::List(a), Self::List(b)) | (Self::Tuple(a), Self::Tuple(b)) => {

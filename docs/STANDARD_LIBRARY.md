@@ -356,3 +356,10 @@ Caches retain successful results, use explicit argument keys, expire idle entrie
 The session owns the caches. The scope collector traces cached closures only for reachable owners.
 Retained functions keep their cache after reload. Reset removes all caches.
 See [the memo record](../experiments/memo/README.md) for tested semantics, reference quirks, and remaining limits.
+
+## Datetime language values
+
+Updated: 2026-11-23. Datetime is now a primitive type with selected date and explicit-offset timestamp literals.
+The runtime supports field reads, comparisons, projections, containers, reification, and canonical ValueIO text values.
+Default-timezone conversion, field updates, arithmetic, and the DateTime module's native functions remain outside this increment.
+See [the datetime checks and limits](../experiments/datetime/README.md).

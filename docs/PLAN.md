@@ -95,7 +95,7 @@ The increment passes 22 focused native tests and 151 selected Wasm checks.
 The checks include scope isolation, scalar/list holes, function parameters, captured input regions, interruption, reset, and retained closures.
 No browser or full-suite run was required for this bounded interpreter change.
 See [the report](../experiments/official-module-trees/bootstrap-concrete-report.md) for the limits and executed commands.
-The checker does not execute yet. The follow-on Benchmark increment removes that preparation blocker. The subsequent Monitor, Reflective, and memo increments advance preparation to the datetime type in CheckerCommon.rsc.
+The checker does not execute yet. The follow-on Benchmark increment removes that preparation blocker. The subsequent Monitor, Reflective, memo, and datetime increments advance preparation to inline typed parsing in CheckerCommon.rsc.
 
 ## Benchmark increment, 2026-11-23
 
@@ -136,10 +136,19 @@ Thirty-eight selected Wasm checks pass. No browser checks or deployment ran.
 The original checker preparation now stops at the datetime type in CheckerCommon.rsc at line 99.
 See [the memo record](../experiments/memo/README.md) for limits, reference quirks, and executed checks.
 
+## Datetime increment, 2026-11-23
+
+The datetime primitive now supports selected literals, fields, comparisons, containers, datatype fields, reification, and text values.
+Twenty-five JVM observations match native Rust and Wasm. Twenty-one focused native tests and 27 selected Wasm checks pass.
+No full suite or browser checks ran for this isolated scalar increment.
+Default-timezone conversion and the DateTime native library remain unsupported.
+The original checker preparation now stops at inline typed parsing in CheckerCommon.rsc at line 272.
+See [the datetime record](../experiments/datetime/README.md) for supported forms, errors, and probe bounds.
+
 ## Active direction: bootstrap concrete patterns for the checker
 
 1. Extend official concrete-pattern support from the verified scalar/list and function-parameter cases to further checker cases.
-2. Resolve datetime syntax and values, manifest reading, and subsequent language or service blockers from actual failures.
+2. Resolve inline typed parsing, manifest reading, and subsequent language or service blockers from actual failures.
 3. Select the checker service boundary from measured calls. The core adapter and complete upstream driver remain design alternatives.
 4. Execute small checker cases in native Rust and Wasm. Compare messages and source ranges with the JVM.
 5. Add BetterRascal diagnostics after the checker result and location contract is verified.

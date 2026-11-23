@@ -1,0 +1,127 @@
+[
+  {
+    "name": "import",
+    "command": "import DateTimeCases;",
+    "expected": "void"
+  },
+  {
+    "name": "fields",
+    "command": "fields();",
+    "expected": "true"
+  },
+  {
+    "name": "kinds",
+    "command": "kinds();",
+    "expected": "true"
+  },
+  {
+    "name": "offsets",
+    "command": "offsets();",
+    "expected": "true"
+  },
+  {
+    "name": "collectionKeys",
+    "command": "collectionKeys();",
+    "expected": "true"
+  },
+  {
+    "name": "valueEquality",
+    "command": "valueEquality();",
+    "expected": "true"
+  },
+  {
+    "name": "containers",
+    "command": "containers();",
+    "expected": "true"
+  },
+  {
+    "name": "date-display",
+    "command": "$2024-02-29$;",
+    "expected": "$2024-02-29$"
+  },
+  {
+    "name": "stamp-display",
+    "command": "$2024-02-29T12:34:56.789+02:30$;",
+    "expected": "$2024-02-29T12:34:56.789+02:30$"
+  },
+  {
+    "name": "type-reification",
+    "command": "#datetime != #int;",
+    "expected": "true"
+  },
+  {
+    "name": "bad-date",
+    "command": "$2023-02-29$;",
+    "expectedError": "DateTimeSyntax"
+  },
+  {
+    "name": "zulu",
+    "command": "$2024-02-29T12:34:56Z$;",
+    "expectedError": "DateTimeSyntax"
+  },
+  {
+    "name": "time-only",
+    "command": "$T12:34:56$;",
+    "expectedError": "DateTimeSyntax"
+  },
+  {
+    "name": "compact-date",
+    "command": "$20240229$;",
+    "expectedError": "DateTimeSyntax"
+  },
+  {
+    "name": "mixed-comparison",
+    "command": "$2024-02-29$ == $2024-02-29T00:00:00.000+00:00$;",
+    "expectedError": "InvalidDateTimeComparison"
+  },
+  {
+    "name": "textValues",
+    "command": "textValues();",
+    "expected": "true"
+  },
+  {
+    "name": "missing-time-field",
+    "command": "$2024-02-29$.hour;",
+    "expectedError": "UnsupportedOperation"
+  },
+  {
+    "name": "unknown-field",
+    "command": "$2024-02-29$.missing;",
+    "expectedError": "UndeclaredField"
+  },
+  {
+    "name": "short-fraction-1",
+    "command": "$2024-02-29T12:34:56.1+00:00$;",
+    "expectedError": "DateTimeSyntax"
+  },
+  {
+    "name": "short-fraction-2",
+    "command": "$2024-02-29T12:34:56.12+00:00$;",
+    "expectedError": "DateTimeSyntax"
+  },
+  {
+    "name": "zulu-millis",
+    "command": "$2024-02-29T12:34:56.000Z$;",
+    "expectedError": "DateTimeSyntax"
+  },
+  {
+    "name": "no-fraction",
+    "command": "$2024-02-29T12:34:56+00:00$;",
+    "expectedError": "DateTimeSyntax"
+  },
+  {
+    "name": "datatypeFields",
+    "command": "datatypeFields();",
+    "expected": "true"
+  },
+  {
+    "name": "invalidOffsetText",
+    "command": "invalidOffsetText();",
+    "expected": "true"
+  },
+  {
+    "name": "calendarBoundaries",
+    "command": "calendarBoundaries();",
+    "expected": "true"
+  }
+]

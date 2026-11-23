@@ -6,6 +6,7 @@
 mod benchmark;
 mod collections;
 mod command;
+mod datetime;
 mod decimal;
 mod decimal_math;
 mod diagnostic;

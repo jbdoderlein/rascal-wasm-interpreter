@@ -1,0 +1,4 @@
+{
+  "checks": 27,
+  "scope": "Datetime JVM values, containers, fields, comparisons, reification, text reading, error locations, unsupported default timezone and recovery. No browser/full suite."
+}
