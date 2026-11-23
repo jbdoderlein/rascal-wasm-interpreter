@@ -32,7 +32,10 @@ All eleven cases pass in `bootstrap-reference-results.json`.
 The input modules are the adjacent `bootstrap-Bootstrap*.rsc` files.
 No snapshot or pin changed.
 
-## Current implementation limit
+## Historical implementation limit
+
+The [bootstrap concrete increment](bootstrap-concrete-report.md) supersedes the blanket guard described below.
+This section retains the earlier metadata checkpoint and its failure-phase observations.
 
 The fixed Rascal grammar path for concrete expressions and patterns is not implemented.
 Those operations return `UnsupportedOperation` in a flagged defining scope.

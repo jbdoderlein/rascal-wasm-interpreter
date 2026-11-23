@@ -1,0 +1,117 @@
+[
+  {
+    "name": "import-fixed",
+    "command": "import FixedQuotes;",
+    "expected": "void"
+  },
+  {
+    "name": "literal-label",
+    "command": "literalQuote() is addition;",
+    "expected": "true"
+  },
+  {
+    "name": "literal-pattern",
+    "command": "literalPattern();",
+    "expected": "true"
+  },
+  {
+    "name": "scalar-construction",
+    "command": "scalarConstruction();",
+    "expected": "\"1 + 2\""
+  },
+  {
+    "name": "scalar-pattern",
+    "command": "scalarPattern();",
+    "expected": "true"
+  },
+  {
+    "name": "negative-pattern",
+    "command": "negativePattern();",
+    "expected": "true"
+  },
+  {
+    "name": "wildcard-pattern",
+    "command": "wildcardPattern();",
+    "expected": "true"
+  },
+  {
+    "name": "name-hole",
+    "command": "nameHole();",
+    "expected": "true"
+  },
+  {
+    "name": "statement-list",
+    "command": "statementList();",
+    "expected": "true"
+  },
+  {
+    "name": "empty-list",
+    "command": "emptyList();",
+    "expected": "true"
+  },
+  {
+    "name": "explicit-user-grammar",
+    "command": "explicitUserParse();",
+    "expected": "\"x\""
+  },
+  {
+    "name": "quote-source-length",
+    "command": "quotedLength();",
+    "expected": "5"
+  },
+  {
+    "name": "import-isolated",
+    "command": "import IsolatedQuote;",
+    "expected": "void"
+  },
+  {
+    "name": "fixed-independent-pattern",
+    "command": "fixedPattern();",
+    "expected": "true"
+  },
+  {
+    "name": "fixed-independent-label",
+    "command": "fixedQuote() is addition;",
+    "expected": "true"
+  },
+  {
+    "name": "visible-grammar-parse",
+    "command": "localParse();",
+    "expected": "\"@@\""
+  },
+  {
+    "name": "import-owner",
+    "command": "import QuoteImport;",
+    "expected": "void"
+  },
+  {
+    "name": "imported-defining-scope",
+    "command": "importedConstruction();",
+    "expected": "\"1 + 2\""
+  },
+  {
+    "name": "extend-owner",
+    "command": "import QuoteExtend;",
+    "expected": "void"
+  },
+  {
+    "name": "extended-pattern",
+    "command": "extendedPattern();",
+    "expected": "true"
+  },
+  {
+    "name": "formal-patterns",
+    "command": "FixedQuotes::formalPatterns();",
+    "expected": "true"
+  },
+  {
+    "name": "repeated-holes",
+    "command": "FixedQuotes::repeatedHoles();",
+    "expected": "\"2\""
+  },
+  {
+    "name": "captured-source-regions",
+    "command": "FixedQuotes::holeLocations();",
+    "expected": "true"
+  }
+]

@@ -3,7 +3,7 @@
 Updated: 2026-11-23. The initial study was completed on 2026-11-19.
 Status: the checker does not execute in the Rust/Wasm runtime yet.
 The [official Module-tree milestone](CHECKER_MILESTONE.md) is complete for its fixed corpus.
-The next coverage direction is bootstrap concrete construction and matching used by the checker.
+Selected bootstrap concrete construction and matching now pass reduced JVM comparisons. Further checker cases remain the coverage direction.
 
 ## Current result
 
@@ -34,7 +34,11 @@ Unescaped `left` and `right` production labels pass focused native and JVM check
 Parameterized grammar definitions and uses pass reduced native and Wasm checks.
 Production-label exclusions after lookahead are implemented.
 Nested associativity groups are implemented. One rejected-chain error range still differs from the JVM.
-Coverage beyond the fixed Module corpus and checker execution remain incomplete.
+The follow-on [bootstrap concrete increment](../experiments/official-module-trees/bootstrap-concrete-report.md) passes 23 reduced JVM comparisons.
+It covers scalar/list holes, concrete function parameters, fixed-versus-local grammar selection, and captured input regions.
+Twenty-two focused native tests and 151 selected Wasm checks pass.
+The original checker closure was not rerun for this increment. Its recorded native-service blocker remains unresolved.
+Coverage beyond these reduced cases and checker execution remain incomplete.
 The tables below retain the initial refresh observations. They are not a rerun of the complete source inventory.
 
 ## Refreshed evidence

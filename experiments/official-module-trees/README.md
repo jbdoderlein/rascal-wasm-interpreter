@@ -10,6 +10,12 @@ They use the reference build and dependency classpath prepared by
 [the checker study](../checker-feasibility/README.md).
 No production dependency on a reference checkout was added.
 
+## Follow-on bootstrap concrete support
+
+Selected fixed-grammar quotations and concrete patterns now pass 23 reduced JVM comparisons.
+See [bootstrap-concrete-report.md](bootstrap-concrete-report.md) for commands, lifecycle checks, and remaining limits.
+This increment does not establish checker execution or complete bootstrap support.
+
 ## Reference comparisons
 
 ```sh
@@ -17,6 +23,7 @@ python3 experiments/official-module-trees/names-reference.py
 python3 experiments/official-module-trees/classes-reference.py
 python3 experiments/official-module-trees/alternatives-reference.py
 python3 experiments/official-module-trees/bootstrap-reference.py
+python3 experiments/official-module-trees/bootstrap-concrete-reference.py
 python3 experiments/official-module-trees/groups-reference.py
 python3 experiments/official-module-trees/comments-reference.py
 python3 experiments/official-module-trees/postfix-reference.py

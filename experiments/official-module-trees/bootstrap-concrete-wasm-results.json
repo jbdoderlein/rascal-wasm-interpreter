@@ -1,0 +1,9 @@
+{
+  "checks": 33,
+  "affectedChecks": 118,
+  "totalChecks": 151,
+  "elapsedMs": 4491.547961,
+  "memoryBytes": 201523200,
+  "node": "v24.11.1",
+  "scope": "Selected fixed-bootstrap quotation construction, pattern matching, scope isolation, interruption, reset and reload. No browser or full-suite run."
+}

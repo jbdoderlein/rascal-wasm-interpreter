@@ -834,7 +834,7 @@ Implementation started after the user's request to continue the Module-tree mile
 The source loader retains the pinned interpreter's bootstrap flag on the defining module scope.
 It propagates through extensions, not imports. Scope retention preserves the flag after reload.
 Ordinary `ParseTree.parse` remains independent of that flag.
-Concrete parsing in flagged scopes remains explicitly unsupported until the fixed Rascal grammar path is available.
+At the metadata checkpoint, concrete parsing in flagged scopes remained unsupported until the fixed Rascal grammar path became available.
 This is a measured implementation limit, not a selected change to Rascal semantics.
 See experiments/official-module-trees/bootstrap-report.md for source and JVM evidence.
 The shared parser engine, public UPTR tree target, and explicit module-source architecture remain unchanged.
@@ -843,6 +843,14 @@ The fixed Module-tree milestone completed on 2026-11-23.
 All 14 pinned corpus observations match native Rust, Wasm, Chromium, and Firefox.
 Ordinary Rascal code can receive, match, and inspect the official Module trees.
 This result uses explicit module sources and the existing shared engine.
-The fixed bootstrap path for concrete expressions and patterns remains the next coverage direction.
+At milestone completion, the fixed bootstrap path for concrete expressions and patterns was the next coverage direction.
 No checker service adapter or editor architecture was selected.
 See experiments/official-module-trees/module-completion.md for the bounded evidence.
+
+The user confirmed implementation of that path on 2026-11-23.
+Selected bootstrap quotations and patterns now use the bundled official grammar through the existing shared engine.
+The session owns the lazy fixed grammar data in its concrete-pattern cache. Reset clears that data.
+The runtime keeps fixed grammar data separate from visible dynamic grammar data.
+Ordinary explicit parsing and user grammar declarations retain their existing behavior.
+No parser backend, host ABI, checker adapter, or global cache was added.
+See experiments/official-module-trees/bootstrap-concrete-report.md for the executed comparisons and remaining limits.

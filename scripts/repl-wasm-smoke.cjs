@@ -354,6 +354,7 @@ checks+=require('../tests/wasm/grammar-parameters.cjs')(jsonRequest,()=>runtime.
 checks+=require('../tests/wasm/grammar-line-start.cjs')(jsonRequest,()=>runtime.repl_reset(),fn=>{interrupt=fn;});
 checks+=require('../tests/wasm/grammar-string-precede.cjs')(jsonRequest,()=>runtime.repl_reset(),fn=>{interrupt=fn;});
 checks+=require('../tests/wasm/grammar-keywords.cjs')(jsonRequest,()=>runtime.repl_reset(),fn=>{interrupt=fn;});
+checks+=require('../tests/wasm/bootstrap-concrete.cjs')(jsonRequest,()=>runtime.repl_reset(),fn=>{interrupt=fn;});
 checks+=require('../tests/wasm/grammar-repeated-priority.cjs')(jsonRequest,()=>runtime.repl_reset(),fn=>{interrupt=fn;});
 { const suite=require('../tests/wasm/official-module-trees.cjs'); checks+=suite.run(jsonRequest,()=>runtime.repl_reset(),fn=>{interrupt=fn;},suite.fixture()).length; }
 checks+=require('../tests/wasm/json-library.cjs')(jsonRequest,()=>runtime.repl_reset(),fn=>{interrupt=fn;});

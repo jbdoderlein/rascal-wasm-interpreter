@@ -101,7 +101,7 @@ fn tagged_modules_and_explicit_parse_match_jvm_values() {
 }
 
 #[test]
-fn bootstrap_concrete_syntax_is_explicitly_unsupported_and_not_a_user_grammar_parse() {
+fn bootstrap_quotations_require_rascal_nonterminals() {
     // The JVM checks concrete fragments during module import. This runtime checks
     // them during evaluation. These checks cover the explicit runtime limit.
     for marker in [
@@ -122,8 +122,8 @@ fn bootstrap_concrete_syntax_is_explicitly_unsupported_and_not_a_user_grammar_pa
         let result = evaluate(&mut session, &modules, "Base", "make();");
         let diagnostic = result
             .diagnostic
-            .expect("The fixed parser path is unavailable.");
-        assert_eq!(diagnostic.kind, "UnsupportedOperation");
+            .expect("The fixed parser has no Item nonterminal.");
+        assert_eq!(diagnostic.kind, "UnsupportedGrammar");
         assert_eq!(diagnostic.location.source, "workspace:///Base.rsc");
         assert!(diagnostic.message.contains("fixed Rascal grammar"));
         value(session.evaluate("test:///recovery", "1+1;"), "2");
@@ -132,7 +132,7 @@ fn bootstrap_concrete_syntax_is_explicitly_unsupported_and_not_a_user_grammar_pa
             "\"x\"",
         );
         let pattern = evaluate(&mut session, &modules, "Base", "matches((Item) `x`);");
-        assert_eq!(pattern.diagnostic.unwrap().kind, "UnsupportedOperation");
+        assert_eq!(pattern.diagnostic.unwrap().kind, "UnsupportedGrammar");
         for (kind, expected_error) in [("import", false), ("extend", true)] {
             modules.truncate(1);
             modules.push(ModuleSource {
@@ -141,7 +141,7 @@ fn bootstrap_concrete_syntax_is_explicitly_unsupported_and_not_a_user_grammar_pa
             });
             let result = evaluate(&mut session, &modules, "Main", r#""<local()>";"#);
             if expected_error {
-                assert_eq!(result.diagnostic.unwrap().kind, "UnsupportedOperation");
+                assert_eq!(result.diagnostic.unwrap().kind, "UnsupportedGrammar");
             } else {
                 value(result, "\"x\"");
             }
@@ -165,7 +165,7 @@ fn retained_closures_keep_their_bootstrap_flag_after_reload() {
         "\"x\"",
     );
     let retained = session.evaluate("test:///retained", "saved();");
-    assert_eq!(retained.diagnostic.unwrap().kind, "UnsupportedOperation");
+    assert_eq!(retained.diagnostic.unwrap().kind, "UnsupportedGrammar");
     value(
         session.evaluate("test:///recovery", r#""<make()>";"#),
         "\"x\"",

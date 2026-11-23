@@ -98,6 +98,8 @@ pub(super) fn subscript_list_elements(value: &Value) -> Option<Vec<Value>> {
 #[derive(Default)]
 pub(super) struct PatternCache {
     entries: std::collections::VecDeque<PatternEntry>,
+    // Fixed bundled grammar data is separate from visible user grammar data.
+    bootstrap: Option<Shared<super::runtime_grammar::GrammarEnvironment>>,
 }
 struct PatternEntry {
     source: Arc<Source>,
@@ -110,6 +112,7 @@ struct PatternEntry {
 impl PatternCache {
     pub(super) fn clear(&mut self) {
         self.entries.clear();
+        self.bootstrap = None;
     }
     fn insert(&mut self, entry: PatternEntry) {
         if self.entries.len() == 256 {
@@ -210,14 +213,17 @@ impl Evaluator<'_> {
                         "*" | "+" => {
                             if matches!(&inner,SyntaxType::Sort(name) if matches!(self.session.grammar_environment.types.get(name),Some(SyntaxType::Sort(_))))
                             {
-                                let layout = self
-                                    .session
-                                    .grammar_environment
-                                    .types
-                                    .values()
-                                    .find(|s| matches!(s, SyntaxType::Layouts(_)))
-                                    .cloned()
-                                    .unwrap_or(SyntaxType::Layouts("$default$".into()));
+                                let layout = if self.uses_bootstrap_grammar() {
+                                    SyntaxType::Layouts("LAYOUTLIST".into())
+                                } else {
+                                    self.session
+                                        .grammar_environment
+                                        .types
+                                        .values()
+                                        .find(|s| matches!(s, SyntaxType::Layouts(_)))
+                                        .cloned()
+                                        .unwrap_or(SyntaxType::Layouts("$default$".into()))
+                                };
                                 SyntaxType::Separated(Box::new(inner), vec![layout], suffix == "+")
                             } else {
                                 SyntaxType::Iter(Box::new(inner), suffix == "+")
@@ -255,7 +261,8 @@ impl Evaluator<'_> {
         let Type::Syntax(syntax) = &ty else {
             unreachable!()
         };
-        let mut definitions = self.session.grammar_environment.definitions.clone();
+        let environment = self.concrete_grammar(span)?;
+        let mut definitions = environment.definitions.clone();
         let mut text = String::new();
         let mut holes = Vec::new();
         for fragment in fragments {
@@ -356,12 +363,16 @@ impl Evaluator<'_> {
         .map_err(|m| {
             self.error(
                 span,
-                if (self.interrupt)() {
+                if m == "Interrupted" || (self.interrupt)() {
                     "Interrupted"
                 } else {
                     "UnsupportedGrammar"
                 },
-                m,
+                if self.uses_bootstrap_grammar() && m != "Interrupted" {
+                    format!("The fixed Rascal grammar could not prepare this fragment: {m}")
+                } else {
+                    m
+                },
             )
         })?;
         let tree = grammar
@@ -369,19 +380,66 @@ impl Evaluator<'_> {
             .map_err(|d| self.error(span, &d.kind, d.message))?;
         Ok(Template { ty, tree, holes })
     }
-    fn check_concrete_parser(&self, span: Span) -> Result<(), ExecutionError> {
-        if !self.repl_scope()
+    fn uses_bootstrap_grammar(&self) -> bool {
+        !self.repl_scope()
             && self
                 .module_scope()
                 .is_some_and(|scope| self.session.scopes.get(scope).bootstrap_parser)
-        {
-            return Err(self.error(
-                span,
-                "UnsupportedOperation",
-                "Concrete syntax in a bootstrap module requires the fixed Rascal grammar. This parser path is not implemented.",
-            ));
+    }
+    fn concrete_grammar(
+        &self,
+        span: Span,
+    ) -> Result<Shared<super::runtime_grammar::GrammarEnvironment>, ExecutionError> {
+        if !self.uses_bootstrap_grammar() {
+            return Ok(self.session.grammar_environment.clone());
         }
-        Ok(())
+        if let Some(grammar) = &self.session.concrete_patterns.borrow().bootstrap {
+            self.check(span)?;
+            return Ok(grammar.clone());
+        }
+        let source = "stdlib:///lang/rascal/syntax/Rascal.rsc";
+        let code = crate::standard_library::source("lang::rascal::syntax::Rascal")
+            .expect("The pinned standard library includes the Rascal grammar.");
+        let module = self
+            .session
+            .parser
+            .parse_module(source, code, self.interrupt)
+            .map_err(|d| self.error(span, &d.kind, d.message))?;
+        let declarations: Vec<_> = module
+            .declarations
+            .into_iter()
+            .filter_map(|(command, _)| {
+                if let Command::Grammar(_, code, _) = command {
+                    Some(super::runtime_grammar::GrammarEntry {
+                        code,
+                        module: module.name.clone(),
+                        dependencies: vec![],
+                    })
+                } else {
+                    None
+                }
+            })
+            .collect();
+        let (code, contexts) = super::runtime_grammar::grammar_source(&declarations);
+        let (types, definitions) = crate::grammar_values::declarations_with_contexts(
+            source,
+            &code,
+            &contexts,
+            self.interrupt,
+        )
+        .map_err(|d| self.error(span, &d.kind, d.message))?;
+        let Value::Map(definitions) = definitions else {
+            unreachable!()
+        };
+        let grammar: Shared<_> = super::runtime_grammar::GrammarEnvironment {
+            types,
+            declarations,
+            definitions,
+        }
+        .into();
+        self.check(span)?;
+        self.session.concrete_patterns.borrow_mut().bootstrap = Some(grammar.clone());
+        Ok(grammar)
     }
     pub(super) fn concrete_expression(
         &mut self,
@@ -389,7 +447,6 @@ impl Evaluator<'_> {
         fragments: &[ConcretePart],
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
-        self.check_concrete_parser(span)?;
         let template = self.concrete_template(ty, fragments, span)?;
         let value = self.fill_concrete(&template.tree, &template.holes, span, 0)?;
         Ok(TypedValue {
@@ -496,10 +553,10 @@ impl Evaluator<'_> {
         fragments: &[ConcretePart],
         span: Span,
     ) -> Result<(ResolvedPattern, Type), ExecutionError> {
-        self.check_concrete_parser(span)?;
         self.check(span)?;
         // Resolve aliases and generic bindings before selecting a cached pattern.
         let ty = self.concrete_type(ty, span)?;
+        let environment = self.concrete_grammar(span)?;
         let resolved_fragments: Result<Vec<_>, ExecutionError> = fragments
             .iter()
             .map(|part| {
@@ -534,7 +591,7 @@ impl Evaluator<'_> {
             .find(|entry| {
                 Arc::ptr_eq(&entry.source, &self.source)
                     && entry.span == span
-                    && entry.grammar.ptr_eq(&self.session.grammar_environment)
+                    && entry.grammar.ptr_eq(&environment)
                     && entry.ty == ty
                     && entry.fragments == fragments
             })
@@ -552,7 +609,7 @@ impl Evaluator<'_> {
             .insert(PatternEntry {
                 source: self.source.clone(),
                 span,
-                grammar: self.session.grammar_environment.clone(),
+                grammar: environment,
                 ty: template.ty.clone(),
                 fragments,
                 pattern: pattern.clone(),

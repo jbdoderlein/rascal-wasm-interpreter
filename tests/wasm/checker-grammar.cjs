@@ -47,12 +47,12 @@ module.exports = function checkGrammar(request, reset) {
   const workspace = {active:marked.source,modules:[marked]};
   reset();
   assert.equal(request({source:'test:///save',code:'saved=make;',workspace}).diagnostic,null); checks++;
-  assert.equal(request({source:'test:///marked',code:'make();',workspace}).diagnostic?.kind,'UnsupportedOperation'); checks++;
+  assert.equal(request({source:'test:///marked',code:'make();',workspace}).diagnostic?.kind,'UnsupportedGrammar'); checks++;
   marked.code = marked.code.replace('@bootstrapParser ','');
   const current = request({source:'test:///new',code:'"<make()>";',workspace});
   assert.equal(current.diagnostic,null,JSON.stringify(current));
   assert.equal(current.value,'"x"'); checks++;
-  assert.equal(request({source:'test:///retained',code:'saved();'}).diagnostic?.kind,'UnsupportedOperation'); checks++;
+  assert.equal(request({source:'test:///retained',code:'saved();'}).diagnostic?.kind,'UnsupportedGrammar'); checks++;
   assert.equal(request({source:'test:///recovery',code:'1+1;'}).value,'2'); checks++;
   reset();
   return checks;

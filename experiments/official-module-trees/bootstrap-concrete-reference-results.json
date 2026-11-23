@@ -1,0 +1,186 @@
+[
+  {
+    "name": "import-fixed",
+    "command": "import FixedQuotes;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "literal-label",
+    "command": "literalQuote() is addition;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "literal-pattern",
+    "command": "literalPattern();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "scalar-construction",
+    "command": "scalarConstruction();",
+    "expected": "\"1 + 2\"",
+    "actual": "\"1 + 2\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "scalar-pattern",
+    "command": "scalarPattern();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "negative-pattern",
+    "command": "negativePattern();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "wildcard-pattern",
+    "command": "wildcardPattern();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "name-hole",
+    "command": "nameHole();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "statement-list",
+    "command": "statementList();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "empty-list",
+    "command": "emptyList();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "explicit-user-grammar",
+    "command": "explicitUserParse();",
+    "expected": "\"x\"",
+    "actual": "\"x\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "quote-source-length",
+    "command": "quotedLength();",
+    "expected": "5",
+    "actual": "5",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "import-isolated",
+    "command": "import IsolatedQuote;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "fixed-independent-pattern",
+    "command": "fixedPattern();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "fixed-independent-label",
+    "command": "fixedQuote() is addition;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "visible-grammar-parse",
+    "command": "localParse();",
+    "expected": "\"@@\"",
+    "actual": "\"@@\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "import-owner",
+    "command": "import QuoteImport;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "imported-defining-scope",
+    "command": "importedConstruction();",
+    "expected": "\"1 + 2\"",
+    "actual": "\"1 + 2\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "extend-owner",
+    "command": "import QuoteExtend;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "extended-pattern",
+    "command": "extendedPattern();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "formal-patterns",
+    "command": "FixedQuotes::formalPatterns();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "repeated-holes",
+    "command": "FixedQuotes::repeatedHoles();",
+    "expected": "\"2\"",
+    "actual": "\"2\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "captured-source-regions",
+    "command": "FixedQuotes::holeLocations();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  }
+]

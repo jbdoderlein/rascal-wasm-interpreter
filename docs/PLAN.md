@@ -14,7 +14,7 @@ See [AGENTS.md](../AGENTS.md) for shared contributor rules and [DECISIONS.md](DE
 | Area | Current result | Record |
 | --- | --- | --- |
 | Runtime and REPL | Persistent variables, closures, collections, matching, traversal, modules, and cooperative interruption are implemented for selected cases. | [Language exercise](LANGUAGE_EXERCISE.md), [scope ownership](SHARED_VALUES.md) |
-| User syntax | Runtime grammar declarations, parsing, typed trees, and selected concrete construction and rewriting work. The official Module-tree corpus matches the JVM. Bootstrap concrete-pattern support remains incomplete. | [REPL grammars](GRAMMAR_REPL.md), [grammar modules](GRAMMAR_MODULES.md) |
+| User syntax | Runtime grammar declarations, parsing, typed trees, and selected concrete construction and rewriting work. The official Module-tree corpus matches the JVM. Selected bootstrap quotations and scalar/list patterns now use the fixed Rascal grammar. Broader bootstrap coverage remains incomplete. | [REPL grammars](GRAMMAR_REPL.md), [grammar modules](GRAMMAR_MODULES.md) |
 | SpaceTime | QL, Kata, Logo, SSLogo, and Meta Logo run in independent gallery frames. Browser checks include events and state retention. | [Gallery](../examples/spacetime-dsls/README.md) |
 | QL branches | Selecting a past state, changing its source, and committing the aligned draft pass browser and reference checks. | [Gallery verification](../experiments/spacetime-dsls/README.md) |
 | Website | The runtime site has a home REPL and an Examples menu. GitHub Actions builds and deploys it. Pages isolation is implemented. | [Website](WEBSITE.md) |
@@ -68,7 +68,7 @@ Keep diagnostic source reductions separate from executable compatibility claims.
 Do not omit unsupported official productions or silently ignore their metadata.
 Completed on 2026-11-23 for the fixed 14-observation corpus.
 Escaped grammar labels, complemented follow conditions, and grouped alternatives have reduced JVM comparisons.
-The source loader retains bootstrap module metadata. Its fixed concrete parser path remains unsupported.
+The source loader retains bootstrap module metadata. The follow-on increment implements selected fixed-grammar quotations and patterns.
 All complete public trees and rejected-input ranges in that corpus match native Rust, Wasm, Chromium, and Firefox.
 Nested associativity groups now follow the reference normalization rules.
 Generic `Tree` values expose grammar labels and fields.
@@ -87,9 +87,19 @@ See [the completion report](../experiments/official-module-trees/module-completi
 A rejected operator chain still has a native/JVM error-range difference.
 See [the implementation records](../experiments/official-module-trees/README.md) for the current source gate and executed checks.
 
+## Bootstrap concrete increment, 2026-11-23
+
+Selected marked-module quotations and concrete patterns now use the bundled official grammar through the existing shared engine.
+Twenty-three reduced JVM observations match native Rust and Wasm.
+The increment passes 22 focused native tests and 151 selected Wasm checks.
+The checks include scope isolation, scalar/list holes, function parameters, captured input regions, interruption, reset, and retained closures.
+No browser or full-suite run was required for this bounded interpreter change.
+See [the report](../experiments/official-module-trees/bootstrap-concrete-report.md) for the limits and executed commands.
+The checker does not execute yet. The original closure still has the recorded `util::Benchmark::heapDump` preparation blocker.
+
 ## Active direction: bootstrap concrete patterns for the checker
 
-1. Extend official concrete-pattern support to the cases used by the checker.
+1. Extend official concrete-pattern support from the verified scalar/list and function-parameter cases to further checker cases.
 2. Resolve required relation selection, declaration syntax, primitive types, and native services from actual failures.
 3. Select the checker service boundary from measured calls. The core adapter and complete upstream driver remain design alternatives.
 4. Execute small checker cases in native Rust and Wasm. Compare messages and source ranges with the JVM.
