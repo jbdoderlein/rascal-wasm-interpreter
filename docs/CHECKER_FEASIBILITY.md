@@ -55,6 +55,11 @@ The subsequent [relation selection increment](../experiments/relation-selection/
 CheckerCommon now passes source preparation. The next diagnostic is in RascalConfig.rsc at line 521, column 63.
 It requires a separated repetition type inside a concrete pattern hole.
 Thirty-five reduced JVM observations match native Rust and Wasm. Checker initialization remains unverified.
+The subsequent [separated hole increment](../experiments/separated-holes/README.md) implements selected separated list holes and the required parameterized scalar hole.
+Nineteen reduced JVM observations match native Rust. Sixteen focused native tests pass.
+The unchanged workspace reaches an Ambiguity diagnostic for RascalConfig after the previous line-521 syntax gate.
+The initial 2 GiB process aborted on allocation. A bounded 3 GiB process returned the diagnostic.
+No checker initializer ran. Wasm and browser checks were deferred for this increment.
 The parser adapter passes reduced JVM/native comparisons. Full Reflective initialization remains blocked by lang::manifest::IO::readManifest.
 This preparation result does not establish checker initialization or execution.
 Coverage beyond these reduced cases and checker execution remain incomplete.

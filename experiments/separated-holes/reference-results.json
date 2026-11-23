@@ -1,0 +1,156 @@
+[
+  {
+    "name": "import-LocalHoles",
+    "command": "import LocalHoles;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "LocalHoles-starNonempty",
+    "command": "LocalHoles::starNonempty();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "LocalHoles-starEmpty",
+    "command": "LocalHoles::starEmpty();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "LocalHoles-plusNonempty",
+    "command": "LocalHoles::plusNonempty();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "LocalHoles-reconstruct",
+    "command": "LocalHoles::reconstruct();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "LocalHoles-namedSeparator",
+    "command": "LocalHoles::namedSeparator();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "LocalHoles-lexicalElements",
+    "command": "LocalHoles::lexicalElements();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "LocalHoles-wildcard",
+    "command": "LocalHoles::wildcard();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "LocalHoles-enumerate",
+    "command": "LocalHoles::enumerate();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "import-FixedHoles",
+    "command": "import FixedHoles;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "FixedHoles-arguments",
+    "command": "FixedHoles::arguments();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "FixedHoles-emptyArguments",
+    "command": "FixedHoles::emptyArguments();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "FixedHoles-reconstruct",
+    "command": "FixedHoles::reconstruct();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "LocalHoles-plusRejectsEmpty",
+    "command": "LocalHoles::plusRejectsEmpty();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "LocalHoles-wrongSeparator",
+    "command": "LocalHoles::wrongSeparator();",
+    "expected": "SyntaxError",
+    "actual": "Parse error in concrete syntax fragment\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/SyntaxError|",
+    "error": "SyntaxError",
+    "errorLocation": "|file:///tmp/separated-holes-jvm-wyqkpxw5/LocalHoles.rsc|(1696,31,\u003c21,59\u003e,\u003c21,90\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "LocalHoles-starMatchesPlus",
+    "command": "LocalHoles::starMatchesPlus();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "LocalHoles-spacedType",
+    "command": "LocalHoles::spacedType();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "LocalHoles-unicodeSeparator",
+    "command": "LocalHoles::unicodeSeparator();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "LocalHoles-plusMatchesStar",
+    "command": "LocalHoles::plusMatchesStar();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  }
+]

@@ -785,6 +785,7 @@ fn command_grammar(start: &str) -> Grammar {
         "ConcreteParts",
         "ConcretePart",
         "ConcreteHoleType",
+        "ConcreteSeparator",
         "Stmt",
         "CatchesAny",
         "CatchesClosed",
@@ -2429,6 +2430,32 @@ fn command_grammar(start: &str) -> Grammar {
     for op in ["*", "+", "?"] {
         b.production(nt["ConcreteHoleType"], op, vec![n("Type"), l(op), n("W")]);
     }
+    b.production(nt["ConcreteSeparator"], "type", vec![n("Type")]);
+    b.production(
+        nt["ConcreteSeparator"],
+        "literal",
+        vec![n("RawString"), n("W")],
+    );
+    for op in ["*", "+"] {
+        b.production(
+            nt["ConcreteHoleType"],
+            if op == "*" {
+                "separated_star"
+            } else {
+                "separated_plus"
+            },
+            vec![
+                l("{"),
+                n("W"),
+                n("Type"),
+                n("ConcreteSeparator"),
+                l("}"),
+                n("W"),
+                l(op),
+                n("W"),
+            ],
+        );
+    }
     for target in ["Expr", "Pattern"] {
         b.production(
             nt[target],
@@ -3284,10 +3311,31 @@ impl Reader<'_> {
             if self.label(node) == "hole" {
                 let ty_node = children[2];
                 let ts = self.children(ty_node);
-                let ty = self.ty(ts[0]);
                 let ty = match self.label(ty_node) {
-                    "plain" => ty,
-                    op => Type::Applied(format!("$syntax{op}"), vec![ty]),
+                    "separated_star" | "separated_plus" => {
+                        let separator_node = ts[3];
+                        let separator_children = self.children(separator_node);
+                        let separator = if self.label(separator_node) == "literal" {
+                            let raw = separator_children[0];
+                            let base = self.decode_string_base(raw)?;
+                            Type::Syntax(crate::grammar_values::SyntaxType::Literal(
+                                self.remove_string_margins(raw, &base)?,
+                            ))
+                        } else {
+                            self.ty(separator_children[0])
+                        };
+                        Type::Applied(
+                            if self.label(ty_node) == "separated_star" {
+                                "$syntax-seps*"
+                            } else {
+                                "$syntax-seps+"
+                            }
+                            .into(),
+                            vec![self.ty(ts[2]), separator],
+                        )
+                    }
+                    "plain" => self.ty(ts[0]),
+                    op => Type::Applied(format!("$syntax{op}"), vec![self.ty(ts[0])]),
                 };
                 parts.push(ConcretePart::Hole(ty, self.name(children[3])));
             } else {

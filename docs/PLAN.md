@@ -165,10 +165,21 @@ The original checker preparation now passes CheckerCommon source and stops at a 
 The diagnostic is in RascalConfig.rsc at line 521, column 63.
 See [the selection record](../experiments/relation-selection/README.md) for limits and probe bounds.
 
+## Separated concrete hole increment, 2026-11-23
+
+Concrete holes now support selected separated star and plus types, including empty and nonempty captures.
+The checker-style call pattern also resolves its parameterized KeywordArguments[Expression] hole.
+Nineteen JVM observations match native Rust. Sixteen focused native tests pass.
+No full suite, Wasm, or browser checks ran for this increment.
+The original checker preparation no longer reports unsupported syntax at RascalConfig.rsc line 521.
+It now reports module ambiguity. Forest inspection finds a block ambiguity at line 71 and declaration grouping at line 140.
+The 2 GiB probe reached its address limit. The 3 GiB probe returned the ambiguity within the unchanged poll and time bounds.
+See [the separated hole record](../experiments/separated-holes/README.md) for supported forms, limits, and evidence.
+
 ## Active direction: bootstrap concrete patterns for the checker
 
 1. Extend official concrete-pattern support from the verified scalar/list and function-parameter cases to further checker cases.
-2. Resolve separated repetition types in concrete holes, manifest reading, and subsequent language or service blockers from actual failures.
+2. Resolve statement/expression and declaration-grouping ambiguities in RascalConfig, then manifest reading and subsequent blockers from actual failures.
 3. Select the checker service boundary from measured calls. The core adapter and complete upstream driver remain design alternatives.
 4. Execute small checker cases in native Rust and Wasm. Compare messages and source ranges with the JVM.
 5. Add BetterRascal diagnostics after the checker result and location contract is verified.

@@ -1,0 +1,40 @@
+{
+  "command": [
+    "target/release/examples/checker_probe",
+    "prepare",
+    "experiments/checker-feasibility/build/checker-workspace.json",
+    "",
+    "90000000"
+  ],
+  "addressLimitBytes": 3221225472,
+  "timeoutSeconds": 30,
+  "exitCode": 0,
+  "stderr": "",
+  "probe": {
+    "elapsedMs": 13534.70233,
+    "limit": 90000000,
+    "mode": "prepare",
+    "polls": 79433604,
+    "result": {
+      "diagnostic": {
+        "kind": "Ambiguity",
+        "location": {
+          "begin": {
+            "column": 0,
+            "line": 1
+          },
+          "end": {
+            "column": 0,
+            "line": 689
+          },
+          "length": 29871,
+          "offset": 0,
+          "source": "checker:///lang/rascalcore/check/RascalConfig.rsc"
+        },
+        "message": "The module has more than one parse."
+      },
+      "missingModules": []
+    }
+  },
+  "seconds": 13.577365019009449
+}

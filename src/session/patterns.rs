@@ -14,6 +14,10 @@ pub(super) enum ResolvedPatternKind {
         name: Option<String>,
         ty: Option<Type>,
     },
+    ConcreteListBind {
+        name: Option<String>,
+        symbol: crate::grammar_values::SyntaxType,
+    },
     Pin(TypedValue),
     LivePin {
         name: String,
@@ -241,6 +245,22 @@ impl Matcher {
                             .cloned()
                             .collect();
                         self.fields(children, args, interrupt, pattern.span)
+                    }
+                    ResolvedPatternKind::ConcreteListBind { name, symbol } => {
+                        let Some(value) = super::concrete::capture_list(&subject.value, &symbol)
+                        else {
+                            return Ok(false);
+                        };
+                        if let Some(name) = name {
+                            self.bindings.insert(
+                                name,
+                                TypedValue {
+                                    value,
+                                    ty: Type::Syntax(symbol),
+                                },
+                            );
+                        }
+                        Ok(true)
                     }
                     ResolvedPatternKind::Bind { name, ty } => {
                         if let Some(ty) = &ty {

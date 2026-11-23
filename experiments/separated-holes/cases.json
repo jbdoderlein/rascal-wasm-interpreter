@@ -1,0 +1,97 @@
+[
+  {
+    "name": "import-LocalHoles",
+    "command": "import LocalHoles;",
+    "expected": "void"
+  },
+  {
+    "name": "LocalHoles-starNonempty",
+    "command": "LocalHoles::starNonempty();",
+    "expected": "true"
+  },
+  {
+    "name": "LocalHoles-starEmpty",
+    "command": "LocalHoles::starEmpty();",
+    "expected": "true"
+  },
+  {
+    "name": "LocalHoles-plusNonempty",
+    "command": "LocalHoles::plusNonempty();",
+    "expected": "true"
+  },
+  {
+    "name": "LocalHoles-reconstruct",
+    "command": "LocalHoles::reconstruct();",
+    "expected": "true"
+  },
+  {
+    "name": "LocalHoles-namedSeparator",
+    "command": "LocalHoles::namedSeparator();",
+    "expected": "true"
+  },
+  {
+    "name": "LocalHoles-lexicalElements",
+    "command": "LocalHoles::lexicalElements();",
+    "expected": "true"
+  },
+  {
+    "name": "LocalHoles-wildcard",
+    "command": "LocalHoles::wildcard();",
+    "expected": "true"
+  },
+  {
+    "name": "LocalHoles-enumerate",
+    "command": "LocalHoles::enumerate();",
+    "expected": "true"
+  },
+  {
+    "name": "import-FixedHoles",
+    "command": "import FixedHoles;",
+    "expected": "void"
+  },
+  {
+    "name": "FixedHoles-arguments",
+    "command": "FixedHoles::arguments();",
+    "expected": "true"
+  },
+  {
+    "name": "FixedHoles-emptyArguments",
+    "command": "FixedHoles::emptyArguments();",
+    "expected": "true"
+  },
+  {
+    "name": "FixedHoles-reconstruct",
+    "command": "FixedHoles::reconstruct();",
+    "expected": "true"
+  },
+  {
+    "name": "LocalHoles-plusRejectsEmpty",
+    "command": "LocalHoles::plusRejectsEmpty();",
+    "expected": "true"
+  },
+  {
+    "name": "LocalHoles-wrongSeparator",
+    "command": "LocalHoles::wrongSeparator();",
+    "expectedError": "SyntaxError"
+  },
+  {
+    "name": "LocalHoles-starMatchesPlus",
+    "command": "LocalHoles::starMatchesPlus();",
+    "expected": "true"
+  },
+  {
+    "name": "LocalHoles-spacedType",
+    "command": "LocalHoles::spacedType();",
+    "expected": "true"
+  },
+  {
+    "name": "LocalHoles-unicodeSeparator",
+    "command": "LocalHoles::unicodeSeparator();",
+    "expected": "true"
+  },
+  {
+    "name": "LocalHoles-plusMatchesStar",
+    "command": "LocalHoles::plusMatchesStar();",
+    "expected": "true"
+  }
+]

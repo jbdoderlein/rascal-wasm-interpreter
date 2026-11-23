@@ -1301,19 +1301,29 @@ fn substitute_parameters(
     Ok(result)
 }
 
-fn expand_parameters(
+pub(crate) fn expand_parameters(
     definitions: &[(Value, Value)],
+    roots: &[Value],
     interrupt: &dyn Fn() -> bool,
 ) -> Result<Vec<(Value, Value)>, String> {
-    if !definitions.iter().any(|(s, _)| parameterized(s).is_some()) {
+    let is_template = |symbol: &Value| {
+        parameterized(symbol).is_some_and(|(_, args)| {
+            args.iter()
+                .all(|arg| matches!(parts(arg, "Symbol"), Ok(("parameter", _))))
+        })
+    };
+    if !definitions.iter().any(|(symbol, _)| is_template(symbol)) {
         return Ok(definitions.to_vec());
     }
     let mut expanded = Vec::new();
     let mut uses = Vec::new();
     let mut remaining = MAX_TREE_NODES;
+    for root in roots {
+        parameter_uses(root, &mut uses, interrupt, 0, &mut remaining)?;
+    }
     for (symbol, production) in definitions {
         checkpoint(interrupt)?;
-        if parameterized(symbol).is_none() {
+        if !is_template(symbol) {
             expanded.push((symbol.clone(), production.clone()));
             parameter_uses(production, &mut uses, interrupt, 0, &mut remaining)?;
         }
@@ -1323,13 +1333,16 @@ fn expand_parameters(
         checkpoint(interrupt)?;
         let actual = uses[cursor].clone();
         cursor += 1;
+        if expanded.iter().any(|(symbol, _)| same(symbol, &actual)) {
+            continue;
+        }
         let (name, arguments) = parameterized(&actual).unwrap();
         let mut found = false;
         for (formal, production) in definitions {
             let Some((template, parameters)) = parameterized(formal) else {
                 continue;
             };
-            if template != name {
+            if template != name || !is_template(formal) {
                 continue;
             }
             found = true;
@@ -1367,7 +1380,7 @@ pub(crate) fn compile_module(
     let Value::Map(definitions) = definitions else {
         unreachable!()
     };
-    let definitions = expand_parameters(&definitions, interrupt)?;
+    let definitions = expand_parameters(&definitions, &[], interrupt)?;
     let mut c = Compiler {
         builder: crate::GrammarBuilder::new(),
         definitions: &definitions,
@@ -1415,7 +1428,7 @@ pub(crate) fn prepare(
             return Err("The grammar contains duplicate definition keys.".into());
         }
     }
-    let definitions = expand_parameters(definitions, interrupt)?;
+    let definitions = expand_parameters(definitions, std::slice::from_ref(symbol), interrupt)?;
     let mut c = Compiler {
         builder: crate::GrammarBuilder::new(),
         definitions: &definitions,
@@ -1662,7 +1675,7 @@ mod tests {
             panic!()
         };
         let polls = Cell::new(0);
-        let error = expand_parameters(&definitions, &|| {
+        let error = expand_parameters(&definitions, &[], &|| {
             polls.set(polls.get() + 1);
             polls.get() >= 200
         })

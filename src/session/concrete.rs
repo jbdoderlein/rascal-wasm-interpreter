@@ -72,6 +72,32 @@ fn iterative(symbol: &Value) -> Option<(&Value, usize)> {
     }
     None
 }
+// ConcreteListVariablePattern wraps captured arguments with the declared list production.
+pub(super) fn capture_list(value: &Value, expected: &SyntaxType) -> Option<Value> {
+    let (plus, relaxed) = match expected {
+        SyntaxType::Iter(inner, plus) => (*plus, SyntaxType::Iter(inner.clone(), false)),
+        SyntaxType::Separated(inner, separators, plus) => (
+            *plus,
+            SyntaxType::Separated(inner.clone(), separators.clone(), false),
+        ),
+        _ => return None,
+    };
+    let (_, args) = tree_application(value)?;
+    let actual = SyntaxType::from_symbol(tree_symbol(value)?).ok()?;
+    if (plus && args.is_empty()) || !actual.is_subtype_of(&relaxed) {
+        return None;
+    }
+    let fields = parts(value, "Tree", "appl")?;
+    Some(data(
+        "Tree",
+        "appl",
+        vec![
+            data("Production", "regular", vec![expected.symbol()]),
+            fields[1].clone(),
+        ],
+    ))
+}
+
 /// Return syntax-list elements. Separators and layout remain in the source tree.
 pub(super) fn list_elements(value: &Value) -> Option<Vec<Value>> {
     let (_, args) = tree_application(value)?;
@@ -204,6 +230,29 @@ impl Evaluator<'_> {
     }
     fn concrete_type(&self, ty: &Type, span: Span) -> Result<Type, ExecutionError> {
         if let Type::Applied(op, args) = ty {
+            if let ("$syntax-seps*" | "$syntax-seps+", [inner, separator]) =
+                (op.as_str(), args.as_slice())
+            {
+                let Type::Syntax(inner) = self.concrete_type(inner, span)? else {
+                    unreachable!()
+                };
+                let Type::Syntax(separator) = self.concrete_type(separator, span)? else {
+                    unreachable!()
+                };
+                // SymbolFactory expands concrete separators with the defining module's layout.
+                let environment = self.concrete_grammar(span)?;
+                let layout = environment
+                    .types
+                    .values()
+                    .find(|ty| matches!(ty, SyntaxType::Layouts(_)))
+                    .cloned()
+                    .unwrap_or(SyntaxType::Layouts("$default$".into()));
+                return Ok(Type::Syntax(SyntaxType::Separated(
+                    Box::new(inner),
+                    vec![layout.clone(), separator, layout],
+                    op == "$syntax-seps+",
+                )));
+            }
             if let Some(suffix) = op.strip_prefix("$syntax") {
                 if let [inner] = args.as_slice() {
                     let Type::Syntax(inner) = self.concrete_type(inner, span)? else {
@@ -239,6 +288,38 @@ impl Evaluator<'_> {
                         }
                     }));
                 }
+            }
+        }
+        if let Type::Applied(name, args) = ty {
+            let environment = self.concrete_grammar(span)?;
+            let template = environment
+                .definitions
+                .iter()
+                .filter_map(|(symbol, _)| SyntaxType::from_symbol(symbol).ok())
+                .find(|symbol| {
+                    matches!(symbol, SyntaxType::Parameterized(base, parameters, _)
+                        if base == name && parameters.iter().all(|parameter| matches!(parameter, SyntaxType::Parameter(_))))
+                });
+            if let Some(SyntaxType::Parameterized(base, parameters, lexical)) = template {
+                if args.len() != parameters.len() {
+                    return Err(self.error(
+                        span,
+                        "TypeArgumentMismatch",
+                        "The number of syntax arguments does not match the declaration.",
+                    ));
+                }
+                let arguments = args
+                    .iter()
+                    .map(|arg| {
+                        let Type::Syntax(symbol) = self.concrete_type(arg, span)? else {
+                            unreachable!()
+                        };
+                        Ok(symbol)
+                    })
+                    .collect::<Result<Vec<_>, ExecutionError>>()?;
+                return Ok(Type::Syntax(SyntaxType::Parameterized(
+                    base, arguments, lexical,
+                )));
             }
         }
         let ty = self.resolve_type(ty, span)?;
@@ -296,6 +377,26 @@ impl Evaluator<'_> {
                         })
                         .map(|(key, _)| key.clone())
                         .unwrap_or(target);
+                    if matches!(s, SyntaxType::Parameterized(..))
+                        && !definitions
+                            .iter()
+                            .any(|(key, _)| key.equal(&target).unwrap_or(false))
+                    {
+                        let expanded = crate::grammar_values::expand_parameters(
+                            &definitions,
+                            std::slice::from_ref(&target),
+                            self.interrupt,
+                        )
+                        .map_err(|message| self.grammar_error(message, span))?;
+                        for (key, production) in expanded {
+                            if !definitions
+                                .iter()
+                                .any(|(existing, _)| existing.equal(&key).unwrap_or(false))
+                            {
+                                definitions.push((key, production));
+                            }
+                        }
+                    }
                     let mut marker = format!("\u{e000}rascalHole{}\u{e001}", holes.len());
                     while fragments
                         .iter()
@@ -547,6 +648,20 @@ impl Evaluator<'_> {
                     && tree_application(elements[0])
                         .is_some_and(|(p, _)| p.equal(&hole.production).unwrap_or(false))
                 {
+                    let actual =
+                        tree_symbol(tree).and_then(|symbol| SyntaxType::from_symbol(symbol).ok());
+                    let Type::Syntax(expected) = &hole.ty else {
+                        unreachable!()
+                    };
+                    if !actual.is_some_and(|actual| {
+                        actual.is_subtype_of(expected) || expected.is_subtype_of(&actual)
+                    }) {
+                        return Err(self.error(
+                            self.trim_span(span),
+                            "SyntaxError",
+                            "The syntax list hole does not match the enclosing list symbol.",
+                        ));
+                    }
                     return Ok(Some(index));
                 }
             }
@@ -632,9 +747,20 @@ impl Evaluator<'_> {
         self.concrete_check(depth, span)?;
         let kind = if let Some(index) = self.concrete_hole(tree, holes, span)? {
             let hole = &holes[index];
-            R::Bind {
-                name: (hole.name != "_").then(|| hole.name.clone()),
-                ty: Some(hole.ty.clone()),
+            if let Type::Syntax(symbol) = &hole.ty {
+                if iterative(&symbol.symbol()).is_some() {
+                    R::ConcreteListBind {
+                        name: (hole.name != "_").then(|| hole.name.clone()),
+                        symbol: symbol.clone(),
+                    }
+                } else {
+                    R::Bind {
+                        name: (hole.name != "_").then(|| hole.name.clone()),
+                        ty: Some(hole.ty.clone()),
+                    }
+                }
+            } else {
+                unreachable!()
             }
         } else if let Some((production, args)) = tree_application(tree) {
             let mut children = Vec::new();

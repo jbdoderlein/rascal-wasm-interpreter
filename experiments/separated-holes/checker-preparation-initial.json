@@ -1,0 +1,15 @@
+{
+  "command": [
+    "target/release/examples/checker_probe",
+    "prepare",
+    "experiments/checker-feasibility/build/checker-workspace.json",
+    "",
+    "90000000"
+  ],
+  "addressLimitBytes": 2147483648,
+  "timeoutSeconds": 30,
+  "exitCode": -6,
+  "stdout": "",
+  "stderr": "memory allocation of 956301328 bytes failed\n",
+  "seconds": 16.908512182999402
+}

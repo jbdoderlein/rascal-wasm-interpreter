@@ -933,3 +933,13 @@ The implementation extends the existing typed relation selection and projection 
 Scalar, set, and wildcard selection follow the pinned Expression.Subscript and relation result implementations.
 No parser backend, host interface, scope owner, or architecture decision changed.
 See experiments/relation-selection/README.md for reference checks and explicit limits.
+
+## Separated concrete hole implementation
+
+The user requested this next checker increment on 2026-11-23.
+Separated star and plus holes use the existing syntax symbol, quotation, and pattern paths.
+Parameterized scalar holes use existing grammar templates and bounded parameter expansion.
+Closed instances remain distinct from templates when quotation preparation inserts hole productions.
+List captures use the declared regular production, as in the pinned ConcreteListVariablePattern.
+No parser backend, host interface, module scope, or cache ownership decision changed.
+See experiments/separated-holes/README.md for the selected reference comparisons and limits.
