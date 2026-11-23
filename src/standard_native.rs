@@ -1,5 +1,6 @@
 //! Fixed Rust bindings for selected native declarations in source modules.
 //! D20 keeps ordinary source functions, scopes, and typed function calls.
+use crate::benchmark::Benchmark;
 use crate::command::{KeywordParameter, Type};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -9,17 +10,23 @@ pub(crate) enum NativeBinding {
     UuidInteger,
     MessageWrite,
     TypeOf,
+    Benchmark(Benchmark),
 }
 impl NativeBinding {
     pub(crate) fn accepts_keywords(self, keywords: &[KeywordParameter]) -> bool {
         if self == Self::MessageWrite {
             matches!(keywords, [parameter] if parameter.name == "projectRoot" && parameter.ty.unlabel() == &Type::Loc)
+        } else if self == Self::Benchmark(Benchmark::HeapDump) {
+            matches!(keywords, [parameter] if parameter.name == "live" && parameter.ty.unlabel() == &Type::Bool)
         } else {
             keywords.is_empty()
         }
     }
     pub(crate) fn lookup(module: &str, name: &str, class: Option<&str>) -> Option<Self> {
         match (module, name, class) {
+            ("util::Benchmark", name, Some("org.rascalmpl.library.util.Benchmark")) => {
+                Benchmark::lookup(name).map(Self::Benchmark)
+            }
             ("Message", "write", Some("org.rascalmpl.library.Messages")) => {
                 Some(Self::MessageWrite)
             }
@@ -37,6 +44,7 @@ impl NativeBinding {
     }
     pub(crate) fn accepts(self, result: &Type, parameters: &[Type]) -> bool {
         match self {
+            Self::Benchmark(operation) => operation.accepts(result, parameters),
             Self::TypeOf => {
                 result.unlabel() == &Type::Named("Symbol".into()) && parameters == [Type::Value]
             }

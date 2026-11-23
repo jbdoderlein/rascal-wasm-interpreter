@@ -1,0 +1,26 @@
+{
+  "elapsedMs": 11107.229567999999,
+  "limit": 60000000,
+  "mode": "prepare",
+  "polls": 47835899,
+  "result": {
+    "diagnostic": {
+      "kind": "UnsupportedOperation",
+      "location": {
+        "begin": {
+          "column": 0,
+          "line": 43
+        },
+        "end": {
+          "column": 0,
+          "line": 45
+        },
+        "length": 63,
+        "offset": 1872,
+        "source": "checker:///util/Monitor.rsc"
+      },
+      "message": "No Rust binding is registered for native declaration util::Monitor::jobStart."
+    },
+    "missingModules": []
+  }
+}

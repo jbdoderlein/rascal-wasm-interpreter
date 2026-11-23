@@ -3,6 +3,7 @@
 //! This increment prepares a restricted grammar-module syntax and retains shared parse forests.
 //! It evaluates basic values, closures, collections, data constructors, and statements in persistent sessions.
 
+mod benchmark;
 mod collections;
 mod command;
 mod decimal;

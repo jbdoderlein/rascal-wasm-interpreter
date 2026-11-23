@@ -1,0 +1,52 @@
+[
+  {
+    "name": "import",
+    "command": "import BenchmarkChecks;",
+    "expected": "void"
+  },
+  {
+    "name": "wallEpoch",
+    "command": "wallEpoch();",
+    "expected": "true"
+  },
+  {
+    "name": "monotonic",
+    "command": "monotonic();",
+    "expected": "true"
+  },
+  {
+    "name": "wallHelper",
+    "command": "wallHelper();",
+    "expected": "true"
+  },
+  {
+    "name": "customBenchmark",
+    "command": "customBenchmark();",
+    "expected": "true"
+  },
+  {
+    "name": "defaultBenchmark",
+    "command": "defaultBenchmark();",
+    "expected": "true"
+  },
+  {
+    "name": "threadCpu",
+    "command": "threadCpu();",
+    "expected": "true"
+  },
+  {
+    "name": "threadUser",
+    "command": "threadUser();",
+    "expected": "true"
+  },
+  {
+    "name": "threadSystem",
+    "command": "threadSystem();",
+    "expected": "true"
+  },
+  {
+    "name": "cpuNonnegative",
+    "command": "cpuNonnegative();",
+    "expected": "true"
+  }
+]

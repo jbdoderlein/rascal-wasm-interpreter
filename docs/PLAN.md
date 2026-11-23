@@ -95,7 +95,15 @@ The increment passes 22 focused native tests and 151 selected Wasm checks.
 The checks include scope isolation, scalar/list holes, function parameters, captured input regions, interruption, reset, and retained closures.
 No browser or full-suite run was required for this bounded interpreter change.
 See [the report](../experiments/official-module-trees/bootstrap-concrete-report.md) for the limits and executed commands.
-The checker does not execute yet. The original closure still has the recorded `util::Benchmark::heapDump` preparation blocker.
+The checker does not execute yet. The follow-on Benchmark increment removes that preparation blocker. The next recorded blocker is `util::Monitor::jobStart`.
+
+## Benchmark increment, 2026-11-23
+
+The unchanged Benchmark source now imports. Native clocks and source benchmark helpers pass reduced JVM comparisons.
+A bounded preparation probe advances the original checker closure to `util::Monitor::jobStart`.
+Nine focused native tests and 30 selected Wasm checks pass.
+Wasm clock calls remain unsupported pending confirmation of the proposed fixed browser clock imports.
+See [the Benchmark record](../experiments/benchmark-library/README.md).
 
 ## Active direction: bootstrap concrete patterns for the checker
 

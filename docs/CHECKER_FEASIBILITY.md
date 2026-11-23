@@ -21,8 +21,7 @@ No checker adapter or BetterRascal diagnostic service is implemented.
 The [Module-tree work](../experiments/official-module-trees/README.md) now implements escaped production labels,
 complemented follow conditions, grouped alternatives, and bootstrap module metadata.
 Its official public-tree JVM corpus is recorded.
-Production preparation of the original Checker closure now advances to the unregistered
-`util::Benchmark::heapDump` native declaration, at Benchmark.rsc line 28.
+At the Module-tree checkpoint, original Checker preparation stopped at `util::Benchmark::heapDump`, at Benchmark.rsc line 28.
 The unchanged official grammar now passes source preparation and initialization.
 Its public `#Module` type reifies. All 14 official tree/error observations match in native Rust and Wasm.
 Chromium and Firefox each pass the 30-observation Module suite.
@@ -37,7 +36,10 @@ Nested associativity groups are implemented. One rejected-chain error range stil
 The follow-on [bootstrap concrete increment](../experiments/official-module-trees/bootstrap-concrete-report.md) passes 23 reduced JVM comparisons.
 It covers scalar/list holes, concrete function parameters, fixed-versus-local grammar selection, and captured input regions.
 Twenty-two focused native tests and 151 selected Wasm checks pass.
-The original checker closure was not rerun for this increment. Its recorded native-service blocker remains unresolved.
+The original checker closure was not rerun for the bootstrap concrete increment.
+The subsequent [Benchmark increment](../experiments/benchmark-library/README.md) reran bounded preparation.
+It removes the Benchmark gate and records `util::Monitor::jobStart` as the next blocker.
+This preparation result does not establish checker initialization or execution.
 Coverage beyond these reduced cases and checker execution remain incomplete.
 The tables below retain the initial refresh observations. They are not a rerun of the complete source inventory.
 

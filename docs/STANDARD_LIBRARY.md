@@ -318,3 +318,13 @@ The native provider maps project names to filesystem roots. The browser maps the
 Selected UTF-8 decoding, BOM removal, codepoint regions, and error payloads match the pinned JVM.
 File metadata, directory listing, writes, binary ValueIO, OPFS, and other URI schemes remain unsupported.
 See [D21](PROJECT_RESOURCES.md) for the implemented ABI and checks.
+
+## util::Benchmark
+
+Updated: 2026-11-23. This module uses the bundled unchanged Rascal source and fixed native bindings.
+Native execution supports `realTime`, `getMilliTime`, and `getNanoTime`.
+Native Linux also supports `cpuTime`, `userTime`, and `systemTime` for the current thread.
+The source timing helpers and both `benchmark` overloads work with these clocks.
+JVM heap statistics, heap dumps, and forced GC return explicit unsupported-operation errors when called.
+Wasm can import the module. Its clocks remain unsupported pending the proposed browser host bindings.
+See [the implementation and checks](../experiments/benchmark-library/README.md).

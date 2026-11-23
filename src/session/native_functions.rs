@@ -29,6 +29,10 @@ impl Evaluator<'_> {
             });
         }
         match binding {
+            NativeBinding::Benchmark(operation) => operation
+                .execute()
+                .map(|value| TypedValue::plain(Value::Integer(value.into())))
+                .map_err(|(kind, message)| self.error(span, kind, message)),
             NativeBinding::TypeOf => Ok(TypedValue {
                 value: self.dynamic_symbol(&arguments[0].value, span)?,
                 ty: Type::Named("Symbol".into()),

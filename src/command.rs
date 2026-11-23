@@ -2959,6 +2959,7 @@ impl Reader<'_> {
                     "pitfalls",
                     "exercise",
                     "examples",
+                    "example",
                 ]
                 .contains(&name.as_str())
                     && !(native && name == "javaClass" && self.label(tag) == "contents")
