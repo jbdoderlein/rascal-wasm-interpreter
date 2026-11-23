@@ -1,0 +1,97 @@
+[
+  {
+    "name": "import-local",
+    "command": "import InlineCases;",
+    "expected": "void"
+  },
+  {
+    "name": "stringInput",
+    "command": "stringInput();",
+    "expected": "true"
+  },
+  {
+    "name": "lexicalInput",
+    "command": "lexicalInput();",
+    "expected": "true"
+  },
+  {
+    "name": "aliasInput",
+    "command": "aliasInput();",
+    "expected": "true"
+  },
+  {
+    "name": "startInput",
+    "command": "startInput();",
+    "expected": "true"
+  },
+  {
+    "name": "operandOnce",
+    "command": "operandOnce();",
+    "expected": "true"
+  },
+  {
+    "name": "sourceOrigin",
+    "command": "sourceOrigin();",
+    "expected": "true"
+  },
+  {
+    "name": "resourceInput",
+    "command": "resourceInput();",
+    "expected": "true"
+  },
+  {
+    "name": "resourceRegion",
+    "command": "resourceRegion();",
+    "expected": "true"
+  },
+  {
+    "name": "missingResource",
+    "command": "missingResource();",
+    "expected": "true"
+  },
+  {
+    "name": "precedence",
+    "command": "expressionPrecedence();",
+    "expectedError": "UnsupportedOperation"
+  },
+  {
+    "name": "rejected",
+    "command": "rejected();",
+    "expected": "<0,1,1,0>"
+  },
+  {
+    "name": "non-syntax-target",
+    "command": "[int] \"1\";",
+    "expectedError": "UnsupportedOperation"
+  },
+  {
+    "name": "static-input",
+    "command": "staticInputType();",
+    "expectedError": "UnsupportedOperation"
+  },
+  {
+    "name": "argument-before-type",
+    "command": "argumentBeforeType();",
+    "expectedError": "UnsupportedOperation"
+  },
+  {
+    "name": "effectsKept",
+    "command": "effectsKept();",
+    "expected": "true"
+  },
+  {
+    "name": "import-bootstrap",
+    "command": "import BootstrapInline;",
+    "expected": "void"
+  },
+  {
+    "name": "fixedGrammar",
+    "command": "fixedGrammar();",
+    "expected": "true"
+  },
+  {
+    "name": "explicit-local",
+    "command": "ordinaryExplicitParsing();",
+    "expected": "true"
+  }
+]

@@ -1,0 +1,4 @@
+{
+  "checks": 29,
+  "scope": "19 JVM fixture observations; interruption, effects, recovery, defining grammar after reload, Reset, and explicit ambiguity rejection. No browser or full suite."
+}

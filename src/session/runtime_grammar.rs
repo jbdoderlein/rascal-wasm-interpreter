@@ -87,6 +87,74 @@ impl GrammarEnvironment {
 }
 
 impl Evaluator<'_> {
+    pub(super) fn inline_parse(
+        &mut self,
+        ty: &Type,
+        expression: &Expr,
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        // Expression.AsType evaluates the operand before resolving the target type.
+        let input = self.expr(expression)?;
+        let expected = self.resolve_type(ty, span)?;
+        let Type::Syntax(symbol) = &expected else {
+            return Err(self.error(
+                self.trim_span(span),
+                "UnsupportedOperation",
+                "Inline parsing requires a syntax type.",
+            ));
+        };
+        if !input.ty.is_subtype_of(&Type::Str) && !input.ty.is_subtype_of(&Type::Loc) {
+            return Err(self.error(
+                self.trim_span(span),
+                "UnsupportedOperation",
+                "Inline parsing requires a string or resource location type.",
+            ));
+        }
+        let environment = self.concrete_grammar(span)?;
+        fn canonical(symbol: &SyntaxType, types: &BTreeMap<String, SyntaxType>) -> SyntaxType {
+            match symbol {
+                SyntaxType::Sort(name) => {
+                    types.get(name).cloned().unwrap_or_else(|| symbol.clone())
+                }
+                SyntaxType::Start(inner) => SyntaxType::Start(Box::new(canonical(inner, types))),
+                _ => symbol.clone(),
+            }
+        }
+        let root = canonical(symbol, &environment.types);
+        if !matches!(
+            &root,
+            SyntaxType::Sort(_) | SyntaxType::Lex(_) | SyntaxType::Layouts(_)
+        ) && !matches!(&root, SyntaxType::Start(inner) if matches!(inner.as_ref(),SyntaxType::Sort(_)))
+        {
+            return Err(self.error(
+                self.trim_span(span),
+                "UnsupportedOperation",
+                "This syntax symbol cannot be used for inline parsing.",
+            ));
+        }
+        let (text, origin) = match &input.value {
+            Value::String(text) => (text.clone(), self.source.name().to_owned()),
+            Value::Location(location) => (
+                self.resource_text(location, span, true, true)?,
+                location.uri(),
+            ),
+            _ => unreachable!("The operand has a string or resource location type."),
+        };
+        let grammar = crate::grammar_values::prepare(
+            &root.symbol(),
+            &Value::Map(environment.definitions.clone()),
+            self.interrupt,
+        )
+        .map_err(|message| self.grammar_error(message, span))?;
+        let value = grammar
+            .parse(&origin, &text, self.interrupt)
+            .map_err(|diagnostic| self.parse_exception(diagnostic))?;
+        Ok(TypedValue {
+            value,
+            ty: expected,
+        })
+    }
+
     pub(super) fn declare_grammar(
         &mut self,
         code: &str,

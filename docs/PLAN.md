@@ -145,10 +145,20 @@ Default-timezone conversion and the DateTime native library remain unsupported.
 The original checker preparation now stops at inline typed parsing in CheckerCommon.rsc at line 272.
 See [the datetime record](../experiments/datetime/README.md) for supported forms, errors, and probe bounds.
 
+## Inline typed parsing increment, 2026-11-23
+
+Inline `[Type] expression` parsing now accepts selected syntax types and string or location input.
+It uses the defining module's visible grammar, or the fixed grammar for a bootstrap module.
+Nineteen reduced JVM observations match native Rust and Wasm.
+Fifteen focused native tests and 29 selected Wasm checks pass. No full suite or browser checks ran.
+Ambiguous input remains explicitly rejected. Full JVM ambiguity support is not established.
+The original checker preparation now stops at the multiple-index lookup in CheckerCommon.rsc at line 356.
+See [the inline parsing record](../experiments/inline-parsing/README.md) for limits and probe bounds.
+
 ## Active direction: bootstrap concrete patterns for the checker
 
 1. Extend official concrete-pattern support from the verified scalar/list and function-parameter cases to further checker cases.
-2. Resolve inline typed parsing, manifest reading, and subsequent language or service blockers from actual failures.
+2. Resolve multiple-index relation lookup, manifest reading, and subsequent language or service blockers from actual failures.
 3. Select the checker service boundary from measured calls. The core adapter and complete upstream driver remain design alternatives.
 4. Execute small checker cases in native Rust and Wasm. Compare messages and source ranges with the JVM.
 5. Add BetterRascal diagnostics after the checker result and location contract is verified.

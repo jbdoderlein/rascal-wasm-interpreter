@@ -48,6 +48,9 @@ The memo checkpoint stopped at the datetime type in CheckerCommon.rsc at line 99
 The subsequent [datetime increment](../experiments/datetime/README.md) implements the primitive and selected values.
 After a budget-limited probe, a higher-bound preparation probe reaches inline typed parsing at CheckerCommon.rsc line 272.
 This result does not establish DateTime library support or checker initialization.
+The subsequent [inline parsing increment](../experiments/inline-parsing/README.md) implements selected `[Type] expression` forms.
+Its bounded preparation probe stops at the multiple-index relation lookup in CheckerCommon.rsc at line 356.
+Nineteen JVM observations match native Rust and Wasm. Ambiguous input remains explicitly unsupported.
 The parser adapter passes reduced JVM/native comparisons. Full Reflective initialization remains blocked by lang::manifest::IO::readManifest.
 This preparation result does not establish checker initialization or execution.
 Coverage beyond these reduced cases and checker execution remain incomplete.

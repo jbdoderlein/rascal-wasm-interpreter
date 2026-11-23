@@ -914,3 +914,13 @@ Comparison operators and collection-key equality remain separate, as in the pinn
 No host default timezone is assumed for floating timestamp input. That input remains explicitly unsupported.
 No host interface or ownership decision changed.
 See experiments/datetime/README.md for reference observations and remaining limits.
+
+## Inline typed parsing implementation
+
+The user requested the next checker increment on 2026-11-23.
+Inline parsing reuses the approved parser, defining module scopes, fixed bootstrap grammar, and resource reader.
+The operand executes once before target type resolution, as in the pinned Expression.AsType implementation.
+The shared concrete grammar selector also serves inline parsing. No new cache or parser backend is added.
+No host interface, scope ownership, or architecture decision changed.
+Ambiguous input remains explicitly rejected. This is a recorded limit, not full AsType parity.
+See experiments/inline-parsing/README.md for reference evidence and checks.

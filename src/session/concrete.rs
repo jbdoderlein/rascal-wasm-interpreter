@@ -386,7 +386,7 @@ impl Evaluator<'_> {
                 .module_scope()
                 .is_some_and(|scope| self.session.scopes.get(scope).bootstrap_parser)
     }
-    fn concrete_grammar(
+    pub(super) fn concrete_grammar(
         &self,
         span: Span,
     ) -> Result<Shared<super::runtime_grammar::GrammarEnvironment>, ExecutionError> {

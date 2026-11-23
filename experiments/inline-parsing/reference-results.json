@@ -1,0 +1,162 @@
+[
+  {
+    "name": "import-local",
+    "command": "import InlineCases;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "stringInput",
+    "command": "stringInput();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "lexicalInput",
+    "command": "lexicalInput();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "aliasInput",
+    "command": "aliasInput();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "startInput",
+    "command": "startInput();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "operandOnce",
+    "command": "operandOnce();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "sourceOrigin",
+    "command": "sourceOrigin();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "resourceInput",
+    "command": "resourceInput();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "resourceRegion",
+    "command": "resourceRegion();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "missingResource",
+    "command": "missingResource();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "precedence",
+    "command": "expressionPrecedence();",
+    "expected": "UnsupportedOperation",
+    "actual": "insert into collection not supported on Word and str\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+    "error": "UnsupportedOperation",
+    "errorLocation": "|file:///tmp/inline-jvm-ezp7zaao/InlineCases.rsc|(787,3,\u003c18,42\u003e,\u003c18,45\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "rejected",
+    "command": "rejected();",
+    "expected": "\u003c0,1,1,0\u003e",
+    "actual": "\u003c0,1,1,0\u003e",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "non-syntax-target",
+    "command": "[int] \"1\";",
+    "expected": "UnsupportedOperation",
+    "actual": "inline parsing not supported on int at |test:///repl/non-syntax-target|(0,9,\u003c1,0\u003e,\u003c1,9\u003e)\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+    "error": "UnsupportedOperation",
+    "errorLocation": "|test:///repl/non-syntax-target|(0,9,\u003c1,0\u003e,\u003c1,9\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "static-input",
+    "command": "staticInputType();",
+    "expected": "UnsupportedOperation",
+    "actual": "inline parsing not supported on value at |file:///tmp/inline-jvm-ezp7zaao/InlineCases.rsc|(1409,11,\u003c23,49\u003e,\u003c23,60\u003e)\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+    "error": "UnsupportedOperation",
+    "errorLocation": "|file:///tmp/inline-jvm-ezp7zaao/InlineCases.rsc|(1409,11,\u003c23,49\u003e,\u003c23,60\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "argument-before-type",
+    "command": "argumentBeforeType();",
+    "expected": "UnsupportedOperation",
+    "actual": "inline parsing not supported on int at |file:///tmp/inline-jvm-ezp7zaao/InlineCases.rsc|(1473,13,\u003c24,37\u003e,\u003c24,50\u003e)\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+    "error": "UnsupportedOperation",
+    "errorLocation": "|file:///tmp/inline-jvm-ezp7zaao/InlineCases.rsc|(1473,13,\u003c24,37\u003e,\u003c24,50\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "effectsKept",
+    "command": "effectsKept();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "import-bootstrap",
+    "command": "import BootstrapInline;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "fixedGrammar",
+    "command": "fixedGrammar();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "explicit-local",
+    "command": "ordinaryExplicitParsing();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  }
+]

@@ -145,6 +145,7 @@ pub(crate) enum ExprKind {
     },
     Name(String),
     Reify(Type),
+    InlineParse(Type, Box<Expr>),
     Concrete(Type, Vec<ConcretePart>),
     Unary(String, Box<Expr>),
     Binary(String, Box<Expr>, Box<Expr>),
@@ -2797,6 +2798,15 @@ fn command_grammar(start: &str) -> Grammar {
         }
         unary.push(id);
     }
+    let inline = b.production(
+        nt["Expr"],
+        "inline_parse",
+        vec![l("["), n("W"), n("Type"), l("]"), n("W"), n("Expr")],
+    );
+    for &child in &matches {
+        b.disallow_child(inline, 5, child);
+    }
+    unary.push(inline);
     levels.push(vec![defined]);
     levels.push(unary);
     for (operators, assoc) in [
@@ -3989,6 +3999,7 @@ impl Reader<'_> {
             "integer" => ExprKind::Integer(self.integer(c[0])),
             "real" => ExprKind::Real(self.text(c[0]).into()),
             "datetime" => ExprKind::DateTime(self.text(c[0]).into()),
+            "inline_parse" => ExprKind::InlineParse(self.ty(c[2]), Box::new(self.expr(c[5])?)),
             "statement" => ExprKind::Statement(Box::new(self.stmt(c[0])?)),
             "string" => self.string_literal_kind(c[0])?,
             "location" => ExprKind::Location(self.location_parts(c[1])?),

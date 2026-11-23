@@ -1231,6 +1231,7 @@ impl Evaluator<'_> {
         self.check(e.span)?;
         self.current_span = self.trim_span(e.span);
         match &e.kind {
+            ExprKind::InlineParse(ty, input) => self.inline_parse(ty, input, e.span),
             ExprKind::DateTime(text) => crate::datetime::DateTimeValue::parse(text, true)
                 .map(|v| TypedValue::plain(Value::DateTime(Box::new(v))))
                 .map_err(|error| self.error(e.span, error.kind, error.message)),
@@ -1355,7 +1356,8 @@ impl Evaluator<'_> {
                 result,
                 clauses,
             } => self.reducer(initial, result, clauses),
-            ExprKind::DateTime(..)
+            ExprKind::InlineParse(..)
+            | ExprKind::DateTime(..)
             | ExprKind::Name(..)
             | ExprKind::Call(..)
             | ExprKind::List(..)
