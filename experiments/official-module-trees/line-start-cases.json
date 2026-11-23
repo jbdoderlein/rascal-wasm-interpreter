@@ -1,0 +1,115 @@
+[
+  {
+    "name": "import",
+    "command": "import ParseTree;",
+    "expected": "void"
+  },
+  {
+    "name": "anchor",
+    "command": "lexical Anchor = ^ \"x\";",
+    "expected": "void"
+  },
+  {
+    "name": "anchor-definition",
+    "command": "(#Anchor).definitions[lex(\"Anchor\")] == choice(lex(\"Anchor\"),{prod(lex(\"Anchor\"),[conditional(lit(\"x\"),{\\begin-of-line()})],{})});",
+    "expected": "true"
+  },
+  {
+    "name": "at-input-start",
+    "command": "\"<parse(#Anchor,\"x\")>\" == \"x\";",
+    "expected": "true"
+  },
+  {
+    "name": "context",
+    "command": "lexical Context = ![]* Anchor target;",
+    "expected": "void"
+  },
+  {
+    "name": "newline-and-unicode",
+    "command": "{ Tree lf=parse(#Context,\"\ud83d\ude00\\nx\",|test:///line-start-lf|); Tree cr=parse(#Context,\"\\rx\",|test:///line-start-cr|); Tree pair=parse(#Context,\"\\r\\nx\",|test:///line-start-crlf|); lf.target.src == |test:///line-start-lf|(2,1,<2,0>,<2,1>) && cr.target.src == |test:///line-start-cr|(1,1,<2,0>,<2,1>) && pair.target.src == |test:///line-start-crlf|(2,1,<2,0>,<2,1>); }",
+    "expected": "true"
+  },
+  {
+    "name": "named-repetition",
+    "command": "lexical Run = \"x\"+;",
+    "expected": "void"
+  },
+  {
+    "name": "anchored-named-repetition",
+    "command": "lexical Repeated = ^ Run;",
+    "expected": "void"
+  },
+  {
+    "name": "sequence-fields",
+    "command": "lexical Grouped = outside: ^ (\"x\" \"y\") | inside: (^ \"x\" \"z\") items;",
+    "expected": "void"
+  },
+  {
+    "name": "sequence-definition",
+    "command": "(#Grouped).definitions[lex(\"Grouped\")] == choice(lex(\"Grouped\"),{prod(label(\"inside\",lex(\"Grouped\")),[label(\"items\",seq([conditional(lit(\"x\"),{\\begin-of-line()}),lit(\"z\")]))],{}),prod(label(\"outside\",lex(\"Grouped\")),[conditional(seq([lit(\"x\"),lit(\"y\")]),{\\begin-of-line()})],{})});",
+    "expected": "true"
+  },
+  {
+    "name": "combined",
+    "command": "lexical Combined = ^ [a] !<< \"x\" !>> [z];",
+    "expected": "void"
+  },
+  {
+    "name": "combined-definition",
+    "command": "(#Combined).definitions[lex(\"Combined\")] == choice(lex(\"Combined\"),{prod(lex(\"Combined\"),[conditional(lit(\"x\"),{\\begin-of-line(),\\not-precede(\\char-class([range(97,97)])),\\not-follow(\\char-class([range(122,122)]))})],{})});",
+    "expected": "true"
+  },
+  {
+    "name": "combined-context",
+    "command": "lexical CombinedContext = ![]* Combined target ![];",
+    "expected": "void"
+  },
+  {
+    "name": "combined-parse",
+    "command": "\"<parse(#CombinedContext,\"\\nxq\")>\" == \"\\nxq\";",
+    "expected": "true"
+  },
+  {
+    "name": "empty",
+    "command": "lexical Empty = ^ ();",
+    "expected": "void"
+  },
+  {
+    "name": "empty-context",
+    "command": "lexical EmptyContext = ![]* Empty target;",
+    "expected": "void"
+  },
+  {
+    "name": "empty-at-start-or-lf",
+    "command": "\"<parse(#Empty,\"\")>\" == \"\" && \"<parse(#EmptyContext,\"\\n\")>\" == \"\\n\";",
+    "expected": "true"
+  },
+  {
+    "name": "rejected-locations",
+    "command": "{ list[loc] errors=[]; try { parse(#Context,\"ax\",|test:///line-start-middle|); } catch ParseError(loc at): { errors += [at]; } try { parse(#Context,\"\\u2028x\",|test:///line-start-separator|); } catch ParseError(loc at): { errors += [at]; } try { parse(#EmptyContext,\"\\r\",|test:///line-start-cr-eof|); } catch ParseError(loc at): { errors += [at]; } try { parse(#CombinedContext,\"\\nxz\",|test:///line-start-follow|); } catch ParseError(loc at): { errors += [at]; } errors; }",
+    "expected": "[|test:///line-start-middle|(2,0,<1,2>,<1,2>),|test:///line-start-separator|(2,0,<1,2>,<1,2>),|test:///line-start-cr-eof|(1,0,<1,1>,<1,1>),|test:///line-start-follow|(3,0,<2,2>,<2,2>)]"
+  },
+  {
+    "name": "named-repetition-definition-and-parse",
+    "command": "(#Repeated).definitions[lex(\"Repeated\")] == choice(lex(\"Repeated\"),{prod(lex(\"Repeated\"),[conditional(lex(\"Run\"),{\\begin-of-line()})],{})}) && \"<parse(#Repeated,\"xxx\")>\" == \"xxx\";",
+    "expected": "true"
+  },
+  {
+    "name": "ambiguous-repetition",
+    "command": "lexical BadRepeat = ^ \"x\"+;",
+    "expectedError": "Ambiguous",
+    "runtimeExpectedError": "UnsupportedOperation"
+  },
+  {
+    "name": "ambiguous-field",
+    "command": "lexical BadField = ^ \"x\" items;",
+    "expectedError": "Ambiguous",
+    "runtimeExpectedError": "UnsupportedOperation"
+  },
+  {
+    "name": "ambiguous-endline",
+    "command": "lexical BadEnd = ^ \"x\" $;",
+    "expectedError": "Ambiguous",
+    "runtimeExpectedError": "UnsupportedOperation"
+  }
+]

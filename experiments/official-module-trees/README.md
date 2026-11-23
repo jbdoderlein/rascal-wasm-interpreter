@@ -146,7 +146,7 @@ See [modifier-labels-implementation.md](modifier-labels-implementation.md) for c
 See [modifier-labels-report.md](modifier-labels-report.md) for the reference evidence.
 No full suite, Wasm check, or browser check ran for this increment.
 
-## Current focused increment: prefix class precede conditions
+## Previous focused increment: prefix class precede conditions
 
 The reader accepts positive and negative prefix class conditions and complemented operands.
 The focused checks pass: 21 native tests and 25 reduced JVM cases.
@@ -154,3 +154,12 @@ The unchanged official source reaches the line-start marker `^` at line 557.
 See [precede-implementation.md](precede-implementation.md) for commands and limits.
 See [precede-report.md](precede-report.md) for the reference evidence.
 No full suite, Wasm check, or browser check ran for this increment.
+
+## Current focused increment: line-start conditions
+
+Unambiguous line-start conditions use the reference line index.
+The focused checks pass: 26 native tests, 22 new JVM cases, and 47 selected Wasm observations.
+Three ambiguous source controls remain rejected with a documented diagnostic difference.
+The unchanged official source reaches string precede operands at line 569.
+See [line-start-report.md](line-start-report.md) for commands, source citations, and limits.
+No full suite or browser check ran for this increment.

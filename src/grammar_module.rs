@@ -699,6 +699,7 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
         vec![l("{"), n("W"), n("Atom"), n("Atom"), l("}"), n("W")],
     );
     b.production(nt["Primary"], "empty", vec![l("("), n("W"), l(")"), n("W")]);
+    b.production(nt["Atom"], "begin-line", vec![l("^"), n("W"), n("Atom")]);
     for (operator, label) in [("<<", "precede"), ("!<<", "not-precede")] {
         b.production(
             nt["Atom"],
@@ -1245,10 +1246,39 @@ impl Reader<'_> {
         let mut prefix_conditions = Vec::new();
         while matches!(
             self.label(atom),
-            "precede" | "not-precede" | "precede-complement" | "not-precede-complement"
+            "begin-line"
+                | "precede"
+                | "not-precede"
+                | "precede-complement"
+                | "not-precede-complement"
         ) {
             self.check_interrupt(atom)?;
             let children = self.children(atom);
+            if self.label(atom) == "begin-line" {
+                let subject = children[2];
+                if matches!(self.label(subject), "atom" | "unlabeled") {
+                    let parts = self.children(subject);
+                    let mut checks = parts[if self.label(subject) == "atom" { 4 } else { 2 }];
+                    let mut high_priority_condition = false;
+                    while self.label(checks) != "empty" {
+                        self.check_interrupt(checks)?;
+                        high_priority_condition |=
+                            matches!(self.label(self.children(checks)[0]), "except" | "endline");
+                        checks = self.children(checks)[1];
+                    }
+                    // Rascal treats these line-start scopes as ambiguous source.
+                    // Reject them instead of selecting one interpretation.
+                    if self.label(subject) == "atom"
+                        || self.label(parts[1]) != "empty"
+                        || high_priority_condition
+                    {
+                        return Err(self.error(subject, "Line-start scope with repetition, a field label, or a postfix symbol modifier is not supported."));
+                    }
+                }
+                prefix_conditions.push(Condition::BeginLine);
+                atom = subject;
+                continue;
+            }
             let complement = self.label(atom).ends_with("-complement");
             let operand = children[if complement { 2 } else { 0 }];
             let ranges = self.class(operand)?;

@@ -1,0 +1,184 @@
+[
+  {
+    "name": "import",
+    "command": "import ParseTree;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "anchor",
+    "command": "lexical Anchor \u003d ^ \"x\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "anchor-definition",
+    "command": "(#Anchor).definitions[lex(\"Anchor\")] \u003d\u003d choice(lex(\"Anchor\"),{prod(lex(\"Anchor\"),[conditional(lit(\"x\"),{\\begin-of-line()})],{})});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "at-input-start",
+    "command": "\"\u003cparse(#Anchor,\"x\")\u003e\" \u003d\u003d \"x\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "context",
+    "command": "lexical Context \u003d ![]* Anchor target;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "newline-and-unicode",
+    "command": "{ Tree lf\u003dparse(#Context,\"😀\\nx\",|test:///line-start-lf|); Tree cr\u003dparse(#Context,\"\\rx\",|test:///line-start-cr|); Tree pair\u003dparse(#Context,\"\\r\\nx\",|test:///line-start-crlf|); lf.target.src \u003d\u003d |test:///line-start-lf|(2,1,\u003c2,0\u003e,\u003c2,1\u003e) \u0026\u0026 cr.target.src \u003d\u003d |test:///line-start-cr|(1,1,\u003c2,0\u003e,\u003c2,1\u003e) \u0026\u0026 pair.target.src \u003d\u003d |test:///line-start-crlf|(2,1,\u003c2,0\u003e,\u003c2,1\u003e); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "named-repetition",
+    "command": "lexical Run \u003d \"x\"+;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "anchored-named-repetition",
+    "command": "lexical Repeated \u003d ^ Run;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "sequence-fields",
+    "command": "lexical Grouped \u003d outside: ^ (\"x\" \"y\") | inside: (^ \"x\" \"z\") items;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "sequence-definition",
+    "command": "(#Grouped).definitions[lex(\"Grouped\")] \u003d\u003d choice(lex(\"Grouped\"),{prod(label(\"inside\",lex(\"Grouped\")),[label(\"items\",seq([conditional(lit(\"x\"),{\\begin-of-line()}),lit(\"z\")]))],{}),prod(label(\"outside\",lex(\"Grouped\")),[conditional(seq([lit(\"x\"),lit(\"y\")]),{\\begin-of-line()})],{})});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "combined",
+    "command": "lexical Combined \u003d ^ [a] !\u003c\u003c \"x\" !\u003e\u003e [z];",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "combined-definition",
+    "command": "(#Combined).definitions[lex(\"Combined\")] \u003d\u003d choice(lex(\"Combined\"),{prod(lex(\"Combined\"),[conditional(lit(\"x\"),{\\begin-of-line(),\\not-precede(\\char-class([range(97,97)])),\\not-follow(\\char-class([range(122,122)]))})],{})});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "combined-context",
+    "command": "lexical CombinedContext \u003d ![]* Combined target ![];",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "combined-parse",
+    "command": "\"\u003cparse(#CombinedContext,\"\\nxq\")\u003e\" \u003d\u003d \"\\nxq\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "empty",
+    "command": "lexical Empty \u003d ^ ();",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "empty-context",
+    "command": "lexical EmptyContext \u003d ![]* Empty target;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "empty-at-start-or-lf",
+    "command": "\"\u003cparse(#Empty,\"\")\u003e\" \u003d\u003d \"\" \u0026\u0026 \"\u003cparse(#EmptyContext,\"\\n\")\u003e\" \u003d\u003d \"\\n\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "rejected-locations",
+    "command": "{ list[loc] errors\u003d[]; try { parse(#Context,\"ax\",|test:///line-start-middle|); } catch ParseError(loc at): { errors +\u003d [at]; } try { parse(#Context,\"\\u2028x\",|test:///line-start-separator|); } catch ParseError(loc at): { errors +\u003d [at]; } try { parse(#EmptyContext,\"\\r\",|test:///line-start-cr-eof|); } catch ParseError(loc at): { errors +\u003d [at]; } try { parse(#CombinedContext,\"\\nxz\",|test:///line-start-follow|); } catch ParseError(loc at): { errors +\u003d [at]; } errors; }",
+    "expected": "[|test:///line-start-middle|(2,0,\u003c1,2\u003e,\u003c1,2\u003e),|test:///line-start-separator|(2,0,\u003c1,2\u003e,\u003c1,2\u003e),|test:///line-start-cr-eof|(1,0,\u003c1,1\u003e,\u003c1,1\u003e),|test:///line-start-follow|(3,0,\u003c2,2\u003e,\u003c2,2\u003e)]",
+    "actual": "[|test:///line-start-middle|(2,0,\u003c1,2\u003e,\u003c1,2\u003e),|test:///line-start-separator|(2,0,\u003c1,2\u003e,\u003c1,2\u003e),|test:///line-start-cr-eof|(1,0,\u003c1,1\u003e,\u003c1,1\u003e),|test:///line-start-follow|(3,0,\u003c2,2\u003e,\u003c2,2\u003e)]",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "named-repetition-definition-and-parse",
+    "command": "(#Repeated).definitions[lex(\"Repeated\")] \u003d\u003d choice(lex(\"Repeated\"),{prod(lex(\"Repeated\"),[conditional(lex(\"Run\"),{\\begin-of-line()})],{})}) \u0026\u0026 \"\u003cparse(#Repeated,\"xxx\")\u003e\" \u003d\u003d \"xxx\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "ambiguous-repetition",
+    "command": "lexical BadRepeat \u003d ^ \"x\"+;",
+    "expected": "Ambiguous",
+    "actual": "Ambiguous code (internal error), ^ \"x\"+",
+    "error": "Ambiguous",
+    "errorLocation": "|test:///repl/ambiguous-repetition|(20,6,\u003c1,20\u003e,\u003c1,26\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "ambiguous-field",
+    "command": "lexical BadField \u003d ^ \"x\" items;",
+    "expected": "Ambiguous",
+    "actual": "Ambiguous code (internal error), ^ \"x\" items",
+    "error": "Ambiguous",
+    "errorLocation": "|test:///repl/ambiguous-field|(19,11,\u003c1,19\u003e,\u003c1,30\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "ambiguous-endline",
+    "command": "lexical BadEnd \u003d ^ \"x\" $;",
+    "expected": "Ambiguous",
+    "actual": "Ambiguous code (internal error), ^ \"x\" $",
+    "error": "Ambiguous",
+    "errorLocation": "|test:///repl/ambiguous-endline|(17,7,\u003c1,17\u003e,\u003c1,24\u003e)",
+    "category": "acceptance",
+    "passed": true
+  }
+]

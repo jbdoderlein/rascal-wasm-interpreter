@@ -19,6 +19,7 @@ pub enum Condition {
     Except(String),
     FollowText(String),
     NotFollowText(String),
+    BeginLine,
     EndLine,
 }
 
@@ -34,12 +35,16 @@ impl Condition {
             | Self::Exclude(_)
             | Self::FollowText(_)
             | Self::NotFollowText(_)
+            | Self::BeginLine
             | Self::EndLine => &[],
         }
     }
 
     pub(crate) fn is_enter(&self) -> bool {
-        matches!(self, Self::Precede(_) | Self::NotPrecede(_))
+        matches!(
+            self,
+            Self::Precede(_) | Self::NotPrecede(_) | Self::BeginLine
+        )
     }
 
     pub(crate) fn allows(&self, source: &Source, span: Span) -> bool {
@@ -72,6 +77,7 @@ impl Condition {
                 .take(text.chars().count())
                 .eq(text.chars()),
             Self::Except(_) => unreachable!("Label exclusions use nesting contexts."),
+            Self::BeginLine => source.position(span.start).is_some_and(|p| p.column == 0),
             Self::EndLine => source
                 .characters
                 .get(span.end)

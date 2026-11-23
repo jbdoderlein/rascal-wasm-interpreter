@@ -396,3 +396,29 @@ fn an_occurrence_with_all_children_forbidden_has_no_unrestricted_fallback() {
     let grammar = builder.build(s).unwrap();
     assert!(grammar.parse("test:///blocked", "a").is_err());
 }
+
+#[test]
+fn line_start_conditions_use_the_reference_line_index() {
+    for (prefix, accepted) in [
+        ("", true),
+        ("\n", true),
+        ("\r", true),
+        ("\r\n", true),
+        ("\r\r", true),
+        ("😀\n", true),
+        ("a", false),
+        ("\n ", false),
+        ("\u{2028}", false),
+        ("\u{0085}", false),
+        ("\r\n ", false),
+    ] {
+        let input = format!("{prefix}x");
+        assert_eq!(
+            boundary(Condition::BeginLine, prefix, "")
+                .parse("test:///line-start", input)
+                .is_ok(),
+            accepted,
+            "{prefix:?}"
+        );
+    }
+}

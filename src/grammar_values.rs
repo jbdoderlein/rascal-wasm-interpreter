@@ -2158,6 +2158,7 @@ fn condition_value(condition: &crate::Condition) -> Value {
             "not-follow",
             Some(sym("lit", vec![Value::String(text.clone())])),
         ),
+        BeginLine => ("begin-of-line", None),
         EndLine => ("end-of-line", None),
     };
     data("Condition", name, symbol.into_iter().collect())
@@ -2174,8 +2175,12 @@ fn conditional_parts<'a>(
         let mut checks = Vec::new();
         for condition in conditions {
             let (name, fields) = parts(condition, "Condition")?;
-            if name == "end-of-line" && fields.is_empty() {
-                checks.push(crate::Condition::EndLine);
+            if fields.is_empty() && matches!(name, "begin-of-line" | "end-of-line") {
+                checks.push(if name == "begin-of-line" {
+                    crate::Condition::BeginLine
+                } else {
+                    crate::Condition::EndLine
+                });
                 continue;
             }
             let [operand] = fields else {

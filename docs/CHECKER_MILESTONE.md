@@ -159,6 +159,22 @@ The unchanged official source reaches line 557, column 37, offset 20127.
 The next blocker is the line-start marker `^` in `stdoutOutput`.
 No official public Module tree was produced. The milestone remains incomplete.
 
+## Line-start conditions, 2026-11-23
+
+Unambiguous `^` conditions now use the existing reference-compatible source index.
+The new enter condition supports LF, CR, CRLF, Unicode source ranges, and empty subjects.
+The focused checks pass: 26 native tests, 22 new JVM cases, and 47 selected Wasm observations.
+The Wasm batch also checks the retained class-precede cases.
+No full suite or browser check ran for this increment.
+
+Three forms with repetition, a field label, or `$` are ambiguous in the pinned JVM.
+The runtime rejects them with `UnsupportedOperation`. Their diagnostic kinds do not match.
+See [the line-start report](../experiments/official-module-trees/line-start-report.md) for the boundary and evidence.
+
+The unchanged official source reaches line 569, column 9, offset 20500.
+The next blocker is a string operand for `!<<` in `TagString`.
+No official public Module tree was produced. The milestone remains incomplete.
+
 ## Bounded comparison cases
 
 Keep a small fixed corpus. Record every source byte and URI.

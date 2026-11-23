@@ -1,0 +1,7 @@
+{
+  "checks": 47,
+  "elapsedMs": 261.781921,
+  "memoryBytes": 24576000,
+  "node": "v24.11.1",
+  "scope": "Selected line-start and class precede cases, including source ranges and explicit ambiguity limits. No browser or full-suite run."
+}

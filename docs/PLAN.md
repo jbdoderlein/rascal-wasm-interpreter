@@ -76,7 +76,8 @@ Production-label exclusions after lookahead are implemented, with field-label sc
 Parameterized syntax and lexical templates now use the shared reified-grammar compiler.
 Associativity words such as `left` and `right` now work as production labels.
 Positive and negative class precede conditions now support complemented operands and labeled list subjects.
-The original grammar now stops at the line-start marker `^` on line 557.
+Line-start conditions use the reference source index. Ambiguous repeated or labeled source forms remain rejected.
+The original grammar now stops at a string precede operand on line 569.
 A rejected operator chain still has a native/JVM error-range difference.
 See [the implementation records](../experiments/official-module-trees/README.md) for the current source gate and executed checks.
 

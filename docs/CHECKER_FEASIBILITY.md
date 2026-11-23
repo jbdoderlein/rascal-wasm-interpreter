@@ -22,7 +22,8 @@ complemented follow conditions, grouped alternatives, and bootstrap module metad
 Its official public-tree JVM corpus is recorded.
 Production preparation of the original Checker closure now advances to the unregistered
 `util::Benchmark::heapDump` native declaration, at Benchmark.rsc line 28.
-The official grammar's separate source gate now stops at the line-start marker `^`, line 557.
+The official grammar's separate source gate now stops at a string precede operand, line 569.
+Unambiguous line-start conditions use the existing source index.
 Positive and negative prefix class conditions use the existing parser restrictions.
 Unescaped `left` and `right` production labels pass focused native and JVM checks.
 Parameterized grammar definitions and uses pass reduced native and Wasm checks.
