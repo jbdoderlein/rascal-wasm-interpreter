@@ -795,7 +795,7 @@ pub(crate) struct Atom {
 }
 
 impl Atom {
-    fn unmodified(&self) -> bool {
+    pub(crate) fn unmodified(&self) -> bool {
         self.repeat.is_empty() && self.field.is_empty() && self.conditions.is_empty()
     }
 }
@@ -1134,7 +1134,7 @@ impl Reader<'_> {
                         .map(|(c, _)| c)
                         .collect(),
                 ),
-                "contents" => Some(self.text(self.children(value)[1]).to_owned()),
+                "contents" => Some(format!("{{{}}}", self.text(self.children(value)[1]))),
                 _ => unreachable!(),
             };
             tags.push((name, value));

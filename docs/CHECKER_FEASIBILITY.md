@@ -2,7 +2,8 @@
 
 Updated: 2026-11-23. The initial study was completed on 2026-11-19.
 Status: the checker does not execute in the Rust/Wasm runtime yet.
-The next selected target is [official Rascal Module trees](CHECKER_MILESTONE.md).
+The [official Module-tree milestone](CHECKER_MILESTONE.md) is complete for its fixed corpus.
+The next coverage direction is bootstrap concrete construction and matching used by the checker.
 
 ## Current result
 
@@ -23,7 +24,9 @@ Its official public-tree JVM corpus is recorded.
 Production preparation of the original Checker closure now advances to the unregistered
 `util::Benchmark::heapDump` native declaration, at Benchmark.rsc line 28.
 The unchanged official grammar now passes source preparation and initialization.
-Its public `#Module` type reifies. Parser construction stops at unsupported priorities on repeated recursive symbols.
+Its public `#Module` type reifies. All 14 official tree/error observations match in native Rust and Wasm.
+Chromium and Firefox each pass the 30-observation Module suite.
+See [the completion report](../experiments/official-module-trees/module-completion.md).
 String precede operands pass reduced native, JVM, and Wasm checks.
 Unambiguous line-start conditions use the existing source index.
 Positive and negative prefix class conditions use the existing parser restrictions.
@@ -31,7 +34,7 @@ Unescaped `left` and `right` production labels pass focused native and JVM check
 Parameterized grammar definitions and uses pass reduced native and Wasm checks.
 Production-label exclusions after lookahead are implemented.
 Nested associativity groups are implemented. One rejected-chain error range still differs from the JVM.
-The full official grammar and checker remain incomplete.
+Coverage beyond the fixed Module corpus and checker execution remain incomplete.
 The tables below retain the initial refresh observations. They are not a rerun of the complete source inventory.
 
 ## Refreshed evidence

@@ -450,8 +450,14 @@ pub(crate) fn definition_values(
         for level in &declaration.levels {
             let mut entries: Vec<(Option<usize>, Value)> = vec![];
             for rule in level {
-                let symbols = reify_atoms(&rule.atoms, &module, &types, syntax, &layout, interrupt)
-                    .map_err(&fail)?;
+                // Productions.rsc converts a sole unmodified empty symbol to an empty body.
+                let symbols = if matches!(rule.atoms.as_slice(), [atom] if atom.empty && atom.unmodified())
+                {
+                    vec![]
+                } else {
+                    reify_atoms(&rule.atoms, &module, &types, syntax, &layout, interrupt)
+                        .map_err(&fail)?
+                };
                 let head = if rule.label.is_empty() {
                     def.clone()
                 } else {
@@ -894,7 +900,6 @@ impl Compiler<'_> {
                     levels.push(self.production(nt, def, p, depth + 1)?);
                 }
                 let all: Vec<_> = levels.iter().flatten().copied().collect();
-                self.reject_repeated_recursion(&all, def)?;
                 for (i, high) in levels.iter().enumerate() {
                     for low in &levels[i + 1..] {
                         for h in high {
@@ -916,46 +921,11 @@ impl Compiler<'_> {
                 for p in ps {
                     ids.extend(self.production(nt, def, p, depth + 1)?);
                 }
-                self.reject_repeated_recursion(&ids, def)?;
                 self.builder.associativity(assoc, &ids);
                 Ok(ids)
             }
             _ => Err("This grammar production is not supported.".into()),
         }
-    }
-    fn reject_repeated_recursion(
-        &self,
-        ids: &[crate::ProductionId],
-        def: &Value,
-    ) -> Result<(), String> {
-        fn repeated(s: &Value, def: &Value, nested: bool) -> bool {
-            if same(s, def) {
-                return nested;
-            }
-            let Ok((kind, fields)) = parts(s, "Symbol") else {
-                return false;
-            };
-            match (kind, fields) {
-                ("label", [_, s]) => repeated(s, def, nested),
-                ("iter" | "iter-star" | "opt", [s]) | ("iter-seps" | "iter-star-seps", [s, _]) => {
-                    repeated(s, def, true)
-                }
-                _ => false,
-            }
-        }
-        for id in ids {
-            checkpoint(self.interrupt)?;
-            if let Some(Output::Production(Value::Data { fields, .. })) = self.outputs.get(id) {
-                if let Value::List(body) = &fields[1] {
-                    if body.iter().any(|s| repeated(s, def, false)) {
-                        return Err(
-                            "Priority on repeated recursive symbols is not supported.".into()
-                        );
-                    }
-                }
-            }
-        }
-        Ok(())
     }
     fn symbol(&mut self, value: &Value, depth: usize) -> Result<crate::Symbol, String> {
         checkpoint(self.interrupt)?;

@@ -838,3 +838,11 @@ Concrete parsing in flagged scopes remains explicitly unsupported until the fixe
 This is a measured implementation limit, not a selected change to Rascal semantics.
 See experiments/official-module-trees/bootstrap-report.md for source and JVM evidence.
 The shared parser engine, public UPTR tree target, and explicit module-source architecture remain unchanged.
+
+The fixed Module-tree milestone completed on 2026-11-23.
+All 14 pinned corpus observations match native Rust, Wasm, Chromium, and Firefox.
+Ordinary Rascal code can receive, match, and inspect the official Module trees.
+This result uses explicit module sources and the existing shared engine.
+The fixed bootstrap path for concrete expressions and patterns remains the next coverage direction.
+No checker service adapter or editor architecture was selected.
+See experiments/official-module-trees/module-completion.md for the bounded evidence.

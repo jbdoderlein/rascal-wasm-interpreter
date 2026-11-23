@@ -1,0 +1,64 @@
+{
+  "date": "2026-11-23",
+  "milestone": "Official Module-tree fixed corpus",
+  "complete": true,
+  "reference": {
+    "revision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "grammarSha256": "bde78be0fa4452b76f449cd022005ec47ec3ef9cf42e6acc461511e3b989d642",
+    "corpusSha256": "f263d62ae7feb4cc509d55d40cc011b338e9d6dcdfc32739181cfd4b63d05c14"
+  },
+  "officialCorpus": {
+    "cases": 14,
+    "accepted": 9,
+    "rejected": 5,
+    "nativeMatched": 14,
+    "wasmMatched": 14,
+    "browserMatched": {
+      "chromium": 14,
+      "firefox": 14
+    }
+  },
+  "checks": {
+    "focusedNativeTests": 78,
+    "newReducedJvmCases": 26,
+    "selectedWasmObservations": 56,
+    "browserObservations": {
+      "chromium": 30,
+      "firefox": 30
+    }
+  },
+  "tools": {
+    "rust": "rustc 1.89.0 (29483883e 2025-08-04)",
+    "node": "v24.11.1",
+    "browsers": {
+      "chromium": "159.0.8154.6",
+      "firefox": "159.0"
+    }
+  },
+  "sha256": {
+    "src/grammar_module.rs": "7a3e90a4c79b8169676389fbbf39cdd6041218dfb31a8b43ce2b62e3d1370b21",
+    "src/grammar_values.rs": "7886290a4fa3ab567fc90f29db8d186281deafe9b96039e2fd4f4a8f727dc2e9",
+    "src/session.rs": "e323a5fd4b0b0f42eb51eb7d910b46fe6f47cedcbdf11c756aa2cc1301eb8b7f",
+    "src/session/module_tree_tests.rs": "afa640bf85889d0a15850009cb511295267e61fc2f4913b724bac256bfcb62ca",
+    "tests/checker_grammar_repeated_priority.rs": "1db2e600f261635015a496e8d09b6a5335e289f756e1e9c4e880aa67db3d9fc8",
+    "tests/wasm/official-module-trees.cjs": "f70ea637146254c7f5444a355b77eb6a33e0387c95761c3e881e579f570b407c",
+    "tests/wasm/grammar-repeated-priority.cjs": "528a2818a3b291f49bb2732db89107ba2b976e3f69a52c852438b3abc8af04a9",
+    "experiments/official-module-trees/TreeProbe.rsc": "946cac2f3cf38229407be3f780fe0c7b5ceffa563b04c5c6eb47b9cbbbc7f267",
+    "experiments/official-module-trees/module-corpus.json": "f263d62ae7feb4cc509d55d40cc011b338e9d6dcdfc32739181cfd4b63d05c14",
+    "experiments/official-module-trees/module-reference-results.json": "5b3f536e1f739188b00049c26085d571c8d89012c762c0702d21fad5107e8cb8",
+    "stdlib/lang/rascal/syntax/Rascal.rsc": "bde78be0fa4452b76f449cd022005ec47ec3ef9cf42e6acc461511e3b989d642",
+    "target/wasm32-unknown-unknown/release/rascal_wasm_interpreter.wasm": "fb0873d526ca1fba43a8ce8b90e17112e1fa05a28ecf8d9d10d5dc87465f4826"
+  },
+  "limits": {
+    "nativeParserPolls": 10000000,
+    "nativeParserAddressSpaceBytes": 2147483648,
+    "nativeParserTimeoutSeconds": 60
+  },
+  "notRun": [
+    "full native suite",
+    "full Wasm suite",
+    "application galleries",
+    "deployment",
+    "new official JVM corpus run"
+  ]
+}

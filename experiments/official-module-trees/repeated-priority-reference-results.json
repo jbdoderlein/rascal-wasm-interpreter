@@ -1,0 +1,213 @@
+[
+  {
+    "name": "import",
+    "command": "import ParseTree;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "separated",
+    "command": "lexical E \u003d group: \"(\" {E \",\"}+ items \")\" \u003e left add: E lhs \"+\" E rhs | atom: \"n\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "separated-tree",
+    "command": "{ Tree t\u003dparse(#E,\"(n+n,n)\",|test:///repeated-list|); t is group \u0026\u0026 t.items[0] is add \u0026\u0026 t.items[1] is atom \u0026\u0026 t.items[0].src \u003d\u003d |test:///repeated-list|(1,3,\u003c1,1\u003e,\u003c1,4\u003e); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "direct-associativity",
+    "command": "{ Tree t\u003dparse(#E,\"(n+n,n)+n+n\"); t is add \u0026\u0026 t.lhs is add \u0026\u0026 t.lhs.lhs is group \u0026\u0026 t.rhs is atom; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "public-regular-symbol",
+    "command": "{ Tree t\u003dparse(#E,\"(n)\"); t.prod.symbols \u003d\u003d [lit(\"(\"),label(\"items\",\\iter-seps(lex(\"E\"),[lit(\",\")])),lit(\")\")] \u0026\u0026 t.items.prod \u003d\u003d regular(\\iter-seps(lex(\"E\"),[lit(\",\")])); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "optional",
+    "command": "lexical Opt \u003d optional: \"[\" Opt? inner \"]\" \u003e left add: Opt lhs \"+\" Opt rhs | atom: \"n\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "optional-trees",
+    "command": "{ Tree a\u003dparse(#Opt,\"[]\"); Tree b\u003dparse(#Opt,\"[n+n]\"); \"\u003ca.inner\u003e\"\u003d\u003d\"\" \u0026\u0026 b.inner.args[0] is add; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "star",
+    "command": "lexical Star \u003d many: \"{\" Star* items \"}\" \u003e left add: Star lhs \"+\" Star rhs | atom: \"n\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "star-trees",
+    "command": "{ Tree a\u003dparse(#Star,\"{}\"); Tree b\u003dparse(#Star,\"{n+n}\"); \"\u003ca.items\u003e\"\u003d\u003d\"\" \u0026\u0026 b.items[0] is add; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "plus",
+    "command": "lexical Plus \u003d many: \"{\" Plus+ items \"}\" \u003e left add: Plus lhs \"+\" Plus rhs | atom: \"n\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "plus-tree",
+    "command": "{ Tree t\u003dparse(#Plus,\"{n+n}\"); t.items[0] is add; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "repeated-associativity",
+    "command": "lexical Group \u003d left group: \"(\" {Group \",\"}+ items \")\" | atom: \"n\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "associativity-tree",
+    "command": "{ Tree t\u003dparse(#Group,\"(n,(n))\"); t is group \u0026\u0026 t.items[1] is group; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "boundary-list",
+    "command": "lexical Boundary \u003d many: {Boundary \",\"}+ \"!\" \u003e left add: Boundary \"+\" Boundary | atom: \"n\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "boundary-list-ambiguity",
+    "command": "parse(#Boundary,\"n+n!\",|test:///repeated-list-ambiguity|);",
+    "expected": "Throw",
+    "actual": "|rascalfillinlater:///|: Ambiguity(\n  |test:///repeated-list-ambiguity|(0,4,\u003c1,0\u003e,\u003c1,4\u003e),\n  \"Boundary\",\n  \"n+n!\")",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "boundary-opt",
+    "command": "lexical BoundaryOpt \u003d maybe: BoundaryOpt? \"!\" \u003e left add: BoundaryOpt \"+\" BoundaryOpt | atom: \"n\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "boundary-opt-ambiguity",
+    "command": "parse(#BoundaryOpt,\"n+n!\",|test:///repeated-opt-ambiguity|);",
+    "expected": "Throw",
+    "actual": "|rascalfillinlater:///|: Ambiguity(\n  |test:///repeated-opt-ambiguity|(0,4,\u003c1,0\u003e,\u003c1,4\u003e),\n  \"BoundaryOpt\",\n  \"n+n!\")",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "boundary-star",
+    "command": "lexical BoundaryStar \u003d many: BoundaryStar* \"!\" \u003e left add: BoundaryStar \"+\" BoundaryStar | atom: \"n\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "boundary-star-ambiguity",
+    "command": "parse(#BoundaryStar,\"n+n!\",|test:///repeated-star-ambiguity|);",
+    "expected": "Throw",
+    "actual": "|rascalfillinlater:///|: Ambiguity(\n  |test:///repeated-star-ambiguity|(0,4,\u003c1,0\u003e,\u003c1,4\u003e),\n  \"BoundaryStar\",\n  \"n+n!\")",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "incomplete-location",
+    "command": "{ loc at\u003d|unknown:///|; try {parse(#E,\"(n\",|test:///repeated-incomplete|);} catch ParseError(loc error): {at\u003derror;} at; }",
+    "expected": "|test:///repeated-incomplete|(2,0,\u003c1,2\u003e,\u003c1,2\u003e)",
+    "actual": "|test:///repeated-incomplete|(2,0,\u003c1,2\u003e,\u003c1,2\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "tag-contents",
+    "command": "lexical Tagged \u003d @doc{outer {inner}} tagged: \"x\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "tag-content-value",
+    "command": "parse(#Tagged,\"x\").prod.attributes \u003d\u003d {\\tag(\"doc\"(\"{outer {inner}}\"))};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "sole-empty",
+    "command": "syntax Empty \u003d blank: ();",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "sole-empty-value",
+    "command": "parse(#Empty,\"\").prod.symbols \u003d\u003d [];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "labeled-empty",
+    "command": "syntax LabeledEmpty \u003d blank: () item;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "labeled-empty-value",
+    "command": "parse(#LabeledEmpty,\"\").prod.symbols \u003d\u003d [label(\"item\",empty())];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  }
+]

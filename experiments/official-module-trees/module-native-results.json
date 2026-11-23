@@ -1,0 +1,100 @@
+[
+  {
+    "difference": null,
+    "entry": "Module",
+    "name": "empty",
+    "passed": true,
+    "polls": 3792835
+  },
+  {
+    "difference": null,
+    "entry": "start[Module]",
+    "name": "empty",
+    "passed": true,
+    "polls": 29461
+  },
+  {
+    "difference": null,
+    "entry": "Module",
+    "name": "function",
+    "passed": true,
+    "polls": 33598
+  },
+  {
+    "difference": null,
+    "entry": "start[Module]",
+    "name": "function",
+    "passed": true,
+    "polls": 33654
+  },
+  {
+    "difference": null,
+    "entry": "Module",
+    "name": "adt-block",
+    "passed": true,
+    "polls": 38937
+  },
+  {
+    "difference": null,
+    "entry": "start[Module]",
+    "name": "adt-block",
+    "passed": true,
+    "polls": 38995
+  },
+  {
+    "difference": null,
+    "entry": "Module",
+    "name": "layout",
+    "passed": true,
+    "polls": 34857
+  },
+  {
+    "difference": null,
+    "entry": "start[Module]",
+    "name": "layout",
+    "passed": true,
+    "polls": 35220
+  },
+  {
+    "difference": null,
+    "entry": "Module",
+    "name": "unicode",
+    "passed": true,
+    "polls": 33771
+  },
+  {
+    "difference": null,
+    "entry": "start[Module]",
+    "name": "unicode",
+    "passed": true,
+    "polls": 33827
+  },
+  {
+    "difference": null,
+    "entry": "Module",
+    "name": "invalid",
+    "passed": true,
+    "polls": 31794
+  },
+  {
+    "difference": null,
+    "entry": "start[Module]",
+    "name": "invalid",
+    "passed": true,
+    "polls": 31819
+  },
+  {
+    "difference": null,
+    "entry": "Module",
+    "name": "incomplete",
+    "passed": true,
+    "polls": 36576
+  },
+  {
+    "difference": null,
+    "entry": "start[Module]",
+    "name": "incomplete",
+    "passed": true,
+    "polls": 36617
+  }
+]

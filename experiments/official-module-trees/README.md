@@ -2,7 +2,7 @@
 
 This directory contains reduced grammar comparisons and the public-tree JVM corpus.
 The target and completion criteria are in [CHECKER_MILESTONE.md](../../docs/CHECKER_MILESTONE.md).
-The milestone is in progress. These records do not establish checker execution.
+The fixed Module-tree corpus milestone completed on 2026-11-23. These records do not establish checker execution.
 
 The reference revision is `92135ec11c531a9d92697ba4ea158f16a496d119`.
 The runners check that revision and the loaded evaluator class location.
@@ -47,7 +47,8 @@ The direct entry rejects the corpus case with final comment/layout.
 The Unicode case contains both `é` and `😀`; its positions count code points.
 Invalid and incomplete inputs retain `ParseError` locations at the supplied URI.
 
-These records are the JVM baseline. Native and Wasm official-tree equality remain unverified.
+These records are the JVM baseline. The complete fixed corpus now matches native Rust and Wasm.
+See [module-completion.md](module-completion.md) for the latest evidence.
 The existing evaluator AST is not used as a replacement tree.
 
 ## Production source gate
@@ -174,7 +175,7 @@ See [string-precede-report.md](string-precede-report.md) for semantics, commands
 `module-source-preparation.json` and `module-initialization.json` record the two separate stages.
 No full suite or browser check ran for this increment.
 
-## Current focused increment: nonliteral keyword alternatives
+## Previous focused increment: nonliteral keyword alternatives
 
 Keyword definitions retain nonliteral alternatives. Parser construction expands keyword aliases and emits supported literal and class filters.
 The reduced cases follow the pinned generator's treatment of sort, regular, and multi-symbol alternatives.
@@ -184,3 +185,13 @@ The new parser-construction probe stops at priorities on repeated recursive symb
 See [keywords-report.md](keywords-report.md) for the measured behavior and limits.
 `module-initialization.json` and `module-parser.json` record these separate stages.
 No full suite or browser check ran for this increment.
+
+## Completed Module-tree checkpoint, 2026-11-23
+
+All 14 official corpus observations match native Rust, Wasm, Chromium, and Firefox.
+The checkpoint passes 78 focused native tests, 26 new reduced JVM cases, 56 selected Wasm observations,
+and 30 observations in each browser.
+The unchanged official grammar loads through explicit module sources. No productions or metadata were omitted.
+`module-completion.md` records the implementation, checks, memory use, and remaining checker blockers.
+`module-checks.json` identifies source and artifact hashes.
+The previous broad checkpoint was not rerun. No application gallery or deployment ran.

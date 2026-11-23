@@ -1,7 +1,23 @@
 # Checker milestone: official Rascal Module trees
 
-Selected by the user on 2026-11-22. Status: implementation in progress.
+Selected by the user on 2026-11-22. Completed for the fixed corpus on 2026-11-23.
 The purpose is to supply the public syntax-tree input that the existing Rascal checker requires.
+
+## Completion result
+
+All 14 pinned corpus observations match: nine complete public trees and five rejected inputs.
+Native Rust compares complete typed values through canonical records.
+Wasm, Chromium, and Firefox traverse the returned values through ordinary typed Rascal functions.
+The comparisons retain datatypes, constructors, attributes, fields, ordered children, layout, and source locations.
+Unordered collections are normalized for comparison. Yield assertions preserve every input character.
+Interruption during official-input processing preserves a REPL binding. A user grammar works after recovery.
+
+The checkpoint passes 78 focused native tests, 26 new reduced JVM cases, 56 selected Wasm observations,
+and 30 observations in each of Chromium and Firefox.
+The existing official JVM corpus was reused because its inputs, grammar hash, and reference revision did not change.
+No full suite, application gallery, deployment, checker service, or editor integration ran for this increment.
+See [the completion report](../experiments/official-module-trees/module-completion.md) for commands, bounds, and remaining blockers.
+The dated sections below retain the implementation history.
 
 ## Observable result
 

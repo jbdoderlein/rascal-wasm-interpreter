@@ -1,0 +1,138 @@
+[
+  {
+    "name": "import",
+    "command": "import ParseTree;",
+    "expected": "void"
+  },
+  {
+    "name": "separated",
+    "command": "lexical E = group: \"(\" {E \",\"}+ items \")\" > left add: E lhs \"+\" E rhs | atom: \"n\";",
+    "expected": "void"
+  },
+  {
+    "name": "separated-tree",
+    "command": "{ Tree t=parse(#E,\"(n+n,n)\",|test:///repeated-list|); t is group && t.items[0] is add && t.items[1] is atom && t.items[0].src == |test:///repeated-list|(1,3,<1,1>,<1,4>); }",
+    "expected": "true"
+  },
+  {
+    "name": "direct-associativity",
+    "command": "{ Tree t=parse(#E,\"(n+n,n)+n+n\"); t is add && t.lhs is add && t.lhs.lhs is group && t.rhs is atom; }",
+    "expected": "true"
+  },
+  {
+    "name": "public-regular-symbol",
+    "command": "{ Tree t=parse(#E,\"(n)\"); t.prod.symbols == [lit(\"(\"),label(\"items\",\\iter-seps(lex(\"E\"),[lit(\",\")])),lit(\")\")] && t.items.prod == regular(\\iter-seps(lex(\"E\"),[lit(\",\")])); }",
+    "expected": "true"
+  },
+  {
+    "name": "optional",
+    "command": "lexical Opt = optional: \"[\" Opt? inner \"]\" > left add: Opt lhs \"+\" Opt rhs | atom: \"n\";",
+    "expected": "void"
+  },
+  {
+    "name": "optional-trees",
+    "command": "{ Tree a=parse(#Opt,\"[]\"); Tree b=parse(#Opt,\"[n+n]\"); \"<a.inner>\"==\"\" && b.inner.args[0] is add; }",
+    "expected": "true"
+  },
+  {
+    "name": "star",
+    "command": "lexical Star = many: \"{\" Star* items \"}\" > left add: Star lhs \"+\" Star rhs | atom: \"n\";",
+    "expected": "void"
+  },
+  {
+    "name": "star-trees",
+    "command": "{ Tree a=parse(#Star,\"{}\"); Tree b=parse(#Star,\"{n+n}\"); \"<a.items>\"==\"\" && b.items[0] is add; }",
+    "expected": "true"
+  },
+  {
+    "name": "plus",
+    "command": "lexical Plus = many: \"{\" Plus+ items \"}\" > left add: Plus lhs \"+\" Plus rhs | atom: \"n\";",
+    "expected": "void"
+  },
+  {
+    "name": "plus-tree",
+    "command": "{ Tree t=parse(#Plus,\"{n+n}\"); t.items[0] is add; }",
+    "expected": "true"
+  },
+  {
+    "name": "repeated-associativity",
+    "command": "lexical Group = left group: \"(\" {Group \",\"}+ items \")\" | atom: \"n\";",
+    "expected": "void"
+  },
+  {
+    "name": "associativity-tree",
+    "command": "{ Tree t=parse(#Group,\"(n,(n))\"); t is group && t.items[1] is group; }",
+    "expected": "true"
+  },
+  {
+    "name": "boundary-list",
+    "command": "lexical Boundary = many: {Boundary \",\"}+ \"!\" > left add: Boundary \"+\" Boundary | atom: \"n\";",
+    "expected": "void"
+  },
+  {
+    "name": "boundary-list-ambiguity",
+    "command": "parse(#Boundary,\"n+n!\",|test:///repeated-list-ambiguity|);",
+    "expected": null,
+    "expectedError": "Throw",
+    "runtimeExpectedError": "Ambiguity"
+  },
+  {
+    "name": "boundary-opt",
+    "command": "lexical BoundaryOpt = maybe: BoundaryOpt? \"!\" > left add: BoundaryOpt \"+\" BoundaryOpt | atom: \"n\";",
+    "expected": "void"
+  },
+  {
+    "name": "boundary-opt-ambiguity",
+    "command": "parse(#BoundaryOpt,\"n+n!\",|test:///repeated-opt-ambiguity|);",
+    "expected": null,
+    "expectedError": "Throw",
+    "runtimeExpectedError": "Ambiguity"
+  },
+  {
+    "name": "boundary-star",
+    "command": "lexical BoundaryStar = many: BoundaryStar* \"!\" > left add: BoundaryStar \"+\" BoundaryStar | atom: \"n\";",
+    "expected": "void"
+  },
+  {
+    "name": "boundary-star-ambiguity",
+    "command": "parse(#BoundaryStar,\"n+n!\",|test:///repeated-star-ambiguity|);",
+    "expected": null,
+    "expectedError": "Throw",
+    "runtimeExpectedError": "Ambiguity"
+  },
+  {
+    "name": "incomplete-location",
+    "command": "{ loc at=|unknown:///|; try {parse(#E,\"(n\",|test:///repeated-incomplete|);} catch ParseError(loc error): {at=error;} at; }",
+    "expected": "|test:///repeated-incomplete|(2,0,<1,2>,<1,2>)"
+  },
+  {
+    "name": "tag-contents",
+    "command": "lexical Tagged = @doc{outer {inner}} tagged: \"x\";",
+    "expected": "void"
+  },
+  {
+    "name": "tag-content-value",
+    "command": "parse(#Tagged,\"x\").prod.attributes == {\\tag(\"doc\"(\"{outer {inner}}\"))};",
+    "expected": "true"
+  },
+  {
+    "name": "sole-empty",
+    "command": "syntax Empty = blank: ();",
+    "expected": "void"
+  },
+  {
+    "name": "sole-empty-value",
+    "command": "parse(#Empty,\"\").prod.symbols == [];",
+    "expected": "true"
+  },
+  {
+    "name": "labeled-empty",
+    "command": "syntax LabeledEmpty = blank: () item;",
+    "expected": "void"
+  },
+  {
+    "name": "labeled-empty-value",
+    "command": "parse(#LabeledEmpty,\"\").prod.symbols == [label(\"item\",empty())];",
+    "expected": "true"
+  }
+]

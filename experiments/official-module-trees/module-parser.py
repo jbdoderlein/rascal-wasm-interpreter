@@ -28,10 +28,13 @@ def main():
     with tempfile.TemporaryDirectory(prefix="module-source-") as temporary:
         path = Path(temporary) / "workspace.json"
         path.write_text(json.dumps(workspace))
-        result = subprocess.run([str(ROOT / "target/release/examples/checker_probe"), "load",
+        memory = Path(temporary) / "memory-kib.txt"
+        result = subprocess.run(["/usr/bin/time", "-f", "%M", "-o", str(memory), str(ROOT / "target/release/examples/checker_probe"), "load",
                                  str(path), "parseRoot();", "10000000"], check=True, capture_output=True,
                                 text=True, timeout=60, preexec_fn=limits)
+        peak_resident_bytes = int(memory.read_text()) * 1024
     record = json.loads(result.stdout)
+    record["peakResidentBytes"] = peak_resident_bytes
     record["sourceSha256"] = hashlib.sha256(grammar.read_bytes()).hexdigest()
     record["addressSpaceLimitBytes"] = 2 * 1024**3
     (HERE / "module-parser.json").write_text(json.dumps(record, indent=2) + "\n")

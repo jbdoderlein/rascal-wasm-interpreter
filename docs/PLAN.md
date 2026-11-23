@@ -14,7 +14,7 @@ See [AGENTS.md](../AGENTS.md) for shared contributor rules and [DECISIONS.md](DE
 | Area | Current result | Record |
 | --- | --- | --- |
 | Runtime and REPL | Persistent variables, closures, collections, matching, traversal, modules, and cooperative interruption are implemented for selected cases. | [Language exercise](LANGUAGE_EXERCISE.md), [scope ownership](SHARED_VALUES.md) |
-| User syntax | Runtime grammar declarations, parsing, typed trees, and selected concrete construction and rewriting work. Full official Rascal grammar support remains incomplete. | [REPL grammars](GRAMMAR_REPL.md), [grammar modules](GRAMMAR_MODULES.md) |
+| User syntax | Runtime grammar declarations, parsing, typed trees, and selected concrete construction and rewriting work. The official Module-tree corpus matches the JVM. Bootstrap concrete-pattern support remains incomplete. | [REPL grammars](GRAMMAR_REPL.md), [grammar modules](GRAMMAR_MODULES.md) |
 | SpaceTime | QL, Kata, Logo, SSLogo, and Meta Logo run in independent gallery frames. Browser checks include events and state retention. | [Gallery](../examples/spacetime-dsls/README.md) |
 | QL branches | Selecting a past state, changing its source, and committing the aligned draft pass browser and reference checks. | [Gallery verification](../experiments/spacetime-dsls/README.md) |
 | Website | The runtime site has a home REPL and an Examples menu. GitHub Actions builds and deploys it. Pages isolation is implemented. | [Website](WEBSITE.md) |
@@ -23,7 +23,7 @@ See [AGENTS.md](../AGENTS.md) for shared contributor rules and [DECISIONS.md](DE
 | Checker | The pinned checker is a language-coverage target. It does not execute in Rust or Wasm yet. | [Checker assessment](CHECKER_FEASIBILITY.md) |
 
 The last broad runtime checkpoint, commit `73c81f3` from 2026-11-22, passed 589 native release tests and 2,643 Wasm checks.
-The Module-tree increment also passes 114 reduced checks in each of Chromium and Firefox.
+That broad checkpoint also passed 114 reduced checks in each of Chromium and Firefox.
 See [the check record](../experiments/official-module-trees/checks.json).
 The website was checked in Chromium, Firefox, GitHub Actions, and at its public URL after deployment.
 
@@ -47,7 +47,7 @@ Syntax acceptance does not establish module initialization or type-checking supp
 At that refresh, Checker stopped at `@bootstrapParser`. Summary stopped at its annotated local helper.
 See [the refreshed checker report](CHECKER_FEASIBILITY.md) and [the refresh manifest](../experiments/checker-feasibility/coverage-refresh.json).
 
-## Active milestone: official Rascal Module trees
+## Completed milestone: official Rascal Module trees
 
 The user selected this milestone on 2026-11-22:
 
@@ -66,9 +66,10 @@ Implementation follows the measured grammar and source-loading gates:
 
 Keep diagnostic source reductions separate from executable compatibility claims.
 Do not omit unsupported official productions or silently ignore their metadata.
-Implementation is in progress. Escaped grammar labels, complemented follow conditions, and grouped alternatives now have reduced JVM comparisons.
+Completed on 2026-11-23 for the fixed 14-observation corpus.
+Escaped grammar labels, complemented follow conditions, and grouped alternatives have reduced JVM comparisons.
 The source loader retains bootstrap module metadata. Its fixed concrete parser path remains unsupported.
-The official public-tree JVM corpus is recorded. Native and Wasm official-tree equality remain incomplete.
+All complete public trees and rejected-input ranges in that corpus match native Rust, Wasm, Chromium, and Firefox.
 Nested associativity groups now follow the reference normalization rules.
 Generic `Tree` values expose grammar labels and fields.
 Block comments in grammar layout are implemented. Focused native checks pass.
@@ -79,11 +80,14 @@ Positive and negative class precede conditions now support complemented operands
 Line-start conditions use the reference source index. Ambiguous repeated or labeled source forms remain rejected.
 String precede operands now support complete Unicode strings and empty operands.
 The unchanged official grammar passes source preparation and initialization. Its public `#Module` type reifies.
-Parser construction stops at unsupported priority restrictions on repeated recursive symbols.
+The compiler no longer rejects repetitions inside priority groups. The reference filters only direct outer recursive positions.
+Tag contents retain their braces. A sole unmodified `()` becomes an empty production body.
+The checkpoint passes 78 focused native tests, 56 selected Wasm observations, and 30 observations in each browser.
+See [the completion report](../experiments/official-module-trees/module-completion.md).
 A rejected operator chain still has a native/JVM error-range difference.
 See [the implementation records](../experiments/official-module-trees/README.md) for the current source gate and executed checks.
 
-## After the Module-tree milestone
+## Active direction: bootstrap concrete patterns for the checker
 
 1. Extend official concrete-pattern support to the cases used by the checker.
 2. Resolve required relation selection, declaration syntax, primitive types, and native services from actual failures.

@@ -3260,3 +3260,6 @@ fn types_overlap(a: &Type, b: &Type) -> bool {
         _ => a == b,
     }
 }
+
+#[cfg(test)]
+mod module_tree_tests;

@@ -1,0 +1,130 @@
+{
+  "checks": 56,
+  "reducedChecks": 26,
+  "observations": [
+    {
+      "name": "import-and-load",
+      "passed": true
+    },
+    {
+      "name": "empty:Module/render",
+      "passed": true
+    },
+    {
+      "name": "empty:Module/tree",
+      "passed": true
+    },
+    {
+      "name": "empty:start[Module]/render",
+      "passed": true
+    },
+    {
+      "name": "empty:start[Module]/tree",
+      "passed": true
+    },
+    {
+      "name": "function:Module/render",
+      "passed": true
+    },
+    {
+      "name": "function:Module/tree",
+      "passed": true
+    },
+    {
+      "name": "function:start[Module]/render",
+      "passed": true
+    },
+    {
+      "name": "function:start[Module]/tree",
+      "passed": true
+    },
+    {
+      "name": "adt-block:Module/render",
+      "passed": true
+    },
+    {
+      "name": "adt-block:Module/tree",
+      "passed": true
+    },
+    {
+      "name": "adt-block:start[Module]/render",
+      "passed": true
+    },
+    {
+      "name": "adt-block:start[Module]/tree",
+      "passed": true
+    },
+    {
+      "name": "layout:Module",
+      "passed": true
+    },
+    {
+      "name": "layout:start[Module]/render",
+      "passed": true
+    },
+    {
+      "name": "layout:start[Module]/tree",
+      "passed": true
+    },
+    {
+      "name": "unicode:Module/render",
+      "passed": true
+    },
+    {
+      "name": "unicode:Module/tree",
+      "passed": true
+    },
+    {
+      "name": "unicode:start[Module]/render",
+      "passed": true
+    },
+    {
+      "name": "unicode:start[Module]/tree",
+      "passed": true
+    },
+    {
+      "name": "invalid:Module",
+      "passed": true
+    },
+    {
+      "name": "invalid:start[Module]",
+      "passed": true
+    },
+    {
+      "name": "incomplete:Module",
+      "passed": true
+    },
+    {
+      "name": "incomplete:start[Module]",
+      "passed": true
+    },
+    {
+      "name": "preserved-binding",
+      "passed": true
+    },
+    {
+      "name": "interruption-control",
+      "passed": true
+    },
+    {
+      "name": "interrupt-during-official-input",
+      "passed": true
+    },
+    {
+      "name": "preserved-after-interrupt",
+      "passed": true
+    },
+    {
+      "name": "user-grammar-after-interrupt",
+      "passed": true
+    },
+    {
+      "name": "parse-user-grammar-after-interrupt",
+      "passed": true
+    }
+  ],
+  "elapsedMs": 3962.745112,
+  "memoryBytes": 176029696,
+  "node": "v24.11.1",
+  "scope": "Complete official Module corpus through typed Rascal traversal, rejected ranges, input interruption and retained context. No browser or full-suite run."
+}
