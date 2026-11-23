@@ -38,7 +38,9 @@ It covers scalar/list holes, concrete function parameters, fixed-versus-local gr
 Twenty-two focused native tests and 151 selected Wasm checks pass.
 The original checker closure was not rerun for the bootstrap concrete increment.
 The subsequent [Benchmark increment](../experiments/benchmark-library/README.md) reran bounded preparation.
-It removes the Benchmark gate and records `util::Monitor::jobStart` as the next blocker.
+It removes the Benchmark gate and recorded `util::Monitor::jobStart` as the next blocker.
+The subsequent [Monitor increment](../experiments/monitor-library/README.md) implements the headless reference behavior.
+Its bounded preparation probe now stops at `util::Reflective::getLineSeparator`, at Reflective.rsc line 30.
 This preparation result does not establish checker initialization or execution.
 Coverage beyond these reduced cases and checker execution remain incomplete.
 The tables below retain the initial refresh observations. They are not a rerun of the complete source inventory.

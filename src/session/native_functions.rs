@@ -29,6 +29,14 @@ impl Evaluator<'_> {
             });
         }
         match binding {
+            // The headless reference monitor ignores events and returns zero work.
+            NativeBinding::Monitor(operation) => Ok(TypedValue::plain(
+                if operation == crate::monitor::Monitor::End {
+                    Value::Integer(0.into())
+                } else {
+                    Value::Void
+                },
+            )),
             NativeBinding::Benchmark(operation) => operation
                 .execute()
                 .map(|value| TypedValue::plain(Value::Integer(value.into())))

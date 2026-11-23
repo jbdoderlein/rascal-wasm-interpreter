@@ -869,3 +869,12 @@ The browser host uses Date.now() and performance.now().
 CPU clocks, JVM heap statistics, heap dumps, and forced GC remain unsupported in Wasm.
 Both imports return f64 milliseconds. Rust converts monotonic milliseconds to integer nanoseconds.
 The reported unit does not imply nanosecond measurement precision.
+
+## Headless Monitor implementation
+
+The user requested the next checker dependency on 2026-11-23.
+Monitor uses the existing D20 fixed binding registry and the pinned NullRascalMonitor behavior.
+The runtime discards progress events. It returns zero from jobEnd and retains the declared void result of jobIsCancelled.
+The source helpers remain unchanged. Existing cooperative interruption checks still apply.
+No new monitor protocol, ownership model, host interface, or progress UI was selected.
+See experiments/monitor-library/README.md for the semantic evidence and checks.

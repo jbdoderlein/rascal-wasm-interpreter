@@ -329,3 +329,12 @@ JVM heap statistics, heap dumps, and forced GC return explicit unsupported-opera
 Wasm supports the wall and monotonic clocks through the approved browser host bindings.
 Wasm CPU timing helpers remain unsupported. Elapsed-time benchmark helpers work.
 See [the implementation and checks](../experiments/benchmark-library/README.md).
+
+## util::Monitor
+
+Updated: 2026-11-23. The unchanged module source uses fixed bindings with the pinned NullRascalMonitor behavior.
+Progress and warning events produce no output. `jobEnd` returns zero. `jobIsCancelled` retains the source declaration's void result.
+The source job, voidJob, loopJob, and loopVoidJob helpers pass reduced JVM and native checks.
+Cooperative interruption remains active. No progress UI or browser event protocol was added.
+Wasm execution of this increment remains unverified.
+See [the implementation and checks](../experiments/monitor-library/README.md).

@@ -17,6 +17,7 @@ mod grammar;
 mod grammar_module;
 mod grammar_values;
 mod location;
+mod monitor;
 mod parser;
 mod reification;
 mod resources;

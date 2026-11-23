@@ -2,6 +2,7 @@
 //! D20 keeps ordinary source functions, scopes, and typed function calls.
 use crate::benchmark::Benchmark;
 use crate::command::{KeywordParameter, Type};
+use crate::monitor::Monitor;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum NativeBinding {
@@ -11,9 +12,13 @@ pub(crate) enum NativeBinding {
     MessageWrite,
     TypeOf,
     Benchmark(Benchmark),
+    Monitor(Monitor),
 }
 impl NativeBinding {
     pub(crate) fn accepts_keywords(self, keywords: &[KeywordParameter]) -> bool {
+        if let Self::Monitor(operation) = self {
+            return operation.accepts_keywords(keywords);
+        }
         if self == Self::MessageWrite {
             matches!(keywords, [parameter] if parameter.name == "projectRoot" && parameter.ty.unlabel() == &Type::Loc)
         } else if self == Self::Benchmark(Benchmark::HeapDump) {
@@ -24,6 +29,9 @@ impl NativeBinding {
     }
     pub(crate) fn lookup(module: &str, name: &str, class: Option<&str>) -> Option<Self> {
         match (module, name, class) {
+            ("util::Monitor", name, Some("org.rascalmpl.library.util.Monitor")) => {
+                Monitor::lookup(name).map(Self::Monitor)
+            }
             ("util::Benchmark", name, Some("org.rascalmpl.library.util.Benchmark")) => {
                 Benchmark::lookup(name).map(Self::Benchmark)
             }
@@ -44,6 +52,7 @@ impl NativeBinding {
     }
     pub(crate) fn accepts(self, result: &Type, parameters: &[Type]) -> bool {
         match self {
+            Self::Monitor(operation) => operation.accepts(result, parameters),
             Self::Benchmark(operation) => operation.accepts(result, parameters),
             Self::TypeOf => {
                 result.unlabel() == &Type::Named("Symbol".into()) && parameters == [Type::Value]

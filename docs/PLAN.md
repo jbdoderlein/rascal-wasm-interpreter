@@ -95,7 +95,7 @@ The increment passes 22 focused native tests and 151 selected Wasm checks.
 The checks include scope isolation, scalar/list holes, function parameters, captured input regions, interruption, reset, and retained closures.
 No browser or full-suite run was required for this bounded interpreter change.
 See [the report](../experiments/official-module-trees/bootstrap-concrete-report.md) for the limits and executed commands.
-The checker does not execute yet. The follow-on Benchmark increment removes that preparation blocker. The next recorded blocker is `util::Monitor::jobStart`.
+The checker does not execute yet. The follow-on Benchmark increment removes that preparation blocker. The subsequent Monitor increment advances preparation to `util::Reflective::getLineSeparator`.
 
 ## Benchmark increment, 2026-11-23
 
@@ -106,6 +106,15 @@ The approved browser clocks now support elapsed-time benchmarks in Wasm.
 The follow-on checks pass 45 Benchmark Wasm cases, 25 parser Wasm cases, and 11 worker cases in each of Chromium and Firefox.
 CPU clocks remain unsupported in Wasm.
 See [the Benchmark record](../experiments/benchmark-library/README.md).
+
+## Monitor increment, 2026-11-23
+
+The unchanged Monitor source now imports with the pinned headless monitor behavior.
+Nineteen JVM observations match native Rust. Ten focused native tests pass.
+The source job and loop helpers execute. Interruption preserves completed writes and permits session recovery.
+The original checker preparation now stops at `util::Reflective::getLineSeparator`.
+No Wasm or browser checks ran for this target-independent increment.
+See [the Monitor record](../experiments/monitor-library/README.md).
 
 ## Active direction: bootstrap concrete patterns for the checker
 

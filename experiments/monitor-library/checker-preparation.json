@@ -1,0 +1,26 @@
+{
+  "elapsedMs": 11290.61482,
+  "limit": 60000000,
+  "mode": "prepare",
+  "polls": 53267411,
+  "result": {
+    "diagnostic": {
+      "kind": "UnsupportedOperation",
+      "location": {
+        "begin": {
+          "column": 7,
+          "line": 30
+        },
+        "end": {
+          "column": 0,
+          "line": 32
+        },
+        "length": 30,
+        "offset": 880,
+        "source": "checker:///util/Reflective.rsc"
+      },
+      "message": "No Rust binding is registered for native declaration util::Reflective::getLineSeparator."
+    },
+    "missingModules": []
+  }
+}

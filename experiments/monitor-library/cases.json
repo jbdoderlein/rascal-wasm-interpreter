@@ -1,0 +1,97 @@
+[
+  {
+    "name": "import",
+    "command": "import util::Monitor;",
+    "expected": "void"
+  },
+  {
+    "name": "start-default",
+    "command": "jobStart(\"one\");",
+    "expected": "void"
+  },
+  {
+    "name": "start-keywords",
+    "command": "jobStart(\"two\",work=3,totalWork=9);",
+    "expected": "void"
+  },
+  {
+    "name": "step",
+    "command": "jobStep(\"two\",\"step\",work=2);",
+    "expected": "void"
+  },
+  {
+    "name": "todo",
+    "command": "jobTodo(\"two\",work=4);",
+    "expected": "void"
+  },
+  {
+    "name": "cancel",
+    "command": "jobIsCancelled(\"two\");",
+    "expected": "void"
+  },
+  {
+    "name": "warning",
+    "command": "jobWarning(\"warning\",|test:///monitor|);",
+    "expected": "void"
+  },
+  {
+    "name": "end",
+    "command": "jobEnd(\"two\");",
+    "expected": "0"
+  },
+  {
+    "name": "missing-end",
+    "command": "jobEnd(\"missing\",success=false);",
+    "expected": "0"
+  },
+  {
+    "name": "import-helpers",
+    "command": "import MonitorChecks;",
+    "expected": "void"
+  },
+  {
+    "name": "valueBlock",
+    "command": "valueBlock();",
+    "expected": "true"
+  },
+  {
+    "name": "messageStepper",
+    "command": "messageStepper();",
+    "expected": "true"
+  },
+  {
+    "name": "workStepper",
+    "command": "workStepper();",
+    "expected": "true"
+  },
+  {
+    "name": "unitStepper",
+    "command": "unitStepper();",
+    "expected": "true"
+  },
+  {
+    "name": "voidBlocks",
+    "command": "voidBlocks();",
+    "expected": "true"
+  },
+  {
+    "name": "listLoop",
+    "command": "listLoop();",
+    "expected": "true"
+  },
+  {
+    "name": "setLoop",
+    "command": "setLoop();",
+    "expected": "true"
+  },
+  {
+    "name": "voidLoops",
+    "command": "voidLoops();",
+    "expected": "true"
+  },
+  {
+    "name": "failure",
+    "command": "failure();",
+    "expected": "true"
+  }
+]
