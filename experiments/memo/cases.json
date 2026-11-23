@@ -1,0 +1,87 @@
+[
+  {
+    "name": "import",
+    "command": "import MemoCases;",
+    "expected": "void"
+  },
+  {
+    "name": "reuse",
+    "command": "reuse();",
+    "expected": "true"
+  },
+  {
+    "name": "distinct",
+    "command": "distinct();",
+    "expected": "true"
+  },
+  {
+    "name": "keywords",
+    "command": "keywords();",
+    "expected": "true"
+  },
+  {
+    "name": "exceptions",
+    "command": "exceptions();",
+    "expected": "true"
+  },
+  {
+    "name": "voidResults",
+    "command": "voidResults();",
+    "expected": "true"
+  },
+  {
+    "name": "boundedCache",
+    "command": "boundedCache();",
+    "expected": "true"
+  },
+  {
+    "name": "numerics",
+    "command": "numerics();",
+    "expected": "true"
+  },
+  {
+    "name": "collectionKeys",
+    "command": "collectionKeys();",
+    "expected": "true"
+  },
+  {
+    "name": "cachedClosure",
+    "command": "cachedClosure();",
+    "expected": "true"
+  },
+  {
+    "name": "keywordDefaults",
+    "command": "keywordDefaults();",
+    "expected": "true"
+  },
+  {
+    "name": "cachedClosureLater",
+    "command": "cachedClosureLater();",
+    "expected": "true"
+  },
+  {
+    "name": "zeroMaximum",
+    "command": "zeroMaximum();",
+    "expected": "true"
+  },
+  {
+    "name": "zeroExpiry",
+    "command": "zeroExpiry();",
+    "expected": "true"
+  },
+  {
+    "name": "packedVarargs",
+    "command": "packedVarargs();",
+    "expected": "\"1:1:2:2\""
+  },
+  {
+    "name": "configurationExpression",
+    "command": "configurationExpression();",
+    "expected": "true"
+  },
+  {
+    "name": "backtracking",
+    "command": "backtracking();",
+    "expected": "true"
+  }
+]

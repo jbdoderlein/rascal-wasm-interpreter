@@ -701,6 +701,7 @@ mod tests {
     fn function_types_use_parameter_types_for_every_alternative() {
         use crate::command::{Expr, ExprKind, FunctionBody};
         let first = Arc::new(Function {
+            memo: None,
             syntax: "test-function".into(),
             result: Type::Int,
             parameters: vec![],

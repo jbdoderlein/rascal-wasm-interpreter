@@ -95,7 +95,7 @@ The increment passes 22 focused native tests and 151 selected Wasm checks.
 The checks include scope isolation, scalar/list holes, function parameters, captured input regions, interruption, reset, and retained closures.
 No browser or full-suite run was required for this bounded interpreter change.
 See [the report](../experiments/official-module-trees/bootstrap-concrete-report.md) for the limits and executed commands.
-The checker does not execute yet. The follow-on Benchmark increment removes that preparation blocker. The subsequent Monitor and Reflective increments advance preparation to `@memo` in ModuleLocations.rsc.
+The checker does not execute yet. The follow-on Benchmark increment removes that preparation blocker. The subsequent Monitor, Reflective, and memo increments advance preparation to the datetime type in CheckerCommon.rsc.
 
 ## Benchmark increment, 2026-11-23
 
@@ -126,10 +126,20 @@ The unchanged checker preparation advances to the configured @memo tag in Module
 No Wasm or browser checks ran for this increment.
 See [the Reflective record](../experiments/reflective-library/README.md).
 
+## Memo increment, 2026-11-23
+
+Named module functions now support memo tags, configuration expressions, idle expiration, and size limits.
+The approved session-owned cache participates in scope tracing. Retained functions keep their caches after reload.
+Seventeen JVM observations match native Rust and Wasm.
+The broad native run passes 634 tests. One additional focused collector test passes afterward.
+Thirty-eight selected Wasm checks pass. No browser checks or deployment ran.
+The original checker preparation now stops at the datetime type in CheckerCommon.rsc at line 99.
+See [the memo record](../experiments/memo/README.md) for limits, reference quirks, and executed checks.
+
 ## Active direction: bootstrap concrete patterns for the checker
 
 1. Extend official concrete-pattern support from the verified scalar/list and function-parameter cases to further checker cases.
-2. Resolve configured memoization, manifest reading, and subsequent language or service blockers from actual failures.
+2. Resolve datetime syntax and values, manifest reading, and subsequent language or service blockers from actual failures.
 3. Select the checker service boundary from measured calls. The core adapter and complete upstream driver remain design alternatives.
 4. Execute small checker cases in native Rust and Wasm. Compare messages and source ranges with the JVM.
 5. Add BetterRascal diagnostics after the checker result and location contract is verified.
@@ -158,7 +168,8 @@ Saved-image persistence remains removed from the prepared SpaceTime example, as 
 | Performance | Repeat startup and memory measurements with current applications. Select changes from the profiles. Prepared concrete patterns, shared metadata, schema reuse, and borrowed type checks are already implemented. |
 | Larger recursion workloads | The confirmed guard is 96 calls. The checked debug configuration requires a 4 MiB thread stack. A different evaluator stack design remains future work. |
 | Rust/Wasm extensions | The proposal exists. No general extension ABI or FFI is selected. See [native extensions](NATIVE_EXTENSIONS.md). |
-| Native JSON and memoization | Deferred optimization candidates. Preserve the current JSON path until measurements select a replacement. |
+| Native JSON | Deferred optimization candidate. Preserve the current JSON path until measurements select a replacement. |
+| Memo application integration | The language feature is implemented for selected module functions. Restore the prepared SpaceTime annotation only with its application checkpoint. |
 | Remaining portable library support | Use the source inventory and exact native signatures. A Java annotation alone does not exclude a portable operation. |
 
 ## Verification and records

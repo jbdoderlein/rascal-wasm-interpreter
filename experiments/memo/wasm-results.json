@@ -1,0 +1,4 @@
+{
+  "checks": 38,
+  "scope": "Memo JVM cases, retained functions, reset, interruption and recovery, controlled idle expiration in production Wasm. No browser/full Wasm suite."
+}

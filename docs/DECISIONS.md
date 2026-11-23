@@ -888,3 +888,19 @@ The existing qualified-type table now also registers closed module syntax types.
 No new parser backend, host interface, ownership model, or checker adapter was selected.
 Other Reflective operations remain explicit unsupported calls.
 See experiments/reflective-library/README.md for the reduced test-module boundary and original dependency blockers.
+
+## Memo cache ownership
+
+Confirmed by the user on 2026-11-23.
+The session owns memo caches with weak links to their function owners.
+The scope collector traces cached arguments and results only for reachable owners.
+It removes unreachable caches. Reset clears all caches.
+Retained functions keep their cache after reload. New function instances have separate caches.
+Expiration uses the existing monotonic clock. No new host interface is selected.
+
+Implementation uses the existing Scopes owner and collector entry points.
+A least-recently-used queue enforces configured capacity. Idle expiration uses whole monotonic seconds.
+JVM soft-reference behavior and Caffeine admission policy are not reproduced.
+The bounded survival order is not an API guarantee. Exact backend eviction parity remains outside the verified cases.
+See experiments/memo/README.md for the pinned comparisons and collector checks.
+The earlier SpaceTime annotation-removal adaptation remains until a separate application checkpoint.

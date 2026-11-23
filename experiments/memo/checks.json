@@ -1,0 +1,17 @@
+{
+  "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+  "jvmObservations": 17,
+  "broadNative": {
+    "command": "cargo test --locked --release",
+    "passed": 634,
+    "failed": 0
+  },
+  "additionalNativeCollectorTests": 1,
+  "selectedWasm": 38,
+  "browserRun": false,
+  "deployment": false,
+  "fixtureSha256": {
+    "experiments/memo/MemoCases.rsc": "db9512f90cec7b3c0881d7f192794fca35232ea8b8b452d2bfada486fd990a2a",
+    "experiments/memo/cases.json": "fb96ed7df73b1b0e36dd4a0b51be8957f9ed726e01a48ffcf231e4c49ffc85b7"
+  }
+}

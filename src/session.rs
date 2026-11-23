@@ -11,6 +11,7 @@ mod exceptions;
 mod functions;
 mod library;
 mod matching;
+pub(crate) mod memo;
 pub(crate) mod modules;
 mod patterns;
 mod reflective;
@@ -106,6 +107,7 @@ pub(crate) struct AccumulationFrame {
 #[derive(Clone, Debug)]
 pub(crate) struct Function {
     pub syntax: String,
+    pub memo: Option<memo::MemoConfig>,
     pub result: Type,
     pub parameters: Vec<Parameter>,
     pub parameter_types: Vec<Type>,

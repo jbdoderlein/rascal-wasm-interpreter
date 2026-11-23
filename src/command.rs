@@ -315,6 +315,10 @@ pub(crate) enum StringTemplate {
 
 #[derive(Clone, Debug)]
 pub(crate) enum FunctionBody {
+    Memoized {
+        configuration: Option<Box<Expr>>,
+        body: Box<FunctionBody>,
+    },
     Expression(Expr),
     Block(Box<Stmt>),
     Native {
@@ -325,6 +329,7 @@ pub(crate) enum FunctionBody {
 impl FunctionBody {
     pub(crate) fn span(&self) -> Span {
         match self {
+            Self::Memoized { body, .. } => body.span(),
             Self::Expression(e) => e.span,
             Self::Block(s) => s.span,
             Self::Native { span, .. } => *span,
@@ -701,6 +706,29 @@ impl CommandParser {
             if let Command::Function { syntax, .. } = &mut declaration {
                 if r.label(children[0]) != "empty" {
                     *syntax = format!("tags:{}{}", r.callable_syntax(children[0])?, syntax);
+                }
+            }
+            if let Command::Function { body, .. } = &mut declaration {
+                let mut tags = children[0];
+                let mut memo = None;
+                while r.label(tags) != "empty" {
+                    let items = r.children(tags);
+                    let tag = items[0];
+                    let fields = r.children(tag);
+                    if r.name(fields[2]) == "memo" {
+                        memo = Some(if r.label(tag) == "expression" {
+                            Some(Box::new(r.expr(fields[5])?))
+                        } else {
+                            None
+                        });
+                    }
+                    tags = items[1];
+                }
+                if let Some(configuration) = memo {
+                    *body = FunctionBody::Memoized {
+                        configuration,
+                        body: Box::new(body.clone()),
+                    };
                 }
             }
             if matches!(declaration, Command::Import(..) | Command::Extend(..)) {
@@ -2948,7 +2976,7 @@ impl Reader<'_> {
             let tag = children[0];
             let nodes = self.children(tag);
             let name = self.name(nodes[2]);
-            if self.label(tag) == "expression"
+            if (self.label(tag) == "expression" && !(name == "memo" && !header))
                 || ![
                     "doc",
                     "license",
@@ -2961,6 +2989,7 @@ impl Reader<'_> {
                     "examples",
                     "example",
                     "deprecated",
+                    "memo",
                 ]
                 .contains(&name.as_str())
                     && !(native && name == "javaClass" && self.label(tag) == "contents")

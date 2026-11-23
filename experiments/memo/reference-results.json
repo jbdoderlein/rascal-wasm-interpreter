@@ -1,0 +1,138 @@
+[
+  {
+    "name": "import",
+    "command": "import MemoCases;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "reuse",
+    "command": "reuse();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "distinct",
+    "command": "distinct();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "keywords",
+    "command": "keywords();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "exceptions",
+    "command": "exceptions();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "voidResults",
+    "command": "voidResults();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "boundedCache",
+    "command": "boundedCache();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "numerics",
+    "command": "numerics();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "collectionKeys",
+    "command": "collectionKeys();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "cachedClosure",
+    "command": "cachedClosure();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "keywordDefaults",
+    "command": "keywordDefaults();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "cachedClosureLater",
+    "command": "cachedClosureLater();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "zeroMaximum",
+    "command": "zeroMaximum();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "zeroExpiry",
+    "command": "zeroExpiry();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "packedVarargs",
+    "command": "packedVarargs();",
+    "expected": "\"1:1:2:2\"",
+    "actual": "\"1:1:2:2\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "configurationExpression",
+    "command": "configurationExpression();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "backtracking",
+    "command": "backtracking();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  }
+]

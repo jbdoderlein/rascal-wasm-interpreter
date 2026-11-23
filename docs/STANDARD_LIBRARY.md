@@ -347,3 +347,12 @@ The source parseModule wrapper also works in the reduced API test module.
 Other Reflective calls remain explicit unsupported-operation errors.
 The complete module import still needs lang::manifest::IO::readManifest. Wasm execution remains unverified for this increment.
 See [the reduced comparisons and dependency limits](../experiments/reflective-library/README.md).
+
+## util::Memo
+
+Updated: 2026-11-23. The unchanged source provides expireAfter and maximumSize configurations.
+Named module functions support bare memo tags and configuration expressions.
+Caches retain successful results, use explicit argument keys, expire idle entries, and enforce configured size limits.
+The session owns the caches. The scope collector traces cached closures only for reachable owners.
+Retained functions keep their cache after reload. Reset removes all caches.
+See [the memo record](../experiments/memo/README.md) for tested semantics, reference quirks, and remaining limits.

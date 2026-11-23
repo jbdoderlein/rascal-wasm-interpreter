@@ -16,6 +16,7 @@ pub(crate) struct Scope {
 }
 #[derive(Debug)]
 pub(crate) struct Scopes {
+    pub(crate) memo: crate::session::memo::MemoStore,
     slots: Vec<Option<Scope>>,
     free: Vec<ScopeId>,
     content_root: Option<ScopeId>,
@@ -23,6 +24,7 @@ pub(crate) struct Scopes {
 impl Scopes {
     pub fn new() -> Self {
         Self {
+            memo: Default::default(),
             slots: vec![Some(Scope {
                 parent: None,
                 bindings: BTreeMap::new(),
@@ -113,6 +115,8 @@ impl Scopes {
         self.content_root = scope;
     }
     pub fn collect(&mut self) {
+        self.memo.expire();
+        let mut functions = BTreeSet::new();
         let mut marked = vec![false; self.slots.len()];
         let mut pending = vec![0];
         pending.extend(self.content_root);
@@ -132,6 +136,12 @@ impl Scopes {
             while let Some(v) = values.pop() {
                 match v {
                     Value::Function(fs) => {
+                        for function in fs {
+                            if functions.insert(crate::session::memo::MemoStore::identity(function))
+                            {
+                                values.extend(self.memo.roots(function));
+                            }
+                        }
                         pending.extend(fs.iter().map(|f| f.environment));
                         pending.extend(
                             fs.iter()
@@ -169,6 +179,7 @@ impl Scopes {
                 }
             }
         }
+        self.memo.retain(&functions);
         for (id, slot) in self.slots.iter_mut().enumerate() {
             if !marked[id] && slot.take().is_some() {
                 self.free.push(id);
@@ -234,6 +245,7 @@ mod tests {
 
     fn function(environment: usize) -> Value {
         Value::Function(vec![Arc::new(Function {
+            memo: None,
             syntax: "test-function".into(),
             environment,
             result: Type::Int,

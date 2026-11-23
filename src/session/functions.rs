@@ -14,6 +14,7 @@ impl Evaluator<'_> {
     pub(super) fn type_of_function(&self) -> Arc<Function> {
         let span = Span { start: 0, end: 0 };
         Arc::new(Function {
+            memo: None,
             syntax: "native:Type::typeOf".into(),
             result: Type::Named("Symbol".into()),
             parameter_types: vec![Type::Value],
@@ -71,6 +72,7 @@ impl Evaluator<'_> {
             })
             .collect();
         Arc::new(Function {
+            memo: None,
             syntax: format!("constructor:{}::{}", constructor.datatype, constructor.name),
             result: Type::Named(constructor.datatype.clone()),
             parameter_types: constructor.fields.iter().map(|(t, _)| t.clone()).collect(),
@@ -161,7 +163,7 @@ impl Evaluator<'_> {
     }
     #[allow(clippy::too_many_arguments)] // These fields mirror the function AST.
     pub(super) fn make_function(
-        &self,
+        &mut self,
         syntax: String,
         result: Type,
         name: Option<&str>,
@@ -172,6 +174,25 @@ impl Evaluator<'_> {
         body: FunctionBody,
         span: Span,
     ) -> Result<Value, ExecutionError> {
+        let (body, memo) = if let FunctionBody::Memoized {
+            configuration,
+            body,
+        } = body
+        {
+            let value = configuration
+                .as_ref()
+                .map(|expr| self.expr(expr))
+                .transpose()?;
+            (
+                *body,
+                Some(
+                    memo::MemoConfig::parse(value.as_ref().map(|v| &v.value))
+                        .map_err(|message| self.error(span, "UnsupportedOperation", message))?,
+                ),
+            )
+        } else {
+            (body, None)
+        };
         let result =
             crate::generics::substitute(&self.resolve_type(&result, span)?, &self.type_bindings);
         let mut types = Vec::new();
@@ -228,6 +249,7 @@ impl Evaluator<'_> {
                 .join(", ")
         );
         Ok(Value::Function(vec![Arc::new(Function {
+            memo,
             syntax,
             result,
             parameter_types: types,
@@ -378,6 +400,26 @@ impl Evaluator<'_> {
                     let Some(prepared) = self.prepare_function_arguments(&f, &args, span) else {
                         continue;
                     };
+                    if f.memo.is_some() {
+                        self.check(span)?;
+                        let now = memo::MemoStore::now()
+                            .map_err(|(kind, message)| self.error(span, kind, message))?;
+                        let cached = self
+                            .session
+                            .scopes
+                            .memo
+                            .lookup(&f, &args, &keywords, now, self.interrupt)
+                            .map_err(|message| {
+                                if message == "Interrupted" {
+                                    self.error(span, "Interrupted", "Memo lookup was interrupted.")
+                                } else {
+                                    self.semantic(message, span)
+                                }
+                            })?;
+                        if let Some(value) = cached {
+                            return Self::restore_call_result(value, &prepared.restore_parameters);
+                        }
+                    }
                     match self.call_alternative(
                         &f,
                         &prepared.arguments,
@@ -386,7 +428,48 @@ impl Evaluator<'_> {
                         span,
                     ) {
                         Ok(Some(value)) => {
-                            return Self::restore_call_result(value, &prepared.restore_parameters)
+                            if f.memo.is_some() {
+                                self.check(span)?;
+                                let now = memo::MemoStore::now()
+                                    .map_err(|(kind, message)| self.error(span, kind, message))?;
+                                // RascalFunction looks up raw arguments but stores packed varargs.
+                                let existing = self
+                                    .session
+                                    .scopes
+                                    .memo
+                                    .lookup(&f, &prepared.arguments, &keywords, now, self.interrupt)
+                                    .map_err(|message| {
+                                        if message == "Interrupted" {
+                                            self.error(
+                                                span,
+                                                "Interrupted",
+                                                "Memo lookup was interrupted.",
+                                            )
+                                        } else {
+                                            self.semantic(message, span)
+                                        }
+                                    })?;
+                                if let Some(existing) = existing {
+                                    if matches!(f.body, FunctionBody::Native { .. })
+                                        || f.parameters.is_empty()
+                                            && matches!(f.body, FunctionBody::Expression(_))
+                                    {
+                                        return Self::restore_call_result(
+                                            existing,
+                                            &prepared.restore_parameters,
+                                        );
+                                    }
+                                } else {
+                                    self.session.scopes.memo.store(
+                                        &f,
+                                        &prepared.arguments,
+                                        &keywords,
+                                        value.clone(),
+                                        now,
+                                    );
+                                }
+                            }
+                            return Self::restore_call_result(value, &prepared.restore_parameters);
                         }
                         Ok(None) => {}
                         Err(ExecutionError::Transfer(flow)) if matches!(&*flow,Flow::Fail(n) if n.is_none() || n.as_ref()==f.name.as_ref()) =>
@@ -759,6 +842,9 @@ impl Evaluator<'_> {
     }
     fn execute_function_body(&mut self, f: &Function) -> Result<TypedValue, ExecutionError> {
         let returned = match &f.body {
+            FunctionBody::Memoized { .. } => {
+                unreachable!("Memo tags are evaluated when functions are declared.")
+            }
             FunctionBody::Expression(e) => self.expr(e),
             FunctionBody::Native { binding, span } => self.native_function_body(f, *binding, *span),
             FunctionBody::Block(s) => self.control_stmt(s).and_then(|flow| match flow {

@@ -50,14 +50,17 @@ fn module_tags_preserve_source_locations_and_atomic_reloads() {
         .result;
     assert!(result.diagnostic.is_none(), "{result:?}");
     assert_eq!(result.value.as_deref(), Some("true"));
-    sources[0].code = good.replace("@doc{fn}", "@memo");
+    sources[0].code = good.replace("@doc{fn}", "@unsupported");
     let result = session
         .evaluate_workspace_with_interrupt("test:///tags", "n=99;", source, &sources, &|| false)
         .result;
     let d = result.diagnostic.unwrap();
     assert_eq!(d.kind, "UnsupportedOperation");
     assert_eq!(d.location.source, source);
-    assert_eq!(d.location.offset, sources[0].code.find("@memo").unwrap());
+    assert_eq!(
+        d.location.offset,
+        sources[0].code.find("@unsupported").unwrap()
+    );
     sources[0].code = good.into();
     let result = session
         .evaluate_workspace_with_interrupt("test:///tags", "get()==3", source, &sources, &|| false)

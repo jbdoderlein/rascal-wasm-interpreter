@@ -48,3 +48,13 @@ The integrated native release suite passes 540 tests with all features enabled.
 The terminal Wasm suite passes 2,345 checks. BetterRascal passes 1,625 Wasm checks.
 The selected actual SpaceTime browser sequence passes with the original Salix client and graph widget.
 See [the performance report](PERFORMANCE.md) for measured callback times and remaining costs.
+
+## Memo cache roots
+
+Updated: 2026-11-23 under the approved memo ownership extension.
+The session owns memo entries in Scopes. Each cache holds a weak function owner.
+A reachable function makes its cached argument and result values part of the trace.
+The collector visits each function's cache once. It removes caches with unreachable owners before it frees scopes.
+This retains captured argument and result scopes without preserving unreachable self-key cycles.
+Reset drops the store. Reload gives new function instances separate caches and preserves caches of retained old functions.
+See [the memo checks](../experiments/memo/README.md).
