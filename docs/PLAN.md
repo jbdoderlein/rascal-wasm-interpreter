@@ -78,7 +78,8 @@ Associativity words such as `left` and `right` now work as production labels.
 Positive and negative class precede conditions now support complemented operands and labeled list subjects.
 Line-start conditions use the reference source index. Ambiguous repeated or labeled source forms remain rejected.
 String precede operands now support complete Unicode strings and empty operands.
-The unchanged official grammar passes source preparation. Initialization stops at the `BasicType` alternative in `RascalKeywords` on line 667.
+The unchanged official grammar passes source preparation and initialization. Its public `#Module` type reifies.
+Parser construction stops at unsupported priority restrictions on repeated recursive symbols.
 A rejected operator chain still has a native/JVM error-range difference.
 See [the implementation records](../experiments/official-module-trees/README.md) for the current source gate and executed checks.
 

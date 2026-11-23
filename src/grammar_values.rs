@@ -6,7 +6,7 @@
 //! Support label exclusions and selected lexical conditions. Reject character-class difference.
 //! Definitions contain no source snapshots or session references.
 use crate::{value::Value, Diagnostic, Grammar, Nonterminal, Source, Span};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum SyntaxType {
@@ -598,6 +598,13 @@ fn reify_atoms(
     let mut symbols = vec![];
     for atom in atoms {
         checkpoint(interrupt)?;
+        for condition in &atom.conditions {
+            if let crate::Condition::ExcludeKeywords { name, .. } = condition {
+                if !matches!(types.get(name), Some(SyntaxType::Keywords(_))) {
+                    return Err("The excluded symbol must name a keyword declaration.".into());
+                }
+            }
+        }
         let raw = if let Some(parameter) = &atom.parameter {
             SyntaxType::Parameter(parameter.clone()).symbol()
         } else if let Some((name, args)) = &atom.application {
@@ -853,7 +860,7 @@ impl Compiler<'_> {
                 let mut sequence = vec![];
                 let mut conditions = Vec::new();
                 for s in body {
-                    let (inner, checks) = conditional_parts(s, self.definitions)?;
+                    let (inner, checks) = conditional_parts(s, self.definitions, self.interrupt)?;
                     let position = sequence.len();
                     sequence.push(self.symbol(inner, depth + 1)?);
                     for condition in checks {
@@ -1004,7 +1011,8 @@ impl Compiler<'_> {
                         continue;
                     }
                     branches.push(item.clone());
-                    let (inner, checks) = conditional_parts(item, self.definitions)?;
+                    let (inner, checks) =
+                        conditional_parts(item, self.definitions, self.interrupt)?;
                     let child = self.symbol(inner, depth + 1)?;
                     let id = self.rule(
                         nt,
@@ -1020,7 +1028,7 @@ impl Compiler<'_> {
                 }
             }
             ("conditional", [_, Value::Set(_)]) => {
-                let (inner, checks) = conditional_parts(value, self.definitions)?;
+                let (inner, checks) = conditional_parts(value, self.definitions, self.interrupt)?;
                 let child = self.symbol(inner, depth + 1)?;
                 let id = self.rule(nt, vec![child], Output::Transparent)?;
                 for condition in checks {
@@ -1041,7 +1049,8 @@ impl Compiler<'_> {
                 let mut body = vec![];
                 let mut conditions = vec![];
                 for item in items {
-                    let (inner, checks) = conditional_parts(item, self.definitions)?;
+                    let (inner, checks) =
+                        conditional_parts(item, self.definitions, self.interrupt)?;
                     let position = body.len();
                     body.push(self.symbol(inner, depth + 1)?);
                     conditions.extend(checks.into_iter().map(|c| (position, c)));
@@ -1642,6 +1651,40 @@ impl Converter<'_> {
 mod tests {
     use super::*;
     #[test]
+    fn keyword_expansion_handles_cycles_and_interruption() {
+        use std::cell::Cell;
+        let key = sym("keywords", vec![Value::String("Cycle".into())]);
+        let definition = data(
+            "Production",
+            "choice",
+            vec![
+                key.clone(),
+                Value::Set(
+                    vec![
+                        prod(key.clone(), vec![key.clone()]),
+                        prod(
+                            key.clone(),
+                            vec![sym("lit", vec![Value::String("if".into())])],
+                        ),
+                    ]
+                    .into(),
+                ),
+            ],
+        );
+        let definitions = vec![(key.clone(), definition)];
+        assert_eq!(
+            keyword_exclusions(&key, &definitions, &|| false).unwrap(),
+            vec![crate::Condition::Exclude("if".into())]
+        );
+        let polls = Cell::new(0);
+        let error = keyword_exclusions(&key, &definitions, &|| {
+            polls.set(polls.get() + 1);
+            polls.get() >= 2
+        })
+        .unwrap_err();
+        assert_eq!(error, "Interrupted");
+    }
+    #[test]
     fn parameter_expansion_stops_during_specialization() {
         use std::cell::Cell;
         let (_, definitions) = declarations("test:///parameter-budget", "module Budget lexical Digit=[0-9]; syntax Grow[&T]=grow: Grow[Grow[&T]]; syntax Root=Grow[Digit];", &||false).unwrap();
@@ -2146,6 +2189,7 @@ fn condition_value(condition: &crate::Condition) -> Value {
             "delete",
             Some(sym("keywords", vec![Value::String(name.clone())])),
         ),
+        ExcludeClass(ranges) => ("delete", Some(class_symbol(ranges))),
         Exclude(text) => (
             "delete",
             Some(sym("lit", vec![Value::String(text.clone())])),
@@ -2171,13 +2215,77 @@ fn condition_value(condition: &crate::Condition) -> Value {
     };
     data("Condition", name, symbol.into_iter().collect())
 }
+// Keywords.rsc expands only keyword aliases with one-symbol alternatives.
+// ParserGenerator.rsc emits deletion filters for literal and class operands.
+fn keyword_exclusions(
+    initial: &Value,
+    definitions: &[(Value, Value)],
+    interrupt: &dyn Fn() -> bool,
+) -> Result<Vec<crate::Condition>, String> {
+    let mut todo = vec![initial.clone()];
+    let mut seen = BTreeSet::new();
+    let mut checks = Vec::new();
+    let mut remaining = MAX_TREE_NODES;
+    while let Some(symbol) = todo.pop() {
+        checkpoint(interrupt)?;
+        match parts(&symbol, "Symbol")? {
+            ("keywords", [Value::String(name)]) => {
+                if !seen.insert(name.clone()) {
+                    continue;
+                }
+                if seen.len() > MAX_DEFINITIONS {
+                    return Err("The grammar has too many keyword definitions.".into());
+                }
+                let (_, definition) = definitions
+                    .iter()
+                    .find(|(key, _)| same(key, &symbol))
+                    .ok_or("The excluded keyword symbol has no definition.")?;
+                let ("choice", [_, Value::Set(alternatives)]) = parts(definition, "Production")?
+                else {
+                    return Err("A keyword definition must be a choice production.".into());
+                };
+                for alternative in alternatives {
+                    checkpoint(interrupt)?;
+                    if remaining == 0 {
+                        return Err("The keyword expansion limit was exceeded.".into());
+                    }
+                    remaining -= 1;
+                    if let ("prod", [_, Value::List(body), Value::Set(_)]) =
+                        parts(alternative, "Production")?
+                    {
+                        if let [child] = body.as_slice() {
+                            todo.push(child.clone());
+                        }
+                    }
+                }
+            }
+            ("lit", [Value::String(text)]) => checks.push(crate::Condition::Exclude(text.clone())),
+            ("char-class", [Value::List(ranges)]) => checks.push(crate::Condition::ExcludeClass(
+                ranges
+                    .iter()
+                    .map(character_range)
+                    .collect::<Result<_, _>>()?,
+            )),
+            ("cilit", _) => {
+                return Err("Case-insensitive keyword exclusions are not supported.".into())
+            }
+            // The pinned generator emits no filter for sort, lex, or regular operands.
+            _ => {}
+        }
+    }
+    checks.sort();
+    checks.dedup();
+    Ok(checks)
+}
+
 fn conditional_parts<'a>(
     value: &'a Value,
     definitions: &[(Value, Value)],
+    interrupt: &dyn Fn() -> bool,
 ) -> Result<(&'a Value, Vec<crate::Condition>), String> {
     let (kind, fields) = parts(value, "Symbol")?;
     if let ("label", [_, inner]) = (kind, fields) {
-        return conditional_parts(inner, definitions);
+        return conditional_parts(inner, definitions, interrupt);
     }
     if let ("conditional", [inner, Value::Set(conditions)]) = (kind, fields) {
         let mut checks = Vec::new();
@@ -2200,39 +2308,9 @@ fn conditional_parts<'a>(
             }
             let (kind, fields) = parts(operand, "Symbol")?;
             let check = match (kind, fields) {
-                ("keywords", [Value::String(keyword)]) if name == "delete" => {
-                    fn literals(production: &Value, words: &mut Vec<String>) -> Result<(), String> {
-                        match parts(production, "Production")? {
-                            ("choice", [_, Value::Set(alternatives)]) => {
-                                for alternative in alternatives {
-                                    literals(alternative, words)?;
-                                }
-                                Ok(())
-                            }
-                            ("prod", [_, Value::List(body), Value::Set(_)]) => {
-                                if let [literal] = body.as_slice() {
-                                    if let ("lit", [Value::String(text)]) =
-                                        parts(literal, "Symbol")?
-                                    {
-                                        words.push(text.clone());
-                                        return Ok(());
-                                    }
-                                }
-                                Err("Only literal keyword alternatives are supported.".into())
-                            }
-                            _ => Err("Only literal keyword alternatives are supported.".into()),
-                        }
-                    }
-                    let definition = definitions
-                        .iter()
-                        .find(|(key, _)| same(key, operand))
-                        .ok_or("The excluded keyword symbol has no definition.")?;
-                    let mut words = Vec::new();
-                    literals(&definition.1, &mut words)?;
-                    crate::Condition::ExcludeKeywords {
-                        name: keyword.clone(),
-                        words,
-                    }
+                ("keywords", [Value::String(_)]) if name == "delete" => {
+                    checks.extend(keyword_exclusions(operand, definitions, interrupt)?);
+                    continue;
                 }
                 ("lit", [Value::String(text)]) => match name {
                     "follow" => crate::Condition::FollowText(text.clone()),
@@ -2265,6 +2343,7 @@ fn conditional_parts<'a>(
                         "not-follow" => crate::Condition::NotFollow(result),
                         "precede" => crate::Condition::Precede(result),
                         "not-precede" => crate::Condition::NotPrecede(result),
+                        "delete" => crate::Condition::ExcludeClass(result),
                         _ => return Err("This class condition is not supported.".into()),
                     }
                 }
@@ -2272,7 +2351,7 @@ fn conditional_parts<'a>(
             };
             checks.push(check);
         }
-        let (inner, mut more) = conditional_parts(inner, definitions)?;
+        let (inner, mut more) = conditional_parts(inner, definitions, interrupt)?;
         checks.append(&mut more);
         Ok((inner, checks))
     } else {

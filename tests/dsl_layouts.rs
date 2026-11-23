@@ -190,9 +190,12 @@ fn direct_keyword_difference_rejects_exact_words() {
     for text in ["int", "bool", "str"] {
         assert!(module.parse("Reference", "test:///input", text).is_err());
     }
-    assert!(rascal_wasm_interpreter::prepare_grammar_module(
-        "test:///unsupported-keywords",
-        "module Unsupported keyword Prim=[a-z]+;"
+    let regular = rascal_wasm_interpreter::prepare_grammar_module(
+        "test:///regular-keywords",
+        "module Regular keyword Prim=[a-z]+;",
     )
-    .is_err());
+    .unwrap();
+    assert!(regular
+        .parse("Prim", "test:///regular-keyword-input", "abc")
+        .is_ok());
 }

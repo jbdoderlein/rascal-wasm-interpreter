@@ -1,0 +1,154 @@
+[
+  {
+    "name": "import",
+    "command": "import ParseTree;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "basic",
+    "command": "syntax Basic \u003d basic: \"ztype\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "core",
+    "command": "keyword Core \u003d \"if\" | Basic;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "identifier",
+    "command": "lexical Identifier \u003d [a-z]+ \\ Core;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "public-reference",
+    "command": "(#Core).definitions[keywords(\"Core\")] \u003d\u003d choice(keywords(\"Core\"),{prod(keywords(\"Core\"),[lit(\"if\")],{}),prod(keywords(\"Core\"),[sort(\"Basic\")],{})});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "sort-filter-observation",
+    "command": "{ Tree t\u003dparse(#Identifier,\"ztype\"); \"\u003ct\u003e\"\u003d\u003d\"ztype\"; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "keyword-sort-parses",
+    "command": "{ Tree t\u003dparse(#Core,\"ztype\"); t.args[0] is basic; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "nested",
+    "command": "keyword Nested \u003d Core | \"else\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "nested-identifier",
+    "command": "lexical NestedIdentifier \u003d [a-z]+ \\ Nested;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "nested-values",
+    "command": "(#Nested).definitions[keywords(\"Nested\")] \u003d\u003d choice(keywords(\"Nested\"),{prod(keywords(\"Nested\"),[keywords(\"Core\")],{}),prod(keywords(\"Nested\"),[lit(\"else\")],{})}) \u0026\u0026 \"\u003cparse(#NestedIdentifier,\"ztype\")\u003e\" \u003d\u003d \"ztype\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "cyclic",
+    "command": "keyword Cycle \u003d Cycle | \"yes\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "cyclic-identifier",
+    "command": "lexical CycleIdentifier \u003d [a-z]+ \\ Cycle;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "cyclic-values",
+    "command": "{ Tree t\u003dparse(#CycleIdentifier,\"no\"); \"\u003ct\u003e\"\u003d\u003d\"no\"; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "compound",
+    "command": "keyword Compound \u003d \"e\" \"lse\" | [x] | [a-z]+;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "compound-identifier",
+    "command": "lexical CompoundIdentifier \u003d [a-z]+ \\ Compound;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "compound-values",
+    "command": "{ Tree a\u003dparse(#CompoundIdentifier,\"else\"); Tree b\u003dparse(#CompoundIdentifier,\"abc\"); Tree c\u003dparse(#CompoundIdentifier,\"xx\"); \"\u003ca\u003e\"\u003d\u003d\"else\" \u0026\u0026 \"\u003cb\u003e\"\u003d\u003d\"abc\" \u0026\u0026 \"\u003cc\u003e\"\u003d\u003d\"xx\"; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "nested-class",
+    "command": "keyword ClassAlias \u003d Compound;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "nested-class-identifier",
+    "command": "lexical ClassIdentifier \u003d [a-z]+ \\ ClassAlias;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "rejected-locations",
+    "command": "{ list[loc] errors\u003d[]; try {parse(#Identifier,\"if\",|test:///keywords-if|);} catch ParseError(loc at): {errors +\u003d [at];} try {parse(#NestedIdentifier,\"else\",|test:///keywords-else|);} catch ParseError(loc at): {errors +\u003d [at];} try {parse(#CycleIdentifier,\"yes\",|test:///keywords-cycle|);} catch ParseError(loc at): {errors +\u003d [at];} try {parse(#CompoundIdentifier,\"x\",|test:///keywords-class|);} catch ParseError(loc at): {errors +\u003d [at];} try {parse(#ClassIdentifier,\"x\",|test:///keywords-nested-class|);} catch ParseError(loc at): {errors +\u003d [at];} errors; }",
+    "expected": "[|test:///keywords-if|(2,0,\u003c1,2\u003e,\u003c1,2\u003e),|test:///keywords-else|(4,0,\u003c1,4\u003e,\u003c1,4\u003e),|test:///keywords-cycle|(3,0,\u003c1,3\u003e,\u003c1,3\u003e),|test:///keywords-class|(1,0,\u003c1,1\u003e,\u003c1,1\u003e),|test:///keywords-nested-class|(1,0,\u003c1,1\u003e,\u003c1,1\u003e)]",
+    "actual": "[|test:///keywords-if|(2,0,\u003c1,2\u003e,\u003c1,2\u003e),|test:///keywords-else|(4,0,\u003c1,4\u003e,\u003c1,4\u003e),|test:///keywords-cycle|(3,0,\u003c1,3\u003e,\u003c1,3\u003e),|test:///keywords-class|(1,0,\u003c1,1\u003e,\u003c1,1\u003e),|test:///keywords-nested-class|(1,0,\u003c1,1\u003e,\u003c1,1\u003e)]",
+    "category": "acceptance",
+    "passed": true
+  }
+]

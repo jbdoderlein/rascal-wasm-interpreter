@@ -25,7 +25,7 @@ def main():
         path = Path(temporary) / "workspace.json"
         path.write_text(json.dumps(workspace))
         result = subprocess.run([str(ROOT / "target/release/examples/checker_probe"), "load",
-                                 str(path), "#Module;", "10000000"], check=True, capture_output=True,
+                                 str(path), "#Module == #Module;", "10000000"], check=True, capture_output=True,
                                 text=True, timeout=60, preexec_fn=limits)
     record = json.loads(result.stdout)
     record["sourceSha256"] = hashlib.sha256(grammar.read_bytes()).hexdigest()

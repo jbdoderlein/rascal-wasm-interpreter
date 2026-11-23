@@ -11,6 +11,7 @@ pub enum Condition {
     Precede(Vec<(char, char)>),
     NotPrecede(Vec<(char, char)>),
     Exclude(String),
+    ExcludeClass(Vec<(char, char)>),
     ExcludeKeywords {
         name: String,
         words: Vec<String>,
@@ -31,7 +32,8 @@ impl Condition {
             Self::Follow(ranges)
             | Self::NotFollow(ranges)
             | Self::Precede(ranges)
-            | Self::NotPrecede(ranges) => ranges,
+            | Self::NotPrecede(ranges)
+            | Self::ExcludeClass(ranges) => ranges,
             Self::Except(_)
             | Self::ExcludeKeywords { .. }
             | Self::Exclude(_)
@@ -74,6 +76,9 @@ impl Condition {
                 .iter()
                 .any(|text| source.slice(span) == Some(text.as_str())),
             Self::Exclude(text) => source.slice(span) != Some(text.as_str()),
+            Self::ExcludeClass(ranges) => {
+                span.end.checked_sub(span.start) != Some(1) || !in_class(Some(span.start), ranges)
+            }
             Self::FollowText(text) => source.characters[span.end..]
                 .iter()
                 .copied()

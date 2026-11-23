@@ -1,0 +1,97 @@
+[
+  {
+    "name": "import",
+    "command": "import ParseTree;",
+    "expected": "void"
+  },
+  {
+    "name": "basic",
+    "command": "syntax Basic = basic: \"ztype\";",
+    "expected": "void"
+  },
+  {
+    "name": "core",
+    "command": "keyword Core = \"if\" | Basic;",
+    "expected": "void"
+  },
+  {
+    "name": "identifier",
+    "command": "lexical Identifier = [a-z]+ \\ Core;",
+    "expected": "void"
+  },
+  {
+    "name": "public-reference",
+    "command": "(#Core).definitions[keywords(\"Core\")] == choice(keywords(\"Core\"),{prod(keywords(\"Core\"),[lit(\"if\")],{}),prod(keywords(\"Core\"),[sort(\"Basic\")],{})});",
+    "expected": "true"
+  },
+  {
+    "name": "sort-filter-observation",
+    "command": "{ Tree t=parse(#Identifier,\"ztype\"); \"<t>\"==\"ztype\"; }",
+    "expected": "true"
+  },
+  {
+    "name": "keyword-sort-parses",
+    "command": "{ Tree t=parse(#Core,\"ztype\"); t.args[0] is basic; }",
+    "expected": "true"
+  },
+  {
+    "name": "nested",
+    "command": "keyword Nested = Core | \"else\";",
+    "expected": "void"
+  },
+  {
+    "name": "nested-identifier",
+    "command": "lexical NestedIdentifier = [a-z]+ \\ Nested;",
+    "expected": "void"
+  },
+  {
+    "name": "nested-values",
+    "command": "(#Nested).definitions[keywords(\"Nested\")] == choice(keywords(\"Nested\"),{prod(keywords(\"Nested\"),[keywords(\"Core\")],{}),prod(keywords(\"Nested\"),[lit(\"else\")],{})}) && \"<parse(#NestedIdentifier,\"ztype\")>\" == \"ztype\";",
+    "expected": "true"
+  },
+  {
+    "name": "cyclic",
+    "command": "keyword Cycle = Cycle | \"yes\";",
+    "expected": "void"
+  },
+  {
+    "name": "cyclic-identifier",
+    "command": "lexical CycleIdentifier = [a-z]+ \\ Cycle;",
+    "expected": "void"
+  },
+  {
+    "name": "cyclic-values",
+    "command": "{ Tree t=parse(#CycleIdentifier,\"no\"); \"<t>\"==\"no\"; }",
+    "expected": "true"
+  },
+  {
+    "name": "compound",
+    "command": "keyword Compound = \"e\" \"lse\" | [x] | [a-z]+;",
+    "expected": "void"
+  },
+  {
+    "name": "compound-identifier",
+    "command": "lexical CompoundIdentifier = [a-z]+ \\ Compound;",
+    "expected": "void"
+  },
+  {
+    "name": "compound-values",
+    "command": "{ Tree a=parse(#CompoundIdentifier,\"else\"); Tree b=parse(#CompoundIdentifier,\"abc\"); Tree c=parse(#CompoundIdentifier,\"xx\"); \"<a>\"==\"else\" && \"<b>\"==\"abc\" && \"<c>\"==\"xx\"; }",
+    "expected": "true"
+  },
+  {
+    "name": "nested-class",
+    "command": "keyword ClassAlias = Compound;",
+    "expected": "void"
+  },
+  {
+    "name": "nested-class-identifier",
+    "command": "lexical ClassIdentifier = [a-z]+ \\ ClassAlias;",
+    "expected": "void"
+  },
+  {
+    "name": "rejected-locations",
+    "command": "{ list[loc] errors=[]; try {parse(#Identifier,\"if\",|test:///keywords-if|);} catch ParseError(loc at): {errors += [at];} try {parse(#NestedIdentifier,\"else\",|test:///keywords-else|);} catch ParseError(loc at): {errors += [at];} try {parse(#CycleIdentifier,\"yes\",|test:///keywords-cycle|);} catch ParseError(loc at): {errors += [at];} try {parse(#CompoundIdentifier,\"x\",|test:///keywords-class|);} catch ParseError(loc at): {errors += [at];} try {parse(#ClassIdentifier,\"x\",|test:///keywords-nested-class|);} catch ParseError(loc at): {errors += [at];} errors; }",
+    "expected": "[|test:///keywords-if|(2,0,<1,2>,<1,2>),|test:///keywords-else|(4,0,<1,4>,<1,4>),|test:///keywords-cycle|(3,0,<1,3>,<1,3>),|test:///keywords-class|(1,0,<1,1>,<1,1>),|test:///keywords-nested-class|(1,0,<1,1>,<1,1>)]"
+  }
+]

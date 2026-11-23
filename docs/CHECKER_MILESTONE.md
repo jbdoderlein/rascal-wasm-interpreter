@@ -191,6 +191,23 @@ The separate initialization probe stops at `RascalKeywords`, line 667.
 That keyword declaration contains a `BasicType` reference. Keyword handling currently requires literal alternatives.
 No official public Module tree was produced. The milestone remains incomplete.
 
+## Nonliteral keyword alternatives and initialization, 2026-11-23
+
+Public keyword definitions now retain nonliteral alternatives.
+The shared compiler expands keyword aliases with cycle detection and interruption checks.
+Literal filters exclude exact words. Class filters exclude only complete single-character matches.
+Sort references, regular symbols, and multi-symbol alternatives follow the pinned generator's measured behavior.
+See [the keyword report](../experiments/official-module-trees/keywords-report.md) for that boundary.
+
+The focused checks pass: 49 native tests, 19 new JVM cases, and 20 selected Wasm observations.
+Five rejected-input ranges agree with the JVM.
+The unchanged official grammar now initializes and reifies `#Module` in native Rust and Wasm.
+No full suite or browser check ran for this increment.
+
+The separate parser probe calls `ParseTree.parse` on `module Empty` through a function in its importing module.
+Parser construction stops with `Priority on repeated recursive symbols is not supported`.
+No official public Module tree was produced. The milestone remains incomplete.
+
 ## Bounded comparison cases
 
 Keep a small fixed corpus. Record every source byte and URI.

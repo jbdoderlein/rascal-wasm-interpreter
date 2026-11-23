@@ -22,8 +22,8 @@ complemented follow conditions, grouped alternatives, and bootstrap module metad
 Its official public-tree JVM corpus is recorded.
 Production preparation of the original Checker closure now advances to the unregistered
 `util::Benchmark::heapDump` native declaration, at Benchmark.rsc line 28.
-The unchanged official grammar now passes source preparation.
-Grammar initialization stops at the nonliteral `BasicType` alternative in `RascalKeywords`, line 667.
+The unchanged official grammar now passes source preparation and initialization.
+Its public `#Module` type reifies. Parser construction stops at unsupported priorities on repeated recursive symbols.
 String precede operands pass reduced native, JVM, and Wasm checks.
 Unambiguous line-start conditions use the existing source index.
 Positive and negative prefix class conditions use the existing parser restrictions.

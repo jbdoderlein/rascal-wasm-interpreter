@@ -164,7 +164,7 @@ The unchanged official source reaches string precede operands at line 569.
 See [line-start-report.md](line-start-report.md) for commands, source citations, and limits.
 No full suite or browser check ran for this increment.
 
-## Current focused increment: string precede conditions
+## Previous focused increment: string precede conditions
 
 The reader and shared engine accept string operands for `<<` and `!<<`.
 The focused checks pass: 42 native tests, 26 new JVM cases, and 26 selected Wasm observations.
@@ -172,4 +172,15 @@ The unchanged official grammar now passes source preparation.
 The separate initialization probe stops at the nonliteral `BasicType` alternative in `RascalKeywords`, line 667.
 See [string-precede-report.md](string-precede-report.md) for semantics, commands, and limits.
 `module-source-preparation.json` and `module-initialization.json` record the two separate stages.
+No full suite or browser check ran for this increment.
+
+## Current focused increment: nonliteral keyword alternatives
+
+Keyword definitions retain nonliteral alternatives. Parser construction expands keyword aliases and emits supported literal and class filters.
+The reduced cases follow the pinned generator's treatment of sort, regular, and multi-symbol alternatives.
+The focused checks pass: 49 native tests, 19 new JVM cases, and 20 selected Wasm observations.
+The unchanged official grammar now initializes and reifies `#Module` in native Rust and Wasm.
+The new parser-construction probe stops at priorities on repeated recursive symbols.
+See [keywords-report.md](keywords-report.md) for the measured behavior and limits.
+`module-initialization.json` and `module-parser.json` record these separate stages.
 No full suite or browser check ran for this increment.

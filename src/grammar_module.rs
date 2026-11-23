@@ -815,7 +815,6 @@ pub(crate) struct Declaration {
     pub(crate) levels: Vec<Vec<Rule>>,
     pub(crate) location: Location,
     pub(crate) layout: Option<Nonterminal>,
-    node: NodeId,
 }
 
 impl Reader<'_> {
@@ -973,74 +972,7 @@ impl Reader<'_> {
                     .location(self.forest.node(node).span)
                     .unwrap(),
                 layout: None,
-                node,
             });
-        }
-        let mut keywords = BTreeMap::new();
-        for declaration in &declarations {
-            if declaration.kind == "keyword" {
-                let mut words = Vec::new();
-                for rule in declaration.levels.iter().flatten() {
-                    match rule.atoms.as_slice() {
-                        [Atom {
-                            symbol: Symbol::Literal(text),
-                            repeat,
-                            conditions,
-                            sequence: None,
-                            alternatives: None,
-                            separated: None,
-                            empty: false,
-                            ..
-                        }] if repeat.is_empty() && conditions.is_empty() => {
-                            words.push(text.clone())
-                        }
-                        _ => {
-                            return Err(self.error(
-                                declaration.node,
-                                "Only literal alternatives are supported in a keyword declaration.",
-                            ))
-                        }
-                    }
-                }
-                keywords.insert(declaration.name.clone(), words);
-            }
-        }
-        fn resolve_keywords(
-            atoms: &mut [Atom],
-            keywords: &BTreeMap<String, Vec<String>>,
-        ) -> Result<(), String> {
-            for atom in atoms {
-                for condition in &mut atom.conditions {
-                    if let Condition::ExcludeKeywords { name, words } = condition {
-                        *words = keywords
-                            .get(name)
-                            .ok_or_else(|| {
-                                format!("Keyword {name:?} has no supported declaration.")
-                            })?
-                            .clone();
-                    }
-                }
-                if let Some((_, args)) = &mut atom.application {
-                    resolve_keywords(args, keywords)?;
-                }
-                if let Some(alternatives) = &mut atom.alternatives {
-                    resolve_keywords(alternatives, keywords)?;
-                }
-                if let Some(sequence) = &mut atom.sequence {
-                    resolve_keywords(sequence, keywords)?;
-                }
-                if let Some((element, separator)) = &mut atom.separated {
-                    resolve_keywords(std::slice::from_mut(element.as_mut()), keywords)?;
-                    resolve_keywords(std::slice::from_mut(separator.as_mut()), keywords)?;
-                }
-            }
-            Ok(())
-        }
-        for declaration in &mut declarations {
-            for rule in declaration.levels.iter_mut().flatten() {
-                resolve_keywords(&mut rule.atoms, &keywords)
-                    .map_err(|message| self.error(declaration.node, message))?;
-            }
         }
         let owner = |declaration: &Declaration| {
             self.contexts.iter().find(|context| {

@@ -1,0 +1,33 @@
+{
+  "elapsedMs": 822.73083,
+  "limit": 10000000,
+  "mode": "load",
+  "polls": 3725336,
+  "result": {
+    "diagnostic": {
+      "kind": "UnsupportedGrammar",
+      "location": {
+        "begin": {
+          "column": 87,
+          "line": 1
+        },
+        "end": {
+          "column": 148,
+          "line": 1
+        },
+        "length": 61,
+        "offset": 87,
+        "source": "workspace:///Probe.rsc"
+      },
+      "message": "Priority on repeated recursive symbols is not supported."
+    },
+    "module": {
+      "name": "Probe",
+      "reloaded": true
+    },
+    "output": "",
+    "value": null
+  },
+  "sourceSha256": "bde78be0fa4452b76f449cd022005ec47ec3ef9cf42e6acc461511e3b989d642",
+  "addressSpaceLimitBytes": 2147483648
+}
