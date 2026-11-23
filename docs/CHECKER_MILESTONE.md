@@ -144,6 +144,21 @@ The unchanged official source reaches line 430, column 55, offset 16067.
 The next blocker is the prefix precede condition in `syntax KeywordFormals`.
 No official public Module tree was produced. The milestone remains incomplete.
 
+## Prefix class precede conditions, 2026-11-23
+
+The reader accepts positive and negative prefix class conditions, including complemented operands.
+It retains field scope around repeated and grouped subjects.
+Nested prefix and follow conditions normalize to the reference public symbol values.
+The focused checks pass: 21 native tests and 25 reduced JVM cases.
+They include Unicode source ranges, start-of-input behavior, and six rejected-input ranges.
+No full suite, Wasm check, or browser check ran for this increment.
+Literal and general grammar-symbol precede operands remain unsupported.
+See [the precede report](../experiments/official-module-trees/precede-implementation.md).
+
+The unchanged official source reaches line 557, column 37, offset 20127.
+The next blocker is the line-start marker `^` in `stdoutOutput`.
+No official public Module tree was produced. The milestone remains incomplete.
+
 ## Bounded comparison cases
 
 Keep a small fixed corpus. Record every source byte and URI.

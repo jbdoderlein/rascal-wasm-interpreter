@@ -137,11 +137,20 @@ See [parameters-implementation.md](parameters-implementation.md) for commands an
 See [parameters-report.md](parameters-report.md) for the pinned JVM semantics and source citations.
 The previous broad checkpoint was not rerun. No browser checks ran for this increment.
 
-## Current focused increment: associativity words as labels
+## Previous focused increment: associativity words as labels
 
 The reader now accepts unescaped `left` and `right` production labels.
 The focused checks pass: 22 native tests and 16 reduced JVM cases.
 The unchanged official source reaches a prefix precede condition at line 430.
 See [modifier-labels-implementation.md](modifier-labels-implementation.md) for commands and limits.
 See [modifier-labels-report.md](modifier-labels-report.md) for the reference evidence.
+No full suite, Wasm check, or browser check ran for this increment.
+
+## Current focused increment: prefix class precede conditions
+
+The reader accepts positive and negative prefix class conditions and complemented operands.
+The focused checks pass: 21 native tests and 25 reduced JVM cases.
+The unchanged official source reaches the line-start marker `^` at line 557.
+See [precede-implementation.md](precede-implementation.md) for commands and limits.
+See [precede-report.md](precede-report.md) for the reference evidence.
 No full suite, Wasm check, or browser check ran for this increment.

@@ -1,0 +1,202 @@
+[
+  {
+    "name": "import",
+    "command": "import ParseTree;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "import-list",
+    "command": "import List;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "subject",
+    "command": "lexical X \u003d \"x\";",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "positive",
+    "command": "lexical Positive \u003d [a] \u003c\u003c X;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "negative",
+    "command": "lexical Negative \u003d [a] !\u003c\u003c X;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "inputs",
+    "command": "lexical Inputs \u003d positive: \"p\" ![] Positive checked | negative: \"n\" ![] Negative checked;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "positive-negative-definitions",
+    "command": "(#Positive).definitions[lex(\"Positive\")] \u003d\u003d choice(lex(\"Positive\"),{prod(lex(\"Positive\"),[conditional(lex(\"X\"),{\\precede(\\char-class([range(97,97)]))})],{})}) \u0026\u0026 (#Negative).definitions[lex(\"Negative\")] \u003d\u003d choice(lex(\"Negative\"),{prod(lex(\"Negative\"),[conditional(lex(\"X\"),{\\not-precede(\\char-class([range(97,97)]))})],{})});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "positive-negative-inputs",
+    "command": "{ Tree p\u003dparse(#Inputs,\"pax\",|test:///precede-positive|); Tree n\u003dparse(#Inputs,\"nbx\"); p is positive \u0026\u0026 n is negative \u0026\u0026 p.checked.src \u003d\u003d |test:///precede-positive|(2,1,\u003c1,2\u003e,\u003c1,3\u003e) \u0026\u0026 parse(#Negative,\"x\").prod.def \u003d\u003d lex(\"Negative\"); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "complement-positive",
+    "command": "lexical ComplementPositive \u003d ![a] \u003c\u003c X;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "complement-negative",
+    "command": "lexical ComplementNegative \u003d ![a] !\u003c\u003c X;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "complement-inputs",
+    "command": "lexical ComplementInputs \u003d positive: \"p\" ![] ComplementPositive | negative: \"n\" ![] ComplementNegative;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "complement-definitions-and-inputs",
+    "command": "(#ComplementPositive).definitions[lex(\"ComplementPositive\")] \u003d\u003d choice(lex(\"ComplementPositive\"),{prod(lex(\"ComplementPositive\"),[conditional(lex(\"X\"),{\\precede(\\char-class([range(1,96),range(98,1114111)]))})],{})}) \u0026\u0026 (#ComplementNegative).definitions[lex(\"ComplementNegative\")] \u003d\u003d choice(lex(\"ComplementNegative\"),{prod(lex(\"ComplementNegative\"),[conditional(lex(\"X\"),{\\not-precede(\\char-class([range(1,96),range(98,1114111)]))})],{})}) \u0026\u0026 parse(#ComplementInputs,\"pbx\") is positive \u0026\u0026 parse(#ComplementInputs,\"nax\") is negative \u0026\u0026 parse(#ComplementInputs,\"p😀x\") is positive \u0026\u0026 parse(#ComplementNegative,\"x\").prod.def \u003d\u003d lex(\"ComplementNegative\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "scope",
+    "command": "lexical Scope \u003d positive: [a] \u003c\u003c X+ items | negative: [a] !\u003c\u003c X+ items;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "repetition-field-definitions",
+    "command": "(#Scope).definitions[lex(\"Scope\")] \u003d\u003d choice(lex(\"Scope\"),{prod(label(\"positive\",lex(\"Scope\")),[conditional(label(\"items\",iter(lex(\"X\"))),{\\precede(\\char-class([range(97,97)]))})],{}),prod(label(\"negative\",lex(\"Scope\")),[conditional(label(\"items\",iter(lex(\"X\"))),{\\not-precede(\\char-class([range(97,97)]))})],{})});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "grouped-scope",
+    "command": "lexical Grouped \u003d outer: [a] \u003c\u003c (X [y]) items | inner: ([a] \u003c\u003c X [y]) items;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "grouped-field-definitions",
+    "command": "(#Grouped).definitions[lex(\"Grouped\")] \u003d\u003d choice(lex(\"Grouped\"),{prod(label(\"outer\",lex(\"Grouped\")),[conditional(label(\"items\",seq([lex(\"X\"),\\char-class([range(121,121)])])),{\\precede(\\char-class([range(97,97)]))})],{}),prod(label(\"inner\",lex(\"Grouped\")),[label(\"items\",seq([conditional(lex(\"X\"),{\\precede(\\char-class([range(97,97)]))}),\\char-class([range(121,121)])]))],{})});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "repeated-input",
+    "command": "lexical RepeatedInput \u003d ![] Scope;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "repetition-condition-on-whole-list",
+    "command": "{ Tree p\u003dparse(#RepeatedInput,\"axx\").args[1]; Tree n\u003dparse(#RepeatedInput,\"bxx\").args[1]; p is positive \u0026\u0026 n is negative \u0026\u0026 size(p.items.args)\u003d\u003d2 \u0026\u0026 size(n.items.args)\u003d\u003d2; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "composed",
+    "command": "lexical Composed \u003d [a] \u003c\u003c X !\u003e\u003e [z];",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "nested",
+    "command": "lexical Nested \u003d [ab] \u003c\u003c [b] !\u003c\u003c X;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "composed-definition",
+    "command": "(#Composed).definitions[lex(\"Composed\")] \u003d\u003d choice(lex(\"Composed\"),{prod(lex(\"Composed\"),[conditional(lex(\"X\"),{\\precede(\\char-class([range(97,97)])),\\not-follow(\\char-class([range(122,122)]))})],{})});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "nested-definition",
+    "command": "(#Nested).definitions[lex(\"Nested\")] \u003d\u003d choice(lex(\"Nested\"),{prod(lex(\"Nested\"),[conditional(lex(\"X\"),{\\precede(\\char-class([range(97,98)])),\\not-precede(\\char-class([range(98,98)]))})],{})});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "context",
+    "command": "lexical Context \u003d composed: \"a\" Composed subject [qz] | unicode: \"😀\" [\\U01f600] \u003c\u003c X subject | nested: ![] Nested;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "composed-and-unicode-inputs",
+    "command": "{ Tree a\u003dparse(#Context,\"axq\"); Tree u\u003dparse(#Context,\"😀x\",|test:///precede-unicode|); parse(#Context,\"ax\") is nested \u0026\u0026 a is composed \u0026\u0026 u is unicode \u0026\u0026 u.subject.src \u003d\u003d |test:///precede-unicode|(1,1,\u003c1,1\u003e,\u003c1,2\u003e); }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "rejected-input-locations",
+    "command": "{ list[loc] errors\u003d[]; try { parse(#Inputs,\"pbx\",|test:///precede-positive-rejected|); } catch ParseError(loc at): { errors +\u003d [at]; } try { parse(#Inputs,\"nax\",|test:///precede-negative-rejected|); } catch ParseError(loc at): { errors +\u003d [at]; } try { parse(#Positive,\"x\",|test:///precede-positive-start|); } catch ParseError(loc at): { errors +\u003d [at]; } try { parse(#ComplementPositive,\"x\",|test:///precede-complement-start|); } catch ParseError(loc at): { errors +\u003d [at]; } try { parse(#Context,\"axz\",|test:///precede-follow-rejected|); } catch ParseError(loc at): { errors +\u003d [at]; } try { parse(#Context,\"bx\",|test:///precede-nested-rejected|); } catch ParseError(loc at): { errors +\u003d [at]; } errors; }",
+    "expected": "[|test:///precede-positive-rejected|(2,1,\u003c1,2\u003e,\u003c1,3\u003e),|test:///precede-negative-rejected|(2,1,\u003c1,2\u003e,\u003c1,3\u003e),|test:///precede-positive-start|(0,1,\u003c1,0\u003e,\u003c1,1\u003e),|test:///precede-complement-start|(0,1,\u003c1,0\u003e,\u003c1,1\u003e),|test:///precede-follow-rejected|(2,1,\u003c1,2\u003e,\u003c1,3\u003e),|test:///precede-nested-rejected|(1,1,\u003c1,1\u003e,\u003c1,2\u003e)]",
+    "actual": "[|test:///precede-positive-rejected|(2,1,\u003c1,2\u003e,\u003c1,3\u003e),|test:///precede-negative-rejected|(2,1,\u003c1,2\u003e,\u003c1,3\u003e),|test:///precede-positive-start|(0,1,\u003c1,0\u003e,\u003c1,1\u003e),|test:///precede-complement-start|(0,1,\u003c1,0\u003e,\u003c1,1\u003e),|test:///precede-follow-rejected|(2,1,\u003c1,2\u003e,\u003c1,3\u003e),|test:///precede-nested-rejected|(1,1,\u003c1,1\u003e,\u003c1,2\u003e)]",
+    "category": "acceptance",
+    "passed": true
+  }
+]

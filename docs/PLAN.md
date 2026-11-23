@@ -75,7 +75,8 @@ Block comments in grammar layout are implemented. Focused native checks pass.
 Production-label exclusions after lookahead are implemented, with field-label scope retained.
 Parameterized syntax and lexical templates now use the shared reified-grammar compiler.
 Associativity words such as `left` and `right` now work as production labels.
-The original grammar now stops at a prefix precede condition on line 430.
+Positive and negative class precede conditions now support complemented operands and labeled list subjects.
+The original grammar now stops at the line-start marker `^` on line 557.
 A rejected operator chain still has a native/JVM error-range difference.
 See [the implementation records](../experiments/official-module-trees/README.md) for the current source gate and executed checks.
 

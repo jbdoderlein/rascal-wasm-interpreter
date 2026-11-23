@@ -699,11 +699,25 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
         vec![l("{"), n("W"), n("Atom"), n("Atom"), l("}"), n("W")],
     );
     b.production(nt["Primary"], "empty", vec![l("("), n("W"), l(")"), n("W")]);
-    b.production(
-        nt["Atom"],
-        "precede",
-        vec![n("ClassToken"), l("!<<"), n("W"), n("Atom")],
-    );
+    for (operator, label) in [("<<", "precede"), ("!<<", "not-precede")] {
+        b.production(
+            nt["Atom"],
+            label,
+            vec![n("ClassToken"), l(operator), n("W"), n("Atom")],
+        );
+        b.production(
+            nt["Atom"],
+            format!("{label}-complement"),
+            vec![
+                l("!"),
+                n("W"),
+                n("ClassToken"),
+                l(operator),
+                n("W"),
+                n("Atom"),
+            ],
+        );
+    }
     b.production(nt["Repeat"], "empty", vec![]);
     for op in ["*", "+", "?"] {
         b.production(nt["Repeat"], op, vec![l(op), n("W")]);
@@ -1229,10 +1243,26 @@ impl Reader<'_> {
     ) -> Result<Atom, GrammarModuleError> {
         self.check_interrupt(atom)?;
         let mut prefix_conditions = Vec::new();
-        while self.label(atom) == "precede" {
+        while matches!(
+            self.label(atom),
+            "precede" | "not-precede" | "precede-complement" | "not-precede-complement"
+        ) {
+            self.check_interrupt(atom)?;
             let children = self.children(atom);
-            prefix_conditions.push(Condition::NotPrecede(self.class(children[0])?));
-            atom = children[3];
+            let complement = self.label(atom).ends_with("-complement");
+            let operand = children[if complement { 2 } else { 0 }];
+            let ranges = self.class(operand)?;
+            let ranges = if complement {
+                complement_class(ranges).map_err(|message| self.error(operand, message))?
+            } else {
+                ranges
+            };
+            prefix_conditions.push(if self.label(atom).starts_with("not-") {
+                Condition::NotPrecede(ranges)
+            } else {
+                Condition::Precede(ranges)
+            });
+            atom = children[if complement { 5 } else { 3 }];
         }
         let children = self.children(atom);
         let primary = self.children(children[0])[0];
