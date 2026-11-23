@@ -1,0 +1,82 @@
+[
+  {
+    "name": "import",
+    "command": "import ReflectiveChecks;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "separator",
+    "command": "separator();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "interpreterMode",
+    "command": "interpreterMode();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "parsed",
+    "command": "parsed();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "direct",
+    "command": "direct();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "sourceRegion",
+    "command": "sourceRegion();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "badInput",
+    "command": "badInput();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "missing",
+    "command": "missing();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "noEvaluation",
+    "command": "noEvaluation();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unicode",
+    "command": "unicode();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  }
+]

@@ -1,0 +1,26 @@
+{
+  "elapsedMs": 13044.874481,
+  "limit": 60000000,
+  "mode": "prepare",
+  "polls": 57722596,
+  "result": {
+    "diagnostic": {
+      "kind": "UnsupportedOperation",
+      "location": {
+        "begin": {
+          "column": 0,
+          "line": 105
+        },
+        "end": {
+          "column": 0,
+          "line": 106
+        },
+        "length": 48,
+        "offset": 3835,
+        "source": "checker:///lang/rascalcore/check/ModuleLocations.rsc"
+      },
+      "message": "Tag \"memo\" is outside the supported inert module tag subset."
+    },
+    "missingModules": []
+  }
+}

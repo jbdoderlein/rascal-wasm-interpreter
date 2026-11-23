@@ -2960,6 +2960,7 @@ impl Reader<'_> {
                     "exercise",
                     "examples",
                     "example",
+                    "deprecated",
                 ]
                 .contains(&name.as_str())
                     && !(native && name == "javaClass" && self.label(tag) == "contents")

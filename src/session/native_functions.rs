@@ -29,6 +29,15 @@ impl Evaluator<'_> {
             });
         }
         match binding {
+            NativeBinding::Reflective(operation) => self.reflective_function(
+                operation,
+                function
+                    .name
+                    .as_deref()
+                    .expect("Native functions are named."),
+                &arguments,
+                span,
+            ),
             // The headless reference monitor ignores events and returns zero work.
             NativeBinding::Monitor(operation) => Ok(TypedValue::plain(
                 if operation == crate::monitor::Monitor::End {

@@ -1,0 +1,52 @@
+[
+  {
+    "name": "import",
+    "command": "import ReflectiveChecks;",
+    "expected": "void"
+  },
+  {
+    "name": "separator",
+    "command": "separator();",
+    "expected": "true"
+  },
+  {
+    "name": "interpreterMode",
+    "command": "interpreterMode();",
+    "expected": "true"
+  },
+  {
+    "name": "parsed",
+    "command": "parsed();",
+    "expected": "true"
+  },
+  {
+    "name": "direct",
+    "command": "direct();",
+    "expected": "true"
+  },
+  {
+    "name": "sourceRegion",
+    "command": "sourceRegion();",
+    "expected": "true"
+  },
+  {
+    "name": "badInput",
+    "command": "badInput();",
+    "expected": "true"
+  },
+  {
+    "name": "missing",
+    "command": "missing();",
+    "expected": "true"
+  },
+  {
+    "name": "noEvaluation",
+    "command": "noEvaluation();",
+    "expected": "true"
+  },
+  {
+    "name": "unicode",
+    "command": "unicode();",
+    "expected": "true"
+  }
+]

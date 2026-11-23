@@ -13,6 +13,7 @@ mod library;
 mod matching;
 pub(crate) mod modules;
 mod patterns;
+mod reflective;
 mod regex;
 mod resources;
 mod traversal;

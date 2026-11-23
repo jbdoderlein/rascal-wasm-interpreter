@@ -878,3 +878,13 @@ The runtime discards progress events. It returns zero from jobEnd and retains th
 The source helpers remain unchanged. Existing cooperative interruption checks still apply.
 No new monitor protocol, ownership model, host interface, or progress UI was selected.
 See experiments/monitor-library/README.md for the semantic evidence and checks.
+
+## Reflective parser implementation
+
+The user requested the next checker increment on 2026-11-23.
+Selected Reflective bindings reuse the approved fixed grammar, resource reader, and D20 native registry.
+Parsing returns the public tree without evaluating module declarations.
+The existing qualified-type table now also registers closed module syntax types.
+No new parser backend, host interface, ownership model, or checker adapter was selected.
+Other Reflective operations remain explicit unsupported calls.
+See experiments/reflective-library/README.md for the reduced test-module boundary and original dependency blockers.

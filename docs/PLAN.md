@@ -95,7 +95,7 @@ The increment passes 22 focused native tests and 151 selected Wasm checks.
 The checks include scope isolation, scalar/list holes, function parameters, captured input regions, interruption, reset, and retained closures.
 No browser or full-suite run was required for this bounded interpreter change.
 See [the report](../experiments/official-module-trees/bootstrap-concrete-report.md) for the limits and executed commands.
-The checker does not execute yet. The follow-on Benchmark increment removes that preparation blocker. The subsequent Monitor increment advances preparation to `util::Reflective::getLineSeparator`.
+The checker does not execute yet. The follow-on Benchmark increment removes that preparation blocker. The subsequent Monitor and Reflective increments advance preparation to `@memo` in ModuleLocations.rsc.
 
 ## Benchmark increment, 2026-11-23
 
@@ -116,10 +116,20 @@ The original checker preparation now stops at `util::Reflective::getLineSeparato
 No Wasm or browser checks ran for this target-independent increment.
 See [the Monitor record](../experiments/monitor-library/README.md).
 
+## Reflective increment, 2026-11-23
+
+The fixed Reflective parser adapter, line separator, and interpreter mode pass ten reduced JVM comparisons.
+Twenty focused native tests pass. Qualified syntax types now use the existing qualified-type table.
+The adapter uses the shared fixed grammar and resource reader. It does not evaluate the parsed module.
+Native adapter tests use a reduced API module because the complete Reflective import still needs lang::manifest::IO::readManifest.
+The unchanged checker preparation advances to the configured @memo tag in ModuleLocations.rsc at line 105.
+No Wasm or browser checks ran for this increment.
+See [the Reflective record](../experiments/reflective-library/README.md).
+
 ## Active direction: bootstrap concrete patterns for the checker
 
 1. Extend official concrete-pattern support from the verified scalar/list and function-parameter cases to further checker cases.
-2. Resolve required relation selection, declaration syntax, primitive types, and native services from actual failures.
+2. Resolve configured memoization, manifest reading, and subsequent language or service blockers from actual failures.
 3. Select the checker service boundary from measured calls. The core adapter and complete upstream driver remain design alternatives.
 4. Execute small checker cases in native Rust and Wasm. Compare messages and source ranges with the JVM.
 5. Add BetterRascal diagnostics after the checker result and location contract is verified.

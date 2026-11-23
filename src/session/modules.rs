@@ -1207,6 +1207,16 @@ impl Session {
             for local in &local_types[name] {
                 if let Some(alias) = self.aliases.get(local) {
                     aliases.insert(format!("{name}::{local}"), alias.clone());
+                } else if self.grammar_environment.types.contains_key(local) {
+                    aliases.insert(
+                        format!("{name}::{local}"),
+                        Alias {
+                            parameters: vec![],
+                            ty: Type::Syntax(crate::grammar_values::SyntaxType::Sort(
+                                local.clone(),
+                            )),
+                        },
+                    );
                 } else if let Some(schema) = self.datatypes.get(local) {
                     aliases.insert(
                         format!("{name}::{local}"),

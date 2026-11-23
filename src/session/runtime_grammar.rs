@@ -233,7 +233,7 @@ impl Evaluator<'_> {
         })())
     }
 
-    fn grammar_error(&self, message: String, span: Span) -> ExecutionError {
+    pub(super) fn grammar_error(&self, message: String, span: Span) -> ExecutionError {
         let kind = if (self.interrupt)() {
             "Interrupted"
         } else {
@@ -291,7 +291,7 @@ impl Evaluator<'_> {
         Ok(TypedValue::plain(value))
     }
 
-    fn parse_exception(&self, diagnostic: Diagnostic) -> ExecutionError {
+    pub(super) fn parse_exception(&self, diagnostic: Diagnostic) -> ExecutionError {
         if diagnostic.kind == "ParseError" {
             let position = &diagnostic.location;
             let number = |n: usize| Value::Integer(BigInt::from(n));

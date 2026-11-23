@@ -40,7 +40,10 @@ The original checker closure was not rerun for the bootstrap concrete increment.
 The subsequent [Benchmark increment](../experiments/benchmark-library/README.md) reran bounded preparation.
 It removes the Benchmark gate and recorded `util::Monitor::jobStart` as the next blocker.
 The subsequent [Monitor increment](../experiments/monitor-library/README.md) implements the headless reference behavior.
-Its bounded preparation probe now stops at `util::Reflective::getLineSeparator`, at Reflective.rsc line 30.
+Its bounded preparation probe stopped at `util::Reflective::getLineSeparator`, at Reflective.rsc line 30.
+The subsequent [Reflective increment](../experiments/reflective-library/README.md) implements selected native operations and fixes qualified syntax types.
+The original checker preparation now stops at the configured `@memo` tag in ModuleLocations.rsc at line 105.
+The parser adapter passes reduced JVM/native comparisons. Full Reflective initialization remains blocked by lang::manifest::IO::readManifest.
 This preparation result does not establish checker initialization or execution.
 Coverage beyond these reduced cases and checker execution remain incomplete.
 The tables below retain the initial refresh observations. They are not a rerun of the complete source inventory.

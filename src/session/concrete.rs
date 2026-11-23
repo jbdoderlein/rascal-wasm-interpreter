@@ -393,6 +393,12 @@ impl Evaluator<'_> {
         if !self.uses_bootstrap_grammar() {
             return Ok(self.session.grammar_environment.clone());
         }
+        self.fixed_rascal_grammar(span)
+    }
+    pub(super) fn fixed_rascal_grammar(
+        &self,
+        span: Span,
+    ) -> Result<Shared<super::runtime_grammar::GrammarEnvironment>, ExecutionError> {
         if let Some(grammar) = &self.session.concrete_patterns.borrow().bootstrap {
             self.check(span)?;
             return Ok(grammar.clone());

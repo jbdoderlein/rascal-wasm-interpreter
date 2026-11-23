@@ -338,3 +338,12 @@ The source job, voidJob, loopJob, and loopVoidJob helpers pass reduced JVM and n
 Cooperative interruption remains active. No progress UI or browser event protocol was added.
 Wasm execution of this increment remains unverified.
 See [the implementation and checks](../experiments/monitor-library/README.md).
+
+## util::Reflective
+
+Updated: 2026-11-23. Selected fixed bindings implement getLineSeparator, inCompiledMode, and parseModuleWithSpaces.
+Module parsing uses the official fixed grammar, reads the configured resource, and returns public UPTR without executing declarations.
+The source parseModule wrapper also works in the reduced API test module.
+Other Reflective calls remain explicit unsupported-operation errors.
+The complete module import still needs lang::manifest::IO::readManifest. Wasm execution remains unverified for this increment.
+See [the reduced comparisons and dependency limits](../experiments/reflective-library/README.md).

@@ -3,6 +3,7 @@
 use crate::benchmark::Benchmark;
 use crate::command::{KeywordParameter, Type};
 use crate::monitor::Monitor;
+use crate::reflective::Reflective;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum NativeBinding {
@@ -13,9 +14,13 @@ pub(crate) enum NativeBinding {
     TypeOf,
     Benchmark(Benchmark),
     Monitor(Monitor),
+    Reflective(Reflective),
 }
 impl NativeBinding {
     pub(crate) fn accepts_keywords(self, keywords: &[KeywordParameter]) -> bool {
+        if let Self::Reflective(operation) = self {
+            return operation.accepts_keywords(keywords);
+        }
         if let Self::Monitor(operation) = self {
             return operation.accepts_keywords(keywords);
         }
@@ -29,6 +34,9 @@ impl NativeBinding {
     }
     pub(crate) fn lookup(module: &str, name: &str, class: Option<&str>) -> Option<Self> {
         match (module, name, class) {
+            ("util::Reflective", name, Some("org.rascalmpl.library.util.Reflective")) => {
+                Reflective::lookup(name).map(Self::Reflective)
+            }
             ("util::Monitor", name, Some("org.rascalmpl.library.util.Monitor")) => {
                 Monitor::lookup(name).map(Self::Monitor)
             }
@@ -52,6 +60,7 @@ impl NativeBinding {
     }
     pub(crate) fn accepts(self, result: &Type, parameters: &[Type]) -> bool {
         match self {
+            Self::Reflective(operation) => operation.accepts(result, parameters),
             Self::Monitor(operation) => operation.accepts(result, parameters),
             Self::Benchmark(operation) => operation.accepts(result, parameters),
             Self::TypeOf => {
