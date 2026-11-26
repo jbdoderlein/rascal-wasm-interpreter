@@ -56,3 +56,4 @@ __pycache__/
 /node_modules/
 /tests/artifacts/
 /references/
+/tools/playground-editor/node_modules/

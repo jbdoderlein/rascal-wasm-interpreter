@@ -25,6 +25,12 @@ The comparison provenance is in `experiments/spacetime-dsls/math-provenance.json
 See its `NOTICE.md` for the unresolved SpaceTime project license.
 The runtime does not embed these optional library sources or client assets.
 
+## Grammar playground editor
+
+`site/examples/grammar/codemirror.js` bundles CodeMirror 6 and its runtime dependencies under MIT.
+`site/examples/grammar/codemirror-licenses.txt` contains the license of each bundled package.
+`tools/playground-editor/` contains the bundle source and the lock file. The lock file pins the BetterRascal versions.
+
 ## Rust dependencies
 
 `Cargo.lock` pins the Rust dependencies. Each runtime archive includes their package metadata and available license files in `licenses/`.

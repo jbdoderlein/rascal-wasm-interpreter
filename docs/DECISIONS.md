@@ -723,6 +723,35 @@ Counter, plain QL, and seven SpaceTime browser checks pass after the source move
 The three clean reference submodules and their Git links are removed.
 The IDE now has a separate source repository. Pages isolation remains pending.
 
+## D29. Grammar playground example
+
+Status: confirmed on 2026-11-26. The user selected these three items:
+
+1. Add the playground as a new example of the runtime website in this repository. Do not add it to BetterRascal.
+2. Convert parse trees to the playground JSON format with a Rascal helper module. Do not add a Rust export or change the Wasm response.
+3. Do not include `implode` or `allowAmbiguity` in the first version. Implement `implode` next.
+
+The page sends a workspace with the user grammar module and the helper module.
+The helper prints the JSON tree. The page reads it from the evaluation output.
+The JSON format is a page format. It is not a runtime interface.
+A Rust tree export remains possible when the REPL inspection in GRAMMAR_REPL.md needs it.
+See [the playground record](GRAMMAR_PLAYGROUND.md).
+
+## D30. Grammar playground syntax colors
+
+Status: confirmed on 2026-11-26. The user selected these two items:
+
+1. Use CodeMirror 6 for the playground editors.
+   Use the CodeMirror versions that the BetterRascal lock file pins.
+   This repository contains the bundle source and the built bundle. The site build does not run npm.
+2. Color both editors from parse trees with the rascal-lsp category rules.
+   The program uses the user grammar. The grammar uses the bundled official Rascal grammar.
+
+Reference: rascal-lsp `SemanticTokenizer.java` at revision `90af8b8e9`.
+A production `@category` tag sets a category. Children without their own category inherit it.
+A literal with only identifier characters or `-` becomes a keyword when no parent category applies.
+TextMate grammars are not used. They need a regular-expression engine in the browser and do not cover user languages.
+
 ## GitHub Pages isolation deployment note
 
 Status: requirement recorded on 2026-11-19. The user confirmed that the Pages site and deployed assets may be public.

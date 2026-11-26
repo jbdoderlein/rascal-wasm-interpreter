@@ -18,6 +18,7 @@ See [AGENTS.md](../AGENTS.md) for shared contributor rules and [DECISIONS.md](DE
 | SpaceTime | QL, Kata, Logo, SSLogo, and Meta Logo run in independent gallery frames. Browser checks include events and state retention. | [Gallery](../examples/spacetime-dsls/README.md) |
 | QL branches | Selecting a past state, changing its source, and committing the aligned draft pass browser and reference checks. | [Gallery verification](../experiments/spacetime-dsls/README.md) |
 | Website | The runtime site has a home REPL and an Examples menu. GitHub Actions builds and deploys it. Pages isolation is implemented. | [Website](WEBSITE.md) |
+| Grammar playground | A site page shows a grammar, a program, and its parse tree. `implode` is the next task. | [Playground](GRAMMAR_PLAYGROUND.md) |
 | BetterRascal | The IDE has a separate repository and Pages site. Its deployment still pins the earlier v0.1.1 SDK archive. | [Packaging](PACKAGING.md) |
 | Standard library | Standard-library source ships with the runtime. Selected source modules and native bindings work. Full library coverage is not established. | [Supported signatures](STANDARD_LIBRARY.md), [portability inventory](STDLIB_PORTABILITY.md) |
 | Checker | The pinned checker is a language-coverage target. It does not execute in Rust or Wasm yet. | [Checker assessment](CHECKER_FEASIBILITY.md) |

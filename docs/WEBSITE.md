@@ -1,10 +1,11 @@
 # Runtime website
 
 The runtime repository owns this site. BetterRascal keeps its own repository and Pages deployment.
-The site contains two pages:
+The site contains three pages:
 
 - `/`: an introduction and a small browser REPL.
 - `/examples/spacetime/`: the SpaceTime gallery with QL, Kata, Logo, SSLogo, and Meta Logo tabs.
+- `/examples/grammar/`: the [grammar playground](GRAMMAR_PLAYGROUND.md). Its files are in `site/examples/grammar/`.
 
 These paths are relative to the repository's Pages directory:
 `https://jbdoderlein.github.io/rascal-wasm-interpreter/`.
@@ -56,6 +57,7 @@ It checks first and repeat visits, worker updates, commands, incomplete input, c
 interruption with retained bindings, reset, mobile width, navigation, a QL answer, and direct Kata entry.
 Screenshots remain in ignored `tests/artifacts/`.
 The separate gallery regression covers the other DSL events and QL branch edits.
+`npm run test:grammar-playground` checks the grammar playground. Add `--firefox` to the node command for Firefox.
 
 ## Deployment
 

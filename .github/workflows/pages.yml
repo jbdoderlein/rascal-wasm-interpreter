@@ -37,6 +37,8 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Check the Pages site
         run: node tests/site.cjs
+      - name: Check the grammar playground
+        run: node tests/grammar-playground.cjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
