@@ -1,0 +1,39 @@
+{
+  "command": [
+    "target/release/examples/checker_probe",
+    "prepare",
+    "experiments/checker-feasibility/build/checker-workspace.json",
+    "",
+    "90000000"
+  ],
+  "addressLimitBytes": 3221225472,
+  "timeoutSeconds": 30,
+  "exitCode": 0,
+  "stderr": "",
+  "probe": {
+    "elapsedMs": 17962.99519,
+    "limit": 90000000,
+    "mode": "prepare",
+    "polls": 90000001,
+    "result": {
+      "diagnostic": {
+        "kind": "Interrupted",
+        "location": {
+          "begin": {
+            "column": 119,
+            "line": 181
+          },
+          "end": {
+            "column": 119,
+            "line": 181
+          },
+          "length": 0,
+          "offset": 8104,
+          "source": "checker:///lang/rascalcore/check/CollectStatement.rsc"
+        },
+        "message": "The module is incomplete, invalid, or outside the supported module syntax."
+      },
+      "missingModules": []
+    }
+  }
+}

@@ -1354,7 +1354,10 @@ fn command_grammar(start: &str) -> Grammar {
     );
     b.condition(do_while, 0, Condition::NotFollow(name_chars.clone()));
     b.condition(do_while, 3, Condition::NotFollow(name_chars.clone()));
-    b.production(nt["W"], "empty", vec![]);
+    let end_layout = b.production(nt["W"], "empty", vec![l("")]);
+    // Rascal.rsc: layout consumes a following comment opener.
+    b.condition(end_layout, 0, Condition::NotFollowText("//".into()));
+    b.condition(end_layout, 0, Condition::NotFollowText("/*".into()));
     b.production(
         nt["W"],
         "space",

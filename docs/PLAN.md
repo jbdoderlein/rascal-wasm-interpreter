@@ -191,7 +191,7 @@ See [the parse forest record](../experiments/ambiguity/README.md).
 ## Active direction: bootstrap concrete patterns for the checker
 
 1. Extend official concrete-pattern support from the verified scalar/list and function-parameter cases to further checker cases.
-2. Resolve statement/expression and declaration-grouping ambiguities in RascalConfig, then manifest reading and subsequent blockers from actual failures.
+2. Continue preparation beyond RascalConfig. Measure the checker probe memory cost and resolve the next confirmed language or native service blocker.
 3. Select the checker service boundary from measured calls. The core adapter and complete upstream driver remain design alternatives.
 4. Execute small checker cases in native Rust and Wasm. Compare messages and source ranges with the JVM.
 5. Add BetterRascal diagnostics after the checker result and location contract is verified.

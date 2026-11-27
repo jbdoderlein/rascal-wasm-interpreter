@@ -60,6 +60,9 @@ Nineteen reduced JVM observations match native Rust. Sixteen focused native test
 The unchanged workspace reaches an Ambiguity diagnostic for RascalConfig after the previous line-521 syntax gate.
 The initial 2 GiB process aborted on allocation. A bounded 3 GiB process returned the diagnostic.
 No checker initializer ran. Wasm and browser checks were deferred for this increment.
+The [source comment correction](../experiments/checker-comments/README.md) resolves the RascalConfig ambiguities.
+The bounded workspace probe now reaches CollectStatement before interruption.
+A second run reaches the 3 GiB address limit before it can report a further source diagnostic.
 The parser adapter passes reduced JVM/native comparisons. Full Reflective initialization remains blocked by lang::manifest::IO::readManifest.
 This preparation result does not establish checker initialization or execution.
 Coverage beyond these reduced cases and checker execution remain incomplete.

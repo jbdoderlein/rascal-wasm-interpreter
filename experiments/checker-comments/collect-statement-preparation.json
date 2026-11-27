@@ -1,0 +1,8 @@
+{
+  "source": "checker:///lang/rascalcore/check/CollectStatement.rsc",
+  "pollLimit": 35000000,
+  "addressLimitBytes": 3221225472,
+  "timeoutSeconds": 25,
+  "exitCode": -6,
+  "stderr": "memory allocation of 1912602640 bytes failed\n"
+}

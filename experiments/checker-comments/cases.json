@@ -1,0 +1,4 @@
+[
+  {"name":"import-comments","command":"import CheckerComments;","expected":"void"},
+  {"name":"check-comments","command":"check();","expected":"true"}
+]

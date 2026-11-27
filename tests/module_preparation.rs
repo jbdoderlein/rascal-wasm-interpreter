@@ -165,3 +165,24 @@ fn invalid_or_interrupted_preparation_keeps_repl_bindings() {
         Some("7")
     );
 }
+
+#[test]
+fn comments_do_not_extend_blocks_or_module_declarations() {
+    let source = "workspace:///CheckerComments.rsc";
+    let modules = [ModuleSource {
+        source: source.into(),
+        code: include_str!("../experiments/checker-comments/CheckerComments.rsc").into(),
+    }];
+    let mut session = Session::new();
+    let result = session
+        .evaluate_workspace_with_interrupt(
+            "test:///checker-comments",
+            "check();",
+            source,
+            &modules,
+            &|| false,
+        )
+        .result;
+    assert!(result.diagnostic.is_none(), "{result:?}");
+    assert_eq!(result.value.as_deref(), Some("true"));
+}
