@@ -117,6 +117,9 @@ The [constructor overload support](../experiments/constructor-overloads/README.m
 passes the `defType` declarations and the source constructors that share names
 with ParseTree constructors. The next initialization diagnostic is for
 `baseSyntaxRoles - nonterminalId()` in `BasicRascalConfig.rsc` at line 99.
+The [set subtraction increment](../experiments/set-element-subtraction/README.md)
+passes that initializer. The temporary load now stops at `KeywordArguments`
+in `ComputeType.rsc` at line 374.
 The original Reflective module now imports and returns false from `inCompiledMode()`.
 This preparation result does not establish checker initialization or execution.
 Coverage beyond these reduced cases and checker execution remain incomplete.

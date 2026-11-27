@@ -1956,6 +1956,29 @@ impl Evaluator<'_> {
                 "Use a declared value for callable membership checks.",
             ));
         }
+        // SetOrRelationResult.removeElement keeps the set's declared type.
+        if let ("-", Type::Set(_), Value::Set(values)) = (op, left.ty.unlabel(), &left.value) {
+            if !matches!(
+                right.ty.unlabel(),
+                Type::Set(_) | Type::Function(..) | Type::Overloaded(_) | Type::Void
+            ) {
+                let mut remaining = values.clone();
+                for (index, value) in values.iter().enumerate() {
+                    self.check(span)?;
+                    if value
+                        .equal(&right.value)
+                        .map_err(|m| self.semantic(m, span))?
+                    {
+                        remaining.remove(index);
+                        break;
+                    }
+                }
+                return Ok(TypedValue {
+                    value: Value::Set(remaining),
+                    ty: left.ty,
+                });
+            }
+        }
         if (matches!(left.ty.unlabel(), Type::Value) || matches!(right.ty.unlabel(), Type::Value))
             && matches!(op, "+" | "-" | "*" | "/" | "%" | "mod" | "&")
         {

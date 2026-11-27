@@ -1,0 +1,40 @@
+{
+  "originalWorkspace": "experiments/checker-feasibility/build/checker-workspace.json",
+  "temporaryChange": {
+    "source": "checker:///lang/rascalcore/compile/muRascal/AST.rsc",
+    "line": 1865,
+    "operation": "Replace the complete muPrim rational-negation declaration line with a blank line."
+  },
+  "command": "true;",
+  "timeoutSeconds": 75,
+  "addressLimitBytes": 3221225472,
+  "peakRssKiB": 1249908,
+  "probe": {
+    "elapsedMs": 28851.688513,
+    "limit": 265000000,
+    "mode": "load",
+    "polls": 187343268,
+    "result": {
+      "diagnostic": {
+        "kind": "UndeclaredType",
+        "location": {
+          "begin": {
+            "column": 53,
+            "line": 374
+          },
+          "end": {
+            "column": 81,
+            "line": 374
+          },
+          "length": 28,
+          "offset": 17817,
+          "source": "checker:///lang/rascalcore/check/ComputeType.rsc"
+        },
+        "message": "Type \"KeywordArguments\" is not declared."
+      },
+      "module": null,
+      "output": "",
+      "value": null
+    }
+  }
+}
