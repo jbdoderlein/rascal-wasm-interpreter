@@ -90,6 +90,8 @@ The [typed syntax pattern increment](../experiments/repeated-syntax-types/README
 passes Characters.rsc and the separated repetition types in Symbols.rsc.
 The unchanged workspace now stops at the `rat r` pattern in muRascal/AST.rsc at line 1865.
 The load probe takes 28 seconds and uses about 1.21 GiB of peak resident memory.
+The [Wasm load probe](../experiments/repeated-syntax-types/checker-wasm-load.json) reaches
+the same diagnostic in 22.4 seconds under Node. Linear memory is 953 MiB at that point.
 The original Reflective module now imports and returns false from `inCompiledMode()`.
 This preparation result does not establish checker initialization or execution.
 Coverage beyond these reduced cases and checker execution remain incomplete.
