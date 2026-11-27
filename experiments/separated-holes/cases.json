@@ -93,5 +93,10 @@
     "name": "LocalHoles-plusMatchesStar",
     "command": "LocalHoles::plusMatchesStar();",
     "expected": "true"
+  },
+  {
+    "name": "FixedHoles-parameterizedFormal",
+    "command": "FixedHoles::parameterizedFormal();",
+    "expected": "true"
   }
 ]

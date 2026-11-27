@@ -80,6 +80,15 @@ Complete capture source-location parity and all parameterized quotation forms re
 The generic syntax type resolver outside concrete fragments is unchanged.
 The existing ambiguity rejection remains in effect.
 
+## Parameterized concrete function parameters
+
+A function with a concrete parameter resolves its outer type through the
+quotation resolver. The new case matches a `KeywordArguments[Expression]`
+tree and checks the captured text. The pinned JVM and native Rust give the
+same result. The [diagnostic load](checker-load-parameterized-formal.json)
+passes the declaration in ComputeType.rsc. It stops in CheckerCommon.rsc.
+The temporary load omits one rational declaration.
+
 ## Checker preparation
 
 The unchanged original workspace was submitted to checker_probe in prepare mode.

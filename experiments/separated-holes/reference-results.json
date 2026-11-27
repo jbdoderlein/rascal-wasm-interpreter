@@ -152,5 +152,13 @@
     "actual": "true",
     "category": "acceptance",
     "passed": true
+  },
+  {
+    "name": "FixedHoles-parameterizedFormal",
+    "command": "FixedHoles::parameterizedFormal();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
   }
 ]

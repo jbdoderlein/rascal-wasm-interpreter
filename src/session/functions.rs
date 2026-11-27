@@ -89,7 +89,7 @@ impl Evaluator<'_> {
     }
     fn formal_type(&self, pattern: &Pattern) -> Result<Type, ExecutionError> {
         Ok(match &pattern.kind {
-            PatternKind::Concrete(ty, _) => self.resolve_type(ty, pattern.span)?,
+            PatternKind::Concrete(ty, _) => self.concrete_type(ty, pattern.span)?,
             PatternKind::Descendant(_) => Type::Value,
             PatternKind::Regex(_) => Type::Str,
             PatternKind::Typed(ty, _) | PatternKind::Guarded(ty, _) => {

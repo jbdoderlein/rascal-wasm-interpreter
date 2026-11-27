@@ -120,6 +120,10 @@ with ParseTree constructors. The next initialization diagnostic is for
 The [set subtraction increment](../experiments/set-element-subtraction/README.md)
 passes that initializer. The temporary load now stops at `KeywordArguments`
 in `ComputeType.rsc` at line 374.
+The quotation resolver now also supplies the function's parameter type.
+The [diagnostic load](../experiments/separated-holes/checker-load-parameterized-formal.json)
+passes ComputeType.rsc and stops at a constructor name collision in
+`CheckerCommon.rsc` at line 71.
 The original Reflective module now imports and returns false from `inCompiledMode()`.
 This preparation result does not establish checker initialization or execution.
 Coverage beyond these reduced cases and checker execution remain incomplete.

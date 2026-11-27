@@ -253,7 +253,7 @@ impl Evaluator<'_> {
         }
         Ok(true)
     }
-    fn concrete_type(&self, ty: &Type, span: Span) -> Result<Type, ExecutionError> {
+    pub(super) fn concrete_type(&self, ty: &Type, span: Span) -> Result<Type, ExecutionError> {
         if let Type::Applied(op, args) = ty {
             if let ("$syntax-seps*" | "$syntax-seps+", [inner, separator]) =
                 (op.as_str(), args.as_slice())

@@ -1,0 +1,40 @@
+{
+  "originalWorkspace": "experiments/checker-feasibility/build/checker-workspace.json",
+  "temporaryChange": {
+    "source": "checker:///lang/rascalcore/compile/muRascal/AST.rsc",
+    "line": 1865,
+    "operation": "Replace the complete muPrim rational-negation declaration line with a blank line."
+  },
+  "command": "true;",
+  "timeoutSeconds": 85,
+  "addressLimitBytes": 3221225472,
+  "peakRssKiB": 1263968,
+  "probe": {
+    "elapsedMs": 30312.811336,
+    "limit": 285000000,
+    "mode": "load",
+    "polls": 192541996,
+    "result": {
+      "diagnostic": {
+        "kind": "UnsupportedOverloading",
+        "location": {
+          "begin": {
+            "column": 0,
+            "line": 71
+          },
+          "end": {
+            "column": 0,
+            "line": 90
+          },
+          "length": 390,
+          "offset": 2701,
+          "source": "checker:///lang/rascalcore/check/CheckerCommon.rsc"
+        },
+        "message": "This constructor name is already in use."
+      },
+      "module": null,
+      "output": "",
+      "value": null
+    }
+  }
+}
