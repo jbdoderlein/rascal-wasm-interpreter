@@ -8,6 +8,7 @@ fn maybe_schema() -> Datatype {
     Datatype {
         native_origin: None,
         overloads: BTreeMap::new(),
+        common_keywords: Vec::new(),
         reification_incomplete: false,
         parameters: vec![parameter.clone()],
         constructors: BTreeMap::from([
@@ -58,6 +59,7 @@ pub(super) fn native_type_schemas(module: &str) -> Vec<(&'static str, Datatype)>
             Datatype {
                 native_origin: None,
                 overloads: BTreeMap::new(),
+                common_keywords: Vec::new(),
                 reification_incomplete: false,
                 parameters: vec![],
                 constructors: BTreeMap::from([(

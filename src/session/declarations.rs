@@ -344,6 +344,7 @@ impl Evaluator<'_> {
             .or_insert_with(|| Datatype {
                 native_origin: None,
                 overloads: BTreeMap::new(),
+                common_keywords: Vec::new(),
                 reification_incomplete: false,
                 parameters: parameters.clone(),
                 constructors: BTreeMap::new(),
@@ -355,18 +356,18 @@ impl Evaluator<'_> {
                 "The datatype parameters do not match its previous declaration.",
             ));
         }
-        // Separate declarations can add common keywords through other type stores.
-        // This metadata retains one declaration's common/local boundary only.
-        if (!common.is_empty() && constructors.is_empty())
-            || (!data.constructors.is_empty()
-                && (!common.is_empty()
-                    || data
-                        .constructors
-                        .values()
-                        .any(|fields| fields.common_keywords > 0)))
-        {
-            data.reification_incomplete = true;
-        }
+        let common = common
+            .into_iter()
+            .map(|mut keyword| {
+                keyword.ty = self.resolve_type(&keyword.ty, keyword.span)?;
+                Ok(keyword)
+            })
+            .collect::<Result<Vec<_>, ExecutionError>>()?;
+        self.session
+            .datatypes
+            .get_mut(&name)
+            .unwrap()
+            .merge_common_keywords(&common);
         for (constructor, fields) in constructors {
             let mut positional = Vec::new();
             let mut keywords = common.clone();
@@ -492,7 +493,6 @@ impl Evaluator<'_> {
                         .entry(constructor.clone())
                         .or_default()
                         .push(fields);
-                    data.reification_incomplete = true;
                 }
             }
             let value = if alternatives.is_empty() {

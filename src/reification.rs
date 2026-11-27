@@ -189,7 +189,19 @@ impl Builder<'_> {
             ],
         );
         let mut alternatives = vec![];
-        for (constructor, fields) in &declaration.constructors {
+        for (constructor, fields) in
+            declaration
+                .constructors
+                .iter()
+                .chain(
+                    declaration
+                        .overloads
+                        .iter()
+                        .flat_map(|(name, alternatives)| {
+                            alternatives.iter().map(move |fields| (name, fields))
+                        }),
+                )
+        {
             let positional = fields
                 .positional
                 .iter()
@@ -202,7 +214,7 @@ impl Builder<'_> {
                     })
                 })
                 .collect::<Result<Vec<_>, &'static str>>()?;
-            let keywords = keyword_order(fields)?
+            let keywords = keyword_order(fields, &declaration.common_keywords)?
                 .into_iter()
                 .map(|kw| Ok(label(&kw.name, self.symbol(&kw.ty)?)))
                 .collect::<Result<Vec<_>, &'static str>>()?;
@@ -234,15 +246,21 @@ impl Builder<'_> {
 
 /// Reproduce TypeStore.getKeywordParameters and ConstructorType.asProductions.
 /// Keep Java HashMap details local to this observable keyword list order.
-fn keyword_order(
-    fields: &ConstructorFields,
-) -> Result<Vec<&crate::command::KeywordParameter>, &'static str> {
+fn keyword_order<'a>(
+    fields: &'a ConstructorFields,
+    datatype_common: &'a [crate::command::KeywordParameter],
+) -> Result<Vec<&'a crate::command::KeywordParameter>, &'static str> {
     if fields.common_keywords > fields.keywords.len() {
         return Err(INVALID);
     }
     let (common, local) = fields.keywords.split_at(fields.common_keywords);
     let mut result = KeywordBuckets::default();
     // TypeStore copies constructor keywords first, then common ADT keywords.
+    let common = if datatype_common.is_empty() {
+        common
+    } else {
+        datatype_common
+    };
     for group in [local, common] {
         let mut source = KeywordBuckets::default();
         for keyword in group {
@@ -1003,6 +1021,7 @@ mod tests {
             Datatype {
                 native_origin: None,
                 overloads: BTreeMap::new(),
+                common_keywords: Vec::new(),
                 reification_incomplete: false,
                 parameters: vec![parameter()],
                 constructors: BTreeMap::from([
@@ -1146,6 +1165,7 @@ mod tests {
                 Datatype {
                     native_origin: None,
                     overloads: BTreeMap::new(),
+                    common_keywords: Vec::new(),
                     reification_incomplete: false,
                     parameters: vec![],
                     constructors: BTreeMap::from([(

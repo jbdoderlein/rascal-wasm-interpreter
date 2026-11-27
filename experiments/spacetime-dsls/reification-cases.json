@@ -91,9 +91,6 @@
   {
     "name": "reification-Distributed",
     "command": "#Distributed.definitions == (\\adt(\"Distributed\",[]):\\choice(\\adt(\"Distributed\",[]),{\\cons(\\label(\"base\",\\adt(\"Distributed\",[])),[],[\\label(\"Aa\",\\int())],{}),\\cons(\\label(\"extra\",\\adt(\"Distributed\",[])),[],[\\label(\"Aa\",\\int()),\\label(\"BB\",\\int())],{})}));",
-    "expected": "true",
-    "category": "unsupported-in-rust",
-    "runtimeExpectedError": "UnsupportedOperation",
-    "runtimeMessage": "Reification of incomplete datatype definitions is not supported."
+    "expected": "true"
   }
 ]

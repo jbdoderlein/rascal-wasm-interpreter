@@ -941,6 +941,7 @@ impl Session {
                         .or_insert_with(|| crate::fields::Datatype {
                             native_origin: None,
                             overloads: BTreeMap::new(),
+                            common_keywords: Vec::new(),
                             reification_incomplete: false,
                             parameters: parameters.clone(),
                             constructors: BTreeMap::new(),
@@ -1206,16 +1207,23 @@ impl Session {
                         local_aliases.extend(super::content::aliases("Content"));
                     }
                     Command::Data {
-                        name, constructors, ..
+                        name,
+                        keywords,
+                        constructors,
+                        ..
                     } => {
                         let names: BTreeSet<_> = constructors.iter().map(|(n, _)| n).collect();
                         let mut schema = self.datatypes[name].clone();
                         schema.constructors.retain(|n, _| names.contains(n));
                         schema.overloads.retain(|n, _| names.contains(n));
+                        schema.common_keywords.retain(|field| {
+                            keywords.iter().any(|declared| declared.name == field.name)
+                        });
                         let target = local_data.entry(name.clone()).or_insert_with(|| {
                             crate::fields::Datatype {
                                 native_origin: None,
                                 overloads: BTreeMap::new(),
+                                common_keywords: Vec::new(),
                                 reification_incomplete: schema.reification_incomplete,
                                 parameters: schema.parameters.clone(),
                                 constructors: BTreeMap::new(),
@@ -1713,6 +1721,7 @@ impl Evaluator<'_> {
                     .or_insert_with(|| crate::fields::Datatype {
                         native_origin: None,
                         overloads: BTreeMap::new(),
+                        common_keywords: Vec::new(),
                         reification_incomplete: false,
                         parameters: parameters.clone(),
                         constructors: BTreeMap::new(),

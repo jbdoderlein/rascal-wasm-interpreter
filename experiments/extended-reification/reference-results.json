@@ -1,0 +1,42 @@
+[
+  {
+    "name": "import",
+    "command": "import ModelExtension;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "import-parse-tree",
+    "command": "import ParseTree;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "overloaded-productions",
+    "command": "#Model.definitions \u003d\u003d (adt(\"Model\",[]): choice(adt(\"Model\",[]), {cons(label(\"model\",adt(\"Model\",[])),[],[label(\"compilerVersion\",\\str()),label(\"version\",\\str())],{}),cons(label(\"entry\",adt(\"Model\",[])),[label(\"s\",\\str())],[label(\"compilerVersion\",\\str()),label(\"version\",\\str())],{}),cons(label(\"entry\",adt(\"Model\",[])),[label(\"n\",\\int())],[label(\"compilerVersion\",\\str()),label(\"enabled\",\\bool()),label(\"version\",\\str())],{})}));",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "extension-keys",
+    "command": "{names | cons(_, _, list[Symbol] fields, _) \u003c- #Model.definitions[#Model.symbol].alternatives, names :\u003d {n | label(str n, _) \u003c- fields}} \u003d\u003d {{\"version\", \"compilerVersion\"}, {\"version\", \"compilerVersion\", \"enabled\"}};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "inherited-base-type",
+    "command": "baseType() \u003d\u003d #Model;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  }
+]

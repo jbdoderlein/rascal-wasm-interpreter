@@ -127,6 +127,10 @@ passes ComputeType.rsc and stops at a constructor name collision in
 The [constructor lookup increment](../experiments/constructor-variable-names/README.md)
 passes the name collision. The diagnostic load reaches `#TModel` at line 435.
 It stops when the reifier rejects an incomplete datatype definition.
+The [extended reification increment](../experiments/extended-reification/README.md)
+includes keyword declarations from datatype extensions and all constructor overloads.
+The temporary load now passes `#TModel` and stops at a repeated keyword name
+in `vis::Graphs` at line 844.
 The original Reflective module now imports and returns false from `inCompiledMode()`.
 This preparation result does not establish checker initialization or execution.
 Coverage beyond these reduced cases and checker execution remain incomplete.

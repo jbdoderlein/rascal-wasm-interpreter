@@ -139,6 +139,7 @@ pub(super) fn runtime_schema() -> crate::fields::Datatype {
     Datatype {
         native_origin: None,
         overloads: BTreeMap::new(),
+        common_keywords: Vec::new(),
         reification_incomplete: true,
         parameters: vec![],
         constructors: entries

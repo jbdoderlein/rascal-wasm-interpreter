@@ -1,0 +1,40 @@
+{
+  "originalWorkspace": "experiments/checker-feasibility/build/checker-workspace.json",
+  "temporaryChange": {
+    "source": "checker:///lang/rascalcore/compile/muRascal/AST.rsc",
+    "line": 1865,
+    "operation": "Replace the complete muPrim rational-negation declaration line with a blank line."
+  },
+  "command": "true;",
+  "timeoutSeconds": 85,
+  "addressLimitBytes": 3221225472,
+  "peakRssKiB": 1264300,
+  "probe": {
+    "elapsedMs": 35496.332199000004,
+    "limit": 300000000,
+    "mode": "load",
+    "polls": 209102172,
+    "result": {
+      "diagnostic": {
+        "kind": "RedeclaredField",
+        "location": {
+          "begin": {
+            "column": 8,
+            "line": 844
+          },
+          "end": {
+            "column": 22,
+            "line": 844
+          },
+          "length": 14,
+          "offset": 34623,
+          "source": "checker:///vis/Graphs.rsc"
+        },
+        "message": "A constructor field is declared twice."
+      },
+      "module": null,
+      "output": "",
+      "value": null
+    }
+  }
+}

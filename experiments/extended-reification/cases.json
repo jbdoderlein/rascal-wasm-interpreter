@@ -1,0 +1,27 @@
+[
+  {
+    "name": "import",
+    "command": "import ModelExtension;",
+    "expected": "void"
+  },
+  {
+    "name": "import-parse-tree",
+    "command": "import ParseTree;",
+    "expected": "void"
+  },
+  {
+    "name": "overloaded-productions",
+    "command": "#Model.definitions == (adt(\"Model\",[]): choice(adt(\"Model\",[]), {cons(label(\"model\",adt(\"Model\",[])),[],[label(\"compilerVersion\",\\str()),label(\"version\",\\str())],{}),cons(label(\"entry\",adt(\"Model\",[])),[label(\"s\",\\str())],[label(\"compilerVersion\",\\str()),label(\"version\",\\str())],{}),cons(label(\"entry\",adt(\"Model\",[])),[label(\"n\",\\int())],[label(\"compilerVersion\",\\str()),label(\"enabled\",\\bool()),label(\"version\",\\str())],{})}));",
+    "expected": "true"
+  },
+  {
+    "name": "extension-keys",
+    "command": "{names | cons(_, _, list[Symbol] fields, _) <- #Model.definitions[#Model.symbol].alternatives, names := {n | label(str n, _) <- fields}} == {{\"version\", \"compilerVersion\"}, {\"version\", \"compilerVersion\", \"enabled\"}};",
+    "expected": "true"
+  },
+  {
+    "name": "inherited-base-type",
+    "command": "baseType() == #Model;",
+    "expected": "true"
+  }
+]

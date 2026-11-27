@@ -20,6 +20,7 @@ pub(crate) struct ConstructorFields {
 pub(crate) struct Datatype {
     pub native_origin: Option<&'static str>,
     pub overloads: BTreeMap<String, Vec<ConstructorFields>>,
+    pub common_keywords: Vec<KeywordParameter>,
     pub reification_incomplete: bool,
     pub parameters: Vec<Type>,
     pub constructors: BTreeMap<String, ConstructorFields>,
@@ -57,7 +58,21 @@ impl Datatype {
                 self.merge_overload(name, fields);
             }
         }
-        self.reification_incomplete |= other.reification_incomplete || !self.overloads.is_empty();
+        self.merge_common_keywords(&other.common_keywords);
+        self.reification_incomplete |= other.reification_incomplete;
+    }
+    pub fn merge_common_keywords(&mut self, fields: &[KeywordParameter]) {
+        for keyword in fields {
+            if let Some(old) = self
+                .common_keywords
+                .iter_mut()
+                .find(|old| old.name == keyword.name)
+            {
+                *old = keyword.clone();
+            } else {
+                self.common_keywords.push(keyword.clone());
+            }
+        }
     }
     fn merge_overload(&mut self, name: &str, fields: &ConstructorFields) {
         if self.constructors.get(name).is_some_and(|current| {
@@ -645,6 +660,7 @@ mod tests {
             Datatype {
                 native_origin: None,
                 overloads: BTreeMap::new(),
+                common_keywords: Vec::new(),
                 reification_incomplete: false,
                 parameters: vec![],
                 constructors: BTreeMap::from([
@@ -732,6 +748,7 @@ mod tests {
             Datatype {
                 native_origin: None,
                 overloads: BTreeMap::new(),
+                common_keywords: Vec::new(),
                 reification_incomplete: false,
                 parameters: vec![parameter.clone()],
                 constructors: BTreeMap::from([(
