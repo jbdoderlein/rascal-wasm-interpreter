@@ -25,6 +25,7 @@ mod reification;
 mod resources;
 mod restrictions;
 mod scopes;
+mod semver;
 mod session;
 mod shared;
 mod source;

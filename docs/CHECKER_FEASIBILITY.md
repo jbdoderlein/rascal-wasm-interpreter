@@ -74,7 +74,9 @@ See the [Tree constructor checks](../experiments/tree-construction/README.md).
 The [manifest increment](../experiments/manifest-io/README.md) supplies that binding.
 The next load probe stops at the unregistered `util::SemVer::satisfiesVersion` declaration.
 TypePal uses the same module's `equalVersion` operation in its version check.
-The parser adapter passes reduced JVM and native comparisons. Full Reflective initialization remains unverified.
+The [SemVer increment](../experiments/semver/README.md) supplies the portable version operations.
+The next load probe stops at a local documentation tag in TypePal Solver.rsc at line 685.
+The original Reflective module now imports and returns false from `inCompiledMode()`.
 This preparation result does not establish checker initialization or execution.
 Coverage beyond these reduced cases and checker execution remain incomplete.
 The tables below retain the initial refresh observations. They are not a rerun of the complete source inventory.

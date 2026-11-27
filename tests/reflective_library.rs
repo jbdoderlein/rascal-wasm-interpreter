@@ -113,21 +113,11 @@ fn unknown_qualified_syntax_type_is_rejected() {
 }
 
 #[test]
-fn original_reflective_import_reports_the_missing_manifest_binding() {
+fn original_reflective_import_initializes_with_manifest_binding() {
     let mut session = Session::new();
     let result = session.evaluate("test:///original-reflective", "import util::Reflective;");
-    let error = result.diagnostic.unwrap();
-    assert_eq!(error.kind, "UnsupportedOperation");
-    assert!(
-        error.message.contains("lang::manifest::IO::readManifest"),
-        "{error:?}"
-    );
-    assert_eq!(error.location.source, "stdlib:///lang/manifest/IO.rsc");
-    assert_eq!(
-        session
-            .evaluate("test:///recovery", "1+1;")
-            .value
-            .as_deref(),
-        Some("2")
-    );
+    assert!(result.diagnostic.is_none(), "{result:?}");
+    let result = session.evaluate("test:///original-reflective", "inCompiledMode();");
+    assert!(result.diagnostic.is_none(), "{result:?}");
+    assert_eq!(result.value.as_deref(), Some("false"));
 }

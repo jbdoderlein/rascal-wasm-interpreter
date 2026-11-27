@@ -5,6 +5,7 @@ use crate::command::{KeywordParameter, Type};
 use crate::location::LocationNative;
 use crate::monitor::Monitor;
 use crate::reflective::Reflective;
+use crate::semver::SemVerNative;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum NativeBinding {
@@ -18,6 +19,7 @@ pub(crate) enum NativeBinding {
     Monitor(Monitor),
     Reflective(Reflective),
     Location(LocationNative),
+    SemVer(SemVerNative),
 }
 impl NativeBinding {
     pub(crate) fn accepts_keywords(self, keywords: &[KeywordParameter]) -> bool {
@@ -37,6 +39,9 @@ impl NativeBinding {
     }
     pub(crate) fn lookup(module: &str, name: &str, class: Option<&str>) -> Option<Self> {
         match (module, name, class) {
+            ("util::SemVer", name, Some("org.rascalmpl.library.util.SemVerLib")) => {
+                SemVerNative::lookup(name).map(Self::SemVer)
+            }
             (
                 "lang::manifest::IO",
                 "readManifest",
@@ -71,6 +76,7 @@ impl NativeBinding {
     }
     pub(crate) fn accepts(self, result: &Type, parameters: &[Type]) -> bool {
         match self {
+            Self::SemVer(operation) => operation.accepts(result, parameters),
             Self::Location(operation) => operation.accepts(result, parameters),
             Self::Reflective(operation) => operation.accepts(result, parameters),
             Self::Monitor(operation) => operation.accepts(result, parameters),

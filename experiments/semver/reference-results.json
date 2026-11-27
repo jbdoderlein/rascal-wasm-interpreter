@@ -1,0 +1,1086 @@
+[
+  {
+    "name": "import",
+    "command": "import util::SemVer;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "lessVersion1",
+    "command": "lessVersion(\"1.0.0\", \"2.0.0\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "lessVersion2",
+    "command": "lessVersion(\"2.0.0\", \"2.1.0\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "lessVersion3",
+    "command": "lessVersion(\"2.1.0\", \"2.1.1\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "lessVersion4",
+    "command": "lessVersion(\"1.0.0-alpha\", \"1.0.0\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "lessVersion5",
+    "command": "lessVersion(\"1.0.0-alpha\", \"1.0.0-alpha.1\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "lessVersion6",
+    "command": "lessVersion(\"1.0.0-alpha.1\",  \"1.0.0-alpha.beta\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "lessVersion7",
+    "command": "lessVersion(\"1.0.0-alpha.beta\", \"1.0.0-beta\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "lessVersion8",
+    "command": "lessVersion(\"1.0.0-beta\",  \"1.0.0-beta.2\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "lessVersion9",
+    "command": "lessVersion(\"1.0.0-beta.2\", \"1.0.0-beta.11\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "lessVersion10",
+    "command": "lessVersion(\"1.0.0-beta.11\", \"1.0.0-rc.1\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "lessVersion11",
+    "command": "lessVersion(\"1.0.0-rc.1\",  \"1.0.0\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "lessVersion12",
+    "command": "!lessVersion(\"1.0.0\", \"0.1.0\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "greaterVersion1",
+    "command": "greaterVersion(\"2.0.0\", \"1.0.0\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "greaterVersion2",
+    "command": "greaterVersion(\"1.1.0\", \"1.0.0\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "greaterVersion3",
+    "command": "greaterVersion(\"1.1.0\", \"1.0.1\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "greaterVersion4",
+    "command": "!greaterVersion(\"1.0.1\", \"1.1.0\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "greaterVersion5",
+    "command": "!greaterVersion(\"1.1.0\", \"2.0.0\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "greaterVersion6",
+    "command": "greaterVersion(\"1.0.1\", \"1.0.0\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "greaterVersion7",
+    "command": "greaterVersion(\"2.0.0\", \"1.1.1\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "greaterVersion8",
+    "command": "greaterVersion(\"2.0.0\", \"0.0.1\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "greaterVersion9",
+    "command": "!greaterVersion(\"1.0.1\", \"2.0.0\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "ge1",
+    "command": "satisfiesVersion(\"1.2.7\", \"\\\u003e\u003d1.2.7\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "ge2",
+    "command": "satisfiesVersion(\"1.2.8\", \"\\\u003e\u003d1.2.7\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "ge3",
+    "command": "satisfiesVersion(\"2.5.3\", \"\\\u003e\u003d1.2.7\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "ge4",
+    "command": "satisfiesVersion(\"1.3.9\", \"\\\u003e\u003d1.2.7\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "ge5",
+    "command": "!satisfiesVersion(\"1.2.6\", \"\\\u003e\u003d1.2.7\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "ge6",
+    "command": "!satisfiesVersion(\"1.1.0\", \"\\\u003e\u003d1.2.7\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "and1",
+    "command": "satisfiesVersion(\"1.2.7\", \"\\\u003e\u003d1.2.7 \\\u003c1.3.0\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "and2",
+    "command": "satisfiesVersion(\"1.2.8\", \"\\\u003e\u003d1.2.7 \\\u003c1.3.0\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "and3",
+    "command": "satisfiesVersion(\"1.2.99\", \"\\\u003e\u003d1.2.7 \\\u003c1.3.0\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "and4",
+    "command": "!satisfiesVersion(\"1.2.6\", \"\\\u003e\u003d1.2.7 \\\u003c1.3.0\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "and5",
+    "command": "!satisfiesVersion(\"1.3.0\", \"\\\u003e\u003d1.2.7 \\\u003c1.3.0\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "and6",
+    "command": "!satisfiesVersion(\"1.1.0\", \"\\\u003e\u003d1.2.7 \\\u003c1.3.0\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "or1",
+    "command": "satisfiesVersion(\"1.2.7\", \"1.2.7 || \\\u003e\u003d1.2.9 \\\u003c2.0.0\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "or2",
+    "command": "satisfiesVersion(\"1.2.9\", \"1.2.7 || \\\u003e\u003d1.2.9 \\\u003c2.0.0\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "or3",
+    "command": "satisfiesVersion(\"1.4.6\", \"1.2.7 || \\\u003e\u003d1.2.9 \\\u003c2.0.0\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "or4",
+    "command": "!satisfiesVersion(\"1.2.8\", \"1.2.7 || \\\u003e\u003d1.2.9 \\\u003c2.0.0\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "or5",
+    "command": "!satisfiesVersion(\"2.0.0\", \"1.2.7 || \\\u003e\u003d1.2.9 \\\u003c2.0.0\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "prerelease1",
+    "command": "satisfiesVersion(\"1.2.3-alpha.7\", \"\\\u003e1.2.3-alpha.3\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "prerelease2",
+    "command": "satisfiesVersion(\"1.2.3-alpha.9\", \"\\\u003e1.2.3-alpha.3\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "prerelease3",
+    "command": "satisfiesVersion(\"3.4.5\", \"\\\u003e1.2.3-alpha.3\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "hyphen1",
+    "command": "satisfiesVersion(\"1.2.3\", \"1.2.3 - 2.3.4\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "hyphen2",
+    "command": "satisfiesVersion(\"2.2.3\", \"1.2.3 - 2.3.4\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "hyphen3",
+    "command": "!satisfiesVersion(\"2.3.5\", \"1.2.3 - 2.3.4\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "hyphen4",
+    "command": "satisfiesVersion(\"1.2.3\", \"1.2 - 2.3.4\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "hyphen5",
+    "command": "satisfiesVersion(\"1.2.3\", \"1.2 - 2.3\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "hyphen6",
+    "command": "satisfiesVersion(\"2.2.99\", \"1.2 - 2.3\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "hyphen7",
+    "command": "satisfiesVersion(\"2.3.0\", \"1.2 - 2.3\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "hyphen8",
+    "command": "!satisfiesVersion(\"2.3.1\", \"1.2 - 2.3\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "hyphen9",
+    "command": "satisfiesVersion(\"1.2.3\", \"1.2 - 2\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "hyphen10",
+    "command": "!satisfiesVersion(\"2.3.1\", \"1.2 - 2\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "hyphen11",
+    "command": "!satisfiesVersion(\"3\", \"1.2 - 2\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "x1",
+    "command": "satisfiesVersion(\"1.2.3\", \"*\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "x2",
+    "command": "satisfiesVersion(\"1.2.3\", \"x\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "x3",
+    "command": "satisfiesVersion(\"1.2.3\", \"1.*\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "x4",
+    "command": "!satisfiesVersion(\"2.2.3\", \"1.*\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "x5",
+    "command": "satisfiesVersion(\"1.2.3\", \"1.2.*\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "x6",
+    "command": "!satisfiesVersion(\"1.3.3\", \"1.2.*\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "tilde1",
+    "command": "satisfiesVersion(\"1.2.3\", \"~1.2.3\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "tilde2",
+    "command": "satisfiesVersion(\"1.2.9\", \"~1.2.3\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "tilde3",
+    "command": "!satisfiesVersion(\"1.3.0\", \"~1.2.3\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "tilde4",
+    "command": "satisfiesVersion(\"1.2.0\", \"~1.2\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "tilde5",
+    "command": "satisfiesVersion(\"1.2.9\", \"~1.2\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "tilde6",
+    "command": "!satisfiesVersion(\"1.3.0\", \"~1.2\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "tilde7",
+    "command": "satisfiesVersion(\"1.0.0\", \"~1\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "tilde8",
+    "command": "satisfiesVersion(\"1.2.3\", \"~1\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "tilde9",
+    "command": "!satisfiesVersion(\"2.0.0\", \"~1\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "tilde10",
+    "command": "satisfiesVersion(\"0.2.3\", \"~0.2.3\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "tilde11",
+    "command": "satisfiesVersion(\"0.2.9\", \"~0.2.3\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "tilde12",
+    "command": "!satisfiesVersion(\"0.3.0\", \"~0.2.3\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "tilde13",
+    "command": "satisfiesVersion(\"0.2.0\", \"~0.2\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "tilde14",
+    "command": "satisfiesVersion(\"0.2.9\", \"~0.2\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "tilde15",
+    "command": "!satisfiesVersion(\"0.3.0\", \"~0.2\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "tilde16",
+    "command": "satisfiesVersion(\"0.0.0\", \"~0\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "tilde17",
+    "command": "satisfiesVersion(\"0.1.2\", \"~0\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "tilde18",
+    "command": "!satisfiesVersion(\"1.0.0\", \"~0\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "tilde19",
+    "command": "satisfiesVersion(\"1.2.3-beta.2\", \"~1.2.3-beta.2\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "tilde20",
+    "command": "satisfiesVersion(\"1.2.4\", \"~1.2.3-beta.2\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "tilde21",
+    "command": "!satisfiesVersion(\"1.3.0\", \"~1.2.3-beta.2\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "tilde22",
+    "command": "satisfiesVersion(\"1.2.3-beta.3\", \"~1.2.3-beta.2\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "tilde23",
+    "command": "satisfiesVersion(\"1.2.4-beta.2\", \"~1.2.3-beta.2\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "caret1",
+    "command": "satisfiesVersion(\"1.2.3\", \"^1.2.3\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "caret2",
+    "command": "satisfiesVersion(\"1.4.9\", \"^1.2.3\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "caret3",
+    "command": "!satisfiesVersion(\"2.0.0\", \"^1.2.3\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "caret4",
+    "command": "satisfiesVersion(\"0.2.3\", \"^0.2.3\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "caret5",
+    "command": "satisfiesVersion(\"0.2.9\", \"^0.2.3\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "caret6",
+    "command": "!satisfiesVersion(\"0.3.0\", \"^0.2.3\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "caret7",
+    "command": "satisfiesVersion(\"0.0.3\", \"^0.0.3\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "caret8",
+    "command": "!satisfiesVersion(\"0.0.4\", \"^0.0.3\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "caret9",
+    "command": "satisfiesVersion(\"1.2.3-beta.2\", \"^1.2.3-beta.2\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "caret10",
+    "command": "!satisfiesVersion(\"2.0.0\", \"^1.2.3-beta.2\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "caret11",
+    "command": "satisfiesVersion(\"1.2.3-beta.4\", \"^1.2.3-beta.2\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "caret12",
+    "command": "satisfiesVersion(\"1.2.4-beta.2\", \"^1.2.3-beta.2\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "caret13",
+    "command": "satisfiesVersion(\"0.0.3-beta\", \"^0.0.3-beta\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "caret14",
+    "command": "!satisfiesVersion(\"0.0.4\", \"^0.0.3-beta\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "caret15",
+    "command": "satisfiesVersion(\"0.0.3-pr.2\", \"^0.0.3-beta\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "caret16",
+    "command": "satisfiesVersion(\"1.2.0\", \"^1.2.x\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "caret17",
+    "command": "satisfiesVersion(\"1.2.5\", \"^1.2.x\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "caret18",
+    "command": "!satisfiesVersion(\"2.0.0\", \"^1.2.x\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "caret19",
+    "command": "satisfiesVersion(\"0.0.0\", \"^0.0.x\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "caret20",
+    "command": "satisfiesVersion(\"0.0.5\", \"^0.0.x\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "caret21",
+    "command": "!satisfiesVersion(\"0.1.0\", \"^0.0.x\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "caret22",
+    "command": "satisfiesVersion(\"0.0.0\", \"^0.0\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "caret23",
+    "command": "satisfiesVersion(\"0.0.5\", \"^0.0\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "caret24",
+    "command": "!satisfiesVersion(\"0.1.0\", \"^0.0\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "caret25",
+    "command": "satisfiesVersion(\"1.0.0\", \"^1.x\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "caret26",
+    "command": "satisfiesVersion(\"1.5.3\", \"^1.x\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "caret27",
+    "command": "!satisfiesVersion(\"2.0.0\", \"^1.x\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "caret28",
+    "command": "satisfiesVersion(\"0.0.0\", \"^0.x\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "caret29",
+    "command": "satisfiesVersion(\"0.5.3\", \"^0.x\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "caret30",
+    "command": "!satisfiesVersion(\"1.0.0\", \"^0.x\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "invalid1",
+    "command": "lessVersion(\"a.1.2\", \"b.1.2\");",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/util/SemVer.rsc:30,0: IllegalArgument(\"a.1.2\",\"\")",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "invalid2",
+    "command": "lessVersion(\"1;1.2\", \"1;1.2\");",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/util/SemVer.rsc:30,0: IllegalArgument(\"1;1.2\",\"\")",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "invalid3",
+    "command": "satisfiesVersion(\"0.5.3\", \"^0.y\");",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/util/SemVer.rsc:4,0: IllegalArgument(\"^0.y\",\"\")",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "invalid4",
+    "command": "satisfiesVersion(\"0.5.3\", \"@0.y\");",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/util/SemVer.rsc:4,0: IllegalArgument(\"@0.y\",\"\")",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "invalid5",
+    "command": "satisfiesVersion(\"0.5.3\", \"0.1 - 0.z\");",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/util/SemVer.rsc:4,0: IllegalArgument(\"0.1 - 0.z\",\"\")",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "invalid6",
+    "command": "satisfiesVersion(\"0.1\", \"0.1 z 0.2\");",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/util/SemVer.rsc:4,0: IllegalArgument(\"0.1 z 0.2\",\"\")",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "invalid7",
+    "command": "satisfiesVersion(\"0.5.3\", \"\\\u003e \u003d0.1\");",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/util/SemVer.rsc:4,0: IllegalArgument(\"\\\u003e \u003d0.1\",\"\")",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "invalid8",
+    "command": "satisfiesVersion(\"0.5.3\", \"\\\u003e\u003d 0.1\");",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/util/SemVer.rsc:4,0: IllegalArgument(\"\\\u003e\u003d 0.1\",\"\")",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "tpl",
+    "command": "equalVersion(\"2.0.0\", \"2.0.0\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "buildDistinct",
+    "command": "equalVersion(\"1.2.3+one\", \"1.2.3+two\");",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "buildInclusive",
+    "command": "lessEqualVersion(\"1.2.3+one\", \"1.2.3+two\");",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "partialEquality",
+    "command": "equalVersion(\"1.2\", \"1.2\");",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "mixedPrereleaseAB",
+    "command": "lessVersion(\"1.2.3-x\", \"1.2.3-1\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "mixedPrereleaseBA",
+    "command": "lessVersion(\"1.2.3-1\", \"1.2.3-x\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "pinnedVersions",
+    "command": "\u003cgetRascalVersion(),getRascalRuntimeVersion(),getRascalCompilerVersion()\u003e;",
+    "expected": "\u003c\"0.0.0\",\"0.0.0\",\"0.0.0\"\u003e",
+    "actual": "\u003c\"0.0.0\",\"0.0.0\",\"0.0.0\"\u003e",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "invalidLeftInRange",
+    "command": "satisfiesVersion(\"bad\", \"*\");",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/util/SemVer.rsc:4,0: IllegalArgument(\"*\",\"\")",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "rangeNoSpaceOr",
+    "command": "satisfiesVersion(\"1.0.0\", \"1.0.0||2.0.0\");",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/util/SemVer.rsc:4,0: IllegalArgument(\"1.0.0||2.0.0\",\"\")",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "prefix",
+    "command": "equalVersion(\"v1.2.3\", \"1.2.3\");",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/util/SemVer.rsc:42,0: IllegalArgument(\"v1.2.3\",\"\")",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "leadingZero",
+    "command": "equalVersion(\"01.2.3\", \"1.2.3\");",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/util/SemVer.rsc:42,0: IllegalArgument(\"01.2.3\",\"\")",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "exceptions",
+    "command": "import Exception;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "invalidRightPayload",
+    "command": "(bool(){try {equalVersion(\"1.2.3\",\"bad\");} catch IllegalArgument(str input,str message): return input\u003d\u003d\"bad\" \u0026\u0026 message\u003d\u003d\"\"; return false;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "invalidRangePayload",
+    "command": "(bool(){try {satisfiesVersion(\"bad\",\"*\");} catch IllegalArgument(str input,str message): return input\u003d\u003d\"*\" \u0026\u0026 message\u003d\u003d\"\"; return false;})();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  }
+]

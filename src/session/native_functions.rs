@@ -1,6 +1,7 @@
 //! Native bodies use the ordinary function frame. Reference: Prelude.shortestPathPair.
 use super::*;
 use crate::command::PatternKind;
+use crate::semver::{SemVerError, SemVerNative};
 use crate::standard_native::NativeBinding;
 
 impl Evaluator<'_> {
@@ -29,6 +30,38 @@ impl Evaluator<'_> {
             });
         }
         match binding {
+            NativeBinding::SemVer(SemVerNative::Version) => {
+                // VersionInfo.java in the pinned source build provides these constants.
+                Ok(TypedValue::plain(Value::String("0.0.0".into())))
+            }
+            NativeBinding::SemVer(SemVerNative::JavaVersion) => Err(self.error(
+                span,
+                "UnsupportedOperation",
+                "The Rust runtime has no Java runtime version.",
+            )),
+            NativeBinding::SemVer(operation) => {
+                let [Value::String(left), Value::String(right)] =
+                    [&arguments[0].value, &arguments[1].value]
+                else {
+                    unreachable!("Version bindings have string parameters.");
+                };
+                let result = operation.test(left, right).map_err(|error| {
+                    let input = match error {
+                        SemVerError::InvalidLeft => left,
+                        SemVerError::InvalidRight => right,
+                        SemVerError::PrereleaseOverflow => {
+                            return self.error(span, "UnsupportedOperation", "The numeric prerelease identifier is outside the JVM integer range.");
+                        }
+                    };
+                    self.runtime_error(
+                        span,
+                        "IllegalArgument",
+                        "Invalid semantic version or range.",
+                        vec![Value::String(input.clone()), Value::String(String::new())],
+                    )
+                })?;
+                Ok(TypedValue::plain(Value::Boolean(result)))
+            }
             NativeBinding::Location(operation) => {
                 let locations = arguments
                     .iter()
