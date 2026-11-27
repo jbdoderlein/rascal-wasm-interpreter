@@ -2,6 +2,7 @@
 //! D20 keeps ordinary source functions, scopes, and typed function calls.
 use crate::benchmark::Benchmark;
 use crate::command::{KeywordParameter, Type};
+use crate::datetime_native::DateTimeNative;
 use crate::ide_services::IdeService;
 use crate::location::LocationNative;
 use crate::monitor::Monitor;
@@ -22,6 +23,7 @@ pub(crate) enum NativeBinding {
     Location(LocationNative),
     SemVer(SemVerNative),
     IdeService(IdeService),
+    DateTime(DateTimeNative),
 }
 impl NativeBinding {
     pub(crate) fn accepts_keywords(self, keywords: &[KeywordParameter]) -> bool {
@@ -44,6 +46,9 @@ impl NativeBinding {
     }
     pub(crate) fn lookup(module: &str, name: &str, class: Option<&str>) -> Option<Self> {
         match (module, name, class) {
+            ("DateTime", name, Some("org.rascalmpl.library.Prelude")) => {
+                DateTimeNative::lookup(name).map(Self::DateTime)
+            }
             ("util::IDEServices", name, Some("org.rascalmpl.library.util.IDEServicesLibrary")) => {
                 IdeService::lookup(name).map(Self::IdeService)
             }
@@ -84,6 +89,7 @@ impl NativeBinding {
     }
     pub(crate) fn accepts(self, result: &Type, parameters: &[Type]) -> bool {
         match self {
+            Self::DateTime(operation) => operation.accepts(result, parameters),
             Self::IdeService(operation) => operation.accepts(result, parameters),
             Self::SemVer(operation) => operation.accepts(result, parameters),
             Self::Location(operation) => operation.accepts(result, parameters),

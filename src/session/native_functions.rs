@@ -31,6 +31,15 @@ impl Evaluator<'_> {
             });
         }
         match binding {
+            NativeBinding::DateTime(operation) => self.datetime_function(
+                operation,
+                function
+                    .name
+                    .as_deref()
+                    .expect("Native functions are named."),
+                &arguments,
+                span,
+            ),
             NativeBinding::IdeService(operation) => {
                 self.ide_service(operation, &arguments[0].value, span)
             }

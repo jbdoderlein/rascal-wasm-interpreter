@@ -18,6 +18,117 @@ fn error(kind: &'static str, message: &str) -> DateError {
     }
 }
 impl DateTimeValue {
+    pub(crate) fn from_parts(
+        date: Option<[i32; 3]>,
+        time: Option<[i32; 6]>,
+    ) -> Result<Self, DateError> {
+        let invalid = || {
+            error(
+                "InvalidDateTime",
+                "Cannot create a datetime with the provided values.",
+            )
+        };
+        if let Some([year, month, day]) = date {
+            if !(0..=9999).contains(&year) {
+                return Err(error(
+                    "UnsupportedOperation",
+                    "Datetime years outside 0 through 9999 are unavailable.",
+                ));
+            }
+            let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+            let max = match month {
+                1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+                4 | 6 | 9 | 11 => 30,
+                2 if leap => 29,
+                2 => 28,
+                _ => return Err(invalid()),
+            };
+            if !(1..=max).contains(&day) {
+                return Err(invalid());
+            }
+        }
+        if let Some([h, m, s, ms, oh, om]) = time {
+            if !(0..=23).contains(&h)
+                || !(0..=59).contains(&m)
+                || !(0..=59).contains(&s)
+                || !(0..=999).contains(&ms)
+                || !(-18..=18).contains(&oh)
+                || !(-59..=59).contains(&om)
+                || (oh.abs() == 18 && om != 0)
+                || (oh != 0 && om != 0 && oh.signum() != om.signum())
+            {
+                return Err(invalid());
+            }
+        }
+        Ok(Self { date, time })
+    }
+
+    pub(crate) fn from_epoch_millis(millis: i128) -> Result<Self, DateError> {
+        // Convert a UTC day index to a Gregorian date.
+        let days = i64::try_from(millis.div_euclid(86_400_000))
+            .ok()
+            .filter(|days| (-719_528..=2_932_896).contains(days))
+            .ok_or_else(|| {
+                error(
+                    "UnsupportedOperation",
+                    "The wall clock is outside the supported datetime range.",
+                )
+            })?;
+        let day = days + 719_468;
+        let era = day.div_euclid(146_097);
+        let day_of_era = day.rem_euclid(146_097);
+        let year_of_era =
+            (day_of_era - day_of_era / 1460 + day_of_era / 36_524 - day_of_era / 146_096) / 365;
+        let day_of_year = day_of_era - (365 * year_of_era + year_of_era / 4 - year_of_era / 100);
+        let month_from_march = (5 * day_of_year + 2) / 153;
+        let month = if month_from_march < 10 {
+            month_from_march + 3
+        } else {
+            month_from_march - 9
+        };
+        let year = year_of_era + era * 400 + i64::from(month <= 2);
+        let day = day_of_year - (153 * month_from_march + 2) / 5 + 1;
+        let time = millis.rem_euclid(86_400_000) as i32;
+        Self::from_parts(
+            Some([year as i32, month as i32, day as i32]),
+            Some([
+                time / 3_600_000,
+                time / 60_000 % 60,
+                time / 1000 % 60,
+                time % 1000,
+                0,
+                0,
+            ]),
+        )
+    }
+
+    pub(crate) fn join(&self, clock: &Self) -> Result<Self, DateError> {
+        let date = self
+            .date
+            .ok_or_else(|| error("InvalidUseOfTime", "A time has no date components."))?;
+        let time = clock
+            .time
+            .ok_or_else(|| error("InvalidUseOfDate", "A date has no time components."))?;
+        Ok(Self {
+            date: Some(date),
+            time: Some(time),
+        })
+    }
+
+    pub(crate) fn split(&self) -> Result<(Self, Self), DateError> {
+        let joined = self.join(self)?;
+        Ok((
+            Self {
+                date: joined.date,
+                time: None,
+            },
+            Self {
+                date: None,
+                time: joined.time,
+            },
+        ))
+    }
+
     pub(crate) fn parse(text: &str, literal: bool) -> Result<Self, DateError> {
         let invalid = || error("DateTimeSyntax", "The datetime text is invalid.");
         let text = text
@@ -51,22 +162,6 @@ impl DateTimeValue {
                     return Err(invalid());
                 }
                 let (year, month, day) = (number(parts[0])?, number(parts[1])?, number(parts[2])?);
-                let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
-                let maximum = match month {
-                    1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
-                    4 | 6 | 9 | 11 => 30,
-                    2 => {
-                        if leap {
-                            29
-                        } else {
-                            28
-                        }
-                    }
-                    _ => return Err(invalid()),
-                };
-                if !(0..=9999).contains(&year) || day < 1 || day > maximum {
-                    return Err(invalid());
-                }
                 Ok([year, month, day])
             })
             .transpose()?;
@@ -82,7 +177,6 @@ impl DateTimeValue {
             let offset: Vec<_> = offset[1..].split(':').collect();
             if offset.len()!=2 || offset[0].len()!=2 || offset[1].len()!=2 { return Err(invalid()); }
             let (hours,minutes) = (number(offset[0])?, number(offset[1])?);
-            if hours>18 || minutes>59 || hours==18 && minutes!=0 { return Err(invalid()); }
             let (clock,millis) = if let Some((clock,millis)) = clock.split_once('.') {
                 if millis.len()!=3 { return Err(invalid()); }
                 (clock,number(millis)?)
@@ -90,10 +184,9 @@ impl DateTimeValue {
             let clock: Vec<_> = clock.split(':').collect();
             if clock.len()!=3 || clock.iter().any(|s| s.len()!=2) { return Err(invalid()); }
             let (h,m,s) = (number(clock[0])?,number(clock[1])?,number(clock[2])?);
-            if h>23 || m>59 || s>59 { return Err(invalid()); }
             Ok([h,m,s,millis,sign*hours,sign*minutes])
         }).transpose()?;
-        Ok(Self { date, time })
+        Self::from_parts(date, time).map_err(|_| invalid())
     }
     pub(crate) fn display(&self) -> String {
         let mut text = String::from("$");

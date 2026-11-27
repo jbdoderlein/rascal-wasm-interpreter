@@ -81,6 +81,9 @@ The original workspace now stops at the unregistered `util::IDEServices::browse`
 The [headless IDE bindings](../experiments/ide-services/README.md) pass that declaration.
 The loader then passes TypePal ConfigurableScopeGraph.rsc with explicit local function visibility.
 It now stops at the unregistered `DateTime::now` declaration.
+The [DateTime increment](../experiments/datetime-library/README.md) passes that module.
+The unchanged workspace reaches the missing `lang::rascalcore::check::AType::eq` binding.
+The probe takes 17 seconds and uses about 1.21 GiB of peak resident memory.
 The original Reflective module now imports and returns false from `inCompiledMode()`.
 This preparation result does not establish checker initialization or execution.
 Coverage beyond these reduced cases and checker execution remain incomplete.

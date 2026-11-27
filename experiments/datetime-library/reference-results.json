@@ -1,0 +1,126 @@
+[
+  {
+    "name": "import",
+    "command": "import DateTime;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "clock-kind",
+    "command": "now().isDateTime;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "clock-utc",
+    "command": "now().timezoneOffsetHours \u003d\u003d 0 \u0026\u0026 now().timezoneOffsetMinutes \u003d\u003d 0;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "clock-epoch",
+    "command": "now() \u003e $1970-01-01T00:00:00.000+00:00$;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "date",
+    "command": "createDate(2024,2,29) \u003d\u003d $2024-02-29$;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "negative-offset",
+    "command": "createTime(12,34,56,789,0,-30).timezoneOffsetMinutes \u003d\u003d -30;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "create-timestamp",
+    "command": "createDateTime(2024,2,29,12,34,56,789,5,45) \u003d\u003d $2024-02-29T12:34:56.789+05:45$;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "join",
+    "command": "joinDateAndTime(createDate(2024,2,29),createTime(12,34,56,789,0,-30)) \u003d\u003d $2024-02-29T12:34:56.789-00:30$;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "join-date-from-stamp",
+    "command": "joinDateAndTime($2024-02-29T00:00:00.000+02:00$,createTime(0,0,0,0,0,0)) \u003d\u003d $2024-02-29T00:00:00.000+00:00$;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "split-date",
+    "command": "splitDateTime($2024-02-29T12:34:56.789+05:45$).date \u003d\u003d $2024-02-29$;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "split-time",
+    "command": "splitDateTime($2024-02-29T12:34:56.789+05:45$).time \u003d\u003d createTime(12,34,56,789,5,45);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "bad-date",
+    "command": "createDate(2023,2,29);",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/DateTime.rsc:32,0: Java(\n  \"InvalidDateTimeException\",\n  \"Cannot create date with provided values.\",\n  Java(\"DateTimeException\",\"Invalid date \\\u0027February 29\\\u0027 as \\\u00272023\\\u0027 is not a leap year\"))",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "bad-offset",
+    "command": "createTime(0,0,0,0,2,-30);",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/DateTime.rsc:57,0: Java(\n  \"InvalidDateTimeException\",\n  \"Cannot create date with provided values.\",\n  Java(\"DateTimeException\",\"Zone offset minutes and seconds must be positive because hours is positive\"))",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "bad-join",
+    "command": "joinDateAndTime(createTime(0,0,0,0,0,0),createTime(0,0,0,0,0,0));",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/DateTime.rsc:81,0: Java(\"UnsupportedOperationException\",\"Cannot get year on a time value\")",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "bad-split",
+    "command": "splitDateTime(createDate(2024,2,29));",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/DateTime.rsc:94,0: Java(\"UnsupportedOperationException\",\"Cannot get hours on a date value\")",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  }
+]

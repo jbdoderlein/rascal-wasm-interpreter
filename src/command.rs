@@ -3139,6 +3139,7 @@ impl Reader<'_> {
                 ]
                 .contains(&name.as_str())
                     && !(native && name == "javaClass" && self.label(tag) == "contents")
+                    && !(native && name == "function" && self.label(tag) == "contents")
                     && !(header && name == "bootstrapParser")
             {
                 return Err(Diagnostic::at(
