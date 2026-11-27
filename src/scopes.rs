@@ -300,8 +300,6 @@ mod tests {
             is_default: false,
             name: None,
             type_bindings: BTreeMap::new(),
-            shadowed_constructors: BTreeMap::new(),
-            public_variables: BTreeSet::new(),
             body: FunctionBody::Expression(Expr {
                 kind: ExprKind::Integer("1".into()),
                 span: Span { start: 0, end: 1 },
