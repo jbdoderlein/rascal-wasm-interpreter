@@ -84,6 +84,8 @@ It now stops at the unregistered `DateTime::now` declaration.
 The [DateTime increment](../experiments/datetime-library/README.md) passes that module.
 The unchanged workspace reaches the missing `lang::rascalcore::check::AType::eq` binding.
 The probe takes 17 seconds and uses about 1.21 GiB of peak resident memory.
+The [structural equality increment](../experiments/atype-equality/README.md) binds `AType::eq`.
+The next probe stops at the `Range* ranges` typed pattern in Characters.rsc at line 364.
 The original Reflective module now imports and returns false from `inCompiledMode()`.
 This preparation result does not establish checker initialization or execution.
 Coverage beyond these reduced cases and checker execution remain incomplete.

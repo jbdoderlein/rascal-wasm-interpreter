@@ -1,0 +1,66 @@
+[
+  {
+    "name": "import",
+    "command": "import lang::rascalcore::check::AType;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "separate-number-types",
+    "command": "eq(1, 1.0);",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "nested-number-types",
+    "command": "eq([\u003c1, true\u003e], [\u003c1.0, true\u003e]);",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unordered-set",
+    "command": "eq({1, 2}, {2, 1});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unordered-map",
+    "command": "eq((\"a\": 1, \"b\": 2), (\"b\": 2, \"a\": 1));",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "same-type",
+    "command": "eq(aint(), aint());",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "different-type",
+    "command": "eq(aint(), astr());",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "type-label",
+    "command": "eq(aint(alabel\u003d\"x\"), aint(alabel\u003d\"y\"));",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true
+  }
+]

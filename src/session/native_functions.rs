@@ -113,6 +113,11 @@ impl Evaluator<'_> {
                 value: self.dynamic_symbol(&arguments[0].value, span)?,
                 ty: Type::Named("Symbol".into()),
             }),
+            NativeBinding::StructuralEquality => arguments[0]
+                .value
+                .equal(&arguments[1].value)
+                .map(|equal| TypedValue::plain(Value::Boolean(equal)))
+                .map_err(|message| self.semantic(message, span)),
             NativeBinding::ReadManifest => {
                 let Value::Location(location) = &arguments[0].value else {
                     unreachable!("Manifest binding takes a location.");

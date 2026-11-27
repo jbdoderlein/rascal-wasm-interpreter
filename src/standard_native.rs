@@ -17,6 +17,7 @@ pub(crate) enum NativeBinding {
     MessageWrite,
     ReadManifest,
     TypeOf,
+    StructuralEquality,
     Benchmark(Benchmark),
     Monitor(Monitor),
     Reflective(Reflective),
@@ -46,6 +47,9 @@ impl NativeBinding {
     }
     pub(crate) fn lookup(module: &str, name: &str, class: Option<&str>) -> Option<Self> {
         match (module, name, class) {
+            ("lang::rascalcore::check::AType", "eq", Some("org.rascalmpl.library.Type")) => {
+                Some(Self::StructuralEquality)
+            }
             ("DateTime", name, Some("org.rascalmpl.library.Prelude")) => {
                 DateTimeNative::lookup(name).map(Self::DateTime)
             }
@@ -98,6 +102,9 @@ impl NativeBinding {
             Self::Benchmark(operation) => operation.accepts(result, parameters),
             Self::TypeOf => {
                 result.unlabel() == &Type::Named("Symbol".into()) && parameters == [Type::Value]
+            }
+            Self::StructuralEquality => {
+                result.unlabel() == &Type::Bool && parameters == [Type::Value, Type::Value]
             }
             Self::ReadManifest => {
                 parameters == [Type::Loc]

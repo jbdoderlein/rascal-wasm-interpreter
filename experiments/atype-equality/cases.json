@@ -1,0 +1,10 @@
+[
+  {"name":"import","command":"import lang::rascalcore::check::AType;","expected":"void"},
+  {"name":"separate-number-types","command":"eq(1, 1.0);","expected":"false"},
+  {"name":"nested-number-types","command":"eq([<1, true>], [<1.0, true>]);","expected":"false"},
+  {"name":"unordered-set","command":"eq({1, 2}, {2, 1});","expected":"true"},
+  {"name":"unordered-map","command":"eq((\"a\": 1, \"b\": 2), (\"b\": 2, \"a\": 1));","expected":"true"},
+  {"name":"same-type","command":"eq(aint(), aint());","expected":"true"},
+  {"name":"different-type","command":"eq(aint(), astr());","expected":"false"},
+  {"name":"type-label","command":"eq(aint(alabel=\"x\"), aint(alabel=\"y\"));","expected":"false"}
+]

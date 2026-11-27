@@ -1,0 +1,35 @@
+{
+  "workspace": "experiments/checker-feasibility/build/checker-workspace.json",
+  "command": "true;",
+  "addressLimitBytes": 3221225472,
+  "timeoutSeconds": 45,
+  "peakRssKiB": 1266768,
+  "probe": {
+    "elapsedMs": 17113.528389,
+    "limit": 150000000,
+    "mode": "load",
+    "polls": 124051678,
+    "result": {
+      "diagnostic": {
+        "kind": "UnsupportedSyntax",
+        "location": {
+          "begin": {
+            "column": 41,
+            "line": 364
+          },
+          "end": {
+            "column": 42,
+            "line": 364
+          },
+          "length": 1,
+          "offset": 12215,
+          "source": "checker:///lang/rascalcore/agrammar/definition/Characters.rsc"
+        },
+        "message": "The module is incomplete, invalid, or outside the supported module syntax."
+      },
+      "module": null,
+      "output": "",
+      "value": null
+    }
+  }
+}
