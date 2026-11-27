@@ -43,9 +43,9 @@ pub(super) enum ResolvedPatternKind {
         raw_tree: bool,
     },
     Constructor {
-        datatype: String,
+        datatypes: Vec<String>,
         name: String,
-        fields: Vec<(Type, ResolvedPattern)>,
+        fields: Vec<ResolvedPattern>,
         keywords: Vec<(String, ResolvedPattern)>,
     },
 }
@@ -455,7 +455,7 @@ impl Matcher {
                         Ok(true)
                     }
                     ResolvedPatternKind::Constructor {
-                        datatype,
+                        datatypes,
                         name,
                         fields,
                         keywords,
@@ -476,10 +476,10 @@ impl Matcher {
                         };
                         // The pinned ReifiedTypePattern does not match the specialized type value.
                         // Reference: mr-reconstruction-pattern in module-reification-results.json.
-                        if datatype == "type" {
+                        if datatypes.as_slice() == ["type"] {
                             return Ok(false);
                         }
-                        if actual.is_some_and(|actual| &datatype != actual)
+                        if actual.is_some_and(|actual| !datatypes.contains(actual))
                             || name != *constructor
                             || fields.len() != values.len()
                         {
@@ -504,12 +504,7 @@ impl Matcher {
                             keyword_tasks.push(Task::matching(child, value));
                         }
                         self.pending.extend(keyword_tasks.into_iter().rev());
-                        self.fields(
-                            fields.into_iter().map(|(_, p)| p).collect(),
-                            values.clone(),
-                            interrupt,
-                            pattern.span,
-                        )
+                        self.fields(fields, values.clone(), interrupt, pattern.span)
                     }
                     ResolvedPatternKind::List(patterns) => {
                         let Value::List(values) = subject.value else {
@@ -1481,9 +1476,9 @@ mod tests {
     fn constructors_check_nominal_identity_name_arity_and_dynamic_fields() {
         let pattern = || {
             p(ResolvedPatternKind::Constructor {
-                datatype: "D".into(),
+                datatypes: vec!["D".into()],
                 name: "c".into(),
-                fields: vec![(Type::Value, bind("x"))],
+                fields: vec![bind("x")],
                 keywords: vec![],
             })
         };

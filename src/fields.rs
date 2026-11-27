@@ -24,6 +24,9 @@ pub(crate) struct Datatype {
     pub parameters: Vec<Type>,
     pub constructors: BTreeMap<String, ConstructorFields>,
 }
+pub(crate) fn same_constructor_signature(a: &[(Type, String)], b: &[(Type, String)]) -> bool {
+    a.len() == b.len() && a.iter().zip(b).all(|((left, _), (right, _))| left == right)
+}
 impl Datatype {
     pub fn variants(&self, name: &str) -> impl Iterator<Item = &ConstructorFields> {
         self.constructors
@@ -41,11 +44,9 @@ impl Datatype {
     }
     pub fn merge_variants(&mut self, other: &Self) {
         for (name, fields) in &other.constructors {
-            if self
-                .constructors
-                .get(name)
-                .is_some_and(|current| current.positional.len() != fields.positional.len())
-            {
+            if self.constructors.get(name).is_some_and(|current| {
+                !same_constructor_signature(&current.positional, &fields.positional)
+            }) {
                 self.merge_overload(name, fields);
             } else {
                 self.constructors.insert(name.clone(), fields.clone());
@@ -59,17 +60,15 @@ impl Datatype {
         self.reification_incomplete |= other.reification_incomplete || !self.overloads.is_empty();
     }
     fn merge_overload(&mut self, name: &str, fields: &ConstructorFields) {
-        if self
-            .constructors
-            .get(name)
-            .is_some_and(|current| current.positional == fields.positional)
-        {
+        if self.constructors.get(name).is_some_and(|current| {
+            same_constructor_signature(&current.positional, &fields.positional)
+        }) {
             return;
         }
         let overloads = self.overloads.entry(name.into()).or_default();
         if let Some(old) = overloads
             .iter_mut()
-            .find(|old| old.positional == fields.positional)
+            .find(|old| same_constructor_signature(&old.positional, &fields.positional))
         {
             *old = fields.clone();
         } else {
@@ -110,20 +109,29 @@ pub(crate) fn tuple_index(ty: &Type, name: &str) -> Result<usize, FieldError> {
         .position(|f| matches!(f,Type::Label(_,n) if n==name))
         .ok_or_else(|| error("UndeclaredField", name))
 }
+type ConstructorFieldView<'a> = (&'a [(Type, String)], &'a [KeywordParameter]);
+
 fn constructor_fields<'a>(
-    value: &Value,
+    value: &'a Value,
     definitions: &'a Datatypes,
-) -> Option<&'a ConstructorFields> {
+) -> Option<ConstructorFieldView<'a>> {
     let Value::Data {
         datatype,
         constructor,
         fields,
+        declaration,
         ..
     } = value
     else {
         return None;
     };
-    definitions.get(datatype)?.fields(constructor, fields.len())
+    if let Some(declaration) = declaration {
+        return Some((&declaration.fields, &declaration.keywords));
+    }
+    let fields = definitions
+        .get(datatype)?
+        .fields(constructor, fields.len())?;
+    Some((&fields.positional, &fields.keywords))
 }
 fn field_type(value: &Value, ty: &Type, definitions: &Datatypes) -> Type {
     let Value::Data {
@@ -274,11 +282,8 @@ pub(crate) fn read(
         ) => {
             let fields = constructor_fields(value, definitions);
             if matches!(unlabel(ty), Type::Node) {
-                if let Some((i, (field, _))) = fields.and_then(|fs| {
-                    fs.positional
-                        .iter()
-                        .enumerate()
-                        .find(|(_, (_, n))| n == name)
+                if let Some((i, (field, _))) = fields.and_then(|(positional, _)| {
+                    positional.iter().enumerate().find(|(_, (_, n))| n == name)
                 }) {
                     return Ok((values[i].clone(), field_type(value, field, definitions)));
                 }
@@ -287,14 +292,15 @@ pub(crate) fn read(
                     .map(|v| (v.clone(), Type::Value))
                     .ok_or_else(|| error("NoSuchField", name));
             }
-            let fields = fields.ok_or_else(|| error("UndeclaredType", datatype))?;
-            if let Some(i) = fields.positional.iter().position(|(_, n)| n == name) {
+            let (positional, keyword_fields) =
+                fields.ok_or_else(|| error("UndeclaredType", datatype))?;
+            if let Some(i) = positional.iter().position(|(_, n)| n == name) {
                 return Ok((
                     values[i].clone(),
-                    field_type(value, &fields.positional[i].0, definitions),
+                    field_type(value, &positional[i].0, definitions),
                 ));
             }
-            if let Some(keyword) = fields.keywords.iter().find(|k| k.name == name) {
+            if let Some(keyword) = keyword_fields.iter().find(|k| k.name == name) {
                 return keywords
                     .get(name)
                     .map(|v| (v.clone(), field_type(value, &keyword.ty, definitions)))
@@ -341,11 +347,13 @@ pub(crate) fn has(
         (Value::Data { keywords, .. }, Type::Named(_) | Type::Applied(_, _) | Type::Node) => {
             // ConstructorResult.has includes declared keyword fields.
             // NodeResult.has includes only positional and explicit keyword fields.
-            Ok(constructor_fields(value, definitions).is_some_and(|fs| {
-                fs.positional.iter().any(|(_, n)| n == name)
-                    || (!matches!(unlabel(ty), Type::Node)
-                        && fs.keywords.iter().any(|k| k.name == name))
-            }) || (matches!(unlabel(ty), Type::Node) && keywords.contains_key(name)))
+            Ok(constructor_fields(value, definitions).is_some_and(
+                |(positional, keyword_fields)| {
+                    positional.iter().any(|(_, n)| n == name)
+                        || (!matches!(unlabel(ty), Type::Node)
+                            && keyword_fields.iter().any(|k| k.name == name))
+                },
+            ) || (matches!(unlabel(ty), Type::Node) && keywords.contains_key(name)))
         }
         _ => Err(error("UnsupportedOperation", name)),
     }
@@ -370,7 +378,7 @@ pub(crate) fn defined(
     // The alternatives of a reference list cluster have no src (experiments/ambiguity listSources).
     if let (Value::Data { keywords, .. }, true) = (value, is_concrete_tree(value, ty)) {
         if constructor_fields(value, definitions)
-            .is_some_and(|fs| fs.keywords.iter().any(|k| k.name == name))
+            .is_some_and(|(_, keyword_fields)| keyword_fields.iter().any(|k| k.name == name))
         {
             return Ok(keywords.contains_key(name));
         }
@@ -384,7 +392,7 @@ pub(crate) fn defined(
         (Value::Data { keywords, .. }, Type::Named(_) | Type::Applied(_, _) | Type::Node) => {
             Ok(keywords.contains_key(name)
                 || constructor_fields(value, definitions)
-                    .is_some_and(|fs| fs.positional.iter().any(|(_, n)| n == name)))
+                    .is_some_and(|(positional, _)| positional.iter().any(|(_, n)| n == name)))
         }
         _ => has(value, ty, name, definitions),
     }
@@ -438,7 +446,7 @@ pub(crate) fn replace(
             if datatype == "type" {
                 return Err(error("UnsupportedOperation", name));
             }
-            let fields = constructor_fields(value, definitions)
+            let (positional, keyword_fields) = constructor_fields(value, definitions)
                 .ok_or_else(|| error("UndeclaredType", datatype))?;
             let mut result = value.clone();
             let Value::Data {
@@ -449,9 +457,9 @@ pub(crate) fn replace(
             else {
                 unreachable!()
             };
-            if let Some(i) = fields.positional.iter().position(|(_, n)| n == name) {
+            if let Some(i) = positional.iter().position(|(_, n)| n == name) {
                 values[i] = replacement;
-            } else if fields.keywords.iter().any(|k| k.name == name) {
+            } else if keyword_fields.iter().any(|k| k.name == name) {
                 keywords.insert(name.into(), replacement);
             } else {
                 return Err(error("NoSuchField", name));

@@ -1,0 +1,72 @@
+[
+  {
+    "name": "import",
+    "command": "import ConstructorCases;",
+    "expected": "void"
+  },
+  {
+    "name": "number",
+    "command": "choose(42).number;",
+    "expected": "42"
+  },
+  {
+    "name": "qualified-text",
+    "command": "Choice::choose(\"text\").text;",
+    "expected": "\"text\""
+  },
+  {
+    "name": "keyword-default",
+    "command": "choose(1).stamp == 1 && choose(\"s\").stamp == 2;",
+    "expected": "true"
+  },
+  {
+    "name": "typed-pattern",
+    "command": "choose(int n) := choose(42) && n == 42;",
+    "expected": "true"
+  },
+  {
+    "name": "wrong-pattern-type",
+    "command": "choose(int n) := choose(\"text\");",
+    "expected": "false"
+  },
+  {
+    "name": "inside-formal",
+    "command": "matchNumber(choose(42)) && !matchNumber(choose(\"text\"));",
+    "expected": "true"
+  },
+  {
+    "name": "shared-name-call",
+    "command": "choose(true).enabled;",
+    "expected": "true"
+  },
+  {
+    "name": "shared-name-pattern",
+    "command": "choose(bool b) := choose(true) && b;",
+    "expected": "true"
+  },
+  {
+    "name": "shared-name-qualified",
+    "command": "Flag::choose(true).enabled;",
+    "expected": "true"
+  },
+  {
+    "name": "production-native-overload",
+    "command": "prod(sort(\"Trial\"), [], {}) has symbols;",
+    "expected": "true"
+  },
+  {
+    "name": "production-source-overload",
+    "command": "prod(true).confirmed;",
+    "expected": "true"
+  },
+  {
+    "name": "production-source-pattern",
+    "command": "prod(bool b) := prod(true) && b;",
+    "expected": "true"
+  },
+  {
+    "name": "comparable-overload",
+    "command": "data Rejected = clash(int number) | clash(value other);",
+    "expectedError": "RedeclaredType"
+  }
+]

@@ -1,0 +1,116 @@
+[
+  {
+    "name": "import",
+    "command": "import ConstructorCases;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "number",
+    "command": "choose(42).number;",
+    "expected": "42",
+    "actual": "42",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "qualified-text",
+    "command": "Choice::choose(\"text\").text;",
+    "expected": "\"text\"",
+    "actual": "\"text\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "keyword-default",
+    "command": "choose(1).stamp \u003d\u003d 1 \u0026\u0026 choose(\"s\").stamp \u003d\u003d 2;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "typed-pattern",
+    "command": "choose(int n) :\u003d choose(42) \u0026\u0026 n \u003d\u003d 42;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "wrong-pattern-type",
+    "command": "choose(int n) :\u003d choose(\"text\");",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "inside-formal",
+    "command": "matchNumber(choose(42)) \u0026\u0026 !matchNumber(choose(\"text\"));",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "shared-name-call",
+    "command": "choose(true).enabled;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "shared-name-pattern",
+    "command": "choose(bool b) :\u003d choose(true) \u0026\u0026 b;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "shared-name-qualified",
+    "command": "Flag::choose(true).enabled;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "production-native-overload",
+    "command": "prod(sort(\"Trial\"), [], {}) has symbols;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "production-source-overload",
+    "command": "prod(true).confirmed;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "production-source-pattern",
+    "command": "prod(bool b) :\u003d prod(true) \u0026\u0026 b;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "comparable-overload",
+    "command": "data Rejected \u003d clash(int number) | clash(value other);",
+    "expected": "RedeclaredType",
+    "actual": "Illegal re-declaration of type: clash\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/RedeclaredType|",
+    "error": "RedeclaredType",
+    "errorLocation": "|test:///repl/comparable-overload|(36,18,\u003c1,36\u003e,\u003c1,54\u003e)",
+    "category": "acceptance",
+    "passed": true
+  }
+]

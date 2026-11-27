@@ -6,7 +6,8 @@ It also declares a helper function named `changed` with one list argument.
 Ten observations pass on the pinned JVM and native Rust. They check both arities,
 qualified calls, arity mismatch in a pattern, the helper function, and assignment.
 Forty focused native tests pass. One covers constructor defaults after module reload.
-Constructors which share an arity and reification of overloaded datatypes remain unsupported.
+The [same-arity work](../constructor-overloads/README.md) builds on this dispatch.
+Reification of overloaded datatypes remains unsupported.
 
 The [diagnostic load record](checker-load-reduced.json) is from a temporary
 workspace copy with one rational declaration omitted. It reaches

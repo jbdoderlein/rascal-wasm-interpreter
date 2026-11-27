@@ -12,6 +12,37 @@ impl<'e> Evaluator<'e> {
     ) -> Result<(ResolvedPattern, Type), ExecutionError> {
         self.resolve_pattern_inner(pattern, &mut BTreeSet::new(), None)
     }
+    pub(super) fn constructor_pattern_types(&self, name: &str, arity: usize) -> Vec<Type> {
+        let qualified = name
+            .rsplit_once("::")
+            .filter(|(qualifier, _)| self.session.datatypes.contains_key(*qualifier));
+        let (datatype, member) = if let Some((datatype, member)) = qualified {
+            (Some(datatype), member)
+        } else {
+            let datatype = self.lookup(name).and_then(|binding| match &binding.value {
+                Value::Constructor(constructor) => Some(constructor.datatype.as_str()),
+                _ => None,
+            });
+            (datatype, name)
+        };
+        self.session
+            .datatypes
+            .iter()
+            .filter(|(name, schema)| {
+                datatype.is_none_or(|expected| expected == name.as_str())
+                    && schema
+                        .variants(member)
+                        .any(|fields| fields.positional.len() == arity)
+            })
+            .map(|(name, schema)| {
+                if schema.parameters.is_empty() {
+                    Type::Named(name.clone())
+                } else {
+                    Type::Applied(name.clone(), schema.parameters.clone())
+                }
+            })
+            .collect()
+    }
     fn resolve_node_pattern(
         &mut self,
         name: &Pattern,
@@ -330,27 +361,8 @@ impl<'e> Evaluator<'e> {
                 self.resolve_node_pattern(name, children, keywords, introduced, false)?
             }
             PatternKind::Constructor(name, children, keywords) => {
-                let visible = self.lookup(name).and_then(|b| match &b.value {
-                    Value::Constructor(c) => Some(c.datatype.clone()),
-                    _ => None,
-                });
-                let declaration =
-                    self.session
-                        .datatypes
-                        .iter()
-                        .find_map(|(name_of_type, datatype)| {
-                            if visible.as_ref().is_some_and(|n| n != name_of_type) {
-                                return None;
-                            }
-                            datatype.fields(name, children.len()).map(|fields| {
-                                (
-                                    name_of_type.clone(),
-                                    datatype.parameters.clone(),
-                                    fields.clone(),
-                                )
-                            })
-                        });
-                let Some((datatype, parameters, fields)) = declaration else {
+                let types = self.constructor_pattern_types(name, children.len());
+                if types.is_empty() {
                     let raw_tree = matches!(
                         name.as_str(),
                         "appl"
@@ -379,17 +391,9 @@ impl<'e> Evaluator<'e> {
                         ty,
                     ));
                 };
-                if children.len() != fields.positional.len() {
-                    return Err(self.error(
-                        pattern.span,
-                        "ArityMismatch",
-                        "The pattern arity does not match the constructor.",
-                    ));
-                }
                 let mut result = Vec::new();
-                for (child, (ty, _)) in children.iter().zip(fields.positional) {
-                    let (p, _) = self.resolve_pattern_inner(child, introduced, None)?;
-                    result.push((ty, p));
+                for child in children {
+                    result.push(self.resolve_pattern_inner(child, introduced, None)?.0);
                 }
                 let mut resolved_keywords = Vec::new();
                 let mut seen = BTreeSet::new();
@@ -404,15 +408,20 @@ impl<'e> Evaluator<'e> {
                     let (child, _) = self.resolve_pattern_inner(child, introduced, None)?;
                     resolved_keywords.push((name.clone(), child));
                 }
-                let ty = if parameters.is_empty() {
-                    Type::Named(datatype.clone())
-                } else {
-                    self.resolve_type(&Type::Applied(datatype.clone(), parameters), pattern.span)?
-                };
+                let ty = types
+                    .iter()
+                    .fold(Type::Void, |ty, candidate| ty.lub(candidate));
+                let datatypes = types
+                    .into_iter()
+                    .map(|ty| match ty {
+                        Type::Named(name) | Type::Applied(name, _) => name,
+                        _ => unreachable!("The pattern types are datatypes."),
+                    })
+                    .collect();
                 (
                     R::Constructor {
-                        datatype: datatype.clone(),
-                        name: name.clone(),
+                        datatypes,
+                        name: name.rsplit("::").next().unwrap().into(),
                         fields: result,
                         keywords: resolved_keywords,
                     },

@@ -666,12 +666,15 @@ impl Evaluator<'_> {
                 }
             }
             if candidates.len() > 1 {
-                let mut arities = BTreeSet::new();
-                if !candidates.iter().all(|c| arities.insert(c.fields.len())) {
+                if candidates.iter().enumerate().any(|(i, current)| {
+                    candidates[..i].iter().any(|old| {
+                        crate::fields::same_constructor_signature(&old.fields, &current.fields)
+                    })
+                }) {
                     return Err(self.error(
                         span,
                         "UnsupportedOverloading",
-                        "Multiple visible constructor declarations have the same arity.",
+                        "Multiple visible constructor declarations have identical parameter types.",
                     ));
                 }
                 return Ok(Some(TypedValue::plain(Value::Function(

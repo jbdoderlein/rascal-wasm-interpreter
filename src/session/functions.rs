@@ -118,27 +118,13 @@ impl Evaluator<'_> {
             }
             PatternKind::Splice(p) => self.formal_type(p)?,
             PatternKind::Node(..) => Type::Node,
-            PatternKind::Constructor(name, children, _) => self
-                .session
-                .datatypes
-                .iter()
-                .find_map(|(n, d)| {
-                    let visible = self.lookup(name).and_then(|b| match &b.value {
-                        Value::Constructor(c) => Some(c.datatype.as_str()),
-                        _ => None,
-                    });
-                    if visible.is_some_and(|v| v != n) {
-                        return None;
-                    }
-                    d.fields(name, children.len()).is_some().then(|| {
-                        if d.parameters.is_empty() {
-                            Type::Named(n.clone())
-                        } else {
-                            Type::Applied(n.clone(), d.parameters.clone())
-                        }
-                    })
-                })
-                .unwrap_or(Type::Node),
+            PatternKind::Constructor(name, children, _) => {
+                let mut types = self
+                    .constructor_pattern_types(name, children.len())
+                    .into_iter();
+                let first = types.next().unwrap_or(Type::Node);
+                types.fold(first, |ty, candidate| ty.lub(&candidate))
+            }
             PatternKind::Becomes(ty, _, p) => {
                 if let Some(t) = ty {
                     self.resolve_type(t, pattern.span)?

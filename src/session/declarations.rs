@@ -41,7 +41,12 @@ impl Evaluator<'_> {
             let value = if alternatives.len() == 1 {
                 Value::Constructor(alternatives.pop().unwrap())
             } else {
-                Value::Builtin(format!("type-schema::{name}"))
+                Value::Function(
+                    alternatives
+                        .iter()
+                        .map(|constructor| self.constructor_alternative(constructor))
+                        .collect(),
+                )
             };
             self.insert(
                 name,
@@ -400,14 +405,32 @@ impl Evaluator<'_> {
                 }
             }
             let datatype = &self.session.datatypes[&name];
-            if let Some(old) = datatype.fields(&constructor, positional.len()) {
+            if let Some(old) = datatype.variants(&constructor).find(|fields| {
+                crate::fields::same_constructor_signature(&fields.positional, &positional)
+            }) {
                 if old.positional == positional && old.keywords.len() == keywords.len() {
                     continue;
                 }
                 return Err(self.error(
                     span,
                     "UnsupportedOverloading",
-                    "Constructor overloads with the same arity are not supported.",
+                    "Constructor declarations with identical parameter types conflict.",
+                ));
+            }
+            // TypeStore.checkOverloading rejects distinct comparable field tuples.
+            if datatype.variants(&constructor).any(|old| {
+                let pair = |a: &[(Type, String)], b: &[(Type, String)]| {
+                    a.len() == b.len()
+                        && a.iter()
+                            .zip(b)
+                            .all(|((left, _), (right, _))| left.is_subtype_of(right))
+                };
+                pair(&old.positional, &positional) || pair(&positional, &old.positional)
+            }) {
+                return Err(self.error(
+                    span,
+                    "RedeclaredType",
+                    format!("Constructor {constructor:?} has comparable parameter types."),
                 ));
             }
             let old = self
@@ -418,7 +441,7 @@ impl Evaluator<'_> {
                 .get(&constructor);
             let mut alternatives = match old {
                 Some(binding) if binding.callable_declaration => match &binding.value {
-                    Value::Constructor(old) if old.datatype == name => {
+                    Value::Constructor(old) => {
                         vec![self.constructor_alternative(old)]
                     }
                     Value::Function(old) => old.clone(),

@@ -113,6 +113,10 @@ The runtime now supports extension of the available `Content` and `ParseTree` de
 The temporary load passes both extensions and stops at the same-arity `defType`
 constructors in TypePal's `Collector.rsc` at line 61.
 See the [load record](../experiments/parsetree-extension/checker-load-reduced.json).
+The [constructor overload support](../experiments/constructor-overloads/README.md)
+passes the `defType` declarations and the source constructors that share names
+with ParseTree constructors. The next initialization diagnostic is for
+`baseSyntaxRoles - nonterminalId()` in `BasicRascalConfig.rsc` at line 99.
 The original Reflective module now imports and returns false from `inCompiledMode()`.
 This preparation result does not establish checker initialization or execution.
 Coverage beyond these reduced cases and checker execution remain incomplete.
