@@ -1,0 +1,37 @@
+[
+  {
+    "name": "import",
+    "command": "import IgnoredExtension;",
+    "expected": "void"
+  },
+  {
+    "name": "qualified-constructor",
+    "command": "qualified() is ignored;",
+    "expected": "true"
+  },
+  {
+    "name": "qualified-call",
+    "command": "State::ignored() is ignored;",
+    "expected": "true"
+  },
+  {
+    "name": "inherited-value",
+    "command": "inherited() == {\"old\"};",
+    "expected": "true"
+  },
+  {
+    "name": "local-value",
+    "command": "unqualifiedValue() == {\"old\"};",
+    "expected": "true"
+  },
+  {
+    "name": "bare-call",
+    "command": "ignored() is ignored;",
+    "expected": "true"
+  },
+  {
+    "name": "inside-bare-call",
+    "command": "unqualifiedCall();",
+    "expectedError": "UnsupportedOperation"
+  }
+]
