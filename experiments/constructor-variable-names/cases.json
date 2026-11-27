@@ -33,5 +33,15 @@
     "name": "inside-bare-call",
     "command": "unqualifiedCall();",
     "expectedError": "UnsupportedOperation"
+  },
+  {
+    "name": "public-inherited-value",
+    "command": "exposed == {\"public\"};",
+    "expected": "true"
+  },
+  {
+    "name": "public-inherited-qualified-constructor",
+    "command": "State::exposed() is exposed;",
+    "expected": "true"
   }
 ]

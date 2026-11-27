@@ -433,12 +433,16 @@ impl Evaluator<'_> {
                     format!("Constructor {constructor:?} has comparable parameter types."),
                 ));
             }
-            let old = self
-                .session
-                .scopes
-                .get(self.scope)
+            let scope = self.session.scopes.get(self.scope);
+            let shadowed = scope
                 .bindings
-                .get(&constructor);
+                .get(&constructor)
+                .is_some_and(|binding| !binding.callable_declaration);
+            let old = if shadowed {
+                scope.shadowed_constructors.get(&constructor)
+            } else {
+                scope.bindings.get(&constructor)
+            };
             let mut alternatives = match old {
                 Some(binding) if binding.callable_declaration => match &binding.value {
                     Value::Constructor(old) => {
@@ -497,15 +501,21 @@ impl Evaluator<'_> {
                 alternatives.push(self.constructor_alternative(&declaration));
                 Value::Function(alternatives)
             };
-            self.insert(
-                constructor,
-                Binding {
-                    ty: value.ty(),
-                    value,
-                    inferred: false,
-                    callable_declaration: true,
-                },
-            );
+            let binding = Binding {
+                ty: value.ty(),
+                value,
+                inferred: false,
+                callable_declaration: true,
+            };
+            if shadowed {
+                self.session
+                    .scopes
+                    .get_mut(self.scope)
+                    .shadowed_constructors
+                    .insert(constructor, binding);
+            } else {
+                self.insert(constructor, binding);
+            }
         }
         Ok(TypedValue::plain(Value::Void))
     }

@@ -424,17 +424,14 @@ impl Evaluator<'_> {
         self.error(span, "UnsupportedOperation", message)
     }
     fn lookup(&self, name: &str) -> Option<&Binding> {
-        let id = self.session.scopes.find(self.scope, name)?;
-        self.session.scopes.get(id).bindings.get(name)
+        self.session.scopes.lookup(self.scope, name, false)
     }
     // QualifiedNamePattern uses getSimpleVariable, which excludes named functions.
     fn lookup_variable(&self, name: &str) -> Option<&Binding> {
-        let id = self.session.scopes.find_variable(self.scope, name)?;
-        self.session.scopes.get(id).bindings.get(name)
+        self.session.scopes.lookup(self.scope, name, true)
     }
     fn lookup_mut(&mut self, name: &str) -> Option<&mut Binding> {
-        let id = self.session.scopes.find(self.scope, name)?;
-        self.session.scopes.get_mut(id).bindings.get_mut(name)
+        self.session.scopes.lookup_mut(self.scope, name)
     }
     fn insert(&mut self, name: String, binding: Binding) {
         self.session
@@ -650,6 +647,9 @@ impl Evaluator<'_> {
                 if let Some(binding) = scope.bindings.get(member) {
                     consider(binding);
                 }
+                if let Some(binding) = scope.shadowed_constructors.get(member) {
+                    consider(binding);
+                }
             }
             if !external {
                 for target in scope.imports.values() {
@@ -659,7 +659,10 @@ impl Evaluator<'_> {
                         .as_ref()
                         .is_some_and(|names| names.contains(member))
                     {
-                        if let Some(binding) = imported.bindings.get(member) {
+                        if let Some(binding) = imported.exported_binding(member) {
+                            consider(binding);
+                        }
+                        if let Some(binding) = imported.shadowed_constructors.get(member) {
                             consider(binding);
                         }
                     }
@@ -738,7 +741,13 @@ impl Evaluator<'_> {
                 };
                 if let Some(target) = target {
                     let target_scope = self.session.scopes.get(target);
-                    if let Some(binding) = target_scope.bindings.get(member) {
+                    let binding = if !own && target_scope.shadowed_constructors.contains_key(member)
+                    {
+                        target_scope.exported_binding(member)
+                    } else {
+                        target_scope.bindings.get(member)
+                    };
+                    if let Some(binding) = binding {
                         return self.binding_value(binding, span);
                     }
                     return Err(self.error(

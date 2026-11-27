@@ -8,11 +8,33 @@ pub(crate) type ScopeId = usize;
 pub(crate) struct Scope {
     pub parent: Option<ScopeId>,
     pub bindings: BTreeMap<String, Binding>,
+    pub shadowed_constructors: BTreeMap<String, Binding>,
+    pub public_variables: BTreeSet<String>,
     pub environment: Option<crate::session::modules::ModuleEnvironment>,
     pub exports: Option<BTreeSet<String>>,
     pub module_name: Option<String>,
     pub bootstrap_parser: bool,
     pub imports: BTreeMap<String, ScopeId>,
+}
+impl Scope {
+    fn exports_constructor_over_variable(&self, name: &str) -> bool {
+        !self.public_variables.contains(name) && self.shadowed_constructors.contains_key(name)
+    }
+
+    pub fn exported_binding(&self, name: &str) -> Option<&Binding> {
+        if !self
+            .exports
+            .as_ref()
+            .is_some_and(|names| names.contains(name))
+        {
+            return None;
+        }
+        if self.exports_constructor_over_variable(name) {
+            self.shadowed_constructors.get(name)
+        } else {
+            self.bindings.get(name)
+        }
+    }
 }
 #[derive(Debug)]
 pub(crate) struct Scopes {
@@ -28,6 +50,8 @@ impl Scopes {
             slots: vec![Some(Scope {
                 parent: None,
                 bindings: BTreeMap::new(),
+                shadowed_constructors: BTreeMap::new(),
+                public_variables: BTreeSet::new(),
                 environment: None,
                 exports: None,
                 module_name: None,
@@ -54,6 +78,8 @@ impl Scopes {
         let scope = Some(Scope {
             parent,
             bindings: BTreeMap::new(),
+            shadowed_constructors: BTreeMap::new(),
+            public_variables: BTreeSet::new(),
             environment: None,
             exports: None,
             module_name: None,
@@ -69,46 +95,59 @@ impl Scopes {
         }
     }
     pub fn find(&self, id: ScopeId, name: &str) -> Option<ScopeId> {
-        self.find_kind(id, name, false)
+        self.find_kind(id, name, false).map(|(scope, _)| scope)
     }
-    pub fn find_variable(&self, id: ScopeId, name: &str) -> Option<ScopeId> {
-        self.find_kind(id, name, true)
+    pub fn lookup(&self, id: ScopeId, name: &str, variables_only: bool) -> Option<&Binding> {
+        let (scope, external) = self.find_kind(id, name, variables_only)?;
+        if external {
+            self.get(scope).exported_binding(name)
+        } else {
+            self.get(scope).bindings.get(name)
+        }
     }
-    fn find_kind(&self, mut id: ScopeId, name: &str, variables_only: bool) -> Option<ScopeId> {
+    pub fn lookup_mut(&mut self, id: ScopeId, name: &str) -> Option<&mut Binding> {
+        let (scope, external) = self.find_kind(id, name, false)?;
+        let scope = self.get_mut(scope);
+        if external && scope.exports_constructor_over_variable(name) {
+            scope.shadowed_constructors.get_mut(name)
+        } else {
+            scope.bindings.get_mut(name)
+        }
+    }
+    fn find_kind(
+        &self,
+        mut id: ScopeId,
+        name: &str,
+        variables_only: bool,
+    ) -> Option<(ScopeId, bool)> {
+        let visible = |binding: Option<&Binding>| {
+            binding.is_some_and(|b| !variables_only || !b.callable_declaration)
+        };
+        let mut external = false;
         loop {
             let scope = self.get(id);
-            if scope
-                .bindings
-                .get(name)
-                .is_some_and(|b| !variables_only || !b.callable_declaration)
-            {
-                return Some(id);
+            if visible(if external {
+                scope.exported_binding(name)
+            } else {
+                scope.bindings.get(name)
+            }) {
+                return Some((id, external));
             }
-            for imported in scope.imports.values() {
-                let dependency = self.get(*imported);
-                if dependency
-                    .exports
-                    .as_ref()
-                    .is_some_and(|names| names.contains(name))
-                    && dependency
-                        .bindings
-                        .get(name)
-                        .is_some_and(|b| !variables_only || !b.callable_declaration)
-                {
-                    return Some(*imported);
-                }
-            }
-            let parent = scope.parent?;
-            if id == 0
-                && self
-                    .get(parent)
+            if external
+                && scope
                     .exports
                     .as_ref()
                     .is_some_and(|names| !names.contains(name))
             {
                 return None;
             }
-            id = parent;
+            for imported in scope.imports.values() {
+                if visible(self.get(*imported).exported_binding(name)) {
+                    return Some((*imported, true));
+                }
+            }
+            external = id == 0;
+            id = scope.parent?;
         }
     }
     pub fn set_content_root(&mut self, scope: Option<ScopeId>) {
@@ -132,7 +171,12 @@ impl Scopes {
             if let Some(environment) = &scope.environment {
                 pending.extend(environment.extensions.values().copied());
             }
-            let mut values: Vec<_> = scope.bindings.values().map(|b| &b.value).collect();
+            let mut values: Vec<_> = scope
+                .bindings
+                .values()
+                .chain(scope.shadowed_constructors.values())
+                .map(|b| &b.value)
+                .collect();
             while let Some(v) = values.pop() {
                 match v {
                     Value::Function(fs) => {
@@ -256,6 +300,8 @@ mod tests {
             is_default: false,
             name: None,
             type_bindings: BTreeMap::new(),
+            shadowed_constructors: BTreeMap::new(),
+            public_variables: BTreeSet::new(),
             body: FunctionBody::Expression(Expr {
                 kind: ExprKind::Integer("1".into()),
                 span: Span { start: 0, end: 1 },

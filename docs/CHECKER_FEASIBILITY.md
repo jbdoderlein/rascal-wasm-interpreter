@@ -124,6 +124,9 @@ The quotation resolver now also supplies the function's parameter type.
 The [diagnostic load](../experiments/separated-holes/checker-load-parameterized-formal.json)
 passes ComputeType.rsc and stops at a constructor name collision in
 `CheckerCommon.rsc` at line 71.
+The [constructor lookup increment](../experiments/constructor-variable-names/README.md)
+passes the name collision. The diagnostic load reaches `#TModel` at line 435.
+It stops when the reifier rejects an incomplete datatype definition.
 The original Reflective module now imports and returns false from `inCompiledMode()`.
 This preparation result does not establish checker initialization or execution.
 Coverage beyond these reduced cases and checker execution remain incomplete.

@@ -891,6 +891,20 @@ impl Session {
                 .iter()
                 .any(|ancestor| graph.modules[ancestor].1.bootstrap_parser);
             scope.exports = Some(module_exports(module));
+            for (command, visibility) in &module.declarations {
+                if let (
+                    Command::Statement(Stmt {
+                        kind: StmtKind::Declare(_, variables),
+                        ..
+                    }),
+                    ModuleVisibility::Public,
+                ) = (command, visibility)
+                {
+                    scope
+                        .public_variables
+                        .extend(variables.iter().map(|(name, _)| name.clone()));
+                }
+            }
             scopes.insert(name.clone(), id);
         }
         for (name, (_, module)) in &graph.modules {
@@ -1344,10 +1358,12 @@ impl Evaluator<'_> {
         self.check(span)?;
         let base = self.session.scopes.get(target);
         let mut bindings = base.bindings.clone();
+        let mut shadowed_constructors = base.shadowed_constructors.clone();
+        let public_variables = base.public_variables.clone();
         let imports = base.imports.clone();
         let exports = base.exports.clone().unwrap_or_default();
         let environment = base.environment.clone().unwrap_or_default();
-        for (name, binding) in &mut bindings {
+        for (name, binding) in bindings.iter_mut().chain(&mut shadowed_constructors) {
             match &mut binding.value {
                 Value::Function(functions) => {
                     for function in functions {
@@ -1371,6 +1387,8 @@ impl Evaluator<'_> {
         }
         let scope = self.session.scopes.get_mut(self.scope);
         scope.imports.extend(imports);
+        scope.public_variables.extend(public_variables);
+        scope.shadowed_constructors.extend(shadowed_constructors);
         scope
             .exports
             .get_or_insert_with(BTreeSet::new)
@@ -1416,14 +1434,7 @@ impl Evaluator<'_> {
             let bindings: Vec<_> = scope
                 .imports
                 .values()
-                .filter_map(|target| {
-                    let imported = self.session.scopes.get(*target);
-                    imported
-                        .exports
-                        .as_ref()
-                        .filter(|names| names.contains(name))?;
-                    imported.bindings.get(name)
-                })
+                .filter_map(|target| self.session.scopes.get(*target).exported_binding(name))
                 .collect();
             if bindings.len() > 1
                 && !bindings
@@ -1474,7 +1485,7 @@ impl Evaluator<'_> {
                         value: Value::Function(functions),
                         callable_declaration: true,
                         ..
-                    }) = scope.bindings.get(name)
+                    }) = scope.exported_binding(name)
                     {
                         return Some(TypedValue::plain(Value::Function(functions.clone())));
                     }
@@ -1517,7 +1528,7 @@ impl Evaluator<'_> {
                         value: Value::Function(functions),
                         callable_declaration: true,
                         ..
-                    }) = imported.bindings.get(name)
+                    }) = imported.exported_binding(name)
                     {
                         for function in functions {
                             if !alternatives.iter().any(|f| Arc::ptr_eq(f, function)) {
