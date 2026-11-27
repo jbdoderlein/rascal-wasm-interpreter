@@ -2,6 +2,7 @@
 //! D20 keeps ordinary source functions, scopes, and typed function calls.
 use crate::benchmark::Benchmark;
 use crate::command::{KeywordParameter, Type};
+use crate::location::LocationNative;
 use crate::monitor::Monitor;
 use crate::reflective::Reflective;
 
@@ -15,6 +16,7 @@ pub(crate) enum NativeBinding {
     Benchmark(Benchmark),
     Monitor(Monitor),
     Reflective(Reflective),
+    Location(LocationNative),
 }
 impl NativeBinding {
     pub(crate) fn accepts_keywords(self, keywords: &[KeywordParameter]) -> bool {
@@ -34,6 +36,9 @@ impl NativeBinding {
     }
     pub(crate) fn lookup(module: &str, name: &str, class: Option<&str>) -> Option<Self> {
         match (module, name, class) {
+            ("Location", name, Some("org.rascalmpl.library.Prelude")) => {
+                LocationNative::lookup(name).map(Self::Location)
+            }
             ("util::Reflective", name, Some("org.rascalmpl.library.util.Reflective")) => {
                 Reflective::lookup(name).map(Self::Reflective)
             }
@@ -60,6 +65,7 @@ impl NativeBinding {
     }
     pub(crate) fn accepts(self, result: &Type, parameters: &[Type]) -> bool {
         match self {
+            Self::Location(operation) => operation.accepts(result, parameters),
             Self::Reflective(operation) => operation.accepts(result, parameters),
             Self::Monitor(operation) => operation.accepts(result, parameters),
             Self::Benchmark(operation) => operation.accepts(result, parameters),

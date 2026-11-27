@@ -1,0 +1,31 @@
+{
+  "addressLimitBytes": 3221225472,
+  "timeoutSeconds": 40,
+  "peakRssKiB": 1163928,
+  "probe": {
+    "elapsedMs": 16172.522571000001,
+    "limit": 125000000,
+    "mode": "prepare",
+    "polls": 79800798,
+    "result": {
+      "diagnostic": {
+        "kind": "UnsupportedSyntax",
+        "location": {
+          "begin": {
+            "column": 65,
+            "line": 54
+          },
+          "end": {
+            "column": 66,
+            "line": 54
+          },
+          "length": 1,
+          "offset": 2402,
+          "source": "checker:///lang/rascalcore/agrammar/definition/Layout.rsc"
+        },
+        "message": "The module is incomplete, invalid, or outside the supported module syntax."
+      },
+      "missingModules": []
+    }
+  }
+}

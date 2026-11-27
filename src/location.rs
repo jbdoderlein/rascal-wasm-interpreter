@@ -2,6 +2,100 @@
 use crate::{command::Type, value::Value};
 use num_traits::ToPrimitive;
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum LocationNative {
+    Relativize,
+    Mavenize,
+    Jarify,
+    SameFile,
+    StrictlyContained,
+    Contained,
+    Overlapping,
+}
+
+impl LocationNative {
+    pub fn lookup(name: &str) -> Option<Self> {
+        Some(match name {
+            "relativize" => Self::Relativize,
+            "mavenize" => Self::Mavenize,
+            "jarify" => Self::Jarify,
+            "isSameFile" => Self::SameFile,
+            "isStrictlyContainedIn" => Self::StrictlyContained,
+            "isContainedIn" => Self::Contained,
+            "isOverlapping" => Self::Overlapping,
+            _ => return None,
+        })
+    }
+
+    pub fn accepts(self, result: &Type, parameters: &[Type]) -> bool {
+        match self {
+            Self::Relativize => {
+                result.unlabel() == &Type::Loc && parameters == [Type::Loc, Type::Loc]
+            }
+            Self::Mavenize | Self::Jarify => {
+                result.unlabel() == &Type::Loc && parameters == [Type::Loc]
+            }
+            _ => result.unlabel() == &Type::Bool && parameters == [Type::Loc, Type::Loc],
+        }
+    }
+
+    pub fn execute(
+        self,
+        first: &SourceLocationValue,
+        second: Option<&SourceLocationValue>,
+    ) -> Result<Value, LocationError> {
+        let location = |value| Value::Location(Box::new(value));
+        match self {
+            Self::Relativize => Ok(location(
+                first.relativize(second.expect("Binary location binding")),
+            )),
+            Self::Mavenize => Err(error(
+                "UnsupportedOperation",
+                "Maven repository resolution is unavailable.",
+            )),
+            Self::Jarify => Ok(location(first.jarify())),
+            operation => {
+                let second = second.expect("Binary location binding");
+                if !first.same_file(second) {
+                    return Ok(Value::Boolean(false));
+                }
+                let contains = match (&first.region, &second.region) {
+                    (Some(inner), Some(outer)) => {
+                        outer.offset <= inner.offset && inner.end_offset() <= outer.end_offset()
+                    }
+                    (None, Some(_)) => false,
+                    (_, None) => true,
+                };
+                Ok(Value::Boolean(match operation {
+                    Self::SameFile => true,
+                    Self::Contained => contains,
+                    // Prelude uses signed Java int arithmetic for range ends.
+                    Self::StrictlyContained => match (&first.region, &second.region) {
+                        (Some(inner), Some(outer)) => {
+                            contains
+                                && (inner.offset != outer.offset
+                                    || inner.end_offset() != outer.end_offset())
+                        }
+                        (Some(inner), None) => inner.length > 0,
+                        _ => false,
+                    },
+                    Self::Overlapping => match (&first.region, &second.region) {
+                        (Some(a), Some(b)) => {
+                            let includes_start = |inner: &Region, outer: &Region| {
+                                outer.offset <= inner.offset
+                                    && inner.offset <= outer.end_offset().wrapping_sub(1)
+                            };
+                            includes_start(a, b) || includes_start(b, a)
+                        }
+                        _ => true,
+                    },
+                    _ => unreachable!(),
+                }))
+            }
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct SourceLocationValue {
     scheme: String,
@@ -17,6 +111,12 @@ struct Region {
     length: i32,
     lines: Option<((i32, i32), (i32, i32))>,
 }
+impl Region {
+    fn end_offset(&self) -> i32 {
+        self.offset.wrapping_add(self.length)
+    }
+}
+
 #[derive(Debug)]
 pub(crate) struct LocationError {
     pub kind: &'static str,
@@ -248,6 +348,65 @@ impl SourceLocationValue {
             region: None,
         })
     }
+    // Prelude compares resource locations without regions or fragments.
+    fn same_file(&self, other: &Self) -> bool {
+        self.scheme == other.scheme
+            && self.authority == other.authority
+            && self.path == other.path
+            && self.query == other.query
+    }
+
+    fn relativize(&self, inside: &Self) -> Self {
+        fn trim_trailing_slash(location: &SourceLocationValue) -> SourceLocationValue {
+            let mut result = location.clone();
+            // URIUtil.changePath discards a region when it removes the trailing slash.
+            if let Some(path) = location.path.as_deref().unwrap_or("/").strip_suffix('/') {
+                result.path = nonempty(path.into());
+                result.region = None;
+            }
+            result
+        }
+
+        let outside = trim_trailing_slash(self);
+        let child = trim_trailing_slash(inside);
+        let relative_path = if outside == child {
+            None
+        } else {
+            if outside.scheme != child.scheme || outside.authority != child.authority {
+                return inside.clone();
+            }
+            let parent = outside.path.as_deref().unwrap_or("");
+            let path = child.path.as_deref().unwrap_or("");
+            let Some(suffix) = path
+                .strip_prefix(parent)
+                .filter(|s| s.starts_with('/') && s.len() > 1)
+            else {
+                return inside.clone();
+            };
+            Some(suffix.to_owned())
+        };
+        Self {
+            scheme: "relative".into(),
+            authority: None,
+            path: relative_path,
+            query: None,
+            fragment: None,
+            region: None,
+        }
+    }
+
+    fn jarify(&self) -> Self {
+        let Some(path) = self.path.as_deref().filter(|path| path.ends_with(".jar")) else {
+            return self.clone();
+        };
+        Self {
+            scheme: format!("jar+{}", self.scheme),
+            path: Some(format!("{path}!/")),
+            region: None,
+            ..self.clone()
+        }
+    }
+
     pub fn uri(&self) -> String {
         let mut s = format!(
             "{}://{}",

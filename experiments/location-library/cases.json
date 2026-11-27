@@ -1,0 +1,142 @@
+[
+  {
+    "name": "import",
+    "command": "import Location;",
+    "expected": "void"
+  },
+  {
+    "name": "child",
+    "command": "Location::relativize(|x:///a|, |x:///a/b/c|) == |relative:///b/c|;",
+    "expected": "true"
+  },
+  {
+    "name": "slash",
+    "command": "relativize(|x:///a/|, |x:///a/b/|) == |relative:///b|;",
+    "expected": "true"
+  },
+  {
+    "name": "equal",
+    "command": "relativize(|x:///a|, |x:///a/|) == |relative:///|;",
+    "expected": "true"
+  },
+  {
+    "name": "root",
+    "command": "relativize(|x:///|, |x:///a/b|) == |relative:///a/b|;",
+    "expected": "true"
+  },
+  {
+    "name": "segment-boundary",
+    "command": "relativize(|x:///a|, |x:///ab/c|) == |x:///ab/c|;",
+    "expected": "true"
+  },
+  {
+    "name": "authority",
+    "command": "relativize(|x://one/a|, |x://two/a/b|) == |x://two/a/b|;",
+    "expected": "true"
+  },
+  {
+    "name": "scheme",
+    "command": "relativize(|y:///a|, |x:///a/b|) == |x:///a/b|;",
+    "expected": "true"
+  },
+  {
+    "name": "relative-strips-metadata",
+    "command": "relativize(|x:///a?q=1#one|, |x:///a/b?q=2#two|(3,4)) == |relative:///b|;",
+    "expected": "true"
+  },
+  {
+    "name": "unrelated-preserves-input",
+    "command": "relativize(|x:///a|, |x:///z/?q=2#two|(3,4)) == |x:///z/?q=2#two|(3,4);",
+    "expected": "true"
+  },
+  {
+    "name": "equal-region",
+    "command": "relativize(|x:///a|(3,4), |x:///a|(3,4)) == |relative:///|;",
+    "expected": "true"
+  },
+  {
+    "name": "different-region",
+    "command": "relativize(|x:///a|(3,4), |x:///a|(4,2)) == |x:///a|(4,2);",
+    "expected": "true"
+  },
+  {
+    "name": "slash-region-discard",
+    "command": "relativize(|x:///a/|(3,4), |x:///a|) == |relative:///|;",
+    "expected": "true"
+  },
+  {
+    "name": "decoded-path",
+    "command": "relativize(|x:///a%20b|, |x:///a%20b/%C3%A9|) == |relative:///%C3%A9|;",
+    "expected": "true"
+  },
+  {
+    "name": "source-overload",
+    "command": "relativize([|x:///z|, |x:///a|], |x:///a/b|) == |relative:///b|;",
+    "expected": "true"
+  },
+  {
+    "name": "source-resolve",
+    "command": "resolve(|x:///a|, relativize(|x:///a|, |x:///a/b|)) == |x:///a/b|;",
+    "expected": "true"
+  },
+  {
+    "name": "jarify",
+    "command": "jarify(|file:///a.jar?q=1#f|(2,3)) == |jar+file:///a.jar!/?q=1#f|;",
+    "expected": "true"
+  },
+  {
+    "name": "non-jar",
+    "command": "jarify(|file:///a.txt|(2,3)) == |file:///a.txt|(2,3);",
+    "expected": "true"
+  },
+  {
+    "name": "same-file",
+    "command": "isSameFile(|x:///a#one|(1,2), |x:///a#two|(3,4));",
+    "expected": "true"
+  },
+  {
+    "name": "different-query",
+    "command": "!isSameFile(|x:///a?one#f|, |x:///a?two|);",
+    "expected": "true"
+  },
+  {
+    "name": "contained",
+    "command": "isContainedIn(|x:///a|(2,3), |x:///a|(1,5));",
+    "expected": "true"
+  },
+  {
+    "name": "outside",
+    "command": "!isContainedIn(|x:///a|(2,5), |x:///a|(1,5));",
+    "expected": "true"
+  },
+  {
+    "name": "strict-inner",
+    "command": "isStrictlyContainedIn(|x:///a|(2,3), |x:///a|(1,4));",
+    "expected": "true"
+  },
+  {
+    "name": "not-strict-equal",
+    "command": "!isStrictlyContainedIn(|x:///a|(2,3), |x:///a|(2,3));",
+    "expected": "true"
+  },
+  {
+    "name": "whole-file",
+    "command": "isContainedIn(|x:///a|(0,0), |x:///a|) && !isStrictlyContainedIn(|x:///a|(0,0), |x:///a|) && !isContainedIn(|x:///a|, |x:///a|(0,1));",
+    "expected": "true"
+  },
+  {
+    "name": "overlap",
+    "command": "isOverlapping(|x:///a|(2,3), |x:///a|(4,1)) && !isOverlapping(|x:///a|(2,3), |x:///a|(5,1));",
+    "expected": "true"
+  },
+  {
+    "name": "overlap-empty",
+    "command": "isOverlapping(|x:///a|(0,4), |x:///a|(2,0)) && !isOverlapping(|x:///a|(2,0), |x:///a|(2,0));",
+    "expected": "true"
+  },
+  {
+    "name": "overlap-file",
+    "command": "isOverlapping(|x:///a|, |x:///a|(2,0)) && !isOverlapping(|x:///b|, |x:///a|);",
+    "expected": "true"
+  }
+]

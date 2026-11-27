@@ -1,0 +1,226 @@
+[
+  {
+    "name": "import",
+    "command": "import Location;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "child",
+    "command": "Location::relativize(|x:///a|, |x:///a/b/c|) \u003d\u003d |relative:///b/c|;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "slash",
+    "command": "relativize(|x:///a/|, |x:///a/b/|) \u003d\u003d |relative:///b|;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "equal",
+    "command": "relativize(|x:///a|, |x:///a/|) \u003d\u003d |relative:///|;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "root",
+    "command": "relativize(|x:///|, |x:///a/b|) \u003d\u003d |relative:///a/b|;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "segment-boundary",
+    "command": "relativize(|x:///a|, |x:///ab/c|) \u003d\u003d |x:///ab/c|;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "authority",
+    "command": "relativize(|x://one/a|, |x://two/a/b|) \u003d\u003d |x://two/a/b|;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "scheme",
+    "command": "relativize(|y:///a|, |x:///a/b|) \u003d\u003d |x:///a/b|;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "relative-strips-metadata",
+    "command": "relativize(|x:///a?q\u003d1#one|, |x:///a/b?q\u003d2#two|(3,4)) \u003d\u003d |relative:///b|;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unrelated-preserves-input",
+    "command": "relativize(|x:///a|, |x:///z/?q\u003d2#two|(3,4)) \u003d\u003d |x:///z/?q\u003d2#two|(3,4);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "equal-region",
+    "command": "relativize(|x:///a|(3,4), |x:///a|(3,4)) \u003d\u003d |relative:///|;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "different-region",
+    "command": "relativize(|x:///a|(3,4), |x:///a|(4,2)) \u003d\u003d |x:///a|(4,2);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "slash-region-discard",
+    "command": "relativize(|x:///a/|(3,4), |x:///a|) \u003d\u003d |relative:///|;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "decoded-path",
+    "command": "relativize(|x:///a%20b|, |x:///a%20b/%C3%A9|) \u003d\u003d |relative:///%C3%A9|;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "source-overload",
+    "command": "relativize([|x:///z|, |x:///a|], |x:///a/b|) \u003d\u003d |relative:///b|;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "source-resolve",
+    "command": "resolve(|x:///a|, relativize(|x:///a|, |x:///a/b|)) \u003d\u003d |x:///a/b|;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "jarify",
+    "command": "jarify(|file:///a.jar?q\u003d1#f|(2,3)) \u003d\u003d |jar+file:///a.jar!/?q\u003d1#f|;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "non-jar",
+    "command": "jarify(|file:///a.txt|(2,3)) \u003d\u003d |file:///a.txt|(2,3);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "same-file",
+    "command": "isSameFile(|x:///a#one|(1,2), |x:///a#two|(3,4));",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "different-query",
+    "command": "!isSameFile(|x:///a?one#f|, |x:///a?two|);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "contained",
+    "command": "isContainedIn(|x:///a|(2,3), |x:///a|(1,5));",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "outside",
+    "command": "!isContainedIn(|x:///a|(2,5), |x:///a|(1,5));",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "strict-inner",
+    "command": "isStrictlyContainedIn(|x:///a|(2,3), |x:///a|(1,4));",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "not-strict-equal",
+    "command": "!isStrictlyContainedIn(|x:///a|(2,3), |x:///a|(2,3));",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "whole-file",
+    "command": "isContainedIn(|x:///a|(0,0), |x:///a|) \u0026\u0026 !isStrictlyContainedIn(|x:///a|(0,0), |x:///a|) \u0026\u0026 !isContainedIn(|x:///a|, |x:///a|(0,1));",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "overlap",
+    "command": "isOverlapping(|x:///a|(2,3), |x:///a|(4,1)) \u0026\u0026 !isOverlapping(|x:///a|(2,3), |x:///a|(5,1));",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "overlap-empty",
+    "command": "isOverlapping(|x:///a|(0,4), |x:///a|(2,0)) \u0026\u0026 !isOverlapping(|x:///a|(2,0), |x:///a|(2,0));",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "overlap-file",
+    "command": "isOverlapping(|x:///a|, |x:///a|(2,0)) \u0026\u0026 !isOverlapping(|x:///b|, |x:///a|);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  }
+]

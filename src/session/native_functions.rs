@@ -29,6 +29,19 @@ impl Evaluator<'_> {
             });
         }
         match binding {
+            NativeBinding::Location(operation) => {
+                let locations = arguments
+                    .iter()
+                    .map(|argument| match &argument.value {
+                        Value::Location(location) => location.as_ref(),
+                        _ => unreachable!("Location bindings have typed loc parameters."),
+                    })
+                    .collect::<Vec<_>>();
+                operation
+                    .execute(locations[0], locations.get(1).copied())
+                    .map(TypedValue::plain)
+                    .map_err(|error| self.error(span, error.kind, error.message))
+            }
             NativeBinding::Reflective(operation) => self.reflective_function(
                 operation,
                 function
