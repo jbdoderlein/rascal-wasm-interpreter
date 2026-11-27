@@ -103,10 +103,9 @@ Both artifacts require only `host.interrupt_requested`.
 The editor and terminal artifact copies contain the final default build.
 See [the reference report](tasks/CONTENT_REFERENCE.md) for source citations and observed behavior.
 
-The JVM helper uses `extend Content;` to expose fixture declarations.
-The Rust and Wasm fixture adapters replace that line with `import Content;`.
-They also import Content directly in the test session.
-This adaptation does not establish general module-extension support.
+The shared JVM, Rust, and Wasm fixture uses `extend Content;`.
+The [extension cases](../experiments/content-extension/README.md) verify inherited names
+in modules that import or extend the fixture.
 The original Salix source fixture requires no source changes.
 
 Repeat the selected checks:

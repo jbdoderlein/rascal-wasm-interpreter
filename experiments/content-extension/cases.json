@@ -1,0 +1,14 @@
+[
+  {"name":"import-facade","command":"import ContentFacade;","expected":"void"},
+  {"name":"unqualified-helper","command":"html(\"abc\").response.content;","expected":"\"abc\""},
+  {"name":"qualified-helper","command":"ContentFacade::html(\"abc\").response.content;","expected":"\"abc\""},
+  {"name":"unqualified-constructor","command":"get(\"/sample\").path;","expected":"\"/sample\""},
+  {"name":"exported-datatype","command":"Content c = plainText(\"payload\");","expected":"content(response(ok(),\"text/plain\",(),\"payload\"))"},
+  {"name":"exported-alias","command":"ViewColumn col = besideViewColumn();","expected":"-2"},
+  {"name":"exported-global","command":"mimeTypes[\"txt\"];","expected":"\"text/plain\""},
+  {"name":"transitive-facade","command":"import ContentChain;","expected":"void","freshSession":true},
+  {"name":"transitive-helper","command":"ContentChain::html(\"deep\").response.content;","expected":"\"deep\""},
+  {"name":"transitive-alias","command":"constantBody()(#int);","expected":"7"},
+  {"name":"import-only","command":"import ContentImportOnly;","expected":"void","freshSession":true},
+  {"name":"import-only-hidden","command":"html(\"hidden\");","expectedError":"UndeclaredVariable"}
+]

@@ -85,6 +85,33 @@ pub(super) fn schema() -> Datatype {
     }
 }
 impl Evaluator<'_> {
+    pub(super) fn extend_parse_tree(&mut self, span: Span) -> Result<TypedValue, ExecutionError> {
+        self.import_parse_tree(span)?;
+        self.session.imports.insert("ParseTree".into());
+        let mut exports = schema().constructors.into_keys().collect::<BTreeSet<_>>();
+        for (name, datatype) in crate::reification::schemas() {
+            if name != "type" {
+                exports.extend(datatype.constructors.keys().cloned());
+            }
+        }
+        for name in ["parse", "parser"] {
+            self.insert(
+                name.into(),
+                Binding {
+                    value: Value::Builtin(format!("ParseTree::{name}")),
+                    ty: Type::Value,
+                    inferred: false,
+                    callable_declaration: true,
+                },
+            );
+            exports.insert(name.into());
+        }
+        if let Some(names) = &mut self.session.scopes.get_mut(self.scope).exports {
+            names.extend(exports);
+        }
+        Ok(TypedValue::plain(Value::Void))
+    }
+
     pub(super) fn import_parse_tree(&mut self, span: Span) -> Result<(), ExecutionError> {
         self.import_reification(span)?;
         self.import_native_adt("ParseTree", "Tree", schema(), span)

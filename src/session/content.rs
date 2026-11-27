@@ -375,6 +375,29 @@ fn data(datatype: &str, constructor: &str, fields: Vec<Value>) -> Value {
     }
 }
 impl Evaluator<'_> {
+    pub(super) fn extend_content(&mut self, span: Span) -> Result<TypedValue, ExecutionError> {
+        self.import_content("Content", span)?;
+        self.session.imports.insert("Content".into());
+        for name in FUNCTIONS.iter().chain(STATUSES) {
+            self.check(span)?;
+            let value = Value::Builtin(format!("Content::{name}"));
+            self.insert(
+                (*name).into(),
+                Binding {
+                    ty: value.ty(),
+                    value,
+                    inferred: false,
+                    callable_declaration: true,
+                },
+            );
+        }
+        if let Some(exports) = &mut self.session.scopes.get_mut(self.scope).exports {
+            exports.extend(FUNCTIONS.iter().chain(STATUSES).map(|name| (*name).into()));
+            exports.insert("mimeTypes".into());
+        }
+        Ok(TypedValue::plain(Value::Void))
+    }
+
     pub(super) fn import_content(
         &mut self,
         module: &str,
@@ -502,9 +525,12 @@ impl Evaluator<'_> {
         let (qualification, name) = callee
             .rsplit_once("::")
             .map_or((None, callee), |(m, n)| (Some(m), n));
-        if !self.session.imports.iter().any(|m| module(m))
-            || qualification.is_some_and(|q| !module(q))
-        {
+        // Resolved native bindings carry their origin when a module re-exports them.
+        let available = match qualification {
+            Some(origin) => module(origin),
+            None => self.session.imports.iter().any(|name| module(name)),
+        };
+        if !available {
             return None;
         }
         if matches!(name, "serve" | "shutdown")

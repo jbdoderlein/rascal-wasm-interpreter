@@ -7,7 +7,7 @@ module.exports=function(request,reset,setInterrupt) {
   const root=path.join(__dirname,'../../experiments/content-runtime');
   const cases=JSON.parse(fs.readFileSync(path.join(root,'cases.json')));
   const source='test:///ContentRuntimeFixture.rsc';
-  const modules=[{source,code:fs.readFileSync(path.join(root,'modules/ContentRuntimeFixture.rsc'),'utf8').replace('extend Content;','import Content;')}];
+  const modules=[{source,code:fs.readFileSync(path.join(root,'modules/ContentRuntimeFixture.rsc'),'utf8')}];
   reset();
   for(const test of cases) {
     if(test.freshSession)reset();

@@ -244,7 +244,9 @@ impl Evaluator<'_> {
         span: Span,
     ) -> Option<Result<TypedValue, ExecutionError>> {
         let member = name.strip_prefix("ParseTree::").unwrap_or(name);
-        if !matches!(member, "parse" | "parser") || !self.session.imports.contains("ParseTree") {
+        if !matches!(member, "parse" | "parser")
+            || (name == member && !self.session.imports.contains("ParseTree"))
+        {
             return None;
         }
         Some((|| {

@@ -1,0 +1,10 @@
+[
+  {"name":"import","command":"import TreeChain;","expected":"void"},
+  {"name":"initial-module-call","command":"own();","expected":"\"hello\""},
+  {"name":"exported-symbol","command":"Symbol s := sort(\"Tiny\");","expected":"true"},
+  {"name":"exported-tree-constructor","command":"Tree t := char(97);","expected":"true"},
+  {"name":"inherited-constructor","command":"letter().character;","expected":"97"},
+  {"name":"exported-parse","command":"\"<parse(#Word, \"hi\")>\";","expected":"\"hi\""},
+  {"name":"qualified-parse","command":"\"<TreeChain::parse(#Word, \"hi\")>\";","expected":"\"hi\""},
+  {"name":"exported-parser","command":"\"<parser(#Word)(\"hi\", |unknown:///|)>\";","expected":"\"hi\""}
+]

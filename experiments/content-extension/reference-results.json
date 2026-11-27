@@ -1,0 +1,100 @@
+[
+  {
+    "name": "import-facade",
+    "command": "import ContentFacade;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unqualified-helper",
+    "command": "html(\"abc\").response.content;",
+    "expected": "\"abc\"",
+    "actual": "\"abc\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "qualified-helper",
+    "command": "ContentFacade::html(\"abc\").response.content;",
+    "expected": "\"abc\"",
+    "actual": "\"abc\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unqualified-constructor",
+    "command": "get(\"/sample\").path;",
+    "expected": "\"/sample\"",
+    "actual": "\"/sample\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "exported-datatype",
+    "command": "Content c \u003d plainText(\"payload\");",
+    "expected": "content(response(ok(),\"text/plain\",(),\"payload\"))",
+    "actual": "content(response(ok(),\"text/plain\",(),\"payload\"))",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "exported-alias",
+    "command": "ViewColumn col \u003d besideViewColumn();",
+    "expected": "-2",
+    "actual": "-2",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "exported-global",
+    "command": "mimeTypes[\"txt\"];",
+    "expected": "\"text/plain\"",
+    "actual": "\"text/plain\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "transitive-facade",
+    "command": "import ContentChain;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "transitive-helper",
+    "command": "ContentChain::html(\"deep\").response.content;",
+    "expected": "\"deep\"",
+    "actual": "\"deep\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "transitive-alias",
+    "command": "constantBody()(#int);",
+    "expected": "7",
+    "actual": "7",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "import-only",
+    "command": "import ContentImportOnly;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "import-only-hidden",
+    "command": "html(\"hidden\");",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: html\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|test:///repl/import-only-hidden|(0,4,\u003c1,0\u003e,\u003c1,4\u003e)",
+    "category": "acceptance",
+    "passed": true
+  }
+]

@@ -12,9 +12,9 @@ Nonempty file edits and interactive content return UnsupportedOperation.
 Those calls require editor or content host services.
 
 The JVM runner imports the original module and records its headless behavior.
-The native test removes the ExecuteTextEdits import and supplies a small TextEdits schema.
-It imports Content instead of extending the native module.
-The original dependencies still require DateTime native operations and overloaded TextEdits constructors.
+The native test also imports the original module.
+The loader uses the DateTime bindings, the TextEdits constructor overloads,
+and the supported Content extension declarations.
 The full checker probe uses the unchanged source graph.
 The native test checks output and the diagnostic kind and source for unavailable host operations.
 

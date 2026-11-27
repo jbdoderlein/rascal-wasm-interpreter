@@ -10,7 +10,7 @@ fn content_values_and_callbacks_follow_the_pinned_reference() {
     let modules = vec![ModuleSource {
         source: "test:///ContentRuntimeFixture.rsc".into(),
         code: include_str!("../experiments/content-runtime/modules/ContentRuntimeFixture.rsc")
-            .replace("extend Content;", "import Content;"),
+            .into(),
     }];
     let mut session = Session::new();
     let mut failures = Vec::new();

@@ -1,0 +1,66 @@
+[
+  {
+    "name": "import",
+    "command": "import TreeChain;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "initial-module-call",
+    "command": "own();",
+    "expected": "\"hello\"",
+    "actual": "\"hello\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "exported-symbol",
+    "command": "Symbol s :\u003d sort(\"Tiny\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "exported-tree-constructor",
+    "command": "Tree t :\u003d char(97);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "inherited-constructor",
+    "command": "letter().character;",
+    "expected": "97",
+    "actual": "97",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "exported-parse",
+    "command": "\"\u003cparse(#Word, \"hi\")\u003e\";",
+    "expected": "\"hi\"",
+    "actual": "\"hi\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "qualified-parse",
+    "command": "\"\u003cTreeChain::parse(#Word, \"hi\")\u003e\";",
+    "expected": "\"hi\"",
+    "actual": "\"hi\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "exported-parser",
+    "command": "\"\u003cparser(#Word)(\"hi\", |unknown:///|)\u003e\";",
+    "expected": "\"hi\"",
+    "actual": "\"hi\"",
+    "category": "acceptance",
+    "passed": true
+  }
+]

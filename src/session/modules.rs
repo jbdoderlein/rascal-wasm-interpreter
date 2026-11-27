@@ -938,7 +938,7 @@ impl Session {
             .modules
             .iter()
             .map(|(n, (_, m))| {
-                let names = m
+                let mut names: BTreeSet<_> = m
                     .declarations
                     .iter()
                     .filter_map(|(c, _)| match c {
@@ -948,6 +948,22 @@ impl Session {
                         _ => None,
                     })
                     .collect();
+                if m.declarations.iter().any(
+                    |(command, _)| matches!(command, Command::Extend(name, _) if name == "Content"),
+                ) {
+                    names.extend(
+                        super::salix_libraries::native_type_schemas("Content")
+                            .into_iter()
+                            .map(|(name, _)| name.into()),
+                    );
+                    names.extend(["Body".into(), "ViewColumn".into()]);
+                }
+                if m.declarations.iter().any(
+                    |(command, _)| matches!(command, Command::Extend(name, _) if name == "ParseTree"),
+                ) {
+                    names.extend(crate::reification::schemas().keys().cloned());
+                    names.insert("Tree".into());
+                }
                 (n.clone(), names)
             })
             .collect();
@@ -1172,6 +1188,9 @@ impl Session {
             let mut local_aliases = BTreeMap::new();
             for (command, _) in &module.declarations {
                 match command {
+                    Command::Extend(name, _) if name == "Content" => {
+                        local_aliases.extend(super::content::aliases("Content"));
+                    }
                     Command::Data {
                         name, constructors, ..
                     } => {
@@ -1301,6 +1320,12 @@ impl Evaluator<'_> {
         name: &str,
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
+        if name == "Content" {
+            return self.extend_content(span);
+        }
+        if name == "ParseTree" {
+            return self.extend_parse_tree(span);
+        }
         let target = self
             .session
             .scopes

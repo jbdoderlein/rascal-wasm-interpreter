@@ -109,6 +109,10 @@ verify both constructor arities and the helper function on the pinned JVM.
 The runtime now passes those constructor declarations in the temporary load.
 The next initialization error is `extend Content;` in `util::IDEServices` at line 5.
 See the [follow-up load](../experiments/textedit-constructors/checker-load-after.json).
+The runtime now supports extension of the available `Content` and `ParseTree` declarations.
+The temporary load passes both extensions and stops at the same-arity `defType`
+constructors in TypePal's `Collector.rsc` at line 61.
+See the [load record](../experiments/parsetree-extension/checker-load-reduced.json).
 The original Reflective module now imports and returns false from `inCompiledMode()`.
 This preparation result does not establish checker initialization or execution.
 Coverage beyond these reduced cases and checker execution remain incomplete.

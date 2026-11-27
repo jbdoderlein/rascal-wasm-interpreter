@@ -1,4 +1,4 @@
-use rascal_wasm_interpreter::{ModuleSource, Session};
+use rascal_wasm_interpreter::Session;
 
 #[test]
 fn ide_services_report_headless_results() {
@@ -10,32 +10,6 @@ fn ide_services_report_headless_results() {
     .unwrap();
     assert_eq!(cases.len(), observations.len());
     let mut session = Session::new();
-    // The fixture isolates native service calls from the editor dependencies.
-    let modules = [
-        ModuleSource {
-            source: "workspace:///Shell.rsc".into(),
-            code: "module Shell".into(),
-        },
-        ModuleSource {
-            source: "workspace:///util/IDEServices.rsc".into(),
-            code: include_str!("../stdlib/util/IDEServices.rsc")
-                .replace("import analysis::diff::edits::ExecuteTextEdits;", "")
-                .replace("extend Content;", "import Content;"),
-        },
-        ModuleSource {
-            source: "workspace:///analysis/diff/edits/TextEdits.rsc".into(),
-            code:
-                "module analysis::diff::edits::TextEdits data FileSystemChange = removed(loc file);"
-                    .into(),
-        },
-    ];
-    let mut evaluate = |source: &str, code: &str| {
-        session
-            .evaluate_workspace_with_interrupt(source, code, &modules[0].source, &modules, &|| {
-                false
-            })
-            .result
-    };
     for (case, observed) in cases.iter().zip(observations) {
         let name = case["name"].as_str().unwrap();
         assert_eq!(case["command"], observed["command"]);
@@ -48,7 +22,7 @@ fn ide_services_report_headless_results() {
             "register" => "[ERROR] |file:///file.rsc|: Register marker\n",
             _ => "",
         };
-        let result = evaluate(
+        let result = session.evaluate(
             &format!("test:///repl/{name}"),
             case["command"].as_str().unwrap(),
         );
@@ -57,17 +31,17 @@ fn ide_services_report_headless_results() {
         assert_eq!(result.output, expected_output, "{name}");
     }
 
-    let result = evaluate("test:///import-content", "import Content;");
+    let result = session.evaluate("test:///import-content", "import Content;");
     assert!(result.diagnostic.is_none(), "{result:?}");
 
     for command in [
         "showInteractiveContent(html(\"example\"));",
         "applyDocumentsEdits([removed(|project://test/example|)]);",
     ] {
-        let result = evaluate("test:///unavailable-ide-host", command);
+        let result = session.evaluate("test:///unavailable-ide-host", command);
         let error = result.diagnostic.expect(command);
         assert_eq!(error.kind, "UnsupportedOperation", "{command}: {error:?}");
-        assert_eq!(error.location.source, modules[1].source);
+        assert_eq!(error.location.source, "stdlib:///util/IDEServices.rsc");
         assert!(result.output.is_empty());
     }
 }
