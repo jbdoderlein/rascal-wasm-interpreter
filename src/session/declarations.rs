@@ -399,23 +399,46 @@ impl Evaluator<'_> {
                     ));
                 }
             }
-            if let Some(old) = self.session.datatypes[&name].constructors.get(&constructor) {
+            let datatype = &self.session.datatypes[&name];
+            if let Some(old) = datatype.fields(&constructor, positional.len()) {
                 if old.positional == positional && old.keywords.len() == keywords.len() {
                     continue;
                 }
                 return Err(self.error(
                     span,
                     "UnsupportedOverloading",
-                    "Constructor alternatives with the same name are not supported.",
+                    "Constructor overloads with the same arity are not supported.",
                 ));
             }
-            if self.exists_here(&constructor) {
-                return Err(self.error(
-                    span,
-                    "UnsupportedOverloading",
-                    "This constructor name is already in use.",
-                ));
-            }
+            let old = self
+                .session
+                .scopes
+                .get(self.scope)
+                .bindings
+                .get(&constructor);
+            let mut alternatives = match old {
+                Some(binding) if binding.callable_declaration => match &binding.value {
+                    Value::Constructor(old) if old.datatype == name => {
+                        vec![self.constructor_alternative(old)]
+                    }
+                    Value::Function(old) => old.clone(),
+                    _ => {
+                        return Err(self.error(
+                            span,
+                            "UnsupportedOverloading",
+                            "This constructor name is already in use.",
+                        ))
+                    }
+                },
+                Some(_) => {
+                    return Err(self.error(
+                        span,
+                        "UnsupportedOverloading",
+                        "This constructor name is already in use.",
+                    ))
+                }
+                None => Vec::new(),
+            };
             let declaration = Arc::new(Constructor {
                 declaration_only: false,
                 datatype: name.clone(),
@@ -427,20 +450,30 @@ impl Evaluator<'_> {
                 environment: self.scope,
                 source: self.source.clone(),
             });
-            self.session
-                .datatypes
-                .get_mut(&name)
-                .unwrap()
-                .constructors
-                .insert(
-                    constructor.clone(),
-                    ConstructorFields {
-                        common_keywords: common.len(),
-                        positional,
-                        keywords,
-                    },
-                );
-            let value = Value::Constructor(declaration);
+            let data = self.session.datatypes.get_mut(&name).unwrap();
+            let fields = ConstructorFields {
+                common_keywords: common.len(),
+                positional,
+                keywords,
+            };
+            match data.constructors.entry(constructor.clone()) {
+                std::collections::btree_map::Entry::Vacant(entry) => {
+                    entry.insert(fields);
+                }
+                std::collections::btree_map::Entry::Occupied(_) => {
+                    data.overloads
+                        .entry(constructor.clone())
+                        .or_default()
+                        .push(fields);
+                    data.reification_incomplete = true;
+                }
+            }
+            let value = if alternatives.is_empty() {
+                Value::Constructor(declaration)
+            } else {
+                alternatives.push(self.constructor_alternative(&declaration));
+                Value::Function(alternatives)
+            };
             self.insert(
                 constructor,
                 Binding {

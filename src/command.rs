@@ -325,6 +325,7 @@ pub(crate) enum FunctionBody {
         body: Box<FunctionBody>,
     },
     Expression(Expr),
+    Constructor(std::sync::Arc<crate::value::Constructor>),
     Block(Box<Stmt>),
     Native {
         binding: crate::standard_native::NativeBinding,
@@ -336,6 +337,7 @@ impl FunctionBody {
         match self {
             Self::Memoized { body, .. } => body.span(),
             Self::Expression(e) => e.span,
+            Self::Constructor(_) => Span { start: 0, end: 0 },
             Self::Block(s) => s.span,
             Self::Native { span, .. } => *span,
         }
@@ -1483,9 +1485,6 @@ fn command_grammar(start: &str) -> Grammar {
         vec![l("("), n("W"), n("Type"), l(")"), n("W")],
     );
     b.production(nt["Type"], "named", vec![n("ModuleName")]);
-    for op in ["*", "+", "?"] {
-        b.production(nt["Type"], op, vec![n("Type"), l(op), n("W")]);
-    }
     b.production(
         nt["Type"],
         "applied",
@@ -2439,6 +2438,9 @@ fn command_grammar(start: &str) -> Grammar {
         vec![l("<"), n("W"), n("BindingType"), n("Name"), l(">")],
     );
     b.production(nt["BindingType"], "plain", vec![n("Type")]);
+    for op in ["*", "+", "?"] {
+        b.production(nt["BindingType"], op, vec![n("Type"), l(op), n("W")]);
+    }
     b.production(nt["SyntaxSeparator"], "type", vec![n("Type")]);
     b.production(
         nt["SyntaxSeparator"],
@@ -3300,7 +3302,6 @@ impl Reader<'_> {
             "node" => Type::Node,
             "bracket" => self.ty(c[2]),
             "named" => Type::Named(self.module_name(c[0])),
-            op @ ("*" | "+" | "?") => Type::Applied(format!("$syntax{op}"), vec![self.ty(c[0])]),
             "parameter" => Type::Parameter(self.name(c[2]), Box::new(Type::Value)),
             "bounded" => Type::Parameter(self.name(c[2]), Box::new(self.ty(c[5]))),
             "applied" => {
@@ -3337,8 +3338,15 @@ impl Reader<'_> {
     }
     fn binding_type(&self, node: NodeId) -> Result<Type, Diagnostic> {
         let children = self.children(node);
-        if self.label(node) == "plain" {
-            return Ok(self.ty(children[0]));
+        match self.label(node) {
+            "plain" => return Ok(self.ty(children[0])),
+            op @ ("*" | "+" | "?") => {
+                return Ok(Type::Applied(
+                    format!("$syntax{op}"),
+                    vec![self.ty(children[0])],
+                ));
+            }
+            _ => {}
         }
         let separator_node = children[3];
         let separator_parts = self.children(separator_node);

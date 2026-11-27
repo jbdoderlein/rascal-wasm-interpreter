@@ -214,9 +214,7 @@ fn graph_environment(
                     .or_insert_with(|| schema.clone());
                 target.parameters = schema.parameters.clone();
                 target.native_origin = schema.native_origin;
-                target.constructors.extend(schema.constructors.clone());
-                target.overloads.extend(schema.overloads.clone());
-                target.reification_incomplete |= schema.reification_incomplete;
+                target.merge_variants(schema);
             }
         }
     }
@@ -380,9 +378,7 @@ impl Session {
                         .datatypes
                         .entry(name.clone())
                         .or_insert_with(|| schema.clone());
-                    target.constructors.extend(schema.constructors.clone());
-                    target.overloads.extend(schema.overloads.clone());
-                    target.reification_incomplete |= schema.reification_incomplete;
+                    target.merge_variants(schema);
                 }
             }
         }
@@ -1182,6 +1178,7 @@ impl Session {
                         let names: BTreeSet<_> = constructors.iter().map(|(n, _)| n).collect();
                         let mut schema = self.datatypes[name].clone();
                         schema.constructors.retain(|n, _| names.contains(n));
+                        schema.overloads.retain(|n, _| names.contains(n));
                         let target = local_data.entry(name.clone()).or_insert_with(|| {
                             crate::fields::Datatype {
                                 native_origin: None,
@@ -1191,9 +1188,7 @@ impl Session {
                                 constructors: BTreeMap::new(),
                             }
                         });
-                        target.reification_incomplete |= schema.reification_incomplete;
-                        target.overloads.extend(schema.overloads.clone());
-                        target.constructors.extend(schema.constructors);
+                        target.merge_variants(&schema);
                     }
                     Command::Alias { name: local, .. } => {
                         let alias = self.aliases[local].clone();
@@ -1334,6 +1329,9 @@ impl Evaluator<'_> {
                         if function.name.as_deref() == Some(name) {
                             let mut inherited = (**function).clone();
                             inherited.environment = self.scope;
+                            if let FunctionBody::Constructor(constructor) = &mut inherited.body {
+                                Arc::make_mut(constructor).environment = self.scope;
+                            }
                             *function = Arc::new(inherited);
                         }
                     }
@@ -1510,7 +1508,7 @@ impl Evaluator<'_> {
                     alternatives.push(self.type_of_function());
                 }
                 if let Some(constructor) = schema_constructor {
-                    alternatives.push(self.schema_constructor_function(&constructor));
+                    alternatives.push(self.constructor_alternative(&constructor));
                 }
                 return Some(TypedValue::plain(Value::Function(alternatives)));
             }

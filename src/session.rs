@@ -615,13 +615,30 @@ impl Evaluator<'_> {
             let scope = self.session.scopes.get(id);
             let mut candidates = Vec::new();
             let mut consider = |binding: &Binding| {
-                if let Value::Constructor(constructor) = &binding.value {
+                let mut add = |constructor: &Arc<crate::value::Constructor>| {
                     if constructor.datatype == datatype
                         && constructor.name == member
-                        && !candidates.iter().any(|old| Arc::ptr_eq(old, constructor))
+                        && !candidates
+                            .iter()
+                            .any(|old: &Arc<crate::value::Constructor>| {
+                                Arc::ptr_eq(old, constructor)
+                                    || (old.source.name() == constructor.source.name()
+                                        && old.fields == constructor.fields)
+                            })
                     {
                         candidates.push(constructor.clone());
                     }
+                };
+                match &binding.value {
+                    Value::Constructor(constructor) => add(constructor),
+                    Value::Function(functions) if binding.callable_declaration => {
+                        for function in functions {
+                            if let FunctionBody::Constructor(constructor) = &function.body {
+                                add(constructor);
+                            }
+                        }
+                    }
+                    _ => {}
                 }
             };
             if !external
@@ -649,11 +666,20 @@ impl Evaluator<'_> {
                 }
             }
             if candidates.len() > 1 {
-                return Err(self.error(
-                    span,
-                    "UnsupportedOverloading",
-                    "Multiple visible declarations require constructor overload resolution.",
-                ));
+                let mut arities = BTreeSet::new();
+                if !candidates.iter().all(|c| arities.insert(c.fields.len())) {
+                    return Err(self.error(
+                        span,
+                        "UnsupportedOverloading",
+                        "Multiple visible constructor declarations have the same arity.",
+                    ));
+                }
+                return Ok(Some(TypedValue::plain(Value::Function(
+                    candidates
+                        .iter()
+                        .map(|c| self.constructor_alternative(c))
+                        .collect(),
+                ))));
             }
             if let Some(constructor) = candidates.pop() {
                 return Ok(Some(TypedValue::plain(Value::Constructor(constructor))));
@@ -665,6 +691,32 @@ impl Evaluator<'_> {
             cursor = scope.parent;
         }
         Err(missing())
+    }
+    fn constructor_fields<'a>(
+        &'a self,
+        datatype: &str,
+        constructor: &str,
+        declaration: Option<&'a crate::value::Constructor>,
+        arity: usize,
+        span: Span,
+    ) -> Result<&'a [(Type, String)], ExecutionError> {
+        declaration
+            .map(|value| value.fields.as_slice())
+            .or_else(|| {
+                self.session
+                    .datatypes
+                    .get(datatype)?
+                    .fields(constructor, arity)
+                    .map(|fields| fields.positional.as_slice())
+            })
+            .filter(|fields| fields.len() == arity)
+            .ok_or_else(|| {
+                self.error(
+                    span,
+                    "UnsupportedOperation",
+                    "The constructor fields are unavailable.",
+                )
+            })
     }
     fn resolve_name(&self, name: &str, span: Span) -> Result<TypedValue, ExecutionError> {
         let span = self.trim_span(span);
@@ -2647,9 +2699,15 @@ impl Evaluator<'_> {
                         "The constructor assignment arities do not match.",
                     ));
                 }
-                let types = self.session.datatypes[&datatype].constructors[&constructor]
-                    .positional
-                    .clone();
+                let types = self
+                    .constructor_fields(
+                        &datatype,
+                        &constructor,
+                        declaration.as_deref(),
+                        fields.len(),
+                        target.span,
+                    )?
+                    .to_vec();
                 let mut result = Vec::new();
                 for ((target, value), (ty, _)) in targets.iter().zip(fields).zip(types) {
                     let ty = self.data_field_type(&datatype, &arguments, &ty);
@@ -2789,11 +2847,9 @@ impl Evaluator<'_> {
                         mut fields,
                     } => {
                         let i = self.integer_index(&key.value, fields.len(), index.span)?;
-                        let field_type = self.session.datatypes[&datatype].constructors
-                            [&constructor]
-                            .positional[i]
-                            .0
-                            .clone();
+                        let field_type = self.constructor_fields(
+                            &datatype, &constructor, declaration.as_deref(), fields.len(), target.span,
+                        )?[i].0.clone();
                         let field_type = self.data_field_type(&datatype, &arguments, &field_type);
                         let next = self.assignment_value(
                             Some(TypedValue {

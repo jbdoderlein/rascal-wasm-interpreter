@@ -62,5 +62,21 @@
     "actual": "true",
     "category": "acceptance",
     "passed": true
+  },
+  {
+    "name": "indexed-assignment",
+    "command": "{ FileSystemChange x\u003dchanged(|memory:///sample.txt|, []); TextEdit e\u003dreplace(|memory:///sample.txt|(1,2), \"abc\"); x[1]\u003d[e]; x.edits \u003d\u003d [e]; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "destructuring-assignment",
+    "command": "{ loc file; list[TextEdit] changes; TextEdit e\u003dreplace(|memory:///sample.txt|(1,2), \"abc\"); changed(file, changes)\u003dchanged(|memory:///sample.txt|,[e]); file\u003d\u003d|memory:///sample.txt| \u0026\u0026 changes\u003d\u003d[e]; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
   }
 ]

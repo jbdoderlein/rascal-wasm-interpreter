@@ -146,6 +146,34 @@ fn retained_constructor_keeps_its_defining_scope_after_reload() {
 }
 
 #[test]
+fn overloaded_constructors_keep_defaults_and_deduplicate_an_extended_import() {
+    let mut sources = modules(&[
+        (
+            "Main",
+            "module Main extend Dependency; import Dependency; data Payload=payload(int n, int m, int extra=seed);",
+        ),
+        (
+            "Dependency",
+            "module Dependency data Payload=payload(int n, int extra=seed); public int seed=1;",
+        ),
+    ]);
+    let mut session = Session::new();
+    value(
+        run(&mut session, &sources, "Payload::payload(0).extra;"),
+        "1",
+    );
+    let saved = run(&mut session, &sources, "old=Payload::payload;");
+    assert!(saved.diagnostic.is_none(), "{saved:?}");
+    sources[1].code = sources[1].code.replace("seed=1", "seed=9");
+    value(
+        run(&mut session, &sources, "Payload::payload(0, 0).extra;"),
+        "9",
+    );
+    value(run(&mut session, &sources, "old(0, 0).extra;"), "1");
+    value(run(&mut session, &sources, "old(0).extra;"), "1");
+}
+
+#[test]
 fn module_qualification_works_and_type_collision_has_priority() {
     let sources = modules(&[
         ("Main", "module Main import QCollisionType; import QCollision; import QBasic; int ordinary()=QBasic::ordinary(); QCollision pickType()=QCollision::pick(2); int invalid()=QCollision::ordinary();"),

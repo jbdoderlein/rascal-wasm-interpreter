@@ -1,10 +1,52 @@
 [
-  {"name":"import","command":"import analysis::diff::edits::TextEdits;","expected":"void"},
-  {"name":"one-argument","command":"changed(|memory:///sample.txt|).file == |memory:///sample.txt|;","expected":"true"},
-  {"name":"two-arguments","command":"changed(|memory:///sample.txt|, []).edits == [];","expected":"true"},
-  {"name":"qualified-two","command":"FileSystemChange::changed(|memory:///sample.txt|, []).edits == [];","expected":"true"},
-  {"name":"one-pattern","command":"changed(loc l) := changed(|memory:///sample.txt|) && l == |memory:///sample.txt|;","expected":"true"},
-  {"name":"two-pattern","command":"changed(loc l, list[TextEdit] edits) := changed(|memory:///sample.txt|, []) && l == |memory:///sample.txt| && edits == [];","expected":"true"},
-  {"name":"wrong-arity-pattern","command":"changed(loc l) := changed(|memory:///sample.txt|, []);","expected":"false"},
-  {"name":"wrapper-overload","command":"changed([replace(|memory:///sample.txt|(1,2), \"abc\")]).edits == [replace(|memory:///sample.txt|(1,2), \"abc\")];","expected":"true"}
+  {
+    "name": "import",
+    "command": "import analysis::diff::edits::TextEdits;",
+    "expected": "void"
+  },
+  {
+    "name": "one-argument",
+    "command": "changed(|memory:///sample.txt|).file == |memory:///sample.txt|;",
+    "expected": "true"
+  },
+  {
+    "name": "two-arguments",
+    "command": "changed(|memory:///sample.txt|, []).edits == [];",
+    "expected": "true"
+  },
+  {
+    "name": "qualified-two",
+    "command": "FileSystemChange::changed(|memory:///sample.txt|, []).edits == [];",
+    "expected": "true"
+  },
+  {
+    "name": "one-pattern",
+    "command": "changed(loc l) := changed(|memory:///sample.txt|) && l == |memory:///sample.txt|;",
+    "expected": "true"
+  },
+  {
+    "name": "two-pattern",
+    "command": "changed(loc l, list[TextEdit] edits) := changed(|memory:///sample.txt|, []) && l == |memory:///sample.txt| && edits == [];",
+    "expected": "true"
+  },
+  {
+    "name": "wrong-arity-pattern",
+    "command": "changed(loc l) := changed(|memory:///sample.txt|, []);",
+    "expected": "false"
+  },
+  {
+    "name": "wrapper-overload",
+    "command": "changed([replace(|memory:///sample.txt|(1,2), \"abc\")]).edits == [replace(|memory:///sample.txt|(1,2), \"abc\")];",
+    "expected": "true"
+  },
+  {
+    "name": "indexed-assignment",
+    "command": "{ FileSystemChange x=changed(|memory:///sample.txt|, []); TextEdit e=replace(|memory:///sample.txt|(1,2), \"abc\"); x[1]=[e]; x.edits == [e]; }",
+    "expected": "true"
+  },
+  {
+    "name": "destructuring-assignment",
+    "command": "{ loc file; list[TextEdit] changes; TextEdit e=replace(|memory:///sample.txt|(1,2), \"abc\"); changed(file, changes)=changed(|memory:///sample.txt|,[e]); file==|memory:///sample.txt| && changes==[e]; }",
+    "expected": "true"
+  }
 ]

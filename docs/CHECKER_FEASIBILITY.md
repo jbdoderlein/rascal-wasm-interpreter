@@ -106,6 +106,9 @@ probe. Initialization reaches `TextEdits.rsc` at line 37. It rejects the
 two-argument `changed` constructor, which adds an arity to the existing
 `FileSystemChange` datatype. [The reference cases](../experiments/textedit-constructors/README.md)
 verify both constructor arities and the helper function on the pinned JVM.
+The runtime now passes those constructor declarations in the temporary load.
+The next initialization error is `extend Content;` in `util::IDEServices` at line 5.
+See the [follow-up load](../experiments/textedit-constructors/checker-load-after.json).
 The original Reflective module now imports and returns false from `inCompiledMode()`.
 This preparation result does not establish checker initialization or execution.
 Coverage beyond these reduced cases and checker execution remain incomplete.

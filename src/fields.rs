@@ -39,6 +39,43 @@ impl Datatype {
         }
         Some(result)
     }
+    pub fn merge_variants(&mut self, other: &Self) {
+        for (name, fields) in &other.constructors {
+            if self
+                .constructors
+                .get(name)
+                .is_some_and(|current| current.positional.len() != fields.positional.len())
+            {
+                self.merge_overload(name, fields);
+            } else {
+                self.constructors.insert(name.clone(), fields.clone());
+            }
+        }
+        for (name, overloads) in &other.overloads {
+            for fields in overloads {
+                self.merge_overload(name, fields);
+            }
+        }
+        self.reification_incomplete |= other.reification_incomplete || !self.overloads.is_empty();
+    }
+    fn merge_overload(&mut self, name: &str, fields: &ConstructorFields) {
+        if self
+            .constructors
+            .get(name)
+            .is_some_and(|current| current.positional == fields.positional)
+        {
+            return;
+        }
+        let overloads = self.overloads.entry(name.into()).or_default();
+        if let Some(old) = overloads
+            .iter_mut()
+            .find(|old| old.positional == fields.positional)
+        {
+            *old = fields.clone();
+        } else {
+            overloads.push(fields.clone());
+        }
+    }
     fn all_fields(&self) -> impl Iterator<Item = &ConstructorFields> {
         self.constructors
             .values()

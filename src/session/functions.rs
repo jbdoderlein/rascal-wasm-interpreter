@@ -42,7 +42,7 @@ impl Evaluator<'_> {
         })
     }
 
-    pub(super) fn schema_constructor_function(
+    pub(super) fn constructor_alternative(
         &self,
         constructor: &Arc<crate::value::Constructor>,
     ) -> Arc<Function> {
@@ -60,42 +60,28 @@ impl Evaluator<'_> {
                 span,
             })
             .collect();
-        let arguments = constructor
-            .fields
-            .iter()
-            .enumerate()
-            .map(|(i, _)| {
-                CallArgument::Positional(Expr {
-                    kind: ExprKind::Name(format!("argument{i}")),
-                    span,
-                })
-            })
-            .collect();
+        let callable_type = Value::Constructor(constructor.clone()).ty();
+        let Type::Function(result, _) = &callable_type else {
+            unreachable!("A constructor has a function type.");
+        };
         Arc::new(Function {
             memo: None,
-            syntax: format!("constructor:{}::{}", constructor.datatype, constructor.name),
-            result: Type::Named(constructor.datatype.clone()),
+            syntax: format!(
+                "constructor:{}::{}:{}",
+                constructor.datatype,
+                constructor.name,
+                callable_type.name()
+            ),
+            result: *result.clone(),
             parameter_types: constructor.fields.iter().map(|(t, _)| t.clone()).collect(),
             parameters,
             keywords: constructor.keywords.clone(),
             guard: Vec::new(),
             is_default: false,
-            name: None,
+            name: Some(constructor.name.clone()),
             type_bindings: BTreeMap::new(),
-            body: FunctionBody::Expression(Expr {
-                kind: ExprKind::Call(
-                    Box::new(Expr {
-                        kind: ExprKind::Name(format!(
-                            "{}::{}",
-                            constructor.datatype, constructor.name
-                        )),
-                        span,
-                    }),
-                    arguments,
-                ),
-                span,
-            }),
-            signature: Value::Constructor(constructor.clone()).ty().name(),
+            body: FunctionBody::Constructor(constructor.clone()),
+            signature: callable_type.name(),
             source: constructor.source.clone(),
             environment: constructor.environment,
             accumulators: Vec::new(),
@@ -296,16 +282,22 @@ impl Evaluator<'_> {
             unreachable!()
         };
         if let Some(binding) = self.session.scopes.get(self.scope).bindings.get(&name) {
-            if let Value::Function(old) = &binding.value {
-                let mut joined = old.clone();
-                joined.append(&mut alternatives);
-                alternatives = joined;
-            } else {
-                return Err(self.error(
-                    span,
-                    "RedeclaredVariable",
-                    "This name is already bound to a value.",
-                ));
+            match &binding.value {
+                Value::Function(old) => {
+                    let mut joined = old.clone();
+                    joined.append(&mut alternatives);
+                    alternatives = joined;
+                }
+                Value::Constructor(old) => {
+                    alternatives.insert(0, self.constructor_alternative(old))
+                }
+                _ => {
+                    return Err(self.error(
+                        span,
+                        "RedeclaredVariable",
+                        "This name is already bound to a value.",
+                    ))
+                }
             }
         }
         let value = Value::Function(alternatives);
@@ -402,6 +394,24 @@ impl Evaluator<'_> {
                     let Some(prepared) = self.prepare_function_arguments(&f, &args, span) else {
                         continue;
                     };
+                    if let FunctionBody::Constructor(constructor) = &f.body {
+                        // ConstructorFunction.call dispatches on dynamic argument types.
+                        let mut bindings = BTreeMap::new();
+                        if !constructor.fields.iter().zip(&*prepared.arguments).all(
+                            |((ty, _), actual)| {
+                                crate::generics::match_type(ty, &actual.value.ty(), &mut bindings)
+                            },
+                        ) {
+                            continue;
+                        }
+                        let value = self.construct(
+                            constructor.clone(),
+                            prepared.arguments.into_owned(),
+                            keywords,
+                            span,
+                        )?;
+                        return Self::restore_call_result(value, &prepared.restore_parameters);
+                    }
                     if f.memo.is_some() {
                         self.check(span)?;
                         let now = memo::MemoStore::now()
@@ -847,6 +857,7 @@ impl Evaluator<'_> {
             FunctionBody::Memoized { .. } => {
                 unreachable!("Memo tags are evaluated when functions are declared.")
             }
+            FunctionBody::Constructor(_) => unreachable!("Dispatch calls constructors directly."),
             FunctionBody::Expression(e) => self.expr(e),
             FunctionBody::Native { binding, span } => self.native_function_body(f, *binding, *span),
             FunctionBody::Block(s) => self.control_stmt(s).and_then(|flow| match flow {
