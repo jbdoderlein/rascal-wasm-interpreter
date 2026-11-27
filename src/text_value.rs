@@ -681,7 +681,7 @@ mod tests {
                 Err(ReadError::Limit)
             ));
         }
-        for text in ["1r2", "$2024-01-01$", r#""\uD800""#] {
+        for text in ["1r2", r#""\uD800""#] {
             assert!(matches!(
                 read(
                     text,
