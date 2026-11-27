@@ -329,6 +329,15 @@ pub(crate) fn defined(
     if is_concrete_tree(value, ty) && tree_label(value, name)?.is_some() {
         return Ok(true);
     }
+    // A keyword parameter such as src is defined only when the tree sets it.
+    // The alternatives of a reference list cluster have no src (experiments/ambiguity listSources).
+    if let (Value::Data { keywords, .. }, true) = (value, is_concrete_tree(value, ty)) {
+        if constructor_fields(value, definitions)
+            .is_some_and(|fs| fs.keywords.iter().any(|k| k.name == name))
+        {
+            return Ok(keywords.contains_key(name));
+        }
+    }
     // ConstructorResult.isDefined checks positional and explicit keyword fields.
     match (value, unlabel(ty)) {
         (Value::Location(location), Type::Loc) => location.defined(name).map_err(|e| FieldError {

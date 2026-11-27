@@ -239,6 +239,18 @@ impl Value {
                     };
                     pending.extend(children.iter().rev());
                 }
+                // All alternatives of a cluster have the same yield.
+                Self::Data {
+                    datatype,
+                    constructor,
+                    fields,
+                    ..
+                } if datatype == "Tree" && constructor == "amb" => {
+                    let [Self::Set(alternatives)] = fields.as_slice() else {
+                        return None;
+                    };
+                    pending.push(alternatives.first()?);
+                }
                 _ => return None,
             }
         }

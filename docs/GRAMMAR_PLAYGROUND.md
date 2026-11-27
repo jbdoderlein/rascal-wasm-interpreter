@@ -27,8 +27,8 @@ Missing behavior:
 | Feature | Current result | Effect |
 | --- | --- | --- |
 | `implode` | `UndeclaredVariable` | No AST view. This is the next task under D29. |
-| `parse(..., allowAmbiguity=true)` | `UnsupportedOperation` | Ambiguous input shows an error, not `amb` nodes. |
-| `catch Ambiguity(...)` | The diagnostic is not caught | The helper cannot handle ambiguity. The page reads the diagnostic. |
+| `parse(..., allowAmbiguity=true)` | Implemented on 2026-11-27 | The page shows `amb` clusters. See [parse forests](../experiments/ambiguity/README.md). |
+| `catch Ambiguity(...)` | Implemented on 2026-11-27 | Not used by the page. |
 | Module syntax errors | One general message | A user cannot tell a typing error from unsupported syntax. |
 | Parse error message | Shows internal parser terms | The page shows only "Parse error" and the location. |
 
@@ -80,10 +80,12 @@ A grammar without a start nonterminal gets an explanation. The page does not par
 
 ### JSON node format
 
-Each node has a `kind`: `node`, `list`, `lexical`, `literal`, `layout`, `char`, or `other`.
+Each node has a `kind`: `node`, `list`, `lexical`, `literal`, `layout`, `char`, `amb`, or `other`.
+An `amb` node is an ambiguity cluster. Its children are the alternatives.
 Optional members are `sort`, `label`, `field`, `text`, `at`, and `children`.
 `at` contains the offset and length in Unicode code points.
-Literal trees have no source location. The page places each literal after its previous sibling.
+Literal trees and the alternatives of list clusters have no source location.
+The page places each such node after its previous sibling. Each cluster alternative starts at its cluster.
 The page converts code points to UTF-16 positions before it highlights text.
 
 ### Analysis cycle
@@ -104,13 +106,19 @@ Hovering over a tree row highlights its text in the program. Clicking a leaf row
 The program cursor marks the deepest tree row that contains it.
 Literal and layout rows can be shown or hidden.
 
+The program parse uses `allowAmbiguity=true` with the default `maxAmbDepth` of 2.
+An ambiguous program is not an error. The status shows "ambiguous", and a warning counts the clusters.
+The page underlines each cluster in the program. The tree shows each alternative with its number.
+Colors use the first alternative of each cluster, as `SemanticTokenizer.collectAmb` does.
+
 ## Limits
 
 - Colors appear only after a successful parse. A program with a parse error keeps its previous colors.
 - The page has no share links and does not save edits.
 - The start symbol detection uses text matching. It can read a commented declaration.
 - Parameterized start nonterminals are not detected.
-- Trees with ambiguity nodes are not displayed, because the runtime rejects ambiguous input.
+- Clusters deeper than `maxAmbDepth` 2 show one alternative only, as in the reference.
+- The page does not yet explain the cause of an ambiguity. The Dr Ambiguity diagnosis rules are a candidate.
 
 ## Checks
 
@@ -124,6 +132,7 @@ On 2026-11-26, the check passed in Chromium and Firefox, after the D30 editor ch
 The check covers the three examples, tree options, program and grammar colors, keyboard input,
 hover with non-ASCII text, cursor tracking, parse and grammar errors,
 ambiguity, a missing start nonterminal, rapid edits, mobile width, and navigation from the home page.
+On 2026-11-27, the check passed again in Chromium and Firefox with expression and list clusters.
 The existing `tests/site.cjs` check passed in Chromium after the menu change.
 The Pages workflow runs both checks in Chromium.
 No Rust code changed. No native or Wasm interpreter checks were required.

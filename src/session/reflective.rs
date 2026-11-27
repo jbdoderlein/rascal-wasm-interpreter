@@ -36,8 +36,9 @@ impl Evaluator<'_> {
                 )
                 .map_err(|message| self.grammar_error(message, span))?;
                 let value = grammar
-                    .parse(&origin, &text, self.interrupt)
-                    .map_err(|diagnostic| self.parse_exception(diagnostic))?;
+                    .parse(&origin, &text, Default::default(), self.interrupt)
+                    // Reflective parsing keeps an ambiguity as a diagnostic, as before forest support.
+                    .map_err(|failure| self.parse_exception((*failure.diagnostic).into()))?;
                 Ok(TypedValue::plain(value))
             }
             _ => Err(self.error(

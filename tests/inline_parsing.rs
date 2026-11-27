@@ -175,7 +175,7 @@ fn retained_inline_functions_keep_their_defining_grammar_after_reload() {
 }
 
 #[test]
-fn ambiguous_input_is_rejected_without_selecting_an_arbitrary_tree() {
+fn ambiguous_input_returns_a_forest() {
     let mut session = Session::new();
     let modules = [ModuleSource {
         source: "workspace:///AmbInline.rsc".into(),
@@ -190,5 +190,7 @@ fn ambiguous_input_is_rejected_without_selecting_an_arbitrary_tree() {
             &|| false,
         )
         .result;
-    assert_eq!(result.diagnostic.unwrap().kind, "Ambiguity");
+    // Expression.AsType parses with allowAmbiguity=true.
+    assert!(result.diagnostic.is_none(), "{:?}", result.diagnostic);
+    assert!(result.value.unwrap().starts_with("amb("));
 }

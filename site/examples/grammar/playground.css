@@ -34,13 +34,18 @@ main.panels { flex: 1; min-height: 0; max-width: none; margin: 0; padding: .75re
 .tok-decorator { color: #a3281b; }
 
 .problem { margin: 0; padding: .45rem .75rem; border-top: 1px solid #f3c6bf; background: #fdf0ee; color: #a3281b; font-size: .8rem; }
+.problem.warning { border-top-color: #f0d9a8; background: #fdf6e7; color: #8a5300; }
+.editor .cm-ambiguity-range { text-decoration: underline wavy #d08a00; text-decoration-skip-ink: none; }
+#tree .alternative { color: #8a5300; font-weight: 600; }
+#tree .ambiguity { color: #8a5300; }
+#tree .amb > .sort { color: #8a5300; }
 
 #tree { flex: 1; min-height: 0; overflow: auto; padding: .5rem .75rem; font: .8rem/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; }
 #tree.stale { opacity: .45; }
 #tree details > details, #tree details > .leaf { margin-left: .9rem; padding-left: .5rem; border-left: 1px solid #e1e7ef; }
 #tree summary { list-style-position: outside; margin-left: .9rem; }
 #tree .leaf { padding-left: .9rem; }
-#tree .row { display: inline-flex; flex-wrap: wrap; gap: .45rem; padding: 0 .25rem; border-radius: 3px; cursor: default; }
+#tree .row { display: inline-flex; flex-wrap: nowrap; white-space: nowrap; gap: .45rem; padding: 0 .25rem; border-radius: 3px; cursor: default; }
 #tree .row:hover { background: #fff3c4; }
 #tree .row.current { background: #dcecf6; outline: 1px solid #81b5d0; }
 #tree .leaf .row { cursor: pointer; }

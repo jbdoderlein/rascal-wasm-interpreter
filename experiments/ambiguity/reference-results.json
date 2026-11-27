@@ -1,0 +1,338 @@
+[
+  {
+    "name": "import",
+    "command": "import AmbCases;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "topAlternatives",
+    "command": "topAlternatives();",
+    "expected": "2",
+    "actual": "2",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "topLabels",
+    "command": "topLabels();",
+    "expected": "{\"M\"}",
+    "actual": "{\"M\"}",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "yieldKept",
+    "command": "yieldKept();",
+    "expected": "\"1-2-3\"",
+    "actual": "\"1-2-3\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "ambSource",
+    "command": "ambSource();",
+    "expected": "\u003c0,5,0,5\u003e",
+    "actual": "\u003c0,5,0,5\u003e",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "sharedSource",
+    "command": "sharedSource();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unambiguousSame",
+    "command": "unambiguousSame();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "deepMatch",
+    "command": "deepMatch();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "depthFour",
+    "command": "depthFour();",
+    "expected": "2",
+    "actual": "2",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "clustersFour",
+    "command": "clustersFour();",
+    "expected": "3",
+    "actual": "3",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "depthFiveDefault",
+    "command": "depthFiveDefault();",
+    "expected": "2",
+    "actual": "2",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "depthFiveOne",
+    "command": "depthFiveOne();",
+    "expected": "1",
+    "actual": "1",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "depthFiveZero",
+    "command": "depthFiveZero();",
+    "expected": "0",
+    "actual": "0",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "depthFiveUnlimited",
+    "command": "depthFiveUnlimited();",
+    "expected": "3",
+    "actual": "3",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "topFiveUnlimited",
+    "command": "topFiveUnlimited();",
+    "expected": "4",
+    "actual": "4",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "yieldFiveZero",
+    "command": "yieldFiveZero();",
+    "expected": "\"1-2-3-4-5\"",
+    "actual": "\"1-2-3-4-5\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "nestedSource",
+    "command": "nestedSource();",
+    "expected": "\u003c2,5,2,7\u003e",
+    "actual": "\u003c2,5,2,7\u003e",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "listAlternatives",
+    "command": "listAlternatives();",
+    "expected": "2",
+    "actual": "2",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "listAlternativesAreLists",
+    "command": "listAlternativesAreLists();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "listShape",
+    "command": "listShape();",
+    "expected": "\"amb{[amb{[pair()] | [single(),single()]},single()] | [single(),pair()]}\"",
+    "actual": "\"amb{[amb{[pair()] | [single(),single()]},single()] | [single(),pair()]}\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "listShapeFour",
+    "command": "listShapeFour();",
+    "expected": "\"amb{[amb{[amb{[pair()] | [single(),single()]},single()] | [single(),pair()]},single()] | [amb{[pair()] | [single(),single()]},pair()]}\"",
+    "actual": "\"amb{[amb{[amb{[pair()] | [single(),single()]},single()] | [single(),pair()]},single()] | [amb{[pair()] | [single(),single()]},pair()]}\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "fourShape",
+    "command": "fourShape();",
+    "expected": "\"amb{M(M(N(1),N(2)),M(N(3),N(4))) | M(N(1),amb{M(M(N(2),N(3)),N(4)) | M(N(2),M(N(3),N(4)))}) | M(amb{M(M(N(1),N(2)),N(3)) | M(N(1),M(N(2),N(3)))},N(4))}\"",
+    "actual": "\"amb{M(M(N(1),N(2)),M(N(3),N(4))) | M(N(1),amb{M(M(N(2),N(3)),N(4)) | M(N(2),M(N(3),N(4)))}) | M(amb{M(M(N(1),N(2)),N(3)) | M(N(1),M(N(2),N(3)))},N(4))}\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "threeShape",
+    "command": "threeShape();",
+    "expected": "\"amb{M(M(N(1),N(2)),N(3)) | M(N(1),M(N(2),N(3)))}\"",
+    "actual": "\"amb{M(M(N(1),N(2)),N(3)) | M(N(1),M(N(2),N(3)))}\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "wordSplits",
+    "command": "wordSplits();",
+    "expected": "[\"ab|c\",\"a|bc\"]",
+    "actual": "[\"ab|c\",\"a|bc\"]",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "startChild",
+    "command": "startChild();",
+    "expected": "2",
+    "actual": "2",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "thrownTop",
+    "command": "thrownTop();",
+    "expected": "\u003c\u003c0,5,0,5\u003e,\"E\",\"1-2-3\"\u003e",
+    "actual": "\u003c\u003c0,5,0,5\u003e,\"E\",\"1-2-3\"\u003e",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "thrownNested",
+    "command": "thrownNested();",
+    "expected": "\u003c\u003c2,5,2,7\u003e,\"E\",\"1-2-3\"\u003e",
+    "actual": "\u003c\u003c2,5,2,7\u003e,\"E\",\"1-2-3\"\u003e",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "thrownOrigin",
+    "command": "thrownOrigin();",
+    "expected": "\"file:///tmp/input.txt\"",
+    "actual": "\"file:///tmp/input.txt\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "thrownList",
+    "command": "thrownList();",
+    "expected": "\u003c\"|unknown:///|\",\"A+\",\"aa\"\u003e",
+    "actual": "\u003c\"|unknown:///|\",\"A+\",\"aa\"\u003e",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "thrownWords",
+    "command": "thrownWords();",
+    "expected": "\u003c\"|unknown:///|(0,3,\\\u003c1,0\\\u003e,\\\u003c1,3\\\u003e)\",\"S\",\"abc\"\u003e",
+    "actual": "\u003c\"|unknown:///|(0,3,\\\u003c1,0\\\u003e,\\\u003c1,3\\\u003e)\",\"S\",\"abc\"\u003e",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "thrownStart",
+    "command": "thrownStart();",
+    "expected": "\u003c\"|unknown:///|(1,5,\\\u003c1,1\\\u003e,\\\u003c1,6\\\u003e)\",\"E\"\u003e",
+    "actual": "\u003c\"|unknown:///|(1,5,\\\u003c1,1\\\u003e,\\\u003c1,6\\\u003e)\",\"E\"\u003e",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "listSources",
+    "command": "listSources();",
+    "expected": "\u003ctrue,{false}\u003e",
+    "actual": "\u003ctrue,{false}\u003e",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "listSource",
+    "command": "listSource();",
+    "expected": "\u003c0,3,0,3\u003e",
+    "actual": "\u003c0,3,0,3\u003e",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "subListSources",
+    "command": "subListSources();",
+    "expected": "{false}",
+    "actual": "{false}",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "listProductions",
+    "command": "listProductions();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "subListProductions",
+    "command": "subListProductions();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "plainListProduction",
+    "command": "plainListProduction();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "emptyListProduction",
+    "command": "emptyListProduction();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "inlineAlternatives",
+    "command": "inlineAlternatives();",
+    "expected": "2",
+    "actual": "2",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "inlineDepth",
+    "command": "inlineDepth();",
+    "expected": "3",
+    "actual": "3",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "explicitFalse",
+    "command": "explicitFalse();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unusedOptions",
+    "command": "unusedOptions();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  }
+]

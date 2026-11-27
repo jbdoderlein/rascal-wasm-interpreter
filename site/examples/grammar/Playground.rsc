@@ -51,7 +51,7 @@ str json(t:appl(prod(layouts(_), _, _), _)) = "{\"kind\":\"layout\",\"text\":<qu
 str json(t:appl(prod(lit(str s), _, _), _)) = "{\"kind\":\"literal\",\"text\":<quote(s)><position(t)>}";
 str json(t:appl(prod(cilit(_), _, _), _)) = "{\"kind\":\"literal\",\"text\":<quote("<t>")><position(t)>}";
 str json(t:appl(prod(Symbol s, _, _), _)) = "{\"kind\":\"lexical\",\"sort\":<quote(symbol(s))>,\"text\":<quote("<t>")><position(t)>}"
-  when isLexical(s);
+  when isLexical(s), !(/amb(_) := t);
 str json(t:appl(prod(label(str l, Symbol s), list[Symbol] symbols, _), list[Tree] args))
   = "{\"kind\":\"node\",\"sort\":<quote(symbol(s))>,\"label\":<quote(l)><position(t)>,\"children\":[<children(symbols, args)>]}";
 str json(t:appl(prod(Symbol s, list[Symbol] symbols, _), list[Tree] args))
@@ -59,7 +59,15 @@ str json(t:appl(prod(Symbol s, list[Symbol] symbols, _), list[Tree] args))
 str json(t:appl(regular(Symbol s), list[Tree] args))
   = "{\"kind\":\"list\",\"sort\":<quote(symbol(s))><position(t)>,\"children\":[<children(args)>]}";
 str json(char(int c)) = "{\"kind\":\"char\",\"text\":<quote(stringChar(c))>}";
+// An ambiguity cluster. The alternatives of a list cluster have no src.
+str json(t:amb(set[Tree] alts))
+  = "{\"kind\":\"amb\",\"sort\":<quote(symbol(treeSymbol(t)))><position(t)>,\"children\":[<intercalate(",", [json(a) | a <- alts])>]}";
 default str json(Tree t) = "{\"kind\":\"other\",\"text\":<quote("<t>")>}";
+
+Symbol treeSymbol(appl(prod(Symbol s, _, _), _)) = s;
+Symbol treeSymbol(appl(regular(Symbol s), _)) = s;
+Symbol treeSymbol(amb(set[Tree] alts)) { for (a <- alts) return treeSymbol(a); return \empty(); }
+default Symbol treeSymbol(Tree _) = \empty();
 
 bool isLexical(label(_, Symbol s)) = isLexical(s);
 bool isLexical(conditional(Symbol s, _)) = isLexical(s);

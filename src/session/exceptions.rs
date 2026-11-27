@@ -126,6 +126,14 @@ pub(super) fn runtime_schema() -> crate::fields::Datatype {
         ("IO", vec![(Type::Str, "message")]),
         ("PathNotFound", vec![(Type::Loc, "location")]),
         ("ParseError", vec![(Type::Loc, "location")]),
+        (
+            "Ambiguity",
+            vec![
+                (Type::Loc, "location"),
+                (Type::Str, "nonterminal"),
+                (Type::Str, "sentence"),
+            ],
+        ),
         ("Java", vec![(Type::Str, "class"), (Type::Str, "message")]),
     ];
     Datatype {

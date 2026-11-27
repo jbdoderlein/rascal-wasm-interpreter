@@ -285,7 +285,8 @@ The unchanged vis::Text node renderer and Salix Diff run against these selected 
 
 `import Exception` supplies selected `RuntimeException` declarations and field metadata.
 Supported constructors are `IndexOutOfBounds(int)`, `ArithmeticException(str)`, `NoSuchKey(value)`,
-`EmptyList()`, `EmptySet()`, `UnavailableInformation()`, `IO(str)`, `ParseError(loc)`, and `Java(str,str)`.
+`EmptyList()`, `EmptySet()`, `UnavailableInformation()`, `IO(str)`, `ParseError(loc)`, `Ambiguity(loc,str,str)`, and `Java(str,str)`.
+`ParseTree::parse` supports `allowAmbiguity` and `maxAmbDepth`. See [parse forests](../experiments/ambiguity/README.md).
 The module does not supply all upstream constructors or overloaded declarations.
 Full datatype reification reports `UnsupportedOperation` for this incomplete native schema.
 See [exception handling](EXCEPTIONS.md) for generated failure values and catch limits.

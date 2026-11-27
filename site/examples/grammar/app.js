@@ -96,6 +96,8 @@ const markLayer = (cls) => decorations((r, state) => {
   return CM.Decoration.set([CM.Decoration.mark({class: cls}).range(r.from, r.to)]);
 });
 const errorLayer = markLayer('cm-error-range'), hoverLayer = markLayer('cm-hover-range');
+const ambiguityLayer = decorations(ranges => CM.Decoration.set(
+  ranges.map(r => CM.Decoration.mark({class: 'cm-ambiguity-range'}).range(r.from, r.to)), true));
 
 function editor(parent, label, onChange) {
   return new CM.EditorView({
@@ -104,7 +106,7 @@ function editor(parent, label, onChange) {
       CM.lineNumbers(), CM.highlightActiveLineGutter(), CM.highlightSpecialChars(), CM.history(), CM.drawSelection(),
       CM.bracketMatching(), CM.highlightActiveLine(), CM.highlightSelectionMatches(), CM.indentUnit.of('  '),
       CM.keymap.of([...CM.defaultKeymap, ...CM.historyKeymap, ...CM.searchKeymap, CM.indentWithTab]),
-      tokenLayer.field, errorLayer.field, hoverLayer.field,
+      tokenLayer.field, ambiguityLayer.field, errorLayer.field, hoverLayer.field,
       CM.EditorView.contentAttributes.of({'aria-label': label}),
       CM.EditorView.updateListener.of(update => onChange(update)),
     ]}),
@@ -147,16 +149,21 @@ function workspace(active, grammarText, name, start) {
   const modules = [{source: TOKENS, code: sources.tokens}, {source: RASCAL, code: sources.rascal}];
   if (name) {
     const code = sources.playground.replace('module Playground\n', `module Playground\nimport ${name};\n`) +
-      `\nvoid run(str input) { show(parse(#start[${start}], input, |${PROGRAM}|)); }\n`;
+      `\nvoid run(str input) { show(parse(#start[${start}], input, |${PROGRAM}|, allowAmbiguity=true)); }\n`;
     modules.push({source: PLAYGROUND, code}, {source: grammarSource(name), code: grammarText});
   }
   return {active, modules};
 }
 
 function setStatus(value) { status.textContent = value; }
-function problem(panel, value) { problems[panel].textContent = value; problems[panel].hidden = false; }
+function problem(panel, value, warning = false) {
+  problems[panel].textContent = value;
+  problems[panel].classList.toggle('warning', warning);
+  problems[panel].hidden = false;
+}
 function clearProblems() {
   for (const element of Object.values(problems)) element.hidden = true;
+  setLayer(program, ambiguityLayer, []);
   setLayer(grammar, errorLayer, null);
   setLayer(program, errorLayer, null);
 }
@@ -168,14 +175,22 @@ function updateStarts() {
   if (names.includes(previous)) startSelect.value = previous;
 }
 
-// Literals carry no source location. Place each child after its previous sibling.
+// Literals and the alternatives of list clusters carry no source location.
+// Place each child after its previous sibling. All alternatives of a cluster start at the cluster.
 function place(node, start) {
-  node.at ??= [start, node.text === undefined ? 0 : length(node.text)];
-  let cursor = node.at[0];
-  for (const child of node.children ?? []) {
-    place(child, cursor);
-    cursor = child.at[0] + child.at[1];
-  }
+  const begin = node.at ? node.at[0] : start;
+  let end = begin;
+  (node.children ?? []).forEach((child, index) => {
+    if (node.kind === 'amb') child.alternative = index + 1;
+    place(child, node.kind === 'amb' ? begin : end);
+    end = Math.max(end, child.at[0] + child.at[1]);
+  });
+  node.at ??= [begin, node.text === undefined ? end - begin : length(node.text)];
+}
+function clusters(node, found = []) {
+  if (node.kind === 'amb') found.push(node);
+  for (const child of node.children ?? []) clusters(child, found);
+  return found;
 }
 
 function visible(node) {
@@ -190,9 +205,11 @@ function label(node) {
     const part = document.createElement('span');
     part.className = cls; part.textContent = value; row.append(part);
   };
+  if (node.alternative) add('alternative', `alternative ${node.alternative}`);
   if (node.field) add('field', `${node.field}:`);
   if (node.sort) add('sort', node.sort);
   if (node.label) add('label', node.label);
+  if (node.kind === 'amb') add('ambiguity', `ambiguous · ${node.children.length} alternatives`);
   if (node.kind === 'layout') add('sort', 'layout');
   if (node.text !== undefined) add('text', JSON.stringify(node.text));
   if (node.kind === 'list') {
@@ -320,7 +337,13 @@ async function parseProgram() {
   treeView.classList.remove('stale');
   show();
   setLayer(program, tokenLayer, flatten(programText, output.tokens));
-  setStatus(`Parsed in ${Math.round(performance.now() - began)} ms`);
+  const ambiguous = clusters(tree).filter(c => c.at[1] > 0);
+  setLayer(program, ambiguityLayer, ambiguous.map(c => range(programText, c.at[0], c.at[1])));
+  if (ambiguous.length) {
+    problem('program', `Ambiguous: ${ambiguous.length} ${ambiguous.length === 1 ? 'cluster has' : 'clusters have'}` +
+      ' more than one parse tree. The tree shows each alternative.', true);
+  }
+  setStatus(`Parsed in ${Math.round(performance.now() - began)} ms${ambiguous.length ? ' · ambiguous' : ''}`);
 }
 
 // Color the grammar with the official Rascal grammar. A failed parse keeps the previous colors.

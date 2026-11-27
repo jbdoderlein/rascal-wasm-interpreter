@@ -477,8 +477,13 @@ impl Evaluator<'_> {
             )
         })?;
         let tree = grammar
-            .parse(self.source.name(), &text, self.interrupt)
-            .map_err(|d| self.error(span, &d.kind, d.message))?;
+            .parse(
+                self.source.name(),
+                &text,
+                Default::default(),
+                self.interrupt,
+            )
+            .map_err(|f| self.error(span, &f.diagnostic.kind, f.diagnostic.message))?;
         Ok(Template { ty, tree, holes })
     }
     fn uses_bootstrap_grammar(&self) -> bool {

@@ -44,6 +44,11 @@ tuple[int, list[Token]] walk(appl(Production p, list[Tree] args), int offset, bo
   return <cursor, own == "" ? inner : [<offset, cursor - offset, own>] + inner>;
 }
 tuple[int, list[Token]] walk(char(_), int offset, bool _, bool _) = <offset + 1, []>;
+// SemanticTokenizer.collectAmb colors the first alternative with the parent category.
+tuple[int, list[Token]] walk(amb(set[Tree] alts), int offset, bool inherited, bool rascal) {
+  for (a <- alts) return walk(a, offset, inherited, rascal);
+  return <offset, []>;
+}
 default tuple[int, list[Token]] walk(Tree t, int offset, bool _, bool _) = <offset + size("<t>"), []>;
 
 str category(Production p, bool rascal) {

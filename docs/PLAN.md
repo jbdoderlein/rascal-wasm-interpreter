@@ -177,6 +177,17 @@ It now reports module ambiguity. Forest inspection finds a block ambiguity at li
 The 2 GiB probe reached its address limit. The 3 GiB probe returned the ambiguity within the unchanged poll and time bounds.
 See [the separated hole record](../experiments/separated-holes/README.md) for supported forms, limits, and evidence.
 
+## Parse forest increment, 2026-11-27
+
+The user selected ambiguity support for the grammar playground.
+`parse` now supports `allowAmbiguity` and `maxAmbDepth`. Inline parsing returns forests, as `Expression.AsType` does.
+Default parsing throws a catchable `Ambiguity(loc, str, str)`.
+The forest converter follows the reference sort and list flatteners, including sublist clusters.
+Forty-two JVM observations match native Rust and production Wasm. Forty-eight Wasm checks pass.
+The playground shows clusters and their alternatives. Its browser check passes in Chromium and Firefox.
+Recovery, filters, `parser` options, and cyclic forests remain unsupported.
+See [the parse forest record](../experiments/ambiguity/README.md).
+
 ## Active direction: bootstrap concrete patterns for the checker
 
 1. Extend official concrete-pattern support from the verified scalar/list and function-parameter cases to further checker cases.

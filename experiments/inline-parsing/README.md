@@ -59,14 +59,14 @@ git diff --check
 ```
 
 Fifteen focused native tests pass. Twenty-nine selected Wasm checks pass.
-Additional checks cover cold preparation interruption, recovery, retained functions, reload, Reset, and ambiguity rejection.
+Additional checks cover cold preparation interruption, recovery, retained functions, reload, Reset, and ambiguous input.
 The standalone Wasm runner uses the existing file-backed resource test host.
 No full suite, browser, application gallery, deployment, or checker execution ran.
 
 ## Limits
 
-The pinned JVM can return ambiguous trees from this operator.
-The current parser rejects ambiguous input with Ambiguity. It does not select an arbitrary tree.
+Updated 2026-11-27: ambiguous input now returns a forest with `amb` clusters and an unlimited cluster depth.
+This follows the pinned `Expression.AsType`. See [the ambiguity record](../ambiguity/README.md).
 Complete source ambiguity diagnostics are also outside these checks.
 For example, the JVM parser rejects some bare inline statements and parenthesized operands as ambiguous.
 The fixture uses assignment contexts and location variables for these cases.

@@ -752,6 +752,15 @@ A production `@category` tag sets a category. Children without their own categor
 A literal with only identifier characters or `-` becomes a keyword when no parent category applies.
 TextMate grammars are not used. They need a regular-expression engine in the browser and do not cover user languages.
 
+## Parse forest implementation
+
+The user requested ambiguity support on 2026-11-27, after the playground decisions D29 and D30.
+The forest converter replaces the earlier unambiguous converter. It follows the pinned reference flatteners.
+`PreparedGrammar::parse` takes parse options and returns a failure with an optional Ambiguity payload.
+No parser backend, host interface, scope owner, or cache decision changed.
+`parser(...)` values keep their single reified grammar. Their keyword options remain unsupported.
+See experiments/ambiguity/README.md for reference evidence and limits.
+
 ## GitHub Pages isolation deployment note
 
 Status: requirement recorded on 2026-11-19. The user confirmed that the Pages site and deployed assets may be public.

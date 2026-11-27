@@ -121,11 +121,22 @@ const {chromium, firefox} = require('playwright');
     assert.match(await settle(), /^Parsed in/);
     assert.deepEqual(await rows('.label'), ['datatype', 'datatype', 'entity', 'feature', 'feature', 'feature', 'entity', 'feature']);
 
-    // Ambiguity is reported at its program range.
+    // An ambiguous program shows its clusters and their alternatives.
     await replace('grammar', 'module Amb\nlayout W = [\\ ]* !>> [\\ ];\nlexical N = [0-9]+ !>> [0-9];\nstart syntax E = N | E "-" E;\n');
-    assert.equal(await fill('program', '1 - 2 - 3'), 'Error');
-    assert.match(await page.locator('#program-problem').textContent(), /^Ambiguity: /);
-    assert.deepEqual(await page.locator('#program .cm-error-range').allTextContents(), ['1 - 2 - 3']);
+    assert.match(await fill('program', '1 - 2 - 3'), /^Parsed in \d+ ms · ambiguous$/);
+    assert.match(await page.locator('#program-problem').textContent(), /^Ambiguous: 1 cluster has more than one parse tree/);
+    assert.deepEqual(await page.locator('#program .cm-ambiguity-range').allTextContents(), ['1 - 2 - 3']);
+    assert.deepEqual(await rows('.ambiguity'), ['ambiguous · 2 alternatives']);
+    assert.deepEqual((await rows('.alternative')).sort(), ['alternative 1', 'alternative 2']);
+    assert.equal(await page.locator('#tree.stale').count(), 0);
+    // A list cluster has alternatives without source locations. The page places them at the cluster.
+    await replace('grammar', 'module Items\nlayout W = [\\ ]* !>> [\\ ];\nstart syntax L = A* items;\nsyntax A = single: "a" | pair: "a" "a";\n');
+    assert.match(await fill('program', 'aaa'), /· ambiguous$/);
+    assert.deepEqual(await rows('.ambiguity'), ['ambiguous · 2 alternatives', 'ambiguous · 2 alternatives']);
+    await page.locator('#tree .row.amb').first().hover();
+    assert.deepEqual(await page.locator('#program .cm-hover-range').allTextContents(), ['aaa']);
+    await page.locator('#tree .row.amb').nth(1).hover();
+    assert.deepEqual(await page.locator('#program .cm-hover-range').allTextContents(), ['aa']);
 
     // A grammar without a start nonterminal gets an explanation.
     await replace('grammar', 'module NoStart\nsyntax E = "x";\n');

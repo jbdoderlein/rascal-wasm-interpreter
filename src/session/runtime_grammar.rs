@@ -147,8 +147,17 @@ impl Evaluator<'_> {
         )
         .map_err(|message| self.grammar_error(message, span))?;
         let value = grammar
-            .parse(&origin, &text, self.interrupt)
-            .map_err(|diagnostic| self.parse_exception(diagnostic))?;
+            // Expression.AsType parses with allowAmbiguity=true and an unlimited ambiguity depth.
+            .parse(
+                &origin,
+                &text,
+                crate::grammar_values::ParseOptions {
+                    allow_ambiguity: true,
+                    max_amb_depth: i64::MAX,
+                },
+                self.interrupt,
+            )
+            .map_err(|failure| self.parse_exception(failure))?;
         Ok(TypedValue {
             value,
             ty: expected,
@@ -239,13 +248,14 @@ impl Evaluator<'_> {
             return None;
         }
         Some((|| {
-            if !keywords.is_empty() {
+            if member == "parser" && !keywords.is_empty() {
                 return Err(self.error(
                     span,
                     "UnsupportedOperation",
-                    "ParseTree keyword options are not supported.",
+                    "parser keyword options are not supported.",
                 ));
             }
+            let options = self.parse_options(keywords, span)?;
             let Some(reified) = args.first() else {
                 return Err(self.error(
                     span,
@@ -297,8 +307,74 @@ impl Evaluator<'_> {
                     "parse accepts a resource location without a separate origin.",
                 ));
             }
-            self.parse_reified(&reified.value, &args[1..], span)
+            self.parse_reified(&reified.value, &args[1..], options, span)
         })())
+    }
+
+    /// Read the keyword parameters of `ParseTree::parse`.
+    /// Recovery and filters remain unsupported. Their default values have no effect.
+    fn parse_options(
+        &self,
+        keywords: &BTreeMap<String, TypedValue>,
+        span: Span,
+    ) -> Result<crate::grammar_values::ParseOptions, ExecutionError> {
+        use num_traits::ToPrimitive;
+        let mut options = crate::grammar_values::ParseOptions::default();
+        for (name, argument) in keywords {
+            match (name.as_str(), &argument.value) {
+                ("allowAmbiguity", Value::Boolean(allow)) => options.allow_ambiguity = *allow,
+                ("maxAmbDepth", Value::Integer(depth)) => {
+                    // The reference maps -1 to an unlimited depth.
+                    options.max_amb_depth = match depth.to_i64() {
+                        Some(-1) => i64::MAX,
+                        Some(depth) => depth,
+                        None => i64::MAX,
+                    };
+                }
+                ("hasSideEffects", Value::Boolean(_))
+                | ("allowRecovery", Value::Boolean(false))
+                | ("maxRecoveryAttempts" | "maxRecoveryTokens", Value::Integer(_)) => {}
+                ("filters", Value::Set(filters)) if filters.is_empty() => {}
+                ("allowRecovery", Value::Boolean(true)) => {
+                    return Err(self.error(
+                        span,
+                        "UnsupportedOperation",
+                        "Parse error recovery is not supported.",
+                    ))
+                }
+                ("filters", Value::Set(_)) => {
+                    return Err(self.error(
+                        span,
+                        "UnsupportedOperation",
+                        "Parse filters are not supported.",
+                    ))
+                }
+                (
+                    "allowAmbiguity"
+                    | "maxAmbDepth"
+                    | "hasSideEffects"
+                    | "allowRecovery"
+                    | "maxRecoveryAttempts"
+                    | "maxRecoveryTokens"
+                    | "filters",
+                    _,
+                ) => {
+                    return Err(self.error(
+                        span,
+                        "CallFailed",
+                        format!("The keyword argument {name} has an invalid type."),
+                    ))
+                }
+                _ => {
+                    return Err(self.error(
+                        span,
+                        "UndeclaredKeywordParameter",
+                        format!("parse does not declare the keyword parameter {name}."),
+                    ))
+                }
+            }
+        }
+        Ok(options)
     }
 
     pub(super) fn grammar_error(&self, message: String, span: Span) -> ExecutionError {
@@ -314,6 +390,7 @@ impl Evaluator<'_> {
         &self,
         reified: &Value,
         args: &[TypedValue],
+        options: crate::grammar_values::ParseOptions,
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
         let Value::Data { fields, .. } = reified else {
@@ -354,12 +431,44 @@ impl Evaluator<'_> {
         let grammar = crate::grammar_values::prepare(&fields[0], &fields[1], self.interrupt)
             .map_err(|message| self.grammar_error(message, span))?;
         let value = grammar
-            .parse(&origin, text, self.interrupt)
-            .map_err(|diagnostic| self.parse_exception(diagnostic))?;
+            .parse(&origin, text, options, self.interrupt)
+            .map_err(|failure| self.parse_exception(failure))?;
         Ok(TypedValue::plain(value))
     }
 
-    pub(super) fn parse_exception(&self, diagnostic: Diagnostic) -> ExecutionError {
+    /// Convert a parse failure to the reference ParseError or Ambiguity exception.
+    /// RascalFunctionValueFactory.ParseFunction defines both conversions.
+    pub(super) fn parse_exception(
+        &self,
+        failure: crate::grammar_values::ParseFailure,
+    ) -> ExecutionError {
+        let diagnostic = *failure.diagnostic;
+        if let Some(ambiguity) = failure.ambiguity {
+            // Ambiguous.computeLocation uses |unknown:///| when the alternatives have no location.
+            let location = match ambiguity.location {
+                Some(location) => location,
+                None => match crate::location::SourceLocationValue::parse("unknown:///") {
+                    Ok(location) => Value::Location(Box::new(location)),
+                    Err(_) => return ExecutionError::Diagnostic(Box::new(diagnostic)),
+                },
+            };
+            return ExecutionError::Thrown(Box::new(ThrownValue {
+                value: Value::Data {
+                    datatype: "RuntimeException".into(),
+                    constructor: "Ambiguity".into(),
+                    arguments: vec![],
+                    fields: vec![
+                        location,
+                        Value::String(ambiguity.nonterminal),
+                        Value::String(ambiguity.sentence),
+                    ]
+                    .into(),
+                    keywords: BTreeMap::new().into(),
+                    declaration: None,
+                },
+                diagnostic,
+            }));
+        }
         if diagnostic.kind == "ParseError" {
             let position = &diagnostic.location;
             let number = |n: usize| Value::Integer(BigInt::from(n));
@@ -407,6 +516,6 @@ impl Evaluator<'_> {
                 "A parser requires text and a source location.",
             ));
         }
-        self.parse_reified(reified, &args, span)
+        self.parse_reified(reified, &args, Default::default(), span)
     }
 }
