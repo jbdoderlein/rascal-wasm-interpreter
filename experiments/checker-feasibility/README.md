@@ -45,8 +45,22 @@ It verifies that Evaluator loads from the pinned source build.
 The native source probes do not execute module initializers. The separate load probes can execute initializers if preparation succeeds.
 The checker JVM cases use memory-backed source and generated-resource locations.
 
+To verify initialization, run the unchanged generated Checker workspace in both runtimes.
+Each run allows 300 million interruption polls.
+
+```sh
+cargo build --locked --release --example checker_probe
+cargo build --locked --release --lib --target wasm32-unknown-unknown
+workspace=experiments/checker-feasibility/build/checker-workspace.json
+timeout 85s prlimit --as=3221225472 --core=0 \
+  target/release/examples/checker_probe load "$workspace" 'true;' 300000000
+sed 's/180_000_000/300_000_000/' experiments/repeated-syntax-types/wasm.cjs > /tmp/checker-init-wasm.cjs
+timeout 110s node --wasm-max-mem-pages=32768 /tmp/checker-init-wasm.cjs "$workspace"
+```
+
 ## Results
 
+- [Checker initialization](checker-initialization.json) records the successful native Rust and Wasm runs of the unchanged Checker workspace. The runs load the active Checker and evaluate `true;`.
 - `dependencies.json`: static closure and source hashes.
 - `preparation-results.json`: 80 bounded individual-source preparation attempts.
 - `higher-budget-results.json`: follow-up for the three initial interruption bounds.

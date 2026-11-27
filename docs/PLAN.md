@@ -21,7 +21,7 @@ See [AGENTS.md](../AGENTS.md) for shared contributor rules and [DECISIONS.md](DE
 | Grammar playground | A site page shows a grammar, a program, and its parse tree. `implode` is the next task. | [Playground](GRAMMAR_PLAYGROUND.md) |
 | BetterRascal | The IDE has a separate repository and Pages site. Its deployment still pins the earlier v0.1.1 SDK archive. | [Packaging](PACKAGING.md) |
 | Standard library | Standard-library source ships with the runtime. Selected source modules and native bindings work. Full library coverage is not established. | [Supported signatures](STANDARD_LIBRARY.md), [portability inventory](STDLIB_PORTABILITY.md) |
-| Checker | The pinned checker is a language-coverage target. It does not execute in Rust or Wasm yet. | [Checker assessment](CHECKER_FEASIBILITY.md) |
+| Checker | The unchanged checker initializes in native Rust and Wasm. The first successful type-checking call still needs verification. | [Checker assessment](CHECKER_FEASIBILITY.md) |
 
 The last broad runtime checkpoint, commit `73c81f3` from 2026-11-22, passed 589 native release tests and 2,643 Wasm checks.
 That broad checkpoint also passed 114 reduced checks in each of Chromium and Firefox.

@@ -1,14 +1,17 @@
 # Rascal checker feasibility
 
-Updated: 2026-11-23. The initial study was completed on 2026-11-19.
-Status: the checker does not execute in the Rust/Wasm runtime yet.
+Updated 2026-11-27. The initial study was completed on 2026-11-19.
 The [official Module-tree milestone](CHECKER_MILESTONE.md) is complete for its fixed corpus.
 Selected bootstrap concrete construction and matching now pass reduced JVM comparisons. Further checker cases remain the coverage direction.
 
 ## Current result
 
 The pinned JVM imports the checker and checks small modules.
-The Rust runtime still stops before checker initialization.
+The unchanged `lang::rascalcore::check::Checker` module initializes in native Rust and Wasm under Node.
+The test workspace contains 80 original source modules. The Checker import graph reaches 78 of them.
+The initialization command returns `true` in both runtimes.
+The first successful type-checking call and its diagnostic ranges still need verification.
+[Initialization record](../experiments/checker-feasibility/checker-initialization.json)
 Checker and TypePal remain useful language-coverage targets because they contain substantial Rascal source.
 The remaining work includes source declarations, official syntax trees, concrete patterns, types, and host services.
 
@@ -137,13 +140,14 @@ completes checker initialization in 37.6 seconds and returns `true` from a comma
 The [same copy in Wasm under Node](../experiments/extended-reification/checker-init-reduced-wasm.json)
 initializes in 31.4 seconds with 721 MiB of linear memory at the end of the probe.
 Both probes load all 80 modules with one rational declaration omitted.
-The unchanged workspace still stops at the `rat r` pattern in muRascal/AST.rsc
+Before support for the `rat` type, the unchanged workspace stopped at the `rat r` pattern in muRascal/AST.rsc
 at line 1865 in [native Rust](../experiments/extended-reification/checker-load-original-native.json)
 and [Wasm](../experiments/extended-reification/checker-load-original-wasm.json).
-The command checks initialization only. A checker call still needs verification.
-The original Reflective module now imports and returns false from `inCompiledMode()`.
-This preparation result does not establish checker initialization or execution.
-Coverage beyond these reduced cases and checker execution remain incomplete.
+The [rational type increment](../experiments/rational/README.md) passes that declaration through
+the existing type system. The original workspace initializes in 35.4 seconds in native Rust
+and 37.8 seconds in Wasm under Node. Native peak resident memory is about 1.21 GiB.
+Wasm linear memory at the end of the probe is about 837 MiB.
+The rational constructor pattern can be declared. Rational values and arithmetic still need support.
 The tables below retain the initial refresh observations. They are not a rerun of the complete source inventory.
 
 ## Refreshed evidence

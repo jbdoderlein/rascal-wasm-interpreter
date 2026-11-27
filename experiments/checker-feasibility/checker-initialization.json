@@ -1,0 +1,55 @@
+{
+  "runtimeRevision": "1f65bde22484ce7e820c87b84e93de68502d9810",
+  "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+  "typepalVersion": "0.17.3",
+  "typepalArchiveSha256": "c822c59ba070aca8b5421bad9d1b28e231f1589c6a067ce1068b311d4c6460e4",
+  "workspace": "experiments/checker-feasibility/build/checker-workspace.json",
+  "workspaceSha256": "7a83fe5ba5858da12086a9ac4bdb70141ab5da8584cad1e2b9d4b5a0fbb9656e",
+  "workspaceSources": 80,
+  "checkerStaticSourceClosure": 78,
+  "command": "true;",
+  "native": {
+    "timeoutSeconds": 85,
+    "addressLimitBytes": 3221225472,
+    "peakRssKiB": 1265428,
+    "probe": {
+      "elapsedMs": 35442.464817,
+      "limit": 300000000,
+      "mode": "load",
+      "polls": 212377806,
+      "result": {
+        "diagnostic": null,
+        "module": {
+          "name": "lang::rascalcore::check::Checker",
+          "reloaded": true
+        },
+        "output": "",
+        "value": "true"
+      }
+    }
+  },
+  "wasm": {
+    "nodeVersion": "v24.11.1",
+    "timeoutSeconds": 110,
+    "linearMemoryLimitPages": 32768,
+    "probe": {
+      "workspace": "experiments/checker-feasibility/build/checker-workspace.json",
+      "command": "true;",
+      "modules": 80,
+      "pollLimit": 300000000,
+      "polls": 212377806,
+      "elapsedMs": 37767.229033,
+      "linearMemoryBytes": 877330432,
+      "peakRssKiB": 907460,
+      "result": {
+        "value": "true",
+        "output": "",
+        "diagnostic": null,
+        "module": {
+          "name": "lang::rascalcore::check::Checker",
+          "reloaded": true
+        }
+      }
+    }
+  }
+}
