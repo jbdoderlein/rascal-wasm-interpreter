@@ -1,0 +1,34 @@
+{
+  "workspace": "experiments/checker-feasibility/build/checker-workspace.json",
+  "addressLimitBytes": 3221225472,
+  "timeoutSeconds": 45,
+  "peakRssKiB": 1169712,
+  "probe": {
+    "elapsedMs": 17902.941568,
+    "limit": 150000000,
+    "mode": "load",
+    "polls": 94876503,
+    "result": {
+      "diagnostic": {
+        "kind": "UnsupportedOperation",
+        "location": {
+          "begin": {
+            "column": 0,
+            "line": 15
+          },
+          "end": {
+            "column": 0,
+            "line": 17
+          },
+          "length": 94,
+          "offset": 520,
+          "source": "checker:///util/IDEServices.rsc"
+        },
+        "message": "No Rust binding is registered for native declaration util::IDEServices::browse."
+      },
+      "module": null,
+      "output": "",
+      "value": null
+    }
+  }
+}

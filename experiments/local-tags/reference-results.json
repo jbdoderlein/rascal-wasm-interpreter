@@ -1,0 +1,34 @@
+[
+  {
+    "name": "import",
+    "command": "import LocalTags;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "doc",
+    "command": "documented(4);",
+    "expected": "5",
+    "actual": "5",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "memo",
+    "command": "memoized();",
+    "expected": "7",
+    "actual": "7",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "dispatch",
+    "command": "dispatched();",
+    "expected": "12",
+    "actual": "12",
+    "category": "acceptance",
+    "passed": true
+  }
+]

@@ -713,27 +713,7 @@ impl CommandParser {
                 }
             }
             if let Command::Function { body, .. } = &mut declaration {
-                let mut tags = children[0];
-                let mut memo = None;
-                while r.label(tags) != "empty" {
-                    let items = r.children(tags);
-                    let tag = items[0];
-                    let fields = r.children(tag);
-                    if r.name(fields[2]) == "memo" {
-                        memo = Some(if r.label(tag) == "expression" {
-                            Some(Box::new(r.expr(fields[5])?))
-                        } else {
-                            None
-                        });
-                    }
-                    tags = items[1];
-                }
-                if let Some(configuration) = memo {
-                    *body = FunctionBody::Memoized {
-                        configuration,
-                        body: Box::new(body.clone()),
-                    };
-                }
+                r.apply_function_tags(children[0], body)?;
             }
             if matches!(declaration, Command::Import(..) | Command::Extend(..)) {
                 if body
@@ -773,6 +753,7 @@ fn command_grammar(start: &str) -> Grammar {
         "ModuleRemainder",
         "ModuleItems",
         "Tags",
+        "LocalFunctionTags",
         "Tag",
         "TagString",
         "TagCharacters",
@@ -1813,6 +1794,11 @@ fn command_grammar(start: &str) -> Grammar {
     );
     b.condition(test_function, 0, Condition::NotFollow(name_chars.clone()));
     b.production(nt["SimpleStmt"], "function", vec![n("Function")]);
+    b.production(
+        nt["SimpleStmt"],
+        "tagged_function",
+        vec![n("LocalFunctionTags"), n("Function")],
+    );
     let statement_expr = b.production(nt["SimpleStmt"], "expr", vec![n("Expr"), l(";"), n("W")]);
     // Rascal.rsc: Declarator and Variable retain declaration order.
     b.production(
@@ -2949,6 +2935,7 @@ fn command_grammar(start: &str) -> Grammar {
     );
     b.production(nt["Tags"], "empty", vec![]);
     b.production(nt["Tags"], "more", vec![n("Tag"), n("Tags")]);
+    b.production(nt["LocalFunctionTags"], "more", vec![n("Tag"), n("Tags")]);
     b.production(
         nt["Tag"],
         "contents",
@@ -3150,10 +3137,38 @@ impl Reader<'_> {
                     self.forest.source(),
                     self.span(tag),
                     "UnsupportedOperation",
-                    format!("Tag {name:?} is outside the supported inert module tag subset."),
+                    format!("Tag {name:?} is outside the supported source tag subset."),
                 ));
             }
             tags = children[1];
+        }
+        Ok(())
+    }
+    fn apply_function_tags(
+        &self,
+        mut tags: NodeId,
+        body: &mut FunctionBody,
+    ) -> Result<(), Diagnostic> {
+        let mut memo = None;
+        while self.label(tags) != "empty" {
+            self.check_interrupt(tags)?;
+            let items = self.children(tags);
+            let tag = items[0];
+            let fields = self.children(tag);
+            if self.name(fields[2]) == "memo" {
+                memo = Some(if self.label(tag) == "expression" {
+                    Some(Box::new(self.expr(fields[5])?))
+                } else {
+                    None
+                });
+            }
+            tags = items[1];
+        }
+        if let Some(configuration) = memo {
+            *body = FunctionBody::Memoized {
+                configuration,
+                body: Box::new(body.clone()),
+            };
         }
         Ok(())
     }
@@ -4370,8 +4385,10 @@ impl Reader<'_> {
             "empty" => StmtKind::Empty,
             "expr" => StmtKind::Expr(self.expr(c[0])?),
             "declare" => StmtKind::Declare(self.ty(c[0]), self.variables(c[1])?),
-            "function" => {
-                let mut function = c[0];
+            "function" | "tagged_function" => {
+                let tags = (self.label(node) == "tagged_function").then_some(c[0]);
+                let function_node = c[usize::from(tags.is_some())];
+                let mut function = function_node;
                 let mut is_default = false;
                 while matches!(self.label(function), "default_function" | "test_function") {
                     is_default |= self.label(function) == "default_function";
@@ -4379,8 +4396,13 @@ impl Reader<'_> {
                 }
                 let c = self.children(function);
                 let body = *c.last().unwrap();
+                let mut function_body = self.function_body(body)?;
+                if let Some(tags) = tags {
+                    self.validate_tags_with_native(tags, false)?;
+                    self.apply_function_tags(tags, &mut function_body)?;
+                }
                 StmtKind::Function {
-                    syntax: self.callable_syntax(children[0])?,
+                    syntax: self.callable_syntax(function_node)?,
                     result: self.ty(c[0]),
                     name: self.name(c[1]),
                     parameters: self.parameters(c[4])?,
@@ -4391,7 +4413,7 @@ impl Reader<'_> {
                         Vec::new()
                     },
                     is_default,
-                    body: self.function_body(body)?,
+                    body: function_body,
                 }
             }
             "switch" => {

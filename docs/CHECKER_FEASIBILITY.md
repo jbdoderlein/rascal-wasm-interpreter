@@ -76,6 +76,8 @@ The next load probe stops at the unregistered `util::SemVer::satisfiesVersion` d
 TypePal uses the same module's `equalVersion` operation in its version check.
 The [SemVer increment](../experiments/semver/README.md) supplies the portable version operations.
 The next load probe stops at a local documentation tag in TypePal Solver.rsc at line 685.
+The [local tag increment](../experiments/local-tags/README.md) passes Solver.rsc.
+The original workspace now stops at the unregistered `util::IDEServices::browse` declaration.
 The original Reflective module now imports and returns false from `inCompiledMode()`.
 This preparation result does not establish checker initialization or execution.
 Coverage beyond these reduced cases and checker execution remain incomplete.
