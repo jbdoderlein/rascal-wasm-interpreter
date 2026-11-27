@@ -1,0 +1,4 @@
+# These files exercise exact line endings and UTF-8 bytes.
+folded.txt binary
+cr.txt binary
+bom.txt binary

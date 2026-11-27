@@ -67,6 +67,12 @@ impl Evaluator<'_> {
                 value: self.dynamic_symbol(&arguments[0].value, span)?,
                 ty: Type::Named("Symbol".into()),
             }),
+            NativeBinding::ReadManifest => {
+                let Value::Location(location) = &arguments[0].value else {
+                    unreachable!("Manifest binding takes a location.");
+                };
+                self.read_manifest(location, span)
+            }
             NativeBinding::MessageWrite => self.message_write(&arguments, span),
             NativeBinding::GraphShortestPathPair => self.graph_shortest_path(&arguments, span),
             NativeBinding::Uuid | NativeBinding::UuidInteger => {

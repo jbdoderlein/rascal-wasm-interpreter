@@ -1,0 +1,34 @@
+{
+  "workspace": "experiments/checker-feasibility/build/checker-workspace.json",
+  "addressLimitBytes": 3221225472,
+  "timeoutSeconds": 45,
+  "peakRssKiB": 1163832,
+  "probe": {
+    "elapsedMs": 16718.345558,
+    "limit": 150000000,
+    "mode": "load",
+    "polls": 83654938,
+    "result": {
+      "diagnostic": {
+        "kind": "UnsupportedOperation",
+        "location": {
+          "begin": {
+            "column": 0,
+            "line": 28
+          },
+          "end": {
+            "column": 0,
+            "line": 30
+          },
+          "length": 56,
+          "offset": 874,
+          "source": "checker:///util/SemVer.rsc"
+        },
+        "message": "No Rust binding is registered for native declaration util::SemVer::satisfiesVersion."
+      },
+      "module": null,
+      "output": "",
+      "value": null
+    }
+  }
+}

@@ -36,13 +36,12 @@ impl Evaluator<'_> {
         }
     }
 
-    pub(super) fn resource_text(
+    pub(super) fn resource_bytes(
         &self,
         location: &SourceLocationValue,
         span: Span,
         parsing: bool,
-        infer_charset: bool,
-    ) -> Result<String, ExecutionError> {
+    ) -> Result<Vec<u8>, ExecutionError> {
         self.check(span)?;
         let fail = |error| self.resource_failure(location, error, span, parsing);
         let request = ResourceRequest::from_location(location).map_err(fail)?;
@@ -58,6 +57,18 @@ impl Evaluator<'_> {
                 "The resource byte limit was reached.".into(),
             )));
         }
+        Ok(bytes)
+    }
+
+    pub(super) fn resource_text(
+        &self,
+        location: &SourceLocationValue,
+        span: Span,
+        parsing: bool,
+        infer_charset: bool,
+    ) -> Result<String, ExecutionError> {
+        let fail = |error| self.resource_failure(location, error, span, parsing);
+        let bytes = self.resource_bytes(location, span, parsing)?;
         let non_utf8 = [
             (&[0, 0, 0xfe, 0xff][..], "UTF-32BE"),
             (&[0xff, 0xfe, 0, 0][..], "UTF-32LE"),

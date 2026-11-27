@@ -1,0 +1,10 @@
+Manifest-Version: 1.0
+Project-Name: Hello 
+ World
+Encoded: Ã
+ ©
+X-Duplicate: first
+x-duplicate: last
+
+Name: other
+Ignored: yes

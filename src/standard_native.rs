@@ -12,6 +12,7 @@ pub(crate) enum NativeBinding {
     Uuid,
     UuidInteger,
     MessageWrite,
+    ReadManifest,
     TypeOf,
     Benchmark(Benchmark),
     Monitor(Monitor),
@@ -36,6 +37,11 @@ impl NativeBinding {
     }
     pub(crate) fn lookup(module: &str, name: &str, class: Option<&str>) -> Option<Self> {
         match (module, name, class) {
+            (
+                "lang::manifest::IO",
+                "readManifest",
+                Some("org.rascalmpl.library.lang.manifest.IO"),
+            ) => Some(Self::ReadManifest),
             ("Location", name, Some("org.rascalmpl.library.Prelude")) => {
                 LocationNative::lookup(name).map(Self::Location)
             }
@@ -71,6 +77,10 @@ impl NativeBinding {
             Self::Benchmark(operation) => operation.accepts(result, parameters),
             Self::TypeOf => {
                 result.unlabel() == &Type::Named("Symbol".into()) && parameters == [Type::Value]
+            }
+            Self::ReadManifest => {
+                parameters == [Type::Loc]
+                    && matches!(result.unlabel(), Type::Map(key, val) if key.unlabel() == &Type::Str && val.unlabel() == &Type::Str)
             }
             Self::MessageWrite => {
                 result.unlabel() == &Type::Str

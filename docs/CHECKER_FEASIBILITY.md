@@ -71,7 +71,10 @@ The [while guard increment](../experiments/while-guards/README.md) passes that s
 Preparation now stops at the missing `lang::manifest::IO::readManifest` binding.
 The TypePal collector can construct its synthetic tree with `appl(...)[src=...]`.
 See the [Tree constructor checks](../experiments/tree-construction/README.md).
-The parser adapter passes reduced JVM/native comparisons. Full Reflective initialization remains blocked by lang::manifest::IO::readManifest.
+The [manifest increment](../experiments/manifest-io/README.md) supplies that binding.
+The next load probe stops at the unregistered `util::SemVer::satisfiesVersion` declaration.
+TypePal uses the same module's `equalVersion` operation in its version check.
+The parser adapter passes reduced JVM and native comparisons. Full Reflective initialization remains unverified.
 This preparation result does not establish checker initialization or execution.
 Coverage beyond these reduced cases and checker execution remain incomplete.
 The tables below retain the initial refresh observations. They are not a rerun of the complete source inventory.

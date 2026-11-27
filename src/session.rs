@@ -10,6 +10,7 @@ mod declarations;
 mod exceptions;
 mod functions;
 mod library;
+mod manifest;
 mod matching;
 pub(crate) mod memo;
 pub(crate) mod modules;
