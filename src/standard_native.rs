@@ -10,6 +10,68 @@ use crate::reflective::Reflective;
 use crate::semver::SemVerNative;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum HtmlIo {
+    ReadFile,
+    ReadString,
+    WriteString,
+    WriteFile,
+}
+
+impl HtmlIo {
+    fn lookup(name: &str) -> Option<Self> {
+        Some(match name {
+            "readHTMLFile" => Self::ReadFile,
+            "readHTMLString" => Self::ReadString,
+            "writeHTMLString" => Self::WriteString,
+            "writeHTMLFile" => Self::WriteFile,
+            _ => return None,
+        })
+    }
+
+    fn accepts(self, result: &Type, parameters: &[Type]) -> bool {
+        use Type::{Loc, Named, Str, Void};
+        let element = || Named("HTMLElement".into());
+        match self {
+            Self::ReadFile => result == &element() && parameters == [Loc],
+            Self::ReadString => result == &element() && parameters == [Str],
+            Self::WriteString => result == &Str && parameters == [element()],
+            Self::WriteFile => result == &Void && parameters == [Loc, element()],
+        }
+    }
+
+    fn accepts_keywords(self, keywords: &[KeywordParameter]) -> bool {
+        use Type::{Bool, Int, Loc, Named, Str};
+        let read = [
+            ("base", Loc),
+            ("trackOrigins", Bool),
+            ("includeEndTags", Bool),
+            ("src", Loc),
+        ];
+        let write = [
+            ("charset", Str),
+            ("escapeMode", Named("HTMLEscapeMode".into())),
+            ("outline", Bool),
+            ("prettyPrint", Bool),
+            ("indentAmount", Int),
+            ("maxPaddingWidth", Int),
+            ("syntax", Named("HTMLSyntax".into())),
+            ("dropOrigins", Bool),
+            ("normalise", Bool),
+        ];
+        let expected = match self {
+            Self::ReadFile => &read[..3],
+            Self::ReadString => &read[..],
+            Self::WriteString | Self::WriteFile => &write[..],
+        };
+        keywords.len() == expected.len()
+            && keywords
+                .iter()
+                .zip(expected)
+                .all(|(actual, (name, ty))| actual.name == *name && actual.ty.unlabel() == ty)
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum NativeBinding {
     GraphShortestPathPair,
     Uuid,
@@ -25,9 +87,13 @@ pub(crate) enum NativeBinding {
     SemVer(SemVerNative),
     IdeService(IdeService),
     DateTime(DateTimeNative),
+    HtmlIo(HtmlIo),
 }
 impl NativeBinding {
     pub(crate) fn accepts_keywords(self, keywords: &[KeywordParameter]) -> bool {
+        if let Self::HtmlIo(operation) = self {
+            return operation.accepts_keywords(keywords);
+        }
         if let Self::IdeService(operation) = self {
             return operation.accepts_keywords(keywords);
         }
@@ -47,6 +113,9 @@ impl NativeBinding {
     }
     pub(crate) fn lookup(module: &str, name: &str, class: Option<&str>) -> Option<Self> {
         match (module, name, class) {
+            ("lang::html::IO", name, Some("org.rascalmpl.library.lang.html.IO")) => {
+                HtmlIo::lookup(name).map(Self::HtmlIo)
+            }
             ("lang::rascalcore::check::AType", "eq", Some("org.rascalmpl.library.Type")) => {
                 Some(Self::StructuralEquality)
             }
@@ -93,6 +162,7 @@ impl NativeBinding {
     }
     pub(crate) fn accepts(self, result: &Type, parameters: &[Type]) -> bool {
         match self {
+            Self::HtmlIo(operation) => operation.accepts(result, parameters),
             Self::DateTime(operation) => operation.accepts(result, parameters),
             Self::IdeService(operation) => operation.accepts(result, parameters),
             Self::SemVer(operation) => operation.accepts(result, parameters),

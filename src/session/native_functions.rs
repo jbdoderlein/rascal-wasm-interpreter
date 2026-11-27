@@ -31,6 +31,17 @@ impl Evaluator<'_> {
             });
         }
         match binding {
+            NativeBinding::HtmlIo(_) => Err(self.error(
+                span,
+                "UnsupportedOperation",
+                format!(
+                    "lang::html::IO::{} is unavailable in this runtime.",
+                    function
+                        .name
+                        .as_deref()
+                        .expect("Native functions are named.")
+                ),
+            )),
             NativeBinding::DateTime(operation) => self.datetime_function(
                 operation,
                 function

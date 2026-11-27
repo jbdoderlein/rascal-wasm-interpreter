@@ -92,6 +92,14 @@ The unchanged workspace now stops at the `rat r` pattern in muRascal/AST.rsc at 
 The load probe takes 28 seconds and uses about 1.21 GiB of peak resident memory.
 The [Wasm load probe](../experiments/repeated-syntax-types/checker-wasm-load.json) reaches
 the same diagnostic in 22.4 seconds under Node. Linear memory is 953 MiB at that point.
+
+A separate preparation probe replaces the one `rat r` pattern with `value r`
+in a temporary copy. This finds work beyond the current syntax gate.
+It reaches the Java-backed HTML I/O declarations imported by the dependency viewer.
+The fixed registry now accepts the four original declarations. Calls report
+`UnsupportedOperation`. Focused native tests verify the unchanged HTML I/O import
+and all four diagnostics. The temporary copy is used only for preparation.
+Preparation of that copy now succeeds with all 80 modules and no missing imports.
 The original Reflective module now imports and returns false from `inCompiledMode()`.
 This preparation result does not establish checker initialization or execution.
 Coverage beyond these reduced cases and checker execution remain incomplete.
