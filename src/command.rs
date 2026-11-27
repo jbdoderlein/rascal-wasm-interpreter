@@ -1355,16 +1355,22 @@ fn command_grammar(start: &str) -> Grammar {
     b.condition(do_while, 0, Condition::NotFollow(name_chars.clone()));
     b.condition(do_while, 3, Condition::NotFollow(name_chars.clone()));
     let end_layout = b.production(nt["W"], "empty", vec![l("")]);
-    // Rascal.rsc: layout consumes a following comment opener.
+    let layout_whitespace = vec![(' ', ' '), ('\t', '\n'), ('\r', '\r')];
+    // Rascal.rsc: layout consumes following whitespace and comment openers.
+    // Header discovery can stop before an unfinished body.
+    if start != "ModuleHeader" {
+        b.condition(
+            end_layout,
+            0,
+            Condition::NotFollow(layout_whitespace.clone()),
+        );
+    }
     b.condition(end_layout, 0, Condition::NotFollowText("//".into()));
     b.condition(end_layout, 0, Condition::NotFollowText("/*".into()));
     b.production(
         nt["W"],
         "space",
-        vec![
-            Symbol::CharClass(vec![(' ', ' '), ('\t', '\n'), ('\r', '\r')]),
-            n("W"),
-        ],
+        vec![Symbol::CharClass(layout_whitespace), n("W")],
     );
     b.production(nt["W"], "comment", vec![n("Comment"), n("W")]);
     let line_chars = vec![('\0', '\t'), ('\u{b}', '\u{c}'), ('\u{e}', '\u{10ffff}')];

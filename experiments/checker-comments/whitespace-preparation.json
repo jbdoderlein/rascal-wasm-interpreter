@@ -1,0 +1,127 @@
+{
+  "addressLimitBytes": 3221225472,
+  "timeoutSeconds": 30,
+  "isolated": {
+    "peakRssKiB": 1021272,
+    "probe": {
+      "elapsedMs": 2786.425461,
+      "limit": 35000000,
+      "mode": "prepare",
+      "polls": 10121295,
+      "result": {
+        "diagnostic": null,
+        "missingModules": [
+          {
+            "location": {
+              "begin": {
+                "column": 0,
+                "line": 44
+              },
+              "end": {
+                "column": 0,
+                "line": 51
+              },
+              "length": 152,
+              "offset": 1688,
+              "source": "checker:///lang/rascalcore/check/CollectStatement.rsc"
+            },
+            "name": "lang::rascalcore::check::CheckerCommon"
+          },
+          {
+            "location": {
+              "begin": {
+                "column": 0,
+                "line": 37
+              },
+              "end": {
+                "column": 0,
+                "line": 39
+              },
+              "length": 47,
+              "offset": 1588,
+              "source": "checker:///lang/rascalcore/check/CollectStatement.rsc"
+            },
+            "name": "lang::rascalcore::check::PathAnalysis"
+          },
+          {
+            "location": {
+              "begin": {
+                "column": 0,
+                "line": 36
+              },
+              "end": {
+                "column": 0,
+                "line": 37
+              },
+              "length": 52,
+              "offset": 1536,
+              "source": "checker:///lang/rascalcore/check/CollectStatement.rsc"
+            },
+            "name": "lang::rascalcore::check::CollectDeclaration"
+          },
+          {
+            "location": {
+              "begin": {
+                "column": 0,
+                "line": 35
+              },
+              "end": {
+                "column": 0,
+                "line": 36
+              },
+              "length": 48,
+              "offset": 1488,
+              "source": "checker:///lang/rascalcore/check/CollectStatement.rsc"
+            },
+            "name": "lang::rascalcore::check::CollectPattern"
+          },
+          {
+            "location": {
+              "begin": {
+                "column": 0,
+                "line": 34
+              },
+              "end": {
+                "column": 0,
+                "line": 35
+              },
+              "length": 51,
+              "offset": 1437,
+              "source": "checker:///lang/rascalcore/check/CollectStatement.rsc"
+            },
+            "name": "lang::rascalcore::check::CollectExpression"
+          }
+        ]
+      }
+    }
+  },
+  "workspace": {
+    "peakRssKiB": 1163760,
+    "probe": {
+      "elapsedMs": 20408.402280000002,
+      "limit": 90000000,
+      "mode": "prepare",
+      "polls": 79445450,
+      "result": {
+        "diagnostic": {
+          "kind": "UnsupportedOperation",
+          "location": {
+            "begin": {
+              "column": 0,
+              "line": 33
+            },
+            "end": {
+              "column": 0,
+              "line": 35
+            },
+            "length": 47,
+            "offset": 1030,
+            "source": "checker:///Location.rsc"
+          },
+          "message": "No Rust binding is registered for native declaration Location::relativize."
+        },
+        "missingModules": []
+      }
+    }
+  }
+}
