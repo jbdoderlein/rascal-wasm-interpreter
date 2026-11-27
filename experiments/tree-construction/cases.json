@@ -1,0 +1,170 @@
+[
+  {
+    "name": "import",
+    "command": "import ParseTree;",
+    "expected": "void"
+  },
+  {
+    "name": "char",
+    "command": "Tree::char(97);",
+    "expected": "char(97)"
+  },
+  {
+    "name": "negative",
+    "command": "Tree::char(-1).character == -1;",
+    "expected": "true"
+  },
+  {
+    "name": "large",
+    "command": "Tree::char(1114112).character == 1114112;",
+    "expected": "true"
+  },
+  {
+    "name": "huge",
+    "command": "Tree::char(4294967297);",
+    "expectedError": "ArithmeticException",
+    "nativeError": "UnsupportedOperation"
+  },
+  {
+    "name": "cycle",
+    "command": "Tree::cycle(sort(\"S\"), -2);",
+    "expected": "cycle(sort(\"S\"),-2)"
+  },
+  {
+    "name": "empty",
+    "command": "Tree::amb({});",
+    "expected": "amb({})"
+  },
+  {
+    "name": "singleton",
+    "command": "Tree::amb({Tree::char(97)});",
+    "expected": "char(97)"
+  },
+  {
+    "name": "appl",
+    "command": "Tree::appl(prod(sort(\"S\"), [], {}), [Tree::char(97)]);",
+    "expected": "appl(prod(sort(\"S\"),[],{}),[char(97)])"
+  },
+  {
+    "name": "badarg",
+    "command": "Tree::char(\"x\");",
+    "expectedError": "Throw",
+    "nativeError": "CallFailed"
+  },
+  {
+    "name": "badlist",
+    "command": "Tree::appl(prod(sort(\"S\"), [], {}), [1]);",
+    "expectedError": "Throw",
+    "nativeError": "CallFailed"
+  },
+  {
+    "name": "source",
+    "command": "Tree t = Tree::appl(prod(sort(\"S\"), [], {}), []);",
+    "expected": "appl(prod(sort(\"S\"),[],{}),[])"
+  },
+  {
+    "name": "absent",
+    "command": "t.src?;",
+    "expected": "false"
+  },
+  {
+    "name": "assign",
+    "command": "t.src = |file:///example|;",
+    "expected": "appl(prod(sort(\"S\"),[],{}),[],src=|file:///example|)"
+  },
+  {
+    "name": "sourcecheck",
+    "command": "t.src == |file:///example|;",
+    "expected": "true"
+  },
+  {
+    "name": "singletonsource",
+    "command": "Tree::amb({Tree::char(97)}, src=|file:///a|).src == |file:///a|;",
+    "expected": "true"
+  },
+  {
+    "name": "emptysource",
+    "command": "Tree::amb({}).src?;",
+    "expected": "false"
+  },
+  {
+    "name": "charfield",
+    "command": "Tree::char(97).character;",
+    "expected": "97"
+  },
+  {
+    "name": "cyclefield",
+    "command": "Tree::cycle(sort(\"S\"), 3).cycleLength;",
+    "expected": "3"
+  },
+  {
+    "name": "nested",
+    "command": "Tree::appl(prod(sort(\"S\"), [], {}), [Tree::appl(prod(sort(\"S\"), [], {}), [])]);",
+    "expected": "appl(prod(sort(\"S\"),[],{}),[appl(prod(sort(\"S\"),[],{}),[])])"
+  },
+  {
+    "name": "srcdefault",
+    "command": "Tree::char(97).src;",
+    "expected": "|unknown:///|"
+  },
+  {
+    "name": "srcfunctional",
+    "command": "Tree::char(97)[src=|file:///new|].src == |file:///new|;",
+    "expected": "true"
+  },
+  {
+    "name": "srcbad",
+    "command": "Tree::char(97)[src=1];",
+    "expectedError": "UnexpectedType",
+    "nativeError": "UnexpectedType"
+  },
+  {
+    "name": "altbad",
+    "command": "Tree::amb({1});",
+    "expectedError": "Throw",
+    "nativeError": "CallFailed"
+  },
+  {
+    "name": "cyclebad",
+    "command": "Tree::cycle(sort(\"S\"), \"x\");",
+    "expectedError": "Throw",
+    "nativeError": "CallFailed"
+  },
+  {
+    "name": "cyclehuge",
+    "command": "Tree::cycle(sort(\"S\"), 2147483648);",
+    "expectedError": "ArithmeticException",
+    "nativeError": "UnsupportedOperation"
+  },
+  {
+    "name": "singletonpreserve",
+    "command": "Tree::amb({Tree::char(97, src=|file:///old|)}).src == |file:///old|;",
+    "expected": "true"
+  },
+  {
+    "name": "singletonoverride",
+    "command": "Tree::amb({Tree::char(97, src=|file:///old|)}, src=|file:///new|).src == |file:///new|;",
+    "expected": "true"
+  },
+  {
+    "name": "sameparsed",
+    "command": "Tree::appl(prod(sort(\"S\"), [], {}), []) == appl(prod(sort(\"S\"), [], {}), []);",
+    "expected": "true"
+  },
+  {
+    "name": "typepal-predefined",
+    "command": "appl(prod(sort(\"$PREDEFINED-example\"), [], {}), [])[src=|file:///example?predefined=example#1|].src == |file:///example?predefined=example#1|;",
+    "expected": "true"
+  },
+  {
+    "name": "multi-alternatives",
+    "command": "Tree::amb({Tree::char(97), Tree::char(98)}).alternatives == {Tree::char(97), Tree::char(98)};",
+    "expected": "true"
+  },
+  {
+    "name": "raw-appl-field",
+    "command": "Tree::appl(prod(sort(\"S\"), [], {}), [])[args=[Tree::char(97)]];",
+    "expectedError": "UnsupportedOperation",
+    "nativeError": "UnsupportedOperation"
+  }
+]

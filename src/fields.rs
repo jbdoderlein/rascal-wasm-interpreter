@@ -119,7 +119,7 @@ pub(crate) fn is_concrete_tree(value: &Value, ty: &Type) -> bool {
     let tree_type = matches!(unlabel(ty), Type::Syntax(_))
         || matches!(unlabel(ty), Type::Named(name) if name == "Tree");
     tree_type
-        && matches!(value, Value::Data { datatype, declaration: None, .. } if datatype == "Tree")
+        && matches!(value, Value::Data { datatype, declaration, .. } if datatype == "Tree" && declaration.as_ref().is_none_or(|c| c.declaration_only))
 }
 
 // ConcreteSyntaxResult.fieldAccess checks labels before generic Tree fields.
@@ -360,7 +360,21 @@ pub(crate) fn replace(
     replacement: Value,
     definitions: &Datatypes,
 ) -> Result<Value, FieldError> {
+    if is_concrete_tree(value, ty)
+        && matches!(value, Value::Data { constructor, .. } if constructor == "appl")
+        && matches!(name, "prod" | "args")
+    {
+        // ConcreteSyntaxResult.fieldUpdate rejects writes to these raw fields.
+        return Err(error("UnsupportedOperation", name));
+    }
     match (value, unlabel(ty)) {
+        (Value::Data { datatype, .. }, Type::Syntax(_)) if datatype == "Tree" => replace(
+            value,
+            &Type::Named("Tree".into()),
+            name,
+            replacement,
+            definitions,
+        ),
         (Value::Location(location), Type::Loc) => location
             .update(name, &replacement)
             .map(|v| Value::Location(Box::new(v)))

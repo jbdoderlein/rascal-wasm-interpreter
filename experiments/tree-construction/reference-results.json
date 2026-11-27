@@ -1,0 +1,268 @@
+[
+  {
+    "name": "import",
+    "command": "import ParseTree;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "char",
+    "command": "Tree::char(97);",
+    "expected": "char(97)",
+    "actual": "char(97)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "negative",
+    "command": "Tree::char(-1).character \u003d\u003d -1;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "large",
+    "command": "Tree::char(1114112).character \u003d\u003d 1114112;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "huge",
+    "command": "Tree::char(4294967297);",
+    "expected": "ArithmeticException",
+    "actual": "BigInteger out of int range",
+    "error": "ArithmeticException",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "cycle",
+    "command": "Tree::cycle(sort(\"S\"), -2);",
+    "expected": "cycle(sort(\"S\"),-2)",
+    "actual": "cycle(sort(\"S\"),-2)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "empty",
+    "command": "Tree::amb({});",
+    "expected": "amb({})",
+    "actual": "amb({})",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "singleton",
+    "command": "Tree::amb({Tree::char(97)});",
+    "expected": "char(97)",
+    "actual": "char(97)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "appl",
+    "command": "Tree::appl(prod(sort(\"S\"), [], {}), [Tree::char(97)]);",
+    "expected": "appl(prod(sort(\"S\"),[],{}),[char(97)])",
+    "actual": "appl(prod(sort(\"S\"),[],{}),[char(97)])",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "badarg",
+    "command": "Tree::char(\"x\");",
+    "expected": "Throw",
+    "actual": "|test:///repl/badarg|:1,0: CallFailed([\"x\"])",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "badlist",
+    "command": "Tree::appl(prod(sort(\"S\"), [], {}), [1]);",
+    "expected": "Throw",
+    "actual": "|test:///repl/badlist|:1,0: CallFailed([\n    prod(\n      sort(\"S\"),\n      [],\n      {}),\n    [1]\n  ])",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "source",
+    "command": "Tree t \u003d Tree::appl(prod(sort(\"S\"), [], {}), []);",
+    "expected": "appl(prod(sort(\"S\"),[],{}),[])",
+    "actual": "appl(prod(sort(\"S\"),[],{}),[])",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "absent",
+    "command": "t.src?;",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "assign",
+    "command": "t.src \u003d |file:///example|;",
+    "expected": "appl(prod(sort(\"S\"),[],{}),[],src\u003d|file:///example|)",
+    "actual": "appl(prod(sort(\"S\"),[],{}),[],src\u003d|file:///example|)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "sourcecheck",
+    "command": "t.src \u003d\u003d |file:///example|;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "singletonsource",
+    "command": "Tree::amb({Tree::char(97)}, src\u003d|file:///a|).src \u003d\u003d |file:///a|;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "emptysource",
+    "command": "Tree::amb({}).src?;",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "charfield",
+    "command": "Tree::char(97).character;",
+    "expected": "97",
+    "actual": "97",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "cyclefield",
+    "command": "Tree::cycle(sort(\"S\"), 3).cycleLength;",
+    "expected": "3",
+    "actual": "3",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "nested",
+    "command": "Tree::appl(prod(sort(\"S\"), [], {}), [Tree::appl(prod(sort(\"S\"), [], {}), [])]);",
+    "expected": "appl(prod(sort(\"S\"),[],{}),[appl(prod(sort(\"S\"),[],{}),[])])",
+    "actual": "appl(prod(sort(\"S\"),[],{}),[appl(prod(sort(\"S\"),[],{}),[])])",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "srcdefault",
+    "command": "Tree::char(97).src;",
+    "expected": "|unknown:///|",
+    "actual": "|unknown:///|",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "srcfunctional",
+    "command": "Tree::char(97)[src\u003d|file:///new|].src \u003d\u003d |file:///new|;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "srcbad",
+    "command": "Tree::char(97)[src\u003d1];",
+    "expected": "UnexpectedType",
+    "actual": "Expected loc, but got int\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/srcbad|(19,1,\u003c1,19\u003e,\u003c1,20\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "altbad",
+    "command": "Tree::amb({1});",
+    "expected": "Throw",
+    "actual": "|test:///repl/altbad|:1,0: CallFailed([{1}])",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "cyclebad",
+    "command": "Tree::cycle(sort(\"S\"), \"x\");",
+    "expected": "Throw",
+    "actual": "|test:///repl/cyclebad|:1,0: CallFailed([\n    sort(\"S\"),\n    \"x\"\n  ])",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "cyclehuge",
+    "command": "Tree::cycle(sort(\"S\"), 2147483648);",
+    "expected": "ArithmeticException",
+    "actual": "BigInteger out of int range",
+    "error": "ArithmeticException",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "singletonpreserve",
+    "command": "Tree::amb({Tree::char(97, src\u003d|file:///old|)}).src \u003d\u003d |file:///old|;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "singletonoverride",
+    "command": "Tree::amb({Tree::char(97, src\u003d|file:///old|)}, src\u003d|file:///new|).src \u003d\u003d |file:///new|;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "sameparsed",
+    "command": "Tree::appl(prod(sort(\"S\"), [], {}), []) \u003d\u003d appl(prod(sort(\"S\"), [], {}), []);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "typepal-predefined",
+    "command": "appl(prod(sort(\"$PREDEFINED-example\"), [], {}), [])[src\u003d|file:///example?predefined\u003dexample#1|].src \u003d\u003d |file:///example?predefined\u003dexample#1|;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "multi-alternatives",
+    "command": "Tree::amb({Tree::char(97), Tree::char(98)}).alternatives \u003d\u003d {Tree::char(97), Tree::char(98)};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "raw-appl-field",
+    "command": "Tree::appl(prod(sort(\"S\"), [], {}), [])[args\u003d[Tree::char(97)]];",
+    "expected": "UnsupportedOperation",
+    "actual": "changing args in concrete tree\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+    "error": "UnsupportedOperation",
+    "errorLocation": "|test:///repl/raw-appl-field|(46,14,\u003c1,46\u003e,\u003c1,60\u003e)",
+    "category": "acceptance",
+    "passed": true
+  }
+]

@@ -63,6 +63,10 @@ No checker initializer ran. Wasm and browser checks were deferred for this incre
 The [source comment correction](../experiments/checker-comments/README.md) resolves the RascalConfig ambiguities.
 The bounded workspace probe now reaches CollectStatement before interruption.
 A second run reaches the 3 GiB address limit before it can report a further source diagnostic.
+The follow-up whitespace rule lets CollectStatement finish at about 998 MiB of peak resident memory.
+The full workspace now stops at the missing `Location::relativize` binding.
+The TypePal collector can construct its synthetic tree with `appl(...)[src=...]`.
+See the [Tree constructor checks](../experiments/tree-construction/README.md).
 The parser adapter passes reduced JVM/native comparisons. Full Reflective initialization remains blocked by lang::manifest::IO::readManifest.
 This preparation result does not establish checker initialization or execution.
 Coverage beyond these reduced cases and checker execution remain incomplete.

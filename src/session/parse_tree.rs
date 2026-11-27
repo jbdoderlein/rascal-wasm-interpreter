@@ -1,4 +1,4 @@
-//! Selected ParseTree declarations. Runtime tree semantics remain unimplemented.
+//! ParseTree declarations and runtime tree support.
 use super::*;
 use crate::fields::{ConstructorFields, Datatype};
 

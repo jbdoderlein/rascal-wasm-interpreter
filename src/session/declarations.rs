@@ -431,9 +431,6 @@ impl Evaluator<'_> {
         keywords: BTreeMap<String, TypedValue>,
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
-        if c.declaration_only {
-            return Err(self.error(span,"UnsupportedOperation","ParseTree constructor execution requires runtime tree semantics, which are not implemented yet."));
-        }
         if args.len() != c.fields.len() {
             return Err(self.error(
                 span,
@@ -477,6 +474,40 @@ impl Evaluator<'_> {
                         value.ty.name()
                     ),
                 ));
+            }
+        }
+        if c.declaration_only {
+            use num_traits::ToPrimitive;
+            if matches!(c.name.as_str(), "char" | "cycle") {
+                let index = if c.name == "char" { 0 } else { 1 };
+                if let Value::Integer(n) = &args[index].value {
+                    if n.to_i32().is_none() {
+                        return Err(self.error(
+                            span,
+                            "UnsupportedOperation",
+                            "The tree integer is outside the JVM integer range.",
+                        ));
+                    }
+                }
+            }
+            if c.name == "amb" {
+                if let Value::Set(alternatives) = &args[0].value {
+                    if alternatives.len() == 1 {
+                        let mut value = alternatives[0].clone();
+                        if let Value::Data {
+                            keywords: existing, ..
+                        } = &mut value
+                        {
+                            for (name, keyword) in keywords {
+                                existing.insert(name, keyword.value);
+                            }
+                        }
+                        return Ok(TypedValue {
+                            ty: Type::Named("Tree".into()),
+                            value,
+                        });
+                    }
+                }
             }
         }
         let arguments = c
