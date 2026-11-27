@@ -19,3 +19,10 @@ cargo build --locked --release --example checker_probe
 All four JVM comparisons and five focused native tests passed.
 The original checker now passes Solver.rsc and stops at the unregistered `util::IDEServices::browse` declaration.
 See [the load record](checker-load.json).
+
+
+The follow-up adds explicit private and public modifiers to local functions.
+These functions remain in their lexical scope.
+The fifth JVM case checks a documented public helper that calls a private function in the same scope.
+The checker passes the private local declaration in TypePal ConfigurableScopeGraph.rsc.
+See [the follow-up load record](checker-load-visibility.json).

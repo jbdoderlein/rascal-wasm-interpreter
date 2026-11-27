@@ -1,0 +1,34 @@
+{
+  "workspace": "experiments/checker-feasibility/build/checker-workspace.json",
+  "addressLimitBytes": 3221225472,
+  "timeoutSeconds": 45,
+  "peakRssKiB": 1244196,
+  "probe": {
+    "elapsedMs": 14559.362965,
+    "limit": 150000000,
+    "mode": "load",
+    "polls": 107392768,
+    "result": {
+      "diagnostic": {
+        "kind": "UnsupportedOperation",
+        "location": {
+          "begin": {
+            "column": 7,
+            "line": 29
+          },
+          "end": {
+            "column": 0,
+            "line": 32
+          },
+          "length": 23,
+          "offset": 701,
+          "source": "checker:///DateTime.rsc"
+        },
+        "message": "No Rust binding is registered for native declaration DateTime::now."
+      },
+      "module": null,
+      "output": "",
+      "value": null
+    }
+  }
+}

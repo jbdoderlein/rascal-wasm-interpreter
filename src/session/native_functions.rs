@@ -1,12 +1,13 @@
 //! Native bodies use the ordinary function frame. Reference: Prelude.shortestPathPair.
 use super::*;
 use crate::command::PatternKind;
+use crate::ide_services::IdeService;
 use crate::semver::{SemVerError, SemVerNative};
 use crate::standard_native::NativeBinding;
 
 impl Evaluator<'_> {
     pub(super) fn native_function_body(
-        &self,
+        &mut self,
         function: &Function,
         binding: NativeBinding,
         span: Span,
@@ -30,6 +31,9 @@ impl Evaluator<'_> {
             });
         }
         match binding {
+            NativeBinding::IdeService(operation) => {
+                self.ide_service(operation, &arguments[0].value, span)
+            }
             NativeBinding::SemVer(SemVerNative::Version) => {
                 // VersionInfo.java in the pinned source build provides these constants.
                 Ok(TypedValue::plain(Value::String("0.0.0".into())))
@@ -131,6 +135,44 @@ impl Evaluator<'_> {
                 Ok(TypedValue::plain(Value::Location(Box::new(location))))
             }
         }
+    }
+
+    fn ide_service(
+        &mut self,
+        operation: IdeService,
+        argument: &Value,
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        match operation {
+            IdeService::Browse => self
+                .output
+                .push_str("Desktop not supported, cannot open browser\n"),
+            IdeService::Edit => self
+                .output
+                .push_str("Desktop not supported, cannot open editor\n"),
+            IdeService::Message => {
+                let reported = self.format_messages(std::slice::from_ref(argument), None, span)?;
+                self.output.push_str(&reported);
+            }
+            IdeService::RegisterDiagnostics => {
+                let Value::List(messages) = argument else {
+                    unreachable!("Diagnostic registration takes a list.");
+                };
+                let reported = self.format_messages(messages, None, span)?;
+                self.output.push_str(&reported);
+            }
+            IdeService::UnregisterDiagnostics => {}
+            IdeService::ApplyEdits if matches!(argument, Value::List(edits) if edits.is_empty()) => {
+            }
+            IdeService::ApplyEdits | IdeService::InteractiveContent => {
+                return Err(self.error(
+                    span,
+                    "UnsupportedOperation",
+                    "This IDE service requires an editor or content host.",
+                ));
+            }
+        }
+        Ok(TypedValue::plain(Value::Void))
     }
 
     fn graph_shortest_path(

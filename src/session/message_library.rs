@@ -116,6 +116,16 @@ impl Evaluator<'_> {
                 "Message.write requires its bound projectRoot location.",
             ));
         };
+        self.format_messages(messages, Some(root), span)
+            .map(|output| TypedValue::plain(Value::String(output)))
+    }
+
+    pub(super) fn format_messages(
+        &self,
+        messages: &[Value],
+        root: Option<&SourceLocationValue>,
+        span: Span,
+    ) -> Result<String, ExecutionError> {
         let mut entries = Vec::with_capacity(messages.len());
         let (mut max_line, mut max_column) = (0, 0);
         for message in messages.iter() {
@@ -149,7 +159,7 @@ impl Evaluator<'_> {
                 output.push('\n');
             }
         }
-        Ok(TypedValue::plain(Value::String(output)))
+        Ok(output)
     }
 
     fn message_entry<'a>(
@@ -224,23 +234,28 @@ impl Evaluator<'_> {
         &self,
         output: &mut String,
         entry: &MessageEntry<'_>,
-        root: &SourceLocationValue,
+        root: Option<&SourceLocationValue>,
         line_width: usize,
         column_width: usize,
         span: Span,
     ) -> Result<(), ExecutionError> {
-        let path = relative_message_path(root, entry.location)
+        let path = root
+            .map(|root| relative_message_path(root, entry.location))
+            .unwrap_or_else(|| location_string(entry.location, "path"))
             .map_err(|error| self.error(span, error.kind, error.message))?;
         if path != "/" && !path.is_empty() {
-            // The native declaration always supplies a root, including unknown:///.
-            let Some(relative) = path.strip_prefix('/') else {
-                return Err(self.error(
-                    span,
-                    "UnsupportedOperation",
-                    "Message.write requires an absolute location path.",
-                ));
-            };
-            output.push_str(relative);
+            if root.is_some() {
+                let Some(relative) = path.strip_prefix('/') else {
+                    return Err(self.error(
+                        span,
+                        "UnsupportedOperation",
+                        "Message.write requires an absolute location path.",
+                    ));
+                };
+                output.push_str(relative);
+            } else {
+                output.push_str(&entry.location.display());
+            }
             if let Some((line, column)) = entry.begin.filter(|position| *position != (0, 0)) {
                 output.push_str(&format!(":{line:0line_width$}:{column:0column_width$}"));
             }

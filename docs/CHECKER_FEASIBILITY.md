@@ -78,6 +78,9 @@ The [SemVer increment](../experiments/semver/README.md) supplies the portable ve
 The next load probe stops at a local documentation tag in TypePal Solver.rsc at line 685.
 The [local tag increment](../experiments/local-tags/README.md) passes Solver.rsc.
 The original workspace now stops at the unregistered `util::IDEServices::browse` declaration.
+The [headless IDE bindings](../experiments/ide-services/README.md) pass that declaration.
+The loader then passes TypePal ConfigurableScopeGraph.rsc with explicit local function visibility.
+It now stops at the unregistered `DateTime::now` declaration.
 The original Reflective module now imports and returns false from `inCompiledMode()`.
 This preparation result does not establish checker initialization or execution.
 Coverage beyond these reduced cases and checker execution remain incomplete.

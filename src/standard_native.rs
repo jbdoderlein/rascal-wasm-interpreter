@@ -2,6 +2,7 @@
 //! D20 keeps ordinary source functions, scopes, and typed function calls.
 use crate::benchmark::Benchmark;
 use crate::command::{KeywordParameter, Type};
+use crate::ide_services::IdeService;
 use crate::location::LocationNative;
 use crate::monitor::Monitor;
 use crate::reflective::Reflective;
@@ -20,9 +21,13 @@ pub(crate) enum NativeBinding {
     Reflective(Reflective),
     Location(LocationNative),
     SemVer(SemVerNative),
+    IdeService(IdeService),
 }
 impl NativeBinding {
     pub(crate) fn accepts_keywords(self, keywords: &[KeywordParameter]) -> bool {
+        if let Self::IdeService(operation) = self {
+            return operation.accepts_keywords(keywords);
+        }
         if let Self::Reflective(operation) = self {
             return operation.accepts_keywords(keywords);
         }
@@ -39,6 +44,9 @@ impl NativeBinding {
     }
     pub(crate) fn lookup(module: &str, name: &str, class: Option<&str>) -> Option<Self> {
         match (module, name, class) {
+            ("util::IDEServices", name, Some("org.rascalmpl.library.util.IDEServicesLibrary")) => {
+                IdeService::lookup(name).map(Self::IdeService)
+            }
             ("util::SemVer", name, Some("org.rascalmpl.library.util.SemVerLib")) => {
                 SemVerNative::lookup(name).map(Self::SemVer)
             }
@@ -76,6 +84,7 @@ impl NativeBinding {
     }
     pub(crate) fn accepts(self, result: &Type, parameters: &[Type]) -> bool {
         match self {
+            Self::IdeService(operation) => operation.accepts(result, parameters),
             Self::SemVer(operation) => operation.accepts(result, parameters),
             Self::Location(operation) => operation.accepts(result, parameters),
             Self::Reflective(operation) => operation.accepts(result, parameters),

@@ -30,5 +30,13 @@
     "actual": "12",
     "category": "acceptance",
     "passed": true
+  },
+  {
+    "name": "visibility",
+    "command": "localVisibility(4);",
+    "expected": "5",
+    "actual": "5",
+    "category": "acceptance",
+    "passed": true
   }
 ]

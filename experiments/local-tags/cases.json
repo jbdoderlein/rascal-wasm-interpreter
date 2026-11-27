@@ -1,6 +1,27 @@
 [
-  {"name":"import","command":"import LocalTags;","expected":"void"},
-  {"name":"doc","command":"documented(4);","expected":"5"},
-  {"name":"memo","command":"memoized();","expected":"7"},
-  {"name":"dispatch","command":"dispatched();","expected":"12"}
+  {
+    "name": "import",
+    "command": "import LocalTags;",
+    "expected": "void"
+  },
+  {
+    "name": "doc",
+    "command": "documented(4);",
+    "expected": "5"
+  },
+  {
+    "name": "memo",
+    "command": "memoized();",
+    "expected": "7"
+  },
+  {
+    "name": "dispatch",
+    "command": "dispatched();",
+    "expected": "12"
+  },
+  {
+    "name": "visibility",
+    "command": "localVisibility(4);",
+    "expected": "5"
+  }
 ]

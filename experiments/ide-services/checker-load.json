@@ -1,0 +1,34 @@
+{
+  "workspace": "experiments/checker-feasibility/build/checker-workspace.json",
+  "addressLimitBytes": 3221225472,
+  "timeoutSeconds": 45,
+  "peakRssKiB": 1241520,
+  "probe": {
+    "elapsedMs": 14495.156680999999,
+    "limit": 150000000,
+    "mode": "load",
+    "polls": 105310251,
+    "result": {
+      "diagnostic": {
+        "kind": "UnsupportedSyntax",
+        "location": {
+          "begin": {
+            "column": 11,
+            "line": 438
+          },
+          "end": {
+            "column": 12,
+            "line": 438
+          },
+          "length": 1,
+          "offset": 18058,
+          "source": "checker:///analysis/typepal/ConfigurableScopeGraph.rsc"
+        },
+        "message": "The module is incomplete, invalid, or outside the supported module syntax."
+      },
+      "module": null,
+      "output": "",
+      "value": null
+    }
+  }
+}

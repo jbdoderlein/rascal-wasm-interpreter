@@ -1,0 +1,66 @@
+[
+  {
+    "name": "import",
+    "command": "import util::IDEServices;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "browse",
+    "command": "browse(|test:///page|);",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "edit",
+    "command": "edit(|file:///nonexistent-rascal-wasm-fixture.rsc|);",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "applyEmpty",
+    "command": "applyFileSystemEdits([]);",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "log",
+    "command": "logMessage(info(\"Log marker\", |file:///file.rsc|));",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "show",
+    "command": "showMessage(warning(\"Show marker\", |file:///file.rsc|));",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "register",
+    "command": "registerDiagnostics([error(\"Register marker\", |file:///file.rsc|)]);",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unregister",
+    "command": "unregisterDiagnostics([|file:///file.rsc|]);",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  }
+]

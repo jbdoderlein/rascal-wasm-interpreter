@@ -30,3 +30,10 @@ int dispatched() {
     default int local(int x) = x;
     return local(0) + local(2);
 }
+
+int localVisibility(int n) {
+    private int inner() = n;
+    @doc{A local function with explicit visibility.}
+    public int helper() = inner() + 1;
+    return helper();
+}

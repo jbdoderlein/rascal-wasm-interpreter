@@ -1,0 +1,10 @@
+[
+  {"name":"import","command":"import util::IDEServices;","expected":"void"},
+  {"name":"browse","command":"browse(|test:///page|);","expected":"void"},
+  {"name":"edit","command":"edit(|file:///nonexistent-rascal-wasm-fixture.rsc|);","expected":"void"},
+  {"name":"applyEmpty","command":"applyFileSystemEdits([]);","expected":"void"},
+  {"name":"log","command":"logMessage(info(\"Log marker\", |file:///file.rsc|));","expected":"void"},
+  {"name":"show","command":"showMessage(warning(\"Show marker\", |file:///file.rsc|));","expected":"void"},
+  {"name":"register","command":"registerDiagnostics([error(\"Register marker\", |file:///file.rsc|)]);","expected":"void"},
+  {"name":"unregister","command":"unregisterDiagnostics([|file:///file.rsc|]);","expected":"void"}
+]

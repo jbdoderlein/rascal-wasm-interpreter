@@ -1799,6 +1799,14 @@ fn command_grammar(start: &str) -> Grammar {
         "tagged_function",
         vec![n("LocalFunctionTags"), n("Function")],
     );
+    for visibility in ["public", "private"] {
+        let rule = b.production(
+            nt["SimpleStmt"],
+            "tagged_function",
+            vec![n("Tags"), l(visibility), n("W"), n("Function")],
+        );
+        b.condition(rule, 1, Condition::NotFollow(name_chars.clone()));
+    }
     let statement_expr = b.production(nt["SimpleStmt"], "expr", vec![n("Expr"), l(";"), n("W")]);
     // Rascal.rsc: Declarator and Variable retain declaration order.
     b.production(
@@ -4387,7 +4395,7 @@ impl Reader<'_> {
             "declare" => StmtKind::Declare(self.ty(c[0]), self.variables(c[1])?),
             "function" | "tagged_function" => {
                 let tags = (self.label(node) == "tagged_function").then_some(c[0]);
-                let function_node = c[usize::from(tags.is_some())];
+                let function_node = *c.last().expect("A function statement contains a function.");
                 let mut function = function_node;
                 let mut is_default = false;
                 while matches!(self.label(function), "default_function" | "test_function") {
