@@ -1,0 +1,31 @@
+{
+  "workspace": "/tmp/checker-one-rational-clause-omitted.json",
+  "command": "true;",
+  "modules": 80,
+  "pollLimit": 300000000,
+  "polls": 212201209,
+  "elapsedMs": 31402.968612,
+  "linearMemoryBytes": 755630080,
+  "peakRssKiB": 887524,
+  "result": {
+    "value": "true",
+    "output": "",
+    "diagnostic": null,
+    "module": {
+      "name": "lang::rascalcore::check::Checker",
+      "reloaded": true
+    }
+  },
+  "originalWorkspaceSha256": "7a83fe5ba5858da12086a9ac4bdb70141ab5da8584cad1e2b9d4b5a0fbb9656e",
+  "temporaryWorkspaceSha256": "91b6591db21a31ef88bda39e12636b2ce227317508bfcbfa4583a1e9f5a4208f",
+  "temporaryChange": {
+    "source": "checker:///lang/rascalcore/compile/muRascal/AST.rsc",
+    "line": 1865,
+    "operation": "Replace the complete muPrim rational-negation declaration line with a blank line."
+  },
+  "originalWorkspace": "experiments/checker-feasibility/build/checker-workspace.json",
+  "runtimeRevision": "87fcf9f",
+  "nodeVersion": "v24.11.1",
+  "linearMemoryLimitPages": 32768,
+  "timeoutSeconds": 110
+}

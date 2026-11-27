@@ -1,0 +1,37 @@
+{
+  "workspace": "experiments/checker-feasibility/build/checker-workspace.json",
+  "command": "true;",
+  "modules": 80,
+  "pollLimit": 300000000,
+  "polls": 163219446,
+  "elapsedMs": 21649.316446,
+  "linearMemoryBytes": 755630080,
+  "peakRssKiB": 836064,
+  "result": {
+    "value": null,
+    "output": "",
+    "diagnostic": {
+      "kind": "UnsupportedSyntax",
+      "message": "The module is incomplete, invalid, or outside the supported module syntax.",
+      "location": {
+        "source": "checker:///lang/rascalcore/compile/muRascal/AST.rsc",
+        "offset": 85747,
+        "length": 1,
+        "begin": {
+          "line": 1865,
+          "column": 53
+        },
+        "end": {
+          "line": 1865,
+          "column": 54
+        }
+      }
+    },
+    "module": null
+  },
+  "originalWorkspaceSha256": "7a83fe5ba5858da12086a9ac4bdb70141ab5da8584cad1e2b9d4b5a0fbb9656e",
+  "runtimeRevision": "87fcf9f",
+  "nodeVersion": "v24.11.1",
+  "linearMemoryLimitPages": 32768,
+  "timeoutSeconds": 110
+}

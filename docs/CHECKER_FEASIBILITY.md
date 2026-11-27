@@ -133,8 +133,13 @@ The temporary load now passes `#TModel` and stops at a repeated keyword name
 in `vis::Graphs` at line 844.
 The runtime now accepts a keyword name shared by a datatype and its constructor.
 The [native diagnostic copy](../experiments/extended-reification/checker-init-reduced.json)
-completes checker initialization and returns `true` from a command.
-The copy omits the single rational declaration. The unchanged checker still requires `rat`.
+completes checker initialization in 37.6 seconds and returns `true` from a command.
+The [same copy in Wasm under Node](../experiments/extended-reification/checker-init-reduced-wasm.json)
+initializes in 31.4 seconds with 721 MiB of linear memory at the end of the probe.
+Both probes load all 80 modules with one rational declaration omitted.
+The [unchanged workspace in Wasm](../experiments/extended-reification/checker-load-original-wasm.json)
+still stops at the `rat r` pattern in muRascal/AST.rsc at line 1865.
+The command checks initialization only. A checker call still needs verification.
 The original Reflective module now imports and returns false from `inCompiledMode()`.
 This preparation result does not establish checker initialization or execution.
 Coverage beyond these reduced cases and checker execution remain incomplete.
