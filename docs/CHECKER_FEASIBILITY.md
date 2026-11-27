@@ -137,8 +137,9 @@ completes checker initialization in 37.6 seconds and returns `true` from a comma
 The [same copy in Wasm under Node](../experiments/extended-reification/checker-init-reduced-wasm.json)
 initializes in 31.4 seconds with 721 MiB of linear memory at the end of the probe.
 Both probes load all 80 modules with one rational declaration omitted.
-The [unchanged workspace in Wasm](../experiments/extended-reification/checker-load-original-wasm.json)
-still stops at the `rat r` pattern in muRascal/AST.rsc at line 1865.
+The unchanged workspace still stops at the `rat r` pattern in muRascal/AST.rsc
+at line 1865 in [native Rust](../experiments/extended-reification/checker-load-original-native.json)
+and [Wasm](../experiments/extended-reification/checker-load-original-wasm.json).
 The command checks initialization only. A checker call still needs verification.
 The original Reflective module now imports and returns false from `inCompiledMode()`.
 This preparation result does not establish checker initialization or execution.
