@@ -9,3 +9,7 @@ data Model(str version="initial")
   ;
 
 type[Model] baseType() = #Model;
+
+data Diagram(str name="common")
+  = buildDiagram(str name="variant", str derived=name)
+  ;

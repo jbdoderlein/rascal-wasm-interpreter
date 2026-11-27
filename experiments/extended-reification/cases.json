@@ -23,5 +23,25 @@
     "name": "inherited-base-type",
     "command": "baseType() == #Model;",
     "expected": "true"
+  },
+  {
+    "name": "shared-keyword-default",
+    "command": "buildDiagram().name == \"common\";",
+    "expected": "true"
+  },
+  {
+    "name": "shared-keyword-explicit",
+    "command": "buildDiagram(name=\"explicit\").name == \"explicit\";",
+    "expected": "true"
+  },
+  {
+    "name": "shared-keyword-dependent-default",
+    "command": "buildDiagram().derived == \"variant\";",
+    "expected": "true"
+  },
+  {
+    "name": "shared-keyword-reification",
+    "command": "[n | cons(_,_,list[Symbol] fields,_) <- #Diagram.definitions[#Diagram.symbol].alternatives, label(str n, _) <- fields] == [\"derived\", \"name\"];",
+    "expected": "true"
   }
 ]

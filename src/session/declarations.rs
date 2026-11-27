@@ -395,16 +395,22 @@ impl Evaluator<'_> {
                     ));
                 }
             }
-            for k in &mut keywords {
-                k.ty = self.resolve_type(&k.ty, k.span)?;
-                if !seen.insert(k.name.clone()) {
-                    return Err(self.error(
-                        k.span,
-                        "RedeclaredField",
-                        "A constructor field is declared twice.",
-                    ));
+            let (common, local) = keywords.split_at_mut(common.len());
+            // The JVM keeps constructor keywords and datatype keywords in separate maps.
+            for group in [&mut *common, &mut *local] {
+                let mut names = seen.clone();
+                for k in group {
+                    k.ty = self.resolve_type(&k.ty, k.span)?;
+                    if !names.insert(k.name.clone()) {
+                        return Err(self.error(
+                            k.span,
+                            "RedeclaredField",
+                            "A constructor field is declared twice.",
+                        ));
+                    }
                 }
             }
+            let common_keyword_count = common.len();
             let datatype = &self.session.datatypes[&name];
             if let Some(old) = datatype.variants(&constructor).find(|fields| {
                 crate::fields::same_constructor_signature(&fields.positional, &positional)
@@ -474,13 +480,13 @@ impl Evaluator<'_> {
                 type_parameters: parameters.clone(),
                 fields: positional.clone(),
                 keywords: keywords.clone(),
-                common_keywords: common.len(),
+                common_keywords: common_keyword_count,
                 environment: self.scope,
                 source: self.source.clone(),
             });
             let data = self.session.datatypes.get_mut(&name).unwrap();
             let fields = ConstructorFields {
-                common_keywords: common.len(),
+                common_keywords: common_keyword_count,
                 positional,
                 keywords,
             };

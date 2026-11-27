@@ -38,5 +38,37 @@
     "actual": "true",
     "category": "acceptance",
     "passed": true
+  },
+  {
+    "name": "shared-keyword-default",
+    "command": "buildDiagram().name \u003d\u003d \"common\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "shared-keyword-explicit",
+    "command": "buildDiagram(name\u003d\"explicit\").name \u003d\u003d \"explicit\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "shared-keyword-dependent-default",
+    "command": "buildDiagram().derived \u003d\u003d \"variant\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "shared-keyword-reification",
+    "command": "[n | cons(_,_,list[Symbol] fields,_) \u003c- #Diagram.definitions[#Diagram.symbol].alternatives, label(str n, _) \u003c- fields] \u003d\u003d [\"derived\", \"name\"];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
   }
 ]

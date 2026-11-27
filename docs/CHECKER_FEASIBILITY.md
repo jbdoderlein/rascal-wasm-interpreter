@@ -131,6 +131,10 @@ The [extended reification increment](../experiments/extended-reification/README.
 includes keyword declarations from datatype extensions and all constructor overloads.
 The temporary load now passes `#TModel` and stops at a repeated keyword name
 in `vis::Graphs` at line 844.
+The runtime now accepts a keyword name shared by a datatype and its constructor.
+The [native diagnostic copy](../experiments/extended-reification/checker-init-reduced.json)
+completes checker initialization and returns `true` from a command.
+The copy omits the single rational declaration. The unchanged checker still requires `rat`.
 The original Reflective module now imports and returns false from `inCompiledMode()`.
 This preparation result does not establish checker initialization or execution.
 Coverage beyond these reduced cases and checker execution remain incomplete.
