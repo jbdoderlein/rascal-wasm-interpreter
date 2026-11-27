@@ -1,0 +1,84 @@
+[
+  {
+    "name": "import",
+    "command": "import WhileGuards;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "guardsRestart",
+    "command": "guardsRestart();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "layoutPattern",
+    "command": "layoutPattern();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "firstSatisfyingBinding",
+    "command": "firstSatisfyingBinding();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "retryAfterFail",
+    "command": "retryAfterFail();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "continueRestarts",
+    "command": "continueRestarts();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "shortCircuit",
+    "command": "shortCircuit();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "accumulation",
+    "command": "accumulation();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "escapesWithReturn",
+    "command": "escapesWithReturn();",
+    "expected": "2",
+    "actual": "2",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "nonBoolean",
+    "command": "nonBoolean();",
+    "expected": "UnexpectedType",
+    "actual": "Expected bool, but got int\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|file:///tmp/while-guards-jvm-rgj1cler/WhileGuards.rsc|(1362,1,\u003c71,17\u003e,\u003c71,18\u003e)",
+    "category": "acceptance",
+    "passed": true
+  }
+]

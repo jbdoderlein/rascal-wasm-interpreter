@@ -2914,15 +2914,15 @@ impl Evaluator<'_> {
             StmtKind::Append(target, body) => {
                 self.append_statement(target.as_deref(), body, s.span)
             }
-            StmtKind::While(condition, body) => {
-                self.accumulating_while(condition, body, label, false, s.span)
-            }
+            StmtKind::While(clauses, body) => self.accumulating_loop(label, |e| {
+                e.iterate_condition_while(clauses, label, s.span, &mut |e| e.control_stmt(body))
+            }),
             StmtKind::Solve(names, bound, body) => {
                 self.solve_statement(names, bound.as_ref(), body, s.span)
             }
-            StmtKind::DoWhile(body, condition) => {
-                self.accumulating_while(condition, body, label, true, s.span)
-            }
+            StmtKind::DoWhile(body, condition) => self.accumulating_loop(label, |e| {
+                e.iterate_do_while(condition, &mut |e| e.control_stmt(body))
+            }),
             StmtKind::For { clauses, body } => self.accumulating_for(clauses, body, label, s.span),
             StmtKind::Try {
                 body,

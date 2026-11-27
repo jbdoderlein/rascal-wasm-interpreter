@@ -1,0 +1,52 @@
+[
+  {
+    "name": "import",
+    "command": "import WhileGuards;",
+    "expected": "void"
+  },
+  {
+    "name": "guardsRestart",
+    "command": "guardsRestart();",
+    "expected": "true"
+  },
+  {
+    "name": "layoutPattern",
+    "command": "layoutPattern();",
+    "expected": "true"
+  },
+  {
+    "name": "firstSatisfyingBinding",
+    "command": "firstSatisfyingBinding();",
+    "expected": "true"
+  },
+  {
+    "name": "retryAfterFail",
+    "command": "retryAfterFail();",
+    "expected": "true"
+  },
+  {
+    "name": "continueRestarts",
+    "command": "continueRestarts();",
+    "expected": "true"
+  },
+  {
+    "name": "shortCircuit",
+    "command": "shortCircuit();",
+    "expected": "true"
+  },
+  {
+    "name": "accumulation",
+    "command": "accumulation();",
+    "expected": "true"
+  },
+  {
+    "name": "escapesWithReturn",
+    "command": "escapesWithReturn();",
+    "expected": "2"
+  },
+  {
+    "name": "nonBoolean",
+    "command": "nonBoolean();",
+    "expectedError": "UnexpectedType"
+  }
+]

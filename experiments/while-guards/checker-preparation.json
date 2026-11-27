@@ -1,0 +1,31 @@
+{
+  "addressLimitBytes": 3221225472,
+  "timeoutSeconds": 40,
+  "peakRssKiB": 1164280,
+  "probe": {
+    "elapsedMs": 15643.822113,
+    "limit": 125000000,
+    "mode": "prepare",
+    "polls": 81088695,
+    "result": {
+      "diagnostic": {
+        "kind": "UnsupportedOperation",
+        "location": {
+          "begin": {
+            "column": 0,
+            "line": 18
+          },
+          "end": {
+            "column": 0,
+            "line": 20
+          },
+          "length": 53,
+          "offset": 665,
+          "source": "checker:///lang/manifest/IO.rsc"
+        },
+        "message": "No Rust binding is registered for native declaration lang::manifest::IO::readManifest."
+      },
+      "missingModules": []
+    }
+  }
+}

@@ -67,6 +67,8 @@ The follow-up whitespace rule lets CollectStatement finish at about 998 MiB of p
 The full workspace now stops at the missing `Location::relativize` binding.
 The [Location increment](../experiments/location-library/README.md) supplies that binding and the portable operations in the original module.
 The full workspace now stops at a comma-separated while guard in Layout.rsc at line 54.
+The [while guard increment](../experiments/while-guards/README.md) passes that syntax gate.
+Preparation now stops at the missing `lang::manifest::IO::readManifest` binding.
 The TypePal collector can construct its synthetic tree with `appl(...)[src=...]`.
 See the [Tree constructor checks](../experiments/tree-construction/README.md).
 The parser adapter passes reduced JVM/native comparisons. Full Reflective initialization remains blocked by lang::manifest::IO::readManifest.

@@ -375,7 +375,7 @@ pub(crate) enum StmtKind {
     Declare(Type, Vec<(String, Option<Expr>)>),
     Assign(Assignable, String, Expr),
     Block(Vec<Stmt>),
-    While(Expr, Box<Stmt>),
+    While(Vec<Clause>, Box<Stmt>),
     Solve(Vec<(String, Span)>, Option<Expr>, Box<Stmt>),
     DoWhile(Box<Stmt>, Expr),
     If(Vec<Clause>, Box<Stmt>, Option<Box<Stmt>>),
@@ -2041,7 +2041,7 @@ fn command_grammar(start: &str) -> Grammar {
             ],
         );
         b.condition(solve, 0, Condition::NotFollow(name_chars.clone()));
-        for (keyword, condition) in [("while", "Expr"), ("for", "Clauses")] {
+        for keyword in ["while", "for"] {
             let id = b.production(
                 nt[head],
                 keyword,
@@ -2051,7 +2051,7 @@ fn command_grammar(start: &str) -> Grammar {
                     n("W"),
                     l("("),
                     n("W"),
-                    n(condition),
+                    n("Clauses"),
                     l(")"),
                     n("W"),
                     n(body),
@@ -4474,7 +4474,7 @@ impl Reader<'_> {
                 }
                 StmtKind::Block(statements)
             }
-            "while" => StmtKind::While(self.expr(c[4])?, Box::new(self.stmt(c[7])?)),
+            "while" => StmtKind::While(self.clauses(c[4])?, Box::new(self.stmt(c[7])?)),
             "solve" => {
                 let mut cursor = c[4];
                 let mut names = Vec::new();
@@ -5916,9 +5916,14 @@ mod tests {
                 ..
             }
         ));
-        assert!(parser
-            .parse("test:///invalid", "while(true, false);", &|| false)
-            .is_err());
+        let StmtKind::While(clauses, _) = statement(&parser, "while(x <- [1,2], x > 1);").kind
+        else {
+            panic!("Expected a while statement.");
+        };
+        assert!(matches!(
+            &clauses[..],
+            [Clause::Bind { .. }, Clause::Filter(_)]
+        ));
     }
 
     #[test]

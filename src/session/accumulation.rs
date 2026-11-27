@@ -155,20 +155,15 @@ impl Evaluator<'_> {
         self.scope = parent;
         self.finish_accumulation(frame, result)
     }
-    pub(super) fn accumulating_while(
+    pub(super) fn accumulating_loop(
         &mut self,
-        condition: &Expr,
-        body: &Stmt,
         label: Option<&str>,
-        do_first: bool,
-        _span: Span,
+        run: impl FnOnce(&mut Self) -> Result<Flow, ExecutionError>,
     ) -> Result<Flow, ExecutionError> {
         let frame = self.begin_accumulation(label);
         let parent = self.scope;
         self.loops += 1;
-        let result = self.iterate_while(condition, do_first, label, _span, &mut |e| {
-            e.control_stmt(body)
-        });
+        let result = run(self);
         self.loops -= 1;
         self.scope = parent;
         self.finish_accumulation(frame, result)
@@ -184,11 +179,11 @@ impl Evaluator<'_> {
         if do_first {
             self.iterate_do_while(condition, body)
         } else {
-            self.iterate_condition_while(condition, label, span, body)
+            self.iterate_condition_while(&[Clause::Filter(condition.clone())], label, span, body)
         }
     }
     #[inline(never)]
-    fn iterate_do_while(
+    pub(super) fn iterate_do_while(
         &mut self,
         condition: &Expr,
         body: &mut dyn FnMut(&mut Self) -> Result<Flow, ExecutionError>,
@@ -207,18 +202,17 @@ impl Evaluator<'_> {
         Ok(Flow::Value(TypedValue::plain(Value::Void)))
     }
     #[inline(never)]
-    fn iterate_condition_while(
+    pub(super) fn iterate_condition_while(
         &mut self,
-        condition: &Expr,
+        clauses: &[Clause],
         label: Option<&str>,
         span: Span,
         body: &mut dyn FnMut(&mut Self) -> Result<Flow, ExecutionError>,
     ) -> Result<Flow, ExecutionError> {
-        let clauses = [Clause::Filter(condition.clone())];
         loop {
             let mut ran = false;
             let mut stop = false;
-            self.walk_clauses(&clauses, 0, ClauseMode::Shared, &mut |e| match body(e)?
+            self.walk_clauses(clauses, 0, ClauseMode::Shared, &mut |e| match body(e)?
                     {
                         Flow::Break(None)|Flow::Continue(None) if label.is_some()=>Err(e.error(span,"UnsupportedOperation","Unlabeled control in this labeled loop exposes an upstream error. Use the explicit loop label.")),
                         Flow::Fail(target) if target.as_deref() == label => Ok(false),
