@@ -95,6 +95,7 @@ impl Builder<'_> {
         use Type::*;
         Ok(match ty {
             Int => symbol("int", vec![]),
+            Rat => symbol("rat", vec![]),
             Real => symbol("real", vec![]),
             DateTime => symbol("datetime", vec![]),
             Loc => symbol("loc", vec![]),
@@ -453,6 +454,7 @@ pub(crate) fn symbol_type(value: &Value) -> Result<Type, &'static str> {
     };
     Ok(match (constructor.as_str(), fields.as_slice()) {
         ("int", []) => Type::Int,
+        ("rat", []) => Type::Rat,
         ("real", []) => Type::Real,
         ("datetime", []) => Type::DateTime,
         ("loc", []) => Type::Loc,
@@ -1055,6 +1057,7 @@ mod tests {
     fn primitives_have_exact_symbols_and_runtime_types() {
         for (ty, expected) in [
             (Type::Int, "type(int(),())"),
+            (Type::Rat, "type(rat(),())"),
             (Type::Num, "type(num(),())"),
             (Type::Bool, "type(bool(),())"),
             (Type::Str, "type(str(),())"),
@@ -1256,7 +1259,6 @@ mod tests {
         for s in [
             symbol("int", vec![Value::String("extra".into())]),
             symbol("list", vec![]),
-            symbol("rat", vec![]),
             symbol(
                 "alias",
                 vec![

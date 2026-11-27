@@ -31,7 +31,6 @@ fn current_type_values_match_the_pinned_jvm() {
         }
         if [
             "mr-primitive-real",
-            "mr-primitive-rat",
             "mr-primitive-loc",
             "mr-primitive-datetime",
             "mr-rel",
@@ -74,7 +73,7 @@ fn current_type_values_match_the_pinned_jvm() {
         }
         checked += 1;
     }
-    assert_eq!(checked, 35);
+    assert_eq!(checked, 36);
 }
 
 #[test]

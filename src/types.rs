@@ -29,7 +29,7 @@ impl Type {
             (Self::Syntax(a), Self::Syntax(b)) => a.is_subtype_of(b),
             (Self::Syntax(_), Self::Named(name)) if name == "Tree" => true,
             (Self::Syntax(_), Self::Node) => true,
-            (Self::Int | Self::Real, Self::Num) => true,
+            (Self::Int | Self::Rat | Self::Real, Self::Num) => true,
             (Self::Named(_) | Self::Applied(_, _), Self::Node) => true,
             (Self::Applied(a, ap), Self::Applied(b, bp)) => {
                 a == b && ap.len() == bp.len() && ap.iter().zip(bp).all(|(a, b)| a.is_subtype_of(b))
@@ -96,10 +96,10 @@ impl Type {
             (_, Self::Parameter(_, _)) => Self::Value,
             (Self::Overloaded(types), _) => overload_type(types).lub(b),
             (_, Self::Overloaded(types)) => a.lub(&overload_type(types)),
-            (Self::Int | Self::Real, Self::Num)
-            | (Self::Num, Self::Int | Self::Real)
-            | (Self::Int, Self::Real)
-            | (Self::Real, Self::Int) => Self::Num,
+            (
+                Self::Int | Self::Rat | Self::Real | Self::Num,
+                Self::Int | Self::Rat | Self::Real | Self::Num,
+            ) => Self::Num,
             (Self::Applied(an, ap), Self::Applied(bn, bp)) if an == bn && ap.len() == bp.len() => {
                 // AbstractDataType double dispatch reverses the parameter tuples.
                 Self::Applied(
@@ -168,11 +168,14 @@ impl Type {
             return true;
         }
         match (a, b) {
-            (Self::Int, Self::Int) | (Self::Real, Self::Real) | (Self::Loc, Self::Loc) => true,
+            (Self::Int, Self::Int)
+            | (Self::Rat, Self::Rat)
+            | (Self::Real, Self::Real)
+            | (Self::Loc, Self::Loc) => true,
             (Self::Parameter(_, bound), _) => a == b || bound.intersects(b),
             (_, Self::Parameter(_, bound)) => a.intersects(bound),
-            (Self::Int | Self::Real, Self::Num)
-            | (Self::Num, Self::Int | Self::Real | Self::Num) => true,
+            (Self::Int | Self::Rat | Self::Real, Self::Num)
+            | (Self::Num, Self::Int | Self::Rat | Self::Real | Self::Num) => true,
             (Self::Bool, Self::Bool) | (Self::Str, Self::Str) => true,
             (Self::Syntax(a), Self::Syntax(b)) => a.is_subtype_of(b) || b.is_subtype_of(a),
             (Self::Named(a), Self::Named(b)) => a == b,
@@ -390,6 +393,12 @@ mod tests {
         assert_eq!(Int.lub(&Num), Num);
         assert_eq!(Num.lub(&Int), Num);
         assert!(Int.intersects(&Num));
+        assert!(Rat.is_subtype_of(&Num));
+        assert!(Rat.intersects(&Num));
+        assert!(!Rat.intersects(&Int));
+        assert!(!Real.intersects(&Rat));
+        assert_eq!(Int.lub(&Rat), Num);
+        assert_eq!(Rat.lub(&Real), Num);
         assert!(!Num.intersects(&Str));
         assert!(Int.is_subtype_of(&n));
         assert!(n.is_subtype_of(&Int));

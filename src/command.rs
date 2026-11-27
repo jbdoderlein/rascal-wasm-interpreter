@@ -11,6 +11,7 @@ use crate::{
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Type {
     Int,
+    Rat,
     Real,
     DateTime,
     Loc,
@@ -36,6 +37,7 @@ impl Type {
     pub fn name(&self) -> String {
         match self {
             Self::Int => "int".into(),
+            Self::Rat => "rat".into(),
             Self::Real => "real".into(),
             Self::DateTime => "datetime".into(),
             Self::Loc => "loc".into(),
@@ -1473,7 +1475,7 @@ fn command_grammar(start: &str) -> Grammar {
         vec![l("$T"), n("TimePart"), n("OptionalTimeZone"), l("$")],
     );
     for kind in [
-        "int", "real", "loc", "num", "bool", "str", "void", "value", "node", "datetime",
+        "int", "rat", "real", "loc", "num", "bool", "str", "void", "value", "node", "datetime",
     ] {
         let id = b.production(nt["Type"], kind, vec![l(kind), n("W")]);
         b.condition(id, 0, Condition::NotFollow(name_chars.clone()));
@@ -3291,6 +3293,7 @@ impl Reader<'_> {
         let c = self.children(node);
         match self.label(node) {
             "int" => Type::Int,
+            "rat" => Type::Rat,
             "real" => Type::Real,
             "datetime" => Type::DateTime,
             "loc" => Type::Loc,
