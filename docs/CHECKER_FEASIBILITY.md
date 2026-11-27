@@ -100,6 +100,12 @@ The fixed registry now accepts the four original declarations. Calls report
 `UnsupportedOperation`. Focused native tests verify the unchanged HTML I/O import
 and all four diagnostics. The temporary copy is used only for preparation.
 Preparation of that copy now succeeds with all 80 modules and no missing imports.
+
+A second temporary copy omits the same rational declaration and runs the load
+probe. Initialization reaches `TextEdits.rsc` at line 37. It rejects the
+two-argument `changed` constructor, which adds an arity to the existing
+`FileSystemChange` datatype. [The reference cases](../experiments/textedit-constructors/README.md)
+verify both constructor arities and the helper function on the pinned JVM.
 The original Reflective module now imports and returns false from `inCompiledMode()`.
 This preparation result does not establish checker initialization or execution.
 Coverage beyond these reduced cases and checker execution remain incomplete.

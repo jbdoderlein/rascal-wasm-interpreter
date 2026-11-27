@@ -1,0 +1,66 @@
+[
+  {
+    "name": "import",
+    "command": "import analysis::diff::edits::TextEdits;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "one-argument",
+    "command": "changed(|memory:///sample.txt|).file \u003d\u003d |memory:///sample.txt|;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "two-arguments",
+    "command": "changed(|memory:///sample.txt|, []).edits \u003d\u003d [];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "qualified-two",
+    "command": "FileSystemChange::changed(|memory:///sample.txt|, []).edits \u003d\u003d [];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "one-pattern",
+    "command": "changed(loc l) :\u003d changed(|memory:///sample.txt|) \u0026\u0026 l \u003d\u003d |memory:///sample.txt|;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "two-pattern",
+    "command": "changed(loc l, list[TextEdit] edits) :\u003d changed(|memory:///sample.txt|, []) \u0026\u0026 l \u003d\u003d |memory:///sample.txt| \u0026\u0026 edits \u003d\u003d [];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "wrong-arity-pattern",
+    "command": "changed(loc l) :\u003d changed(|memory:///sample.txt|, []);",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "wrapper-overload",
+    "command": "changed([replace(|memory:///sample.txt|(1,2), \"abc\")]).edits \u003d\u003d [replace(|memory:///sample.txt|(1,2), \"abc\")];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  }
+]
