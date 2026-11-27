@@ -1,0 +1,127 @@
+[
+  {
+    "name": "import-parse-tree",
+    "command": "import ParseTree;",
+    "expected": "void"
+  },
+  {
+    "name": "import-list",
+    "command": "import List;",
+    "expected": "void"
+  },
+  {
+    "name": "import",
+    "command": "import RepeatedSyntax;",
+    "expected": "void"
+  },
+  {
+    "name": "empty-star",
+    "command": "countStar(([Input] \"[]\").entries);",
+    "expected": "0"
+  },
+  {
+    "name": "nonempty-star",
+    "command": "countStar(([Input] \"[x y]\").entries);",
+    "expected": "2"
+  },
+  {
+    "name": "match-and-enumerate",
+    "command": "Item* xs := ([Input] \"[x y]\").entries && [\"<x>\" | x <- xs] == [\"x\", \"y\"];",
+    "expected": "true"
+  },
+  {
+    "name": "match-empty",
+    "command": "Item* xs := ([Input] \"[]\").entries && [x | x <- xs] == [];",
+    "expected": "true"
+  },
+  {
+    "name": "plus-rejects-empty",
+    "command": "Item+ xs := ([Input] \"[]\").entries;",
+    "expected": "false"
+  },
+  {
+    "name": "plus-matches-present",
+    "command": "Item+ xs := ([Input] \"[x]\").entries;",
+    "expected": "true"
+  },
+  {
+    "name": "lexical-root-list",
+    "command": "Token* ts := ([Input] \"[x]\").entries;",
+    "expectedError": "UnexpectedType"
+  },
+  {
+    "name": "plus-function",
+    "command": "countPlus(([Input] \"[x]\").entries);",
+    "expected": "1"
+  },
+  {
+    "name": "selector-empty",
+    "command": "countEntries([Input] \"[]\");",
+    "expected": "0"
+  },
+  {
+    "name": "selector-qualified",
+    "command": "countEntries([Input] \"[x y]\");",
+    "expected": "2"
+  },
+  {
+    "name": "selector-other-sort",
+    "command": "countEntries([Alternate] \"{x y}\");",
+    "expected": "2"
+  },
+  {
+    "name": "selector-string-headed",
+    "command": "\"items\"(Item* xs) := [Input] \"[x]\";",
+    "expected": "true"
+  },
+  {
+    "name": "selector-raw",
+    "command": "Tree::appl(_, list[Tree] children) := [Input] \"[x]\" && size(children) == 5;",
+    "expected": "true"
+  },
+  {
+    "name": "guarded-regex",
+    "command": "[Token] /^<letter:[a-z]>$/ := [Token] \"x\" && letter == \"x\";",
+    "expected": "true"
+  },
+  {
+    "name": "guarded-switch",
+    "command": "tokenName([Token] \"x\") == \"x\" && tokenName([Item] \"x\") == \"miss\";",
+    "expected": "true"
+  },
+  {
+    "name": "guarded-string",
+    "command": "[Token] \"x\" := [Token] \"x\";",
+    "expected": "true"
+  },
+  {
+    "name": "guarded-int",
+    "command": "[int] int n := 2 && n == 2;",
+    "expected": "true"
+  },
+  {
+    "name": "separated-selector",
+    "command": "series({Item \",\"}+ values) := [Series] \"[x, y]\" && [ \"<v>\" | v <- values ] == [\"x\", \"y\"];",
+    "expected": "true"
+  },
+  {
+    "name": "separated-function",
+    "command": "countSeparated(([Series] \"[x, y]\").entries);",
+    "expected": "2"
+  },
+  {
+    "name": "separated-star",
+    "command": "series({Item \",\"}* values) := [Series] \"[]\" && [v | v <- values] == [];",
+    "expected": "true"
+  },
+  {
+    "name": "separated-plus-empty",
+    "command": "series({Item \",\"}+ values) := [Series] \"[]\";",
+    "expected": "false"
+  },
+  {
+    "name": "separated-different-separator",
+    "command": "series({Item \"|\"}+ values) := [Series] \"[x, y]\";",
+    "expected": "false"
+  }
+]

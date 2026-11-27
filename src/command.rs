@@ -94,6 +94,7 @@ pub(crate) enum PatternKind {
     Wildcard,
     Name(String),
     Typed(Type, String),
+    Guarded(Type, Box<Pattern>),
     Literal(Box<Expr>),
     Regex(String),
     Tuple(Vec<Pattern>),
@@ -765,8 +766,8 @@ fn command_grammar(start: &str) -> Grammar {
         "Command",
         "ConcreteParts",
         "ConcretePart",
-        "ConcreteHoleType",
-        "ConcreteSeparator",
+        "BindingType",
+        "SyntaxSeparator",
         "Stmt",
         "CatchesAny",
         "CatchesClosed",
@@ -1482,6 +1483,9 @@ fn command_grammar(start: &str) -> Grammar {
         vec![l("("), n("W"), n("Type"), l(")"), n("W")],
     );
     b.production(nt["Type"], "named", vec![n("ModuleName")]);
+    for op in ["*", "+", "?"] {
+        b.production(nt["Type"], op, vec![n("Type"), l(op), n("W")]);
+    }
     b.production(
         nt["Type"],
         "applied",
@@ -2098,7 +2102,12 @@ fn command_grammar(start: &str) -> Grammar {
         vec![n("PatternName"), l("::"), n("W"), n("Name")],
     );
     b.production(nt["Pattern"], "name", vec![n("PatternName")]);
-    b.production(nt["Pattern"], "typed", vec![n("Type"), n("Name")]);
+    b.production(nt["Pattern"], "typed", vec![n("BindingType"), n("Name")]);
+    b.production(
+        nt["Pattern"],
+        "guarded",
+        vec![l("["), n("W"), n("Type"), l("]"), n("W"), n("Pattern")],
+    );
     b.production(
         nt["Pattern"],
         "descendant",
@@ -2427,21 +2436,18 @@ fn command_grammar(start: &str) -> Grammar {
     b.production(
         nt["ConcretePart"],
         "hole",
-        vec![l("<"), n("W"), n("ConcreteHoleType"), n("Name"), l(">")],
+        vec![l("<"), n("W"), n("BindingType"), n("Name"), l(">")],
     );
-    b.production(nt["ConcreteHoleType"], "plain", vec![n("Type")]);
-    for op in ["*", "+", "?"] {
-        b.production(nt["ConcreteHoleType"], op, vec![n("Type"), l(op), n("W")]);
-    }
-    b.production(nt["ConcreteSeparator"], "type", vec![n("Type")]);
+    b.production(nt["BindingType"], "plain", vec![n("Type")]);
+    b.production(nt["SyntaxSeparator"], "type", vec![n("Type")]);
     b.production(
-        nt["ConcreteSeparator"],
+        nt["SyntaxSeparator"],
         "literal",
         vec![n("RawString"), n("W")],
     );
     for op in ["*", "+"] {
         b.production(
-            nt["ConcreteHoleType"],
+            nt["BindingType"],
             if op == "*" {
                 "separated_star"
             } else {
@@ -2451,7 +2457,7 @@ fn command_grammar(start: &str) -> Grammar {
                 l("{"),
                 n("W"),
                 n("Type"),
-                n("ConcreteSeparator"),
+                n("SyntaxSeparator"),
                 l("}"),
                 n("W"),
                 l(op),
@@ -3294,6 +3300,7 @@ impl Reader<'_> {
             "node" => Type::Node,
             "bracket" => self.ty(c[2]),
             "named" => Type::Named(self.module_name(c[0])),
+            op @ ("*" | "+" | "?") => Type::Applied(format!("$syntax{op}"), vec![self.ty(c[0])]),
             "parameter" => Type::Parameter(self.name(c[2]), Box::new(Type::Value)),
             "bounded" => Type::Parameter(self.name(c[2]), Box::new(self.ty(c[5]))),
             "applied" => {
@@ -3328,6 +3335,32 @@ impl Reader<'_> {
             _ => unreachable!(),
         }
     }
+    fn binding_type(&self, node: NodeId) -> Result<Type, Diagnostic> {
+        let children = self.children(node);
+        if self.label(node) == "plain" {
+            return Ok(self.ty(children[0]));
+        }
+        let separator_node = children[3];
+        let separator_parts = self.children(separator_node);
+        let separator = if self.label(separator_node) == "literal" {
+            let raw = separator_parts[0];
+            let base = self.decode_string_base(raw)?;
+            Type::Syntax(crate::grammar_values::SyntaxType::Literal(
+                self.remove_string_margins(raw, &base)?,
+            ))
+        } else {
+            self.ty(separator_parts[0])
+        };
+        let operator = if self.label(node) == "separated_star" {
+            "$syntax-seps*"
+        } else {
+            "$syntax-seps+"
+        };
+        Ok(Type::Applied(
+            operator.into(),
+            vec![self.ty(children[2]), separator],
+        ))
+    }
     fn concrete_parts(&self, node: NodeId) -> Result<Vec<ConcretePart>, Diagnostic> {
         let mut pending = Vec::new();
         let mut cursor = node;
@@ -3342,34 +3375,7 @@ impl Reader<'_> {
             self.check_interrupt(node)?;
             let children = self.children(node);
             if self.label(node) == "hole" {
-                let ty_node = children[2];
-                let ts = self.children(ty_node);
-                let ty = match self.label(ty_node) {
-                    "separated_star" | "separated_plus" => {
-                        let separator_node = ts[3];
-                        let separator_children = self.children(separator_node);
-                        let separator = if self.label(separator_node) == "literal" {
-                            let raw = separator_children[0];
-                            let base = self.decode_string_base(raw)?;
-                            Type::Syntax(crate::grammar_values::SyntaxType::Literal(
-                                self.remove_string_margins(raw, &base)?,
-                            ))
-                        } else {
-                            self.ty(separator_children[0])
-                        };
-                        Type::Applied(
-                            if self.label(ty_node) == "separated_star" {
-                                "$syntax-seps*"
-                            } else {
-                                "$syntax-seps+"
-                            }
-                            .into(),
-                            vec![self.ty(ts[2]), separator],
-                        )
-                    }
-                    "plain" => self.ty(ts[0]),
-                    op => Type::Applied(format!("$syntax{op}"), vec![self.ty(ts[0])]),
-                };
+                let ty = self.binding_type(children[2])?;
                 parts.push(ConcretePart::Hole(ty, self.name(children[3])));
             } else {
                 let text = if self.label(node) == "escape" {
@@ -3783,7 +3789,8 @@ impl Reader<'_> {
             "descendant" => PatternKind::Descendant(Box::new(self.pattern(c[2])?)),
             "name" => name_kind(self.pattern_name(c[0])),
             "regex" => PatternKind::Regex(self.text(c[0]).into()),
-            "typed" => PatternKind::Typed(self.ty(c[0]), self.name(c[1])),
+            "typed" => PatternKind::Typed(self.binding_type(c[0])?, self.name(c[1])),
+            "guarded" => PatternKind::Guarded(self.ty(c[2]), Box::new(self.pattern(c[5])?)),
             "integer" => PatternKind::Literal(Box::new(Expr {
                 kind: ExprKind::Integer(self.integer(c[0])),
                 span,

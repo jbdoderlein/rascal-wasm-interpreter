@@ -18,6 +18,7 @@ impl<'e> Evaluator<'e> {
         children: &[Pattern],
         keywords: &[(String, Pattern)],
         introduced: &mut BTreeSet<String>,
+        raw_tree: bool,
     ) -> Result<(R, Type), ExecutionError> {
         let name = self.resolve_pattern_inner(name, introduced, None)?.0;
         let mut resolved_children = Vec::new();
@@ -56,6 +57,7 @@ impl<'e> Evaluator<'e> {
                 name: Box::new(name),
                 children: resolved_children,
                 keywords: resolved_keywords,
+                raw_tree,
             },
             Type::Node,
         ))
@@ -71,6 +73,14 @@ impl<'e> Evaluator<'e> {
             self.check_import_collision(name, pattern.span)?;
         }
         let (kind, ty) = match &pattern.kind {
+            PatternKind::Guarded(ty, inner) => {
+                let ty = self.resolve_type(ty, pattern.span)?;
+                let (inner, inner_type) =
+                    self.resolve_pattern_inner(inner, introduced, container)?;
+                let use_yield =
+                    matches!(ty, Type::Syntax(_)) && inner_type.is_subtype_of(&Type::Str);
+                (R::Guarded(ty.clone(), use_yield, Box::new(inner)), ty)
+            }
             PatternKind::Descendant(child) => {
                 let (child, ty) = self.resolve_pattern_inner(child, introduced, None)?;
                 (
@@ -317,7 +327,7 @@ impl<'e> Evaluator<'e> {
                 (R::Becomes(Box::new(capture), Box::new(child)), expected)
             }
             PatternKind::Node(name, children, keywords) => {
-                self.resolve_node_pattern(name, children, keywords, introduced)?
+                self.resolve_node_pattern(name, children, keywords, introduced, false)?
             }
             PatternKind::Constructor(name, children, keywords) => {
                 let visible = self.lookup(name).and_then(|b| match &b.value {
@@ -341,6 +351,17 @@ impl<'e> Evaluator<'e> {
                             })
                         });
                 let Some((datatype, parameters, fields)) = declaration else {
+                    let raw_tree = matches!(
+                        name.as_str(),
+                        "appl"
+                            | "amb"
+                            | "char"
+                            | "cycle"
+                            | "Tree::appl"
+                            | "Tree::amb"
+                            | "Tree::char"
+                            | "Tree::cycle"
+                    );
                     let name = Pattern {
                         kind: PatternKind::Literal(Box::new(Expr {
                             kind: ExprKind::String(name.rsplit("::").next().unwrap().into()),
@@ -349,7 +370,7 @@ impl<'e> Evaluator<'e> {
                         span: pattern.span,
                     };
                     let (kind, ty) =
-                        self.resolve_node_pattern(&name, children, keywords, introduced)?;
+                        self.resolve_node_pattern(&name, children, keywords, introduced, raw_tree)?;
                     return Ok((
                         ResolvedPattern {
                             kind,
@@ -984,7 +1005,9 @@ fn pattern_has_list(pattern: &Pattern) -> bool {
         PatternKind::Constructor(_, xs, keywords) | PatternKind::Node(_, xs, keywords) => {
             xs.iter().any(pattern_has_list) || keywords.iter().any(|(_, p)| pattern_has_list(p))
         }
-        PatternKind::Splice(p) | PatternKind::Becomes(_, _, p) => pattern_has_list(p),
+        PatternKind::Splice(p) | PatternKind::Becomes(_, _, p) | PatternKind::Guarded(_, p) => {
+            pattern_has_list(p)
+        }
         _ => false,
     }
 }
@@ -1001,7 +1024,9 @@ pub(super) fn has_interpolated_string(pattern: &Pattern) -> bool {
             PatternKind::Tuple(children)
             | PatternKind::List(children)
             | PatternKind::Set(children) => pending.extend(children),
-            PatternKind::Splice(child) | PatternKind::Becomes(_, _, child) => pending.push(child),
+            PatternKind::Splice(child)
+            | PatternKind::Becomes(_, _, child)
+            | PatternKind::Guarded(_, child) => pending.push(child),
             PatternKind::Node(name, children, keywords) => {
                 pending.push(name);
                 pending.extend(children);

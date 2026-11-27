@@ -86,6 +86,10 @@ The unchanged workspace reaches the missing `lang::rascalcore::check::AType::eq`
 The probe takes 17 seconds and uses about 1.21 GiB of peak resident memory.
 The [structural equality increment](../experiments/atype-equality/README.md) binds `AType::eq`.
 The next probe stops at the `Range* ranges` typed pattern in Characters.rsc at line 364.
+The [typed syntax pattern increment](../experiments/repeated-syntax-types/README.md)
+passes Characters.rsc and the separated repetition types in Symbols.rsc.
+The unchanged workspace now stops at the `rat r` pattern in muRascal/AST.rsc at line 1865.
+The load probe takes 28 seconds and uses about 1.21 GiB of peak resident memory.
 The original Reflective module now imports and returns false from `inCompiledMode()`.
 This preparation result does not establish checker initialization or execution.
 Coverage beyond these reduced cases and checker execution remain incomplete.

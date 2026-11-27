@@ -3,6 +3,7 @@ use std::{collections::BTreeMap, sync::Arc};
 use num_bigint::BigInt;
 
 use crate::command::{KeywordParameter, Type};
+use crate::grammar_values::SyntaxType;
 use crate::session::Function;
 use crate::shared::Shared;
 use crate::Source;
@@ -148,9 +149,18 @@ impl Value {
                 fields,
                 ..
             } if datatype == "Tree" && constructor == "appl" => {
-                if let Some(Self::Data { fields, .. }) = fields.first() {
+                if let [Self::Data { fields, .. }, Self::List(args)] = fields.as_slice() {
                     if let Some(symbol) = fields.first() {
-                        if let Ok(ty) = crate::grammar_values::SyntaxType::from_symbol(symbol) {
+                        if let Ok(mut ty) = SyntaxType::from_symbol(symbol) {
+                            // TreeAdapter.getType uses plus for a nonempty star tree.
+                            match &mut ty {
+                                SyntaxType::Iter(_, plus) | SyntaxType::Separated(_, _, plus)
+                                    if !args.is_empty() =>
+                                {
+                                    *plus = true;
+                                }
+                                _ => {}
+                            }
                             return Type::Syntax(ty);
                         }
                     }

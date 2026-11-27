@@ -106,7 +106,9 @@ impl Evaluator<'_> {
             PatternKind::Concrete(ty, _) => self.resolve_type(ty, pattern.span)?,
             PatternKind::Descendant(_) => Type::Value,
             PatternKind::Regex(_) => Type::Str,
-            PatternKind::Typed(ty, _) => self.resolve_type(ty, pattern.span)?,
+            PatternKind::Typed(ty, _) | PatternKind::Guarded(ty, _) => {
+                self.resolve_type(ty, pattern.span)?
+            }
             PatternKind::Literal(e) => match e.kind {
                 ExprKind::Boolean(_) => Type::Bool,
                 ExprKind::String(_) | ExprKind::Interpolated(_) => Type::Str,

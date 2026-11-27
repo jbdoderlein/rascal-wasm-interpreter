@@ -2,6 +2,7 @@
 use super::*;
 use crate::command::ConstructorField;
 use crate::fields::{ConstructorFields, Datatype};
+use crate::grammar_values::SyntaxType;
 use crate::value::Constructor;
 
 impl Evaluator<'_> {
@@ -116,14 +117,42 @@ impl Evaluator<'_> {
                     return Err(self.error(
                         span,
                         "UnexpectedType",
-                        "A concrete hole requires a syntax type.",
+                        "A regular syntax type requires a syntax element type.",
                     ));
                 };
                 Type::Syntax(if name == "$syntax?" {
                     crate::grammar_values::SyntaxType::Optional(Box::new(inner))
                 } else {
-                    crate::grammar_values::SyntaxType::Iter(Box::new(inner), name == "$syntax+")
+                    // Type.Symbol uses a placeholder layout for ordinary type annotations.
+                    crate::grammar_values::SyntaxType::Separated(
+                        Box::new(inner),
+                        vec![crate::grammar_values::SyntaxType::Layouts(
+                            "LAYOUTNAME".into(),
+                        )],
+                        name == "$syntax+",
+                    )
                 })
+            }
+            Type::Applied(name, args)
+                if matches!(name.as_str(), "$syntax-seps*" | "$syntax-seps+")
+                    && args.len() == 2 =>
+            {
+                let (Type::Syntax(inner), Type::Syntax(separator)) = (
+                    self.resolve_type(&args[0], span)?,
+                    self.resolve_type(&args[1], span)?,
+                ) else {
+                    return Err(self.error(
+                        span,
+                        "UnexpectedType",
+                        "A separated syntax type requires syntax element and separator types.",
+                    ));
+                };
+                let layout = SyntaxType::Layouts("LAYOUTNAME".into());
+                Type::Syntax(SyntaxType::Separated(
+                    Box::new(inner),
+                    vec![layout.clone(), separator, layout],
+                    name == "$syntax-seps+",
+                ))
             }
             Type::Applied(name, args) if name == "start" && args.len() == 1 => {
                 let Type::Syntax(symbol) = self.resolve_type(&args[0], span)? else {

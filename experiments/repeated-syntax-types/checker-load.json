@@ -1,0 +1,35 @@
+{
+  "workspace": "experiments/checker-feasibility/build/checker-workspace.json",
+  "command": "true;",
+  "timeoutSeconds": 55,
+  "addressLimitBytes": 3221225472,
+  "peakRssKiB": 1264968,
+  "probe": {
+    "elapsedMs": 28194.988911,
+    "limit": 180000000,
+    "mode": "load",
+    "polls": 163378047,
+    "result": {
+      "diagnostic": {
+        "kind": "UnsupportedSyntax",
+        "location": {
+          "begin": {
+            "column": 53,
+            "line": 1865
+          },
+          "end": {
+            "column": 54,
+            "line": 1865
+          },
+          "length": 1,
+          "offset": 85747,
+          "source": "checker:///lang/rascalcore/compile/muRascal/AST.rsc"
+        },
+        "message": "The module is incomplete, invalid, or outside the supported module syntax."
+      },
+      "module": null,
+      "output": "",
+      "value": null
+    }
+  }
+}

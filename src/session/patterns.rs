@@ -25,6 +25,7 @@ pub(super) enum ResolvedPatternKind {
     },
     Literal(Value),
     Regex(Arc<super::regex::Program>),
+    Guarded(Type, bool, Box<ResolvedPattern>),
     Descendant(Box<ResolvedPattern>, bool),
     Concrete {
         production: Value,
@@ -39,6 +40,7 @@ pub(super) enum ResolvedPatternKind {
         name: Box<ResolvedPattern>,
         children: Vec<ResolvedPattern>,
         keywords: Vec<(String, ResolvedPattern)>,
+        raw_tree: bool,
     },
     Constructor {
         datatype: String,
@@ -262,6 +264,21 @@ impl Matcher {
                         }
                         Ok(true)
                     }
+                    ResolvedPatternKind::Guarded(ty, use_yield, inner) => {
+                        if !dynamic_matches(&subject.value, &ty, interrupt, pattern.span)? {
+                            return Ok(false);
+                        }
+                        let subject = if use_yield {
+                            let Some(text) = subject.value.tree_yield() else {
+                                return Ok(false);
+                            };
+                            TypedValue::plain(Value::String(text))
+                        } else {
+                            subject
+                        };
+                        self.pending.push(Task::matching(*inner, subject));
+                        Ok(true)
+                    }
                     ResolvedPatternKind::Bind { name, ty } => {
                         if let Some(ty) = &ty {
                             if !dynamic_matches(&subject.value, ty, interrupt, pattern.span)? {
@@ -367,25 +384,43 @@ impl Matcher {
                         name,
                         children,
                         keywords,
+                        raw_tree,
                     } => {
                         let (actual_name, values, actual_keywords) = match &subject.value {
                             Value::Node {
                                 name,
                                 children,
                                 keywords,
-                            } => (name, children, keywords),
+                            } => (name.as_str(), children.clone(), keywords),
+                            Value::Data {
+                                datatype,
+                                constructor,
+                                keywords,
+                                ..
+                            } if !raw_tree && datatype == "Tree" && constructor == "appl" => {
+                                let Some(name) = super::concrete::constructor_name(&subject.value)
+                                else {
+                                    return Ok(false);
+                                };
+                                let Some(arguments) =
+                                    super::concrete::constructor_arguments(&subject.value)
+                                else {
+                                    return Ok(false);
+                                };
+                                (name, arguments.into(), keywords)
+                            }
                             Value::Data {
                                 constructor,
                                 fields,
                                 keywords,
                                 ..
-                            } => (constructor, fields, keywords),
+                            } => (constructor.as_str(), fields.clone(), keywords),
                             _ => return Ok(false),
                         };
                         if !self.step(
                             Task::matching(
                                 *name,
-                                TypedValue::plain(Value::String(actual_name.clone())),
+                                TypedValue::plain(Value::String(actual_name.into())),
                             ),
                             interrupt,
                             lookup,
@@ -416,7 +451,7 @@ impl Matcher {
                             tasks.push(Task::matching(child, value));
                         }
                         self.pending.extend(tasks.into_iter().rev());
-                        self.fields(children, values.clone(), interrupt, pattern.span)?;
+                        self.fields(children, values, interrupt, pattern.span)?;
                         Ok(true)
                     }
                     ResolvedPatternKind::Constructor {

@@ -60,6 +60,31 @@ pub(super) fn constructor_name(value: &Value) -> Option<&str> {
     };
     Some(name)
 }
+
+// TreeAsNode exposes production children without intervening layout or literals.
+pub(super) fn constructor_arguments(value: &Value) -> Option<Vec<Value>> {
+    let (_, arguments) = tree_application(value)?;
+    let symbol = tree_symbol(value)?;
+    if parts(symbol, "Symbol", "sort").is_some()
+        || parts(symbol, "Symbol", "parameterized-sort").is_some()
+    {
+        Some(
+            arguments
+                .iter()
+                .step_by(2)
+                .filter(|value| {
+                    !tree_symbol(value).is_some_and(|symbol| {
+                        parts(symbol, "Symbol", "lit").is_some()
+                            || parts(symbol, "Symbol", "cilit").is_some()
+                    })
+                })
+                .cloned()
+                .collect(),
+        )
+    } else {
+        Some(arguments.to_vec())
+    }
+}
 fn iterative(symbol: &Value) -> Option<(&Value, usize)> {
     for name in ["iter", "iter-star", "iter-seps", "iter-star-seps"] {
         if let Some(fields) = parts(unlabel(symbol), "Symbol", name) {

@@ -1,0 +1,204 @@
+[
+  {
+    "name": "import-parse-tree",
+    "command": "import ParseTree;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "import-list",
+    "command": "import List;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "import",
+    "command": "import RepeatedSyntax;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "empty-star",
+    "command": "countStar(([Input] \"[]\").entries);",
+    "expected": "0",
+    "actual": "0",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "nonempty-star",
+    "command": "countStar(([Input] \"[x y]\").entries);",
+    "expected": "2",
+    "actual": "2",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "match-and-enumerate",
+    "command": "Item* xs :\u003d ([Input] \"[x y]\").entries \u0026\u0026 [\"\u003cx\u003e\" | x \u003c- xs] \u003d\u003d [\"x\", \"y\"];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "match-empty",
+    "command": "Item* xs :\u003d ([Input] \"[]\").entries \u0026\u0026 [x | x \u003c- xs] \u003d\u003d [];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "plus-rejects-empty",
+    "command": "Item+ xs :\u003d ([Input] \"[]\").entries;",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "plus-matches-present",
+    "command": "Item+ xs :\u003d ([Input] \"[x]\").entries;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "lexical-root-list",
+    "command": "Token* ts :\u003d ([Input] \"[x]\").entries;",
+    "expected": "UnexpectedType",
+    "actual": "Expected Token*, but got Item*\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/lexical-root-list|(22,5,\u003c1,22\u003e,\u003c1,27\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "plus-function",
+    "command": "countPlus(([Input] \"[x]\").entries);",
+    "expected": "1",
+    "actual": "1",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "selector-empty",
+    "command": "countEntries([Input] \"[]\");",
+    "expected": "0",
+    "actual": "0",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "selector-qualified",
+    "command": "countEntries([Input] \"[x y]\");",
+    "expected": "2",
+    "actual": "2",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "selector-other-sort",
+    "command": "countEntries([Alternate] \"{x y}\");",
+    "expected": "2",
+    "actual": "2",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "selector-string-headed",
+    "command": "\"items\"(Item* xs) :\u003d [Input] \"[x]\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "selector-raw",
+    "command": "Tree::appl(_, list[Tree] children) :\u003d [Input] \"[x]\" \u0026\u0026 size(children) \u003d\u003d 5;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "guarded-regex",
+    "command": "[Token] /^\u003cletter:[a-z]\u003e$/ :\u003d [Token] \"x\" \u0026\u0026 letter \u003d\u003d \"x\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "guarded-switch",
+    "command": "tokenName([Token] \"x\") \u003d\u003d \"x\" \u0026\u0026 tokenName([Item] \"x\") \u003d\u003d \"miss\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "guarded-string",
+    "command": "[Token] \"x\" :\u003d [Token] \"x\";",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "guarded-int",
+    "command": "[int] int n :\u003d 2 \u0026\u0026 n \u003d\u003d 2;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "separated-selector",
+    "command": "series({Item \",\"}+ values) :\u003d [Series] \"[x, y]\" \u0026\u0026 [ \"\u003cv\u003e\" | v \u003c- values ] \u003d\u003d [\"x\", \"y\"];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "separated-function",
+    "command": "countSeparated(([Series] \"[x, y]\").entries);",
+    "expected": "2",
+    "actual": "2",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "separated-star",
+    "command": "series({Item \",\"}* values) :\u003d [Series] \"[]\" \u0026\u0026 [v | v \u003c- values] \u003d\u003d [];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "separated-plus-empty",
+    "command": "series({Item \",\"}+ values) :\u003d [Series] \"[]\";",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "separated-different-separator",
+    "command": "series({Item \"|\"}+ values) :\u003d [Series] \"[x, y]\";",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true
+  }
+]
