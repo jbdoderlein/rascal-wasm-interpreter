@@ -1,0 +1,137 @@
+[
+  {
+    "name": "literal",
+    "command": "1r2;",
+    "expected": "1r2"
+  },
+  {
+    "name": "normalize",
+    "command": "10r20;",
+    "expected": "1r2"
+  },
+  {
+    "name": "omitted-denominator",
+    "command": "3r;",
+    "expected": "3r"
+  },
+  {
+    "name": "negative",
+    "command": "-2r4;",
+    "expected": "-1r2"
+  },
+  {
+    "name": "zero",
+    "command": "0r;",
+    "expected": "0r"
+  },
+  {
+    "name": "add",
+    "command": "1r2 + 1r3;",
+    "expected": "5r6"
+  },
+  {
+    "name": "subtract",
+    "command": "1r2 - 2r3;",
+    "expected": "-1r6"
+  },
+  {
+    "name": "multiply",
+    "command": "1r2 * 2r3;",
+    "expected": "1r3"
+  },
+  {
+    "name": "divide",
+    "command": "1r2 / 3r4;",
+    "expected": "2r3"
+  },
+  {
+    "name": "mixed-int-add",
+    "command": "2 + 1r3;",
+    "expected": "7r3"
+  },
+  {
+    "name": "mixed-int-divide",
+    "command": "2 / 1r3;",
+    "expected": "6r"
+  },
+  {
+    "name": "mixed-real-add",
+    "command": "0.5 + 1r2 == 1.0;",
+    "expected": "true"
+  },
+  {
+    "name": "rat-int-equality",
+    "command": "1r1 == 1;",
+    "expected": "true"
+  },
+  {
+    "name": "rat-real-equality",
+    "command": "1r2 == 0.5;",
+    "expected": "true"
+  },
+  {
+    "name": "structural-distinction",
+    "command": "{1, 1.0, 1r1} == {1, 1.0, 1r1} && {1, 1.0, 1r1} != {1};",
+    "expected": "true"
+  },
+  {
+    "name": "ordering",
+    "command": "1r3 < 1r2 && -1 < -1r2;",
+    "expected": "true"
+  },
+  {
+    "name": "reify",
+    "command": "#rat == #rat && #rat != #num;",
+    "expected": "true"
+  },
+  {
+    "name": "typed-function",
+    "command": "rat negate(rat r) = -r;",
+    "expected": "rat negate(rat);"
+  },
+  {
+    "name": "typed-function-call",
+    "command": "negate(1r2);",
+    "expected": "-1r2"
+  },
+  {
+    "name": "type-pattern",
+    "command": "rat r := 1r2 && r == 1r2;",
+    "expected": "true"
+  },
+  {
+    "name": "division-zero",
+    "command": "1r2 / 0r;",
+    "expected": "1r0"
+  },
+  {
+    "name": "literal-zero-denominator",
+    "command": "1r0;",
+    "expected": "1r0"
+  },
+  {
+    "name": "explicit-zero-numerator",
+    "command": "0r42;",
+    "expectedError": "ParseError"
+  },
+  {
+    "name": "normalize-zero-denominator",
+    "command": "2r0;",
+    "expected": "1r0"
+  },
+  {
+    "name": "divide-nonzero-by-zero",
+    "command": "2r3 / 0r;",
+    "expected": "1r0"
+  },
+  {
+    "name": "zero-denominator-equality",
+    "command": "1r0 == 1r0;",
+    "expectedError": "ArithmeticException"
+  },
+  {
+    "name": "zero-denominator-ordering",
+    "command": "1r0 > 1r2;",
+    "expected": "true"
+  }
+]

@@ -981,3 +981,13 @@ Closed instances remain distinct from templates when quotation preparation inser
 List captures use the declared regular production, as in the pinned ConcreteListVariablePattern.
 No parser backend, host interface, module scope, or cache ownership decision changed.
 See experiments/separated-holes/README.md for the selected reference comparisons and limits.
+
+## Rational-number representation
+
+Status: user confirmation pending.
+
+Use `num-rational` with the existing BigInt type for finite rational values.
+The pinned interpreter also has zero-denominator values.
+Handle those cases explicitly before invoking finite arithmetic.
+Use the existing evaluator, typed results, collector, and Wasm protocol.
+See [the rational comparisons](../experiments/rational/README.md).

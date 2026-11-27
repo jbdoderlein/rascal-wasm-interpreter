@@ -1,0 +1,221 @@
+[
+  {
+    "name": "literal",
+    "command": "1r2;",
+    "expected": "1r2",
+    "actual": "1r2",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "normalize",
+    "command": "10r20;",
+    "expected": "1r2",
+    "actual": "1r2",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "omitted-denominator",
+    "command": "3r;",
+    "expected": "3r",
+    "actual": "3r",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "negative",
+    "command": "-2r4;",
+    "expected": "-1r2",
+    "actual": "-1r2",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "zero",
+    "command": "0r;",
+    "expected": "0r",
+    "actual": "0r",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "add",
+    "command": "1r2 + 1r3;",
+    "expected": "5r6",
+    "actual": "5r6",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "subtract",
+    "command": "1r2 - 2r3;",
+    "expected": "-1r6",
+    "actual": "-1r6",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "multiply",
+    "command": "1r2 * 2r3;",
+    "expected": "1r3",
+    "actual": "1r3",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "divide",
+    "command": "1r2 / 3r4;",
+    "expected": "2r3",
+    "actual": "2r3",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "mixed-int-add",
+    "command": "2 + 1r3;",
+    "expected": "7r3",
+    "actual": "7r3",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "mixed-int-divide",
+    "command": "2 / 1r3;",
+    "expected": "6r",
+    "actual": "6r",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "mixed-real-add",
+    "command": "0.5 + 1r2 \u003d\u003d 1.0;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "rat-int-equality",
+    "command": "1r1 \u003d\u003d 1;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "rat-real-equality",
+    "command": "1r2 \u003d\u003d 0.5;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "structural-distinction",
+    "command": "{1, 1.0, 1r1} \u003d\u003d {1, 1.0, 1r1} \u0026\u0026 {1, 1.0, 1r1} !\u003d {1};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "ordering",
+    "command": "1r3 \u003c 1r2 \u0026\u0026 -1 \u003c -1r2;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "reify",
+    "command": "#rat \u003d\u003d #rat \u0026\u0026 #rat !\u003d #num;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "typed-function",
+    "command": "rat negate(rat r) \u003d -r;",
+    "expected": "rat negate(rat);",
+    "actual": "rat negate(rat);",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "typed-function-call",
+    "command": "negate(1r2);",
+    "expected": "-1r2",
+    "actual": "-1r2",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "type-pattern",
+    "command": "rat r :\u003d 1r2 \u0026\u0026 r \u003d\u003d 1r2;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "division-zero",
+    "command": "1r2 / 0r;",
+    "expected": "1r0",
+    "actual": "1r0",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "literal-zero-denominator",
+    "command": "1r0;",
+    "expected": "1r0",
+    "actual": "1r0",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "explicit-zero-numerator",
+    "command": "0r42;",
+    "expected": "ParseError",
+    "actual": "Parse error",
+    "error": "ParseError",
+    "errorLocation": "|test:///repl/explicit-zero-numerator|(2,1,\u003c1,2\u003e,\u003c1,3\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "normalize-zero-denominator",
+    "command": "2r0;",
+    "expected": "1r0",
+    "actual": "1r0",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "divide-nonzero-by-zero",
+    "command": "2r3 / 0r;",
+    "expected": "1r0",
+    "actual": "1r0",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "zero-denominator-equality",
+    "command": "1r0 \u003d\u003d 1r0;",
+    "expected": "ArithmeticException",
+    "actual": "Illegal fraction 0/0",
+    "error": "ArithmeticException",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "zero-denominator-ordering",
+    "command": "1r0 \u003e 1r2;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  }
+]
