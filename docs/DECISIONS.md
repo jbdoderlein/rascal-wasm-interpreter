@@ -1017,3 +1017,14 @@ Use `getNanoTime` for the checker's elapsed-time log. Remove the unused CPU
 timer in the module save path. Use the original sources for the native and
 JVM comparisons. These changes apply only to the checker's timing code.
 Wasm still reports that per-thread CPU timing is unavailable through Benchmark.
+
+## D33. Module-scoped datatype keyword defaults
+
+Status: confirmed by the user.
+
+Store datatype keyword defaults on the existing module scopes. Evaluate the
+defaults in the module that declares them. When a module extends another
+module, copy the defaults into the extending scope.
+The existing import and closure references keep the relevant scopes alive.
+Use JVM comparisons for private helpers, keyword dependencies, and extension
+state.
