@@ -118,5 +118,10 @@
     "name": "lexical-list-hole",
     "command": "FixedQuotes::lexicalListHole();",
     "expected": "true"
+  },
+  {
+    "name": "parameterized-list-hole",
+    "command": "FixedQuotes::parameterizedListHole();",
+    "expected": "true"
   }
 ]

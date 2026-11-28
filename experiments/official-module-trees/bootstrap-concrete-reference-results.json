@@ -190,5 +190,13 @@
     "actual": "true",
     "category": "acceptance",
     "passed": true
+  },
+  {
+    "name": "parameterized-list-hole",
+    "command": "FixedQuotes::parameterizedListHole();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
   }
 ]

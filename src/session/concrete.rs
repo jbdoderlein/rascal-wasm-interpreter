@@ -402,10 +402,12 @@ impl Evaluator<'_> {
                         })
                         .map(|(key, _)| key.clone())
                         .unwrap_or(target);
-                    if matches!(s, SyntaxType::Parameterized(..))
-                        && !definitions
-                            .iter()
-                            .any(|(key, _)| key.equal(&target).unwrap_or(false))
+                    if matches!(
+                        SyntaxType::from_symbol(&target),
+                        Ok(SyntaxType::Parameterized(..))
+                    ) && !definitions
+                        .iter()
+                        .any(|(key, _)| key.equal(&target).unwrap_or(false))
                     {
                         let expanded = crate::grammar_values::expand_parameters(
                             &definitions,

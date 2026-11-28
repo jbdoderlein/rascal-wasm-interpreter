@@ -62,3 +62,6 @@ bool holeLocations() {
 str lexicalChars((StringConstant) `"<StringCharacter* chars>"`) = "<chars>";
 bool lexicalListHole() = lexicalChars((StringConstant) `"hello"`) == "hello"
     && lexicalChars((StringConstant) `""`) == "";
+int mappingCount((Expression) `(<{Mapping[Expression] ","}* mappings>)`) = size([m | m <- mappings]);
+bool parameterizedListHole() = mappingCount((Expression) `(1:2, 3:4)`) == 2
+    && mappingCount((Expression) `()`) == 0;
