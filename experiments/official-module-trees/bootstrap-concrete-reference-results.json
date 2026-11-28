@@ -198,5 +198,21 @@
     "actual": "true",
     "category": "acceptance",
     "passed": true
+  },
+  {
+    "name": "deep-concrete-visit",
+    "command": "FixedQuotes::deeplyNestedConcreteVisit();",
+    "expected": "1",
+    "actual": "1",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "rewritten-concrete-source-location",
+    "command": "FixedQuotes::rewrittenConcreteVisit();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
   }
 ]

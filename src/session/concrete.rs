@@ -39,7 +39,7 @@ pub(super) fn tree_application(value: &Value) -> Option<(&Value, &[Value])> {
     };
     Some((production, args))
 }
-fn tree_symbol(value: &Value) -> Option<&Value> {
+pub(super) fn tree_symbol(value: &Value) -> Option<&Value> {
     let (production, _) = tree_application(value)?;
     match production {
         Value::Data {

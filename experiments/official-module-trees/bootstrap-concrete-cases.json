@@ -123,5 +123,15 @@
     "name": "parameterized-list-hole",
     "command": "FixedQuotes::parameterizedListHole();",
     "expected": "true"
+  },
+  {
+    "name": "deep-concrete-visit",
+    "command": "FixedQuotes::deeplyNestedConcreteVisit();",
+    "expected": "1"
+  },
+  {
+    "name": "rewritten-concrete-source-location",
+    "command": "FixedQuotes::rewrittenConcreteVisit();",
+    "expected": "true"
   }
 ]

@@ -48,9 +48,12 @@ impl Evaluator<'_> {
                     "Visit nesting exceeded the depth limit of 32.",
                 ));
             }
+            let concrete = cases
+                .iter()
+                .all(|case| case.pattern.as_ref().is_some_and(is_concrete_pattern));
             self.visits.push(label.map(str::to_owned));
             let result = (|| {
-                let result = self.visit_node(subject.value, strategy, cases, span, 0)?;
+                let result = self.visit_node(subject.value, strategy, cases, span, concrete)?;
                 let ty = if matches!(strategy, VisitStrategy::Default) {
                     if !result.value.matches(&subject.ty) {
                         return Err(self.error(
@@ -81,7 +84,7 @@ impl Evaluator<'_> {
         strategy: VisitStrategy,
         cases: &[VisitCase],
         span: Span,
-        depth: usize,
+        concrete: bool,
     ) -> Result<VisitResult, ExecutionError> {
         self.check(span)?;
         if self.traversal_depth >= VISIT_DEPTH_LIMIT {
@@ -92,7 +95,7 @@ impl Evaluator<'_> {
             ));
         }
         self.traversal_depth += 1;
-        let result = self.visit_node_inner(value, strategy, cases, span, depth);
+        let result = self.visit_node_inner(value, strategy, cases, span, concrete);
         self.traversal_depth -= 1;
         result
     }
@@ -103,7 +106,7 @@ impl Evaluator<'_> {
         strategy: VisitStrategy,
         cases: &[VisitCase],
         span: Span,
-        depth: usize,
+        concrete: bool,
     ) -> Result<VisitResult, ExecutionError> {
         // TraversalEvaluator treats strings separately for every strategy.
         if let Value::String(text) = value {
@@ -149,7 +152,7 @@ impl Evaluator<'_> {
                 ));
             }
         }
-        let mut children = self.visit_children(result.value, strategy, cases, span, depth)?;
+        let mut children = self.visit_children(result.value, strategy, cases, span, concrete)?;
         if top_down {
             children.matched |= result.matched;
             children.changed |= result.changed;
@@ -349,12 +352,24 @@ impl Evaluator<'_> {
         strategy: VisitStrategy,
         cases: &[VisitCase],
         span: Span,
-        depth: usize,
+        concrete: bool,
     ) -> Result<VisitResult, ExecutionError> {
+        if concrete {
+            if let Some(Value::Data { constructor, .. }) = super::concrete::tree_symbol(&value) {
+                if matches!(constructor.as_str(), "lex" | "lit") {
+                    return Ok(VisitResult::unchanged(value));
+                }
+                let is_top = constructor == "start";
+                return self.visit_tree_arguments(value, strategy, cases, span, is_top);
+            }
+            if super::concrete::parts(&value, "Tree", "char").is_some() {
+                return Ok(VisitResult::unchanged(value));
+            }
+        }
         let mut matched = false;
         let mut changed = false;
         let mut child = |e: &mut Self, value| {
-            let result = e.visit_node(value, strategy, cases, span, depth + 1)?;
+            let result = e.visit_node(value, strategy, cases, span, concrete)?;
             matched |= result.matched;
             changed |= result.changed;
             Ok::<_, ExecutionError>(result.value)
@@ -544,6 +559,62 @@ impl Evaluator<'_> {
             matched,
             changed,
         })
+    }
+
+    // TraversalEvaluator.visitADTOnce traverses the concrete arguments directly
+    // when every case is a concrete syntax pattern.
+    fn visit_tree_arguments(
+        &mut self,
+        mut value: Value,
+        strategy: VisitStrategy,
+        cases: &[VisitCase],
+        span: Span,
+        is_top: bool,
+    ) -> Result<VisitResult, ExecutionError> {
+        let (_, args) = super::concrete::tree_application(&value).unwrap();
+        let mut matched = false;
+        let mut replacements = Vec::new();
+        for (index, arg) in args.iter().enumerate() {
+            let concrete_argument = if is_top { index == 1 } else { index % 2 == 0 };
+            if !concrete_argument {
+                continue;
+            }
+            let child = self.visit_node(arg.clone(), strategy, cases, span, true)?;
+            matched |= child.matched;
+            if child.changed {
+                replacements.push((index, child.value));
+            }
+        }
+        let changed = !replacements.is_empty();
+        if changed {
+            let Value::Data {
+                fields, keywords, ..
+            } = &mut value
+            else {
+                unreachable!()
+            };
+            let Value::List(args) = &mut fields[1] else {
+                unreachable!()
+            };
+            for (index, replacement) in replacements {
+                args[index] = replacement;
+            }
+            // The reference reconstructs an application without its keywords.
+            *keywords = Shared::default();
+        }
+        Ok(VisitResult {
+            value,
+            matched,
+            changed,
+        })
+    }
+}
+
+fn is_concrete_pattern(pattern: &Pattern) -> bool {
+    match &pattern.kind {
+        PatternKind::Concrete(..) => true,
+        PatternKind::Becomes(_, _, inner) => is_concrete_pattern(inner),
+        _ => false,
     }
 }
 

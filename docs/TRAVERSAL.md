@@ -100,6 +100,12 @@ Constructors retain their declarations and infer generic arguments from their ch
 Explicit keyword changes do not determine those arguments.
 Original input values remain immutable.
 
+When all cases use concrete syntax patterns, visit walks the concrete
+arguments of a parse tree. It skips production metadata, layout positions,
+and children inside lexical and literal trees. It still matches the lexical
+tree itself. A rewritten application gets new arguments and loses its source
+annotation, as in the pinned JVM. This path uses the same traversal limit.
+
 Reified type traversal follows the pinned observation: changed symbol fields can retain the original represented type argument.
 Equality distinguishes this result from a newly constructed type value with the changed argument.
 `type(symbol,definitions)` remains the explicit reconstruction operation.

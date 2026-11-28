@@ -65,3 +65,14 @@ bool lexicalListHole() = lexicalChars((StringConstant) `"hello"`) == "hello"
 int mappingCount((Expression) `(<{Mapping[Expression] ","}* mappings>)`) = size([m | m <- mappings]);
 bool parameterizedListHole() = mappingCount((Expression) `(1:2, 3:4)`) == 2
     && mappingCount((Expression) `()`) == 0;
+int deeplyNestedConcreteVisit() {
+    Expression subject = parse(#Expression, "((((((((((((((1))))))))))))))", |test:///nested-visit|);
+    int hits = 0;
+    visit(subject) { case (Expression) `1`: hits += 1; }
+    return hits;
+}
+bool rewrittenConcreteVisit() {
+    Expression subject = parse(#Expression, "1 + 2", |test:///rewritten-visit|);
+    Expression result = visit(subject) { case (Expression) `1` => (Expression) `3` };
+    return "<result>" == "3 + 2" && subject.src? && !result.src?;
+}
