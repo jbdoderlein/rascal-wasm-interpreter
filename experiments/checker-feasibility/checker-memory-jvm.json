@@ -1,0 +1,104 @@
+{
+  "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+  "typepalVersion": "0.17.3",
+  "cases": [
+    {
+      "name": "load-checker",
+      "command": "import lang::rascalcore::check::Checker;",
+      "expected": "void",
+      "actual": "void",
+      "category": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "load-config",
+      "command": "import lang::rascalcore::CompilerPathConfig;",
+      "expected": "void",
+      "actual": "void",
+      "category": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "load-io",
+      "command": "import IO;",
+      "expected": "void",
+      "actual": "void",
+      "category": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "memory-valid",
+      "command": "{\n  loc root = |memory://checker-study/|;\n  loc src = root + \"src\";\n  loc bin = root + \"bin\";\n  loc generated = root + \"generated\";\n  mkDirectory(src);\n  mkDirectory(bin);\n  mkDirectory(generated);\n  loc file = src + \"FeasibilityGood.rsc\";\n  writeFile(file, \"module FeasibilityGood\\nint increment(int n)=n+1;\");\n  pcfg = lang::rascalcore::CompilerPathConfig::pathConfig(projectRoot=root, srcs=[src], bin=bin, generatedResources=generated);\n  [<m.msg, m.at.offset, m.at.length, m.at.begin, m.at.end> | p <- check([file], rascalCompilerConfig(pcfg)), m <- p.messages, m is error];\n}",
+      "expected": "[]",
+      "actual": "[]",
+      "category": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "memory-invalid",
+      "command": "{\n  loc root = |memory://checker-study/|;\n  loc src = root + \"src\";\n  loc bin = root + \"bin\";\n  loc generated = root + \"generated\";\n  mkDirectory(src);\n  mkDirectory(bin);\n  mkDirectory(generated);\n  loc file = src + \"FeasibilityBad.rsc\";\n  writeFile(file, \"module FeasibilityBad\\nint f()=\\\"oops\\\";\");\n  pcfg = lang::rascalcore::CompilerPathConfig::pathConfig(projectRoot=root, srcs=[src], bin=bin, generatedResources=generated);\n  [<m.msg, m.at.offset, m.at.length, m.at.begin, m.at.end> | p <- check([file], rascalCompilerConfig(pcfg)), m <- p.messages, m is error];\n}",
+      "expected": "[<\"Return type `int` expected, found `str`\",30,6,<2,8>,<2,14>>]",
+      "actual": "[<\"Return type `int` expected, found `str`\",30,6,<2,8>,<2,14>>]",
+      "category": "acceptance",
+      "passed": true
+    }
+  ],
+  "ioCases": [
+    {
+      "name": "io",
+      "command": "import IO;",
+      "expected": "void",
+      "actual": "void",
+      "category": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "memory-root",
+      "command": "exists(|memory://checker-io/|);",
+      "expected": "true",
+      "actual": "true",
+      "category": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "missing-file",
+      "command": "exists(|memory://checker-io/not-created.rsc|);",
+      "expected": "false",
+      "actual": "false",
+      "category": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "unknown-scheme",
+      "command": "exists(|unknown:///not-created.rsc|);",
+      "expected": "false",
+      "actual": "false",
+      "category": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "mkdir-parents",
+      "command": "{ mkDirectory(|memory://checker-io/src/sub|); isDirectory(|memory://checker-io/src|) && isDirectory(|memory://checker-io/src/sub|); }",
+      "expected": "true",
+      "actual": "true",
+      "category": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "write-and-read",
+      "command": "{ loc f=|memory://checker-io/src/sub/Tiny.rsc|; writeFile(f,\"module Tiny\"); exists(f) && isFile(f) && readFile(f) == \"module Tiny\" && exists(|memory://checker-io/src/sub|); }",
+      "expected": "true",
+      "actual": "true",
+      "category": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "modified-increases",
+      "command": "{ loc f=|memory://checker-io/src/sub/Tiny.rsc|; datetime before=lastModified(f); writeFile(f,\"module Tiny\\nint answer()=42;\"); before < lastModified(f); }",
+      "expected": "true",
+      "actual": "true",
+      "category": "acceptance",
+      "passed": true
+    }
+  ]
+}

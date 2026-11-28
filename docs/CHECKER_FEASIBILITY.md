@@ -48,6 +48,21 @@ The reduced JVM case reads both explicit and default values for such a field.
 It also accepts an update to the field. The Rust baseline rejects all five
 reads and updates in the reduced case.
 [Distributed field comparisons](../experiments/checker-feasibility/checker-distributed-field.json)
+
+The runtime now reads explicit values with the visible datatype's keyword
+field type. It also supports updates and checks their types. Reading a default
+from a separate extension still needs support for the declaring environment.
+The unchanged checker passes the read and update of `typepalPathConfig`.
+It then calls `isEmpty(mlocs)`. The runtime now includes the visible standard
+collection and string overloads alongside the source overloads. The checker
+passes that call and reaches `IO::exists` in Checker.rsc at line 79 in native
+Rust and Wasm.
+[Execution probe](../experiments/checker-feasibility/checker-execution-frontier.json)
+
+The same JVM checker accepts the valid module under `memory://checker-study/`.
+For the invalid module, it reports the return type error at offset 30 with length 6.
+This run uses the unmodified file-based checker and no external library files.
+[Memory-backed reference cases](../experiments/checker-feasibility/checker-memory-jvm.json)
 Checker and TypePal remain useful language-coverage targets because they contain substantial Rascal source.
 The remaining work includes source declarations, official syntax trees, concrete patterns, types, and host services.
 

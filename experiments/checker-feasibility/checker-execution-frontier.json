@@ -164,5 +164,108 @@
         }
       }
     }
+  },
+  "afterVisibleDatatypeField": {
+    "runtimeRevision": "9bc31e8",
+    "native": {
+      "elapsedMs": 28518.958852,
+      "limit": 300000000,
+      "mode": "load",
+      "polls": 188901331,
+      "result": {
+        "diagnostic": {
+          "kind": "UnsupportedOperation",
+          "location": {
+            "begin": {
+              "column": 7,
+              "line": 133
+            },
+            "end": {
+              "column": 21,
+              "line": 133
+            },
+            "length": 14,
+            "offset": 4867,
+            "source": "checker:///lang/rascalcore/check/Checker.rsc"
+          },
+          "message": "Imported clauses share an unresolved candidate order."
+        },
+        "module": {
+          "name": "lang::rascalcore::check::Checker",
+          "reloaded": true
+        },
+        "output": "",
+        "value": null
+      }
+    }
+  },
+  "afterMixedIsEmptyOverloads": {
+    "runtimeRevision": "39d4daa734f50739e1048d904842a133d7fe9427",
+    "native": {
+      "elapsedMs": 27870.003032,
+      "limit": 300000000,
+      "mode": "load",
+      "polls": 188901398,
+      "result": {
+        "diagnostic": {
+          "kind": "UndeclaredVariable",
+          "location": {
+            "begin": {
+              "column": 12,
+              "line": 79
+            },
+            "end": {
+              "column": 18,
+              "line": 79
+            },
+            "length": 6,
+            "offset": 2851,
+            "source": "checker:///lang/rascalcore/check/Checker.rsc"
+          },
+          "message": "Name \"exists\" is not declared in this scope."
+        },
+        "module": {
+          "name": "lang::rascalcore::check::Checker",
+          "reloaded": true
+        },
+        "output": "",
+        "value": null
+      }
+    },
+    "wasm": {
+      "workspace": "experiments/checker-feasibility/build/checker-workspace.json",
+      "command": "check([|project://probe/src/Tiny.rsc|], rascalCompilerConfig(lang::rascalcore::CompilerPathConfig::pathConfig(projectRoot=|project://probe/|, srcs=[|project://probe/src|], bin=|project://probe/bin|)));",
+      "modules": 80,
+      "pollLimit": 300000000,
+      "polls": 188901398,
+      "elapsedMs": 26871.215045,
+      "linearMemoryBytes": 870973440,
+      "peakRssKiB": 910764,
+      "result": {
+        "value": null,
+        "output": "",
+        "diagnostic": {
+          "kind": "UndeclaredVariable",
+          "message": "Name \"exists\" is not declared in this scope.",
+          "location": {
+            "source": "checker:///lang/rascalcore/check/Checker.rsc",
+            "offset": 2851,
+            "length": 6,
+            "begin": {
+              "line": 79,
+              "column": 12
+            },
+            "end": {
+              "line": 79,
+              "column": 18
+            }
+          }
+        },
+        "module": {
+          "name": "lang::rascalcore::check::Checker",
+          "reloaded": true
+        }
+      }
+    }
   }
 }
