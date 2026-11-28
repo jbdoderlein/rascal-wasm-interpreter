@@ -1,17 +1,16 @@
 {
-  "runtimeRevision": "688db91426d5b0e33bb933eb592e14ed0c7fd864",
+  "runtimeRevision": "2e71d46a14ba618f28016af56fdd69192d01ac6c",
   "sourceSha256": "9f6aa500b0bba6486d884a04a3e9126de28d273455fb1529e27740a78a709afc",
   "adaptation": "Fresh session per test. Remove only the test modifier. Load explicit dependencies. This does not test module loading or the Rascal test runner.",
   "nativeCounts": {
-    "failure": 1,
-    "passed": 72,
+    "passed": 73,
     "unsupported": 9
   },
   "pinnedJvmPasses": 82,
   "wasm": {
     "node": "v24.11.1",
-    "sha256": "154e0a80c37bab7b7eaec768fe5fcce35fb3aa44436b12402243cb616d2a2fce",
-    "bytes": 6900044,
+    "sha256": "667a286cc6fbabbeb43785b42d10182c06ddb7f42c516a008721e39f893229b9",
+    "bytes": 6901031,
     "matchedNativeCases": 82,
     "compared": [
       "values",
@@ -271,34 +270,6 @@
         "offset": 1163,
         "length": 1,
         "line": 23
-      }
-    },
-    {
-      "name": "grammarStartAndBracket",
-      "status": "failure",
-      "phase": "call",
-      "diagnostic": {
-        "kind": "UnsupportedGrammar",
-        "message": "The grammar symbol has no definition.",
-        "location": {
-          "source": "exercise:///declaration/decl-134",
-          "offset": 34,
-          "length": 37,
-          "begin": {
-            "line": 1,
-            "column": 34
-          },
-          "end": {
-            "line": 1,
-            "column": 71
-          }
-        }
-      },
-      "original_location": {
-        "source": "modules/lang/rascal/tests/functionality/LanguageExercise.rsc",
-        "offset": 22604,
-        "length": 37,
-        "line": 564
       }
     }
   ]
