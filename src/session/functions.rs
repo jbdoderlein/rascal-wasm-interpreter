@@ -29,6 +29,7 @@ impl Evaluator<'_> {
             keywords: vec![],
             guard: vec![],
             is_default: false,
+            unresolved_import_order: false,
             name: Some("typeOf".into()),
             type_bindings: BTreeMap::new(),
             body: FunctionBody::Native {
@@ -78,6 +79,7 @@ impl Evaluator<'_> {
             keywords: constructor.keywords.clone(),
             guard: Vec::new(),
             is_default: false,
+            unresolved_import_order: false,
             name: Some(constructor.name.clone()),
             type_bindings: BTreeMap::new(),
             body: FunctionBody::Constructor(constructor.clone()),
@@ -231,6 +233,7 @@ impl Evaluator<'_> {
             keywords: resolved_keywords,
             guard,
             is_default,
+            unresolved_import_order: false,
             name: name.map(str::to_string),
             type_bindings: self.type_bindings.clone(),
             body,
@@ -367,7 +370,7 @@ impl Evaluator<'_> {
                 }
                 // Constructor-dispatched alternatives precede other primary alternatives.
                 let mut alternatives = alternatives;
-                alternatives.sort_by_key(|f| {
+                let priority = |f: &Arc<Function>| {
                     (
                         f.is_default,
                         f.parameters
@@ -375,11 +378,19 @@ impl Evaluator<'_> {
                             .position(|p| pattern_has_constructor(&p.pattern))
                             .unwrap_or(usize::MAX),
                     )
-                });
+                };
+                alternatives.sort_by_key(priority);
                 for f in alternatives {
                     let Some(prepared) = self.prepare_function_arguments(&f, &args, span) else {
                         continue;
                     };
+                    if f.unresolved_import_order {
+                        return Err(self.error(
+                            span,
+                            "UnsupportedOperation",
+                            "Imported clauses share an unresolved candidate order.",
+                        ));
+                    }
                     if let FunctionBody::Constructor(constructor) = &f.body {
                         // ConstructorFunction.call dispatches on dynamic argument types.
                         let mut bindings = BTreeMap::new();

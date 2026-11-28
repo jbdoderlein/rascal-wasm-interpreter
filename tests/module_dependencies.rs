@@ -217,7 +217,7 @@ fn interruption_during_dependency_initialization_keeps_the_published_group() {
 }
 
 #[test]
-fn imported_clause_order_ties_are_explicitly_unsupported() {
+fn imported_functions_use_the_reference_order() {
     let modules = sources(&[
         (
             "Main",
@@ -227,9 +227,5 @@ fn imported_clause_order_ties_are_explicitly_unsupported() {
         ("B", "module B int same(int n)=2;"),
     ]);
     let mut session = Session::new();
-    let result = run(&mut session, &modules, "answer();");
-    assert_eq!(
-        result.result.diagnostic.unwrap().kind,
-        "UnsupportedOperation"
-    );
+    value(run(&mut session, &modules, "answer();"), "1");
 }

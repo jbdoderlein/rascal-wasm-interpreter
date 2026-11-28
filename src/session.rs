@@ -116,6 +116,7 @@ pub(crate) struct Function {
     pub keywords: Vec<KeywordParameter>,
     pub guard: Vec<Clause>,
     pub is_default: bool,
+    pub unresolved_import_order: bool,
     pub name: Option<String>,
     pub type_bindings: BTreeMap<String, Type>,
     pub body: FunctionBody,
@@ -502,11 +503,11 @@ impl Evaluator<'_> {
                             .flatten()
                     });
                 if let Some(id) = imported {
-                    self.session
-                        .scopes
-                        .get_mut(self.scope)
-                        .imports
-                        .insert(name.clone(), id);
+                    let scope = self.session.scopes.get_mut(self.scope);
+                    scope.imports.insert(name.clone(), id);
+                    if self.scope == 0 {
+                        scope.import_order.insert(name.clone());
+                    }
                     self.session.imports.insert(name);
                     return Ok(TypedValue::plain(Value::Void));
                 }
@@ -536,6 +537,13 @@ impl Evaluator<'_> {
                 }
                 if name == "util::Maybe" {
                     self.import_maybe(span)?;
+                }
+                if self.scope == 0 {
+                    self.session
+                        .scopes
+                        .get_mut(0)
+                        .import_order
+                        .insert(name.clone());
                 }
                 self.session.imports.insert(name);
                 Ok(TypedValue::plain(Value::Void))
@@ -761,39 +769,6 @@ impl Evaluator<'_> {
         }
         self.check_import_collision(name, span)?;
         if let Some(value) = self.imported_function(name) {
-            if let Value::Function(functions) = &value.value {
-                let local = self.module_scope();
-                for (index, a) in functions.iter().enumerate() {
-                    for b in &functions[index + 1..] {
-                        // Module-local and inherited clauses precede imported clauses.
-                        // Keep both environments: a local clause can fail and try the import.
-                        if local == Some(a.environment) || local == Some(b.environment) {
-                            continue;
-                        }
-                        let left = &self.session.scopes.get(a.environment).module_name;
-                        let right = &self.session.scopes.get(b.environment).module_name;
-                        let typed = |f: &Function| {
-                            f.parameters.iter().all(|p| {
-                                matches!(
-                                    p.pattern.kind,
-                                    crate::command::PatternKind::Typed(..)
-                                        | crate::command::PatternKind::Wildcard
-                                )
-                            })
-                        };
-                        if left.is_some()
-                            && right.is_some()
-                            && left != right
-                            && a.is_default == b.is_default
-                            && a.parameter_types == b.parameter_types
-                            && typed(a)
-                            && typed(b)
-                        {
-                            return Err(self.error(span,"UnsupportedOperation","Imported clauses with identical argument types require an unsupported candidate order."));
-                        }
-                    }
-                }
-            }
             return Ok(value);
         }
         if let Some(b) = self.lookup(name) {

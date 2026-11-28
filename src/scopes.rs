@@ -4,6 +4,96 @@ use crate::{session::Binding, value::Value};
 use std::collections::{BTreeMap, BTreeSet};
 
 pub(crate) type ScopeId = usize;
+
+// ModuleEnvironment visits imports in OpenJDK 11 HashMap order.
+#[derive(Clone, Debug, Default)]
+pub(crate) struct ImportOrder {
+    buckets: Vec<Vec<String>>,
+    size: usize,
+}
+
+impl ImportOrder {
+    fn bucket(name: &str, capacity: usize) -> usize {
+        let hash = name.encode_utf16().fold(0u32, |hash, unit| {
+            hash.wrapping_mul(31).wrapping_add(u32::from(unit))
+        });
+        ((hash ^ (hash >> 16)) as usize) & (capacity - 1)
+    }
+
+    fn resize(&mut self, capacity: usize) {
+        let mut buckets = vec![vec![]; capacity];
+        for name in self.buckets.drain(..).flatten() {
+            let bucket = Self::bucket(&name, capacity);
+            buckets[bucket].push(name);
+        }
+        self.buckets = buckets;
+    }
+
+    pub fn insert(&mut self, name: String) {
+        if self.buckets.is_empty() {
+            self.resize(16);
+        }
+        let capacity = self.buckets.len();
+        let bucket = &mut self.buckets[Self::bucket(&name, capacity)];
+        if bucket.contains(&name) {
+            return;
+        }
+        bucket.push(name);
+        if bucket.len() >= 9 && capacity < 64 {
+            self.resize(capacity * 2);
+        }
+        self.size += 1;
+        if self.size > self.buckets.len() * 3 / 4 {
+            self.resize(self.buckets.len() * 2);
+        }
+    }
+
+    pub fn put_all(&mut self, source: &Self) {
+        if source.size == 0 {
+            return;
+        }
+        if self.buckets.is_empty() {
+            self.resize(source.copy_capacity());
+        } else if source.size > self.buckets.len() * 3 / 4 {
+            self.resize(self.buckets.len() * 2);
+        }
+        for name in source.buckets.iter().flatten() {
+            self.insert(name.clone());
+        }
+    }
+
+    pub fn copy_capacity(&self) -> usize {
+        if self.size == 0 {
+            return 0;
+        }
+        let target = (self.size as f32 / 0.75 + 1.0) as usize;
+        target.next_power_of_two()
+    }
+
+    pub fn stable_capacity(&self, initial: usize) -> bool {
+        let mut capacity = initial;
+        loop {
+            let too_many_entries = self.size > capacity * 3 / 4;
+            let crowded = capacity < 64 && {
+                let mut populations = vec![0u8; capacity];
+                self.buckets.iter().flatten().any(|name| {
+                    let bucket = Self::bucket(name, capacity);
+                    populations[bucket] += 1;
+                    populations[bucket] == 9
+                })
+            };
+            if !too_many_entries && !crowded {
+                return capacity == self.buckets.len();
+            }
+            capacity *= 2;
+        }
+    }
+
+    pub fn buckets(&self) -> &[Vec<String>] {
+        &self.buckets
+    }
+}
+
 #[derive(Debug)]
 pub(crate) struct Scope {
     pub parent: Option<ScopeId>,
@@ -15,6 +105,8 @@ pub(crate) struct Scope {
     pub module_name: Option<String>,
     pub bootstrap_parser: bool,
     pub imports: BTreeMap<String, ScopeId>,
+    pub import_order: ImportOrder,
+    pub import_capacity_known: bool,
 }
 impl Scope {
     fn exports_constructor_over_variable(&self, name: &str) -> bool {
@@ -57,6 +149,8 @@ impl Scopes {
                 module_name: None,
                 bootstrap_parser: false,
                 imports: BTreeMap::new(),
+                import_order: ImportOrder::default(),
+                import_capacity_known: true,
             })],
             free: Vec::new(),
             content_root: None,
@@ -85,6 +179,8 @@ impl Scopes {
             module_name: None,
             bootstrap_parser: false,
             imports: BTreeMap::new(),
+            import_order: ImportOrder::default(),
+            import_capacity_known: true,
         });
         if let Some(id) = self.free.pop() {
             self.slots[id] = scope;
@@ -298,6 +394,7 @@ mod tests {
             keywords: vec![],
             guard: vec![],
             is_default: false,
+            unresolved_import_order: false,
             name: None,
             type_bindings: BTreeMap::new(),
             body: FunctionBody::Expression(Expr {

@@ -736,6 +736,7 @@ mod tests {
             keywords: vec![],
             guard: vec![],
             is_default: false,
+            unresolved_import_order: false,
             name: None,
             type_bindings: BTreeMap::new(),
             body: FunctionBody::Expression(Expr {

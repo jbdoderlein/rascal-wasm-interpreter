@@ -58,6 +58,28 @@ pub struct ModulePreparation {
     pub diagnostic: Option<Diagnostic>,
 }
 
+fn native_extension_import_order(name: &str) -> Option<crate::scopes::ImportOrder> {
+    use crate::scopes::ImportOrder;
+    let mut order = ImportOrder::default();
+    match name {
+        "Content" => order.insert("lang::json::IO".into()),
+        "ParseTree" => {
+            // ParseTree extends List, Message, and Type before its direct imports.
+            for imports in [&["Exception", "Map"][..], &["IO"][..]] {
+                let mut base = ImportOrder::default();
+                for name in imports {
+                    base.insert((*name).into());
+                }
+                order.put_all(&base);
+            }
+            order.insert("Node".into());
+            order.insert("Set".into());
+        }
+        _ => return None,
+    }
+    Some(order)
+}
+
 fn source_for(
     name: &str,
     named: &BTreeMap<String, Vec<&ModuleSource>>,
@@ -1525,26 +1547,37 @@ impl Evaluator<'_> {
                     _ => return None,
                 }
             }
-            for target in scope.imports.values() {
-                let imported = self.session.scopes.get(*target);
-                if imported
-                    .exports
-                    .as_ref()
-                    .is_some_and(|names| names.contains(name))
-                {
+            let mut add_bucket = |modules: &mut dyn Iterator<Item = &String>| {
+                let first = alternatives.len();
+                let mut providers = 0;
+                for target in modules.filter_map(|name| scope.imports.get(name)) {
                     if let Some(Binding {
                         value: Value::Function(functions),
                         callable_declaration: true,
                         ..
-                    }) = imported.exported_binding(name)
+                    }) = self.session.scopes.get(*target).exported_binding(name)
                     {
+                        let before = alternatives.len();
                         for function in functions {
                             if !alternatives.iter().any(|f| Arc::ptr_eq(f, function)) {
                                 alternatives.push(function.clone());
                             }
                         }
+                        providers += usize::from(alternatives.len() != before);
                     }
                 }
+                if providers > 1 {
+                    for function in &mut alternatives[first..] {
+                        Arc::make_mut(function).unresolved_import_order = true;
+                    }
+                }
+            };
+            if scope.import_capacity_known {
+                for modules in scope.import_order.buckets() {
+                    add_bucket(&mut modules.iter());
+                }
+            } else {
+                add_bucket(&mut scope.imports.keys());
             }
             if !alternatives.is_empty() {
                 // Type.typeOf(value) participates in source overload dispatch.
@@ -1637,12 +1670,13 @@ impl Evaluator<'_> {
         let mut exports = BTreeSet::new();
         let mut types = BTreeSet::new();
         let mut alias_names = BTreeSet::new();
+        let mut has_syntax = false;
         for (command, visibility) in declarations {
             self.check(Span { start: 0, end: 0 })?;
             match &command {
                 Command::Import(..) => imports.push(command),
                 Command::Extend(..) => extensions.push(command),
-                Command::Grammar(..) => {}
+                Command::Grammar(..) => has_syntax = true,
                 Command::Data {
                     name,
                     constructors,
@@ -1689,6 +1723,46 @@ impl Evaluator<'_> {
                 _ => unreachable!("The module grammar accepts declarations only."),
             }
         }
+        let mut import_order = crate::scopes::ImportOrder::default();
+        let mut initial_capacities = Vec::new();
+        let scope = self.session.scopes.get(self.scope);
+        for command in &extensions {
+            let Command::Extend(name, _) = command else {
+                unreachable!()
+            };
+            let native;
+            let base = if let Some(base) = scope
+                .environment
+                .as_ref()
+                .and_then(|env| env.extensions.get(name))
+            {
+                &self.session.scopes.get(*base).import_order
+            } else if let Some(order) = native_extension_import_order(name) {
+                native = order;
+                &native
+            } else {
+                continue;
+            };
+            let capacity = base.copy_capacity();
+            if capacity != 0 {
+                initial_capacities.push(capacity);
+            }
+            import_order.put_all(base);
+        }
+        if has_syntax {
+            import_order.insert("ParseTree".into());
+        }
+        for command in &imports {
+            let Command::Import(name, _) = command else {
+                unreachable!()
+            };
+            import_order.insert(name.clone());
+        }
+        let scope = self.session.scopes.get_mut(self.scope);
+        scope.import_capacity_known = initial_capacities
+            .into_iter()
+            .all(|capacity| import_order.stable_capacity(capacity));
+        scope.import_order = import_order;
         for command in extensions {
             self.command(command)?;
         }

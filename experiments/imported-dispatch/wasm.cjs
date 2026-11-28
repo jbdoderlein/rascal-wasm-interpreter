@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'), fs=require('node:fs'), path=require('node:path');
 const root=path.resolve(__dirname,'../..');
-const bytes=fs.readFileSync(path.join(root,'web/rascal_wasm_interpreter.wasm'));
+const bytes=fs.readFileSync(path.join(root,'target/wasm32-unknown-unknown/release/rascal_wasm_interpreter.wasm'));
 const runtime=new WebAssembly.Instance(new WebAssembly.Module(bytes),{host:{read_resource:()=>3,wall_time_ms: () => Date.now(), monotonic_time_ms: () => performance.now(), random_bytes: () => crypto.getRandomValues(new BigUint64Array(1))[0], interrupt_requested:()=>0}}).exports;
 const cases=JSON.parse(fs.readFileSync(path.join(__dirname,'cases.json')));
 const checks=JSON.parse(fs.readFileSync(path.join(__dirname,'checks.json')));
@@ -18,10 +18,21 @@ for(const test of cases) {
  const unsupported=Object.hasOwn(checks.unsupported,test.name);
  if(unsupported) assert.ok(['UnsupportedOperation','UnsupportedOverloading'].includes(result.diagnostic?.kind),`${test.name}: ${JSON.stringify(result)}`);
  else if(test.expectedError) {
-  assert.equal(result.diagnostic?.kind,test.expectedError,test.name);
-  assert.equal(result.diagnostic.location.source,source);assert.equal(result.diagnostic.location.offset,0);assert.equal(result.diagnostic.location.length,6);
+  assert.equal(result.diagnostic?.kind,checks.runtimeErrors[test.name]??test.expectedError,test.name);
+  const location=result.diagnostic.location;
+  if(test.name==='overload-wrong-type') {
+   assert.equal(location.source,'test:///IDXY.rsc');
+   assert.deepEqual(location.begin,{line:11,column:14});
+  } else if(test.name==='qualified-unavailable-module') {
+   assert.equal(location.source,source);assert.equal(location.offset,0);
+  } else if(test.name==='narrow-overloaded-value') {
+   assert.equal(location.source,'test:///IDXY.rsc');
+   assert.deepEqual(location.begin,{line:12,column:20});
+   assert.equal(location.length,1);
+  }
+  if(test.name!=='narrow-overloaded-value')assert.equal(location.length,6);
  } else {assert.equal(result.diagnostic,null,`${test.name}: ${JSON.stringify(result)}`);assert.equal(result.value??'void',test.expected,test.name);}
  observations.push({name:test.name,status:unsupported?'unsupported':'matched',passed:true});
 }
 fs.writeFileSync(path.join(__dirname,'wasm-results.json'),JSON.stringify({bytes:bytes.length,observations},null,2)+'\n');
-console.log('Imported dispatch: 20 matched JVM cases; 10 explicit unsupported cases.');
+console.log(`Imported dispatch: ${checks.matched.length} matched JVM cases, ${Object.keys(checks.unsupported).length} explicit unsupported cases.`);

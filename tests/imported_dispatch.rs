@@ -63,12 +63,12 @@ fn retained_dispatch_keeps_both_old_environments_after_reload() {
 }
 
 #[test]
-fn unrelated_import_ties_remain_explicitly_unsupported() {
+fn imported_clauses_follow_reference_bucket_order() {
     let mut session = Session::new();
     let modules = [
-        ("A", "module A int f(int n)=1;"),
-        ("B", "module B int f(int n)=2;"),
-        ("Main", "module Main import A; import B; int use()=f(0);"),
+        ("P", "module P int f(int n)=1;"),
+        ("L", "module L int f(int n)=2;"),
+        ("Main", "module Main import L; import P; int use()=f(0);"),
     ]
     .into_iter()
     .map(|(name, code)| ModuleSource {
@@ -76,11 +76,33 @@ fn unrelated_import_ties_remain_explicitly_unsupported() {
         code: code.into(),
     })
     .collect::<Vec<_>>();
-    let error = run(&mut session, &modules, "use();").diagnostic.unwrap();
+    value(run(&mut session, &modules, "use();"), "1");
+    value(run(&mut session, &modules, "P::f(0);"), "1");
+    value(run(&mut session, &modules, "L::f(0);"), "2");
+}
+
+#[test]
+fn unresolved_bucket_only_rejects_calls_that_reach_it() {
+    let modules = [
+        ("P", "module P int f(int n){if(n == 0) fail f; return 1;}"),
+        ("Ab", "module Ab int f(int n)=2;"),
+        ("BC", "module BC int f(int n)=3;"),
+        (
+            "Main",
+            "module Main import Ab; import BC; import P; int use(int n)=f(n);",
+        ),
+    ]
+    .into_iter()
+    .map(|(name, code)| ModuleSource {
+        source: format!("test:///{name}.rsc"),
+        code: code.into(),
+    })
+    .collect::<Vec<_>>();
+    let mut session = Session::new();
+    value(run(&mut session, &modules, "use(1);"), "1");
+    let error = run(&mut session, &modules, "use(0);").diagnostic.unwrap();
     assert_eq!(error.kind, "UnsupportedOperation");
     assert_eq!(error.location.source, "test:///Main.rsc");
-    value(run(&mut session, &modules, "A::f(0);"), "1");
-    value(run(&mut session, &modules, "B::f(0);"), "2");
 }
 
 #[test]
@@ -143,6 +165,7 @@ fn selected_import_and_extension_cases_match_the_pinned_jvm() {
                 ));
             }
         } else if let Some(error) = case["expectedError"].as_str() {
+            let error = checks["runtimeErrors"][name].as_str().unwrap_or(error);
             if result.diagnostic.as_ref().map(|d| d.kind.as_str()) != Some(error) {
                 failures.push(format!("{name}: expected {error}, got {result:?}"));
             } else if name == "qualified-unavailable-module" {
@@ -150,6 +173,18 @@ fn selected_import_and_extension_cases_match_the_pinned_jvm() {
                 assert_eq!(diagnostic.location.source, source);
                 assert_eq!(diagnostic.location.offset, 0);
                 assert_eq!(diagnostic.location.length, 6);
+            } else if name == "overload-wrong-type" {
+                let diagnostic = result.diagnostic.unwrap();
+                assert_eq!(diagnostic.location.source, "test:///IDXY.rsc");
+                assert_eq!(diagnostic.location.begin.line, 11);
+                assert_eq!(diagnostic.location.begin.column, 14);
+                assert_eq!(diagnostic.location.length, 6);
+            } else if name == "narrow-overloaded-value" {
+                let diagnostic = result.diagnostic.unwrap();
+                assert_eq!(diagnostic.location.source, "test:///IDXY.rsc");
+                assert_eq!(diagnostic.location.begin.line, 12);
+                assert_eq!(diagnostic.location.begin.column, 20);
+                assert_eq!(diagnostic.location.length, 1);
             }
         } else if result.diagnostic.is_some()
             || result.value.as_deref().unwrap_or("void") != case["expected"].as_str().unwrap()

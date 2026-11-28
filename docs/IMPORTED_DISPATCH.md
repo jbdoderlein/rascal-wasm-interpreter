@@ -1,7 +1,6 @@
 # Imported and inherited function dispatch
 
-Updated: 2026-11-17.
-Status: implemented for the selected SpaceTime path.
+Updated 2026-11-28.
 
 ## Behavior
 
@@ -12,12 +11,18 @@ A local clause can execute `fail` and then try the imported clause.
 Retained function values keep their candidate scopes across a successful module reload.
 A failed reload preserves the last valid group.
 
-The change removes the unsupported-order check only for pairs that include a clause in the current module scope.
-Unrelated imported clauses with identical formal types remain explicitly unsupported.
-The pinned implementation uses HashMap iteration for imports. The runtime does not copy that incidental order.
+The pinned loader processes extensions before direct imports. It collects the
+declarations in a vallang set and visits the OpenJDK HashMap buckets when it
+looks up imported functions. The runtime follows the bucket order where it
+can establish the capacity. A call can succeed before it reaches a bucket
+whose internal order is unknown. When more than one module supplies the
+name in that bucket, the runtime reports `UnsupportedOperation` if the call
+reaches a candidate that accepts the argument count. The relative order
+inside a bucket still needs the reference set order.
 Imported constructors from different data types also remain outside this increment.
 
 Evidence: `ModuleEnvironment.lookupFunctionsNoCache` collects local functions before imported functions.
+`Import.parseModuleAndFragments` visits the sets from `Modules.getExtends` and `Modules.getImports`.
 `Environment.extendFunctionEnv` clones inherited functions into the extending environment.
 `OverloadedFunction.addAll` separates primary and default clauses and groups constructor-indexed clauses.
 See [the JVM study](tasks/IMPORTED_DISPATCH_REFERENCE.md) for exact source fixtures and results.
@@ -39,7 +44,11 @@ See [the subtype JVM study](tasks/TYPE_SUBTYPE_REFERENCE.md).
 ## Verification
 
 - The imported-dispatch JVM fixture records 30 cases in three independent processes.
-- Native Rust and production Wasm match 20 selected cases. Ten cases produce explicit unsupported errors.
+- Native Rust and production Wasm match the values or error kinds in 27 cases. Three cases report an unsupported operation.
+  The JVM wraps the wrong-argument diagnostic in `Throw`. The runtime reports
+  it as `CallFailed` at the same source range.
+  For the narrow overloaded value, the JVM highlights the declaration.
+  The runtime highlights the function name in the initializer.
 - Native regression tests check inherited state, imported fallback, retained values, successful reload, and failed reload.
 - The subtype JVM fixture records 18 commands. Native Rust and Wasm match 13 values, including setup commands.
   Three invalid calls produce `CallFailed` with checked source regions. Two reference-only forms remain unsupported.
@@ -49,6 +58,7 @@ Run the focused runtime checks from the repository root:
 
 ```sh
 cargo test --release --locked --all-features --test imported_dispatch --test type_subtype
+cargo build --release --locked --lib --target wasm32-unknown-unknown
 node experiments/imported-dispatch/wasm.cjs
 node experiments/type-subtype/wasm.cjs
 ```
