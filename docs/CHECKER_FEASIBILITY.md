@@ -109,6 +109,21 @@ updates and the checker patterns that contain lexical and parameterized list hol
 [Execution probe](../experiments/checker-feasibility/checker-execution-frontier.json)
 [D32](DECISIONS.md#d32-browser-checker-timing)
 
+The checker next reads the default for `DefInfo.vis`. The runtime now evaluates
+datatype defaults in their module scopes. Native tests match the JVM for private
+helpers, dependencies on earlier keyword values, and extension copies.
+[D33](DECISIONS.md#d33-module-scoped-datatype-keyword-defaults)
+[Default comparisons](../experiments/checker-feasibility/checker-distributed-field.json)
+
+The checker hashes declarations and initializes the TypePal solver. Native Rust
+and the browser timing copy in Wasm now reach the same failure in
+`ConfigurableScopeGraph.rsc` at line 566. The runtime cannot compare the
+overloaded functions that are inside the solver values. The JVM distinguishes
+direct function equality, tuple equality, and the identity used for hashed
+collection keys. A representation change for shared overload identity is
+pending user confirmation.
+[Execution and JVM equality checks](../experiments/checker-feasibility/checker-execution-frontier.json)
+
 A diagnostic module also calls the original `rascalTModelComponent` with a
 pre-parsed module. The standard `delete` overloads now work alongside source
 functions with the same name. Native Rust passes the map deletion and reaches

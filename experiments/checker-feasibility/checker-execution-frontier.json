@@ -587,6 +587,679 @@
           }
         }
       }
+    },
+    "afterParameterizedListHoles": {
+      "runtimeRevision": "d226f54",
+      "command": "<checkValid(),checkInvalid()>;",
+      "native": {
+        "elapsedMs": 25371.300292,
+        "limit": 300000000,
+        "mode": "load",
+        "polls": 194551513,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedOperation",
+            "location": {
+              "begin": {
+                "column": 4,
+                "line": 140
+              },
+              "end": {
+                "column": 30,
+                "line": 140
+              },
+              "length": 26,
+              "offset": 4992,
+              "source": "checker:///lang/rascalcore/check/CollectDeclaration.rsc"
+            },
+            "message": "Imported clauses share an unresolved candidate order."
+          },
+          "module": {
+            "name": "CheckerMemoryProbe",
+            "reloaded": true
+          },
+          "output": "",
+          "value": null
+        }
+      },
+      "browserTimingCopyInWasm": {
+        "workspace": "/tmp/checker-memory-browser-workspace.json",
+        "command": "<checkValid(),checkInvalid()>;",
+        "modules": 81,
+        "pollLimit": 300000000,
+        "polls": 194544793,
+        "elapsedMs": 24294.194821999998,
+        "linearMemoryBytes": 755302400,
+        "peakRssKiB": 809060,
+        "result": {
+          "value": null,
+          "output": "",
+          "diagnostic": {
+            "kind": "UnsupportedOperation",
+            "message": "Imported clauses share an unresolved candidate order.",
+            "location": {
+              "source": "checker:///lang/rascalcore/check/CollectDeclaration.rsc",
+              "offset": 4992,
+              "length": 26,
+              "begin": {
+                "line": 140,
+                "column": 4
+              },
+              "end": {
+                "line": 140,
+                "column": 30
+              }
+            }
+          },
+          "module": {
+            "name": "CheckerMemoryProbe",
+            "reloaded": true
+          }
+        }
+      }
+    },
+    "afterConcreteTypeDispatch": {
+      "runtimeRevision": "d3f6069",
+      "command": "<checkValid(),checkInvalid()>;",
+      "native": {
+        "elapsedMs": 25340.682698999997,
+        "limit": 300000000,
+        "mode": "load",
+        "polls": 194561457,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedOperation",
+            "location": {
+              "begin": {
+                "column": 12,
+                "line": 153
+              },
+              "end": {
+                "column": 44,
+                "line": 153
+              },
+              "length": 32,
+              "offset": 5496,
+              "source": "checker:///lang/rascalcore/check/CollectDeclaration.rsc"
+            },
+            "message": "Imported clauses share an unresolved candidate order."
+          },
+          "module": {
+            "name": "CheckerMemoryProbe",
+            "reloaded": true
+          },
+          "output": "",
+          "value": null
+        }
+      }
+    },
+    "afterConcretePatternDispatch": {
+      "runtimeRevision": "eaab940",
+      "command": "<checkValid(),checkInvalid()>;",
+      "native": {
+        "elapsedMs": 25627.197662,
+        "limit": 300000000,
+        "mode": "load",
+        "polls": 194677967,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedOperation",
+            "location": {
+              "begin": {
+                "column": 83,
+                "line": 679
+              },
+              "end": {
+                "column": 89,
+                "line": 679
+              },
+              "length": 6,
+              "offset": 27636,
+              "source": "checker:///analysis/typepal/Collector.rsc"
+            },
+            "message": "This operand combination is not supported."
+          },
+          "module": {
+            "name": "CheckerMemoryProbe",
+            "reloaded": true
+          },
+          "output": "",
+          "value": null
+        }
+      }
+    },
+    "afterListElementRemoval": {
+      "runtimeRevision": "416a65b",
+      "command": "<checkValid(),checkInvalid()>;",
+      "native": {
+        "elapsedMs": 29136.545327,
+        "limit": 300000000,
+        "mode": "load",
+        "polls": 194677973,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedOperation",
+            "location": {
+              "begin": {
+                "column": 26,
+                "line": 679
+              },
+              "end": {
+                "column": 102,
+                "line": 679
+              },
+              "length": 76,
+              "offset": 27579,
+              "source": "checker:///analysis/typepal/Collector.rsc"
+            },
+            "message": "This operand combination is not supported."
+          },
+          "module": {
+            "name": "CheckerMemoryProbe",
+            "reloaded": true
+          },
+          "output": "",
+          "value": null
+        }
+      },
+      "browserTimingCopyInWasm": {
+        "workspace": "/tmp/checker-memory-browser-workspace.json",
+        "command": "<checkValid(),checkInvalid()>;",
+        "modules": 81,
+        "pollLimit": 300000000,
+        "polls": 194671253,
+        "elapsedMs": 24148.474385999998,
+        "linearMemoryBytes": 755302400,
+        "peakRssKiB": 806256,
+        "result": {
+          "value": null,
+          "output": "",
+          "diagnostic": {
+            "kind": "UnsupportedOperation",
+            "message": "This operand combination is not supported.",
+            "location": {
+              "source": "checker:///analysis/typepal/Collector.rsc",
+              "offset": 27579,
+              "length": 76,
+              "begin": {
+                "line": 679,
+                "column": 26
+              },
+              "end": {
+                "line": 679,
+                "column": 102
+              }
+            }
+          },
+          "module": {
+            "name": "CheckerMemoryProbe",
+            "reloaded": true
+          }
+        }
+      }
+    },
+    "afterSetElementInsertion": {
+      "runtimeRevision": "e0f1817",
+      "command": "<checkValid(),checkInvalid()>;",
+      "native": {
+        "elapsedMs": 25056.415380000002,
+        "limit": 300000000,
+        "mode": "load",
+        "polls": 194726399,
+        "result": {
+          "diagnostic": {
+            "kind": "UndeclaredField",
+            "location": {
+              "begin": {
+                "column": 18,
+                "line": 339
+              },
+              "end": {
+                "column": 25,
+                "line": 339
+              },
+              "length": 7,
+              "offset": 13905,
+              "source": "checker:///analysis/typepal/Collector.rsc"
+            },
+            "message": "Field \"vis\" is not declared."
+          },
+          "module": {
+            "name": "CheckerMemoryProbe",
+            "reloaded": true
+          },
+          "output": "",
+          "value": null
+        }
+      },
+      "browserTimingCopyInWasm": {
+        "workspace": "/tmp/checker-memory-browser-workspace.json",
+        "command": "<checkValid(),checkInvalid()>;",
+        "modules": 81,
+        "pollLimit": 300000000,
+        "polls": 194719679,
+        "elapsedMs": 24124.296244999998,
+        "linearMemoryBytes": 755302400,
+        "peakRssKiB": 808640,
+        "result": {
+          "value": null,
+          "output": "",
+          "diagnostic": {
+            "kind": "UndeclaredField",
+            "message": "Field \"vis\" is not declared.",
+            "location": {
+              "source": "checker:///analysis/typepal/Collector.rsc",
+              "offset": 13905,
+              "length": 7,
+              "begin": {
+                "line": 339,
+                "column": 18
+              },
+              "end": {
+                "line": 339,
+                "column": 25
+              }
+            }
+          },
+          "module": {
+            "name": "CheckerMemoryProbe",
+            "reloaded": true
+          }
+        }
+      }
+    },
+    "afterDatatypeDefaults": {
+      "runtimeRevision": "384a8b6",
+      "command": "<checkValid(),checkInvalid()>;",
+      "native": {
+        "elapsedMs": 29861.507769,
+        "limit": 300000000,
+        "mode": "load",
+        "polls": 194785510,
+        "result": {
+          "diagnostic": {
+            "kind": "UndeclaredVariable",
+            "location": {
+              "begin": {
+                "column": 6,
+                "line": 180
+              },
+              "end": {
+                "column": 13,
+                "line": 180
+              },
+              "length": 7,
+              "offset": 6608,
+              "source": "checker:///lang/rascalcore/check/BasicRascalConfig.rsc"
+            },
+            "message": "Name \"md5Hash\" is not declared in this scope."
+          },
+          "module": {
+            "name": "CheckerMemoryProbe",
+            "reloaded": true
+          },
+          "output": "",
+          "value": null
+        }
+      },
+      "browserTimingCopyInWasm": {
+        "workspace": "/tmp/checker-memory-browser-workspace.json",
+        "command": "<checkValid(),checkInvalid()>;",
+        "modules": 81,
+        "pollLimit": 300000000,
+        "polls": 194778790,
+        "elapsedMs": 24896.190452,
+        "linearMemoryBytes": 755302400,
+        "peakRssKiB": 814332,
+        "result": {
+          "value": null,
+          "output": "",
+          "diagnostic": {
+            "kind": "UndeclaredVariable",
+            "message": "Name \"md5Hash\" is not declared in this scope.",
+            "location": {
+              "source": "checker:///lang/rascalcore/check/BasicRascalConfig.rsc",
+              "offset": 6608,
+              "length": 7,
+              "begin": {
+                "line": 180,
+                "column": 6
+              },
+              "end": {
+                "line": 180,
+                "column": 13
+              }
+            }
+          },
+          "module": {
+            "name": "CheckerMemoryProbe",
+            "reloaded": true
+          }
+        }
+      }
+    },
+    "afterStringMd5": {
+      "runtimeRevision": "3b7dd25",
+      "command": "<checkValid(),checkInvalid()>;",
+      "native": {
+        "elapsedMs": 30484.218366,
+        "limit": 300000000,
+        "mode": "load",
+        "polls": 194787056,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedOperation",
+            "location": {
+              "begin": {
+                "column": 11,
+                "line": 1023
+              },
+              "end": {
+                "column": 24,
+                "line": 1023
+              },
+              "length": 13,
+              "offset": 42992,
+              "source": "checker:///analysis/typepal/Collector.rsc"
+            },
+            "message": "More than one visible module declares a default for TModel.modelName."
+          },
+          "module": {
+            "name": "CheckerMemoryProbe",
+            "reloaded": true
+          },
+          "output": "",
+          "value": null
+        }
+      },
+      "browserTimingCopyInWasm": {
+        "workspace": "/tmp/checker-memory-browser-workspace.json",
+        "command": "<checkValid(),checkInvalid()>;",
+        "modules": 81,
+        "pollLimit": 300000000,
+        "polls": 194780336,
+        "elapsedMs": 25763.48789,
+        "linearMemoryBytes": 755302400,
+        "peakRssKiB": 809516,
+        "result": {
+          "value": null,
+          "output": "",
+          "diagnostic": {
+            "kind": "UnsupportedOperation",
+            "message": "More than one visible module declares a default for TModel.modelName.",
+            "location": {
+              "source": "checker:///analysis/typepal/Collector.rsc",
+              "offset": 42992,
+              "length": 13,
+              "begin": {
+                "line": 1023,
+                "column": 11
+              },
+              "end": {
+                "line": 1023,
+                "column": 24
+              }
+            }
+          },
+          "module": {
+            "name": "CheckerMemoryProbe",
+            "reloaded": true
+          }
+        }
+      }
+    },
+    "afterSharedDefaultAccessors": {
+      "runtimeRevision": "776c610",
+      "command": "<checkValid(),checkInvalid()>;",
+      "native": {
+        "elapsedMs": 28383.427083000002,
+        "limit": 300000000,
+        "mode": "load",
+        "polls": 194791733,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedOperation",
+            "location": {
+              "begin": {
+                "column": 55,
+                "line": 1912
+              },
+              "end": {
+                "column": 68,
+                "line": 1912
+              },
+              "length": 13,
+              "offset": 73187,
+              "source": "checker:///analysis/typepal/Solver.rsc"
+            },
+            "message": "This operand combination is not supported."
+          },
+          "module": {
+            "name": "CheckerMemoryProbe",
+            "reloaded": true
+          },
+          "output": "",
+          "value": null
+        }
+      }
+    },
+    "afterFunctionAddition": {
+      "runtimeRevision": "7f2f668",
+      "command": "<checkValid(),checkInvalid()>;",
+      "native": {
+        "elapsedMs": 30494.866711,
+        "limit": 300000000,
+        "mode": "load",
+        "polls": 194792591,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedOperation",
+            "location": {
+              "begin": {
+                "column": 62,
+                "line": 566
+              },
+              "end": {
+                "column": 104,
+                "line": 566
+              },
+              "length": 42,
+              "offset": 23319,
+              "source": "checker:///analysis/typepal/ConfigurableScopeGraph.rsc"
+            },
+            "message": "Collection equality for overloaded functions is not supported yet."
+          },
+          "module": {
+            "name": "CheckerMemoryProbe",
+            "reloaded": true
+          },
+          "output": "",
+          "value": null
+        }
+      },
+      "browserTimingCopyInWasm": {
+        "workspace": "/tmp/checker-memory-browser-workspace.json",
+        "command": "<checkValid(),checkInvalid()>;",
+        "modules": 81,
+        "pollLimit": 300000000,
+        "polls": 194785871,
+        "elapsedMs": 25952.507538,
+        "linearMemoryBytes": 755302400,
+        "peakRssKiB": 806480,
+        "result": {
+          "value": null,
+          "output": "",
+          "diagnostic": {
+            "kind": "UnsupportedOperation",
+            "message": "Collection equality for overloaded functions is not supported yet.",
+            "location": {
+              "source": "checker:///analysis/typepal/ConfigurableScopeGraph.rsc",
+              "offset": 23319,
+              "length": 42,
+              "begin": {
+                "line": 566,
+                "column": 62
+              },
+              "end": {
+                "line": 566,
+                "column": 104
+              }
+            }
+          },
+          "module": {
+            "name": "CheckerMemoryProbe",
+            "reloaded": true
+          }
+        }
+      }
     }
-  }
+  },
+  "overloadEqualityJvmCases": [
+    {
+      "name": "declare-left",
+      "command": "str leftFn(int n) = \"left\";",
+      "expected": "str leftFn(int);",
+      "actual": "str leftFn(int);",
+      "category": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "declare-right",
+      "command": "str rightFn(int n) = \"right\";",
+      "expected": "str rightFn(int);",
+      "actual": "str rightFn(int);",
+      "category": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "declare-text",
+      "command": "str textFn(str s) = s;",
+      "expected": "str textFn(str);",
+      "actual": "str textFn(str);",
+      "category": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "declare-fallback",
+      "command": "default str fallbackFn(int n) = \"fallback\";",
+      "expected": "str fallbackFn(int);",
+      "actual": "str fallbackFn(int);",
+      "category": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "declare-rejection",
+      "command": "str rejectFn(1) { fail rejectFn; }",
+      "expected": "str rejectFn(int);",
+      "actual": "str rejectFn(int);",
+      "category": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "load-set",
+      "command": "import Set;",
+      "expected": "void",
+      "actual": "void",
+      "category": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "overload-equal-ops",
+      "command": "{overA=leftFn+rightFn; overB=rightFn+leftFn; overC=leftFn+rightFn; value va=overA; value vb=overB; value vc=overC;<overA==overB,overA==overC,va==vb,va==vc>;}",
+      "expected": "<false,true,false,true>",
+      "actual": "<false,true,false,true>",
+      "category": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "overload-list-ops",
+      "command": "{overA=leftFn+rightFn; overB=rightFn+leftFn; overC=leftFn+rightFn; value va=overA; value vb=overB; value vc=overC;<[overA]==[overB],[overA]==[overC],[overA]==[overA]>;}",
+      "expected": "<false,false,true>",
+      "actual": "<false,false,true>",
+      "category": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "overload-tuple-ops",
+      "command": "{overA=leftFn+rightFn; overB=rightFn+leftFn; overC=leftFn+rightFn; value va=overA; value vb=overB; value vc=overC;<<overA>==<overB>,<overA>==<overC>,<overA>==<overA>>;}",
+      "expected": "<true,true,true>",
+      "actual": "<true,true,true>",
+      "category": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "overload-map-ops",
+      "command": "{overA=leftFn+rightFn; overB=rightFn+leftFn; overC=leftFn+rightFn; value va=overA; value vb=overB; value vc=overC;<(overA:9)[overB]?,(overA:9)[overC]?,(overA:9)[overA]?>;}",
+      "expected": "<false,false,true>",
+      "actual": "<false,false,true>",
+      "category": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "declare-named-int",
+      "command": "str owned(int n) = \"integer\";",
+      "expected": "str owned(int);",
+      "actual": "str owned(int);",
+      "category": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "declare-named-str",
+      "command": "str owned(str s) = s;",
+      "expected": "str owned(str);",
+      "actual": "str owned(str);",
+      "category": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "overload-names",
+      "command": "{saved=owned; <owned==owned,[owned]==[owned],[saved]==[saved],size({owned,owned})>;} ",
+      "expected": "<true,false,true,2>",
+      "actual": "<true,false,true,2>",
+      "category": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "overload-hash-lifts-to-nested-keys",
+      "command": "{overA=leftFn+rightFn; overB=rightFn+leftFn; <<overA>==<overB>,[<overA>]==[<overB>],(<overA>:1)[<overB>]?,(\"key\":overA)==(\"key\":overB)>;}",
+      "expected": "<true,false,false,false>",
+      "actual": "<true,false,false,false>",
+      "category": "acceptance",
+      "passed": true
+    }
+  ],
+  "overloadSetSizeJvmObservations": [
+    {
+      "name": "overload-set-ops",
+      "command": "{overA=leftFn+rightFn; overB=rightFn+leftFn; overC=leftFn+rightFn; value va=overA; value vb=overB; value vc=overC;<size({overA,overB}),size({overA,overC}),size({overA,overA})>;}",
+      "expected": "<2,2,1>",
+      "actual": "<2,2,1>",
+      "category": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "overload-set-ops",
+      "command": "{overA=leftFn+rightFn; overB=rightFn+leftFn; overC=leftFn+rightFn; value va=overA; value vb=overB; value vc=overC;<size({overA,overB}),size({overA,overC}),size({overA,overA})>;}",
+      "expected": "<2,2,1>",
+      "actual": "<2,2,1>",
+      "category": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "overload-set-ops",
+      "command": "{overA=leftFn+rightFn; overB=rightFn+leftFn; overC=leftFn+rightFn; value va=overA; value vb=overB; value vc=overC;<size({overA,overB}),size({overA,overC}),size({overA,overA})>;}",
+      "expected": "<2,2,1>",
+      "actual": "<2,1,1>",
+      "category": "acceptance",
+      "passed": false
+    },
+    {
+      "name": "overload-set-ops",
+      "command": "{overA=leftFn+rightFn; overB=rightFn+leftFn; overC=leftFn+rightFn; value va=overA; value vb=overB; value vc=overC;<size({overA,overB}),size({overA,overC}),size({overA,overA})>;}",
+      "expected": "<2,2,1>",
+      "actual": "<2,2,1>",
+      "category": "acceptance",
+      "passed": true
+    }
+  ]
 }
