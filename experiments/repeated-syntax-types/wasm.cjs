@@ -7,7 +7,7 @@ const path = require('node:path');
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 const checkerPath = process.argv[2];
-const pollLimit = 180_000_000;
+const pollLimit = checkerPath ? 300_000_000 : 180_000_000;
 let polls = 0;
 const bytes = fs.readFileSync('target/wasm32-unknown-unknown/release/rascal_wasm_interpreter.wasm');
 const runtime = new WebAssembly.Instance(new WebAssembly.Module(bytes), {
@@ -32,7 +32,7 @@ function evaluate(source, code, workspace) {
 if (checkerPath) {
   const workspace = JSON.parse(fs.readFileSync(checkerPath, 'utf8'));
   const start = performance.now();
-  const command = 'true;';
+  const command = process.argv[3] ?? 'true;';
   let result, trap;
   try {
     result = evaluate('test:///checker-study', command, workspace);

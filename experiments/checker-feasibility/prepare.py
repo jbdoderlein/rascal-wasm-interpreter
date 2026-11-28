@@ -117,10 +117,18 @@ def main():
     sources = [{'source':module['source'], 'code':module['code']} for _,module in sorted(modules.items())]
     for entry in initial:
         save(HERE / 'build' / (entry.split('::')[-1].lower() + '-workspace.json'), {'active':modules[entry]['source'], 'modules':sources})
+    browser_sources = browser_checker_sources(sources)
     save(HERE / 'build/checker-browser-workspace.json', {
         'active': modules[initial[0]]['source'],
-        'modules': browser_checker_sources(sources),
+        'modules': browser_sources,
     })
+    frontier = json.loads((HERE / 'checker-execution-frontier.json').read_text())
+    probe = frontier['memoryFiles']['activeModule']
+    for target, probe_sources in [('native', sources), ('browser', browser_sources)]:
+        save(HERE / 'build' / f'checker-memory-{target}-workspace.json', {
+            'active': probe['source'],
+            'modules': [*probe_sources, probe],
+        })
     for index, name in enumerate(sorted(modules)):
         module = modules[name]
         save(HERE / 'build/individual' / f'{index:03}.json', {'active':module['source'], 'modules':[{'source':module['source'], 'code':module['code']}]})

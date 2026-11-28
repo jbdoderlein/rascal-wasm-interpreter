@@ -58,8 +58,21 @@ cargo build --locked --release --lib --target wasm32-unknown-unknown
 workspace=experiments/checker-feasibility/build/checker-workspace.json
 timeout 85s prlimit --as=3221225472 --core=0 \
   target/release/examples/checker_probe load "$workspace" 'true;' 300000000
-sed 's/180_000_000/300_000_000/' experiments/repeated-syntax-types/wasm.cjs > /tmp/checker-init-wasm.cjs
-timeout 110s node --wasm-max-mem-pages=32768 /tmp/checker-init-wasm.cjs "$workspace"
+timeout 110s node --wasm-max-mem-pages=32768 experiments/repeated-syntax-types/wasm.cjs "$workspace"
+```
+
+Use the generated memory workspaces to check the two small Rascal modules.
+The expected result contains an empty list for the valid module and one return
+type error for the invalid module. The error starts at offset 30 and has length 6.
+[JVM results](checker-memory-jvm.json)
+
+```sh
+study=experiments/checker-feasibility/build
+command='<checkValid(),checkInvalid()>;'
+timeout 85s prlimit --as=3221225472 --core=0 \
+  target/release/examples/checker_probe load "$study/checker-memory-native-workspace.json" "$command" 300000000
+timeout 110s node --wasm-max-mem-pages=32768 experiments/repeated-syntax-types/wasm.cjs \
+  "$study/checker-memory-browser-workspace.json" "$command"
 ```
 
 Use the same initialization probe for CPU sampling. Use one permitted CPU
