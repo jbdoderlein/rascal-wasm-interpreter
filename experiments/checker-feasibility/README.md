@@ -58,9 +58,26 @@ sed 's/180_000_000/300_000_000/' experiments/repeated-syntax-types/wasm.cjs > /t
 timeout 110s node --wasm-max-mem-pages=32768 /tmp/checker-init-wasm.cjs "$workspace"
 ```
 
+Use the same initialization probe for CPU sampling. Use one permitted CPU
+to keep the Samply buffers within the system limit.
+
+```sh
+CARGO_TARGET_DIR=target/checker-sampling CARGO_PROFILE_RELEASE_DEBUG=1 \
+  RUSTFLAGS=-Cforce-frame-pointers=yes cargo build --locked --release --example checker_probe
+taskset -c 0 samply record --rate 199 --save-only --unstable-presymbolicate \
+  -o /tmp/rascal-checker-init-sample.json.gz -- prlimit --as=3221225472 --core=0 \
+  target/checker-sampling/release/examples/checker_probe load "$workspace" 'true;' 300000000
+```
+
+The JVM comparison uses the basic evaluator in a fresh process for each sample.
+Its timer starts after evaluator setup and stops after the Checker import and
+the `true;` command. GNU time measures peak resident memory for the Java process.
+
 ## Results
 
 - [Checker initialization](checker-initialization.json) records the successful native Rust and Wasm runs of the unchanged Checker workspace. The runs load the active Checker and evaluate `true;`.
+- [Startup comparison](checker-startup-performance.json) records fresh JVM imports and the native startup profile.
+- [First checker call](checker-execution-frontier.json) records the Rust diagnostic and the JVM results for small modules.
 - `dependencies.json`: static closure and source hashes.
 - `preparation-results.json`: 80 bounded individual-source preparation attempts.
 - `higher-budget-results.json`: follow-up for the three initial interruption bounds.

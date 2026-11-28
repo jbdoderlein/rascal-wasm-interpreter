@@ -1,0 +1,116 @@
+{
+  "runtimeRevision": "1f65bde22484ce7e820c87b84e93de68502d9810",
+  "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+  "typepalVersion": "0.17.3",
+  "workspace": "experiments/checker-feasibility/build/checker-workspace.json",
+  "workspaceSha256": "7a83fe5ba5858da12086a9ac4bdb70141ab5da8584cad1e2b9d4b5a0fbb9656e",
+  "jvm": {
+    "version": "Amazon Corretto OpenJDK 11.0.33",
+    "maximumHeapMiB": 2048,
+    "command": [
+      "import lang::rascalcore::check::Checker;",
+      "true;"
+    ],
+    "runs": [
+      {
+        "setupSeconds": 0.254,
+        "loadSeconds": 8.609,
+        "processSeconds": 9.26,
+        "peakRssKiB": 1191072
+      },
+      {
+        "setupSeconds": 0.243,
+        "loadSeconds": 8.581,
+        "processSeconds": 9.24,
+        "peakRssKiB": 1109132
+      },
+      {
+        "setupSeconds": 0.255,
+        "loadSeconds": 8.674,
+        "processSeconds": 9.31,
+        "peakRssKiB": 1079244
+      }
+    ]
+  },
+  "nativeSampling": {
+    "tool": "Samply 0.13.1",
+    "rateHz": 199,
+    "cpu": 0,
+    "profileSha256": "d938de7e2216825979f231fc0e18062922933598f63aceb24e80359685d90202",
+    "samples": 7737,
+    "inclusiveSamples": {
+      "Grammar::parse_start": 6854,
+      "CommandParser::parse_module": 4166,
+      "CommandParser::module_header": 1450
+    }
+  },
+  "headerPrefix": {
+    "baselineRevision": "2bde272",
+    "candidateRevision": "df1a8d01ac8301505f5ba23facd28c30f4d724ff",
+    "cpu": 0,
+    "native": {
+      "timeoutSeconds": 85,
+      "addressLimitBytes": 3221225472,
+      "before": {
+        "peakRssKiB": 1264868,
+        "probe": {
+          "elapsedMs": 35974.012032,
+          "limit": 300000000,
+          "mode": "load",
+          "polls": 212377806,
+          "result": {
+            "diagnostic": null,
+            "module": {
+              "name": "lang::rascalcore::check::Checker",
+              "reloaded": true
+            },
+            "output": "",
+            "value": "true"
+          }
+        }
+      },
+      "after": {
+        "peakRssKiB": 1265016,
+        "probe": {
+          "elapsedMs": 29792.641652000002,
+          "limit": 300000000,
+          "mode": "load",
+          "polls": 188867007,
+          "result": {
+            "diagnostic": null,
+            "module": {
+              "name": "lang::rascalcore::check::Checker",
+              "reloaded": true
+            },
+            "output": "",
+            "value": "true"
+          }
+        }
+      }
+    },
+    "wasm": {
+      "nodeVersion": "v24.11.1",
+      "timeoutSeconds": 110,
+      "linearMemoryLimitPages": 32768,
+      "after": {
+        "workspace": "experiments/checker-feasibility/build/checker-workspace.json",
+        "command": "true;",
+        "modules": 80,
+        "pollLimit": 300000000,
+        "polls": 188867007,
+        "elapsedMs": 25046.473389000002,
+        "linearMemoryBytes": 870973440,
+        "peakRssKiB": 911916,
+        "result": {
+          "value": "true",
+          "output": "",
+          "diagnostic": null,
+          "module": {
+            "name": "lang::rascalcore::check::Checker",
+            "reloaded": true
+          }
+        }
+      }
+    }
+  }
+}

@@ -12,6 +12,34 @@ The test workspace contains 80 original source modules. The Checker import graph
 The initialization command returns `true` in both runtimes.
 The first successful type-checking call and its diagnostic ranges still need verification.
 [Initialization record](../experiments/checker-feasibility/checker-initialization.json)
+
+In three fresh JVM processes, the median Checker import time is 8.6 seconds.
+The median JVM peak resident memory is 1.06 GiB with a 2 GiB heap limit.
+The first Rust and Wasm runs take 35.4 and 37.8 seconds. Their peak resident
+memory figures are 1.21 GiB and 0.87 GiB. Wasm linear memory is a separate
+measure. Node contributes to the Wasm process's resident memory.
+The JVM uses its own parser and standard-library loading path. All three
+probes measure Checker initialization followed by a command that returns
+`true`. [Startup comparison](../experiments/checker-feasibility/checker-startup-performance.json)
+
+Samply places 89% of native startup samples inside the parser.
+Header discovery accounts for 19% of all samples. The header query now
+stops after the module name and its layout. It uses the same parser.
+In a paired native run, initialization fell from 36.0 to 29.8 seconds.
+Peak resident memory stayed near 1.21 GiB. The new Wasm run takes
+25.0 seconds under Node and uses 831 MiB of linear memory at the end.
+All runs return the same initialization result.
+[Profile and measurements](../experiments/checker-feasibility/checker-startup-performance.json)
+
+The first Rust call to `check` reaches the default for `rascalTplVersion`.
+It rejects the competing imported copies of `getCurrentRascalTplVersion`.
+The pinned JVM sees four copies of the same declaration. It tries the
+`ADTandGrammar` copy first.
+Passing the version explicitly moves the same candidate-order diagnostic
+to `asubtype` at line 665. Both lookups run before the checker opens the test source.
+The JVM accepts the small integer-function case and reports a wrong return
+type at offset 30 with length 6 in the invalid case.
+[Execution probe and reference result](../experiments/checker-feasibility/checker-execution-frontier.json)
 Checker and TypePal remain useful language-coverage targets because they contain substantial Rascal source.
 The remaining work includes source declarations, official syntax trees, concrete patterns, types, and host services.
 

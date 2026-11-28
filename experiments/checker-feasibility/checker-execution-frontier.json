@@ -1,0 +1,99 @@
+{
+  "runtimeRevision": "1f65bde22484ce7e820c87b84e93de68502d9810",
+  "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+  "typepalVersion": "0.17.3",
+  "workspaceSha256": "7a83fe5ba5858da12086a9ac4bdb70141ab5da8584cad1e2b9d4b5a0fbb9656e",
+  "nativeCommand": "check([|project://probe/src/Tiny.rsc|], rascalCompilerConfig(lang::rascalcore::CompilerPathConfig::pathConfig(projectRoot=|project://probe/|, srcs=[|project://probe/src|], bin=|project://probe/bin|)));",
+  "nativeProbe": {
+    "elapsedMs": 34945.528400999996,
+    "limit": 300000000,
+    "mode": "load",
+    "polls": 212411994,
+    "result": {
+      "diagnostic": {
+        "kind": "UnsupportedOperation",
+        "location": {
+          "begin": {
+            "column": 40,
+            "line": 621
+          },
+          "end": {
+            "column": 66,
+            "line": 621
+          },
+          "length": 26,
+          "offset": 26806,
+          "source": "checker:///lang/rascalcore/check/RascalConfig.rsc"
+        },
+        "message": "Imported clauses with identical argument types require an unsupported candidate order."
+      },
+      "module": {
+        "name": "lang::rascalcore::check::Checker",
+        "reloaded": true
+      },
+      "output": "",
+      "value": null
+    }
+  },
+  "jvmCompilerVersionCandidates": [
+    "lang::rascalcore::check::ADTandGrammar",
+    "lang::rascalcore::compile::muRascal::AST",
+    "lang::rascalcore::check::BasicRascalConfig",
+    "lang::rascalcore::check::CheckerCommon"
+  ],
+  "jvmSmallModules": {
+    "validSource": "module FeasibilityGood\nint increment(int n)=n+1;",
+    "validAccepted": true,
+    "invalidSource": "module FeasibilityBad\nint f()=\"oops\";",
+    "errors": [
+      {
+        "message": "Return type `int` expected, found `str`",
+        "offset": 30,
+        "length": 6,
+        "begin": [
+          2,
+          8
+        ],
+        "end": [
+          2,
+          14
+        ]
+      }
+    ]
+  },
+  "explicitVersionControl": {
+    "runtimeRevision": "df1a8d0",
+    "rascalTplVersion": "3.0.0",
+    "probe": {
+      "elapsedMs": 28937.456155,
+      "limit": 300000000,
+      "mode": "load",
+      "polls": 188905857,
+      "result": {
+        "diagnostic": {
+          "kind": "UnsupportedOperation",
+          "location": {
+            "begin": {
+              "column": 40,
+              "line": 665
+            },
+            "end": {
+              "column": 48,
+              "line": 665
+            },
+            "length": 8,
+            "offset": 28786,
+            "source": "checker:///lang/rascalcore/check/RascalConfig.rsc"
+          },
+          "message": "Imported clauses with identical argument types require an unsupported candidate order."
+        },
+        "module": {
+          "name": "lang::rascalcore::check::Checker",
+          "reloaded": true
+        },
+        "output": "",
+        "value": null
+      }
+    }
+  }
+}
