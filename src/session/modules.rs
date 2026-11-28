@@ -1618,8 +1618,21 @@ impl Evaluator<'_> {
                     }
                 }
                 if providers > 1 {
-                    for function in &mut alternatives[first..] {
-                        Arc::make_mut(function).unresolved_import_order = true;
+                    let bucket = &mut alternatives[first..];
+                    let mut defaults = bucket.iter().filter(|function| function.is_default);
+                    let same_default = defaults.next().is_some_and(|first| {
+                        let Some(value) = boolean_default(first) else {
+                            return false;
+                        };
+                        defaults.all(|function| {
+                            function.parameter_types == first.parameter_types
+                                && boolean_default(function) == Some(value)
+                        })
+                    });
+                    for function in bucket {
+                        if !function.is_default || !same_default {
+                            Arc::make_mut(function).unresolved_import_order = true;
+                        }
                     }
                 }
             };
@@ -1901,5 +1914,30 @@ impl Evaluator<'_> {
         }
         self.check(Span { start: 0, end: 0 })?;
         Ok(exports)
+    }
+}
+
+// The order of unconditional defaults with the same Boolean result has no effect.
+fn boolean_default(function: &Function) -> Option<bool> {
+    if function.result != Type::Bool
+        || !function.guard.is_empty()
+        || !function.keywords.is_empty()
+        || function.memo.is_some()
+        || function.parameters.iter().any(|p| {
+            p.varargs
+                || !matches!(
+                    p.pattern.kind,
+                    crate::command::PatternKind::Typed(..) | crate::command::PatternKind::Wildcard
+                )
+        })
+    {
+        return None;
+    }
+    match &function.body {
+        FunctionBody::Expression(Expr {
+            kind: ExprKind::Boolean(value),
+            ..
+        }) => Some(*value),
+        _ => None,
     }
 }

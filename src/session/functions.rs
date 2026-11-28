@@ -1118,6 +1118,9 @@ fn unresolved_dispatch(source: &Source, span: Span) -> ExecutionError {
 fn pattern_safe_before_dispatch(pattern: &Pattern) -> bool {
     match &pattern.kind {
         PatternKind::Typed(..) | PatternKind::Wildcard | PatternKind::Concrete(..) => true,
+        PatternKind::Constructor(_, children, keywords) => {
+            keywords.is_empty() && children.iter().all(pattern_safe_before_dispatch)
+        }
         PatternKind::Becomes(_, _, inner) => pattern_safe_before_dispatch(inner),
         _ => false,
     }

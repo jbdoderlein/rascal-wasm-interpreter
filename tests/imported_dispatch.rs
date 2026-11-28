@@ -24,6 +24,23 @@ fn value(result: Evaluation, expected: &str) {
 }
 
 #[test]
+fn equivalent_boolean_defaults_follow_nonmatching_constructor_clauses() {
+    let modules = [
+        ("Shape", "module Shape data Shape = square() | circle() | triangle();"),
+        ("Aa", "module Aa import Shape; bool testShape(square()) = true; default bool testShape(Shape _) = false;"),
+        ("BB", "module BB import Shape; bool testShape(circle()) = true; default bool testShape(Shape _) = false;"),
+        ("Main", "module Main import Shape; import Aa; import BB; bool forTriangle() = testShape(triangle());"),
+    ].map(|(name, code)| ModuleSource {
+        source: format!("test:///{name}.rsc"),
+        code: code.into(),
+    });
+    value(
+        run(&mut Session::new(), &modules, "forTriangle();"),
+        "false",
+    );
+}
+
+#[test]
 fn unrelated_concrete_patterns_do_not_block_a_default_clause() {
     let modules = [
         (
