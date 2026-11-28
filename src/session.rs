@@ -1888,6 +1888,16 @@ impl Evaluator<'_> {
                 (Type::Set(ty), Type::Loc | Type::Tuple(_), Value::Set(values), _) => {
                     return self.insert_set_element(values.clone(), ty, right, span);
                 }
+                (Type::Set(ty), rhs, Value::Set(values), element)
+                    if !matches!(ty.unlabel(), Type::Tuple(_))
+                        && !matches!(
+                            rhs,
+                            Type::Set(_) | Type::Void | Type::Function(..) | Type::Overloaded(_)
+                        )
+                        && !matches!(element, Value::Void | Value::Uninitialized) =>
+                {
+                    return self.insert_set_element(values.clone(), ty, right, span);
+                }
                 (Type::Loc | Type::Tuple(_), Type::Set(ty), _, Value::Set(values)) => {
                     return self.insert_set_element(values.clone(), ty, left, span);
                 }

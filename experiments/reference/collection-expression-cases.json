@@ -404,5 +404,30 @@
     "name": "remove-one-value-from-list",
     "command": "{value term=1; list[value] xs=[1,\"x\",1]; xs - term == [\"x\",1];}",
     "expected": "true"
+  },
+  {
+    "name": "declare-collection-calculator",
+    "command": "data TestCalculator = testCalculator(int() action);",
+    "expected": "void"
+  },
+  {
+    "name": "insert-adt-with-function",
+    "command": "{set[TestCalculator] calculators={}; TestCalculator calc=testCalculator(int(){return 7;}); calculators+=calc; calculators+=calc; calculators=={calc};}",
+    "expected": "true"
+  },
+  {
+    "name": "insert-scalar-in-set",
+    "command": "{1} + 2 == {1,2};",
+    "expected": "true"
+  },
+  {
+    "name": "insert-list-in-set",
+    "command": "{1} + [2] == {1,[2]};",
+    "expected": "true"
+  },
+  {
+    "name": "insert-static-value-in-set",
+    "command": "{value element={2}; set[value] items={1}; items+element == {1,{2}};}",
+    "expected": "true"
   }
 ]
