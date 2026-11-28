@@ -241,6 +241,17 @@ fn pair_type() -> Type {
     ])
 }
 impl SourceLocationValue {
+    pub(crate) fn scheme(&self) -> &str {
+        &self.scheme
+    }
+
+    pub(crate) fn authority_and_path(&self) -> (&str, &str) {
+        (
+            self.authority.as_deref().unwrap_or(""),
+            self.path.as_deref().unwrap_or("/"),
+        )
+    }
+
     pub fn parse(uri: &str) -> Result<Self, LocationError> {
         if uri.chars().any(|c| {
             c.is_control()

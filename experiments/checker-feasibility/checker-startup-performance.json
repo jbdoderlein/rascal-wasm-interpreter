@@ -331,5 +331,90 @@
       "alloc::alloc::alloc": 997,
       "alloc::alloc::dealloc": 704
     }
+  },
+  "compactParserItem": {
+    "method": "Fresh native release processes, pinned to CPU 0, in before/after/after/before order. The first baseline overlapped a JVM check on other CPUs.",
+    "itemBytesNative64": {
+      "before": 56,
+      "after": 48
+    },
+    "samples": [
+      {
+        "name": "before-1",
+        "peakRssKiB": 1223672,
+        "probe": {
+          "elapsedMs": 30244.754736000003,
+          "limit": 300000000,
+          "mode": "load",
+          "polls": 188867007,
+          "result": {
+            "diagnostic": null,
+            "module": {
+              "name": "lang::rascalcore::check::Checker",
+              "reloaded": true
+            },
+            "output": "",
+            "value": "true"
+          }
+        }
+      },
+      {
+        "name": "after-1",
+        "peakRssKiB": 1093232,
+        "probe": {
+          "elapsedMs": 24957.516676,
+          "limit": 300000000,
+          "mode": "load",
+          "polls": 188867007,
+          "result": {
+            "diagnostic": null,
+            "module": {
+              "name": "lang::rascalcore::check::Checker",
+              "reloaded": true
+            },
+            "output": "",
+            "value": "true"
+          }
+        }
+      },
+      {
+        "name": "after-2",
+        "peakRssKiB": 1092656,
+        "probe": {
+          "elapsedMs": 24833.289451,
+          "limit": 300000000,
+          "mode": "load",
+          "polls": 188867007,
+          "result": {
+            "diagnostic": null,
+            "module": {
+              "name": "lang::rascalcore::check::Checker",
+              "reloaded": true
+            },
+            "output": "",
+            "value": "true"
+          }
+        }
+      },
+      {
+        "name": "before-2",
+        "peakRssKiB": 1225512,
+        "probe": {
+          "elapsedMs": 26182.601338,
+          "limit": 300000000,
+          "mode": "load",
+          "polls": 188867007,
+          "result": {
+            "diagnostic": null,
+            "module": {
+              "name": "lang::rascalcore::check::Checker",
+              "reloaded": true
+            },
+            "output": "",
+            "value": "true"
+          }
+        }
+      }
+    ]
   }
 }

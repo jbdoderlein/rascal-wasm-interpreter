@@ -14,6 +14,7 @@ mod library;
 mod manifest;
 mod matching;
 pub(crate) mod memo;
+mod memory_fs;
 pub(crate) mod modules;
 mod patterns;
 mod reflective;
@@ -134,6 +135,7 @@ pub(crate) struct Alias {
 
 pub struct Session {
     resource_reader: Option<Arc<dyn crate::ResourceReader>>,
+    memory_files: memory_fs::MemoryFiles,
     parser: CommandParser,
     concrete_patterns: std::cell::RefCell<concrete::PatternCache>,
     grammar_environment: Shared<runtime_grammar::GrammarEnvironment>,
@@ -158,6 +160,7 @@ impl Session {
     pub fn new() -> Self {
         Self {
             resource_reader: None,
+            memory_files: memory_fs::MemoryFiles::default(),
             parser: CommandParser::new(),
             concrete_patterns: std::cell::RefCell::default(),
             grammar_environment: Shared::default(),
@@ -175,6 +178,7 @@ impl Session {
         }
     }
     pub fn reset(&mut self) {
+        self.memory_files = memory_fs::MemoryFiles::default();
         self.concrete_patterns.get_mut().clear();
         self.scopes = crate::scopes::Scopes::new();
         self.imports.clear();

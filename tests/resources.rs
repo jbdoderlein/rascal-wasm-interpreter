@@ -57,6 +57,43 @@ fn setup(session: &mut Session) {
 }
 
 #[test]
+fn memory_files_match_reference_io_and_reset() {
+    let reference: serde_json::Value = serde_json::from_str(include_str!(
+        "../experiments/checker-feasibility/checker-memory-jvm.json"
+    ))
+    .unwrap();
+    let mut session = Session::new();
+    for case in reference["ioCases"].as_array().unwrap() {
+        let command = case["command"].as_str().unwrap();
+        let expected = case["expected"].as_str().unwrap();
+        let result = session.evaluate("test:///memory", command);
+        assert!(result.diagnostic.is_none(), "{command}: {result:?}");
+        assert_eq!(
+            result.value.as_deref().unwrap_or("void"),
+            expected,
+            "{command}"
+        );
+    }
+    value(
+        &mut session,
+        "!exists(|memory://other/src/sub/Tiny.rsc|);",
+        "true",
+    );
+    value(
+        &mut session,
+        r#"{loc f=|memory://checker-io/deep/dir/Tiny.rsc|; writeFile(f, "A", "😀", "B"); readFile(f(1,1)) == "😀" && isDirectory(f.parent);}"#,
+        "true",
+    );
+    session.reset();
+    setup(&mut session);
+    value(
+        &mut session,
+        "isDirectory(|memory://checker-io/|) && !exists(|memory://checker-io/src|);",
+        "true",
+    );
+}
+
+#[test]
 fn project_text_is_read_on_demand_with_decoded_paths_and_regions() {
     let (mut session, calls) = session();
     setup(&mut session);

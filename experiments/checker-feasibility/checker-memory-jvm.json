@@ -100,5 +100,31 @@
       "category": "acceptance",
       "passed": true
     }
+  ],
+  "tplCases": [
+    {
+      "name": "load-set",
+      "command": "import Set;",
+      "expected": "void",
+      "actual": "void",
+      "category": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "generated-tpl-files",
+      "command": "toSet(listEntries(|memory://checker-study/generated/rascal|)) == {\"$FeasibilityGood.tpl\",\"$FeasibilityBad.tpl\"};",
+      "expected": "true",
+      "actual": "true",
+      "category": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "repeated-valid-source",
+      "command": "{\n    loc root = |memory://checker-study/|;\n    loc generated = root + \"generated\";\n    loc saved = |memory://checker-study/generated/rascal/$FeasibilityGood.tpl|;\n    datetime before = lastModified(saved);\n    loc src = root + \"src\";\n    cfg = rascalCompilerConfig(lang::rascalcore::CompilerPathConfig::pathConfig(projectRoot=root, srcs=[src], bin=root+\"bin\", generatedResources=generated));\n    result = [m | p <- check([src+\"FeasibilityGood.rsc\"],cfg), m <- p.messages, m is error];\n    <result == [], lastModified(saved) == before>;\n}",
+      "expected": "<true,true>",
+      "actual": "<true,true>",
+      "category": "acceptance",
+      "passed": true
+    }
   ]
 }

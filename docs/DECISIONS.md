@@ -994,7 +994,7 @@ See [the rational comparisons](../experiments/rational/README.md).
 
 ## D31. Session-local memory filesystem for checker tests
 
-Status: confirmed by the user. The checker goal is paused.
+Status: confirmed by the user.
 
 Use the Rascal `memory:` scheme for the first end-to-end checker test.
 The session owns the test source files, directories, modification times, and

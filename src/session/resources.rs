@@ -1,4 +1,4 @@
-//! Read project text through the configured host provider.
+//! Read project resources and access session-local memory files.
 use super::*;
 use crate::{location::SourceLocationValue, ResourceError, ResourceRequest, MAX_RESOURCE_BYTES};
 
@@ -44,13 +44,17 @@ impl Evaluator<'_> {
     ) -> Result<Vec<u8>, ExecutionError> {
         self.check(span)?;
         let fail = |error| self.resource_failure(location, error, span, parsing);
-        let request = ResourceRequest::from_location(location).map_err(fail)?;
-        let reader = self.session.resource_reader.as_ref().ok_or_else(|| {
-            fail(ResourceError::Unsupported(
-                "No project resource reader is configured.".into(),
-            ))
-        })?;
-        let bytes = reader.read(&request, self.interrupt).map_err(fail)?;
+        let bytes = if location.scheme() == "memory" {
+            self.session.memory_files.read(location).map_err(fail)?
+        } else {
+            let request = ResourceRequest::from_location(location).map_err(fail)?;
+            let reader = self.session.resource_reader.as_ref().ok_or_else(|| {
+                fail(ResourceError::Unsupported(
+                    "No project resource reader is configured.".into(),
+                ))
+            })?;
+            reader.read(&request, self.interrupt).map_err(fail)?
+        };
         self.check(span)?;
         if bytes.len() > MAX_RESOURCE_BYTES {
             return Err(fail(ResourceError::Limit(
@@ -120,15 +124,28 @@ impl Evaluator<'_> {
     }
 
     pub(super) fn resource_call(
-        &self,
+        &mut self,
         name: &str,
         args: &[TypedValue],
         keywords: &BTreeMap<String, TypedValue>,
         span: Span,
     ) -> Option<Result<TypedValue, ExecutionError>> {
         let member = name.strip_prefix("IO::").unwrap_or(name);
-        if member != "readFile" || !self.session.imports.contains("IO") {
+        if !matches!(
+            member,
+            "readFile"
+                | "writeFile"
+                | "exists"
+                | "isDirectory"
+                | "isFile"
+                | "mkDirectory"
+                | "lastModified"
+        ) || !self.session.imports.contains("IO")
+        {
             return None;
+        }
+        if member != "readFile" {
+            return Some(self.memory_call(member, args, keywords, span));
         }
         Some((|| {
             let [TypedValue {
@@ -184,5 +201,122 @@ impl Evaluator<'_> {
                 self.resource_text(location, span, false, infer)?,
             )))
         })())
+    }
+
+    fn memory_call(
+        &mut self,
+        member: &str,
+        args: &[TypedValue],
+        keywords: &BTreeMap<String, TypedValue>,
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        let [TypedValue {
+            value: Value::Location(location),
+            ..
+        }, remaining @ ..] = args
+        else {
+            return Err(self.error(span, "CallFailed", format!("{member} requires a location.")));
+        };
+        let predicate = matches!(member, "exists" | "isDirectory" | "isFile");
+        if member != "writeFile" && !remaining.is_empty() {
+            return Err(self.error(
+                span,
+                "CallFailed",
+                format!("{member} requires one location."),
+            ));
+        }
+        for (name, value) in keywords {
+            if member != "writeFile" || name != "charset" {
+                return Err(self.error(
+                    span,
+                    "UndeclaredKeywordParameter",
+                    format!("{member} does not declare keyword parameter {name:?}."),
+                ));
+            }
+            let Value::String(encoding) = &value.value else {
+                return Err(self.error(span, "UnexpectedType", "The charset must be a string."));
+            };
+            if !matches!(encoding.to_ascii_uppercase().as_str(), "UTF-8" | "UTF8") {
+                return Err(self.error(
+                    span,
+                    "UnsupportedOperation",
+                    "Memory file writes support UTF-8.",
+                ));
+            }
+        }
+        if location.scheme() == "unknown" && predicate {
+            return Ok(TypedValue::plain(Value::Boolean(false)));
+        }
+        if location.scheme() != "memory" {
+            return Err(self.error(
+                span,
+                "UnsupportedOperation",
+                format!(
+                    "{member} does not support the {:?} scheme.",
+                    location.scheme()
+                ),
+            ));
+        }
+        self.check(span)?;
+        let result = match member {
+            "mkDirectory" => self
+                .session
+                .memory_files
+                .store(location, None)
+                .map(|()| Value::Void),
+            "writeFile" => {
+                if location.defined("offset").unwrap_or(false) {
+                    return Err(self.error(
+                        span,
+                        "UnsupportedOperation",
+                        "Memory file writes require a location without a source range.",
+                    ));
+                }
+                let mut bytes = Vec::new();
+                for arg in remaining {
+                    self.check(span)?;
+                    if let Value::String(text) = &arg.value {
+                        bytes.extend_from_slice(text.as_bytes());
+                    } else if let Some(text) = arg.value.tree_yield() {
+                        bytes.extend_from_slice(text.as_bytes());
+                    } else {
+                        return Err(self.error(
+                            span,
+                            "UnsupportedOperation",
+                            "Memory file writes support strings and syntax trees.",
+                        ));
+                    }
+                }
+                self.session
+                    .memory_files
+                    .store(location, Some(bytes))
+                    .map(|()| Value::Void)
+            }
+            _ => {
+                let entry = self.session.memory_files.get(location);
+                if predicate {
+                    match entry {
+                        Ok(entry) => Ok(Value::Boolean(match member {
+                            "isFile" => entry.bytes.is_some(),
+                            "isDirectory" => entry.bytes.is_none(),
+                            _ => true,
+                        })),
+                        Err(ResourceError::NotFound | ResourceError::Io(_)) => {
+                            Ok(Value::Boolean(false))
+                        }
+                        Err(error) => Err(error),
+                    }
+                } else {
+                    entry.and_then(|entry| {
+                        crate::datetime::DateTimeValue::from_epoch_millis(entry.modified)
+                            .map(|date| Value::DateTime(Box::new(date)))
+                            .map_err(|error| ResourceError::Io(error.message))
+                    })
+                }
+            }
+        };
+        result
+            .map(TypedValue::plain)
+            .map_err(|error| self.resource_failure(location, error, span, false))
     }
 }

@@ -51,6 +51,12 @@ for less than 1%. Hash-table insertion, allocation, and deallocation are
 the largest named operations at the top of the sampled stacks.
 [Current profile counts](../experiments/checker-feasibility/checker-startup-performance.json)
 
+Each parser item now gets its call head from the production it already
+identifies. In two paired native release runs, mean startup fell from 28.2
+to 24.9 seconds. Mean peak resident memory fell by 129 MiB. All four runs
+returned `true` after the same number of interruption checks.
+[Compact parser item measurements](../experiments/checker-feasibility/checker-startup-performance.json)
+
 The first Rust call to `check` reaches the default for `rascalTplVersion`.
 It rejects the competing imported copies of `getCurrentRascalTplVersion`.
 The pinned JVM sees four copies of the same declaration. It tries the
@@ -85,8 +91,14 @@ This run uses the unmodified file-based checker and no external library files.
 [Memory-backed reference cases](../experiments/checker-feasibility/checker-memory-jvm.json)
 
 The user approved a session-local memory filesystem for the first end-to-end
-checker test. Implementation is pending while the checker goal is paused.
+checker test. The runtime now supports the text reads, text writes, directory
+creation, file and directory predicates, and modification times in the memory
+IO reference cases. Reset clears the files.
 [D31](DECISIONS.md#d31-session-local-memory-filesystem-for-checker-tests)
+
+The JVM checker writes a `.tpl` file for each small module. A second check of
+the unchanged valid source leaves its `.tpl` modification time unchanged.
+[Memory-backed reference cases](../experiments/checker-feasibility/checker-memory-jvm.json)
 
 A diagnostic module also calls the original `rascalTModelComponent` with a
 pre-parsed module. The standard `delete` overloads now work alongside source
