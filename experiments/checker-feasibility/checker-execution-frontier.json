@@ -267,5 +267,326 @@
         }
       }
     }
+  },
+  "memoryFiles": {
+    "activeModule": {
+      "source": "workspace:///CheckerMemoryProbe.rsc",
+      "code": "module CheckerMemoryProbe\nimport lang::rascalcore::check::Checker;\nimport lang::rascalcore::CompilerPathConfig;\nimport IO;\npublic list[tuple[str,int,int,tuple[int,int],tuple[int,int]]] checkValid() {\n  loc root = |memory://checker-study/|;\n  loc src = root + \"src\";\n  loc bin = root + \"bin\";\n  loc generated = root + \"generated\";\n  mkDirectory(src);\n  mkDirectory(bin);\n  mkDirectory(generated);\n  loc file = src + \"FeasibilityGood.rsc\";\n  writeFile(file, \"module FeasibilityGood\\nint increment(int n)=n+1;\");\n  pcfg = lang::rascalcore::CompilerPathConfig::pathConfig(projectRoot=root, srcs=[src], bin=bin, generatedResources=generated);\n  return [<m.msg, m.at.offset, m.at.length, m.at.begin, m.at.end> | p <- check([file], rascalCompilerConfig(pcfg)), m <- p.messages, m is error];\n}\npublic list[tuple[str,int,int,tuple[int,int],tuple[int,int]]] checkInvalid() {\n  loc root = |memory://checker-study/|;\n  loc src = root + \"src\";\n  loc bin = root + \"bin\";\n  loc generated = root + \"generated\";\n  mkDirectory(src);\n  mkDirectory(bin);\n  mkDirectory(generated);\n  loc file = src + \"FeasibilityBad.rsc\";\n  writeFile(file, \"module FeasibilityBad\\nint f()=\\\"oops\\\";\");\n  pcfg = lang::rascalcore::CompilerPathConfig::pathConfig(projectRoot=root, srcs=[src], bin=bin, generatedResources=generated);\n  return [<m.msg, m.at.offset, m.at.length, m.at.begin, m.at.end> | p <- check([file], rascalCompilerConfig(pcfg)), m <- p.messages, m is error];\n}"
+    },
+    "beforeConstructorOverloads": {
+      "runtimeRevision": "c3c1fe7",
+      "command": "checkValid();",
+      "native": {
+        "elapsedMs": 28216.646257,
+        "limit": 300000000,
+        "mode": "load",
+        "polls": 190171352,
+        "result": {
+          "diagnostic": {
+            "kind": "CallFailed",
+            "location": {
+              "begin": {
+                "column": 67,
+                "line": 480
+              },
+              "end": {
+                "column": 123,
+                "line": 480
+              },
+              "length": 56,
+              "offset": 19260,
+              "source": "checker:///lang/rascalcore/check/CheckerCommon.rsc"
+            },
+            "message": "The arguments do not match a function alternative."
+          },
+          "module": {
+            "name": "CheckerMemoryProbe",
+            "reloaded": true
+          },
+          "output": "",
+          "value": null
+        }
+      },
+      "wasm": {
+        "workspace": "/tmp/checker-memory-workspace.json",
+        "command": "checkValid();",
+        "modules": 81,
+        "pollLimit": 300000000,
+        "polls": 190171352,
+        "elapsedMs": 22303.571498,
+        "linearMemoryBytes": 755302400,
+        "peakRssKiB": 808756,
+        "result": {
+          "value": null,
+          "output": "",
+          "diagnostic": {
+            "kind": "CallFailed",
+            "message": "The arguments do not match a function alternative.",
+            "location": {
+              "source": "checker:///lang/rascalcore/check/CheckerCommon.rsc",
+              "offset": 19260,
+              "length": 56,
+              "begin": {
+                "line": 480,
+                "column": 67
+              },
+              "end": {
+                "line": 480,
+                "column": 123
+              }
+            }
+          },
+          "module": {
+            "name": "CheckerMemoryProbe",
+            "reloaded": true
+          }
+        }
+      }
+    },
+    "beforeResolverExceptions": {
+      "runtimeRevision": "0945354",
+      "command": "<checkValid(),checkInvalid()>;",
+      "native": {
+        "elapsedMs": 28215.833925,
+        "limit": 300000000,
+        "mode": "load",
+        "polls": 190205176,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedOperation",
+            "location": {
+              "begin": {
+                "column": 16,
+                "line": 261
+              },
+              "end": {
+                "column": 33,
+                "line": 261
+              },
+              "length": 17,
+              "offset": 9606,
+              "source": "checker:///lang/rascalcore/check/CheckerCommon.rsc"
+            },
+            "message": "lastModified does not support the \"error\" scheme."
+          },
+          "module": {
+            "name": "CheckerMemoryProbe",
+            "reloaded": true
+          },
+          "output": "",
+          "value": null
+        }
+      }
+    },
+    "afterResolverExceptions": {
+      "runtimeRevision": "9bc01d9",
+      "command": "<checkValid(),checkInvalid()>;",
+      "native": {
+        "elapsedMs": 29535.211771,
+        "limit": 300000000,
+        "mode": "load",
+        "polls": 191027408,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedOperation",
+            "location": {
+              "begin": {
+                "column": 55,
+                "line": 296
+              },
+              "end": {
+                "column": 61,
+                "line": 296
+              },
+              "length": 6,
+              "offset": 12226,
+              "source": "checker:///analysis/typepal/Collector.rsc"
+            },
+            "message": "This operand combination is not supported."
+          },
+          "module": {
+            "name": "CheckerMemoryProbe",
+            "reloaded": true
+          },
+          "output": "",
+          "value": null
+        }
+      },
+      "wasm": {
+        "workspace": "/tmp/checker-memory-workspace.json",
+        "command": "<checkValid(),checkInvalid()>;",
+        "modules": 81,
+        "pollLimit": 300000000,
+        "polls": 190206698,
+        "elapsedMs": 23580.067857,
+        "linearMemoryBytes": 755302400,
+        "peakRssKiB": 809076,
+        "result": {
+          "value": null,
+          "output": "",
+          "diagnostic": {
+            "kind": "UnsupportedOperation",
+            "message": "Per-thread CPU clocks are not available on this target.",
+            "location": {
+              "source": "checker:///util/Benchmark.rsc",
+              "offset": 2946,
+              "length": 21,
+              "begin": {
+                "line": 85,
+                "column": 7
+              },
+              "end": {
+                "line": 87,
+                "column": 0
+              }
+            }
+          },
+          "module": {
+            "name": "CheckerMemoryProbe",
+            "reloaded": true
+          }
+        }
+      }
+    },
+    "afterBrowserTimingAndSetInsertion": {
+      "runtimeRevision": "8d191e6",
+      "command": "<checkValid(),checkInvalid()>;",
+      "native": {
+        "elapsedMs": 24217.024999999998,
+        "limit": 300000000,
+        "mode": "load",
+        "polls": 191343371,
+        "result": {
+          "diagnostic": {
+            "kind": "Ambiguity",
+            "location": {
+              "begin": {
+                "column": 22,
+                "line": 60
+              },
+              "end": {
+                "column": 67,
+                "line": 60
+              },
+              "length": 45,
+              "offset": 2201,
+              "source": "checker:///lang/rascalcore/check/CollectExpression.rsc"
+            },
+            "message": "The input has more than one parse tree."
+          },
+          "module": {
+            "name": "CheckerMemoryProbe",
+            "reloaded": true
+          },
+          "output": "",
+          "value": null
+        }
+      },
+      "browserTimingCopyInWasm": {
+        "workspace": "/tmp/checker-memory-browser-workspace.json",
+        "command": "<checkValid(),checkInvalid()>;",
+        "modules": 81,
+        "pollLimit": 300000000,
+        "polls": 191336651,
+        "elapsedMs": 27649.138991,
+        "linearMemoryBytes": 755302400,
+        "peakRssKiB": 822024,
+        "result": {
+          "value": null,
+          "output": "",
+          "diagnostic": {
+            "kind": "Ambiguity",
+            "message": "The input has more than one parse tree.",
+            "location": {
+              "source": "checker:///lang/rascalcore/check/CollectExpression.rsc",
+              "offset": 2201,
+              "length": 45,
+              "begin": {
+                "line": 60,
+                "column": 22
+              },
+              "end": {
+                "line": 60,
+                "column": 67
+              }
+            }
+          },
+          "module": {
+            "name": "CheckerMemoryProbe",
+            "reloaded": true
+          }
+        }
+      }
+    },
+    "afterNulHoleDelimiters": {
+      "runtimeRevision": "d313a08",
+      "command": "<checkValid(),checkInvalid()>;",
+      "native": {
+        "elapsedMs": 29241.684169,
+        "limit": 300000000,
+        "mode": "load",
+        "polls": 192187927,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedGrammar",
+            "location": {
+              "begin": {
+                "column": 22,
+                "line": 919
+              },
+              "end": {
+                "column": 77,
+                "line": 919
+              },
+              "length": 55,
+              "offset": 41845,
+              "source": "checker:///lang/rascalcore/check/CollectExpression.rsc"
+            },
+            "message": "The syntax hole has no grammar definition."
+          },
+          "module": {
+            "name": "CheckerMemoryProbe",
+            "reloaded": true
+          },
+          "output": "",
+          "value": null
+        }
+      },
+      "browserTimingCopyInWasm": {
+        "workspace": "/tmp/checker-memory-browser-workspace.json",
+        "command": "<checkValid(),checkInvalid()>;",
+        "modules": 81,
+        "pollLimit": 300000000,
+        "polls": 192181207,
+        "elapsedMs": 23313.013534,
+        "linearMemoryBytes": 755302400,
+        "peakRssKiB": 810860,
+        "result": {
+          "value": null,
+          "output": "",
+          "diagnostic": {
+            "kind": "UnsupportedGrammar",
+            "message": "The syntax hole has no grammar definition.",
+            "location": {
+              "source": "checker:///lang/rascalcore/check/CollectExpression.rsc",
+              "offset": 41845,
+              "length": 55,
+              "begin": {
+                "line": 919,
+                "column": 22
+              },
+              "end": {
+                "line": 919,
+                "column": 77
+              }
+            }
+          },
+          "module": {
+            "name": "CheckerMemoryProbe",
+            "reloaded": true
+          }
+        }
+      }
+    }
   }
 }

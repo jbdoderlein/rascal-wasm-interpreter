@@ -100,6 +100,15 @@ The JVM checker writes a `.tpl` file for each small module. A second check of
 the unchanged valid source leaves its `.tpl` modification time unchanged.
 [Memory-backed reference cases](../experiments/checker-feasibility/checker-memory-jvm.json)
 
+The memory-backed run passes the first `IO::exists` call. Imported
+constructors now participate in overload selection with source functions.
+A missing resolver raises the catchable `IO` exception used by the checker.
+The generated Wasm copy passes the timing call with the approved elapsed clock.
+Native uses the original checker. Both targets then reach TypePal collection
+updates and the checker patterns that contain lexical and parameterized list holes.
+[Execution probe](../experiments/checker-feasibility/checker-execution-frontier.json)
+[D32](DECISIONS.md#d32-browser-checker-timing)
+
 A diagnostic module also calls the original `rascalTModelComponent` with a
 pre-parsed module. The standard `delete` overloads now work alongside source
 functions with the same name. Native Rust passes the map deletion and reaches
