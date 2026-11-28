@@ -1007,3 +1007,13 @@ The reference cases cover valid and invalid modules and record the source range
 of the type error. The binary file format and checker timing support are separate
 implementation questions.
 [Memory-backed reference cases](../experiments/checker-feasibility/checker-memory-jvm.json)
+
+## D32. Browser checker timing
+
+Status: confirmed by the user.
+
+Generate a browser copy of the pinned checker for the feasibility study.
+Use `getNanoTime` for the checker's elapsed-time log. Remove the unused CPU
+timer in the module save path. Use the original sources for the native and
+JVM comparisons. These changes apply only to the checker's timing code.
+Wasm still reports that per-thread CPU timing is unavailable through Benchmark.
