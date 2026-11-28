@@ -71,6 +71,18 @@ fn checked_map_find(
     Ok(None)
 }
 
+pub(crate) fn set_insert(
+    mut values: crate::shared::Shared<Vec<Value>>,
+    element: Value,
+    interrupt: &dyn Fn() -> bool,
+) -> Result<Value, CollectionError> {
+    poll(interrupt)?;
+    if !checked_contains(&values, &element, interrupt)? {
+        values.push(element);
+    }
+    Ok(Value::Set(values))
+}
+
 pub(crate) fn binary(
     op: &str,
     left: &Value,
@@ -128,13 +140,6 @@ pub(crate) fn binary(
                 }
             }
             Ok(Value::Set(result.into()))
-        }
-        ("+", Value::Set(values), tuple @ Value::Tuple(_)) => {
-            let mut values = values.clone();
-            if !checked_contains(&values, tuple, interrupt)? {
-                values.push(tuple.clone());
-            }
-            Ok(Value::Set(values))
         }
         ("-" | "&", Value::Set(left), Value::Set(right)) => {
             let mut result = Vec::new();

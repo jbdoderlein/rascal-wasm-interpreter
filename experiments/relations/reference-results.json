@@ -459,5 +459,37 @@
     "actual": "true",
     "category": "acceptance",
     "passed": true
+  },
+  {
+    "name": "insert-location-on-either-side",
+    "command": "{loc root\u003d|memory://scope/|; loc child\u003droot+\"inner\"; set[loc] scopes\u003d{root}; scopes + child \u003d\u003d {root,child} \u0026\u0026 root + {child} \u003d\u003d {root,child};}",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "insert-tuple-on-left",
+    "command": "\u003c1,2\u003e + {\u003c3,4\u003e} \u003d\u003d {\u003c1,2\u003e,\u003c3,4\u003e};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "append-location-to-empty-relation",
+    "command": "{rel[int,int] r\u003d{}; loc a\u003d|memory://scope/|; r + a \u003d\u003d {a};}",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "append-location-to-nonempty-relation",
+    "command": "{rel[int,int] r\u003d{\u003c1,2\u003e}; loc a\u003d|memory://scope/|; r + a \u003d\u003d {\u003c1,2\u003e,a};}",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
   }
 ]

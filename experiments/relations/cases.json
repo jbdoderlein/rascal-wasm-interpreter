@@ -279,5 +279,25 @@
     "name": "retain-relation-fields-when-empty",
     "command": "{rel[int left,int right] r = {}; tuple[int left,int right] pair=<1,2>; (r+pair)<right> == {2};}",
     "expected": "true"
+  },
+  {
+    "name": "insert-location-on-either-side",
+    "command": "{loc root=|memory://scope/|; loc child=root+\"inner\"; set[loc] scopes={root}; scopes + child == {root,child} && root + {child} == {root,child};}",
+    "expected": "true"
+  },
+  {
+    "name": "insert-tuple-on-left",
+    "command": "<1,2> + {<3,4>} == {<1,2>,<3,4>};",
+    "expected": "true"
+  },
+  {
+    "name": "append-location-to-empty-relation",
+    "command": "{rel[int,int] r={}; loc a=|memory://scope/|; r + a == {a};}",
+    "expected": "true"
+  },
+  {
+    "name": "append-location-to-nonempty-relation",
+    "command": "{rel[int,int] r={<1,2>}; loc a=|memory://scope/|; r + a == {<1,2>,a};}",
+    "expected": "true"
   }
 ]

@@ -11,7 +11,7 @@
     "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes",
     "/home/jbdod/CWI/rascal-wasm-interpreter/experiments/relations/modules"
   ],
-  "checks": 56,
+  "checks": 60,
   "reference_revision": "92135ec11c531a9d92697ba4ea158f16a496d119",
-  "case_sha256": "b01b8925338c041594a586600151313f3a3b742f3cdd67d3df838744a152402d"
+  "case_sha256": "13e8231b7e4a7eaa2e3e37d5a930bd079c02a11e9a40c83c66da36ddcd6a4ea4"
 }

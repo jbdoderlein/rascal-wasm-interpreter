@@ -1879,6 +1879,20 @@ impl Evaluator<'_> {
             })));
         }
         if op == "+" {
+            match (
+                left.ty.unlabel(),
+                right.ty.unlabel(),
+                &left.value,
+                &right.value,
+            ) {
+                (Type::Set(ty), Type::Loc | Type::Tuple(_), Value::Set(values), _) => {
+                    return self.insert_set_element(values.clone(), ty, right, span);
+                }
+                (Type::Loc | Type::Tuple(_), Type::Set(ty), _, Value::Set(values)) => {
+                    return self.insert_set_element(values.clone(), ty, left, span);
+                }
+                _ => (),
+            }
             let left_list = matches!(left.ty.unlabel(), Type::List(_));
             let right_list = matches!(right.ty.unlabel(), Type::List(_));
             if left_list != right_list {
@@ -2020,15 +2034,26 @@ impl Evaluator<'_> {
             (Type::List(_), Type::List(_), "+" | "&")
             | (Type::Set(_), Type::Set(_), "+" | "&")
             | (Type::Map(_, _), Type::Map(_, _), "+") => Some(right.ty.lub(&left.ty)),
-            (Type::Set(element), Type::Tuple(_), "+") => {
-                Some(Type::Set(Box::new(element.lub(&right.ty))))
-            }
             _ => None,
         };
         let value = self.binary(op, left.value, right.value, span)?;
         Ok(TypedValue {
             ty: ty.unwrap_or_else(|| value.ty()),
             value,
+        })
+    }
+    fn insert_set_element(
+        &self,
+        values: Shared<Vec<Value>>,
+        element_type: &Type,
+        element: TypedValue,
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        let value = crate::collections::set_insert(values, element.value, self.interrupt)
+            .map_err(|error| self.error(span, error.kind, error.message))?;
+        Ok(TypedValue {
+            value,
+            ty: Type::Set(Box::new(element.ty.lub(element_type))),
         })
     }
     fn integer_value(&self, value: TypedValue, span: Span) -> Result<BigInt, ExecutionError> {
@@ -2181,7 +2206,7 @@ impl Evaluator<'_> {
         if matches!(
             (&a, &b),
             (Value::List(_), Value::List(_))
-                | (Value::Set(_), Value::Set(_) | Value::Tuple(_))
+                | (Value::Set(_), Value::Set(_))
                 | (Value::Map(_), Value::Map(_))
         ) {
             return crate::collections::binary(op, &a, &b, self.interrupt)
