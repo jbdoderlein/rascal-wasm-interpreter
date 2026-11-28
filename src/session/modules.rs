@@ -1568,7 +1568,7 @@ impl Evaluator<'_> {
                         alternatives.extend(functions.iter().cloned());
                         if scope.module_name.is_none()
                             && !(name == "typeOf" && self.session.imports.contains("Type"))
-                            && !(matches!(name, "isEmpty" | "delete")
+                            && !(matches!(name, "isEmpty" | "delete" | "range")
                                 && super::library::available(name, &self.session.imports))
                         {
                             return None;
@@ -1643,6 +1643,11 @@ impl Evaluator<'_> {
             } else {
                 add_bucket(&mut scope.imports.keys());
             }
+            if matches!(name, "isEmpty" | "delete" | "range")
+                && (!alternatives.is_empty() || !constructors.is_empty())
+            {
+                alternatives.extend(self.collection_functions(name));
+            }
             if !alternatives.is_empty() {
                 for (index, (position, constructor)) in constructors.into_iter().enumerate() {
                     alternatives
@@ -1651,9 +1656,6 @@ impl Evaluator<'_> {
                 // Type.typeOf(value) participates in source overload dispatch.
                 if name == "typeOf" && self.session.imports.contains("Type") {
                     alternatives.push(self.type_of_function());
-                }
-                if matches!(name, "isEmpty" | "delete") {
-                    alternatives.extend(self.collection_functions(name));
                 }
                 if let Some(constructor) = schema_constructor {
                     alternatives.push(self.constructor_alternative(&constructor));

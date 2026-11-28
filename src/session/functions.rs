@@ -25,7 +25,8 @@ impl Evaluator<'_> {
         use crate::standard_native::NativeBinding;
         let parameter = |name: &str| Box::new(Type::Parameter(name.into(), Box::new(Type::Value)));
         let list = Type::List(parameter("T"));
-        let map = Type::Map(parameter("K"), parameter("V"));
+        let map_value = parameter("V");
+        let map = Type::Map(parameter("K"), map_value.clone());
         let signatures = match name {
             "isEmpty" => vec![
                 ("List", Type::Bool, vec![list], NativeBinding::IsEmpty),
@@ -57,6 +58,12 @@ impl Evaluator<'_> {
                     NativeBinding::CollectionDelete,
                 ),
             ],
+            "range" => vec![(
+                "Map",
+                Type::Set(map_value),
+                vec![map],
+                NativeBinding::MapRange,
+            )],
             _ => return Vec::new(),
         };
         signatures

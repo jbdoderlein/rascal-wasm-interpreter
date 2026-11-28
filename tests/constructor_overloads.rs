@@ -1,6 +1,46 @@
 use rascal_wasm_interpreter::{ModuleSource, Session};
 
 #[test]
+fn map_range_and_constructor_overloads_are_both_visible() {
+    let reference = [
+        (
+            "RangeDecl",
+            "module RangeDecl data TestRange = range(int begin, int end);",
+        ),
+        (
+            "RangeBoth",
+            r#"module RangeBoth import Map; import RangeDecl;
+bool both() = range(("x":1,"y":2,"z":1)) == {1,2} && range(1,2) == RangeDecl::range(1,2);"#,
+        ),
+        (
+            "RangeLocal",
+            r#"module RangeLocal import Map; data LocalRange = range(int begin, int end);
+bool local() = range(("x":1)) == {1} && range(1,2) is range;"#,
+        ),
+    ];
+    let modules = reference.map(|(name, code)| ModuleSource {
+        source: format!("workspace:///{name}.rsc"),
+        code: code.into(),
+    });
+    for (active, code) in [
+        (&modules[1].source, "both();"),
+        (&modules[2].source, "local();"),
+    ] {
+        let result = Session::new()
+            .evaluate_workspace_with_interrupt(
+                "test:///range-overloads",
+                code,
+                active,
+                &modules,
+                &|| false,
+            )
+            .result;
+        assert!(result.diagnostic.is_none(), "{result:?}");
+        assert_eq!(result.value.as_deref(), Some("true"));
+    }
+}
+
+#[test]
 fn imported_constructor_and_source_function_share_a_name() {
     let active = "workspace:///MixedErrors.rsc";
     for directive in ["extend", "import"] {
