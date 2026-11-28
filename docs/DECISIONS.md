@@ -1028,3 +1028,15 @@ module, copy the defaults into the extending scope.
 The existing import and closure references keep the relevant scopes alive.
 Use JVM comparisons for private helpers, keyword dependencies, and extension
 state.
+
+## D34. First small-module checker milestone
+
+Status: confirmed by the user.
+
+Use the pinned `rascalTModelComponent` to check the two memory-backed modules.
+Supply official parse trees. Use the original checker source in native Rust
+and the timing copy from D32 in Wasm. Compare the error list and source range
+with the pinned JVM.
+
+Defer the full `check` driver and binary `.tpl` persistence. The production
+limit on active try statements remains a separate decision.
