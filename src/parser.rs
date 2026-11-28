@@ -110,7 +110,7 @@ struct Item {
 
 #[derive(Default)]
 struct Call {
-    waiting: StateSet<Item>,
+    waiting: Vec<Item>,
     results: BTreeMap<usize, NodeId>,
 }
 
@@ -332,7 +332,8 @@ impl Parser<'_> {
         };
         self.expand(key);
         let call = self.calls.get_mut(&key).expect("The call is expanded.");
-        call.waiting.insert(item);
+        // The agenda processes each scheduled item once.
+        call.waiting.push(item);
         // Replay prior reductions to late edges. This includes zero-width results.
         let previous: Vec<_> = call
             .results
@@ -429,7 +430,7 @@ impl Parser<'_> {
             .get_mut(&key)
             .expect("The production has an expanded call.");
         call.results.insert(item.position, node);
-        let waiting: Vec<_> = call.waiting.iter().copied().collect();
+        let waiting = call.waiting.clone();
         for continuation in waiting {
             self.advance(continuation, item.position, node);
         }
