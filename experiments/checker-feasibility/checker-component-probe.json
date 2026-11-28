@@ -1,0 +1,169 @@
+{
+  "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+  "typepalVersion": "0.17.3",
+  "runtimeRevision": "688db91426d5b0e33bb933eb592e14ed0c7fd864",
+  "unmodifiedSourceWorkspaceSha256": "7a83fe5ba5858da12086a9ac4bdb70141ab5da8584cad1e2b9d4b5a0fbb9656e",
+  "active": "checker:///CheckerComponentProbe.rsc",
+  "addedProbeModule": {
+    "source": "checker:///CheckerComponentProbe.rsc",
+    "code": "module CheckerComponentProbe\n\nimport lang::rascalcore::check::Checker;\nimport lang::rascalcore::CompilerPathConfig;\nimport lang::rascal::\\syntax::Rascal;\nimport ParseTree;\nimport Message;\n\nlist[tuple[str, int, int]] diagnostics(str name, str text) {\n    loc srcRoot = |memory://checker-component/src|;\n    loc source = srcRoot + \"<name>.rsc\";\n    Module pt = parse(#Module, text, source);\n    loc mid = moduleName2moduleId(name);\n    cfg = rascalCompilerConfig(lang::rascalcore::CompilerPathConfig::pathConfig(srcs=[srcRoot]));\n    ms = newModuleStatus(cfg);\n    ms.moduleLocs = (mid: source);\n    ms.parseTrees = (mid: pt);\n    <tm, after> = rascalTModelComponent({mid}, ms);\n    return [<m.msg, m.at.offset, m.at.length> | m <- tm.messages, m is error];\n}\n"
+  },
+  "command": "diagnostics(\"FeasibilityGood\",\"module FeasibilityGood\\nint increment(int n)=n+1;\");",
+  "nativeBeforeDelete": {
+    "elapsedMs": 29641.409818,
+    "limit": 300000000,
+    "mode": "load",
+    "polls": 190061092,
+    "result": {
+      "diagnostic": {
+        "kind": "CallFailed",
+        "location": {
+          "begin": {
+            "column": 17,
+            "line": 407
+          },
+          "end": {
+            "column": 46,
+            "line": 407
+          },
+          "length": 29,
+          "offset": 15807,
+          "source": "checker:///lang/rascalcore/check/CheckerCommon.rsc"
+        },
+        "message": "The arguments do not match a function alternative."
+      },
+      "module": {
+        "name": "CheckerComponentProbe",
+        "reloaded": true
+      },
+      "output": "",
+      "value": null
+    }
+  },
+  "native": {
+    "elapsedMs": 31264.836210999998,
+    "limit": 300000000,
+    "mode": "load",
+    "polls": 190881431,
+    "result": {
+      "diagnostic": {
+        "kind": "UndeclaredVariable",
+        "location": {
+          "begin": {
+            "column": 11,
+            "line": 66
+          },
+          "end": {
+            "column": 17,
+            "line": 66
+          },
+          "length": 6,
+          "offset": 2756,
+          "source": "checker:///lang/rascalcore/check/ModuleLocations.rsc"
+        },
+        "message": "Name \"exists\" is not declared in this scope."
+      },
+      "module": {
+        "name": "CheckerComponentProbe",
+        "reloaded": true
+      },
+      "output": "",
+      "value": null
+    }
+  },
+  "wasm": {
+    "workspace": "/tmp/rascal-checker-component.qM9qmV/workspace.json",
+    "command": "diagnostics(\"FeasibilityGood\",\"module FeasibilityGood\\nint increment(int n)=n+1;\");",
+    "modules": 81,
+    "pollLimit": 300000000,
+    "polls": 190061508,
+    "elapsedMs": 24937.885460999998,
+    "linearMemoryBytes": 950534144,
+    "peakRssKiB": 863140,
+    "result": {
+      "value": null,
+      "output": "",
+      "diagnostic": {
+        "kind": "UnsupportedOperation",
+        "message": "Per-thread CPU clocks are not available on this target.",
+        "location": {
+          "source": "checker:///util/Benchmark.rsc",
+          "offset": 2946,
+          "length": 21,
+          "begin": {
+            "line": 85,
+            "column": 7
+          },
+          "end": {
+            "line": 87,
+            "column": 0
+          }
+        }
+      },
+      "module": {
+        "name": "CheckerComponentProbe",
+        "reloaded": true
+      }
+    }
+  },
+  "jvmWithoutFiles": [
+    {
+      "name": "probe",
+      "command": "import CheckerComponentProbe;",
+      "expected": "void",
+      "actual": "void",
+      "category": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "valid",
+      "command": "diagnostics(\"FeasibilityGood\",\"module FeasibilityGood\\nint increment(int n)=n+1;\");",
+      "expected": "[]",
+      "actual": "[<\"Module name `FeasibilityGood` is incompatible with its file location: |memory://checker-component/src/FeasibilityGood.rsc|\",7,15>]",
+      "category": "acceptance",
+      "passed": false
+    },
+    {
+      "name": "invalid",
+      "command": "diagnostics(\"FeasibilityBad\",\"module FeasibilityBad\\nint f()=\\\"oops\\\";\");",
+      "expected": "[<\"Return type `int` expected, found `str`\",30,6>]",
+      "actual": "[<\"Return type `int` expected, found `str`\",30,6>,<\"Module name `FeasibilityBad` is incompatible with its file location: |memory://checker-component/src/FeasibilityBad.rsc|\",7,14>]",
+      "category": "acceptance",
+      "passed": false
+    }
+  ],
+  "jvmWithMemoryFiles": [
+    {
+      "name": "probe",
+      "command": "import CheckerComponentProbe;",
+      "expected": "void",
+      "actual": "void",
+      "category": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "io",
+      "command": "import IO;",
+      "expected": "void",
+      "actual": "void",
+      "category": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "valid",
+      "command": "{ mkDirectory(|memory://checker-component/src|); writeFile(|memory://checker-component/src/FeasibilityGood.rsc|, \"module FeasibilityGood\\nint increment(int n)=n+1;\"); diagnostics(\"FeasibilityGood\",\"module FeasibilityGood\\nint increment(int n)=n+1;\"); }",
+      "expected": "[]",
+      "actual": "[]",
+      "category": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "invalid",
+      "command": "{ mkDirectory(|memory://checker-component/src|); writeFile(|memory://checker-component/src/FeasibilityBad.rsc|, \"module FeasibilityBad\\nint f()=\\\"oops\\\";\"); diagnostics(\"FeasibilityBad\",\"module FeasibilityBad\\nint f()=\\\"oops\\\";\"); }",
+      "expected": "[<\"Return type `int` expected, found `str`\",30,6>]",
+      "actual": "[<\"Return type `int` expected, found `str`\",30,6>]",
+      "category": "acceptance",
+      "passed": true
+    }
+  ]
+}

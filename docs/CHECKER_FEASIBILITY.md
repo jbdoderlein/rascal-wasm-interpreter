@@ -39,6 +39,12 @@ All runs return the same result and use the same number of interruption polls.
 The Wasm ambiguity and official module checks pass.
 [Continuation measurements](../experiments/checker-feasibility/checker-startup-performance.json)
 
+A follow-up experiment moved the waiting list out of the call during reduction
+to avoid copying it. The first pair took 27.90 seconds with the existing copy
+and 28.08 seconds with the move. Other builds and probes overlapped the later
+timings. Peak memory stayed near 1.17 GiB. The runtime keeps the existing copy.
+[Waiting-list experiment](../experiments/checker-feasibility/checker-startup-performance.json)
+
 The first Rust call to `check` reaches the default for `rascalTplVersion`.
 It rejects the competing imported copies of `getCurrentRascalTplVersion`.
 The pinned JVM sees four copies of the same declaration. It tries the
@@ -71,6 +77,16 @@ The same JVM checker accepts the valid module under `memory://checker-study/`.
 For the invalid module, it reports the return type error at offset 30 with length 6.
 This run uses the unmodified file-based checker and no external library files.
 [Memory-backed reference cases](../experiments/checker-feasibility/checker-memory-jvm.json)
+
+A diagnostic module also calls the original `rascalTModelComponent` with a
+pre-parsed module. The standard `delete` overloads now work alongside source
+functions with the same name. Native Rust passes the map deletion and reaches
+`IO::exists` in ModuleLocations.rsc at line 66. Wasm reaches the component's
+earlier call to `Benchmark::cpuTime`. The browser clock interface supplies
+elapsed time. The checker asks for per-thread CPU time at this point.
+With real memory files, the JVM component returns the expected results for
+both modules. With trees alone, it reports that the file location is incompatible.
+[Component probe](../experiments/checker-feasibility/checker-component-probe.json)
 Checker and TypePal remain useful language-coverage targets because they contain substantial Rascal source.
 The remaining work includes source declarations, official syntax trees, concrete patterns, types, and host services.
 

@@ -225,5 +225,91 @@
       "ambiguityChecks": 48,
       "officialModuleAndReducedChecks": 56
     }
+  },
+  "reuseWaitingListExperiment": {
+    "baselineRevision": "ea66132a82626210839f8af5572f53f2942531fd",
+    "candidateBinarySha256": "aa24d7c35ccbeb58ab135dc9e3d830b08e59f41364dc1a8954b0151164cd384b",
+    "change": "Move the waiting vector out of the call during reduction and restore it after queuing the continuations.",
+    "cpu": 0,
+    "retained": false,
+    "assessment": "The first pair took 27.90 and 28.08 seconds. Other probes and builds overlapped later timings. No reliable gain was established.",
+    "runs": [
+      {
+        "name": "before-1",
+        "peakRssKiB": 1223208,
+        "probe": {
+          "elapsedMs": 27899.732449,
+          "limit": 300000000,
+          "mode": "load",
+          "polls": 188867007,
+          "result": {
+            "diagnostic": null,
+            "module": {
+              "name": "lang::rascalcore::check::Checker",
+              "reloaded": true
+            },
+            "output": "",
+            "value": "true"
+          }
+        }
+      },
+      {
+        "name": "after-1",
+        "peakRssKiB": 1224140,
+        "probe": {
+          "elapsedMs": 28079.436254,
+          "limit": 300000000,
+          "mode": "load",
+          "polls": 188867007,
+          "result": {
+            "diagnostic": null,
+            "module": {
+              "name": "lang::rascalcore::check::Checker",
+              "reloaded": true
+            },
+            "output": "",
+            "value": "true"
+          }
+        }
+      },
+      {
+        "name": "after-2",
+        "peakRssKiB": 1224044,
+        "probe": {
+          "elapsedMs": 30479.611853000002,
+          "limit": 300000000,
+          "mode": "load",
+          "polls": 188867007,
+          "result": {
+            "diagnostic": null,
+            "module": {
+              "name": "lang::rascalcore::check::Checker",
+              "reloaded": true
+            },
+            "output": "",
+            "value": "true"
+          }
+        }
+      },
+      {
+        "name": "before-2",
+        "peakRssKiB": 1227352,
+        "probe": {
+          "elapsedMs": 36766.262655,
+          "limit": 300000000,
+          "mode": "load",
+          "polls": 188867007,
+          "result": {
+            "diagnostic": null,
+            "module": {
+              "name": "lang::rascalcore::check::Checker",
+              "reloaded": true
+            },
+            "output": "",
+            "value": "true"
+          }
+        }
+      }
+    ]
   }
 }
