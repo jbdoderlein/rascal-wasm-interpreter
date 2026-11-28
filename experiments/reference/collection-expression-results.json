@@ -704,5 +704,45 @@
     "actual": "true",
     "category": "acceptance",
     "passed": true
+  },
+  {
+    "name": "callback-box",
+    "command": "data CallbackBox(value action = 0) = callbackBox();",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "compare-shared",
+    "command": "{callback=leftFn+rightFn; box=callbackBox(action=callback); xs=[callback]; ts=<callback>; ss={callback}; mm=(callback:1); <box==box,xs==xs,ts==ts,ss==ss,mm==mm>; }",
+    "expected": "<true,true,true,true,true>",
+    "actual": "<true,true,true,true,true>",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "memo-counter",
+    "command": "int memoCounters=0;",
+    "expected": "0",
+    "actual": "0",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "memo-function",
+    "command": "@memo int onCallbackBox(value x){memoCounters+=1; return memoCounters;}",
+    "expected": "int onCallbackBox(value);",
+    "actual": "int onCallbackBox(value);",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "memo-shared",
+    "command": "{callback=leftFn+rightFn; x=callbackBox(action=callback); <onCallbackBox(x),onCallbackBox(x)>;}",
+    "expected": "<1,1>",
+    "actual": "<1,1>",
+    "category": "acceptance",
+    "passed": true
   }
 ]

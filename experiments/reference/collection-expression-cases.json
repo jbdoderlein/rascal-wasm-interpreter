@@ -484,5 +484,30 @@
     "name": "retained-lexical-closures",
     "command": "{int x=2; int n(int a)=a+x; int t(str s)=x; f=n+t; x=8; f(3)==11 && f(\"x\")==8;}",
     "expected": "true"
+  },
+  {
+    "name": "callback-box",
+    "command": "data CallbackBox(value action = 0) = callbackBox();",
+    "expected": "void"
+  },
+  {
+    "name": "compare-shared",
+    "command": "{callback=leftFn+rightFn; box=callbackBox(action=callback); xs=[callback]; ts=<callback>; ss={callback}; mm=(callback:1); <box==box,xs==xs,ts==ts,ss==ss,mm==mm>; }",
+    "expected": "<true,true,true,true,true>"
+  },
+  {
+    "name": "memo-counter",
+    "command": "int memoCounters=0;",
+    "expected": "0"
+  },
+  {
+    "name": "memo-function",
+    "command": "@memo int onCallbackBox(value x){memoCounters+=1; return memoCounters;}",
+    "expected": "int onCallbackBox(value);"
+  },
+  {
+    "name": "memo-shared",
+    "command": "{callback=leftFn+rightFn; x=callbackBox(action=callback); <onCallbackBox(x),onCallbackBox(x)>;}",
+    "expected": "<1,1>"
   }
 ]

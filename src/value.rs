@@ -391,15 +391,18 @@ impl Value {
                 equal_values(a, b)?
             }
             (Self::Set(a), Self::Set(b)) => {
-                a.len() == b.len()
-                    && a.iter()
-                        .map(|v| contains(b, v))
-                        .collect::<Result<Vec<_>, _>>()?
-                        .into_iter()
-                        .all(|v| v)
+                a.ptr_eq(b)
+                    || a.len() == b.len()
+                        && a.iter()
+                            .map(|v| contains(b, v))
+                            .collect::<Result<Vec<_>, _>>()?
+                            .into_iter()
+                            .all(|v| v)
             }
             (Self::Map(a), Self::Map(b)) => {
-                if a.len() != b.len() {
+                if a.ptr_eq(b) {
+                    true
+                } else if a.len() != b.len() {
                     false
                 } else {
                     let mut same = true;
@@ -430,24 +433,12 @@ impl Value {
                     ..
                 },
             ) => {
-                if a != b || ac != bc || (a == "type" && aa != ba) || !equal_values(af, bf)? {
-                    false
-                } else {
-                    // Reference: sp-ctor-equality and sp-ctor-common-equality.
-                    // Implicit defaults differ from explicit keyword values.
-                    if ak.len() != bk.len() {
-                        return Ok(false);
-                    }
-                    for (name, value) in ak {
-                        let Some(other) = bk.get(name) else {
-                            return Ok(false);
-                        };
-                        if !value.equal(other)? {
-                            return Ok(false);
-                        }
-                    }
-                    true
-                }
+                // Implicit defaults differ from explicit keyword values.
+                a == b
+                    && ac == bc
+                    && (a != "type" || aa == ba)
+                    && equal_values(af, bf)?
+                    && equal_keywords(ak, bk)?
             }
             (
                 Self::Node {
@@ -460,21 +451,7 @@ impl Value {
                     children: bc,
                     keywords: bk,
                 },
-            ) => {
-                if a != b || ak.len() != bk.len() || !equal_values(ac, bc)? {
-                    false
-                } else {
-                    for (name, value) in ak {
-                        let Some(other) = bk.get(name) else {
-                            return Ok(false);
-                        };
-                        if !value.equal(other)? {
-                            return Ok(false);
-                        }
-                    }
-                    true
-                }
-            }
+            ) => a == b && ak.len() == bk.len() && equal_values(ac, bc)? && equal_keywords(ak, bk)?,
             // vallang Node.equals requires the same implementation class.
             (Self::Node { .. }, Self::Data { .. }) | (Self::Data { .. }, Self::Node { .. }) => {
                 false
@@ -487,12 +464,35 @@ impl Value {
 pub(crate) fn callable_equal(a: &Function, b: &Function) -> bool {
     a.environment == b.environment && a.syntax == b.syntax
 }
-fn equal_values(a: &[Value], b: &[Value]) -> Result<bool, &'static str> {
+fn equal_values(a: &Shared<Vec<Value>>, b: &Shared<Vec<Value>>) -> Result<bool, &'static str> {
+    if a.ptr_eq(b) {
+        return Ok(true);
+    }
     if a.len() != b.len() {
         return Ok(false);
     }
     for (a, b) in a.iter().zip(b) {
         if !a.equal(b)? {
+            return Ok(false);
+        }
+    }
+    Ok(true)
+}
+fn equal_keywords(
+    a: &Shared<BTreeMap<String, Value>>,
+    b: &Shared<BTreeMap<String, Value>>,
+) -> Result<bool, &'static str> {
+    if a.ptr_eq(b) {
+        return Ok(true);
+    }
+    if a.len() != b.len() {
+        return Ok(false);
+    }
+    for (name, value) in a {
+        let Some(other) = b.get(name) else {
+            return Ok(false);
+        };
+        if !value.equal(other)? {
             return Ok(false);
         }
     }
