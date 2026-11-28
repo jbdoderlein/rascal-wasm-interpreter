@@ -218,7 +218,7 @@
       },
       {
         "source": "workspace:///DefaultExt.rsc",
-        "code": "module DefaultExt\nimport DefaultBase;\nprivate int calls = 0;\nprivate int seed() { calls += 1; return 7; }\ndata StudyCfg(int base = seed(), int total = base * 2);\nint count() = calls;\nint readDefault() = makeConfig().total;\nint readOverride() = makeConfig()[base=11].total;\ndata StudyFlag = tagged();\nprivate str version = \"2.0\";\nstr readVersion() = version;\ndata StudySettings(str version=readVersion(), StudyFlag flag=tagged()) = studySettings();\n"
+        "code": "module DefaultExt\nimport DefaultBase;\nprivate int calls = 0;\nprivate int seed() { calls += 1; return 7; }\ndata StudyCfg(int base = seed(), int total = base * 2);\nint count() = calls;\nint readDefault() = makeConfig().total;\nint readOverride() = makeConfig()[base=11].total;\ndata StudyFlag = tagged();\nprivate str version = \"2.0\";\nstr readVersion() = version;\ndata StudySettings(str version=readVersion(), int explicitValue=seed(), StudyFlag flag=tagged()) = studySettings();\n"
       },
       {
         "source": "workspace:///DefaultExtend.rsc",
@@ -230,7 +230,7 @@
       },
       {
         "source": "workspace:///DefaultShell.rsc",
-        "code": "module DefaultShell\nimport DefaultExt;\nimport DefaultMain;\nimport DefaultExtend;\nint extCount() = DefaultExt::count();\nint extenderCount() = DefaultExtend::count();\nint originalDefault() = DefaultExt::readDefault();\nint originalOverride() = DefaultExt::readOverride();\nint importedDefault() = DefaultMain::readFromImport();\nint extendedDefault() = DefaultExtend::readFromExtend();\nint totalCount() = DefaultExt::count() + DefaultExtend::count();\nbool readSharedConstant() = DefaultExt::studySettings().flag is tagged;\n"
+        "code": "module DefaultShell\nimport DefaultExt;\nimport DefaultMain;\nimport DefaultExtend;\nint extCount() = DefaultExt::count();\nint extenderCount() = DefaultExtend::count();\nint originalDefault() = DefaultExt::readDefault();\nint originalOverride() = DefaultExt::readOverride();\nint importedDefault() = DefaultMain::readFromImport();\nint extendedDefault() = DefaultExtend::readFromExtend();\nint totalCount() = DefaultExt::count() + DefaultExtend::count();\nbool readSharedConstant() = DefaultExt::studySettings(explicitValue=11).flag is tagged;\n"
       }
     ],
     "cases": [

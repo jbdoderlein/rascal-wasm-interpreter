@@ -686,7 +686,9 @@ impl Evaluator<'_> {
             ..
         } = &value.value
         {
-            if let Some((scope, defaults)) = self.datatype_default_scope(datatype, name, span)? {
+            if let Some((scope, defaults)) =
+                self.datatype_default_scope(datatype, name, keywords, span)?
+            {
                 let bindings = self
                     .session
                     .datatypes
@@ -804,6 +806,7 @@ impl Evaluator<'_> {
         &self,
         datatype: &str,
         name: &str,
+        keywords: &BTreeMap<String, Value>,
         span: Span,
     ) -> Result<Option<(usize, Vec<crate::scopes::ScopedKeyword>)>, ExecutionError> {
         let repl = self.repl_scope();
@@ -831,6 +834,7 @@ impl Evaluator<'_> {
                         id,
                         fields,
                         name,
+                        keywords,
                     ) {
                         return Err(self.error(span, "UnsupportedOperation",
                             format!("More than one visible module declares a default for {datatype}.{name}.")));
@@ -852,6 +856,7 @@ impl Evaluator<'_> {
         second: usize,
         second_fields: &[crate::scopes::ScopedKeyword],
         name: &str,
+        keywords: &BTreeMap<String, Value>,
     ) -> bool {
         for (first_field, second_field) in first_fields.iter().zip(second_fields) {
             let parameter = &first_field.parameter;
@@ -860,6 +865,9 @@ impl Evaluator<'_> {
                 || parameter.ty != second_field.parameter.ty
             {
                 return false;
+            }
+            if keywords.contains_key(&parameter.name) && parameter.name != name {
+                continue;
             }
             match &parameter.default.kind {
                 ExprKind::Boolean(_)
