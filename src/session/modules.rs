@@ -1494,6 +1494,13 @@ impl Evaluator<'_> {
                 && !bindings
                     .iter()
                     .all(|b| matches!(b.value, Value::Function(_)))
+                && !(bindings
+                    .iter()
+                    .any(|b| matches!(b.value, Value::Function(_)))
+                    && bindings.iter().all(|b| {
+                        b.callable_declaration
+                            && matches!(b.value, Value::Function(_) | Value::Constructor(_))
+                    }))
             {
                 let equivalent =
                     bindings
@@ -1547,6 +1554,7 @@ impl Evaluator<'_> {
                 return None;
             }
             let mut schema_constructor = None;
+            let mut constructors = Vec::new();
             if let Some(binding) = scope.bindings.get(name) {
                 if !binding.callable_declaration {
                     return None;
@@ -1570,6 +1578,9 @@ impl Evaluator<'_> {
                     {
                         schema_constructor = Some(c.clone())
                     }
+                    Value::Constructor(c) if scope.module_name.is_some() => {
+                        constructors.push((0, c));
+                    }
                     _ => return None,
                 }
             }
@@ -1577,19 +1588,29 @@ impl Evaluator<'_> {
                 let first = alternatives.len();
                 let mut providers = 0;
                 for target in modules.filter_map(|name| scope.imports.get(name)) {
-                    if let Some(Binding {
-                        value: Value::Function(functions),
-                        callable_declaration: true,
-                        ..
-                    }) = self.session.scopes.get(*target).exported_binding(name)
-                    {
-                        let before = alternatives.len();
-                        for function in functions {
-                            if !alternatives.iter().any(|f| Arc::ptr_eq(f, function)) {
-                                alternatives.push(function.clone());
+                    let Some(binding) = self
+                        .session
+                        .scopes
+                        .get(*target)
+                        .exported_binding(name)
+                        .filter(|binding| binding.callable_declaration)
+                    else {
+                        continue;
+                    };
+                    match &binding.value {
+                        Value::Function(functions) => {
+                            let before = alternatives.len();
+                            for function in functions {
+                                if !alternatives.iter().any(|f| Arc::ptr_eq(f, function)) {
+                                    alternatives.push(function.clone());
+                                }
                             }
+                            providers += usize::from(alternatives.len() != before);
                         }
-                        providers += usize::from(alternatives.len() != before);
+                        Value::Constructor(constructor) => {
+                            constructors.push((alternatives.len(), constructor));
+                        }
+                        _ => (),
                     }
                 }
                 if providers > 1 {
@@ -1606,6 +1627,10 @@ impl Evaluator<'_> {
                 add_bucket(&mut scope.imports.keys());
             }
             if !alternatives.is_empty() {
+                for (index, (position, constructor)) in constructors.into_iter().enumerate() {
+                    alternatives
+                        .insert(position + index, self.constructor_alternative(constructor));
+                }
                 // Type.typeOf(value) participates in source overload dispatch.
                 if name == "typeOf" && self.session.imports.contains("Type") {
                     alternatives.push(self.type_of_function());
@@ -1618,7 +1643,7 @@ impl Evaluator<'_> {
                 }
                 return Some(TypedValue::plain(Value::Function(alternatives)));
             }
-            if schema_constructor.is_some() {
+            if !constructors.is_empty() || schema_constructor.is_some() {
                 return None;
             }
             external = id == 0;

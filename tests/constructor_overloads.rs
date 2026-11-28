@@ -1,6 +1,41 @@
 use rascal_wasm_interpreter::{ModuleSource, Session};
 
 #[test]
+fn imported_constructor_and_source_function_share_a_name() {
+    let active = "workspace:///MixedErrors.rsc";
+    for directive in ["extend", "import"] {
+        let modules = [
+            ModuleSource {
+                source: active.into(),
+                code: format!(
+                    r#"module MixedErrors
+{directive} OtherErrors;
+import Message;
+str asMessage() = error("missing", |memory://probe/M.rsc|).msg;
+str asText() = error(|memory://probe/M.rsc|, "missing");"#
+                ),
+            },
+            ModuleSource {
+                source: "workspace:///OtherErrors.rsc".into(),
+                code: "module OtherErrors\nstr error(value src, str msg, value args...) = msg;"
+                    .into(),
+            },
+        ];
+        let result = Session::new()
+            .evaluate_workspace_with_interrupt(
+                "test:///mixed-errors",
+                "<asMessage(), asText()>;",
+                active,
+                &modules,
+                &|| false,
+            )
+            .result;
+        assert!(result.diagnostic.is_none(), "{directive}: {result:?}");
+        assert_eq!(result.value.as_deref(), Some(r#"<"missing","missing">"#));
+    }
+}
+
+#[test]
 fn same_arity_constructor_overloads_follow_the_pinned_jvm() {
     let cases: Vec<serde_json::Value> = serde_json::from_str(include_str!(
         "../experiments/constructor-overloads/reference-results.json"
