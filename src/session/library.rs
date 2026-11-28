@@ -86,6 +86,7 @@ fn exports(module: &str, name: &str) -> bool {
             "isFile",
             "mkDirectory",
             "lastModified",
+            "md5Hash",
         ]
         .contains(&name),
         "ValueIO" => super::value_io::exports(name),
@@ -189,6 +190,36 @@ impl Evaluator<'_> {
         let Some(first) = args.first() else {
             return Err(fail());
         };
+        if name == "md5Hash" {
+            if args.len() != 1 {
+                return Err(fail());
+            }
+            if !matches!(first.value, Value::String(_)) {
+                return Err(self.error(span, "UnsupportedOperation", "md5Hash supports strings."));
+            }
+            use md5::{Digest, Md5};
+            let text = first.value.display();
+            let mut digest = Md5::new();
+            // Prelude's writer encodes each UTF-16 code unit separately.
+            // Its UTF-8 encoder replaces the two unpaired surrogates with '?'.
+            for (index, part) in text
+                .split(|character: char| character.len_utf16() == 2)
+                .enumerate()
+            {
+                if index > 0 {
+                    self.check(span)?;
+                    digest.update(b"??");
+                }
+                for chunk in part.as_bytes().chunks(65536) {
+                    self.check(span)?;
+                    digest.update(chunk);
+                }
+            }
+            return Ok(TypedValue::plain(Value::String(format!(
+                "{:x}",
+                digest.finalize()
+            ))));
+        }
         if matches!(name, "print" | "println") {
             if args.len() != 1 || matches!(first.value, Value::Void | Value::Uninitialized) {
                 return Err(fail());

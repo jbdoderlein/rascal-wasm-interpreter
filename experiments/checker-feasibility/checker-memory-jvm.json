@@ -131,6 +131,54 @@
       "actual": "true",
       "category": "acceptance",
       "passed": true
+    },
+    {
+      "name": "md5-string-0",
+      "command": "md5Hash(\"test\");",
+      "expected": "\"303b5c8988601647873b4ffd247d83cb\"",
+      "actual": "\"303b5c8988601647873b4ffd247d83cb\"",
+      "category": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "md5-string-1",
+      "command": "md5Hash(\"\");",
+      "expected": "\"9d4568c009d203ab10e33ea9953a0264\"",
+      "actual": "\"9d4568c009d203ab10e33ea9953a0264\"",
+      "category": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "md5-string-2",
+      "command": "md5Hash(\"co\\<lo\\>r\\n\\\"a\\\"\");",
+      "expected": "\"342338dd3eb5fde5ee6c353feaed7ae4\"",
+      "actual": "\"342338dd3eb5fde5ee6c353feaed7ae4\"",
+      "category": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "md5-string-3",
+      "command": "md5Hash(\"π😀\");",
+      "expected": "\"d7c064f2584fea634d7acaa749e5f18e\"",
+      "actual": "\"d7c064f2584fea634d7acaa749e5f18e\"",
+      "category": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "md5-string-4",
+      "command": "md5Hash(\"\\u0000\\u007f\\u0085\\uffff\");",
+      "expected": "\"5b4facd44ea1935283fbb892ac49ad93\"",
+      "actual": "\"5b4facd44ea1935283fbb892ac49ad93\"",
+      "category": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "md5-string-5",
+      "command": "IO::md5Hash(\"\\u00a0\\ufffd\");",
+      "expected": "\"c020dd4e8470d5b6f14f7ed90f6e8ed7\"",
+      "actual": "\"c020dd4e8470d5b6f14f7ed90f6e8ed7\"",
+      "category": "acceptance",
+      "passed": true
     }
   ],
   "tplCases": [

@@ -534,8 +534,11 @@ fn quote(value: &str) -> String {
             '\t' => out.push_str("\\t"),
             '\u{8}' => out.push_str("\\b"),
             '\u{c}' => out.push_str("\\f"),
-            '\u{fffd}' => out.push_str("\\ufffd"),
-            c if c.is_control() || (c.is_whitespace() && c != ' ') => {
+            c if c.is_ascii_control() => out.push_str(&format!("\\a{:02x}", c as u32)),
+            c if c.is_control()
+                || (c.is_whitespace() && c != ' ')
+                || ('\u{fff0}'..='\u{ffff}').contains(&c) =>
+            {
                 out.push_str(&format!("\\u{:04x}", c as u32))
             }
             c => out.push(c),
