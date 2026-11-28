@@ -991,3 +991,19 @@ The pinned interpreter also has zero-denominator values.
 Handle those cases explicitly before invoking finite arithmetic.
 Use the existing evaluator, typed results, collector, and Wasm protocol.
 See [the rational comparisons](../experiments/rational/README.md).
+
+## D31. Session-local memory filesystem for checker tests
+
+Status: confirmed by the user. The checker goal is paused.
+
+Use the Rascal `memory:` scheme for the first end-to-end checker test.
+The session owns the test source files, directories, modification times, and
+temporary checker output, including any `.tpl` files it produces. Reset clears
+this filesystem. The test works without browser filesystem permissions,
+server directory listings, or persistent storage.
+
+Use the pinned JVM behavior to verify the IO operations and checker results.
+The reference cases cover valid and invalid modules and record the source range
+of the type error. The binary file format and checker timing support are separate
+implementation questions.
+[Memory-backed reference cases](../experiments/checker-feasibility/checker-memory-jvm.json)

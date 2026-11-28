@@ -84,6 +84,10 @@ For the invalid module, it reports the return type error at offset 30 with lengt
 This run uses the unmodified file-based checker and no external library files.
 [Memory-backed reference cases](../experiments/checker-feasibility/checker-memory-jvm.json)
 
+The user approved a session-local memory filesystem for the first end-to-end
+checker test. Implementation is pending while the checker goal is paused.
+[D31](DECISIONS.md#d31-session-local-memory-filesystem-for-checker-tests)
+
 A diagnostic module also calls the original `rascalTModelComponent` with a
 pre-parsed module. The standard `delete` overloads now work alongside source
 functions with the same name. Native Rust passes the map deletion and reaches
