@@ -244,8 +244,23 @@ impl Evaluator<'_> {
                 ));
             }
         }
-        if location.scheme() == "unknown" && predicate {
-            return Ok(TypedValue::plain(Value::Boolean(false)));
+        if matches!(location.scheme(), "error" | "unknown") {
+            if predicate {
+                return Ok(TypedValue::plain(Value::Boolean(false)));
+            }
+            if member == "lastModified" {
+                let message = if location.scheme() == "error" {
+                    "Unsupported scheme 'error'"
+                } else {
+                    "The unknown scheme cannot be read/written to, it indicates someone didn't know the location"
+                };
+                return Err(self.resource_failure(
+                    location,
+                    ResourceError::Io(message.into()),
+                    span,
+                    false,
+                ));
+            }
         }
         if location.scheme() != "memory" {
             return Err(self.error(

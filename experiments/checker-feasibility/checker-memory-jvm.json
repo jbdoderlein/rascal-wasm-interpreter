@@ -99,6 +99,38 @@
       "actual": "true",
       "category": "acceptance",
       "passed": true
+    },
+    {
+      "name": "load-exceptions",
+      "command": "import Exception;",
+      "expected": "void",
+      "actual": "void",
+      "category": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "error-scheme-exists",
+      "command": "exists(|error:///|);",
+      "expected": "false",
+      "actual": "false",
+      "category": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "error-scheme-modification-time",
+      "command": "{str msg = \"\"; try { lastModified(|error:///|); } catch IO(str why): msg = why; msg == \"Unsupported scheme \\'error\\'\";}",
+      "expected": "true",
+      "actual": "true",
+      "category": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "unknown-scheme-modification-time",
+      "command": "{str msg = \"\"; try { lastModified(|unknown:///|); } catch IO(str why): msg = why; msg == \"The unknown scheme cannot be read/written to, it indicates someone didn\\'t know the location\";}",
+      "expected": "true",
+      "actual": "true",
+      "category": "acceptance",
+      "passed": true
     }
   ],
   "tplCases": [
