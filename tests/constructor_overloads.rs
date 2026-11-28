@@ -1,6 +1,54 @@
 use rascal_wasm_interpreter::{ModuleSource, Session};
 
 #[test]
+fn untyped_overloaded_constructor_patterns_match_nodes() {
+    let active = "workspace:///PatternMain.rsc";
+    let modules = [
+        ModuleSource {
+            source: "workspace:///PatternSpec.rsc".into(),
+            code: "module PatternSpec data Spec = item(str desc);".into(),
+        },
+        ModuleSource {
+            source: "workspace:///PatternValue.rsc".into(),
+            code: "module PatternValue data Thing = emptyThing() | item(Thing child);".into(),
+        },
+        ModuleSource {
+            source: active.into(),
+            code: r#"module PatternMain
+import PatternSpec;
+import PatternValue;
+bool thingNoMatch() { Thing input = emptyThing(); return item(t) := input; }
+bool thingMatch() { Thing input = Thing::item(emptyThing()); return item(t) := input && t == emptyThing(); }
+bool specMatch() { Spec input = Spec::item("name"); return item(t) := input && t == "name"; }
+data Other = other();
+bool unrelated() { Other input = other(); return item(t) := input; }
+bool raw() { node input = "item"(0); return item(t) := input && t == 0; }"#
+                .into(),
+        },
+    ];
+    let mut session = Session::new();
+    for (command, expected) in [
+        ("thingNoMatch();", "false"),
+        ("thingMatch();", "true"),
+        ("specMatch();", "true"),
+        ("unrelated();", "false"),
+        ("raw();", "true"),
+    ] {
+        let result = session
+            .evaluate_workspace_with_interrupt(
+                "test:///overloaded-node-pattern",
+                command,
+                active,
+                &modules,
+                &|| false,
+            )
+            .result;
+        assert!(result.diagnostic.is_none(), "{command}: {result:?}");
+        assert_eq!(result.value.as_deref(), Some(expected), "{command}");
+    }
+}
+
+#[test]
 fn map_range_relation_range_and_constructor_overloads_are_visible() {
     let reference = [
         (

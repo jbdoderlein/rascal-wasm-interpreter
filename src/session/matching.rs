@@ -43,6 +43,46 @@ impl<'e> Evaluator<'e> {
             })
             .collect()
     }
+    // CallOrTree.computeConstructorType leaves the pattern at node when none
+    // of the constructor signatures accepts its statically untyped children.
+    fn untyped_overloaded_node_pattern(&self, name: &str, children: &[Pattern]) -> bool {
+        if name.contains("::")
+            || children.is_empty()
+            || !children.iter().all(|child| match &child.kind {
+                PatternKind::Wildcard => true,
+                PatternKind::Name(name) => self.lookup_variable(name).is_none(),
+                _ => false,
+            })
+        {
+            return false;
+        }
+        let mut datatypes = 0;
+        for (datatype, schema) in &self.session.datatypes {
+            if self
+                .session
+                .visible_types
+                .as_ref()
+                .is_some_and(|names| !names.contains(datatype))
+            {
+                continue;
+            }
+            let mut found = false;
+            for fields in schema.variants(name) {
+                if fields.positional.len() == children.len() {
+                    if fields
+                        .positional
+                        .iter()
+                        .all(|(ty, _)| Type::Value.is_subtype_of(ty))
+                    {
+                        return false;
+                    }
+                    found = true;
+                }
+            }
+            datatypes += usize::from(found);
+        }
+        datatypes > 1
+    }
     fn resolve_node_pattern(
         &mut self,
         name: &Pattern,
@@ -100,7 +140,7 @@ impl<'e> Evaluator<'e> {
         container: Option<bool>,
     ) -> Result<(ResolvedPattern, Type), ExecutionError> {
         self.check(pattern.span)?;
-        if let PatternKind::Name(name) | PatternKind::Constructor(name, ..) = &pattern.kind {
+        if let PatternKind::Name(name) = &pattern.kind {
             self.check_import_collision(name, pattern.span)?;
         }
         let (kind, ty) = match &pattern.kind {
@@ -361,7 +401,12 @@ impl<'e> Evaluator<'e> {
                 self.resolve_node_pattern(name, children, keywords, introduced, false)?
             }
             PatternKind::Constructor(name, children, keywords) => {
-                let types = self.constructor_pattern_types(name, children.len());
+                let types = if self.untyped_overloaded_node_pattern(name, children) {
+                    Vec::new()
+                } else {
+                    self.check_import_collision(name, pattern.span)?;
+                    self.constructor_pattern_types(name, children.len())
+                };
                 if types.is_empty() {
                     let raw_tree = matches!(
                         name.as_str(),
