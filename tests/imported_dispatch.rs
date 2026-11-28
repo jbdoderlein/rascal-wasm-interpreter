@@ -24,6 +24,46 @@ fn value(result: Evaluation, expected: &str) {
 }
 
 #[test]
+fn unrelated_concrete_patterns_do_not_block_a_default_clause() {
+    let modules = [
+        (
+            "Aa",
+            r#"@bootstrapParser module Aa
+import ParseTree;
+import lang::rascal::\syntax::Rascal;
+str inspect(current: (Expression) `1`) = "expression";"#,
+        ),
+        (
+            "BB",
+            r#"@bootstrapParser module BB
+import ParseTree;
+import lang::rascal::\syntax::Rascal;
+str inspect(current: (Type) `int`) = "type";"#,
+        ),
+        (
+            "Main",
+            r#"@bootstrapParser module Main
+import Aa;
+import BB;
+import ParseTree;
+import lang::rascal::\syntax::Rascal;
+default str inspect(Tree _) = "fallback";
+str inspectName() = inspect((Name) `item`);"#,
+        ),
+    ]
+    .into_iter()
+    .map(|(name, code)| ModuleSource {
+        source: format!("test:///{name}.rsc"),
+        code: code.into(),
+    })
+    .collect::<Vec<_>>();
+    value(
+        run(&mut Session::new(), &modules, "inspectName();"),
+        r#""fallback""#,
+    );
+}
+
+#[test]
 fn inherited_functions_keep_rebound_state_and_imported_fallbacks() {
     let mut session = Session::new();
     let modules = sources(100);

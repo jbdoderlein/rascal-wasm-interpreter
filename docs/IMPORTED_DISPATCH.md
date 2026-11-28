@@ -17,7 +17,8 @@ looks up imported functions. The runtime follows the bucket order where it
 can establish the capacity. A call can succeed before it reaches a bucket
 whose internal order is unknown. When more than one module supplies the
 name in that bucket, the runtime reports `UnsupportedOperation` if the call
-reaches a candidate that accepts the argument count. The relative order
+reaches a candidate that can match. The dispatcher skips typed, constructor,
+and concrete patterns when the argument has an incompatible type. The relative order
 inside a bucket still needs the reference set order.
 Imported constructors from different data types also remain outside this increment.
 

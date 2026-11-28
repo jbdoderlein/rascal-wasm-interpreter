@@ -463,10 +463,7 @@ impl Evaluator<'_> {
                             .zip(&f.parameter_types)
                             .zip(prepared.arguments.iter())
                             .any(|((formal, ty), actual)| {
-                                matches!(
-                                    formal.pattern.kind,
-                                    PatternKind::Typed(..) | PatternKind::Constructor(..)
-                                ) && !actual.value.matches(ty)
+                                pattern_checks_type(&formal.pattern) && !actual.value.matches(ty)
                             })
                         {
                             continue;
@@ -1099,6 +1096,14 @@ impl Evaluator<'_> {
         result
     }
 }
+fn pattern_checks_type(pattern: &Pattern) -> bool {
+    match &pattern.kind {
+        PatternKind::Typed(..) | PatternKind::Constructor(..) | PatternKind::Concrete(..) => true,
+        PatternKind::Becomes(None, _, inner) => pattern_checks_type(inner),
+        _ => false,
+    }
+}
+
 fn pattern_has_constructor(p: &Pattern) -> bool {
     match &p.kind {
         PatternKind::Constructor(..) | PatternKind::Node(..) => true,
