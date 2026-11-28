@@ -31,6 +31,14 @@ Peak resident memory stayed near 1.21 GiB. The new Wasm run takes
 All runs return the same initialization result.
 [Profile and measurements](../experiments/checker-feasibility/checker-startup-performance.json)
 
+The parser now keeps waiting continuations in agenda order. The agenda
+already prevents duplicates. Two native runs per version averaged 30.8
+seconds before this change and 27.6 seconds after it. Peak resident memory
+fell by about 35 MiB. The new Wasm run initializes in 23.2 seconds under Node.
+All runs return the same result and use the same number of interruption polls.
+The Wasm ambiguity and official module checks pass.
+[Continuation measurements](../experiments/checker-feasibility/checker-startup-performance.json)
+
 The first Rust call to `check` reaches the default for `rascalTplVersion`.
 It rejects the competing imported copies of `getCurrentRascalTplVersion`.
 The pinned JVM sees four copies of the same declaration. It tries the
