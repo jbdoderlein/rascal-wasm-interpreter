@@ -546,7 +546,7 @@ impl Evaluator<'_> {
             .declarations
             .into_iter()
             .filter_map(|(command, _)| {
-                if let Command::Grammar(_, code, _) = command {
+                if let Command::Grammar { code, .. } = command {
                     Some(super::runtime_grammar::GrammarEntry {
                         code,
                         module: module.name.clone(),

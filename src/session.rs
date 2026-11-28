@@ -455,7 +455,7 @@ impl Evaluator<'_> {
         self.check(Span { start: 0, end: 0 })?;
         match command {
             Command::Extend(name, span) => self.extend_module(&name, span),
-            Command::Grammar(_, code, span) => self.declare_grammar(&code, span),
+            Command::Grammar { code, span, .. } => self.declare_grammar(&code, span),
             Command::Expression(e) => {
                 let parent = self.scope;
                 self.scope = self.session.scopes.allocate(parent);

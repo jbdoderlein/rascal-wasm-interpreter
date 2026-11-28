@@ -445,13 +445,19 @@ impl Session {
         self.repl_environment = Some(visible.clone());
         self.replace_environment(visible);
         let grammar_declaration = match &command {
-            Ok(Command::Grammar(name, code, _)) => Some((name.clone(), code.clone())),
+            Ok(Command::Grammar {
+                name,
+                code,
+                is_start,
+                ..
+            }) => Some((name.clone(), code.clone(), *is_start)),
             _ => None,
         };
         let response = self.evaluate_current_with_interrupt(source, code, command, interrupt);
         let mut owned_grammar = own.grammar.clone();
         if response.diagnostic.is_none() {
-            if let Some((name, code)) = grammar_declaration {
+            if let Some((name, code, is_start)) = grammar_declaration {
+                use crate::grammar_values::SyntaxType;
                 owned_grammar.declarations.push(
                     self.grammar_environment
                         .declarations
@@ -463,17 +469,35 @@ impl Session {
                 if let Some(ty) = self.grammar_environment.types.get(&name) {
                     owned_grammar.types.insert(name.clone(), ty.clone());
                 }
+                let new_start = if is_start {
+                    owned_grammar
+                        .types
+                        .get(&name)
+                        .map(|symbol| SyntaxType::Start(Box::new(symbol.clone())))
+                } else {
+                    None
+                };
                 owned_grammar.definitions = self
                     .grammar_environment
                     .definitions
                     .iter()
                     .filter(|(symbol, _)| {
-                        crate::grammar_values::SyntaxType::from_symbol(symbol)
-                            .ok()
-                            .is_some_and(|ty| matches!(&ty, crate::grammar_values::SyntaxType::Layouts(name) if name == "$default$")
-                                || matches!(&ty, crate::grammar_values::SyntaxType::Empty)
-                                || matches!(&ty, crate::grammar_values::SyntaxType::Parameterized(base, _, _) if base == &name || owned_grammar.definitions.iter().any(|(own,_)| own.equal(symbol).unwrap_or(false)))
-                                || owned_grammar.types.values().any(|own| own == &ty))
+                        let Ok(ty) = SyntaxType::from_symbol(symbol) else {
+                            return false;
+                        };
+                        let retained = || {
+                            owned_grammar
+                                .definitions
+                                .iter()
+                                .any(|(own, _)| own.equal(symbol).unwrap_or(false))
+                        };
+                        match &ty {
+                            SyntaxType::Empty => true,
+                            SyntaxType::Layouts(name) if name == "$default$" => true,
+                            SyntaxType::Start(_) => new_start.as_ref() == Some(&ty) || retained(),
+                            SyntaxType::Parameterized(base, _, _) => base == &name || retained(),
+                            _ => owned_grammar.types.values().any(|own| own == &ty),
+                        }
                     })
                     .cloned()
                     .collect();
@@ -981,7 +1005,7 @@ impl Session {
                     .filter_map(|(c, _)| match c {
                         Command::Data { name, .. }
                         | Command::Alias { name, .. }
-                        | Command::Grammar(name, _, _) => Some(name.clone()),
+                        | Command::Grammar { name, .. } => Some(name.clone()),
                         _ => None,
                     })
                     .collect();
@@ -1093,7 +1117,7 @@ impl Session {
                     let (origin, module) = &graph.modules[dependency];
                     let dependencies = grammar_dependencies(dependency, &graph);
                     module.declarations.iter().filter_map(move |(command, _)| {
-                        if let Command::Grammar(_, code, span) = command {
+                        if let Command::Grammar { code, span, .. } = command {
                             Some((
                                 origin.clone(),
                                 super::runtime_grammar::GrammarEntry {
@@ -1681,7 +1705,7 @@ impl Evaluator<'_> {
             match &command {
                 Command::Import(..) => imports.push(command),
                 Command::Extend(..) => extensions.push(command),
-                Command::Grammar(..) => has_syntax = true,
+                Command::Grammar { .. } => has_syntax = true,
                 Command::Data {
                     name,
                     constructors,

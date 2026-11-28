@@ -66,6 +66,28 @@ fn new_grammar_module_loads_in_the_existing_session() {
 }
 
 #[test]
+fn repl_start_declarations_keep_layout_and_priorities_across_commands() {
+    let mut session = Session::new();
+    for code in [
+        "import ParseTree;",
+        r"layout Spaces = [\ ]*;",
+        "lexical Digits = [0-9]+;",
+        r#"start syntax Exp = number: Digits | bracket group: "(" Exp inner ")"
+              > left multiply: Exp lhs "*" Exp rhs > left add: Exp lhs "+" Exp rhs;"#,
+        r#"syntax Other = "x";"#,
+    ] {
+        ok(&mut session, code);
+    }
+    for code in [
+        r#""<[start[Exp]] " 1 + 2 ">" == " 1 + 2 ";"#,
+        r#"parse(#start[Exp], " 1 + 2 ").top is add;"#,
+        r#"([Exp] "(1+2)*3").lhs is group;"#,
+    ] {
+        assert_eq!(ok(&mut session, code).as_deref(), Some("true"));
+    }
+}
+
+#[test]
 fn failed_and_interrupted_declarations_preserve_the_grammar() {
     let mut session = Session::new();
     ok(&mut session, "import ParseTree;");

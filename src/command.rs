@@ -434,7 +434,12 @@ pub(crate) enum Command {
     Expression(Expr),
     Import(String, Span),
     Extend(String, Span),
-    Grammar(String, String, Span),
+    Grammar {
+        name: String,
+        code: String,
+        span: Span,
+        is_start: bool,
+    },
     Alias {
         parameters: Vec<Type>,
         name: String,
@@ -3422,21 +3427,19 @@ impl Reader<'_> {
             "grammar" => {
                 let declaration = c[1];
                 let children = self.children(declaration);
-                let name = if self.label(declaration) == "start" {
-                    children[4]
-                } else {
-                    children[2]
-                };
+                let is_start = self.label(declaration) == "start";
+                let name = if is_start { children[4] } else { children[2] };
                 let raw_name = if self.label(name) == "plain" {
                     self.children(self.children(name)[0])[0]
                 } else {
                     self.children(name)[0]
                 };
-                Command::Grammar(
-                    self.text(raw_name).trim_start_matches('\\').into(),
-                    self.text(node).into(),
-                    self.span(node),
-                )
+                Command::Grammar {
+                    name: self.text(raw_name).trim_start_matches('\\').into(),
+                    code: self.text(node).into(),
+                    span: self.span(node),
+                    is_start,
+                }
             }
             "import" => Command::Import(self.module_name(c[3]), self.span(node)),
             "extend" => Command::Extend(self.module_name(c[3]), self.span(node)),
