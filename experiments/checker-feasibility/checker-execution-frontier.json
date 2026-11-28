@@ -95,5 +95,74 @@
         "value": null
       }
     }
+  },
+  "afterImportOrder": {
+    "runtimeRevision": "d2af4a3295aba43436a8a81c19158f33d66a8c4a",
+    "native": {
+      "elapsedMs": 28928.724,
+      "limit": 300000000,
+      "mode": "load",
+      "polls": 188901252,
+      "result": {
+        "diagnostic": {
+          "kind": "UndeclaredField",
+          "location": {
+            "begin": {
+              "column": 12,
+              "line": 588
+            },
+            "end": {
+              "column": 26,
+              "line": 588
+            },
+            "length": 14,
+            "offset": 24832,
+            "source": "checker:///lang/rascalcore/check/Checker.rsc"
+          },
+          "message": "Field \"typepalPathConfig\" is not available on this value."
+        },
+        "module": {
+          "name": "lang::rascalcore::check::Checker",
+          "reloaded": true
+        },
+        "output": "",
+        "value": null
+      }
+    },
+    "wasm": {
+      "workspace": "experiments/checker-feasibility/build/checker-workspace.json",
+      "command": "check([|project://probe/src/Tiny.rsc|], rascalCompilerConfig(lang::rascalcore::CompilerPathConfig::pathConfig(projectRoot=|project://probe/|, srcs=[|project://probe/src|], bin=|project://probe/bin|)));",
+      "modules": 80,
+      "pollLimit": 300000000,
+      "polls": 188901252,
+      "elapsedMs": 30711.816479,
+      "linearMemoryBytes": 870973440,
+      "peakRssKiB": 910992,
+      "result": {
+        "value": null,
+        "output": "",
+        "diagnostic": {
+          "kind": "UndeclaredField",
+          "message": "Field \"typepalPathConfig\" is not available on this value.",
+          "location": {
+            "source": "checker:///lang/rascalcore/check/Checker.rsc",
+            "offset": 24832,
+            "length": 14,
+            "begin": {
+              "line": 588,
+              "column": 12
+            },
+            "end": {
+              "line": 588,
+              "column": 26
+            }
+          }
+        },
+        "module": {
+          "name": "lang::rascalcore::check::Checker",
+          "reloaded": true
+        }
+      }
+    }
   }
 }

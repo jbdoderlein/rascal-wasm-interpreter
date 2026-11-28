@@ -1,0 +1,166 @@
+{
+  "modules": [
+    {
+      "source": "workspace:///FieldBase.rsc",
+      "code": "module FieldBase\ndata Cfg = cfg();\n"
+    },
+    {
+      "source": "workspace:///FieldExtension.rsc",
+      "code": "module FieldExtension\nextend FieldBase;\nprivate int seed = 7;\ndata Cfg(int size = seed);\nCfg explicit() = cfg(size=9);\nCfg absent() = cfg();\nint readDefault() = absent().size;\nint readExplicit() = explicit().size;\n"
+    }
+  ],
+  "cases": [
+    {
+      "name": "read-default",
+      "command": "readDefault();",
+      "jvm": "7",
+      "native": {
+        "diagnostic": {
+          "kind": "UndeclaredField",
+          "location": {
+            "begin": {
+              "column": 20,
+              "line": 7
+            },
+            "end": {
+              "column": 28,
+              "line": 7
+            },
+            "length": 8,
+            "offset": 161,
+            "source": "workspace:///FieldExtension.rsc"
+          },
+          "message": "Field \"size\" is not available on this value."
+        },
+        "module": {
+          "name": "FieldExtension",
+          "reloaded": true
+        },
+        "output": "",
+        "value": null
+      }
+    },
+    {
+      "name": "read-explicit",
+      "command": "readExplicit();",
+      "jvm": "9",
+      "native": {
+        "diagnostic": {
+          "kind": "UndeclaredField",
+          "location": {
+            "begin": {
+              "column": 21,
+              "line": 8
+            },
+            "end": {
+              "column": 31,
+              "line": 8
+            },
+            "length": 10,
+            "offset": 197,
+            "source": "workspace:///FieldExtension.rsc"
+          },
+          "message": "Field \"size\" is not available on this value."
+        },
+        "module": {
+          "name": "FieldExtension",
+          "reloaded": true
+        },
+        "output": "",
+        "value": null
+      }
+    },
+    {
+      "name": "caller-default",
+      "command": "absent().size;",
+      "jvm": "7",
+      "native": {
+        "diagnostic": {
+          "kind": "UndeclaredField",
+          "location": {
+            "begin": {
+              "column": 0,
+              "line": 1
+            },
+            "end": {
+              "column": 8,
+              "line": 1
+            },
+            "length": 8,
+            "offset": 0,
+            "source": "test:///checker-study"
+          },
+          "message": "Field \"size\" is not available on this value."
+        },
+        "module": {
+          "name": "FieldExtension",
+          "reloaded": true
+        },
+        "output": "",
+        "value": null
+      }
+    },
+    {
+      "name": "caller-explicit",
+      "command": "explicit().size;",
+      "jvm": "9",
+      "native": {
+        "diagnostic": {
+          "kind": "UndeclaredField",
+          "location": {
+            "begin": {
+              "column": 0,
+              "line": 1
+            },
+            "end": {
+              "column": 10,
+              "line": 1
+            },
+            "length": 10,
+            "offset": 0,
+            "source": "test:///checker-study"
+          },
+          "message": "Field \"size\" is not available on this value."
+        },
+        "module": {
+          "name": "FieldExtension",
+          "reloaded": true
+        },
+        "output": "",
+        "value": null
+      }
+    },
+    {
+      "name": "update",
+      "command": "absent()[size=11].size;",
+      "jvm": "11",
+      "native": {
+        "diagnostic": {
+          "kind": "NoSuchField",
+          "location": {
+            "begin": {
+              "column": 14,
+              "line": 1
+            },
+            "end": {
+              "column": 16,
+              "line": 1
+            },
+            "length": 2,
+            "offset": 14,
+            "source": "test:///checker-study"
+          },
+          "message": "Field \"size\" is not present."
+        },
+        "module": {
+          "name": "FieldExtension",
+          "reloaded": true
+        },
+        "output": "",
+        "value": null
+      }
+    }
+  ],
+  "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+  "baselineRuntimeRevision": "2bde272"
+}

@@ -40,6 +40,14 @@ to `asubtype` at line 665. Both lookups run before the checker opens the test so
 The JVM accepts the small integer-function case and reports a wrong return
 type at offset 30 with length 6 in the invalid case.
 [Execution probe and reference result](../experiments/checker-feasibility/checker-execution-frontier.json)
+
+Support for the [known import order](IMPORTED_DISPATCH.md) lets the Rust probe
+pass both lookups. It now calls `check` and reaches `compilerConfig.typepalPathConfig`
+in Checker.rsc at line 588. The field comes from a separate datatype extension.
+The reduced JVM case reads both explicit and default values for such a field.
+It also accepts an update to the field. The Rust baseline rejects all five
+reads and updates in the reduced case.
+[Distributed field comparisons](../experiments/checker-feasibility/checker-distributed-field.json)
 Checker and TypePal remain useful language-coverage targets because they contain substantial Rascal source.
 The remaining work includes source declarations, official syntax trees, concrete patterns, types, and host services.
 
