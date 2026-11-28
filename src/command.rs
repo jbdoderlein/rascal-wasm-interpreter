@@ -603,24 +603,14 @@ impl CommandParser {
             return if interrupt() { None } else { Some(name) };
         }
         let grammar = &self.header_grammar;
-        let forest = grammar.parse_with_interrupt(source, code, interrupt).ok()?;
+        let forest = grammar.parse_prefix(source, code, interrupt).ok()?;
         let reader = Reader {
             grammar,
             forest: &forest,
             interrupt,
         };
         reader.check_interrupt(forest.root()).ok()?;
-        // The arbitrary remainder also permits shorter qualified-name prefixes.
-        // Select the complete name, including all its trailing layout.
-        let mut name = None;
-        for alternative in forest.node(forest.root()).alternatives() {
-            reader.check_interrupt(forest.root()).ok()?;
-            let candidate = alternative.children[4];
-            if name.is_none_or(|previous| reader.span(candidate).end > reader.span(previous).end) {
-                name = Some(candidate);
-            }
-        }
-        let name = name?;
+        let name = reader.children(forest.root())[4];
         // A trailing colon indicates an incomplete qualified name.
         if forest.source().characters.get(reader.span(name).end) == Some(&':') {
             return None;
@@ -755,7 +745,6 @@ fn command_grammar(start: &str) -> Grammar {
     let names = [
         "Module",
         "ModuleHeader",
-        "ModuleRemainder",
         "ModuleItems",
         "Tags",
         "LocalFunctionTags",
@@ -3037,26 +3026,9 @@ fn command_grammar(start: &str) -> Grammar {
     let header = b.production(
         nt["ModuleHeader"],
         "header",
-        vec![
-            n("W"),
-            n("Tags"),
-            l("module"),
-            n("W"),
-            n("ModuleName"),
-            n("ModuleRemainder"),
-        ],
+        vec![n("W"), n("Tags"), l("module"), n("W"), n("ModuleName")],
     );
     b.condition(header, 2, Condition::NotFollow(name_chars.clone()));
-    // The header reader ignores this content. Keep one prefix chain for each start.
-    b.production(nt["ModuleRemainder"], "empty", vec![]);
-    b.production(
-        nt["ModuleRemainder"],
-        "more",
-        vec![
-            n("ModuleRemainder"),
-            Symbol::CharClass(vec![('\0', '\u{10ffff}')]),
-        ],
-    );
     b.build(nt[start]).expect("The command grammar is valid.")
 }
 
@@ -4923,7 +4895,7 @@ mod tests {
     }
 
     #[test]
-    fn module_header_work_scales_with_the_ignored_body() {
+    fn module_header_does_not_parse_the_body() {
         use std::cell::Cell;
         let parser = CommandParser::new();
         let mut work = vec![];
@@ -4939,7 +4911,7 @@ mod tests {
             );
             work.push(polls.get());
         }
-        assert!(work[1] < work[0] * 5, "{work:?}");
+        assert_eq!(work[0], work[1], "{work:?}");
     }
 
     #[test]

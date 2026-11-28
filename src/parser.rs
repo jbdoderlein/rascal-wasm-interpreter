@@ -164,11 +164,35 @@ impl Grammar {
         input: impl Into<String>,
         interrupt: &dyn Fn() -> bool,
     ) -> Result<ParseForest, ParseError> {
+        self.parse_input(start, Source::new(source_name, input), interrupt, true)
+    }
+
+    pub(crate) fn parse_prefix(
+        &self,
+        source_name: &str,
+        input: &str,
+        interrupt: &dyn Fn() -> bool,
+    ) -> Result<ParseForest, ParseError> {
+        self.parse_input(
+            self.start,
+            Source::new(source_name, input),
+            interrupt,
+            false,
+        )
+    }
+
+    fn parse_input(
+        &self,
+        start: Nonterminal,
+        source: Source,
+        interrupt: &dyn Fn() -> bool,
+        require_full_input: bool,
+    ) -> Result<ParseForest, ParseError> {
         Parser {
             interrupt,
             grammar: self,
             start,
-            source: Source::new(source_name, input),
+            source,
             agenda: VecDeque::new(),
             scheduled: StateSet::default(),
             calls: StateMap::default(),
@@ -179,12 +203,12 @@ impl Grammar {
             failure_offset: 0,
             expected: BTreeSet::new(),
         }
-        .parse()
+        .parse(require_full_input)
     }
 }
 
 impl Parser<'_> {
-    fn parse(mut self) -> Result<ParseForest, ParseError> {
+    fn parse(mut self, require_full_input: bool) -> Result<ParseForest, ParseError> {
         let initial = CallKey {
             symbol: self.start,
             start: 0,
@@ -226,11 +250,13 @@ impl Parser<'_> {
                 Symbol::CharClass(ranges) => self.match_class(item, ranges),
             }
         }
-        if let Some(root) = self.calls[&initial]
-            .results
-            .get(&self.source.len())
-            .copied()
-        {
+        let results = &self.calls[&initial].results;
+        let root = if require_full_input {
+            results.get(&self.source.len())
+        } else {
+            results.last_key_value().map(|(_, root)| root)
+        };
+        if let Some(&root) = root {
             return Ok(ParseForest {
                 source: self.source,
                 nodes: self.nodes,
