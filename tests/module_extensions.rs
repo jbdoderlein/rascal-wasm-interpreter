@@ -204,3 +204,39 @@ fn datatype_keyword_defaults_use_their_visible_module_scope() {
         );
     }
 }
+#[test]
+fn an_extended_module_import_does_not_replace_a_source_function() {
+    let active = "workspace:///LayoutMain.rsc";
+    let modules = [
+        ModuleSource {
+            source: "workspace:///LayoutValue.rsc".into(),
+            code: r#"module LayoutValue
+data LayoutType = aLayout(str ident);
+LayoutType layouts(str name) = aLayout(name);"#
+                .into(),
+        },
+        ModuleSource {
+            source: "workspace:///LayoutBridge.rsc".into(),
+            code: "module LayoutBridge import ParseTree;".into(),
+        },
+        ModuleSource {
+            source: active.into(),
+            code: r#"module LayoutMain
+extend LayoutValue;
+extend LayoutBridge;
+value observed() = layouts("A");"#
+                .into(),
+        },
+    ];
+    let result = Session::new()
+        .evaluate_workspace_with_interrupt(
+            "test:///extended-parse-tree-import",
+            "observed();",
+            active,
+            &modules,
+            &|| false,
+        )
+        .result;
+    assert!(result.diagnostic.is_none(), "{result:?}");
+    assert_eq!(result.value.as_deref(), Some(r#"aLayout("A")"#));
+}

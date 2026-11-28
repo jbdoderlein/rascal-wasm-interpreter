@@ -1450,8 +1450,20 @@ impl Evaluator<'_> {
         scope
             .exports
             .get_or_insert_with(BTreeSet::new)
-            .extend(exports);
+            .extend(exports.iter().cloned());
         for (name, mut binding) in bindings {
+            // A native schema imported by the base is available in the
+            // extender, but does not replace a declaration already there.
+            if !exports.contains(&name)
+                && scope.bindings.contains_key(&name)
+                && matches!(&binding.value, Value::Constructor(constructor)
+                    if crate::reification::schemas()
+                        .get(&constructor.datatype)
+                        .and_then(|schema| schema.constructors.get(&name))
+                        .is_some_and(|fields| fields.positional == constructor.fields))
+            {
+                continue;
+            }
             if let (
                 Value::Function(inherited),
                 Some(Binding {
