@@ -872,13 +872,18 @@ impl Evaluator<'_> {
                     let ExprKind::Name(constructor) = &callee.kind else {
                         return false;
                     };
-                    let Some(a) = self.constant_constructor(first, constructor) else {
-                        return false;
+                    let same_constructor = self
+                        .constant_constructor(first, constructor)
+                        .zip(self.constant_constructor(second, constructor))
+                        .is_some_and(|(a, b)| {
+                            a.datatype == b.datatype && a.source.name() == b.source.name()
+                        });
+                    let same_accessor = || {
+                        self.default_accessor_value(first, constructor)
+                            .zip(self.default_accessor_value(second, constructor))
+                            .is_some_and(|(a, b)| a.equal(b).unwrap_or(false))
                     };
-                    let Some(b) = self.constant_constructor(second, constructor) else {
-                        return false;
-                    };
-                    if a.datatype != b.datatype || a.source.name() != b.source.name() {
+                    if !same_constructor && !same_accessor() {
                         return false;
                     }
                 }
@@ -913,6 +918,58 @@ impl Evaluator<'_> {
             return None;
         }
         Some(constructor)
+    }
+
+    // A nullary accessor can read a global without changing it.
+    fn default_accessor_value(&self, id: usize, name: &str) -> Option<&Value> {
+        let scope = self.session.scopes.get(id);
+        let candidates = scope.bindings.get(name).into_iter().chain(
+            scope
+                .imports
+                .values()
+                .filter_map(|id| self.session.scopes.get(*id).exported_binding(name)),
+        );
+        let mut constant: Option<&Value> = None;
+        for binding in candidates {
+            let Value::Function(functions) = &binding.value else {
+                return None;
+            };
+            if !binding.callable_declaration {
+                return None;
+            }
+            for function in functions {
+                if !function.parameters.is_empty()
+                    || !function.keywords.is_empty()
+                    || !function.guard.is_empty()
+                    || function.memo.is_some()
+                {
+                    return None;
+                }
+                let FunctionBody::Expression(expr) = &function.body else {
+                    return None;
+                };
+                let ExprKind::Name(variable) = &expr.kind else {
+                    return None;
+                };
+                if variable.contains("::") {
+                    return None;
+                }
+                let value = &self
+                    .session
+                    .scopes
+                    .lookup(function.environment, variable, true)?
+                    .value;
+                if !matches!(
+                    value,
+                    Value::String(_) | Value::Integer(_) | Value::Boolean(_)
+                ) || constant.is_some_and(|other| !other.equal(value).unwrap_or(false))
+                {
+                    return None;
+                }
+                constant = Some(value);
+            }
+        }
+        constant
     }
 
     fn evaluate_datatype_default(

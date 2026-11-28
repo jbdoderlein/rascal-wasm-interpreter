@@ -218,7 +218,7 @@
       },
       {
         "source": "workspace:///DefaultExt.rsc",
-        "code": "module DefaultExt\nimport DefaultBase;\nprivate int calls = 0;\nprivate int seed() { calls += 1; return 7; }\ndata StudyCfg(int base = seed(), int total = base * 2);\nint count() = calls;\nint readDefault() = makeConfig().total;\nint readOverride() = makeConfig()[base=11].total;\ndata StudyFlag = tagged();\ndata StudySettings(StudyFlag flag=tagged()) = studySettings();\n"
+        "code": "module DefaultExt\nimport DefaultBase;\nprivate int calls = 0;\nprivate int seed() { calls += 1; return 7; }\ndata StudyCfg(int base = seed(), int total = base * 2);\nint count() = calls;\nint readDefault() = makeConfig().total;\nint readOverride() = makeConfig()[base=11].total;\ndata StudyFlag = tagged();\nprivate str version = \"2.0\";\nstr readVersion() = version;\ndata StudySettings(str version=readVersion(), StudyFlag flag=tagged()) = studySettings();\n"
       },
       {
         "source": "workspace:///DefaultExtend.rsc",
