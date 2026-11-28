@@ -17,9 +17,10 @@ looks up imported functions. The runtime follows the bucket order where it
 can establish the capacity. A call can succeed before it reaches a bucket
 whose internal order is unknown. When more than one module supplies the
 name in that bucket, the runtime reports `UnsupportedOperation` if the call
-reaches a candidate that can match. The dispatcher skips typed, constructor,
-and concrete patterns when the argument has an incompatible type. The relative order
-inside a bucket still needs the reference set order.
+reaches a candidate that can match. The dispatcher first excludes incompatible
+types. It also matches concrete patterns and typed formals that have no side
+effects before it checks the order. The relative order inside a bucket still
+needs the reference set order.
 Imported constructors from different data types also remain outside this increment.
 
 Evidence: `ModuleEnvironment.lookupFunctionsNoCache` collects local functions before imported functions.

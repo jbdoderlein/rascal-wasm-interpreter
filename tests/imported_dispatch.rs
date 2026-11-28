@@ -38,7 +38,7 @@ str inspect(current: (Expression) `1`) = "expression";"#,
             r#"@bootstrapParser module BB
 import ParseTree;
 import lang::rascal::\syntax::Rascal;
-str inspect(current: (Type) `int`) = "type";"#,
+str inspect(current: (Expression) `2`) = "other expression";"#,
         ),
         (
             "Main",
@@ -48,7 +48,8 @@ import BB;
 import ParseTree;
 import lang::rascal::\syntax::Rascal;
 default str inspect(Tree _) = "fallback";
-str inspectName() = inspect((Name) `item`);"#,
+str inspectName() = inspect((Name) `item`);
+str inspectDifferentExpression() = inspect((Expression) `3`);"#,
         ),
     ]
     .into_iter()
@@ -57,10 +58,10 @@ str inspectName() = inspect((Name) `item`);"#,
         code: code.into(),
     })
     .collect::<Vec<_>>();
-    value(
-        run(&mut Session::new(), &modules, "inspectName();"),
-        r#""fallback""#,
-    );
+    let mut session = Session::new();
+    for command in ["inspectName();", "inspectDifferentExpression();"] {
+        value(run(&mut session, &modules, command), r#""fallback""#);
+    }
 }
 
 #[test]

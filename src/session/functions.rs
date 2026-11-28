@@ -468,11 +468,17 @@ impl Evaluator<'_> {
                         {
                             continue;
                         }
-                        return Err(self.error(
-                            span,
-                            "UnsupportedOperation",
-                            "Imported clauses share an unresolved candidate order.",
-                        ));
+                        if !f
+                            .parameters
+                            .iter()
+                            .all(|p| pattern_safe_before_dispatch(&p.pattern))
+                            || matches!(
+                                &f.body,
+                                FunctionBody::Constructor(_) | FunctionBody::Native { .. }
+                            )
+                        {
+                            return Err(unresolved_dispatch(&self.source, span));
+                        }
                     }
                     if let FunctionBody::Constructor(constructor) = &f.body {
                         // ConstructorFunction.call dispatches on dynamic argument types.
@@ -492,7 +498,7 @@ impl Evaluator<'_> {
                         )?;
                         return Self::restore_call_result(value, &prepared.restore_parameters);
                     }
-                    if f.memo.is_some() {
+                    if f.memo.is_some() && !f.unresolved_import_order {
                         self.check(span)?;
                         let now = memo::MemoStore::now()
                             .map_err(|(kind, message)| self.error(span, kind, message))?;
@@ -911,6 +917,9 @@ impl Evaluator<'_> {
         call_source: &Source,
         span: Span,
     ) -> Result<Option<TypedValue>, ExecutionError> {
+        if f.unresolved_import_order {
+            return Err(unresolved_dispatch(call_source, span));
+        }
         self.bind_keywords(&f.keywords, keywords, call_source, span)?;
         if f.guard.is_empty() {
             return self.execute_function_body(f).map(Some);
@@ -1096,6 +1105,24 @@ impl Evaluator<'_> {
         result
     }
 }
+fn unresolved_dispatch(source: &Source, span: Span) -> ExecutionError {
+    Diagnostic::at(
+        source,
+        span,
+        "UnsupportedOperation",
+        "Imported clauses share an unresolved candidate order.",
+    )
+    .into()
+}
+
+fn pattern_safe_before_dispatch(pattern: &Pattern) -> bool {
+    match &pattern.kind {
+        PatternKind::Typed(..) | PatternKind::Wildcard | PatternKind::Concrete(..) => true,
+        PatternKind::Becomes(_, _, inner) => pattern_safe_before_dispatch(inner),
+        _ => false,
+    }
+}
+
 fn pattern_checks_type(pattern: &Pattern) -> bool {
     match &pattern.kind {
         PatternKind::Typed(..) | PatternKind::Constructor(..) | PatternKind::Concrete(..) => true,
