@@ -222,7 +222,7 @@
       },
       {
         "source": "workspace:///DefaultExtend.rsc",
-        "code": "module DefaultExtend\nextend DefaultExt;\nint readFromExtend() = makeConfig().total;\n"
+        "code": "module DefaultExtend\nextend DefaultExt;\nint readFromExtend() = makeConfig().total;\ndata StudySettings(int explicitValue = 99);\n"
       },
       {
         "source": "workspace:///DefaultMain.rsc",

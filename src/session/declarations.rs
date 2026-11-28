@@ -860,14 +860,17 @@ impl Evaluator<'_> {
     ) -> bool {
         for (first_field, second_field) in first_fields.iter().zip(second_fields) {
             let parameter = &first_field.parameter;
-            if !Arc::ptr_eq(&first_field.source, &second_field.source)
-                || parameter.span != second_field.parameter.span
-                || parameter.ty != second_field.parameter.ty
-            {
+            let other = &second_field.parameter;
+            if parameter.name != other.name || parameter.ty != other.ty {
                 return false;
             }
             if keywords.contains_key(&parameter.name) && parameter.name != name {
                 continue;
+            }
+            if !Arc::ptr_eq(&first_field.source, &second_field.source)
+                || parameter.span != other.span
+            {
+                return false;
             }
             match &parameter.default.kind {
                 ExprKind::Boolean(_)
