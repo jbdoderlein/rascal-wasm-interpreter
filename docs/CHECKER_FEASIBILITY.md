@@ -1,6 +1,6 @@
 # Rascal checker feasibility
 
-Updated 2026-11-27. The initial study was completed on 2026-11-19.
+Updated 2026-11-28. The initial study was completed on 2026-11-19.
 The [official Module-tree milestone](CHECKER_MILESTONE.md) is complete for its fixed corpus.
 Selected bootstrap concrete construction and matching now pass reduced JVM comparisons. Further checker cases remain the coverage direction.
 
@@ -10,7 +10,7 @@ The pinned JVM imports the checker and checks small modules.
 The unchanged `lang::rascalcore::check::Checker` module initializes in native Rust and Wasm under Node.
 The test workspace contains 80 original source modules. The Checker import graph reaches 78 of them.
 The initialization command returns `true` in both runtimes.
-The first successful type-checking call and its diagnostic ranges still need verification.
+The full `check` command still needs verification in both runtimes.
 [Initialization record](../experiments/checker-feasibility/checker-initialization.json)
 
 In three fresh JVM processes, the median Checker import time is 8.6 seconds.
@@ -163,6 +163,18 @@ valid module and the JVM's return-type error at offset 30, length 6, for the
 invalid module. The complete `check` driver still stops during grammar
 generation.
 [Component inputs and results](../experiments/checker-feasibility/checker-component-probe.json)
+
+One timed run per target measures both modules together after checker
+initialization. Each pair includes parsing and solving. The second pair
+reuses the same session.
+
+| Target | First pair | Second pair |
+| --- | ---: | ---: |
+| Native Rust | 1.96 s | 342 ms |
+| Wasm under Node | 2.92 s | 370 ms |
+| Pinned JVM | 10.56 s | 203 ms |
+
+[Timing inputs and results](../experiments/checker-feasibility/checker-component-probe.json)
 
 In a focused native benchmark, 100 visits of the same expression took
 259–273 ms before the traversal change and 4.6 ms after it. The loop starts
