@@ -435,5 +435,29 @@
     "errorLocation": "|test:///repl/defined-relation-field|(0,4,\u003c1,0\u003e,\u003c1,4\u003e)",
     "category": "acceptance",
     "passed": true
+  },
+  {
+    "name": "insert-relation-element",
+    "command": "{loc root \u003d |memory://insert/|; map[loc,set[tuple[loc at, str id]]] defs\u003d(root:{}); tuple[loc at, str id] d\u003d\u003croot,\"doc\"\u003e; defs[root] +\u003d d; defs[root] +\u003d d; defs[root] \u003d\u003d {\u003croot,\"doc\"\u003e} \u0026\u0026 defs[root]\u003cid\u003e \u003d\u003d {\"doc\"};}",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "insert-tuple-into-plain-set",
+    "command": "({1} + \u003c2,3\u003e) \u003d\u003d {1,\u003c2,3\u003e};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "retain-relation-fields-when-empty",
+    "command": "{rel[int left,int right] r \u003d {}; tuple[int left,int right] pair\u003d\u003c1,2\u003e; (r+pair)\u003cright\u003e \u003d\u003d {2};}",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
   }
 ]
