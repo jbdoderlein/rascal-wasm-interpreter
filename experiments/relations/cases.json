@@ -264,5 +264,20 @@
     "name": "defined-relation-field",
     "command": "rows.target?;",
     "expectedError": "UnsupportedOperation"
+  },
+  {
+    "name": "insert-relation-element",
+    "command": "{loc root = |memory://insert/|; map[loc,set[tuple[loc at, str id]]] defs=(root:{}); tuple[loc at, str id] d=<root,\"doc\">; defs[root] += d; defs[root] += d; defs[root] == {<root,\"doc\">} && defs[root]<id> == {\"doc\"};}",
+    "expected": "true"
+  },
+  {
+    "name": "insert-tuple-into-plain-set",
+    "command": "({1} + <2,3>) == {1,<2,3>};",
+    "expected": "true"
+  },
+  {
+    "name": "retain-relation-fields-when-empty",
+    "command": "{rel[int left,int right] r = {}; tuple[int left,int right] pair=<1,2>; (r+pair)<right> == {2};}",
+    "expected": "true"
   }
 ]

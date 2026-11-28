@@ -2020,6 +2020,9 @@ impl Evaluator<'_> {
             (Type::List(_), Type::List(_), "+" | "&")
             | (Type::Set(_), Type::Set(_), "+" | "&")
             | (Type::Map(_, _), Type::Map(_, _), "+") => Some(right.ty.lub(&left.ty)),
+            (Type::Set(element), Type::Tuple(_), "+") => {
+                Some(Type::Set(Box::new(element.lub(&right.ty))))
+            }
             _ => None,
         };
         let value = self.binary(op, left.value, right.value, span)?;
@@ -2178,7 +2181,7 @@ impl Evaluator<'_> {
         if matches!(
             (&a, &b),
             (Value::List(_), Value::List(_))
-                | (Value::Set(_), Value::Set(_))
+                | (Value::Set(_), Value::Set(_) | Value::Tuple(_))
                 | (Value::Map(_), Value::Map(_))
         ) {
             return crate::collections::binary(op, &a, &b, self.interrupt)

@@ -129,6 +129,13 @@ pub(crate) fn binary(
             }
             Ok(Value::Set(result.into()))
         }
+        ("+", Value::Set(values), tuple @ Value::Tuple(_)) => {
+            let mut values = values.clone();
+            if !checked_contains(&values, tuple, interrupt)? {
+                values.push(tuple.clone());
+            }
+            Ok(Value::Set(values))
+        }
         ("-" | "&", Value::Set(left), Value::Set(right)) => {
             let mut result = Vec::new();
             for value in left {
