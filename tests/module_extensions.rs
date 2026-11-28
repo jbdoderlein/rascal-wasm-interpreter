@@ -220,6 +220,23 @@ LayoutType layouts(str name) = aLayout(name);"#
             code: "module LayoutBridge import ParseTree;".into(),
         },
         ModuleSource {
+            source: "workspace:///SchemaVisible.rsc".into(),
+            code: "module SchemaVisible extend ParseTree;".into(),
+        },
+        ModuleSource {
+            source: "workspace:///SchemaTwin.rsc".into(),
+            code: "module SchemaTwin extend SchemaVisible;".into(),
+        },
+        ModuleSource {
+            source: "workspace:///LayoutDiamond.rsc".into(),
+            code: r#"module LayoutDiamond
+extend SchemaVisible;
+import SchemaTwin;
+import LayoutValue;
+value diamondObservation() = layouts("D");"#
+                .into(),
+        },
+        ModuleSource {
             source: active.into(),
             code: r#"module LayoutMain
 extend LayoutValue;
@@ -228,15 +245,24 @@ value observed() = layouts("A");"#
                 .into(),
         },
     ];
-    let result = Session::new()
-        .evaluate_workspace_with_interrupt(
-            "test:///extended-parse-tree-import",
-            "observed();",
-            active,
-            &modules,
-            &|| false,
-        )
-        .result;
-    assert!(result.diagnostic.is_none(), "{result:?}");
-    assert_eq!(result.value.as_deref(), Some(r#"aLayout("A")"#));
+    for (source, command, expected) in [
+        (active, "observed();", r#"aLayout("A")"#),
+        (
+            "workspace:///LayoutDiamond.rsc",
+            "diamondObservation();",
+            r#"aLayout("D")"#,
+        ),
+    ] {
+        let result = Session::new()
+            .evaluate_workspace_with_interrupt(
+                "test:///extended-parse-tree-import",
+                command,
+                source,
+                &modules,
+                &|| false,
+            )
+            .result;
+        assert!(result.diagnostic.is_none(), "{result:?}");
+        assert_eq!(result.value.as_deref(), Some(expected));
+    }
 }

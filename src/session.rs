@@ -771,7 +771,7 @@ impl Evaluator<'_> {
                 cursor = scope.parent;
             }
         }
-        self.check_import_collision(name, span)?;
+        self.check_import_collision(name, span, false)?;
         if let Some(value) = self.imported_function(name) {
             return Ok(value);
         }
@@ -2591,7 +2591,7 @@ impl Evaluator<'_> {
         self.check(target.span)?;
         match &target.kind {
             AssignableKind::Name(name) => {
-                self.check_import_collision(name, target.span)?;
+                self.check_import_collision(name, target.span, false)?;
                 let native_mime =
                     name == "mimeTypes" && self.session.imports.iter().any(|m| content::module(m));
                 if native_mime

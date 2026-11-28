@@ -1494,6 +1494,7 @@ impl Evaluator<'_> {
         &self,
         name: &str,
         span: Span,
+        ignore_keyword_defaults: bool,
     ) -> Result<(), ExecutionError> {
         let mut cursor = Some(self.scope);
         while let Some(id) = cursor {
@@ -1526,8 +1527,8 @@ impl Evaluator<'_> {
                                 a.datatype == b.datatype
                                     && a.fields == b.fields
                                     && a.type_parameters == b.type_parameters
-                                    && a.keywords.is_empty()
-                                    && b.keywords.is_empty()
+                                    && (ignore_keyword_defaults
+                                        || a.keywords.is_empty() && b.keywords.is_empty())
                             }
                             _ => false,
                         });
@@ -1600,6 +1601,13 @@ impl Evaluator<'_> {
                     _ => return None,
                 }
             }
+            let copies_local_schema = |candidate: &crate::value::Constructor| {
+                schema_constructor.as_ref().is_some_and(|local| {
+                    local.datatype == candidate.datatype
+                        && local.fields == candidate.fields
+                        && local.source.name() == candidate.source.name()
+                })
+            };
             let mut add_bucket = |modules: &mut dyn Iterator<Item = &String>| {
                 let first = alternatives.len();
                 let mut providers = 0;
@@ -1617,13 +1625,17 @@ impl Evaluator<'_> {
                         Value::Function(functions) => {
                             let before = alternatives.len();
                             for function in functions {
+                                if matches!(&function.body, FunctionBody::Constructor(c) if copies_local_schema(c))
+                                {
+                                    continue;
+                                }
                                 if !alternatives.iter().any(|f| Arc::ptr_eq(f, function)) {
                                     alternatives.push(function.clone());
                                 }
                             }
                             providers += usize::from(alternatives.len() != before);
                         }
-                        Value::Constructor(constructor) => {
+                        Value::Constructor(constructor) if !copies_local_schema(constructor) => {
                             constructors.push((alternatives.len(), constructor));
                         }
                         _ => (),

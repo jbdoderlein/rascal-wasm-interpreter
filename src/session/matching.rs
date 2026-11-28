@@ -141,7 +141,7 @@ impl<'e> Evaluator<'e> {
     ) -> Result<(ResolvedPattern, Type), ExecutionError> {
         self.check(pattern.span)?;
         if let PatternKind::Name(name) = &pattern.kind {
-            self.check_import_collision(name, pattern.span)?;
+            self.check_import_collision(name, pattern.span, false)?;
         }
         let (kind, ty) = match &pattern.kind {
             PatternKind::Guarded(ty, inner) => {
@@ -404,7 +404,7 @@ impl<'e> Evaluator<'e> {
                 let types = if self.untyped_overloaded_node_pattern(name, children) {
                     Vec::new()
                 } else {
-                    self.check_import_collision(name, pattern.span)?;
+                    self.check_import_collision(name, pattern.span, keywords.is_empty())?;
                     self.constructor_pattern_types(name, children.len())
                 };
                 if types.is_empty() {

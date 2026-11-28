@@ -1,6 +1,43 @@
 use rascal_wasm_interpreter::{ModuleSource, Session};
 
 #[test]
+fn positional_patterns_do_not_need_to_disambiguate_keyword_defaults() {
+    let modules = [
+        ModuleSource {
+            source: "workspace:///Shapes.rsc".into(),
+            code: "module Shapes data Shape = colored(int v, str color = \"blue\");".into(),
+        },
+        ModuleSource {
+            source: "workspace:///ShapeA.rsc".into(),
+            code: "module ShapeA extend Shapes;".into(),
+        },
+        ModuleSource {
+            source: "workspace:///ShapeB.rsc".into(),
+            code: "module ShapeB extend Shapes;".into(),
+        },
+        ModuleSource {
+            source: "workspace:///ShapeMain.rsc".into(),
+            code: r#"module ShapeMain
+import ShapeA;
+import ShapeB;
+bool positional() { Shape s = ShapeA::colored(7); return colored(int v) := s && v == 7; }"#
+                .into(),
+        },
+    ];
+    let result = Session::new()
+        .evaluate_workspace_with_interrupt(
+            "test:///positional-pattern",
+            "positional();",
+            &modules[3].source,
+            &modules,
+            &|| false,
+        )
+        .result;
+    assert!(result.diagnostic.is_none(), "{result:?}");
+    assert_eq!(result.value.as_deref(), Some("true"));
+}
+
+#[test]
 fn untyped_overloaded_constructor_patterns_match_nodes() {
     let active = "workspace:///PatternMain.rsc";
     let modules = [
