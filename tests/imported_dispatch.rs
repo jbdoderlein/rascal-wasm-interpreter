@@ -26,9 +26,9 @@ fn value(result: Evaluation, expected: &str) {
 #[test]
 fn equivalent_boolean_defaults_follow_nonmatching_constructor_clauses() {
     let modules = [
-        ("Shape", "module Shape data Shape = square() | circle() | triangle();"),
+        ("Shape", "module Shape data Shape(bool filled=true) = square() | circle() | triangle();"),
         ("Aa", "module Aa import Shape; bool testShape(square()) = true; default bool testShape(Shape _) = false;"),
-        ("BB", "module BB import Shape; bool testShape(circle()) = true; default bool testShape(Shape _) = false;"),
+        ("BB", "module BB import Shape; bool testShape(circle(filled=true)) = true; default bool testShape(Shape _) = false;"),
         ("Main", "module Main import Shape; import Aa; import BB; bool forTriangle() = testShape(triangle());"),
     ].map(|(name, code)| ModuleSource {
         source: format!("test:///{name}.rsc"),
