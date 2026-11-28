@@ -148,6 +148,38 @@ fn constructor_fields<'a>(
         .fields(constructor, fields.len())?;
     Some((&fields.positional, &fields.keywords))
 }
+
+pub(crate) fn keyword<'a>(
+    datatype: &str,
+    local: &'a [KeywordParameter],
+    name: &str,
+    definitions: &'a Datatypes,
+) -> Option<&'a KeywordParameter> {
+    local.iter().find(|field| field.name == name).or_else(|| {
+        definitions
+            .get(datatype)?
+            .common_keywords
+            .iter()
+            .find(|field| field.name == name)
+    })
+}
+
+pub(crate) fn keyword_update_type(
+    value: &Value,
+    name: &str,
+    definitions: &Datatypes,
+) -> Option<Type> {
+    let Value::Data { datatype, .. } = value else {
+        return None;
+    };
+    let (positional, local) = constructor_fields(value, definitions)?;
+    if positional.iter().any(|(_, field)| field == name) {
+        return None;
+    }
+    keyword(datatype, local, name, definitions)
+        .map(|field| field_type(value, &field.ty, definitions))
+}
+
 fn field_type(value: &Value, ty: &Type, definitions: &Datatypes) -> Type {
     let Value::Data {
         datatype,
@@ -315,7 +347,7 @@ pub(crate) fn read(
                     field_type(value, &positional[i].0, definitions),
                 ));
             }
-            if let Some(keyword) = keyword_fields.iter().find(|k| k.name == name) {
+            if let Some(keyword) = keyword(datatype, keyword_fields, name, definitions) {
                 return keywords
                     .get(name)
                     .map(|v| (v.clone(), field_type(value, &keyword.ty, definitions)))
@@ -359,14 +391,19 @@ pub(crate) fn has(
         {
             Ok(tuple_index(element, name).is_ok())
         }
-        (Value::Data { keywords, .. }, Type::Named(_) | Type::Applied(_, _) | Type::Node) => {
+        (
+            Value::Data {
+                datatype, keywords, ..
+            },
+            Type::Named(_) | Type::Applied(_, _) | Type::Node,
+        ) => {
             // ConstructorResult.has includes declared keyword fields.
             // NodeResult.has includes only positional and explicit keyword fields.
             Ok(constructor_fields(value, definitions).is_some_and(
                 |(positional, keyword_fields)| {
                     positional.iter().any(|(_, n)| n == name)
                         || (!matches!(unlabel(ty), Type::Node)
-                            && keyword_fields.iter().any(|k| k.name == name))
+                            && keyword(datatype, keyword_fields, name, definitions).is_some())
                 },
             ) || (matches!(unlabel(ty), Type::Node) && keywords.contains_key(name)))
         }
@@ -474,7 +511,7 @@ pub(crate) fn replace(
             };
             if let Some(i) = positional.iter().position(|(_, n)| n == name) {
                 values[i] = replacement;
-            } else if keyword_fields.iter().any(|k| k.name == name) {
+            } else if keyword(datatype, keyword_fields, name, definitions).is_some() {
                 keywords.insert(name.into(), replacement);
             } else {
                 return Err(error("NoSuchField", name));

@@ -1,4 +1,4 @@
-use rascal_wasm_interpreter::{Location, Position, Session, Source, Span};
+use rascal_wasm_interpreter::{Location, ModuleSource, Position, Session, Source, Span};
 use serde_json::Value;
 
 fn reference_location(location: &Value) -> Location {
@@ -15,6 +15,54 @@ fn reference_location(location: &Value) -> Location {
             line: number("endLine"),
             column: number("endColumn"),
         },
+    }
+}
+
+#[test]
+fn visible_datatype_extension_fields_match_jvm_reads_and_updates() {
+    let reference: Value = serde_json::from_str(include_str!(
+        "../experiments/checker-feasibility/checker-distributed-field.json"
+    ))
+    .unwrap();
+    let modules: Vec<ModuleSource> = serde_json::from_value(reference["modules"].clone()).unwrap();
+    let mut session = Session::new();
+    let run = |session: &mut Session, code: &str| {
+        session
+            .evaluate_workspace_with_interrupt(
+                "test:///datatype-extension",
+                code,
+                "workspace:///FieldExtension.rsc",
+                &modules,
+                &|| false,
+            )
+            .result
+    };
+    for case in reference["cases"].as_array().unwrap() {
+        if !matches!(
+            case["name"].as_str().unwrap(),
+            "read-explicit" | "caller-explicit" | "update"
+        ) {
+            continue;
+        }
+        let result = run(&mut session, case["command"].as_str().unwrap());
+        assert!(result.diagnostic.is_none(), "{case}: {result:?}");
+        assert_eq!(result.value.as_deref(), case["jvm"].as_str());
+    }
+    for case in reference["jvmVisibility"].as_array().unwrap() {
+        let result = run(&mut session, case["command"].as_str().unwrap());
+        if let Some(kind) = case["error"].as_str() {
+            assert_eq!(
+                result.diagnostic.as_ref().map(|d| d.kind.as_str()),
+                Some(kind)
+            );
+            assert_eq!(
+                result.diagnostic.unwrap().location.source,
+                "test:///datatype-extension"
+            );
+        } else {
+            assert!(result.diagnostic.is_none(), "{case}: {result:?}");
+            assert_eq!(result.value.as_deref(), case["actual"].as_str());
+        }
     }
 }
 

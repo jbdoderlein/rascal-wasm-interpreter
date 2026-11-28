@@ -162,5 +162,51 @@
     }
   ],
   "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
-  "baselineRuntimeRevision": "2bde272"
+  "baselineRuntimeRevision": "2bde272",
+  "jvmVisibility": [
+    {
+      "name": "has-declared",
+      "command": "absent() has size;",
+      "expected": "true",
+      "actual": "true",
+      "category": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "absent-undefined",
+      "command": "absent().size?;",
+      "expected": "false",
+      "actual": "false",
+      "category": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "explicit-defined",
+      "command": "explicit().size?;",
+      "expected": "true",
+      "actual": "true",
+      "category": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "bad-constructor-keyword",
+      "command": "cfg(size=\"wrong\");",
+      "expected": "UnexpectedType",
+      "actual": "Expected int, but got str\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+      "error": "UnexpectedType",
+      "errorLocation": "|test:///repl/bad-constructor-keyword|(0,17,<1,0>,<1,17>)",
+      "category": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "bad-update",
+      "command": "explicit()[size=\"wrong\"];",
+      "expected": "UnexpectedType",
+      "actual": "Expected int, but got str\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+      "error": "UnexpectedType",
+      "errorLocation": "|test:///repl/bad-update|(16,7,<1,16>,<1,23>)",
+      "category": "acceptance",
+      "passed": true
+    }
+  ]
 }

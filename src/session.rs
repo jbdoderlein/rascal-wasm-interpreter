@@ -1605,27 +1605,35 @@ impl Evaluator<'_> {
                         ty: receiver.ty,
                     });
                 }
-                let field = self
-                    .field_result(&receiver, name, replacement.span)
-                    .map_err(|error| {
-                        if matches!(receiver.value, Value::Data { .. })
-                            && matches!(error.kind(), Some("UndeclaredField" | "NoSuchField"))
-                        {
-                            self.runtime_error(
-                                replacement.span,
-                                "NoSuchField",
-                                format!("Field {name:?} is not present."),
-                                vec![Value::String(name.clone())],
-                            )
-                        } else {
-                            error
-                        }
-                    })?;
+                let field_type = if let Some(ty) = crate::fields::keyword_update_type(
+                    &receiver.value,
+                    name,
+                    &self.session.datatypes,
+                ) {
+                    ty
+                } else {
+                    self.field_result(&receiver, name, replacement.span)
+                        .map_err(|error| {
+                            if matches!(receiver.value, Value::Data { .. })
+                                && matches!(error.kind(), Some("UndeclaredField" | "NoSuchField"))
+                            {
+                                self.runtime_error(
+                                    replacement.span,
+                                    "NoSuchField",
+                                    format!("Field {name:?} is not present."),
+                                    vec![Value::String(name.clone())],
+                                )
+                            } else {
+                                error
+                            }
+                        })?
+                        .ty
+                };
                 // TupleResult.fieldUpdate uses the reverse subtype test in the pinned interpreter.
                 let accepted = if matches!(receiver.value, Value::Tuple(_)) {
-                    field.ty.is_subtype_of(&replacement_value.ty)
+                    field_type.is_subtype_of(&replacement_value.ty)
                 } else {
-                    replacement_value.ty.is_subtype_of(&field.ty)
+                    replacement_value.ty.is_subtype_of(&field_type)
                 };
                 if !accepted {
                     return Err(self.error(

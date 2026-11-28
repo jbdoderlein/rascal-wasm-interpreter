@@ -560,7 +560,9 @@ impl Evaluator<'_> {
             }
         }
         for (name, value) in &keywords {
-            let Some(p) = c.keywords.iter().find(|p| &p.name == name) else {
+            let Some(p) =
+                crate::fields::keyword(&c.datatype, &c.keywords, name, &self.session.datatypes)
+            else {
                 continue;
             };
             // Expression.CallOrTree checks static keyword types before the call.
