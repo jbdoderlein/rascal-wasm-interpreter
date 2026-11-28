@@ -28,6 +28,10 @@ python3 experiments/checker-feasibility/run_grammar.py
 `prepare.py` accepts `--typepal-jar /path/to/typepal-0.17.3.jar`.
 It defaults to the Maven cache and verifies the recorded SHA-256.
 Maven compilation below downloads that dependency if it is absent. Run preparation again afterward.
+The script generates `build/checker-browser-workspace.json` for Wasm execution.
+That copy uses monotonic elapsed time in the checker log and removes an unused
+save timer. Use `build/checker-workspace.json` for comparisons with the original
+checker. [D32](../../docs/DECISIONS.md#d32-browser-checker-timing)
 
 Build the pinned JVM and its classpath from the repository root:
 

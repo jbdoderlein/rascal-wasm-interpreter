@@ -22,6 +22,31 @@ def save(path, data):
     path.write_text(json.dumps(data, indent=2) + '\n')
 
 
+def browser_checker_sources(sources):
+    """Use the browser clock for the checker timing log."""
+    edits = {
+        'checker:///lang/rascalcore/check/Checker.rsc': [
+            ('start_check = cpuTime();', 'start_check = getNanoTime();'),
+            ('(cpuTime() - start_check)', '(getNanoTime() - start_check)'),
+            ('in <check_time> ms', 'in <check_time> elapsed ms'),
+        ],
+        'checker:///lang/rascalcore/check/Import.rsc': [
+            ('        start_save = cpuTime();\n', ''),
+        ],
+    }
+    result = []
+    for source in sources:
+        code = source['code']
+        for old, new in edits.pop(source['source'], []):
+            if code.count(old) != 1:
+                raise ValueError(f"The checker timing source differs: {source['source']}")
+            code = code.replace(old, new)
+        result.append({**source, 'code': code})
+    if edits:
+        raise ValueError(f'The checker timing modules are absent: {sorted(edits)}')
+    return result
+
+
 def masked(code):
     """Mask comments, strings, concrete text, and documentation tag bodies."""
     chars = list(code)
@@ -92,6 +117,10 @@ def main():
     sources = [{'source':module['source'], 'code':module['code']} for _,module in sorted(modules.items())]
     for entry in initial:
         save(HERE / 'build' / (entry.split('::')[-1].lower() + '-workspace.json'), {'active':modules[entry]['source'], 'modules':sources})
+    save(HERE / 'build/checker-browser-workspace.json', {
+        'active': modules[initial[0]]['source'],
+        'modules': browser_checker_sources(sources),
+    })
     for index, name in enumerate(sorted(modules)):
         module = modules[name]
         save(HERE / 'build/individual' / f'{index:03}.json', {'active':module['source'], 'modules':[{'source':module['source'], 'code':module['code']}]})
