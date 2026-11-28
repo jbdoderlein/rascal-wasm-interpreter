@@ -12,15 +12,54 @@ struct PreparedCall<'a> {
 
 impl Evaluator<'_> {
     pub(super) fn type_of_function(&self) -> Arc<Function> {
+        self.native_unary_function(
+            "Type",
+            "typeOf",
+            Type::Named("Symbol".into()),
+            Type::Value,
+            crate::standard_native::NativeBinding::TypeOf,
+        )
+    }
+
+    pub(super) fn is_empty_functions(&self) -> impl Iterator<Item = Arc<Function>> + '_ {
+        let parameter = |name: &str| Box::new(Type::Parameter(name.into(), Box::new(Type::Value)));
+        [
+            ("List", Type::List(parameter("T"))),
+            ("Set", Type::Set(parameter("T"))),
+            ("Map", Type::Map(parameter("K"), parameter("V"))),
+            ("String", Type::Str),
+        ]
+        .into_iter()
+        .filter(|(module, _)| self.session.imports.contains(*module))
+        .map(|(module, argument)| {
+            self.native_unary_function(
+                module,
+                "isEmpty",
+                Type::Bool,
+                argument,
+                crate::standard_native::NativeBinding::IsEmpty,
+            )
+        })
+    }
+
+    fn native_unary_function(
+        &self,
+        module: &str,
+        name: &str,
+        result: Type,
+        argument: Type,
+        binding: crate::standard_native::NativeBinding,
+    ) -> Arc<Function> {
         let span = Span { start: 0, end: 0 };
+        let signature = format!("{} {name}({});", result.name(), argument.name());
         Arc::new(Function {
             memo: None,
-            syntax: "native:Type::typeOf".into(),
-            result: Type::Named("Symbol".into()),
-            parameter_types: vec![Type::Value],
+            syntax: format!("native:{module}::{name}"),
+            result,
+            parameter_types: vec![argument.clone()],
             parameters: vec![Parameter {
                 pattern: Pattern {
-                    kind: PatternKind::Typed(Type::Value, "v".into()),
+                    kind: PatternKind::Typed(argument, "argument".into()),
                     span,
                 },
                 varargs: false,
@@ -30,14 +69,11 @@ impl Evaluator<'_> {
             guard: vec![],
             is_default: false,
             unresolved_import_order: false,
-            name: Some("typeOf".into()),
+            name: Some(name.into()),
             type_bindings: BTreeMap::new(),
-            body: FunctionBody::Native {
-                binding: crate::standard_native::NativeBinding::TypeOf,
-                span,
-            },
-            signature: "Symbol typeOf(value);".into(),
-            source: Source::new("stdlib:///Type.rsc", "").into(),
+            body: FunctionBody::Native { binding, span },
+            signature,
+            source: Source::new(format!("stdlib:///{module}.rsc"), "").into(),
             environment: self.scope,
             accumulators: vec![],
         })
@@ -385,6 +421,19 @@ impl Evaluator<'_> {
                         continue;
                     };
                     if f.unresolved_import_order {
+                        if f.parameters
+                            .iter()
+                            .zip(&f.parameter_types)
+                            .zip(prepared.arguments.iter())
+                            .any(|((formal, ty), actual)| {
+                                matches!(
+                                    formal.pattern.kind,
+                                    PatternKind::Typed(..) | PatternKind::Constructor(..)
+                                ) && !actual.value.matches(ty)
+                            })
+                        {
+                            continue;
+                        }
                         return Err(self.error(
                             span,
                             "UnsupportedOperation",

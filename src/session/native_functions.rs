@@ -124,6 +124,15 @@ impl Evaluator<'_> {
                 value: self.dynamic_symbol(&arguments[0].value, span)?,
                 ty: Type::Named("Symbol".into()),
             }),
+            NativeBinding::IsEmpty => {
+                let empty = match &arguments[0].value {
+                    Value::List(items) | Value::Set(items) => items.is_empty(),
+                    Value::Map(items) => items.is_empty(),
+                    Value::String(text) => text.is_empty(),
+                    _ => unreachable!("The isEmpty binding receives a collection or a string."),
+                };
+                Ok(TypedValue::plain(Value::Boolean(empty)))
+            }
             NativeBinding::StructuralEquality => arguments[0]
                 .value
                 .equal(&arguments[1].value)

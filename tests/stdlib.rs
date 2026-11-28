@@ -1,4 +1,4 @@
-use rascal_wasm_interpreter::Session;
+use rascal_wasm_interpreter::{ModuleSource, Session};
 use std::cell::Cell;
 
 fn run(session: &mut Session, code: &str, expected: &str) {
@@ -16,6 +16,41 @@ fn error(session: &mut Session, code: &str, expected: &str) {
     assert_eq!(diagnostic.kind, expected, "{code}");
     assert_eq!(diagnostic.location.source, "test:///stdlib");
     assert!(diagnostic.location.offset + diagnostic.location.length <= code.chars().count());
+}
+
+#[test]
+fn collection_and_source_is_empty_overloads_match_the_pinned_jvm() {
+    let source = "test:///Mixed.rsc";
+    let modules = [ModuleSource {
+        source: source.into(),
+        code: r#"module Mixed
+import List;
+import Map;
+import Set;
+import String;
+data Model = absent() | present();
+bool isEmpty(absent()) = true;
+default bool isEmpty(Model _) = false;
+tuple[bool,bool,bool,bool,bool,bool] mixed()
+    = <isEmpty([]),isEmpty((1:2)),isEmpty({}),isEmpty("x"),isEmpty(absent()),isEmpty(present())>;
+bool retained() {
+    f = isEmpty;
+    return f([]) && !f(present());
+}
+"#
+        .into(),
+    }];
+    let mut session = Session::new();
+    for (code, expected) in [
+        ("mixed();", "<true,false,true,false,true,false>"),
+        ("retained();", "true"),
+    ] {
+        let result = session
+            .evaluate_workspace_with_interrupt("test:///stdlib", code, source, &modules, &|| false)
+            .result;
+        assert!(result.diagnostic.is_none(), "{code}: {result:?}");
+        assert_eq!(result.value.as_deref(), Some(expected));
+    }
 }
 #[test]
 fn imports_qualified_calls_and_reset_control_library_visibility() {

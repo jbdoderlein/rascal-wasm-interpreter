@@ -79,6 +79,7 @@ pub(crate) enum NativeBinding {
     MessageWrite,
     ReadManifest,
     TypeOf,
+    IsEmpty,
     StructuralEquality,
     Benchmark(Benchmark),
     Monitor(Monitor),
@@ -172,6 +173,13 @@ impl NativeBinding {
             Self::Benchmark(operation) => operation.accepts(result, parameters),
             Self::TypeOf => {
                 result.unlabel() == &Type::Named("Symbol".into()) && parameters == [Type::Value]
+            }
+            Self::IsEmpty => {
+                result.unlabel() == &Type::Bool
+                    && matches!(
+                        parameters,
+                        [Type::List(_) | Type::Set(_) | Type::Map(..) | Type::Str]
+                    )
             }
             Self::StructuralEquality => {
                 result.unlabel() == &Type::Bool && parameters == [Type::Value, Type::Value]

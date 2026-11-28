@@ -1532,6 +1532,8 @@ impl Evaluator<'_> {
                         alternatives.extend(functions.iter().cloned());
                         if scope.module_name.is_none()
                             && !(name == "typeOf" && self.session.imports.contains("Type"))
+                            && !(name == "isEmpty"
+                                && super::library::available(name, &self.session.imports))
                         {
                             return None;
                         }
@@ -1583,6 +1585,9 @@ impl Evaluator<'_> {
                 // Type.typeOf(value) participates in source overload dispatch.
                 if name == "typeOf" && self.session.imports.contains("Type") {
                     alternatives.push(self.type_of_function());
+                }
+                if name == "isEmpty" {
+                    alternatives.extend(self.is_empty_functions());
                 }
                 if let Some(constructor) = schema_constructor {
                     alternatives.push(self.constructor_alternative(&constructor));
