@@ -208,5 +208,104 @@
       "category": "acceptance",
       "passed": true
     }
-  ]
+  ],
+  "scopedDefaults": {
+    "active": "workspace:///DefaultShell.rsc",
+    "modules": [
+      {
+        "source": "workspace:///DefaultBase.rsc",
+        "code": "module DefaultBase\ndata StudyCfg = studyCfg();\nStudyCfg makeConfig() = studyCfg();\n"
+      },
+      {
+        "source": "workspace:///DefaultExt.rsc",
+        "code": "module DefaultExt\nimport DefaultBase;\nprivate int calls = 0;\nprivate int seed() { calls += 1; return 7; }\ndata StudyCfg(int base = seed(), int total = base * 2);\nint count() = calls;\nint readDefault() = makeConfig().total;\nint readOverride() = makeConfig()[base=11].total;\ndata StudyFlag = tagged();\ndata StudySettings(StudyFlag flag=tagged()) = studySettings();\n"
+      },
+      {
+        "source": "workspace:///DefaultExtend.rsc",
+        "code": "module DefaultExtend\nextend DefaultExt;\nint readFromExtend() = makeConfig().total;\n"
+      },
+      {
+        "source": "workspace:///DefaultMain.rsc",
+        "code": "module DefaultMain\nimport DefaultBase;\nimport DefaultExt;\nint readFromImport() = makeConfig().total;\n"
+      },
+      {
+        "source": "workspace:///DefaultShell.rsc",
+        "code": "module DefaultShell\nimport DefaultExt;\nimport DefaultMain;\nimport DefaultExtend;\nint extCount() = DefaultExt::count();\nint extenderCount() = DefaultExtend::count();\nint originalDefault() = DefaultExt::readDefault();\nint originalOverride() = DefaultExt::readOverride();\nint importedDefault() = DefaultMain::readFromImport();\nint extendedDefault() = DefaultExtend::readFromExtend();\nint totalCount() = DefaultExt::count() + DefaultExtend::count();\nbool readSharedConstant() = DefaultExt::studySettings().flag is tagged;\n"
+      }
+    ],
+    "cases": [
+      {
+        "name": "load-driver",
+        "command": "import DefaultShell;",
+        "expected": "void",
+        "actual": "void",
+        "category": "acceptance",
+        "passed": true
+      },
+      {
+        "name": "read-default-from-declaring-module",
+        "command": "originalDefault();",
+        "expected": "14",
+        "actual": "14",
+        "category": "acceptance",
+        "passed": true
+      },
+      {
+        "name": "explicit-keyword-binds-next-default",
+        "command": "originalOverride();",
+        "expected": "22",
+        "actual": "22",
+        "category": "acceptance",
+        "passed": true
+      },
+      {
+        "name": "only-missing-keyword-evaluates-default",
+        "command": "extCount();",
+        "expected": "1",
+        "actual": "1",
+        "category": "acceptance",
+        "passed": true
+      },
+      {
+        "name": "read-default-through-import",
+        "command": "importedDefault();",
+        "expected": "14",
+        "actual": "14",
+        "category": "acceptance",
+        "passed": true
+      },
+      {
+        "name": "private-state-in-declaring-scope",
+        "command": "extCount();",
+        "expected": "2",
+        "actual": "2",
+        "category": "acceptance",
+        "passed": true
+      },
+      {
+        "name": "read-copied-default",
+        "command": "extendedDefault();",
+        "expected": "14",
+        "actual": "14",
+        "category": "acceptance",
+        "passed": true
+      },
+      {
+        "name": "extended-default-uses-one-scope",
+        "command": "totalCount();",
+        "expected": "3",
+        "actual": "3",
+        "category": "acceptance",
+        "passed": true
+      },
+      {
+        "name": "read-shared-constant-default",
+        "command": "readSharedConstant();",
+        "expected": "true",
+        "actual": "true",
+        "category": "acceptance",
+        "passed": true
+      }
+    ]
+  }
 }

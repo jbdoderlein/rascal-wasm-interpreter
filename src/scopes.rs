@@ -5,6 +5,12 @@ use std::collections::{BTreeMap, BTreeSet};
 
 pub(crate) type ScopeId = usize;
 
+#[derive(Clone, Debug)]
+pub(crate) struct ScopedKeyword {
+    pub parameter: crate::command::KeywordParameter,
+    pub source: std::sync::Arc<crate::Source>,
+}
+
 // ModuleEnvironment visits imports in OpenJDK 11 HashMap order.
 #[derive(Clone, Debug, Default)]
 pub(crate) struct ImportOrder {
@@ -99,6 +105,7 @@ pub(crate) struct Scope {
     pub parent: Option<ScopeId>,
     pub bindings: BTreeMap<String, Binding>,
     pub shadowed_constructors: BTreeMap<String, Binding>,
+    pub datatype_defaults: BTreeMap<String, Vec<ScopedKeyword>>,
     pub public_variables: BTreeSet<String>,
     pub environment: Option<crate::session::modules::ModuleEnvironment>,
     pub exports: Option<BTreeSet<String>>,
@@ -109,6 +116,20 @@ pub(crate) struct Scope {
     pub import_capacity_known: bool,
 }
 impl Scope {
+    pub fn add_datatype_defaults(&mut self, datatype: String, defaults: Vec<ScopedKeyword>) {
+        let fields = self.datatype_defaults.entry(datatype).or_default();
+        for field in defaults {
+            if let Some(old) = fields
+                .iter_mut()
+                .find(|old| old.parameter.name == field.parameter.name)
+            {
+                *old = field;
+            } else {
+                fields.push(field);
+            }
+        }
+    }
+
     fn exports_constructor_over_variable(&self, name: &str) -> bool {
         !self.public_variables.contains(name) && self.shadowed_constructors.contains_key(name)
     }
@@ -143,6 +164,7 @@ impl Scopes {
                 parent: None,
                 bindings: BTreeMap::new(),
                 shadowed_constructors: BTreeMap::new(),
+                datatype_defaults: BTreeMap::new(),
                 public_variables: BTreeSet::new(),
                 environment: None,
                 exports: None,
@@ -173,6 +195,7 @@ impl Scopes {
             parent,
             bindings: BTreeMap::new(),
             shadowed_constructors: BTreeMap::new(),
+            datatype_defaults: BTreeMap::new(),
             public_variables: BTreeSet::new(),
             environment: None,
             exports: None,

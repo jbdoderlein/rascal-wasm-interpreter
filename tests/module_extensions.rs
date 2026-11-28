@@ -174,3 +174,33 @@ fn source_replacement_rebuilds_copies_and_preserves_old_function_environments() 
     // A REPL function resolves the new module through the retained REPL scope.
     value(run(&mut session, "App", "saved(3);", &sources).result, "26");
 }
+#[test]
+fn datatype_keyword_defaults_use_their_visible_module_scope() {
+    let fixture: serde_json::Value = serde_json::from_str(include_str!(
+        "../experiments/checker-feasibility/checker-distributed-field.json"
+    ))
+    .unwrap();
+    let cases = &fixture["scopedDefaults"];
+    let sources: Vec<ModuleSource> = serde_json::from_value(cases["modules"].clone()).unwrap();
+    let active = cases["active"].as_str().unwrap();
+    let mut session = Session::new();
+    for case in cases["cases"].as_array().unwrap() {
+        let name = case["name"].as_str().unwrap();
+        assert_eq!(case["passed"], true, "{name}");
+        let result = session
+            .evaluate_workspace_with_interrupt(
+                &format!("test:///repl/{name}"),
+                case["command"].as_str().unwrap(),
+                active,
+                &sources,
+                &|| false,
+            )
+            .result;
+        assert!(result.diagnostic.is_none(), "{name}: {result:?}");
+        assert_eq!(
+            result.value.as_deref().unwrap_or("void"),
+            case["actual"].as_str().unwrap(),
+            "{name}"
+        );
+    }
+}

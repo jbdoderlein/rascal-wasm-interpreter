@@ -368,6 +368,20 @@ impl Evaluator<'_> {
             .get_mut(&name)
             .unwrap()
             .merge_common_keywords(&common);
+        if !common.is_empty() {
+            let defaults = common
+                .iter()
+                .cloned()
+                .map(|parameter| crate::scopes::ScopedKeyword {
+                    parameter,
+                    source: self.source.clone(),
+                })
+                .collect();
+            self.session
+                .scopes
+                .get_mut(self.scope)
+                .add_datatype_defaults(name.clone(), defaults);
+        }
         for (constructor, fields) in constructors {
             let mut positional = Vec::new();
             let mut keywords = common.clone();
@@ -665,6 +679,33 @@ impl Evaluator<'_> {
         name: &str,
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
+        if let Value::Data {
+            datatype,
+            arguments,
+            keywords,
+            ..
+        } = &value.value
+        {
+            if let Some((scope, defaults)) = self.datatype_default_scope(datatype, name, span)? {
+                let bindings = self
+                    .session
+                    .datatypes
+                    .get(datatype)
+                    .into_iter()
+                    .flat_map(|schema| &schema.parameters)
+                    .zip(arguments)
+                    .filter_map(|(parameter, argument)| {
+                        if let Type::Parameter(name, _) = parameter {
+                            Some((name.clone(), argument.clone()))
+                        } else {
+                            None
+                        }
+                    })
+                    .collect();
+                return self
+                    .evaluate_datatype_default(scope, &defaults, bindings, keywords, name, span);
+            }
+        }
         let Value::Data {
             arguments,
             fields,
@@ -748,6 +789,186 @@ impl Evaluator<'_> {
                 "UndeclaredField",
                 format!("Field {name:?} is not declared."),
             ))
+        })();
+        self.depth -= 1;
+        self.scope = old_scope;
+        self.source = old_source;
+        self.type_bindings = old_types;
+        if let Some(x) = saved_environment {
+            self.session.replace_environment(x);
+        }
+        result
+    }
+
+    fn datatype_default_scope(
+        &self,
+        datatype: &str,
+        name: &str,
+        span: Span,
+    ) -> Result<Option<(usize, Vec<crate::scopes::ScopedKeyword>)>, ExecutionError> {
+        let repl = self.repl_scope();
+        let scope = if repl {
+            0
+        } else {
+            self.module_scope().unwrap_or(self.scope)
+        };
+        let caller = self.session.scopes.get(scope);
+        let mut scopes = BTreeSet::from([scope]);
+        scopes.extend(caller.imports.values().copied());
+        if repl {
+            scopes.extend(caller.parent);
+        }
+        let mut default: Option<(usize, &[crate::scopes::ScopedKeyword])> = None;
+        for id in scopes {
+            let Some(fields) = self.session.scopes.get(id).datatype_defaults.get(datatype) else {
+                continue;
+            };
+            if fields.iter().any(|field| field.parameter.name == name) {
+                if let Some((previous_scope, previous_fields)) = default {
+                    if !self.equivalent_datatype_defaults(
+                        previous_scope,
+                        previous_fields,
+                        id,
+                        fields,
+                        name,
+                    ) {
+                        return Err(self.error(span, "UnsupportedOperation",
+                            format!("More than one visible module declares a default for {datatype}.{name}.")));
+                    }
+                    continue;
+                }
+                default = Some((id, fields));
+            }
+        }
+        Ok(default.map(|(scope, defaults)| (scope, defaults.to_vec())))
+    }
+
+    // Inherited copies can share a default if every initializer through that
+    // field has the same value in both scopes.
+    fn equivalent_datatype_defaults(
+        &self,
+        first: usize,
+        first_fields: &[crate::scopes::ScopedKeyword],
+        second: usize,
+        second_fields: &[crate::scopes::ScopedKeyword],
+        name: &str,
+    ) -> bool {
+        for (first_field, second_field) in first_fields.iter().zip(second_fields) {
+            let parameter = &first_field.parameter;
+            if !Arc::ptr_eq(&first_field.source, &second_field.source)
+                || parameter.span != second_field.parameter.span
+                || parameter.ty != second_field.parameter.ty
+            {
+                return false;
+            }
+            match &parameter.default.kind {
+                ExprKind::Boolean(_)
+                | ExprKind::Integer(_)
+                | ExprKind::Real(_)
+                | ExprKind::String(_) => {}
+                ExprKind::List(items) | ExprKind::Set(items) if items.is_empty() => {}
+                ExprKind::Map(items) if items.is_empty() => {}
+                ExprKind::Call(callee, args) if args.is_empty() => {
+                    let ExprKind::Name(constructor) = &callee.kind else {
+                        return false;
+                    };
+                    let Some(a) = self.constant_constructor(first, constructor) else {
+                        return false;
+                    };
+                    let Some(b) = self.constant_constructor(second, constructor) else {
+                        return false;
+                    };
+                    if a.datatype != b.datatype || a.source.name() != b.source.name() {
+                        return false;
+                    }
+                }
+                _ => return false,
+            }
+            if parameter.name == name {
+                return true;
+            }
+        }
+        false
+    }
+
+    fn constant_constructor(&self, scope: usize, name: &str) -> Option<&crate::value::Constructor> {
+        let scope = self.session.scopes.get(scope);
+        let Value::Constructor(constructor) = &scope.bindings.get(name)?.value else {
+            return None;
+        };
+        let constant = |candidate: &crate::value::Constructor| {
+            candidate.fields.is_empty()
+                && candidate.keywords.is_empty()
+                && candidate.type_parameters.is_empty()
+                && candidate.datatype == constructor.datatype
+                && candidate.source.name() == constructor.source.name()
+        };
+        if !constant(constructor)
+            || scope.imports.values().any(|id| {
+                self.session.scopes.get(*id).exported_binding(name).is_some_and(|binding| {
+                    !matches!(&binding.value, Value::Constructor(other) if constant(other))
+                })
+            })
+        {
+            return None;
+        }
+        Some(constructor)
+    }
+
+    fn evaluate_datatype_default(
+        &mut self,
+        scope: usize,
+        defaults: &[crate::scopes::ScopedKeyword],
+        bindings: BTreeMap<String, Type>,
+        keywords: &BTreeMap<String, Value>,
+        name: &str,
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        if self.depth >= FUNCTION_CALL_LIMIT {
+            return Err(self.error(
+                span,
+                "ResourceLimit",
+                "Keyword default evaluation exceeded the call limit.",
+            ));
+        }
+        let environment = self.environment_for_scope(scope);
+        let saved_environment = environment.map(|x| self.session.replace_environment(x));
+        let old_scope = self.scope;
+        let old_source = self.source.clone();
+        let old_types = std::mem::replace(&mut self.type_bindings, bindings);
+        self.scope = self.session.scopes.allocate(scope);
+        self.depth += 1;
+        let result = (|| {
+            for field in defaults {
+                let p = &field.parameter;
+                self.source = field.source.clone();
+                self.check(p.span)?;
+                let ty = self.resolve_type(&p.ty, p.span)?;
+                let value = match keywords.get(&p.name) {
+                    Some(value) => value.clone(),
+                    None => self.expr(&p.default)?.value,
+                };
+                if !value.matches(&ty) {
+                    return Err(self.error(
+                        p.span,
+                        "UnexpectedType",
+                        format!("Keyword {:?} requires {}.", p.name, ty.name()),
+                    ));
+                }
+                if p.name == name {
+                    return Ok(TypedValue { value, ty });
+                }
+                self.insert(
+                    p.name.clone(),
+                    Binding {
+                        ty,
+                        value,
+                        inferred: false,
+                        callable_declaration: false,
+                    },
+                );
+            }
+            unreachable!("The selected module declares this default.")
         })();
         self.depth -= 1;
         self.scope = old_scope;

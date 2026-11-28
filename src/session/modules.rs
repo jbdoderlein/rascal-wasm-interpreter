@@ -1413,6 +1413,7 @@ impl Evaluator<'_> {
         let base = self.session.scopes.get(target);
         let mut bindings = base.bindings.clone();
         let mut shadowed_constructors = base.shadowed_constructors.clone();
+        let datatype_defaults = base.datatype_defaults.clone();
         let public_variables = base.public_variables.clone();
         let imports = base.imports.clone();
         let exports = base.exports.clone().unwrap_or_default();
@@ -1443,6 +1444,9 @@ impl Evaluator<'_> {
         scope.imports.extend(imports);
         scope.public_variables.extend(public_variables);
         scope.shadowed_constructors.extend(shadowed_constructors);
+        for (datatype, defaults) in datatype_defaults {
+            scope.add_datatype_defaults(datatype, defaults);
+        }
         scope
             .exports
             .get_or_insert_with(BTreeSet::new)
