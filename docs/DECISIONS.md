@@ -1038,5 +1038,5 @@ Supply official parse trees. Use the original checker source in native Rust
 and the timing copy from D32 in Wasm. Compare the error list and source range
 with the pinned JVM.
 
-Defer the full `check` driver and binary `.tpl` persistence. The production
-limit on active try statements remains a separate decision.
+Defer the full `check` driver and binary `.tpl` persistence. Both solver
+cases pass with the production limit of eight active try statements.

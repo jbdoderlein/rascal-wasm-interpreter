@@ -299,5 +299,48 @@
         ]
       }
     }
+  },
+  "productionSolverMilestone": {
+    "runtimeRevision": "1055c71b04d31419e2d431e720877173d5e3bf73",
+    "tryLimit": 8,
+    "nativeStackBytes": 2097152,
+    "nativeAddressSpaceBytes": 3221225472,
+    "nativeProbeSha256": "79cd424ce834567f67898dae1a3ca2322fabc846ffab619aee3416100f1aabd1",
+    "wasmSha256": "e226e63e824d50b45993c68c6506f74841ab7756a3e26f7e9dde9cc8e937c6e8",
+    "command": "solverResults();",
+    "native": {
+      "elapsedMs": 32144.118676,
+      "limit": 300000000,
+      "mode": "load",
+      "polls": 195170817,
+      "result": {
+        "diagnostic": null,
+        "module": {
+          "name": "CheckerMemoryProbe",
+          "reloaded": true
+        },
+        "output": "",
+        "value": "<[],[<\"Return type `int` expected, found `str`\",30,6,<2,8>,<2,14>>]>"
+      }
+    },
+    "wasm": {
+      "workspace": "experiments/checker-feasibility/build/checker-solver-browser-workspace.json",
+      "command": "solverResults();",
+      "modules": 81,
+      "pollLimit": 300000000,
+      "polls": 195164097,
+      "elapsedMs": 25687.612839,
+      "linearMemoryBytes": 805896192,
+      "peakRssKiB": 812848,
+      "result": {
+        "value": "<[],[<\"Return type `int` expected, found `str`\",30,6,<2,8>,<2,14>>]>",
+        "output": "",
+        "diagnostic": null,
+        "module": {
+          "name": "CheckerMemoryProbe",
+          "reloaded": true
+        }
+      }
+    }
   }
 }

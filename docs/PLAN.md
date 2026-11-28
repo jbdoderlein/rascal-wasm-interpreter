@@ -21,7 +21,7 @@ See [AGENTS.md](../AGENTS.md) for shared contributor rules and [DECISIONS.md](DE
 | Grammar playground | A site page shows a grammar, a program, and its parse tree. `implode` is the next task. | [Playground](GRAMMAR_PLAYGROUND.md) |
 | BetterRascal | The IDE has a separate repository and Pages site. Its deployment still pins the earlier v0.1.1 SDK archive. | [Packaging](PACKAGING.md) |
 | Standard library | Standard-library source ships with the runtime. Selected source modules and native bindings work. Full library coverage is not established. | [Supported signatures](STANDARD_LIBRARY.md), [portability inventory](STDLIB_PORTABILITY.md) |
-| Checker | The unchanged checker initializes in native Rust and Wasm. The first successful type-checking call still needs verification. | [Checker assessment](CHECKER_FEASIBILITY.md) |
+| Checker | The solver matches the JVM on two small modules in native Rust and Wasm. The full driver and `.tpl` persistence are deferred. | [Checker assessment](CHECKER_FEASIBILITY.md) |
 
 The last broad runtime checkpoint, commit `73c81f3` from 2026-11-22, passed 589 native release tests and 2,643 Wasm checks.
 That broad checkpoint also passed 114 reduced checks in each of Chromium and Firefox.
@@ -188,16 +188,15 @@ The playground shows clusters and their alternatives. Its browser check passes i
 Recovery, filters, `parser` options, and cyclic forests remain unsupported.
 See [the parse forest record](../experiments/ambiguity/README.md).
 
-## Active direction: bootstrap concrete patterns for the checker
+## Checker status
 
-1. Extend official concrete-pattern support from the verified scalar/list and function-parameter cases to further checker cases.
-2. Continue preparation beyond RascalConfig. Measure the checker probe memory cost and resolve the next confirmed language or native service blocker.
-3. Select the checker service boundary from measured calls. The core adapter and complete upstream driver remain design alternatives.
-4. Execute small checker cases in native Rust and Wasm. Compare messages and source ranges with the JVM.
-5. Add BetterRascal diagnostics after the checker result and location contract is verified.
+The small-module milestone uses the pinned checker component with official
+parse trees and memory-backed source files. Native Rust and Wasm match the
+JVM's messages and source ranges for both inputs.
+[D34](DECISIONS.md#d34-first-small-module-checker-milestone)
 
-This sequence keeps the existing Rascal checker as the coverage target.
-A new checker implementation, LSP transport, or editor service architecture is not selected.
+The full driver and binary `.tpl` files are future work. BetterRascal
+diagnostics still need an editor integration design.
 
 ## Application regression work
 

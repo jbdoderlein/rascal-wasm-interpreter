@@ -508,5 +508,193 @@
       }
     ],
     "scope": "The elapsed value returned by Rascal measures 100 visits after one warm visit. Both builds used the provisional try limit. The timing describes this visit loop only."
+  },
+  "warmSolverProfile": {
+    "runtimeRevision": "6d18a85",
+    "tryLimit": 16,
+    "cpuAffinity": 0,
+    "sampleRateHz": 199,
+    "activeModule": {
+      "source": "workspace:///CheckerMemoryProbe.rsc",
+      "code": "module CheckerMemoryProbe\nimport lang::rascalcore::check::Checker;\nimport lang::rascalcore::CompilerPathConfig;\nimport IO;\n\nimport lang::rascal::\\syntax::Rascal;\nimport ParseTree;\nimport Message;\nimport util::Benchmark;\nlist[tuple[str,int,int,tuple[int,int],tuple[int,int]]] checkSolver(str name, str source) {\n  loc root = |memory://checker-core-study/|;\n  loc src = root + \"src\";\n  mkDirectory(src);\n  loc file = src + \"<name>.rsc\";\n  writeFile(file, source);\n  pcfg = lang::rascalcore::CompilerPathConfig::pathConfig(projectRoot=root, srcs=[src], bin=root+\"bin\", generatedResources=root+\"generated\");\n  loc mid = moduleName2moduleId(name);\n  Module pt = parse(#Module, source, file);\n  ms = newModuleStatus(rascalCompilerConfig(pcfg));\n  ms.moduleLocs = (mid: file);\n  ms.parseTrees = (mid: pt);\n  <tm, _> = rascalTModelComponent({mid}, ms);\n  return [<m.msg, m.at.offset, m.at.length, m.at.begin, m.at.end> | m <- tm.messages, m is error];\n}\npublic value solverResults() =\n  <checkSolver(\"FeasibilityGood\", \"module FeasibilityGood\\nint increment(int n)=n+1;\"),\n   checkSolver(\"FeasibilityBad\", \"module FeasibilityBad\\nint f()=\\\"oops\\\";\")>;\n\npublic value profileWarmSolver() {\n  expectedPair = solverResults();\n  firstMeasured = getNanoTime();\n  for (_ <- [0..24]) assert solverResults() == expectedPair;\n  return <expectedPair, getNanoTime() - firstMeasured>;\n}\n"
+    },
+    "command": "profileWarmSolver();",
+    "profileSha256": "774240617ccc7165b754f429b181c8cd67640692b43dd9ef9c36ff5f655fd852",
+    "symbolsSha256": "37b7145fef441fa61c30860c7d17ea0a52cdac06930430a2fd520a7e063c2687",
+    "probe": {
+      "elapsedMs": 38811.059968,
+      "limit": 300000000,
+      "mode": "load",
+      "polls": 204976566,
+      "result": {
+        "diagnostic": null,
+        "module": {
+          "name": "CheckerMemoryProbe",
+          "reloaded": true
+        },
+        "output": "",
+        "value": "<<[],[<\"Return type `int` expected, found `str`\",30,6,<2,8>,<2,14>>]>,7437871462>"
+      }
+    },
+    "filter": "Use the timed repeat window and trim 200 ms from each end. Count a stack once per group. Groups can overlap.",
+    "summary": {
+      "windowFromProcessStartMs": [
+        31573.188506000002,
+        38611.059968
+      ],
+      "samples": 1388,
+      "leaves": [
+        [
+          "fun_176020",
+          213
+        ],
+        [
+          "fun_176780",
+          174
+        ],
+        [
+          "fun_a6de0",
+          68
+        ],
+        [
+          "rascal_wasm_interpreter::scopes::Scopes::find_kind",
+          62
+        ],
+        [
+          "rascal_wasm_interpreter::session::modules::<impl rascal_wasm_interpreter::session::Evaluator>::imported_function::{{closure}}",
+          55
+        ],
+        [
+          "rascal_wasm_interpreter::scopes::Scope::exported_binding",
+          54
+        ],
+        [
+          "_libc_free",
+          47
+        ],
+        [
+          "fun_a4fa0",
+          46
+        ],
+        [
+          "<rascal_wasm_interpreter::command::Type as core::clone::Clone>::clone",
+          38
+        ],
+        [
+          "<rascal_wasm_interpreter::command::ExprKind as core::clone::Clone>::clone",
+          36
+        ],
+        [
+          "rascal_wasm_interpreter::restrictions::close",
+          30
+        ],
+        [
+          "<alloc::collections::btree::map::Iter<K,V> as core::iter::traits::iterator::Iterator>::next",
+          27
+        ],
+        [
+          "malloc",
+          26
+        ],
+        [
+          "<alloc::string::String as core::clone::Clone>::clone",
+          26
+        ],
+        [
+          "fun_a6150",
+          23
+        ]
+      ],
+      "inclusive": [
+        [
+          "rascal_wasm_interpreter::session::Evaluator::expr",
+          1383
+        ],
+        [
+          "rascal_wasm_interpreter::session::Evaluator::block_statement",
+          1381
+        ],
+        [
+          "rascal_wasm_interpreter::session::Evaluator::block_statements",
+          1381
+        ],
+        [
+          "rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::execute_function_body",
+          1374
+        ],
+        [
+          "rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::execute_bound_body",
+          1371
+        ],
+        [
+          "rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::call_with_keywords",
+          1371
+        ],
+        [
+          "rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_condition_clauses",
+          1290
+        ],
+        [
+          "rascal_wasm_interpreter::session::Evaluator::stmt_with_label",
+          1276
+        ],
+        [
+          "rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_condition_clauses::{{closure}}",
+          1260
+        ],
+        [
+          "rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_boolean",
+          1188
+        ],
+        [
+          "rascal_wasm_interpreter::session::Evaluator::expression_statement",
+          1112
+        ],
+        [
+          "rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::condition_statement::{{closure}}",
+          983
+        ],
+        [
+          "rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::match_formals",
+          812
+        ],
+        [
+          "rascal_wasm_interpreter::session::Evaluator::other_statement",
+          566
+        ],
+        [
+          "rascal_wasm_interpreter::session::Evaluator::stmt_with_label::{{closure}}::{{closure}}",
+          505
+        ],
+        [
+          "rascal_wasm_interpreter::session::accumulation::<impl rascal_wasm_interpreter::session::Evaluator>::iterate_condition_while::{{closure}}",
+          503
+        ],
+        [
+          "rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::switch_statement::{{closure}}::{{closure}}",
+          486
+        ],
+        [
+          "rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::switch_statement::{{closure}}",
+          476
+        ],
+        [
+          "rascal_wasm_interpreter::session::accumulation::<impl rascal_wasm_interpreter::session::Evaluator>::iterate_condition_while",
+          469
+        ],
+        [
+          "rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::resolve_pattern_inner",
+          459
+        ]
+      ],
+      "groups": {
+        "scopeAndImportLookup": 544,
+        "grammarParser": 70,
+        "concreteMatching": 177,
+        "functionDispatch": 1371,
+        "typeMatching": 12,
+        "collectionGenerators": 1290
+      }
+    }
   }
 }

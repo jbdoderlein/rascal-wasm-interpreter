@@ -10,8 +10,11 @@ The pinned JVM imports the checker and checks small modules.
 The unchanged `lang::rascalcore::check::Checker` module initializes in native Rust and Wasm under Node.
 The test workspace contains 80 original source modules. The Checker import graph reaches 78 of them.
 The initialization command returns `true` in both runtimes.
-The full `check` command still needs verification in both runtimes.
+The small-module solver milestone passes in native Rust and Wasm under
+Node with the production limit of eight active try statements.
+The full `check` driver and `.tpl` persistence are deferred under D34.
 [Initialization record](../experiments/checker-feasibility/checker-initialization.json)
+[Solver milestone](DECISIONS.md#d34-first-small-module-checker-milestone)
 
 In three fresh JVM processes, the median Checker import time is 8.6 seconds.
 The median JVM peak resident memory is 1.06 GiB with a 2 GiB heap limit.
@@ -156,13 +159,15 @@ constructors. The grammar pass can match untyped `start(t)` against
 then reach the default-layout production call in `ADTandGrammar.rsc`.
 [Checker probe results](../experiments/checker-feasibility/checker-execution-frontier.json)
 
-An isolated component probe passes both small-module cases in native Rust
-and Wasm. It calls `rascalTModelComponent` with official parse trees and
-memory-backed source files. Both targets return an empty error list for the
-valid module and the JVM's return-type error at offset 30, length 6, for the
-invalid module. The complete `check` driver still stops during grammar
-generation.
+The component probe passes both small-module cases in native Rust and Wasm
+with the production try limit. It calls `rascalTModelComponent` with official
+parse trees and memory-backed source files. Both targets return an empty
+error list for the valid module. Both report the JVM's return-type error on
+line 2, columns 8–14, at offset 30 with length 6. An isolated full driver
+probe passes grammar generation and stops when it tries to save a `.tpl`
+file.
 [Component inputs and results](../experiments/checker-feasibility/checker-component-probe.json)
+[Full driver probe results](../experiments/checker-feasibility/checker-execution-frontier.json)
 
 One timed run per target measures both modules together after checker
 initialization. Each pair includes parsing and solving. The second pair
@@ -175,6 +180,13 @@ reuses the same session.
 | Pinned JVM | 10.56 s | 203 ms |
 
 [Timing inputs and results](../experiments/checker-feasibility/checker-component-probe.json)
+
+The native Samply profile covers 24 repeated pairs after a warm pair.
+Of 1,388 samples from the repeat window, 544 include scope or import lookup,
+177 include concrete matching, and 70 include parser or grammar code.
+The counts include callers and can overlap. Scope and import lookup is the
+largest of these three measured costs for the repeated check.
+[Warm solver profile](../experiments/checker-feasibility/checker-startup-performance.json)
 
 In a focused native benchmark, 100 visits of the same expression took
 259–273 ms before the traversal change and 4.6 ms after it. The loop starts

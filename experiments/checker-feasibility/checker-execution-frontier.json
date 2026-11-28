@@ -1854,6 +1854,107 @@
             }
           }
         }
+      },
+      "fullDriverPersistenceFrontier": {
+        "runtimeRevision": "6d18a85",
+        "nativeValidFirst": {
+          "elapsedMs": 33876.855957,
+          "limit": 300000000,
+          "mode": "load",
+          "polls": 195112209,
+          "result": {
+            "diagnostic": {
+              "kind": "UnsupportedOperation",
+              "location": {
+                "begin": {
+                  "column": 12,
+                  "line": 400
+                },
+                "end": {
+                  "column": 44,
+                  "line": 400
+                },
+                "length": 32,
+                "offset": 15495,
+                "source": "checker:///lang/rascalcore/check/CheckerCommon.rsc"
+              },
+              "message": "ValueIO file operations require a resource backend. This backend is not implemented."
+            },
+            "module": {
+              "name": "CheckerMemoryProbe",
+              "reloaded": true
+            },
+            "output": "",
+            "value": null
+          }
+        },
+        "nativeInvalidOnlyCommand": "checkInvalid();",
+        "nativeInvalidOnly": {
+          "elapsedMs": 33311.768779,
+          "limit": 300000000,
+          "mode": "load",
+          "polls": 194762125,
+          "result": {
+            "diagnostic": {
+              "kind": "UnsupportedOperation",
+              "location": {
+                "begin": {
+                  "column": 12,
+                  "line": 400
+                },
+                "end": {
+                  "column": 44,
+                  "line": 400
+                },
+                "length": 32,
+                "offset": 15495,
+                "source": "checker:///lang/rascalcore/check/CheckerCommon.rsc"
+              },
+              "message": "ValueIO file operations require a resource backend. This backend is not implemented."
+            },
+            "module": {
+              "name": "CheckerMemoryProbe",
+              "reloaded": true
+            },
+            "output": "",
+            "value": null
+          }
+        },
+        "wasmValidFirst": {
+          "workspace": "experiments/checker-feasibility/build/checker-memory-browser-workspace.json",
+          "command": "<checkValid(),checkInvalid()>;",
+          "modules": 81,
+          "pollLimit": 300000000,
+          "polls": 195105485,
+          "elapsedMs": 30065.993513999998,
+          "linearMemoryBytes": 755302400,
+          "peakRssKiB": 811836,
+          "result": {
+            "value": null,
+            "output": "",
+            "diagnostic": {
+              "kind": "UnsupportedOperation",
+              "message": "ValueIO file operations require a resource backend. This backend is not implemented.",
+              "location": {
+                "source": "checker:///lang/rascalcore/check/CheckerCommon.rsc",
+                "offset": 15495,
+                "length": 32,
+                "begin": {
+                  "line": 400,
+                  "column": 12
+                },
+                "end": {
+                  "line": 400,
+                  "column": 44
+                }
+              }
+            },
+            "module": {
+              "name": "CheckerMemoryProbe",
+              "reloaded": true
+            }
+          }
+        }
       }
     }
   },
