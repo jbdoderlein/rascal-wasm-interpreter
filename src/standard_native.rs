@@ -83,6 +83,7 @@ pub(crate) enum NativeBinding {
     MapRange,
     RelationRange,
     CollectionDelete,
+    CollectionSplit,
     StructuralEquality,
     Benchmark(Benchmark),
     Monitor(Monitor),
@@ -205,6 +206,11 @@ impl NativeBinding {
             Self::CollectionDelete => match parameters {
                 [Type::List(_), Type::Int] => result == &parameters[0],
                 [Type::Map(key, _), arg_key] => result == &parameters[0] && key.as_ref() == arg_key,
+                _ => false,
+            },
+            Self::CollectionSplit => match parameters {
+                [Type::Str, Type::Str] => result == &Type::List(Box::new(Type::Str)),
+                [list @ Type::List(_)] => result == &Type::Tuple(vec![list.clone(), list.clone()]),
                 _ => false,
             },
             Self::StructuralEquality => {

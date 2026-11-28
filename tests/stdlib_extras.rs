@@ -1,5 +1,30 @@
-use rascal_wasm_interpreter::Session;
+use rascal_wasm_interpreter::{ModuleSource, Session};
 use std::cell::Cell;
+
+#[test]
+fn source_split_overloads_keep_string_and_list_split_available() {
+    let module = ModuleSource {
+        source: "workspace:///SplitNames.rsc".into(),
+        code: r#"module SplitNames
+import String;
+import List;
+private list[str] split(str qname) = split("::", qname);
+bool observations() = split("a::b") == ["a", "b"] && split([1,2]) == <[1],[2]>;"#
+            .into(),
+    };
+    let active = module.source.clone();
+    let result = Session::new()
+        .evaluate_workspace_with_interrupt(
+            "test:///split-overloads",
+            "observations();",
+            &active,
+            &[module],
+            &|| false,
+        )
+        .result;
+    assert!(result.diagnostic.is_none(), "{result:?}");
+    assert_eq!(result.value.as_deref(), Some("true"));
+}
 
 #[test]
 fn collection_expansion_matches_the_pinned_jvm() {

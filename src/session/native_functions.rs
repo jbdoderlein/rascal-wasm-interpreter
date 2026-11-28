@@ -134,6 +134,7 @@ impl Evaluator<'_> {
                 Ok(TypedValue::plain(Value::Boolean(empty)))
             }
             NativeBinding::CollectionDelete => self.library_call("delete", arguments, span),
+            NativeBinding::CollectionSplit => self.library_call("split", arguments, span),
             NativeBinding::MapRange => self.library_call("range", arguments, span),
             NativeBinding::RelationRange => self
                 .relation_library_call(Some("Relation"), "range", &arguments, span)

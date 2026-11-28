@@ -1581,7 +1581,7 @@ impl Evaluator<'_> {
                         alternatives.extend(functions.iter().cloned());
                         if scope.module_name.is_none()
                             && !(name == "typeOf" && self.session.imports.contains("Type"))
-                            && !(matches!(name, "isEmpty" | "delete" | "range")
+                            && !(matches!(name, "isEmpty" | "delete" | "range" | "split")
                                 && super::library::available(name, &self.session.imports))
                         {
                             return None;
@@ -1667,7 +1667,7 @@ impl Evaluator<'_> {
             } else {
                 add_bucket(&mut scope.imports.keys());
             }
-            if matches!(name, "isEmpty" | "delete" | "range")
+            if matches!(name, "isEmpty" | "delete" | "range" | "split")
                 && (!alternatives.is_empty() || !constructors.is_empty())
             {
                 alternatives.extend(self.collection_functions(name));

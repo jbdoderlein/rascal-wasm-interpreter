@@ -58,6 +58,20 @@ impl Evaluator<'_> {
                     NativeBinding::CollectionDelete,
                 ),
             ],
+            "split" => vec![
+                (
+                    "String",
+                    Type::List(Box::new(Type::Str)),
+                    vec![Type::Str, Type::Str],
+                    NativeBinding::CollectionSplit,
+                ),
+                (
+                    "List",
+                    Type::Tuple(vec![list.clone(), list.clone()]),
+                    vec![list],
+                    NativeBinding::CollectionSplit,
+                ),
+            ],
             "range" => {
                 let mut ranges = vec![(
                     "Map",
