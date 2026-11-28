@@ -1,0 +1,305 @@
+{
+  "runtimeRevision": "688db91426d5b0e33bb933eb592e14ed0c7fd864",
+  "sourceSha256": "9f6aa500b0bba6486d884a04a3e9126de28d273455fb1529e27740a78a709afc",
+  "adaptation": "Fresh session per test. Remove only the test modifier. Load explicit dependencies. This does not test module loading or the Rascal test runner.",
+  "nativeCounts": {
+    "failure": 1,
+    "passed": 72,
+    "unsupported": 9
+  },
+  "pinnedJvmPasses": 82,
+  "wasm": {
+    "node": "v24.11.1",
+    "sha256": "154e0a80c37bab7b7eaec768fe5fcce35fb3aa44436b12402243cb616d2a2fce",
+    "bytes": 6900044,
+    "matchedNativeCases": 82,
+    "compared": [
+      "values",
+      "diagnostics",
+      "locations",
+      "stopping phases"
+    ]
+  },
+  "remainingCases": [
+    {
+      "name": "rationalLiterals",
+      "status": "unsupported",
+      "phase": "test_declaration",
+      "diagnostic": {
+        "kind": "UnsupportedSyntax",
+        "message": "The input is incomplete, invalid, or outside the supported command syntax.",
+        "location": {
+          "source": "exercise:///declaration/decl-055",
+          "offset": 27,
+          "length": 1,
+          "begin": {
+            "line": 1,
+            "column": 27
+          },
+          "end": {
+            "line": 1,
+            "column": 28
+          }
+        }
+      },
+      "original_location": {
+        "source": "modules/lang/rascal/tests/functionality/LanguageExercise.rsc",
+        "offset": 7898,
+        "length": 1,
+        "line": 156
+      }
+    },
+    {
+      "name": "arithmetic",
+      "status": "unsupported",
+      "phase": "test_declaration",
+      "diagnostic": {
+        "kind": "UnsupportedSyntax",
+        "message": "The input is incomplete, invalid, or outside the supported command syntax.",
+        "location": {
+          "source": "exercise:///declaration/decl-056",
+          "offset": 87,
+          "length": 1,
+          "begin": {
+            "line": 2,
+            "column": 37
+          },
+          "end": {
+            "line": 2,
+            "column": 38
+          }
+        }
+      },
+      "original_location": {
+        "source": "modules/lang/rascal/tests/functionality/LanguageExercise.rsc",
+        "offset": 8014,
+        "length": 1,
+        "line": 158
+      }
+    },
+    {
+      "name": "relationOperations",
+      "status": "unsupported",
+      "phase": "test_declaration",
+      "diagnostic": {
+        "kind": "UnsupportedSyntax",
+        "message": "The input is incomplete, invalid, or outside the supported command syntax.",
+        "location": {
+          "source": "exercise:///declaration/decl-075",
+          "offset": 306,
+          "length": 1,
+          "begin": {
+            "line": 7,
+            "column": 17
+          },
+          "end": {
+            "line": 7,
+            "column": 18
+          }
+        }
+      },
+      "original_location": {
+        "source": "modules/lang/rascal/tests/functionality/LanguageExercise.rsc",
+        "offset": 11145,
+        "length": 1,
+        "line": 239
+      }
+    },
+    {
+      "name": "antiPatterns",
+      "status": "unsupported",
+      "phase": "test_declaration",
+      "diagnostic": {
+        "kind": "UnsupportedSyntax",
+        "message": "The input is incomplete, invalid, or outside the supported command syntax.",
+        "location": {
+          "source": "exercise:///declaration/decl-091",
+          "offset": 31,
+          "length": 1,
+          "begin": {
+            "line": 1,
+            "column": 31
+          },
+          "end": {
+            "line": 1,
+            "column": 32
+          }
+        }
+      },
+      "original_location": {
+        "source": "modules/lang/rascal/tests/functionality/LanguageExercise.rsc",
+        "offset": 13582,
+        "length": 1,
+        "line": 291
+      }
+    },
+    {
+      "name": "higherOrderFunctions",
+      "status": "unsupported",
+      "phase": "call",
+      "diagnostic": {
+        "kind": "UnsupportedOperation",
+        "message": "Composition requires two maps, two binary relations, or two binary list relations.",
+        "location": {
+          "source": "exercise:///declaration/decl-098",
+          "offset": 73,
+          "length": 12,
+          "begin": {
+            "line": 2,
+            "column": 18
+          },
+          "end": {
+            "line": 2,
+            "column": 30
+          }
+        }
+      },
+      "original_location": {
+        "source": "modules/lang/rascal/tests/functionality/LanguageExercise.rsc",
+        "offset": 14554,
+        "length": 12,
+        "line": 306
+      }
+    },
+    {
+      "name": "genericFunctions",
+      "status": "unsupported",
+      "phase": "test_declaration",
+      "diagnostic": {
+        "kind": "UnsupportedSyntax",
+        "message": "The input is incomplete, invalid, or outside the supported command syntax.",
+        "location": {
+          "source": "exercise:///declaration/decl-099",
+          "offset": 99,
+          "length": 1,
+          "begin": {
+            "line": 2,
+            "column": 46
+          },
+          "end": {
+            "line": 2,
+            "column": 47
+          }
+        }
+      },
+      "original_location": {
+        "source": "modules/lang/rascal/tests/functionality/LanguageExercise.rsc",
+        "offset": 14701,
+        "length": 1,
+        "line": 308
+      }
+    },
+    {
+      "name": "lexicalSyntaxSymbols",
+      "status": "unsupported",
+      "phase": "dependency",
+      "diagnostic": {
+        "kind": "UnsupportedSyntax",
+        "message": "The input is incomplete, invalid, or outside the supported command syntax.",
+        "location": {
+          "source": "exercise:///declaration/decl-011",
+          "offset": 30,
+          "length": 1,
+          "begin": {
+            "line": 1,
+            "column": 30
+          },
+          "end": {
+            "line": 1,
+            "column": 31
+          }
+        }
+      },
+      "original_location": {
+        "source": "modules/lang/rascal/tests/functionality/LanguageExercise.rsc",
+        "offset": 1124,
+        "length": 1,
+        "line": 22
+      }
+    },
+    {
+      "name": "heterogeneousValues",
+      "status": "unsupported",
+      "phase": "test_declaration",
+      "diagnostic": {
+        "kind": "UnsupportedSyntax",
+        "message": "The input is incomplete, invalid, or outside the supported command syntax.",
+        "location": {
+          "source": "exercise:///declaration/decl-129",
+          "offset": 97,
+          "length": 1,
+          "begin": {
+            "line": 3,
+            "column": 18
+          },
+          "end": {
+            "line": 3,
+            "column": 19
+          }
+        }
+      },
+      "original_location": {
+        "source": "modules/lang/rascal/tests/functionality/LanguageExercise.rsc",
+        "offset": 21389,
+        "length": 1,
+        "line": 535
+      }
+    },
+    {
+      "name": "grammarRestrictions",
+      "status": "unsupported",
+      "phase": "dependency",
+      "diagnostic": {
+        "kind": "UnsupportedSyntax",
+        "message": "The input is incomplete, invalid, or outside the supported command syntax.",
+        "location": {
+          "source": "exercise:///declaration/decl-012",
+          "offset": 30,
+          "length": 1,
+          "begin": {
+            "line": 1,
+            "column": 30
+          },
+          "end": {
+            "line": 1,
+            "column": 31
+          }
+        }
+      },
+      "original_location": {
+        "source": "modules/lang/rascal/tests/functionality/LanguageExercise.rsc",
+        "offset": 1163,
+        "length": 1,
+        "line": 23
+      }
+    },
+    {
+      "name": "grammarStartAndBracket",
+      "status": "failure",
+      "phase": "call",
+      "diagnostic": {
+        "kind": "UnsupportedGrammar",
+        "message": "The grammar symbol has no definition.",
+        "location": {
+          "source": "exercise:///declaration/decl-134",
+          "offset": 34,
+          "length": 37,
+          "begin": {
+            "line": 1,
+            "column": 34
+          },
+          "end": {
+            "line": 1,
+            "column": 71
+          }
+        }
+      },
+      "original_location": {
+        "source": "modules/lang/rascal/tests/functionality/LanguageExercise.rsc",
+        "offset": 22604,
+        "length": 37,
+        "line": 564
+      }
+    }
+  ]
+}
