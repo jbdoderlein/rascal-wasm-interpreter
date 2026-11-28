@@ -102,7 +102,8 @@ impl PrefixId {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 struct Item {
     production: ProductionId,
-    call: CallKey,
+    start: usize,
+    context: usize,
     dot: usize,
     position: usize,
     children: PrefixId,
@@ -316,7 +317,8 @@ impl Parser<'_> {
             }
             self.schedule(Item {
                 production: *production,
-                call: key,
+                start: key.start,
+                context: key.context,
                 dot: 0,
                 position: key.start,
                 children: PrefixId::EMPTY,
@@ -391,8 +393,11 @@ impl Parser<'_> {
 
     fn reduce(&mut self, item: Item) {
         let head = self.grammar.production(item.production).head;
-        let key = item.call;
-        debug_assert_eq!(key.symbol, head);
+        let key = CallKey {
+            symbol: head,
+            start: item.start,
+            context: item.context,
+        };
         let existing = self.calls[&key].results.get(&item.position).copied();
         let node = match existing {
             Some(id) => id,
@@ -400,7 +405,7 @@ impl Parser<'_> {
                 let id = NodeId(self.nodes.len());
                 self.nodes.push(ForestNode {
                     span: Span {
-                        start: item.call.start,
+                        start: item.start,
                         end: item.position,
                     },
                     kind: NodeKind::Nonterminal {
