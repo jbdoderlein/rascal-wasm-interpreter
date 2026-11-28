@@ -42,6 +42,7 @@ pub(super) fn exports(module: &str, name: &str) -> bool {
             "getName",
             "getChildren",
             "getKeywordParameters",
+            "setKeywordParameters",
             "toString",
         ]
         .contains(&name),
@@ -85,10 +86,7 @@ impl Evaluator<'_> {
         let node = self.session.imports.contains("Node")
             && exports("Node", name)
             && qualification.is_none_or(|q| q == "Node")
-            && matches!(
-                first.ty.unlabel(),
-                Type::Named(_) | Type::Applied(_, _) | Type::Node
-            );
+            && first.ty.is_subtype_of(&Type::Node);
         if node {
             return Some(self.node_library(name, args, span));
         }
@@ -146,6 +144,9 @@ impl Evaluator<'_> {
         args: &[TypedValue],
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
+        if name == "setKeywordParameters" {
+            return self.set_node_keywords(args, span);
+        }
         if args.len() != 1 {
             return Err(self.error(
                 span,
@@ -188,6 +189,46 @@ impl Evaluator<'_> {
             "toString" => plain(Value::String(args[0].value.display())),
             _ => unreachable!(),
         })
+    }
+    fn set_node_keywords(
+        &self,
+        args: &[TypedValue],
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        let fail = || {
+            self.error(
+                span,
+                "CallFailed",
+                "setKeywordParameters requires a node and map[str,value].",
+            )
+        };
+        let [original, map] = args else {
+            return Err(fail());
+        };
+        let Type::Map(keys, _) = map.ty.unlabel() else {
+            return Err(fail());
+        };
+        if !keys.is_subtype_of(&Type::Str) {
+            return Err(fail());
+        }
+        let Value::Map(entries) = &map.value else {
+            return Err(fail());
+        };
+        let mut result = original.clone();
+        let (Value::Node { keywords, .. } | Value::Data { keywords, .. }) = &mut result.value
+        else {
+            return Err(fail());
+        };
+        let mut replacement = BTreeMap::new();
+        for (key, value) in entries {
+            self.check(span)?;
+            let Value::String(name) = key else {
+                return Err(fail());
+            };
+            replacement.insert(name.clone(), value.clone());
+        }
+        *keywords = replacement.into();
+        Ok(result)
     }
     fn string_library(
         &mut self,

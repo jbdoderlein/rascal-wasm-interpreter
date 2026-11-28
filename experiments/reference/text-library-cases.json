@@ -1210,5 +1210,33 @@
     ],
     "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
     "expected": "999"
+  },
+  {
+    "name": "set-explicit-keywords",
+    "command": "{node original=\"example\"(1,keep=3,remove=2); node changed=Node::setKeywordParameters(original,(\"keep\":4)); getKeywordParameters(changed)==(\"keep\":4) && getKeywordParameters(original)==(\"keep\":3,\"remove\":2) && getChildren(changed)==[1];}",
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "category": "acceptance"
+  },
+  {
+    "name": "declare-node-with-keywords",
+    "command": "data ScopedNode(str label=\"missing\", int index=8) = scopedNode(int id);",
+    "expected": "void",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "category": "acceptance"
+  },
+  {
+    "name": "preserve-nominal-type",
+    "command": "{ScopedNode original=scopedNode(1,label=\"orig\",index=3); ScopedNode changed=setKeywordParameters(original,(\"index\":4)); changed.id==1 && changed.index==4 && changed.label==\"missing\" && original.label==\"orig\";}",
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "category": "acceptance"
+  },
+  {
+    "name": "clear-keywords",
+    "command": "getKeywordParameters(setKeywordParameters(\"example\"(keep=3),())) == ();",
+    "expected": "true",
+    "referenceRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "category": "acceptance"
   }
 ]
