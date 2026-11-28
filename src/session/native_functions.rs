@@ -133,6 +133,7 @@ impl Evaluator<'_> {
                 };
                 Ok(TypedValue::plain(Value::Boolean(empty)))
             }
+            NativeBinding::CollectionDelete => self.library_call("delete", arguments, span),
             NativeBinding::StructuralEquality => arguments[0]
                 .value
                 .equal(&arguments[1].value)

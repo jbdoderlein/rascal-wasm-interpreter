@@ -80,6 +80,7 @@ pub(crate) enum NativeBinding {
     ReadManifest,
     TypeOf,
     IsEmpty,
+    CollectionDelete,
     StructuralEquality,
     Benchmark(Benchmark),
     Monitor(Monitor),
@@ -181,6 +182,11 @@ impl NativeBinding {
                         [Type::List(_) | Type::Set(_) | Type::Map(..) | Type::Str]
                     )
             }
+            Self::CollectionDelete => match parameters {
+                [Type::List(_), Type::Int] => result == &parameters[0],
+                [Type::Map(key, _), arg_key] => result == &parameters[0] && key.as_ref() == arg_key,
+                _ => false,
+            },
             Self::StructuralEquality => {
                 result.unlabel() == &Type::Bool && parameters == [Type::Value, Type::Value]
             }

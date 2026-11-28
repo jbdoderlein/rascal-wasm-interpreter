@@ -37,6 +37,7 @@ bool retained() {
     f = isEmpty;
     return f([]) && !f(present());
 }
+
 "#
         .into(),
     }];
@@ -52,6 +53,34 @@ bool retained() {
         assert_eq!(result.value.as_deref(), Some(expected));
     }
 }
+#[test]
+fn collection_and_source_delete_overloads_match_the_pinned_jvm() {
+    let source = "test:///Mixed.rsc";
+    let modules = [ModuleSource {
+        source: source.into(),
+        code: r#"module Mixed
+import List;
+import Map;
+int delete(loc _) = 7;
+bool mixed() {
+    map[loc,int] entries = (|memory:///x|:1);
+    map[loc,int] empty = ();
+    f = delete;
+    return f(entries, |memory:///x|) == () && f(empty, |memory:///x|) == ()
+        && f([1,2], 0) == [2] && f(|memory:///x|) == 7;
+}
+"#
+        .into(),
+    }];
+    let result = Session::new()
+        .evaluate_workspace_with_interrupt("test:///stdlib", "mixed();", source, &modules, &|| {
+            false
+        })
+        .result;
+    assert!(result.diagnostic.is_none(), "{result:?}");
+    assert_eq!(result.value.as_deref(), Some("true"));
+}
+
 #[test]
 fn imports_qualified_calls_and_reset_control_library_visibility() {
     let mut session = Session::new();

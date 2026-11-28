@@ -12,59 +12,96 @@ struct PreparedCall<'a> {
 
 impl Evaluator<'_> {
     pub(super) fn type_of_function(&self) -> Arc<Function> {
-        self.native_unary_function(
+        self.native_standard_function(
             "Type",
             "typeOf",
             Type::Named("Symbol".into()),
-            Type::Value,
+            vec![Type::Value],
             crate::standard_native::NativeBinding::TypeOf,
         )
     }
 
-    pub(super) fn is_empty_functions(&self) -> impl Iterator<Item = Arc<Function>> + '_ {
+    pub(super) fn collection_functions(&self, name: &str) -> Vec<Arc<Function>> {
+        use crate::standard_native::NativeBinding;
         let parameter = |name: &str| Box::new(Type::Parameter(name.into(), Box::new(Type::Value)));
-        [
-            ("List", Type::List(parameter("T"))),
-            ("Set", Type::Set(parameter("T"))),
-            ("Map", Type::Map(parameter("K"), parameter("V"))),
-            ("String", Type::Str),
-        ]
-        .into_iter()
-        .filter(|(module, _)| self.session.imports.contains(*module))
-        .map(|(module, argument)| {
-            self.native_unary_function(
-                module,
-                "isEmpty",
-                Type::Bool,
-                argument,
-                crate::standard_native::NativeBinding::IsEmpty,
-            )
-        })
+        let list = Type::List(parameter("T"));
+        let map = Type::Map(parameter("K"), parameter("V"));
+        let signatures = match name {
+            "isEmpty" => vec![
+                ("List", Type::Bool, vec![list], NativeBinding::IsEmpty),
+                (
+                    "Set",
+                    Type::Bool,
+                    vec![Type::Set(parameter("T"))],
+                    NativeBinding::IsEmpty,
+                ),
+                ("Map", Type::Bool, vec![map], NativeBinding::IsEmpty),
+                (
+                    "String",
+                    Type::Bool,
+                    vec![Type::Str],
+                    NativeBinding::IsEmpty,
+                ),
+            ],
+            "delete" => vec![
+                (
+                    "List",
+                    list.clone(),
+                    vec![list, Type::Int],
+                    NativeBinding::CollectionDelete,
+                ),
+                (
+                    "Map",
+                    map.clone(),
+                    vec![map, *parameter("K")],
+                    NativeBinding::CollectionDelete,
+                ),
+            ],
+            _ => return Vec::new(),
+        };
+        signatures
+            .into_iter()
+            .filter(|(module, ..)| self.session.imports.contains(*module))
+            .map(|(module, result, arguments, binding)| {
+                self.native_standard_function(module, name, result, arguments, binding)
+            })
+            .collect()
     }
 
-    fn native_unary_function(
+    fn native_standard_function(
         &self,
         module: &str,
         name: &str,
         result: Type,
-        argument: Type,
+        arguments: Vec<Type>,
         binding: crate::standard_native::NativeBinding,
     ) -> Arc<Function> {
         let span = Span { start: 0, end: 0 };
-        let signature = format!("{} {name}({});", result.name(), argument.name());
-        Arc::new(Function {
-            memo: None,
-            syntax: format!("native:{module}::{name}"),
-            result,
-            parameter_types: vec![argument.clone()],
-            parameters: vec![Parameter {
+        let types = arguments
+            .iter()
+            .map(Type::name)
+            .collect::<Vec<_>>()
+            .join(",");
+        let signature = format!("{} {name}({types});", result.name());
+        let parameters = arguments
+            .iter()
+            .cloned()
+            .enumerate()
+            .map(|(index, argument)| Parameter {
                 pattern: Pattern {
-                    kind: PatternKind::Typed(argument, "argument".into()),
+                    kind: PatternKind::Typed(argument, format!("argument{index}")),
                     span,
                 },
                 varargs: false,
                 span,
-            }],
+            })
+            .collect();
+        Arc::new(Function {
+            memo: None,
+            syntax: format!("native:{module}::{name}"),
+            result,
+            parameter_types: arguments,
+            parameters,
             keywords: vec![],
             guard: vec![],
             is_default: false,
