@@ -75,6 +75,12 @@ timeout 110s node --wasm-max-mem-pages=32768 experiments/repeated-syntax-types/w
   "$study/checker-memory-browser-workspace.json" "$command"
 ```
 
+The generated `checker-solver-native-workspace.json` and
+`checker-solver-browser-workspace.json` use the same source inputs.
+Run `solverResults();` on those workspaces to call the checker component.
+The recorded component run uses an isolated build with a limit of 16 active
+try statements. [Component results](checker-component-probe.json)
+
 Use the same initialization probe for CPU sampling. Use one permitted CPU
 to keep the Samply buffers within the system limit.
 

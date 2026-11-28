@@ -165,5 +165,49 @@
       "category": "acceptance",
       "passed": true
     }
-  ]
+  ],
+  "memoryBackedSolverTrial": {
+    "runtimeRevision": "099eda1",
+    "tryLimit": 16,
+    "nativeStackBytes": 2097152,
+    "activeModule": {
+      "source": "workspace:///CheckerMemoryProbe.rsc",
+      "code": "module CheckerMemoryProbe\nimport lang::rascalcore::check::Checker;\nimport lang::rascalcore::CompilerPathConfig;\nimport IO;\n\nimport lang::rascal::\\syntax::Rascal;\nimport ParseTree;\nimport Message;\nlist[tuple[str,int,int,tuple[int,int],tuple[int,int]]] checkSolver(str name, str source) {\n  loc root = |memory://checker-core-study/|;\n  loc src = root + \"src\";\n  mkDirectory(src);\n  loc file = src + \"<name>.rsc\";\n  writeFile(file, source);\n  pcfg = lang::rascalcore::CompilerPathConfig::pathConfig(projectRoot=root, srcs=[src], bin=root+\"bin\", generatedResources=root+\"generated\");\n  loc mid = moduleName2moduleId(name);\n  Module pt = parse(#Module, source, file);\n  ms = newModuleStatus(rascalCompilerConfig(pcfg));\n  ms.moduleLocs = (mid: file);\n  ms.parseTrees = (mid: pt);\n  <tm, _> = rascalTModelComponent({mid}, ms);\n  return [<m.msg, m.at.offset, m.at.length, m.at.begin, m.at.end> | m <- tm.messages, m is error];\n}\npublic value solverResults() =\n  <checkSolver(\"FeasibilityGood\", \"module FeasibilityGood\\nint increment(int n)=n+1;\"),\n   checkSolver(\"FeasibilityBad\", \"module FeasibilityBad\\nint f()=\\\"oops\\\";\")>;\n"
+    },
+    "command": "solverResults();",
+    "native": {
+      "elapsedMs": 33841.953426,
+      "limit": 300000000,
+      "mode": "load",
+      "polls": 195170817,
+      "result": {
+        "diagnostic": null,
+        "module": {
+          "name": "CheckerMemoryProbe",
+          "reloaded": true
+        },
+        "output": "",
+        "value": "<[],[<\"Return type `int` expected, found `str`\",30,6,<2,8>,<2,14>>]>"
+      }
+    },
+    "wasm": {
+      "workspace": "experiments/checker-feasibility/build/checker-solver-browser-workspace.json",
+      "command": "solverResults();",
+      "modules": 81,
+      "pollLimit": 300000000,
+      "polls": 195164097,
+      "elapsedMs": 28507.796689,
+      "linearMemoryBytes": 805896192,
+      "peakRssKiB": 814612,
+      "result": {
+        "value": "<[],[<\"Return type `int` expected, found `str`\",30,6,<2,8>,<2,14>>]>",
+        "output": "",
+        "diagnostic": null,
+        "module": {
+          "name": "CheckerMemoryProbe",
+          "reloaded": true
+        }
+      }
+    }
+  }
 }

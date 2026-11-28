@@ -156,6 +156,14 @@ constructors. The grammar pass can match untyped `start(t)` against
 then reach the default-layout production call in `ADTandGrammar.rsc`.
 [Checker probe results](../experiments/checker-feasibility/checker-execution-frontier.json)
 
+An isolated component probe passes both small-module cases in native Rust
+and Wasm. It calls `rascalTModelComponent` with official parse trees and
+memory-backed source files. Both targets return an empty error list for the
+valid module and the JVM's return-type error at offset 30, length 6, for the
+invalid module. The complete `check` driver still stops during grammar
+generation.
+[Component inputs and results](../experiments/checker-feasibility/checker-component-probe.json)
+
 In a focused native benchmark, 100 visits of the same expression took
 259–273 ms before the traversal change and 4.6 ms after it. The loop starts
 after parsing and one warm visit. This measures the concrete traversal loop.

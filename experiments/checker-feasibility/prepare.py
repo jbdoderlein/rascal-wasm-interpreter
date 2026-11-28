@@ -123,12 +123,17 @@ def main():
         'modules': browser_sources,
     })
     frontier = json.loads((HERE / 'checker-execution-frontier.json').read_text())
-    probe = frontier['memoryFiles']['activeModule']
-    for target, probe_sources in [('native', sources), ('browser', browser_sources)]:
-        save(HERE / 'build' / f'checker-memory-{target}-workspace.json', {
-            'active': probe['source'],
-            'modules': [*probe_sources, probe],
-        })
+    component = json.loads((HERE / 'checker-component-probe.json').read_text())
+    probes = {
+        'memory': frontier['memoryFiles']['activeModule'],
+        'solver': component['memoryBackedSolverTrial']['activeModule'],
+    }
+    for name, probe in probes.items():
+        for target, probe_sources in [('native', sources), ('browser', browser_sources)]:
+            save(HERE / 'build' / f'checker-{name}-{target}-workspace.json', {
+                'active': probe['source'],
+                'modules': [*probe_sources, probe],
+            })
     for index, name in enumerate(sorted(modules)):
         module = modules[name]
         save(HERE / 'build/individual' / f'{index:03}.json', {'active':module['source'], 'modules':[{'source':module['source'], 'code':module['code']}]})
