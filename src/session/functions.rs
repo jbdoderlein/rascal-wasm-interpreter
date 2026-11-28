@@ -58,12 +58,30 @@ impl Evaluator<'_> {
                     NativeBinding::CollectionDelete,
                 ),
             ],
-            "range" => vec![(
-                "Map",
-                Type::Set(map_value),
-                vec![map],
-                NativeBinding::MapRange,
-            )],
+            "range" => {
+                let mut ranges = vec![(
+                    "Map",
+                    Type::Set(map_value),
+                    vec![map],
+                    NativeBinding::MapRange,
+                )];
+                let fields = ["T0", "T1", "T2", "T3", "T4"].map(|name| *parameter(name));
+                for arity in 2..=fields.len() {
+                    let input = Type::Tuple(fields[..arity].to_vec());
+                    let output = if arity == 2 {
+                        fields[1].clone()
+                    } else {
+                        Type::Tuple(fields[1..arity].to_vec())
+                    };
+                    ranges.push((
+                        "Relation",
+                        Type::Set(Box::new(output)),
+                        vec![Type::Set(Box::new(input))],
+                        NativeBinding::RelationRange,
+                    ));
+                }
+                ranges
+            }
             _ => return Vec::new(),
         };
         signatures

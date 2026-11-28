@@ -81,6 +81,7 @@ pub(crate) enum NativeBinding {
     TypeOf,
     IsEmpty,
     MapRange,
+    RelationRange,
     CollectionDelete,
     StructuralEquality,
     Benchmark(Benchmark),
@@ -185,6 +186,20 @@ impl NativeBinding {
             }
             Self::MapRange => match parameters {
                 [Type::Map(_, value)] => result == &Type::Set(value.clone()),
+                _ => false,
+            },
+            Self::RelationRange => match parameters {
+                [Type::Set(element)] => match element.as_ref() {
+                    Type::Tuple(fields) if (2..=5).contains(&fields.len()) => {
+                        let output = if fields.len() == 2 {
+                            fields[1].clone()
+                        } else {
+                            Type::Tuple(fields[1..].to_vec())
+                        };
+                        result == &Type::Set(Box::new(output))
+                    }
+                    _ => false,
+                },
                 _ => false,
             },
             Self::CollectionDelete => match parameters {

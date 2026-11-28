@@ -1,7 +1,7 @@
 use rascal_wasm_interpreter::{ModuleSource, Session};
 
 #[test]
-fn map_range_and_constructor_overloads_are_both_visible() {
+fn map_range_relation_range_and_constructor_overloads_are_visible() {
     let reference = [
         (
             "RangeDecl",
@@ -9,13 +9,18 @@ fn map_range_and_constructor_overloads_are_both_visible() {
         ),
         (
             "RangeBoth",
-            r#"module RangeBoth import Map; import RangeDecl;
-bool both() = range(("x":1,"y":2,"z":1)) == {1,2} && range(1,2) == RangeDecl::range(1,2);"#,
+            r#"module RangeBoth import Map; import Relation; import RangeDecl;
+bool both() = range(("x":1,"y":2,"z":1)) == {1,2}
+    && range({<1,"a">,<2,"a">}) == {"a"}
+    && range({<1,"a",true>}) == {<"a",true>}
+    && range(1,2) == RangeDecl::range(1,2);"#,
         ),
         (
             "RangeLocal",
-            r#"module RangeLocal import Map; data LocalRange = range(int begin, int end);
-bool local() = range(("x":1)) == {1} && range(1,2) is range;"#,
+            r#"module RangeLocal import Map; import Relation;
+data LocalRange = range(int begin, int end);
+rel[loc,loc] empty = {};
+bool local() = range(("x":1)) == {1} && range(empty) == {} && range(1,2) is range;"#,
         ),
     ];
     let modules = reference.map(|(name, code)| ModuleSource {

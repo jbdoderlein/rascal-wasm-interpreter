@@ -135,6 +135,9 @@ impl Evaluator<'_> {
             }
             NativeBinding::CollectionDelete => self.library_call("delete", arguments, span),
             NativeBinding::MapRange => self.library_call("range", arguments, span),
+            NativeBinding::RelationRange => self
+                .relation_library_call(Some("Relation"), "range", &arguments, span)
+                .expect("Relation::range is available in a Relation call."),
             NativeBinding::StructuralEquality => arguments[0]
                 .value
                 .equal(&arguments[1].value)
