@@ -311,5 +311,25 @@
         }
       }
     ]
+  },
+  "postOptimizationSampling": {
+    "runtimeRevision": "2e71d46a14ba618f28016af56fdd69192d01ac6c",
+    "tool": "Samply 0.13.1",
+    "rateHz": 199,
+    "cpu": 0,
+    "profileSha256": "b1ac829e4b87fea0ec88e196d7baa7a8b6370a88dc55ef1e479f17ea74ed4795",
+    "profiledElapsedMs": 28472.983882,
+    "polls": 188867007,
+    "samples": 5673,
+    "inclusiveSamples": {
+      "Grammar::parse_input": 4936,
+      "CommandParser::parse_module": 3755,
+      "CommandParser::module_header": 25
+    },
+    "selfSamples": {
+      "HashMap::insert": 1168,
+      "alloc::alloc::alloc": 997,
+      "alloc::alloc::dealloc": 704
+    }
   }
 }

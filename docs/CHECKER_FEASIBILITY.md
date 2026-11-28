@@ -45,6 +45,12 @@ and 28.08 seconds with the move. Other builds and probes overlapped the later
 timings. Peak memory stayed near 1.17 GiB. The runtime keeps the existing copy.
 [Waiting-list experiment](../experiments/checker-feasibility/checker-startup-performance.json)
 
+The new Samply run contains 5,673 samples. Parsing accounts for 87% of them.
+Full module parsing accounts for 66%. Module header discovery now accounts
+for less than 1%. Hash-table insertion, allocation, and deallocation are
+the largest named operations at the top of the sampled stacks.
+[Current profile counts](../experiments/checker-feasibility/checker-startup-performance.json)
+
 The first Rust call to `check` reaches the default for `rascalTplVersion`.
 It rejects the competing imported copies of `getCurrentRascalTplVersion`.
 The pinned JVM sees four copies of the same declaration. It tries the
