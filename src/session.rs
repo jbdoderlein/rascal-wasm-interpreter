@@ -1966,6 +1966,22 @@ impl Evaluator<'_> {
                 "Use a declared value for callable membership checks.",
             ));
         }
+        // ListResult.removeElement deletes one occurrence and keeps the list type.
+        if let ("-", Type::List(element), Value::List(_)) = (op, left.ty.unlabel(), &left.value) {
+            if !matches!(element.unlabel(), Type::Tuple(_))
+                && !matches!(
+                    right.ty.unlabel(),
+                    Type::List(_) | Type::Function(..) | Type::Overloaded(_) | Type::Void
+                )
+                && !matches!(right.value, Value::Void | Value::Uninitialized)
+            {
+                let singleton = Value::List(vec![right.value].into());
+                let value =
+                    crate::collections::binary("-", &left.value, &singleton, self.interrupt)
+                        .map_err(|error| self.error(span, error.kind, error.message))?;
+                return Ok(TypedValue { value, ty: left.ty });
+            }
+        }
         // SetOrRelationResult.removeElement keeps the set's declared type.
         if let ("-", Type::Set(_), Value::Set(values)) = (op, left.ty.unlabel(), &left.value) {
             if !matches!(

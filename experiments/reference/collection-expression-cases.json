@@ -389,5 +389,20 @@
       "endLine": 1,
       "endColumn": 8
     }
+  },
+  {
+    "name": "remove-one-location-from-list",
+    "command": "{loc root=|memory://scope/|; loc child=root+\"inner\"; list[loc] deps=[root,child,root]; deps - root == [child,root] && deps - (root+\"missing\") == deps;}",
+    "expected": "true"
+  },
+  {
+    "name": "remove-scalar-from-list",
+    "command": "[1,2,1] - 1 == [2,1];",
+    "expected": "true"
+  },
+  {
+    "name": "remove-one-value-from-list",
+    "command": "{value term=1; list[value] xs=[1,\"x\",1]; xs - term == [\"x\",1];}",
+    "expected": "true"
   }
 ]
