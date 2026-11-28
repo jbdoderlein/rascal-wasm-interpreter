@@ -182,5 +182,13 @@
     "actual": "true",
     "category": "acceptance",
     "passed": true
+  },
+  {
+    "name": "lexical-list-hole",
+    "command": "FixedQuotes::lexicalListHole();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
   }
 ]

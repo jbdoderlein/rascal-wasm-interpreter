@@ -113,5 +113,10 @@
     "name": "captured-source-regions",
     "command": "FixedQuotes::holeLocations();",
     "expected": "true"
+  },
+  {
+    "name": "lexical-list-hole",
+    "command": "FixedQuotes::lexicalListHole();",
+    "expected": "true"
   }
 ]

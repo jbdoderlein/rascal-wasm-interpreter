@@ -59,3 +59,6 @@ bool holeLocations() {
             && rhs.src == |test:///bootstrap-input|(2,1,<1,2>,<1,3>);
     return false;
 }
+str lexicalChars((StringConstant) `"<StringCharacter* chars>"`) = "<chars>";
+bool lexicalListHole() = lexicalChars((StringConstant) `"hello"`) == "hello"
+    && lexicalChars((StringConstant) `""`) == "";

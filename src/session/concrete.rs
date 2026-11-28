@@ -422,12 +422,13 @@ impl Evaluator<'_> {
                             }
                         }
                     }
-                    let mut marker = format!("\u{e000}rascalHole{}\u{e001}", holes.len());
+                    // The JVM surrounds holes with NUL. Complemented classes exclude it.
+                    let mut marker = format!("\0rascalHole{}\0", holes.len());
                     while fragments
                         .iter()
                         .any(|p| matches!(p, ConcretePart::Text(t) if t.contains(&marker)))
                     {
-                        marker.push('\u{e002}');
+                        marker.push('\0');
                     }
                     text.push_str(&marker);
                     let literal = data("Symbol", "lit", vec![Value::String(marker)]);
