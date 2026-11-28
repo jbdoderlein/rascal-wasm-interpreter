@@ -1112,6 +1112,749 @@
           }
         }
       }
+    },
+    "afterSharedValueEquality": {
+      "runtimeRevision": "bba0707",
+      "command": "<checkValid(),checkInvalid()>;",
+      "native": {
+        "elapsedMs": 28340.52085,
+        "limit": 300000000,
+        "mode": "load",
+        "polls": 194795867,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedOperation",
+            "location": {
+              "begin": {
+                "column": 7,
+                "line": 191
+              },
+              "end": {
+                "column": 23,
+                "line": 191
+              },
+              "length": 16,
+              "offset": 8556,
+              "source": "checker:///lang/rascalcore/check/ComputeType.rsc"
+            },
+            "message": "Imported clauses share an unresolved candidate order."
+          },
+          "module": {
+            "name": "CheckerMemoryProbe",
+            "reloaded": true
+          },
+          "output": "",
+          "value": null
+        }
+      }
+    },
+    "afterEquivalentBooleanDefaults": {
+      "runtimeRevision": "d285554",
+      "command": "<checkValid(),checkInvalid()>;",
+      "native": {
+        "elapsedMs": 34072.980153000004,
+        "limit": 300000000,
+        "mode": "load",
+        "polls": 194796497,
+        "result": {
+          "diagnostic": {
+            "kind": "UnsupportedOperation",
+            "location": {
+              "begin": {
+                "column": 11,
+                "line": 779
+              },
+              "end": {
+                "column": 23,
+                "line": 779
+              },
+              "length": 12,
+              "offset": 38161,
+              "source": "checker:///lang/rascalcore/check/ComputeType.rsc"
+            },
+            "message": "Imported clauses share an unresolved candidate order."
+          },
+          "module": {
+            "name": "CheckerMemoryProbe",
+            "reloaded": true
+          },
+          "output": "",
+          "value": null
+        }
+      },
+      "browserTimingCopyInWasm": {
+        "workspace": "/tmp/checker-memory-browser-workspace.json",
+        "command": "<checkValid(),checkInvalid()>;",
+        "modules": 81,
+        "pollLimit": 300000000,
+        "polls": 194789777,
+        "elapsedMs": 26500.545076000002,
+        "linearMemoryBytes": 755302400,
+        "peakRssKiB": 815584,
+        "result": {
+          "value": null,
+          "output": "",
+          "diagnostic": {
+            "kind": "UnsupportedOperation",
+            "message": "Imported clauses share an unresolved candidate order.",
+            "location": {
+              "source": "checker:///lang/rascalcore/check/ComputeType.rsc",
+              "offset": 38161,
+              "length": 12,
+              "begin": {
+                "line": 779,
+                "column": 11
+              },
+              "end": {
+                "line": 779,
+                "column": 23
+              }
+            }
+          },
+          "module": {
+            "name": "CheckerMemoryProbe",
+            "reloaded": true
+          }
+        }
+      }
+    },
+    "afterConstructorHeadChecks": {
+      "runtimeRevision": "b67e6e4",
+      "command": "<checkValid(),checkInvalid()>;",
+      "native": {
+        "elapsedMs": 28674.324457000002,
+        "limit": 300000000,
+        "mode": "load",
+        "polls": 194856676,
+        "result": {
+          "diagnostic": {
+            "kind": "ResourceLimit",
+            "location": {
+              "begin": {
+                "column": 12,
+                "line": 694
+              },
+              "end": {
+                "column": 10,
+                "line": 725
+              },
+              "length": 1493,
+              "offset": 25324,
+              "source": "checker:///analysis/typepal/Solver.rsc"
+            },
+            "message": "The evaluator permits at most eight active try statements."
+          },
+          "module": {
+            "name": "CheckerMemoryProbe",
+            "reloaded": true
+          },
+          "output": "",
+          "value": null
+        }
+      }
+    },
+    "isolatedTryLimitTrial": {
+      "baseRevision": "b67e6e4",
+      "tryLimit": 16,
+      "functionLimit": 96,
+      "nativeStackBytes": 2097152,
+      "depthObservations": [
+        {
+          "activeTries": 1,
+          "functionDepth": 3
+        },
+        {
+          "activeTries": 2,
+          "functionDepth": 5
+        },
+        {
+          "activeTries": 3,
+          "functionDepth": 6
+        },
+        {
+          "activeTries": 4,
+          "functionDepth": 8
+        },
+        {
+          "activeTries": 5,
+          "functionDepth": 10
+        },
+        {
+          "activeTries": 6,
+          "functionDepth": 10
+        },
+        {
+          "activeTries": 7,
+          "functionDepth": 12
+        },
+        {
+          "activeTries": 8,
+          "functionDepth": 13
+        },
+        {
+          "activeTries": 9,
+          "functionDepth": 15
+        }
+      ],
+      "native": {
+        "elapsedMs": 30911.072986,
+        "limit": 300000000,
+        "mode": "load",
+        "polls": 195045843,
+        "result": {
+          "diagnostic": {
+            "kind": "UndeclaredVariable",
+            "location": {
+              "begin": {
+                "column": 19,
+                "line": 1703
+              },
+              "end": {
+                "column": 39,
+                "line": 1703
+              },
+              "length": 20,
+              "offset": 64247,
+              "source": "checker:///analysis/typepal/Solver.rsc"
+            },
+            "message": "Name \"setKeywordParameters\" is not declared in this scope."
+          },
+          "module": {
+            "name": "CheckerMemoryProbe",
+            "reloaded": true
+          },
+          "output": "",
+          "value": null
+        }
+      },
+      "browserTimingCopyInWasm": {
+        "workspace": "/home/jbdod/CWI/rascal-wasm-interpreter/experiments/checker-feasibility/build/checker-memory-browser-workspace.json",
+        "command": "<checkValid(),checkInvalid()>;",
+        "modules": 81,
+        "pollLimit": 300000000,
+        "polls": 195039123,
+        "elapsedMs": 25272.124307,
+        "linearMemoryBytes": 755302400,
+        "peakRssKiB": 810552,
+        "result": {
+          "value": null,
+          "output": "",
+          "diagnostic": {
+            "kind": "UndeclaredVariable",
+            "message": "Name \"setKeywordParameters\" is not declared in this scope.",
+            "location": {
+              "source": "checker:///analysis/typepal/Solver.rsc",
+              "offset": 64247,
+              "length": 20,
+              "begin": {
+                "line": 1703,
+                "column": 19
+              },
+              "end": {
+                "line": 1703,
+                "column": 39
+              }
+            }
+          },
+          "module": {
+            "name": "CheckerMemoryProbe",
+            "reloaded": true
+          }
+        }
+      },
+      "stressWorkspace": {
+        "active": "workspace:///TryStress.rsc",
+        "modules": [
+          {
+            "source": "workspace:///TryStress.rsc",
+            "code": "module TryStress\nint withTry(int n) {\n    try {\n        if (n == 0) return 7;\n        return withTry(n - 1);\n    } catch: return 0; finally { int ignored=0; }\n}\nint callThenTry(int n, int m) {\n    if (n == 0) return withTry(m);\n    return callThenTry(n - 1, m);\n}\n"
+          }
+        ]
+      },
+      "nativeStress": [
+        {
+          "elapsedMs": 6.883101,
+          "limit": 2000000,
+          "mode": "load",
+          "polls": 71747,
+          "result": {
+            "diagnostic": null,
+            "module": {
+              "name": "TryStress",
+              "reloaded": true
+            },
+            "output": "",
+            "value": "7"
+          }
+        },
+        {
+          "elapsedMs": 4.939869000000001,
+          "limit": 2000000,
+          "mode": "load",
+          "polls": 70560,
+          "result": {
+            "diagnostic": {
+              "kind": "ResourceLimit",
+              "location": {
+                "begin": {
+                  "column": 8,
+                  "line": 3
+                },
+                "end": {
+                  "column": 6,
+                  "line": 6
+                },
+                "length": 69,
+                "offset": 46,
+                "source": "workspace:///TryStress.rsc"
+              },
+              "message": "The evaluator permits at most 16 active try statements."
+            },
+            "module": {
+              "name": "TryStress",
+              "reloaded": true
+            },
+            "output": "",
+            "value": null
+          }
+        }
+      ],
+      "wasmStress": [
+        {
+          "workspace": "/tmp/checker-try-limit.aAw2Yk/stress-workspace.json",
+          "command": "callThenTry(78,15);",
+          "modules": 1,
+          "pollLimit": 300000000,
+          "polls": 71747,
+          "elapsedMs": 48.09391500000001,
+          "linearMemoryBytes": 8257536,
+          "peakRssKiB": 93780,
+          "result": {
+            "value": "7",
+            "output": "",
+            "diagnostic": null,
+            "module": {
+              "name": "TryStress",
+              "reloaded": true
+            }
+          }
+        },
+        {
+          "workspace": "/tmp/checker-try-limit.aAw2Yk/stress-workspace.json",
+          "command": "callThenTry(0,16);",
+          "modules": 1,
+          "pollLimit": 300000000,
+          "polls": 70560,
+          "elapsedMs": 44.885813000000006,
+          "linearMemoryBytes": 8257536,
+          "peakRssKiB": 93180,
+          "result": {
+            "value": null,
+            "output": "",
+            "diagnostic": {
+              "kind": "ResourceLimit",
+              "message": "The evaluator permits at most 16 active try statements.",
+              "location": {
+                "source": "workspace:///TryStress.rsc",
+                "offset": 46,
+                "length": 69,
+                "begin": {
+                  "line": 3,
+                  "column": 8
+                },
+                "end": {
+                  "line": 6,
+                  "column": 6
+                }
+              }
+            },
+            "module": {
+              "name": "TryStress",
+              "reloaded": true
+            }
+          }
+        }
+      ],
+      "afterNodeKeywordReplacement": {
+        "runtimeRevision": "9fe171a",
+        "native": {
+          "elapsedMs": 27935.70253,
+          "limit": 300000000,
+          "mode": "load",
+          "polls": 195046120,
+          "result": {
+            "diagnostic": {
+              "kind": "CallFailed",
+              "location": {
+                "begin": {
+                  "column": 34,
+                  "line": 439
+                },
+                "end": {
+                  "column": 52,
+                  "line": 439
+                },
+                "length": 18,
+                "offset": 18356,
+                "source": "checker:///lang/rascalcore/check/RascalConfig.rsc"
+              },
+              "message": "The arguments do not match a function alternative."
+            },
+            "module": {
+              "name": "CheckerMemoryProbe",
+              "reloaded": true
+            },
+            "output": "",
+            "value": null
+          }
+        }
+      },
+      "afterMapRange": {
+        "runtimeRevision": "f7bec5e",
+        "native": {
+          "elapsedMs": 29625.27657,
+          "limit": 300000000,
+          "mode": "load",
+          "polls": 195140174,
+          "result": {
+            "diagnostic": {
+              "kind": "ResourceLimit",
+              "location": {
+                "begin": {
+                  "column": 4,
+                  "line": 520
+                },
+                "end": {
+                  "column": 0,
+                  "line": 534
+                },
+                "length": 679,
+                "offset": 22711,
+                "source": "checker:///lang/rascalcore/check/RascalConfig.rsc"
+              },
+              "message": "Visit traversal exceeded the depth limit of 32."
+            },
+            "module": {
+              "name": "CheckerMemoryProbe",
+              "reloaded": true
+            },
+            "output": "",
+            "value": null
+          }
+        }
+      },
+      "afterConcreteVisit": {
+        "runtimeRevision": "972a1e1",
+        "native": {
+          "elapsedMs": 29008.010120000003,
+          "limit": 300000000,
+          "mode": "load",
+          "polls": 195086707,
+          "result": {
+            "diagnostic": {
+              "kind": "UnsupportedOperation",
+              "location": {
+                "begin": {
+                  "column": 12,
+                  "line": 1891
+                },
+                "end": {
+                  "column": 21,
+                  "line": 1891
+                },
+                "length": 9,
+                "offset": 72522,
+                "source": "checker:///analysis/typepal/Solver.rsc"
+              },
+              "message": "More than one visible module declares a default for TypePalConfig.enableSortedMessages."
+            },
+            "module": {
+              "name": "CheckerMemoryProbe",
+              "reloaded": true
+            },
+            "output": "",
+            "value": null
+          }
+        },
+        "wasm": {
+          "workspace": "experiments/checker-feasibility/build/checker-memory-browser-workspace.json",
+          "command": "<checkValid(),checkInvalid()>;",
+          "modules": 81,
+          "pollLimit": 300000000,
+          "polls": 195079987,
+          "elapsedMs": 25147.494193,
+          "linearMemoryBytes": 755302400,
+          "peakRssKiB": 815956,
+          "result": {
+            "value": null,
+            "output": "",
+            "diagnostic": {
+              "kind": "UnsupportedOperation",
+              "message": "More than one visible module declares a default for TypePalConfig.enableSortedMessages.",
+              "location": {
+                "source": "checker:///analysis/typepal/Solver.rsc",
+                "offset": 72522,
+                "length": 9,
+                "begin": {
+                  "line": 1891,
+                  "column": 12
+                },
+                "end": {
+                  "line": 1891,
+                  "column": 21
+                }
+              }
+            },
+            "module": {
+              "name": "CheckerMemoryProbe",
+              "reloaded": true
+            }
+          }
+        }
+      },
+      "afterSuppliedKeywords": {
+        "runtimeRevision": "1ea1f65",
+        "native": {
+          "elapsedMs": 29489.822126,
+          "limit": 300000000,
+          "mode": "load",
+          "polls": 195086707,
+          "result": {
+            "diagnostic": {
+              "kind": "UnsupportedOperation",
+              "location": {
+                "begin": {
+                  "column": 12,
+                  "line": 1891
+                },
+                "end": {
+                  "column": 21,
+                  "line": 1891
+                },
+                "length": 9,
+                "offset": 72522,
+                "source": "checker:///analysis/typepal/Solver.rsc"
+              },
+              "message": "More than one visible module declares a default for TypePalConfig.enableSortedMessages."
+            },
+            "module": {
+              "name": "CheckerMemoryProbe",
+              "reloaded": true
+            },
+            "output": "",
+            "value": null
+          }
+        },
+        "traceObservation": "Characters and ATypeUtils have distinct sources for the same verbose parameter. The value already supplies verbose."
+      },
+      "afterSuppliedOverride": {
+        "runtimeRevision": "d8e561b",
+        "native": {
+          "elapsedMs": 33127.580457000004,
+          "limit": 300000000,
+          "mode": "load",
+          "polls": 195087226,
+          "result": {
+            "diagnostic": {
+              "kind": "CallFailed",
+              "location": {
+                "begin": {
+                  "column": 52,
+                  "line": 323
+                },
+                "end": {
+                  "column": 68,
+                  "line": 323
+                },
+                "length": 16,
+                "offset": 12763,
+                "source": "checker:///lang/rascalcore/check/Checker.rsc"
+              },
+              "message": "The arguments do not match a function alternative."
+            },
+            "module": {
+              "name": "CheckerMemoryProbe",
+              "reloaded": true
+            },
+            "output": "",
+            "value": null
+          }
+        },
+        "wasm": {
+          "workspace": "experiments/checker-feasibility/build/checker-memory-browser-workspace.json",
+          "command": "<checkValid(),checkInvalid()>;",
+          "modules": 81,
+          "pollLimit": 300000000,
+          "polls": 195080506,
+          "elapsedMs": 25414.021475,
+          "linearMemoryBytes": 755302400,
+          "peakRssKiB": 808564,
+          "result": {
+            "value": null,
+            "output": "",
+            "diagnostic": {
+              "kind": "CallFailed",
+              "message": "The arguments do not match a function alternative.",
+              "location": {
+                "source": "checker:///lang/rascalcore/check/Checker.rsc",
+                "offset": 12763,
+                "length": 16,
+                "begin": {
+                  "line": 323,
+                  "column": 52
+                },
+                "end": {
+                  "line": 323,
+                  "column": 68
+                }
+              }
+            },
+            "module": {
+              "name": "CheckerMemoryProbe",
+              "reloaded": true
+            }
+          }
+        }
+      },
+      "afterRelationRange": {
+        "runtimeRevision": "d1e84b0",
+        "native": {
+          "elapsedMs": 33995.202272999995,
+          "limit": 300000000,
+          "mode": "load",
+          "polls": 195088326,
+          "result": {
+            "diagnostic": {
+              "kind": "UnexpectedType",
+              "location": {
+                "begin": {
+                  "column": 66,
+                  "line": 195
+                },
+                "end": {
+                  "column": 67,
+                  "line": 195
+                },
+                "length": 1,
+                "offset": 9471,
+                "source": "checker:///lang/rascalcore/check/ADTandGrammar.rsc"
+              },
+              "message": "Pattern type Symbol cannot match AType."
+            },
+            "module": {
+              "name": "CheckerMemoryProbe",
+              "reloaded": true
+            },
+            "output": "",
+            "value": null
+          }
+        },
+        "wasm": {
+          "workspace": "experiments/checker-feasibility/build/checker-memory-browser-workspace.json",
+          "command": "<checkValid(),checkInvalid()>;",
+          "modules": 81,
+          "pollLimit": 300000000,
+          "polls": 195081606,
+          "elapsedMs": 26888.291303,
+          "linearMemoryBytes": 755302400,
+          "peakRssKiB": 809896,
+          "result": {
+            "value": null,
+            "output": "",
+            "diagnostic": {
+              "kind": "UnexpectedType",
+              "message": "Pattern type Symbol cannot match AType.",
+              "location": {
+                "source": "checker:///lang/rascalcore/check/ADTandGrammar.rsc",
+                "offset": 9471,
+                "length": 1,
+                "begin": {
+                  "line": 195,
+                  "column": 66
+                },
+                "end": {
+                  "line": 195,
+                  "column": 67
+                }
+              }
+            },
+            "module": {
+              "name": "CheckerMemoryProbe",
+              "reloaded": true
+            }
+          }
+        },
+        "traceObservation": "The Checker scope contains Symbol::start. Several imported scopes also expose AType::start. The matcher selected Symbol before checking the child pattern."
+      },
+      "afterOverloadedNodePattern": {
+        "runtimeRevision": "099eda1",
+        "native": {
+          "elapsedMs": 34044.341689,
+          "limit": 300000000,
+          "mode": "load",
+          "polls": 195088710,
+          "result": {
+            "diagnostic": {
+              "kind": "CallFailed",
+              "location": {
+                "begin": {
+                  "column": 87,
+                  "line": 245
+                },
+                "end": {
+                  "column": 117,
+                  "line": 245
+                },
+                "length": 30,
+                "offset": 11573,
+                "source": "checker:///lang/rascalcore/check/ADTandGrammar.rsc"
+              },
+              "message": "The arguments do not match a function alternative."
+            },
+            "module": {
+              "name": "CheckerMemoryProbe",
+              "reloaded": true
+            },
+            "output": "",
+            "value": null
+          }
+        },
+        "wasm": {
+          "workspace": "experiments/checker-feasibility/build/checker-memory-browser-workspace.json",
+          "command": "<checkValid(),checkInvalid()>;",
+          "modules": 81,
+          "pollLimit": 300000000,
+          "polls": 195081990,
+          "elapsedMs": 27646.681698,
+          "linearMemoryBytes": 755302400,
+          "peakRssKiB": 809420,
+          "result": {
+            "value": null,
+            "output": "",
+            "diagnostic": {
+              "kind": "CallFailed",
+              "message": "The arguments do not match a function alternative.",
+              "location": {
+                "source": "checker:///lang/rascalcore/check/ADTandGrammar.rsc",
+                "offset": 11573,
+                "length": 30,
+                "begin": {
+                  "line": 245,
+                  "column": 87
+                },
+                "end": {
+                  "line": 245,
+                  "column": 117
+                }
+              }
+            },
+            "module": {
+              "name": "CheckerMemoryProbe",
+              "reloaded": true
+            }
+          }
+        }
+      }
     }
   },
   "overloadEqualityJvmCases": [

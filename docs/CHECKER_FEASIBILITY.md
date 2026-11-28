@@ -124,6 +124,43 @@ collection keys. A representation change for shared overload identity is
 pending user confirmation.
 [Execution and JVM equality checks](../experiments/checker-feasibility/checker-execution-frontier.json)
 
+The scope graph now passes its comparison of the same solver value. The
+runtime checks the identity of shared value payloads before it compares their
+contents. The focused JVM cases also confirm that a memoized call can reuse
+the same argument when it contains an overloaded callback.
+[Shared value checks](../experiments/reference/collection-expression-results.json)
+
+The next two import-dispatch checks now pass. The runtime can skip a clause
+when the argument has a different constructor. It can also use an
+unconditional Boolean default when all competing defaults return the same
+value for the same parameter types.
+
+The original native checker now reaches the limit of eight active try
+statements in TypePal's solver. An isolated trial with a limit of 16 reaches
+`Node::setKeywordParameters` in native Rust and Wasm. The native trial records
+nine active try statements at 15 function calls. A separate stress program
+passes with 16 active try statements and 95 function calls in both targets.
+The 17th try returns a resource diagnostic. The production try limit stays
+at eight while the proposed change awaits confirmation.
+[Solver probes and try limit trial](../experiments/checker-feasibility/checker-execution-frontier.json)
+
+The isolated build now gets past the solver on native Rust and Wasm.
+`Node::setKeywordParameters` replaces explicit keyword parameters. The
+checker can call `Map::range` beside constructors that have the same name.
+Concrete-only `visit` follows the tree children that the JVM visits. This
+avoids the depth limit on the checker's post-processing pass. The runtime
+also ignores competing defaults for keyword values that the caller supplies.
+The driver now calls `Relation::range` alongside `Map::range` and the
+constructors. The grammar pass can match untyped `start(t)` against
+`AType` when the module also imports `Symbol::start`. Native Rust and Wasm
+then reach the default-layout production call in `ADTandGrammar.rsc`.
+[Checker probe results](../experiments/checker-feasibility/checker-execution-frontier.json)
+
+In a focused native benchmark, 100 visits of the same expression took
+259–273 ms before the traversal change and 4.6 ms after it. The loop starts
+after parsing and one warm visit. This measures the concrete traversal loop.
+[Benchmark inputs and measurements](../experiments/checker-feasibility/checker-startup-performance.json)
+
 A diagnostic module also calls the original `rascalTModelComponent` with a
 pre-parsed module. The standard `delete` overloads now work alongside source
 functions with the same name. Native Rust passes the map deletion and reaches

@@ -416,5 +416,97 @@
         }
       }
     ]
+  },
+  "concreteOnlyVisitMicrobenchmark": {
+    "beforeRevision": "f7bec5e",
+    "afterRevision": "972a1e1",
+    "beforeProbeSha256": "619b6087fb0bcea8e6896ac7ef59794e36682f4a5ca8e5aa2522a47fbee08e32",
+    "afterProbeSha256": "c6901196b42c74cdce5282b9a30b456af309b9cae9761787c045cd2d431b4f87",
+    "cpuAffinity": 0,
+    "command": "measure();",
+    "workspace": {
+      "active": "workspace:///VisitPerf.rsc",
+      "modules": [
+        {
+          "source": "workspace:///VisitPerf.rsc",
+          "code": "@bootstrapParser\nmodule VisitPerf\nimport ParseTree;\nimport lang::rascal::\\syntax::Rascal;\nimport util::Benchmark;\nint countOnes(Expression t) {\n    int matches = 0;\n    visit(t) { case (Expression) `1`: matches += 1; }\n    return matches;\n}\ntuple[int count, int elapsedNs] measure() {\n    Expression t = parse(#Expression, \"((1 + 2) * 1) + 1\", |test:///visit-perf|);\n    assert countOnes(t) == 3;\n    int total = 0;\n    int before = getNanoTime();\n    for (i <- [0..100]) total += countOnes(t);\n    return <total, getNanoTime()-before>;\n}\n"
+        }
+      ]
+    },
+    "samples": [
+      {
+        "name": "before-1",
+        "probe": {
+          "elapsedMs": 1236.128597,
+          "limit": 35000000,
+          "mode": "load",
+          "polls": 7124362,
+          "result": {
+            "diagnostic": null,
+            "module": {
+              "name": "VisitPerf",
+              "reloaded": true
+            },
+            "output": "",
+            "value": "<300,272809718>"
+          }
+        }
+      },
+      {
+        "name": "after-1",
+        "probe": {
+          "elapsedMs": 950.697375,
+          "limit": 35000000,
+          "mode": "load",
+          "polls": 4641075,
+          "result": {
+            "diagnostic": null,
+            "module": {
+              "name": "VisitPerf",
+              "reloaded": true
+            },
+            "output": "",
+            "value": "<300,4566008>"
+          }
+        }
+      },
+      {
+        "name": "after-2",
+        "probe": {
+          "elapsedMs": 940.043167,
+          "limit": 35000000,
+          "mode": "load",
+          "polls": 4641075,
+          "result": {
+            "diagnostic": null,
+            "module": {
+              "name": "VisitPerf",
+              "reloaded": true
+            },
+            "output": "",
+            "value": "<300,4620703>"
+          }
+        }
+      },
+      {
+        "name": "before-2",
+        "probe": {
+          "elapsedMs": 1174.79825,
+          "limit": 35000000,
+          "mode": "load",
+          "polls": 7124362,
+          "result": {
+            "diagnostic": null,
+            "module": {
+              "name": "VisitPerf",
+              "reloaded": true
+            },
+            "output": "",
+            "value": "<300,259384852>"
+          }
+        }
+      }
+    ],
+    "scope": "The elapsed value returned by Rascal measures 100 visits after one warm visit. Both builds used the provisional try limit. The timing describes this visit loop only."
   }
 }
