@@ -429,5 +429,60 @@
     "name": "insert-static-value-in-set",
     "command": "{value element={2}; set[value] items={1}; items+element == {1,{2}};}",
     "expected": "true"
+  },
+  {
+    "name": "declare-left",
+    "command": "str leftFn(int n) = \"left\";",
+    "expected": "str leftFn(int);"
+  },
+  {
+    "name": "declare-right",
+    "command": "str rightFn(int n) = \"right\";",
+    "expected": "str rightFn(int);"
+  },
+  {
+    "name": "declare-text",
+    "command": "str textFn(str s) = s;",
+    "expected": "str textFn(str);"
+  },
+  {
+    "name": "declare-fallback",
+    "command": "default str fallbackFn(int n) = \"fallback\";",
+    "expected": "str fallbackFn(int);"
+  },
+  {
+    "name": "declare-rejection",
+    "command": "str rejectFn(1) { fail rejectFn; }",
+    "expected": "str rejectFn(int);"
+  },
+  {
+    "name": "lexical-right-first",
+    "command": "(leftFn + rightFn)(5);",
+    "expected": "\"right\""
+  },
+  {
+    "name": "function-addition-different-argument-types",
+    "command": "{f = leftFn + textFn; f(1) == \"left\" && f(\"text\") == \"text\";}",
+    "expected": "true"
+  },
+  {
+    "name": "primary-before-default",
+    "command": "(leftFn + fallbackFn)(5);",
+    "expected": "\"left\""
+  },
+  {
+    "name": "failed-primary-tries-default",
+    "command": "(fallbackFn + rejectFn)(1);",
+    "expected": "\"fallback\""
+  },
+  {
+    "name": "ordered-overload-join",
+    "command": "((leftFn + textFn) + (textFn + rightFn))(5);",
+    "expected": "\"right\""
+  },
+  {
+    "name": "retained-lexical-closures",
+    "command": "{int x=2; int n(int a)=a+x; int t(str s)=x; f=n+t; x=8; f(3)==11 && f(\"x\")==8;}",
+    "expected": "true"
   }
 ]

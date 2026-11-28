@@ -1879,6 +1879,32 @@ impl Evaluator<'_> {
             })));
         }
         if op == "+" {
+            if let (Value::Function(left_functions), Value::Function(right_functions)) =
+                (&left.value, &right.value)
+            {
+                if matches!(left.ty.unlabel(), Type::Function(..) | Type::Overloaded(_))
+                    && matches!(right.ty.unlabel(), Type::Function(..) | Type::Overloaded(_))
+                {
+                    let mut alternatives = right_functions.clone();
+                    for function in left_functions {
+                        self.check(span)?;
+                        if !alternatives.iter().any(|existing| {
+                            existing.is_default == function.is_default
+                                && crate::value::callable_equal(existing, function)
+                        }) {
+                            alternatives.push(function.clone());
+                        }
+                    }
+                    if alternatives.len() < 2 {
+                        return Err(self.error(
+                            span,
+                            "UnsupportedOperation",
+                            "Function addition requires more than one distinct alternative.",
+                        ));
+                    }
+                    return Ok(TypedValue::plain(Value::Function(alternatives)));
+                }
+            }
             match (
                 left.ty.unlabel(),
                 right.ty.unlabel(),

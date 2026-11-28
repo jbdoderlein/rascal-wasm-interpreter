@@ -616,5 +616,93 @@
     "actual": "true",
     "category": "acceptance",
     "passed": true
+  },
+  {
+    "name": "declare-left",
+    "command": "str leftFn(int n) = \"left\";",
+    "expected": "str leftFn(int);",
+    "actual": "str leftFn(int);",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "declare-right",
+    "command": "str rightFn(int n) = \"right\";",
+    "expected": "str rightFn(int);",
+    "actual": "str rightFn(int);",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "declare-text",
+    "command": "str textFn(str s) = s;",
+    "expected": "str textFn(str);",
+    "actual": "str textFn(str);",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "declare-fallback",
+    "command": "default str fallbackFn(int n) = \"fallback\";",
+    "expected": "str fallbackFn(int);",
+    "actual": "str fallbackFn(int);",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "declare-rejection",
+    "command": "str rejectFn(1) { fail rejectFn; }",
+    "expected": "str rejectFn(int);",
+    "actual": "str rejectFn(int);",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "lexical-right-first",
+    "command": "(leftFn + rightFn)(5);",
+    "expected": "\"right\"",
+    "actual": "\"right\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "function-addition-different-argument-types",
+    "command": "{f = leftFn + textFn; f(1) == \"left\" && f(\"text\") == \"text\";}",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "primary-before-default",
+    "command": "(leftFn + fallbackFn)(5);",
+    "expected": "\"left\"",
+    "actual": "\"left\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "failed-primary-tries-default",
+    "command": "(fallbackFn + rejectFn)(1);",
+    "expected": "\"fallback\"",
+    "actual": "\"fallback\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "ordered-overload-join",
+    "command": "((leftFn + textFn) + (textFn + rightFn))(5);",
+    "expected": "\"right\"",
+    "actual": "\"right\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "retained-lexical-closures",
+    "command": "{int x=2; int n(int a)=a+x; int t(str s)=x; f=n+t; x=8; f(3)==11 && f(\"x\")==8;}",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
   }
 ]

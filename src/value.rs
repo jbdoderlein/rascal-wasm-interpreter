@@ -484,7 +484,7 @@ impl Value {
         })
     }
 }
-fn callable_equal(a: &Function, b: &Function) -> bool {
+pub(crate) fn callable_equal(a: &Function, b: &Function) -> bool {
     a.environment == b.environment && a.syntax == b.syntax
 }
 fn equal_values(a: &[Value], b: &[Value]) -> Result<bool, &'static str> {
