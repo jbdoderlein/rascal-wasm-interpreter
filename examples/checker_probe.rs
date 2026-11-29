@@ -1,5 +1,7 @@
 //! Run a bounded checker-study probe without changing interpreter behavior.
-use rascal_wasm_interpreter::{prepare_grammar_module_with_interrupt, ModuleSource, Session};
+use rascal_wasm_interpreter::{
+    prepare_grammar_module_with_interrupt, ModuleSource, ProjectFileReader, Session,
+};
 use serde::Deserialize;
 use std::{cell::Cell, collections::BTreeMap, env, fs, time::Instant};
 
@@ -20,6 +22,11 @@ fn main() {
         .parse()
         .unwrap();
     let mut session = Session::new();
+    if let Some(directory) = arguments.next() {
+        let roots = BTreeMap::from([("checker-models".into(), directory.into())]);
+        session
+            .set_resource_reader(ProjectFileReader::new(roots).expect("Open checker model root."));
+    }
     let polls = Cell::new(0usize);
     let start = Instant::now();
     let interrupted = || {

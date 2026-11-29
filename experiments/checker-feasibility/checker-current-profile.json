@@ -1,0 +1,1114 @@
+{
+  "date": "2026-11-29",
+  "runtimeRevision": "b93f2eed6917e07badad58c6b54eded2273c74e5",
+  "rascalRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+  "typePalVersion": "0.17.3",
+  "environment": {
+    "cpu": "Intel Core Ultra 7 165H",
+    "architecture": "x86_64",
+    "jvm": "OpenJDK 11.0.33",
+    "rustc": "1.89.0",
+    "node": "24.11.1",
+    "samply": "0.13.1"
+  },
+  "measuredArtifactsSha256": {
+    "target/release/examples/checker_probe": "64ea13d3e24a0e573ed3b8ff127d96d7da353bb19985499ab5951814050d5a0a",
+    "target/wasm32-unknown-unknown/release/rascal_wasm_interpreter.wasm": "3390fddf57bf8cef9b36fa4bd6986e13ff8b95fe26e03e595754f441c929c61b"
+  },
+  "inputsAsRascalStringLiterals": {
+    "noImports": [
+      "  <checkSolver(\"FeasibilityGood\", \"module FeasibilityGood\\nint increment(int n)=n+1;\"),",
+      "   checkSolver(\"FeasibilityBad\", \"module FeasibilityBad\\nint f()=\\\"oops\\\";\")>;"
+    ],
+    "mapImport": [
+      "  <checkSolver(\"FeasibilityGood\", \"module FeasibilityGood\\nimport Map;\\nint increment(int n)=n+1;\"),",
+      "   checkSolver(\"FeasibilityBad\", \"module FeasibilityBad\\nimport Map;\\nint f()=\\\"oops\\\";\")>;"
+    ]
+  },
+  "noImports": {
+    "cpu": "0",
+    "expectedResult": "<[],[<\"Return type `int` expected, found `str`\",30,6,<2,8>,<2,14>>]>",
+    "measurements": {
+      "jvm": {
+        "pairsNanoseconds": [
+          {
+            "initializeAndSchedule": 64833273,
+            "fixedPointLoop": 516668,
+            "finalizeTypesAndMessages": 45748950,
+            "validateDefines": 252458,
+            "locateModuleAndTree": 7321880,
+            "prepareCollectorAndImports": 25857050,
+            "collectTree": 126823139,
+            "finalizeCollector": 14559173,
+            "constructSolver": 11768393,
+            "runSolver": 111764755,
+            "attachDiagnostics": 163791,
+            "memoryAndConfig": 12101299,
+            "parseModule": 9563389422,
+            "prepareModuleStatus": 6499774
+          },
+          {
+            "initializeAndSchedule": 26342553,
+            "fixedPointLoop": 358372,
+            "finalizeTypesAndMessages": 13248171,
+            "validateDefines": 148314,
+            "locateModuleAndTree": 5258205,
+            "prepareCollectorAndImports": 8155495,
+            "collectTree": 49133764,
+            "finalizeCollector": 9732065,
+            "constructSolver": 3696277,
+            "runSolver": 40291248,
+            "attachDiagnostics": 106361,
+            "memoryAndConfig": 1242085,
+            "parseModule": 10475437,
+            "prepareModuleStatus": 7656343
+          },
+          {
+            "initializeAndSchedule": 28163551,
+            "fixedPointLoop": 2014183,
+            "finalizeTypesAndMessages": 15458781,
+            "validateDefines": 136930,
+            "locateModuleAndTree": 8641965,
+            "prepareCollectorAndImports": 5276163,
+            "collectTree": 49257467,
+            "finalizeCollector": 9235657,
+            "constructSolver": 3128997,
+            "runSolver": 46148271,
+            "attachDiagnostics": 113943,
+            "memoryAndConfig": 3616717,
+            "parseModule": 13078126,
+            "prepareModuleStatus": 3163828
+          },
+          {
+            "initializeAndSchedule": 23642661,
+            "fixedPointLoop": 733946,
+            "finalizeTypesAndMessages": 15400278,
+            "validateDefines": 150127,
+            "locateModuleAndTree": 5064621,
+            "prepareCollectorAndImports": 5022007,
+            "collectTree": 51092006,
+            "finalizeCollector": 7663597,
+            "constructSolver": 7997560,
+            "runSolver": 40125918,
+            "attachDiagnostics": 105945,
+            "memoryAndConfig": 3754019,
+            "parseModule": 16571642,
+            "prepareModuleStatus": 6297489
+          },
+          {
+            "initializeAndSchedule": 22958289,
+            "fixedPointLoop": 387843,
+            "finalizeTypesAndMessages": 15048104,
+            "validateDefines": 135460,
+            "locateModuleAndTree": 6932842,
+            "prepareCollectorAndImports": 5021993,
+            "collectTree": 45719609,
+            "finalizeCollector": 9761007,
+            "constructSolver": 2542419,
+            "runSolver": 38722983,
+            "attachDiagnostics": 95437,
+            "memoryAndConfig": 4243880,
+            "parseModule": 10494717,
+            "prepareModuleStatus": 3074224
+          },
+          {
+            "initializeAndSchedule": 21538151,
+            "fixedPointLoop": 596510,
+            "finalizeTypesAndMessages": 11515966,
+            "validateDefines": 121389,
+            "locateModuleAndTree": 4890085,
+            "prepareCollectorAndImports": 5483150,
+            "collectTree": 45754418,
+            "finalizeCollector": 5813222,
+            "constructSolver": 5569909,
+            "runSolver": 34391116,
+            "attachDiagnostics": 119013,
+            "memoryAndConfig": 3438400,
+            "parseModule": 13312631,
+            "prepareModuleStatus": 6994155
+          }
+        ],
+        "warmMedianNanoseconds": {
+          "initializeAndSchedule": 23642661,
+          "fixedPointLoop": 596510,
+          "finalizeTypesAndMessages": 15048104,
+          "validateDefines": 136930,
+          "locateModuleAndTree": 5258205,
+          "prepareCollectorAndImports": 5276163,
+          "collectTree": 49133764,
+          "finalizeCollector": 9235657,
+          "constructSolver": 3696277,
+          "runSolver": 40125918,
+          "attachDiagnostics": 106361,
+          "memoryAndConfig": 3616717,
+          "parseModule": 13078126,
+          "prepareModuleStatus": 6297489
+        },
+        "importNanoseconds": 20244401313,
+        "peakRssKiB": 805932
+      },
+      "native": {
+        "pairsNanoseconds": [
+          {
+            "initializeAndSchedule": 159315018,
+            "fixedPointLoop": 863250,
+            "finalizeTypesAndMessages": 25485174,
+            "validateDefines": 770657,
+            "locateModuleAndTree": 3030104,
+            "prepareCollectorAndImports": 8596203,
+            "collectTree": 1733804233,
+            "finalizeCollector": 4848888,
+            "constructSolver": 13027122,
+            "runSolver": 186594120,
+            "attachDiagnostics": 119566,
+            "memoryAndConfig": 355049,
+            "parseModule": 22636142,
+            "prepareModuleStatus": 7101599
+          },
+          {
+            "initializeAndSchedule": 32520112,
+            "fixedPointLoop": 787150,
+            "finalizeTypesAndMessages": 10077134,
+            "validateDefines": 497327,
+            "locateModuleAndTree": 2195591,
+            "prepareCollectorAndImports": 4821558,
+            "collectTree": 253356079,
+            "finalizeCollector": 4090094,
+            "constructSolver": 7966837,
+            "runSolver": 44027722,
+            "attachDiagnostics": 116519,
+            "memoryAndConfig": 212168,
+            "parseModule": 18735960,
+            "prepareModuleStatus": 3754519
+          },
+          {
+            "initializeAndSchedule": 31225150,
+            "fixedPointLoop": 775095,
+            "finalizeTypesAndMessages": 10011633,
+            "validateDefines": 480390,
+            "locateModuleAndTree": 2128799,
+            "prepareCollectorAndImports": 4190884,
+            "collectTree": 244793896,
+            "finalizeCollector": 4209715,
+            "constructSolver": 7251252,
+            "runSolver": 42636324,
+            "attachDiagnostics": 110055,
+            "memoryAndConfig": 209366,
+            "parseModule": 17535384,
+            "prepareModuleStatus": 3329888
+          },
+          {
+            "initializeAndSchedule": 32113790,
+            "fixedPointLoop": 744117,
+            "finalizeTypesAndMessages": 9511182,
+            "validateDefines": 462324,
+            "locateModuleAndTree": 2208292,
+            "prepareCollectorAndImports": 4074837,
+            "collectTree": 238291578,
+            "finalizeCollector": 4029835,
+            "constructSolver": 6503368,
+            "runSolver": 42975950,
+            "attachDiagnostics": 112750,
+            "memoryAndConfig": 218435,
+            "parseModule": 17255325,
+            "prepareModuleStatus": 3343809
+          },
+          {
+            "initializeAndSchedule": 31676596,
+            "fixedPointLoop": 782784,
+            "finalizeTypesAndMessages": 10107488,
+            "validateDefines": 475199,
+            "locateModuleAndTree": 2345506,
+            "prepareCollectorAndImports": 3566574,
+            "collectTree": 237298683,
+            "finalizeCollector": 3807348,
+            "constructSolver": 6323973,
+            "runSolver": 43202106,
+            "attachDiagnostics": 121189,
+            "memoryAndConfig": 221128,
+            "parseModule": 17500365,
+            "prepareModuleStatus": 3248221
+          },
+          {
+            "initializeAndSchedule": 30940701,
+            "fixedPointLoop": 772740,
+            "finalizeTypesAndMessages": 9857540,
+            "validateDefines": 506398,
+            "locateModuleAndTree": 2072898,
+            "prepareCollectorAndImports": 3454612,
+            "collectTree": 240180546,
+            "finalizeCollector": 3805424,
+            "constructSolver": 6470734,
+            "runSolver": 42236085,
+            "attachDiagnostics": 120934,
+            "memoryAndConfig": 254248,
+            "parseModule": 17364004,
+            "prepareModuleStatus": 2945995
+          }
+        ],
+        "warmMedianNanoseconds": {
+          "initializeAndSchedule": 31676596,
+          "fixedPointLoop": 775095,
+          "finalizeTypesAndMessages": 10011633,
+          "validateDefines": 480390,
+          "locateModuleAndTree": 2195591,
+          "prepareCollectorAndImports": 4074837,
+          "collectTree": 240180546,
+          "finalizeCollector": 4029835,
+          "constructSolver": 6503368,
+          "runSolver": 42975950,
+          "attachDiagnostics": 116519,
+          "memoryAndConfig": 218435,
+          "parseModule": 17500365,
+          "prepareModuleStatus": 3329888
+        },
+        "peakRssKiB": 1718692,
+        "evaluationMilliseconds": 32501.685199999996,
+        "startupMilliseconds": 29040.98115,
+        "startupPeakRssKiB": 1720996
+      },
+      "wasm": {
+        "pairsNanoseconds": [
+          {
+            "initializeAndSchedule": 208157054,
+            "fixedPointLoop": 1148486,
+            "finalizeTypesAndMessages": 29217587,
+            "validateDefines": 1242103,
+            "locateModuleAndTree": 17107955,
+            "prepareCollectorAndImports": 10196608,
+            "collectTree": 2468982079,
+            "finalizeCollector": 14681099,
+            "constructSolver": 18548530,
+            "runSolver": 240178876,
+            "attachDiagnostics": 148698,
+            "memoryAndConfig": 1923236,
+            "parseModule": 31559136,
+            "prepareModuleStatus": 11261989
+          },
+          {
+            "initializeAndSchedule": 38137433,
+            "fixedPointLoop": 848171,
+            "finalizeTypesAndMessages": 10101303,
+            "validateDefines": 491505,
+            "locateModuleAndTree": 3021641,
+            "prepareCollectorAndImports": 4214048,
+            "collectTree": 235447410,
+            "finalizeCollector": 3913888,
+            "constructSolver": 6218334,
+            "runSolver": 49745045,
+            "attachDiagnostics": 137276,
+            "memoryAndConfig": 258036,
+            "parseModule": 24165309,
+            "prepareModuleStatus": 8993935
+          },
+          {
+            "initializeAndSchedule": 34913301,
+            "fixedPointLoop": 855849,
+            "finalizeTypesAndMessages": 17191958,
+            "validateDefines": 491817,
+            "locateModuleAndTree": 2287892,
+            "prepareCollectorAndImports": 3605750,
+            "collectTree": 217387544,
+            "finalizeCollector": 5695775,
+            "constructSolver": 6389673,
+            "runSolver": 53636127,
+            "attachDiagnostics": 137718,
+            "memoryAndConfig": 260886,
+            "parseModule": 23287619,
+            "prepareModuleStatus": 4153484
+          },
+          {
+            "initializeAndSchedule": 35684355,
+            "fixedPointLoop": 854234,
+            "finalizeTypesAndMessages": 10059753,
+            "validateDefines": 464277,
+            "locateModuleAndTree": 2405384,
+            "prepareCollectorAndImports": 3829605,
+            "collectTree": 207108494,
+            "finalizeCollector": 5999461,
+            "constructSolver": 6192404,
+            "runSolver": 47225970,
+            "attachDiagnostics": 140323,
+            "memoryAndConfig": 268865,
+            "parseModule": 23179526,
+            "prepareModuleStatus": 2893440
+          },
+          {
+            "initializeAndSchedule": 37079685,
+            "fixedPointLoop": 853746,
+            "finalizeTypesAndMessages": 15397232,
+            "validateDefines": 438874,
+            "locateModuleAndTree": 2247311,
+            "prepareCollectorAndImports": 3241559,
+            "collectTree": 197440591,
+            "finalizeCollector": 3862395,
+            "constructSolver": 5195707,
+            "runSolver": 53939618,
+            "attachDiagnostics": 127878,
+            "memoryAndConfig": 2227538,
+            "parseModule": 22895422,
+            "prepareModuleStatus": 3282131
+          },
+          {
+            "initializeAndSchedule": 33487349,
+            "fixedPointLoop": 807797,
+            "finalizeTypesAndMessages": 10484311,
+            "validateDefines": 465360,
+            "locateModuleAndTree": 5329275,
+            "prepareCollectorAndImports": 3780485,
+            "collectTree": 204895475,
+            "finalizeCollector": 4944020,
+            "constructSolver": 6772170,
+            "runSolver": 47038288,
+            "attachDiagnostics": 160959,
+            "memoryAndConfig": 260730,
+            "parseModule": 22769492,
+            "prepareModuleStatus": 2664575
+          }
+        ],
+        "warmMedianNanoseconds": {
+          "initializeAndSchedule": 35684355,
+          "fixedPointLoop": 853746,
+          "finalizeTypesAndMessages": 10484311,
+          "validateDefines": 465360,
+          "locateModuleAndTree": 2405384,
+          "prepareCollectorAndImports": 3780485,
+          "collectTree": 207108494,
+          "finalizeCollector": 4944020,
+          "constructSolver": 6218334,
+          "runSolver": 49745045,
+          "attachDiagnostics": 137718,
+          "memoryAndConfig": 260886,
+          "parseModule": 23179526,
+          "prepareModuleStatus": 3282131
+        },
+        "peakRssKiB": 1188768,
+        "evaluationMilliseconds": 28748.527130000002,
+        "startupMilliseconds": 23811.152992,
+        "startupPeakRssKiB": 1189916,
+        "linearMemoryBytes": 1225523200
+      }
+    },
+    "mapModel": null
+  },
+  "mapImport": {
+    "cpu": "0",
+    "expectedResult": "<[],[<\"Return type `int` expected, found `str`\",42,6,<3,8>,<3,14>>]>",
+    "measurements": {
+      "jvm": {
+        "pairsNanoseconds": [
+          {
+            "initializeAndSchedule": 165786353,
+            "fixedPointLoop": 524080,
+            "finalizeTypesAndMessages": 81346141,
+            "validateDefines": 302852,
+            "locateModuleAndTree": 8185522,
+            "prepareCollectorAndImports": 42956243,
+            "collectTree": 131873873,
+            "finalizeCollector": 17903646,
+            "constructSolver": 17666310,
+            "runSolver": 248267942,
+            "attachDiagnostics": 160782,
+            "memoryAndConfig": 11936209,
+            "parseModule": 9655378592,
+            "prepareModuleStatus": 7876675,
+            "readBinaryModel": 109778974,
+            "installBinaryModel": 644023
+          },
+          {
+            "initializeAndSchedule": 164191365,
+            "fixedPointLoop": 327826,
+            "finalizeTypesAndMessages": 62379426,
+            "validateDefines": 235626,
+            "locateModuleAndTree": 9575487,
+            "prepareCollectorAndImports": 18291494,
+            "collectTree": 69178741,
+            "finalizeCollector": 12514430,
+            "constructSolver": 11688213,
+            "runSolver": 227391095,
+            "attachDiagnostics": 122719,
+            "memoryAndConfig": 4453324,
+            "parseModule": 11893585,
+            "prepareModuleStatus": 5938935,
+            "readBinaryModel": 35481879,
+            "installBinaryModel": 451764
+          },
+          {
+            "initializeAndSchedule": 111341779,
+            "fixedPointLoop": 329546,
+            "finalizeTypesAndMessages": 63479749,
+            "validateDefines": 201219,
+            "locateModuleAndTree": 7691026,
+            "prepareCollectorAndImports": 13058530,
+            "collectTree": 63429821,
+            "finalizeCollector": 11293693,
+            "constructSolver": 11243919,
+            "runSolver": 175767819,
+            "attachDiagnostics": 128261,
+            "memoryAndConfig": 746028,
+            "parseModule": 10723911,
+            "prepareModuleStatus": 9325567,
+            "readBinaryModel": 34728337,
+            "installBinaryModel": 1477450
+          },
+          {
+            "initializeAndSchedule": 97246516,
+            "fixedPointLoop": 520088,
+            "finalizeTypesAndMessages": 62674776,
+            "validateDefines": 155251,
+            "locateModuleAndTree": 5378772,
+            "prepareCollectorAndImports": 12411122,
+            "collectTree": 62640942,
+            "finalizeCollector": 9042001,
+            "constructSolver": 13842239,
+            "runSolver": 160877800,
+            "attachDiagnostics": 137661,
+            "memoryAndConfig": 3588110,
+            "parseModule": 8161739,
+            "prepareModuleStatus": 8034825,
+            "readBinaryModel": 34162955,
+            "installBinaryModel": 409771
+          },
+          {
+            "initializeAndSchedule": 100807085,
+            "fixedPointLoop": 358207,
+            "finalizeTypesAndMessages": 53955489,
+            "validateDefines": 158412,
+            "locateModuleAndTree": 7259614,
+            "prepareCollectorAndImports": 6683884,
+            "collectTree": 66130796,
+            "finalizeCollector": 7949893,
+            "constructSolver": 10051691,
+            "runSolver": 155476891,
+            "attachDiagnostics": 110554,
+            "memoryAndConfig": 1165226,
+            "parseModule": 11641451,
+            "prepareModuleStatus": 8909332,
+            "readBinaryModel": 60891202,
+            "installBinaryModel": 1538415
+          },
+          {
+            "initializeAndSchedule": 93888151,
+            "fixedPointLoop": 287724,
+            "finalizeTypesAndMessages": 48925728,
+            "validateDefines": 145895,
+            "locateModuleAndTree": 8441414,
+            "prepareCollectorAndImports": 12392015,
+            "collectTree": 64306169,
+            "finalizeCollector": 7128785,
+            "constructSolver": 8971290,
+            "runSolver": 146468533,
+            "attachDiagnostics": 145417,
+            "memoryAndConfig": 6655917,
+            "parseModule": 9992492,
+            "prepareModuleStatus": 5404454,
+            "readBinaryModel": 31229989,
+            "installBinaryModel": 377904
+          }
+        ],
+        "warmMedianNanoseconds": {
+          "initializeAndSchedule": 100807085,
+          "fixedPointLoop": 329546,
+          "finalizeTypesAndMessages": 62379426,
+          "validateDefines": 158412,
+          "locateModuleAndTree": 7691026,
+          "prepareCollectorAndImports": 12411122,
+          "collectTree": 64306169,
+          "finalizeCollector": 9042001,
+          "constructSolver": 11243919,
+          "runSolver": 160877800,
+          "attachDiagnostics": 128261,
+          "memoryAndConfig": 3588110,
+          "parseModule": 10723911,
+          "prepareModuleStatus": 8034825,
+          "readBinaryModel": 34728337,
+          "installBinaryModel": 451764
+        },
+        "importNanoseconds": 20196429792,
+        "peakRssKiB": 865968
+      },
+      "native": {
+        "pairsNanoseconds": [
+          {
+            "initializeAndSchedule": 250375845,
+            "fixedPointLoop": 876067,
+            "finalizeTypesAndMessages": 42657609,
+            "validateDefines": 584195,
+            "locateModuleAndTree": 2829715,
+            "prepareCollectorAndImports": 16046215,
+            "collectTree": 1684474165,
+            "finalizeCollector": 15770738,
+            "constructSolver": 13587409,
+            "runSolver": 294658730,
+            "attachDiagnostics": 123383,
+            "memoryAndConfig": 332307,
+            "parseModule": 20975891,
+            "prepareModuleStatus": 5962874,
+            "readBinaryModel": 13605496,
+            "installBinaryModel": 311621
+          },
+          {
+            "initializeAndSchedule": 132815225,
+            "fixedPointLoop": 781621,
+            "finalizeTypesAndMessages": 29750430,
+            "validateDefines": 483143,
+            "locateModuleAndTree": 2284955,
+            "prepareCollectorAndImports": 10535403,
+            "collectTree": 246172756,
+            "finalizeCollector": 12345394,
+            "constructSolver": 7984670,
+            "runSolver": 163982351,
+            "attachDiagnostics": 118457,
+            "memoryAndConfig": 227214,
+            "parseModule": 17604513,
+            "prepareModuleStatus": 3500162,
+            "readBinaryModel": 6505722,
+            "installBinaryModel": 6972247
+          },
+          {
+            "initializeAndSchedule": 133855599,
+            "fixedPointLoop": 824439,
+            "finalizeTypesAndMessages": 30181727,
+            "validateDefines": 486702,
+            "locateModuleAndTree": 2115817,
+            "prepareCollectorAndImports": 9594407,
+            "collectTree": 236906248,
+            "finalizeCollector": 12365775,
+            "constructSolver": 7222294,
+            "runSolver": 165487379,
+            "attachDiagnostics": 122051,
+            "memoryAndConfig": 228363,
+            "parseModule": 17218493,
+            "prepareModuleStatus": 3122749,
+            "readBinaryModel": 4505475,
+            "installBinaryModel": 225949
+          },
+          {
+            "initializeAndSchedule": 133939786,
+            "fixedPointLoop": 796280,
+            "finalizeTypesAndMessages": 29951258,
+            "validateDefines": 481007,
+            "locateModuleAndTree": 2214646,
+            "prepareCollectorAndImports": 9800772,
+            "collectTree": 253992069,
+            "finalizeCollector": 12005781,
+            "constructSolver": 7026912,
+            "runSolver": 165314722,
+            "attachDiagnostics": 115051,
+            "memoryAndConfig": 227470,
+            "parseModule": 17323516,
+            "prepareModuleStatus": 3248067,
+            "readBinaryModel": 4639796,
+            "installBinaryModel": 221346
+          },
+          {
+            "initializeAndSchedule": 135390567,
+            "fixedPointLoop": 767963,
+            "finalizeTypesAndMessages": 29469660,
+            "validateDefines": 466101,
+            "locateModuleAndTree": 2168641,
+            "prepareCollectorAndImports": 10134717,
+            "collectTree": 248647578,
+            "finalizeCollector": 12474867,
+            "constructSolver": 7382107,
+            "runSolver": 166234343,
+            "attachDiagnostics": 114312,
+            "memoryAndConfig": 220674,
+            "parseModule": 17106244,
+            "prepareModuleStatus": 3101188,
+            "readBinaryModel": 4739101,
+            "installBinaryModel": 217315
+          },
+          {
+            "initializeAndSchedule": 134220515,
+            "fixedPointLoop": 767745,
+            "finalizeTypesAndMessages": 29405028,
+            "validateDefines": 459867,
+            "locateModuleAndTree": 2140403,
+            "prepareCollectorAndImports": 9496541,
+            "collectTree": 240983729,
+            "finalizeCollector": 11756372,
+            "constructSolver": 7373492,
+            "runSolver": 165003500,
+            "attachDiagnostics": 138524,
+            "memoryAndConfig": 222560,
+            "parseModule": 16868647,
+            "prepareModuleStatus": 3105343,
+            "readBinaryModel": 4578979,
+            "installBinaryModel": 219660
+          }
+        ],
+        "warmMedianNanoseconds": {
+          "initializeAndSchedule": 133939786,
+          "fixedPointLoop": 781621,
+          "finalizeTypesAndMessages": 29750430,
+          "validateDefines": 481007,
+          "locateModuleAndTree": 2168641,
+          "prepareCollectorAndImports": 9800772,
+          "collectTree": 246172756,
+          "finalizeCollector": 12345394,
+          "constructSolver": 7373492,
+          "runSolver": 165314722,
+          "attachDiagnostics": 118457,
+          "memoryAndConfig": 227214,
+          "parseModule": 17218493,
+          "prepareModuleStatus": 3122749,
+          "readBinaryModel": 4639796,
+          "installBinaryModel": 221346
+        },
+        "peakRssKiB": 1721444,
+        "evaluationMilliseconds": 33373.95783
+      },
+      "wasm": {
+        "pairsNanoseconds": [
+          {
+            "initializeAndSchedule": 340783536,
+            "fixedPointLoop": 1108857,
+            "finalizeTypesAndMessages": 72456587,
+            "validateDefines": 510305,
+            "locateModuleAndTree": 8183188,
+            "prepareCollectorAndImports": 22961405,
+            "collectTree": 2354641487,
+            "finalizeCollector": 33525590,
+            "constructSolver": 31406789,
+            "runSolver": 415264269,
+            "attachDiagnostics": 157061,
+            "memoryAndConfig": 1880212,
+            "parseModule": 32872158,
+            "prepareModuleStatus": 14016346,
+            "readBinaryModel": 43531970,
+            "installBinaryModel": 3491968
+          },
+          {
+            "initializeAndSchedule": 172390000,
+            "fixedPointLoop": 3832829,
+            "finalizeTypesAndMessages": 45185627,
+            "validateDefines": 448317,
+            "locateModuleAndTree": 4783933,
+            "prepareCollectorAndImports": 14954235,
+            "collectTree": 213395653,
+            "finalizeCollector": 23153099,
+            "constructSolver": 8213257,
+            "runSolver": 222033570,
+            "attachDiagnostics": 144512,
+            "memoryAndConfig": 291614,
+            "parseModule": 26482067,
+            "prepareModuleStatus": 3347560,
+            "readBinaryModel": 10540244,
+            "installBinaryModel": 1359881
+          },
+          {
+            "initializeAndSchedule": 152092798,
+            "fixedPointLoop": 765187,
+            "finalizeTypesAndMessages": 40198222,
+            "validateDefines": 456043,
+            "locateModuleAndTree": 3523432,
+            "prepareCollectorAndImports": 19125433,
+            "collectTree": 209082153,
+            "finalizeCollector": 17021627,
+            "constructSolver": 6932910,
+            "runSolver": 193685019,
+            "attachDiagnostics": 138680,
+            "memoryAndConfig": 335620,
+            "parseModule": 23341106,
+            "prepareModuleStatus": 3539733,
+            "readBinaryModel": 7368539,
+            "installBinaryModel": 272123
+          },
+          {
+            "initializeAndSchedule": 150589787,
+            "fixedPointLoop": 803813,
+            "finalizeTypesAndMessages": 38605715,
+            "validateDefines": 415187,
+            "locateModuleAndTree": 2226385,
+            "prepareCollectorAndImports": 14664255,
+            "collectTree": 200565702,
+            "finalizeCollector": 17597864,
+            "constructSolver": 7012969,
+            "runSolver": 190581120,
+            "attachDiagnostics": 128713,
+            "memoryAndConfig": 304891,
+            "parseModule": 23687696,
+            "prepareModuleStatus": 2888909,
+            "readBinaryModel": 5254550,
+            "installBinaryModel": 249803
+          },
+          {
+            "initializeAndSchedule": 159861564,
+            "fixedPointLoop": 778345,
+            "finalizeTypesAndMessages": 36967992,
+            "validateDefines": 424775,
+            "locateModuleAndTree": 5251409,
+            "prepareCollectorAndImports": 18662289,
+            "collectTree": 205560200,
+            "finalizeCollector": 17414767,
+            "constructSolver": 6998099,
+            "runSolver": 198220131,
+            "attachDiagnostics": 130418,
+            "memoryAndConfig": 262706,
+            "parseModule": 24223221,
+            "prepareModuleStatus": 3003688,
+            "readBinaryModel": 5435009,
+            "installBinaryModel": 231409
+          },
+          {
+            "initializeAndSchedule": 154990183,
+            "fixedPointLoop": 802003,
+            "finalizeTypesAndMessages": 38123936,
+            "validateDefines": 426312,
+            "locateModuleAndTree": 2148084,
+            "prepareCollectorAndImports": 14729420,
+            "collectTree": 208807286,
+            "finalizeCollector": 19395933,
+            "constructSolver": 7086131,
+            "runSolver": 194513853,
+            "attachDiagnostics": 139251,
+            "memoryAndConfig": 272385,
+            "parseModule": 23109493,
+            "prepareModuleStatus": 2772761,
+            "readBinaryModel": 6392758,
+            "installBinaryModel": 230775
+          }
+        ],
+        "warmMedianNanoseconds": {
+          "initializeAndSchedule": 154990183,
+          "fixedPointLoop": 802003,
+          "finalizeTypesAndMessages": 38605715,
+          "validateDefines": 426312,
+          "locateModuleAndTree": 3523432,
+          "prepareCollectorAndImports": 14954235,
+          "collectTree": 208807286,
+          "finalizeCollector": 17597864,
+          "constructSolver": 7012969,
+          "runSolver": 194513853,
+          "attachDiagnostics": 138680,
+          "memoryAndConfig": 291614,
+          "parseModule": 23687696,
+          "prepareModuleStatus": 3003688,
+          "readBinaryModel": 6392758,
+          "installBinaryModel": 249803
+        },
+        "peakRssKiB": 1185012,
+        "evaluationMilliseconds": 29263.211229,
+        "linearMemoryBytes": 1225719808
+      }
+    },
+    "mapModel": {
+      "release": "0.43.0-RC21",
+      "sha256": "2507946d141bc75c01e09ba8c92dba82a1ee2470d555a3eda7d83c62e6925683"
+    }
+  },
+  "nativeCpuSamples": {
+    "rateHz": 299,
+    "runtimeRevision": "b93f2eed6917e07badad58c6b54eded2273c74e5",
+    "scope": "One first pair and sixteen warm pairs with Map.tpl. Classification uses stack inclusion.",
+    "elapsedMilliseconds": 38677.696352,
+    "estimatedBoundariesMsFromStart": [
+      28642.776589999998,
+      30806.865016,
+      38677.696352
+    ],
+    "samplingGroups": {
+      "startup": {
+        "total": 8498,
+        "parserAndGrammar": 7387,
+        "allocationAndRelease": 713,
+        "modelOrValueCloning": 52,
+        "concreteSyntax": 150,
+        "scopeAndImportLookup": 3,
+        "binaryValueReader": 2,
+        "patternPreparationAndMatching": 16
+      },
+      "firstPair": {
+        "total": 580,
+        "patternPreparationAndMatching": 439,
+        "concreteSyntax": 407,
+        "parserAndGrammar": 290,
+        "modelOrValueCloning": 53,
+        "allocationAndRelease": 32,
+        "scopeAndImportLookup": 57,
+        "binaryValueReader": 1
+      },
+      "warmPairs": {
+        "total": 2270,
+        "modelOrValueCloning": 451,
+        "scopeAndImportLookup": 765,
+        "patternPreparationAndMatching": 633,
+        "concreteSyntax": 190,
+        "allocationAndRelease": 140,
+        "parserAndGrammar": 84,
+        "binaryValueReader": 15
+      }
+    },
+    "mostFrequentLeaves": {
+      "startup": [
+        [
+          "rascal_wasm_interpreter::parser::Parser::schedule",
+          1837
+        ],
+        [
+          "hashbrown::raw::RawTable<T,A>::reserve_rehash",
+          1750
+        ],
+        [
+          "rascal_wasm_interpreter::parser::Parser::parse",
+          835
+        ],
+        [
+          "fun_a4ed0",
+          725
+        ],
+        [
+          "fun_a6de0",
+          361
+        ],
+        [
+          "rascal_wasm_interpreter::parser::Parser::advance",
+          324
+        ],
+        [
+          "rascal_wasm_interpreter::parser::Parser::expand",
+          302
+        ],
+        [
+          "_munmap",
+          234
+        ],
+        [
+          "fun_176780",
+          221
+        ],
+        [
+          "fun_a4fa0",
+          221
+        ],
+        [
+          "_libc_free",
+          173
+        ],
+        [
+          "fun_a6150",
+          171
+        ],
+        [
+          "alloc::collections::btree::search::<impl alloc::collections::btree::node::NodeRef<BorrowType,K,V,alloc::collections::btree::node::marker::LeafOrInternal>>::search_tree",
+          131
+        ],
+        [
+          "rascal_wasm_interpreter::forest::ParseForest::has_ambiguity",
+          115
+        ],
+        [
+          "alloc::collections::btree::map::BTreeMap<K,V,A>::insert",
+          102
+        ]
+      ],
+      "firstPair": [
+        [
+          "rascal_wasm_interpreter::restrictions::close",
+          216
+        ],
+        [
+          "fun_176020",
+          32
+        ],
+        [
+          "fun_a6de0",
+          28
+        ],
+        [
+          "fun_176780",
+          27
+        ],
+        [
+          "alloc::collections::btree::map::BTreeMap<K,V,A>::insert",
+          24
+        ],
+        [
+          "rascal_wasm_interpreter::restrictions::prepare_nesting",
+          24
+        ],
+        [
+          "rascal_wasm_interpreter::grammar_values::parameterized",
+          20
+        ],
+        [
+          "rascal_wasm_interpreter::value::Value::equal",
+          15
+        ],
+        [
+          "_libc_free",
+          12
+        ],
+        [
+          "fun_a4fa0",
+          12
+        ],
+        [
+          "fun_a4ed0",
+          11
+        ],
+        [
+          "malloc",
+          10
+        ],
+        [
+          "rascal_wasm_interpreter::grammar_values::Compiler::production",
+          8
+        ],
+        [
+          "core::ptr::drop_in_place<rascal_wasm_interpreter::value::Value>",
+          7
+        ],
+        [
+          "rascal_wasm_interpreter::grammar_values::conditional_parts",
+          6
+        ]
+      ],
+      "warmPairs": [
+        [
+          "fun_176020",
+          368
+        ],
+        [
+          "fun_176780",
+          253
+        ],
+        [
+          "fun_a6de0",
+          144
+        ],
+        [
+          "rascal_wasm_interpreter::scopes::Scope::exported_binding",
+          95
+        ],
+        [
+          "_libc_free",
+          87
+        ],
+        [
+          "fun_a4fa0",
+          74
+        ],
+        [
+          "rascal_wasm_interpreter::scopes::Scopes::find_kind",
+          67
+        ],
+        [
+          "<rascal_wasm_interpreter::command::Type as core::clone::Clone>::clone",
+          65
+        ],
+        [
+          "rascal_wasm_interpreter::session::modules::<impl rascal_wasm_interpreter::session::Evaluator>::imported_function::{{closure}}",
+          63
+        ],
+        [
+          "<alloc::collections::btree::map::Iter<K,V> as core::iter::traits::iterator::Iterator>::next",
+          59
+        ],
+        [
+          "<rascal_wasm_interpreter::command::ExprKind as core::clone::Clone>::clone",
+          53
+        ],
+        [
+          "rascal_wasm_interpreter::value::Value::equal",
+          47
+        ],
+        [
+          "<rascal_wasm_interpreter::value::Value as core::clone::Clone>::clone",
+          47
+        ],
+        [
+          "rascal_wasm_interpreter::restrictions::close",
+          37
+        ],
+        [
+          "malloc",
+          36
+        ]
+      ]
+    }
+  },
+  "betterRascal": {
+    "revision": "cd4a44200665716a8548a10b3674040ceda018dc",
+    "wasmSha256": "f60903a896959ded374b477648f89bb55aa797cdb9d1e75ff7d1b4ec131abd22",
+    "server": "local HTTP",
+    "browser": "158.0.8127.88",
+    "source": "module Main\nimport Map;\npublic set[int] keys(map[int,str] input) = domain(input);\n",
+    "saves": [
+      [
+        {
+          "message": "Loading checker for Main.rsc…",
+          "milliseconds": 10.3299999833107
+        },
+        {
+          "message": "Checking Main.rsc…",
+          "milliseconds": 26398.564999997616
+        },
+        {
+          "message": "Main.rsc · No errors",
+          "milliseconds": 29618.194999992847
+        }
+      ],
+      [
+        {
+          "message": "Checking Main.rsc…",
+          "milliseconds": 9.699999988079071
+        },
+        {
+          "message": "Main.rsc · No errors",
+          "milliseconds": 424.6200000047684
+        }
+      ],
+      [
+        {
+          "message": "Checking Main.rsc…",
+          "milliseconds": 6.8549999594688416
+        },
+        {
+          "message": "Main.rsc · No errors",
+          "milliseconds": 403.06999999284744
+        }
+      ],
+      [
+        {
+          "message": "Checking Main.rsc…",
+          "milliseconds": 8.969999969005585
+        },
+        {
+          "message": "Main.rsc · No errors",
+          "milliseconds": 396.77499997615814
+        }
+      ],
+      [
+        {
+          "message": "Checking Main.rsc…",
+          "milliseconds": 8.110000014305115
+        },
+        {
+          "message": "Main.rsc · No errors",
+          "milliseconds": 391.2549999952316
+        }
+      ],
+      [
+        {
+          "message": "Checking Main.rsc…",
+          "milliseconds": 10.824999988079071
+        },
+        {
+          "message": "Main.rsc · No errors",
+          "milliseconds": 395.49000000953674
+        }
+      ]
+    ],
+    "requests": [
+      "/runtime/checker/workspace.json",
+      "/runtime/checker/models/Map.tpl",
+      "/runtime/checker/models/Map.tpl",
+      "/runtime/checker/models/Map.tpl",
+      "/runtime/checker/models/Map.tpl",
+      "/runtime/checker/models/Map.tpl",
+      "/runtime/checker/models/Map.tpl"
+    ]
+  }
+}

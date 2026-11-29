@@ -1,0 +1,831 @@
+{
+  "date": "2026-11-29",
+  "case": "Four-module import cycle in checker-larger-cases.json",
+  "runtimeCodeRevision": "6d18a85",
+  "rascalRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+  "typepalVersion": "0.17.3",
+  "instrumentation": "See phase_timings.py for base instrumentation. Add COLLECT_WINDOW with phaseCollectorReady and phaseWalkDone. Emit COLLECT_END with getNanoTime before returning from runMultiModuleCheck. In the JVM runner, log the nanoTime and Instant.now pair just after evaluation.",
+  "workspaceSha256": "32ca51d8114ecbe08f36ed0cbc2139de1766026346e99dd02f92f1593fac2b76",
+  "nativeTrial": {
+    "warmWindowsMsFromProcessStart": [
+      [
+        43716.10331300001,
+        52634.473406000005
+      ],
+      [
+        55396.45769000001,
+        64282.65668600001
+      ]
+    ],
+    "collectorElapsedMs": [
+      11319.989983,
+      9618.370093,
+      9586.198996
+    ],
+    "summary": {
+      "samplesPerWindow": [
+        1761,
+        1753
+      ],
+      "groups": {
+        "scopeAndImportLookup": 1579,
+        "importedFunctionResolution": 991,
+        "valueOrAstCloning": 765,
+        "patternPreparation": 1274,
+        "concreteSyntax": 648,
+        "concretePatternPreparation": 641,
+        "generalPatternPreparation": 1274,
+        "importCollisionCheck": 318,
+        "bindingSearch": 270,
+        "allocator": 192,
+        "patternExecution": 159,
+        "typeResolutionAndGenerics": 175,
+        "scopeAllocationOrRelease": 48
+      },
+      "mostFrequentLeaves": [
+        [
+          "fun_176020",
+          519
+        ],
+        [
+          "fun_176780",
+          506
+        ],
+        [
+          "fun_a6de0",
+          214
+        ],
+        [
+          "rascal_wasm_interpreter::scopes::Scope::exported_binding",
+          155
+        ],
+        [
+          "fun_a4fa0",
+          135
+        ],
+        [
+          "rascal_wasm_interpreter::scopes::Scopes::find_kind",
+          131
+        ],
+        [
+          "rascal_wasm_interpreter::session::modules::<impl rascal_wasm_interpreter::session::Evaluator>::imported_function::{{closure}}",
+          130
+        ],
+        [
+          "<rascal_wasm_interpreter::command::ExprKind as core::clone::Clone>::clone",
+          124
+        ],
+        [
+          "_libc_free",
+          124
+        ],
+        [
+          "fun_a4ed0",
+          96
+        ],
+        [
+          "core::ptr::drop_in_place<rascal_wasm_interpreter::command::ExprKind>",
+          90
+        ],
+        [
+          "<rascal_wasm_interpreter::command::Type as core::clone::Clone>::clone",
+          79
+        ],
+        [
+          "<T as alloc::slice::<impl [T]>::to_vec_in::ConvertVec>::to_vec",
+          67
+        ],
+        [
+          "<rascal_wasm_interpreter::value::Value as core::clone::Clone>::clone",
+          62
+        ],
+        [
+          "malloc",
+          51
+        ],
+        [
+          "fun_a6150",
+          48
+        ],
+        [
+          "<alloc::string::String as core::clone::Clone>::clone",
+          44
+        ],
+        [
+          "<rascal_wasm_interpreter::command::StmtKind as core::clone::Clone>::clone",
+          43
+        ],
+        [
+          "rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::prepare_function_arguments",
+          39
+        ],
+        [
+          "<alloc::collections::btree::map::Iter<K,V> as core::iter::traits::iterator::Iterator>::next",
+          36
+        ],
+        [
+          "<alloc::vec::Vec<T,A> as core::clone::Clone>::clone",
+          34
+        ],
+        [
+          "core::ptr::drop_in_place<rascal_wasm_interpreter::command::StmtKind>",
+          31
+        ],
+        [
+          "rascal_wasm_interpreter::session::concrete::<impl rascal_wasm_interpreter::session::Evaluator>::concrete_type",
+          26
+        ],
+        [
+          "rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::resolve_pattern_inner",
+          26
+        ]
+      ],
+      "mostFrequentInclusive": [
+        [
+          "rascal_wasm_interpreter::session::Evaluator::expr",
+          3506
+        ],
+        [
+          "rascal_wasm_interpreter::session::Evaluator::block_statement",
+          3505
+        ],
+        [
+          "rascal_wasm_interpreter::session::Evaluator::block_statements",
+          3505
+        ],
+        [
+          "rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::execute_function_body",
+          3497
+        ],
+        [
+          "rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::execute_bound_body",
+          3495
+        ],
+        [
+          "rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::call_with_keywords",
+          3488
+        ],
+        [
+          "rascal_wasm_interpreter::session::Evaluator::expression_statement",
+          3464
+        ],
+        [
+          "rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_condition_clauses",
+          3165
+        ],
+        [
+          "rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_condition_clauses::{{closure}}",
+          3139
+        ],
+        [
+          "rascal_wasm_interpreter::session::Evaluator::stmt_with_label",
+          3120
+        ],
+        [
+          "rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_boolean",
+          3115
+        ],
+        [
+          "rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::match_formals",
+          2592
+        ],
+        [
+          "rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::condition_statement::{{closure}}",
+          2559
+        ],
+        [
+          "rascal_wasm_interpreter::session::Evaluator::stmt_with_label::{{closure}}::{{closure}}",
+          1831
+        ],
+        [
+          "rascal_wasm_interpreter::session::accumulation::<impl rascal_wasm_interpreter::session::Evaluator>::iterate_condition_while::{{closure}}",
+          1823
+        ],
+        [
+          "rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::switch_statement::{{closure}}::{{closure}}",
+          1751
+        ],
+        [
+          "rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::switch_statement::{{closure}}",
+          1731
+        ],
+        [
+          "rascal_wasm_interpreter::session::accumulation::<impl rascal_wasm_interpreter::session::Evaluator>::iterate_condition_while",
+          1686
+        ],
+        [
+          "rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::resolve_pattern_inner",
+          1274
+        ],
+        [
+          "rascal_wasm_interpreter::session::Evaluator::resolve_name",
+          1228
+        ],
+        [
+          "rascal_wasm_interpreter::session::modules::<impl rascal_wasm_interpreter::session::Evaluator>::imported_function::{{closure}}",
+          991
+        ],
+        [
+          "<T as alloc::slice::<impl [T]>::to_vec_in::ConvertVec>::to_vec",
+          888
+        ],
+        [
+          "<rascal_wasm_interpreter::session::Function as core::clone::Clone>::clone",
+          755
+        ],
+        [
+          "rascal_wasm_interpreter::session::Evaluator::other_statement",
+          727
+        ],
+        [
+          "<alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,I>>::from_iter",
+          687
+        ],
+        [
+          "rascal_wasm_interpreter::session::concrete::<impl rascal_wasm_interpreter::session::Evaluator>::concrete_pattern",
+          641
+        ],
+        [
+          "<rascal_wasm_interpreter::command::FunctionBody as core::clone::Clone>::clone",
+          556
+        ],
+        [
+          "<alloc::string::String as core::clone::Clone>::clone",
+          551
+        ],
+        [
+          "<rascal_wasm_interpreter::command::StmtKind as core::clone::Clone>::clone",
+          550
+        ],
+        [
+          "fun_176020",
+          519
+        ]
+      ],
+      "javaMapLookupCallers": [],
+      "nativeMapLookupCallers": [
+        [
+          "rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::resolve_pattern_inner",
+          11
+        ],
+        [
+          "rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::walk_match",
+          1
+        ],
+        [
+          "rascal_wasm_interpreter::session::declarations::<impl rascal_wasm_interpreter::session::Evaluator>::resolve_type",
+          1
+        ]
+      ],
+      "cloneCallers": [
+        [
+          "rascal_wasm_interpreter::session::modules::<impl rascal_wasm_interpreter::session::Evaluator>::imported_function::{{closure}}",
+          640
+        ],
+        [
+          "rascal_wasm_interpreter::session::concrete::<impl rascal_wasm_interpreter::session::Evaluator>::concrete_pattern",
+          146
+        ],
+        [
+          "rascal_wasm_interpreter::value::Value::ty",
+          99
+        ],
+        [
+          "rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::match_formals",
+          12
+        ],
+        [
+          "rascal_wasm_interpreter::session::patterns::Matcher::step",
+          8
+        ],
+        [
+          "rascal_wasm_interpreter::session::Evaluator::assign",
+          4
+        ],
+        [
+          "rascal_wasm_interpreter::grammar_values::expand_parameters",
+          3
+        ],
+        [
+          "rascal_wasm_interpreter::session::traversal::<impl rascal_wasm_interpreter::session::Evaluator>::visit_rules::{{closure}}",
+          3
+        ],
+        [
+          "rascal_wasm_interpreter::collections::set_insert",
+          2
+        ],
+        [
+          "rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::call_with_keywords",
+          2
+        ],
+        [
+          "rascal_wasm_interpreter::session::Evaluator::resolve_name",
+          1
+        ],
+        [
+          "rascal_wasm_interpreter::grammar_values::substitute_parameters",
+          1
+        ]
+      ],
+      "nativeUnknownLeafCallers": [
+        [
+          "rascal_wasm_interpreter::session::modules::<impl rascal_wasm_interpreter::session::Evaluator>::imported_function::{{closure}}",
+          446
+        ],
+        [
+          "rascal_wasm_interpreter::session::concrete::<impl rascal_wasm_interpreter::session::Evaluator>::concrete_pattern",
+          220
+        ],
+        [
+          "rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::call_with_keywords",
+          211
+        ],
+        [
+          "rascal_wasm_interpreter::scopes::Scope::exported_binding",
+          177
+        ],
+        [
+          "rascal_wasm_interpreter::scopes::Scopes::find_kind",
+          129
+        ],
+        [
+          "rascal_wasm_interpreter::value::Value::ty",
+          59
+        ],
+        [
+          "rascal_wasm_interpreter::session::declarations::<impl rascal_wasm_interpreter::session::Evaluator>::resolve_type",
+          49
+        ],
+        [
+          "rascal_wasm_interpreter::scopes::Scopes::allocate_with_parent",
+          47
+        ],
+        [
+          "rascal_wasm_interpreter::session::declarations::<impl rascal_wasm_interpreter::session::Evaluator>::check_type_visibility",
+          44
+        ],
+        [
+          "rascal_wasm_interpreter::session::modules::<impl rascal_wasm_interpreter::session::Evaluator>::check_import_collision",
+          27
+        ],
+        [
+          "rascal_wasm_interpreter::session::patterns::Matcher::step",
+          21
+        ],
+        [
+          "rascal_wasm_interpreter::session::patterns::equal",
+          16
+        ],
+        [
+          "rascal_wasm_interpreter::session::functions::<impl rascal_wasm_interpreter::session::Evaluator>::match_formals",
+          16
+        ],
+        [
+          "rascal_wasm_interpreter::session::matching::<impl rascal_wasm_interpreter::session::Evaluator>::resolve_pattern_inner",
+          15
+        ],
+        [
+          "rascal_wasm_interpreter::fields::Datatype::variants",
+          9
+        ]
+      ],
+      "groupOverlaps": [
+        [
+          "patternPreparation",
+          "generalPatternPreparation",
+          1274
+        ],
+        [
+          "scopeAndImportLookup",
+          "importedFunctionResolution",
+          991
+        ],
+        [
+          "patternPreparation",
+          "concreteSyntax",
+          641
+        ],
+        [
+          "patternPreparation",
+          "concretePatternPreparation",
+          641
+        ],
+        [
+          "concreteSyntax",
+          "concretePatternPreparation",
+          641
+        ],
+        [
+          "concreteSyntax",
+          "generalPatternPreparation",
+          641
+        ],
+        [
+          "concretePatternPreparation",
+          "generalPatternPreparation",
+          641
+        ],
+        [
+          "scopeAndImportLookup",
+          "patternPreparation",
+          528
+        ],
+        [
+          "scopeAndImportLookup",
+          "generalPatternPreparation",
+          528
+        ],
+        [
+          "scopeAndImportLookup",
+          "valueOrAstCloning",
+          482
+        ],
+        [
+          "importedFunctionResolution",
+          "valueOrAstCloning",
+          482
+        ],
+        [
+          "scopeAndImportLookup",
+          "importCollisionCheck",
+          318
+        ],
+        [
+          "importCollisionCheck",
+          "patternPreparation",
+          279
+        ],
+        [
+          "importCollisionCheck",
+          "generalPatternPreparation",
+          279
+        ],
+        [
+          "scopeAndImportLookup",
+          "bindingSearch",
+          270
+        ],
+        [
+          "bindingSearch",
+          "patternPreparation",
+          249
+        ],
+        [
+          "bindingSearch",
+          "generalPatternPreparation",
+          249
+        ],
+        [
+          "patternPreparation",
+          "typeResolutionAndGenerics",
+          155
+        ],
+        [
+          "typeResolutionAndGenerics",
+          "generalPatternPreparation",
+          155
+        ],
+        [
+          "patternPreparation",
+          "valueOrAstCloning",
+          146
+        ],
+        [
+          "concreteSyntax",
+          "valueOrAstCloning",
+          146
+        ],
+        [
+          "valueOrAstCloning",
+          "concretePatternPreparation",
+          146
+        ],
+        [
+          "valueOrAstCloning",
+          "generalPatternPreparation",
+          146
+        ],
+        [
+          "concreteSyntax",
+          "typeResolutionAndGenerics",
+          146
+        ],
+        [
+          "typeResolutionAndGenerics",
+          "concretePatternPreparation",
+          146
+        ]
+      ],
+      "samplesTotal": 3514,
+      "groupCounting": "Each sample counts at most once per group. Groups can overlap."
+    },
+    "cpu": 0,
+    "sampleRateHz": 199,
+    "profiler": "Samply 0.13.1",
+    "tryLimit": 16,
+    "binarySha256": "10a75dc7d0b3fd2aa19629b86ec9d813a82bcffe2b57f6108ee3d1632f068a19",
+    "recordingSha256": "9badaa7e6931c84c9fdd26188cb03561959fca7c9e725dc563573324900f2181",
+    "symbolTableSha256": "9156e1b626fa989416fb01f3fcf4cab0c9d41086010dacb6157045b47b9a6c42",
+    "windowSelection": "Use collector start and end monotonic timestamps. Align them using the timestamp before probe return and the Rust probe elapsed time. Trim 350 ms at each end. Use the second and third collection windows.",
+    "probeOutput": "CHECKER_PHASE solver Bench0 + Bench1 + Bench2 + Bench3 1941951644 345079 112761769 282259\nCOLLECT_WINDOW 119069084 11439059067\nCHECKER_PHASE component Bench0 + Bench1 + Bench2 + Bench3 4257744 3131913 11319989983 23804249 6661267 2055420018 116369\nMULTI 0 4054348 107538639 13413571070 [<\"Return type `int` expected, found `str`\",\"/src/Bench0.rsc\",6>]\nCHECKER_PHASE solver Bench0 + Bench1 + Bench2 + Bench3 1831043846 325688 110794596 271363\nCOLLECT_WINDOW 13615598713 23233968806\nCHECKER_PHASE component Bench0 + Bench1 + Bench2 + Bench3 4079991 2453390 9618370093 24402273 6463098 1942518762 108678\nMULTI 1 2237555 81516352 11598593781 [<\"Return type `int` expected, found `str`\",\"/src/Bench0.rsc\",6>]\nCHECKER_PHASE solver Bench0 + Bench1 + Bench2 + Bench3 1815332372 366850 110545625 264773\nCOLLECT_WINDOW 25295953090 34882152086\nCHECKER_PHASE component Bench0 + Bench1 + Bench2 + Bench3 3834717 2187917 9586198996 24710073 6838935 1926587896 111475\nMULTI 2 2042373 80190328 11550659170 [<\"Return type `int` expected, found `str`\",\"/src/Bench0.rsc\",6>]\nCOLLECT_END 36840545125\n"
+  },
+  "jvm": {
+    "collectorElapsedMs": [
+      1915.121584,
+      1350.711074,
+      1347.06658
+    ],
+    "summary": {
+      "samplesPerWindow": [
+        50,
+        41
+      ],
+      "groups": {
+        "environmentLookup": 9,
+        "matching": 11,
+        "valueService": 51,
+        "vallangTypes": 44
+      },
+      "mostFrequentLeaves": [
+        [
+          "java/util/HashMap.getNode",
+          28
+        ],
+        [
+          "org/rascalmpl/interpreter/env/Environment.getSimpleVariable",
+          4
+        ],
+        [
+          "java/util/HashMap.putVal",
+          3
+        ],
+        [
+          "org/rascalmpl/interpreter/result/OverloadedFunction.getKeywordArgumentTypes",
+          3
+        ],
+        [
+          "org/rascalmpl/interpreter/env/Environment.getVariable",
+          3
+        ],
+        [
+          "org/rascalmpl/semantics/dynamic/Expression$TypedVariable.buildMatcher",
+          3
+        ],
+        [
+          "io/usethesource/vallang/util/WeakReferenceHashConsingMap.get",
+          2
+        ],
+        [
+          "java/util/HashMap$HashIterator.<init>",
+          2
+        ],
+        [
+          "io/usethesource/vallang/type/TupleType.hashCode",
+          2
+        ],
+        [
+          "org/rascalmpl/interpreter/TraversalEvaluator.traverseListOnce",
+          2
+        ],
+        [
+          "org/rascalmpl/interpreter/result/AbstractFunction.printEndTrace",
+          1
+        ],
+        [
+          "org/rascalmpl/interpreter/utils/Cases.matchAndEval",
+          1
+        ],
+        [
+          "org/rascalmpl/interpreter/env/ModuleEnvironment.getLocalPublicVariable",
+          1
+        ],
+        [
+          "org/rascalmpl/library/Prelude.domain",
+          1
+        ],
+        [
+          "org/rascalmpl/interpreter/utils/Cases$NodeCaseBlock.tryCases",
+          1
+        ],
+        [
+          "io/usethesource/vallang/impl/primitive/StringValue$AbstractString.equals",
+          1
+        ],
+        [
+          "org/rascalmpl/interpreter/result/ConstructorFunction.getKeywordArgumentTypes",
+          1
+        ],
+        [
+          "io/usethesource/vallang/type/FunctionType.accept",
+          1
+        ],
+        [
+          "io/usethesource/vallang/type/TupleType.match",
+          1
+        ],
+        [
+          "java/util/HashMap.hash",
+          1
+        ],
+        [
+          "org/rascalmpl/interpreter/env/Environment.lookupAlias",
+          1
+        ],
+        [
+          "org/rascalmpl/semantics/dynamic/Expression$CallOrTree.interpret",
+          1
+        ],
+        [
+          "org/rascalmpl/semantics/dynamic/Assignable$Variable.assignment",
+          1
+        ],
+        [
+          "org.rascalmpl.values.RascalValueFactory$$Lambda$160/1302725372.accept",
+          1
+        ]
+      ],
+      "mostFrequentInclusive": [
+        [
+          "org/rascalmpl/interpreter/result/RascalFunction.call",
+          91
+        ],
+        [
+          "org/rascalmpl/interpreter/result/OverloadedFunction.call",
+          91
+        ],
+        [
+          "CollectorProfileProbe.main",
+          91
+        ],
+        [
+          "org/rascalmpl/semantics/dynamic/Statement$For.interpret",
+          91
+        ],
+        [
+          "org/rascalmpl/semantics/dynamic/Statement$Assignment.interpret",
+          91
+        ],
+        [
+          "org/rascalmpl/interpreter/result/OverloadedFunction.callWith",
+          91
+        ],
+        [
+          "org/rascalmpl/semantics/dynamic/Statement$IfThenElse.interpret",
+          91
+        ],
+        [
+          "org/rascalmpl/semantics/dynamic/Statement$IfThen.interpret",
+          91
+        ],
+        [
+          "org/rascalmpl/semantics/dynamic/Statement$NonEmptyBlock.interpret",
+          91
+        ],
+        [
+          "org/rascalmpl/semantics/dynamic/Statement$Expression.interpret",
+          91
+        ],
+        [
+          "org/rascalmpl/interpreter/result/RascalFunction.runBody",
+          91
+        ],
+        [
+          "org/rascalmpl/semantics/dynamic/Expression$CallOrTree.interpret",
+          91
+        ],
+        [
+          "org/rascalmpl/semantics/dynamic/Command$Statement.interpret",
+          91
+        ],
+        [
+          "org/rascalmpl/interpreter/Evaluator.eval",
+          91
+        ],
+        [
+          "org/rascalmpl/semantics/dynamic/Statement$Switch.interpret",
+          88
+        ],
+        [
+          "org/rascalmpl/interpreter/utils/Cases.matchAndEval",
+          87
+        ],
+        [
+          "org/rascalmpl/interpreter/utils/Cases$DefaultBlock.matchAndEval",
+          87
+        ],
+        [
+          "org/rascalmpl/semantics/dynamic/Statement$While.interpret",
+          86
+        ],
+        [
+          "org/rascalmpl/interpreter/result/ConcretePatternDispatchedFunction.call",
+          53
+        ],
+        [
+          "java/util/HashMap.get",
+          28
+        ],
+        [
+          "java/util/HashMap.getNode",
+          28
+        ],
+        [
+          "org/rascalmpl/interpreter/result/FunctionResultFacade.call",
+          25
+        ],
+        [
+          "org/rascalmpl/ast/AbstractAST.getMatcher",
+          25
+        ],
+        [
+          "org/rascalmpl/interpreter/result/RascalFunction.prepareFormals",
+          24
+        ],
+        [
+          "org/rascalmpl/semantics/dynamic/Expression$TypedVariable.buildMatcher",
+          23
+        ],
+        [
+          "org/rascalmpl/semantics/dynamic/Type$User.typeOf",
+          21
+        ],
+        [
+          "org/rascalmpl/semantics/dynamic/UserType$Name.typeOf",
+          21
+        ],
+        [
+          "org/rascalmpl/semantics/dynamic/Expression$FieldAccess.interpret",
+          19
+        ],
+        [
+          "org/rascalmpl/interpreter/result/ConstructorResult.fieldAccess",
+          17
+        ],
+        [
+          "io/usethesource/vallang/type/AbstractDataType.hasField",
+          14
+        ]
+      ],
+      "javaMapLookupCallers": [
+        [
+          "io/usethesource/vallang/type/TypeStore.lookupAlias",
+          12
+        ],
+        [
+          "io/usethesource/vallang/type/TypeStore.lookupAbstractDataType",
+          7
+        ],
+        [
+          "io/usethesource/vallang/type/TypeStore.lookupAlternatives",
+          6
+        ],
+        [
+          "io/usethesource/vallang/type/TypeStore.getKeywordParameters",
+          1
+        ],
+        [
+          "org/rascalmpl/interpreter/result/ConstructorFunction.getKeywordArgumentTypes",
+          1
+        ],
+        [
+          "org/rascalmpl/interpreter/env/Environment.declareVariable",
+          1
+        ]
+      ],
+      "nativeMapLookupCallers": [],
+      "cloneCallers": [],
+      "nativeUnknownLeafCallers": [],
+      "groupOverlaps": [
+        [
+          "valueService",
+          "vallangTypes",
+          44
+        ],
+        [
+          "environmentLookup",
+          "matching",
+          5
+        ],
+        [
+          "matching",
+          "valueService",
+          2
+        ],
+        [
+          "matching",
+          "vallangTypes",
+          1
+        ]
+      ],
+      "samplesTotal": 91,
+      "groupCounting": "Each sample counts at most once per group. Groups can overlap."
+    },
+    "cpu": 3,
+    "profiler": "Java Flight Recorder, profile settings",
+    "sampleEvent": "jdk.ExecutionSample",
+    "jvmVersion": "OpenJDK 11.0.33 Corretto",
+    "recordingSha256": "13c8fd395c66ab12985d0ad665a62cbe301f18390724bddecca822777f559902",
+    "windowSelection": "Align System.nanoTime collector bounds to epoch timestamps with an Instant.now anchor immediately after evaluation. Select main-thread execution samples in the second and third collection windows.",
+    "probeOutput": "COLLECT_JVM_ANCHOR 361944642890187 2026-11-29T10:45:53.027002Z\nPASS import\nCHECKER_PHASE solver Bench0 + Bench1 + Bench2 + Bench3 903824502 267063 108083927 143717\nCOLLECT_WINDOW 361945088442407 361947003563991\nCHECKER_PHASE component Bench0 + Bench1 + Bench2 + Bench3 118902723 18138734 1915121584 28761111 11233009 1012527315 2442497\nMULTI 0 17865635 268014025 3107710252 [<\"Return type `int` expected, found `str`\",\"/src/Bench0.rsc\",6>]\nCHECKER_PHASE solver Bench0 + Bench1 + Bench2 + Bench3 806928520 167107 106633502 89027\nCOLLECT_WINDOW 361948161924646 361949512635720\nCHECKER_PHASE component Bench0 + Bench1 + Bench2 + Bench3 6381790 2279869 1350711074 25536802 2959810 913956599 308428\nMULTI 1 6850844 85850994 2302498863 [<\"Return type `int` expected, found `str`\",\"/src/Bench0.rsc\",6>]\nCHECKER_PHASE solver Bench0 + Bench1 + Bench2 + Bench3 700758390 173412 82867034 91178\nCOLLECT_WINDOW 361950506878273 361951853944853\nCHECKER_PHASE component Bench0 + Bench1 + Bench2 + Bench3 6961270 3381007 1347066580 13372645 5605027 784019048 109066\nMULTI 2 5798972 31744744 2161100793 [<\"Return type `int` expected, found `str`\",\"/src/Bench0.rsc\",6>]\nCOLLECT_END 361952657716860\nCOLLECT_JVM_ANCHOR 361952657750096 2026-11-29T10:46:01.041852Z\nPASS check\n"
+  }
+}

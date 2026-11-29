@@ -1,0 +1,215 @@
+{
+  "date": "2026-11-29",
+  "change": "Return a lexical variable before import resolution when its binding cannot be shadowed by imports or an external parent. Check library availability only for candidate constructors in the ordinary lookup path.",
+  "baseline": "Build with D35 and the concrete-pattern cache change from checker-pattern-performance.json",
+  "checker": {
+    "cpu": 0,
+    "tryLimit": 16,
+    "nativeStackBytes": 2097152,
+    "sampleDefinition": "Two fresh processes per version. Mean of the second and third checks in each process. Some work on other logical CPUs overlapped the first pair.",
+    "order": [
+      "before-1",
+      "after-1",
+      "after-2",
+      "before-2"
+    ],
+    "runs": {
+      "before": [
+        {
+          "polls": 240808923,
+          "probeMs": 53654.070247999996,
+          "collectNs": [
+            6024465221,
+            6412173790,
+            5765449914
+          ],
+          "componentNs": [
+            8010287072,
+            9596104857,
+            7786919492
+          ],
+          "meanWarmCollectNs": 6088811852,
+          "meanWarmComponentNs": 8691512174.5
+        },
+        {
+          "polls": 240808923,
+          "probeMs": 46949.386400999996,
+          "collectNs": [
+            5643093395,
+            4199120508,
+            4197338643
+          ],
+          "componentNs": [
+            7413151271,
+            5893725804,
+            5883583978
+          ],
+          "meanWarmCollectNs": 4198229575.5,
+          "meanWarmComponentNs": 5888654891
+        }
+      ],
+      "after": [
+        {
+          "polls": 240808923,
+          "probeMs": 49723.79941,
+          "collectNs": [
+            7043333833,
+            4658234348,
+            4617656480
+          ],
+          "componentNs": [
+            9097877324,
+            6361719297,
+            6349579184
+          ],
+          "meanWarmCollectNs": 4637945414,
+          "meanWarmComponentNs": 6355649240.5
+        },
+        {
+          "polls": 240808923,
+          "probeMs": 48212.385706,
+          "collectNs": [
+            5765619922,
+            4430918587,
+            4389944023
+          ],
+          "componentNs": [
+            7557299895,
+            6081814186,
+            6074099692
+          ],
+          "meanWarmCollectNs": 4410431305,
+          "meanWarmComponentNs": 6077956939
+        }
+      ]
+    },
+    "meanNs": {
+      "before": {
+        "meanWarmCollectNs": 5143520713.75,
+        "meanWarmComponentNs": 7290083532.75
+      },
+      "after": {
+        "meanWarmCollectNs": 4524188359.5,
+        "meanWarmComponentNs": 6216803089.75
+      }
+    }
+  },
+  "localVariableLoop": {
+    "cpu": 6,
+    "iterations": 30000,
+    "command": "measure();",
+    "workspace": {
+      "active": "workspace:///LexicalLookupProbe.rsc",
+      "modules": [
+        {
+          "source": "workspace:///LexicalLookupProbe.rsc",
+          "code": "module LexicalLookupProbe\nimport util::Benchmark;\nint combine(int input) {\n  int outer = input + 2;\n  {\n    int middle = outer * 2;\n    {\n      int inner = middle + outer + input;\n      return inner + middle + outer + input;\n    }\n  }\n}\npublic tuple[int,int] measure() {\n  assert combine(1) == 20;\n  int began = getNanoTime();\n  int total = 0;\n  for (int i <- [0..30000]) total += combine(i % 7);\n  return <total, getNanoTime() - began>;\n}\n"
+        }
+      ]
+    },
+    "results": {
+      "native": {
+        "samples": [
+          {
+            "run": "before-1",
+            "elapsedNs": 193942263,
+            "polls": 1551064
+          },
+          {
+            "run": "after-1",
+            "elapsedNs": 174576282,
+            "polls": 1551064
+          },
+          {
+            "run": "after-2",
+            "elapsedNs": 179585386,
+            "polls": 1551064
+          },
+          {
+            "run": "before-2",
+            "elapsedNs": 199741517,
+            "polls": 1551064
+          },
+          {
+            "run": "before-3",
+            "elapsedNs": 199414282,
+            "polls": 1551064
+          },
+          {
+            "run": "after-3",
+            "elapsedNs": 173542470,
+            "polls": 1551064
+          }
+        ],
+        "medianMs": {
+          "before": 199.414282,
+          "after": 174.576282
+        }
+      },
+      "wasm": {
+        "samples": [
+          {
+            "run": "before-1",
+            "elapsedNs": 1109814083,
+            "polls": 1551064
+          },
+          {
+            "run": "after-1",
+            "elapsedNs": 967886209,
+            "polls": 1551064
+          },
+          {
+            "run": "after-2",
+            "elapsedNs": 930963646,
+            "polls": 1551064
+          },
+          {
+            "run": "before-2",
+            "elapsedNs": 1044119445,
+            "polls": 1551064
+          },
+          {
+            "run": "before-3",
+            "elapsedNs": 1066227449,
+            "polls": 1551064
+          },
+          {
+            "run": "after-3",
+            "elapsedNs": 934393628,
+            "polls": 1551064
+          }
+        ],
+        "medianMs": {
+          "before": 1066.227449,
+          "after": 934.393628
+        }
+      }
+    }
+  },
+  "jvmShadowingCheck": [
+    {
+      "name": "load-shadow-test",
+      "command": "import Main;",
+      "expected": "void",
+      "actual": "void",
+      "category": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "local-variable-shadows-imported-functions",
+      "command": "local(9);",
+      "expected": "9",
+      "actual": "9",
+      "category": "acceptance",
+      "passed": true
+    }
+  ],
+  "nativeBinaryHashes": {
+    "before": "86626b53a296f584fb08c03cd294e306b5d2380f669c7d6467d0931f66f299db",
+    "after": "27287ee3822bcbca9a9edad9eb8590f7b8bf63f8ab867c926e34b551163682db"
+  },
+  "wasmBinaryHashes": {
+    "before": "7b919ad4dbad50c4546c7bf32a2a94d0a1ec3582e2c47a41527af5fa6fbd831e",
+    "after": "29c6d4400b6d651c55a8d12bbabf0d8c0a69b46948cd3590032595b354f471f9"
+  }
+}

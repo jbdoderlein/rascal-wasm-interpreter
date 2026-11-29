@@ -16,7 +16,17 @@ const runtime = new WebAssembly.Instance(new WebAssembly.Module(bytes), {
     monotonic_time_ms: () => performance.now(),
     random_bytes: () => 0n,
     interrupt_requested: () => Number(++polls > pollLimit),
-    read_resource: () => 3,
+    read_resource: (pointer, length) => {
+      const model = process.argv[4];
+      if (!model) return 3;
+      const uri = decoder.decode(new Uint8Array(runtime.memory.buffer, pointer, length));
+      if (uri !== 'project://checker-models/Map.tpl') return 1;
+      const data = fs.readFileSync(model);
+      const output = runtime.resource_result_resize(data.length);
+      if (!output) return 5;
+      new Uint8Array(runtime.memory.buffer, output, data.length).set(data);
+      return 0;
+    },
   },
 }).exports;
 

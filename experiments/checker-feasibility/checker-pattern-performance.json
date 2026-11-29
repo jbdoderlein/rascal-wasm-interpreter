@@ -1,0 +1,135 @@
+{
+  "date": "2026-11-29",
+  "base": "Native D35 benchmark build from checker-candidate-performance.json",
+  "checker": {
+    "case": "Four-module import cycle from checker-larger-cases.json",
+    "cpu": 0,
+    "tryLimit": 16,
+    "nativeStackBytes": 2097152,
+    "pollLimit": 300000000,
+    "sampleDefinition": "One process per version. Three checks per process. The warm means use checks two and three.",
+    "workspaceSha256": "ae8eb3698453b2ec540cff1542be109e62bc047a3a2879b9b362bc147a9cfc53",
+    "expectedDiagnostic": "[<\"Return type `int` expected, found `str`\",\"/src/Bench0.rsc\",6>]",
+    "runs": {
+      "before": {
+        "polls": 240808923,
+        "wholeProbeElapsedMs": 57941.152783,
+        "collectorNs": [
+          7971397619,
+          6144261386,
+          6012238901
+        ],
+        "componentNs": [
+          10002344289,
+          8071453228,
+          7971555519
+        ],
+        "warmMeanCollectorNs": 6078250143.5,
+        "warmMeanComponentNs": 8021504373.5
+      },
+      "borrowCacheKey": {
+        "polls": 240808923,
+        "wholeProbeElapsedMs": 54704.603466,
+        "collectorNs": [
+          7211783348,
+          5634143273,
+          5597778416
+        ],
+        "componentNs": [
+          9139917242,
+          7454184390,
+          7434970874
+        ],
+        "warmMeanCollectorNs": 5615960844.5,
+        "warmMeanComponentNs": 7444577632
+      },
+      "alsoShareChildPatterns": {
+        "polls": 240808923,
+        "wholeProbeElapsedMs": 52726.612642,
+        "collectorNs": [
+          6112188872,
+          5194993221,
+          4817398613
+        ],
+        "componentNs": [
+          8058844379,
+          7459915958,
+          6646470887
+        ],
+        "warmMeanCollectorNs": 5006195917,
+        "warmMeanComponentNs": 7053193422.5
+      }
+    }
+  },
+  "visitLoop": {
+    "cpu": 6,
+    "command": "measure();",
+    "warmVisits": 1,
+    "timedVisits": 4000,
+    "workspace": {
+      "active": "workspace:///VisitPerf.rsc",
+      "modules": [
+        {
+          "source": "workspace:///VisitPerf.rsc",
+          "code": "@bootstrapParser\nmodule VisitPerf\nimport ParseTree;\nimport lang::rascal::\\syntax::Rascal;\nimport util::Benchmark;\nint countOnes(Expression t) {\n    int matches = 0;\n    visit(t) { case (Expression) `<Expression lhs> + 1`: matches += 1; }\n    return matches;\n}\ntuple[int count, int elapsedNs] measure() {\n    Expression t = parse(#Expression, \"((1 + 2) * 1) + 1\", |test:///visit-perf|);\n    assert countOnes(t) == 1;\n    int total = 0;\n    int before = getNanoTime();\n    for (i <- [0..4000]) total += countOnes(t);\n    return <total, getNanoTime()-before>;\n}\n"
+        }
+      ]
+    },
+    "expectedCount": 4000,
+    "groups": [
+      [
+        {
+          "sample": "before-1",
+          "elapsedNs": 238026860,
+          "polls": 7166380
+        },
+        {
+          "sample": "after-1",
+          "elapsedNs": 220283180,
+          "polls": 7166380
+        },
+        {
+          "sample": "after-2",
+          "elapsedNs": 216919202,
+          "polls": 7166380
+        },
+        {
+          "sample": "before-2",
+          "elapsedNs": 228805631,
+          "polls": 7166380
+        }
+      ],
+      [
+        {
+          "sample": "after-3",
+          "elapsedNs": 266782523,
+          "polls": 7166380
+        },
+        {
+          "sample": "shared-1",
+          "elapsedNs": 156457063,
+          "polls": 7166380
+        },
+        {
+          "sample": "shared-2",
+          "elapsedNs": 145782313,
+          "polls": 7166380
+        },
+        {
+          "sample": "after-4",
+          "elapsedNs": 226196602,
+          "polls": 7166380
+        }
+      ]
+    ],
+    "groupDescriptions": [
+      "Borrow cache key before and after",
+      "Borrow cache key with and without shared child patterns"
+    ]
+  },
+  "binarySha256": {
+    "before": "9b7fe03a53b7495dd5a80b3ea7e300606b5ad36a4f872adef85a15e14cf838d5",
+    "after": "c719b0e6572fc576933e60d4ee14ba0512d5623e7729a5da96264a0bb3bf5697",
+    "shared": "86626b53a296f584fb08c03cd294e306b5d2380f669c7d6467d0931f66f299db"
+  }
+}

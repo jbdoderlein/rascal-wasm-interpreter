@@ -1,0 +1,314 @@
+{
+  "spaceTimeQljvm": {
+    "entry": "spacetime::demo::ql::App",
+    "sourceHead": "86849238d1977acec6e31021c7a97596e5489a43",
+    "entrySourceSha256": "d77124fda06c6d81adce38f722219ac218f413a0664089437a0cdc89df2a8f0a",
+    "rascalVersion": "0.43.0",
+    "libraryVersions": [
+      "Rascal 0.43.0",
+      "Rascal LSP 2.23.0",
+      "Salix 0.3.1-SNAPSHOT"
+    ],
+    "cpu": 0,
+    "probeSource": "module SpaceTimeCheckerProbe\nimport lang::rascalcore::check::Checker;\nimport lang::rascalcore::CompilerPathConfig;\nimport util::PathConfig;\nimport util::Benchmark;\nimport IO;\nimport List;\nimport Set;\nimport Message;\npublic bool checkSpaceTime() {\n  loc project = |file:///PATH/TO/spacetime|;\n  loc src = project + \"src/main/rascal\";\n  loc generatedRoot = |memory://spacetime-checker/|;\n  list[loc] libraryPaths = [|mvn://org.rascalmpl--rascal--0.43.0/|,\n                            |mvn://org.rascalmpl--rascal-lsp--2.23.0/|,\n                            |mvn://org.rascalmpl--salix-core--0.3.1-snapshot/|];\n  assert exists(libraryPaths[0] + \"rascal/$List.tpl\");\n  assert exists(libraryPaths[2] + \"rascal/salix/$Core.tpl\");\n  println(\"LIBRARIES <libraryPaths>\");\n  for (int attempt <- [0..3]) {\n    loc cacheRoot = generatedRoot + (attempt == 2 ? \"1\" : \"<attempt>\");\n    loc outBin = cacheRoot + \"bin\";\n    loc generated = cacheRoot + \"generated\";\n    mkDirectory(outBin);\n    mkDirectory(generated);\n    cfg = lang::rascalcore::CompilerPathConfig::pathConfig(projectRoot=project, srcs=[src], libs=libraryPaths, bin=outBin, generatedResources=generated);\n    loc inputFile = src + \"spacetime/demo/ql/App.rsc\";\n    int startedAt = getNanoTime();\n    result = check([inputFile], rascalCompilerConfig(cfg, verbose=true));\n    int elapsedNs = getNanoTime()-startedAt;\n    println(\"SPACETIME <attempt> <elapsedNs> <size(result)> <sum([size(p.messages) | p <- result])>\");\n    errors = [<m.msg,m.at> | p <- result, m <- p.messages, m is error];\n    println(\"ERROR_COUNT <size(errors)>\");\n    for (e <- take(8, errors)) println(\"TYPE_ERROR <e>\");\n  }\n  return true;\n}\n",
+    "freshProjectCaches": [
+      {
+        "attempt": 0,
+        "elapsedNs": 62219712165,
+        "moduleReports": 51,
+        "messages": 11,
+        "componentCpuMs": {
+          "spacetime::core::Exception": 55,
+          "spacetime::core::Trace": 3092,
+          "spacetime::core::Contract": 1879,
+          "spacetime::view::Layout": 1032,
+          "spacetime::view::Step": 1769,
+          "spacetime::view::TraceCache": 2974,
+          "spacetime::core::Replay": 1529,
+          "spacetime::VM": 4844,
+          "spacetime::view::Cyto": 1359,
+          "spacetime::view::View": 3077,
+          "spacetime::App": 1318,
+          "spacetime::lib::holes::Hole": 1602,
+          "spacetime::lib::holes::SalixHole": 900,
+          "spacetime::demo::Demo": 16,
+          "spacetime::demo::ql::QL": 328,
+          "spacetime::demo::ql::Base": 2092,
+          "spacetime::demo::ql::App": 2120
+        },
+        "totalComponentCpuMs": 29986,
+        "errors": 1,
+        "firstError": "<\"Cannot call `min` with 2 argument(s), given definitions `&T(set[&T]) or 2 x &T(list[&T])`\",|project://spacetime/src/main/rascal/spacetime/core/Trace.rsc|(3621,15,<88,30>,<88,45>)>"
+      },
+      {
+        "attempt": 1,
+        "elapsedNs": 41008409573,
+        "moduleReports": 51,
+        "messages": 11,
+        "componentCpuMs": {
+          "spacetime::core::Exception": 14,
+          "spacetime::core::Trace": 1965,
+          "spacetime::core::Contract": 1380,
+          "spacetime::view::Layout": 835,
+          "spacetime::view::Step": 1495,
+          "spacetime::view::TraceCache": 2543,
+          "spacetime::core::Replay": 1393,
+          "spacetime::VM": 4419,
+          "spacetime::view::Cyto": 1263,
+          "spacetime::view::View": 2877,
+          "spacetime::App": 1268,
+          "spacetime::lib::holes::Hole": 1493,
+          "spacetime::lib::holes::SalixHole": 856,
+          "spacetime::demo::Demo": 16,
+          "spacetime::demo::ql::QL": 239,
+          "spacetime::demo::ql::Base": 1903,
+          "spacetime::demo::ql::App": 2026
+        },
+        "totalComponentCpuMs": 25985,
+        "errors": 1,
+        "firstError": "<\"Cannot call `min` with 2 argument(s), given definitions `&T(set[&T]) or 2 x &T(list[&T])`\",|project://spacetime/src/main/rascal/spacetime/core/Trace.rsc|(3621,15,<88,30>,<88,45>)>"
+      }
+    ],
+    "reuseAttempt": {
+      "name": "space-check",
+      "command": "checkSpaceTime();",
+      "expected": "true",
+      "actual": "|mvn://org.rascalmpl--rascal--0.43.0/org/rascalmpl/library/List.rsc|:688,39: EmptyList()",
+      "error": "Throw",
+      "category": "acceptance",
+      "passed": false
+    }
+  },
+  "fourModuleImportCycle": {
+    "rascalRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+    "typepalVersion": "0.17.3",
+    "cpu": 1,
+    "probeSource": "module MultiModuleCheckerProbe\nimport lang::rascalcore::check::Checker;\nimport lang::rascalcore::CompilerPathConfig;\nimport lang::rascal::\\syntax::Rascal;\nimport analysis::typepal::TModel;\nimport ParseTree;\nimport IO;\nimport List;\nimport Message;\nimport util::Benchmark;\n\npublic bool runMultiModuleCheck() {\n  list[tuple[str name,str text]] sources = [\n    <\"Bench0\", \"module Bench0\\nimport Bench1;\\nint f0_0(int x) = x + 0;\\nint f0_1(int x) = x + 1;\\nint f0_2(int x) = x + 2;\\nint f0_3(int x) = x + 3;\\nint f0_4(int x) = x + 4;\\nint f0_5(int x) = x + 5;\\nint f0_6(int x) = x + 6;\\nint f0_7(int x) = x + 7;\\nint g0_0(int x) = Bench1::f1_0(x)+0;\\nint g0_1(int x) = Bench1::f1_1(x)+0;\\nint g0_2(int x) = Bench1::f1_2(x)+0;\\nint g0_3(int x) = Bench1::f1_3(x)+0;\\nint g0_4(int x) = Bench1::f1_4(x)+0;\\nint g0_5(int x) = Bench1::f1_5(x)+0;\\nint g0_6(int x) = Bench1::f1_6(x)+0;\\nint g0_7(int x) = Bench1::f1_7(x)+0;\\nint bad() = \\\"oops\\\";\">,\n    <\"Bench1\", \"module Bench1\\nimport Bench2;\\nint f1_0(int x) = x + 0;\\nint f1_1(int x) = x + 1;\\nint f1_2(int x) = x + 2;\\nint f1_3(int x) = x + 3;\\nint f1_4(int x) = x + 4;\\nint f1_5(int x) = x + 5;\\nint f1_6(int x) = x + 6;\\nint f1_7(int x) = x + 7;\\nint g1_0(int x) = Bench2::f2_0(x)+1;\\nint g1_1(int x) = Bench2::f2_1(x)+1;\\nint g1_2(int x) = Bench2::f2_2(x)+1;\\nint g1_3(int x) = Bench2::f2_3(x)+1;\\nint g1_4(int x) = Bench2::f2_4(x)+1;\\nint g1_5(int x) = Bench2::f2_5(x)+1;\\nint g1_6(int x) = Bench2::f2_6(x)+1;\\nint g1_7(int x) = Bench2::f2_7(x)+1;\">,\n    <\"Bench2\", \"module Bench2\\nimport Bench3;\\nint f2_0(int x) = x + 0;\\nint f2_1(int x) = x + 1;\\nint f2_2(int x) = x + 2;\\nint f2_3(int x) = x + 3;\\nint f2_4(int x) = x + 4;\\nint f2_5(int x) = x + 5;\\nint f2_6(int x) = x + 6;\\nint f2_7(int x) = x + 7;\\nint g2_0(int x) = Bench3::f3_0(x)+2;\\nint g2_1(int x) = Bench3::f3_1(x)+2;\\nint g2_2(int x) = Bench3::f3_2(x)+2;\\nint g2_3(int x) = Bench3::f3_3(x)+2;\\nint g2_4(int x) = Bench3::f3_4(x)+2;\\nint g2_5(int x) = Bench3::f3_5(x)+2;\\nint g2_6(int x) = Bench3::f3_6(x)+2;\\nint g2_7(int x) = Bench3::f3_7(x)+2;\">,\n    <\"Bench3\", \"module Bench3\\nimport Bench0;\\nint f3_0(int x) = x + 0;\\nint f3_1(int x) = x + 1;\\nint f3_2(int x) = x + 2;\\nint f3_3(int x) = x + 3;\\nint f3_4(int x) = x + 4;\\nint f3_5(int x) = x + 5;\\nint f3_6(int x) = x + 6;\\nint f3_7(int x) = x + 7;\\nint g3_0(int x) = Bench0::f0_0(x)+3;\\nint g3_1(int x) = Bench0::f0_1(x)+3;\\nint g3_2(int x) = Bench0::f0_2(x)+3;\\nint g3_3(int x) = Bench0::f0_3(x)+3;\\nint g3_4(int x) = Bench0::f0_4(x)+3;\\nint g3_5(int x) = Bench0::f0_5(x)+3;\\nint g3_6(int x) = Bench0::f0_6(x)+3;\\nint g3_7(int x) = Bench0::f0_7(x)+3;\">\n  ];\n  loc root = |memory://checker-multi/|;\n  loc src = root + \"src\";\n  mkDirectory(src);\n  pcfg = lang::rascalcore::CompilerPathConfig::pathConfig(projectRoot=root, srcs=[src], bin=root+\"bin\", generatedResources=root+\"generated\");\n  for (n <- [0..3]) {\n    int t0 = getNanoTime();\n    ms = newModuleStatus(rascalCompilerConfig(pcfg));\n    for (<name, text> <- sources) {\n      loc file = src + \"<name>.rsc\";\n      writeFile(file, text);\n      ms.moduleLocs[moduleName2moduleId(name)] = file;\n    }\n    ms.paths = {<moduleName2moduleId(\"Bench<i>\"), importPath(), moduleName2moduleId(\"Bench<(i+1)%4>\")> | i <- [0..4]};\n    int t1 = getNanoTime();\n    for (<name, text> <- sources) {\n      loc mid = moduleName2moduleId(name);\n      ms.parseTrees[mid] = parse(#Module, text, ms.moduleLocs[mid]);\n    }\n    int t2 = getNanoTime();\n    <tm, _> = rascalTModelComponent({mid | mid <- ms.moduleLocs}, ms);\n    int t3 = getNanoTime();\n    errors = [<m.msg, m.at.path, m.at.length> | m <- tm.messages, m is error];\n    println(\"MULTI <n> <t1-t0> <t2-t1> <t3-t2> <errors>\");\n    assert errors == [<\"Return type `int` expected, found `str`\",\"/src/Bench0.rsc\",6>];\n  }\n  return true;\n}\n",
+    "instrumentation": "See phase_timings.py for Checker and Solver timestamp placement.",
+    "jvm": {
+      "runsNs": [
+        {
+          "initialLookupAndScheduling": 830317257,
+          "fixedPointLoop": 276428,
+          "finalizeTypesAndMessages": 110884173,
+          "validation": 146150,
+          "locateModulesAndTrees": 19065576,
+          "prepareCollector": 16994280,
+          "collectTrees": 1485812105,
+          "finalizeCollector": 28795115,
+          "constructSolver": 10047898,
+          "runSolver": 941814371,
+          "attachDiagnostics": 322863,
+          "prepareSources": 11673993,
+          "parseModules": 252475885,
+          "runComponent": 2503255124
+        },
+        {
+          "initialLookupAndScheduling": 750473593,
+          "fixedPointLoop": 159580,
+          "finalizeTypesAndMessages": 97993416,
+          "validation": 69780,
+          "locateModulesAndTrees": 4868177,
+          "prepareCollector": 962504,
+          "collectTrees": 1263772678,
+          "finalizeCollector": 21845352,
+          "constructSolver": 10149745,
+          "runSolver": 848812970,
+          "attachDiagnostics": 283318,
+          "prepareSources": 15301363,
+          "parseModules": 88708723,
+          "runComponent": 2153679444
+        },
+        {
+          "initialLookupAndScheduling": 641708474,
+          "fixedPointLoop": 152235,
+          "finalizeTypesAndMessages": 88720906,
+          "validation": 82571,
+          "locateModulesAndTrees": 5429921,
+          "prepareCollector": 2274139,
+          "collectTrees": 1204292275,
+          "finalizeCollector": 29998888,
+          "constructSolver": 6328325,
+          "runSolver": 730982037,
+          "attachDiagnostics": 207985,
+          "prepareSources": 2574364,
+          "parseModules": 43578226,
+          "runComponent": 1979795653
+        }
+      ],
+      "meanOfSecondAndThirdNs": {
+        "initialLookupAndScheduling": 696091033.5,
+        "fixedPointLoop": 155907.5,
+        "finalizeTypesAndMessages": 93357161,
+        "validation": 76175.5,
+        "locateModulesAndTrees": 5149049,
+        "prepareCollector": 1618321.5,
+        "collectTrees": 1234032476.5,
+        "finalizeCollector": 25922120,
+        "constructSolver": 8239035,
+        "runSolver": 789897503.5,
+        "attachDiagnostics": 245651.5,
+        "prepareSources": 8937863.5,
+        "parseModules": 66143474.5,
+        "runComponent": 2066737548.5
+      }
+    },
+    "productionNativeDiagnostic": {
+      "kind": "ResourceLimit",
+      "location": {
+        "begin": {
+          "column": 16,
+          "line": 543
+        },
+        "end": {
+          "column": 14,
+          "line": 548
+        },
+        "length": 185,
+        "offset": 20079,
+        "source": "checker:///analysis/typepal/Solver.rsc"
+      },
+      "message": "The evaluator permits at most eight active try statements."
+    },
+    "trialTryLimit": 16,
+    "trialNativeMaxActiveTries": 14,
+    "nativeTrialSha256": "10a75dc7d0b3fd2aa19629b86ec9d813a82bcffe2b57f6108ee3d1632f068a19",
+    "wasmTrialSha256": "309c19ba30feb8b7990a48eece3a2f6ac0a646f74c4c9b386a5e22a9b54e43c2",
+    "nativeTrial": {
+      "runsNs": [
+        {
+          "initialLookupAndScheduling": 2030505526,
+          "fixedPointLoop": 361426,
+          "finalizeTypesAndMessages": 117099823,
+          "validation": 279712,
+          "locateModulesAndTrees": 4285689,
+          "prepareCollector": 3517679,
+          "collectTrees": 11928969109,
+          "finalizeCollector": 26378848,
+          "constructSolver": 7295128,
+          "runSolver": 2148326318,
+          "attachDiagnostics": 116508,
+          "prepareSources": 4052502,
+          "parseModules": 109565019,
+          "runComponent": 14119077362
+        },
+        {
+          "initialLookupAndScheduling": 1923302427,
+          "fixedPointLoop": 359340,
+          "finalizeTypesAndMessages": 116619940,
+          "validation": 279970,
+          "locateModulesAndTrees": 3821139,
+          "prepareCollector": 2181104,
+          "collectTrees": 9838946188,
+          "finalizeCollector": 24018242,
+          "constructSolver": 6849401,
+          "runSolver": 2040641707,
+          "attachDiagnostics": 120637,
+          "prepareSources": 2271539,
+          "parseModules": 84109775,
+          "runComponent": 11916763149
+        },
+        {
+          "initialLookupAndScheduling": 1934094043,
+          "fixedPointLoop": 339899,
+          "finalizeTypesAndMessages": 118176125,
+          "validation": 288810,
+          "locateModulesAndTrees": 3805050,
+          "prepareCollector": 2363504,
+          "collectTrees": 9927384401,
+          "finalizeCollector": 23696800,
+          "constructSolver": 6809842,
+          "runSolver": 2052973880,
+          "attachDiagnostics": 117563,
+          "prepareSources": 2151121,
+          "parseModules": 83684058,
+          "runComponent": 12017343703
+        }
+      ],
+      "meanOfSecondAndThirdNs": {
+        "initialLookupAndScheduling": 1928698235,
+        "fixedPointLoop": 349619.5,
+        "finalizeTypesAndMessages": 117398032.5,
+        "validation": 284390,
+        "locateModulesAndTrees": 3813094.5,
+        "prepareCollector": 2272304,
+        "collectTrees": 9883165294.5,
+        "finalizeCollector": 23857521,
+        "constructSolver": 6829621.5,
+        "runSolver": 2046807793.5,
+        "attachDiagnostics": 119100,
+        "prepareSources": 2211330,
+        "parseModules": 83896916.5,
+        "runComponent": 11967053426
+      }
+    },
+    "wasmTrial": {
+      "runsNs": [
+        {
+          "initialLookupAndScheduling": 2131205619,
+          "fixedPointLoop": 658605,
+          "finalizeTypesAndMessages": 133002690,
+          "validation": 270024,
+          "locateModulesAndTrees": 11863056,
+          "prepareCollector": 3211223,
+          "collectTrees": 10671362874,
+          "finalizeCollector": 38029564,
+          "constructSolver": 5910543,
+          "runSolver": 2265233408,
+          "attachDiagnostics": 163842,
+          "prepareSources": 16300542,
+          "parseModules": 165228616,
+          "runComponent": 12996327563
+        },
+        {
+          "initialLookupAndScheduling": 1847526465,
+          "fixedPointLoop": 350423,
+          "finalizeTypesAndMessages": 119419601,
+          "validation": 256150,
+          "locateModulesAndTrees": 4106746,
+          "prepareCollector": 2072600,
+          "collectTrees": 7634651148,
+          "finalizeCollector": 25966911,
+          "constructSolver": 5302132,
+          "runSolver": 1967636897,
+          "attachDiagnostics": 135138,
+          "prepareSources": 2173196,
+          "parseModules": 101991099,
+          "runComponent": 9640057615
+        },
+        {
+          "initialLookupAndScheduling": 1844862109,
+          "fixedPointLoop": 348532,
+          "finalizeTypesAndMessages": 119909824,
+          "validation": 245832,
+          "locateModulesAndTrees": 4027239,
+          "prepareCollector": 1956572,
+          "collectTrees": 7526115645,
+          "finalizeCollector": 26426987,
+          "constructSolver": 5593600,
+          "runSolver": 1965467903,
+          "attachDiagnostics": 161936,
+          "prepareSources": 1976837,
+          "parseModules": 95939837,
+          "runComponent": 9529988349
+        }
+      ],
+      "meanOfSecondAndThirdNs": {
+        "initialLookupAndScheduling": 1846194287,
+        "fixedPointLoop": 349477.5,
+        "finalizeTypesAndMessages": 119664712.5,
+        "validation": 250991,
+        "locateModulesAndTrees": 4066992.5,
+        "prepareCollector": 2014586,
+        "collectTrees": 7580383396.5,
+        "finalizeCollector": 26196949,
+        "constructSolver": 5447866,
+        "runSolver": 1966552400,
+        "attachDiagnostics": 148537,
+        "prepareSources": 2075016.5,
+        "parseModules": 98965468,
+        "runComponent": 9585022982
+      }
+    }
+  }
+}

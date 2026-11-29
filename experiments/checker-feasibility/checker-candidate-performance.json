@@ -1,0 +1,203 @@
+{
+  "date": "2026-11-29",
+  "baselineRevision": "f0601e7",
+  "changes": "D35 moves the import-order flag to each resolved candidate.",
+  "case": "Four-module import cycle from checker-larger-cases.json",
+  "tryLimit": 16,
+  "nativeStackBytes": 2097152,
+  "pollLimit": 300000000,
+  "sampleDefinition": "Three checks per process. Compare the means of checks two and three. Each native binary ran twice. Compile jobs and the Wasm benchmark used other cores during some native samples.",
+  "nativeOrder": [
+    "before-1",
+    "after-1",
+    "before-2",
+    "after-2"
+  ],
+  "wasmOrder": [
+    "wasm-before",
+    "wasm-after"
+  ],
+  "nativeWorkspaceSha256": "ae8eb3698453b2ec540cff1542be109e62bc047a3a2879b9b362bc147a9cfc53",
+  "native": {
+    "cpu": 0,
+    "before": {
+      "observations": [
+        {
+          "sample": "before-1",
+          "wholeProbeElapsedMs": 68306.867154,
+          "polls": 240808923,
+          "collectorElapsedNs": [
+            11336650132,
+            10300975746,
+            10277295599
+          ],
+          "solverElapsedNs": [
+            2032440655,
+            1921433377,
+            2463818553
+          ],
+          "componentElapsedNs": [
+            13408361210,
+            12261169285,
+            12781668658
+          ],
+          "diagnostic": "[<\"Return type `int` expected, found `str`\",\"/src/Bench0.rsc\",6>]"
+        },
+        {
+          "sample": "before-2",
+          "wholeProbeElapsedMs": 73546.529108,
+          "polls": 240808923,
+          "collectorElapsedNs": [
+            13077128123,
+            10896839858,
+            10846923062
+          ],
+          "solverElapsedNs": [
+            2230566372,
+            2086630031,
+            2048719605
+          ],
+          "componentElapsedNs": [
+            15353353682,
+            13023332804,
+            12934721820
+          ],
+          "diagnostic": "[<\"Return type `int` expected, found `str`\",\"/src/Bench0.rsc\",6>]"
+        }
+      ],
+      "meanWarmSeconds": {
+        "collectorElapsedNs": 10.58050856625,
+        "solverElapsedNs": 2.1301503915,
+        "componentElapsedNs": 12.75022314175
+      }
+    },
+    "after": {
+      "observations": [
+        {
+          "sample": "after-1",
+          "wholeProbeElapsedMs": 58699.237589,
+          "polls": 240808923,
+          "collectorElapsedNs": [
+            7937520159,
+            6231415726,
+            6362105347
+          ],
+          "solverElapsedNs": [
+            2026926045,
+            1923006319,
+            1902051194
+          ],
+          "componentElapsedNs": [
+            9999094647,
+            8187811476,
+            8297547274
+          ],
+          "diagnostic": "[<\"Return type `int` expected, found `str`\",\"/src/Bench0.rsc\",6>]"
+        },
+        {
+          "sample": "after-2",
+          "wholeProbeElapsedMs": 57267.300792999995,
+          "polls": 240808923,
+          "collectorElapsedNs": [
+            7782021447,
+            6021365237,
+            5911038352
+          ],
+          "solverElapsedNs": [
+            1986391233,
+            1849364071,
+            1799804519
+          ],
+          "componentElapsedNs": [
+            9803909645,
+            7902754011,
+            7741652898
+          ],
+          "diagnostic": "[<\"Return type `int` expected, found `str`\",\"/src/Bench0.rsc\",6>]"
+        }
+      ],
+      "meanWarmSeconds": {
+        "collectorElapsedNs": 6.1314811655,
+        "solverElapsedNs": 1.86855652575,
+        "componentElapsedNs": 8.03244141475
+      }
+    },
+    "reductionPercent": {
+      "collectorElapsedNs": 42.04927743210407,
+      "solverElapsedNs": 12.280535064277398,
+      "componentElapsedNs": 37.00156204758368
+    },
+    "beforeBinarySha256": "10a75dc7d0b3fd2aa19629b86ec9d813a82bcffe2b57f6108ee3d1632f068a19",
+    "afterBinarySha256": "9b7fe03a53b7495dd5a80b3ea7e300606b5ad36a4f872adef85a15e14cf838d5"
+  },
+  "wasm": {
+    "cpu": 3,
+    "before": {
+      "observations": [
+        {
+          "sample": "wasm-before",
+          "wholeProbeElapsedMs": 65983.056909,
+          "polls": 240802203,
+          "collectorElapsedNs": [
+            12063065936,
+            8812304533,
+            8905435680
+          ],
+          "solverElapsedNs": [
+            2426152463,
+            2334631445,
+            2270531101
+          ],
+          "componentElapsedNs": [
+            14552949320,
+            11190619827,
+            11220648528
+          ],
+          "diagnostic": "[<\"Return type `int` expected, found `str`\",\"/src/Bench0.rsc\",6>]"
+        }
+      ],
+      "meanWarmSeconds": {
+        "collectorElapsedNs": 8.8588701065,
+        "solverElapsedNs": 2.302581273,
+        "componentElapsedNs": 11.2056341775
+      }
+    },
+    "after": {
+      "observations": [
+        {
+          "sample": "wasm-after",
+          "wholeProbeElapsedMs": 57695.554607000005,
+          "polls": 240802203,
+          "collectorElapsedNs": [
+            9231634717,
+            6504554537,
+            6466812898
+          ],
+          "solverElapsedNs": [
+            2206176292,
+            2082422497,
+            2131249628
+          ],
+          "componentElapsedNs": [
+            11493631910,
+            8624991005,
+            8637087826
+          ],
+          "diagnostic": "[<\"Return type `int` expected, found `str`\",\"/src/Bench0.rsc\",6>]"
+        }
+      ],
+      "meanWarmSeconds": {
+        "collectorElapsedNs": 6.4856837175,
+        "solverElapsedNs": 2.1068360625,
+        "componentElapsedNs": 8.6310394155
+      }
+    },
+    "reductionPercent": {
+      "collectorElapsedNs": 26.788815734624293,
+      "solverElapsedNs": 8.50112058129293,
+      "componentElapsedNs": 22.975895172176664
+    },
+    "beforeBinarySha256": "309c19ba30feb8b7990a48eece3a2f6ac0a646f74c4c9b386a5e22a9b54e43c2",
+    "afterBinarySha256": "ab5568658f0db414c4f35cc1badae754e9ad70505b5e2ebd570c770765512399"
+  }
+}

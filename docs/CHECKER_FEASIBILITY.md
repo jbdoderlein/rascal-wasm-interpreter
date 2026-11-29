@@ -6,6 +6,9 @@ Selected bootstrap concrete construction and matching now pass reduced JVM compa
 
 ## Current result
 
+See [How Rascal checks a module](CHECKER_PIPELINE.md) for the pipeline and the
+phase-by-phase JVM, native Rust, and Wasm timings.
+
 The pinned JVM imports the checker and checks small modules.
 The unchanged `lang::rascalcore::check::Checker` module initializes in native Rust and Wasm under Node.
 The test workspace contains 80 original source modules. The Checker import graph reaches 78 of them.
