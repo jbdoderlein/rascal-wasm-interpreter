@@ -20,12 +20,13 @@ public void checkSavedModule(str entry, map[str, str] sources) {
     for (loc mid <- pending, mid notin ms.parseTrees) {
       str name = moduleId2moduleName(mid);
       if (name notin sources) {
-        throw "The checker needs the saved source of imported module <name>.";
+        IO::println(asJSON(("unavailableImport": name)));
+        return;
       }
       str path = replaceAll(name, "::", "/");
       loc file = src + "<path>.rsc";
       str source = sources[name];
-      Module pt = parse(#Module, source, file);
+      Module pt = parse(#start[Module], source, file).top;
       mkDirectory(file.parent);
       writeFile(file, source);
       ms.moduleLocs[mid] = file;
