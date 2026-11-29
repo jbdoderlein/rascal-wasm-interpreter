@@ -1,4 +1,4 @@
-//! Text value input. Reference: ValueIO.rsc and Prelude.readTextValueString.
+//! ValueIO bindings for text and binary values.
 use super::*;
 
 pub(super) fn exports(name: &str) -> bool {
@@ -17,7 +17,7 @@ pub(super) fn exports(name: &str) -> bool {
 
 impl Evaluator<'_> {
     pub(super) fn value_io_call(
-        &self,
+        &mut self,
         name: &str,
         args: &[TypedValue],
         keywords: &BTreeMap<String, TypedValue>,
@@ -34,6 +34,12 @@ impl Evaluator<'_> {
         }
         Some((|| {
             self.check(span)?;
+            if matches!(name, "readBinaryValueFile" | "readValueFile") {
+                return self.read_binary_value(name, args, keywords, span);
+            }
+            if name == "writeBinaryValueFile" {
+                return self.write_binary_value(args, keywords, span);
+            }
             if name != "readTextValueString" {
                 return Err(self.error(span,"UnsupportedOperation","ValueIO file operations require a resource backend. This backend is not implemented."));
             }
@@ -130,5 +136,141 @@ impl Evaluator<'_> {
                     })?;
             Ok(TypedValue { value, ty })
         })())
+    }
+
+    fn read_binary_value(
+        &self,
+        name: &str,
+        args: &[TypedValue],
+        keywords: &BTreeMap<String, TypedValue>,
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        if !keywords.is_empty() {
+            return Err(self.error(
+                span,
+                "UndeclaredKeywordParameter",
+                format!("{name} does not declare keyword parameters."),
+            ));
+        }
+        let (ty, location) = match args {
+            [TypedValue { value: Value::Location(location), .. }] => (&Type::Value, location),
+            [TypedValue { value: Value::Data { datatype, constructor, arguments, .. }, .. },
+             TypedValue { value: Value::Location(location), .. }]
+                if name == "readBinaryValueFile" && datatype == "type" && constructor == "type" && arguments.len() == 1 =>
+            {
+                (&arguments[0], location)
+            }
+            _ => return Err(self.error(span, "CallFailed", format!("{name} requires a source location and accepts a reified type before it when using readBinaryValueFile."))),
+        };
+        let bytes = self.resource_bytes(location, span, false)?;
+        let resolve = |datatype: &str, name: &str, signature: &[(Type, String)]| {
+            let resolved = self.qualified_constructor(datatype, name, span).ok()??;
+            let matches = |constructor: &crate::value::Constructor| constructor.fields == signature;
+            match resolved.value {
+                Value::Constructor(constructor) if matches(&constructor) => Some(constructor),
+                Value::Function(candidates) => {
+                    candidates
+                        .iter()
+                        .find_map(|candidate| match &candidate.body {
+                            FunctionBody::Constructor(constructor) if matches(constructor) => {
+                                Some(constructor.clone())
+                            }
+                            _ => None,
+                        })
+                }
+                _ => None,
+            }
+        };
+        let value = crate::binary_value::decode(&bytes, self.interrupt, &resolve)
+            .map_err(|error| self.binary_value_error(error, span))?;
+        if !value.matches(ty) {
+            let message = format!(
+                "Requested type {}, but found {}",
+                ty.name(),
+                value.ty().name()
+            );
+            return Err(self.runtime_error(
+                span,
+                "IO",
+                message.clone(),
+                vec![Value::String(message)],
+            ));
+        }
+        Ok(TypedValue {
+            value,
+            ty: ty.clone(),
+        })
+    }
+
+    fn binary_value_error(&self, error: crate::binary_value::Error, span: Span) -> ExecutionError {
+        use crate::binary_value::Error;
+        match error {
+            Error::Format(message) => {
+                self.runtime_error(span, "IO", message, vec![Value::String(message.into())])
+            }
+            Error::Unsupported(message) => self.error(span, "UnsupportedOperation", message),
+            Error::Limit => {
+                self.error(span, "ResourceLimit", "The binary value limit was reached.")
+            }
+            Error::Interrupted => {
+                self.error(span, "Interrupted", "Binary value IO was interrupted.")
+            }
+        }
+    }
+
+    fn write_binary_value(
+        &mut self,
+        args: &[TypedValue],
+        keywords: &BTreeMap<String, TypedValue>,
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        let [TypedValue {
+            value: Value::Location(location),
+            ..
+        }, value] = args
+        else {
+            return Err(self.error(
+                span,
+                "CallFailed",
+                "writeBinaryValueFile requires a location and a value.",
+            ));
+        };
+        let mut compression = true;
+        for (key, argument) in keywords {
+            if key != "compression" {
+                return Err(self.error(
+                    span,
+                    "UndeclaredKeywordParameter",
+                    format!("writeBinaryValueFile does not declare keyword parameter {key:?}."),
+                ));
+            }
+            let Value::Boolean(enabled) = argument.value else {
+                return Err(self.error(
+                    span,
+                    "UnexpectedType",
+                    "The compression flag must have type bool.",
+                ));
+            };
+            compression = enabled;
+        }
+        if location.scheme() != "memory" || location.defined("offset").unwrap_or(false) {
+            return Err(self.error(
+                span,
+                "UnsupportedOperation",
+                "Binary value writes require a memory location without a source range.",
+            ));
+        }
+        let bytes = crate::binary_value::encode(
+            &value.value,
+            &self.session.datatypes,
+            compression,
+            self.interrupt,
+        )
+        .map_err(|error| self.binary_value_error(error, span))?;
+        self.session
+            .memory_files
+            .store(location, Some(bytes))
+            .map_err(|error| self.resource_failure(location, error, span, false))?;
+        Ok(TypedValue::plain(Value::Void))
     }
 }

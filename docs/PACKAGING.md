@@ -36,11 +36,13 @@ The tested SpaceTime QL adaptation is in the standalone example source snapshot.
 ### Optional checker
 
 Fetch the pinned Rascal checkout and the TypePal artifact before you build a
-checker SDK. Maven must put TypePal in its default local repository.
+checker SDK. Maven must put TypePal and the Rascal model artifact in its
+default local repository.
 
 ```sh
 python3 scripts/fetch-references.py rascal
 mvn -f references/rascal/pom.xml dependency:get -Dartifact=org.rascalmpl:typepal:0.17.3 -Dtransitive=false
+mvn -f references/rascal/pom.xml dependency:get -Dartifact=org.rascalmpl:rascal:0.43.0-RC21 -Dtransitive=false
 python3 scripts/package.py --checker
 ```
 
@@ -49,6 +51,13 @@ The package records the checker entry in `dist/runtime/manifest.json`. The
 records, and upstream notices. BetterRascal enables its opt-in control when
 the manifest contains that entry. The IDE fetches the workspace on the first
 browser save after opt-in. See [D36](DECISIONS.md#d36-optional-betterrascal-checker).
+The SDK includes JVM type model files for standard-library modules whose
+source matches the pinned SDK source. The checker requests these files on
+demand. See [D37](DECISIONS.md#d37-jvm-compatible-type-model-files).
+
+SDK callers can pass `modelOutput=|memory:///Main.tpl|` to `checkSavedModule`
+to write the prepared model of the entry module. Use `ValueIO` to read the
+file in the same session. BetterRascal's save action uses diagnostic mode.
 
 ## Build BetterRascal
 

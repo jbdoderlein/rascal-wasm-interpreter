@@ -3,7 +3,7 @@ use super::*;
 use crate::{location::SourceLocationValue, ResourceError, ResourceRequest, MAX_RESOURCE_BYTES};
 
 impl Evaluator<'_> {
-    fn resource_failure(
+    pub(super) fn resource_failure(
         &self,
         location: &SourceLocationValue,
         error: ResourceError,

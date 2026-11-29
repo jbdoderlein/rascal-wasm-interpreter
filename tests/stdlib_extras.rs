@@ -2,6 +2,31 @@ use rascal_wasm_interpreter::{ModuleSource, Session};
 use std::cell::Cell;
 
 #[test]
+fn source_and_math_minimum_keep_distinct_arities() {
+    let modules = [
+        ModuleSource {
+            source: "workspace:///Minimums.rsc".into(),
+            code: "module Minimums\nimport CollectionMinimum;\nimport util::Math;\nvalue answers() = <min(2,3),min({4,5})>;".into(),
+        },
+        ModuleSource {
+            source: "workspace:///CollectionMinimum.rsc".into(),
+            code: "module CollectionMinimum\nint min(set[int] args) = 4;".into(),
+        },
+    ];
+    let result = Session::new()
+        .evaluate_workspace_with_interrupt(
+            "test:///math-overload",
+            "answers();",
+            &modules[0].source,
+            &modules,
+            &|| false,
+        )
+        .result;
+    assert!(result.diagnostic.is_none(), "{result:?}");
+    assert_eq!(result.value.as_deref(), Some("<2,4>"));
+}
+
+#[test]
 fn sort_binds_tuple_labels_from_the_comparator() {
     let mut session = Session::new();
     let source = "test:///sort-tuple-labels";

@@ -12,7 +12,8 @@ The test workspace contains 80 original source modules. The Checker import graph
 The initialization command returns `true` in both runtimes.
 The small-module solver milestone passes in native Rust and Wasm under
 Node with the production limit of eight active try statements.
-The full `check` driver and `.tpl` persistence are deferred under D34.
+BetterRascal uses the solver component from D34. D37 adds explicit type model
+files. The full `check` driver remains outside the browser integration.
 [Initialization record](../experiments/checker-feasibility/checker-initialization.json)
 [Solver milestone](DECISIONS.md#d34-first-small-module-checker-milestone)
 
@@ -21,6 +22,34 @@ of tuples, then reads the `word` field of the sorted list. Native `sort` now
 uses the comparator signature to bind the result element type. This preserves
 tuple field names for the empty and nonempty inputs in the JVM comparison.
 [Native regression test](../tests/stdlib_extras.rs)
+
+## JVM type model file probe
+
+The Vallang 1.1.1 reader opened `List`, `Map`, `Set`, and `IO` models
+from `org.rascalmpl:rascal:0.43.0-RC21`. All four store TypePal format
+`2.0.0` and Rascal model version `3.0.0`. These versions match the pinned
+checker. The `List` model contains 372 definitions and 2,781 type facts.
+
+The files use the `RV` version 1 header and Zstandard compression. A Rust
+decompression probe opened all four on native Rust and Wasm under Node.
+The pinned JVM also read all four with the uncompressed header and returned
+the same values. Their wire payloads use constructors, keyword parameters,
+dates, source locations, collections, and references to earlier values,
+types, and strings. Decompression alone does not implement model loading.
+
+`ValueIO` reads all 181 models in the checker SDK under Wasm. Reading
+`List.tpl` as `TModel` returns the same name, versions, definition count,
+and fact count as the JVM. Native Rust and Wasm wrote a prepared `Answer.tpl`
+through the adapter's `modelOutput` option. The JVM component and the full
+JVM driver loaded the native file, accepted `increment(41)`, and rejected
+`increment("wrong")`. Neither check received `Answer.rsc`.
+
+In Chromium, BetterRascal requests `Map.tpl` after a save with `import Map;`.
+The checker uses the model to check `domain(input)`. Files without imports
+request no library models. Selected `List` checks still reach the evaluator's
+imported function dispatch limit after the model has loaded.
+
+## Initialization measurements
 
 In three fresh JVM processes, the median Checker import time is 8.6 seconds.
 The median JVM peak resident memory is 1.06 GiB with a 2 GiB heap limit.

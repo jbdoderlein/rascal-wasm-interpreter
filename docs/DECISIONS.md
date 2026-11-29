@@ -1050,3 +1050,17 @@ BetterRascal starts a separate interpreter worker on the first browser save
 after the user enables type checking. Reuse the worker for later saves.
 Show progress and diagnostics for the saved source in the editor.
 Use the checker component from D34. Defer the full driver and `.tpl` files.
+
+## D37. JVM-compatible type model files
+
+Status: confirmed by the user.
+
+Implement the JVM Vallang binary value format in Rust. Use the existing
+`ValueIO` API and resource interfaces for `.tpl` files. Verify reads with
+the JVM's standard-library models, and verify writes by reading a saved
+user module's model in the JVM. Use the pinned model version checks.
+This work extends the checker milestone in D34 and D36.
+
+Package standard-library models with the optional checker SDK. Use models
+whose source matches the SDK source. Load them on demand. Allow an explicit
+output location in the checker adapter. Use `memory:` for model writes.

@@ -1551,6 +1551,8 @@ impl Evaluator<'_> {
         let mut cursor = Some(self.scope);
         let mut alternatives = Vec::new();
         let mut external = false;
+        let native_overloads = matches!(name, "isEmpty" | "delete" | "range" | "split")
+            || matches!(name, "min" | "max") && self.session.imports.contains("util::Math");
         while let Some(id) = cursor {
             let scope = self.session.scopes.get(id);
             if external {
@@ -1581,7 +1583,7 @@ impl Evaluator<'_> {
                         alternatives.extend(functions.iter().cloned());
                         if scope.module_name.is_none()
                             && !(name == "typeOf" && self.session.imports.contains("Type"))
-                            && !(matches!(name, "isEmpty" | "delete" | "range" | "split")
+                            && !(native_overloads
                                 && super::library::available(name, &self.session.imports))
                         {
                             return None;
@@ -1667,9 +1669,7 @@ impl Evaluator<'_> {
             } else {
                 add_bucket(&mut scope.imports.keys());
             }
-            if matches!(name, "isEmpty" | "delete" | "range" | "split")
-                && (!alternatives.is_empty() || !constructors.is_empty())
-            {
+            if native_overloads && (!alternatives.is_empty() || !constructors.is_empty()) {
                 alternatives.extend(self.collection_functions(name));
             }
             if !alternatives.is_empty() {

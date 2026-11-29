@@ -28,6 +28,15 @@ impl Evaluator<'_> {
         let map_value = parameter("V");
         let map = Type::Map(parameter("K"), map_value.clone());
         let signatures = match name {
+            "min" | "max" if self.session.imports.contains("util::Math") => {
+                let number = Type::Parameter("T".into(), Box::new(Type::Num));
+                vec![(
+                    "util::Math",
+                    number.clone(),
+                    vec![number.clone(), number],
+                    NativeBinding::MathMinMax,
+                )]
+            }
             "isEmpty" => vec![
                 ("List", Type::Bool, vec![list], NativeBinding::IsEmpty),
                 (

@@ -241,6 +241,36 @@ fn pair_type() -> Type {
     ])
 }
 impl SourceLocationValue {
+    pub(crate) fn from_binary_parts(
+        scheme: &str,
+        authority: &str,
+        path: &str,
+        query: Option<&str>,
+        fragment: Option<&str>,
+    ) -> Result<Self, LocationError> {
+        Self::parts(
+            scheme.into(),
+            authority.into(),
+            path.into(),
+            query.map(str::to_owned),
+            fragment.map(str::to_owned),
+        )
+    }
+
+    pub(crate) fn with_binary_region(
+        mut self,
+        offset: i32,
+        length: i32,
+        lines: Option<((i32, i32), (i32, i32))>,
+    ) -> Result<Self, LocationError> {
+        self.region = Some(Region {
+            offset,
+            length,
+            lines,
+        });
+        self.validate_region()?;
+        Ok(self)
+    }
     pub(crate) fn scheme(&self) -> &str {
         &self.scheme
     }

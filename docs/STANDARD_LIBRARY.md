@@ -296,7 +296,10 @@ See [exception handling](EXCEPTIONS.md) for generated failure values and catch l
 `import ValueIO` supplies typed and untyped `readTextValueString`.
 It reads the selected value syntax without executing expressions.
 It uses reified ADT definitions and preserves matching source constructor defaults.
-File operations remain explicitly unsupported.
+`readBinaryValueFile` reads Vallang binary values from `memory:` and configured
+project roots. It accepts uncompressed, gzip, and Zstandard files.
+`writeBinaryValueFile` writes to `memory:`. It uses Zstandard by default.
+Pass `compression=false` to write an uncompressed file.
 See [text value input](VALUE_IO.md) for types, errors, limits, and comparison cases.
 
 ## Relation
@@ -317,7 +320,7 @@ See [source native bindings](SOURCE_NATIVE_BINDINGS.md) for typing, comparison c
 `IO.readFile` and location input for `ParseTree.parse` now use an explicitly configured resource provider.
 The native provider maps project names to filesystem roots. The browser maps them to relative HTTP roots.
 Selected UTF-8 decoding, BOM removal, codepoint regions, and error payloads match the pinned JVM.
-File metadata, directory listing, writes, binary ValueIO, OPFS, and other URI schemes remain unsupported.
+Project file metadata, directory listing, and project writes remain unsupported.
 See [D21](PROJECT_RESOURCES.md) for the implemented ABI and checks.
 
 ## util::Benchmark

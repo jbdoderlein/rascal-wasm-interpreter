@@ -33,6 +33,7 @@ mod shared;
 mod source;
 mod standard_library;
 mod standard_native;
+mod binary_value;
 mod text_value;
 mod types;
 mod value;

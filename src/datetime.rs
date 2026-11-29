@@ -18,6 +18,10 @@ fn error(kind: &'static str, message: &str) -> DateError {
     }
 }
 impl DateTimeValue {
+    pub(crate) fn binary_parts(&self) -> (Option<[i32; 3]>, Option<[i32; 6]>) {
+        (self.date, self.time)
+    }
+
     pub(crate) fn from_parts(
         date: Option<[i32; 3]>,
         time: Option<[i32; 6]>,

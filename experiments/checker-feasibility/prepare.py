@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Prepare pinned checker inputs without changing the reference source."""
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import argparse
 import hashlib
 import json
@@ -15,6 +15,9 @@ TYPEPAL_VERSION = '0.17.3'
 TYPEPAL_SHA256 = 'c822c59ba070aca8b5421bad9d1b28e231f1589c6a067ce1068b311d4c6460e4'
 DEFAULT_TYPEPAL_JAR = Path.home() / '.m2/repository/org/rascalmpl/typepal' / TYPEPAL_VERSION / f'typepal-{TYPEPAL_VERSION}.jar'
 CHECKER = 'lang::rascalcore::check::Checker'
+MODEL_RELEASE = '0.43.0-RC21'
+MODEL_ARCHIVE = Path.home() / '.m2/repository/org/rascalmpl/rascal' / MODEL_RELEASE / f'rascal-{MODEL_RELEASE}.jar'
+MODEL_SHA256 = '153b348f273bd71cc80c6c8c7089a4eb6aca9fda7b27d5813838ee4f6f0f1bdb'
 NAME = r'\\?[A-Za-z_][A-Za-z0-9_]*(?:::\\?[A-Za-z_][A-Za-z0-9_]*)*'
 IMPORT = re.compile(r'^\s*(import|extend)\s+(' + NAME + r')\s*;', re.M)
 
@@ -128,6 +131,28 @@ def prepare_sdk_checker(directory, adapter, typepal_jar=DEFAULT_TYPEPAL_JAR):
     (directory / 'LICENSE.rascal').write_bytes((ROOT / 'references/rascal/LICENSE').read_bytes())
     with zipfile.ZipFile(typepal_jar) as archive:
         (directory / 'LICENSE.typepal.md').write_bytes(archive.read('docs/Packages/org.rascalmpl.typepal/License.md'))
+    package_library_models(directory)
+
+
+def package_library_models(directory):
+    if hashlib.sha256(MODEL_ARCHIVE.read_bytes()).hexdigest() != MODEL_SHA256:
+        raise ValueError('The Rascal model archive hash differs.')
+    with zipfile.ZipFile(MODEL_ARCHIVE) as archive:
+        files = set(archive.namelist())
+        for name in sorted(files):
+            relative = PurePosixPath(name)
+            if relative.parts[0] != 'rascal' or relative.suffix != '.tpl' or not relative.name.startswith('$'):
+                continue
+            model = relative.relative_to('rascal').with_name(relative.name[1:])
+            source = model.with_suffix('.rsc')
+            owned = ROOT / 'stdlib' / source
+            original = f'org/rascalmpl/library/{source}'
+            if original not in files or not owned.is_file() or owned.read_bytes() != archive.read(original):
+                continue
+            target = directory / 'models' / model
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(archive.read(name))
+    save(directory / 'models-source.json', {'artifact': f'org.rascalmpl:rascal:{MODEL_RELEASE}', 'sha256': MODEL_SHA256})
 
 
 def main():

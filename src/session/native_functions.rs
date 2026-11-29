@@ -135,6 +135,14 @@ impl Evaluator<'_> {
             }
             NativeBinding::CollectionDelete => self.library_call("delete", arguments, span),
             NativeBinding::CollectionSplit => self.library_call("split", arguments, span),
+            NativeBinding::MathMinMax => self
+                .math_call(
+                    Some("util::Math"),
+                    function.name.as_deref().expect("Math functions are named."),
+                    &arguments,
+                    span,
+                )
+                .expect("The Math import supplies this function."),
             NativeBinding::MapRange => self.library_call("range", arguments, span),
             NativeBinding::RelationRange => self
                 .relation_library_call(Some("Relation"), "range", &arguments, span)

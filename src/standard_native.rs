@@ -84,6 +84,7 @@ pub(crate) enum NativeBinding {
     RelationRange,
     CollectionDelete,
     CollectionSplit,
+    MathMinMax,
     StructuralEquality,
     Benchmark(Benchmark),
     Monitor(Monitor),
@@ -167,6 +168,10 @@ impl NativeBinding {
     }
     pub(crate) fn accepts(self, result: &Type, parameters: &[Type]) -> bool {
         match self {
+            Self::MathMinMax => {
+                matches!(result, Type::Parameter(_, bound) if bound.as_ref() == &Type::Num)
+                    && matches!(parameters, [left, right] if left == result && right == result)
+            }
             Self::HtmlIo(operation) => operation.accepts(result, parameters),
             Self::DateTime(operation) => operation.accepts(result, parameters),
             Self::IdeService(operation) => operation.accepts(result, parameters),
