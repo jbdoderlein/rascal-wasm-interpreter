@@ -13,7 +13,7 @@ Build the core archive:
 python3 scripts/package.py
 ```
 
-The output is `dist/runtime/` and `dist/archives/rascal-wasm-runtime-0.1.1.tar.gz`.
+The output is `dist/runtime/` and `dist/archives/rascal-wasm-runtime-<version>.tar.gz`.
 The runtime enables static Content and interactive Content support.
 It does not include Salix or SpaceTime library sources or assets by default.
 The standard library is embedded in Wasm. The archive also retains its source and notices.
