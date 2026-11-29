@@ -1040,3 +1040,13 @@ with the pinned JVM.
 
 Defer the full `check` driver and binary `.tpl` persistence. Both solver
 cases pass with the production limit of eight active try statements.
+
+## D36. Optional BetterRascal checker
+
+Status: confirmed by the user.
+
+Ship the pinned browser checker as an optional asset in the runtime SDK.
+BetterRascal starts a separate interpreter worker on the first browser save
+after the user enables type checking. Reuse the worker for later saves.
+Show progress and diagnostics for the saved source in the editor.
+Use the checker component from D34. Defer the full driver and `.tpl` files.

@@ -13,6 +13,8 @@ HERE = Path(__file__).resolve().parent
 REVISION = '92135ec11c531a9d92697ba4ea158f16a496d119'
 TYPEPAL_VERSION = '0.17.3'
 TYPEPAL_SHA256 = 'c822c59ba070aca8b5421bad9d1b28e231f1589c6a067ce1068b311d4c6460e4'
+DEFAULT_TYPEPAL_JAR = Path.home() / '.m2/repository/org/rascalmpl/typepal' / TYPEPAL_VERSION / f'typepal-{TYPEPAL_VERSION}.jar'
+CHECKER = 'lang::rascalcore::check::Checker'
 NAME = r'\\?[A-Za-z_][A-Za-z0-9_]*(?:::\\?[A-Za-z_][A-Za-z0-9_]*)*'
 IMPORT = re.compile(r'^\s*(import|extend)\s+(' + NAME + r')\s*;', re.M)
 
@@ -69,18 +71,15 @@ def masked(code):
     return ''.join(chars)
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--typepal-jar', type=Path, default=Path.home() / '.m2/repository/org/rascalmpl/typepal' / TYPEPAL_VERSION / f'typepal-{TYPEPAL_VERSION}.jar')
-    args = parser.parse_args()
+def load_checker_sources(typepal_jar, initial):
     reference = ROOT / 'references/rascal'
     actual = subprocess.check_output(['git', '-C', str(reference), 'rev-parse', 'HEAD'], text=True).strip()
     if actual != REVISION: raise ValueError(f'The Rascal revision differs: {actual}')
     subprocess.run(['git', '-C', str(reference), 'diff', '--quiet', REVISION, '--', 'src/org/rascalmpl/compiler'], check=True)
-    jar_hash = hashlib.sha256(args.typepal_jar.read_bytes()).hexdigest()
+    jar_hash = hashlib.sha256(typepal_jar.read_bytes()).hexdigest()
     if jar_hash != TYPEPAL_SHA256: raise ValueError('The TypePal archive hash differs.')
     extracted = HERE / 'build/typepal'
-    with zipfile.ZipFile(args.typepal_jar) as archive:
+    with zipfile.ZipFile(typepal_jar) as archive:
         for name in archive.namelist():
             if name.startswith('analysis/typepal/') and name.endswith('.rsc'):
                 path = extracted / name
@@ -89,7 +88,6 @@ def main():
     native_source = (ROOT / 'src/session/modules.rs').read_text().split('pub(super) fn native_module(name: &str) -> bool {', 1)[1].split('.contains(&name)', 1)[0]
     native = set(re.findall(r'"([A-Za-z][A-Za-z0-9_:]*)"', native_source))
     roots = [('checker', reference / 'src/org/rascalmpl/compiler'), ('typepal', extracted), ('stdlib', ROOT / 'stdlib')]
-    initial = ['lang::rascalcore::check::Checker', 'lang::rascalcore::check::Summary']
     queue = list(initial)
     modules = {}
     edges = []
@@ -113,8 +111,33 @@ def main():
             if dependency not in native and dependency not in modules: queue.append(dependency)
     records = [{key:value for key,value in modules[name].items() if key not in ['code','source']} for name in sorted(modules)]
     report = {'rascalRevision':REVISION, 'typepalVersion':TYPEPAL_VERSION, 'typepalArchiveSha256':jar_hash, 'roots':initial, 'sourceModules':len(modules), 'sourceCharacters':sum(len(m['code']) for m in modules.values()), 'nativeModules':sorted({e['to'] for e in edges if e['native']}), 'missingModules':sorted(missing), 'modules':records, 'edges':edges, 'scanner':'Static import/extend declarations ending in a semicolon. Comments, double-quoted strings, concrete text, and tag bodies are masked. Dynamic imports are outside this graph. Production preparation validates source inputs.'}
-    save(HERE / 'dependencies.json', report)
     sources = [{'source':module['source'], 'code':module['code']} for _,module in sorted(modules.items())]
+    return modules, sources, report
+
+
+def prepare_sdk_checker(directory, adapter, typepal_jar=DEFAULT_TYPEPAL_JAR):
+    _, sources, report = load_checker_sources(typepal_jar, [CHECKER])
+    if report['missingModules']:
+        raise ValueError(f"Missing checker source modules: {report['missingModules']}")
+    entry = {'source': 'checker:///BrowserChecker.rsc', 'code': adapter.read_text(encoding='utf-8')}
+    save(directory / 'workspace.json', {
+        'active': entry['source'],
+        'modules': [*browser_checker_sources(sources), entry],
+    })
+    save(directory / 'sources.json', report)
+    (directory / 'LICENSE.rascal').write_bytes((ROOT / 'references/rascal/LICENSE').read_bytes())
+    with zipfile.ZipFile(typepal_jar) as archive:
+        (directory / 'LICENSE.typepal.md').write_bytes(archive.read('docs/Packages/org.rascalmpl.typepal/License.md'))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--typepal-jar', type=Path, default=DEFAULT_TYPEPAL_JAR)
+    args = parser.parse_args()
+    initial = [CHECKER, 'lang::rascalcore::check::Summary']
+    modules, sources, report = load_checker_sources(args.typepal_jar, initial)
+    records = report['modules']
+    save(HERE / 'dependencies.json', report)
     for entry in initial:
         save(HERE / 'build' / (entry.split('::')[-1].lower() + '-workspace.json'), {'active':modules[entry]['source'], 'modules':sources})
     browser_sources = browser_checker_sources(sources)

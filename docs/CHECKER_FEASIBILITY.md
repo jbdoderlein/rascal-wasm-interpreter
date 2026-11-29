@@ -16,6 +16,12 @@ The full `check` driver and `.tpl` persistence are deferred under D34.
 [Initialization record](../experiments/checker-feasibility/checker-initialization.json)
 [Solver milestone](DECISIONS.md#d34-first-small-module-checker-milestone)
 
+An unresolved name also uses TypePal's name-suggestion code. It sorts a set
+of tuples, then reads the `word` field of the sorted list. Native `sort` now
+uses the comparator signature to bind the result element type. This preserves
+tuple field names for the empty and nonempty inputs in the JVM comparison.
+[Native regression test](../tests/stdlib_extras.rs)
+
 In three fresh JVM processes, the median Checker import time is 8.6 seconds.
 The median JVM peak resident memory is 1.06 GiB with a 2 GiB heap limit.
 The first Rust and Wasm runs take 35.4 and 37.8 seconds. Their peak resident

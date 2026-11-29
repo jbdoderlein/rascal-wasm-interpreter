@@ -2,6 +2,35 @@ use rascal_wasm_interpreter::{ModuleSource, Session};
 use std::cell::Cell;
 
 #[test]
+fn sort_binds_tuple_labels_from_the_comparator() {
+    let mut session = Session::new();
+    let source = "test:///sort-tuple-labels";
+    for declaration in [
+        "import Set;",
+        "import List;",
+        "alias WordSim = tuple[str word,int sim];",
+    ] {
+        let result = session.evaluate(source, declaration);
+        assert!(result.diagnostic.is_none(), "{result:?}");
+    }
+    for (collection, expected) in [
+        ("{<\"hi\",1>}", "[\"hi\"]"),
+        ("{}", "[]"),
+        ("[<\"hi\",1>]", "[\"hi\"]"),
+        ("[]", "[]"),
+    ] {
+        let result = session.evaluate(
+            source,
+            &format!(
+                "sort({collection}, bool (WordSim x, WordSim y) {{ return x.sim < y.sim; }}).word;"
+            ),
+        );
+        assert!(result.diagnostic.is_none(), "{result:?}");
+        assert_eq!(result.value.as_deref(), Some(expected));
+    }
+}
+
+#[test]
 fn source_split_overloads_keep_string_and_list_split_available() {
     let module = ModuleSource {
         source: "workspace:///SplitNames.rsc".into(),

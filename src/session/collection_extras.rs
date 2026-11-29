@@ -84,9 +84,24 @@ impl Evaluator<'_> {
         };
         match name {
             "sort" if args.len() == 2 => {
+                let Type::Function(_, parameters) = args[1].ty.unlabel() else {
+                    return Err(self.extra_signature(span));
+                };
                 self.extra_bool_callback(&args[1], &[element.clone(), element.clone()], span)?;
+                // JavaMethod binds the comparator first, then the collection element type.
+                let parameter = Type::Parameter("sort:element".into(), Box::new(Type::Value));
+                let mut bindings = BTreeMap::new();
+                if !parameters
+                    .iter()
+                    .rev()
+                    .chain(std::iter::once(element))
+                    .all(|actual| crate::generics::match_type(&parameter, actual, &mut bindings))
+                {
+                    return Err(self.extra_signature(span));
+                }
+                let result_element = crate::generics::substitute(&parameter, &bindings);
                 let values = self.extra_sort(xs, element, &args[1], span)?;
-                Ok(extra_list(values, element))
+                Ok(extra_list(values, &result_element))
             }
             "takeWhile" if args.len() == 2 => {
                 self.extra_bool_callback(&args[1], std::slice::from_ref(element), span)?;

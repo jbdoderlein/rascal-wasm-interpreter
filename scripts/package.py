@@ -6,7 +6,9 @@ import json
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tarfile
+import tempfile
 import tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,10 +34,21 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--library', choices=['salix', 'spacetime'], action='append', default=[],
                         help='Include an optional library archive. SpaceTime also requires Salix.')
+    parser.add_argument('--checker', action='store_true', help='Include the optional browser checker.')
     args = parser.parse_args()
     selected = set(args.library)
     if 'spacetime' in selected:
         selected.add('salix')
+    with tempfile.TemporaryDirectory() as directory:
+        checker = Path(directory) / 'checker' if args.checker else None
+        if checker is not None:
+            sys.path.insert(0, str(ROOT / 'experiments/checker-feasibility'))
+            from prepare import prepare_sdk_checker
+            prepare_sdk_checker(checker, ROOT / 'browser/checker/BrowserChecker.rsc')
+        build(selected, checker)
+
+
+def build(selected, checker):
     version = tomllib.loads((ROOT / 'Cargo.toml').read_text())['package']['version']
     subprocess.run(['cargo', 'build', '--locked', '--release', '--target',
                     'wasm32-unknown-unknown', '--lib', '--features', 'browser-content,browser-salix'],
@@ -72,13 +85,17 @@ def main():
                 shutil.copyfile(source, target / source.name)
         dependencies.append({k: package[k] for k in ['name', 'version', 'license', 'repository']})
     write_json(runtime / 'licenses/dependencies.json', dependencies)
-    write_json(runtime / 'manifest.json', {
+    manifest = {
         'name': 'rascal-wasm-runtime', 'version': version, 'private': True, 'license': 'MIT',
         'entry': 'index.js', 'wasm': 'rascal_wasm_interpreter.wasm',
         'features': ['browser-content', 'browser-salix'],
         'requiresCrossOriginIsolation': True, 'optionalLibraries': sorted(selected),
-        'files': hashes(runtime),
-    })
+    }
+    if checker is not None:
+        shutil.copytree(checker, runtime / 'checker')
+        manifest['checker'] = 'checker/workspace.json'
+    manifest['files'] = hashes(runtime)
+    write_json(runtime / 'manifest.json', manifest)
     archives = [archive(runtime, 'rascal-wasm-runtime', version)]
     for name in sorted(selected):
         directory = output / 'libraries' / name

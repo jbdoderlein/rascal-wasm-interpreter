@@ -125,7 +125,9 @@ The selected next milestone is [official Module-tree parity](../../docs/CHECKER_
 
 See [the study report](../../docs/CHECKER_FEASIBILITY.md), [language audit](language-audit.md), and [dependency audit](dependency-audit.md).
 Raw generated inputs, extracted upstream sources, JVM classes, and logs stay in ignored `build/`.
-No compiler or TypePal source is added to the production package.
+The default SDK omits the checker sources. `scripts/package.py --checker`
+adds the pinned browser checker and its source notices. See
+[the packaging guide](../../docs/PACKAGING.md#optional-checker).
 
 `runtimeCommit` identifies the unchanged interpreter baseline. The new study probe is identified separately by its source hash.
 The current refresh changes probe records, reviewed expectations, documentation, and the plan. The production interpreter is unchanged.

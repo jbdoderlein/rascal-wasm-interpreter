@@ -33,6 +33,23 @@ Module source is fetched on demand through those roots.
 A pack does not establish full language support for every module it contains.
 The tested SpaceTime QL adaptation is in the standalone example source snapshot.
 
+### Optional checker
+
+Fetch the pinned Rascal checkout and the TypePal artifact before you build a
+checker SDK. Maven must put TypePal in its default local repository.
+
+```sh
+python3 scripts/fetch-references.py rascal
+mvn -f references/rascal/pom.xml dependency:get -Dartifact=org.rascalmpl:typepal:0.17.3 -Dtransitive=false
+python3 scripts/package.py --checker
+```
+
+The package records the checker entry in `dist/runtime/manifest.json`. The
+`dist/runtime/checker/` directory contains the Wasm checker workspace, source
+records, and upstream notices. BetterRascal enables its opt-in control when
+the manifest contains that entry. The IDE fetches the workspace on the first
+browser save after opt-in. See [D36](DECISIONS.md#d36-optional-betterrascal-checker).
+
 ## Build BetterRascal
 
 ```sh
