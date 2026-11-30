@@ -4,6 +4,8 @@
 //! It evaluates basic values, closures, collections, data constructors, and statements in persistent sessions.
 
 mod benchmark;
+#[path = "session/case_tables.rs"]
+mod case_tables;
 mod collections;
 mod command;
 mod datetime;
@@ -22,6 +24,7 @@ mod ide_services;
 mod location;
 mod monitor;
 mod parser;
+mod rational;
 mod reflective;
 mod reification;
 mod resources;

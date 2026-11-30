@@ -2,6 +2,35 @@ use rascal_wasm_interpreter::{ModuleSource, Session};
 use std::cell::Cell;
 
 #[test]
+fn join_uses_the_pinned_relation_product() {
+    let mut session = Session::new();
+    let source = "test:///relation-join";
+    for code in [
+        "{<1,2>} join {<2,3>} == {<1,2,2,3>}",
+        "{<1,2>} join {3,4} == {<1,2,3>,<1,2,4>}",
+        "{1,2,3} join {2} == {<1,2>,<2,2>,<3,2>}",
+        "{<1,2>} join {} == {} && {} join {<2,3>} == {}",
+        "[<1,2>,<1,2>] join [<3,4>,<5,6>] == [<1,2,3,4>,<1,2,5,6>,<1,2,3,4>,<1,2,5,6>]",
+        "[<1,2>,<1,2>] join [3,4] == [<1,2,3>,<1,2,4>,<1,2,3>,<1,2,4>]",
+        "{ rel[int a,int b] r={<1,2>}; (r join r)<0> == {1}; }",
+        "{ rel[int,int] e={}; (e join {<1,2>})<1> == {}; }",
+    ] {
+        let result = session.evaluate(source, code);
+        assert!(result.diagnostic.is_none(), "{code}: {result:?}");
+        assert_eq!(result.value.as_deref(), Some("true"), "{code}");
+    }
+    let result = session.evaluate(source, "[1] join [<2,3>]");
+    let diagnostic = result.diagnostic.expect("list join list relation");
+    assert_eq!(diagnostic.kind, "UnsupportedOperation");
+    assert_eq!(diagnostic.location.source, source);
+    assert_eq!(diagnostic.location.offset, 13);
+    assert_eq!(diagnostic.location.length, 1);
+
+    let result = session.evaluate(source, "{1} join {<2,3>}");
+    assert_eq!(result.diagnostic.unwrap().kind, "UnsupportedOperation");
+}
+
+#[test]
 fn pinned_relation_cases() {
     let cases: Vec<serde_json::Value> =
         serde_json::from_str(include_str!("../experiments/relations/cases.json")).unwrap();

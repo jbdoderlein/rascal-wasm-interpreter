@@ -1,6 +1,6 @@
 use std::{cell::Cell, collections::BTreeMap};
 
-use rascal_wasm_interpreter::{Diagnostic, Evaluation, Session};
+use rascal_wasm_interpreter::{Diagnostic, Evaluation, ModuleSource, Session, WorkspaceEvaluation};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Deserialize)]
@@ -51,6 +51,26 @@ pub struct OriginalLocation {
     pub offset: usize,
     pub length: usize,
     pub line: usize,
+}
+
+pub fn run_module(inventory: &Inventory, source: &str) -> WorkspaceEvaluation {
+    let path = inventory.source.strip_prefix("modules/").unwrap();
+    let location = format!("workspace:///{path}");
+    let modules = [ModuleSource {
+        source: location.clone(),
+        code: source.into(),
+    }];
+    let work = Cell::new(0usize);
+    Session::new().evaluate_workspace_with_interrupt(
+        "exercise:///module-main",
+        "main([]);",
+        &location,
+        &modules,
+        &|| {
+            work.set(work.get() + 1);
+            work.get() >= 150_000_000
+        },
+    )
 }
 
 fn evaluate(session: &mut Session, source: &str, code: &str) -> Evaluation {

@@ -11,6 +11,57 @@ struct PreparedCall<'a> {
 }
 
 impl Evaluator<'_> {
+    pub(super) fn function_operand(value: &TypedValue) -> bool {
+        matches!(value.ty.unlabel(), Type::Function(..) | Type::Overloaded(_))
+            || matches!(value.value, Value::Composed(_)) && value.ty == Type::Void
+    }
+
+    pub(super) fn function_composition(left: TypedValue, right: TypedValue) -> TypedValue {
+        let exposed_type = |ty: &Type| match ty.unlabel() {
+            Type::Overloaded(types) => crate::types::overload_type(types),
+            ty => ty.clone(),
+        };
+        let ty = match (exposed_type(&left.ty), exposed_type(&right.ty)) {
+            (Type::Function(output, parameters), Type::Function(input, arguments)) if matches!(parameters.as_slice(), [parameter] if input.is_subtype_of(parameter)) => {
+                Type::Function(output, arguments)
+            }
+            _ => Type::Void,
+        };
+        TypedValue::plain(Value::Composed(Arc::new(ComposedFunction {
+            left,
+            right,
+            ty,
+        })))
+    }
+
+    #[inline(never)]
+    fn call_composed(
+        &mut self,
+        function: Arc<ComposedFunction>,
+        args: Vec<TypedValue>,
+        keywords: BTreeMap<String, TypedValue>,
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        if self.depth >= FUNCTION_CALL_LIMIT {
+            return Err(self.error(
+                span,
+                "ResourceLimit",
+                format!(
+                    "The evaluator permits at most {FUNCTION_CALL_LIMIT} nested function calls."
+                ),
+            ));
+        }
+        self.depth += 1;
+        // ComposedFunctionResult.call passes keyword arguments to the left function.
+        let result = self
+            .call(function.right.clone(), args, span)
+            .and_then(|right| {
+                self.call_with_keywords(function.left.clone(), vec![right], keywords, span)
+            });
+        self.depth -= 1;
+        result
+    }
+
     pub(super) fn type_of_function(&self) -> Arc<Function> {
         self.native_standard_function(
             "Type",
@@ -214,6 +265,13 @@ impl Evaluator<'_> {
         Ok(match &pattern.kind {
             PatternKind::Concrete(ty, _) => self.concrete_type(ty, pattern.span)?,
             PatternKind::Descendant(_) => Type::Value,
+            PatternKind::Anti(_) => {
+                return Err(self.error(
+                    pattern.span,
+                    "UnsupportedOperation",
+                    "An anti-pattern cannot be a direct function parameter pattern.",
+                ));
+            }
             PatternKind::Regex(_) => Type::Str,
             PatternKind::Typed(ty, _) | PatternKind::Guarded(ty, _) => {
                 self.resolve_type(ty, pattern.span)?
@@ -440,7 +498,11 @@ impl Evaluator<'_> {
         if matches!(callee.ty.unlabel(), Type::Value)
             && matches!(
                 callee.value,
-                Value::Function(_) | Value::Constructor(_) | Value::String(_) | Value::Location(_)
+                Value::Function(_)
+                    | Value::Composed(_)
+                    | Value::Constructor(_)
+                    | Value::String(_)
+                    | Value::Location(_)
             )
         {
             return Err(self.error(
@@ -451,6 +513,7 @@ impl Evaluator<'_> {
         }
         match callee.value {
             Value::Parser(reified) => self.invoke_parser(&reified, args, keywords, span),
+            Value::Composed(function) => self.call_composed(function, args, keywords, span),
             Value::Location(location) if matches!(callee.ty.unlabel(), Type::Loc) => {
                 if !keywords.is_empty() {
                     return Err(self.error(

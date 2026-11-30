@@ -984,7 +984,7 @@ See experiments/separated-holes/README.md for the selected reference comparisons
 
 ## Rational-number representation
 
-Status: user confirmation pending.
+Status: confirmed by the user.
 
 Use `num-rational` with the existing BigInt type for finite rational values.
 The pinned interpreter also has zero-denominator values.

@@ -23,6 +23,7 @@ pub enum Condition {
     PrecedeText(String),
     NotPrecedeText(String),
     BeginLine,
+    AtColumn(usize),
     EndLine,
 }
 
@@ -42,6 +43,7 @@ impl Condition {
             | Self::PrecedeText(_)
             | Self::NotPrecedeText(_)
             | Self::BeginLine
+            | Self::AtColumn(_)
             | Self::EndLine => &[],
         }
     }
@@ -54,6 +56,7 @@ impl Condition {
                 | Self::PrecedeText(_)
                 | Self::NotPrecedeText(_)
                 | Self::BeginLine
+                | Self::AtColumn(_)
         )
     }
 
@@ -103,6 +106,9 @@ impl Condition {
                 .eq(text.chars().rev()),
             Self::Except(_) => unreachable!("Label exclusions use nesting contexts."),
             Self::BeginLine => source.position(span.start).is_some_and(|p| p.column == 0),
+            Self::AtColumn(column) => source
+                .position(span.start)
+                .is_some_and(|p| p.column == *column),
             Self::EndLine => source
                 .characters
                 .get(span.end)

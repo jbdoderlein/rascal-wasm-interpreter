@@ -2,6 +2,48 @@ use rascal_wasm_interpreter::Session;
 use serde_json::Value;
 
 #[test]
+fn anti_patterns_use_the_pinned_child_search() {
+    let source = "test:///anti-pattern";
+    let mut session = Session::new();
+    for (code, expected) in [
+        ("!4 := 3", "true"),
+        ("!4 !:= 4", "true"),
+        ("!!4 := 4", "true"),
+        ("!(!!4 := 3)", "true"),
+        ("![1,2] := [1,3]", "true"),
+        ("!{1,2} := {1,3}", "false"),
+        ("!{int x,int y} := {1}", "true"),
+        ("![_] := []", "false"),
+        ("!![_] := []", "false"),
+        ("list[int] args: ![_] := [1,2] && args == [1,2]", "true"),
+        ("list[int] args: ![_] := [1]", "false"),
+        ("<!<x,2>,x> := <<1,3>,4> && x == 4", "true"),
+        ("<int y, !y> := <2,1>", "true"),
+        ("[x | x <- [1,2,3], !2 := x]", "[1,3]"),
+        ("!{int x,int y,*int z} := {1,2,3}", "false"),
+        ("all(![1,2] := [1,3])", "true"),
+        (r#"!"n"(1) := "m"(1)"#, "false"),
+        (r#"!"n"(1) := "n"(2)"#, "true"),
+        (r#"!"n"(args=[1,2]) := "n"(args=[1])"#, "false"),
+        (r#""n"(args= ![_]) := "n"(args=[1,2])"#, "true"),
+    ] {
+        session.reset();
+        let result = success(&mut session, source, code);
+        assert_eq!(result.value.as_deref(), Some(expected), "{code}");
+    }
+    for (code, kind, offset, length) in [
+        ("!1 := \"str\"", "UnexpectedType", 6, 5),
+        ("{ ![int n,2] := [1,3]; n; }", "UndeclaredVariable", 23, 1),
+    ] {
+        let diagnostic = session.evaluate(source, code).diagnostic.unwrap();
+        assert_eq!(diagnostic.kind, kind);
+        assert_eq!(diagnostic.location.source, source);
+        assert_eq!(diagnostic.location.offset, offset);
+        assert_eq!(diagnostic.location.length, length);
+    }
+}
+
+#[test]
 fn core_matching_compares_with_the_pinned_jvm() {
     let cases: Vec<Value> =
         serde_json::from_str(include_str!("../experiments/reference/matching-cases.json")).unwrap();

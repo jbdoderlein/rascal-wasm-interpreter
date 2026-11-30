@@ -504,9 +504,9 @@ impl Reader<'_> {
             }
         }
         if text.contains('r') {
-            return Err(ReadError::Unsupported(
-                "Rational text values are not supported.",
-            ));
+            return crate::rational::Rational::parse(&text)
+                .map(Value::Rational)
+                .map_err(|_| self.syntax());
         }
         if text.contains(['.', 'e', 'E']) {
             Ok(Value::Real(
@@ -681,17 +681,15 @@ mod tests {
                 Err(ReadError::Limit)
             ));
         }
-        for text in ["1r2", r#""\uD800""#] {
-            assert!(matches!(
-                read(
-                    text,
-                    &Type::Value,
-                    &Value::Map(vec![].into()),
-                    &|| false,
-                    &|_, _| None
-                ),
-                Err(ReadError::Unsupported(_))
-            ));
-        }
+        assert!(matches!(
+            read(
+                r#""\uD800""#,
+                &Type::Value,
+                &Value::Map(vec![].into()),
+                &|| false,
+                &|_, _| None
+            ),
+            Err(ReadError::Unsupported(_))
+        ));
     }
 }

@@ -4,7 +4,7 @@ mod support;
 use std::collections::BTreeMap;
 
 #[test]
-fn user_exercise_keeps_supported_cases_and_records_unsupported_cases() {
+fn user_exercise_passes_in_isolation_and_as_a_module() {
     let inventory: support::Inventory = serde_json::from_str(include_str!(
         "../experiments/language-exercise/inventory.json"
     ))
@@ -28,4 +28,8 @@ fn user_exercise_keeps_supported_cases_and_records_unsupported_cases() {
             observation.name
         );
     }
+    let module = support::run_module(&inventory, source);
+    assert!(module.result.diagnostic.is_none(), "{module:?}");
+    assert_eq!(module.result.value.as_deref(), Some("0"));
+    assert!(module.module.is_some(), "{module:?}");
 }

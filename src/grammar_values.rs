@@ -692,7 +692,14 @@ fn reify_atoms(
         } else {
             match &atom.symbol {
                 crate::Symbol::Nonterminal(n) => types[module.symbol_name(*n)].symbol(),
-                crate::Symbol::Literal(s) => sym("lit", vec![Value::String(s.clone())]),
+                crate::Symbol::Literal(s) => sym(
+                    if atom.case_insensitive {
+                        "cilit"
+                    } else {
+                        "lit"
+                    },
+                    vec![Value::String(s.clone())],
+                ),
                 crate::Symbol::CharClass(ranges) => class_symbol(ranges),
             }
         };
@@ -789,8 +796,26 @@ fn association(value: &Value) -> Result<crate::Associativity, String> {
 #[derive(Clone)]
 enum Output {
     Transparent,
+    Literal(Value),
     Production(Value),
     Regular { production: Value, tail: bool },
+}
+
+fn opposite_case(c: char) -> char {
+    use crate::case_tables::{CASE_INSENSITIVE_EXCEPTIONS, LOWER, UPPER};
+    let cp = c as u32;
+    let lookup = |table: &[(u32, u32)]| {
+        table
+            .binary_search_by_key(&cp, |&(from, _)| from)
+            .ok()
+            .map(|index| table[index].1)
+    };
+    let mapped =
+        lookup(CASE_INSENSITIVE_EXCEPTIONS).or_else(|| match (lookup(UPPER), lookup(LOWER)) {
+            (Some(other), None) | (None, Some(other)) => Some(other),
+            _ => None,
+        });
+    mapped.and_then(char::from_u32).unwrap_or(c)
 }
 /// A parser compiled from ordinary definition values. It retains no source snapshot.
 pub(crate) struct PreparedGrammar {
@@ -973,6 +998,27 @@ impl Compiler<'_> {
             .nonterminal(format!("$value{}", self.symbols.len()));
         self.symbols.push((value.clone(), nt));
         match (name, fields) {
+            ("cilit", [Value::String(text)]) => {
+                let mut matcher = Vec::new();
+                let mut symbols = Vec::new();
+                for c in text.chars() {
+                    checkpoint(self.interrupt)?;
+                    let opposite = opposite_case(c);
+                    let mut ranges = vec![(c, c)];
+                    if opposite != c {
+                        ranges.push((opposite, opposite));
+                    }
+                    matcher.push(crate::Symbol::CharClass(ranges));
+
+                    // Literals.rsc records both cases for ASCII letters only.
+                    let mut ranges = vec![(c, c)];
+                    if c.is_ascii_alphabetic() {
+                        ranges.push((opposite, opposite));
+                    }
+                    symbols.push(class_symbol(&ranges));
+                }
+                self.rule(nt, matcher, Output::Literal(prod(value.clone(), symbols)))?;
+            }
             ("alt", [Value::Set(items)]) => {
                 let mut branches = Vec::new();
                 for item in items {
@@ -1556,6 +1602,14 @@ struct Converter<'a> {
     count: usize,
     converted: BTreeMap<(crate::NodeId, i64), Value>,
 }
+fn literal_tree(production: Value, text: &str) -> Value {
+    let children = text
+        .chars()
+        .map(|c| data("Tree", "char", vec![Value::Integer((c as u32).into())]))
+        .collect();
+    data("Tree", "appl", vec![production, Value::List(children)])
+}
+
 impl Converter<'_> {
     fn error(&self, span: Span, kind: &str, message: &str) -> ParseFailure {
         Diagnostic::at(self.forest.source(), span, kind, message).into()
@@ -1623,17 +1677,9 @@ impl Converter<'_> {
             }
             crate::NodeKind::Literal(text) => {
                 let symbols = text.chars().map(|c| class_symbol(&[(c, c)])).collect();
-                let children = text
-                    .chars()
-                    .map(|c| data("Tree", "char", vec![Value::Integer((c as u32).into())]))
-                    .collect();
-                return Ok(data(
-                    "Tree",
-                    "appl",
-                    vec![
-                        prod(sym("lit", vec![Value::String(text.clone())]), symbols),
-                        Value::List(children),
-                    ],
+                return Ok(literal_tree(
+                    prod(sym("lit", vec![Value::String(text.clone())]), symbols),
+                    text,
                 ));
             }
             crate::NodeKind::Nonterminal { alternatives, .. } => alternatives,
@@ -1650,7 +1696,12 @@ impl Converter<'_> {
         }
         self.active[id.0] = true;
         let output = &self.outputs[&alternatives[0].production];
-        let value = if matches!(output, Output::Transparent) {
+        let value = if let Output::Literal(production) = output {
+            Ok(literal_tree(
+                production.clone(),
+                self.forest.source().slice(node.span).unwrap(),
+            ))
+        } else if matches!(output, Output::Transparent) {
             if alternatives.len() != 1 || alternatives[0].children.len() != 1 {
                 return Err(self.error(
                     node.span,
@@ -1695,7 +1746,7 @@ impl Converter<'_> {
             }
             let production = match &self.outputs[&alternative.production] {
                 Output::Production(p) | Output::Regular { production: p, .. } => p.clone(),
-                Output::Transparent => unreachable!(),
+                Output::Transparent | Output::Literal(_) => unreachable!(),
             };
             let mut children = Vec::with_capacity(alternative.children.len());
             for child in &alternative.children {
@@ -2559,12 +2610,7 @@ mod tests {
     }
     #[test]
     fn unsupported_source_forms_and_definition_values_fail_explicitly() {
-        for code in ["module M lexical A=[a] @ 2;", "module M syntax A=\"a\" !2;"] {
-            assert!(
-                declarations("test:///grammar", code, &|| false).is_err(),
-                "{code}"
-            );
-        }
+        assert!(declarations("test:///grammar", "module M syntax A=\"a\" !2;", &|| false).is_err());
         let s = SyntaxType::Sort("A".into()).symbol();
         assert!(prepare(&s, &Value::Map(vec![].into()), &|| false).is_err());
         assert!(prepare(&s, &Value::List(vec![].into()), &|| false).is_err());
@@ -2672,6 +2718,7 @@ fn condition_value(condition: &crate::Condition) -> Value {
         ),
         BeginLine => ("begin-of-line", None),
         EndLine => ("end-of-line", None),
+        AtColumn(column) => ("at-column", Some(Value::Integer((*column).into()))),
     };
     data("Condition", name, symbol.into_iter().collect())
 }
@@ -2764,6 +2811,13 @@ fn conditional_parts<'a>(
             };
             if let ("except", Value::String(label)) = (name, operand) {
                 checks.push(crate::Condition::Except(label.clone()));
+                continue;
+            }
+            if let ("at-column", Value::Integer(column)) = (name, operand) {
+                use num_traits::ToPrimitive;
+                checks.push(crate::Condition::AtColumn(
+                    column.to_usize().ok_or("Invalid column.")?,
+                ));
                 continue;
             }
             let (kind, fields) = parts(operand, "Symbol")?;

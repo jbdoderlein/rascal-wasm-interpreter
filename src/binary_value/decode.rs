@@ -196,6 +196,24 @@ impl Decoder<'_> {
             }
             12 => Value::Set(self.sequence(m)?.into()),
             32 => Value::DateTime(Box::new(self.datetime(m)?)),
+            33 => {
+                let mut numerator = BigInt::default();
+                let mut denominator = BigInt::default();
+                for (id, field) in &m.fields {
+                    let part = match id {
+                        1 => &mut numerator,
+                        2 => &mut denominator,
+                        _ => continue,
+                    };
+                    let Value::Integer(value) = self.value(nested(field)?)? else {
+                        return Err(FIELDS);
+                    };
+                    *part = value;
+                }
+                Value::Rational(
+                    crate::rational::Rational::new(numerator, denominator).map_err(Error::Format)?,
+                )
+            }
             _ => return Err(Error::Unsupported("Unsupported Vallang value kind.")),
         };
         if field(m, SHARED).is_some() {

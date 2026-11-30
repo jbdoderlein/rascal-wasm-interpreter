@@ -1,7 +1,6 @@
 //! Text operations and scalar conversions from the pinned standard library.
 use super::*;
-#[path = "case_tables.rs"]
-mod case_tables;
+use crate::case_tables;
 
 pub(super) fn exports(module: &str, name: &str) -> bool {
     match module {

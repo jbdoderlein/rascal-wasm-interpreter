@@ -1,4 +1,4 @@
-//! Collection composition, relation projections, and relation selection.
+//! Collection composition, joins, relation projections, and relation selection.
 //! Reference: MapResult, RelationResult, and ListRelationResult.
 
 use super::*;
@@ -294,6 +294,94 @@ impl Evaluator<'_> {
             } else {
                 Type::List(element)
             },
+        })
+    }
+
+    pub(super) fn collection_join(
+        &self,
+        left: &TypedValue,
+        right: &TypedValue,
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        let unsupported = || {
+            self.error(
+                span,
+                "UnsupportedOperation",
+                format!(
+                    "join not supported on {} and {}.",
+                    left.ty.name(),
+                    right.ty.name()
+                ),
+            )
+        };
+        let operand = |input: &TypedValue| match (&input.value, input.ty.unlabel()) {
+            (Value::Set(_), Type::Set(element)) => Some((element.as_ref().unlabel().clone(), true)),
+            (Value::List(_), Type::List(element)) => {
+                Some((element.as_ref().unlabel().clone(), false))
+            }
+            _ => None,
+        };
+        let (at, a_set) = operand(left).ok_or_else(&unsupported)?;
+        let (bt, b_set) = operand(right).ok_or_else(&unsupported)?;
+        let a_relation = matches!(at, Type::Tuple(_) | Type::Void);
+        let b_relation = matches!(bt, Type::Tuple(_) | Type::Void);
+        if a_set != b_set && !(a_set && !a_relation && b_relation) {
+            return Err(unsupported());
+        }
+        if !a_set && !a_relation && b_relation {
+            return Err(unsupported());
+        }
+        if !a_relation && !b_relation {
+            return self
+                .collection_product(left, right, span)
+                .ok_or_else(unsupported)?;
+        }
+        let (Value::List(a) | Value::Set(a)) = &left.value else {
+            unreachable!()
+        };
+        let (Value::List(b) | Value::Set(b)) = &right.value else {
+            unreachable!()
+        };
+        if a_set && !a_relation && b_relation && !b.is_empty() {
+            // The JVM uses an out-of-bounds tuple index in joinSet.
+            return Err(unsupported());
+        }
+        // The JVM uses each relation value's arity. Empty relation values have arity zero.
+        let fields = |element: Type, empty: bool| match element {
+            Type::Tuple(fields) if !empty => {
+                fields.into_iter().map(|ty| ty.unlabel().clone()).collect()
+            }
+            Type::Tuple(_) | Type::Void => vec![],
+            element => vec![element],
+        };
+        let mut types = fields(at, a.is_empty());
+        types.extend(fields(bt, b.is_empty()));
+        let element = Box::new(Type::Tuple(types));
+        let mut rows = Vec::new();
+        for x in a {
+            for y in b {
+                self.check(span)?;
+                let mut row = Vec::new();
+                for (value, relation) in [(x, a_relation), (y, b_relation)] {
+                    if let (true, Value::Tuple(values)) = (relation, value) {
+                        row.extend(values.iter().cloned());
+                    } else {
+                        row.push(value.clone());
+                    }
+                }
+                rows.push(Value::Tuple(row.into()));
+            }
+        }
+        Ok(if a_set {
+            TypedValue {
+                value: Value::Set(rows.into()),
+                ty: Type::Set(element),
+            }
+        } else {
+            TypedValue {
+                value: Value::List(rows.into()),
+                ty: Type::List(element),
+            }
         })
     }
 

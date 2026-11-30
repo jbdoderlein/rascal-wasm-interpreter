@@ -159,6 +159,14 @@ impl Writer<'_> {
                 self.bytes(1, &value.coefficient.to_signed_bytes_be())?;
                 self.integer(2, value.scale)?;
             }
+            Value::Rational(value) => {
+                self.start(33)?;
+                let (numerator, denominator) = value.parts();
+                self.tag(1, 4)?;
+                self.value(&Value::Integer(numerator), depth + 1)?;
+                self.tag(2, 4)?;
+                self.value(&Value::Integer(denominator), depth + 1)?;
+            }
             Value::Location(location) => {
                 self.start(5)?;
                 for (id, field) in [

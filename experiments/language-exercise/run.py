@@ -23,7 +23,7 @@ def write_markdown(coverage):
         'Each row is one complete original test. A case passes only when the complete test returns `true`.',
         'A case can combine supported and unsupported operations. Its result does not establish support for every feature in that family.',
         'The Rust runner uses a fresh session per case. It removes only the leading `test ` modifier and loads explicit helper declarations from the same source.',
-        'This adaptation does not test module loading, annotations, or the Rascal test runner.', '',
+        'A separate check loads the unchanged file through the module loader and calls `main([])`.', '',
         f"Source SHA-256: `{coverage['source_sha256']}`.", '',
         '## Executed results', '',
         '| Native case status | Count |', '| --- | ---: |',
@@ -31,6 +31,11 @@ def write_markdown(coverage):
     for status,count in sorted(counts.items()):
         lines.append(f'| {status} | {count} |')
     lines.extend(['',f"Pinned JVM module import: **{reference['status']}**."])
+    full_module=coverage['full_module']
+    if full_module.get('diagnostic'):
+        lines.extend(['',f"Unchanged module on native Rust and Wasm: `{full_module['diagnostic']['kind']}`."])
+    else:
+        lines.extend(['',f"Unchanged module on native Rust and Wasm: `main([])` returned `{full_module['value']}`."])
     if reference.get('message'):
         lines.extend(['',reference['message'].splitlines()[0].replace('`','')])
     lines.extend(['','| JVM case status | Count |','| --- | ---: |'])
@@ -100,7 +105,7 @@ def main():
         outcomes.append({**actual,'reference':expected,'comparison':comparison})
     coverage={
         'source':inventory['source'],'source_sha256':digest,
-        'module_support':'The Rust module loader and test modifier are not exercised by this REPL adapter.',
+        'full_module':native['full_module'],
         'adaptation':native['adaptation'],'native_counts':native['counts'],
         'reference_module':reference['moduleImport'],
         'reference_counts':dict(Counter(t['status']for t in reference['tests'])),
@@ -108,13 +113,16 @@ def main():
         'tests':outcomes,
     }
     (HERE/'coverage.json').write_text(json.dumps(coverage,indent=2)+'\n')
-    write_markdown(coverage)
     subprocess.run([str(ROOT/'scripts/build-repl.sh')],cwd=ROOT,check=True)
     wasm=subprocess.run(['node',str(HERE/'wasm-check.cjs'),str(HERE/'native-results.json')],cwd=ROOT,check=True,capture_output=True,text=True)
     (HERE/'wasm-results.json').write_text(wasm.stdout)
+    write_markdown(coverage)
     print(json.dumps({key:coverage[key]for key in ['native_counts','reference_counts','comparison_counts']},indent=2))
     print(wasm.stdout.strip())
     if args.check:
+        if native['full_module'].get('diagnostic') or native['full_module']['value'] != '0' or not native['full_module']['module']:
+            print(f"The unchanged module did not return 0: {native['full_module']}", file=sys.stderr)
+            return 1
         if any(test["status"] != "passed" for test in reference["tests"]):
             print("Reference cases did not all pass. Read coverage.json for the separate outcomes.", file=sys.stderr)
             return 1

@@ -275,6 +275,7 @@ impl Scopes {
     pub fn collect(&mut self) {
         self.memo.expire();
         let mut functions = BTreeSet::new();
+        let mut compositions = BTreeSet::new();
         let mut marked = vec![false; self.slots.len()];
         let mut pending = vec![0];
         pending.extend(self.content_root);
@@ -312,6 +313,12 @@ impl Scopes {
                         );
                     }
                     Value::Constructor(c) => pending.push(c.environment),
+                    Value::Composed(function) => {
+                        if compositions.insert(std::sync::Arc::as_ptr(function)) {
+                            values.push(&function.left.value);
+                            values.push(&function.right.value);
+                        }
+                    }
                     Value::Parser(value) => values.push(value.as_ref()),
                     Value::List(xs) | Value::Set(xs) | Value::Tuple(xs) => values.extend(xs),
                     Value::Map(xs) => {

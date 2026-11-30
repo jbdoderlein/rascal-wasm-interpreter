@@ -39,3 +39,27 @@ fn higher_order_result_types_match_the_selected_jvm_cases() {
         }
     }
 }
+#[test]
+fn function_composition_routes_arguments_and_retains_captured_scopes() {
+    let mut session = Session::new();
+    for command in [
+        "int (int) withOffset(int offset) = int(int n) { return n+offset; };",
+        "int multiply(int a, int b, int offset=10) = a*b+offset;",
+        "int add(int n, int offset=1) = n+offset;",
+        "int (int,int) combined = withOffset(5) o multiply;",
+    ] {
+        let result = session.evaluate("test:///composition", command);
+        assert!(result.diagnostic.is_none(), "{command}: {result:?}");
+    }
+    for (command, expected) in [
+        ("combined(2,3);", "21"),
+        ("(add o multiply)(2,3,offset=7);", "23"),
+        ("(add o combined)(2,3);", "22"),
+        ("combined == combined;", "false"),
+        ("[combined] == [combined];", "true"),
+    ] {
+        let result = session.evaluate("test:///composition", command);
+        assert!(result.diagnostic.is_none(), "{command}: {result:?}");
+        assert_eq!(result.value.as_deref(), Some(expected), "{command}");
+    }
+}

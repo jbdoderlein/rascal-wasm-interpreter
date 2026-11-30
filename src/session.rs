@@ -81,9 +81,16 @@ pub(crate) struct Binding {
     pub callable_declaration: bool,
 }
 #[derive(Clone, Debug)]
-struct TypedValue {
-    value: Value,
-    ty: Type,
+pub(crate) struct TypedValue {
+    pub(crate) value: Value,
+    pub(crate) ty: Type,
+}
+
+#[derive(Debug)]
+pub(crate) struct ComposedFunction {
+    pub(crate) left: TypedValue,
+    pub(crate) right: TypedValue,
+    pub(crate) ty: Type,
 }
 impl TypedValue {
     fn plain(value: Value) -> Self {
@@ -1317,6 +1324,11 @@ impl Evaluator<'_> {
                 Ok(TypedValue::plain(Value::Real(value)))
             }
             ExprKind::Integer(raw) => Ok(TypedValue::plain(Value::Integer(parse_integer(raw)))),
+            ExprKind::Rational(raw) => {
+                let value = crate::rational::Rational::parse(raw)
+                    .map_err(|message| self.error(e.span, "ArithmeticException", message))?;
+                Ok(TypedValue::plain(Value::Rational(value)))
+            }
             ExprKind::Boolean(value) => Ok(TypedValue::plain(Value::Boolean(*value))),
             ExprKind::String(value) => Ok(TypedValue::plain(Value::String(value.clone()))),
 
@@ -1462,6 +1474,10 @@ impl Evaluator<'_> {
             ));
         }
         match (op, operand.value) {
+            ("-", Value::Rational(value)) => Ok(TypedValue {
+                value: Value::Rational(value.negate()),
+                ty: operand.ty,
+            }),
             ("-", Value::Real(value)) => Ok(TypedValue {
                 value: Value::Real(value.negate()),
                 ty: operand.ty,
@@ -1470,7 +1486,7 @@ impl Evaluator<'_> {
                 value: Value::Integer(-value),
                 ty: operand.ty.unlabel().clone(),
             }),
-            _ => Err(self.error(span, "UnexpectedType", "Negation requires an integer.")),
+            _ => Err(self.error(span, "UnexpectedType", "Negation requires a number.")),
         }
     }
     fn binary_expr(
@@ -1493,6 +1509,7 @@ impl Evaluator<'_> {
         if !matches!(
             value.value,
             Value::Function(_)
+                | Value::Composed(_)
                 | Value::Builtin(_)
                 | Value::Parser(_)
                 | Value::Constructor(_)
@@ -1865,7 +1882,13 @@ impl Evaluator<'_> {
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
         if op == "o" {
+            if Self::function_operand(&left) && Self::function_operand(&right) {
+                return Ok(Self::function_composition(left, right));
+            }
             return self.collection_composition(&left, &right, span);
+        }
+        if op == "join" {
+            return self.collection_join(&left, &right, self.current_span);
         }
         if matches!(op, "==" | "!=")
             && matches!(left.ty.unlabel(), Type::Syntax(_))
@@ -1939,7 +1962,10 @@ impl Evaluator<'_> {
                 };
                 let callable = matches!(
                     element.value,
-                    Value::Function(_) | Value::Constructor(_) | Value::Builtin(_)
+                    Value::Function(_)
+                        | Value::Composed(_)
+                        | Value::Constructor(_)
+                        | Value::Builtin(_)
                 );
                 if !callable || matches!(element.ty.unlabel(), Type::Value) {
                     if matches!(element.value, Value::Void | Value::Uninitialized) {
@@ -1974,8 +2000,14 @@ impl Evaluator<'_> {
         if matches!(op, "==" | "!=") {
             let left_value = matches!(left.ty.unlabel(), Type::Value);
             let right_value = matches!(right.ty.unlabel(), Type::Value);
-            let left_callable = matches!(left.value, Value::Function(_) | Value::Constructor(_));
-            let right_callable = matches!(right.value, Value::Function(_) | Value::Constructor(_));
+            let left_callable = matches!(
+                left.value,
+                Value::Function(_) | Value::Composed(_) | Value::Constructor(_)
+            );
+            let right_callable = matches!(
+                right.value,
+                Value::Function(_) | Value::Composed(_) | Value::Constructor(_)
+            );
             // Result.nonEquals returns true for function and constructor results.
             // A declared value uses ValueResult dispatch instead.
             if op == "!=" && left_callable && !left_value {

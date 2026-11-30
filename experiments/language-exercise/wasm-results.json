@@ -1,6 +1,15 @@
 {
   "checks": 82,
   "comparison": "Wasm values, diagnostics, locations, and stopping phases match the native run",
+  "full_module": {
+    "value": "0",
+    "output": "",
+    "diagnostic": null,
+    "module": {
+      "name": "lang::rascal::tests::functionality::LanguageExercise",
+      "reloaded": true
+    }
+  },
   "node": "v24.11.1",
-  "wasm_bytes": 6436329
+  "wasm_bytes": 7447926
 }

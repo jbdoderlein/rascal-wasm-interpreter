@@ -304,12 +304,20 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
         "NameToken",
         "EscapedNameTail",
         "StringToken",
+        "InsensitiveToken",
+        "ColumnToken",
         "ClassToken",
         "Name",
         "Word",
         "Tail",
         "String",
         "StringChars",
+        "Insensitive",
+        "InsensitiveChars",
+        "ColumnNumber",
+        "ColumnDigits",
+        "ColumnHexDigits",
+        "ClassDifference",
         "Class",
         "ClassChars",
         "W",
@@ -382,6 +390,8 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
     for (token, raw) in [
         ("NameToken", "Name"),
         ("StringToken", "String"),
+        ("InsensitiveToken", "Insensitive"),
+        ("ColumnToken", "ColumnNumber"),
         ("ClassToken", "Class"),
     ] {
         b.production(nt[token], "token", vec![n(raw), n("W")]);
@@ -416,16 +426,16 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
         nt["BlockCommentBody"],
         "char",
         vec![
-            Symbol::CharClass(vec![('\u{1}', ')'), ('+', '\u{10ffff}')]),
             n("BlockCommentBody"),
+            Symbol::CharClass(vec![('\u{1}', ')'), ('+', '\u{10ffff}')]),
         ],
     );
     let star = b.production(
         nt["BlockCommentBody"],
         "star",
-        vec![l("*"), n("BlockCommentBody")],
+        vec![n("BlockCommentBody"), l("*")],
     );
-    b.condition(star, 0, Condition::NotFollow(vec![('/', '/')]));
+    b.condition(star, 1, Condition::NotFollow(vec![('/', '/')]));
     b.production(
         nt["String"],
         "string",
@@ -454,6 +464,72 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
             Symbol::CharClass(vec![('\0', '\u{10ffff}')]),
             n("StringChars"),
         ],
+    );
+    b.production(
+        nt["Insensitive"],
+        "insensitive",
+        vec![l("'"), n("InsensitiveChars"), l("'")],
+    );
+    b.production(nt["InsensitiveChars"], "empty", vec![]);
+    b.production(
+        nt["InsensitiveChars"],
+        "plain",
+        vec![
+            Symbol::CharClass(vec![
+                ('\0', '\t'),
+                ('\u{b}', '\u{c}'),
+                ('\u{e}', '!'),
+                ('#', '&'),
+                ('(', '['),
+                (']', '\u{10ffff}'),
+            ]),
+            n("InsensitiveChars"),
+        ],
+    );
+    b.production(
+        nt["InsensitiveChars"],
+        "escape",
+        vec![
+            l("\\"),
+            Symbol::CharClass(vec![('\0', '\u{10ffff}')]),
+            n("InsensitiveChars"),
+        ],
+    );
+    let digit = Symbol::CharClass(vec![('0', '9')]);
+    let hex_digit = Symbol::CharClass(vec![('0', '9'), ('a', 'f'), ('A', 'F')]);
+    for (digits, character) in [
+        ("ColumnDigits", digit.clone()),
+        ("ColumnHexDigits", hex_digit.clone()),
+    ] {
+        b.production(nt[digits], "empty", vec![]);
+        b.production(nt[digits], "more", vec![character, n(digits)]);
+    }
+    let number = b.production(
+        nt["ColumnNumber"],
+        "decimal",
+        vec![digit, n("ColumnDigits")],
+    );
+    b.condition(number, 1, Condition::NotFollow(name_chars.clone()));
+    let hex = b.production(
+        nt["ColumnNumber"],
+        "hex",
+        vec![
+            l("0"),
+            Symbol::CharClass(vec![('x', 'x'), ('X', 'X')]),
+            hex_digit,
+            n("ColumnHexDigits"),
+        ],
+    );
+    b.condition(hex, 3, Condition::NotFollow(name_chars.clone()));
+    b.production(
+        nt["ClassDifference"],
+        "difference",
+        vec![n("ClassToken"), l("-"), n("W"), n("ClassToken")],
+    );
+    b.production(
+        nt["ClassDifference"],
+        "difference",
+        vec![n("ClassDifference"), l("-"), n("W"), n("ClassToken")],
     );
     b.production(nt["Class"], "class", vec![l("["), n("ClassChars"), l("]")]);
     b.production(nt["ClassChars"], "empty", vec![]);
@@ -661,7 +737,13 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
             n("W"),
         ],
     );
-    for raw in ["NameToken", "StringToken", "ClassToken"] {
+    for raw in [
+        "NameToken",
+        "StringToken",
+        "InsensitiveToken",
+        "ClassToken",
+        "ClassDifference",
+    ] {
         b.production(
             nt["Primary"],
             raw,
@@ -761,6 +843,11 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
     b.production(nt["Condition"], "endline", vec![l("$"), n("W")]);
     b.production(
         nt["Condition"],
+        "column",
+        vec![l("@"), n("W"), n("ColumnToken")],
+    );
+    b.production(
+        nt["Condition"],
         "exclude",
         vec![l("\\"), n("W"), n("StringToken")],
     );
@@ -783,6 +870,7 @@ struct Reader<'a> {
 pub(crate) struct Atom {
     pub(crate) symbol: Symbol,
     pub(crate) empty: bool,
+    pub(crate) case_insensitive: bool,
     pub(crate) parameter: Option<String>,
     pub(crate) application: Option<(String, Vec<Atom>)>,
     pub(crate) sequence: Option<Vec<Atom>>,
@@ -1201,8 +1289,10 @@ impl Reader<'_> {
                     let mut high_priority_condition = false;
                     while self.label(checks) != "empty" {
                         self.check_interrupt(checks)?;
-                        high_priority_condition |=
-                            matches!(self.label(self.children(checks)[0]), "except" | "endline");
+                        high_priority_condition |= matches!(
+                            self.label(self.children(checks)[0]),
+                            "except" | "endline" | "column"
+                        );
                         checks = self.children(checks)[1];
                     }
                     // Rascal treats these line-start scopes as ambiguous source.
@@ -1344,13 +1434,13 @@ impl Reader<'_> {
                         self.error(primary, format!("Nonterminal {name:?} is not declared."))
                     })?
             }
-            "StringToken" => Symbol::Literal(
+            "StringToken" | "InsensitiveToken" => Symbol::Literal(
                 self.decode(primary, false)?
                     .into_iter()
                     .map(|(character, _)| character)
                     .collect(),
             ),
-            "ClassToken" => Symbol::CharClass(self.class(primary)?),
+            "ClassToken" | "ClassDifference" => Symbol::CharClass(self.class(primary)?),
             "complement" => Symbol::CharClass(
                 complement_class(self.class(self.children(children[0])[2])?)
                     .map_err(|message| self.error(primary, message))?,
@@ -1395,6 +1485,22 @@ impl Reader<'_> {
             let operand = self.children(condition)[2];
             conditions.push(match self.label(condition) {
                 "except" => Condition::Except(self.token(operand).to_owned()),
+                "column" => {
+                    let text = self.token(operand);
+                    let (digits, radix) = if let Some(hex) =
+                        text.strip_prefix("0x").or_else(|| text.strip_prefix("0X"))
+                    {
+                        (hex, 16)
+                    } else if text.starts_with('0') && text.len() > 1 {
+                        (text, 8)
+                    } else {
+                        (text, 10)
+                    };
+                    let column = i32::from_str_radix(digits, radix).map_err(|_| {
+                        self.error(operand, "The column must be a nonnegative 32-bit integer.")
+                    })?;
+                    Condition::AtColumn(column as usize)
+                }
                 "!>>" => Condition::NotFollow(self.class(operand)?),
                 "!>>complement" | ">>complement" => {
                     let operand = self.children(condition)[4];
@@ -1439,6 +1545,7 @@ impl Reader<'_> {
         conditions.dedup();
         Ok(Atom {
             empty: self.label(children[0]) == "empty",
+            case_insensitive: self.label(children[0]) == "InsensitiveToken",
             parameter,
             application,
             symbol,
@@ -1460,7 +1567,7 @@ impl Reader<'_> {
         while let Some(character) = characters.next() {
             self.check_interrupt(token)?;
             if character != '\\' {
-                if !class && matches!(character, '\'' | '<' | '>') {
+                if !class && matches!(character, '\'' | '"' | '<' | '>') {
                     return Err(
                         self.error(token, "Escape the quote or angle bracket in the string.")
                     );
@@ -1514,6 +1621,24 @@ impl Reader<'_> {
     }
 
     fn class(&self, token: NodeId) -> Result<Vec<(char, char)>, GrammarModuleError> {
+        let mut operations = Vec::new();
+        let mut first = token;
+        while self.label(first) == "difference" {
+            self.check_interrupt(first)?;
+            let children = self.children(first);
+            operations.push(children[3]);
+            first = children[0];
+        }
+        let mut ranges = self.class_token(first)?;
+        for right in operations.into_iter().rev() {
+            let excluded = self.class_token(right)?;
+            ranges = subtract_classes(&ranges, &excluded)
+                .map_err(|message| self.error(token, message))?;
+        }
+        Ok(ranges)
+    }
+
+    fn class_token(&self, token: NodeId) -> Result<Vec<(char, char)>, GrammarModuleError> {
         let characters = self.decode(token, true)?;
         if characters.contains(&('[', false)) {
             return Err(self.error(token, "Nested character classes are not supported."));
@@ -1584,4 +1709,47 @@ fn complement_class(mut ranges: Vec<(char, char)>) -> Result<Vec<(char, char)>, 
         result.push((scalar(cursor)?, scalar(0x10ffff)?));
     }
     Ok(result)
+}
+
+fn subtract_classes(
+    left: &[(char, char)],
+    right: &[(char, char)],
+) -> Result<Vec<(char, char)>, &'static str> {
+    if left.iter().chain(right).any(|(first, last)| first > last) {
+        return Err("A character range must start at or before its end.");
+    }
+    let mut result = Vec::new();
+    let mut exclusions = right.iter().peekable();
+    for &(first, last) in left {
+        let mut cursor = first as u32;
+        let end = last as u32;
+        while let Some(&&(first, last)) = exclusions.peek() {
+            let first = first as u32;
+            let last = last as u32;
+            if first > end {
+                break;
+            }
+            if first > cursor {
+                add_scalar_range(&mut result, cursor, first - 1);
+            }
+            cursor = cursor.max(last + 1);
+            if last > end {
+                break;
+            }
+            exclusions.next();
+        }
+        if cursor <= end {
+            add_scalar_range(&mut result, cursor, end);
+        }
+    }
+    Ok(result)
+}
+
+fn add_scalar_range(result: &mut Vec<(char, char)>, first: u32, last: u32) {
+    // Keep the same single range when it crosses the surrogate interval.
+    let first = char::from_u32(first).unwrap_or('\u{e000}');
+    let last = char::from_u32(last).unwrap_or('\u{d7ff}');
+    if first <= last {
+        result.push((first, last));
+    }
 }

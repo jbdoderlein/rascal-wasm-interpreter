@@ -185,7 +185,7 @@ impl Decimal {
             Ok(&self.coefficient / power(-shift)?)
         }
     }
-    pub fn divide(&self, other: &Self) -> Result<Self, &'static str> {
+    pub fn divide(&self, other: &Self, minimum_precision: usize) -> Result<Self, &'static str> {
         if other.coefficient.is_zero() {
             return Err("Division by zero");
         }
@@ -197,7 +197,9 @@ impl Decimal {
                     .map_err(|_| "The real scale is outside the supported range.")?,
             });
         }
-        let precision = PRECISION.max(self.precision()).max(other.precision());
+        let precision = minimum_precision
+            .max(self.precision())
+            .max(other.precision());
         let a = self.coefficient.abs();
         let b = other.coefficient.abs();
         let mut adjusted = self.precision() as i64 - other.precision() as i64;
@@ -289,7 +291,7 @@ mod tests {
             assert_eq!(
                 Decimal::parse(a)
                     .unwrap()
-                    .divide(&Decimal::parse(b).unwrap())
+                    .divide(&Decimal::parse(b).unwrap(), PRECISION)
                     .unwrap()
                     .repr(),
                 expected

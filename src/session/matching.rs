@@ -159,6 +159,11 @@ impl<'e> Evaluator<'e> {
                     Type::Value,
                 )
             }
+            PatternKind::Anti(child) => {
+                let (child, ty) =
+                    self.resolve_pattern_inner(child, &mut introduced.clone(), container)?;
+                (R::Anti(Box::new(child)), ty)
+            }
             PatternKind::Concrete(ty, parts) => {
                 let (resolved, ty) = self.concrete_pattern(ty, parts, pattern.span)?;
                 for part in parts {
@@ -283,11 +288,19 @@ impl<'e> Evaluator<'e> {
                 let supported = matches!(
                     expression.kind,
                     ExprKind::Integer(_)
+                        | ExprKind::Rational(_)
                         | ExprKind::Real(_)
                         | ExprKind::Boolean(_)
                         | ExprKind::String(_)
                         | ExprKind::Interpolated(_)
-                ) || matches!(&expression.kind,ExprKind::Unary(op,e)if op=="-"&&matches!(e.kind,ExprKind::Integer(_)|ExprKind::Real(_)));
+                ) || matches!(
+                    &expression.kind,
+                    ExprKind::Unary(op, operand)
+                        if op == "-" && matches!(
+                            operand.kind,
+                            ExprKind::Integer(_) | ExprKind::Rational(_) | ExprKind::Real(_)
+                        )
+                );
                 if !supported {
                     return Err(self.error(
                         pattern.span,
@@ -1080,6 +1093,7 @@ pub(super) fn has_interpolated_string(pattern: &Pattern) -> bool {
             | PatternKind::Set(children) => pending.extend(children),
             PatternKind::Splice(child)
             | PatternKind::Becomes(_, _, child)
+            | PatternKind::Anti(child)
             | PatternKind::Guarded(_, child) => pending.push(child),
             PatternKind::Node(name, children, keywords) => {
                 pending.push(name);

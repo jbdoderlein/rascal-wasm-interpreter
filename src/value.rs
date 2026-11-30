@@ -4,7 +4,7 @@ use num_bigint::BigInt;
 
 use crate::command::{KeywordParameter, Type};
 use crate::grammar_values::SyntaxType;
-use crate::session::Function;
+use crate::session::{ComposedFunction, Function};
 use crate::shared::Shared;
 use crate::Source;
 
@@ -32,6 +32,7 @@ fn datatype_type(name: &str, arguments: &[Type]) -> Type {
 #[derive(Clone, Debug)]
 pub(crate) enum Value {
     Integer(BigInt),
+    Rational(crate::rational::Rational),
     Real(crate::decimal::Decimal),
     DateTime(Box<crate::datetime::DateTimeValue>),
     Location(Box<crate::location::SourceLocationValue>),
@@ -55,6 +56,7 @@ pub(crate) enum Value {
         declaration: Option<Arc<Constructor>>,
     },
     Function(Vec<Arc<Function>>),
+    Composed(Arc<ComposedFunction>),
     Builtin(String),
     Constructor(Arc<Constructor>),
     Parser(Arc<Value>),
@@ -73,6 +75,7 @@ impl Value {
             (Self::Location(_), Type::Loc) => true,
             (Self::DateTime(_), Type::DateTime) => true,
             (Self::Real(_), Type::Real | Type::Num)
+            | (Self::Rational(_), Type::Rat | Type::Num)
             | (Self::Integer(_), Type::Int | Type::Num)
             | (Self::Boolean(_), Type::Bool)
             | (Self::String(_), Type::Str) => true,
@@ -121,7 +124,11 @@ impl Value {
             }
             (_, Type::Parameter(_, bound)) => self.matches(bound),
             (
-                Self::Function(_) | Self::Constructor(_) | Self::Builtin(_) | Self::Parser(_),
+                Self::Function(_)
+                | Self::Composed(_)
+                | Self::Constructor(_)
+                | Self::Builtin(_)
+                | Self::Parser(_),
                 Type::Function(_, _) | Type::Overloaded(_),
             ) => self.ty().is_subtype_of(ty),
             _ => false,
@@ -130,6 +137,7 @@ impl Value {
     pub fn ty(&self) -> Type {
         match self {
             Self::Integer(_) => Type::Int,
+            Self::Rational(_) => Type::Rat,
             Self::Real(_) => Type::Real,
             Self::DateTime(_) => Type::DateTime,
             Self::Location(_) => Type::Loc,
@@ -182,6 +190,7 @@ impl Value {
                     .collect();
                 Type::Overloaded(types)
             }
+            Self::Composed(function) => function.ty.clone(),
             Self::Constructor(c) => Type::Function(
                 Box::new(datatype_type(&c.datatype, &c.type_parameters)),
                 c.fields.iter().map(|(ty, _)| ty.clone()).collect(),
@@ -270,6 +279,7 @@ impl Value {
         match self {
             Self::Integer(n) => n.to_string(),
             Self::DateTime(value) => value.display(),
+            Self::Rational(n) => n.repr(),
             Self::Real(n) => n.repr(),
             Self::Location(location) => location.display(),
             Self::Boolean(v) => v.to_string(),
@@ -321,6 +331,11 @@ impl Value {
                 .map(|f| f.signature.as_str())
                 .collect::<Vec<_>>()
                 .join("\n"),
+            Self::Composed(function) => format!(
+                "{} 'o' {}",
+                function.left.value.display(),
+                function.right.value.display()
+            ),
             Self::Constructor(c) => c.name.clone(),
             Self::Builtin(name) => name.clone(),
             Self::Parser(_) => format!("{};", self.ty().name()),
@@ -331,6 +346,9 @@ impl Value {
     /// Direct singleton equality uses identity. Overloaded equality compares candidate lists.
     /// Collection keys use the separate structural comparison in `equal`.
     pub fn language_equal(&self, other: &Self) -> Result<bool, &'static str> {
+        if matches!(self, Self::Composed(_)) || matches!(other, Self::Composed(_)) {
+            return Ok(false);
+        }
         if let (Self::Parser(a), Self::Parser(b)) = (self, other) {
             return if Arc::ptr_eq(a, b) {
                 Ok(true)
@@ -359,6 +377,7 @@ impl Value {
     }
     pub fn equal(&self, other: &Self) -> Result<bool, &'static str> {
         Ok(match (self, other) {
+            (Self::Composed(a), Self::Composed(b)) => Arc::ptr_eq(a, b),
             (Self::Parser(_), Self::Parser(_)) => {
                 return Err("Collection equality for parser functions is not supported yet.")
             }
@@ -382,6 +401,7 @@ impl Value {
                 return Err("Equality between native library functions is not supported yet.")
             }
             (Self::Integer(a), Self::Integer(b)) => a == b,
+            (Self::Rational(a), Self::Rational(b)) => a == b,
             (Self::Real(a), Self::Real(b)) => a == b,
             (Self::Location(a), Self::Location(b)) => a == b,
             (Self::DateTime(a), Self::DateTime(b)) => a == b,

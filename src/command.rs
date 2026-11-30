@@ -108,6 +108,7 @@ pub(crate) enum PatternKind {
     Becomes(Option<Type>, String, Box<Pattern>),
     Concrete(Type, Vec<ConcretePart>),
     Descendant(Box<Pattern>),
+    Anti(Box<Pattern>),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -121,6 +122,7 @@ pub(crate) enum ExprKind {
     DateTime(String),
     Integer(String),
     Real(String),
+    Rational(String),
     Boolean(bool),
     String(String),
     Interpolated(Vec<StringPart>),
@@ -793,6 +795,7 @@ fn command_grammar(start: &str) -> Grammar {
         "DigitsTail",
         "UriText",
         "RealLiteral",
+        "RationalLiteral",
         "DateTimeLiteral",
         "DatePart",
         "TimePart",
@@ -990,6 +993,22 @@ fn command_grammar(start: &str) -> Grammar {
         vec![n("RealDigitsTail"), Symbol::CharClass(vec![('0', '9')])],
     );
     b.production(nt["RealFraction"], "empty", vec![]);
+    b.production(
+        nt["RationalLiteral"],
+        "whole",
+        vec![n("RealDigits"), l("r")],
+    );
+    let ratio = b.production(
+        nt["RationalLiteral"],
+        "ratio",
+        vec![
+            Symbol::CharClass(vec![('1', '9')]),
+            n("DigitsTail"),
+            l("r"),
+            n("RealDigits"),
+        ],
+    );
+    b.condition(ratio, 3, Condition::NotFollow(name_chars.clone()));
     b.production(nt["RealFraction"], "digits", vec![n("RealDigits")]);
     b.production(nt["RealSign"], "empty", vec![]);
     for sign in ["+", "-"] {
@@ -1372,16 +1391,16 @@ fn command_grammar(start: &str) -> Grammar {
         nt["BlockCommentBody"],
         "char",
         vec![
-            Symbol::CharClass(vec![('\0', ')'), ('+', '\u{10ffff}')]),
             n("BlockCommentBody"),
+            Symbol::CharClass(vec![('\0', ')'), ('+', '\u{10ffff}')]),
         ],
     );
     let star = b.production(
         nt["BlockCommentBody"],
         "star",
-        vec![l("*"), n("BlockCommentBody")],
+        vec![n("BlockCommentBody"), l("*")],
     );
-    b.condition(star, 0, Condition::NotFollow(vec![('/', '/')]));
+    b.condition(star, 1, Condition::NotFollow(vec![('/', '/')]));
 
     let digit = Symbol::CharClass(vec![('0', '9')]);
     for dash in [false, true] {
@@ -2108,8 +2127,19 @@ fn command_grammar(start: &str) -> Grammar {
         "descendant",
         vec![l("/"), n("W"), n("Pattern")],
     );
+    b.production(nt["Pattern"], "anti", vec![l("!"), n("W"), n("Pattern")]);
     b.production(nt["Pattern"], "integer", vec![n("Integer")]);
     b.production(nt["Pattern"], "real", vec![n("RealLiteral"), n("W")]);
+    b.production(
+        nt["Pattern"],
+        "rational",
+        vec![n("RationalLiteral"), n("W")],
+    );
+    b.production(
+        nt["Pattern"],
+        "negative_rational",
+        vec![l("-"), n("W"), n("RationalLiteral"), n("W")],
+    );
     b.production(
         nt["Pattern"],
         "datetime",
@@ -2408,6 +2438,7 @@ fn command_grammar(start: &str) -> Grammar {
         b.production(nt["Expr"], label, vec![n(symbol)]);
     }
     b.production(nt["Expr"], "real", vec![n("RealLiteral"), n("W")]);
+    b.production(nt["Expr"], "rational", vec![n("RationalLiteral"), n("W")]);
     b.production(nt["Expr"], "datetime", vec![n("DateTimeLiteral"), n("W")]);
     b.production(nt["ConcreteParts"], "empty", vec![]);
     b.production(
@@ -2849,7 +2880,7 @@ fn command_grammar(start: &str) -> Grammar {
     levels.push(unary);
     for (operators, assoc) in [
         (&["o"][..], Associativity::Left),
-        (&["*", "/", "%"][..], Associativity::Left),
+        (&["*", "join", "/", "%"][..], Associativity::Left),
         (&["&"][..], Associativity::Left),
         (&["+", "-"][..], Associativity::Left),
         (&["mod"][..], Associativity::Left),
@@ -2882,7 +2913,7 @@ fn command_grammar(start: &str) -> Grammar {
                         b.disallow_child(id, 0, closure);
                     }
                 }
-                if matches!(*op, "in" | "notin" | "mod" | "o") {
+                if matches!(*op, "in" | "notin" | "mod" | "o" | "join") {
                     b.condition(id, 1, Condition::NotPrecede(name_chars.clone()));
                     b.condition(id, 1, Condition::NotFollow(name_chars.clone()));
                 }
@@ -3773,6 +3804,7 @@ impl Reader<'_> {
         let kind = match self.label(node) {
             "concrete" => PatternKind::Concrete(self.ty(c[2]), self.concrete_parts(c[6])?),
             "descendant" => PatternKind::Descendant(Box::new(self.pattern(c[2])?)),
+            "anti" => PatternKind::Anti(Box::new(self.pattern(c[2])?)),
             "name" => name_kind(self.pattern_name(c[0])),
             "regex" => PatternKind::Regex(self.text(c[0]).into()),
             "typed" => PatternKind::Typed(self.binding_type(c[0])?, self.name(c[1])),
@@ -3791,6 +3823,20 @@ impl Reader<'_> {
             })),
             "real" => PatternKind::Literal(Box::new(Expr {
                 kind: ExprKind::Real(self.text(c[0]).into()),
+                span,
+            })),
+            "rational" => PatternKind::Literal(Box::new(Expr {
+                kind: ExprKind::Rational(self.text(c[0]).into()),
+                span,
+            })),
+            "negative_rational" => PatternKind::Literal(Box::new(Expr {
+                kind: ExprKind::Unary(
+                    "-".into(),
+                    Box::new(Expr {
+                        kind: ExprKind::Rational(self.text(c[2]).into()),
+                        span: self.span(c[2]),
+                    }),
+                ),
                 span,
             })),
             "negative_real" => PatternKind::Literal(Box::new(Expr {
@@ -4076,6 +4122,7 @@ impl Reader<'_> {
             }
             "integer" => ExprKind::Integer(self.integer(c[0])),
             "real" => ExprKind::Real(self.text(c[0]).into()),
+            "rational" => ExprKind::Rational(self.text(c[0]).into()),
             "datetime" => ExprKind::DateTime(self.text(c[0]).into()),
             "inline_parse" => ExprKind::InlineParse(self.ty(c[2]), Box::new(self.expr(c[5])?)),
             "statement" => ExprKind::Statement(Box::new(self.stmt(c[0])?)),
@@ -4941,10 +4988,14 @@ mod tests {
     }
 
     #[test]
-    fn long_tag_and_line_work_scales() {
+    fn long_tags_and_comments_have_linear_parse_work() {
         use std::cell::Cell;
         let parser = CommandParser::new();
-        for template in ["@doc{{{body}}}\nmodule Long\n", "// {body}\nmodule Long\n"] {
+        for template in [
+            "@doc{{{body}}}\nmodule Long\n",
+            "// {body}\nmodule Long\n",
+            "/* {body} **/\nmodule Long\n",
+        ] {
             let mut work = vec![];
             for count in [256, 1024] {
                 let code = template
@@ -5965,10 +6016,13 @@ mod tests {
             if matches!(value.kind, ExprKind::Otherwise(_, _))));
         parse(&parser, "!(x := 3)");
         parse(&parser, "<x,y> := <1,2> && x < y");
+        assert!(matches!(
+            expression(&parser, "!x := 1").kind,
+            ExprKind::Match(pattern, _, false) if matches!(pattern.kind, PatternKind::Anti(_))
+        ));
         for text in [
             "x := y := 1",
             "x !:= y := 1",
-            "!x := 1",
             "1 + 2 := 3",
             "f(x)(y) := f(1)",
             "(x:y) := ()",

@@ -88,6 +88,36 @@ fn repl_start_declarations_keep_layout_and_priorities_across_commands() {
 }
 
 #[test]
+fn lexical_case_subtraction_and_column_conditions() {
+    let mut session = Session::new();
+    for code in [
+        "import ParseTree;",
+        "lexical Greeting = 'hÉ';",
+        "lexical Consonant = [a-z] - [aeiou] - [x-z];",
+        r#"lexical Marker = "x" @ 1;"#,
+        r#"lexical Positioned = "z" Marker;"#,
+    ] {
+        ok(&mut session, code);
+    }
+    for code in [
+        r#""<[Greeting] "Hé">" == "Hé";"#,
+        r#""<[Consonant] "b">" == "b";"#,
+        r#""<[Positioned] "zx">" == "zx";"#,
+    ] {
+        assert_eq!(ok(&mut session, code).as_deref(), Some("true"));
+    }
+    for code in [
+        r#"[Greeting] "He";"#,
+        r#"[Consonant] "a";"#,
+        r#"[Consonant] "z";"#,
+        r#"[Marker] "x";"#,
+    ] {
+        let result = session.evaluate("test:///lexical", code);
+        assert_eq!(result.diagnostic.unwrap().kind, "ParseError", "{code}");
+    }
+}
+
+#[test]
 fn failed_and_interrupted_declarations_preserve_the_grammar() {
     let mut session = Session::new();
     ok(&mut session, "import ParseTree;");

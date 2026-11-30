@@ -27,6 +27,7 @@ pub(super) enum ResolvedPatternKind {
     Regex(Arc<super::regex::Program>),
     Guarded(Type, bool, Box<ResolvedPattern>),
     Descendant(Box<ResolvedPattern>, bool),
+    Anti(Box<ResolvedPattern>),
     Concrete {
         production: Value,
         children: Vec<ResolvedPattern>,
@@ -218,6 +219,14 @@ impl Matcher {
             Task::Match(pattern, subject) => {
                 self.span = pattern.span;
                 match pattern.kind {
+                    ResolvedPatternKind::Anti(child) => {
+                        if !can_start_match(&child, &subject.value, interrupt)? {
+                            return Ok(false);
+                        }
+                        let mut probe = Self::new(*child, subject);
+                        probe.bindings = self.bindings.clone();
+                        Ok(probe.next(interrupt, lookup, field)?.is_none())
+                    }
                     ResolvedPatternKind::Descendant(child, syntax) => {
                         let value = subject.value.clone();
                         self.choice(
@@ -346,6 +355,7 @@ impl Matcher {
                         if !matches!(
                             value,
                             Value::Integer(_)
+                                | Value::Rational(_)
                                 | Value::Real(_)
                                 | Value::Location(_)
                                 | Value::Boolean(_)
@@ -355,6 +365,15 @@ impl Matcher {
                                 span: pattern.span,
                                 kind: "UnsupportedOperation",
                                 message: "This literal pattern is not supported.".into(),
+                            });
+                        }
+                        if let (Value::Rational(a), Value::Rational(b)) = (&value, &subject.value) {
+                            return a.compare(b).map(|order| order.is_eq()).map_err(|message| {
+                                MatchError {
+                                    span: pattern.span,
+                                    kind: "ArithmeticException",
+                                    message: message.into(),
+                                }
                             });
                         }
                         if let (Value::Real(a), Value::Real(b)) = (&value, &subject.value) {
@@ -522,6 +541,7 @@ impl Matcher {
                         let Value::Set(values) = subject.value else {
                             return Ok(false);
                         };
+                        check_set_patterns(&patterns)?;
                         let patterns = set_patterns(patterns, interrupt, pattern.span)?;
                         let ty = Value::Set(values.clone()).ty();
                         let remaining = (0..values.len()).collect();
@@ -1150,6 +1170,149 @@ fn member(
         }
     }
     Ok(false)
+}
+
+// AntiPattern.hasNext delegates to the child before it tries any match.
+fn can_start_match(
+    pattern: &ResolvedPattern,
+    subject: &Value,
+    interrupt: &dyn Fn() -> bool,
+) -> Result<bool, MatchError> {
+    use ResolvedPatternKind as R;
+
+    check_interrupt(interrupt, pattern.span)?;
+    let fields = |patterns: &[ResolvedPattern], values: &[Value]| {
+        if patterns.len() != values.len() {
+            return Ok(false);
+        }
+        for (pattern, value) in patterns.iter().zip(values) {
+            if !can_start_match(pattern, value, interrupt)? {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    };
+    let keywords =
+        |patterns: &[(String, ResolvedPattern)], values: &BTreeMap<String, Value>, has_defaults| {
+            for (name, pattern) in patterns {
+                let Some(value) = values.get(name) else {
+                    if has_defaults {
+                        continue;
+                    }
+                    return Ok(false);
+                };
+                if !can_start_match(pattern, value, interrupt)? {
+                    return Ok(false);
+                }
+            }
+            Ok(true)
+        };
+    match (&pattern.kind, subject) {
+        (R::Anti(child) | R::Becomes(_, child), value) => can_start_match(child, value, interrupt),
+        (R::Tuple(patterns), Value::Tuple(values)) => fields(patterns, values),
+        (R::List(patterns), Value::List(values)) => {
+            let mut required = 0;
+            for child in patterns {
+                check_interrupt(interrupt, child.span)?;
+                if !matches!(child.kind, R::Splice(_)) {
+                    required += 1;
+                }
+            }
+            Ok(values.len() >= required)
+        }
+        (R::Set(patterns), Value::Set(values)) => {
+            check_set_patterns(patterns)?;
+            for child in patterns {
+                check_interrupt(interrupt, child.span)?;
+                let fixed = match &child.kind {
+                    R::Literal(value) => value,
+                    R::Pin(pin) => &pin.value,
+                    _ => continue,
+                };
+                if !member(fixed, values, interrupt, child.span)? {
+                    return Ok(false);
+                }
+            }
+            Ok(true)
+        }
+        (
+            R::Constructor {
+                datatypes,
+                name,
+                fields: children,
+                keywords: parameters,
+            },
+            Value::Data {
+                datatype,
+                constructor,
+                fields: values,
+                keywords: arguments,
+                declaration,
+                ..
+            },
+        ) => Ok(name == constructor
+            && datatypes.contains(datatype)
+            && fields(children, values)?
+            && keywords(parameters, arguments, declaration.is_some())?),
+        (
+            R::Constructor {
+                name,
+                fields: children,
+                keywords: parameters,
+                ..
+            },
+            Value::Node {
+                name: actual,
+                children: values,
+                keywords: arguments,
+            },
+        ) => Ok(name == actual
+            && fields(children, values)?
+            && keywords(parameters, arguments, false)?),
+        (
+            R::Node {
+                name,
+                children,
+                keywords: parameters,
+                ..
+            },
+            Value::Node {
+                name: actual,
+                children: values,
+                keywords: arguments,
+            },
+        ) => Ok(
+            !matches!(&name.kind, R::Literal(Value::String(expected)) if expected != actual)
+                && fields(children, values)?
+                && keywords(parameters, arguments, false)?,
+        ),
+        (R::Node { .. }, Value::Data { .. }) => Ok(true),
+        (R::Regex(_), Value::String(_)) => Ok(true),
+        (
+            R::Tuple(_)
+            | R::List(_)
+            | R::Set(_)
+            | R::Constructor { .. }
+            | R::Node { .. }
+            | R::Regex(_),
+            _,
+        ) => Ok(false),
+        _ => Ok(true),
+    }
+}
+
+fn check_set_patterns(patterns: &[ResolvedPattern]) -> Result<(), MatchError> {
+    if let Some(pattern) = patterns
+        .iter()
+        .find(|p| matches!(p.kind, ResolvedPatternKind::Anti(_)))
+    {
+        return Err(MatchError {
+            span: pattern.span,
+            kind: "UnsupportedOperation",
+            message: "An anti-pattern cannot be a direct element of a set pattern.".into(),
+        });
+    }
+    Ok(())
 }
 
 fn set_patterns(

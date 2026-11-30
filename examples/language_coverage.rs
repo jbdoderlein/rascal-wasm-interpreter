@@ -11,6 +11,7 @@ struct Report {
     source_sha256: String,
     adaptation: &'static str,
     counts: BTreeMap<String, usize>,
+    full_module: rascal_wasm_interpreter::WorkspaceEvaluation,
     tests: Vec<support::Observation>,
 }
 fn main() {
@@ -29,6 +30,13 @@ fn main() {
     for test in &tests {
         *counts.entry(test.status.clone()).or_default() += 1;
     }
-    let report=Report{source_sha256:inventory.sha256,adaptation:"Fresh session per test. Remove only the test modifier. Load explicit dependencies. This does not test module loading or the Rascal test runner.",counts,tests};
+    let full_module = support::run_module(&inventory, &source);
+    let report = Report {
+        source_sha256: inventory.sha256,
+        adaptation: "Fresh session per isolated test. Remove only the test modifier. Load explicit dependencies.",
+        counts,
+        full_module,
+        tests,
+    };
     println!("{}", serde_json::to_string_pretty(&report).unwrap());
 }
