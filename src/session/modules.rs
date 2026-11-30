@@ -5,6 +5,7 @@
 
 use super::*;
 use crate::command::{Module, ModuleVisibility};
+use std::collections::{hash_map::Entry, HashMap};
 
 #[derive(Clone, Debug, Serialize)]
 pub struct WorkspaceEvaluation {
@@ -1076,12 +1077,14 @@ impl Session {
             }
         }
         let mut initialized = BTreeMap::new();
+        // Keep reuse inside this load so a new source graph builds its own definitions.
+        let mut prepared_grammars = HashMap::new();
         let mut stores: BTreeMap<String, ModuleEnvironment> = BTreeMap::new();
         for name in &graph.order {
             let (input, module) = &graph.modules[name];
             let mut environment =
                 graph_environment(name, &graph, &stores, &types, &aliases, &local_types);
-            let grammar_entries: Vec<_> = graph
+            let (grammar_codes, grammar_origins): (Vec<_>, Vec<_>) = graph
                 .order
                 .iter()
                 .filter(|dependency| {
@@ -1119,68 +1122,75 @@ impl Session {
                     module.declarations.iter().filter_map(move |(command, _)| {
                         if let Command::Grammar { code, span, .. } = command {
                             Some((
-                                origin.clone(),
                                 super::runtime_grammar::GrammarEntry {
                                     code: code.clone(),
                                     module: dependency.clone(),
                                     dependencies: dependencies.clone(),
                                 },
-                                *span,
+                                (origin, *span),
                             ))
                         } else {
                             None
                         }
                     })
                 })
-                .collect();
-            if !grammar_entries.is_empty() {
-                let grammar_codes: Vec<_> = grammar_entries
-                    .iter()
-                    .map(|(_, entry, _)| entry.clone())
-                    .collect();
-                let (grammar_source, contexts) =
-                    super::runtime_grammar::grammar_source(&grammar_codes);
-                let source_spans: Vec<_> = grammar_entries
-                    .into_iter()
-                    .zip(&contexts)
-                    .map(|((origin, _, span), context)| {
-                        (context.span.start, context.span.end, origin, span)
-                    })
-                    .collect();
-                match crate::grammar_values::declarations_with_contexts(
-                    &input.source,
-                    &grammar_source,
-                    &contexts,
-                    interrupt,
-                ) {
-                    Ok((types, Value::Map(definitions))) => {
-                        environment.grammar = super::runtime_grammar::GrammarEnvironment {
-                            types,
-                            declarations: grammar_codes,
-                            definitions,
+                .unzip();
+            if !grammar_codes.is_empty() {
+                match prepared_grammars.entry(grammar_codes) {
+                    Entry::Occupied(entry) => {
+                        if interrupt() {
+                            result.diagnostic = Some(Diagnostic::at(
+                                &Source::new(&input.source, &input.code),
+                                Span { start: 0, end: 0 },
+                                "Interrupted",
+                                "Execution was interrupted.",
+                            ));
+                            break;
                         }
-                        .into()
+                        environment.grammar = Shared::clone(entry.get());
                     }
-                    Ok(_) => unreachable!(),
-                    Err(mut diagnostic) => {
-                        if let Some((start, _, origin, span)) =
-                            source_spans.iter().find(|(start, end, _, _)| {
-                                *start <= diagnostic.location.offset
-                                    && diagnostic.location.offset <= *end
-                            })
-                        {
-                            let offset =
-                                (span.start + diagnostic.location.offset - start).min(span.end);
-                            let end = (offset + diagnostic.location.length).min(span.end);
-                            diagnostic = Diagnostic::at(
-                                &Source::new(&origin.source, &origin.code),
-                                Span { start: offset, end },
-                                &diagnostic.kind,
-                                diagnostic.message,
-                            );
+                    Entry::Vacant(entry) => {
+                        let (grammar_source, contexts) =
+                            super::runtime_grammar::grammar_source(entry.key());
+                        match crate::grammar_values::declarations_with_contexts(
+                            &input.source,
+                            &grammar_source,
+                            &contexts,
+                            interrupt,
+                        ) {
+                            Ok((types, Value::Map(definitions))) => {
+                                let grammar =
+                                    Shared::from(super::runtime_grammar::GrammarEnvironment {
+                                        types,
+                                        declarations: entry.key().clone(),
+                                        definitions,
+                                    });
+                                entry.insert(grammar.clone());
+                                environment.grammar = grammar;
+                            }
+                            Ok(_) => unreachable!(),
+                            Err(mut diagnostic) => {
+                                if let Some((context, (origin, span))) =
+                                    contexts.iter().zip(grammar_origins).find(|(context, _)| {
+                                        context.span.start <= diagnostic.location.offset
+                                            && diagnostic.location.offset <= context.span.end
+                                    })
+                                {
+                                    let offset = (span.start + diagnostic.location.offset
+                                        - context.span.start)
+                                        .min(span.end);
+                                    let end = (offset + diagnostic.location.length).min(span.end);
+                                    diagnostic = Diagnostic::at(
+                                        &Source::new(&origin.source, &origin.code),
+                                        Span { start: offset, end },
+                                        &diagnostic.kind,
+                                        diagnostic.message,
+                                    );
+                                }
+                                result.diagnostic = Some(diagnostic);
+                                break;
+                            }
                         }
-                        result.diagnostic = Some(diagnostic);
-                        break;
                     }
                 }
             }

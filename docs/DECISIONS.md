@@ -1090,3 +1090,24 @@ Native Rust and Wasm reached 16 active try statements at 95 calls. Both
 rejected the 17th try with a resource diagnostic and supported later
 evaluation. The BetterRascal browser test reports the JVM diagnostic and
 selects the invalid string argument.
+
+## D40. Reuse grammar definitions during checker startup
+
+Status: confirmed by the user for the experiment and for module-loader reuse.
+
+Count how often a module group requests the same grammar definitions. In the
+trial, reuse a successful result only within the current group load. Compare
+the complete ordered declarations and their defining modules and dependencies.
+Check a grammar edit and compare checker diagnostics with the control run.
+Use the result to assess build-time preparation. Keep the SDK and browser
+worker outside this trial.
+
+The experiment found 41 uses of one grammar input. Reuse reduced native
+startup from 29.62 s to 19.75 s when loading source. With prepared module
+declarations, it reduced startup from 9.50 s to 1.07 s.
+[Grammar reuse results](CHECKER_PREPARED_STARTUP.md#grammar-reuse-results)
+
+The user approved module-loader reuse after the experiment. Share successful
+definitions within one module-group load. Use the complete ordered declaration
+text, defining modules, and dependency lists as the key. Start with an empty
+cache on each load.

@@ -10,7 +10,7 @@ pub(super) struct GrammarEnvironment {
 }
 
 /// Keep each declaration in its defining module when grammars are combined.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub(super) struct GrammarEntry {
     pub code: String,
     pub module: String,

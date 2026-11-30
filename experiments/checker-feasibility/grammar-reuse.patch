@@ -1,0 +1,269 @@
+diff --git a/src/session/modules.rs b/src/session/modules.rs
+index 80cd41a..b564c7e 100644
+--- a/src/session/modules.rs
++++ b/src/session/modules.rs
+@@ -1077,0 +1078,2 @@ impl Session {
++        #[cfg(feature = "checker-startup-probe")]
++        let mut grammar_study = GrammarReuseStudy::new();
+@@ -1141,20 +1143,24 @@ impl Session {
+-                let (grammar_source, contexts) =
+-                    super::runtime_grammar::grammar_source(&grammar_codes);
+-                let source_spans: Vec<_> = grammar_entries
+-                    .into_iter()
+-                    .zip(&contexts)
+-                    .map(|((origin, _, span), context)| {
+-                        (context.span.start, context.span.end, origin, span)
+-                    })
+-                    .collect();
+-                match crate::grammar_values::declarations_with_contexts(
+-                    &input.source,
+-                    &grammar_source,
+-                    &contexts,
+-                    interrupt,
+-                ) {
+-                    Ok((types, Value::Map(definitions))) => {
+-                        environment.grammar = super::runtime_grammar::GrammarEnvironment {
+-                            types,
+-                            declarations: grammar_codes,
+-                            definitions,
++                #[cfg(feature = "checker-startup-probe")]
++                {
++                    let observation = grammar_study
++                        .as_mut()
++                        .map(|study| study.observe(&grammar_codes, name));
++                    let cached = observation.as_ref().and_then(|(enabled, row)| {
++                        enabled.then_some(row.prepared.as_ref()).flatten()
++                    });
++                    if let Some(grammar) = cached.filter(|_| !interrupt()) {
++                        environment.grammar = grammar.clone();
++                    } else {
++                        let before = std::time::Instant::now();
++                        let value = prepare_grammar_environment(
++                            input,
++                            grammar_entries,
++                            grammar_codes,
++                            interrupt,
++                        );
++                        if let Some((enabled, row)) = observation {
++                            row.builds += 1;
++                            row.build_micros += before.elapsed().as_micros();
++                            if enabled {
++                                row.prepared = value.as_ref().ok().cloned();
++                            }
+@@ -1162,19 +1168,6 @@ impl Session {
+-                        .into()
+-                    }
+-                    Ok(_) => unreachable!(),
+-                    Err(mut diagnostic) => {
+-                        if let Some((start, _, origin, span)) =
+-                            source_spans.iter().find(|(start, end, _, _)| {
+-                                *start <= diagnostic.location.offset
+-                                    && diagnostic.location.offset <= *end
+-                            })
+-                        {
+-                            let offset =
+-                                (span.start + diagnostic.location.offset - start).min(span.end);
+-                            let end = (offset + diagnostic.location.length).min(span.end);
+-                            diagnostic = Diagnostic::at(
+-                                &Source::new(&origin.source, &origin.code),
+-                                Span { start: offset, end },
+-                                &diagnostic.kind,
+-                                diagnostic.message,
+-                            );
++                        match value {
++                            Ok(grammar) => environment.grammar = grammar,
++                            Err(diagnostic) => {
++                                result.diagnostic = Some(diagnostic);
++                                break;
++                            }
+@@ -1181,0 +1175,7 @@ impl Session {
++                    }
++                }
++                #[cfg(not(feature = "checker-startup-probe"))]
++                match prepare_grammar_environment(input, grammar_entries, grammar_codes, interrupt)
++                {
++                    Ok(grammar) => environment.grammar = grammar,
++                    Err(diagnostic) => {
+@@ -1969,0 +1970,108 @@ fn boolean_default(function: &Function) -> Option<bool> {
++
++fn prepare_grammar_environment(
++    input: &ModuleSource,
++    grammar_entries: Vec<(ModuleSource, super::runtime_grammar::GrammarEntry, Span)>,
++    grammar_codes: Vec<super::runtime_grammar::GrammarEntry>,
++    interrupt: &dyn Fn() -> bool,
++) -> Result<Shared<super::runtime_grammar::GrammarEnvironment>, Diagnostic> {
++    let (grammar_source, contexts) = super::runtime_grammar::grammar_source(&grammar_codes);
++    let source_spans: Vec<_> = grammar_entries
++        .into_iter()
++        .zip(&contexts)
++        .map(|((origin, _, span), context)| (context.span.start, context.span.end, origin, span))
++        .collect();
++    match crate::grammar_values::declarations_with_contexts(
++        &input.source,
++        &grammar_source,
++        &contexts,
++        interrupt,
++    ) {
++        Ok((types, Value::Map(definitions))) => Ok(super::runtime_grammar::GrammarEnvironment {
++            types,
++            declarations: grammar_codes,
++            definitions,
++        }
++        .into()),
++        Ok(_) => unreachable!(),
++        Err(mut diagnostic) => {
++            if let Some((start, _, origin, span)) =
++                source_spans.iter().find(|(start, end, _, _)| {
++                    *start <= diagnostic.location.offset && diagnostic.location.offset <= *end
++                })
++            {
++                let offset = (span.start + diagnostic.location.offset - start).min(span.end);
++                let end = (offset + diagnostic.location.length).min(span.end);
++                diagnostic = Diagnostic::at(
++                    &Source::new(&origin.source, &origin.code),
++                    Span { start: offset, end },
++                    &diagnostic.kind,
++                    diagnostic.message,
++                );
++            }
++            Err(diagnostic)
++        }
++    }
++}
++
++#[cfg(feature = "checker-startup-probe")]
++struct GrammarReuseStudy {
++    enabled: bool,
++    observed:
++        std::collections::HashMap<Vec<super::runtime_grammar::GrammarEntry>, GrammarObservation>,
++}
++
++#[cfg(feature = "checker-startup-probe")]
++#[derive(Default, serde::Serialize)]
++#[serde(rename_all = "camelCase")]
++struct GrammarObservation {
++    #[serde(skip)]
++    prepared: Option<Shared<super::runtime_grammar::GrammarEnvironment>>,
++    users: Vec<String>,
++    declarations: usize,
++    source_bytes: usize,
++    defining_modules: Vec<String>,
++    builds: usize,
++    build_micros: u128,
++}
++
++#[cfg(feature = "checker-startup-probe")]
++impl GrammarReuseStudy {
++    fn new() -> Option<Self> {
++        let mode = std::env::var("RASCAL_GRAMMAR_STUDY").ok()?;
++        Some(Self {
++            enabled: mode == "reuse",
++            observed: Default::default(),
++        })
++    }
++    fn observe(
++        &mut self,
++        entries: &[super::runtime_grammar::GrammarEntry],
++        user: &str,
++    ) -> (bool, &mut GrammarObservation) {
++        let row = self
++            .observed
++            .entry(entries.to_vec())
++            .or_insert_with(|| GrammarObservation {
++                declarations: entries.len(),
++                source_bytes: entries.iter().map(|entry| entry.code.len()).sum(),
++                defining_modules: entries
++                    .iter()
++                    .map(|entry| entry.module.clone())
++                    .collect::<BTreeSet<_>>()
++                    .into_iter()
++                    .collect(),
++                ..Default::default()
++            });
++        row.users.push(user.into());
++        (self.enabled, row)
++    }
++}
++
++#[cfg(feature = "checker-startup-probe")]
++impl Drop for GrammarReuseStudy {
++    fn drop(&mut self) {
++        let mut rows: Vec<_> = self.observed.values().collect();
++        rows.sort_by(|a, b| a.users.cmp(&b.users));
++        eprintln!("CHECKER_GRAMMAR {}", serde_json::to_string(&rows).unwrap());
++    }
++}
+diff --git a/src/session/runtime_grammar.rs b/src/session/runtime_grammar.rs
+index f65ccb7..4d94261 100644
+--- a/src/session/runtime_grammar.rs
++++ b/src/session/runtime_grammar.rs
+@@ -12,0 +13 @@ pub(super) struct GrammarEnvironment {
++#[cfg_attr(feature = "checker-startup-probe", derive(Hash))]
+diff --git a/tests/grammar_reuse_probe.rs b/tests/grammar_reuse_probe.rs
+new file mode 100644
+index 0000000..d3b3dca
+--- /dev/null
++++ b/tests/grammar_reuse_probe.rs
+@@ -0,0 +1,62 @@
++use rascal_wasm_interpreter::{ModuleSource, Session};
++
++#[test]
++fn imported_grammar_edit_replaces_shared_definitions() {
++    let source = "workspace:///Main.rsc";
++    let mut workspace: Vec<_> = [
++        (
++            source,
++            "module Main import Left; import Right; import Words; import ParseTree; public bool both(str input) = left(input) == input && right(input) == input;",
++        ),
++        (
++            "workspace:///Left.rsc",
++            "module Left import Words; public str left(str input) = \"<[Word] input>\";",
++        ),
++        (
++            "workspace:///Right.rsc",
++            "module Right import Words; public str right(str input) = \"<[Word] input>\";",
++        ),
++        (
++            "workspace:///Words.rsc",
++            "module Words start syntax Word = \"old\";",
++        ),
++    ]
++    .into_iter()
++    .map(|(source, code)| ModuleSource {
++        source: source.into(),
++        code: code.into(),
++    })
++    .collect();
++    let mut session = Session::new();
++    let evaluate = |session: &mut Session, workspace: &[ModuleSource], code| {
++        session
++            .evaluate_workspace_with_interrupt(
++                "test:///grammar-reuse",
++                code,
++                source,
++                workspace,
++                &|| false,
++            )
++            .result
++    };
++    let original = evaluate(&mut session, &workspace, r#"both("old");"#);
++    assert!(original.diagnostic.is_none(), "{original:?}");
++    assert_eq!(original.value.as_deref(), Some("true"));
++    workspace[3].code = r#"module Words start syntax Word = "new";"#.into();
++    let edited = evaluate(&mut session, &workspace, r#"both("new");"#);
++    assert!(edited.diagnostic.is_none(), "{edited:?}");
++    assert_eq!(edited.value.as_deref(), Some("true"));
++    assert_eq!(
++        evaluate(&mut session, &workspace, "both(\"old\");")
++            .diagnostic
++            .unwrap()
++            .kind,
++        "ParseError"
++    );
++    workspace[3].code = "module Words start syntax Word = Unknown;".into();
++    let result = evaluate(&mut session, &workspace, "true;");
++    assert_eq!(
++        result.diagnostic.unwrap().location.source,
++        workspace[3].source
++    );
++}

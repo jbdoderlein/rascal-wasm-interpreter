@@ -1,0 +1,838 @@
+{
+  "runtimeRevision": "001be03a10433740c6e84b27c5ab64cc65625f74",
+  "probeSha256": "ea2e4515c3d9e6345239b30c9c89d91c78cdadb06e462413f4db415a3cdff3c1",
+  "cpu": 0,
+  "workspace": {
+    "sha256": "5afe5b4f02009268fa965d827343ebf2430b8eca24639447b8e33f0d932b3ab9",
+    "bytes": 1246888,
+    "gzipBytes": 246420
+  },
+  "artifact": {
+    "sha256": "2ee8d6912add1f413d96df20d58527665c437231120c7893660526f61edefc4e",
+    "bytes": 1806925,
+    "decodedBytes": 20865653
+  },
+  "recording": {
+    "checks": null,
+    "decodeMs": 0.00022900000000003473,
+    "hits": 0,
+    "loadMs": 19550.670158999998,
+    "misses": 80,
+    "mode": "record",
+    "modules": 80,
+    "processPeakRssKiB": 1105452,
+    "readyMs": 19557.685672000003,
+    "setupMs": 7.01535,
+    "startupPeakRssKiB": 1105452,
+    "startupPolls": 149143429,
+    "processWallMs": 21279.75972299464,
+    "grammar": [
+      {
+        "users": [
+          "lang::rascal::syntax::Rascal",
+          "lang::rascalcore::check::ATypeBase",
+          "lang::rascalcore::check::ATypeParamBase",
+          "lang::rascalcore::check::NameUtils",
+          "lang::rascalcore::agrammar::definition::Characters",
+          "lang::rascalcore::check::AType",
+          "lang::rascalcore::check::BasicRascalConfig",
+          "util::Reflective",
+          "lang::rascalcore::check::LogicalLocations",
+          "lang::rascalcore::compile::util::Names",
+          "lang::rascalcore::check::ATypeUtils",
+          "lang::rascalcore::check::ATypeInstantiation",
+          "lang::rascalcore::agrammar::definition::Literals",
+          "lang::rascalcore::agrammar::definition::Symbols",
+          "lang::rascalcore::check::ScopeInfo",
+          "lang::rascalcore::check::CollectType",
+          "lang::rascalcore::check::BuiltinFields",
+          "lang::rascalcore::check::ComputeType",
+          "lang::rascalcore::check::SyntaxGetters",
+          "lang::rascalcore::check::ModuleLocations",
+          "lang::rascalcore::check::CheckerCommon",
+          "lang::rascalcore::agrammar::definition::Layout",
+          "lang::rascalcore::agrammar::definition::Keywords",
+          "lang::rascalcore::check::ADTandGrammar",
+          "lang::rascalcore::agrammar::definition::Attributes",
+          "lang::rascalcore::check::CollectDataDeclaration",
+          "lang::rascalcore::check::CollectSyntaxDeclaration",
+          "lang::rascalcore::check::Fingerprint",
+          "lang::rascalcore::check::PathAnalysis",
+          "lang::rascalcore::check::BacktrackFree",
+          "lang::rascalcore::check::CollectLiteral",
+          "lang::rascalcore::check::CollectPattern",
+          "lang::rascalcore::check::CollectStatement",
+          "lang::rascalcore::check::CollectExpression",
+          "lang::rascalcore::check::CollectOperators",
+          "lang::rascalcore::check::CollectDeclaration",
+          "lang::rascalcore::compile::muRascal::AST",
+          "lang::rascalcore::check::RascalConfig",
+          "lang::rascalcore::check::Import",
+          "lang::rascalcore::check::Checker",
+          "BrowserChecker"
+        ],
+        "declarations": 136,
+        "sourceBytes": 30721,
+        "definingModules": [
+          "lang::rascal::syntax::Rascal"
+        ],
+        "builds": 1,
+        "buildMicros": 236896
+      }
+    ]
+  },
+  "samples": {
+    "source": [
+      {
+        "checks": {
+          "firstCheckMs": 1914.865361,
+          "invalid": [
+            {
+              "length": 6,
+              "message": "Return type `int` expected, found `str`",
+              "offset": 32,
+              "severity": "error",
+              "source": "/src/Main.rsc"
+            }
+          ],
+          "valid": []
+        },
+        "decodeMs": 0.00016000000000016001,
+        "hits": 0,
+        "loadMs": 28281.910848,
+        "misses": 80,
+        "mode": "source",
+        "modules": 0,
+        "processPeakRssKiB": 1094376,
+        "readyMs": 28288.059982,
+        "setupMs": 6.149039,
+        "startupPeakRssKiB": 1094376,
+        "startupPolls": 190450789,
+        "processWallMs": 30696.591829997487,
+        "grammar": [
+          {
+            "users": [
+              "lang::rascal::syntax::Rascal",
+              "lang::rascalcore::check::ATypeBase",
+              "lang::rascalcore::check::ATypeParamBase",
+              "lang::rascalcore::check::NameUtils",
+              "lang::rascalcore::agrammar::definition::Characters",
+              "lang::rascalcore::check::AType",
+              "lang::rascalcore::check::BasicRascalConfig",
+              "util::Reflective",
+              "lang::rascalcore::check::LogicalLocations",
+              "lang::rascalcore::compile::util::Names",
+              "lang::rascalcore::check::ATypeUtils",
+              "lang::rascalcore::check::ATypeInstantiation",
+              "lang::rascalcore::agrammar::definition::Literals",
+              "lang::rascalcore::agrammar::definition::Symbols",
+              "lang::rascalcore::check::ScopeInfo",
+              "lang::rascalcore::check::CollectType",
+              "lang::rascalcore::check::BuiltinFields",
+              "lang::rascalcore::check::ComputeType",
+              "lang::rascalcore::check::SyntaxGetters",
+              "lang::rascalcore::check::ModuleLocations",
+              "lang::rascalcore::check::CheckerCommon",
+              "lang::rascalcore::agrammar::definition::Layout",
+              "lang::rascalcore::agrammar::definition::Keywords",
+              "lang::rascalcore::check::ADTandGrammar",
+              "lang::rascalcore::agrammar::definition::Attributes",
+              "lang::rascalcore::check::CollectDataDeclaration",
+              "lang::rascalcore::check::CollectSyntaxDeclaration",
+              "lang::rascalcore::check::Fingerprint",
+              "lang::rascalcore::check::PathAnalysis",
+              "lang::rascalcore::check::BacktrackFree",
+              "lang::rascalcore::check::CollectLiteral",
+              "lang::rascalcore::check::CollectPattern",
+              "lang::rascalcore::check::CollectStatement",
+              "lang::rascalcore::check::CollectExpression",
+              "lang::rascalcore::check::CollectOperators",
+              "lang::rascalcore::check::CollectDeclaration",
+              "lang::rascalcore::compile::muRascal::AST",
+              "lang::rascalcore::check::RascalConfig",
+              "lang::rascalcore::check::Import",
+              "lang::rascalcore::check::Checker",
+              "BrowserChecker"
+            ],
+            "declarations": 136,
+            "sourceBytes": 30721,
+            "definingModules": [
+              "lang::rascal::syntax::Rascal"
+            ],
+            "builds": 41,
+            "buildMicros": 9158378
+          }
+        ]
+      },
+      {
+        "checks": {
+          "firstCheckMs": 2140.880318,
+          "invalid": [
+            {
+              "length": 6,
+              "message": "Return type `int` expected, found `str`",
+              "offset": 32,
+              "severity": "error",
+              "source": "/src/Main.rsc"
+            }
+          ],
+          "valid": []
+        },
+        "decodeMs": 0.0002620000000002065,
+        "hits": 0,
+        "loadMs": 30940.24544,
+        "misses": 80,
+        "mode": "source",
+        "modules": 0,
+        "processPeakRssKiB": 1072952,
+        "readyMs": 30946.383538,
+        "setupMs": 6.137901,
+        "startupPeakRssKiB": 1072952,
+        "startupPolls": 190450789,
+        "processWallMs": 33673.191818001214,
+        "grammar": [
+          {
+            "users": [
+              "lang::rascal::syntax::Rascal",
+              "lang::rascalcore::check::ATypeBase",
+              "lang::rascalcore::check::ATypeParamBase",
+              "lang::rascalcore::check::NameUtils",
+              "lang::rascalcore::agrammar::definition::Characters",
+              "lang::rascalcore::check::AType",
+              "lang::rascalcore::check::BasicRascalConfig",
+              "util::Reflective",
+              "lang::rascalcore::check::LogicalLocations",
+              "lang::rascalcore::compile::util::Names",
+              "lang::rascalcore::check::ATypeUtils",
+              "lang::rascalcore::check::ATypeInstantiation",
+              "lang::rascalcore::agrammar::definition::Literals",
+              "lang::rascalcore::agrammar::definition::Symbols",
+              "lang::rascalcore::check::ScopeInfo",
+              "lang::rascalcore::check::CollectType",
+              "lang::rascalcore::check::BuiltinFields",
+              "lang::rascalcore::check::ComputeType",
+              "lang::rascalcore::check::SyntaxGetters",
+              "lang::rascalcore::check::ModuleLocations",
+              "lang::rascalcore::check::CheckerCommon",
+              "lang::rascalcore::agrammar::definition::Layout",
+              "lang::rascalcore::agrammar::definition::Keywords",
+              "lang::rascalcore::check::ADTandGrammar",
+              "lang::rascalcore::agrammar::definition::Attributes",
+              "lang::rascalcore::check::CollectDataDeclaration",
+              "lang::rascalcore::check::CollectSyntaxDeclaration",
+              "lang::rascalcore::check::Fingerprint",
+              "lang::rascalcore::check::PathAnalysis",
+              "lang::rascalcore::check::BacktrackFree",
+              "lang::rascalcore::check::CollectLiteral",
+              "lang::rascalcore::check::CollectPattern",
+              "lang::rascalcore::check::CollectStatement",
+              "lang::rascalcore::check::CollectExpression",
+              "lang::rascalcore::check::CollectOperators",
+              "lang::rascalcore::check::CollectDeclaration",
+              "lang::rascalcore::compile::muRascal::AST",
+              "lang::rascalcore::check::RascalConfig",
+              "lang::rascalcore::check::Import",
+              "lang::rascalcore::check::Checker",
+              "BrowserChecker"
+            ],
+            "declarations": 136,
+            "sourceBytes": 30721,
+            "definingModules": [
+              "lang::rascal::syntax::Rascal"
+            ],
+            "builds": 41,
+            "buildMicros": 10259298
+          }
+        ]
+      }
+    ],
+    "sourceReuse": [
+      {
+        "checks": {
+          "firstCheckMs": 1908.99747,
+          "invalid": [
+            {
+              "length": 6,
+              "message": "Return type `int` expected, found `str`",
+              "offset": 32,
+              "severity": "error",
+              "source": "/src/Main.rsc"
+            }
+          ],
+          "valid": []
+        },
+        "decodeMs": 0.0001829999999998222,
+        "hits": 0,
+        "loadMs": 19235.394667,
+        "misses": 80,
+        "mode": "source",
+        "modules": 0,
+        "processPeakRssKiB": 1092100,
+        "readyMs": 19241.309706,
+        "setupMs": 5.914919,
+        "startupPeakRssKiB": 1092100,
+        "startupPolls": 149143429,
+        "processWallMs": 21578.92871502554,
+        "grammar": [
+          {
+            "users": [
+              "lang::rascal::syntax::Rascal",
+              "lang::rascalcore::check::ATypeBase",
+              "lang::rascalcore::check::ATypeParamBase",
+              "lang::rascalcore::check::NameUtils",
+              "lang::rascalcore::agrammar::definition::Characters",
+              "lang::rascalcore::check::AType",
+              "lang::rascalcore::check::BasicRascalConfig",
+              "util::Reflective",
+              "lang::rascalcore::check::LogicalLocations",
+              "lang::rascalcore::compile::util::Names",
+              "lang::rascalcore::check::ATypeUtils",
+              "lang::rascalcore::check::ATypeInstantiation",
+              "lang::rascalcore::agrammar::definition::Literals",
+              "lang::rascalcore::agrammar::definition::Symbols",
+              "lang::rascalcore::check::ScopeInfo",
+              "lang::rascalcore::check::CollectType",
+              "lang::rascalcore::check::BuiltinFields",
+              "lang::rascalcore::check::ComputeType",
+              "lang::rascalcore::check::SyntaxGetters",
+              "lang::rascalcore::check::ModuleLocations",
+              "lang::rascalcore::check::CheckerCommon",
+              "lang::rascalcore::agrammar::definition::Layout",
+              "lang::rascalcore::agrammar::definition::Keywords",
+              "lang::rascalcore::check::ADTandGrammar",
+              "lang::rascalcore::agrammar::definition::Attributes",
+              "lang::rascalcore::check::CollectDataDeclaration",
+              "lang::rascalcore::check::CollectSyntaxDeclaration",
+              "lang::rascalcore::check::Fingerprint",
+              "lang::rascalcore::check::PathAnalysis",
+              "lang::rascalcore::check::BacktrackFree",
+              "lang::rascalcore::check::CollectLiteral",
+              "lang::rascalcore::check::CollectPattern",
+              "lang::rascalcore::check::CollectStatement",
+              "lang::rascalcore::check::CollectExpression",
+              "lang::rascalcore::check::CollectOperators",
+              "lang::rascalcore::check::CollectDeclaration",
+              "lang::rascalcore::compile::muRascal::AST",
+              "lang::rascalcore::check::RascalConfig",
+              "lang::rascalcore::check::Import",
+              "lang::rascalcore::check::Checker",
+              "BrowserChecker"
+            ],
+            "declarations": 136,
+            "sourceBytes": 30721,
+            "definingModules": [
+              "lang::rascal::syntax::Rascal"
+            ],
+            "builds": 1,
+            "buildMicros": 234158
+          }
+        ]
+      },
+      {
+        "checks": {
+          "firstCheckMs": 1973.0337169999998,
+          "invalid": [
+            {
+              "length": 6,
+              "message": "Return type `int` expected, found `str`",
+              "offset": 32,
+              "severity": "error",
+              "source": "/src/Main.rsc"
+            }
+          ],
+          "valid": []
+        },
+        "decodeMs": 9.19999999995369e-05,
+        "hits": 0,
+        "loadMs": 20247.96355,
+        "misses": 80,
+        "mode": "source",
+        "modules": 0,
+        "processPeakRssKiB": 1070304,
+        "readyMs": 20254.505599,
+        "setupMs": 6.542021,
+        "startupPeakRssKiB": 1070304,
+        "startupPolls": 149143429,
+        "processWallMs": 22701.246261014603,
+        "grammar": [
+          {
+            "users": [
+              "lang::rascal::syntax::Rascal",
+              "lang::rascalcore::check::ATypeBase",
+              "lang::rascalcore::check::ATypeParamBase",
+              "lang::rascalcore::check::NameUtils",
+              "lang::rascalcore::agrammar::definition::Characters",
+              "lang::rascalcore::check::AType",
+              "lang::rascalcore::check::BasicRascalConfig",
+              "util::Reflective",
+              "lang::rascalcore::check::LogicalLocations",
+              "lang::rascalcore::compile::util::Names",
+              "lang::rascalcore::check::ATypeUtils",
+              "lang::rascalcore::check::ATypeInstantiation",
+              "lang::rascalcore::agrammar::definition::Literals",
+              "lang::rascalcore::agrammar::definition::Symbols",
+              "lang::rascalcore::check::ScopeInfo",
+              "lang::rascalcore::check::CollectType",
+              "lang::rascalcore::check::BuiltinFields",
+              "lang::rascalcore::check::ComputeType",
+              "lang::rascalcore::check::SyntaxGetters",
+              "lang::rascalcore::check::ModuleLocations",
+              "lang::rascalcore::check::CheckerCommon",
+              "lang::rascalcore::agrammar::definition::Layout",
+              "lang::rascalcore::agrammar::definition::Keywords",
+              "lang::rascalcore::check::ADTandGrammar",
+              "lang::rascalcore::agrammar::definition::Attributes",
+              "lang::rascalcore::check::CollectDataDeclaration",
+              "lang::rascalcore::check::CollectSyntaxDeclaration",
+              "lang::rascalcore::check::Fingerprint",
+              "lang::rascalcore::check::PathAnalysis",
+              "lang::rascalcore::check::BacktrackFree",
+              "lang::rascalcore::check::CollectLiteral",
+              "lang::rascalcore::check::CollectPattern",
+              "lang::rascalcore::check::CollectStatement",
+              "lang::rascalcore::check::CollectExpression",
+              "lang::rascalcore::check::CollectOperators",
+              "lang::rascalcore::check::CollectDeclaration",
+              "lang::rascalcore::compile::muRascal::AST",
+              "lang::rascalcore::check::RascalConfig",
+              "lang::rascalcore::check::Import",
+              "lang::rascalcore::check::Checker",
+              "BrowserChecker"
+            ],
+            "declarations": 136,
+            "sourceBytes": 30721,
+            "definingModules": [
+              "lang::rascal::syntax::Rascal"
+            ],
+            "builds": 1,
+            "buildMicros": 241479
+          }
+        ]
+      }
+    ],
+    "prepared": [
+      {
+        "checks": {
+          "firstCheckMs": 1743.330212,
+          "invalid": [
+            {
+              "length": 6,
+              "message": "Return type `int` expected, found `str`",
+              "offset": 32,
+              "severity": "error",
+              "source": "/src/Main.rsc"
+            }
+          ],
+          "valid": []
+        },
+        "decodeMs": 78.991827,
+        "hits": 80,
+        "loadMs": 9322.854482,
+        "misses": 0,
+        "mode": "prepared",
+        "modules": 80,
+        "processPeakRssKiB": 841308,
+        "readyMs": 9407.706322999999,
+        "setupMs": 5.860091000000001,
+        "startupPeakRssKiB": 841308,
+        "startupPolls": 43421269,
+        "processWallMs": 11570.603529980872,
+        "grammar": [
+          {
+            "users": [
+              "lang::rascal::syntax::Rascal",
+              "lang::rascalcore::check::ATypeBase",
+              "lang::rascalcore::check::ATypeParamBase",
+              "lang::rascalcore::check::NameUtils",
+              "lang::rascalcore::agrammar::definition::Characters",
+              "lang::rascalcore::check::AType",
+              "lang::rascalcore::check::BasicRascalConfig",
+              "util::Reflective",
+              "lang::rascalcore::check::LogicalLocations",
+              "lang::rascalcore::compile::util::Names",
+              "lang::rascalcore::check::ATypeUtils",
+              "lang::rascalcore::check::ATypeInstantiation",
+              "lang::rascalcore::agrammar::definition::Literals",
+              "lang::rascalcore::agrammar::definition::Symbols",
+              "lang::rascalcore::check::ScopeInfo",
+              "lang::rascalcore::check::CollectType",
+              "lang::rascalcore::check::BuiltinFields",
+              "lang::rascalcore::check::ComputeType",
+              "lang::rascalcore::check::SyntaxGetters",
+              "lang::rascalcore::check::ModuleLocations",
+              "lang::rascalcore::check::CheckerCommon",
+              "lang::rascalcore::agrammar::definition::Layout",
+              "lang::rascalcore::agrammar::definition::Keywords",
+              "lang::rascalcore::check::ADTandGrammar",
+              "lang::rascalcore::agrammar::definition::Attributes",
+              "lang::rascalcore::check::CollectDataDeclaration",
+              "lang::rascalcore::check::CollectSyntaxDeclaration",
+              "lang::rascalcore::check::Fingerprint",
+              "lang::rascalcore::check::PathAnalysis",
+              "lang::rascalcore::check::BacktrackFree",
+              "lang::rascalcore::check::CollectLiteral",
+              "lang::rascalcore::check::CollectPattern",
+              "lang::rascalcore::check::CollectStatement",
+              "lang::rascalcore::check::CollectExpression",
+              "lang::rascalcore::check::CollectOperators",
+              "lang::rascalcore::check::CollectDeclaration",
+              "lang::rascalcore::compile::muRascal::AST",
+              "lang::rascalcore::check::RascalConfig",
+              "lang::rascalcore::check::Import",
+              "lang::rascalcore::check::Checker",
+              "BrowserChecker"
+            ],
+            "declarations": 136,
+            "sourceBytes": 30721,
+            "definingModules": [
+              "lang::rascal::syntax::Rascal"
+            ],
+            "builds": 41,
+            "buildMicros": 8611839
+          }
+        ]
+      },
+      {
+        "checks": {
+          "firstCheckMs": 1792.590664,
+          "invalid": [
+            {
+              "length": 6,
+              "message": "Return type `int` expected, found `str`",
+              "offset": 32,
+              "severity": "error",
+              "source": "/src/Main.rsc"
+            }
+          ],
+          "valid": []
+        },
+        "decodeMs": 77.63745999999999,
+        "hits": 80,
+        "loadMs": 9512.533205,
+        "misses": 0,
+        "mode": "prepared",
+        "modules": 80,
+        "processPeakRssKiB": 861636,
+        "readyMs": 9596.284542,
+        "setupMs": 6.11395,
+        "startupPeakRssKiB": 861636,
+        "startupPolls": 43421269,
+        "processWallMs": 11828.347704955377,
+        "grammar": [
+          {
+            "users": [
+              "lang::rascal::syntax::Rascal",
+              "lang::rascalcore::check::ATypeBase",
+              "lang::rascalcore::check::ATypeParamBase",
+              "lang::rascalcore::check::NameUtils",
+              "lang::rascalcore::agrammar::definition::Characters",
+              "lang::rascalcore::check::AType",
+              "lang::rascalcore::check::BasicRascalConfig",
+              "util::Reflective",
+              "lang::rascalcore::check::LogicalLocations",
+              "lang::rascalcore::compile::util::Names",
+              "lang::rascalcore::check::ATypeUtils",
+              "lang::rascalcore::check::ATypeInstantiation",
+              "lang::rascalcore::agrammar::definition::Literals",
+              "lang::rascalcore::agrammar::definition::Symbols",
+              "lang::rascalcore::check::ScopeInfo",
+              "lang::rascalcore::check::CollectType",
+              "lang::rascalcore::check::BuiltinFields",
+              "lang::rascalcore::check::ComputeType",
+              "lang::rascalcore::check::SyntaxGetters",
+              "lang::rascalcore::check::ModuleLocations",
+              "lang::rascalcore::check::CheckerCommon",
+              "lang::rascalcore::agrammar::definition::Layout",
+              "lang::rascalcore::agrammar::definition::Keywords",
+              "lang::rascalcore::check::ADTandGrammar",
+              "lang::rascalcore::agrammar::definition::Attributes",
+              "lang::rascalcore::check::CollectDataDeclaration",
+              "lang::rascalcore::check::CollectSyntaxDeclaration",
+              "lang::rascalcore::check::Fingerprint",
+              "lang::rascalcore::check::PathAnalysis",
+              "lang::rascalcore::check::BacktrackFree",
+              "lang::rascalcore::check::CollectLiteral",
+              "lang::rascalcore::check::CollectPattern",
+              "lang::rascalcore::check::CollectStatement",
+              "lang::rascalcore::check::CollectExpression",
+              "lang::rascalcore::check::CollectOperators",
+              "lang::rascalcore::check::CollectDeclaration",
+              "lang::rascalcore::compile::muRascal::AST",
+              "lang::rascalcore::check::RascalConfig",
+              "lang::rascalcore::check::Import",
+              "lang::rascalcore::check::Checker",
+              "BrowserChecker"
+            ],
+            "declarations": 136,
+            "sourceBytes": 30721,
+            "definingModules": [
+              "lang::rascal::syntax::Rascal"
+            ],
+            "builds": 41,
+            "buildMicros": 8780425
+          }
+        ]
+      }
+    ],
+    "preparedReuse": [
+      {
+        "checks": {
+          "firstCheckMs": 1700.423326,
+          "invalid": [
+            {
+              "length": 6,
+              "message": "Return type `int` expected, found `str`",
+              "offset": 32,
+              "severity": "error",
+              "source": "/src/Main.rsc"
+            }
+          ],
+          "valid": []
+        },
+        "decodeMs": 80.86175399999999,
+        "hits": 80,
+        "loadMs": 957.290696,
+        "misses": 0,
+        "mode": "prepared",
+        "modules": 80,
+        "processPeakRssKiB": 656556,
+        "readyMs": 1044.3466429999999,
+        "setupMs": 6.1942710000000005,
+        "startupPeakRssKiB": 614832,
+        "startupPolls": 2113909,
+        "processWallMs": 3089.929490000941,
+        "grammar": [
+          {
+            "users": [
+              "lang::rascal::syntax::Rascal",
+              "lang::rascalcore::check::ATypeBase",
+              "lang::rascalcore::check::ATypeParamBase",
+              "lang::rascalcore::check::NameUtils",
+              "lang::rascalcore::agrammar::definition::Characters",
+              "lang::rascalcore::check::AType",
+              "lang::rascalcore::check::BasicRascalConfig",
+              "util::Reflective",
+              "lang::rascalcore::check::LogicalLocations",
+              "lang::rascalcore::compile::util::Names",
+              "lang::rascalcore::check::ATypeUtils",
+              "lang::rascalcore::check::ATypeInstantiation",
+              "lang::rascalcore::agrammar::definition::Literals",
+              "lang::rascalcore::agrammar::definition::Symbols",
+              "lang::rascalcore::check::ScopeInfo",
+              "lang::rascalcore::check::CollectType",
+              "lang::rascalcore::check::BuiltinFields",
+              "lang::rascalcore::check::ComputeType",
+              "lang::rascalcore::check::SyntaxGetters",
+              "lang::rascalcore::check::ModuleLocations",
+              "lang::rascalcore::check::CheckerCommon",
+              "lang::rascalcore::agrammar::definition::Layout",
+              "lang::rascalcore::agrammar::definition::Keywords",
+              "lang::rascalcore::check::ADTandGrammar",
+              "lang::rascalcore::agrammar::definition::Attributes",
+              "lang::rascalcore::check::CollectDataDeclaration",
+              "lang::rascalcore::check::CollectSyntaxDeclaration",
+              "lang::rascalcore::check::Fingerprint",
+              "lang::rascalcore::check::PathAnalysis",
+              "lang::rascalcore::check::BacktrackFree",
+              "lang::rascalcore::check::CollectLiteral",
+              "lang::rascalcore::check::CollectPattern",
+              "lang::rascalcore::check::CollectStatement",
+              "lang::rascalcore::check::CollectExpression",
+              "lang::rascalcore::check::CollectOperators",
+              "lang::rascalcore::check::CollectDeclaration",
+              "lang::rascalcore::compile::muRascal::AST",
+              "lang::rascalcore::check::RascalConfig",
+              "lang::rascalcore::check::Import",
+              "lang::rascalcore::check::Checker",
+              "BrowserChecker"
+            ],
+            "declarations": 136,
+            "sourceBytes": 30721,
+            "definingModules": [
+              "lang::rascal::syntax::Rascal"
+            ],
+            "builds": 1,
+            "buildMicros": 245752
+          }
+        ]
+      },
+      {
+        "checks": {
+          "firstCheckMs": 1750.224724,
+          "invalid": [
+            {
+              "length": 6,
+              "message": "Return type `int` expected, found `str`",
+              "offset": 32,
+              "severity": "error",
+              "source": "/src/Main.rsc"
+            }
+          ],
+          "valid": []
+        },
+        "decodeMs": 79.35170600000001,
+        "hits": 80,
+        "loadMs": 1002.023753,
+        "misses": 0,
+        "mode": "prepared",
+        "modules": 80,
+        "processPeakRssKiB": 656616,
+        "readyMs": 1087.4011699999999,
+        "setupMs": 6.025792,
+        "startupPeakRssKiB": 614960,
+        "startupPolls": 2113909,
+        "processWallMs": 3179.3506530229934,
+        "grammar": [
+          {
+            "users": [
+              "lang::rascal::syntax::Rascal",
+              "lang::rascalcore::check::ATypeBase",
+              "lang::rascalcore::check::ATypeParamBase",
+              "lang::rascalcore::check::NameUtils",
+              "lang::rascalcore::agrammar::definition::Characters",
+              "lang::rascalcore::check::AType",
+              "lang::rascalcore::check::BasicRascalConfig",
+              "util::Reflective",
+              "lang::rascalcore::check::LogicalLocations",
+              "lang::rascalcore::compile::util::Names",
+              "lang::rascalcore::check::ATypeUtils",
+              "lang::rascalcore::check::ATypeInstantiation",
+              "lang::rascalcore::agrammar::definition::Literals",
+              "lang::rascalcore::agrammar::definition::Symbols",
+              "lang::rascalcore::check::ScopeInfo",
+              "lang::rascalcore::check::CollectType",
+              "lang::rascalcore::check::BuiltinFields",
+              "lang::rascalcore::check::ComputeType",
+              "lang::rascalcore::check::SyntaxGetters",
+              "lang::rascalcore::check::ModuleLocations",
+              "lang::rascalcore::check::CheckerCommon",
+              "lang::rascalcore::agrammar::definition::Layout",
+              "lang::rascalcore::agrammar::definition::Keywords",
+              "lang::rascalcore::check::ADTandGrammar",
+              "lang::rascalcore::agrammar::definition::Attributes",
+              "lang::rascalcore::check::CollectDataDeclaration",
+              "lang::rascalcore::check::CollectSyntaxDeclaration",
+              "lang::rascalcore::check::Fingerprint",
+              "lang::rascalcore::check::PathAnalysis",
+              "lang::rascalcore::check::BacktrackFree",
+              "lang::rascalcore::check::CollectLiteral",
+              "lang::rascalcore::check::CollectPattern",
+              "lang::rascalcore::check::CollectStatement",
+              "lang::rascalcore::check::CollectExpression",
+              "lang::rascalcore::check::CollectOperators",
+              "lang::rascalcore::check::CollectDeclaration",
+              "lang::rascalcore::compile::muRascal::AST",
+              "lang::rascalcore::check::RascalConfig",
+              "lang::rascalcore::check::Import",
+              "lang::rascalcore::check::Checker",
+              "BrowserChecker"
+            ],
+            "declarations": 136,
+            "sourceBytes": 30721,
+            "definingModules": [
+              "lang::rascal::syntax::Rascal"
+            ],
+            "builds": 1,
+            "buildMicros": 262973
+          }
+        ]
+      }
+    ]
+  },
+  "medians": {
+    "source": {
+      "readyMs": 29617.22176,
+      "setupMs": 6.143470000000001,
+      "loadMs": 29611.078144,
+      "decodeMs": 0.00021100000000018326,
+      "startupPeakRssKiB": 1083664.0,
+      "processPeakRssKiB": 1083664.0,
+      "firstCheckMs": 2027.8728394999998,
+      "grammarBuildMs": 9708.838
+    },
+    "sourceReuse": {
+      "readyMs": 19747.9076525,
+      "setupMs": 6.22847,
+      "loadMs": 19741.6791085,
+      "decodeMs": 0.00013749999999967955,
+      "startupPeakRssKiB": 1081202.0,
+      "processPeakRssKiB": 1081202.0,
+      "firstCheckMs": 1941.0155934999998,
+      "grammarBuildMs": 237.8185
+    },
+    "prepared": {
+      "readyMs": 9501.9954325,
+      "setupMs": 5.9870205,
+      "loadMs": 9417.693843500001,
+      "decodeMs": 78.31464349999999,
+      "startupPeakRssKiB": 851472.0,
+      "processPeakRssKiB": 851472.0,
+      "firstCheckMs": 1767.960438,
+      "grammarBuildMs": 8696.132
+    },
+    "preparedReuse": {
+      "readyMs": 1065.8739065,
+      "setupMs": 6.1100315,
+      "loadMs": 979.6572245,
+      "decodeMs": 80.10673,
+      "startupPeakRssKiB": 614896.0,
+      "processPeakRssKiB": 656586.0,
+      "firstCheckMs": 1725.324025,
+      "grammarBuildMs": 254.3625
+    }
+  },
+  "grammarReusePatchSha256": "a20ea925d1cb68f84a6940fab588bf5b30fe3299ce08a243475deaaf0e6dbf43",
+  "rascalRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+  "typePalVersion": "0.17.3",
+  "environment": {
+    "cpu": "Intel Core Ultra 7 165H",
+    "rustc": "1.89.0",
+    "os": "Linux"
+  },
+  "focusedNativeChecks": {
+    "grammarEditModes": [
+      "observe",
+      "reuse"
+    ],
+    "existingRuntimeGrammarPassed": 6
+  },
+  "productionWasm": {
+    "node": "24.11.1",
+    "cpu": 0,
+    "baseRevision": "001be03a10433740c6e84b27c5ab64cc65625f74",
+    "sourceWorkspaceSha256": "5afe5b4f02009268fa965d827343ebf2430b8eca24639447b8e33f0d932b3ab9",
+    "baseline": {
+      "startupMs": 26630.683312999998,
+      "checkMs": 3032.9509770000004,
+      "startupLinearMemoryBytes": 806420480,
+      "diagnostics": [
+        {
+          "source": "/src/Main.rsc",
+          "severity": "error",
+          "message": "Argument 0 should have type `int`, found `str`",
+          "offset": 62,
+          "length": 4
+        }
+      ],
+      "grammarReload": "passed",
+      "wasmSha256": "1fbd735281933e83c6c20b74f60c7557e1fd678be0312fac4a24164b703ae745"
+    },
+    "reuse": {
+      "startupMs": 18124.223614,
+      "checkMs": 3021.0142579999992,
+      "startupLinearMemoryBytes": 806420480,
+      "diagnostics": [
+        {
+          "source": "/src/Main.rsc",
+          "severity": "error",
+          "message": "Argument 0 should have type `int`, found `str`",
+          "offset": 62,
+          "length": 4
+        }
+      ],
+      "grammarReload": "passed",
+      "wasmSha256": "b9e2abbef70df9a87b3a4130e1a2a45b45e3985bcfe351d874c82df09c1b3b11"
+    },
+    "nativeFocusedPassed": 41
+  }
+}

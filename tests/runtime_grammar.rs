@@ -163,3 +163,70 @@ fn grammar_diagnostics_use_the_dependency_source_and_original_span() {
     assert_eq!(error.location.offset, code.find("Missing").unwrap());
     assert_eq!(error.location.length, 7);
 }
+
+#[test]
+fn imported_grammar_edit_replaces_shared_definitions() {
+    let source = "workspace:///Main.rsc";
+    let mut workspace: Vec<_> = [
+        (
+            source,
+            "module Main import Left; import Right; import Words; import ParseTree; public bool both(str input) = left(input) == input && right(input) == input;",
+        ),
+        (
+            "workspace:///Left.rsc",
+            "module Left import Words; public str left(str input) = \"<[Word] input>\";",
+        ),
+        (
+            "workspace:///Right.rsc",
+            "module Right import Words; public str right(str input) = \"<[Word] input>\";",
+        ),
+        (
+            "workspace:///Words.rsc",
+            "module Words start syntax Word = \"old\";",
+        ),
+    ]
+    .into_iter()
+    .map(|(source, code)| ModuleSource {
+        source: source.into(),
+        code: code.into(),
+    })
+    .collect();
+    let mut session = Session::new();
+    let evaluate = |session: &mut Session, workspace: &[ModuleSource], code| {
+        session
+            .evaluate_workspace_with_interrupt(
+                "test:///grammar-reuse",
+                code,
+                source,
+                workspace,
+                &|| false,
+            )
+            .result
+    };
+    let original = evaluate(&mut session, &workspace, r#"both("old");"#);
+    assert!(original.diagnostic.is_none(), "{original:?}");
+    assert_eq!(original.value.as_deref(), Some("true"));
+    let retained = evaluate(&mut session, &workspace, "oldBoth = both;");
+    assert!(retained.diagnostic.is_none(), "{retained:?}");
+
+    workspace[3].code = r#"module Words start syntax Word = "new";"#.into();
+    let edited = evaluate(&mut session, &workspace, r#"both("new");"#);
+    assert!(edited.diagnostic.is_none(), "{edited:?}");
+    assert_eq!(edited.value.as_deref(), Some("true"));
+    let retained = evaluate(&mut session, &workspace, r#"oldBoth("old");"#);
+    assert!(retained.diagnostic.is_none(), "{retained:?}");
+    assert_eq!(retained.value.as_deref(), Some("true"));
+    assert_eq!(
+        evaluate(&mut session, &workspace, "both(\"old\");")
+            .diagnostic
+            .unwrap()
+            .kind,
+        "ParseError"
+    );
+    workspace[3].code = "module Words start syntax Word = Unknown;".into();
+    let result = evaluate(&mut session, &workspace, "true;");
+    assert_eq!(
+        result.diagnostic.unwrap().location.source,
+        workspace[3].source
+    );
+}
