@@ -28,15 +28,31 @@ def save(path, data):
 
 
 def browser_checker_sources(sources):
-    """Use the browser clock for the checker timing log."""
+    """Prepare the pinned checker sources for browser execution."""
+    checker = 'checker:///lang/rascalcore/check/'
+    atype = 'lang::rascalcore::check::AType'
+    utils = 'lang::rascalcore::check::ATypeUtils'
     edits = {
-        'checker:///lang/rascalcore/check/Checker.rsc': [
+        checker + 'Checker.rsc': [
             ('start_check = cpuTime();', 'start_check = getNanoTime();'),
             ('(cpuTime() - start_check)', '(getNanoTime() - start_check)'),
             ('in <check_time> ms', 'in <check_time> elapsed ms'),
         ],
-        'checker:///lang/rascalcore/check/Import.rsc': [
+        checker + 'Import.rsc': [
             ('        start_save = cpuTime();\n', ''),
+        ],
+        # These helpers have a single declaring module in the checker.
+        # Call it directly when imports also expose copies of its clauses.
+        checker + 'ATypeInstantiation.rsc': [
+            (f'extend {utils};', f'extend {utils};\nimport {utils};'),
+            ('isListRelAType(r)', f'{utils}::isListRelAType(r)'),
+        ],
+        checker + 'ATypeUtils.rsc': [
+            (f'extend {atype};', f'extend {atype};\nimport {atype};'),
+        ],
+        checker + 'AType.rsc': [
+            ('return s == t || asubtype(s,t) || asubtype(t,s);',
+             f'return s == t || {atype}::asubtype(s,t) || {atype}::asubtype(t,s);'),
         ],
     }
     result = []
@@ -44,11 +60,11 @@ def browser_checker_sources(sources):
         code = source['code']
         for old, new in edits.pop(source['source'], []):
             if code.count(old) != 1:
-                raise ValueError(f"The checker timing source differs: {source['source']}")
+                raise ValueError(f"The pinned checker source differs: {source['source']}")
             code = code.replace(old, new)
         result.append({**source, 'code': code})
     if edits:
-        raise ValueError(f'The checker timing modules are absent: {sorted(edits)}')
+        raise ValueError(f'The pinned checker modules are absent: {sorted(edits)}')
     return result
 
 

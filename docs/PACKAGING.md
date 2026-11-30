@@ -55,6 +55,10 @@ The SDK includes JVM type model files for standard-library modules whose
 source matches the pinned SDK source. The checker requests these files on
 demand. See [D37](DECISIONS.md#d37-jvm-compatible-type-model-files).
 
+The browser copy qualifies the list-relation and subtype queries that the
+checker uses to match generic types. These calls use the declarations in
+`ATypeUtils` and `AType` when the checker has several inherited copies.
+
 SDK callers can pass `modelOutput=|memory:///Main.tpl|` to `checkSavedModule`
 to write the prepared model of the entry module. Use `ValueIO` to read the
 file in the same session. BetterRascal's save action uses diagnostic mode.
