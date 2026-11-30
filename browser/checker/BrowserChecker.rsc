@@ -12,7 +12,20 @@ import ValueIO;
 import Exception;
 import analysis::typepal::TModel;
 import analysis::typepal::Version;
+import lang::rascalcore::check::ATypeUtils;
 import lang::rascalcore::check::BasicRascalConfig;
+
+private list[map[str, value]] savedTypes(TModel tm, set[loc] files) {
+  map[loc, loc] physical = tm.logical2physical;
+  map[loc, AType] specialized = tm.specializedFacts;
+  return [
+    ("source": at.path, "offset": at.offset, "length": at.length,
+     "type": prettyAType(specialized[key] ? tm.facts[key]))
+    | loc key <- tm.facts,
+      loc at := physical[key] ? key,
+      at.top in files, at.length?, at.length > 0
+  ];
+}
 
 public void checkSavedModule(str entry, map[str, str] sources, loc modelOutput = |unknown:///|) {
   loc root = |memory://browser-checker/|;
@@ -53,6 +66,7 @@ public void checkSavedModule(str entry, map[str, str] sources, loc modelOutput =
     pending = next;
   }
   set[loc] component = {mid | mid <- ms.parseTrees};
+  set[loc] files = {ms.moduleLocs[mid] | mid <- component};
   <tm, ms> = rascalTModelComponent(component, ms);
   if (modelOutput != |unknown:///|) {
     for (loc mid <- component) {
@@ -64,6 +78,8 @@ public void checkSavedModule(str entry, map[str, str] sources, loc modelOutput =
     ms = doSaveModule(component, imports, extensions, ms, prepared, ms.compilerConfig);
     writeBinaryValueFile(modelOutput, ms.tmodels[moduleName2moduleId(entry)]);
   }
-  IO::println(asJSON([("source": m.at.path, "severity": m is error ? "error" : m is warning ? "warning" : "info",
-    "message": m.msg, "offset": m.at.offset ? 0, "length": m.at.length ? 0) | m <- tm.messages]));
+  diagnostics = [("source": m.at.path, "severity": m is error ? "error" : m is warning ? "warning" : "info",
+    "message": m.msg, "offset": m.at.offset ? 0, "length": m.at.length ? 0) | m <- tm.messages];
+  types = savedTypes(tm, files);
+  IO::println(asJSON(("diagnostics": diagnostics, "types": types)));
 }

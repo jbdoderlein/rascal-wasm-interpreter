@@ -1111,3 +1111,14 @@ The user approved module-loader reuse after the experiment. Share successful
 definitions within one module-group load. Use the complete ordered declaration
 text, defining modules, and dependency lists as the key. Start with an empty
 cache on each load.
+
+## D41. Type hover for saved editor sources
+
+Status: confirmed by the user.
+
+Return inferred types with the diagnostics from the existing saved-module
+check. Use TypePal's physical source ranges, prefer specialized facts,
+and use the Rascal checker's type formatter. Include types for checked local
+sources. The editor shows the smallest matching range under the pointer.
+It discards ranges when the editor source differs from the checked source.
+Hover reads the saved result and sends no new checker request.
