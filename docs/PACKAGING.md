@@ -69,6 +69,41 @@ On success, the final output line is a JSON object with `diagnostics`,
 `offset`, and `length`. Offsets and lengths count Unicode scalar values.
 Definition links point to files in the checked workspace.
 
+## Release the SDK and update BetterRascal
+
+Install the checker build dependencies listed above. Install Git, GitHub CLI,
+Node.js, npm, and Chromium. Set `CHROMIUM_PATH` if Chromium is installed at a
+different path from `/usr/bin/chromium`. Sign in with `gh auth login` and
+provide push access to both private repositories.
+
+Push the source commits for both repositories before the release. The script
+builds from `origin/main` in temporary worktrees. It accepts a local `main`
+that matches or is behind `origin/main`. Fetch missing commits before you
+start.
+
+```sh
+python3 scripts/release-sdk.py 0.1.9 --dry-run
+python3 scripts/release-sdk.py 0.1.9
+```
+
+Use `--ide PATH` if BetterRascal is in a directory other than
+`../BetterRascal`. Dry run checks the repository and version information
+without building the SDK. The release builds the checker-enabled archive,
+tests the extracted archive in BetterRascal, and publishes two verified
+assets. It then pushes the version and checksum pin together. The
+BetterRascal push starts the Pages workflow.
+
+If publishing stops partway through, run the same command with the same
+version from the same two clones. The script keeps the tested archive,
+checksum, and commit IDs under `sdk-releases/v<version>/` in the runtime's
+local Git directory. It verifies assets that GitHub already has before it
+uploads missing draft assets or pushes the IDE pin. If a remote branch
+moves away from the prepared commits, the script stops.
+
+The script pushes the release commits from the temporary worktrees. Bring
+those commits into your regular checkouts with `git pull --ff-only` when
+you are ready.
+
 ## Build BetterRascal
 
 ```sh

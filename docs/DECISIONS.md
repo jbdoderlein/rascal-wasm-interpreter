@@ -1133,3 +1133,14 @@ workspace files in the checked snapshot. The editor uses the current saved
 result for Ctrl+click and Cmd+click. It opens the target tab and selects the
 definition range. If the checker gives several targets, the editor shows a
 choice. Discard a link when either editor buffer differs from its checked source.
+
+## D43. Local SDK release command
+
+Status: confirmed by the user.
+
+Run the release from committed runtime and BetterRascal sources in temporary
+Git worktrees. Build the checker SDK and test it with BetterRascal before the
+first push. Publish the tested archive and verify its hash before pushing the
+BetterRascal pin. Keep the release state in the local Git directory so the same
+command can complete a partial release. Dry runs inspect the repositories and
+show the plan.
