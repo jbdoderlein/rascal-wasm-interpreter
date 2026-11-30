@@ -47,6 +47,8 @@ await controller.close();
 ```
 
 The target must have a defined height. The host adds only an iframe with full target dimensions.
+Fragment-only links such as `href="#"` stay in the application document, as in a Salix page that the JVM serves.
+The frame base points to the host page, so the frame bootstrap prevents their navigation after element handlers run.
 The caller supplies preview controls and error display.
 `freeze` blocks events without disposing the attachment. `resume` enables events again.
 `close` removes the frame and returns the backend disposal promise.

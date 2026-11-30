@@ -222,6 +222,7 @@ Saved-image persistence remains removed from the prepared SpaceTime example, as 
 | Native JSON | Deferred optimization candidate. Preserve the current JSON path until measurements select a replacement. |
 | Memo application integration | The language feature is implemented for selected module functions. Restore the prepared SpaceTime annotation only with its application checkpoint. |
 | Remaining portable library support | Use the source inventory and exact native signatures. A Java annotation alone does not exclude a portable operation. |
+| Dr Ambiguity language gaps | Assigned to the language support effort. The open DA items and their suggested order are in [the Dr Ambiguity probe](../experiments/drambiguity/README.md). Several items are general language gaps, for example the lub of nonterminal types, native functions hidden by imported source functions, anti-patterns, and the general value order. |
 
 ## Verification and records
 

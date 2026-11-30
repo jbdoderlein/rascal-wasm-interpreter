@@ -73,6 +73,16 @@ export function frameBootstrap({ nonce, applicationId, callbackOrigin, assetRoot
   window.addEventListener('unhandledrejection', event => {
     if (!failed) fail(event.reason?.message || String(event.reason));
   });
+  // The frame base is the host page, so a fragment-only link such as href="#" would load the host page in the frame.
+  // In a Salix page served by the JVM, the same link stays in its document. Keep it there and run element handlers first.
+  window.addEventListener('click', event => {
+    const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
+    const href = link?.getAttribute('href');
+    if (event.defaultPrevented || !href?.startsWith('#')) return;
+    event.preventDefault();
+    const id = decodeURIComponent(href.slice(1));
+    if (id) document.getElementById(id)?.scrollIntoView();
+  });
   for (const type of ['click','dblclick','input','change','keydown','keyup','mousedown','mouseup','pointerdown','pointerup','submit']) {
     window.addEventListener(type, event => {
       if (frozen || failed) { event.preventDefault(); event.stopImmediatePropagation(); }

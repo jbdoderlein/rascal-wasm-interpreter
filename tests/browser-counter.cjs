@@ -30,6 +30,20 @@ async function main(){
     assert.ok(await frame.locator('script').count()>0);
     assert.equal(await frame.locator('body').evaluate(()=>!!window.$salix),true);
     assert.ok(!requests.some(p=>p.startsWith('/salix/')||p.startsWith('/root/')));
+    // Fragment-only links stay in the application document, as in a JVM-served Salix page. Element handlers still run.
+    await frame.locator('body').evaluate(()=>{
+      document.body.insertAdjacentHTML('beforeend','<a id="inert" href="#">inert</a><a id="jump" href="#target">jump</a><div style="height:3000px"></div><p id="target">target</p>');
+      document.getElementById('inert').addEventListener('click',()=>{document.body.dataset.inert='clicked';});
+    });
+    await frame.locator('#inert').click();
+    await frame.locator('#jump').click();
+    assert.equal(await frame.locator('body').evaluate(()=>document.body.dataset.inert),'clicked');
+    assert.equal(await frame.locator('#target').evaluate(node=>node.getBoundingClientRect().top<innerHeight),true);
+    assert.equal(await frame.locator('span').textContent(),'7');
+    await frame.locator('button').first().click();
+    await frame.locator('span').filter({hasText:/^8$/}).waitFor({timeout:30000});
+    await frame.locator('button').last().click();
+    await frame.locator('span').filter({hasText:/^7$/}).waitFor({timeout:30000});
     assert.deepEqual(errors,[]);
     const artifacts=path.join(__dirname,'artifacts');fs.mkdirSync(artifacts,{recursive:true});
     await page.screenshot({path:path.join(artifacts,'standalone-counter.png'),fullPage:true});
@@ -40,7 +54,7 @@ async function main(){
     assert.equal(await frame.locator('span').textContent(),'7');
     await page.evaluate(()=>application.close());assert.equal(await page.locator('iframe').count(),0);
     assert.equal(await page.getByRole('alert').count(),0);
-    const report={checks:17,browser:await browser.version(),errors,requests,counter:'0 -> 10 -> 7',standalone:true};
+    const report={checks:22,browser:await browser.version(),errors,requests,counter:'0 -> 10 -> 7',standalone:true};
     fs.writeFileSync(path.join(artifacts,'standalone-results.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));
   }finally{if(browser)await browser.close();server.kill();await once(server,'exit');}
 }
