@@ -27,6 +27,19 @@ private list[map[str, value]] savedTypes(TModel tm, set[loc] files) {
   ];
 }
 
+private list[map[str, value]] savedDefinitions(TModel tm, set[loc] files) {
+  map[loc, loc] physical = tm.logical2physical;
+  return [
+    ("source": useAt.path, "offset": useAt.offset, "length": useAt.length,
+     "target": ("source": defAt.path, "offset": defAt.offset, "length": defAt.length))
+    | <loc use, loc def> <- tm.useDef,
+      loc useAt := physical[use] ? use,
+      loc defAt := physical[def] ? def,
+      useAt.top in files, defAt.top in files,
+      useAt.length?, useAt.length > 0, defAt.length?
+  ];
+}
+
 public void checkSavedModule(str entry, map[str, str] sources, loc modelOutput = |unknown:///|) {
   loc root = |memory://browser-checker/|;
   loc src = root + "src";
@@ -81,5 +94,6 @@ public void checkSavedModule(str entry, map[str, str] sources, loc modelOutput =
   diagnostics = [("source": m.at.path, "severity": m is error ? "error" : m is warning ? "warning" : "info",
     "message": m.msg, "offset": m.at.offset ? 0, "length": m.at.length ? 0) | m <- tm.messages];
   types = savedTypes(tm, files);
-  IO::println(asJSON(("diagnostics": diagnostics, "types": types)));
+  definitions = savedDefinitions(tm, files);
+  IO::println(asJSON(("diagnostics": diagnostics, "types": types, "definitions": definitions)));
 }

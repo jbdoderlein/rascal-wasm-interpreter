@@ -58,9 +58,12 @@ demand. See [D37](DECISIONS.md#d37-jvm-compatible-type-model-files).
 SDK callers can pass `modelOutput=|memory:///Main.tpl|` to `checkSavedModule`
 to write the prepared model of the entry module. Use `ValueIO` to read the
 file in the same session. BetterRascal's save action uses diagnostic mode.
-On success, the final output line is a JSON object with `diagnostics` and
-`types` arrays. A type entry contains `source`, `offset`, `length`, and
-`type`. Its range counts Unicode scalar values in a checked local source.
+On success, the final output line is a JSON object with `diagnostics`,
+`types`, and `definitions` arrays. A type entry contains `source`, `offset`,
+`length`, and `type`. A definition entry gives the reference range and a
+`target` object with the definition range. Both ranges contain `source`,
+`offset`, and `length`. Offsets and lengths count Unicode scalar values.
+Definition links point to files in the checked workspace.
 
 ## Build BetterRascal
 

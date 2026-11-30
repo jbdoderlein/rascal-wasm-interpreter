@@ -1122,3 +1122,14 @@ and use the Rascal checker's type formatter. Include types for checked local
 sources. The editor shows the smallest matching range under the pointer.
 It discards ranges when the editor source differs from the checked source.
 Hover reads the saved result and sends no new checker request.
+
+## D42. Definition navigation for saved workspace modules
+
+Status: confirmed by the user.
+
+Add TypePal's use-to-definition links to the saved-module checker response.
+Use physical source ranges for both ends of each link. Include links between
+workspace files in the checked snapshot. The editor uses the current saved
+result for Ctrl+click and Cmd+click. It opens the target tab and selects the
+definition range. If the checker gives several targets, the editor shows a
+choice. Discard a link when either editor buffer differs from its checked source.
