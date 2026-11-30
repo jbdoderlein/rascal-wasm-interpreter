@@ -68,11 +68,11 @@ impl Evaluator<'_> {
         handlers: &[CatchHandler],
         finally: Option<&Stmt>,
     ) -> Result<Flow, ExecutionError> {
-        if self.active_tries >= 8 {
+        if self.active_tries >= 16 {
             return Err(self.error(
                 body.span,
                 "ResourceLimit",
-                "The evaluator permits at most eight active try statements.",
+                "The evaluator permits at most sixteen active try statements.",
             ));
         }
         self.active_tries += 1;

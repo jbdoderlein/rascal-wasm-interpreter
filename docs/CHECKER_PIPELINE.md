@@ -174,6 +174,10 @@ phase comparisons use two modules and measure the checker directly.
 
 [Current inputs, per-run timings, memory measurements, and artifact hashes](../experiments/checker-feasibility/checker-current-profile.json)
 
+A follow-up experiment measures how build-time parsing changes native
+startup time and peak memory.
+[Prepared checker startup](CHECKER_PREPARED_STARTUP.md)
+
 ## Earlier phase timings
 
 Each value measures a pair of checks, one valid module and one invalid module.

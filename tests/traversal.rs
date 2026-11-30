@@ -205,6 +205,30 @@ fn string_rules_visit_suffixes_and_do_not_match_literal_prefixes() {
 }
 
 #[test]
+fn regex_string_visits_replace_matched_ranges() {
+    let mut session = Session::new();
+    value(&mut session, "import String;", "void");
+    value(
+        &mut session,
+        r#"visit ("éABcD!") { case /<ch:[A-Z]>/ => toLowerCase(ch) when ch != "A" }"#,
+        r#""éAbcd!""#,
+    );
+    value(
+        &mut session,
+        r#"visit ("a1b") { case /b/ => "B" case /1/ => "x" }"#,
+        r#""a1B""#,
+    );
+    value(&mut session, r#"visit ("") { case /^$/ => "X" }"#, r#""X""#);
+    value(
+        &mut session,
+        r#"visit ("abc") { case /$/ => "X" }"#,
+        r#""abcX""#,
+    );
+    let stalled = session.evaluate("test:///visit", r#"visit ("abc") { case /^/ => "X" }"#);
+    assert_eq!(stalled.diagnostic.unwrap().kind, "ResourceLimit");
+}
+
+#[test]
 fn string_replacement_rejects_unsupported_pattern_forms() {
     let mut session = Session::new();
     let result = session.evaluate("test:///visit", "visit (\"abc\") { case _: insert \"x\"; }");

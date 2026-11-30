@@ -1,0 +1,382 @@
+{
+  "runtimeRevision": "03ae85acbd9081b62667f2564754e2b102915b90",
+  "probeSha256": "19791cc158cd274e9f5bb3c998522e3bbb8d2c2ebef4494f058904be9dd1d231",
+  "cpu": 0,
+  "workspace": {
+    "sha256": "5afe5b4f02009268fa965d827343ebf2430b8eca24639447b8e33f0d932b3ab9",
+    "bytes": 1246888,
+    "gzipBytes": 246420
+  },
+  "artifact": {
+    "sha256": "e6a69f8415ade307c99d13c6f83ddf67cd2bda98b95c3b7d9283b1e26ed34c4d",
+    "bytes": 1806925,
+    "decodedBytes": 20865653
+  },
+  "recording": {
+    "checks": null,
+    "decodeMs": 0.00023700000000026478,
+    "hits": 0,
+    "loadMs": 22869.55869,
+    "misses": 80,
+    "mode": "record",
+    "modules": 80,
+    "processPeakRssKiB": 1091304,
+    "readyMs": 22876.823041000003,
+    "setupMs": 7.264185,
+    "startupPeakRssKiB": 1091304,
+    "startupPolls": 190450789,
+    "processWallMs": 24659.60322099272
+  },
+  "samples": {
+    "source": [
+      {
+        "checks": {
+          "firstCheckMs": 2015.298161,
+          "invalid": [
+            {
+              "length": 6,
+              "message": "Return type `int` expected, found `str`",
+              "offset": 32,
+              "severity": "error",
+              "source": "/src/Main.rsc"
+            }
+          ],
+          "valid": []
+        },
+        "decodeMs": 0.00012099999999914957,
+        "hits": 0,
+        "loadMs": 22955.648657,
+        "misses": 80,
+        "mode": "source",
+        "modules": 0,
+        "processPeakRssKiB": 1078896,
+        "readyMs": 22962.048478,
+        "setupMs": 6.399799000000001,
+        "startupPeakRssKiB": 1078896,
+        "startupPolls": 190450789,
+        "processWallMs": 25505.212521995418
+      },
+      {
+        "checks": {
+          "firstCheckMs": 1886.258914,
+          "invalid": [
+            {
+              "length": 6,
+              "message": "Return type `int` expected, found `str`",
+              "offset": 32,
+              "severity": "error",
+              "source": "/src/Main.rsc"
+            }
+          ],
+          "valid": []
+        },
+        "decodeMs": 8.600000000047459e-05,
+        "hits": 0,
+        "loadMs": 24447.577709,
+        "misses": 80,
+        "mode": "source",
+        "modules": 0,
+        "processPeakRssKiB": 1070152,
+        "readyMs": 24454.1788,
+        "setupMs": 6.60107,
+        "startupPeakRssKiB": 1070152,
+        "startupPolls": 190450789,
+        "processWallMs": 26802.04608204076
+      },
+      {
+        "checks": {
+          "firstCheckMs": 1914.947453,
+          "invalid": [
+            {
+              "length": 6,
+              "message": "Return type `int` expected, found `str`",
+              "offset": 32,
+              "severity": "error",
+              "source": "/src/Main.rsc"
+            }
+          ],
+          "valid": []
+        },
+        "decodeMs": 8.09999999997757e-05,
+        "hits": 0,
+        "loadMs": 24413.455775,
+        "misses": 80,
+        "mode": "source",
+        "modules": 0,
+        "processPeakRssKiB": 1093620,
+        "readyMs": 24419.524473999998,
+        "setupMs": 6.068688,
+        "startupPeakRssKiB": 1093620,
+        "startupPolls": 190450789,
+        "processWallMs": 26802.27810400538
+      }
+    ],
+    "prepared": [
+      {
+        "checks": {
+          "firstCheckMs": 1796.808309,
+          "invalid": [
+            {
+              "length": 6,
+              "message": "Return type `int` expected, found `str`",
+              "offset": 32,
+              "severity": "error",
+              "source": "/src/Main.rsc"
+            }
+          ],
+          "valid": []
+        },
+        "decodeMs": 81.53058100000001,
+        "hits": 80,
+        "loadMs": 8479.636553,
+        "misses": 0,
+        "mode": "prepared",
+        "modules": 80,
+        "processPeakRssKiB": 843888,
+        "readyMs": 8567.624749,
+        "setupMs": 6.457698000000001,
+        "startupPeakRssKiB": 843888,
+        "startupPolls": 43421269,
+        "processWallMs": 10779.991608986165
+      },
+      {
+        "checks": {
+          "firstCheckMs": 1763.843286,
+          "invalid": [
+            {
+              "length": 6,
+              "message": "Return type `int` expected, found `str`",
+              "offset": 32,
+              "severity": "error",
+              "source": "/src/Main.rsc"
+            }
+          ],
+          "valid": []
+        },
+        "decodeMs": 81.041758,
+        "hits": 80,
+        "loadMs": 8502.59828,
+        "misses": 0,
+        "mode": "prepared",
+        "modules": 80,
+        "processPeakRssKiB": 859860,
+        "readyMs": 8590.051395,
+        "setupMs": 6.411454,
+        "startupPeakRssKiB": 859860,
+        "startupPolls": 43421269,
+        "processWallMs": 10760.509839979932
+      },
+      {
+        "checks": {
+          "firstCheckMs": 1726.447799,
+          "invalid": [
+            {
+              "length": 6,
+              "message": "Return type `int` expected, found `str`",
+              "offset": 32,
+              "severity": "error",
+              "source": "/src/Main.rsc"
+            }
+          ],
+          "valid": []
+        },
+        "decodeMs": 80.04144699999999,
+        "hits": 80,
+        "loadMs": 8175.551038,
+        "misses": 0,
+        "mode": "prepared",
+        "modules": 80,
+        "processPeakRssKiB": 855668,
+        "readyMs": 8262.068157,
+        "setupMs": 6.4757620000000005,
+        "startupPeakRssKiB": 855668,
+        "startupPolls": 43421269,
+        "processWallMs": 10357.217305980157
+      }
+    ]
+  },
+  "medians": {
+    "source": {
+      "readyMs": 24419.524473999998,
+      "setupMs": 6.399799000000001,
+      "loadMs": 24413.455775,
+      "decodeMs": 8.600000000047459e-05,
+      "startupPeakRssKiB": 1078896,
+      "processPeakRssKiB": 1078896,
+      "firstCheckMs": 1914.947453
+    },
+    "prepared": {
+      "readyMs": 8567.624749,
+      "setupMs": 6.457698000000001,
+      "loadMs": 8479.636553,
+      "decodeMs": 81.041758,
+      "startupPeakRssKiB": 855668,
+      "processPeakRssKiB": 855668,
+      "firstCheckMs": 1763.843286
+    }
+  },
+  "rascalRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+  "typepalVersion": "0.17.3",
+  "host": {
+    "cpu": "Intel Core Ultra 7 165H",
+    "rustc": "1.89.0",
+    "os": "Linux"
+  },
+  "preparedStartupSample": {
+    "samplingRateHz": 199,
+    "readyMs": 8086.158244,
+    "scope": "Approximate startup interval ending when the checker is ready. Omit 100 ms at either end.",
+    "samplesByStack": {
+      "total": 1557,
+      "moduleSourceParse": 1,
+      "parser": 1242,
+      "grammarCompilation": 1482,
+      "grammarDeclarations": 1480,
+      "concretePatterns": 33
+    },
+    "mostFrequentLeaves": [
+      [
+        "rascal_wasm_interpreter::parser::Parser::schedule",
+        307
+      ],
+      [
+        "rascal_wasm_interpreter::parser::Parser::parse",
+        185
+      ],
+      [
+        "hashbrown::raw::RawTable<T,A>::reserve_rehash",
+        175
+      ],
+      [
+        "fun_a4ed0",
+        129
+      ],
+      [
+        "rascal_wasm_interpreter::parser::Parser::advance",
+        87
+      ],
+      [
+        "fun_a4fa0",
+        68
+      ],
+      [
+        "fun_a6de0",
+        62
+      ],
+      [
+        "_libc_free",
+        59
+      ],
+      [
+        "fun_176780",
+        54
+      ],
+      [
+        "fun_a6150",
+        39
+      ],
+      [
+        "alloc::collections::btree::map::BTreeMap<K,V,A>::insert",
+        37
+      ],
+      [
+        "rascal_wasm_interpreter::parser::Parser::expand",
+        37
+      ],
+      [
+        "rascal_wasm_interpreter::forest::ParseForest::has_ambiguity",
+        35
+      ],
+      [
+        "<alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop",
+        29
+      ],
+      [
+        "malloc",
+        24
+      ]
+    ],
+    "mostFrequentFrames": [
+      [
+        "std::rt::lang_start_internal",
+        1555
+      ],
+      [
+        "main",
+        1555
+      ],
+      [
+        "_libc_start_main",
+        1555
+      ],
+      [
+        "std::rt::lang_start::{{closure}}",
+        1555
+      ],
+      [
+        "start",
+        1555
+      ],
+      [
+        "fun_27700",
+        1555
+      ],
+      [
+        "std::sys::backtrace::__rust_begin_short_backtrace",
+        1555
+      ],
+      [
+        "rascal_wasm_interpreter::session::modules::<impl rascal_wasm_interpreter::session::Session>::evaluate_workspace_with_interrupt",
+        1555
+      ],
+      [
+        "checker_prepared_startup::main",
+        1555
+      ],
+      [
+        "rascal_wasm_interpreter::session::modules::<impl rascal_wasm_interpreter::session::Session>::load_modules",
+        1554
+      ],
+      [
+        "rascal_wasm_interpreter::grammar_values::declarations_with_contexts",
+        1480
+      ],
+      [
+        "rascal_wasm_interpreter::grammar_module::read_grammar_definitions_with_contexts",
+        1457
+      ],
+      [
+        "rascal_wasm_interpreter::parser::<impl rascal_wasm_interpreter::grammar::Grammar>::parse_input",
+        1242
+      ],
+      [
+        "rascal_wasm_interpreter::parser::Parser::parse",
+        1242
+      ],
+      [
+        "rascal_wasm_interpreter::parser::Parser::schedule",
+        439
+      ],
+      [
+        "fun_a6150",
+        228
+      ],
+      [
+        "rascal_wasm_interpreter::parser::Parser::expand",
+        199
+      ],
+      [
+        "hashbrown::raw::RawTable<T,A>::reserve_rehash",
+        197
+      ],
+      [
+        "<hashbrown::raw::RawTable<T,A> as core::ops::drop::Drop>::drop",
+        169
+      ],
+      [
+        "fun_a4fa0",
+        157
+      ]
+    ]
+  }
+}

@@ -1,0 +1,386 @@
+diff --git a/Cargo.toml b/Cargo.toml
+index ababf16..250cde9 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -17,0 +18 @@ default = []
++checker-startup-probe = []
+@@ -36,0 +38,4 @@ libc = "0.2"
++
++[[example]]
++name = "checker_prepared_startup"
++required-features = ["checker-startup-probe"]
+diff --git a/examples/checker_prepared_startup.rs b/examples/checker_prepared_startup.rs
+new file mode 100644
+index 0000000..e5b208d
+--- /dev/null
++++ b/examples/checker_prepared_startup.rs
+@@ -0,0 +1,141 @@
++use flate2::{read::GzDecoder, write::GzEncoder, Compression};
++use rascal_wasm_interpreter::{ModuleSource, ProjectFileReader, Session};
++use serde::Deserialize;
++use std::{
++    cell::Cell,
++    collections::BTreeMap,
++    env, fs,
++    io::{Read, Write},
++    path::{Path, PathBuf},
++    time::Instant,
++};
++
++const VERSION: &str = concat!(
++    env!("CARGO_PKG_VERSION"),
++    " ",
++    env!("RASCAL_PROBE_REVISION")
++);
++const GOOD: &str = r#"checkSavedModule("Main", ("Main":"module Main\nimport Map;\npublic set[int] keys(map[int,str] input) = domain(input);\n"));"#;
++const BAD: &str =
++    r#"checkSavedModule("Main", ("Main":"module Main\nimport Map;\nint f()=\"oops\";\n"));"#;
++
++#[derive(Deserialize)]
++struct Workspace {
++    active: String,
++    modules: Vec<ModuleSource>,
++}
++
++fn peak_rss_kib() -> u64 {
++    fs::read_to_string("/proc/self/status")
++        .unwrap()
++        .lines()
++        .find_map(|line| line.strip_prefix("VmHWM:"))
++        .unwrap()
++        .split_whitespace()
++        .next()
++        .unwrap()
++        .parse()
++        .unwrap()
++}
++
++fn main() {
++    let mut args = env::args().skip(1);
++    let mode = args.next().expect("Supply record, source, or prepared.");
++    let workspace_path = PathBuf::from(args.next().expect("Supply the workspace path."));
++    let artifact = args.next().expect("Supply the artifact path.");
++    assert!(args.next().is_none());
++    assert!(matches!(mode.as_str(), "record" | "source" | "prepared"));
++    let started = Instant::now();
++    let workspace: Workspace = serde_json::from_slice(&fs::read(&workspace_path).unwrap()).unwrap();
++    let mut session = Session::new();
++    let model_root = workspace_path
++        .parent()
++        .unwrap_or(Path::new("."))
++        .join("models");
++    let roots = BTreeMap::from([("checker-models".into(), model_root)]);
++    session.set_resource_reader(ProjectFileReader::new(roots).unwrap());
++    let setup_ms = started.elapsed().as_secs_f64() * 1000.0;
++    if mode == "record" {
++        session.begin_checker_probe_recording();
++    }
++    if mode == "prepared" {
++        let mut bytes = Vec::new();
++        GzDecoder::new(fs::File::open(&artifact).unwrap())
++            .read_to_end(&mut bytes)
++            .unwrap();
++        let mut segments = bytes.splitn(2, |byte| *byte == b'\n');
++        let version = segments.next().unwrap();
++        let declarations = segments.next().unwrap();
++        assert_eq!(
++            version,
++            VERSION.as_bytes(),
++            "Use the SDK revision which built the artifact."
++        );
++        session.read_checker_probe_recording(declarations).unwrap();
++    }
++    let before_load = Instant::now();
++    let decode_ms = started.elapsed().as_secs_f64() * 1000.0 - setup_ms;
++    let polls = Cell::new(0usize);
++    let interrupted = || {
++        polls.set(polls.get() + 1);
++        polls.get() > 300_000_000
++    };
++    let evaluate = |session: &mut Session, code| {
++        let result = session
++            .evaluate_workspace_with_interrupt(
++                "checker:///prepared-startup-probe",
++                code,
++                &workspace.active,
++                &workspace.modules,
++                &interrupted,
++            )
++            .result;
++        assert!(result.diagnostic.is_none(), "{:?}", result.diagnostic);
++        result
++    };
++    let ready = evaluate(&mut session, "true;");
++    assert_eq!(ready.value.as_deref(), Some("true"));
++    let ready_ms = started.elapsed().as_secs_f64() * 1000.0;
++    let load_ms = before_load.elapsed().as_secs_f64() * 1000.0;
++    let startup_polls = polls.get();
++    let startup_peak_rss = peak_rss_kib();
++    let (modules, hits, misses) = session.checker_probe_parse_counts();
++    let digest = if mode == "record" {
++        let mut writer =
++            GzEncoder::new(fs::File::create(&artifact).unwrap(), Compression::default());
++        writeln!(writer, "{VERSION}").unwrap();
++        session.write_checker_probe_recording(&mut writer).unwrap();
++        writer.finish().unwrap();
++        serde_json::Value::Null
++    } else {
++        let before_check = Instant::now();
++        let good = evaluate(&mut session, GOOD);
++        let first_check_ms = before_check.elapsed().as_secs_f64() * 1000.0;
++        let good: serde_json::Value =
++            serde_json::from_str(good.output.trim_end().lines().last().unwrap()).unwrap();
++        assert_eq!(good, serde_json::json!([]));
++        let bad = evaluate(&mut session, BAD);
++        let bad: serde_json::Value =
++            serde_json::from_str(bad.output.trim_end().lines().last().unwrap()).unwrap();
++        assert_eq!(
++            bad,
++            serde_json::json!([{
++                "source": "/src/Main.rsc",
++                "severity": "error",
++                "message": "Return type `int` expected, found `str`",
++                "offset": 32,
++                "length": 6
++            }])
++        );
++        serde_json::json!({"valid": good, "invalid": bad, "firstCheckMs": first_check_ms})
++    };
++    println!(
++        "{}",
++        serde_json::json!({
++            "mode": mode, "setupMs": setup_ms, "decodeMs": decode_ms, "loadMs": load_ms,
++            "readyMs": ready_ms, "modules": modules, "hits": hits, "misses": misses,
++            "startupPolls": startup_polls, "startupPeakRssKiB": startup_peak_rss,
++            "processPeakRssKiB": peak_rss_kib(), "checks": digest
++        })
++    );
++}
+diff --git a/src/benchmark.rs b/src/benchmark.rs
+index 999096a..ca1c129 100644
+--- a/src/benchmark.rs
++++ b/src/benchmark.rs
+@@ -3,0 +4 @@ use crate::command::Type;
++#[cfg_attr(feature = "checker-startup-probe", derive(serde::Serialize, serde::Deserialize))]
+diff --git a/src/command.rs b/src/command.rs
+index 5b1b835..f0ec34a 100644
+--- a/src/command.rs
++++ b/src/command.rs
+@@ -10,0 +11 @@ use crate::{
++#[cfg_attr(feature = "checker-startup-probe", derive(serde::Serialize, serde::Deserialize))]
+@@ -82,0 +84 @@ impl Type {
++#[cfg_attr(feature = "checker-startup-probe", derive(serde::Serialize, serde::Deserialize))]
+@@ -87,0 +90 @@ pub(crate) struct Expr {
++#[cfg_attr(feature = "checker-startup-probe", derive(serde::Serialize, serde::Deserialize))]
+@@ -93,0 +97 @@ pub(crate) struct Pattern {
++#[cfg_attr(feature = "checker-startup-probe", derive(serde::Serialize, serde::Deserialize))]
+@@ -112,0 +117 @@ pub(crate) enum PatternKind {
++#[cfg_attr(feature = "checker-startup-probe", derive(serde::Serialize, serde::Deserialize))]
+@@ -118,0 +124 @@ pub(crate) enum ConcretePart {
++#[cfg_attr(feature = "checker-startup-probe", derive(serde::Serialize, serde::Deserialize))]
+@@ -191,0 +198 @@ pub(crate) enum ExprKind {
++#[cfg_attr(feature = "checker-startup-probe", derive(serde::Serialize, serde::Deserialize))]
+@@ -198,0 +206 @@ pub(crate) struct Parameter {
++#[cfg_attr(feature = "checker-startup-probe", derive(serde::Serialize, serde::Deserialize))]
+@@ -206,0 +215 @@ pub(crate) struct KeywordParameter {
++#[cfg_attr(feature = "checker-startup-probe", derive(serde::Serialize, serde::Deserialize))]
+@@ -212,0 +222 @@ pub(crate) enum CallArgument {
++#[cfg_attr(feature = "checker-startup-probe", derive(serde::Serialize, serde::Deserialize))]
+@@ -223,0 +234 @@ pub(crate) enum VisitStrategy {
++#[cfg_attr(feature = "checker-startup-probe", derive(serde::Serialize, serde::Deserialize))]
+@@ -231,0 +243 @@ pub(crate) struct VisitCase {
++#[cfg_attr(feature = "checker-startup-probe", derive(serde::Serialize, serde::Deserialize))]
+@@ -237,0 +250 @@ pub(crate) enum VisitCaseBody {
++#[cfg_attr(feature = "checker-startup-probe", derive(serde::Serialize, serde::Deserialize))]
+@@ -245,0 +259 @@ pub(crate) struct SwitchCase {
++#[cfg_attr(feature = "checker-startup-probe", derive(serde::Serialize, serde::Deserialize))]
+@@ -251,0 +266 @@ pub(crate) enum FieldSelector {
++#[cfg_attr(feature = "checker-startup-probe", derive(serde::Serialize, serde::Deserialize))]
+@@ -261,0 +277 @@ pub(crate) enum Clause {
++#[cfg_attr(feature = "checker-startup-probe", derive(serde::Serialize, serde::Deserialize))]
+@@ -268,0 +285 @@ pub(crate) enum CollectionKind {
++#[cfg_attr(feature = "checker-startup-probe", derive(serde::Serialize, serde::Deserialize))]
+@@ -275,0 +293 @@ pub(crate) enum StringTextKind {
++#[cfg_attr(feature = "checker-startup-probe", derive(serde::Serialize, serde::Deserialize))]
+@@ -281,0 +300 @@ pub(crate) enum LocationPart {
++#[cfg_attr(feature = "checker-startup-probe", derive(serde::Serialize, serde::Deserialize))]
+@@ -293,0 +313 @@ pub(crate) enum StringPart {
++#[cfg_attr(feature = "checker-startup-probe", derive(serde::Serialize, serde::Deserialize))]
+@@ -301,0 +322 @@ pub(crate) struct TemplateBody {
++#[cfg_attr(feature = "checker-startup-probe", derive(serde::Serialize, serde::Deserialize))]
+@@ -322,0 +344 @@ pub(crate) enum StringTemplate {
++#[cfg_attr(feature = "checker-startup-probe", derive(serde::Serialize, serde::Deserialize))]
+@@ -329,0 +352 @@ pub(crate) enum FunctionBody {
++    #[cfg_attr(feature = "checker-startup-probe", serde(skip))]
+@@ -348,0 +372 @@ impl FunctionBody {
++#[cfg_attr(feature = "checker-startup-probe", derive(serde::Serialize, serde::Deserialize))]
+@@ -354,0 +379 @@ pub(crate) struct Assignable {
++#[cfg_attr(feature = "checker-startup-probe", derive(serde::Serialize, serde::Deserialize))]
+@@ -370,0 +396 @@ pub(crate) enum AssignableKind {
++#[cfg_attr(feature = "checker-startup-probe", derive(serde::Serialize, serde::Deserialize))]
+@@ -375,0 +402 @@ pub(crate) struct Stmt {
++#[cfg_attr(feature = "checker-startup-probe", derive(serde::Serialize, serde::Deserialize))]
+@@ -417,0 +445 @@ pub(crate) enum StmtKind {
++#[cfg_attr(feature = "checker-startup-probe", derive(serde::Serialize, serde::Deserialize))]
+@@ -423,0 +452 @@ pub(crate) struct CatchHandler {
++#[cfg_attr(feature = "checker-startup-probe", derive(serde::Serialize, serde::Deserialize))]
+@@ -430,0 +460 @@ pub(crate) struct ConstructorField {
++#[cfg_attr(feature = "checker-startup-probe", derive(serde::Serialize, serde::Deserialize))]
+@@ -473,0 +504,2 @@ pub(crate) struct CommandParser {
++    #[cfg(feature = "checker-startup-probe")]
++    prepared: RefCell<PreparedDeclarations>,
+@@ -526,0 +559,2 @@ impl CommandParser {
++            #[cfg(feature = "checker-startup-probe")]
++            prepared: RefCell::default(),
+@@ -576,0 +611 @@ impl CommandParser {
++#[cfg_attr(feature = "checker-startup-probe", derive(serde::Serialize, serde::Deserialize))]
+@@ -582,0 +618 @@ pub(crate) struct Module {
++#[cfg_attr(feature = "checker-startup-probe", derive(serde::Serialize, serde::Deserialize))]
+@@ -601,0 +638,4 @@ impl CommandParser {
++        #[cfg(feature = "checker-startup-probe")]
++        if let Some(module) = self.prepared.borrow().matching(source, code) {
++            return Some(module.name.clone());
++        }
+@@ -647,0 +688,9 @@ impl CommandParser {
++        #[cfg(feature = "checker-startup-probe")]
++        {
++            let mut prepared = self.prepared.borrow_mut();
++            if let Some(module) = prepared.matching(source, text).cloned() {
++                prepared.hits += 1;
++                return Ok(module);
++            }
++            prepared.misses += 1;
++        }
+@@ -742,0 +792,7 @@ impl CommandParser {
++        #[cfg(feature = "checker-startup-probe")]
++        {
++            let mut prepared = self.prepared.borrow_mut();
++            if prepared.record {
++                prepared.modules.insert(source.into(), (text.into(), module.clone()));
++            }
++        }
+@@ -8354,0 +8411,40 @@ mod tests {
++
++#[cfg(feature = "checker-startup-probe")]
++#[derive(Default)]
++struct PreparedDeclarations {
++    record: bool,
++    hits: usize,
++    misses: usize,
++    modules: BTreeMap<String, (String, Module)>,
++}
++
++#[cfg(feature = "checker-startup-probe")]
++impl PreparedDeclarations {
++    fn matching(&self, source: &str, text: &str) -> Option<&Module> {
++        self.modules
++            .get(source)
++            .filter(|(original, _)| original == text)
++            .map(|(_, module)| module)
++    }
++}
++
++#[cfg(feature = "checker-startup-probe")]
++impl CommandParser {
++    pub(crate) fn begin_recording(&self) {
++        self.prepared.borrow_mut().record = true;
++    }
++
++    pub(crate) fn write_recording(&self, output: impl std::io::Write) -> serde_json::Result<()> {
++        serde_json::to_writer(output, &self.prepared.borrow().modules)
++    }
++
++    pub(crate) fn read_recording(&self, input: &[u8]) -> serde_json::Result<()> {
++        self.prepared.borrow_mut().modules = serde_json::from_slice(input)?;
++        Ok(())
++    }
++
++    pub(crate) fn prepared_counts(&self) -> (usize, usize, usize) {
++        let prepared = self.prepared.borrow();
++        (prepared.modules.len(), prepared.hits, prepared.misses)
++    }
++}
+diff --git a/src/datetime_native.rs b/src/datetime_native.rs
+index d68ef9b..732d743 100644
+--- a/src/datetime_native.rs
++++ b/src/datetime_native.rs
+@@ -3,0 +4 @@ use crate::command::Type;
++#[cfg_attr(feature = "checker-startup-probe", derive(serde::Serialize, serde::Deserialize))]
+diff --git a/src/grammar_values.rs b/src/grammar_values.rs
+index 4bc6144..a18585c 100644
+--- a/src/grammar_values.rs
++++ b/src/grammar_values.rs
+@@ -10,0 +11 @@ use std::collections::{BTreeMap, BTreeSet};
++#[cfg_attr(feature = "checker-startup-probe", derive(serde::Serialize, serde::Deserialize))]
+diff --git a/src/ide_services.rs b/src/ide_services.rs
+index fe2195d..43cefed 100644
+--- a/src/ide_services.rs
++++ b/src/ide_services.rs
+@@ -3,0 +4 @@ use crate::command::{KeywordParameter, Type};
++#[cfg_attr(feature = "checker-startup-probe", derive(serde::Serialize, serde::Deserialize))]
+diff --git a/src/location.rs b/src/location.rs
+index 708b4f1..23104c9 100644
+--- a/src/location.rs
++++ b/src/location.rs
+@@ -4,0 +5 @@ use num_traits::ToPrimitive;
++#[cfg_attr(feature = "checker-startup-probe", derive(serde::Serialize, serde::Deserialize))]
+diff --git a/src/monitor.rs b/src/monitor.rs
+index 64142ce..8fcabe2 100644
+--- a/src/monitor.rs
++++ b/src/monitor.rs
+@@ -3,0 +4 @@ use crate::command::{KeywordParameter, Type};
++#[cfg_attr(feature = "checker-startup-probe", derive(serde::Serialize, serde::Deserialize))]
+diff --git a/src/reflective.rs b/src/reflective.rs
+index 8380adc..8f97c48 100644
+--- a/src/reflective.rs
++++ b/src/reflective.rs
+@@ -4,0 +5 @@ use crate::grammar_values::SyntaxType;
++#[cfg_attr(feature = "checker-startup-probe", derive(serde::Serialize, serde::Deserialize))]
+diff --git a/src/semver.rs b/src/semver.rs
+index b2a4d1f..49aad21 100644
+--- a/src/semver.rs
++++ b/src/semver.rs
+@@ -4,0 +5 @@ use std::{cmp::Ordering, iter::Peekable, str::Split};
++#[cfg_attr(feature = "checker-startup-probe", derive(serde::Serialize, serde::Deserialize))]
+diff --git a/src/session.rs b/src/session.rs
+index 780a384..17b8306 100644
+--- a/src/session.rs
++++ b/src/session.rs
+@@ -3449,0 +3450,23 @@ mod module_tree_tests;
++
++#[cfg(feature = "checker-startup-probe")]
++impl Session {
++    #[doc(hidden)]
++    pub fn begin_checker_probe_recording(&self) {
++        self.parser.begin_recording();
++    }
++
++    #[doc(hidden)]
++    pub fn write_checker_probe_recording(&self, output: impl std::io::Write) -> serde_json::Result<()> {
++        self.parser.write_recording(output)
++    }
++
++    #[doc(hidden)]
++    pub fn read_checker_probe_recording(&self, input: &[u8]) -> serde_json::Result<()> {
++        self.parser.read_recording(input)
++    }
++
++    #[doc(hidden)]
++    pub fn checker_probe_parse_counts(&self) -> (usize, usize, usize) {
++        self.parser.prepared_counts()
++    }
++}
+diff --git a/src/source.rs b/src/source.rs
+index 99576ca..107f7aa 100644
+--- a/src/source.rs
++++ b/src/source.rs
+@@ -1,0 +2 @@
++#[cfg_attr(feature = "checker-startup-probe", derive(serde::Serialize, serde::Deserialize))]
+diff --git a/src/standard_native.rs b/src/standard_native.rs
+index 9b9a482..1d35e1f 100644
+--- a/src/standard_native.rs
++++ b/src/standard_native.rs
+@@ -11,0 +12 @@ use crate::semver::SemVerNative;
++#[cfg_attr(feature = "checker-startup-probe", derive(serde::Serialize, serde::Deserialize))]
+@@ -73,0 +75 @@ impl HtmlIo {
++#[cfg_attr(feature = "checker-startup-probe", derive(serde::Serialize, serde::Deserialize))]

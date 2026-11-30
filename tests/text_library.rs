@@ -82,6 +82,26 @@ fn text_library_imports_and_reset_control_visibility() {
 }
 
 #[test]
+fn lower_case_is_available_through_string_imports() {
+    let mut session = Session::new();
+    let source = "test:///text-lower-case";
+    let imported = session.evaluate(source, "import String;");
+    assert!(imported.diagnostic.is_none(), "{imported:?}");
+    for code in [
+        r#"toLowerCase("Function ID") == "function id";"#,
+        r#"String::toLowerCase("Éİ𐐀") == "éi̇𐐨";"#,
+        r#"toLowerCase("") == "";"#,
+    ] {
+        let result = session.evaluate(source, code);
+        assert!(result.diagnostic.is_none(), "{code}: {result:?}");
+        assert_eq!(result.value.as_deref(), Some("true"), "{code}");
+    }
+
+    let result = session.evaluate(source, r#"toLowerCase("ΟΣ");"#);
+    assert_eq!(result.diagnostic.unwrap().kind, "UnsupportedOperation");
+}
+
+#[test]
 fn empty_padding_reports_an_explicit_runtime_limit() {
     // The reference loop does not advance. Do not execute these cases on the JVM.
     let mut session = Session::new();

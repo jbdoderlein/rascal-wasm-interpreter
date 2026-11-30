@@ -112,6 +112,7 @@ Equality distinguishes this result from a newly constructed type value with the 
 
 String visits test successive suffixes. A literal string pattern matches a complete suffix, rather than every matching prefix.
 A matched literal or typed string pattern can replace that suffix.
+A regex can replace its match and leave the rest of the suffix for later visits.
 String traversal does not repeat as a fixed-point strategy.
 
 ## Bounds and explicit unsupported cases
@@ -123,7 +124,9 @@ The guard does not extend the general parser or expression evaluator's recursion
 String-relevant visits of supplementary Unicode text remain unsupported.
 The pinned algorithm advances UTF-16 positions, including isolated surrogate suffixes that Rust strings cannot represent.
 Constructor-only and other provably non-string visits preserve such text unchanged.
-Regex, descendant, anti, and concrete syntax patterns remain outside the current matcher subset.
+A regex replacement that would leave the cursor at the same position reports `ResourceLimit`.
+Regex visits use the [supported regex subset](REGEX.md).
+Descendant, anti, and concrete syntax patterns remain outside the current matcher subset.
 General string-named nodes now support traversal. See [general nodes](NODES.md). Locations and the Type library's `typeOf` function remain separate requirements.
 
 The pinned interpreter exposes internal Java errors for several edge cases.

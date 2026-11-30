@@ -1,7 +1,8 @@
 //! Visit evaluation uses bounded recursion and the session match search.
-use super::patterns::Matcher;
+use super::patterns::{Matcher, ResolvedPatternKind};
 use super::*;
 use crate::command::{Pattern, PatternKind, VisitCase, VisitCaseBody, VisitStrategy};
+use std::ops::Range;
 
 const VISIT_DEPTH_LIMIT: usize = 32;
 
@@ -9,6 +10,11 @@ struct VisitResult {
     value: Value,
     matched: bool,
     changed: bool,
+}
+enum VisitMatcher {
+    Default,
+    Pattern(Matcher),
+    Regex(Box<super::regex::Cursor>),
 }
 impl VisitResult {
     fn unchanged(value: Value) -> Self {
@@ -174,11 +180,11 @@ impl Evaluator<'_> {
         span: Span,
         fixed: bool,
     ) -> Result<VisitResult, ExecutionError> {
-        let mut result = self.visit_rules(value, cases, span, false)?;
+        let (mut result, _) = self.visit_rules(value, cases, span, false)?;
         if fixed && result.changed {
             loop {
                 self.check(span)?;
-                let next = self.visit_rules(result.value, cases, span, false)?;
+                let (next, _) = self.visit_rules(result.value, cases, span, false)?;
                 result.value = next.value;
                 result.matched |= next.matched;
                 // An insert counts as a change, including an equal replacement.
@@ -196,7 +202,7 @@ impl Evaluator<'_> {
         cases: &[VisitCase],
         span: Span,
         string: bool,
-    ) -> Result<VisitResult, ExecutionError> {
+    ) -> Result<(VisitResult, Option<Range<usize>>), ExecutionError> {
         let parent = self.scope;
         let saved_span = self.current_span;
         let result = (|| {
@@ -206,24 +212,45 @@ impl Evaluator<'_> {
                 self.scope = self.session.scopes.allocate(parent);
                 let (mut matcher, expected) = if let Some(pattern) = &case.pattern {
                     let (resolved, expected) = self.resolved_pattern(pattern)?;
-                    // A visit can reach values with unrelated types. The matcher
-                    // rejects these values without a static type error.
-                    (
-                        Some(Matcher::new(resolved, TypedValue::plain(value.clone()))),
-                        expected,
-                    )
+                    let matcher = match (string, &resolved.kind, &value) {
+                        (true, ResolvedPatternKind::Regex(program), Value::String(text)) => {
+                            let cursor =
+                                program.cursor(text.clone(), case.span).map_err(|error| {
+                                    self.error(error.span, error.kind, error.message)
+                                })?;
+                            VisitMatcher::Regex(Box::new(cursor))
+                        }
+                        // A visit can reach values with unrelated types.
+                        _ => VisitMatcher::Pattern(Matcher::new(
+                            resolved,
+                            TypedValue::plain(value.clone()),
+                        )),
+                    };
+                    (matcher, expected)
                 } else {
-                    (None, Type::Value)
+                    (VisitMatcher::Default, Type::Value)
                 };
                 let case_scope = self.scope;
                 loop {
                     self.scope = case_scope;
-                    if let Some(matcher) = &mut matcher {
-                        let Some(bindings) = self.matcher_next(matcher)? else {
-                            break;
-                        };
-                        self.install_matches(&bindings);
-                    }
+                    let range = match &mut matcher {
+                        VisitMatcher::Default => None,
+                        VisitMatcher::Pattern(matcher) => {
+                            let Some(bindings) = self.matcher_next(matcher)? else {
+                                break;
+                            };
+                            self.install_matches(&bindings);
+                            None
+                        }
+                        VisitMatcher::Regex(cursor) => {
+                            let next = cursor.next_with_range(self.interrupt, case.span).map_err(
+                                |error| self.error(error.span, error.kind, error.message),
+                            )?;
+                            let Some((bindings, range)) = next else { break };
+                            self.install_matches(&bindings);
+                            Some(range)
+                        }
+                    };
                     let mut applied = None;
                     self.walk_condition_clauses(&case.guard, 0, ClauseMode::Shared, &mut |e| {
                         let execution = (|| {
@@ -253,8 +280,8 @@ impl Evaluator<'_> {
                                     return Err(e.error(case.span, "UnsupportedOperation", "Insert from a default visit case is not supported."));
                                 }
                                 if string {
-                                    if !matches!(case.pattern.as_ref().map(|p| &p.kind), Some(PatternKind::Literal(_) | PatternKind::Typed(_, _))) {
-                                        return Err(e.error(case.span, "UnsupportedOperation", "String replacement requires a literal or typed pattern."));
+                                    if range.is_none() && !matches!(case.pattern.as_ref().map(|p| &p.kind), Some(PatternKind::Literal(_) | PatternKind::Typed(_, _))) {
+                                        return Err(e.error(case.span, "UnsupportedOperation", "String replacement requires a literal, typed, or regex pattern."));
                                     }
                                     if !matches!(replacement.value, Value::String(_)) {
                                         return Err(e.error(span, "UnexpectedType", "A string visit requires a string replacement."));
@@ -262,11 +289,11 @@ impl Evaluator<'_> {
                                 } else if !replacement.ty.is_subtype_of(&expected) {
                                     return Err(e.error(span, "UnexpectedType", "The replacement type does not match the pattern type."));
                                 }
-                                applied = Some(VisitResult { value: replacement.value, matched: true, changed: true });
+                                applied = Some((VisitResult { value: replacement.value, matched: true, changed: true }, range.clone()));
                                 Ok(true)
                             }
                             Flow::Value(_) => {
-                                applied = Some(VisitResult { value: value.clone(), matched: true, changed: false });
+                                applied = Some((VisitResult { value: value.clone(), matched: true, changed: false }, None));
                                 Ok(true)
                             }
                             flow => Err(ExecutionError::Transfer(Box::new(flow))),
@@ -275,12 +302,12 @@ impl Evaluator<'_> {
                     if let Some(result) = applied {
                         return Ok(result);
                     }
-                    if matcher.is_none() {
+                    if matches!(matcher, VisitMatcher::Default) {
                         break;
                     }
                 }
             }
-            Ok(VisitResult::unchanged(value))
+            Ok((VisitResult::unchanged(value), None))
         })();
         self.scope = parent;
         self.current_span = saved_span;
@@ -318,31 +345,54 @@ impl Evaluator<'_> {
             ));
         }
         if text.is_empty() {
-            return self.visit_rules(Value::String(text), cases, span, true);
+            return self
+                .visit_rules(Value::String(text), cases, span, true)
+                .map(|(result, _)| result);
         }
         let mut matched = false;
-        for (offset, _) in text.char_indices() {
+        let mut offset = 0;
+        let mut copied = 0;
+        let mut rewritten = None;
+        while offset < text.len() {
             self.check(span)?;
-            let result =
+            let (result, range) =
                 self.visit_rules(Value::String(text[offset..].to_owned()), cases, span, true)?;
             matched |= result.matched;
-            if result.changed {
-                // Literal and typed matchers consume the suffix. The pinned
-                // implementation uses the original length for its end cursor.
-                let Value::String(replacement) = result.value else {
-                    unreachable!()
-                };
-                return Ok(VisitResult {
-                    value: Value::String(format!("{}{replacement}", &text[..offset])),
-                    matched: true,
-                    changed: true,
-                });
+            if !result.changed {
+                offset += text[offset..].chars().next().unwrap().len_utf8();
+                continue;
             }
+            // A literal or typed pattern consumes the suffix. A regex can
+            // replace a later part of it and leave more text to visit.
+            let range = range.unwrap_or(0..text.len() - offset);
+            if range.end == 0 {
+                return Err(self.error(
+                    span,
+                    "ResourceLimit",
+                    "A zero-width regex replacement did not advance the string visit.",
+                ));
+            }
+            let Value::String(replacement) = result.value else {
+                unreachable!()
+            };
+            let output = rewritten.get_or_insert_with(String::new);
+            output.push_str(&text[copied..offset + range.start]);
+            output.push_str(&replacement);
+            offset += range.end;
+            copied = offset;
         }
+        let changed = rewritten.is_some();
+        let value = match rewritten {
+            Some(mut output) => {
+                output.push_str(&text[copied..]);
+                output
+            }
+            None => text,
+        };
         Ok(VisitResult {
-            value: Value::String(text),
+            value: Value::String(value),
             matched,
-            changed: false,
+            changed,
         })
     }
 

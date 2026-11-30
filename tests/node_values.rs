@@ -97,6 +97,29 @@ fn node_library_uses_children_and_explicit_keywords_for_nodes_and_adts() {
 }
 
 #[test]
+fn unset_removes_explicit_keywords_and_restores_defaults() {
+    let mut session = Session::new();
+    session.evaluate("test:///node-values", "import Node;");
+    value(
+        &mut session,
+        r#"getKeywordParameters(unset("n"(1,k=2,other=3), "k"))"#,
+        r#"("other":3)"#,
+    );
+    value(
+        &mut session,
+        r#"Node::unset("n"(1,k=2), {"missing", "k"}) == "n"(1)"#,
+        "true",
+    );
+    let data = session.evaluate("test:///node-values", "data Box = box(int item, int k=0);");
+    assert!(data.diagnostic.is_none(), "{data:?}");
+    value(&mut session, "Box original = box(1,k=3);", "box(1,k=3)");
+    value(&mut session, "unset(original).k", "0");
+    value(&mut session, "unset(original, {}) == original", "true");
+    value(&mut session, "original.k", "3");
+    error(&mut session, "unset(original, {1})", "CallFailed");
+}
+
+#[test]
 fn node_slice_assignment_preserves_name_keywords_and_the_old_value() {
     let mut session = Session::new();
     value(

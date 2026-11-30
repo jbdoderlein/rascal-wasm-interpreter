@@ -27,6 +27,7 @@ pub(super) fn exports(module: &str, name: &str) -> bool {
             "split",
             "trim",
             "removeWhitespace",
+            "toLowerCase",
             "escape",
             "toInt",
             "left",
@@ -43,6 +44,7 @@ pub(super) fn exports(module: &str, name: &str) -> bool {
             "getChildren",
             "getKeywordParameters",
             "setKeywordParameters",
+            "unset",
             "toString",
         ]
         .contains(&name),
@@ -147,6 +149,9 @@ impl Evaluator<'_> {
         if name == "setKeywordParameters" {
             return self.set_node_keywords(args, span);
         }
+        if name == "unset" {
+            return self.unset_node_keywords(args, span);
+        }
         if args.len() != 1 {
             return Err(self.error(
                 span,
@@ -228,6 +233,52 @@ impl Evaluator<'_> {
             replacement.insert(name.clone(), value.clone());
         }
         *keywords = replacement.into();
+        Ok(result)
+    }
+    fn unset_node_keywords(
+        &self,
+        args: &[TypedValue],
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        let fail = || {
+            self.error(
+                span,
+                "CallFailed",
+                "unset requires a node and an optional keyword name or set of names.",
+            )
+        };
+        let (original, names) = args.split_first().ok_or_else(fail)?;
+        let mut result = original.clone();
+        let (Value::Node { keywords, .. } | Value::Data { keywords, .. }) = &mut result.value
+        else {
+            return Err(fail());
+        };
+        match names {
+            [] => *keywords = Default::default(),
+            [TypedValue {
+                value: Value::String(name),
+                ty,
+            }] if ty.unlabel() == &Type::Str => {
+                if keywords.contains_key(name) {
+                    keywords.remove(name);
+                }
+            }
+            [TypedValue {
+                value: Value::Set(names),
+                ty,
+            }] if matches!(ty.unlabel(), Type::Set(element) if element.is_subtype_of(&Type::Str)) => {
+                for name in names {
+                    self.check(span)?;
+                    let Value::String(name) = name else {
+                        return Err(fail());
+                    };
+                    if keywords.contains_key(name) {
+                        keywords.remove(name);
+                    }
+                }
+            }
+            _ => return Err(fail()),
+        }
         Ok(result)
     }
     fn string_library(
@@ -324,6 +375,24 @@ impl Evaluator<'_> {
         };
         if !arity.contains(&args.len()) {
             return Err(fail());
+        }
+        if name == "toLowerCase" {
+            let mut lower = String::with_capacity(text.len());
+            for c in text.chars() {
+                self.check(span)?;
+                match c {
+                    '\u{0130}' => lower.push_str("i\u{0307}"),
+                    '\u{03a3}' => {
+                        return Err(self.error(
+                            span,
+                            "UnsupportedOperation",
+                            "Lowercasing capital Greek sigma requires Java word boundaries.",
+                        ));
+                    }
+                    _ => lower.push(case(c, false)),
+                }
+            }
+            return Ok(plain(Value::String(lower)));
         }
         let second_string = || -> Result<&str, ExecutionError> {
             match args.get(1) {

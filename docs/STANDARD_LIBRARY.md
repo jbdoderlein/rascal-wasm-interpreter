@@ -101,7 +101,7 @@ The String bindings support these functions:
 - `split`, `trim`, `removeWhitespace`, and `escape`.
 - One- or two-argument `toInt`.
 - Two- or three-argument `left`, `right`, and `center`.
-- `capitalize` and `uncapitalize`.
+- `capitalize`, `uncapitalize`, and `toLowerCase`.
 
 Character indexes count Unicode scalar values. Search includes overlapping matches.
 An empty search string matches every boundary. Replacement with an empty search string leaves the input unchanged.
@@ -111,6 +111,10 @@ An empty search string matches every boundary. Replacement with an empty search 
 `toInt` recognizes the reference decimal, octal, and hexadecimal forms. Its second argument selects a radix.
 Capitalization uses generated scalar case tables from the pinned JDK.
 Generate the tables with `experiments/reference/UnicodeCaseTables.java`.
+`toLowerCase` uses the pinned JDK's case mappings for the English (US)
+reference locale.
+It reports `UnsupportedOperation` for capital Greek sigma, which needs
+Java word-boundary rules for contextual lowercasing.
 
 Isolated UTF-16 surrogates cannot be stored in Rust strings.
 `stringChar` and `stringChars` report `UnsupportedOperation` for such construction.
@@ -125,6 +129,8 @@ These limits remain separate from matching reference behavior.
 Real conversion and random Boolean generation remain unsupported.
 
 `import Node;` supplies `arity`, `getName`, `getChildren`, `getKeywordParameters`, and `toString` for general nodes and supported ADT values.
+`unset` removes explicit keyword values by name or by a set of names.
+`unset(x)` removes all explicit keyword values. Declared defaults still apply.
 `getChildren` returns `list[value]`.
 `getKeywordParameters` returns only explicit keyword values. It does not evaluate ADT defaults.
 String calls construct general nodes. Functional updates can add and replace their keywords. See [general nodes](NODES.md).

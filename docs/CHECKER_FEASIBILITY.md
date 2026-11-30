@@ -181,8 +181,10 @@ statements in TypePal's solver. An isolated trial with a limit of 16 reaches
 `Node::setKeywordParameters` in native Rust and Wasm. The native trial records
 nine active try statements at 15 function calls. A separate stress program
 passes with 16 active try statements and 95 function calls in both targets.
-The 17th try returns a resource diagnostic. The production try limit stays
-at eight while the proposed change awaits confirmation.
+The 17th try returns a resource diagnostic. At that milestone, the
+production try limit was eight. The user later approved 16 for the
+wrong-argument checker case.
+[Decision D39](DECISIONS.md#d39-active-try-limit-for-the-checker)
 [Solver probes and try limit trial](../experiments/checker-feasibility/checker-execution-frontier.json)
 
 The isolated build now gets past the solver on native Rust and Wasm.

@@ -1064,3 +1064,29 @@ This work extends the checker milestone in D34 and D36.
 Package standard-library models with the optional checker SDK. Use models
 whose source matches the SDK source. Load them on demand. Allow an explicit
 output location in the checker adapter. Use `memory:` for model writes.
+
+## D38. Build-time checker parsing experiment
+
+Status: confirmed by the user for a native comparison.
+
+Use the existing Rust parser to prepare declarations for the bundled checker.
+Load those declarations in a fresh native process and run the normal module
+loader and checker. Record startup time, memory, and artifact size. Compare the
+diagnostics and source ranges with source loading in the same native build.
+Check the source URI and exact text before using prepared declarations.
+This experiment leaves SDK packaging and the browser worker as they are.
+Follow the native results before selecting an SDK artifact.
+
+## D39. Active try limit for the checker
+
+Status: confirmed by the user. Browser and stack checks passed.
+
+Raise the limit from eight to 16 active `try` statements after verification.
+The wrong-argument checker case reaches the current limit in TypePal.
+Keep cooperative interruption, the function-call limit, and session recovery.
+Verify a run at the new limit and a resource diagnostic at the next level.
+
+Native Rust and Wasm reached 16 active try statements at 95 calls. Both
+rejected the 17th try with a resource diagnostic and supported later
+evaluation. The BetterRascal browser test reports the JVM diagnostic and
+selects the invalid string argument.

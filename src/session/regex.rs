@@ -553,6 +553,16 @@ impl Cursor {
         interrupt: &dyn Fn() -> bool,
         span: Span,
     ) -> Result<Option<MatchBindings>, MatchError> {
+        Ok(self
+            .next_with_range(interrupt, span)?
+            .map(|(bindings, _)| bindings))
+    }
+
+    pub fn next_with_range(
+        &mut self,
+        interrupt: &dyn Fn() -> bool,
+        span: Span,
+    ) -> Result<Option<(MatchBindings, std::ops::Range<usize>)>, MatchError> {
         let Some(start) = self.next else {
             return Ok(None);
         };
@@ -579,7 +589,7 @@ impl Cursor {
                 TypedValue::plain(Value::String(self.previous[i].clone())),
             );
         }
-        Ok(Some(bindings))
+        Ok(Some((bindings, begin..end)))
     }
     fn search(
         &mut self,
