@@ -37,7 +37,7 @@ pub(super) fn exports(module: &str, name: &str) -> bool {
             "uncapitalize",
         ]
         .contains(&name),
-        "Boolean" => ["fromString", "toInt", "toString"].contains(&name),
+        "Boolean" => ["arbBool", "fromString", "toInt", "toString"].contains(&name),
         "Node" => [
             "arity",
             "getName",
@@ -45,6 +45,7 @@ pub(super) fn exports(module: &str, name: &str) -> bool {
             "getKeywordParameters",
             "setKeywordParameters",
             "unset",
+            "unsetRec",
             "toString",
         ]
         .contains(&name),
@@ -77,8 +78,27 @@ impl Evaluator<'_> {
         args: &[TypedValue],
         span: Span,
     ) -> Option<Result<TypedValue, ExecutionError>> {
+        // Boolean.rsc declares arbBool without parameters. Prelude.arbBool uses a uniform random bit.
+        if name == "arbBool"
+            && args.is_empty()
+            && self.session.imports.contains("Boolean")
+            && qualification.is_none_or(|q| q == "Boolean")
+        {
+            return Some(
+                crate::entropy::random_index(2)
+                    .map(|bit| plain(Value::Boolean(bit == 1)))
+                    .map_err(|message| self.error(span, "UnsupportedOperation", message)),
+            );
+        }
         let first = args.first()?;
-        let boolean = self.session.imports.contains("Boolean")
+        // Node.rsc declares unsetRec(&T x) for every value, not only for nodes.
+        if name == "unsetRec"
+            && self.session.imports.contains("Node")
+            && qualification.is_none_or(|q| q == "Node")
+        {
+            return Some(self.unset_recursive(args, span));
+        }
+        let boolean =self.session.imports.contains("Boolean")
             && exports("Boolean", name)
             && qualification.is_none_or(|q| q == "Boolean")
             && (name == "fromString" || matches!(first.value, Value::Boolean(_)));
@@ -151,6 +171,9 @@ impl Evaluator<'_> {
         }
         if name == "unset" {
             return self.unset_node_keywords(args, span);
+        }
+        if name == "unsetRec" {
+            return self.unset_recursive(args, span);
         }
         if args.len() != 1 {
             return Err(self.error(
@@ -234,6 +257,129 @@ impl Evaluator<'_> {
         }
         *keywords = replacement.into();
         Ok(result)
+    }
+    /// Prelude.unsetRec(x) removes all keyword parameters with an IdentityVisitor. It visits node children
+    /// and container elements. Node.rsc unsetRec(x, names) uses a bottom-up visit with unset(n, name).
+    fn unset_recursive(
+        &self,
+        args: &[TypedValue],
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        let fail = || {
+            self.error(
+                span,
+                "CallFailed",
+                "unsetRec requires a value and an optional keyword name or set of names.",
+            )
+        };
+        let (original, rest) = args.split_first().ok_or_else(fail)?;
+        let names = match rest {
+            [] => None,
+            [TypedValue {
+                value: Value::String(name),
+                ty,
+            }] if ty.unlabel() == &Type::Str => Some(vec![name.clone()]),
+            [TypedValue {
+                value: Value::Set(names),
+                ty,
+            }] if matches!(ty.unlabel(), Type::Set(element) if element.is_subtype_of(&Type::Str)) => {
+                // Node.rsc restricts the set form to nodes.
+                if !original.ty.is_subtype_of(&Type::Node) {
+                    return Err(fail());
+                }
+                Some(
+                    names
+                        .iter()
+                        .map(|name| match name {
+                            Value::String(name) => Ok(name.clone()),
+                            _ => Err(fail()),
+                        })
+                        .collect::<Result<_, _>>()?,
+                )
+            }
+            _ => return Err(fail()),
+        };
+        let value = self.unset_value(&original.value, names.as_deref(), span)?;
+        Ok(TypedValue {
+            value,
+            ty: original.ty.clone(),
+        })
+    }
+    fn unset_value(
+        &self,
+        value: &Value,
+        names: Option<&[String]>,
+        span: Span,
+    ) -> Result<Value, ExecutionError> {
+        self.check(span)?;
+        let each = |items: &[Value]| -> Result<Vec<Value>, ExecutionError> {
+            items.iter().map(|item| self.unset_value(item, names, span)).collect()
+        };
+        // The named form is a Rascal visit. It also visits the remaining keyword parameter values.
+        let strip = |keywords: &BTreeMap<String, Value>| -> Result<BTreeMap<String, Value>, ExecutionError> {
+            match names {
+                None => Ok(BTreeMap::new()),
+                Some(names) => keywords
+                    .iter()
+                    .filter(|(name, _)| !names.contains(name))
+                    .map(|(name, value)| Ok((name.clone(), self.unset_value(value, Some(names), span)?)))
+                    .collect(),
+            }
+        };
+        Ok(match value {
+            Value::List(items) => Value::List(each(items)?.into()),
+            Value::Tuple(items) => Value::Tuple(each(items)?.into()),
+            Value::Set(items) => {
+                let mut result: Vec<Value> = Vec::with_capacity(items.len());
+                for item in each(items)? {
+                    if !crate::value::contains(&result, &item)
+                        .map_err(|message| self.error(span, "UnsupportedOperation", message))?
+                    {
+                        result.push(item);
+                    }
+                }
+                Value::Set(result.into())
+            }
+            Value::Map(entries) => {
+                let mut result: Vec<(Value, Value)> = Vec::with_capacity(entries.len());
+                for (key, item) in entries.iter() {
+                    let key = self.unset_value(key, names, span)?;
+                    let item = self.unset_value(item, names, span)?;
+                    match crate::value::map_find(&result, &key)
+                        .map_err(|message| self.error(span, "UnsupportedOperation", message))?
+                    {
+                        Some(index) => result[index] = (key, item),
+                        None => result.push((key, item)),
+                    }
+                }
+                Value::Map(result.into())
+            }
+            Value::Node {
+                name,
+                children,
+                keywords,
+            } => Value::Node {
+                name: name.clone(),
+                children: each(children)?.into(),
+                keywords: strip(keywords)?.into(),
+            },
+            Value::Data {
+                datatype,
+                constructor,
+                fields,
+                arguments,
+                keywords,
+                declaration,
+            } => Value::Data {
+                datatype: datatype.clone(),
+                constructor: constructor.clone(),
+                fields: each(fields)?.into(),
+                arguments: arguments.clone(),
+                keywords: strip(keywords)?.into(),
+                declaration: declaration.clone(),
+            },
+            other => other.clone(),
+        })
     }
     fn unset_node_keywords(
         &self,

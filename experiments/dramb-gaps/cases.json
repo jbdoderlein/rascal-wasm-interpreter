@@ -1,0 +1,620 @@
+[
+  {
+    "name": "anti-import",
+    "command": "import List;",
+    "expected": "void"
+  },
+  {
+    "name": "anti-list-nonsingle",
+    "command": "![_] := [1,2];",
+    "expected": "true"
+  },
+  {
+    "name": "anti-list-single",
+    "command": "![_] := [1];",
+    "expected": "false"
+  },
+  {
+    "name": "anti-empty",
+    "command": "![] := [];",
+    "expected": "false"
+  },
+  {
+    "name": "anti-nonempty",
+    "command": "![] := [3];",
+    "expected": "true"
+  },
+  {
+    "name": "anti-labelled",
+    "command": "list[int] xs: ![] := [3];",
+    "expected": "true"
+  },
+  {
+    "name": "anti-labelled-bind",
+    "command": "{ if (list[int] xs: ![] := [3]) xs; else []; }",
+    "expected": "[3]"
+  },
+  {
+    "name": "anti-node",
+    "command": "\"f\"(![]) := \"f\"([1]);",
+    "expected": "true"
+  },
+  {
+    "name": "anti-in-list",
+    "command": "[1, !2] := [1, 3];",
+    "expected": "true"
+  },
+  {
+    "name": "anti-in-list-fail",
+    "command": "[1, !2] := [1, 2];",
+    "expected": "false"
+  },
+  {
+    "name": "anti-int",
+    "command": "!3 := 4;",
+    "expected": "true"
+  },
+  {
+    "name": "anti-switch",
+    "command": "{ switch([1,2]) { case ![_]: \"many\"; default: \"one\"; } }",
+    "expected": "void"
+  },
+  {
+    "name": "anti-formal-decl",
+    "command": "int sz(list[int] xs: ![]) = size(xs);",
+    "expected": "int sz(list[int]);"
+  },
+  {
+    "name": "anti-formal-default",
+    "command": "default int sz(list[int] _) = -1;",
+    "expected": "int sz(list[int]);"
+  },
+  {
+    "name": "anti-formal-call",
+    "command": "<sz([1,2]), sz([])>;",
+    "expected": "<2,-1>"
+  },
+  {
+    "name": "anti-unbound-var",
+    "command": "{ if (!x := 3) true; else false; }",
+    "expected": "false"
+  },
+  {
+    "name": "anti-negation-expr",
+    "command": "!([_] := [1,2]);",
+    "expected": "true"
+  },
+  {
+    "name": "dt-import",
+    "command": "import DateTime;",
+    "expected": "void"
+  },
+  {
+    "name": "dt-pattern",
+    "command": "printDateTime($2024-02-29T13:04:05.678+01:00$, \"dd-MM-yyyy HH:mm:ss\");",
+    "expected": "\"29-02-2024 13:04:05\""
+  },
+  {
+    "name": "dt-default",
+    "command": "printDateTime($2024-02-29T13:04:05.678+01:00$);",
+    "expected": "\"2024-02-29 13:04:05.678+0100\""
+  },
+  {
+    "name": "dt-iso",
+    "command": "printDateTime($2024-02-29T13:04:05.678+01:00$, \"yyyy-MM-dd\\'T\\'HH:mm:ss.SSSZZ\");",
+    "expected": "\"2024-02-29T13:04:05.678+0100\""
+  },
+  {
+    "name": "dt-names",
+    "command": "printDateTime($2024-02-29T01:04:05.678+00:00$, \"EEE EEEE MMM MMMM yy h a\");",
+    "expected": "\"Thu Thursday Feb February 24 1 AM\""
+  },
+  {
+    "name": "dt-names-pm",
+    "command": "printDateTime($2023-12-03T23:59:09.005-03:30$, \"E d M yyyy hh:mm:ss.S K k a z\");",
+    "expected": "\"Sun 3 12 2023 11:59:09.0 11 23 PM GMT-3:30\""
+  },
+  {
+    "name": "dt-date",
+    "command": "printDate($2024-02-29$);",
+    "expected": "\"2024-02-29\""
+  },
+  {
+    "name": "dt-date-pattern",
+    "command": "printDate($2024-02-29$, \"yyyy/MM/dd\");",
+    "expected": "\"2024/02/29\""
+  },
+  {
+    "name": "dt-time",
+    "command": "printTime(createTime(13, 4, 5, 678, 1, 0));",
+    "expected": "\"13:04:05.678+0100\""
+  },
+  {
+    "name": "dt-time-pattern",
+    "command": "printTime(createTime(13, 4, 5, 678, 1, 0), \"HH:mm\");",
+    "expected": "\"13:04\""
+  },
+  {
+    "name": "dt-literal-text",
+    "command": "printDateTime($2024-02-29T13:04:05.678+01:00$, \"\\'at\\' HH \\'o\\'\\'clock\\'\");",
+    "expected": "\"at 13 o\\'clock\""
+  },
+  {
+    "name": "dt-zone-z",
+    "command": "printDateTime($2024-02-29T13:04:05.678+01:00$, \"z zzzz\");",
+    "expected": "\"GMT+1 GMT+01:00\""
+  },
+  {
+    "name": "dt-zone-z-utc",
+    "command": "printDateTime($2024-02-29T13:04:05.678+00:00$, \"z\");",
+    "expected": "\"GMT\""
+  },
+  {
+    "name": "dt-zone-z-half",
+    "command": "printDateTime($2024-02-29T13:04:05.678+05:45$, \"z\");",
+    "expected": "\"GMT+5:45\""
+  },
+  {
+    "name": "dt-bad-letter",
+    "command": "printDateTime($2024-02-29T13:04:05.678+00:00$, \"yyyy b\");",
+    "expected": "\"2024 PM\""
+  },
+  {
+    "name": "dt-unquoted-text",
+    "command": "printDateTime($2024-02-29T13:04:05.678+00:00$, \"yyyy/MM-dd, HH\");",
+    "expected": "\"2024/02-29, 13\""
+  },
+  {
+    "name": "dt-zone-x",
+    "command": "printDateTime($2024-02-29T13:04:05.678+05:45$, \"Z XXX\");",
+    "expected": "\"+0545 +05:45\""
+  },
+  {
+    "name": "dt-zone-utc",
+    "command": "printDateTime($2024-02-29T13:04:05.678+00:00$, \"Z X XXX\");",
+    "expected": "\"+0000 Z Z\""
+  },
+  {
+    "name": "dt-padding",
+    "command": "printDateTime($0987-01-02T03:04:05.006+00:00$, \"y yy yyy yyyy M MM d dd H HH m mm s ss S SS SSS\");",
+    "expected": "\"987 87 987 0987 1 01 2 02 3 03 4 04 5 05 0 00 006\""
+  },
+  {
+    "name": "fmt-hex",
+    "command": "0xFFF;",
+    "expected": "4095"
+  },
+  {
+    "name": "fmt-escape-import",
+    "command": "import lang::rascal::format::Escape;",
+    "expected": "void"
+  },
+  {
+    "name": "fmt-escape",
+    "command": "makeStringChar(0xABCDEF);",
+    "expected": "\"\\\\UABCDEF\""
+  },
+  {
+    "name": "fmt-parsetree-import",
+    "command": "import ParseTree;",
+    "expected": "void"
+  },
+  {
+    "name": "fmt-import",
+    "command": "import lang::rascal::format::Grammar;",
+    "expected": "void"
+  },
+  {
+    "name": "fmt-symbol",
+    "command": "symbol2rascal(sort(\"E\"));",
+    "expected": "\"E\""
+  },
+  {
+    "name": "fmt-symbol-seps",
+    "command": "symbol2rascal(\\iter-star-seps(sort(\"E\"), [lit(\",\")]));",
+    "expected": "\"{E \\\",\\\"}*\""
+  },
+  {
+    "name": "fmt-prod",
+    "command": "topProd2rascal(prod(sort(\"E\"),[sort(\"E\"),lit(\"+\"),sort(\"E\")],{}));",
+    "expected": "\"syntax E =\\n  E \\\"+\\\" E \\n  ;\""
+  },
+  {
+    "name": "fmt-syntax-import",
+    "command": "import GapSyntax;",
+    "expected": "void"
+  },
+  {
+    "name": "fmt-grammar-import",
+    "command": "import Grammar;",
+    "expected": "void"
+  },
+  {
+    "name": "fmt-list-import",
+    "command": "import List;",
+    "expected": "void"
+  },
+  {
+    "name": "fmt-string-import",
+    "command": "import String;",
+    "expected": "void"
+  },
+  {
+    "name": "fmt-grammar",
+    "command": "sort([trim(startsWith(trim(l), \"|\") ? trim(l)[1..] : l) | l <- split(\"\\n\", grammar2rascal(grammar(#E))), trim(l) != \"\"]);",
+    "expected": "[\"\\\"e\\\"\",\"\\\"p\\\"\",\";\",\";\",\"E  \\\"+\\\"  E\",\"P  \\\"-\\\"  P\",\"bracket \\\"(\\\"  P  \\\")\\\"\",\"syntax E =\",\"syntax P =\"]"
+  },
+  {
+    "name": "fmt-grammar-size",
+    "command": "size(grammar2rascal(grammar(#P)));",
+    "expected": "105"
+  },
+  {
+    "name": "tag-import",
+    "command": "import GapTagged;",
+    "expected": "void"
+  },
+  {
+    "name": "tag-call",
+    "command": "tagged();",
+    "expected": "1"
+  },
+  {
+    "name": "unset-import",
+    "command": "import Node;",
+    "expected": "void"
+  },
+  {
+    "name": "unset-data",
+    "command": "data UD = ud(int a, int x = 1, int y = 2) | ue(UD k, int z = 3);",
+    "expected": "void"
+  },
+  {
+    "name": "unset-one",
+    "command": "unset(ud(0, x=5, y=6), \"x\");",
+    "expected": "ud(0,y=6)"
+  },
+  {
+    "name": "unset-missing",
+    "command": "unset(ud(0, x=5), \"y\");",
+    "expected": "ud(0,x=5)"
+  },
+  {
+    "name": "unset-set",
+    "command": "unset(ud(0, x=5, y=6), {\"x\", \"y\"});",
+    "expected": "ud(0)"
+  },
+  {
+    "name": "unset-all",
+    "command": "unset(ud(0, x=5, y=6));",
+    "expected": "ud(0)"
+  },
+  {
+    "name": "unset-node",
+    "command": "unset(\"f\"(1, k=2));",
+    "expected": "\"f\"(1)"
+  },
+  {
+    "name": "unset-rec",
+    "command": "unsetRec(ue(ud(0, x=5), z=4));",
+    "expected": "ue(ud(0))"
+  },
+  {
+    "name": "unset-rec-list",
+    "command": "unsetRec([ud(0, x=5), ud(1, y=7)]);",
+    "expected": "[ud(0),ud(1)]"
+  },
+  {
+    "name": "unset-rec-name",
+    "command": "unsetRec(ue(ud(0, x=5), z=4), \"x\");",
+    "expected": "ue(ud(0),z=4)"
+  },
+  {
+    "name": "unset-rec-names",
+    "command": "unsetRec(ue(ud(0, x=5), z=4), {\"x\", \"z\"});",
+    "expected": "ue(ud(0))"
+  },
+  {
+    "name": "unset-kw-data",
+    "command": "data UF = uf(int a, UD w = ud(0));",
+    "expected": "void"
+  },
+  {
+    "name": "unset-rec-kwvalue-name",
+    "command": "unsetRec(uf(1, w=ud(0, x=9, y=3)), \"x\");",
+    "expected": "uf(1,w=ud(0,y=3))"
+  },
+  {
+    "name": "unset-rec-kwvalue-names",
+    "command": "unsetRec(uf(1, w=ud(0, x=9, y=3)), {\"x\"});",
+    "expected": "uf(1,w=ud(0,y=3))"
+  },
+  {
+    "name": "unset-rec-set-merge",
+    "command": "unsetRec({ud(0, x=1), ud(0, x=2)});",
+    "expected": "{ud(0)}"
+  },
+  {
+    "name": "unset-rec-int",
+    "command": "unsetRec(3);",
+    "expected": "3"
+  },
+  {
+    "name": "unset-type-import",
+    "command": "import Type;",
+    "expected": "void"
+  },
+  {
+    "name": "unset-type",
+    "command": "typeOf(unset(ud(0, x=5)));",
+    "expected": "adt(\"UD\",[])"
+  },
+  {
+    "name": "order-import",
+    "command": "import List;",
+    "expected": "void"
+  },
+  {
+    "name": "order-set-import",
+    "command": "import Set;",
+    "expected": "void"
+  },
+  {
+    "name": "order-data",
+    "command": "data OD = od(int x) | oe(str s) | of(int x, int y);",
+    "expected": "void"
+  },
+  {
+    "name": "order-sort-cons",
+    "command": "sort([oe(\"a\"), od(2), od(1), of(1, 0)]);",
+    "expected": "[od(1),od(2),oe(\"a\"),of(1,0)]"
+  },
+  {
+    "name": "order-sort-set",
+    "command": "sort({oe(\"a\"), od(2), od(1)});",
+    "expected": "[od(1),od(2),oe(\"a\")]"
+  },
+  {
+    "name": "order-less-cons",
+    "command": "<od(1) < od(2), od(2) < od(1), oe(\"a\") < od(1), od(1) < oe(\"a\"), od(9) < of(0, 0)>;",
+    "expected": "<true,false,false,true,true>"
+  },
+  {
+    "name": "order-less-node",
+    "command": "<\"f\"(1) < \"g\"(0), \"g\"(0) < \"f\"(1), \"f\"(1) < \"f\"(1, 2), \"f\"(2) < \"f\"(1, 2)>;",
+    "expected": "<true,false,true,true>"
+  },
+  {
+    "name": "order-less-mixed",
+    "command": "1 < \"a\";",
+    "expectedError": "UnsupportedOperation"
+  },
+  {
+    "name": "order-less-value",
+    "command": "{ value a = 1; value b = \"a\"; value c = 1.5; <a < b, b < a, a < c, a <= b>; }",
+    "expected": "<false,false,true,false>"
+  },
+  {
+    "name": "order-sort-mixed",
+    "command": "sort([<1, \"b\">, <1, \"a\">, <0, \"z\">]);",
+    "expected": "[<0,\"z\">,<1,\"a\">,<1,\"b\">]"
+  },
+  {
+    "name": "order-symbols",
+    "command": "sort([sort(\"B\"), lit(\"a\"), sort(\"A\"), lex(\"C\")]);",
+    "expected": "[lex(\"C\"),lit(\"a\"),sort(\"A\"),sort(\"B\")]"
+  },
+  {
+    "name": "order-lessequal",
+    "command": "<od(1) <= od(1), od(2) <= od(1), od(1) > oe(\"a\")>;",
+    "expected": "<true,false,false>"
+  },
+  {
+    "name": "order-list-less",
+    "command": "<[od(1)] < [od(1), od(2)], [od(2)] < [od(1), od(2)]>;",
+    "expected": "<true,true>"
+  },
+  {
+    "name": "order-bool",
+    "command": "<false < true, true < false>;",
+    "expected": "<true,false>"
+  },
+  {
+    "name": "amb-import",
+    "command": "import ParseTree;",
+    "expected": "void"
+  },
+  {
+    "name": "amb-first",
+    "command": "firstAmbiguity(#E, \"e+e+e\");",
+    "expected": "amb({appl(prod(sort(\"E\"),[sort(\"E\"),layouts(\"$default$\"),lit(\"+\"),layouts(\"$default$\"),sort(\"E\")],{}),[appl(prod(sort(\"E\"),[sort(\"E\"),layouts(\"$default$\"),lit(\"+\"),layouts(\"$default$\"),sort(\"E\")],{}),[appl(prod(sort(\"E\"),[lit(\"e\")],{}),[appl(prod(lit(\"e\"),[\\char-class([range(101,101)])],{}),[char(101)])],src=|unknown:///|(0,1,<1,0>,<1,1>)),appl(prod(layouts(\"$default$\"),[],{}),[],src=|unknown:///|(1,0,<1,1>,<1,1>)),appl(prod(lit(\"+\"),[\\char-class([range(43,43)])],{}),[char(43)]),appl(prod(layouts(\"$default$\"),[],{}),[],src=|unknown:///|(2,0,<1,2>,<1,2>)),appl(prod(sort(\"E\"),[lit(\"e\")],{}),[appl(prod(lit(\"e\"),[\\char-class([range(101,101)])],{}),[char(101)])],src=|unknown:///|(2,1,<1,2>,<1,3>))],src=|unknown:///|(0,3,<1,0>,<1,3>)),appl(prod(layouts(\"$default$\"),[],{}),[],src=|unknown:///|(3,0,<1,3>,<1,3>)),appl(prod(lit(\"+\"),[\\char-class([range(43,43)])],{}),[char(43)]),appl(prod(layouts(\"$default$\"),[],{}),[],src=|unknown:///|(4,0,<1,4>,<1,4>)),appl(prod(sort(\"E\"),[lit(\"e\")],{}),[appl(prod(lit(\"e\"),[\\char-class([range(101,101)])],{}),[char(101)])],src=|unknown:///|(4,1,<1,4>,<1,5>))],src=|unknown:///|(0,5,<1,0>,<1,5>)),appl(prod(sort(\"E\"),[sort(\"E\"),layouts(\"$default$\"),lit(\"+\"),layouts(\"$default$\"),sort(\"E\")],{}),[appl(prod(sort(\"E\"),[lit(\"e\")],{}),[appl(prod(lit(\"e\"),[\\char-class([range(101,101)])],{}),[char(101)])],src=|unknown:///|(0,1,<1,0>,<1,1>)),appl(prod(layouts(\"$default$\"),[],{}),[],src=|unknown:///|(1,0,<1,1>,<1,1>)),appl(prod(lit(\"+\"),[\\char-class([range(43,43)])],{}),[char(43)]),appl(prod(layouts(\"$default$\"),[],{}),[],src=|unknown:///|(2,0,<1,2>,<1,2>)),appl(prod(sort(\"E\"),[sort(\"E\"),layouts(\"$default$\"),lit(\"+\"),layouts(\"$default$\"),sort(\"E\")],{}),[appl(prod(sort(\"E\"),[lit(\"e\")],{}),[appl(prod(lit(\"e\"),[\\char-class([range(101,101)])],{}),[char(101)])],src=|unknown:///|(2,1,<1,2>,<1,3>)),appl(prod(layouts(\"$default$\"),[],{}),[],src=|unknown:///|(3,0,<1,3>,<1,3>)),appl(prod(lit(\"+\"),[\\char-class([range(43,43)])],{}),[char(43)]),appl(prod(layouts(\"$default$\"),[],{}),[],src=|unknown:///|(4,0,<1,4>,<1,4>)),appl(prod(sort(\"E\"),[lit(\"e\")],{}),[appl(prod(lit(\"e\"),[\\char-class([range(101,101)])],{}),[char(101)])],src=|unknown:///|(4,1,<1,4>,<1,5>))],src=|unknown:///|(2,3,<1,2>,<1,5>))],src=|unknown:///|(0,5,<1,0>,<1,5>))})"
+  },
+  {
+    "name": "amb-first-yield",
+    "command": "\"<firstAmbiguity(#E, \"e+e+e\")>\";",
+    "expected": "\"e+e+e\""
+  },
+  {
+    "name": "amb-first-none",
+    "command": "firstAmbiguity(#E, \"e+e\");",
+    "expected": "appl(prod(sort(\"E\"),[sort(\"E\"),layouts(\"$default$\"),lit(\"+\"),layouts(\"$default$\"),sort(\"E\")],{}),[appl(prod(sort(\"E\"),[lit(\"e\")],{}),[appl(prod(lit(\"e\"),[\\char-class([range(101,101)])],{}),[char(101)])],src=|unknown:///|(0,1,<1,0>,<1,1>)),appl(prod(layouts(\"$default$\"),[],{}),[],src=|unknown:///|(1,0,<1,1>,<1,1>)),appl(prod(lit(\"+\"),[\\char-class([range(43,43)])],{}),[char(43)]),appl(prod(layouts(\"$default$\"),[],{}),[],src=|unknown:///|(2,0,<1,2>,<1,2>)),appl(prod(sort(\"E\"),[lit(\"e\")],{}),[appl(prod(lit(\"e\"),[\\char-class([range(101,101)])],{}),[char(101)])],src=|unknown:///|(2,1,<1,2>,<1,3>))],src=|unknown:///|(0,3,<1,0>,<1,3>))"
+  },
+  {
+    "name": "amb-first-nested",
+    "command": "\"<firstAmbiguity(#E, \"e+e+e+e\")>\";",
+    "expected": "\"e+e+e\""
+  },
+  {
+    "name": "amb-first-src",
+    "command": "firstAmbiguity(#E, \"e+e+e\").src;",
+    "expected": "|unknown:///|"
+  },
+  {
+    "name": "amb-first-error",
+    "command": "firstAmbiguity(#E, \"e+\");",
+    "expectedError": "Throw"
+  },
+  {
+    "name": "rand-math-import",
+    "command": "import util::Math;",
+    "expected": "void"
+  },
+  {
+    "name": "rand-bool-import",
+    "command": "import Boolean;",
+    "expected": "void"
+  },
+  {
+    "name": "rand-int-range",
+    "command": "all(_ <- [0..200], x := arbInt(10), x >= 0, x < 10);",
+    "expected": "true"
+  },
+  {
+    "name": "rand-int-type",
+    "command": "int _ := arbInt();",
+    "expected": "true"
+  },
+  {
+    "name": "rand-bool-type",
+    "command": "bool _ := arbBool();",
+    "expected": "true"
+  },
+  {
+    "name": "rand-bool-both",
+    "command": "{arbBool() | _ <- [0..200]} == {true, false};",
+    "expected": "true"
+  },
+  {
+    "name": "rand-int-zero",
+    "command": "arbInt(0);",
+    "expectedError": "Throw",
+    "nativeError": "Java"
+  },
+  {
+    "name": "rand-int-negative",
+    "command": "arbInt(-1);",
+    "expectedError": "Throw",
+    "nativeError": "Java"
+  },
+  {
+    "name": "rand-int-big",
+    "command": "{ x = arbInt(100000000000000000000); x >= 0 && x < 100000000000000000000; }",
+    "expectedError": "Throw",
+    "nativeError": "Java"
+  },
+  {
+    "name": "pretty-import",
+    "command": "import vis::Text;",
+    "expected": "void"
+  },
+  {
+    "name": "pretty-tree",
+    "command": "prettyTree(parse(#E, \"e+e\"));",
+    "expected": "\" E = E  \\\"+\\\"  E \\n ├─ E = \\\"e\\\" \\n └─ E = \\\"e\\\" \\n\""
+  },
+  {
+    "name": "pretty-type-str",
+    "command": "\"<type(sort(\"E\"), ())>\";",
+    "expected": "\"E\""
+  },
+  {
+    "name": "pretty-type-str-int",
+    "command": "\"<type(\\int(), ())>\";",
+    "expected": "\"int\""
+  },
+  {
+    "name": "pretty-type-reified",
+    "command": "\"<#int>\";",
+    "expected": "\"int\""
+  },
+  {
+    "name": "pretty-type-value",
+    "command": "type(sort(\"E\"), ());",
+    "expected": "type(sort(\"E\"),())"
+  },
+  {
+    "name": "pretty-type-lit",
+    "command": "\"<type(lit(\"+\"), ())>\";",
+    "expected": "\"\\\"+\\\"\""
+  },
+  {
+    "name": "pretty-type-layouts",
+    "command": "\"<type(layouts(\"$default$\"), ())>\";",
+    "expected": "\"\""
+  },
+  {
+    "name": "pretty-type-list",
+    "command": "\"<type(\\list(\\int()), ())>\";",
+    "expected": "\"list[int]\""
+  },
+  {
+    "name": "pretty-type-seps",
+    "command": "\"<type(\\iter-star-seps(sort(\"E\"), [lit(\",\")]), ())>\";",
+    "expected": "\"{E \\\",\\\"}*\""
+  },
+  {
+    "name": "esc-seps",
+    "command": "\\iter-star-seps(sort(\"E\"), [lit(\",\")]);",
+    "expected": "\\iter-star-seps(sort(\"E\"),[lit(\",\")])"
+  },
+  {
+    "name": "esc-str",
+    "command": "\"<\\iter-star-seps(sort(\"E\"), [lit(\",\")])>\";",
+    "expected": "\"\\\\iter-star-seps(sort(\\\"E\\\"),[lit(\\\",\\\")])\""
+  },
+  {
+    "name": "esc-start",
+    "command": "\\start(sort(\"E\"));",
+    "expected": "start(sort(\"E\"))"
+  },
+  {
+    "name": "esc-char-class",
+    "command": "\\char-class([range(97,97)]);",
+    "expected": "\\char-class([range(97,97)])"
+  },
+  {
+    "name": "esc-keyword-cons",
+    "command": "data KW = \\data() | \\if(int x) | \\int-like();",
+    "expected": "void"
+  },
+  {
+    "name": "esc-keyword-show",
+    "command": "[\\data(), \\if(1), \\int-like()];",
+    "expected": "[data(),if(1),\\int-like()]"
+  },
+  {
+    "name": "esc-keyword-str",
+    "command": "\"<[\\data(), \\if(1)]>\";",
+    "expected": "\"[data(),if(1)]\""
+  },
+  {
+    "name": "esc-node",
+    "command": "\"\\\\iter\"(1);",
+    "expected": "\"\\\\iter\"(1)"
+  },
+  {
+    "name": "esc-node-keyword",
+    "command": "\"if\"(1);",
+    "expected": "\"if\"(1)"
+  },
+  {
+    "name": "esc-node-dash",
+    "command": "\"a-b\"(1);",
+    "expected": "\"a-b\"(1)"
+  },
+  {
+    "name": "esc-field",
+    "command": "\\iter-seps(sort(\"E\"), []).symbol;",
+    "expected": "sort(\"E\")"
+  },
+  {
+    "name": "esc-kwparam",
+    "command": "data KP = kp(int \\data = 1);",
+    "expected": "void"
+  },
+  {
+    "name": "esc-kwparam-show",
+    "command": "kp(\\data = 2);",
+    "expected": "kp(data=2)"
+  }
+]

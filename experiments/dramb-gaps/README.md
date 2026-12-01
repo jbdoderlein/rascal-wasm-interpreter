@@ -1,0 +1,32 @@
+# Dr Ambiguity language gaps
+
+These cases cover the open gaps from the first [Dr Ambiguity probe](../drambiguity/README.md):
+DA-1, DA-2, DA-4, DA-5, DA-12, DA-13, DA-15, DA-16, DA-17, and DA-18.
+`cases.json` holds the commands. `reference-results.json` holds the pinned JVM observations.
+The test `tests/dramb_gaps.rs` checks only the implemented groups. The other groups are open work.
+
+| Gap | Case prefix | Status |
+| --- | --- | --- |
+| DA-5 `@experimental` tag | `tag-` | Implemented. The JVM interpreter stores the tag and does not interpret it. |
+| DA-12 `Node::unsetRec` | `unset-` | Implemented. `Prelude.unsetRec(x)` visits node children and container elements. The named forms in `Node.rsc` are visits, so they also visit the remaining keyword parameter values. |
+| DA-16 `arbInt`, `arbBool` | `rand-` | Implemented. `util::Math.arbInt` uses `nextInt(limit.intValue())`. Limits outside the int range and limits below 1 throw `Java(...)`. |
+| DA-1 anti-patterns | `anti-` | Open. The JVM does not implement anti-patterns inside set patterns (`NotYetImplemented`). That case is not in the fixture. |
+| DA-2 date printing | `dt-` | Open. The JVM uses ICU `SimpleDateFormat`. `S` is a fraction of a second. Names follow the JVM default locale. The runner sets `en-US`. |
+| DA-4 grammar formatter | `fmt-` | Open. `lang/rascal/format/Escape.rsc:170` stops at the `{` after `elseif (...)`. `elseif` is not a keyword. The JVM parse of this statement is not checked yet. |
+| DA-13 value order | `order-` | Open. `<` on values with incomparable run-time types is false in both directions (`ValueResult.lessThanOrEqual`). List `sort` shuffles first, so a sort of incomparable values has no fixed order. |
+| DA-15 `firstAmbiguity` | `amb-` | Open. The JVM returns the innermost ambiguity cluster first. Its `src` is `|unknown:///|`. |
+| DA-17 type string conversion | `pretty-` | Open. String conversion of `type(sym, ())` prints the type, for example `E`, `"+"`, or `{E ","}*`. |
+| DA-18 escaped constructor names | `esc-` | Open. The JVM prints a backslash for constructor names that contain `-`, such as `\iter-star-seps`. Keyword names such as `start` or `data` have no backslash. |
+
+Multi-rule grammar output depends on set order. The `fmt-grammar` case strips the leading `|` and sorts the lines.
+
+To add a case, add its command to `cases.json`, run the reference, run `fill.py` to copy the JVM observations, and run the reference again.
+
+```sh
+python3 experiments/dramb-gaps/reference.py
+python3 experiments/dramb-gaps/fill.py
+cargo test --locked --release --test dramb_gaps
+DRAMB_GAPS_DUMP=1 cargo test --locked --release --test dramb_gaps -- --nocapture
+```
+
+The dump mode prints every case, including the open groups.
