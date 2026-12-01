@@ -13,7 +13,7 @@ No additional file from `rascal/test/` is required by the current Rust tests.
 
 | Repository | Origin | Revision |
 | --- | --- | --- |
-| Rascal | https://github.com/jbdoderlein/rascal | `92135ec11c531a9d92697ba4ea158f16a496d119` |
+| Rascal | https://github.com/usethesource/rascal | `01991b1c25ea380044ce082eac799ac8ab44cccc` |
 | Salix | https://github.com/jbdoderlein/salix-core | `3a803dfd11ede584201f43a741a9ef56b62da5c2` |
 
 Rascal upstream paths use the `src/org/rascalmpl/library/` prefix.

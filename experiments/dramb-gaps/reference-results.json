@@ -1,0 +1,992 @@
+[
+  {
+    "name": "anti-import",
+    "command": "import List;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "anti-list-nonsingle",
+    "command": "![_] :\u003d [1,2];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "anti-list-single",
+    "command": "![_] :\u003d [1];",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "anti-empty",
+    "command": "![] :\u003d [];",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "anti-nonempty",
+    "command": "![] :\u003d [3];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "anti-labelled",
+    "command": "list[int] xs: ![] :\u003d [3];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "anti-labelled-bind",
+    "command": "{ if (list[int] xs: ![] :\u003d [3]) xs; else []; }",
+    "expected": "[3]",
+    "actual": "[3]",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "anti-node",
+    "command": "\"f\"(![]) :\u003d \"f\"([1]);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "anti-in-list",
+    "command": "[1, !2] :\u003d [1, 3];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "anti-in-list-fail",
+    "command": "[1, !2] :\u003d [1, 2];",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "anti-int",
+    "command": "!3 :\u003d 4;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "anti-switch",
+    "command": "{ switch([1,2]) { case ![_]: \"many\"; default: \"one\"; } }",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "anti-formal-decl",
+    "command": "int sz(list[int] xs: ![]) \u003d size(xs);",
+    "expected": "int sz(list[int]);",
+    "actual": "int sz(list[int]);",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "anti-formal-default",
+    "command": "default int sz(list[int] _) \u003d -1;",
+    "expected": "int sz(list[int]);",
+    "actual": "int sz(list[int]);",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "anti-formal-call",
+    "command": "\u003csz([1,2]), sz([])\u003e;",
+    "expected": "\u003c2,-1\u003e",
+    "actual": "\u003c2,-1\u003e",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "anti-unbound-var",
+    "command": "{ if (!x :\u003d 3) true; else false; }",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "anti-negation-expr",
+    "command": "!([_] :\u003d [1,2]);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "dt-import",
+    "command": "import DateTime;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "dt-pattern",
+    "command": "printDateTime($2024-02-29T13:04:05.678+01:00$, \"dd-MM-yyyy HH:mm:ss\");",
+    "expected": "\"29-02-2024 13:04:05\"",
+    "actual": "\"29-02-2024 13:04:05\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "dt-default",
+    "command": "printDateTime($2024-02-29T13:04:05.678+01:00$);",
+    "expected": "\"2024-02-29 13:04:05.678+0100\"",
+    "actual": "\"2024-02-29 13:04:05.678+0100\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "dt-iso",
+    "command": "printDateTime($2024-02-29T13:04:05.678+01:00$, \"yyyy-MM-dd\\\u0027T\\\u0027HH:mm:ss.SSSZZ\");",
+    "expected": "\"2024-02-29T13:04:05.678+0100\"",
+    "actual": "\"2024-02-29T13:04:05.678+0100\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "dt-names",
+    "command": "printDateTime($2024-02-29T01:04:05.678+00:00$, \"EEE EEEE MMM MMMM yy h a\");",
+    "expected": "\"Thu Thursday Feb February 24 1 AM\"",
+    "actual": "\"Thu Thursday Feb February 24 1 AM\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "dt-names-pm",
+    "command": "printDateTime($2023-12-03T23:59:09.005-03:30$, \"E d M yyyy hh:mm:ss.S K k a z\");",
+    "expected": "\"Sun 3 12 2023 11:59:09.0 11 23 PM GMT-3:30\"",
+    "actual": "\"Sun 3 12 2023 11:59:09.0 11 23 PM GMT-3:30\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "dt-date",
+    "command": "printDate($2024-02-29$);",
+    "expected": "\"2024-02-29\"",
+    "actual": "\"2024-02-29\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "dt-date-pattern",
+    "command": "printDate($2024-02-29$, \"yyyy/MM/dd\");",
+    "expected": "\"2024/02/29\"",
+    "actual": "\"2024/02/29\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "dt-time",
+    "command": "printTime(createTime(13, 4, 5, 678, 1, 0));",
+    "expected": "\"13:04:05.678+0100\"",
+    "actual": "\"13:04:05.678+0100\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "dt-time-pattern",
+    "command": "printTime(createTime(13, 4, 5, 678, 1, 0), \"HH:mm\");",
+    "expected": "\"13:04\"",
+    "actual": "\"13:04\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "dt-literal-text",
+    "command": "printDateTime($2024-02-29T13:04:05.678+01:00$, \"\\\u0027at\\\u0027 HH \\\u0027o\\\u0027\\\u0027clock\\\u0027\");",
+    "expected": "\"at 13 o\\\u0027clock\"",
+    "actual": "\"at 13 o\\\u0027clock\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "dt-zone-z",
+    "command": "printDateTime($2024-02-29T13:04:05.678+01:00$, \"z zzzz\");",
+    "expected": "\"GMT+1 GMT+01:00\"",
+    "actual": "\"GMT+1 GMT+01:00\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "dt-zone-z-utc",
+    "command": "printDateTime($2024-02-29T13:04:05.678+00:00$, \"z\");",
+    "expected": "\"GMT\"",
+    "actual": "\"GMT\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "dt-zone-z-half",
+    "command": "printDateTime($2024-02-29T13:04:05.678+05:45$, \"z\");",
+    "expected": "\"GMT+5:45\"",
+    "actual": "\"GMT+5:45\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "dt-bad-letter",
+    "command": "printDateTime($2024-02-29T13:04:05.678+00:00$, \"yyyy b\");",
+    "expected": "\"2024 PM\"",
+    "actual": "\"2024 PM\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "dt-unquoted-text",
+    "command": "printDateTime($2024-02-29T13:04:05.678+00:00$, \"yyyy/MM-dd, HH\");",
+    "expected": "\"2024/02-29, 13\"",
+    "actual": "\"2024/02-29, 13\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "dt-zone-x",
+    "command": "printDateTime($2024-02-29T13:04:05.678+05:45$, \"Z XXX\");",
+    "expected": "\"+0545 +05:45\"",
+    "actual": "\"+0545 +05:45\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "dt-zone-utc",
+    "command": "printDateTime($2024-02-29T13:04:05.678+00:00$, \"Z X XXX\");",
+    "expected": "\"+0000 Z Z\"",
+    "actual": "\"+0000 Z Z\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "dt-padding",
+    "command": "printDateTime($0987-01-02T03:04:05.006+00:00$, \"y yy yyy yyyy M MM d dd H HH m mm s ss S SS SSS\");",
+    "expected": "\"987 87 987 0987 1 01 2 02 3 03 4 04 5 05 0 00 006\"",
+    "actual": "\"987 87 987 0987 1 01 2 02 3 03 4 04 5 05 0 00 006\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "fmt-hex",
+    "command": "0xFFF;",
+    "expected": "4095",
+    "actual": "4095",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "fmt-escape-import",
+    "command": "import lang::rascal::format::Escape;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "fmt-escape",
+    "command": "makeStringChar(0xABCDEF);",
+    "expected": "\"\\\\UABCDEF\"",
+    "actual": "\"\\\\UABCDEF\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "fmt-parsetree-import",
+    "command": "import ParseTree;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "fmt-import",
+    "command": "import lang::rascal::format::Grammar;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "fmt-symbol",
+    "command": "symbol2rascal(sort(\"E\"));",
+    "expected": "\"E\"",
+    "actual": "\"E\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "fmt-symbol-seps",
+    "command": "symbol2rascal(\\iter-star-seps(sort(\"E\"), [lit(\",\")]));",
+    "expected": "\"{E \\\",\\\"}*\"",
+    "actual": "\"{E \\\",\\\"}*\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "fmt-prod",
+    "command": "topProd2rascal(prod(sort(\"E\"),[sort(\"E\"),lit(\"+\"),sort(\"E\")],{}));",
+    "expected": "\"syntax E \u003d\\n  E \\\"+\\\" E \\n  ;\"",
+    "actual": "\"syntax E \u003d\\n  E \\\"+\\\" E \\n  ;\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "fmt-syntax-import",
+    "command": "import GapSyntax;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "fmt-grammar-import",
+    "command": "import Grammar;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "fmt-list-import",
+    "command": "import List;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "fmt-string-import",
+    "command": "import String;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "fmt-grammar",
+    "command": "sort([trim(startsWith(trim(l), \"|\") ? trim(l)[1..] : l) | l \u003c- split(\"\\n\", grammar2rascal(grammar(#E))), trim(l) !\u003d \"\"]);",
+    "expected": "[\"\\\"e\\\"\",\"\\\"p\\\"\",\";\",\";\",\"E  \\\"+\\\"  E\",\"P  \\\"-\\\"  P\",\"bracket \\\"(\\\"  P  \\\")\\\"\",\"syntax E \u003d\",\"syntax P \u003d\"]",
+    "actual": "[\"\\\"e\\\"\",\"\\\"p\\\"\",\";\",\";\",\"E  \\\"+\\\"  E\",\"P  \\\"-\\\"  P\",\"bracket \\\"(\\\"  P  \\\")\\\"\",\"syntax E \u003d\",\"syntax P \u003d\"]",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "fmt-grammar-size",
+    "command": "size(grammar2rascal(grammar(#P)));",
+    "expected": "105",
+    "actual": "105",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "tag-import",
+    "command": "import GapTagged;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "tag-call",
+    "command": "tagged();",
+    "expected": "1",
+    "actual": "1",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unset-import",
+    "command": "import Node;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unset-data",
+    "command": "data UD \u003d ud(int a, int x \u003d 1, int y \u003d 2) | ue(UD k, int z \u003d 3);",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unset-one",
+    "command": "unset(ud(0, x\u003d5, y\u003d6), \"x\");",
+    "expected": "ud(0,y\u003d6)",
+    "actual": "ud(0,y\u003d6)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unset-missing",
+    "command": "unset(ud(0, x\u003d5), \"y\");",
+    "expected": "ud(0,x\u003d5)",
+    "actual": "ud(0,x\u003d5)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unset-set",
+    "command": "unset(ud(0, x\u003d5, y\u003d6), {\"x\", \"y\"});",
+    "expected": "ud(0)",
+    "actual": "ud(0)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unset-all",
+    "command": "unset(ud(0, x\u003d5, y\u003d6));",
+    "expected": "ud(0)",
+    "actual": "ud(0)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unset-node",
+    "command": "unset(\"f\"(1, k\u003d2));",
+    "expected": "\"f\"(1)",
+    "actual": "\"f\"(1)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unset-rec",
+    "command": "unsetRec(ue(ud(0, x\u003d5), z\u003d4));",
+    "expected": "ue(ud(0))",
+    "actual": "ue(ud(0))",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unset-rec-list",
+    "command": "unsetRec([ud(0, x\u003d5), ud(1, y\u003d7)]);",
+    "expected": "[ud(0),ud(1)]",
+    "actual": "[ud(0),ud(1)]",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unset-rec-name",
+    "command": "unsetRec(ue(ud(0, x\u003d5), z\u003d4), \"x\");",
+    "expected": "ue(ud(0),z\u003d4)",
+    "actual": "ue(ud(0),z\u003d4)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unset-rec-names",
+    "command": "unsetRec(ue(ud(0, x\u003d5), z\u003d4), {\"x\", \"z\"});",
+    "expected": "ue(ud(0))",
+    "actual": "ue(ud(0))",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unset-kw-data",
+    "command": "data UF \u003d uf(int a, UD w \u003d ud(0));",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unset-rec-kwvalue-name",
+    "command": "unsetRec(uf(1, w\u003dud(0, x\u003d9, y\u003d3)), \"x\");",
+    "expected": "uf(1,w\u003dud(0,y\u003d3))",
+    "actual": "uf(1,w\u003dud(0,y\u003d3))",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unset-rec-kwvalue-names",
+    "command": "unsetRec(uf(1, w\u003dud(0, x\u003d9, y\u003d3)), {\"x\"});",
+    "expected": "uf(1,w\u003dud(0,y\u003d3))",
+    "actual": "uf(1,w\u003dud(0,y\u003d3))",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unset-rec-set-merge",
+    "command": "unsetRec({ud(0, x\u003d1), ud(0, x\u003d2)});",
+    "expected": "{ud(0)}",
+    "actual": "{ud(0)}",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unset-rec-int",
+    "command": "unsetRec(3);",
+    "expected": "3",
+    "actual": "3",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unset-type-import",
+    "command": "import Type;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "unset-type",
+    "command": "typeOf(unset(ud(0, x\u003d5)));",
+    "expected": "adt(\"UD\",[])",
+    "actual": "adt(\"UD\",[])",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "order-import",
+    "command": "import List;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "order-set-import",
+    "command": "import Set;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "order-data",
+    "command": "data OD \u003d od(int x) | oe(str s) | of(int x, int y);",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "order-sort-cons",
+    "command": "sort([oe(\"a\"), od(2), od(1), of(1, 0)]);",
+    "expected": "[od(1),od(2),oe(\"a\"),of(1,0)]",
+    "actual": "[od(1),od(2),oe(\"a\"),of(1,0)]",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "order-sort-set",
+    "command": "sort({oe(\"a\"), od(2), od(1)});",
+    "expected": "[od(1),od(2),oe(\"a\")]",
+    "actual": "[od(1),od(2),oe(\"a\")]",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "order-less-cons",
+    "command": "\u003cod(1) \u003c od(2), od(2) \u003c od(1), oe(\"a\") \u003c od(1), od(1) \u003c oe(\"a\"), od(9) \u003c of(0, 0)\u003e;",
+    "expected": "\u003ctrue,false,false,true,true\u003e",
+    "actual": "\u003ctrue,false,false,true,true\u003e",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "order-less-node",
+    "command": "\u003c\"f\"(1) \u003c \"g\"(0), \"g\"(0) \u003c \"f\"(1), \"f\"(1) \u003c \"f\"(1, 2), \"f\"(2) \u003c \"f\"(1, 2)\u003e;",
+    "expected": "\u003ctrue,false,true,true\u003e",
+    "actual": "\u003ctrue,false,true,true\u003e",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "order-less-mixed",
+    "command": "1 \u003c \"a\";",
+    "expected": "UnsupportedOperation",
+    "actual": "\u003c not supported on int and str\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+    "error": "UnsupportedOperation",
+    "errorLocation": "|test:///repl/order-less-mixed|(4,3,\u003c1,4\u003e,\u003c1,7\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "order-less-value",
+    "command": "{ value a \u003d 1; value b \u003d \"a\"; value c \u003d 1.5; \u003ca \u003c b, b \u003c a, a \u003c c, a \u003c\u003d b\u003e; }",
+    "expected": "\u003cfalse,false,true,false\u003e",
+    "actual": "\u003cfalse,false,true,false\u003e",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "order-sort-mixed",
+    "command": "sort([\u003c1, \"b\"\u003e, \u003c1, \"a\"\u003e, \u003c0, \"z\"\u003e]);",
+    "expected": "[\u003c0,\"z\"\u003e,\u003c1,\"a\"\u003e,\u003c1,\"b\"\u003e]",
+    "actual": "[\u003c0,\"z\"\u003e,\u003c1,\"a\"\u003e,\u003c1,\"b\"\u003e]",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "order-symbols",
+    "command": "sort([sort(\"B\"), lit(\"a\"), sort(\"A\"), lex(\"C\")]);",
+    "expected": "[lex(\"C\"),lit(\"a\"),sort(\"A\"),sort(\"B\")]",
+    "actual": "[lex(\"C\"),lit(\"a\"),sort(\"A\"),sort(\"B\")]",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "order-lessequal",
+    "command": "\u003cod(1) \u003c\u003d od(1), od(2) \u003c\u003d od(1), od(1) \u003e oe(\"a\")\u003e;",
+    "expected": "\u003ctrue,false,false\u003e",
+    "actual": "\u003ctrue,false,false\u003e",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "order-list-less",
+    "command": "\u003c[od(1)] \u003c [od(1), od(2)], [od(2)] \u003c [od(1), od(2)]\u003e;",
+    "expected": "\u003ctrue,true\u003e",
+    "actual": "\u003ctrue,true\u003e",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "order-bool",
+    "command": "\u003cfalse \u003c true, true \u003c false\u003e;",
+    "expected": "\u003ctrue,false\u003e",
+    "actual": "\u003ctrue,false\u003e",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "amb-import",
+    "command": "import ParseTree;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "amb-first",
+    "command": "firstAmbiguity(#E, \"e+e+e\");",
+    "expected": "amb({appl(prod(sort(\"E\"),[sort(\"E\"),layouts(\"$default$\"),lit(\"+\"),layouts(\"$default$\"),sort(\"E\")],{}),[appl(prod(sort(\"E\"),[sort(\"E\"),layouts(\"$default$\"),lit(\"+\"),layouts(\"$default$\"),sort(\"E\")],{}),[appl(prod(sort(\"E\"),[lit(\"e\")],{}),[appl(prod(lit(\"e\"),[\\char-class([range(101,101)])],{}),[char(101)])],src\u003d|unknown:///|(0,1,\u003c1,0\u003e,\u003c1,1\u003e)),appl(prod(layouts(\"$default$\"),[],{}),[],src\u003d|unknown:///|(1,0,\u003c1,1\u003e,\u003c1,1\u003e)),appl(prod(lit(\"+\"),[\\char-class([range(43,43)])],{}),[char(43)]),appl(prod(layouts(\"$default$\"),[],{}),[],src\u003d|unknown:///|(2,0,\u003c1,2\u003e,\u003c1,2\u003e)),appl(prod(sort(\"E\"),[lit(\"e\")],{}),[appl(prod(lit(\"e\"),[\\char-class([range(101,101)])],{}),[char(101)])],src\u003d|unknown:///|(2,1,\u003c1,2\u003e,\u003c1,3\u003e))],src\u003d|unknown:///|(0,3,\u003c1,0\u003e,\u003c1,3\u003e)),appl(prod(layouts(\"$default$\"),[],{}),[],src\u003d|unknown:///|(3,0,\u003c1,3\u003e,\u003c1,3\u003e)),appl(prod(lit(\"+\"),[\\char-class([range(43,43)])],{}),[char(43)]),appl(prod(layouts(\"$default$\"),[],{}),[],src\u003d|unknown:///|(4,0,\u003c1,4\u003e,\u003c1,4\u003e)),appl(prod(sort(\"E\"),[lit(\"e\")],{}),[appl(prod(lit(\"e\"),[\\char-class([range(101,101)])],{}),[char(101)])],src\u003d|unknown:///|(4,1,\u003c1,4\u003e,\u003c1,5\u003e))],src\u003d|unknown:///|(0,5,\u003c1,0\u003e,\u003c1,5\u003e)),appl(prod(sort(\"E\"),[sort(\"E\"),layouts(\"$default$\"),lit(\"+\"),layouts(\"$default$\"),sort(\"E\")],{}),[appl(prod(sort(\"E\"),[lit(\"e\")],{}),[appl(prod(lit(\"e\"),[\\char-class([range(101,101)])],{}),[char(101)])],src\u003d|unknown:///|(0,1,\u003c1,0\u003e,\u003c1,1\u003e)),appl(prod(layouts(\"$default$\"),[],{}),[],src\u003d|unknown:///|(1,0,\u003c1,1\u003e,\u003c1,1\u003e)),appl(prod(lit(\"+\"),[\\char-class([range(43,43)])],{}),[char(43)]),appl(prod(layouts(\"$default$\"),[],{}),[],src\u003d|unknown:///|(2,0,\u003c1,2\u003e,\u003c1,2\u003e)),appl(prod(sort(\"E\"),[sort(\"E\"),layouts(\"$default$\"),lit(\"+\"),layouts(\"$default$\"),sort(\"E\")],{}),[appl(prod(sort(\"E\"),[lit(\"e\")],{}),[appl(prod(lit(\"e\"),[\\char-class([range(101,101)])],{}),[char(101)])],src\u003d|unknown:///|(2,1,\u003c1,2\u003e,\u003c1,3\u003e)),appl(prod(layouts(\"$default$\"),[],{}),[],src\u003d|unknown:///|(3,0,\u003c1,3\u003e,\u003c1,3\u003e)),appl(prod(lit(\"+\"),[\\char-class([range(43,43)])],{}),[char(43)]),appl(prod(layouts(\"$default$\"),[],{}),[],src\u003d|unknown:///|(4,0,\u003c1,4\u003e,\u003c1,4\u003e)),appl(prod(sort(\"E\"),[lit(\"e\")],{}),[appl(prod(lit(\"e\"),[\\char-class([range(101,101)])],{}),[char(101)])],src\u003d|unknown:///|(4,1,\u003c1,4\u003e,\u003c1,5\u003e))],src\u003d|unknown:///|(2,3,\u003c1,2\u003e,\u003c1,5\u003e))],src\u003d|unknown:///|(0,5,\u003c1,0\u003e,\u003c1,5\u003e))})",
+    "actual": "amb({appl(prod(sort(\"E\"),[sort(\"E\"),layouts(\"$default$\"),lit(\"+\"),layouts(\"$default$\"),sort(\"E\")],{}),[appl(prod(sort(\"E\"),[sort(\"E\"),layouts(\"$default$\"),lit(\"+\"),layouts(\"$default$\"),sort(\"E\")],{}),[appl(prod(sort(\"E\"),[lit(\"e\")],{}),[appl(prod(lit(\"e\"),[\\char-class([range(101,101)])],{}),[char(101)])],src\u003d|unknown:///|(0,1,\u003c1,0\u003e,\u003c1,1\u003e)),appl(prod(layouts(\"$default$\"),[],{}),[],src\u003d|unknown:///|(1,0,\u003c1,1\u003e,\u003c1,1\u003e)),appl(prod(lit(\"+\"),[\\char-class([range(43,43)])],{}),[char(43)]),appl(prod(layouts(\"$default$\"),[],{}),[],src\u003d|unknown:///|(2,0,\u003c1,2\u003e,\u003c1,2\u003e)),appl(prod(sort(\"E\"),[lit(\"e\")],{}),[appl(prod(lit(\"e\"),[\\char-class([range(101,101)])],{}),[char(101)])],src\u003d|unknown:///|(2,1,\u003c1,2\u003e,\u003c1,3\u003e))],src\u003d|unknown:///|(0,3,\u003c1,0\u003e,\u003c1,3\u003e)),appl(prod(layouts(\"$default$\"),[],{}),[],src\u003d|unknown:///|(3,0,\u003c1,3\u003e,\u003c1,3\u003e)),appl(prod(lit(\"+\"),[\\char-class([range(43,43)])],{}),[char(43)]),appl(prod(layouts(\"$default$\"),[],{}),[],src\u003d|unknown:///|(4,0,\u003c1,4\u003e,\u003c1,4\u003e)),appl(prod(sort(\"E\"),[lit(\"e\")],{}),[appl(prod(lit(\"e\"),[\\char-class([range(101,101)])],{}),[char(101)])],src\u003d|unknown:///|(4,1,\u003c1,4\u003e,\u003c1,5\u003e))],src\u003d|unknown:///|(0,5,\u003c1,0\u003e,\u003c1,5\u003e)),appl(prod(sort(\"E\"),[sort(\"E\"),layouts(\"$default$\"),lit(\"+\"),layouts(\"$default$\"),sort(\"E\")],{}),[appl(prod(sort(\"E\"),[lit(\"e\")],{}),[appl(prod(lit(\"e\"),[\\char-class([range(101,101)])],{}),[char(101)])],src\u003d|unknown:///|(0,1,\u003c1,0\u003e,\u003c1,1\u003e)),appl(prod(layouts(\"$default$\"),[],{}),[],src\u003d|unknown:///|(1,0,\u003c1,1\u003e,\u003c1,1\u003e)),appl(prod(lit(\"+\"),[\\char-class([range(43,43)])],{}),[char(43)]),appl(prod(layouts(\"$default$\"),[],{}),[],src\u003d|unknown:///|(2,0,\u003c1,2\u003e,\u003c1,2\u003e)),appl(prod(sort(\"E\"),[sort(\"E\"),layouts(\"$default$\"),lit(\"+\"),layouts(\"$default$\"),sort(\"E\")],{}),[appl(prod(sort(\"E\"),[lit(\"e\")],{}),[appl(prod(lit(\"e\"),[\\char-class([range(101,101)])],{}),[char(101)])],src\u003d|unknown:///|(2,1,\u003c1,2\u003e,\u003c1,3\u003e)),appl(prod(layouts(\"$default$\"),[],{}),[],src\u003d|unknown:///|(3,0,\u003c1,3\u003e,\u003c1,3\u003e)),appl(prod(lit(\"+\"),[\\char-class([range(43,43)])],{}),[char(43)]),appl(prod(layouts(\"$default$\"),[],{}),[],src\u003d|unknown:///|(4,0,\u003c1,4\u003e,\u003c1,4\u003e)),appl(prod(sort(\"E\"),[lit(\"e\")],{}),[appl(prod(lit(\"e\"),[\\char-class([range(101,101)])],{}),[char(101)])],src\u003d|unknown:///|(4,1,\u003c1,4\u003e,\u003c1,5\u003e))],src\u003d|unknown:///|(2,3,\u003c1,2\u003e,\u003c1,5\u003e))],src\u003d|unknown:///|(0,5,\u003c1,0\u003e,\u003c1,5\u003e))})",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "amb-first-yield",
+    "command": "\"\u003cfirstAmbiguity(#E, \"e+e+e\")\u003e\";",
+    "expected": "\"e+e+e\"",
+    "actual": "\"e+e+e\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "amb-first-none",
+    "command": "firstAmbiguity(#E, \"e+e\");",
+    "expected": "appl(prod(sort(\"E\"),[sort(\"E\"),layouts(\"$default$\"),lit(\"+\"),layouts(\"$default$\"),sort(\"E\")],{}),[appl(prod(sort(\"E\"),[lit(\"e\")],{}),[appl(prod(lit(\"e\"),[\\char-class([range(101,101)])],{}),[char(101)])],src\u003d|unknown:///|(0,1,\u003c1,0\u003e,\u003c1,1\u003e)),appl(prod(layouts(\"$default$\"),[],{}),[],src\u003d|unknown:///|(1,0,\u003c1,1\u003e,\u003c1,1\u003e)),appl(prod(lit(\"+\"),[\\char-class([range(43,43)])],{}),[char(43)]),appl(prod(layouts(\"$default$\"),[],{}),[],src\u003d|unknown:///|(2,0,\u003c1,2\u003e,\u003c1,2\u003e)),appl(prod(sort(\"E\"),[lit(\"e\")],{}),[appl(prod(lit(\"e\"),[\\char-class([range(101,101)])],{}),[char(101)])],src\u003d|unknown:///|(2,1,\u003c1,2\u003e,\u003c1,3\u003e))],src\u003d|unknown:///|(0,3,\u003c1,0\u003e,\u003c1,3\u003e))",
+    "actual": "appl(prod(sort(\"E\"),[sort(\"E\"),layouts(\"$default$\"),lit(\"+\"),layouts(\"$default$\"),sort(\"E\")],{}),[appl(prod(sort(\"E\"),[lit(\"e\")],{}),[appl(prod(lit(\"e\"),[\\char-class([range(101,101)])],{}),[char(101)])],src\u003d|unknown:///|(0,1,\u003c1,0\u003e,\u003c1,1\u003e)),appl(prod(layouts(\"$default$\"),[],{}),[],src\u003d|unknown:///|(1,0,\u003c1,1\u003e,\u003c1,1\u003e)),appl(prod(lit(\"+\"),[\\char-class([range(43,43)])],{}),[char(43)]),appl(prod(layouts(\"$default$\"),[],{}),[],src\u003d|unknown:///|(2,0,\u003c1,2\u003e,\u003c1,2\u003e)),appl(prod(sort(\"E\"),[lit(\"e\")],{}),[appl(prod(lit(\"e\"),[\\char-class([range(101,101)])],{}),[char(101)])],src\u003d|unknown:///|(2,1,\u003c1,2\u003e,\u003c1,3\u003e))],src\u003d|unknown:///|(0,3,\u003c1,0\u003e,\u003c1,3\u003e))",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "amb-first-nested",
+    "command": "\"\u003cfirstAmbiguity(#E, \"e+e+e+e\")\u003e\";",
+    "expected": "\"e+e+e\"",
+    "actual": "\"e+e+e\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "amb-first-src",
+    "command": "firstAmbiguity(#E, \"e+e+e\").src;",
+    "expected": "|unknown:///|",
+    "actual": "|unknown:///|",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "amb-first-error",
+    "command": "firstAmbiguity(#E, \"e+\");",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/ParseTree.rsc:524,0: ParseError(|unknown:///|(2,0,\u003c1,2\u003e,\u003c1,2\u003e))",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "rand-math-import",
+    "command": "import util::Math;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "rand-bool-import",
+    "command": "import Boolean;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "rand-int-range",
+    "command": "all(_ \u003c- [0..200], x :\u003d arbInt(10), x \u003e\u003d 0, x \u003c 10);",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "rand-int-type",
+    "command": "int _ :\u003d arbInt();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "rand-bool-type",
+    "command": "bool _ :\u003d arbBool();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "rand-bool-both",
+    "command": "{arbBool() | _ \u003c- [0..200]} \u003d\u003d {true, false};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "rand-int-zero",
+    "command": "arbInt(0);",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/util/Math.rsc:66,0: Java(\"IllegalArgumentException\",\"bound must be positive\")",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "rand-int-negative",
+    "command": "arbInt(-1);",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/util/Math.rsc:66,0: Java(\"IllegalArgumentException\",\"bound must be positive\")",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "rand-int-big",
+    "command": "{ x \u003d arbInt(100000000000000000000); x \u003e\u003d 0 \u0026\u0026 x \u003c 100000000000000000000; }",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/util/Math.rsc:66,0: Java(\"ArithmeticException\",\"BigInteger out of int range\")",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "pretty-import",
+    "command": "import vis::Text;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "pretty-tree",
+    "command": "prettyTree(parse(#E, \"e+e\"));",
+    "expected": "\" E \u003d E  \\\"+\\\"  E \\n ├─ E \u003d \\\"e\\\" \\n └─ E \u003d \\\"e\\\" \\n\"",
+    "actual": "\" E \u003d E  \\\"+\\\"  E \\n ├─ E \u003d \\\"e\\\" \\n └─ E \u003d \\\"e\\\" \\n\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "pretty-type-str",
+    "command": "\"\u003ctype(sort(\"E\"), ())\u003e\";",
+    "expected": "\"E\"",
+    "actual": "\"E\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "pretty-type-str-int",
+    "command": "\"\u003ctype(\\int(), ())\u003e\";",
+    "expected": "\"int\"",
+    "actual": "\"int\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "pretty-type-reified",
+    "command": "\"\u003c#int\u003e\";",
+    "expected": "\"int\"",
+    "actual": "\"int\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "pretty-type-value",
+    "command": "type(sort(\"E\"), ());",
+    "expected": "type(sort(\"E\"),())",
+    "actual": "type(sort(\"E\"),())",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "pretty-type-lit",
+    "command": "\"\u003ctype(lit(\"+\"), ())\u003e\";",
+    "expected": "\"\\\"+\\\"\"",
+    "actual": "\"\\\"+\\\"\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "pretty-type-layouts",
+    "command": "\"\u003ctype(layouts(\"$default$\"), ())\u003e\";",
+    "expected": "\"\"",
+    "actual": "\"\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "pretty-type-list",
+    "command": "\"\u003ctype(\\list(\\int()), ())\u003e\";",
+    "expected": "\"list[int]\"",
+    "actual": "\"list[int]\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "pretty-type-seps",
+    "command": "\"\u003ctype(\\iter-star-seps(sort(\"E\"), [lit(\",\")]), ())\u003e\";",
+    "expected": "\"{E \\\",\\\"}*\"",
+    "actual": "\"{E \\\",\\\"}*\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "esc-seps",
+    "command": "\\iter-star-seps(sort(\"E\"), [lit(\",\")]);",
+    "expected": "\\iter-star-seps(sort(\"E\"),[lit(\",\")])",
+    "actual": "\\iter-star-seps(sort(\"E\"),[lit(\",\")])",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "esc-str",
+    "command": "\"\u003c\\iter-star-seps(sort(\"E\"), [lit(\",\")])\u003e\";",
+    "expected": "\"\\\\iter-star-seps(sort(\\\"E\\\"),[lit(\\\",\\\")])\"",
+    "actual": "\"\\\\iter-star-seps(sort(\\\"E\\\"),[lit(\\\",\\\")])\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "esc-start",
+    "command": "\\start(sort(\"E\"));",
+    "expected": "start(sort(\"E\"))",
+    "actual": "start(sort(\"E\"))",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "esc-char-class",
+    "command": "\\char-class([range(97,97)]);",
+    "expected": "\\char-class([range(97,97)])",
+    "actual": "\\char-class([range(97,97)])",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "esc-keyword-cons",
+    "command": "data KW \u003d \\data() | \\if(int x) | \\int-like();",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "esc-keyword-show",
+    "command": "[\\data(), \\if(1), \\int-like()];",
+    "expected": "[data(),if(1),\\int-like()]",
+    "actual": "[data(),if(1),\\int-like()]",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "esc-keyword-str",
+    "command": "\"\u003c[\\data(), \\if(1)]\u003e\";",
+    "expected": "\"[data(),if(1)]\"",
+    "actual": "\"[data(),if(1)]\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "esc-node",
+    "command": "\"\\\\iter\"(1);",
+    "expected": "\"\\\\iter\"(1)",
+    "actual": "\"\\\\iter\"(1)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "esc-node-keyword",
+    "command": "\"if\"(1);",
+    "expected": "\"if\"(1)",
+    "actual": "\"if\"(1)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "esc-node-dash",
+    "command": "\"a-b\"(1);",
+    "expected": "\"a-b\"(1)",
+    "actual": "\"a-b\"(1)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "esc-field",
+    "command": "\\iter-seps(sort(\"E\"), []).symbol;",
+    "expected": "sort(\"E\")",
+    "actual": "sort(\"E\")",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "esc-kwparam",
+    "command": "data KP \u003d kp(int \\data \u003d 1);",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "esc-kwparam-show",
+    "command": "kp(\\data \u003d 2);",
+    "expected": "kp(data\u003d2)",
+    "actual": "kp(data\u003d2)",
+    "category": "acceptance",
+    "passed": true
+  }
+]

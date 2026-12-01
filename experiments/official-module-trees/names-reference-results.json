@@ -131,7 +131,7 @@
     "name": "exclusion-reject",
     "command": "parse(#Selected,\"r\",|test:///names-rejected-input|);",
     "expected": "Throw",
-    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/ParseTree.rsc:491,0: ParseError(|test:///names-rejected-input|(1,0,\u003c1,1\u003e,\u003c1,1\u003e))",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/ParseTree.rsc:491,0: ParseError(|test:///names-rejected-input|(1,0,\u003c1,1\u003e,\u003c1,1\u003e))",
     "error": "Throw",
     "category": "acceptance",
     "passed": true

@@ -77,7 +77,7 @@
     "expected": "UnexpectedType",
     "actual": "Expected bool, but got int\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
     "error": "UnexpectedType",
-    "errorLocation": "|file:///tmp/while-guards-jvm-rgj1cler/WhileGuards.rsc|(1362,1,\u003c71,17\u003e,\u003c71,18\u003e)",
+    "errorLocation": "|file:///tmp/while-guards-jvm-udj22s8u/WhileGuards.rsc|(1362,1,\u003c71,17\u003e,\u003c71,18\u003e)",
     "category": "acceptance",
     "passed": true
   }

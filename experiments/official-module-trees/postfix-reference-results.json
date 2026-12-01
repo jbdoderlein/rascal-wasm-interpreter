@@ -75,7 +75,7 @@
     "name": "Middle-rejected",
     "command": "parse(#Middle,\"s\",|test:///postfix-rejected|);",
     "expected": "Throw",
-    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/ParseTree.rsc:491,0: ParseError(|test:///postfix-rejected|(1,0,\u003c1,1\u003e,\u003c1,1\u003e))",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/ParseTree.rsc:491,0: ParseError(|test:///postfix-rejected|(1,0,\u003c1,1\u003e,\u003c1,1\u003e))",
     "error": "Throw",
     "category": "acceptance",
     "passed": true
@@ -108,7 +108,7 @@
     "name": "After-rejected",
     "command": "parse(#After,\"s\",|test:///postfix-rejected|);",
     "expected": "Throw",
-    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/ParseTree.rsc:491,0: ParseError(|test:///postfix-rejected|(1,0,\u003c1,1\u003e,\u003c1,1\u003e))",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/ParseTree.rsc:491,0: ParseError(|test:///postfix-rejected|(1,0,\u003c1,1\u003e,\u003c1,1\u003e))",
     "error": "Throw",
     "category": "acceptance",
     "passed": true
@@ -141,7 +141,7 @@
     "name": "plain-rejected",
     "command": "parse(#PlainAfter,\"s\",|test:///postfix-rejected|);",
     "expected": "Throw",
-    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/ParseTree.rsc:491,0: ParseError(|test:///postfix-rejected|(1,0,\u003c1,1\u003e,\u003c1,1\u003e))",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/ParseTree.rsc:491,0: ParseError(|test:///postfix-rejected|(1,0,\u003c1,1\u003e,\u003c1,1\u003e))",
     "error": "Throw",
     "category": "acceptance",
     "passed": true
@@ -166,7 +166,7 @@
     "name": "class-rejected",
     "command": "parse(#ClassAfter,\"s\",|test:///postfix-rejected|);",
     "expected": "Throw",
-    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/ParseTree.rsc:491,0: ParseError(|test:///postfix-rejected|(1,0,\u003c1,1\u003e,\u003c1,1\u003e))",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/ParseTree.rsc:491,0: ParseError(|test:///postfix-rejected|(1,0,\u003c1,1\u003e,\u003c1,1\u003e))",
     "error": "Throw",
     "category": "acceptance",
     "passed": true
@@ -191,7 +191,7 @@
     "name": "input-follow-rejected",
     "command": "parse(#Input,\"kx\",|test:///postfix-rejected|);",
     "expected": "Throw",
-    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/ParseTree.rsc:491,0: ParseError(|test:///postfix-rejected|(1,1,\u003c1,1\u003e,\u003c1,2\u003e))",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/ParseTree.rsc:491,0: ParseError(|test:///postfix-rejected|(1,1,\u003c1,1\u003e,\u003c1,2\u003e))",
     "error": "Throw",
     "category": "acceptance",
     "passed": true

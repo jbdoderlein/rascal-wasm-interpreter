@@ -396,6 +396,49 @@ impl Evaluator<'_> {
         })())
     }
 
+    /// util::Math.arbInt uses java.util.Random: nextInt() without a limit, and nextInt(limit.intValue()).
+    fn arbitrary_integer(
+        &self,
+        args: &[TypedValue],
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        let random = |result: Result<u64, String>| {
+            result.map_err(|message| self.error(span, "UnsupportedOperation", message))
+        };
+        let java = |class: &str, message: &str| {
+            self.runtime_error(
+                span,
+                "Java",
+                class,
+                vec![Value::String(class.into()), Value::String(message.into())],
+            )
+        };
+        let value = match args {
+            [] => num_bigint::BigInt::from(random(crate::entropy::random_u64())? as u32 as i32),
+            [TypedValue {
+                value: Value::Integer(limit),
+                ..
+            }] => {
+                // IInteger.intValue uses BigInteger.intValueExact outside the int range.
+                let limit = i32::try_from(limit)
+                    .map_err(|_| java("ArithmeticException", "BigInteger out of int range"))?;
+                if limit <= 0 {
+                    return Err(java("IllegalArgumentException", "bound must be positive"));
+                }
+                let index = crate::entropy::random_index(limit as usize)
+                    .map_err(|message| self.error(span, "UnsupportedOperation", message))?;
+                num_bigint::BigInt::from(index)
+            }
+            _ => {
+                return Err(self.error(
+                    span,
+                    "CallFailed",
+                    "arbInt requires no argument or one integer limit.",
+                ))
+            }
+        };
+        Ok(TypedValue::plain(Value::Integer(value)))
+    }
     pub(super) fn math_call(
         &self,
         qualification: Option<&str>,
@@ -407,11 +450,23 @@ impl Evaluator<'_> {
             || qualification.is_some_and(|q| q != "util::Math")
             || !matches!(
                 name,
-                "min" | "max" | "precision" | "PI" | "sin" | "cos" | "sqrt" | "toInt" | "toReal"
+                "min"
+                    | "max"
+                    | "precision"
+                    | "PI"
+                    | "sin"
+                    | "cos"
+                    | "sqrt"
+                    | "toInt"
+                    | "toReal"
+                    | "arbInt"
             )
             || (matches!(name, "min" | "max") && qualification.is_none() && args.len() != 2)
         {
             return None;
+        }
+        if name == "arbInt" {
+            return Some(self.arbitrary_integer(args, span));
         }
         if matches!(name, "toInt" | "toReal")
             && qualification.is_none()

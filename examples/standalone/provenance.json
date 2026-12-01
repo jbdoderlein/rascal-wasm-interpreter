@@ -13,7 +13,7 @@
     }
   ],
   "origins": {
-    "rascal": "https://github.com/jbdoderlein/rascal",
+    "rascal": "https://github.com/usethesource/rascal",
     "salix": "https://github.com/jbdoderlein/salix-core"
   }
 }

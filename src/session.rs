@@ -3468,6 +3468,9 @@ fn types_overlap(a: &Type, b: &Type) -> bool {
         (Type::Label(a, _), b) => types_overlap(a, b),
         (a, Type::Label(b, _)) => types_overlap(a, b),
         (Type::Value | Type::Void, _) | (_, Type::Value | Type::Void) => true,
+        // MapResult.subscript uses Type.comparable. vallang ParameterType compares through its bound.
+        (Type::Parameter(_, bound), b) => types_overlap(bound, b),
+        (a, Type::Parameter(_, bound)) => types_overlap(a, bound),
         (Type::List(a), Type::List(b)) | (Type::Set(a), Type::Set(b)) => types_overlap(a, b),
         (Type::Map(ak, av), Type::Map(bk, bv)) => types_overlap(ak, bk) && types_overlap(av, bv),
         (Type::Tuple(a), Type::Tuple(b)) => {

@@ -50,9 +50,9 @@
   {
     "name": "real-int-cast",
     "class": "org.rascalmpl.exceptions.Throw",
-    "message": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/Type.rsc:308,8: typeCastException(\n  int(),\n  type(\n    real(),\n    ()))",
+    "message": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/Type.rsc:308,8: typeCastException(\n  int(),\n  type(\n    real(),\n    ()))",
     "exceptionValue": "typeCastException(int(),type(real(),()))",
-    "location": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/Type.rsc|(12562,33,<308,8>,<308,41>)"
+    "location": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/Type.rsc|(12562,33,<308,8>,<308,41>)"
   },
   {
     "name": "real-precision-default",
@@ -63,8 +63,8 @@
   {
     "name": "real-json-whole",
     "class": "org.rascalmpl.exceptions.Throw",
-    "message": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/lang/json/IO.rsc:182,0: Java(\"IllegalArgumentException\",\"String created by class org.rascalmpl.library.lang.json.internal.JsonValueWriter$RascalNumber is not a valid JSON number: 3.\")",
+    "message": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/lang/json/IO.rsc:182,0: Java(\"IllegalArgumentException\",\"String created by class org.rascalmpl.library.lang.json.internal.JsonValueWriter$RascalNumber is not a valid JSON number: 3.\")",
     "exceptionValue": "Java(\"IllegalArgumentException\",\"String created by class org.rascalmpl.library.lang.json.internal.JsonValueWriter$RascalNumber is not a valid JSON number: 3.\")",
-    "location": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/lang/json/IO.rsc|(9856,655,<182,0>,<188,356>)"
+    "location": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/lang/json/IO.rsc|(9856,655,<182,0>,<188,356>)"
   }
 ]

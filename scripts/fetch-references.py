@@ -11,8 +11,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 REFERENCES = {
     "rascal": (
-        "https://github.com/jbdoderlein/rascal",
-        "92135ec11c531a9d92697ba4ea158f16a496d119",
+        "https://github.com/usethesource/rascal",
+        "01991b1c25ea380044ce082eac799ac8ab44cccc",
     ),
     "salix-core": (
         "https://github.com/jbdoderlein/salix-core",

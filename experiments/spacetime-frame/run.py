@@ -24,7 +24,7 @@ def checked(command, log):
 def clean_reference():
     for path in [ROOT/'references/rascal', ROOT/'references/salix-core', ROOT.parent/'spacetime']:
         assert not subprocess.check_output(['git','-C',str(path),'status','--porcelain'],text=True), path
-    assert subprocess.check_output(['git','-C',str(ROOT/'references/rascal'),'rev-parse','HEAD'],text=True).strip() == '92135ec11c531a9d92697ba4ea158f16a496d119'
+    assert subprocess.check_output(['git','-C',str(ROOT/'references/rascal'),'rev-parse','HEAD'],text=True).strip() == '01991b1c25ea380044ce082eac799ac8ab44cccc'
 
 
 clean_reference()

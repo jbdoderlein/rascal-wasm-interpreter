@@ -140,7 +140,7 @@
     "command": "#Distributed.definitions \u003d\u003d (\\adt(\"Distributed\",[]):\\choice(\\adt(\"Distributed\",[]),{\\cons(\\label(\"base\",\\adt(\"Distributed\",[])),[],[\\label(\"Aa\",\\int())],{}),\\cons(\\label(\"extra\",\\adt(\"Distributed\",[])),[],[\\label(\"Aa\",\\int()),\\label(\"BB\",\\int())],{})}));",
     "expected": "true",
     "actual": "true",
-    "category": "unsupported-in-rust",
+    "category": "acceptance",
     "passed": true
   }
 ]

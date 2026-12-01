@@ -49,7 +49,7 @@ The initial investigation used these revisions:
 
 | Reference | Revision | Declared version |
 | --- | --- | --- |
-| `rascal/` | `92135ec11c531a9d92697ba4ea158f16a496d119` | `0.43.2-SNAPSHOT` |
+| `rascal/` | `01991b1c25ea380044ce082eac799ac8ab44cccc` | `0.43.2-SNAPSHOT` |
 | `salix-core/` | `3a803dfd11ede584201f43a741a9ef56b62da5c2` | `0.3.1-SNAPSHOT`, depends on Rascal `0.43.0` |
 
 The selected Salix and QL checks execute against these pinned sources.
@@ -139,7 +139,7 @@ Use selected reference tests to check language behavior.
 
 - [Owned source notices](THIRD_PARTY.md).
 - [Optional JVM reference checkouts](experiments/README.md).
-- [Pinned Rascal source](https://github.com/jbdoderlein/rascal/tree/92135ec11c531a9d92697ba4ea158f16a496d119).
+- [Pinned Rascal source](https://github.com/usethesource/rascal/tree/01991b1c25ea380044ce082eac799ac8ab44cccc).
 - [Pinned Salix source](https://github.com/jbdoderlein/salix-core/tree/3a803dfd11ede584201f43a741a9ef56b62da5c2).
 
 Run the standalone Salix Counter:

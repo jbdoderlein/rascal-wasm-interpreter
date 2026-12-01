@@ -19,19 +19,24 @@ pub(crate) fn uuid_bytes() -> Result<[u8; 16], String> {
     Ok(bytes)
 }
 
+/// Return 64 uniform random bits.
+pub(crate) fn random_u64() -> Result<u64, String> {
+    #[cfg(target_arch = "wasm32")]
+    return Ok(unsafe { random_bytes() });
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let mut bytes = [0; 8];
+        getrandom::fill(&mut bytes).map_err(|error| error.to_string())?;
+        Ok(u64::from_le_bytes(bytes))
+    }
+}
+
 /// Select a uniform index without modulo bias. The collection must be nonempty.
 pub(crate) fn random_index(length: usize) -> Result<usize, String> {
     let bound = length as u64;
     let threshold = bound.wrapping_neg() % bound;
     loop {
-        #[cfg(target_arch = "wasm32")]
-        let sample = unsafe { random_bytes() };
-        #[cfg(not(target_arch = "wasm32"))]
-        let sample = {
-            let mut bytes = [0; 8];
-            getrandom::fill(&mut bytes).map_err(|error| error.to_string())?;
-            u64::from_le_bytes(bytes)
-        };
+        let sample = random_u64()?;
         if sample >= threshold {
             return Ok((sample % bound) as usize);
         }

@@ -47,18 +47,18 @@ Cite the pinned reference behavior and add reduced JVM comparisons before each i
 | DA-2 | `DateTime::printDateTime(dt, pattern)` has no Rust binding. `now()` works since `f608175`. | `DrAmbiguity.rsc:503` (Grammar tab history) | Print the value with `"<stamp>"`. | Open. Language support. |
 | DA-3 | `lang::rascal::grammar::definition::*` did not load. | `GrammarEditor`, `Regular`, `Util`, `GenerateTrees` | None now. | Fixed. Commit then stops at DA-23. |
 | DA-4 | `lang::rascal::format::Grammar` does not load. It fails in `lang/rascal/format/Escape.rsc:170`. | `Util`, `Diagnose`, `DrAmbiguity` | Stub `symbol2rascal`, `topProd2rascal`, and `grammar2rascal` with `"<x>"`. | Open. Language support. |
-| DA-5 | The `@experimental` module tag is outside the supported inert tag subset. | stdlib `analysis/grammars/Dependency.rsc` | Remove the tag. | Open. Language support. |
+| DA-5 | The `@experimental` module tag is outside the supported inert tag subset. | stdlib `analysis/grammars/Dependency.rsc` | Remove the tag. | Fixed. See [dramb-gaps](../dramb-gaps/README.md). |
 | DA-6 | `util::Reflective` did not load. | `DrAmbiguity.rsc` | None now. | Fixed. |
 | DA-7 | `Grammar.rsc` uses `extend ParseTree`. The native ParseTree module could not be extended. | stdlib `Grammar.rsc` | None now. | Fixed. |
 | DA-8 | A function could not have the name of a constructor (`model`, `focus`, `simplify`, and others). | Several modules | None now. | Fixed. |
 | DA-9 | Runtime construction of Tree values and `t[src=...]` were not implemented. | `Util.completeLocs`, `Simplify`, `Brackets` | None now. | Fixed. |
 | DA-10 | `#Model` reification failed. | `withSaveLoad(#Model, ...)` | None now. | Reification works. Save and load are not tested. |
 | DA-11 | `div` through `salix::HTML` and through `salix::lib::Bootstrap` failed. | `DrAmbiguity.rsc:346` | None now. | Fixed. |
-| DA-12 | `Node::unset` and `unsetRec` are not declared. | `Util.delabel`, `Detection.clean` | Use the identity. | Open. Language support. |
+| DA-12 | `Node::unset` and `unsetRec` are not declared. | `Util.delabel`, `Detection.clean` | Use the identity. | Fixed. See [dramb-gaps](../dramb-gaps/README.md). |
 | DA-13 | `sort` of constructor values needs the general value order: "This collection order or sum requires integers or strings." | `DrAmbiguity.rsc:596`, `Diagnose.rsc:84,522` | Sort with a comparator on printed text. | Open. Language support. |
 | DA-14 | A tab click with `href="#"` replaced the application frame with the launcher page. | Content host | None. | Fixed in `browser/frame-bootstrap.js`. |
 | DA-15 | `firstAmbiguity` is not declared. | `Detection.isAmbiguous` | None. The current path does not reach it. | Open. Language support. |
-| DA-16 | `util::Math::arbInt` and `Boolean::arbBool` are not declared. | `Simplify`, `GenerateTrees` | None. | Open. Language support. |
+| DA-16 | `util::Math::arbInt` and `Boolean::arbBool` are not declared. | `Simplify`, `GenerateTrees` | None. | Fixed. See [dramb-gaps](../dramb-gaps/README.md). |
 | DA-17 | `vis::Text::prettyTree` labels show `type(sort("E"),())`. The reference shows the type, for example `E`. | Graphic tab | None. | Open. Language support. |
 | DA-18 | The JVM displays constructor names such as `\iter-star-seps` with a backslash. This runtime does not. See the [ambiguity record](../ambiguity/README.md). | Value display | None. | Open. Language support. |
 | DA-19 | A keyword argument without a leading comma, such as `G(x, gs=1, op=I())` followed by `hs=0`, does not parse. The reference grammar has `OptionalComma` before keyword arguments (`lang/rascal/syntax/Rascal.rsc:439`). | stdlib `lang/rascal/format/Rascal.rsc:282` | Remove the `lang::rascal::format::Rascal` import. `formatGrammar` returns its input. | Open. Language support. |

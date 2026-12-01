@@ -18,6 +18,7 @@ impl ResourceReader for JvmFixtures {
             "plain.rv" => include_bytes!("fixtures/binary-value/jvm-tuple.rv"),
             "zstd.rv" => include_bytes!("fixtures/binary-value/jvm-tuple-zstd.rv"),
             "gzip.rv" => include_bytes!("fixtures/binary-value/jvm-tuple-gzip.rv"),
+            "shared.rv" => include_bytes!("fixtures/binary-value/jvm-shared.rv"),
             "truncated.rv" => &include_bytes!("fixtures/binary-value/jvm-tuple.rv")[..20],
             _ => return Err(ResourceError::NotFound),
         };
@@ -61,6 +62,31 @@ fn reads_jvm_values_with_gzip_zstandard_and_without_compression() {
     }
 }
 
+/// The JVM at the D44 revision wrote this file with `optimizeSharing=true` (vallang `StrongWithSharing`).
+#[test]
+fn reads_jvm_values_written_with_maximal_sharing() {
+    let mut session = new_session();
+    value(
+        &mut session,
+        "data Model = model(int count, str title=\"default\", list[Model] kids = []);",
+        None,
+    );
+    let declaration = session.evaluate(
+        "test:///binary-value",
+        concat!(
+            "value shared = { t = <-17,123456789012345678901,\"π😀\",[true,1.25],|memory:///Example.rsc|(7,4,<2,1>,<2,5>)>; ",
+            "m = model(7, title=\"π\", kids=[model(1), model(1)]); ",
+            "[t, t, \"f\"(t, t, k=t), {t, m}, (t: m), m, m, [m, m]]; };"
+        ),
+    );
+    assert!(declaration.diagnostic.is_none(), "{declaration:?}");
+    value(
+        &mut session,
+        "readBinaryValueFile(|project://test/shared.rv|) == shared;",
+        Some("true"),
+    );
+}
+
 #[test]
 fn round_trips_constructor_types_keywords_and_collections() {
     let mut session = new_session();
@@ -74,7 +100,7 @@ fn round_trips_constructor_types_keywords_and_collections() {
         "Model original = model(7, title=\"π\");",
         Some("model(7,title=\"π\")"),
     );
-    for keyword in ["", ", compression=false"] {
+    for keyword in ["", ", compression=false", ", optimizeSharing=true"] {
         value(
             &mut session,
             &format!("writeBinaryValueFile(|memory:///model.tpl|, original{keyword});"),

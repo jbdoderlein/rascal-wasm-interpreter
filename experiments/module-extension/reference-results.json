@@ -73,8 +73,8 @@
   {
     "name": "cycle",
     "loadMessages": [
-      "error(\"Extend cycle detected (CycleB):\\n* |file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/module-extension/modules/CycleA.rsc|\\n* |file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/module-extension/modules/CycleB.rsc|\\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/CyclicExtend|\",|file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/module-extension/modules/CycleB.rsc|(14,14,\u003c2,0\u003e,\u003c2,14\u003e))",
-      "error(\"Extend cycle detected (CycleA):\\n* |file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/module-extension/modules/CycleB.rsc|\\n* |file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/module-extension/modules/CycleA.rsc|\\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/CyclicExtend|\",|file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/module-extension/modules/CycleA.rsc|(14,14,\u003c2,0\u003e,\u003c2,14\u003e))"
+      "error(\"Extend cycle detected (CycleB):\\n* |file:///home/jbdod/CWI/rascal-wasm-repin/experiments/module-extension/modules/CycleA.rsc|\\n* |file:///home/jbdod/CWI/rascal-wasm-repin/experiments/module-extension/modules/CycleB.rsc|\\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/CyclicExtend|\",|file:///home/jbdod/CWI/rascal-wasm-repin/experiments/module-extension/modules/CycleB.rsc|(14,14,\u003c2,0\u003e,\u003c2,14\u003e))",
+      "error(\"Extend cycle detected (CycleA):\\n* |file:///home/jbdod/CWI/rascal-wasm-repin/experiments/module-extension/modules/CycleB.rsc|\\n* |file:///home/jbdod/CWI/rascal-wasm-repin/experiments/module-extension/modules/CycleA.rsc|\\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/CyclicExtend|\",|file:///home/jbdod/CWI/rascal-wasm-repin/experiments/module-extension/modules/CycleA.rsc|(14,14,\u003c2,0\u003e,\u003c2,14\u003e))"
     ],
     "actual": "loaded",
     "error": "CyclicExtend",
@@ -83,7 +83,7 @@
   {
     "name": "mixed-cycle",
     "loadMessages": [
-      "error(\"Extend/import cycle detected:\\n* |file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/module-extension/modules/MixedA.rsc|\\n* |file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/module-extension/modules/MixedB.rsc|\\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/CyclicImportExtend|\",|file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/module-extension/modules/MixedA.rsc|(14,14,\u003c2,0\u003e,\u003c2,14\u003e))"
+      "error(\"Extend/import cycle detected:\\n* |file:///home/jbdod/CWI/rascal-wasm-repin/experiments/module-extension/modules/MixedA.rsc|\\n* |file:///home/jbdod/CWI/rascal-wasm-repin/experiments/module-extension/modules/MixedB.rsc|\\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/CyclicImportExtend|\",|file:///home/jbdod/CWI/rascal-wasm-repin/experiments/module-extension/modules/MixedA.rsc|(14,14,\u003c2,0\u003e,\u003c2,14\u003e))"
     ],
     "actual": "loaded",
     "error": "CyclicImportExtend",
@@ -92,7 +92,7 @@
   {
     "name": "self-cycle",
     "loadMessages": [
-      "error(\"Extend cycle detected (Self):\\n* |file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/module-extension/modules/Self.rsc|\\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/CyclicExtend|\",|file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/module-extension/modules/Self.rsc|(12,12,\u003c2,0\u003e,\u003c2,12\u003e))"
+      "error(\"Extend cycle detected (Self):\\n* |file:///home/jbdod/CWI/rascal-wasm-repin/experiments/module-extension/modules/Self.rsc|\\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/CyclicExtend|\",|file:///home/jbdod/CWI/rascal-wasm-repin/experiments/module-extension/modules/Self.rsc|(12,12,\u003c2,0\u003e,\u003c2,12\u003e))"
     ],
     "actual": "loaded",
     "error": "CyclicExtend",

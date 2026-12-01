@@ -3153,6 +3153,7 @@ impl Reader<'_> {
                     "examples",
                     "example",
                     "deprecated",
+                    "experimental",
                     "memo",
                 ]
                 .contains(&name.as_str())

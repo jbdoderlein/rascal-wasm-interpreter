@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 GENERATED = HERE / 'generated'
 REFERENCE = ROOT / 'references/rascal'
-REVISION = '92135ec11c531a9d92697ba4ea158f16a496d119'
+REVISION = '01991b1c25ea380044ce082eac799ac8ab44cccc'
 BENCHMARKS = 'test/org/rascalmpl/benchmark/'
 # These anchors describe edits to this revision only. They are not a Rascal parser.
 SELECTED = {

@@ -1144,3 +1144,45 @@ first push. Publish the tested archive and verify its hash before pushing the
 BetterRascal pin. Keep the release state in the local Git directory so the same
 command can complete a partial release. Dry runs inspect the repositories and
 show the plan.
+
+## D44. Rascal reference revision 01991b1c25
+
+Status: confirmed by the user on 2026-12-01.
+
+Move the pinned Rascal reference from `92135ec11c531a9d92697ba4ea158f16a496d119`
+to `01991b1c25ea380044ce082eac799ac8ab44cccc` (upstream `main`, 189 commits later). The new revision uses
+TypePal 0.17.4 and vallang 1.1.2.
+
+- Origin: fetch the reference from `https://github.com/usethesource/rascal`.
+  The fork `jbdoderlein/rascal` does not contain the new revision.
+- Type models: no release contains the new checker. Build the standard-library
+  `.tpl` files with the pinned checker on the JVM and package those files.
+  They replace the models from the released `0.43.0-RC21` jar.
+- Fixtures: run every JVM comparison again at the new revision. Record each
+  changed observation. Follow the new reference behavior.
+
+Reasons: the checker merges imported type models in a fixed order (#3014,
+workaround for #2934), computes overload types once per type (#2992, #3000),
+and writes smaller type models with shared values (#2976). Other changes fix
+module names and definition targets (#2979, #3004, #2977, #2955).
+
+Result on 2026-12-01:
+
+- `stdlib/`: 11 files changed upstream. The snapshot had no local edits.
+- Runtime changes that follow the new reference:
+  - `shortestPathPair` accepts an empty graph (#3005).
+  - `writeBinaryValueFile` accepts `optimizeSharing`. This writer emits no
+    reference windows. A JVM file written with sharing reads correctly.
+  - A map lookup with a type-parameter key uses the parameter bound, as
+    vallang `comparable` does (`MapResult.subscript`). The new checker calls
+    `analysis::graphs::Graph::order`, which needs this.
+- The browser checker copy qualifies the new overload filters (see
+  PACKAGING.md), as approved for identical inherited helpers on 2026-11-20.
+- JVM runners: 75 of 101 pass at the new revision. The other 26 also fail at
+  the old revision in a fresh worktree. They need the `salix-core` checkout,
+  generated inputs, or arguments. Their records are unchanged.
+- The type models are 34.7 MB for 188 modules (38.5 MB for 181 before).
+  The SDK archive is 37.6 MB (41.4 MB before). A small check takes the same
+  time (about 18.7 s natively). Most of it is checker startup.
+- The native suite has three failing tests: `salix_diff`, `type_subtype`, and
+  `value_io`. They fail on `origin/main` too.

@@ -1,6 +1,6 @@
 # Standard-library source inventory
 
-Reference: Rascal `92135ec11c531a9d92697ba4ea158f16a496d119` (`92135ec`).
+Reference: Rascal `01991b1c25ea380044ce082eac799ac8ab44cccc` (`01991b1c25`).
 Scope: all 479 `.rsc` files under `rascal/src/org/rascalmpl/library`.
 This report selects no architecture decision.
 

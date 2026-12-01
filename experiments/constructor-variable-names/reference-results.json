@@ -53,7 +53,7 @@
     "expected": "UnsupportedOperation",
     "actual": "A value of type set[str] is not something you can call like a function, a constructor or a closure.\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
     "error": "UnsupportedOperation",
-    "errorLocation": "|file:///tmp/constructor-variable-names-jvm-b2iqu0vy/IgnoredExtension.rsc|(186,9,\u003c9,26\u003e,\u003c9,35\u003e)",
+    "errorLocation": "|file:///tmp/constructor-variable-names-jvm-w0e9kaqq/IgnoredExtension.rsc|(186,9,\u003c9,26\u003e,\u003c9,35\u003e)",
     "category": "acceptance",
     "passed": true
   },

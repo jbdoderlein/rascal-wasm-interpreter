@@ -93,6 +93,7 @@ fn exports(module: &str, name: &str) -> bool {
         "Content" => super::content::exports(name),
         "util::Webserver" => super::content::exports(name) || matches!(name, "serve" | "shutdown"),
         "util::Math" => [
+            "arbInt",
             "min",
             "max",
             "precision",
@@ -188,6 +189,10 @@ impl Evaluator<'_> {
             return result;
         }
         let Some(first) = args.first() else {
+            // Boolean::arbBool has no parameters.
+            if let Some(result) = self.text_library(qualification, name, &args, span) {
+                return result;
+            }
             return Err(fail());
         };
         if name == "md5Hash" {

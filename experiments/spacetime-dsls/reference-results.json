@@ -432,7 +432,7 @@
     "name": "random-set-empty",
     "command": "getOneFrom({});",
     "expected": "Throw",
-    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/stdlib/Set.rsc:273,0: EmptySet()",
+    "actual": "/home/jbdod/CWI/rascal-wasm-repin/stdlib/Set.rsc:273,0: EmptySet()",
     "error": "Throw",
     "category": "acceptance",
     "passed": true
@@ -481,7 +481,7 @@
     "name": "random-list-empty",
     "command": "List::getOneFrom([]);",
     "expected": "Throw",
-    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/stdlib/List.rsc:112,0: EmptyList()",
+    "actual": "/home/jbdod/CWI/rascal-wasm-repin/stdlib/List.rsc:112,0: EmptyList()",
     "error": "Throw",
     "category": "acceptance",
     "passed": true
