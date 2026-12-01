@@ -1,7 +1,7 @@
 //! The first data-driven increment of the shared generalized top-down parser.
 //!
 //! Reference: rascal/src/org/rascalmpl/parser/gtd/SGTDBF.java at revision
-//! 92135ec11c531a9d92697ba4ea158f16a496d119.
+//! 01991b1c25ea380044ce082eac799ac8ab44cccc.
 //! Expansion, continuation edges, result sharing, and late edge propagation follow
 //! the reference's handleExpects, moveToNext, handleEdgeList, and nullable propagation roles.
 //! This increment uses an explicit agenda instead of generated methods and Java stack objects.

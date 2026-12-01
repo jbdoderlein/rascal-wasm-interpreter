@@ -463,7 +463,7 @@
     "name": "cast-wrong",
     "command": "typeCast(#str,3);",
     "expected": "Throw",
-    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/Type.rsc:308,8: typeCastException(\n  int(),\n  type(\n    str(),\n    ()))",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/Type.rsc:308,8: typeCastException(\n  int(),\n  type(\n    str(),\n    ()))",
     "error": "Throw",
     "category": "reference-observation",
     "passed": true
@@ -472,7 +472,7 @@
     "name": "cast-wrong-list",
     "command": "typeCast(#list[int],[\"x\"]);",
     "expected": "Throw",
-    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/Type.rsc:308,8: typeCastException(\n  list(str()),\n  type(\n    list(int()),\n    ()))",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/Type.rsc:308,8: typeCastException(\n  list(str()),\n  type(\n    list(int()),\n    ()))",
     "error": "Throw",
     "category": "reference-observation",
     "passed": true

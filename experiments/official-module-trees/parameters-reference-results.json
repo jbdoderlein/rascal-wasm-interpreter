@@ -185,7 +185,7 @@
     "expected": "UndeclaredNonTerminal",
     "actual": "Undeclared non-terminal: Box_W3NvcnQoIk51bWJlciIpLHNvcnQoIldvcmQiKV000 in module $GENERATED_PARSER$1914189197\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredNonTerminal|",
     "error": "UndeclaredNonTerminal",
-    "errorLocation": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/ParseTree.rsc|(24104,3103,\u003c491,0\u003e,\u003c522,239\u003e)",
+    "errorLocation": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/ParseTree.rsc|(24104,3103,\u003c491,0\u003e,\u003c522,239\u003e)",
     "category": "acceptance",
     "passed": true
   },
@@ -195,7 +195,7 @@
     "expected": "UndeclaredNonTerminal",
     "actual": "Undeclared non-terminal: Box_W1000 in module $GENERATED_PARSER$1914189197\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredNonTerminal|",
     "error": "UndeclaredNonTerminal",
-    "errorLocation": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/ParseTree.rsc|(24104,3103,\u003c491,0\u003e,\u003c522,239\u003e)",
+    "errorLocation": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/ParseTree.rsc|(24104,3103,\u003c491,0\u003e,\u003c522,239\u003e)",
     "category": "acceptance",
     "passed": true
   },

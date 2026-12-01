@@ -117,7 +117,7 @@
     "expected": "SyntaxError",
     "actual": "Parse error in concrete syntax fragment\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/SyntaxError|",
     "error": "SyntaxError",
-    "errorLocation": "|file:///tmp/separated-holes-jvm-wyqkpxw5/LocalHoles.rsc|(1696,31,\u003c21,59\u003e,\u003c21,90\u003e)",
+    "errorLocation": "|file:///tmp/separated-holes-jvm-dml6bhed/LocalHoles.rsc|(1696,31,\u003c21,59\u003e,\u003c21,90\u003e)",
     "category": "acceptance",
     "passed": true
   },

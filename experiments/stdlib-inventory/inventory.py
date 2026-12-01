@@ -11,7 +11,7 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[2]
 REFERENCE = ROOT / "references/rascal"
-REVISION = "92135ec11c531a9d92697ba4ea158f16a496d119"
+REVISION = "01991b1c25ea380044ce082eac799ac8ab44cccc"
 LIBRARY = "src/org/rascalmpl/library/"
 OUTPUT = Path(__file__).with_name("modules.json")
 IDENTIFIER = r"(?:\\[A-Za-z_][\w-]*|[A-Za-z_][\w]*)"

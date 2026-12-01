@@ -48,8 +48,8 @@
   },
   {
     "name": "json-str",
-    "command": "parseJSON(#str,\"\\\"hello 🌍\\\"\");",
-    "expected": "\"hello 🌍\"",
+    "command": "parseJSON(#str,\"\\\"hello \ud83c\udf0d\\\"\");",
+    "expected": "\"hello \ud83c\udf0d\"",
     "category": "reference-observation"
   },
   {
@@ -347,8 +347,8 @@
   },
   {
     "name": "json-write-str",
-    "command": "asJSON(\"hello 🌍\n\");",
-    "expected": "\"\\\"hello 🌍\\\\n\\\"\"",
+    "command": "asJSON(\"hello \ud83c\udf0d\n\");",
+    "expected": "\"\\\"hello \ud83c\udf0d\\\\n\\\"\"",
     "category": "reference-observation"
   },
   {

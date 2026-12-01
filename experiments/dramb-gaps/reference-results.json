@@ -725,7 +725,7 @@
     "name": "amb-first-error",
     "command": "firstAmbiguity(#E, \"e+\");",
     "expected": "Throw",
-    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/ParseTree.rsc:524,0: ParseError(|unknown:///|(2,0,\u003c1,2\u003e,\u003c1,2\u003e))",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/ParseTree.rsc:524,0: ParseError(|unknown:///|(2,0,\u003c1,2\u003e,\u003c1,2\u003e))",
     "error": "Throw",
     "category": "acceptance",
     "passed": true
@@ -782,7 +782,7 @@
     "name": "rand-int-zero",
     "command": "arbInt(0);",
     "expected": "Throw",
-    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/util/Math.rsc:66,0: Java(\"IllegalArgumentException\",\"bound must be positive\")",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/util/Math.rsc:66,0: Java(\"IllegalArgumentException\",\"bound must be positive\")",
     "error": "Throw",
     "category": "acceptance",
     "passed": true
@@ -791,7 +791,7 @@
     "name": "rand-int-negative",
     "command": "arbInt(-1);",
     "expected": "Throw",
-    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/util/Math.rsc:66,0: Java(\"IllegalArgumentException\",\"bound must be positive\")",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/util/Math.rsc:66,0: Java(\"IllegalArgumentException\",\"bound must be positive\")",
     "error": "Throw",
     "category": "acceptance",
     "passed": true
@@ -800,7 +800,7 @@
     "name": "rand-int-big",
     "command": "{ x \u003d arbInt(100000000000000000000); x \u003e\u003d 0 \u0026\u0026 x \u003c 100000000000000000000; }",
     "expected": "Throw",
-    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/util/Math.rsc:66,0: Java(\"ArithmeticException\",\"BigInteger out of int range\")",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/util/Math.rsc:66,0: Java(\"ArithmeticException\",\"BigInteger out of int range\")",
     "error": "Throw",
     "category": "acceptance",
     "passed": true

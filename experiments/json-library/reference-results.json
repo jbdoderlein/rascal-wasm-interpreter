@@ -51,7 +51,7 @@
     "name": "json-bool-string",
     "command": "parseJSON(#bool,\"\\\"true\\\"\");",
     "expected": "Throw",
-    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/lang/json/IO.rsc:133,0: ParseError(\n  |unknown:///|(1,1,\u003c1,1\u003e,\u003c1,2\u003e),\n  reason\u003d\"Expected a boolean but was STRING at line 1 column 2 path $\\nSee https://github.com/google/gson/blob/main/Troubleshooting.md#unexpected-json-structure\",\n  path\u003d\"$\")",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/lang/json/IO.rsc:133,0: ParseError(\n  |unknown:///|(1,1,\u003c1,1\u003e,\u003c1,2\u003e),\n  reason\u003d\"Expected a boolean but was STRING at line 1 column 2 path $\\nSee https://github.com/google/gson/blob/main/Troubleshooting.md#unexpected-json-structure\",\n  path\u003d\"$\")",
     "error": "Throw",
     "category": "reference-observation",
     "passed": true
@@ -76,7 +76,7 @@
     "name": "json-str-bool",
     "command": "parseJSON(#str,\"true\");",
     "expected": "Throw",
-    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/lang/json/IO.rsc:133,0: ParseError(\n  |unknown:///|(3,1,\u003c1,4\u003e,\u003c1,5\u003e),\n  reason\u003d\"Expected a string but was BOOLEAN at line 1 column 5 path $\\nSee https://github.com/google/gson/blob/main/Troubleshooting.md#unexpected-json-structure\",\n  path\u003d\"$\")",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/lang/json/IO.rsc:133,0: ParseError(\n  |unknown:///|(3,1,\u003c1,4\u003e,\u003c1,5\u003e),\n  reason\u003d\"Expected a string but was BOOLEAN at line 1 column 5 path $\\nSee https://github.com/google/gson/blob/main/Troubleshooting.md#unexpected-json-structure\",\n  path\u003d\"$\")",
     "error": "Throw",
     "category": "reference-observation",
     "passed": true
@@ -317,7 +317,7 @@
     "name": "json-bad-syntax",
     "command": "parseJSON(#value,\"{\\\"x\\\":\");",
     "expected": "Throw",
-    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/lang/json/IO.rsc:133,0: ParseError(\n  |unknown:///|(5,1,\u003c1,5\u003e,\u003c1,6\u003e),\n  reason\u003d\"End of input at line 1 column 6 path $.x\",\n  path\u003d\"$.x\")",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/lang/json/IO.rsc:133,0: ParseError(\n  |unknown:///|(5,1,\u003c1,5\u003e,\u003c1,6\u003e),\n  reason\u003d\"End of input at line 1 column 6 path $.x\",\n  path\u003d\"$.x\")",
     "error": "Throw",
     "category": "reference-observation",
     "passed": true
@@ -326,7 +326,7 @@
     "name": "json-wrong-type",
     "command": "parseJSON(#int,\"true\");",
     "expected": "Throw",
-    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/lang/json/IO.rsc:133,0: ParseError(\n  |unknown:///|(3,1,\u003c1,4\u003e,\u003c1,5\u003e),\n  reason\u003d\"Expected integer but got BOOLEAN\",\n  path\u003d\"$\")",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/lang/json/IO.rsc:133,0: ParseError(\n  |unknown:///|(3,1,\u003c1,4\u003e,\u003c1,5\u003e),\n  reason\u003d\"Expected integer but got BOOLEAN\",\n  path\u003d\"$\")",
     "error": "Throw",
     "category": "reference-observation",
     "passed": true
@@ -335,7 +335,7 @@
     "name": "json-wrong-tuple",
     "command": "parseJSON(#tuple[int,int],\"[1]\");",
     "expected": "Throw",
-    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/lang/json/IO.rsc:133,0: ParseError(\n  |unknown:///|(3,1,\u003c1,3\u003e,\u003c1,4\u003e),\n  reason\u003d\"Expected integer but got END_ARRAY\",\n  path\u003d\"$[1]\")",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/lang/json/IO.rsc:133,0: ParseError(\n  |unknown:///|(3,1,\u003c1,3\u003e,\u003c1,4\u003e),\n  reason\u003d\"Expected integer but got END_ARRAY\",\n  path\u003d\"$[1]\")",
     "error": "Throw",
     "category": "reference-observation",
     "passed": true
@@ -344,7 +344,7 @@
     "name": "json-bad-map",
     "command": "parseJSON(#map[int,int],\"{\\\"x\\\":1}\");",
     "expected": "Throw",
-    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/lang/json/IO.rsc:133,0: ParseError(\n  |unknown:///|(2,1,\u003c1,2\u003e,\u003c1,3\u003e),\n  reason\u003d\"Can not read JSon object as a map if the key type of the map (map[int, int]) is not a string at $.\",\n  path\u003d\"$.\")",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/lang/json/IO.rsc:133,0: ParseError(\n  |unknown:///|(2,1,\u003c1,2\u003e,\u003c1,3\u003e),\n  reason\u003d\"Can not read JSon object as a map if the key type of the map (map[int, int]) is not a string at $.\",\n  path\u003d\"$.\")",
     "error": "Throw",
     "category": "reference-observation",
     "passed": true
@@ -353,7 +353,7 @@
     "name": "json-bad-int",
     "command": "parseJSON(#int,\"\\\"a\\\"\");",
     "expected": "Throw",
-    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/lang/json/IO.rsc:133,0: ParseError(\n  |unknown:///|(3,1,\u003c1,3\u003e,\u003c1,4\u003e),\n  reason\u003d\"Expected integer but got For input string: \\\"a\\\"\",\n  path\u003d\"$\")",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/lang/json/IO.rsc:133,0: ParseError(\n  |unknown:///|(3,1,\u003c1,3\u003e,\u003c1,4\u003e),\n  reason\u003d\"Expected integer but got For input string: \\\"a\\\"\",\n  path\u003d\"$\")",
     "error": "Throw",
     "category": "reference-observation",
     "passed": true
@@ -362,7 +362,7 @@
     "name": "json-duplicate-type",
     "command": "parseJSON(#map[str,int],\"{\\\"a\\\":true,\\\"a\\\":2}\");",
     "expected": "Throw",
-    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/lang/json/IO.rsc:133,0: ParseError(\n  |unknown:///|(9,1,\u003c1,9\u003e,\u003c1,10\u003e),\n  reason\u003d\"Expected integer but got BOOLEAN\",\n  path\u003d\"$.a\")",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/lang/json/IO.rsc:133,0: ParseError(\n  |unknown:///|(9,1,\u003c1,9\u003e,\u003c1,10\u003e),\n  reason\u003d\"Expected integer but got BOOLEAN\",\n  path\u003d\"$.a\")",
     "error": "Throw",
     "category": "reference-observation",
     "passed": true
@@ -555,7 +555,7 @@
     "name": "json-write-function",
     "command": "asJSON(int(int n){return n;});",
     "expected": "Throw",
-    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/lang/json/IO.rsc:182,0: IO(\"External values are not supported by JSon serialisation yet\")",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/lang/json/IO.rsc:182,0: IO(\"External values are not supported by JSon serialisation yet\")",
     "error": "Throw",
     "category": "reference-observation",
     "passed": true
@@ -588,7 +588,7 @@
     "name": "json-parse-adt",
     "command": "parseJSON(#JsonTerm,\"{\\\"n\\\":3}\")\u003d\u003dleaf(3);",
     "expected": "Throw",
-    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/lang/json/IO.rsc:133,0: ParseError(\n  |unknown:///|(4,1,\u003c1,4\u003e,\u003c1,5\u003e),\n  reason\u003d\"Unknown field n:$.n\",\n  path\u003d\"$.n\")",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/lang/json/IO.rsc:133,0: ParseError(\n  |unknown:///|(4,1,\u003c1,4\u003e,\u003c1,5\u003e),\n  reason\u003d\"Unknown field n:$.n\",\n  path\u003d\"$.n\")",
     "error": "Throw",
     "category": "reference-observation",
     "passed": true
@@ -704,7 +704,7 @@
     "name": "json-bool-unknown",
     "command": "parseJSON(#bool,\"\\\"wrong\\\"\");",
     "expected": "Throw",
-    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/lang/json/IO.rsc:133,0: ParseError(\n  |unknown:///|(1,1,\u003c1,1\u003e,\u003c1,2\u003e),\n  reason\u003d\"Expected a boolean but was STRING at line 1 column 2 path $\\nSee https://github.com/google/gson/blob/main/Troubleshooting.md#unexpected-json-structure\",\n  path\u003d\"$\")",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/lang/json/IO.rsc:133,0: ParseError(\n  |unknown:///|(1,1,\u003c1,1\u003e,\u003c1,2\u003e),\n  reason\u003d\"Expected a boolean but was STRING at line 1 column 2 path $\\nSee https://github.com/google/gson/blob/main/Troubleshooting.md#unexpected-json-structure\",\n  path\u003d\"$\")",
     "error": "Throw",
     "category": "reference-observation",
     "passed": true
@@ -737,7 +737,7 @@
     "name": "json-write-maybe",
     "command": "asJSON(just(3));",
     "expected": "Throw",
-    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/lang/json/IO.rsc:182,0: Java(\"IllegalStateException\",\"JSON must have only one top-level value.\")",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/lang/json/IO.rsc:182,0: Java(\"IllegalStateException\",\"JSON must have only one top-level value.\")",
     "error": "Throw",
     "category": "reference-observation",
     "passed": true
@@ -746,7 +746,7 @@
     "name": "json-write-nothing",
     "command": "asJSON(nothing());",
     "expected": "Throw",
-    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/lang/json/IO.rsc:182,0: Java(\"IllegalStateException\",\"JSON must have only one top-level value.\")",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/lang/json/IO.rsc:182,0: Java(\"IllegalStateException\",\"JSON must have only one top-level value.\")",
     "error": "Throw",
     "category": "reference-observation",
     "passed": true
@@ -765,7 +765,7 @@
     "name": "json-json-dynamic-decimal",
     "command": "parseJSON(#int,\"1.0\");",
     "expected": "Throw",
-    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/lang/json/IO.rsc:133,0: ParseError(\n  |unknown:///|(2,1,\u003c1,3\u003e,\u003c1,4\u003e),\n  reason\u003d\"Expected integer but got For input string: \\\"1.0\\\"\",\n  path\u003d\"$\")",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/lang/json/IO.rsc:133,0: ParseError(\n  |unknown:///|(2,1,\u003c1,3\u003e,\u003c1,4\u003e),\n  reason\u003d\"Expected integer but got For input string: \\\"1.0\\\"\",\n  path\u003d\"$\")",
     "error": "Throw",
     "category": "reference-observation",
     "passed": true

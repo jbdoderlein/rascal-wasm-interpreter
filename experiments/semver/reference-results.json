@@ -899,7 +899,7 @@
     "name": "invalid1",
     "command": "lessVersion(\"a.1.2\", \"b.1.2\");",
     "expected": "Throw",
-    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/util/SemVer.rsc:30,0: IllegalArgument(\"a.1.2\",\"\")",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/util/SemVer.rsc:30,0: IllegalArgument(\"a.1.2\",\"\")",
     "error": "Throw",
     "category": "acceptance",
     "passed": true
@@ -908,7 +908,7 @@
     "name": "invalid2",
     "command": "lessVersion(\"1;1.2\", \"1;1.2\");",
     "expected": "Throw",
-    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/util/SemVer.rsc:30,0: IllegalArgument(\"1;1.2\",\"\")",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/util/SemVer.rsc:30,0: IllegalArgument(\"1;1.2\",\"\")",
     "error": "Throw",
     "category": "acceptance",
     "passed": true
@@ -917,7 +917,7 @@
     "name": "invalid3",
     "command": "satisfiesVersion(\"0.5.3\", \"^0.y\");",
     "expected": "Throw",
-    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/util/SemVer.rsc:4,0: IllegalArgument(\"^0.y\",\"\")",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/util/SemVer.rsc:4,0: IllegalArgument(\"^0.y\",\"\")",
     "error": "Throw",
     "category": "acceptance",
     "passed": true
@@ -926,7 +926,7 @@
     "name": "invalid4",
     "command": "satisfiesVersion(\"0.5.3\", \"@0.y\");",
     "expected": "Throw",
-    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/util/SemVer.rsc:4,0: IllegalArgument(\"@0.y\",\"\")",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/util/SemVer.rsc:4,0: IllegalArgument(\"@0.y\",\"\")",
     "error": "Throw",
     "category": "acceptance",
     "passed": true
@@ -935,7 +935,7 @@
     "name": "invalid5",
     "command": "satisfiesVersion(\"0.5.3\", \"0.1 - 0.z\");",
     "expected": "Throw",
-    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/util/SemVer.rsc:4,0: IllegalArgument(\"0.1 - 0.z\",\"\")",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/util/SemVer.rsc:4,0: IllegalArgument(\"0.1 - 0.z\",\"\")",
     "error": "Throw",
     "category": "acceptance",
     "passed": true
@@ -944,7 +944,7 @@
     "name": "invalid6",
     "command": "satisfiesVersion(\"0.1\", \"0.1 z 0.2\");",
     "expected": "Throw",
-    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/util/SemVer.rsc:4,0: IllegalArgument(\"0.1 z 0.2\",\"\")",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/util/SemVer.rsc:4,0: IllegalArgument(\"0.1 z 0.2\",\"\")",
     "error": "Throw",
     "category": "acceptance",
     "passed": true
@@ -953,7 +953,7 @@
     "name": "invalid7",
     "command": "satisfiesVersion(\"0.5.3\", \"\\\u003e \u003d0.1\");",
     "expected": "Throw",
-    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/util/SemVer.rsc:4,0: IllegalArgument(\"\\\u003e \u003d0.1\",\"\")",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/util/SemVer.rsc:4,0: IllegalArgument(\"\\\u003e \u003d0.1\",\"\")",
     "error": "Throw",
     "category": "acceptance",
     "passed": true
@@ -962,7 +962,7 @@
     "name": "invalid8",
     "command": "satisfiesVersion(\"0.5.3\", \"\\\u003e\u003d 0.1\");",
     "expected": "Throw",
-    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/util/SemVer.rsc:4,0: IllegalArgument(\"\\\u003e\u003d 0.1\",\"\")",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/util/SemVer.rsc:4,0: IllegalArgument(\"\\\u003e\u003d 0.1\",\"\")",
     "error": "Throw",
     "category": "acceptance",
     "passed": true
@@ -1027,7 +1027,7 @@
     "name": "invalidLeftInRange",
     "command": "satisfiesVersion(\"bad\", \"*\");",
     "expected": "Throw",
-    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/util/SemVer.rsc:4,0: IllegalArgument(\"*\",\"\")",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/util/SemVer.rsc:4,0: IllegalArgument(\"*\",\"\")",
     "error": "Throw",
     "category": "acceptance",
     "passed": true
@@ -1036,7 +1036,7 @@
     "name": "rangeNoSpaceOr",
     "command": "satisfiesVersion(\"1.0.0\", \"1.0.0||2.0.0\");",
     "expected": "Throw",
-    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/util/SemVer.rsc:4,0: IllegalArgument(\"1.0.0||2.0.0\",\"\")",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/util/SemVer.rsc:4,0: IllegalArgument(\"1.0.0||2.0.0\",\"\")",
     "error": "Throw",
     "category": "acceptance",
     "passed": true
@@ -1045,7 +1045,7 @@
     "name": "prefix",
     "command": "equalVersion(\"v1.2.3\", \"1.2.3\");",
     "expected": "Throw",
-    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/util/SemVer.rsc:42,0: IllegalArgument(\"v1.2.3\",\"\")",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/util/SemVer.rsc:42,0: IllegalArgument(\"v1.2.3\",\"\")",
     "error": "Throw",
     "category": "acceptance",
     "passed": true
@@ -1054,7 +1054,7 @@
     "name": "leadingZero",
     "command": "equalVersion(\"01.2.3\", \"1.2.3\");",
     "expected": "Throw",
-    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/target/classes/org/rascalmpl/library/util/SemVer.rsc:42,0: IllegalArgument(\"01.2.3\",\"\")",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/util/SemVer.rsc:42,0: IllegalArgument(\"01.2.3\",\"\")",
     "error": "Throw",
     "category": "acceptance",
     "passed": true

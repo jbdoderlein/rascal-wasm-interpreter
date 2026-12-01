@@ -250,17 +250,7 @@ impl Evaluator<'_> {
                 "The bound native graph type does not match its registered signature.",
             ));
         }
-        if rows.is_empty() {
-            return Err(self.runtime_error(
-                span,
-                "Java",
-                "IllegalArgumentException",
-                vec![
-                    Value::String("IllegalArgumentException".into()),
-                    Value::String(String::new()),
-                ],
-            ));
-        }
+        // Since #3005 the reference queue has a capacity of at least one, so an empty graph is valid input.
         if rows.len() > 100_000 {
             return Err(self.error(span, "ResourceLimit", "The graph edge limit was reached."));
         }
