@@ -666,5 +666,67 @@
     "name": "lub-map-tree",
     "command": "typeOf((parse(#E, \"e\"): 1, parse(#P, \"p\"): 2));",
     "expected": "map(adt(\"Tree\",[]),int())"
+  },
+  {
+    "name": "hide-import-attr",
+    "command": "import GapAttr;",
+    "expected": "void"
+  },
+  {
+    "name": "hide-import-set",
+    "command": "import Set;",
+    "expected": "void"
+  },
+  {
+    "name": "hide-import-list",
+    "command": "import List;",
+    "expected": "void"
+  },
+  {
+    "name": "hide-import-string",
+    "command": "import String;",
+    "expected": "void"
+  },
+  {
+    "name": "hide-size-set",
+    "command": "size({1, 2});",
+    "expected": "2"
+  },
+  {
+    "name": "hide-size-list",
+    "command": "size([1, 2, 3]);",
+    "expected": "3"
+  },
+  {
+    "name": "hide-size-str",
+    "command": "size(\"abcd\");",
+    "expected": "4"
+  },
+  {
+    "name": "hide-size-source",
+    "command": "size(5);",
+    "expected": "attr(\"size\",\"5\")"
+  },
+  {
+    "name": "hide-head-list",
+    "command": "head([7, 8]);",
+    "expected": "7"
+  },
+  {
+    "name": "hide-head-source",
+    "command": "head(\"x\");",
+    "expected": "attr(\"head\",\"x\")"
+  },
+  {
+    "name": "hide-head-empty",
+    "command": "head([]);",
+    "expectedError": "Throw",
+    "nativeError": "EmptyList"
+  },
+  {
+    "name": "hide-size-value",
+    "command": "{ value v = {1, 2}; size(v); }",
+    "expectedError": "Throw",
+    "nativeError": "CallFailed"
   }
 ]

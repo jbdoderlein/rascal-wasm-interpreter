@@ -1068,5 +1068,103 @@
     "actual": "map(adt(\"Tree\",[]),int())",
     "category": "acceptance",
     "passed": true
+  },
+  {
+    "name": "hide-import-attr",
+    "command": "import GapAttr;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "hide-import-set",
+    "command": "import Set;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "hide-import-list",
+    "command": "import List;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "hide-import-string",
+    "command": "import String;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "hide-size-set",
+    "command": "size({1, 2});",
+    "expected": "2",
+    "actual": "2",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "hide-size-list",
+    "command": "size([1, 2, 3]);",
+    "expected": "3",
+    "actual": "3",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "hide-size-str",
+    "command": "size(\"abcd\");",
+    "expected": "4",
+    "actual": "4",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "hide-size-source",
+    "command": "size(5);",
+    "expected": "attr(\"size\",\"5\")",
+    "actual": "attr(\"size\",\"5\")",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "hide-head-list",
+    "command": "head([7, 8]);",
+    "expected": "7",
+    "actual": "7",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "hide-head-source",
+    "command": "head(\"x\");",
+    "expected": "attr(\"head\",\"x\")",
+    "actual": "attr(\"head\",\"x\")",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "hide-head-empty",
+    "command": "head([]);",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/List.rsc:167,31: EmptyList()",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "hide-size-value",
+    "command": "{ value v \u003d {1, 2}; size(v); }",
+    "expected": "Throw",
+    "actual": "|test:///repl/hide-size-value|:1,20: CallFailed([{1,2}])",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
   }
 ]

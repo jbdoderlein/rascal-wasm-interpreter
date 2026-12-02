@@ -552,6 +552,18 @@ impl Evaluator<'_> {
                         format!("The evaluator permits at most {FUNCTION_CALL_LIMIT} nested function calls."),
                     ));
                 }
+                // OverloadedFunction joins the imported source declarations with the library
+                // declarations of the same name. Library functions are not Function values here.
+                // When no source alternative accepts the arguments, the library function is the
+                // only JVM candidate left, so call it.
+                let library_name = alternatives
+                    .first()
+                    .and_then(|f| f.name.clone())
+                    .filter(|name| {
+                        keywords.is_empty()
+                            && alternatives.iter().all(|f| f.name.as_ref() == Some(name))
+                            && super::library::available(name, &self.session.imports)
+                    });
                 // Constructor-dispatched alternatives precede other primary alternatives.
                 let mut alternatives = alternatives;
                 let priority = |f: &Arc<Function>| {
@@ -685,6 +697,12 @@ impl Evaluator<'_> {
                         Err(ExecutionError::Transfer(flow)) if matches!(&*flow,Flow::Fail(n) if n.is_none() || n.as_ref()==f.name.as_ref()) =>
                             {}
                         Err(e) => return Err(e),
+                    }
+                }
+                if let Some(name) = library_name {
+                    match self.library_call(&name, args.clone(), span) {
+                        Err(ExecutionError::Diagnostic(d)) if d.kind == "CallFailed" => {}
+                        result => return result,
                     }
                 }
                 Err(self.runtime_error(
