@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import time
 import tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -195,7 +196,12 @@ def publish(runtime, ide, state, plan):
         run(runtime, 'gh', 'release', 'create', tag, '--repo', repo, '--verify-tag',
             '--draft', '--title', f'Rascal Wasm SDK {version}',
             '--notes', f'Checker-enabled SDK {version} for BetterRascal.')
-        release = get_release(repo, tag)
+        # The release listing can omit a new draft for some seconds.
+        for _ in range(10):
+            release = get_release(repo, tag)
+            if release is not None:
+                break
+            time.sleep(3)
 
     def verify_assets(release_info):
         if not release_info or release_info['tag_name'] != tag:
