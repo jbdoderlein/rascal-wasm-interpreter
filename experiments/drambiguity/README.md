@@ -66,8 +66,9 @@ Cite the pinned reference behavior and add reduced JVM comparisons before each i
 | DA-21 | A source function in another imported module hides a native function with the same name. With `import Set; import salix::HTML;`, `size({1,2})` fails with "The arguments do not match a function alternative". `salix::HTML` declares `Attr size(int)`. | `Diagnose.rsc:20` | Shadow `salix::HTML` without `size`. | Fixed. See [dramb-gaps](../dramb-gaps/README.md). |
 | DA-22 | Simplify failed with "The arguments do not match a function alternative" at `type(symbol(m.tree.val), ...)`. Cause: `salix::HTML` declares `Attr \type(str)`, which hid the reified type constructor `type`. | `DrAmbiguity.rsc:253` | None. | Fixed. See [dramb-gaps](../dramb-gaps/README.md). |
 | DA-23 | `Set::takeOneFrom` is not declared. | stdlib `lang/rascal/grammar/definition/Modules.rsc:55` (Commit) | None. | Fixed. See [dramb-gaps](../dramb-gaps/README.md). |
-| DA-24 | Descendant enumeration over constructor children, such as `{s | /lit(s) <- g}` with a `Grammar` value, fails: "Enumeration of tuple or node children is not supported yet." | stdlib `lang/rascal/grammar/definition/Literals.rsc:17` (Generate) | None. | Open. Language support. |
+| DA-24 | Descendant enumeration over constructor children, such as `{s | /lit(s) <- g}` with a `Grammar` value, fails: "Enumeration of tuple or node children is not supported yet." | stdlib `lang/rascal/grammar/definition/Literals.rsc:17` (Generate) | None. | Fixed. See [dramb-gaps](../dramb-gaps/README.md). Generate then stops at DA-26. |
 | DA-25 | The parser accepts the keyword `type` as an unescaped function name, as in `type("x")`. The JVM rejects it with a parse error and requires `\type("x")`. | Parser | None. | Open. Language support. |
+| DA-26 | `type(gr.symbol, g.rules)` fails with "The type value has invalid fields" after `terminationWeights(g)`. Not reduced yet. | `GenerateTrees.rsc:109` (Generate) | None. | Open. Language support. |
 
 The page loads Bootstrap JavaScript, jQuery, and Popper from three CDNs. The tab and button clicks work in the sandboxed frame.
 

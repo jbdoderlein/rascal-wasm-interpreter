@@ -838,5 +838,57 @@
     "name": "amb-first-p",
     "command": "firstAmbiguity(#P, \"p-p-p\") is amb;",
     "expected": "false"
+  },
+  {
+    "name": "enum-grammar-lits",
+    "command": "{s | /lit(s) <- grammar(#E)} == {\"e\", \"+\", \"p\", \"-\", \"(\", \")\"};",
+    "expected": "true"
+  },
+  {
+    "name": "enum-node-children",
+    "command": "[x | x <- \"f\"(1, \"a\", k=2)];",
+    "expected": "[1,\"a\"]"
+  },
+  {
+    "name": "enum-adt-children",
+    "command": "[x | x <- of(3, 4)];",
+    "expected": "[3,4]"
+  },
+  {
+    "name": "enum-adt-desc",
+    "command": "[x | /int x <- of(1, 2)];",
+    "expected": "[1,2]"
+  },
+  {
+    "name": "enum-node-desc",
+    "command": "[n | /\"f\"(_) <- \"f\"(\"f\"(1))];",
+    "expectedError": "UndeclaredVariable",
+    "nativeError": "UndeclaredVariable"
+  },
+  {
+    "name": "enum-tuple-elems",
+    "command": "[x | x <- <1, \"a\">];",
+    "expected": "[1,\"a\"]"
+  },
+  {
+    "name": "enum-tuple-typed",
+    "command": "[x | int x <- <1, 2>];",
+    "expected": "[1,2]"
+  },
+  {
+    "name": "enum-tuple-bad",
+    "command": "[x | str x <- <1, 2>];",
+    "expectedError": "UnexpectedType",
+    "nativeError": "UnexpectedType"
+  },
+  {
+    "name": "enum-adt-keyword",
+    "command": "[x | x <- ud(0, x=5)];",
+    "expected": "[0]"
+  },
+  {
+    "name": "enum-desc-list",
+    "command": "[x | /int x <- [[1], [2, [3]]]];",
+    "expected": "[1,2,3]"
   }
 ]

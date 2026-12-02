@@ -1339,5 +1339,89 @@
     "actual": "false",
     "category": "acceptance",
     "passed": true
+  },
+  {
+    "name": "enum-grammar-lits",
+    "command": "{s | /lit(s) \u003c- grammar(#E)} \u003d\u003d {\"e\", \"+\", \"p\", \"-\", \"(\", \")\"};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "enum-node-children",
+    "command": "[x | x \u003c- \"f\"(1, \"a\", k\u003d2)];",
+    "expected": "[1,\"a\"]",
+    "actual": "[1,\"a\"]",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "enum-adt-children",
+    "command": "[x | x \u003c- of(3, 4)];",
+    "expected": "[3,4]",
+    "actual": "[3,4]",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "enum-adt-desc",
+    "command": "[x | /int x \u003c- of(1, 2)];",
+    "expected": "[1,2]",
+    "actual": "[1,2]",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "enum-node-desc",
+    "command": "[n | /\"f\"(_) \u003c- \"f\"(\"f\"(1))];",
+    "expected": "UndeclaredVariable",
+    "actual": "Undeclared variable: n\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UndeclaredVariable|",
+    "error": "UndeclaredVariable",
+    "errorLocation": "|test:///repl/enum-node-desc|(1,1,\u003c1,1\u003e,\u003c1,2\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "enum-tuple-elems",
+    "command": "[x | x \u003c- \u003c1, \"a\"\u003e];",
+    "expected": "[1,\"a\"]",
+    "actual": "[1,\"a\"]",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "enum-tuple-typed",
+    "command": "[x | int x \u003c- \u003c1, 2\u003e];",
+    "expected": "[1,2]",
+    "actual": "[1,2]",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "enum-tuple-bad",
+    "command": "[x | str x \u003c- \u003c1, 2\u003e];",
+    "expected": "UnexpectedType",
+    "actual": "Expected str, but got tuple[int,int]\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/enum-tuple-bad|(18,1,\u003c1,18\u003e,\u003c1,19\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "enum-adt-keyword",
+    "command": "[x | x \u003c- ud(0, x\u003d5)];",
+    "expected": "[0]",
+    "actual": "[0]",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "enum-desc-list",
+    "command": "[x | /int x \u003c- [[1], [2, [3]]]];",
+    "expected": "[1,2,3]",
+    "actual": "[1,2,3]",
+    "category": "acceptance",
+    "passed": true
   }
 ]

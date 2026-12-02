@@ -21,6 +21,7 @@ The test `tests/dramb_gaps.rs` checks only the implemented groups. The other gro
 | DA-21 library function hidden by a source function | `hide-` | Implemented. OverloadedFunction joins imported source and library declarations. When no source alternative accepts the arguments, the runtime calls the library function. Library exceptions propagate. |
 | DA-22 reified `type` hidden by a source function | `hide-type` | Implemented. The same fallback calls the reified type constructor `type`. Its own static type errors propagate, as on the JVM. |
 | DA-23 `takeOneFrom` and `takeFirstFrom` | `take-` | Implemented. `Prelude.takeOneFrom` removes a random element (lists keep the order of the others). `Set.rsc` `takeFirstFrom` takes the first element in iteration order. |
+| DA-24 enumeration of node, constructor, and tuple children | `enum-` | Implemented. `EnumeratorResult` iterates shallowly: `NodeChildIterator` visits positional children and `TupleElementIterator` visits tuple fields, with element type `value`. A descendant pattern searches inside each child. Not implemented: the static `mayOccurIn` check of a plain pattern against a constructor subject. |
 
 Multi-rule grammar output depends on set order. The `fmt-grammar` case strips the leading `|` and sorts the lines.
 
