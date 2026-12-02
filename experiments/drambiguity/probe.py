@@ -38,8 +38,9 @@ value generateAction() = size(update(Msg::freshSentence(), initial()).examples);
 value commitAction() {
   m = initial();
   m.grammarText = "syntax E = \\"e\\" | E \\"+\\" E | \\"(\\" E \\")\\";";
+  m.input = "(e+e)+e";
   m2 = update(Msg::commitGrammar(-1), m);
-  return <m2.errors, size(m2.grammarHistory)>;
+  return <m2.errors, size(m2.grammarHistory), "<m2.tree>">;
 }
 '''
 
