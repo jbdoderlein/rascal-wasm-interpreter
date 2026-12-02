@@ -18,6 +18,18 @@ The bypasses are probe changes only. They are not proposed fixes. The upstream s
 Workspace modules can shadow standard-library and Salix modules, so the probe can replace a module with a stub.
 Each gap also has a reduced case. The reduced cases ran in this runtime only. They are not JVM comparisons.
 
+## Result on 2026-12-02
+
+The runtime needs no patch. `probe.py` applies five source bypasses: DA-1, DA-2, DA-4, DA-13, and DA-19.
+The application starts, and the index page and `init` render. The three main actions run natively on the unchanged source:
+
+- Simplify (`simplifyAction()`): returns the input.
+- Generate (`generateAction()`): adds a generated example.
+- Commit (`commitAction()`): commits an edited grammar and parses `(e+e)+e` with it.
+
+Fixed since 2026-11-30: DA-5, DA-12, DA-15, DA-16, DA-20, DA-21, DA-22, DA-23, DA-24, DA-26, and DA-27.
+The browser views were not checked again on this date.
+
 ## Result on 2026-11-30
 
 With nine bypasses, the application starts in Wasm and in Chromium. All four tabs render:
