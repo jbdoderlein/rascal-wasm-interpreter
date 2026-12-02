@@ -988,5 +988,85 @@
     "actual": "kp(data\u003d2)",
     "category": "acceptance",
     "passed": true
+  },
+  {
+    "name": "lub-imports",
+    "command": "import GapSyntax;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "lub-args",
+    "command": "{ Tree x \u003d parse(#E, \"e+e\"); if (appl(p, _) :\u003d x) size(appl(p, x.args).args); else -1; }",
+    "expected": "5",
+    "actual": "5",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "lub-mixed-sorts",
+    "command": "typeOf([parse(#E, \"e\"), parse(#P, \"p\")]);",
+    "expected": "list(adt(\"Tree\",[]))",
+    "actual": "list(adt(\"Tree\",[]))",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "lub-tree-char",
+    "command": "typeOf([parse(#E, \"e\"), char(97)]);",
+    "expected": "list(adt(\"Tree\",[]))",
+    "actual": "list(adt(\"Tree\",[]))",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "lub-tree-node",
+    "command": "typeOf([parse(#E, \"e\"), \"f\"(1)]);",
+    "expected": "list(node())",
+    "actual": "list(node())",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "lub-tree-adt",
+    "command": "typeOf([parse(#E, \"e\"), od(1)]);",
+    "expected": "list(node())",
+    "actual": "list(node())",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "lub-same-sort",
+    "command": "typeOf([parse(#E, \"e\"), parse(#E, \"e+e\")]);",
+    "expected": "list(sort(\"E\"))",
+    "actual": "list(sort(\"E\"))",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "lub-list-tree",
+    "command": "{ list[Tree] xs \u003d [parse(#E, \"e\"), parse(#P, \"p\")]; size(appl(prod(sort(\"X\"), [], {}), xs).args); }",
+    "expected": "2",
+    "actual": "2",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "lub-set-tree",
+    "command": "typeOf({parse(#E, \"e\"), parse(#P, \"p\")});",
+    "expected": "set(adt(\"Tree\",[]))",
+    "actual": "set(adt(\"Tree\",[]))",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "lub-map-tree",
+    "command": "typeOf((parse(#E, \"e\"): 1, parse(#P, \"p\"): 2));",
+    "expected": "map(adt(\"Tree\",[]),int())",
+    "actual": "map(adt(\"Tree\",[]),int())",
+    "category": "acceptance",
+    "passed": true
   }
 ]

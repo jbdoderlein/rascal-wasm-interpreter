@@ -141,6 +141,15 @@ impl Type {
                     ),
                 )
             }
+            // NonTerminalType.lubWithAbstractData, lubWithConstructor, and lubWithNode:
+            // Tree for the Tree datatype, node for another datatype or node.
+            (Self::Syntax(_), Self::Named(name)) | (Self::Named(name), Self::Syntax(_))
+                if name == "Tree" =>
+            {
+                Self::Named("Tree".into())
+            }
+            (Self::Syntax(_), Self::Named(_) | Self::Applied(_, _) | Self::Node)
+            | (Self::Named(_) | Self::Applied(_, _) | Self::Node, Self::Syntax(_)) => Self::Node,
             // vallang AbstractDataType.lubWithAbstractData and NodeType.
             (
                 Self::Named(_) | Self::Applied(_, _) | Self::Node,

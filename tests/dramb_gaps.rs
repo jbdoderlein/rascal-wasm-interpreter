@@ -20,7 +20,7 @@ fn modules() -> Vec<ModuleSource> {
 
 /// Case-name prefixes of the gaps that this runtime implements. Other cases are open work.
 /// See experiments/dramb-gaps/README.md.
-const IMPLEMENTED: &[&str] = &["tag-", "unset-", "rand-"];
+const IMPLEMENTED: &[&str] = &["tag-", "unset-", "rand-", "lub-"];
 
 /// Each case either has the JVM `expected` value or a `nativeError` diagnostic kind.
 /// A `nativeError` case also records the JVM error in the reference results.

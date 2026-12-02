@@ -17,6 +17,7 @@ The test `tests/dramb_gaps.rs` checks only the implemented groups. The other gro
 | DA-15 `firstAmbiguity` | `amb-` | Open. The JVM returns the innermost ambiguity cluster first. Its `src` is `|unknown:///|`. |
 | DA-17 type string conversion | `pretty-` | Open. String conversion of `type(sym, ())` prints the type, for example `E`, `"+"`, or `{E ","}*`. |
 | DA-18 escaped constructor names | `esc-` | Open. The JVM prints a backslash for constructor names that contain `-`, such as `\iter-star-seps`. Keyword names such as `start` or `data` have no backslash. |
+| DA-20 nonterminal lub | `lub-` | Implemented. `NonTerminalType.lubWithAbstractData` gives `Tree` with the `Tree` datatype and `node` with another datatype or a node. |
 
 Multi-rule grammar output depends on set order. The `fmt-grammar` case strips the leading `|` and sorts the lines.
 
