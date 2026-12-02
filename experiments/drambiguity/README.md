@@ -20,14 +20,14 @@ Each gap also has a reduced case. The reduced cases ran in this runtime only. Th
 
 ## Result on 2026-12-02
 
-The runtime needs no patch. `probe.py` applies three source bypasses: DA-2, DA-4, and DA-19.
+The runtime needs no patch. `probe.py` applies two source bypasses: DA-4 and DA-19.
 The application starts, and the index page and `init` render. The three main actions run natively on the unchanged source:
 
 - Simplify (`simplifyAction()`): returns the input.
 - Generate (`generateAction()`): adds a generated example.
 - Commit (`commitAction()`): commits an edited grammar and parses `(e+e)+e` with it.
 
-Fixed since 2026-11-30: DA-1, DA-5, DA-12, DA-13, DA-15, DA-16, DA-20, DA-21, DA-22, DA-23, DA-24, DA-26, DA-27, and DA-28.
+Fixed since 2026-11-30: DA-1, DA-2, DA-5, DA-12, DA-13, DA-15, DA-16, DA-20, DA-21, DA-22, DA-23, DA-24, DA-26, DA-27, and DA-28.
 The browser views were not checked again on this date.
 
 ## Result on 2026-11-30
@@ -56,7 +56,7 @@ Cite the pinned reference behavior and add reduced JVM comparisons before each i
 | ID | Failure | Location | Probe bypass | Status |
 | --- | --- | --- | --- | --- |
 | DA-1 | Anti-patterns such as `args: ![_]` and `args: ![]` are outside the supported syntax. | `Simplify.rsc:42,53,74` | Remove the anti-pattern. | Fixed by 1cdeaa6. See [dramb-gaps](../dramb-gaps/README.md). |
-| DA-2 | `DateTime::printDateTime(dt, pattern)` has no Rust binding. `now()` works since `f608175`. | `DrAmbiguity.rsc:503` (Grammar tab history) | Print the value with `"<stamp>"`. | Open. Language support. |
+| DA-2 | `DateTime::printDateTime(dt, pattern)` has no Rust binding. `now()` works since `f608175`. | `DrAmbiguity.rsc:503` (Grammar tab history) | Print the value with `"<stamp>"`. | Fixed. See [dramb-gaps](../dramb-gaps/README.md). |
 | DA-3 | `lang::rascal::grammar::definition::*` did not load. | `GrammarEditor`, `Regular`, `Util`, `GenerateTrees` | None now. | Fixed. Commit then stops at DA-23. |
 | DA-4 | `lang::rascal::format::Grammar` does not load. It fails in `lang/rascal/format/Escape.rsc:170`. | `Util`, `Diagnose`, `DrAmbiguity` | Stub `symbol2rascal`, `topProd2rascal`, and `grammar2rascal` with `"<x>"`. | Open. Language support. |
 | DA-5 | The `@experimental` module tag is outside the supported inert tag subset. | stdlib `analysis/grammars/Dependency.rsc` | Remove the tag. | Fixed. See [dramb-gaps](../dramb-gaps/README.md). |

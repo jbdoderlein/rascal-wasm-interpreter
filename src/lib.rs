@@ -9,6 +9,7 @@ mod case_tables;
 mod collections;
 mod command;
 mod datetime;
+mod datetime_format;
 mod datetime_native;
 mod decimal;
 mod decimal_math;

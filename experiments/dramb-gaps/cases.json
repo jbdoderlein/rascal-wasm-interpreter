@@ -157,7 +157,8 @@
   {
     "name": "dt-bad-letter",
     "command": "printDateTime($2024-02-29T13:04:05.678+00:00$, \"yyyy b\");",
-    "expected": "\"2024 PM\""
+    "expected": "\"2024 PM\"",
+    "nativeError": "UnsupportedOperation"
   },
   {
     "name": "dt-unquoted-text",

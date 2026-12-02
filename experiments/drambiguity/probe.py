@@ -59,9 +59,6 @@ public str symbol2rascal(Symbol sym) = "<sym>";
 # Gap ID -> [(module path relative to the source root, old text, new text)].
 # A path that starts with "stdlib:" replaces a standard-library module with new text.
 BYPASSES = {
-    'DA-2': [
-        ('analysis/grammars/dramb/DrAmbiguity.rsc', 'td(printDateTime(stamp, "dd-MM-yyyy HH:mm:ss"));', 'td("<stamp>");'),
-    ],
     'DA-4': [
         ('stdlib:lang/rascal/format/Grammar.rsc', None, FORMAT_GRAMMAR_STUB),
     ],
