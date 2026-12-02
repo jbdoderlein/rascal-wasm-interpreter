@@ -44,25 +44,11 @@ value commitAction() {
 }
 '''
 
-# Stub for DA-4: lang::rascal::format::Grammar does not load.
-FORMAT_GRAMMAR_STUB = '''module lang::rascal::format::Grammar
-
-import ParseTree;
-import Grammar;
-
-public str grammar2rascal(Grammar g) = "<g>";
-public str grammar2rascal(Grammar g, str name) = "<g>";
-public str topProd2rascal(Production p) = "<p>";
-public str symbol2rascal(Symbol sym) = "<sym>";
-'''
-
 # Gap ID -> [(module path relative to the source root, old text, new text)].
 # A path that starts with "stdlib:" replaces a standard-library module with new text.
 BYPASSES = {
-    'DA-4': [
-        ('stdlib:lang/rascal/format/Grammar.rsc', None, FORMAT_GRAMMAR_STUB),
-    ],
-    'DA-19': [
+    # DA-29: lang::rascal::format::Rascal does not load.
+    'DA-29': [
         ('analysis/grammars/dramb/GrammarEditor.rsc', 'import lang::rascal::format::Rascal;', ''),
         ('analysis/grammars/dramb/GrammarEditor.rsc', 'newModule = formatRascalModule(', 'newModule = ('),
     ],

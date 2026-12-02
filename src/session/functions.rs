@@ -393,6 +393,7 @@ impl Evaluator<'_> {
                 ));
             }
         }
+        // NamedFunction.toString appends each keyword parameter as `type name= ...`.
         let signature = format!(
             "{} {}({});",
             display_type(&result),
@@ -400,6 +401,11 @@ impl Evaluator<'_> {
             types
                 .iter()
                 .map(display_type)
+                .chain(
+                    resolved_keywords
+                        .iter()
+                        .map(|k| format!("{} {}= ...", display_type(&k.ty), k.name))
+                )
                 .collect::<Vec<_>>()
                 .join(", ")
         );

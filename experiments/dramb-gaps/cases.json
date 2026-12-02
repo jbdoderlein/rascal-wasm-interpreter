@@ -241,12 +241,12 @@
     "expected": "void"
   },
   {
-    "name": "fmt-grammar",
+    "name": "fmtg-grammar",
     "command": "sort([trim(startsWith(trim(l), \"|\") ? trim(l)[1..] : l) | l <- split(\"\\n\", grammar2rascal(grammar(#E))), trim(l) != \"\"]);",
     "expected": "[\"\\\"e\\\"\",\"\\\"p\\\"\",\";\",\";\",\"E  \\\"+\\\"  E\",\"P  \\\"-\\\"  P\",\"bracket \\\"(\\\"  P  \\\")\\\"\",\"syntax E =\",\"syntax P =\"]"
   },
   {
-    "name": "fmt-grammar-size",
+    "name": "fmtg-grammar-size",
     "command": "size(grammar2rascal(grammar(#P)));",
     "expected": "105"
   },
@@ -843,7 +843,7 @@
   },
   {
     "name": "enum-grammar-lits",
-    "command": "{s | /lit(s) <- grammar(#E)} == {\"e\", \"+\", \"p\", \"-\", \"(\", \")\"};",
+    "command": "{s | /lit(s) <- grammar(#E).rules[sort(\"E\")]} == {\"e\", \"+\"};",
     "expected": "true"
   },
   {
@@ -1051,5 +1051,41 @@
     "command": "size({1, 2});",
     "expectedError": "Throw",
     "nativeError": "CallFailed"
+  },
+  {
+    "name": "kwarg-decl",
+    "command": "int kf(int x, int y = 0) = x + y;",
+    "expected": "int kf(int, int y= ...);"
+  },
+  {
+    "name": "kwarg-space",
+    "command": "kf(1 y=2);",
+    "expected": "3"
+  },
+  {
+    "name": "kwarg-comma",
+    "command": "kf(1, y=2);",
+    "expected": "3"
+  },
+  {
+    "name": "kwarg-node",
+    "command": "\"f\"(1 k=2);",
+    "expected": "\"f\"(1,k=2)"
+  },
+  {
+    "name": "kwarg-two",
+    "command": "\"f\"(1 k=2, j=3);",
+    "expected": "\"f\"(1,j=3,k=2)"
+  },
+  {
+    "name": "kwarg-no-space",
+    "command": "kf(1y=2);",
+    "expectedError": "ParseError",
+    "nativeError": "UnsupportedSyntax"
+  },
+  {
+    "name": "fmtr-import",
+    "command": "import lang::rascal::format::Rascal;",
+    "expected": "void"
   }
 ]

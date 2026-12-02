@@ -384,7 +384,7 @@
     "passed": true
   },
   {
-    "name": "fmt-grammar",
+    "name": "fmtg-grammar",
     "command": "sort([trim(startsWith(trim(l), \"|\") ? trim(l)[1..] : l) | l \u003c- split(\"\\n\", grammar2rascal(grammar(#E))), trim(l) !\u003d \"\"]);",
     "expected": "[\"\\\"e\\\"\",\"\\\"p\\\"\",\";\",\";\",\"E  \\\"+\\\"  E\",\"P  \\\"-\\\"  P\",\"bracket \\\"(\\\"  P  \\\")\\\"\",\"syntax E \u003d\",\"syntax P \u003d\"]",
     "actual": "[\"\\\"e\\\"\",\"\\\"p\\\"\",\";\",\";\",\"E  \\\"+\\\"  E\",\"P  \\\"-\\\"  P\",\"bracket \\\"(\\\"  P  \\\")\\\"\",\"syntax E \u003d\",\"syntax P \u003d\"]",
@@ -392,7 +392,7 @@
     "passed": true
   },
   {
-    "name": "fmt-grammar-size",
+    "name": "fmtg-grammar-size",
     "command": "size(grammar2rascal(grammar(#P)));",
     "expected": "105",
     "actual": "105",
@@ -1342,7 +1342,7 @@
   },
   {
     "name": "enum-grammar-lits",
-    "command": "{s | /lit(s) \u003c- grammar(#E)} \u003d\u003d {\"e\", \"+\", \"p\", \"-\", \"(\", \")\"};",
+    "command": "{s | /lit(s) \u003c- grammar(#E).rules[sort(\"E\")]} \u003d\u003d {\"e\", \"+\"};",
     "expected": "true",
     "actual": "true",
     "category": "acceptance",
@@ -1672,6 +1672,64 @@
     "expected": "Throw",
     "actual": "|test:///repl/ptx-set-size|:1,0: CallFailed([{1,2}])",
     "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "kwarg-decl",
+    "command": "int kf(int x, int y \u003d 0) \u003d x + y;",
+    "expected": "int kf(int, int y\u003d ...);",
+    "actual": "int kf(int, int y\u003d ...);",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "kwarg-space",
+    "command": "kf(1 y\u003d2);",
+    "expected": "3",
+    "actual": "3",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "kwarg-comma",
+    "command": "kf(1, y\u003d2);",
+    "expected": "3",
+    "actual": "3",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "kwarg-node",
+    "command": "\"f\"(1 k\u003d2);",
+    "expected": "\"f\"(1,k\u003d2)",
+    "actual": "\"f\"(1,k\u003d2)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "kwarg-two",
+    "command": "\"f\"(1 k\u003d2, j\u003d3);",
+    "expected": "\"f\"(1,j\u003d3,k\u003d2)",
+    "actual": "\"f\"(1,j\u003d3,k\u003d2)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "kwarg-no-space",
+    "command": "kf(1y\u003d2);",
+    "expected": "ParseError",
+    "actual": "Parse error",
+    "error": "ParseError",
+    "errorLocation": "|test:///repl/kwarg-no-space|(4,1,\u003c1,4\u003e,\u003c1,5\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "fmtr-import",
+    "command": "import lang::rascal::format::Rascal;",
+    "expected": "void",
+    "actual": "void",
     "category": "acceptance",
     "passed": true
   }

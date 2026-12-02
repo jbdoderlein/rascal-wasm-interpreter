@@ -2008,6 +2008,8 @@ fn command_grammar(start: &str) -> Grammar {
         ],
     );
     b.condition(if_only, 1, Condition::NotFollow(name_chars.clone()));
+    // Rascal.rsc ifThen ends with `() !>> "else"`.
+    b.condition(if_only, 8, Condition::NotFollowText("else".into()));
     for (head, alternative) in [("ClosedIf", "ClosedStmt"), ("OpenIf", "OpenStmt")] {
         let id = b.production(
             nt[head],
@@ -2027,8 +2029,9 @@ fn command_grammar(start: &str) -> Grammar {
                 n(alternative),
             ],
         );
+        // Rascal.rsc ifThenElse has no follow restriction on "else", so `elseif (c) s`
+        // is `else if (c) s`. lang/rascal/format/Escape.rsc uses this form.
         b.condition(id, 1, Condition::NotFollow(name_chars.clone()));
-        b.condition(id, 9, Condition::NotFollow(name_chars.clone()));
     }
     b.production(nt["Label"], "empty", vec![]);
     b.production(nt["Label"], "label", vec![n("Name"), l(":"), n("W")]);
@@ -2690,6 +2693,29 @@ fn command_grammar(start: &str) -> Grammar {
         nt["CallArgList"],
         "more",
         vec![n("CallArgList"), l(","), n("W"), n("CallArg")],
+    );
+    // Rascal.rsc KeywordArguments: OptionalComma [,\ (\t\n] << {KeywordArgument ","}+.
+    // The comma before the first keyword argument is optional after a separator character.
+    let keyword_without_comma = b.production(
+        nt["CallArgList"],
+        "more_keyword",
+        vec![n("CallArgList"), n("W"), n("CallArg")],
+    );
+    b.condition(
+        keyword_without_comma,
+        2,
+        Condition::Precede(vec![
+            (',', ','),
+            (' ', ' '),
+            ('(', '('),
+            ('\t', '\t'),
+            ('\n', '\n'),
+        ]),
+    );
+    b.condition(
+        keyword_without_comma,
+        2,
+        Condition::Except("positional".into()),
     );
     b.production(nt["CallArg"], "positional", vec![n("Expr")]);
     b.production(
@@ -3518,6 +3544,9 @@ impl Reader<'_> {
             let c = self.children(cursor);
             if self.label(cursor) == "more" {
                 result.push(c[3]);
+                cursor = c[0];
+            } else if self.label(cursor) == "more_keyword" {
+                result.push(c[2]);
                 cursor = c[0];
             } else {
                 result.push(c[0]);

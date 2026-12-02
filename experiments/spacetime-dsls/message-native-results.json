@@ -7,7 +7,7 @@
         "value": null
       },
       "command": "import Message;",
-      "elapsedMs": 25.68786,
+      "elapsedMs": 26.860335,
       "expected": {
         "actual": "void",
         "category": "acceptance",
@@ -26,7 +26,7 @@
         "value": "\"\""
       },
       "command": "write([]);",
-      "elapsedMs": 0.620734,
+      "elapsedMs": 0.545906,
       "expected": {
         "actual": "\"\"",
         "category": "acceptance",
@@ -45,7 +45,7 @@
         "value": "\"[ERROR] failure\\n[WARNING] careful\\n[INFO] note\\n\""
       },
       "command": "write([error(\"failure\",|unknown:///|),warning(\"careful\",|unknown:///|),info(\"note\",|unknown:///|)]);",
-      "elapsedMs": 2.094393,
+      "elapsedMs": 1.77684,
       "expected": {
         "actual": "\"[ERROR] failure\\n[WARNING] careful\\n[INFO] note\\n\"",
         "category": "acceptance",
@@ -64,7 +64,7 @@
         "value": "\"[ERROR] work/a.rsc: failure\\n\""
       },
       "command": "write([error(\"failure\",|file:///work/a.rsc|)]);",
-      "elapsedMs": 0.9793499999999999,
+      "elapsedMs": 0.823408,
       "expected": {
         "actual": "\"[ERROR] work/a.rsc: failure\\n\"",
         "category": "acceptance",
@@ -83,7 +83,7 @@
         "value": "\"[WARNING] a: offset\\n\""
       },
       "command": "write([warning(\"offset\",|test:///a|(4,2))]);",
-      "elapsedMs": 1.231519,
+      "elapsedMs": 1.052927,
       "expected": {
         "actual": "\"[WARNING] a: offset\\n\"",
         "category": "acceptance",
@@ -102,7 +102,7 @@
         "value": "\"[INFO] a:3:7: position\\n\""
       },
       "command": "write([info(\"position\",|test:///a|(4,2,<3,7>,<3,9>))]);",
-      "elapsedMs": 2.0624670000000003,
+      "elapsedMs": 1.684381,
       "expected": {
         "actual": "\"[INFO] a:3:7: position\\n\"",
         "category": "acceptance",
@@ -121,7 +121,7 @@
         "value": "\"[INFO] a: zero\\n\""
       },
       "command": "write([info(\"zero\",|test:///a|(0,0,<0,0>,<0,0>))]);",
-      "elapsedMs": 2.009364,
+      "elapsedMs": 1.798934,
       "expected": {
         "actual": "\"[INFO] a: zero\\n\"",
         "category": "acceptance",
@@ -140,7 +140,7 @@
         "value": "\"[INFO] a:0:4: column\\n\""
       },
       "command": "write([info(\"column\",|test:///a|(0,0,<0,4>,<0,4>))]);",
-      "elapsedMs": 1.9761890000000002,
+      "elapsedMs": 2.0114389999999998,
       "expected": {
         "actual": "\"[INFO] a:0:4: column\\n\"",
         "category": "acceptance",
@@ -159,7 +159,7 @@
         "value": "\"[ERROR] unknown\\n\""
       },
       "command": "write([error(\"unknown\",|unknown:///|(0,0,<9,9>,<9,9>))]);",
-      "elapsedMs": 2.029378,
+      "elapsedMs": 2.0941940000000003,
       "expected": {
         "actual": "\"[ERROR] unknown\\n\"",
         "category": "acceptance",
@@ -178,7 +178,7 @@
         "value": "\"[ERROR] a:09:09: nine\\n[INFO] b:01:01: one\\n\""
       },
       "command": "write([error(\"nine\",|test:///a|(0,0,<9,9>,<9,9>)),info(\"one\",|test:///b|(0,0,<1,1>,<1,1>))]);",
-      "elapsedMs": 4.147139999999999,
+      "elapsedMs": 4.127396,
       "expected": {
         "actual": "\"[ERROR] a:09:09: nine\\n[INFO] b:01:01: one\\n\"",
         "category": "acceptance",
@@ -197,7 +197,7 @@
         "value": "\"[INFO] a:099:100: large\\n[INFO] b:001:000: small\\n\""
       },
       "command": "write([info(\"large\",|test:///a|(0,0,<99,100>,<99,100>)),info(\"small\",|test:///b|(0,0,<1,0>,<1,0>))]);",
-      "elapsedMs": 3.645586,
+      "elapsedMs": 3.535749,
       "expected": {
         "actual": "\"[INFO] a:099:100: large\\n[INFO] b:001:000: small\\n\"",
         "category": "acceptance",
@@ -216,7 +216,7 @@
         "value": "\"[ERROR] a: path-a\\n[WARNING] z: path-z\\n[INFO] a: authority-z\\n[INFO] a: scheme-z\\n\""
       },
       "command": "write([info(\"scheme-z\",|z:///a|),info(\"authority-z\",|a://z/a|),warning(\"path-z\",|a://a/z|),error(\"path-a\",|a://a/a|)]);",
-      "elapsedMs": 2.296577,
+      "elapsedMs": 2.206996,
       "expected": {
         "actual": "\"[ERROR] a: path-a\\n[WARNING] z: path-z\\n[INFO] a: authority-z\\n[INFO] a: scheme-z\\n\"",
         "category": "acceptance",
@@ -235,7 +235,7 @@
         "value": "\"[INFO] a:2:1: earlier\\n[INFO] a:2:8: later-column\\n[INFO] a:4:0: later-line\\n\""
       },
       "command": "write([info(\"later-line\",|test:///a|(0,0,<4,0>,<4,0>)),info(\"later-column\",|test:///a|(8,0,<2,8>,<2,8>)),info(\"earlier\",|test:///a|(9,0,<2,1>,<2,1>))]);",
-      "elapsedMs": 6.347087,
+      "elapsedMs": 6.313012,
       "expected": {
         "actual": "\"[INFO] a:2:1: earlier\\n[INFO] a:2:8: later-column\\n[INFO] a:4:0: later-line\\n\"",
         "category": "acceptance",
@@ -254,7 +254,7 @@
         "value": "\"[INFO] a: earlier\\n[INFO] a: later\\n[INFO] a: top\\n\""
       },
       "command": "write([info(\"top\",|test:///a|),info(\"later\",|test:///a|(8,0)),info(\"earlier\",|test:///a|(2,0))]);",
-      "elapsedMs": 2.219248,
+      "elapsedMs": 2.1293919999999997,
       "expected": {
         "actual": "\"[INFO] a: earlier\\n[INFO] a: later\\n[INFO] a: top\\n\"",
         "category": "acceptance",
@@ -273,7 +273,7 @@
         "value": "\"[WARNING] a: first\\n[ERROR] a: second\\n[INFO] a: third\\n\""
       },
       "command": "write([warning(\"first\",|test:///a|),error(\"second\",|test:///a|),info(\"third\",|test:///a|)]);",
-      "elapsedMs": 1.779529,
+      "elapsedMs": 1.734712,
       "expected": {
         "actual": "\"[WARNING] a: first\\n[ERROR] a: second\\n[INFO] a: third\\n\"",
         "category": "acceptance",
@@ -292,7 +292,7 @@
         "value": "\"[INFO] a: first\\n[INFO] a: second\\n\""
       },
       "command": "write([info(\"first\",|test:///a?z#z|),info(\"second\",|test:///a?a#a|)]);",
-      "elapsedMs": 1.393929,
+      "elapsedMs": 1.4021949999999999,
       "expected": {
         "actual": "\"[INFO] a: first\\n[INFO] a: second\\n\"",
         "category": "acceptance",
@@ -311,7 +311,7 @@
         "value": "\"[ERROR] src/a.rsc:2:3: child\\n\""
       },
       "command": "write([error(\"child\",|file:///work/project/src/a.rsc|(0,1,<2,3>,<2,4>))],projectRoot=|file:///work/project|);",
-      "elapsedMs": 2.181181,
+      "elapsedMs": 2.153539,
       "expected": {
         "actual": "\"[ERROR] src/a.rsc:2:3: child\\n\"",
         "category": "acceptance",
@@ -330,7 +330,7 @@
         "value": "\"[INFO] sub: child\\n\""
       },
       "command": "write([info(\"child\",|file:///work/project/sub/|)],projectRoot=|file:///work/project/|);",
-      "elapsedMs": 1.175831,
+      "elapsedMs": 1.184031,
       "expected": {
         "actual": "\"[INFO] sub: child\\n\"",
         "category": "acceptance",
@@ -349,7 +349,7 @@
         "value": "\"[INFO] same\\n\""
       },
       "command": "write([info(\"same\",|test:///root/|)],projectRoot=|test:///root|);",
-      "elapsedMs": 1.162346,
+      "elapsedMs": 1.150701,
       "expected": {
         "actual": "\"[INFO] same\\n\"",
         "category": "acceptance",
@@ -368,7 +368,7 @@
         "value": "\"[INFO] root:2:3: same-region\\n\""
       },
       "command": "write([info(\"same-region\",|test:///root|(0,1,<2,3>,<2,4>))],projectRoot=|test:///root|);",
-      "elapsedMs": 2.1762610000000002,
+      "elapsedMs": 2.175671,
       "expected": {
         "actual": "\"[INFO] root:2:3: same-region\\n\"",
         "category": "acceptance",
@@ -387,7 +387,7 @@
         "value": "\"[INFO] work/project2/a: outside\\n\""
       },
       "command": "write([info(\"outside\",|file:///work/project2/a|)],projectRoot=|file:///work/project|);",
-      "elapsedMs": 1.1965789999999998,
+      "elapsedMs": 1.1797890000000002,
       "expected": {
         "actual": "\"[INFO] work/project2/a: outside\\n\"",
         "category": "acceptance",
@@ -406,7 +406,7 @@
         "value": "\"[INFO] root/a: outside\\n\""
       },
       "command": "write([info(\"outside\",|test://other/root/a|)],projectRoot=|test://host/root|);",
-      "elapsedMs": 1.172722,
+      "elapsedMs": 1.162317,
       "expected": {
         "actual": "\"[INFO] root/a: outside\\n\"",
         "category": "acceptance",
@@ -425,7 +425,7 @@
         "value": "\"[INFO] root/a: outside\\n\""
       },
       "command": "write([info(\"outside\",|other:///root/a|)],projectRoot=|test:///root|);",
-      "elapsedMs": 1.1448299999999998,
+      "elapsedMs": 1.104713,
       "expected": {
         "actual": "\"[INFO] root/a: outside\\n\"",
         "category": "acceptance",
@@ -444,7 +444,7 @@
         "value": "\"[INFO] a/b: child\\n\""
       },
       "command": "write([info(\"child\",|unknown:///a/b|)],projectRoot=|unknown:///|);",
-      "elapsedMs": 1.171297,
+      "elapsedMs": 1.1335080000000002,
       "expected": {
         "actual": "\"[INFO] a/b: child\\n\"",
         "category": "acceptance",
@@ -463,7 +463,7 @@
         "value": "\"[INFO] a/b: custom\\n\""
       },
       "command": "write([info(\"custom\",|arbitrary+uri://host/a/b|)]);",
-      "elapsedMs": 0.9524689999999999,
+      "elapsedMs": 0.928176,
       "expected": {
         "actual": "\"[INFO] a/b: custom\\n\"",
         "category": "acceptance",
@@ -482,7 +482,7 @@
         "value": "\"[INFO] a b/é: space\\n\""
       },
       "command": "write([info(\"space\",|test:///a%20b/%C3%A9|)]);",
-      "elapsedMs": 0.9489299999999999,
+      "elapsedMs": 0.9135979999999999,
       "expected": {
         "actual": "\"[INFO] a b/é: space\\n\"",
         "category": "acceptance",
@@ -501,7 +501,7 @@
         "value": "\"[ERROR] p:09:09: parent\\n    * z:100:100: second\\n    * a:01:02: first\\n    * unknown\\n\""
       },
       "command": "write([error(\"parent\",|test:///p|(0,0,<9,9>,<9,9>),causes=[warning(\"second\",|test:///z|(0,0,<100,100>,<100,100>)),info(\"first\",|test:///a|(0,0,<1,2>,<1,2>)),error(\"unknown\",|unknown:///|)])]);",
-      "elapsedMs": 6.059763,
+      "elapsedMs": 5.920439,
       "expected": {
         "actual": "\"[ERROR] p:09:09: parent\\n    * z:100:100: second\\n    * a:01:02: first\\n    * unknown\\n\"",
         "category": "acceptance",
@@ -520,7 +520,7 @@
         "value": "\"[INFO] p: parent\\n    * c: child\\n\""
       },
       "command": "write([info(\"parent\",|test:///p|,causes=[error(\"child\",|test:///c|,causes=[info(\"grandchild\",|test:///g|)])])]);",
-      "elapsedMs": 2.236558,
+      "elapsedMs": 2.232999,
       "expected": {
         "actual": "\"[INFO] p: parent\\n    * c: child\\n\"",
         "category": "acceptance",
@@ -539,7 +539,7 @@
         "value": "\"[WARNING] p: parent\\n    * c: child\\n\""
       },
       "command": "write([warning(\"parent\",|test:///root/p|,causes=[info(\"child\",|test:///root/c|)])],projectRoot=|test:///root/|);",
-      "elapsedMs": 1.922425,
+      "elapsedMs": 1.92211,
       "expected": {
         "actual": "\"[WARNING] p: parent\\n    * c: child\\n\"",
         "category": "acceptance",
@@ -558,7 +558,7 @@
         "value": "\"[INFO] a:2147483647:2147483647: large\\n[INFO] b:1:1: small\\n\""
       },
       "command": "write([info(\"large\",|test:///a|(0,0,<2147483647,2147483647>,<2147483647,2147483647>)),info(\"small\",|test:///b|(0,0,<1,1>,<1,1>))]);",
-      "elapsedMs": 3.524531,
+      "elapsedMs": 3.582883,
       "expected": {
         "actual": "\"[INFO] a:2147483647:2147483647: large\\n[INFO] b:1:1: small\\n\"",
         "category": "acceptance",
@@ -577,7 +577,7 @@
         "value": "\"[INFO] 𐀀: supplementary\\n[INFO] : bmp\\n\""
       },
       "command": "write([info(\"bmp\",|test:///|),info(\"supplementary\",|test:///𐀀|)]);",
-      "elapsedMs": 1.339382,
+      "elapsedMs": 1.36618,
       "expected": {
         "actual": "\"[INFO] 𐀀: supplementary\\n[INFO] : bmp\\n\"",
         "category": "acceptance",
@@ -596,7 +596,7 @@
         "value": "\"[INFO] a:09:3: lines\\n[INFO] a: offset\\n[INFO] a: top\\n\""
       },
       "command": "write([info(\"top\",|test:///a|),info(\"offset\",|test:///a|(2,0)),info(\"lines\",|test:///a|(1,0,<9,3>,<9,3>))]);",
-      "elapsedMs": 3.127763,
+      "elapsedMs": 3.260367,
       "expected": {
         "actual": "\"[INFO] a:09:3: lines\\n[INFO] a: offset\\n[INFO] a: top\\n\"",
         "category": "acceptance",
@@ -615,7 +615,7 @@
         "value": "\"[INFO] same\\n\""
       },
       "command": "write([info(\"same\",|test:///root?q#f|)],projectRoot=|test:///root?q#f|);",
-      "elapsedMs": 1.159429,
+      "elapsedMs": 1.135978,
       "expected": {
         "actual": "\"[INFO] same\\n\"",
         "category": "acceptance",
@@ -634,7 +634,7 @@
         "value": "\"[INFO] root: different\\n\""
       },
       "command": "write([info(\"different\",|test:///root?q#f|)],projectRoot=|test:///root?other#f|);",
-      "elapsedMs": 1.1776469999999999,
+      "elapsedMs": 1.130723,
       "expected": {
         "actual": "\"[INFO] root: different\\n\"",
         "category": "acceptance",
@@ -653,7 +653,7 @@
         "value": "\"[INFO] a: child\\n\""
       },
       "command": "write([info(\"child\",|test:///root/a?q#f|)],projectRoot=|test:///root?other#f|);",
-      "elapsedMs": 1.151939,
+      "elapsedMs": 1.1164669999999999,
       "expected": {
         "actual": "\"[INFO] a: child\\n\"",
         "category": "acceptance",
@@ -672,7 +672,7 @@
         "value": "\"[INFO] other/: other\\n\""
       },
       "command": "write([info(\"other\",|test:///other/|)],projectRoot=|test:///root|);",
-      "elapsedMs": 1.144574,
+      "elapsedMs": 1.112133,
       "expected": {
         "actual": "\"[INFO] other/: other\\n\"",
         "category": "acceptance",
@@ -691,7 +691,7 @@
         "value": "\"[INFO] same\\n\""
       },
       "command": "write([info(\"same\",|test:///root|(0,1,<2,3>,<2,4>))],projectRoot=|test:///root|(0,1,<2,3>,<2,4>));",
-      "elapsedMs": 3.349118,
+      "elapsedMs": 3.170697,
       "expected": {
         "actual": "\"[INFO] same\\n\"",
         "category": "acceptance",
@@ -710,7 +710,7 @@
         "value": "\"[ERROR] a: first\\nsecond\\n\""
       },
       "command": "write([error(\"first\\nsecond\",|test:///a|)]);",
-      "elapsedMs": 0.95687,
+      "elapsedMs": 0.9518070000000001,
       "expected": {
         "actual": "\"[ERROR] a: first\\nsecond\\n\"",
         "category": "acceptance",
@@ -729,7 +729,7 @@
         "value": "\"CallFailed([7])\""
       },
       "command": "(str(){try{write(7);}catch value failure:return \"<failure>\";return \"missing\";})();",
-      "elapsedMs": 1.9078229999999998,
+      "elapsedMs": 1.886085,
       "expected": {
         "actual": "\"CallFailed([7])\"",
         "category": "acceptance",
@@ -748,7 +748,7 @@
         "value": "\"CallFailed([[7]])\""
       },
       "command": "(str(){try{write([7]);}catch value failure:return \"<failure>\";return \"missing\";})();",
-      "elapsedMs": 1.9875090000000002,
+      "elapsedMs": 1.919877,
       "expected": {
         "actual": "\"CallFailed([[7]])\"",
         "category": "acceptance",
@@ -783,7 +783,7 @@
         "value": null
       },
       "command": "write(7);",
-      "elapsedMs": 0.435795,
+      "elapsedMs": 0.418312,
       "expected": {
         "actual": "|test:///repl/message-bad-list|:1,0: CallFailed([7])",
         "category": "acceptance",
@@ -834,7 +834,7 @@
         "value": null
       },
       "command": "write([7]);",
-      "elapsedMs": 0.566881,
+      "elapsedMs": 0.550068,
       "expected": {
         "actual": "|test:///repl/message-bad-element|:1,0: CallFailed([[7]])",
         "category": "acceptance",
@@ -885,7 +885,7 @@
         "value": null
       },
       "command": "write([],projectRoot=7);",
-      "elapsedMs": 0.8038989999999999,
+      "elapsedMs": 0.779669,
       "expected": {
         "actual": "Expected loc, but got int\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
         "category": "acceptance",
@@ -913,7 +913,7 @@
       "passed": true
     }
   ],
-  "elapsedMs": 114.273797,
+  "elapsedMs": 113.51232399999999,
   "executedCases": 43,
   "failures": [],
   "passed": true,

@@ -20,14 +20,14 @@ Each gap also has a reduced case. The reduced cases ran in this runtime only. Th
 
 ## Result on 2026-12-02
 
-The runtime needs no patch. `probe.py` applies two source bypasses: DA-4 and DA-19.
+The runtime needs no patch. `probe.py` applies one source bypass: DA-29 (the grammar editor imports `lang::rascal::format::Rascal`).
 The application starts, and the index page and `init` render. The three main actions run natively on the unchanged source:
 
 - Simplify (`simplifyAction()`): returns the input.
 - Generate (`generateAction()`): adds a generated example.
 - Commit (`commitAction()`): commits an edited grammar and parses `(e+e)+e` with it.
 
-Fixed since 2026-11-30: DA-1, DA-2, DA-5, DA-12, DA-13, DA-15, DA-16, DA-20, DA-21, DA-22, DA-23, DA-24, DA-26, DA-27, and DA-28.
+Fixed since 2026-11-30: DA-1, DA-2, DA-4, DA-5, DA-12, DA-13, DA-15, DA-16, DA-20, DA-21, DA-22, DA-23, DA-24, DA-26, DA-27, DA-28, and DA-19 (DA-29 remains for the formatter of the grammar editor).
 The browser views were not checked again on this date.
 
 ## Result on 2026-11-30
@@ -58,7 +58,7 @@ Cite the pinned reference behavior and add reduced JVM comparisons before each i
 | DA-1 | Anti-patterns such as `args: ![_]` and `args: ![]` are outside the supported syntax. | `Simplify.rsc:42,53,74` | Remove the anti-pattern. | Fixed by 1cdeaa6. See [dramb-gaps](../dramb-gaps/README.md). |
 | DA-2 | `DateTime::printDateTime(dt, pattern)` has no Rust binding. `now()` works since `f608175`. | `DrAmbiguity.rsc:503` (Grammar tab history) | Print the value with `"<stamp>"`. | Fixed. See [dramb-gaps](../dramb-gaps/README.md). |
 | DA-3 | `lang::rascal::grammar::definition::*` did not load. | `GrammarEditor`, `Regular`, `Util`, `GenerateTrees` | None now. | Fixed. Commit then stops at DA-23. |
-| DA-4 | `lang::rascal::format::Grammar` does not load. It fails in `lang/rascal/format/Escape.rsc:170`. | `Util`, `Diagnose`, `DrAmbiguity` | Stub `symbol2rascal`, `topProd2rascal`, and `grammar2rascal` with `"<x>"`. | Open. Language support. |
+| DA-4 | `lang::rascal::format::Grammar` did not load: `lang/rascal/format/Escape.rsc:170` uses `elseif (...)`. The reference `ifThenElse` has no follow restriction on `else`, so this is `else if (...)`. | `Util`, `Diagnose`, `DrAmbiguity` | Stub `symbol2rascal`, `topProd2rascal`, and `grammar2rascal`. | Fixed. See [dramb-gaps](../dramb-gaps/README.md). |
 | DA-5 | The `@experimental` module tag is outside the supported inert tag subset. | stdlib `analysis/grammars/Dependency.rsc` | Remove the tag. | Fixed. See [dramb-gaps](../dramb-gaps/README.md). |
 | DA-6 | `util::Reflective` did not load. | `DrAmbiguity.rsc` | None now. | Fixed. |
 | DA-7 | `Grammar.rsc` uses `extend ParseTree`. The native ParseTree module could not be extended. | stdlib `Grammar.rsc` | None now. | Fixed. |
@@ -73,7 +73,7 @@ Cite the pinned reference behavior and add reduced JVM comparisons before each i
 | DA-16 | `util::Math::arbInt` and `Boolean::arbBool` are not declared. | `Simplify`, `GenerateTrees` | None. | Fixed. See [dramb-gaps](../dramb-gaps/README.md). |
 | DA-17 | `vis::Text::prettyTree` labels show `type(sort("E"),())`. The reference shows the type, for example `E`. | Graphic tab | None. | Open. Language support. |
 | DA-18 | The JVM displays constructor names such as `\iter-star-seps` with a backslash. This runtime does not. See the [ambiguity record](../ambiguity/README.md). | Value display | None. | Open. Language support. |
-| DA-19 | A keyword argument without a leading comma, such as `G(x, gs=1, op=I())` followed by `hs=0`, does not parse. The reference grammar has `OptionalComma` before keyword arguments (`lang/rascal/syntax/Rascal.rsc:439`). | stdlib `lang/rascal/format/Rascal.rsc:282` | Remove the `lang::rascal::format::Rascal` import. `formatGrammar` returns its input. | Open. Language support. |
+| DA-19 | A keyword argument without a leading comma, such as `G(x, gs=1, op=I())` followed by `hs=0`, does not parse. The reference grammar has `OptionalComma` before keyword arguments (`lang/rascal/syntax/Rascal.rsc:439`). | stdlib `lang/rascal/format/Rascal.rsc:282` | Remove the `lang::rascal::format::Rascal` import. `formatGrammar` returns its input. | Fixed. See [dramb-gaps](../dramb-gaps/README.md). `lang::rascal::format::Rascal` then stops at DA-29. |
 | DA-20 | The lub of a nonterminal type and `Tree` is `value`. Reference: `NonTerminalType.lubWithAbstractData` returns `Tree` (and `node` for another ADT). Effect: `appl(p, t.args)` fails with "Constructor appl expects list[Tree], but the argument has type list[value]". | `src/types.rs` `Type::lub`; `Util.completeLocs` | Scratch runtime patch with the reference rule. | Fixed. See [dramb-gaps](../dramb-gaps/README.md). |
 | DA-21 | A source function in another imported module hides a native function with the same name. With `import Set; import salix::HTML;`, `size({1,2})` fails with "The arguments do not match a function alternative". `salix::HTML` declares `Attr size(int)`. | `Diagnose.rsc:20` | Shadow `salix::HTML` without `size`. | Fixed. See [dramb-gaps](../dramb-gaps/README.md). |
 | DA-22 | Simplify failed with "The arguments do not match a function alternative" at `type(symbol(m.tree.val), ...)`. Cause: `salix::HTML` declares `Attr \type(str)`, which hid the reified type constructor `type`. | `DrAmbiguity.rsc:253` | None. | Fixed. See [dramb-gaps](../dramb-gaps/README.md). |
@@ -83,6 +83,7 @@ Cite the pinned reference behavior and add reduced JVM comparisons before each i
 | DA-26 | `type(gr.symbol, g.rules)` failed with "The type value has invalid fields". `terminationWeights` sets a `weight` keyword parameter on each production, and the runtime rejected constructor values with keyword parameters. | `GenerateTrees.rsc:109` (Generate) | None. | Fixed. See [dramb-gaps](../dramb-gaps/README.md). |
 | DA-27 | `Set::toMap` and `Set::toMapUnique` were not declared. `GenerateTrees.randomTree` builds its production map with `toMap`. A `try` statement around it reported "Catching this native runtime failure is not supported yet". | `GenerateTrees.rsc:62` (Generate) | None. | Fixed. See [dramb-gaps](../dramb-gaps/README.md). The Generate action now runs. |
 | DA-28 | `ParseTree.rsc` declares `extend List; extend Message; extend Type;`. An import of `ParseTree` did not show the `List` and `Type` functions. `Simplify.rsc` calls `index(args)` with only `ParseTree` imported. | `Simplify.rsc:31` | None. | Fixed for `List` and `Type`. `Message` is a source module here and is not extended. |
+| DA-29 | `import lang::rascal::format::Rascal` fails: "A regular syntax type requires a syntax element type". Not reduced yet. | `GrammarEditor` (Format button) | Remove the import. | Open. Language support. |
 
 The page loads Bootstrap JavaScript, jQuery, and Popper from three CDNs. The tab and button clicks work in the sandboxed frame.
 
