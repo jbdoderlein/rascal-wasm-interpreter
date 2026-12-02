@@ -132,7 +132,6 @@ fn enumeration_errors_keep_source_locations_and_session_state() {
         ),
         ("(int x <- [7]) ? x : 0;", "UndeclaredVariable"),
         ("(int x <- [1]) <==> true;", "UnsupportedOperation"),
-        ("_ <- <1,2>;", "UnsupportedOperation"),
     ] {
         let diagnostic = session
             .evaluate("test:///enumeration-error", code)
@@ -161,6 +160,8 @@ fn enumeration_errors_keep_source_locations_and_session_state() {
         );
         value(&mut session, "1+1;", "2");
     }
+    // TupleElementIterator enumerates tuple fields (experiments/dramb-gaps enum-tuple-statement).
+    value(&mut session, "_ <- <1,2>;", "true");
     value(&mut session, "value items=[1];", "[1]");
     assert_eq!(
         session

@@ -10,7 +10,7 @@ The test `tests/dramb_gaps.rs` checks only the implemented groups. The other gro
 | DA-5 `@experimental` tag | `tag-` | Implemented. The JVM interpreter stores the tag and does not interpret it. |
 | DA-12 `Node::unsetRec` | `unset-` | Implemented. `Prelude.unsetRec(x)` visits node children and container elements. The named forms in `Node.rsc` are visits, so they also visit the remaining keyword parameter values. |
 | DA-16 `arbInt`, `arbBool` | `rand-` | Implemented. `util::Math.arbInt` uses `nextInt(limit.intValue())`. Limits outside the int range and limits below 1 throw `Java(...)`. |
-| DA-1 anti-patterns | `anti-` | Open. The JVM does not implement anti-patterns inside set patterns (`NotYetImplemented`). That case is not in the fixture. |
+| DA-1 anti-patterns | `anti-` | Implemented in 1cdeaa6. The JVM does not implement anti-patterns inside set patterns (`NotYetImplemented`); that case is not in the fixture. `Statement.Switch` returns `nothing()`, and a function declaration shows only the declared function, as on the JVM. |
 | DA-2 date printing | `dt-` | Open. The JVM uses ICU `SimpleDateFormat`. `S` is a fraction of a second. Names follow the JVM default locale. The runner sets `en-US`. |
 | DA-4 grammar formatter | `fmt-` | Open. `lang/rascal/format/Escape.rsc:170` stops at the `{` after `elseif (...)`. `elseif` is not a keyword. The JVM parse of this statement is not checked yet. |
 | DA-13 value order | `order-` | Open. `<` on values with incomparable run-time types is false in both directions (`ValueResult.lessThanOrEqual`). List `sort` shuffles first, so a sort of incomparable values has no fixed order. |

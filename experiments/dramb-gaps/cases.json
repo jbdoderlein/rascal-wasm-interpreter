@@ -957,5 +957,10 @@
     "name": "setmap-unique-catch",
     "command": "{ try { toMapUnique({<1, \"a\">, <1, \"b\">}); } catch MultipleKey(k, f, s): <k, {f, s}>; }",
     "expected": "void"
+  },
+  {
+    "name": "enum-tuple-statement",
+    "command": "_ <- <1,2>;",
+    "expected": "true"
   }
 ]

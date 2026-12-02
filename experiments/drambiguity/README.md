@@ -55,7 +55,7 @@ Cite the pinned reference behavior and add reduced JVM comparisons before each i
 
 | ID | Failure | Location | Probe bypass | Status |
 | --- | --- | --- | --- | --- |
-| DA-1 | Anti-patterns such as `args: ![_]` and `args: ![]` are outside the supported syntax. | `Simplify.rsc:42,53,74` | Remove the anti-pattern. | Open. Language support. |
+| DA-1 | Anti-patterns such as `args: ![_]` and `args: ![]` are outside the supported syntax. | `Simplify.rsc:42,53,74` | Remove the anti-pattern. | Fixed by 1cdeaa6. See [dramb-gaps](../dramb-gaps/README.md). |
 | DA-2 | `DateTime::printDateTime(dt, pattern)` has no Rust binding. `now()` works since `f608175`. | `DrAmbiguity.rsc:503` (Grammar tab history) | Print the value with `"<stamp>"`. | Open. Language support. |
 | DA-3 | `lang::rascal::grammar::definition::*` did not load. | `GrammarEditor`, `Regular`, `Util`, `GenerateTrees` | None now. | Fixed. Commit then stops at DA-23. |
 | DA-4 | `lang::rascal::format::Grammar` does not load. It fails in `lang/rascal/format/Escape.rsc:170`. | `Util`, `Diagnose`, `DrAmbiguity` | Stub `symbol2rascal`, `topProd2rascal`, and `grammar2rascal` with `"<x>"`. | Open. Language support. |

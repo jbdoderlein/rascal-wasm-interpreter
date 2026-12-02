@@ -1529,5 +1529,13 @@
     "actual": "void",
     "category": "acceptance",
     "passed": true
+  },
+  {
+    "name": "enum-tuple-statement",
+    "command": "_ \u003c- \u003c1,2\u003e;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
   }
 ]

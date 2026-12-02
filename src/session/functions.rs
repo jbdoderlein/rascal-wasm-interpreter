@@ -449,6 +449,9 @@ impl Evaluator<'_> {
         else {
             unreachable!()
         };
+        // The declaration result is the declared function. The binding joins it with the
+        // earlier alternatives of the same name.
+        let declared = Value::Function(alternatives.clone());
         if let Some(binding) = self.session.scopes.get(self.scope).bindings.get(&name) {
             match &binding.value {
                 Value::Function(old) => {
@@ -478,7 +481,7 @@ impl Evaluator<'_> {
                 callable_declaration: true,
             },
         );
-        Ok(TypedValue::plain(value))
+        Ok(TypedValue::plain(declared))
     }
     pub(super) fn call(
         &mut self,
@@ -1231,7 +1234,12 @@ impl Evaluator<'_> {
                         Ok(true)
                     })?;
                     if let Some(x) = result {
-                        return Ok(x);
+                        // Statement.Switch.interpret returns nothing() after a matching case.
+                        // Control flow such as return and break still leaves the switch.
+                        return Ok(match x {
+                            Flow::Value(_) => Flow::Value(TypedValue::plain(Value::Void)),
+                            other => other,
+                        });
                     }
                     if matcher.is_none() {
                         break;
