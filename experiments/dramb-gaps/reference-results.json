@@ -1423,5 +1423,46 @@
     "actual": "[1,2,3]",
     "category": "acceptance",
     "passed": true
+  },
+  {
+    "name": "kwtype-import",
+    "command": "import GapWeight;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "kwtype-symbol",
+    "command": "weighted().symbol;",
+    "expected": "sort(\"E\")",
+    "actual": "sort(\"E\")",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "kwtype-weight",
+    "command": "weightOf();",
+    "expected": "3",
+    "actual": "3",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "kwtype-defs-size",
+    "command": "size(weighted().definitions);",
+    "expected": "Throw",
+    "actual": "|test:///repl/kwtype-defs-size|:1,0: CallFailed([(sort(\"E\"):prod(\n        sort(\"E\"),\n        [lit(\"e\")],\n        {},\n        weight\u003d3))])",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "kwtype-default",
+    "command": "defaultWeight();",
+    "expected": "0",
+    "actual": "0",
+    "category": "acceptance",
+    "passed": true
   }
 ]

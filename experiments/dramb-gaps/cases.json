@@ -890,5 +890,31 @@
     "name": "enum-desc-list",
     "command": "[x | /int x <- [[1], [2, [3]]]];",
     "expected": "[1,2,3]"
+  },
+  {
+    "name": "kwtype-import",
+    "command": "import GapWeight;",
+    "expected": "void"
+  },
+  {
+    "name": "kwtype-symbol",
+    "command": "weighted().symbol;",
+    "expected": "sort(\"E\")"
+  },
+  {
+    "name": "kwtype-weight",
+    "command": "weightOf();",
+    "expected": "3"
+  },
+  {
+    "name": "kwtype-defs-size",
+    "command": "size(weighted().definitions);",
+    "expectedError": "Throw",
+    "nativeError": "CallFailed"
+  },
+  {
+    "name": "kwtype-default",
+    "command": "defaultWeight();",
+    "expected": "0"
   }
 ]
