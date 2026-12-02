@@ -9,6 +9,7 @@ const LIST: &[&str] = &[
     "head",
     "getFirstFrom",
     "getOneFrom",
+    "takeOneFrom",
     "tail",
     "last",
     "prefix",
@@ -59,6 +60,8 @@ const SET: &[&str] = &[
     "isEmpty",
     "getFirstFrom",
     "getOneFrom",
+    "takeOneFrom",
+    "takeFirstFrom",
     "toList",
     "union",
     "mapper",
@@ -353,6 +356,21 @@ impl Evaluator<'_> {
         let bounds = || self.error(span, "IndexOutOfBounds", "The index is outside the list.");
         let result = match name {
             "getOneFrom" => return self.random_collection_element(xs, element, "EmptyList", span),
+            // Prelude.takeOneFrom removes a random element and keeps the order of the others.
+            "takeOneFrom" => {
+                if xs.is_empty() {
+                    return Err(empty());
+                }
+                let index = crate::entropy::random_index(xs.len()).map_err(|message| {
+                    self.runtime_error(span, "IO", &message, vec![Value::String(message.clone())])
+                })?;
+                let mut rest = xs.to_vec();
+                let pick = rest.remove(index);
+                return Ok(typed(
+                    Value::Tuple(vec![pick, Value::List(rest.into())].into()),
+                    Type::Tuple(vec![element.clone(), Type::List(Box::new(element.clone()))]),
+                ));
+            }
             "head" | "getFirstFrom" | "last" if args.len() == 1 => {
                 let value = if name == "last" {
                     xs.last()
@@ -732,6 +750,26 @@ impl Evaluator<'_> {
         }
         match name {
             "getOneFrom" => self.random_collection_element(xs, element, "EmptySet", span),
+            // Prelude.takeOneFrom removes a random element. Set.rsc takeFirstFrom matches
+            // {&T f, *&T r}, which binds the first element in iteration order.
+            "takeOneFrom" | "takeFirstFrom" => {
+                if xs.is_empty() {
+                    return Err(self.runtime_error(span, "EmptySet", "The set is empty.", vec![]));
+                }
+                let index = if name == "takeFirstFrom" {
+                    0
+                } else {
+                    crate::entropy::random_index(xs.len()).map_err(|message| {
+                        self.runtime_error(span, "IO", &message, vec![Value::String(message.clone())])
+                    })?
+                };
+                let mut rest = xs.to_vec();
+                let pick = rest.remove(index);
+                Ok(typed(
+                    Value::Tuple(vec![pick, Value::Set(rest.into())].into()),
+                    Type::Tuple(vec![element.clone(), Type::Set(Box::new(element.clone()))]),
+                ))
+            }
             "getFirstFrom" => xs
                 .first()
                 .cloned()

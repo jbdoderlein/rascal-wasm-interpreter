@@ -1200,5 +1200,88 @@
     "errorLocation": "|test:///repl/hide-type-bad|(5,1,\u003c1,5\u003e,\u003c1,6\u003e)",
     "category": "acceptance",
     "passed": true
+  },
+  {
+    "name": "take-set-shape",
+    "command": "{ \u003cx, rest\u003e \u003d takeOneFrom({1, 2, 3}); x in {1, 2, 3} \u0026\u0026 rest + {x} \u003d\u003d {1, 2, 3} \u0026\u0026 x notin rest; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "take-set-type",
+    "command": "{ tuple[int, set[int]] t \u003d takeOneFrom({1, 2, 3}); size(t[1]); }",
+    "expected": "2",
+    "actual": "2",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "take-set-all",
+    "command": "{ {x | _ \u003c- [0..200], \u003cx, _\u003e :\u003d takeOneFrom({1, 2, 3})} \u003d\u003d {1, 2, 3}; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "take-set-empty",
+    "command": "takeOneFrom({});",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/Set.rsc:353,0: EmptySet()",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "take-list-shape",
+    "command": "{ \u003cx, rest\u003e \u003d takeOneFrom([10, 20, 30]); x in [10, 20, 30] \u0026\u0026 size(rest) \u003d\u003d 2 \u0026\u0026 x notin rest; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "take-list-order",
+    "command": "{ \u003cx, rest\u003e \u003d takeOneFrom([10, 20, 30]); rest \u003d\u003d [y | y \u003c- [10, 20, 30], y !\u003d x]; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "take-list-empty",
+    "command": "takeOneFrom([]);",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/List.rsc:739,0: EmptyList()",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "take-first-set",
+    "command": "{ \u003cx, rest\u003e \u003d takeFirstFrom({5}); \u003cx, rest\u003e; }",
+    "expected": "\u003c5,{}\u003e",
+    "actual": "\u003c5,{}\u003e",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "take-first-shape",
+    "command": "{ \u003cx, rest\u003e \u003d takeFirstFrom({1, 2}); rest + {x} \u003d\u003d {1, 2} \u0026\u0026 x notin rest; }",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "take-first-empty",
+    "command": "takeFirstFrom({});",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/Set.rsc:375,62: EmptySet()",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
   }
 ]

@@ -749,5 +749,58 @@
     "command": "type(1, 2);",
     "expectedError": "UnexpectedType",
     "nativeError": "UnexpectedType"
+  },
+  {
+    "name": "take-set-shape",
+    "command": "{ <x, rest> = takeOneFrom({1, 2, 3}); x in {1, 2, 3} && rest + {x} == {1, 2, 3} && x notin rest; }",
+    "expected": "true"
+  },
+  {
+    "name": "take-set-type",
+    "command": "{ tuple[int, set[int]] t = takeOneFrom({1, 2, 3}); size(t[1]); }",
+    "expected": "2"
+  },
+  {
+    "name": "take-set-all",
+    "command": "{ {x | _ <- [0..200], <x, _> := takeOneFrom({1, 2, 3})} == {1, 2, 3}; }",
+    "expected": "true"
+  },
+  {
+    "name": "take-set-empty",
+    "command": "takeOneFrom({});",
+    "expectedError": "Throw",
+    "nativeError": "EmptySet"
+  },
+  {
+    "name": "take-list-shape",
+    "command": "{ <x, rest> = takeOneFrom([10, 20, 30]); x in [10, 20, 30] && size(rest) == 2 && x notin rest; }",
+    "expected": "true"
+  },
+  {
+    "name": "take-list-order",
+    "command": "{ <x, rest> = takeOneFrom([10, 20, 30]); rest == [y | y <- [10, 20, 30], y != x]; }",
+    "expected": "true"
+  },
+  {
+    "name": "take-list-empty",
+    "command": "takeOneFrom([]);",
+    "expectedError": "Throw",
+    "nativeError": "EmptyList"
+  },
+  {
+    "name": "take-first-set",
+    "command": "{ <x, rest> = takeFirstFrom({5}); <x, rest>; }",
+    "expected": "<5,{}>"
+  },
+  {
+    "name": "take-first-shape",
+    "command": "{ <x, rest> = takeFirstFrom({1, 2}); rest + {x} == {1, 2} && x notin rest; }",
+    "expected": "true"
+  },
+  {
+    "name": "take-first-empty",
+    "command": "takeFirstFrom({});",
+    "expectedError": "Throw",
+    "nativeError": "EmptySet"
   }
 ]

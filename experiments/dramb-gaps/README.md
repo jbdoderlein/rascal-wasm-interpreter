@@ -20,6 +20,7 @@ The test `tests/dramb_gaps.rs` checks only the implemented groups. The other gro
 | DA-20 nonterminal lub | `lub-` | Implemented. `NonTerminalType.lubWithAbstractData` gives `Tree` with the `Tree` datatype and `node` with another datatype or a node. |
 | DA-21 library function hidden by a source function | `hide-` | Implemented. OverloadedFunction joins imported source and library declarations. When no source alternative accepts the arguments, the runtime calls the library function. Library exceptions propagate. |
 | DA-22 reified `type` hidden by a source function | `hide-type` | Implemented. The same fallback calls the reified type constructor `type`. Its own static type errors propagate, as on the JVM. |
+| DA-23 `takeOneFrom` and `takeFirstFrom` | `take-` | Implemented. `Prelude.takeOneFrom` removes a random element (lists keep the order of the others). `Set.rsc` `takeFirstFrom` takes the first element in iteration order. |
 
 Multi-rule grammar output depends on set order. The `fmt-grammar` case strips the leading `|` and sorts the lines.
 
