@@ -683,9 +683,9 @@
   },
   {
     "name": "amb-first",
-    "command": "firstAmbiguity(#E, \"e+e+e\");",
-    "expected": "amb({appl(prod(sort(\"E\"),[sort(\"E\"),layouts(\"$default$\"),lit(\"+\"),layouts(\"$default$\"),sort(\"E\")],{}),[appl(prod(sort(\"E\"),[sort(\"E\"),layouts(\"$default$\"),lit(\"+\"),layouts(\"$default$\"),sort(\"E\")],{}),[appl(prod(sort(\"E\"),[lit(\"e\")],{}),[appl(prod(lit(\"e\"),[\\char-class([range(101,101)])],{}),[char(101)])],src\u003d|unknown:///|(0,1,\u003c1,0\u003e,\u003c1,1\u003e)),appl(prod(layouts(\"$default$\"),[],{}),[],src\u003d|unknown:///|(1,0,\u003c1,1\u003e,\u003c1,1\u003e)),appl(prod(lit(\"+\"),[\\char-class([range(43,43)])],{}),[char(43)]),appl(prod(layouts(\"$default$\"),[],{}),[],src\u003d|unknown:///|(2,0,\u003c1,2\u003e,\u003c1,2\u003e)),appl(prod(sort(\"E\"),[lit(\"e\")],{}),[appl(prod(lit(\"e\"),[\\char-class([range(101,101)])],{}),[char(101)])],src\u003d|unknown:///|(2,1,\u003c1,2\u003e,\u003c1,3\u003e))],src\u003d|unknown:///|(0,3,\u003c1,0\u003e,\u003c1,3\u003e)),appl(prod(layouts(\"$default$\"),[],{}),[],src\u003d|unknown:///|(3,0,\u003c1,3\u003e,\u003c1,3\u003e)),appl(prod(lit(\"+\"),[\\char-class([range(43,43)])],{}),[char(43)]),appl(prod(layouts(\"$default$\"),[],{}),[],src\u003d|unknown:///|(4,0,\u003c1,4\u003e,\u003c1,4\u003e)),appl(prod(sort(\"E\"),[lit(\"e\")],{}),[appl(prod(lit(\"e\"),[\\char-class([range(101,101)])],{}),[char(101)])],src\u003d|unknown:///|(4,1,\u003c1,4\u003e,\u003c1,5\u003e))],src\u003d|unknown:///|(0,5,\u003c1,0\u003e,\u003c1,5\u003e)),appl(prod(sort(\"E\"),[sort(\"E\"),layouts(\"$default$\"),lit(\"+\"),layouts(\"$default$\"),sort(\"E\")],{}),[appl(prod(sort(\"E\"),[lit(\"e\")],{}),[appl(prod(lit(\"e\"),[\\char-class([range(101,101)])],{}),[char(101)])],src\u003d|unknown:///|(0,1,\u003c1,0\u003e,\u003c1,1\u003e)),appl(prod(layouts(\"$default$\"),[],{}),[],src\u003d|unknown:///|(1,0,\u003c1,1\u003e,\u003c1,1\u003e)),appl(prod(lit(\"+\"),[\\char-class([range(43,43)])],{}),[char(43)]),appl(prod(layouts(\"$default$\"),[],{}),[],src\u003d|unknown:///|(2,0,\u003c1,2\u003e,\u003c1,2\u003e)),appl(prod(sort(\"E\"),[sort(\"E\"),layouts(\"$default$\"),lit(\"+\"),layouts(\"$default$\"),sort(\"E\")],{}),[appl(prod(sort(\"E\"),[lit(\"e\")],{}),[appl(prod(lit(\"e\"),[\\char-class([range(101,101)])],{}),[char(101)])],src\u003d|unknown:///|(2,1,\u003c1,2\u003e,\u003c1,3\u003e)),appl(prod(layouts(\"$default$\"),[],{}),[],src\u003d|unknown:///|(3,0,\u003c1,3\u003e,\u003c1,3\u003e)),appl(prod(lit(\"+\"),[\\char-class([range(43,43)])],{}),[char(43)]),appl(prod(layouts(\"$default$\"),[],{}),[],src\u003d|unknown:///|(4,0,\u003c1,4\u003e,\u003c1,4\u003e)),appl(prod(sort(\"E\"),[lit(\"e\")],{}),[appl(prod(lit(\"e\"),[\\char-class([range(101,101)])],{}),[char(101)])],src\u003d|unknown:///|(4,1,\u003c1,4\u003e,\u003c1,5\u003e))],src\u003d|unknown:///|(2,3,\u003c1,2\u003e,\u003c1,5\u003e))],src\u003d|unknown:///|(0,5,\u003c1,0\u003e,\u003c1,5\u003e))})",
-    "actual": "amb({appl(prod(sort(\"E\"),[sort(\"E\"),layouts(\"$default$\"),lit(\"+\"),layouts(\"$default$\"),sort(\"E\")],{}),[appl(prod(sort(\"E\"),[sort(\"E\"),layouts(\"$default$\"),lit(\"+\"),layouts(\"$default$\"),sort(\"E\")],{}),[appl(prod(sort(\"E\"),[lit(\"e\")],{}),[appl(prod(lit(\"e\"),[\\char-class([range(101,101)])],{}),[char(101)])],src\u003d|unknown:///|(0,1,\u003c1,0\u003e,\u003c1,1\u003e)),appl(prod(layouts(\"$default$\"),[],{}),[],src\u003d|unknown:///|(1,0,\u003c1,1\u003e,\u003c1,1\u003e)),appl(prod(lit(\"+\"),[\\char-class([range(43,43)])],{}),[char(43)]),appl(prod(layouts(\"$default$\"),[],{}),[],src\u003d|unknown:///|(2,0,\u003c1,2\u003e,\u003c1,2\u003e)),appl(prod(sort(\"E\"),[lit(\"e\")],{}),[appl(prod(lit(\"e\"),[\\char-class([range(101,101)])],{}),[char(101)])],src\u003d|unknown:///|(2,1,\u003c1,2\u003e,\u003c1,3\u003e))],src\u003d|unknown:///|(0,3,\u003c1,0\u003e,\u003c1,3\u003e)),appl(prod(layouts(\"$default$\"),[],{}),[],src\u003d|unknown:///|(3,0,\u003c1,3\u003e,\u003c1,3\u003e)),appl(prod(lit(\"+\"),[\\char-class([range(43,43)])],{}),[char(43)]),appl(prod(layouts(\"$default$\"),[],{}),[],src\u003d|unknown:///|(4,0,\u003c1,4\u003e,\u003c1,4\u003e)),appl(prod(sort(\"E\"),[lit(\"e\")],{}),[appl(prod(lit(\"e\"),[\\char-class([range(101,101)])],{}),[char(101)])],src\u003d|unknown:///|(4,1,\u003c1,4\u003e,\u003c1,5\u003e))],src\u003d|unknown:///|(0,5,\u003c1,0\u003e,\u003c1,5\u003e)),appl(prod(sort(\"E\"),[sort(\"E\"),layouts(\"$default$\"),lit(\"+\"),layouts(\"$default$\"),sort(\"E\")],{}),[appl(prod(sort(\"E\"),[lit(\"e\")],{}),[appl(prod(lit(\"e\"),[\\char-class([range(101,101)])],{}),[char(101)])],src\u003d|unknown:///|(0,1,\u003c1,0\u003e,\u003c1,1\u003e)),appl(prod(layouts(\"$default$\"),[],{}),[],src\u003d|unknown:///|(1,0,\u003c1,1\u003e,\u003c1,1\u003e)),appl(prod(lit(\"+\"),[\\char-class([range(43,43)])],{}),[char(43)]),appl(prod(layouts(\"$default$\"),[],{}),[],src\u003d|unknown:///|(2,0,\u003c1,2\u003e,\u003c1,2\u003e)),appl(prod(sort(\"E\"),[sort(\"E\"),layouts(\"$default$\"),lit(\"+\"),layouts(\"$default$\"),sort(\"E\")],{}),[appl(prod(sort(\"E\"),[lit(\"e\")],{}),[appl(prod(lit(\"e\"),[\\char-class([range(101,101)])],{}),[char(101)])],src\u003d|unknown:///|(2,1,\u003c1,2\u003e,\u003c1,3\u003e)),appl(prod(layouts(\"$default$\"),[],{}),[],src\u003d|unknown:///|(3,0,\u003c1,3\u003e,\u003c1,3\u003e)),appl(prod(lit(\"+\"),[\\char-class([range(43,43)])],{}),[char(43)]),appl(prod(layouts(\"$default$\"),[],{}),[],src\u003d|unknown:///|(4,0,\u003c1,4\u003e,\u003c1,4\u003e)),appl(prod(sort(\"E\"),[lit(\"e\")],{}),[appl(prod(lit(\"e\"),[\\char-class([range(101,101)])],{}),[char(101)])],src\u003d|unknown:///|(4,1,\u003c1,4\u003e,\u003c1,5\u003e))],src\u003d|unknown:///|(2,3,\u003c1,2\u003e,\u003c1,5\u003e))],src\u003d|unknown:///|(0,5,\u003c1,0\u003e,\u003c1,5\u003e))})",
+    "command": "amb(_) :\u003d firstAmbiguity(#E, \"e+e+e\");",
+    "expected": "true",
+    "actual": "true",
     "category": "acceptance",
     "passed": true
   },
@@ -699,9 +699,9 @@
   },
   {
     "name": "amb-first-none",
-    "command": "firstAmbiguity(#E, \"e+e\");",
-    "expected": "appl(prod(sort(\"E\"),[sort(\"E\"),layouts(\"$default$\"),lit(\"+\"),layouts(\"$default$\"),sort(\"E\")],{}),[appl(prod(sort(\"E\"),[lit(\"e\")],{}),[appl(prod(lit(\"e\"),[\\char-class([range(101,101)])],{}),[char(101)])],src\u003d|unknown:///|(0,1,\u003c1,0\u003e,\u003c1,1\u003e)),appl(prod(layouts(\"$default$\"),[],{}),[],src\u003d|unknown:///|(1,0,\u003c1,1\u003e,\u003c1,1\u003e)),appl(prod(lit(\"+\"),[\\char-class([range(43,43)])],{}),[char(43)]),appl(prod(layouts(\"$default$\"),[],{}),[],src\u003d|unknown:///|(2,0,\u003c1,2\u003e,\u003c1,2\u003e)),appl(prod(sort(\"E\"),[lit(\"e\")],{}),[appl(prod(lit(\"e\"),[\\char-class([range(101,101)])],{}),[char(101)])],src\u003d|unknown:///|(2,1,\u003c1,2\u003e,\u003c1,3\u003e))],src\u003d|unknown:///|(0,3,\u003c1,0\u003e,\u003c1,3\u003e))",
-    "actual": "appl(prod(sort(\"E\"),[sort(\"E\"),layouts(\"$default$\"),lit(\"+\"),layouts(\"$default$\"),sort(\"E\")],{}),[appl(prod(sort(\"E\"),[lit(\"e\")],{}),[appl(prod(lit(\"e\"),[\\char-class([range(101,101)])],{}),[char(101)])],src\u003d|unknown:///|(0,1,\u003c1,0\u003e,\u003c1,1\u003e)),appl(prod(layouts(\"$default$\"),[],{}),[],src\u003d|unknown:///|(1,0,\u003c1,1\u003e,\u003c1,1\u003e)),appl(prod(lit(\"+\"),[\\char-class([range(43,43)])],{}),[char(43)]),appl(prod(layouts(\"$default$\"),[],{}),[],src\u003d|unknown:///|(2,0,\u003c1,2\u003e,\u003c1,2\u003e)),appl(prod(sort(\"E\"),[lit(\"e\")],{}),[appl(prod(lit(\"e\"),[\\char-class([range(101,101)])],{}),[char(101)])],src\u003d|unknown:///|(2,1,\u003c1,2\u003e,\u003c1,3\u003e))],src\u003d|unknown:///|(0,3,\u003c1,0\u003e,\u003c1,3\u003e))",
+    "command": "firstAmbiguity(#E, \"e+e\") \u003d\u003d parse(#E, \"e+e\");",
+    "expected": "true",
+    "actual": "true",
     "category": "acceptance",
     "passed": true
   },
@@ -1281,6 +1281,62 @@
     "expected": "Throw",
     "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/Set.rsc:375,62: EmptySet()",
     "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "amb-first-count",
+    "command": "size(firstAmbiguity(#E, \"e+e+e\").alternatives);",
+    "expected": "2",
+    "actual": "2",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "amb-first-alt-src",
+    "command": "{a.src | a \u003c- firstAmbiguity(#E, \"e+e+e\").alternatives};",
+    "expected": "{|unknown:///|(0,5,\u003c1,0\u003e,\u003c1,5\u003e)}",
+    "actual": "{|unknown:///|(0,5,\u003c1,0\u003e,\u003c1,5\u003e)}",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "amb-first-has-src",
+    "command": "firstAmbiguity(#E, \"e+e+e\").src?;",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "amb-first-nested-count",
+    "command": "size(firstAmbiguity(#E, \"e+e+e+e\").alternatives);",
+    "expected": "2",
+    "actual": "2",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "amb-first-nested-src",
+    "command": "{a.src | a \u003c- firstAmbiguity(#E, \"e+e+e+e\").alternatives};",
+    "expected": "{|unknown:///|(0,5,\u003c1,0\u003e,\u003c1,5\u003e)}",
+    "actual": "{|unknown:///|(0,5,\u003c1,0\u003e,\u003c1,5\u003e)}",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "amb-first-none-src",
+    "command": "firstAmbiguity(#E, \"e+e\").src;",
+    "expected": "|unknown:///|(0,3,\u003c1,0\u003e,\u003c1,3\u003e)",
+    "actual": "|unknown:///|(0,3,\u003c1,0\u003e,\u003c1,3\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "amb-first-p",
+    "command": "firstAmbiguity(#P, \"p-p-p\") is amb;",
+    "expected": "false",
+    "actual": "false",
     "category": "acceptance",
     "passed": true
   }

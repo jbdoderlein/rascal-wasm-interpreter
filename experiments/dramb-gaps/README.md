@@ -14,7 +14,7 @@ The test `tests/dramb_gaps.rs` checks only the implemented groups. The other gro
 | DA-2 date printing | `dt-` | Open. The JVM uses ICU `SimpleDateFormat`. `S` is a fraction of a second. Names follow the JVM default locale. The runner sets `en-US`. |
 | DA-4 grammar formatter | `fmt-` | Open. `lang/rascal/format/Escape.rsc:170` stops at the `{` after `elseif (...)`. `elseif` is not a keyword. The JVM parse of this statement is not checked yet. |
 | DA-13 value order | `order-` | Open. `<` on values with incomparable run-time types is false in both directions (`ValueResult.lessThanOrEqual`). List `sort` shuffles first, so a sort of incomparable values has no fixed order. |
-| DA-15 `firstAmbiguity` | `amb-` | Open. The JVM returns the innermost ambiguity cluster first. Its `src` is `|unknown:///|`. |
+| DA-15 `firstAmbiguity` | `amb-` | Implemented. `ParseFunction.firstAmbiguity` parses without `allowAmbiguity` and with unlimited depth, and returns the `amb` cluster of the first `Ambiguous` exception. The cluster has no `src`. Reading `.src` on a parser tree without `src` gives the declared default `|unknown:///|`. |
 | DA-17 type string conversion | `pretty-` | Open. String conversion of `type(sym, ())` prints the type, for example `E`, `"+"`, or `{E ","}*`. |
 | DA-18 escaped constructor names | `esc-` | Open. The JVM prints a backslash for constructor names that contain `-`, such as `\iter-star-seps`. Keyword names such as `start` or `data` have no backslash. |
 | DA-20 nonterminal lub | `lub-` | Implemented. `NonTerminalType.lubWithAbstractData` gives `Tree` with the `Tree` datatype and `node` with another datatype or a node. |

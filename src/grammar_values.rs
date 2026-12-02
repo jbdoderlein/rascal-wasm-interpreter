@@ -1539,6 +1539,9 @@ pub(crate) struct AmbiguityReport {
     pub location: Option<Value>,
     pub nonterminal: String,
     pub sentence: String,
+    /// `amb(alternatives)` without `src`, as UPTRNodeFactory passes it to `Ambiguous`.
+    /// `firstAmbiguity` returns this tree.
+    pub tree: Value,
 }
 
 /// A parse failure. An ambiguity without `allowAmbiguity` also has an exception payload.
@@ -1786,6 +1789,7 @@ impl Converter<'_> {
                 },
                 nonterminal: print_symbol(&tree_type(&values[0])),
                 sentence: values[0].tree_yield().unwrap_or_default(),
+                tree: data("Tree", "amb", vec![Value::Set(values.into())]),
             }));
             return Err(failure);
         }

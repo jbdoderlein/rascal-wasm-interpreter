@@ -109,7 +109,7 @@ fn exports(module: &str, name: &str) -> bool {
         ]
         .contains(&name),
         "Type" => ["typeOf", "typeCast", "subtype"].contains(&name),
-        "ParseTree" => ["parse", "parser"].contains(&name),
+        "ParseTree" => ["parse", "parser", "firstAmbiguity"].contains(&name),
         "lang::json::IO" => ["parseJSON", "asJSON"].contains(&name),
         _ => false,
     }

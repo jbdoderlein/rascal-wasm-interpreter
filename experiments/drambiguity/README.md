@@ -57,7 +57,7 @@ Cite the pinned reference behavior and add reduced JVM comparisons before each i
 | DA-12 | `Node::unset` and `unsetRec` are not declared. | `Util.delabel`, `Detection.clean` | Use the identity. | Fixed. See [dramb-gaps](../dramb-gaps/README.md). |
 | DA-13 | `sort` of constructor values needs the general value order: "This collection order or sum requires integers or strings." | `DrAmbiguity.rsc:596`, `Diagnose.rsc:84,522` | Sort with a comparator on printed text. | Open. Language support. |
 | DA-14 | A tab click with `href="#"` replaced the application frame with the launcher page. | Content host | None. | Fixed in `browser/frame-bootstrap.js`. |
-| DA-15 | `firstAmbiguity` is not declared. | `Detection.isAmbiguous` | None. The current path does not reach it. | Open. Language support. |
+| DA-15 | `firstAmbiguity` is not declared. | `Detection.isAmbiguous` | None. | Fixed. See [dramb-gaps](../dramb-gaps/README.md). The Simplify action now runs. |
 | DA-16 | `util::Math::arbInt` and `Boolean::arbBool` are not declared. | `Simplify`, `GenerateTrees` | None. | Fixed. See [dramb-gaps](../dramb-gaps/README.md). |
 | DA-17 | `vis::Text::prettyTree` labels show `type(sort("E"),())`. The reference shows the type, for example `E`. | Graphic tab | None. | Open. Language support. |
 | DA-18 | The JVM displays constructor names such as `\iter-star-seps` with a backslash. This runtime does not. See the [ambiguity record](../ambiguity/README.md). | Value display | None. | Open. Language support. |

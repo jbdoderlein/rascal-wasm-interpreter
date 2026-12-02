@@ -244,12 +244,19 @@ impl Evaluator<'_> {
         span: Span,
     ) -> Option<Result<TypedValue, ExecutionError>> {
         let member = name.strip_prefix("ParseTree::").unwrap_or(name);
-        if !matches!(member, "parse" | "parser")
+        if !matches!(member, "parse" | "parser" | "firstAmbiguity")
             || (name == member && !self.session.imports.contains("ParseTree"))
         {
             return None;
         }
         Some((|| {
+            if member == "firstAmbiguity" && !keywords.is_empty() {
+                return Err(self.error(
+                    span,
+                    "UndeclaredKeywordParameter",
+                    "firstAmbiguity declares no keyword parameters.",
+                ));
+            }
             if member == "parser" && !keywords.is_empty() {
                 return Err(self.error(
                     span,
@@ -308,6 +315,23 @@ impl Evaluator<'_> {
                     "CallFailed",
                     "parse accepts a resource location without a separate origin.",
                 ));
+            }
+            if member == "firstAmbiguity" {
+                // ParseTree.rsc firstAmbiguity(begin, input) uses firstAmbiguityFinder(begin).
+                // ParseFunction.firstAmbiguity parses without allowAmbiguity and with unlimited
+                // depth. It returns the tree of the first Ambiguous exception.
+                if args.len() != 2 {
+                    return Err(self.error(
+                        span,
+                        "CallFailed",
+                        "firstAmbiguity requires a reified syntax type and an input.",
+                    ));
+                }
+                let options = crate::grammar_values::ParseOptions {
+                    allow_ambiguity: false,
+                    max_amb_depth: i64::MAX,
+                };
+                return self.parse_reified_with(&reified.value, &args[1..], options, true, span);
             }
             self.parse_reified(&reified.value, &args[1..], options, span)
         })())
@@ -395,6 +419,18 @@ impl Evaluator<'_> {
         options: crate::grammar_values::ParseOptions,
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
+        self.parse_reified_with(reified, args, options, false, span)
+    }
+
+    /// With `first_ambiguity`, an ambiguity returns its cluster instead of the Ambiguity exception.
+    fn parse_reified_with(
+        &self,
+        reified: &Value,
+        args: &[TypedValue],
+        options: crate::grammar_values::ParseOptions,
+        first_ambiguity: bool,
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
         let Value::Data { fields, .. } = reified else {
             unreachable!()
         };
@@ -432,9 +468,13 @@ impl Evaluator<'_> {
         };
         let grammar = crate::grammar_values::prepare(&fields[0], &fields[1], self.interrupt)
             .map_err(|message| self.grammar_error(message, span))?;
-        let value = grammar
-            .parse(&origin, text, options, self.interrupt)
-            .map_err(|failure| self.parse_exception(failure))?;
+        let value = match grammar.parse(&origin, text, options, self.interrupt) {
+            Ok(value) => value,
+            Err(failure) if first_ambiguity && failure.ambiguity.is_some() => {
+                failure.ambiguity.unwrap().tree
+            }
+            Err(failure) => return Err(self.parse_exception(failure)),
+        };
         Ok(TypedValue::plain(value))
     }
 

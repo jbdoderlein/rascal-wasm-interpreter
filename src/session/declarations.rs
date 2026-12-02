@@ -708,6 +708,23 @@ impl Evaluator<'_> {
                     .evaluate_datatype_default(scope, &defaults, bindings, keywords, name, span);
             }
         }
+        // Trees from the parser carry no constructor declaration.
+        // ParseTree.rsc declares `data Tree(loc src = |unknown:///|)`.
+        if let Value::Data {
+            datatype,
+            declaration: None,
+            ..
+        } = &value.value
+        {
+            if datatype == "Tree" && name == "src" {
+                if let Ok(location) = crate::location::SourceLocationValue::parse("unknown:///") {
+                    return Ok(TypedValue {
+                        value: Value::Location(Box::new(location)),
+                        ty: Type::Loc,
+                    });
+                }
+            }
+        }
         let Value::Data {
             arguments,
             fields,
