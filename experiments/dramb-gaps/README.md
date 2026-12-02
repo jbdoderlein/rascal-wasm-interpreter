@@ -19,6 +19,7 @@ The test `tests/dramb_gaps.rs` checks only the implemented groups. The other gro
 | DA-18 escaped constructor names | `esc-` | Open. The JVM prints a backslash for constructor names that contain `-`, such as `\iter-star-seps`. Keyword names such as `start` or `data` have no backslash. |
 | DA-20 nonterminal lub | `lub-` | Implemented. `NonTerminalType.lubWithAbstractData` gives `Tree` with the `Tree` datatype and `node` with another datatype or a node. |
 | DA-21 library function hidden by a source function | `hide-` | Implemented. OverloadedFunction joins imported source and library declarations. When no source alternative accepts the arguments, the runtime calls the library function. Library exceptions propagate. |
+| DA-22 reified `type` hidden by a source function | `hide-type` | Implemented. The same fallback calls the reified type constructor `type`. Its own static type errors propagate, as on the JVM. |
 
 Multi-rule grammar output depends on set order. The `fmt-grammar` case strips the leading `|` and sorts the lines.
 

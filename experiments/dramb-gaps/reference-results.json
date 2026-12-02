@@ -1166,5 +1166,39 @@
     "error": "Throw",
     "category": "acceptance",
     "passed": true
+  },
+  {
+    "name": "hide-type-reified",
+    "command": "type(\\int(), ()) \u003d\u003d #int;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "hide-type-symbol",
+    "command": "type(sort(\"E\"), ()).symbol;",
+    "expected": "sort(\"E\")",
+    "actual": "sort(\"E\")",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "hide-type-source",
+    "command": "\\type(\"x\");",
+    "expected": "attr(\"type\",\"x\")",
+    "actual": "attr(\"type\",\"x\")",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "hide-type-bad",
+    "command": "type(1, 2);",
+    "expected": "UnexpectedType",
+    "actual": "Expected Symbol, but got int\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
+    "error": "UnexpectedType",
+    "errorLocation": "|test:///repl/hide-type-bad|(5,1,\u003c1,5\u003e,\u003c1,6\u003e)",
+    "category": "acceptance",
+    "passed": true
   }
 ]

@@ -728,5 +728,26 @@
     "command": "{ value v = {1, 2}; size(v); }",
     "expectedError": "Throw",
     "nativeError": "CallFailed"
+  },
+  {
+    "name": "hide-type-reified",
+    "command": "type(\\int(), ()) == #int;",
+    "expected": "true"
+  },
+  {
+    "name": "hide-type-symbol",
+    "command": "type(sort(\"E\"), ()).symbol;",
+    "expected": "sort(\"E\")"
+  },
+  {
+    "name": "hide-type-source",
+    "command": "\\type(\"x\");",
+    "expected": "attr(\"type\",\"x\")"
+  },
+  {
+    "name": "hide-type-bad",
+    "command": "type(1, 2);",
+    "expectedError": "UnexpectedType",
+    "nativeError": "UnexpectedType"
   }
 ]

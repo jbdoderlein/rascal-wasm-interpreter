@@ -553,16 +553,17 @@ impl Evaluator<'_> {
                     ));
                 }
                 // OverloadedFunction joins the imported source declarations with the library
-                // declarations of the same name. Library functions are not Function values here.
-                // When no source alternative accepts the arguments, the library function is the
-                // only JVM candidate left, so call it.
+                // declarations of the same name, and the reified type constructor `type`.
+                // Those are not Function values here. When no source alternative accepts the
+                // arguments, they are the only JVM candidates left, so call them.
                 let library_name = alternatives
                     .first()
                     .and_then(|f| f.name.clone())
                     .filter(|name| {
                         keywords.is_empty()
                             && alternatives.iter().all(|f| f.name.as_ref() == Some(name))
-                            && super::library::available(name, &self.session.imports)
+                            && (name == "type"
+                                || super::library::available(name, &self.session.imports))
                     });
                 // Constructor-dispatched alternatives precede other primary alternatives.
                 let mut alternatives = alternatives;
@@ -700,8 +701,16 @@ impl Evaluator<'_> {
                     }
                 }
                 if let Some(name) = library_name {
-                    match self.library_call(&name, args.clone(), span) {
-                        Err(ExecutionError::Diagnostic(d)) if d.kind == "CallFailed" => {}
+                    // The reified type constructor reports its own static type errors.
+                    if name == "type" {
+                        return self.call_builtin(name, args, BTreeMap::new(), span);
+                    }
+                    match self.call_builtin(name, args.clone(), BTreeMap::new(), span) {
+                        Err(ExecutionError::Diagnostic(d))
+                            if matches!(
+                                d.kind.as_str(),
+                                "CallFailed" | "ArgumentsMismatch" | "UnexpectedType"
+                            ) => {}
                         result => return result,
                     }
                 }
