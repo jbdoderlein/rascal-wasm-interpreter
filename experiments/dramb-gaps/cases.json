@@ -1087,5 +1087,45 @@
     "name": "fmtr-import",
     "command": "import lang::rascal::format::Rascal;",
     "expected": "void"
+  },
+  {
+    "name": "esc-import-pt",
+    "command": "import ParseTree;",
+    "expected": "void"
+  },
+  {
+    "name": "esc-types-decl",
+    "command": "data EscTypes = \\int() | \\list() | \\value() | \\node() | \\bool() | \\rel() | \\tuple() | \\void() | \\num() | \\map() | \\set() | \\str() | \\real() | \\rat() | \\datetime() | \\lrel() | \\loc() | \\type() | \\alias() | \\dynamic() | \\bag() | \\parameter() | \\adt() | \\cons() | \\func() | \\lit() | \\sort();",
+    "expected": "void"
+  },
+  {
+    "name": "esc-types-show",
+    "command": "[\\int(), \\list(), \\value(), \\node(), \\bool(), \\rel(), \\tuple(), \\void(), \\num(), \\map(), \\set(), \\str(), \\real(), \\rat(), \\datetime()];",
+    "expected": "[int(),list(),value(),node(),bool(),rel(),tuple(),void(),num(),map(),set(),str(),real(),rat(),datetime()]"
+  },
+  {
+    "name": "esc-types-show2",
+    "command": "[\\lrel(), \\loc(), \\type(), \\alias(), \\dynamic(), \\bag(), \\parameter(), \\adt(), \\cons(), \\func(), \\lit(), \\sort()];",
+    "expected": "[lrel(),\\loc(),type(),alias(),dynamic(),bag(),parameter(),adt(),cons(),func(),lit(),sort()]"
+  },
+  {
+    "name": "esc-symbols",
+    "command": "[\\iter-star(sort(\"E\")), \\iter(sort(\"E\")), \\iter-seps(sort(\"E\"), []), \\opt(sort(\"E\")), \\alt({}), \\seq([]), \\empty(), \\layouts(\"L\"), \\keywords(\"K\"), \\conditional(sort(\"E\"), {}), \\parameterized-sort(\"P\", []), \\parameterized-lex(\"P\", [])];",
+    "expected": "[\\iter-star(sort(\"E\")),iter(sort(\"E\")),\\iter-seps(sort(\"E\"),[]),opt(sort(\"E\")),alt({}),seq([]),empty(),layouts(\"L\"),keywords(\"K\"),conditional(sort(\"E\"),{}),\\parameterized-sort(\"P\",[]),\\parameterized-lex(\"P\",[])]"
+  },
+  {
+    "name": "esc-node-loc",
+    "command": "\"loc\"(1);",
+    "expected": "\"loc\"(1)"
+  },
+  {
+    "name": "esc-kw-dash",
+    "command": "data KWD = kwd(int \\a-b = 1);",
+    "expected": "void"
+  },
+  {
+    "name": "esc-kw-dash-show",
+    "command": "kwd(\\a-b = 2);",
+    "expected": "kwd(a-b=2)"
   }
 ]

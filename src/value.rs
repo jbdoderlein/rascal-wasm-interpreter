@@ -319,12 +319,13 @@ impl Value {
                         .iter()
                         .map(|(name, value)| format!("{name}={}", value.display())),
                 );
-                let name = if constructor == "loc" {
-                    "\\loc"
+                // The JVM text writer escapes `loc` and constructor names with `-`, such as
+                // \iter-star-seps. Other names, including keywords like `data`, stay plain.
+                if constructor == "loc" || constructor.contains('-') {
+                    format!("\\{constructor}({})", parts.join(","))
                 } else {
-                    constructor
-                };
-                format!("{name}({})", parts.join(","))
+                    format!("{constructor}({})", parts.join(","))
+                }
             }
             Self::Function(fs) => fs
                 .iter()
