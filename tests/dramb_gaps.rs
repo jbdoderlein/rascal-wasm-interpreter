@@ -28,7 +28,7 @@ fn modules() -> Vec<ModuleSource> {
 
 /// Case-name prefixes of the gaps that this runtime implements. Other cases are open work.
 /// See experiments/dramb-gaps/README.md.
-const IMPLEMENTED: &[&str] = &["tag-", "unset-", "rand-", "lub-", "hide-", "take-", "amb-", "enum-", "kwtype-", "setmap-", "anti-", "enum-"];
+const IMPLEMENTED: &[&str] = &["tag-", "unset-", "rand-", "lub-", "hide-", "take-", "amb-", "enum-", "kwtype-", "setmap-", "anti-", "order-", "ptx-"];
 
 /// Each case either has the JVM `expected` value or a `nativeError` diagnostic kind.
 /// A `nativeError` case also records the JVM error in the reference results.
@@ -49,6 +49,10 @@ fn dramb_gaps_match_the_pinned_jvm() {
         let name = case["name"].as_str().unwrap();
         assert_eq!(case["command"], observed["command"], "{name}");
         assert_eq!(observed["passed"], true, "{name}: {observed}");
+        // ReferenceProbe starts a new evaluator for a freshSession case.
+        if case["freshSession"] == true {
+            session = Session::new();
+        }
         let result = session
             .evaluate_workspace_with_interrupt(
                 &format!("test:///repl/{name}"),

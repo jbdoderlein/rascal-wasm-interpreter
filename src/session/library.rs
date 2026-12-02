@@ -886,7 +886,6 @@ impl Evaluator<'_> {
         is_set: bool,
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
-        // Ordering for other Rascal value types remains outside this increment.
         if name == "sum" && !matches!(element, Type::Int | Type::Void) {
             return Err(self.error(
                 span,
@@ -894,23 +893,23 @@ impl Evaluator<'_> {
                 "The sum argument must contain supported numbers.",
             ));
         }
-        if name != "sum" && !matches!(element, Type::Int | Type::Str | Type::Void) {
-            return Err(self.error(
-                span,
-                "UnsupportedOperation",
-                "This collection order or sum requires integers or strings.",
-            ));
-        }
+        // List.rsc sort(lst) = sort(lst, bool (&T a, &T b) { return a < b; }). The closure
+        // parameters have the element type. With element type value, ValueResult compares
+        // only comparable runtime types and gives false for the others.
+        let value_elements = matches!(element.unlabel(), Type::Value);
+        let less = |this: &Self, x: &Value, y: &Value| -> Result<bool, ExecutionError> {
+            if value_elements && !crate::ordering::comparable(x, y) {
+                return Ok(false);
+            }
+            this.ordered_comparison("<", x, y, span)
+        };
         if name == "sort" {
             let mut values = xs.to_vec();
             // Keep linear work for an already ordered collection.
             let mut ordered = true;
             for pair in values.windows(2) {
                 self.check(span)?;
-                if matches!(
-                    self.binary("<", pair[1].clone(), pair[0].clone(), span)?,
-                    Value::Boolean(true)
-                ) {
+                if less(self, &pair[1], &pair[0])? {
                     ordered = false;
                     break;
                 }
@@ -932,10 +931,7 @@ impl Evaluator<'_> {
                             } else if j == end {
                                 false
                             } else {
-                                matches!(
-                                    self.binary("<", values[j].clone(), values[i].clone(), span)?,
-                                    Value::Boolean(true)
-                                )
+                                less(self, &values[j], &values[i])?
                             };
                             if take_right {
                                 next.push(values[j].clone());
@@ -970,15 +966,11 @@ impl Evaluator<'_> {
             self.check(span)?;
             if name == "sum" {
                 result = self.binary("+", result, x.clone(), span)?;
-            } else if matches!(
-                self.binary(
-                    if name == "min" { "<" } else { ">" },
-                    x.clone(),
-                    result.clone(),
-                    span
-                )?,
-                Value::Boolean(true)
-            ) {
+            } else if if name == "min" {
+                less(self, x, &result)?
+            } else {
+                less(self, &result, x)?
+            } {
                 result = x.clone();
             }
         }

@@ -534,6 +534,20 @@ impl Evaluator<'_> {
                 }
                 if name == "ParseTree" {
                     self.import_parse_tree(span)?;
+                    // ParseTree.rsc declares `extend List; extend Message; extend Type;`.
+                    // An import of ParseTree therefore also shows the List and Type functions.
+                    // Message is a source module here and is not extended.
+                    self.import_reification(span)?;
+                    for extended in ["List", "Type"] {
+                        if self.scope == 0 {
+                            self.session
+                                .scopes
+                                .get_mut(0)
+                                .import_order
+                                .insert(extended.into());
+                        }
+                        self.session.imports.insert(extended.into());
+                    }
                 }
                 if name == "Exception" {
                     self.import_native_adt(
@@ -2089,6 +2103,15 @@ impl Evaluator<'_> {
                 "The declared value type does not support membership checks.",
             ));
         }
+        // ValueResult.lessThanOrEqual compares runtime types that are comparable. Other pairs
+        // give false. A number lub compares as numbers.
+        if matches!(op, "<" | "<=" | ">" | ">=")
+            && (matches!(left.ty.unlabel(), Type::Value) || matches!(right.ty.unlabel(), Type::Value))
+        {
+            if !crate::ordering::comparable(&left.value, &right.value) {
+                return Ok(TypedValue::plain(Value::Boolean(false)));
+            }
+        }
         if let Some(result) = self.location_binary(op, &left, &right, span) {
             return result;
         }
@@ -2249,6 +2272,41 @@ impl Evaluator<'_> {
     fn boolean(&mut self, expression: &Expr) -> Result<bool, ExecutionError> {
         self.boolean_value(expression)
     }
+    /// `<`, `<=`, `>`, and `>=` from LessThanOrEqualResult. Result.lessThan uses `isLess`.
+    /// ElementResult.greaterThan and greaterThanOrEqual swap the operands.
+    pub(super) fn ordered_comparison(
+        &self,
+        op: &str,
+        a: &Value,
+        b: &Value,
+        span: Span,
+    ) -> Result<bool, ExecutionError> {
+        let order = |x: &Value, y: &Value| {
+            crate::ordering::less_equal(x, y, self.interrupt).map_err(|error| match error {
+                crate::ordering::OrderError::Unsupported => self.error(
+                    span,
+                    "UnsupportedOperation",
+                    format!("Operator {op} is not supported for these values."),
+                ),
+                crate::ordering::OrderError::Interrupted => {
+                    self.error(span, "Interrupted", "Execution was interrupted.")
+                }
+                crate::ordering::OrderError::Message(message) => self.semantic(message, span),
+            })
+        };
+        Ok(match op {
+            "<" => order(a, b)?.0,
+            "<=" => {
+                let (less, equal) = order(a, b)?;
+                less || equal
+            }
+            ">" => order(b, a)?.0,
+            _ => {
+                let (less, equal) = order(b, a)?;
+                less || equal
+            }
+        })
+    }
     fn binary(&self, op: &str, a: Value, b: Value, span: Span) -> Result<Value, ExecutionError> {
         if let (Value::DateTime(left), Value::DateTime(right)) = (&a, &b) {
             if matches!(op, "==" | "!=" | "<" | "<=" | ">" | ">=") {
@@ -2287,6 +2345,12 @@ impl Evaluator<'_> {
             };
             return Ok(Value::Boolean(if op == "in" { found } else { !found }));
         }
+        // ListResult.lessThanOrEqualList: an ordered sublist test with element equality.
+        if matches!(op, "<" | "<=" | ">" | ">=")
+            && matches!((&a, &b), (Value::List(_), Value::List(_)))
+        {
+            return self.ordered_comparison(op, &a, &b, span).map(Value::Boolean);
+        }
         if matches!(
             (&a, &b),
             (Value::List(_), Value::List(_))
@@ -2295,6 +2359,19 @@ impl Evaluator<'_> {
         ) {
             return crate::collections::binary(op, &a, &b, self.interrupt)
                 .map_err(|e| self.error(span, e.kind, e.message));
+        }
+        {
+            use crate::ordering::{kind, Kind};
+            if matches!(op, "<" | "<=" | ">" | ">=")
+                && matches!(
+                    (kind(&a), kind(&b)),
+                    (Kind::Node, Kind::Node)
+                        | (Kind::Boolean, Kind::Boolean)
+                        | (Kind::Tuple, Kind::Tuple)
+                )
+            {
+                return self.ordered_comparison(op, &a, &b, span).map(Value::Boolean);
+            }
         }
         match (a, b) {
             (Value::Integer(a), Value::Integer(b)) => Ok(match op {

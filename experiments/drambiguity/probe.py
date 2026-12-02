@@ -59,23 +59,11 @@ public str symbol2rascal(Symbol sym) = "<sym>";
 # Gap ID -> [(module path relative to the source root, old text, new text)].
 # A path that starts with "stdlib:" replaces a standard-library module with new text.
 BYPASSES = {
-    'DA-1': [
-        ('analysis/grammars/dramb/Simplify.rsc', 'list[Tree] args: ![_]): {', 'list[Tree] args): {'),
-        ('analysis/grammars/dramb/Simplify.rsc', 'list[Tree] args: ![]): {', 'list[Tree] args): {'),
-    ],
     'DA-2': [
         ('analysis/grammars/dramb/DrAmbiguity.rsc', 'td(printDateTime(stamp, "dd-MM-yyyy HH:mm:ss"));', 'td("<stamp>");'),
     ],
     'DA-4': [
         ('stdlib:lang/rascal/format/Grammar.rsc', None, FORMAT_GRAMMAR_STUB),
-    ],
-    'DA-13': [
-        ('analysis/grammars/dramb/DrAmbiguity.rsc', 'for (Symbol x <- sort(sorts(m.grammar))) {',
-         'for (Symbol x <- sort(sorts(m.grammar), bool (Symbol a, Symbol b) { return "<a>" < "<b>"; })) {'),
-        ('analysis/grammars/dramb/Diagnose.rsc', 'sort(pX - pY)', 'sort(pX - pY, bool (Production a, Production b) { return "<a>" < "<b>"; })'),
-        ('analysis/grammars/dramb/Diagnose.rsc', 'sort(pY - pX)', 'sort(pY - pX, bool (Production a, Production b) { return "<a>" < "<b>"; })'),
-        ('analysis/grammars/dramb/Diagnose.rsc', 'void rules(set[Production] r) = rules(sort(r));',
-         'void rules(set[Production] r) = rules(sort(r, bool (Production a, Production b) { return "<a>" < "<b>"; }));'),
     ],
     'DA-19': [
         ('analysis/grammars/dramb/GrammarEditor.rsc', 'import lang::rascal::format::Rascal;', ''),

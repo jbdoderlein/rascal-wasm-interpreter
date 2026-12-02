@@ -20,14 +20,14 @@ Each gap also has a reduced case. The reduced cases ran in this runtime only. Th
 
 ## Result on 2026-12-02
 
-The runtime needs no patch. `probe.py` applies five source bypasses: DA-1, DA-2, DA-4, DA-13, and DA-19.
+The runtime needs no patch. `probe.py` applies three source bypasses: DA-2, DA-4, and DA-19.
 The application starts, and the index page and `init` render. The three main actions run natively on the unchanged source:
 
 - Simplify (`simplifyAction()`): returns the input.
 - Generate (`generateAction()`): adds a generated example.
 - Commit (`commitAction()`): commits an edited grammar and parses `(e+e)+e` with it.
 
-Fixed since 2026-11-30: DA-5, DA-12, DA-15, DA-16, DA-20, DA-21, DA-22, DA-23, DA-24, DA-26, and DA-27.
+Fixed since 2026-11-30: DA-1, DA-5, DA-12, DA-13, DA-15, DA-16, DA-20, DA-21, DA-22, DA-23, DA-24, DA-26, DA-27, and DA-28.
 The browser views were not checked again on this date.
 
 ## Result on 2026-11-30
@@ -67,7 +67,7 @@ Cite the pinned reference behavior and add reduced JVM comparisons before each i
 | DA-10 | `#Model` reification failed. | `withSaveLoad(#Model, ...)` | None now. | Reification works. Save and load are not tested. |
 | DA-11 | `div` through `salix::HTML` and through `salix::lib::Bootstrap` failed. | `DrAmbiguity.rsc:346` | None now. | Fixed. |
 | DA-12 | `Node::unset` and `unsetRec` are not declared. | `Util.delabel`, `Detection.clean` | Use the identity. | Fixed. See [dramb-gaps](../dramb-gaps/README.md). |
-| DA-13 | `sort` of constructor values needs the general value order: "This collection order or sum requires integers or strings." | `DrAmbiguity.rsc:596`, `Diagnose.rsc:84,522` | Sort with a comparator on printed text. | Open. Language support. |
+| DA-13 | `sort` of constructor values needs the general value order: "This collection order or sum requires integers or strings." | `DrAmbiguity.rsc:596`, `Diagnose.rsc:84,522` | Sort with a comparator on printed text. | Fixed. See [dramb-gaps](../dramb-gaps/README.md). |
 | DA-14 | A tab click with `href="#"` replaced the application frame with the launcher page. | Content host | None. | Fixed in `browser/frame-bootstrap.js`. |
 | DA-15 | `firstAmbiguity` is not declared. | `Detection.isAmbiguous` | None. | Fixed. See [dramb-gaps](../dramb-gaps/README.md). The Simplify action now runs. |
 | DA-16 | `util::Math::arbInt` and `Boolean::arbBool` are not declared. | `Simplify`, `GenerateTrees` | None. | Fixed. See [dramb-gaps](../dramb-gaps/README.md). |
@@ -82,6 +82,7 @@ Cite the pinned reference behavior and add reduced JVM comparisons before each i
 | DA-25 | The parser accepts the keyword `type` as an unescaped function name, as in `type("x")`. The JVM rejects it with a parse error and requires `\type("x")`. | Parser | None. | Open. Language support. |
 | DA-26 | `type(gr.symbol, g.rules)` failed with "The type value has invalid fields". `terminationWeights` sets a `weight` keyword parameter on each production, and the runtime rejected constructor values with keyword parameters. | `GenerateTrees.rsc:109` (Generate) | None. | Fixed. See [dramb-gaps](../dramb-gaps/README.md). |
 | DA-27 | `Set::toMap` and `Set::toMapUnique` were not declared. `GenerateTrees.randomTree` builds its production map with `toMap`. A `try` statement around it reported "Catching this native runtime failure is not supported yet". | `GenerateTrees.rsc:62` (Generate) | None. | Fixed. See [dramb-gaps](../dramb-gaps/README.md). The Generate action now runs. |
+| DA-28 | `ParseTree.rsc` declares `extend List; extend Message; extend Type;`. An import of `ParseTree` did not show the `List` and `Type` functions. `Simplify.rsc` calls `index(args)` with only `ParseTree` imported. | `Simplify.rsc:31` | None. | Fixed for `List` and `Type`. `Message` is a source module here and is not extended. |
 
 The page loads Bootstrap JavaScript, jQuery, and Popper from three CDNs. The tab and button clicks work in the sandboxed frame.
 

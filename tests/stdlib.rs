@@ -258,11 +258,8 @@ fn default_sort_handles_large_inputs_and_preserves_values() {
         "Set::sort({3,1,2})==[1,2,3] && List::sort([])==[];",
         "true",
     );
-    error(
-        &mut session,
-        "List::sort([true,false]);",
-        "UnsupportedOperation",
-    );
+    // BoolResult orders false before true (experiments/dramb-gaps order-sort-bools).
+    run(&mut session, "List::sort([true,false]);", "[false,true]");
 }
 
 #[test]

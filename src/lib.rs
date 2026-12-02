@@ -23,6 +23,7 @@ mod grammar_values;
 mod ide_services;
 mod location;
 mod monitor;
+mod ordering;
 mod parser;
 mod rational;
 mod reflective;
