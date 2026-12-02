@@ -1464,5 +1464,70 @@
     "actual": "0",
     "category": "acceptance",
     "passed": true
+  },
+  {
+    "name": "setmap-basic",
+    "command": "toMap({\u003c1, \"a\"\u003e, \u003c1, \"b\"\u003e, \u003c2, \"c\"\u003e}) \u003d\u003d (1: {\"a\", \"b\"}, 2: {\"c\"});",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "setmap-type",
+    "command": "typeOf(toMap({\u003c1, \"a\"\u003e}));",
+    "expected": "map(int(),set(str()))",
+    "actual": "map(int(),set(str()))",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "setmap-empty",
+    "command": "toMap({});",
+    "expected": "()",
+    "actual": "()",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "setmap-unique",
+    "command": "toMapUnique({\u003c1, \"a\"\u003e, \u003c2, \"b\"\u003e}) \u003d\u003d (1: \"a\", 2: \"b\");",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "setmap-unique-type",
+    "command": "typeOf(toMapUnique({\u003c1, \"a\"\u003e}));",
+    "expected": "map(int(),str())",
+    "actual": "map(int(),str())",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "setmap-unique-dup",
+    "command": "toMapUnique({\u003c1, \"a\"\u003e, \u003c1, \"b\"\u003e});",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/Set.rsc:412,0: MultipleKey(1,\"a\",\"b\")",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "setmap-list",
+    "command": "toMap([\u003c1, \"a\"\u003e, \u003c1, \"a\"\u003e]);",
+    "expected": "(1:[\"a\",\"a\"])",
+    "actual": "(1:[\"a\",\"a\"])",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "setmap-unique-catch",
+    "command": "{ try { toMapUnique({\u003c1, \"a\"\u003e, \u003c1, \"b\"\u003e}); } catch MultipleKey(k, f, s): \u003ck, {f, s}\u003e; }",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
   }
 ]

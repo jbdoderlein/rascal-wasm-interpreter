@@ -916,5 +916,46 @@
     "name": "kwtype-default",
     "command": "defaultWeight();",
     "expected": "0"
+  },
+  {
+    "name": "setmap-basic",
+    "command": "toMap({<1, \"a\">, <1, \"b\">, <2, \"c\">}) == (1: {\"a\", \"b\"}, 2: {\"c\"});",
+    "expected": "true"
+  },
+  {
+    "name": "setmap-type",
+    "command": "typeOf(toMap({<1, \"a\">}));",
+    "expected": "map(int(),set(str()))"
+  },
+  {
+    "name": "setmap-empty",
+    "command": "toMap({});",
+    "expected": "()"
+  },
+  {
+    "name": "setmap-unique",
+    "command": "toMapUnique({<1, \"a\">, <2, \"b\">}) == (1: \"a\", 2: \"b\");",
+    "expected": "true"
+  },
+  {
+    "name": "setmap-unique-type",
+    "command": "typeOf(toMapUnique({<1, \"a\">}));",
+    "expected": "map(int(),str())"
+  },
+  {
+    "name": "setmap-unique-dup",
+    "command": "toMapUnique({<1, \"a\">, <1, \"b\">});",
+    "expectedError": "Throw",
+    "nativeError": "MultipleKey"
+  },
+  {
+    "name": "setmap-list",
+    "command": "toMap([<1, \"a\">, <1, \"a\">]);",
+    "expected": "(1:[\"a\",\"a\"])"
+  },
+  {
+    "name": "setmap-unique-catch",
+    "command": "{ try { toMapUnique({<1, \"a\">, <1, \"b\">}); } catch MultipleKey(k, f, s): <k, {f, s}>; }",
+    "expected": "void"
   }
 ]

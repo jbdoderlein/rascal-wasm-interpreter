@@ -135,6 +135,14 @@ pub(super) fn runtime_schema() -> crate::fields::Datatype {
             ],
         ),
         ("Java", vec![(Type::Str, "class"), (Type::Str, "message")]),
+        (
+            "MultipleKey",
+            vec![
+                (Type::Value, "key"),
+                (Type::Value, "first"),
+                (Type::Value, "second"),
+            ],
+        ),
     ];
     Datatype {
         native_origin: None,

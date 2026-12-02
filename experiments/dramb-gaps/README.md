@@ -23,6 +23,7 @@ The test `tests/dramb_gaps.rs` checks only the implemented groups. The other gro
 | DA-23 `takeOneFrom` and `takeFirstFrom` | `take-` | Implemented. `Prelude.takeOneFrom` removes a random element (lists keep the order of the others). `Set.rsc` `takeFirstFrom` takes the first element in iteration order. |
 | DA-24 enumeration of node, constructor, and tuple children | `enum-` | Implemented. `EnumeratorResult` iterates shallowly: `NodeChildIterator` visits positional children and `TupleElementIterator` visits tuple fields, with element type `value`. A descendant pattern searches inside each child. Not implemented: the static `mayOccurIn` check of a plain pattern against a constructor subject. |
 | DA-26 `type` with keyword parameters | `kwtype-` | Implemented. The `type` constructor checks only the static types `Symbol` and `map[Symbol,Production]`. Productions keep keyword parameters such as a declared `weight`. Known difference: a keyword parameter that an imported module adds to a library datatype is not readable at the REPL level. It is readable inside modules. The cases read it through a module function. |
+| DA-27 `Set::toMap` and `Set::toMapUnique` | `setmap-` | Implemented. `Prelude.toMap(ISet)` collects a set per key. `toMapUnique` throws the catchable `MultipleKey(key, first, second)` for lists and sets. |
 
 Multi-rule grammar output depends on set order. The `fmt-grammar` case strips the leading `|` and sorts the lines.
 

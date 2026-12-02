@@ -69,6 +69,7 @@ Cite the pinned reference behavior and add reduced JVM comparisons before each i
 | DA-24 | Descendant enumeration over constructor children, such as `{s | /lit(s) <- g}` with a `Grammar` value, fails: "Enumeration of tuple or node children is not supported yet." | stdlib `lang/rascal/grammar/definition/Literals.rsc:17` (Generate) | None. | Fixed. See [dramb-gaps](../dramb-gaps/README.md). Generate then stops at DA-26. |
 | DA-25 | The parser accepts the keyword `type` as an unescaped function name, as in `type("x")`. The JVM rejects it with a parse error and requires `\type("x")`. | Parser | None. | Open. Language support. |
 | DA-26 | `type(gr.symbol, g.rules)` failed with "The type value has invalid fields". `terminationWeights` sets a `weight` keyword parameter on each production, and the runtime rejected constructor values with keyword parameters. | `GenerateTrees.rsc:109` (Generate) | None. | Fixed. See [dramb-gaps](../dramb-gaps/README.md). |
+| DA-27 | `Set::toMap` and `Set::toMapUnique` were not declared. `GenerateTrees.randomTree` builds its production map with `toMap`. A `try` statement around it reported "Catching this native runtime failure is not supported yet". | `GenerateTrees.rsc:62` (Generate) | None. | Fixed. See [dramb-gaps](../dramb-gaps/README.md). The Generate action now runs. |
 
 The page loads Bootstrap JavaScript, jQuery, and Popper from three CDNs. The tab and button clicks work in the sandboxed frame.
 
