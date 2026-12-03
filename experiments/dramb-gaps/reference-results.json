@@ -1796,5 +1796,29 @@
     "actual": "kwd(a-b\u003d2)",
     "category": "acceptance",
     "passed": true
+  },
+  {
+    "name": "vis-import",
+    "command": "import GapVisMain;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "vis-sorts",
+    "command": "visibleSorts() \u003d\u003d {\"V\"};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "vis-has-s",
+    "command": "\"S\" in visibleSorts();",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true
   }
 ]

@@ -1127,5 +1127,21 @@
     "name": "esc-kw-dash-show",
     "command": "kwd(\\a-b = 2);",
     "expected": "kwd(a-b=2)"
+  },
+  {
+    "name": "vis-import",
+    "command": "import GapVisMain;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "vis-sorts",
+    "command": "visibleSorts() == {\"V\"};",
+    "expected": "true"
+  },
+  {
+    "name": "vis-has-s",
+    "command": "\"S\" in visibleSorts();",
+    "expected": "false"
   }
 ]

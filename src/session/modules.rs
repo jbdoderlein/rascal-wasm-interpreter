@@ -272,12 +272,16 @@ fn extension_ancestors(name: &str, graph: &PreparedModules) -> BTreeSet<String> 
 }
 
 // Grammar.dependencies: imports, transitive extends, and imports followed by extends.
+// An extended module contributes its imports too: extend copies them into the extending module.
 fn grammar_dependencies(name: &str, graph: &PreparedModules) -> Vec<String> {
-    let mut dependencies = extension_ancestors(name, graph);
-    for (command, _) in &graph.modules[name].1.declarations {
-        if let Command::Import(imported, _) = command {
-            if graph.modules.contains_key(imported) {
-                dependencies.extend(extension_ancestors(imported, graph));
+    let ancestors = extension_ancestors(name, graph);
+    let mut dependencies = ancestors.clone();
+    for ancestor in &ancestors {
+        for (command, _) in &graph.modules[ancestor].1.declarations {
+            if let Command::Import(imported, _) = command {
+                if graph.modules.contains_key(imported) {
+                    dependencies.extend(extension_ancestors(imported, graph));
+                }
             }
         }
     }
@@ -1084,38 +1088,14 @@ impl Session {
             let (input, module) = &graph.modules[name];
             let mut environment =
                 graph_environment(name, &graph, &stores, &types, &aliases, &local_types);
+            // Modules.fuse composes the module with Grammar.dependencies: its extends, its
+            // direct imports, and the extends of those imports. Syntax that a module only
+            // reaches through the imports of an import is not visible.
+            let visible: BTreeSet<String> = grammar_dependencies(name, &graph).into_iter().collect();
             let (grammar_codes, grammar_origins): (Vec<_>, Vec<_>) = graph
                 .order
                 .iter()
-                .filter(|dependency| {
-                    fn reachable(
-                        current: &str,
-                        target: &str,
-                        graph: &PreparedModules,
-                        seen: &mut BTreeSet<String>,
-                    ) -> bool {
-                        if current == target {
-                            return true;
-                        }
-                        if !seen.insert(current.into()) {
-                            return false;
-                        }
-                        graph.modules[current]
-                            .1
-                            .declarations
-                            .iter()
-                            .any(|(command, _)| {
-                                if let Command::Import(next, _) | Command::Extend(next, _) = command
-                                {
-                                    graph.modules.contains_key(next)
-                                        && reachable(next, target, graph, seen)
-                                } else {
-                                    false
-                                }
-                            })
-                    }
-                    reachable(name, dependency, &graph, &mut BTreeSet::new())
-                })
+                .filter(|dependency| *dependency == name || visible.contains(*dependency))
                 .flat_map(|dependency| {
                     let (origin, module) = &graph.modules[dependency];
                     let dependencies = grammar_dependencies(dependency, &graph);

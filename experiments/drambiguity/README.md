@@ -27,7 +27,7 @@ The application starts, and the index page and `init` render. The three main act
 - Generate (`generateAction()`): adds a generated example.
 - Commit (`commitAction()`): commits an edited grammar and parses `(e+e)+e` with it.
 
-Fixed since 2026-11-30: DA-1, DA-2, DA-4, DA-5, DA-12, DA-13, DA-15, DA-16, DA-20, DA-21, DA-22, DA-23, DA-24, DA-26, DA-27, DA-28, and DA-19 (DA-29 remains for the formatter of the grammar editor).
+Fixed since 2026-11-30: DA-1, DA-2, DA-4, DA-5, DA-12, DA-13, DA-15, DA-16, DA-20, DA-21, DA-22, DA-23, DA-24, DA-26, DA-27, DA-28, DA-30, and DA-19 (DA-29 remains for the formatter of the grammar editor).
 The browser views were not checked again on this date.
 
 ## Result on 2026-11-30
@@ -41,8 +41,8 @@ With nine bypasses, the application starts in Wasm and in Chromium. All four tab
 - Grammar: the text area shows the stubbed grammar text (DA-4). Commit fails at `takeOneFrom` (DA-23).
 
 These actions stop the application: Simplify on the Sentence tab (DA-22) and Generate (DA-24).
-The Start menu lists the Rascal grammar symbols too. This is correct:
-the reference collects syntax definitions through imports transitively (`ModuleEnvironment.getSyntaxDefinition`).
+The Start menu lists the Rascal grammar symbols too. This was a runtime gap (DA-30), not reference behavior.
+An earlier version of this record called it correct. That statement was wrong.
 
 Bypasses used: DA-1, DA-2, DA-4, DA-5, DA-12, DA-13, DA-19, DA-20, and DA-21.
 DA-20 needs a runtime change. The probe applied it in a scratch worktree only.
@@ -84,6 +84,7 @@ Cite the pinned reference behavior and add reduced JVM comparisons before each i
 | DA-27 | `Set::toMap` and `Set::toMapUnique` were not declared. `GenerateTrees.randomTree` builds its production map with `toMap`. A `try` statement around it reported "Catching this native runtime failure is not supported yet". | `GenerateTrees.rsc:62` (Generate) | None. | Fixed. See [dramb-gaps](../dramb-gaps/README.md). The Generate action now runs. |
 | DA-28 | `ParseTree.rsc` declares `extend List; extend Message; extend Type;`. An import of `ParseTree` did not show the `List` and `Type` functions. `Simplify.rsc` calls `index(args)` with only `ParseTree` imported. | `Simplify.rsc:31` | None. | Fixed for `List` and `Type`. `Message` is a source module here and is not extended. |
 | DA-29 | `import lang::rascal::format::Rascal` fails: "A regular syntax type requires a syntax element type". Not reduced yet. | `GrammarEditor` (Format button) | Remove the import. | Open. Language support. |
+| DA-30 | A module grammar included syntax from modules that it reaches only through the imports of its imports. The reference `Modules.fuse` uses `Grammar.dependencies`: the module, its extends, its direct imports, the extends of those imports, and the imports of extended modules. In Dr Ambiguity, `#E` contained the whole Rascal grammar. | Module grammar | None. | Fixed. See [dramb-gaps](../dramb-gaps/README.md). |
 
 The page loads Bootstrap JavaScript, jQuery, and Popper from three CDNs. The tab and button clicks work in the sandboxed frame.
 
