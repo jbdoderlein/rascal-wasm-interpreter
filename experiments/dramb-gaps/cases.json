@@ -158,7 +158,7 @@
     "name": "dt-bad-letter",
     "command": "printDateTime($2024-02-29T13:04:05.678+00:00$, \"yyyy b\");",
     "expected": "\"2024 PM\"",
-    "nativeError": "UnsupportedOperation"
+    "unsupported": "The ICU day period letter b is not implemented."
   },
   {
     "name": "dt-unquoted-text",
@@ -1143,5 +1143,85 @@
     "name": "vis-has-s",
     "command": "\"S\" in visibleSorts();",
     "expected": "false"
+  },
+  {
+    "name": "pretty-more-import",
+    "command": "import ParseTree;",
+    "expected": "void"
+  },
+  {
+    "name": "pretty-more-syntax",
+    "command": "import GapSyntax;",
+    "expected": "void"
+  },
+  {
+    "name": "pretty-adt-decl",
+    "command": "data PZ = pz();",
+    "expected": "void"
+  },
+  {
+    "name": "pretty-adt",
+    "command": "\"<#PZ>\";",
+    "expected": "\"PZ\""
+  },
+  {
+    "name": "pretty-map",
+    "command": "\"<#map[int,str]>\";",
+    "expected": "\"map[int, str]\""
+  },
+  {
+    "name": "pretty-in-list",
+    "command": "\"<[#int]>\";",
+    "expected": "\"[type(int(),())]\""
+  },
+  {
+    "name": "pretty-start",
+    "command": "\"<type(\\start(sort(\"E\")), ())>\";",
+    "expected": "\"start[E]\""
+  },
+  {
+    "name": "pretty-reified-syntax",
+    "command": "\"<#E>\";",
+    "expected": "\"E\""
+  },
+  {
+    "name": "pretty-opt",
+    "command": "\"<type(opt(sort(\"E\")), ())>\";",
+    "expected": "\"E?\""
+  },
+  {
+    "name": "pretty-iter-plus",
+    "command": "\"<type(\\iter-seps(sort(\"E\"), [layouts(\"L\"), lit(\",\"), layouts(\"L\")]), ())>\";",
+    "expected": "\"{E  \\\",\\\" }+\""
+  },
+  {
+    "name": "pretty-tuple",
+    "command": "\"<#tuple[int,str]>\";",
+    "expected": "\"tuple[int,str]\""
+  },
+  {
+    "name": "pretty-rel",
+    "command": "\"<#rel[int,str]>\";",
+    "expected": "\"rel[int,str]\""
+  },
+  {
+    "name": "pretty-lrel",
+    "command": "\"<#lrel[int,str]>\";",
+    "expected": "\"lrel[int,str]\""
+  },
+  {
+    "name": "pretty-labeled",
+    "command": "\"<#tuple[int a,str b]>\";",
+    "expected": "\"tuple[int a,str b]\""
+  },
+  {
+    "name": "pretty-func",
+    "command": "\"<#int(str,bool)>\";",
+    "expected": "\"int (str, bool)\""
+  },
+  {
+    "name": "pretty-param-adt",
+    "command": "\"<#map[str,list[int]]>\";",
+    "expected": "\"map[str, list[int]]\""
   }
 ]

@@ -991,7 +991,10 @@ impl Evaluator<'_> {
                     let value = self.collection_value(expression)?;
                     let text = match value.value {
                         Value::String(s) => s,
-                        other => other.tree_yield().unwrap_or_else(|| other.display()),
+                        other => other
+                            .tree_yield()
+                            .or_else(|| reified_type_text(&other))
+                            .unwrap_or_else(|| other.display()),
                     };
                     let mut lines = text.split_inclusive('\n').peekable();
                     while let Some(line) = lines.next() {
@@ -3517,6 +3520,36 @@ impl Evaluator<'_> {
         }))
     }
 }
+/// String interpolation of a reified type value prints the type: `E` for sort("E"),
+/// `"+"` for lit("+"), nothing for layouts, and `list[int]` for list(int()).
+/// The JVM displays the same value as a constructor term elsewhere.
+fn reified_type_text(value: &Value) -> Option<String> {
+    let Value::Data {
+        datatype,
+        constructor,
+        fields,
+        ..
+    } = value
+    else {
+        return None;
+    };
+    if datatype != "type" || constructor != "type" {
+        return None;
+    }
+    let symbol = fields.first()?;
+    // vallang MapType.toString separates its fields with ", "; tuples and relations use ",".
+    fn type_text(t: &Type) -> String {
+        match t {
+            Type::Map(k, v) => format!("map[{}, {}]", type_text(k), type_text(v)),
+            other => display_type(other),
+        }
+    }
+    match crate::reification::symbol_type(symbol).ok()? {
+        Type::Syntax(_) => Some(crate::grammar_values::print_symbol(symbol)),
+        other => Some(type_text(&other)),
+    }
+}
+
 fn display_type(t: &Type) -> String {
     match t {
         Type::Function(r, ps) => format!(

@@ -27,7 +27,7 @@ The application starts, and the index page and `init` render. The three main act
 - Generate (`generateAction()`): adds a generated example.
 - Commit (`commitAction()`): commits an edited grammar and parses `(e+e)+e` with it.
 
-Fixed since 2026-11-30: DA-1, DA-2, DA-4, DA-5, DA-12, DA-13, DA-15, DA-16, DA-20, DA-21, DA-22, DA-23, DA-24, DA-26, DA-27, DA-28, DA-30, and DA-19 (DA-29 remains for the formatter of the grammar editor).
+Fixed since 2026-11-30: DA-1, DA-2, DA-4, DA-5, DA-12, DA-13, DA-15, DA-16, DA-20, DA-21, DA-22, DA-23, DA-24, DA-26, DA-17, DA-18, DA-27, DA-28, DA-30, and DA-19 (DA-29 remains for the formatter of the grammar editor).
 The browser views were not checked again on this date.
 
 ## Result on 2026-11-30
@@ -71,7 +71,7 @@ Cite the pinned reference behavior and add reduced JVM comparisons before each i
 | DA-14 | A tab click with `href="#"` replaced the application frame with the launcher page. | Content host | None. | Fixed in `browser/frame-bootstrap.js`. |
 | DA-15 | `firstAmbiguity` is not declared. | `Detection.isAmbiguous` | None. | Fixed. See [dramb-gaps](../dramb-gaps/README.md). The Simplify action now runs. |
 | DA-16 | `util::Math::arbInt` and `Boolean::arbBool` are not declared. | `Simplify`, `GenerateTrees` | None. | Fixed. See [dramb-gaps](../dramb-gaps/README.md). |
-| DA-17 | `vis::Text::prettyTree` labels show `type(sort("E"),())`. The reference shows the type, for example `E`. | Graphic tab | None. | Open. Language support. |
+| DA-17 | `vis::Text::prettyTree` labels show `type(sort("E"),())`. The reference shows the type, for example `E`. | Graphic tab | None. | Fixed. See [dramb-gaps](../dramb-gaps/README.md). |
 | DA-18 | The JVM displays constructor names such as `\iter-star-seps` with a backslash. This runtime does not. See the [ambiguity record](../ambiguity/README.md). | Value display | None. | Fixed. See [dramb-gaps](../dramb-gaps/README.md). |
 | DA-19 | A keyword argument without a leading comma, such as `G(x, gs=1, op=I())` followed by `hs=0`, does not parse. The reference grammar has `OptionalComma` before keyword arguments (`lang/rascal/syntax/Rascal.rsc:439`). | stdlib `lang/rascal/format/Rascal.rsc:282` | Remove the `lang::rascal::format::Rascal` import. `formatGrammar` returns its input. | Fixed. See [dramb-gaps](../dramb-gaps/README.md). `lang::rascal::format::Rascal` then stops at DA-29. |
 | DA-20 | The lub of a nonterminal type and `Tree` is `value`. Reference: `NonTerminalType.lubWithAbstractData` returns `Tree` (and `node` for another ADT). Effect: `appl(p, t.args)` fails with "Constructor appl expects list[Tree], but the argument has type list[value]". | `src/types.rs` `Type::lub`; `Util.completeLocs` | Scratch runtime patch with the reference rule. | Fixed. See [dramb-gaps](../dramb-gaps/README.md). |

@@ -15,7 +15,7 @@ The test `tests/dramb_gaps.rs` checks only the implemented groups. The other gro
 | DA-4 grammar formatter | `fmt-` | Implemented. `elseif (c) s` parses as `else if (c) s`: the reference `ifThenElse` has no follow restriction on `else`, and `ifThen` ends with `() !>> "else"`. The `fmtg-` cases print a REPL grammar. They pass since DA-30. |
 | DA-13 value order | `order-` | Implemented in `src/ordering.rs` from the `lessThanOrEqual*` methods of the Result classes: booleans, tuples, ordered sublists, subsets, submaps, nodes and constructors (name, arity, children, keyword parameters). Nested values of different kinds give `(false, false)`. Operands with static type `value` compare only comparable runtime types (`ValueResult`). `sort`, `min`, and `max` use the same order. List `sort` shuffles first on the JVM, so a sort of incomparable values has no fixed order. |
 | DA-15 `firstAmbiguity` | `amb-` | Implemented. `ParseFunction.firstAmbiguity` parses without `allowAmbiguity` and with unlimited depth, and returns the `amb` cluster of the first `Ambiguous` exception. The cluster has no `src`. Reading `.src` on a parser tree without `src` gives the declared default `|unknown:///|`. |
-| DA-17 type string conversion | `pretty-` | Open. String conversion of `type(sym, ())` prints the type, for example `E`, `"+"`, or `{E ","}*`. |
+| DA-17 type string conversion | `pretty-` | Implemented. String interpolation of a reified type value prints its type: `SymbolAdapter.toString` for syntax symbols (`E`, `"+"`, an empty string for layouts, `{E ","}*`) and the type name otherwise, with `map[K, V]` spaced as vallang prints it. Inside a container the value keeps its constructor form, as on the JVM. |
 | DA-18 escaped constructor names | `esc-` | Implemented. The JVM text writer escapes constructor names that contain `-`, and the name `loc`. Keywords such as `data` and `start`, type names such as `int`, and keyword parameter names stay plain. |
 | DA-20 nonterminal lub | `lub-` | Implemented. `NonTerminalType.lubWithAbstractData` gives `Tree` with the `Tree` datatype and `node` with another datatype or a node. |
 | DA-21 library function hidden by a source function | `hide-` | Implemented. OverloadedFunction joins imported source and library declarations. When no source alternative accepts the arguments, the runtime calls the library function. Library exceptions propagate. |
@@ -27,6 +27,17 @@ The test `tests/dramb_gaps.rs` checks only the implemented groups. The other gro
 | DA-28 `ParseTree` extends `List` and `Type` | `ptx-` | Implemented. An import of `ParseTree` also shows the `List` and `Type` functions. The cases start a fresh session. Not implemented: the `Message` extension. |
 | DA-30 grammar visibility | `vis-`, `fmtg-` | Implemented. A module grammar uses `Grammar.dependencies` (`Modules.fuse`): the module, its extends, its direct imports, the extends of those imports, and the imports of extended modules. The `vis-` cases check a module that imports a module that imports a syntax module. |
 | DA-19 keyword arguments without a comma | `kwarg-` | Implemented. `KeywordArguments` has an optional comma after a comma, space, `(`, tab, or newline (`Rascal.rsc:439`). A function signature now shows keyword parameters as `type name= ...` (`NamedFunction.toString`). `fmtr-import` (DA-29) stays open. |
+
+## Known differences
+
+A case with `unsupported` is not a match. The JVM returns a value there, and this runtime reports
+UnsupportedOperation on purpose. The test accepts that diagnostic and the dump mode labels the case `KNOWN-DIFF`.
+Treat these cases as open work:
+
+- `dt-bad-letter`: the ICU day period letter `b` (the JVM prints `"2024 PM"`).
+
+A case with `nativeError` requires a JVM error as well. The test checks the kind of the runtime diagnostic only.
+The open groups `fmtr-` (DA-29) and the cases of other open gaps are outside the test.
 
 Multi-rule grammar output depends on set order. The `fmt-grammar` case strips the leading `|` and sorts the lines.
 

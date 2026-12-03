@@ -14,7 +14,7 @@ for case in cases:
         record['expectedError'] = reference['error']
     else:
         record['expected'] = reference['actual']
-    for key in ('nativeError', 'freshSession'):
+    for key in ('nativeError', 'unsupported', 'freshSession'):
         if key in case:
             record[key] = case[key]
     result.append(record)

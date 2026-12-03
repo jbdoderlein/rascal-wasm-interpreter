@@ -2035,7 +2035,7 @@ fn tree_type(tree: &Value) -> Value {
 }
 
 /// SymbolAdapter.toString(symbol, false) at the pinned reference revision.
-fn print_symbol(symbol: &Value) -> String {
+pub(crate) fn print_symbol(symbol: &Value) -> String {
     let Ok((name, fields)) = parts(symbol, "Symbol") else {
         return String::new();
     };

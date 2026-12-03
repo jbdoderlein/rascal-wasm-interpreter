@@ -1820,5 +1820,133 @@
     "actual": "false",
     "category": "acceptance",
     "passed": true
+  },
+  {
+    "name": "pretty-more-import",
+    "command": "import ParseTree;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "pretty-more-syntax",
+    "command": "import GapSyntax;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "pretty-adt-decl",
+    "command": "data PZ \u003d pz();",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "pretty-adt",
+    "command": "\"\u003c#PZ\u003e\";",
+    "expected": "\"PZ\"",
+    "actual": "\"PZ\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "pretty-map",
+    "command": "\"\u003c#map[int,str]\u003e\";",
+    "expected": "\"map[int, str]\"",
+    "actual": "\"map[int, str]\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "pretty-in-list",
+    "command": "\"\u003c[#int]\u003e\";",
+    "expected": "\"[type(int(),())]\"",
+    "actual": "\"[type(int(),())]\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "pretty-start",
+    "command": "\"\u003ctype(\\start(sort(\"E\")), ())\u003e\";",
+    "expected": "\"start[E]\"",
+    "actual": "\"start[E]\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "pretty-reified-syntax",
+    "command": "\"\u003c#E\u003e\";",
+    "expected": "\"E\"",
+    "actual": "\"E\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "pretty-opt",
+    "command": "\"\u003ctype(opt(sort(\"E\")), ())\u003e\";",
+    "expected": "\"E?\"",
+    "actual": "\"E?\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "pretty-iter-plus",
+    "command": "\"\u003ctype(\\iter-seps(sort(\"E\"), [layouts(\"L\"), lit(\",\"), layouts(\"L\")]), ())\u003e\";",
+    "expected": "\"{E  \\\",\\\" }+\"",
+    "actual": "\"{E  \\\",\\\" }+\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "pretty-tuple",
+    "command": "\"\u003c#tuple[int,str]\u003e\";",
+    "expected": "\"tuple[int,str]\"",
+    "actual": "\"tuple[int,str]\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "pretty-rel",
+    "command": "\"\u003c#rel[int,str]\u003e\";",
+    "expected": "\"rel[int,str]\"",
+    "actual": "\"rel[int,str]\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "pretty-lrel",
+    "command": "\"\u003c#lrel[int,str]\u003e\";",
+    "expected": "\"lrel[int,str]\"",
+    "actual": "\"lrel[int,str]\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "pretty-labeled",
+    "command": "\"\u003c#tuple[int a,str b]\u003e\";",
+    "expected": "\"tuple[int a,str b]\"",
+    "actual": "\"tuple[int a,str b]\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "pretty-func",
+    "command": "\"\u003c#int(str,bool)\u003e\";",
+    "expected": "\"int (str, bool)\"",
+    "actual": "\"int (str, bool)\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "pretty-param-adt",
+    "command": "\"\u003c#map[str,list[int]]\u003e\";",
+    "expected": "\"map[str, list[int]]\"",
+    "actual": "\"map[str, list[int]]\"",
+    "category": "acceptance",
+    "passed": true
   }
 ]
