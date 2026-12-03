@@ -2542,5 +2542,61 @@
     "actual": "\"4\"",
     "category": "acceptance",
     "passed": true
+  },
+  {
+    "name": "rdefs-list",
+    "command": "glDefNames(#list[GlAs]);",
+    "expected": "[\"GlA\",\"GlAs\",\"GlId\",\"GlL\"]",
+    "actual": "[\"GlA\",\"GlAs\",\"GlId\",\"GlL\"]",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "rdefs-adt",
+    "command": "glDefNames(#GlS);",
+    "expected": "[\"GlA\",\"GlAs\",\"GlId\",\"GlL\",\"GlS\"]",
+    "actual": "[\"GlA\",\"GlAs\",\"GlId\",\"GlL\",\"GlS\"]",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "rdefs-bars",
+    "command": "glDefNames(#type[GlBars]);",
+    "expected": "[\"GlA\",\"GlBars\",\"GlId\",\"GlL\"]",
+    "actual": "[\"GlA\",\"GlBars\",\"GlId\",\"GlL\"]",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "rdefs-priority",
+    "command": "glDefNames(#list[GlTop]);",
+    "expected": "[\"GlTop\"]",
+    "actual": "[\"GlTop\"]",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "rdefs-priority-direct",
+    "command": "glDefNames(#list[GlPri]);",
+    "expected": "[\"GlPri\"]",
+    "actual": "[\"GlPri\"]",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "rdefs-lits",
+    "command": "size([ s | Symbol s \u003c- (#list[GlBars]).definitions, lit(_) :\u003d s ]);",
+    "expected": "0",
+    "actual": "0",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "rdefs-choice",
+    "command": "(#list[GlA]).definitions[sort(\"GlA\")] \u003d\u003d (#GlA).definitions[sort(\"GlA\")];",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
   }
 ]

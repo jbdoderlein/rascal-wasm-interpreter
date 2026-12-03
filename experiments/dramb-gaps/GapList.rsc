@@ -12,6 +12,9 @@ syntax GlAs = GlA* items;
 syntax GlBars = {GlA "|"}+ items;
 syntax GlArg[&T] = GlId name "=" &T e;
 syntax GlCall = GlId f "(" {GlArg[GlA] ","}+ args ")";
+lexical GlLeaf = [0-9]+;
+syntax GlPri = GlPri "*" GlPri > GlPri "+" GlPri | GlLeaf;
+syntax GlTop = GlPri p;
 
 int glStar(&T* lst) = 1;
 int glPlus(&T+ lst) = 2;
@@ -58,3 +61,7 @@ GlR glReified() = glR(#GlAs, 1);
 data GlK = glK(int n, str label = "n<n>");
 str glKwRead() = glReadBack(#GlK, "glK(3)").label;
 str glKwSet() = glReadBack(#GlK, "glK(3,label=\"x\")").label;
+
+// TypeReifier adds only the rules that a nonterminal reaches, and only through `prod` rules.
+data GlS = glS(GlAs a);
+list[str] glDefNames(type[value] t) = sort([ s.name | Symbol s <- t.definitions, s has name ]);

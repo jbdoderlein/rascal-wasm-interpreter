@@ -1595,5 +1595,40 @@
     "name": "kwname-type-escaped-call",
     "command": "\\type(4);",
     "expected": "\"4\""
+  },
+  {
+    "name": "rdefs-list",
+    "command": "glDefNames(#list[GlAs]);",
+    "expected": "[\"GlA\",\"GlAs\",\"GlId\",\"GlL\"]"
+  },
+  {
+    "name": "rdefs-adt",
+    "command": "glDefNames(#GlS);",
+    "expected": "[\"GlA\",\"GlAs\",\"GlId\",\"GlL\",\"GlS\"]"
+  },
+  {
+    "name": "rdefs-bars",
+    "command": "glDefNames(#type[GlBars]);",
+    "expected": "[\"GlA\",\"GlBars\",\"GlId\",\"GlL\"]"
+  },
+  {
+    "name": "rdefs-priority",
+    "command": "glDefNames(#list[GlTop]);",
+    "expected": "[\"GlTop\"]"
+  },
+  {
+    "name": "rdefs-priority-direct",
+    "command": "glDefNames(#list[GlPri]);",
+    "expected": "[\"GlPri\"]"
+  },
+  {
+    "name": "rdefs-lits",
+    "command": "size([ s | Symbol s <- (#list[GlBars]).definitions, lit(_) := s ]);",
+    "expected": "0"
+  },
+  {
+    "name": "rdefs-choice",
+    "command": "(#list[GlA]).definitions[sort(\"GlA\")] == (#GlA).definitions[sort(\"GlA\")];",
+    "expected": "true"
   }
 ]
