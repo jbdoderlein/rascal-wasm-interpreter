@@ -10,7 +10,8 @@ export async function mountContent({ runtime, preview, target, onError, assetBas
   if (!(target instanceof Element)) throw new Error('The preview target must be a DOM element.');
   if (!(await runtime.ready).interactiveContent) throw new Error('Interactive Content is disabled in this runtime.');
   const frame = document.createElement('iframe');
-  frame.setAttribute('sandbox', 'allow-scripts');
+  // D46: allow-downloads lets salix downloadTextFile save a file. No allow-same-origin.
+  frame.setAttribute('sandbox', 'allow-scripts allow-downloads');
   frame.title = preview.title || preview.applicationId;
   Object.assign(frame.style, { width:'100%', height:'100%', border:'0', display:'block' });
   const nonce = crypto.randomUUID().replaceAll('-', '');

@@ -82,6 +82,7 @@ fn exports(module: &str, name: &str) -> bool {
         "IO" => [
             "print",
             "println",
+            "iprintToString",
             "readFile",
             "writeFile",
             "exists",
@@ -227,6 +228,16 @@ impl Evaluator<'_> {
                 "{:x}",
                 digest.finalize()
             ))));
+        }
+        // Prelude.iprintToString writes with `new StandardTextWriter(true, 2)`.
+        if name == "iprintToString" {
+            if args.len() != 1 || matches!(first.value, Value::Void | Value::Uninitialized) {
+                return Err(fail());
+            }
+            return Ok(TypedValue {
+                value: Value::String(first.value.indented_display()),
+                ty: Type::Str,
+            });
         }
         if matches!(name, "print" | "println") {
             if args.len() != 1 || matches!(first.value, Value::Void | Value::Uninitialized) {

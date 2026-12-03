@@ -785,20 +785,38 @@ impl Evaluator<'_> {
                 }
             }
         }
-        let Value::Data {
-            arguments,
-            fields,
-            keywords,
-            declaration: Some(c),
-            ..
-        } = &value.value
-        else {
-            return Err(self.error(
+        let missing = || {
+            self.error(
                 span,
                 "UndeclaredField",
                 format!("Field {name:?} is not available."),
-            ));
+            )
         };
+        let Value::Data {
+            datatype,
+            constructor,
+            arguments,
+            fields,
+            keywords,
+            declaration,
+        } = &value.value
+        else {
+            return Err(missing());
+        };
+        // A value from readTextValueString has no declaration when the reading module does not
+        // see the constructor, as in salix::util::SaveLoad. ConstructorResult computes a default
+        // from the constructor type in the accessing environment, so use the visible declaration.
+        let c = match declaration {
+            Some(c) => c.clone(),
+            None => match self.qualified_constructor(datatype, constructor, span) {
+                Ok(Some(TypedValue {
+                    value: Value::Constructor(c),
+                    ..
+                })) if c.fields.len() == fields.len() => c,
+                _ => return Err(missing()),
+            },
+        };
+        let c = &c;
         if self.depth >= FUNCTION_CALL_LIMIT {
             return Err(self.error(
                 span,

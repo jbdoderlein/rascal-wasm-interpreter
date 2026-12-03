@@ -88,7 +88,7 @@ async function main() {
 
   async function isolation(target, slug) {
     assert.equal(await target.evaluate(() => crossOriginIsolated), true);
-    assert.equal(await target.locator(`#panel-${slug} iframe`).getAttribute('sandbox'), 'allow-scripts');
+    assert.equal(await target.locator(`#panel-${slug} iframe`).getAttribute('sandbox'), 'allow-scripts allow-downloads');
     assert.equal(await target.locator(`#panel-${slug} iframe`).evaluate(node => node.contentDocument === null), true);
   }
 

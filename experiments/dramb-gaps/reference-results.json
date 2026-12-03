@@ -2199,5 +2199,256 @@
     "actual": "false",
     "category": "acceptance",
     "passed": true
+  },
+  {
+    "name": "iprint-import",
+    "command": "import IO;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "iprint-ints",
+    "command": "iprintToString([1, 2, 3]);",
+    "expected": "\"[1,2,3]\"",
+    "actual": "\"[1,2,3]\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "iprint-lists",
+    "command": "iprintToString([[1], [2, 3]]);",
+    "expected": "\"[\\n  [1],\\n  [2,3]\\n]\"",
+    "actual": "\"[\\n  [1],\\n  [2,3]\\n]\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "iprint-nested",
+    "command": "iprintToString([[[1, 2], [3]], [[4]]]);",
+    "expected": "\"[\\n  [\\n    [1,2],\\n    [3]\\n  ],\\n  [[4]]\\n]\"",
+    "actual": "\"[\\n  [\\n    [1,2],\\n    [3]\\n  ],\\n  [[4]]\\n]\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "iprint-one",
+    "command": "iprintToString([[1]]);",
+    "expected": "\"[[1]]\"",
+    "actual": "\"[[1]]\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "iprint-strings",
+    "command": "iprintToString([\"a\\nb\", \"\\\u003cx\\\u003e\", \"q\\\"t\"]);",
+    "expected": "\"[\\\"a\\\\nb\\\",\\\"\\\\\\\u003cx\\\\\\\u003e\\\",\\\"q\\\\\\\"t\\\"]\"",
+    "actual": "\"[\\\"a\\\\nb\\\",\\\"\\\\\\\u003cx\\\\\\\u003e\\\",\\\"q\\\\\\\"t\\\"]\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "iprint-tuple",
+    "command": "iprintToString(\u003c[1], [2]\u003e);",
+    "expected": "\"\\\u003c[1],[2]\\\u003e\"",
+    "actual": "\"\\\u003c[1],[2]\\\u003e\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "iprint-tuples",
+    "command": "iprintToString([\u003c1, \"a\"\u003e, \u003c2, \"b\"\u003e]);",
+    "expected": "\"[\\n  \\\u003c1,\\\"a\\\"\\\u003e,\\n  \\\u003c2,\\\"b\\\"\\\u003e\\n]\"",
+    "actual": "\"[\\n  \\\u003c1,\\\"a\\\"\\\u003e,\\n  \\\u003c2,\\\"b\\\"\\\u003e\\n]\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "iprint-locs",
+    "command": "iprintToString([|file:///a|, |file:///b|(1,2,\u003c1,1\u003e,\u003c1,3\u003e)]);",
+    "expected": "\"[\\n  |file:///a|,\\n  |file:///b|(1,2,\\\u003c1,1\\\u003e,\\\u003c1,3\\\u003e)\\n]\"",
+    "actual": "\"[\\n  |file:///a|,\\n  |file:///b|(1,2,\\\u003c1,1\\\u003e,\\\u003c1,3\\\u003e)\\n]\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "iprint-node",
+    "command": "iprintToString(\"f\"([1], 2, k\u003d[3]));",
+    "expected": "\"\\\"f\\\"(\\n  [1],\\n  2,\\n  k\u003d[3])\"",
+    "actual": "\"\\\"f\\\"(\\n  [1],\\n  2,\\n  k\u003d[3])\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "iprint-node-kw",
+    "command": "iprintToString(\"f\"(1, k\u003d2));",
+    "expected": "\"\\\"f\\\"(1,\\n  k\u003d2)\"",
+    "actual": "\"\\\"f\\\"(1,\\n  k\u003d2)\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "iprint-node-flat",
+    "command": "iprintToString(\"f\"(1, 2));",
+    "expected": "\"\\\"f\\\"(1,2)\"",
+    "actual": "\"\\\"f\\\"(1,2)\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "iprint-cons",
+    "command": "iprintToString(glP([1, 2], 3, s\u003d\"y\"));",
+    "expected": "\"glP(\\n  [1,2],\\n  3,\\n  s\u003d\\\"y\\\")\"",
+    "actual": "\"glP(\\n  [1,2],\\n  3,\\n  s\u003d\\\"y\\\")\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "iprint-cons-flat",
+    "command": "iprintToString(glP([], 3));",
+    "expected": "\"glP(\\n  [],\\n  3)\"",
+    "actual": "\"glP(\\n  [],\\n  3)\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "iprint-cons-list",
+    "command": "iprintToString([glP([1], 2), glQ()]);",
+    "expected": "\"[\\n  glP(\\n    [1],\\n    2),\\n  glQ()\\n]\"",
+    "actual": "\"[\\n  glP(\\n    [1],\\n    2),\\n  glQ()\\n]\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "iprint-set-one",
+    "command": "iprintToString({[1]});",
+    "expected": "\"{[1]}\"",
+    "actual": "\"{[1]}\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "iprint-map-one",
+    "command": "iprintToString((\"a\": [1]));",
+    "expected": "\"(\\\"a\\\":[1])\"",
+    "actual": "\"(\\\"a\\\":[1])\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "iprint-tree",
+    "command": "iprintToString(glAs(\"x\"));",
+    "expected": "\"appl(\\n  prod(\\n    sort(\\\"GlAs\\\"),\\n    [label(\\n        \\\"items\\\",\\n        \\\\iter-star-seps(\\n          sort(\\\"GlA\\\"),\\n          [layouts(\\\"GlL\\\")]))],\\n    {}),\\n  [appl(\\n      regular(\\\\iter-star-seps(\\n          sort(\\\"GlA\\\"),\\n          [layouts(\\\"GlL\\\")])),\\n      [appl(\\n          prod(\\n            sort(\\\"GlA\\\"),\\n            [lex(\\\"GlId\\\")],\\n            {}),\\n          [appl(\\n              prod(\\n                lex(\\\"GlId\\\"),\\n                [iter(\\\\char-class([range(97,122)]))],\\n                {}),\\n              [appl(\\n                  regular(iter(\\\\char-class([range(97,122)]))),\\n                  [char(120)],\\n                  src\u003d|unknown:///|(0,1,\\\u003c1,0\\\u003e,\\\u003c1,1\\\u003e))],\\n              src\u003d|unknown:///|(0,1,\\\u003c1,0\\\u003e,\\\u003c1,1\\\u003e))],\\n          src\u003d|unknown:///|(0,1,\\\u003c1,0\\\u003e,\\\u003c1,1\\\u003e))],\\n      src\u003d|unknown:///|(0,1,\\\u003c1,0\\\u003e,\\\u003c1,1\\\u003e))],\\n  src\u003d|unknown:///|(0,1,\\\u003c1,0\\\u003e,\\\u003c1,1\\\u003e))\"",
+    "actual": "\"appl(\\n  prod(\\n    sort(\\\"GlAs\\\"),\\n    [label(\\n        \\\"items\\\",\\n        \\\\iter-star-seps(\\n          sort(\\\"GlA\\\"),\\n          [layouts(\\\"GlL\\\")]))],\\n    {}),\\n  [appl(\\n      regular(\\\\iter-star-seps(\\n          sort(\\\"GlA\\\"),\\n          [layouts(\\\"GlL\\\")])),\\n      [appl(\\n          prod(\\n            sort(\\\"GlA\\\"),\\n            [lex(\\\"GlId\\\")],\\n            {}),\\n          [appl(\\n              prod(\\n                lex(\\\"GlId\\\"),\\n                [iter(\\\\char-class([range(97,122)]))],\\n                {}),\\n              [appl(\\n                  regular(iter(\\\\char-class([range(97,122)]))),\\n                  [char(120)],\\n                  src\u003d|unknown:///|(0,1,\\\u003c1,0\\\u003e,\\\u003c1,1\\\u003e))],\\n              src\u003d|unknown:///|(0,1,\\\u003c1,0\\\u003e,\\\u003c1,1\\\u003e))],\\n          src\u003d|unknown:///|(0,1,\\\u003c1,0\\\u003e,\\\u003c1,1\\\u003e))],\\n      src\u003d|unknown:///|(0,1,\\\u003c1,0\\\u003e,\\\u003c1,1\\\u003e))],\\n  src\u003d|unknown:///|(0,1,\\\u003c1,0\\\u003e,\\\u003c1,1\\\u003e))\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "iprint-reified",
+    "command": "iprintToString([#int, #str]);",
+    "expected": "\"[type(\\n    int(),\\n    ()),type(\\n    str(),\\n    ())]\"",
+    "actual": "\"[type(\\n    int(),\\n    ()),type(\\n    str(),\\n    ())]\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "iprint-type",
+    "command": "iprintToString(iprintToString([[1], [2]]));",
+    "expected": "\"\\\"[\\\\n  [1],\\\\n  [2]\\\\n]\\\"\"",
+    "actual": "\"\\\"[\\\\n  [1],\\\\n  [2]\\\\n]\\\"\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "rtype-import",
+    "command": "import ValueIO;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "rtype-roundtrip",
+    "command": "readTextValueString(#GlR, iprintToString(glReified())) \u003d\u003d glReified();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "rtype-plain",
+    "command": "readTextValueString(#GlR, \"\\\u003cglReified()\\\u003e\") \u003d\u003d glReified();",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/ValueIO.rsc:60,0: IO(\"Expected GlR, but got tuple[node]\")",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "rtype-direct",
+    "command": "readTextValueString(#type[GlAs], iprintToString(#GlAs)) \u003d\u003d #GlAs;",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/ValueIO.rsc:60,0: IO(\"Expected type[GlAs], but got node\")",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "rtype-int",
+    "command": "readTextValueString(#type[int], \"type(int(),())\");",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/ValueIO.rsc:60,0: IO(\"Expected type[int], but got node\")",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "rtype-value",
+    "command": "readTextValueString(#value, \"type(int(),())\");",
+    "expected": "\"type\"(\"int\"(),())",
+    "actual": "\"type\"(\"int\"(),())",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "rtype-defs-field",
+    "command": "sort([ s.name | Symbol s \u003c- (#GlR).definitions, s has name ]);",
+    "expected": "[\"Associativity\",\"Attr\",\"CharRange\",\"Condition\",\"GlR\",\"Production\",\"Symbol\",\"Tree\"]",
+    "actual": "[\"Associativity\",\"Attr\",\"CharRange\",\"Condition\",\"GlR\",\"Production\",\"Symbol\",\"Tree\"]",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "rdefs-repl-sorts",
+    "command": "sort([ s.name | Symbol s \u003c- (#type[GlAs]).definitions, s has name ]);",
+    "expected": "[\"GlA\",\"GlAs\",\"GlId\",\"GlL\"]",
+    "actual": "[\"GlA\",\"GlAs\",\"GlId\",\"GlL\"]",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "rtype-defs-adt",
+    "command": "sort([ n | Symbol s \u003c- (#GlR).definitions, adt(n, _) :\u003d s ]);",
+    "expected": "[\"Associativity\",\"Attr\",\"CharRange\",\"Condition\",\"GlR\",\"Production\",\"Symbol\",\"Tree\"]",
+    "actual": "[\"Associativity\",\"Attr\",\"CharRange\",\"Condition\",\"GlR\",\"Production\",\"Symbol\",\"Tree\"]",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "rtype-kw-default",
+    "command": "glKwRead();",
+    "expected": "\"n3\"",
+    "actual": "\"n3\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "rtype-kw-set",
+    "command": "glKwSet();",
+    "expected": "\"x\"",
+    "actual": "\"x\"",
+    "category": "acceptance",
+    "passed": true
   }
 ]

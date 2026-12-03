@@ -1211,3 +1211,18 @@ independent of sibling checkouts and CDNs, and follows the Salix and SpaceTime l
 Result on 2026-12-03: `tests/drambiguity.cjs` (standalone) and `tests/site.cjs` (site, with
 service worker isolation) pass in Chromium. The page starts in about 6.5 s. All four tabs render.
 Format and Commit work.
+
+## D46. Downloads from application frames
+
+Status: confirmed by the user on 2026-12-03.
+
+Add `allow-downloads` to the sandbox of the interactive Content frame:
+`sandbox="allow-scripts allow-downloads"`. The frame keeps its opaque origin and has no
+`allow-same-origin`, `allow-modals`, or `allow-popups` permission.
+
+Reason: Salix `downloadTextFile` creates a link with a `download` attribute in the
+application document. Chromium blocks that download in a frame without `allow-downloads`.
+Dr Ambiguity File > Save uses it through `salix::util::SaveLoad`.
+
+Alternatives not selected: a relay through the host page (changes the owned `salix.js`
+client and the host bridge), and no downloads (Save has no effect).

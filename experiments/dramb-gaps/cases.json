@@ -1381,5 +1381,163 @@
     "name": "clist-equal-layout",
     "command": "glEqualLayout();",
     "expected": "false"
+  },
+  {
+    "name": "iprint-import",
+    "command": "import IO;",
+    "expected": "void"
+  },
+  {
+    "name": "iprint-ints",
+    "command": "iprintToString([1, 2, 3]);",
+    "expected": "\"[1,2,3]\""
+  },
+  {
+    "name": "iprint-lists",
+    "command": "iprintToString([[1], [2, 3]]);",
+    "expected": "\"[\\n  [1],\\n  [2,3]\\n]\""
+  },
+  {
+    "name": "iprint-nested",
+    "command": "iprintToString([[[1, 2], [3]], [[4]]]);",
+    "expected": "\"[\\n  [\\n    [1,2],\\n    [3]\\n  ],\\n  [[4]]\\n]\""
+  },
+  {
+    "name": "iprint-one",
+    "command": "iprintToString([[1]]);",
+    "expected": "\"[[1]]\""
+  },
+  {
+    "name": "iprint-strings",
+    "command": "iprintToString([\"a\\nb\", \"\\<x\\>\", \"q\\\"t\"]);",
+    "expected": "\"[\\\"a\\\\nb\\\",\\\"\\\\\\<x\\\\\\>\\\",\\\"q\\\\\\\"t\\\"]\""
+  },
+  {
+    "name": "iprint-tuple",
+    "command": "iprintToString(<[1], [2]>);",
+    "expected": "\"\\<[1],[2]\\>\""
+  },
+  {
+    "name": "iprint-tuples",
+    "command": "iprintToString([<1, \"a\">, <2, \"b\">]);",
+    "expected": "\"[\\n  \\<1,\\\"a\\\"\\>,\\n  \\<2,\\\"b\\\"\\>\\n]\""
+  },
+  {
+    "name": "iprint-locs",
+    "command": "iprintToString([|file:///a|, |file:///b|(1,2,<1,1>,<1,3>)]);",
+    "expected": "\"[\\n  |file:///a|,\\n  |file:///b|(1,2,\\<1,1\\>,\\<1,3\\>)\\n]\""
+  },
+  {
+    "name": "iprint-node",
+    "command": "iprintToString(\"f\"([1], 2, k=[3]));",
+    "expected": "\"\\\"f\\\"(\\n  [1],\\n  2,\\n  k=[3])\""
+  },
+  {
+    "name": "iprint-node-kw",
+    "command": "iprintToString(\"f\"(1, k=2));",
+    "expected": "\"\\\"f\\\"(1,\\n  k=2)\""
+  },
+  {
+    "name": "iprint-node-flat",
+    "command": "iprintToString(\"f\"(1, 2));",
+    "expected": "\"\\\"f\\\"(1,2)\""
+  },
+  {
+    "name": "iprint-cons",
+    "command": "iprintToString(glP([1, 2], 3, s=\"y\"));",
+    "expected": "\"glP(\\n  [1,2],\\n  3,\\n  s=\\\"y\\\")\""
+  },
+  {
+    "name": "iprint-cons-flat",
+    "command": "iprintToString(glP([], 3));",
+    "expected": "\"glP(\\n  [],\\n  3)\""
+  },
+  {
+    "name": "iprint-cons-list",
+    "command": "iprintToString([glP([1], 2), glQ()]);",
+    "expected": "\"[\\n  glP(\\n    [1],\\n    2),\\n  glQ()\\n]\""
+  },
+  {
+    "name": "iprint-set-one",
+    "command": "iprintToString({[1]});",
+    "expected": "\"{[1]}\""
+  },
+  {
+    "name": "iprint-map-one",
+    "command": "iprintToString((\"a\": [1]));",
+    "expected": "\"(\\\"a\\\":[1])\""
+  },
+  {
+    "name": "iprint-tree",
+    "command": "iprintToString(glAs(\"x\"));",
+    "expected": "\"appl(\\n  prod(\\n    sort(\\\"GlAs\\\"),\\n    [label(\\n        \\\"items\\\",\\n        \\\\iter-star-seps(\\n          sort(\\\"GlA\\\"),\\n          [layouts(\\\"GlL\\\")]))],\\n    {}),\\n  [appl(\\n      regular(\\\\iter-star-seps(\\n          sort(\\\"GlA\\\"),\\n          [layouts(\\\"GlL\\\")])),\\n      [appl(\\n          prod(\\n            sort(\\\"GlA\\\"),\\n            [lex(\\\"GlId\\\")],\\n            {}),\\n          [appl(\\n              prod(\\n                lex(\\\"GlId\\\"),\\n                [iter(\\\\char-class([range(97,122)]))],\\n                {}),\\n              [appl(\\n                  regular(iter(\\\\char-class([range(97,122)]))),\\n                  [char(120)],\\n                  src=|unknown:///|(0,1,\\<1,0\\>,\\<1,1\\>))],\\n              src=|unknown:///|(0,1,\\<1,0\\>,\\<1,1\\>))],\\n          src=|unknown:///|(0,1,\\<1,0\\>,\\<1,1\\>))],\\n      src=|unknown:///|(0,1,\\<1,0\\>,\\<1,1\\>))],\\n  src=|unknown:///|(0,1,\\<1,0\\>,\\<1,1\\>))\""
+  },
+  {
+    "name": "iprint-reified",
+    "command": "iprintToString([#int, #str]);",
+    "expected": "\"[type(\\n    int(),\\n    ()),type(\\n    str(),\\n    ())]\""
+  },
+  {
+    "name": "iprint-type",
+    "command": "iprintToString(iprintToString([[1], [2]]));",
+    "expected": "\"\\\"[\\\\n  [1],\\\\n  [2]\\\\n]\\\"\""
+  },
+  {
+    "name": "rtype-import",
+    "command": "import ValueIO;",
+    "expected": "void"
+  },
+  {
+    "name": "rtype-roundtrip",
+    "command": "readTextValueString(#GlR, iprintToString(glReified())) == glReified();",
+    "expected": "true"
+  },
+  {
+    "name": "rtype-plain",
+    "command": "readTextValueString(#GlR, \"\\<glReified()\\>\") == glReified();",
+    "expectedError": "Throw",
+    "nativeError": "IO"
+  },
+  {
+    "name": "rtype-direct",
+    "command": "readTextValueString(#type[GlAs], iprintToString(#GlAs)) == #GlAs;",
+    "expectedError": "Throw",
+    "nativeError": "IO"
+  },
+  {
+    "name": "rtype-int",
+    "command": "readTextValueString(#type[int], \"type(int(),())\");",
+    "expectedError": "Throw",
+    "nativeError": "IO"
+  },
+  {
+    "name": "rtype-value",
+    "command": "readTextValueString(#value, \"type(int(),())\");",
+    "expected": "\"type\"(\"int\"(),())"
+  },
+  {
+    "name": "rtype-defs-field",
+    "command": "sort([ s.name | Symbol s <- (#GlR).definitions, s has name ]);",
+    "expected": "[\"Associativity\",\"Attr\",\"CharRange\",\"Condition\",\"GlR\",\"Production\",\"Symbol\",\"Tree\"]"
+  },
+  {
+    "name": "rdefs-repl-sorts",
+    "command": "sort([ s.name | Symbol s <- (#type[GlAs]).definitions, s has name ]);",
+    "expected": "[\"GlA\",\"GlAs\",\"GlId\",\"GlL\"]"
+  },
+  {
+    "name": "rtype-defs-adt",
+    "command": "sort([ n | Symbol s <- (#GlR).definitions, adt(n, _) := s ]);",
+    "expected": "[\"Associativity\",\"Attr\",\"CharRange\",\"Condition\",\"GlR\",\"Production\",\"Symbol\",\"Tree\"]"
+  },
+  {
+    "name": "rtype-kw-default",
+    "command": "glKwRead();",
+    "expected": "\"n3\""
+  },
+  {
+    "name": "rtype-kw-set",
+    "command": "glKwSet();",
+    "expected": "\"x\""
   }
 ]

@@ -100,6 +100,23 @@ async function main() {
     }
     await page.screenshot({ path: path.join(artifacts, 'drambiguity-grammar.png') });
 
+    // File > Save... writes the model with IO::iprintToString (salix::util::SaveLoad).
+    const download = page.waitForEvent('download', { timeout });
+    await frame.getByText('File', { exact: true }).click();
+    await frame.getByText('Save...', { exact: true }).click();
+    const saved = await download;
+    assert.equal(saved.suggestedFilename(), 'state.dra');
+    const model = fs.readFileSync(await saved.path(), 'utf8');
+    assert.match(model, /^model\(\n/, 'The saved model is indented text.');
+    assert.match(model, /add brackets/, 'The saved model contains the committed version.');
+
+    // File > Load... reads the saved model with ValueIO::readTextValueString.
+    const chooser = page.waitForEvent('filechooser', { timeout });
+    await frame.getByText('File', { exact: true }).click();
+    await frame.getByText('Load...', { exact: true }).click();
+    await (await chooser).setFiles(await saved.path());
+    await frame.getByText('add brackets', { exact: true }).waitFor({ timeout });
+
     assert.deepEqual(external, [], 'The page requests only local files.');
     assert.deepEqual(errors, [], 'The browser reported an error.');
     console.log('Dr Ambiguity browser check passed.');

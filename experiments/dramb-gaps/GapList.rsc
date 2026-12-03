@@ -3,6 +3,7 @@ module GapList
 // DA-29: concrete list holes between elements, margins in fragments,
 // and syntax type parameters in formals (lang::rascal::format::Rascal, lang::box::util::Tree2Box).
 import ParseTree;
+import GapReader;
 
 lexical GlId = [a-z]+;
 layout GlL = [\ \n]*;
@@ -45,3 +46,15 @@ GlD glDirect() = glN();
 bool glMatchLayout() { GlAs a = glAs("x y"); return a := glAs("x   y"); }
 bool glMatchDiffers() { GlAs a = glAs("x y"); return a := glAs("x z"); }
 bool glEqualLayout() = glAs("x y") == glAs("x   y");
+
+// salix::util::SaveLoad (File > Save...) writes the model with IO::iprintToString.
+data GlP = glP(list[int] xs, int n, str s = "x") | glQ();
+
+// Dr Ambiguity saves a Model with a type[Tree] field and reads it back with readTextValueString.
+data GlR = glR(type[Tree] g, int n);
+GlR glReified() = glR(#GlAs, 1);
+
+// Dr Ambiguity loads a Model in SaveLoad and reads its keyword defaults in DrAmbiguity.
+data GlK = glK(int n, str label = "n<n>");
+str glKwRead() = glReadBack(#GlK, "glK(3)").label;
+str glKwSet() = glReadBack(#GlK, "glK(3,label=\"x\")").label;

@@ -28,6 +28,7 @@ The test `tests/dramb_gaps.rs` checks only the implemented groups. The other gro
 | DA-30 grammar visibility | `vis-`, `fmtg-` | Implemented. A module grammar uses `Grammar.dependencies` (`Modules.fuse`): the module, its extends, its direct imports, the extends of those imports, and the imports of extended modules. The `vis-` cases check a module that imports a module that imports a syntax module. |
 | DA-19 keyword arguments without a comma | `kwarg-` | Implemented. `KeywordArguments` has an optional comma after a comma, space, `(`, tab, or newline (`Rascal.rsc:439`). A function signature now shows keyword parameters as `type name= ...` (`NamedFunction.toString`). |
 | DA-29 formatter of the grammar editor | `clist-` | Implemented. A formal type `&T*` or `KeywordArgument[&T]` resolves to a syntax type with a parameter. A parameter symbol accepts any nonterminal, and parameterized sorts compare by symbol equality (`NonTerminalType.isSubtypeOfNonTerminal`). Imported constructors that differ only in common keyword parameters are the same constructor. A concrete pattern can have list holes between list elements (`<GlA a> | <{GlA \"|\"}+ vs>`). The other elements match one by one, and each list hole takes a segment with the subject separators. A line break in a concrete fragment needs a `'` margin and gives one newline (`Import.java`, `newline`). A constructor is a default alternative (`ConstructorFunction`), so `Box NULL() = U([])` runs before the constructor `NULL()`. `List::zip2` has its two forms. A bound variable pattern uses `AbstractAppl.match`: layout and literal trees match anything. `==` on trees does not ignore layout. |
+| DA-31 save and load | `iprint-`, `rtype-` | Implemented. `IO::iprintToString` uses the vallang `StandardTextWriter` in indent mode (tab size 2): a list, set, map, node, or constructor with more than one element puts each element on a new line when an element is a container, tuple, location, node, or ADT value. A set checks only its first element. A constructor has no line break before `)`. Node keyword parameters always start a line. Parse trees and reified types have external types and do not indent. `readTextValueString` reads `type(...)` for an expected `type[T]` as a reified type when the definitions declare `Symbol` and `Production` (`StandardTextReader.readConstructor`). Otherwise the result is a node, and the type check fails as on the JVM. A read value without a visible declaration takes keyword defaults from the declaration that is visible where the field is read. |
 
 ## Known differences
 
@@ -37,8 +38,10 @@ Treat these cases as open work:
 
 - `dt-bad-letter`: the ICU day period letter `b` (the JVM prints `"2024 PM"`).
 
+Open group outside the test: `rdefs-repl-sorts`. At the REPL, `#type[GlAs]` contains every sort of the session grammar. The JVM gives only the sorts that `GlAs` reaches (`GlA`, `GlAs`, `GlId`, `GlL`).
+
 A case with `nativeError` requires a JVM error as well. The test checks the kind of the runtime diagnostic only.
-The open groups `fmtr-` (DA-29) and the cases of other open gaps are outside the test.
+The cases of open gaps are outside the test.
 
 Multi-rule grammar output depends on set order. The `fmt-grammar` case strips the leading `|` and sorts the lines.
 
