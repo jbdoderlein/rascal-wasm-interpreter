@@ -1539,5 +1539,61 @@
     "name": "rtype-kw-set",
     "command": "glKwSet();",
     "expected": "\"x\""
+  },
+  {
+    "name": "kwname-type-one",
+    "command": "type(\"x\");",
+    "expectedError": "ParseError",
+    "nativeError": "SyntaxError"
+  },
+  {
+    "name": "kwname-type-three",
+    "command": "type(\\int(), (), 3);",
+    "expectedError": "ParseError",
+    "nativeError": "SyntaxError"
+  },
+  {
+    "name": "kwname-type-zero",
+    "command": "type();",
+    "expectedError": "ParseError",
+    "nativeError": "SyntaxError"
+  },
+  {
+    "name": "kwname-type-two",
+    "command": "type(\\int(), ()) == #int;",
+    "expected": "true"
+  },
+  {
+    "name": "kwname-type-decl",
+    "command": "str type(str s) = s;",
+    "expectedError": "ParseError",
+    "nativeError": "UnsupportedSyntax"
+  },
+  {
+    "name": "kwname-type-var",
+    "command": "int type = 1;",
+    "expectedError": "ParseError",
+    "nativeError": "UnsupportedSyntax"
+  },
+  {
+    "name": "kwname-type-pattern",
+    "command": "type(s, _) := #int ? s : \\void();",
+    "expected": "void()"
+  },
+  {
+    "name": "kwname-type-pattern-one",
+    "command": "type(s) := #int;",
+    "expectedError": "ParseError",
+    "nativeError": "SyntaxError"
+  },
+  {
+    "name": "kwname-type-escaped",
+    "command": "str \\type(int n) = \"<n>\";",
+    "expected": "str type(int);"
+  },
+  {
+    "name": "kwname-type-escaped-call",
+    "command": "\\type(4);",
+    "expected": "\"4\""
   }
 ]

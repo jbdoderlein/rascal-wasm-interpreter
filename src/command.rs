@@ -3656,6 +3656,17 @@ impl Reader<'_> {
         Ok(())
     }
 
+    /// `type` is a keyword. Rascal.rsc has only `reifiedType: "type" "(" symbol "," definitions ")"`
+    /// for expressions and patterns. Other uses need the escaped name `\type`.
+    fn check_type_keyword(&self, callee: NodeId, reified: bool) -> Result<(), Diagnostic> {
+        if !reified && self.text(callee).trim() == "type" {
+            return Err(self.syntax_error(
+                callee,
+                "The keyword type needs two arguments: type(symbol, definitions). Use \\type as a name.",
+            ));
+        }
+        Ok(())
+    }
     fn syntax_error(&self, node: NodeId, message: &str) -> Diagnostic {
         Diagnostic::at(
             self.forest.source(),
@@ -3951,6 +3962,9 @@ impl Reader<'_> {
                             positional.push(self.pattern(a[0])?);
                         }
                     }
+                }
+                if self.label(node) == "constructor" {
+                    self.check_type_keyword(c[0], positional.len() == 2 && keywords.is_empty())?;
                 }
                 if self.label(node) == "node" {
                     let name = Pattern {
@@ -4253,7 +4267,13 @@ impl Reader<'_> {
                 Box::new(self.expr(c[3])?),
                 Box::new(self.expr(c[6])?),
             ),
-            "call" => ExprKind::Call(Box::new(self.expr(c[0])?), self.arguments(c[3])?),
+            "call" => {
+                let arguments = self.arguments(c[3])?;
+                let reified = arguments.len() == 2
+                    && arguments.iter().all(|a| matches!(a, CallArgument::Positional(_)));
+                self.check_type_keyword(c[0], reified)?;
+                ExprKind::Call(Box::new(self.expr(c[0])?), arguments)
+            }
             "index" => ExprKind::Index(
                 Box::new(self.expr(c[0])?),
                 self.list_nodes(c[3])

@@ -2450,5 +2450,97 @@
     "actual": "\"x\"",
     "category": "acceptance",
     "passed": true
+  },
+  {
+    "name": "kwname-type-one",
+    "command": "type(\"x\");",
+    "expected": "ParseError",
+    "actual": "Parse error",
+    "error": "ParseError",
+    "errorLocation": "|test:///repl/kwname-type-one|(9,1,\u003c1,9\u003e,\u003c1,10\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "kwname-type-three",
+    "command": "type(\\int(), (), 3);",
+    "expected": "ParseError",
+    "actual": "Parse error",
+    "error": "ParseError",
+    "errorLocation": "|test:///repl/kwname-type-three|(19,1,\u003c1,19\u003e,\u003c1,20\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "kwname-type-zero",
+    "command": "type();",
+    "expected": "ParseError",
+    "actual": "Parse error",
+    "error": "ParseError",
+    "errorLocation": "|test:///repl/kwname-type-zero|(6,1,\u003c1,6\u003e,\u003c1,7\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "kwname-type-two",
+    "command": "type(\\int(), ()) \u003d\u003d #int;",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "kwname-type-decl",
+    "command": "str type(str s) \u003d s;",
+    "expected": "ParseError",
+    "actual": "Parse error",
+    "error": "ParseError",
+    "errorLocation": "|test:///repl/kwname-type-decl|(8,1,\u003c1,8\u003e,\u003c1,9\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "kwname-type-var",
+    "command": "int type \u003d 1;",
+    "expected": "ParseError",
+    "actual": "Parse error",
+    "error": "ParseError",
+    "errorLocation": "|test:///repl/kwname-type-var|(8,1,\u003c1,8\u003e,\u003c1,9\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "kwname-type-pattern",
+    "command": "type(s, _) :\u003d #int ? s : \\void();",
+    "expected": "void()",
+    "actual": "void()",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "kwname-type-pattern-one",
+    "command": "type(s) :\u003d #int;",
+    "expected": "ParseError",
+    "actual": "Parse error",
+    "error": "ParseError",
+    "errorLocation": "|test:///repl/kwname-type-pattern-one|(8,1,\u003c1,8\u003e,\u003c1,9\u003e)",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "kwname-type-escaped",
+    "command": "str \\type(int n) \u003d \"\u003cn\u003e\";",
+    "expected": "str type(int);",
+    "actual": "str type(int);",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "kwname-type-escaped-call",
+    "command": "\\type(4);",
+    "expected": "\"4\"",
+    "actual": "\"4\"",
+    "category": "acceptance",
+    "passed": true
   }
 ]
