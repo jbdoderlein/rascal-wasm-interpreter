@@ -16,7 +16,7 @@ class Handler(SimpleHTTPRequestHandler):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=8002)
-    parser.add_argument('--example', choices=['counter', 'plain-ql', 'spacetime-ql', 'spacetime-dsls'], default='counter')
+    parser.add_argument('--example', choices=['counter', 'plain-ql', 'spacetime-ql', 'spacetime-dsls', 'drambiguity'], default='counter')
     args = parser.parse_args()
     directory = Path(__file__).resolve().parent.parent/('examples/standalone/dist' if args.example == 'counter' else f'examples/{args.example}/dist')
     if not (directory/'index.html').is_file():

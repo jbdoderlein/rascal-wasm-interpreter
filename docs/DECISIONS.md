@@ -1186,3 +1186,28 @@ Result on 2026-12-01:
   time (about 18.7 s natively). Most of it is checker startup.
 - The native suite has three failing tests: `salix_diff`, `type_subtype`, and
   `value_io`. They fail on `origin/main` too.
+
+## D45. Dr Ambiguity demo page
+
+Status: confirmed by the user on 2026-12-03.
+
+Publish Dr Ambiguity as a site example at `examples/drambiguity/`, linked from the home page.
+
+- Source: vendor `https://github.com/cwi-swat/drambiguity` at
+  `a165d2339842d38ae7eebfa7cf69733ba01d943b` into `libraries/drambiguity/`, with its
+  BSD-2-Clause license and a `provenance.json` (origin, revision, SHA-256 hashes).
+  The user selected the upstream repository. Its `src/` equals the fork revision that the
+  native probe ran without bypasses.
+- Assets: `DrAmbiguity.rsc` loads Bootstrap, jQuery, and Popper from CDN URLs. The library
+  contains these files with their MIT licenses. `library.json` and the page `assetRoots` map
+  the CDN URLs to them, as the SpaceTime library does for Cytoscape. The page requests no
+  external files.
+- Page: `examples/drambiguity/` with an entry module, built by `scripts/build-standalone.py`.
+  `scripts/build-site.py` publishes it on the shared packaged runtime, as the SpaceTime gallery.
+
+Reasons: Dr Ambiguity runs unchanged since DA-29. A vendored snapshot keeps the site build
+independent of sibling checkouts and CDNs, and follows the Salix and SpaceTime libraries.
+
+Result on 2026-12-03: `tests/drambiguity.cjs` (standalone) and `tests/site.cjs` (site, with
+service worker isolation) pass in Chromium. The page starts in about 6.5 s. All four tabs render.
+Format and Commit work.

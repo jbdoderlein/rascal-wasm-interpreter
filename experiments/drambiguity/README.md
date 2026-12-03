@@ -25,7 +25,7 @@ The application starts, and the index page and `init` render.
 Simplify, Generate and Commit run as on 2026-12-02.
 The Format button (`formatGrammar`) now runs `lang::rascal::format::Rascal` and returns the formatted grammar.
 Fixed since 2026-12-02: DA-29.
-The browser views were not checked again on this date.
+In Chromium, the [site example](../../examples/drambiguity/README.md) renders all four tabs, and Format and Commit work (`tests/drambiguity.cjs`).
 
 ## Result on 2026-12-02
 

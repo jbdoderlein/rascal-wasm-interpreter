@@ -112,7 +112,15 @@ const {chromium, firefox} = require('playwright');
     assert.equal(await direct.evaluate(()=>crossOriginIsolated),true);
     assert.deepEqual(await direct.evaluate(()=>[...applications.keys()]),['Kata']);
     assert.equal(await direct.locator('[role=alert]').count(),0);
+    const doctor = await browser.newPage();
+    doctor.on('pageerror',error=>errors.push(error.message));
+    await doctor.goto(base+'examples/drambiguity/');
+    await doctor.locator('iframe').first().contentFrame().getByText('Diagnosis',{exact:true}).waitFor({timeout:180000});
+    assert.equal(await doctor.evaluate(()=>crossOriginIsolated),true);
+    assert.equal(await doctor.locator('[role=alert]').count(),0);
+    await doctor.getByRole('link',{name:'← Home',exact:true}).click();
+    await doctor.waitForURL(url=>new URL(url).pathname===prefix);
     assert.deepEqual(errors,[]);
-    console.log('Runtime Pages: first/repeat visits, REPL, interruption, reset, worker update, mobile layout, QL event, and direct gallery entry pass.');
+    console.log('Runtime Pages: first/repeat visits, REPL, interruption, reset, worker update, mobile layout, QL event, direct gallery entry, and Dr Ambiguity pass.');
   } finally { await browser?.close(); await new Promise(resolve=>server.close(resolve)); }
 })().catch(error=>{console.error(error);process.exitCode=1;});
