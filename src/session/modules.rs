@@ -1605,7 +1605,8 @@ impl Evaluator<'_> {
             };
             let mut add_bucket = |modules: &mut dyn Iterator<Item = &String>| {
                 let first = alternatives.len();
-                let mut providers = 0;
+                // The providers that add primary and default alternatives to this bucket.
+                let (mut primaries, mut defaults) = (0, 0);
                 for target in modules.filter_map(|name| scope.imports.get(name)) {
                     let Some(binding) = self
                         .session
@@ -1618,17 +1619,35 @@ impl Evaluator<'_> {
                     };
                     match &binding.value {
                         Value::Function(functions) => {
-                            let before = alternatives.len();
+                            let (mut primary, mut default) = (false, false);
                             for function in functions {
                                 if matches!(&function.body, FunctionBody::Constructor(c) if copies_local_schema(c))
                                 {
                                     continue;
                                 }
-                                if !alternatives.iter().any(|f| Arc::ptr_eq(f, function)) {
-                                    alternatives.push(function.clone());
+                                let declared = |f: &Arc<Function>| {
+                                    f.syntax == function.syntax
+                                        && f.source.name() == function.source.name()
+                                };
+                                // AbstractFunction.equals: the same declaration environment and AST.
+                                // A flagged alternative (Arc::make_mut below) is such a copy.
+                                if alternatives.iter().any(|f| {
+                                    Arc::ptr_eq(f, function)
+                                        || (f.environment == function.environment && declared(f))
+                                }) {
+                                    continue;
                                 }
+                                // A copy of a declaration from an extended module has its own
+                                // environment. It is a separate alternative, but it does not make
+                                // its provider a second source of this declaration.
+                                if !alternatives.iter().any(declared) {
+                                    primary |= !function.is_default;
+                                    default |= function.is_default;
+                                }
+                                alternatives.push(function.clone());
                             }
-                            providers += usize::from(alternatives.len() != before);
+                            primaries += usize::from(primary);
+                            defaults += usize::from(default);
                         }
                         Value::Constructor(constructor) if !copies_local_schema(constructor) => {
                             constructors.push((alternatives.len(), constructor));
@@ -1636,22 +1655,28 @@ impl Evaluator<'_> {
                         _ => (),
                     }
                 }
-                if providers > 1 {
-                    let bucket = &mut alternatives[first..];
-                    let mut defaults = bucket.iter().filter(|function| function.is_default);
-                    let same_default = defaults.next().is_some_and(|first| {
-                        let Some(value) = boolean_default(first) else {
-                            return false;
-                        };
-                        defaults.all(|function| {
-                            function.parameter_types == first.parameter_types
-                                && boolean_default(function) == Some(value)
-                        })
-                    });
-                    for function in bucket {
-                        if !function.is_default || !same_default {
-                            Arc::make_mut(function).unresolved_import_order = true;
-                        }
+                // OverloadedFunction tries all primary candidates before the default candidates,
+                // and a constructor is a default candidate. The import order matters only
+                // between alternatives of one class from different providers.
+                let bucket = &mut alternatives[first..];
+                let mut bucket_defaults = bucket.iter().filter(|function| function.is_default);
+                let same_default = bucket_defaults.next().is_some_and(|first| {
+                    let Some(value) = boolean_default(first) else {
+                        return false;
+                    };
+                    bucket_defaults.all(|function| {
+                        function.parameter_types == first.parameter_types
+                            && boolean_default(function) == Some(value)
+                    })
+                });
+                for function in bucket {
+                    let unresolved = if function.is_default {
+                        defaults > 1 && !same_default
+                    } else {
+                        primaries > 1
+                    };
+                    if unresolved {
+                        Arc::make_mut(function).unresolved_import_order = true;
                     }
                 }
             };
