@@ -1223,5 +1223,163 @@
     "name": "pretty-param-adt",
     "command": "\"<#map[str,list[int]]>\";",
     "expected": "\"map[str, list[int]]\""
+  },
+  {
+    "name": "clist-import",
+    "command": "import GapList;",
+    "expected": "void"
+  },
+  {
+    "name": "clist-star",
+    "command": "glStar(glAs(\"a b\").items);",
+    "expected": "1"
+  },
+  {
+    "name": "clist-star-empty",
+    "command": "glStar(glAs(\"\").items);",
+    "expected": "1"
+  },
+  {
+    "name": "clist-plus-from-star",
+    "command": "glPlus(glAs(\"a b\").items);",
+    "expected": "2"
+  },
+  {
+    "name": "clist-plus",
+    "command": "glPlus(glBars(\"a | b\").items);",
+    "expectedError": "Throw",
+    "nativeError": "CallFailed"
+  },
+  {
+    "name": "clist-args",
+    "command": "glArgs(parse(#GlCall, \"f(x = a, y = b)\").args);",
+    "expectedError": "Throw",
+    "nativeError": "CallFailed"
+  },
+  {
+    "name": "clist-rest",
+    "command": "glRest(glAs(\"x y z\"));",
+    "expected": "\"y z\""
+  },
+  {
+    "name": "clist-rest-one",
+    "command": "glRest(glAs(\"x\"));",
+    "expected": "\"\""
+  },
+  {
+    "name": "clist-rest-none",
+    "command": "glRest(glAs(\"\"));",
+    "expected": "\"none\""
+  },
+  {
+    "name": "clist-init",
+    "command": "glInit(glAs(\"x y z\"));",
+    "expected": "\"x y|z\""
+  },
+  {
+    "name": "clist-splits",
+    "command": "glSplits(glAs(\"x y z\"));",
+    "expected": "[\"/x/y z\",\"x/y/z\",\"x y/z/\"]"
+  },
+  {
+    "name": "clist-bar",
+    "command": "glBar(glBars(\"a | b | c\"));",
+    "expected": "\"a;b | c\""
+  },
+  {
+    "name": "clist-bar-one",
+    "command": "glBar(glBars(\"a\"));",
+    "expected": "\"none\""
+  },
+  {
+    "name": "clist-bar-count",
+    "command": "glBarCount(glBars(\"a | b | c\"));",
+    "expected": "2"
+  },
+  {
+    "name": "clist-margin",
+    "command": "glMargin(glAs(\"x y\"));",
+    "expected": "true"
+  },
+  {
+    "name": "clist-margin-space",
+    "command": "glMargin(glAs(\"x\\n y\"));",
+    "expected": "true"
+  },
+  {
+    "name": "clist-margin-three",
+    "command": "glMargin(glAs(\"x y z\"));",
+    "expected": "false"
+  },
+  {
+    "name": "clist-fmt-import",
+    "command": "import lang::rascal::format::Rascal;",
+    "expected": "void"
+  },
+  {
+    "name": "clist-fmt-module",
+    "command": "formatRascalModule(\"module Dummy\\nsyntax E = E \\\"+\\\" E | \\\"x\\\";\");",
+    "expected": "\"module Dummy\\n\\nsyntax E\\n    = E \\\"+\\\" E\\n    | \\\"x\\\"\\n    ;\\n\""
+  },
+  {
+    "name": "clist-ctor-fun",
+    "command": "glDirect();",
+    "expected": "glM([])"
+  },
+  {
+    "name": "clist-ctor-fun-repl",
+    "command": "glN();",
+    "expected": "glM([])"
+  },
+  {
+    "name": "clist-ctor-fun-nested",
+    "command": "glM([glN()]);",
+    "expected": "glM([glM([])])"
+  },
+  {
+    "name": "clist-box-null",
+    "command": "import lang::box::\\syntax::Box;",
+    "expected": "void"
+  },
+  {
+    "name": "clist-box-null-call",
+    "command": "NULL();",
+    "expected": "U_([])"
+  },
+  {
+    "name": "clist-zip2-import",
+    "command": "import List;",
+    "expected": "void"
+  },
+  {
+    "name": "clist-zip2",
+    "command": "zip2([1, 2], [\"a\", \"b\"]);",
+    "expected": "[<1,\"a\">,<2,\"b\">]"
+  },
+  {
+    "name": "clist-zip2-mismatch",
+    "command": "zip2([1], [\"a\", \"b\"]);",
+    "expectedError": "Throw",
+    "nativeError": "IllegalArgument"
+  },
+  {
+    "name": "clist-zip2-pad",
+    "command": "zip2([1], 0, [\"a\", \"b\"], \"\");",
+    "expected": "[<1,\"a\">,<0,\"b\">]"
+  },
+  {
+    "name": "clist-match-layout",
+    "command": "glMatchLayout();",
+    "expected": "true"
+  },
+  {
+    "name": "clist-match-differs",
+    "command": "glMatchDiffers();",
+    "expected": "false"
+  },
+  {
+    "name": "clist-equal-layout",
+    "command": "glEqualLayout();",
+    "expected": "false"
   }
 ]

@@ -47,11 +47,6 @@ value commitAction() {
 # Gap ID -> [(module path relative to the source root, old text, new text)].
 # A path that starts with "stdlib:" replaces a standard-library module with new text.
 BYPASSES = {
-    # DA-29: lang::rascal::format::Rascal does not load.
-    'DA-29': [
-        ('analysis/grammars/dramb/GrammarEditor.rsc', 'import lang::rascal::format::Rascal;', ''),
-        ('analysis/grammars/dramb/GrammarEditor.rsc', 'newModule = formatRascalModule(', 'newModule = ('),
-    ],
 }
 
 

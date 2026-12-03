@@ -250,7 +250,8 @@ impl Evaluator<'_> {
             parameters,
             keywords: constructor.keywords.clone(),
             guard: Vec::new(),
-            is_default: false,
+            // ConstructorFunction is a default candidate. Box.rsc `Box NULL() = U([])` runs first.
+            is_default: true,
             unresolved_import_order: false,
             name: Some(constructor.name.clone()),
             type_bindings: BTreeMap::new(),
@@ -260,6 +261,14 @@ impl Evaluator<'_> {
             environment: constructor.environment,
             accumulators: Vec::new(),
         })
+    }
+    /// The type of a pattern inside a formal. AntiPattern.getType is the type of its inner
+    /// pattern, as in `[*_, !p, *_]` (analysis::diff::edits::HiFiTreeDiff).
+    fn nested_formal_type(&self, pattern: &Pattern) -> Result<Type, ExecutionError> {
+        match &pattern.kind {
+            PatternKind::Anti(inner) => self.nested_formal_type(inner),
+            _ => self.formal_type(pattern),
+        }
     }
     fn formal_type(&self, pattern: &Pattern) -> Result<Type, ExecutionError> {
         Ok(match &pattern.kind {
@@ -283,13 +292,13 @@ impl Evaluator<'_> {
             },
             PatternKind::Tuple(ps) => Type::Tuple(
                 ps.iter()
-                    .map(|p| self.formal_type(p))
+                    .map(|p| self.nested_formal_type(p))
                     .collect::<Result<_, _>>()?,
             ),
             PatternKind::List(ps) | PatternKind::Set(ps) => {
                 let mut t = Type::Void;
                 for p in ps {
-                    t = t.lub(&self.formal_type(p)?);
+                    t = t.lub(&self.nested_formal_type(p)?);
                 }
                 if matches!(pattern.kind, PatternKind::List(_)) {
                     Type::List(Box::new(t))
@@ -297,7 +306,7 @@ impl Evaluator<'_> {
                     Type::Set(Box::new(t))
                 }
             }
-            PatternKind::Splice(p) => self.formal_type(p)?,
+            PatternKind::Splice(p) => self.nested_formal_type(p)?,
             PatternKind::Node(..) => Type::Node,
             PatternKind::Constructor(name, children, _) => {
                 let mut types = self

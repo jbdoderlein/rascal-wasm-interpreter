@@ -32,6 +32,12 @@ pub(super) enum ResolvedPatternKind {
         production: Value,
         children: Vec<ResolvedPattern>,
     },
+    /// A syntax list with list holes between elements, as ConcreteListPattern.
+    /// A `Splice` child holds a `ConcreteListBind`. Separators are not matched.
+    ConcreteList {
+        production: Value,
+        children: Vec<ResolvedPattern>,
+    },
     Tuple(Vec<ResolvedPattern>),
     List(Vec<ResolvedPattern>),
     Set(Vec<ResolvedPattern>),
@@ -76,6 +82,15 @@ enum Task {
         pattern: usize,
         remaining: Vec<usize>,
         ty: Type,
+    },
+    /// `args` are the subject list arguments with separators. Element `i` is `args[i * step]`.
+    ConcreteList {
+        patterns: Arc<Vec<ResolvedPattern>>,
+        production: Value,
+        args: crate::shared::Shared<Vec<Value>>,
+        step: usize,
+        pattern: usize,
+        element: usize,
     },
 }
 
@@ -256,6 +271,34 @@ impl Matcher {
                             .cloned()
                             .collect();
                         self.fields(children, args, interrupt, pattern.span)
+                    }
+                    ResolvedPatternKind::ConcreteList {
+                        production,
+                        children,
+                    } => {
+                        let Some((actual, args)) =
+                            super::concrete::tree_application(&subject.value)
+                        else {
+                            return Ok(false);
+                        };
+                        if !equal(&production, actual, interrupt, pattern.span)? {
+                            return Ok(false);
+                        }
+                        let Some(step) = super::concrete::tree_symbol(&subject.value)
+                            .and_then(super::concrete::iterative)
+                            .map(|(_, step)| step)
+                        else {
+                            return Ok(false);
+                        };
+                        self.pending.push(Task::ConcreteList {
+                            patterns: Arc::new(children),
+                            production,
+                            args: args.to_vec().into(),
+                            step,
+                            pattern: 0,
+                            element: 0,
+                        });
+                        Ok(true)
                     }
                     ResolvedPatternKind::ConcreteListBind { name, symbol } => {
                         let Some(value) = super::concrete::capture_list(&subject.value, &symbol)
@@ -606,6 +649,49 @@ impl Matcher {
                     Ok(false)
                 }
             }
+            Task::ConcreteList {
+                ref patterns,
+                ref production,
+                ref args,
+                step,
+                pattern,
+                element,
+            } => {
+                let count = args.len().div_ceil(step);
+                if pattern == patterns.len() {
+                    return Ok(element == count);
+                }
+                if matches!(patterns[pattern].kind, ResolvedPatternKind::Splice(_)) {
+                    let required = patterns[pattern + 1..]
+                        .iter()
+                        .filter(|p| !matches!(p.kind, ResolvedPatternKind::Splice(_)))
+                        .count();
+                    let Some(max) = count.checked_sub(element + required) else {
+                        return Ok(false);
+                    };
+                    let next = if pattern + 1 == patterns.len() { max } else { 0 };
+                    self.choice(task, Cursor::Length { next, max });
+                    // The normal failure path starts the new choice.
+                    Ok(false)
+                } else if element < count {
+                    let child = Task::matching(
+                        patterns[pattern].clone(),
+                        TypedValue::plain(args[element * step].clone()),
+                    );
+                    self.pending.push(Task::ConcreteList {
+                        patterns: patterns.clone(),
+                        production: production.clone(),
+                        args: args.clone(),
+                        step,
+                        pattern: pattern + 1,
+                        element: element + 1,
+                    });
+                    self.pending.push(child);
+                    Ok(true)
+                } else {
+                    Ok(false)
+                }
+            }
             Task::Set {
                 ref patterns,
                 ref values,
@@ -737,6 +823,48 @@ impl Choice {
                         (**child).clone(),
                         TypedValue::plain(Value::List(segment.into())),
                     ),
+                ]))
+            }
+            (
+                Task::ConcreteList {
+                    patterns,
+                    production,
+                    args,
+                    step,
+                    pattern,
+                    element,
+                },
+                Cursor::Length { next, max },
+            ) => {
+                if *next > *max {
+                    return Ok(None);
+                }
+                let length = *next;
+                *next += 1;
+                let ResolvedPatternKind::Splice(child) = &patterns[*pattern].kind else {
+                    unreachable!()
+                };
+                // The segment keeps the subject separators between its elements.
+                let segment = if length == 0 {
+                    Vec::new()
+                } else {
+                    args[element * step..(element + length - 1) * step + 1].to_vec()
+                };
+                let tree = super::concrete::data(
+                    "Tree",
+                    "appl",
+                    vec![production.clone(), Value::List(segment.into())],
+                );
+                Ok(Some(vec![
+                    Task::ConcreteList {
+                        patterns: patterns.clone(),
+                        production: production.clone(),
+                        args: args.clone(),
+                        step: *step,
+                        pattern: pattern + 1,
+                        element: element + length,
+                    },
+                    Task::matching((**child).clone(), TypedValue::plain(tree)),
                 ]))
             }
             (
@@ -946,6 +1074,20 @@ fn value_match(
         }
         Ok(true)
     };
+    // AbstractAppl.match: an ignorable tree matches any value. Other trees need the
+    // same production and call `match` on the peer arguments.
+    if let Some((production, args)) = super::concrete::tree_application(subject) {
+        if super::concrete::is_match_ignorable(subject) {
+            return Ok(true);
+        }
+        let Some((other_production, other_args)) = super::concrete::tree_application(pin) else {
+            return Ok(false);
+        };
+        if !equal(production, other_production, interrupt, span)? {
+            return Ok(false);
+        }
+        return fields_match(other_args, args);
+    }
     match (subject, pin) {
         (Value::List(a), Value::List(b)) => fields_match(a, b),
         (Value::Tuple(a), Value::Tuple(b)) => {

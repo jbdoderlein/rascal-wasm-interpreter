@@ -5,7 +5,7 @@ use super::*;
 use crate::command::ConcretePart;
 use crate::grammar_values::SyntaxType;
 
-fn data(datatype: &str, constructor: &str, fields: Vec<Value>) -> Value {
+pub(super) fn data(datatype: &str, constructor: &str, fields: Vec<Value>) -> Value {
     Value::Data {
         datatype: datatype.into(),
         constructor: constructor.into(),
@@ -51,6 +51,14 @@ pub(super) fn tree_symbol(value: &Value) -> Option<&Value> {
 pub(super) fn is_layout(value: &Value) -> bool {
     tree_symbol(value).is_some_and(|s| parts(s, "Symbol", "layouts").is_some())
 }
+/// RascalValueFactory.AbstractAppl.isMatchIgnorable: layout, literal and case-insensitive literal trees.
+pub(super) fn is_match_ignorable(value: &Value) -> bool {
+    tree_symbol(value).is_some_and(|s| {
+        ["layouts", "lit", "cilit"]
+            .iter()
+            .any(|name| parts(s, "Symbol", name).is_some())
+    })
+}
 pub(super) fn constructor_name(value: &Value) -> Option<&str> {
     let (Value::Data { fields, .. }, _) = tree_application(value)? else {
         return None;
@@ -85,7 +93,7 @@ pub(super) fn constructor_arguments(value: &Value) -> Option<Vec<Value>> {
         Some(arguments.to_vec())
     }
 }
-fn iterative(symbol: &Value) -> Option<(&Value, usize)> {
+pub(super) fn iterative(symbol: &Value) -> Option<(&Value, usize)> {
     for name in ["iter", "iter-star", "iter-seps", "iter-star-seps"] {
         if let Some(fields) = parts(unlabel(symbol), "Symbol", name) {
             return match fields {
@@ -770,6 +778,57 @@ impl Evaluator<'_> {
             });
         Ok((pattern, template.ty))
     }
+    /// The list hole whose single-element placeholder is `element`.
+    fn list_hole<'h>(&self, element: &Value, holes: &'h [Hole]) -> Option<&'h Hole> {
+        let (production, _) = tree_application(element)?;
+        holes.iter().find(|hole| {
+            matches!(&hole.ty, Type::Syntax(s) if iterative(&s.symbol()).is_some())
+                && production.equal(&hole.production).unwrap_or(false)
+        })
+    }
+    /// A syntax list with more than one element and at least one list hole.
+    /// ConcreteListPattern matches the other elements and gives each list hole a segment.
+    fn concrete_list(
+        &self,
+        tree: &Value,
+        holes: &[Hole],
+        span: Span,
+        depth: usize,
+    ) -> Result<Option<R>, ExecutionError> {
+        let (Some((production, args)), Some((_, step))) =
+            (tree_application(tree), tree_symbol(tree).and_then(iterative))
+        else {
+            return Ok(None);
+        };
+        let elements: Vec<_> = args.iter().step_by(step).collect();
+        if elements.len() < 2 || !elements.iter().any(|e| self.list_hole(e, holes).is_some()) {
+            return Ok(None);
+        }
+        let mut children = Vec::new();
+        for element in elements {
+            let child = match self.list_hole(element, holes) {
+                Some(hole) => {
+                    let Type::Syntax(symbol) = &hole.ty else {
+                        unreachable!()
+                    };
+                    let bind = ResolvedPattern {
+                        kind: R::ConcreteListBind {
+                            name: (hole.name != "_").then(|| hole.name.clone()),
+                            symbol: symbol.clone(),
+                        },
+                        span,
+                    };
+                    R::Splice(Box::new(bind))
+                }
+                None => self.resolve_concrete_tree(element, holes, span, depth + 1)?.kind,
+            };
+            children.push(ResolvedPattern { kind: child, span });
+        }
+        Ok(Some(R::ConcreteList {
+            production: production.clone(),
+            children,
+        }))
+    }
     fn resolve_concrete_tree(
         &self,
         tree: &Value,
@@ -778,6 +837,9 @@ impl Evaluator<'_> {
         depth: usize,
     ) -> Result<ResolvedPattern, ExecutionError> {
         self.concrete_check(depth, span)?;
+        if let Some(kind) = self.concrete_list(tree, holes, span, depth)? {
+            return Ok(ResolvedPattern { kind, span });
+        }
         let kind = if let Some(index) = self.concrete_hole(tree, holes, span)? {
             let hole = &holes[index];
             if let Type::Syntax(symbol) = &hole.ty {

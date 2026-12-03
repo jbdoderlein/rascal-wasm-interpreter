@@ -35,12 +35,16 @@ fn modules() -> Vec<ModuleSource> {
             source: "workspace:///GapVisMain.rsc".into(),
             code: include_str!("../experiments/dramb-gaps/GapVisMain.rsc").into(),
         },
+        ModuleSource {
+            source: "workspace:///GapList.rsc".into(),
+            code: include_str!("../experiments/dramb-gaps/GapList.rsc").into(),
+        },
     ]
 }
 
 /// Case-name prefixes of the gaps that this runtime implements. Other cases are open work.
 /// See experiments/dramb-gaps/README.md.
-const IMPLEMENTED: &[&str] = &["tag-", "unset-", "rand-", "lub-", "hide-", "take-", "amb-", "enum-", "kwtype-", "setmap-", "anti-", "order-", "ptx-", "dt-", "kwarg-", "fmt-", "esc-", "vis-", "fmtg-", "pretty-"];
+const IMPLEMENTED: &[&str] = &["tag-", "unset-", "rand-", "lub-", "hide-", "take-", "amb-", "enum-", "kwtype-", "setmap-", "anti-", "order-", "ptx-", "dt-", "kwarg-", "fmt-", "esc-", "vis-", "fmtg-", "pretty-", "clist-", "fmtr-"];
 
 /// Each case either has the JVM `expected` value or a `nativeError` diagnostic kind.
 /// A `nativeError` case requires a JVM error in the reference results too.

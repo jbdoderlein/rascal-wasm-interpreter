@@ -1517,8 +1517,11 @@ impl Evaluator<'_> {
                                 a.datatype == b.datatype
                                     && a.fields == b.fields
                                     && a.type_parameters == b.type_parameters
+                                    // Common keyword defaults belong to the datatype,
+                                    // as in Box2Text, Tree2Box and Formatters.
                                     && (ignore_keyword_defaults
-                                        || a.keywords.is_empty() && b.keywords.is_empty())
+                                        || a.keywords.len() == a.common_keywords
+                                            && b.keywords.len() == b.common_keywords)
                             }
                             _ => false,
                         });

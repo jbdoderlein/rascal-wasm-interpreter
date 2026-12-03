@@ -1948,5 +1948,256 @@
     "actual": "\"map[str, list[int]]\"",
     "category": "acceptance",
     "passed": true
+  },
+  {
+    "name": "clist-import",
+    "command": "import GapList;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "clist-star",
+    "command": "glStar(glAs(\"a b\").items);",
+    "expected": "1",
+    "actual": "1",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "clist-star-empty",
+    "command": "glStar(glAs(\"\").items);",
+    "expected": "1",
+    "actual": "1",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "clist-plus-from-star",
+    "command": "glPlus(glAs(\"a b\").items);",
+    "expected": "2",
+    "actual": "2",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "clist-plus",
+    "command": "glPlus(glBars(\"a | b\").items);",
+    "expected": "Throw",
+    "actual": "|test:///repl/clist-plus|:1,0: CallFailed([appl(\n      regular(\\iter-seps(\n          sort(\"GlA\"),\n          [\n            layouts(\"GlL\"),\n            lit(\"|\"),\n            layouts(\"GlL\")\n          ])),\n      [appl(\n          prod(\n            sort(\"GlA\"),\n            [lex(\"GlId\")],\n            {}),\n          [appl(\n              prod(\n                lex(\"GlId\"),\n                [iter(\\char-class([range(97,122)]))],\n                {}),\n              [appl(\n                  regular(iter(\\char-class([range(97,122)]))),\n                  [char(97)],\n                  src\u003d|unknown:///|(0,1,\u003c1,0\u003e,\u003c1,1\u003e))],\n              src\u003d|unknown:///|(0,1,\u003c1,0\u003e,\u003c1,1\u003e))],\n          src\u003d|unknown:///|(0,1,\u003c1,0\u003e,\u003c1,1\u003e)),appl(\n          prod(\n            layouts(\"GlL\"),\n            [\\iter-star(\\char-class([\n                    range(10,10),\n                    range(32,32)\n                  ]))],\n            {}),\n          [appl(\n              regular(\\iter-star(\\char-class([\n                      range(10,10),\n                      range(32,32)\n                    ]))),\n              [char(32)],\n              src\u003d|unknown:///|(1,1,\u003c1,1\u003e,\u003c1,2\u003e))],\n          src\u003d|unknown:///|(1,1,\u003c1,1\u003e,\u003c1,2\u003e)),appl(\n          prod(\n            lit(\"|\"),\n            [\\char-class([range(124,124)])],\n            {}),\n          [char(124)]),appl(\n          prod(\n            layouts(\"GlL\"),\n            [\\iter-star(\\char-class([\n                    range(10,10),\n                    range(32,32)\n                  ]))],\n            {}),\n          [appl(\n              regular(\\iter-star(\\char-class([\n                      range(10,10),\n                      range(32,32)\n                    ]))),\n              [char(32)],\n              src\u003d|unknown:///|(3,1,\u003c1,3\u003e,\u003c1,4\u003e))],\n          src\u003d|unknown:///|(3,1,\u003c1,3\u003e,\u003c1,4\u003e)),appl(\n          prod(\n            sort(\"GlA\"),\n            [lex(\"GlId\")],\n            {}),\n          [appl(\n              prod(\n                lex(\"GlId\"),\n                [iter(\\char-class([range(97,122)]))],\n                {}),\n              [appl(\n                  regular(iter(\\char-class([range(97,122)]))),\n                  [char(98)],\n                  src\u003d|unknown:///|(4,1,\u003c1,4\u003e,\u003c1,5\u003e))],\n              src\u003d|unknown:///|(4,1,\u003c1,4\u003e,\u003c1,5\u003e))],\n          src\u003d|unknown:///|(4,1,\u003c1,4\u003e,\u003c1,5\u003e))],\n      src\u003d|unknown:///|(0,5,\u003c1,0\u003e,\u003c1,5\u003e))])",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "clist-args",
+    "command": "glArgs(parse(#GlCall, \"f(x \u003d a, y \u003d b)\").args);",
+    "expected": "Throw",
+    "actual": "|test:///repl/clist-args|:1,0: CallFailed([appl(\n      regular(\\iter-seps(\n          \\parameterized-sort(\n            \"GlArg\",\n            [sort(\"GlA\")]),\n          [\n            layouts(\"GlL\"),\n            lit(\",\"),\n            layouts(\"GlL\")\n          ])),\n      [appl(\n          prod(\n            \\parameterized-sort(\n              \"GlArg\",\n              [sort(\"GlA\")]),\n            [\n              label(\n                \"name\",\n                lex(\"GlId\")),\n              layouts(\"GlL\"),\n              lit(\"\u003d\"),\n              layouts(\"GlL\"),\n              label(\n                \"e\",\n                sort(\"GlA\"))\n            ],\n            {}),\n          [appl(\n              prod(\n                lex(\"GlId\"),\n                [iter(\\char-class([range(97,122)]))],\n                {}),\n              [appl(\n                  regular(iter(\\char-class([range(97,122)]))),\n                  [char(120)],\n                  src\u003d|unknown:///|(2,1,\u003c1,2\u003e,\u003c1,3\u003e))],\n              src\u003d|unknown:///|(2,1,\u003c1,2\u003e,\u003c1,3\u003e)),appl(\n              prod(\n                layouts(\"GlL\"),\n                [\\iter-star(\\char-class([\n                        range(10,10),\n                        range(32,32)\n                      ]))],\n                {}),\n              [appl(\n                  regular(\\iter-star(\\char-class([\n                          range(10,10),\n                          range(32,32)\n                        ]))),\n                  [char(32)],\n                  src\u003d|unknown:///|(3,1,\u003c1,3\u003e,\u003c1,4\u003e))],\n              src\u003d|unknown:///|(3,1,\u003c1,3\u003e,\u003c1,4\u003e)),appl(\n              prod(\n                lit(\"\u003d\"),\n                [\\char-class([range(61,61)])],\n                {}),\n              [char(61)]),appl(\n              prod(\n                layouts(\"GlL\"),\n                [\\iter-star(\\char-class([\n                        range(10,10),\n                        range(32,32)\n                      ]))],\n                {}),\n              [appl(\n                  regular(\\iter-star(\\char-class([\n                          range(10,10),\n                          range(32,32)\n                        ]))),\n                  [char(32)],\n                  src\u003d|unknown:///|(5,1,\u003c1,5\u003e,\u003c1,6\u003e))],\n              src\u003d|unknown:///|(5,1,\u003c1,5\u003e,\u003c1,6\u003e)),appl(\n              prod(\n                sort(\"GlA\"),\n                [lex(\"GlId\")],\n                {}),\n              [appl(\n                  prod(\n                    lex(\"GlId\"),\n                    [iter(\\char-class([range(97,122)]))],\n                    {}),\n                  [appl(\n                      regular(iter(\\char-class([range(97,122)]))),\n                      [char(97)],\n                      src\u003d|unknown:///|(6,1,\u003c1,6\u003e,\u003c1,7\u003e))],\n                  src\u003d|unknown:///|(6,1,\u003c1,6\u003e,\u003c1,7\u003e))],\n              src\u003d|unknown:///|(6,1,\u003c1,6\u003e,\u003c1,7\u003e))],\n          src\u003d|unknown:///|(2,5,\u003c1,2\u003e,\u003c1,7\u003e)),appl(\n          prod(\n            layouts(\"GlL\"),\n            [\\iter-star(\\char-class([\n                    range(10,10),\n                    range(32,32)\n                  ]))],\n            {}),\n          [appl(\n              regular(\\iter-star(\\char-class([\n                      range(10,10),\n                      range(32,32)\n                    ]))),\n              [],\n              src\u003d|unknown:///|(7,0,\u003c1,7\u003e,\u003c1,7\u003e))],\n          src\u003d|unknown:///|(7,0,\u003c1,7\u003e,\u003c1,7\u003e)),appl(\n          prod(\n            lit(\",\"),\n            [\\char-class([range(44,44)])],\n            {}),\n          [char(44)]),appl(\n          prod(\n            layouts(\"GlL\"),\n            [\\iter-star(\\char-class([\n                    range(10,10),\n                    range(32,32)\n                  ]))],\n            {}),\n          [appl(\n              regular(\\iter-star(\\char-class([\n                      range(10,10),\n                      range(32,32)\n                    ]))),\n              [char(32)],\n              src\u003d|unknown:///|(8,1,\u003c1,8\u003e,\u003c1,9\u003e))],\n          src\u003d|unknown:///|(8,1,\u003c1,8\u003e,\u003c1,9\u003e)),appl(\n          prod(\n            \\parameterized-sort(\n              \"GlArg\",\n              [sort(\"GlA\")]),\n            [\n              label(\n                \"name\",\n                lex(\"GlId\")),\n              layouts(\"GlL\"),\n              lit(\"\u003d\"),\n              layouts(\"GlL\"),\n              label(\n                \"e\",\n                sort(\"GlA\"))\n            ],\n            {}),\n          [appl(\n              prod(\n                lex(\"GlId\"),\n                [iter(\\char-class([range(97,122)]))],\n                {}),\n              [appl(\n                  regular(iter(\\char-class([range(97,122)]))),\n                  [char(121)],\n                  src\u003d|unknown:///|(9,1,\u003c1,9\u003e,\u003c1,10\u003e))],\n              src\u003d|unknown:///|(9,1,\u003c1,9\u003e,\u003c1,10\u003e)),appl(\n              prod(\n                layouts(\"GlL\"),\n                [\\iter-star(\\char-class([\n                        range(10,10),\n                        range(32,32)\n                      ]))],\n                {}),\n              [appl(\n                  regular(\\iter-star(\\char-class([\n                          range(10,10),\n                          range(32,32)\n                        ]))),\n                  [char(32)],\n                  src\u003d|unknown:///|(10,1,\u003c1,10\u003e,\u003c1,11\u003e))],\n              src\u003d|unknown:///|(10,1,\u003c1,10\u003e,\u003c1,11\u003e)),appl(\n              prod(\n                lit(\"\u003d\"),\n                [\\char-class([range(61,61)])],\n                {}),\n              [char(61)]),appl(\n              prod(\n                layouts(\"GlL\"),\n                [\\iter-star(\\char-class([\n                        range(10,10),\n                        range(32,32)\n                      ]))],\n                {}),\n              [appl(\n          ...",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "clist-rest",
+    "command": "glRest(glAs(\"x y z\"));",
+    "expected": "\"y z\"",
+    "actual": "\"y z\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "clist-rest-one",
+    "command": "glRest(glAs(\"x\"));",
+    "expected": "\"\"",
+    "actual": "\"\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "clist-rest-none",
+    "command": "glRest(glAs(\"\"));",
+    "expected": "\"none\"",
+    "actual": "\"none\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "clist-init",
+    "command": "glInit(glAs(\"x y z\"));",
+    "expected": "\"x y|z\"",
+    "actual": "\"x y|z\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "clist-splits",
+    "command": "glSplits(glAs(\"x y z\"));",
+    "expected": "[\"/x/y z\",\"x/y/z\",\"x y/z/\"]",
+    "actual": "[\"/x/y z\",\"x/y/z\",\"x y/z/\"]",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "clist-bar",
+    "command": "glBar(glBars(\"a | b | c\"));",
+    "expected": "\"a;b | c\"",
+    "actual": "\"a;b | c\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "clist-bar-one",
+    "command": "glBar(glBars(\"a\"));",
+    "expected": "\"none\"",
+    "actual": "\"none\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "clist-bar-count",
+    "command": "glBarCount(glBars(\"a | b | c\"));",
+    "expected": "2",
+    "actual": "2",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "clist-margin",
+    "command": "glMargin(glAs(\"x y\"));",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "clist-margin-space",
+    "command": "glMargin(glAs(\"x\\n y\"));",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "clist-margin-three",
+    "command": "glMargin(glAs(\"x y z\"));",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "clist-fmt-import",
+    "command": "import lang::rascal::format::Rascal;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "clist-fmt-module",
+    "command": "formatRascalModule(\"module Dummy\\nsyntax E \u003d E \\\"+\\\" E | \\\"x\\\";\");",
+    "expected": "\"module Dummy\\n\\nsyntax E\\n    \u003d E \\\"+\\\" E\\n    | \\\"x\\\"\\n    ;\\n\"",
+    "actual": "\"module Dummy\\n\\nsyntax E\\n    \u003d E \\\"+\\\" E\\n    | \\\"x\\\"\\n    ;\\n\"",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "clist-ctor-fun",
+    "command": "glDirect();",
+    "expected": "glM([])",
+    "actual": "glM([])",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "clist-ctor-fun-repl",
+    "command": "glN();",
+    "expected": "glM([])",
+    "actual": "glM([])",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "clist-ctor-fun-nested",
+    "command": "glM([glN()]);",
+    "expected": "glM([glM([])])",
+    "actual": "glM([glM([])])",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "clist-box-null",
+    "command": "import lang::box::\\syntax::Box;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "clist-box-null-call",
+    "command": "NULL();",
+    "expected": "U_([])",
+    "actual": "U_([])",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "clist-zip2-import",
+    "command": "import List;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "clist-zip2",
+    "command": "zip2([1, 2], [\"a\", \"b\"]);",
+    "expected": "[\u003c1,\"a\"\u003e,\u003c2,\"b\"\u003e]",
+    "actual": "[\u003c1,\"a\"\u003e,\u003c2,\"b\"\u003e]",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "clist-zip2-mismatch",
+    "command": "zip2([1], [\"a\", \"b\"]);",
+    "expected": "Throw",
+    "actual": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/List.rsc:954,8: IllegalArgument(\n  \u003c1,2\u003e,\n  \"List size mismatch\")",
+    "error": "Throw",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "clist-zip2-pad",
+    "command": "zip2([1], 0, [\"a\", \"b\"], \"\");",
+    "expected": "[\u003c1,\"a\"\u003e,\u003c0,\"b\"\u003e]",
+    "actual": "[\u003c1,\"a\"\u003e,\u003c0,\"b\"\u003e]",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "clist-match-layout",
+    "command": "glMatchLayout();",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "clist-match-differs",
+    "command": "glMatchDiffers();",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "clist-equal-layout",
+    "command": "glEqualLayout();",
+    "expected": "false",
+    "actual": "false",
+    "category": "acceptance",
+    "passed": true
   }
 ]

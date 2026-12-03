@@ -18,6 +18,15 @@ The bypasses are probe changes only. They are not proposed fixes. The upstream s
 Workspace modules can shadow standard-library and Salix modules, so the probe can replace a module with a stub.
 Each gap also has a reduced case. The reduced cases ran in this runtime only. They are not JVM comparisons.
 
+## Result on 2026-12-03
+
+The runtime needs no patch, and `probe.py` applies no source bypass.
+The application starts, and the index page and `init` render.
+Simplify, Generate and Commit run as on 2026-12-02.
+The Format button (`formatGrammar`) now runs `lang::rascal::format::Rascal` and returns the formatted grammar.
+Fixed since 2026-12-02: DA-29.
+The browser views were not checked again on this date.
+
 ## Result on 2026-12-02
 
 The runtime needs no patch. `probe.py` applies one source bypass: DA-29 (the grammar editor imports `lang::rascal::format::Rascal`).
@@ -83,7 +92,7 @@ Cite the pinned reference behavior and add reduced JVM comparisons before each i
 | DA-26 | `type(gr.symbol, g.rules)` failed with "The type value has invalid fields". `terminationWeights` sets a `weight` keyword parameter on each production, and the runtime rejected constructor values with keyword parameters. | `GenerateTrees.rsc:109` (Generate) | None. | Fixed. See [dramb-gaps](../dramb-gaps/README.md). |
 | DA-27 | `Set::toMap` and `Set::toMapUnique` were not declared. `GenerateTrees.randomTree` builds its production map with `toMap`. A `try` statement around it reported "Catching this native runtime failure is not supported yet". | `GenerateTrees.rsc:62` (Generate) | None. | Fixed. See [dramb-gaps](../dramb-gaps/README.md). The Generate action now runs. |
 | DA-28 | `ParseTree.rsc` declares `extend List; extend Message; extend Type;`. An import of `ParseTree` did not show the `List` and `Type` functions. `Simplify.rsc` calls `index(args)` with only `ParseTree` imported. | `Simplify.rsc:31` | None. | Fixed for `List` and `Type`. `Message` is a source module here and is not extended. |
-| DA-29 | `import lang::rascal::format::Rascal` fails: "A regular syntax type requires a syntax element type". Not reduced yet. | `GrammarEditor` (Format button) | Remove the import. | Open. Language support. |
+| DA-29 | `import lang::rascal::format::Rascal` failed, and then its formatter failed. Causes: syntax type parameters in formals (`&T*`, `KeywordArgument[&T]`); three `FormattingOptions` declarations with only common keyword parameters were refused as ambiguous; concrete list holes between list elements; `'` margins in concrete fragments; the function `Box NULL()` did not run before the constructor `NULL()`; `List::zip2` was missing; a bound variable pattern did not ignore layout in trees. | `GrammarEditor` (Format button) | None. | Fixed. See [dramb-gaps](../dramb-gaps/README.md). |
 | DA-30 | A module grammar included syntax from modules that it reaches only through the imports of its imports. The reference `Modules.fuse` uses `Grammar.dependencies`: the module, its extends, its direct imports, the extends of those imports, and the imports of extended modules. In Dr Ambiguity, `#E` contained the whole Rascal grammar. | Module grammar | None. | Fixed. See [dramb-gaps](../dramb-gaps/README.md). |
 
 The page loads Bootstrap JavaScript, jQuery, and Popper from three CDNs. The tab and button clicks work in the sandboxed frame.
@@ -114,7 +123,9 @@ This matches a Salix page that the JVM serves, where `href="#"` does not load a 
 
 `probe.py` builds the workspace from `../drambiguity/src`, the non-demo Salix sources, and a `Main` module.
 It applies the bypasses for the open gaps. Each bypass is a text edit tagged with its gap ID.
-Use `--without DA-n` to run the original source for that gap.
+Use `--without DA-n` to run the original source for that gap. No gap has a bypass now.
+Use `--main FILE` to replace the built-in `Main` module, for example with a module that imports
+`analysis::grammars::dramb::GrammarEditor` and calls `formatGrammar` (the Format button).
 
 ```sh
 cargo build --locked --release --features browser-salix --example workspace_probe
@@ -122,7 +133,6 @@ python3 experiments/drambiguity/probe.py 'main();' --content
 python3 experiments/drambiguity/probe.py 'simplifyAction();'
 python3 experiments/drambiguity/probe.py 'generateAction();'
 python3 experiments/drambiguity/probe.py 'commitAction();'
-python3 experiments/drambiguity/probe.py --without DA-13 'main();' --content
 ```
 
 The `--content` mode also requests `/` and `/DrAmbiguity/init`. `--main FILE` replaces the `Main` module.

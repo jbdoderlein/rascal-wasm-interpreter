@@ -1,0 +1,47 @@
+module GapList
+
+// DA-29: concrete list holes between elements, margins in fragments,
+// and syntax type parameters in formals (lang::rascal::format::Rascal, lang::box::util::Tree2Box).
+import ParseTree;
+
+lexical GlId = [a-z]+;
+layout GlL = [\ \n]*;
+syntax GlA = GlId;
+syntax GlAs = GlA* items;
+syntax GlBars = {GlA "|"}+ items;
+syntax GlArg[&T] = GlId name "=" &T e;
+syntax GlCall = GlId f "(" {GlArg[GlA] ","}+ args ")";
+
+int glStar(&T* lst) = 1;
+int glPlus(&T+ lst) = 2;
+int glArgs({GlArg[&T] ","}+ args) = 3;
+
+GlAs glAs(str s) = parse(#GlAs, s);
+GlBars glBars(str s) = parse(#GlBars, s);
+
+str glRest(GlAs t) = "<rest>" when (GlAs) `<GlA _> <GlA* rest>` := t;
+default str glRest(GlAs _) = "none";
+
+str glInit(GlAs t) = "<pre>|<z>" when (GlAs) `<GlA* pre> <GlA z>` := t;
+default str glInit(GlAs _) = "none";
+
+list[str] glSplits(GlAs t) = ["<pre>/<z>/<post>" | (GlAs) `<GlA* pre> <GlA z> <GlA* post>` := t];
+
+str glBar(GlBars t) = "<a>;<vs>" when (GlBars) `<GlA a> | <{GlA "|"}+ vs>` := t;
+default str glBar(GlBars _) = "none";
+
+int glBarCount(GlBars t) = size([v | (GlBars) `<GlA _> | <{GlA "|"}+ vs>` := t, GlA v <- vs]);
+
+bool glMargin(GlAs t) = (GlAs) `<GlA a>
+                               '<GlA b>` := t;
+
+
+// Box.rsc declares both the constructor NULL() and the function Box NULL() = U([]).
+data GlD = glN() | glM(list[GlD] ds);
+GlD glN() = glM([]);
+GlD glDirect() = glN();
+
+// HiFiLayoutDiff.layoutDiff asserts original := formatted. AbstractAppl.match ignores layout and literals.
+bool glMatchLayout() { GlAs a = glAs("x y"); return a := glAs("x   y"); }
+bool glMatchDiffers() { GlAs a = glAs("x y"); return a := glAs("x z"); }
+bool glEqualLayout() = glAs("x y") == glAs("x   y");

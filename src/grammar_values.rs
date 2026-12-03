@@ -33,14 +33,15 @@ impl SyntaxType {
             return true;
         }
         match (self, other) {
+            // NonTerminalType.isSubtypeOfNonTerminal checks the parameter bound, `Tree`.
+            (_, Parameter(_)) => true,
             (Layouts(_), Layouts(_)) => true,
             (
                 Sort(a) | Lex(a) | Layouts(a) | Keywords(a),
                 Sort(b) | Lex(b) | Layouts(b) | Keywords(b),
             ) => a == b,
-            (Parameterized(a, aa, _), Parameterized(b, ba, _)) => {
-                a == b && aa.len() == ba.len() && aa.iter().zip(ba).all(|(a, b)| a.is_subtype_of(b))
-            }
+            // NonTerminalType.isSubtypeOfNonTerminal compares parameterized sorts with SymbolAdapter.isEqual.
+            (Parameterized(a, aa, _), Parameterized(b, ba, _)) => a == b && aa == ba,
             (Start(a), Start(b)) | (Optional(a), Optional(b)) => a.is_subtype_of(b),
             (Iter(a, ap), Iter(b, bp)) => (*ap || !*bp) && a.is_subtype_of(b),
             (Separated(a, aseps, ap), Separated(b, bseps, bp)) => {

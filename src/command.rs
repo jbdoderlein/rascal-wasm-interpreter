@@ -747,6 +747,11 @@ impl CommandParser {
     }
 }
 
+/// The blank class of the `newline` concrete part in Rascal.rsc.
+fn is_margin_blank(c: char) -> bool {
+    matches!(c, ' ' | '\t' | '\u{A0}' | '\u{1680}' | '\u{2000}'..='\u{200A}' | '\u{202F}' | '\u{205F}' | '\u{3000}')
+}
+
 fn command_grammar(start: &str) -> Grammar {
     let mut b = GrammarBuilder::new();
     let names = [
@@ -3435,6 +3440,29 @@ impl Reader<'_> {
                     parts.push(ConcretePart::Text(text.into()));
                 }
             }
+        }
+        // Rascal.rsc ConcretePart: a line break is `newline`, "\n" then blanks then "'".
+        // Import.java (`newline`) keeps only the "\n".
+        for part in &mut parts {
+            let ConcretePart::Text(text) = part else {
+                continue;
+            };
+            let mut result = String::with_capacity(text.len());
+            let mut chars = text.chars().peekable();
+            while let Some(ch) = chars.next() {
+                result.push(ch);
+                if ch != '\n' {
+                    continue;
+                }
+                while chars.next_if(|c| is_margin_blank(*c)).is_some() {}
+                if chars.next() != Some('\'') {
+                    return Err(self.syntax_error(
+                        node,
+                        "A line break in a concrete fragment requires a margin quote.",
+                    ));
+                }
+            }
+            *text = result;
         }
         Ok(parts)
     }

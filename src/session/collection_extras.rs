@@ -6,7 +6,7 @@ pub(super) fn exports(module: &str, name: &str) -> bool {
     match module {
         "List" => matches!(
             name,
-            "sort" | "takeWhile" | "merge" | "mix" | "upTill" | "toMap" | "toMapUnique"
+            "sort" | "takeWhile" | "merge" | "mix" | "upTill" | "toMap" | "toMapUnique" | "zip2"
         ),
         "Set" => matches!(
             name,
@@ -236,6 +236,56 @@ impl Evaluator<'_> {
                     Value::Map(entries.into()),
                     Type::Map(Box::new(key), Box::new(result_value)),
                 ))
+            }
+            // List.rsc zip2(a, b) and zip2(a, defA, b, defB).
+            "zip2" if args.len() == 2 || args.len() == 4 => {
+                let other = &args[args.len() / 2];
+                let (Value::List(ys), Type::List(other_element)) = (&other.value, other.ty.unlabel())
+                else {
+                    return Err(self.extra_signature(span));
+                };
+                let (mut left, mut right) = (xs.to_vec(), ys.to_vec());
+                let (mut first_type, mut second_type) =
+                    (element.clone(), other_element.as_ref().clone());
+                if args.len() == 4 {
+                    // `&T defA` and `&U defB` pad the shorter list.
+                    first_type = first_type.lub(&args[1].ty);
+                    second_type = second_type.lub(&args[3].ty);
+                    while left.len() < right.len() {
+                        self.check(span)?;
+                        left.push(args[1].value.clone());
+                    }
+                    while right.len() < left.len() {
+                        self.check(span)?;
+                        right.push(args[3].value.clone());
+                    }
+                } else if left.len() != right.len() {
+                    return Err(self.runtime_error(
+                        span,
+                        "IllegalArgument",
+                        "List size mismatch",
+                        vec![
+                            Value::Tuple(
+                                vec![
+                                    Value::Integer(left.len().into()),
+                                    Value::Integer(right.len().into()),
+                                ]
+                                .into(),
+                            ),
+                            Value::String("List size mismatch".into()),
+                        ],
+                    ));
+                }
+                let mut values = Vec::with_capacity(left.len());
+                for (a, b) in left.into_iter().zip(right) {
+                    self.check(span)?;
+                    values.push(Value::Tuple(vec![a, b].into()));
+                }
+                let pair = Type::Tuple(vec![
+                    Type::Label(Box::new(first_type), "first".into()),
+                    Type::Label(Box::new(second_type), "second".into()),
+                ]);
+                Ok(extra_list(values, &pair))
             }
             "power" | "power1" if args.len() == 1 => {
                 let mut subsets = vec![Value::Set(Vec::new().into())];
