@@ -12,7 +12,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 BUILD = ROOT / "experiments/reference/build"
 TARGET = ROOT / "references/rascal/target/classes"
-PIN = "92135ec11c531a9d92697ba4ea158f16a496d119"
+PIN = "01991b1c25ea380044ce082eac799ac8ab44cccc"
 
 
 def digest(path):

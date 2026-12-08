@@ -13,7 +13,7 @@
     "expected": "UnexpectedType",
     "actual": "Expected Payload[int], but got Payload[value]\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
     "error": "UnexpectedType",
-    "errorLocation": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/open-function-results/fixtures/OpenResults.rsc|(323,57,\u003c9,0\u003e,\u003c9,57\u003e)",
+    "errorLocation": "|file:///home/jbdod/CWI/rascal-wasm-repin/experiments/open-function-results/fixtures/OpenResults.rsc|(323,57,\u003c9,0\u003e,\u003c9,57\u003e)",
     "category": "acceptance",
     "passed": true
   },
@@ -23,7 +23,7 @@
     "expected": "UnexpectedType",
     "actual": "Expected Payload[int], but got Payload[value]\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
     "error": "UnexpectedType",
-    "errorLocation": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/open-function-results/fixtures/OpenResults.rsc|(323,57,\u003c9,0\u003e,\u003c9,57\u003e)",
+    "errorLocation": "|file:///home/jbdod/CWI/rascal-wasm-repin/experiments/open-function-results/fixtures/OpenResults.rsc|(323,57,\u003c9,0\u003e,\u003c9,57\u003e)",
     "category": "acceptance",
     "passed": true
   },

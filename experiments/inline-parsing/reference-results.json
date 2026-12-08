@@ -85,7 +85,7 @@
     "expected": "UnsupportedOperation",
     "actual": "insert into collection not supported on Word and str\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
     "error": "UnsupportedOperation",
-    "errorLocation": "|file:///tmp/inline-jvm-ezp7zaao/InlineCases.rsc|(787,3,\u003c18,42\u003e,\u003c18,45\u003e)",
+    "errorLocation": "|file:///tmp/inline-jvm-xiuxcujp/InlineCases.rsc|(787,3,\u003c18,42\u003e,\u003c18,45\u003e)",
     "category": "acceptance",
     "passed": true
   },
@@ -111,9 +111,9 @@
     "name": "static-input",
     "command": "staticInputType();",
     "expected": "UnsupportedOperation",
-    "actual": "inline parsing not supported on value at |file:///tmp/inline-jvm-ezp7zaao/InlineCases.rsc|(1409,11,\u003c23,49\u003e,\u003c23,60\u003e)\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+    "actual": "inline parsing not supported on value at |file:///tmp/inline-jvm-xiuxcujp/InlineCases.rsc|(1409,11,\u003c23,49\u003e,\u003c23,60\u003e)\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
     "error": "UnsupportedOperation",
-    "errorLocation": "|file:///tmp/inline-jvm-ezp7zaao/InlineCases.rsc|(1409,11,\u003c23,49\u003e,\u003c23,60\u003e)",
+    "errorLocation": "|file:///tmp/inline-jvm-xiuxcujp/InlineCases.rsc|(1409,11,\u003c23,49\u003e,\u003c23,60\u003e)",
     "category": "acceptance",
     "passed": true
   },
@@ -121,9 +121,9 @@
     "name": "argument-before-type",
     "command": "argumentBeforeType();",
     "expected": "UnsupportedOperation",
-    "actual": "inline parsing not supported on int at |file:///tmp/inline-jvm-ezp7zaao/InlineCases.rsc|(1473,13,\u003c24,37\u003e,\u003c24,50\u003e)\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
+    "actual": "inline parsing not supported on int at |file:///tmp/inline-jvm-xiuxcujp/InlineCases.rsc|(1473,13,\u003c24,37\u003e,\u003c24,50\u003e)\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnsupportedOperation|",
     "error": "UnsupportedOperation",
-    "errorLocation": "|file:///tmp/inline-jvm-ezp7zaao/InlineCases.rsc|(1473,13,\u003c24,37\u003e,\u003c24,50\u003e)",
+    "errorLocation": "|file:///tmp/inline-jvm-xiuxcujp/InlineCases.rsc|(1473,13,\u003c24,37\u003e,\u003c24,50\u003e)",
     "category": "acceptance",
     "passed": true
   },

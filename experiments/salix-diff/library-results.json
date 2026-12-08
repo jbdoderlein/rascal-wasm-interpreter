@@ -168,7 +168,7 @@
     "command": "(#Tree).symbol;",
     "expected": "adt(\"Tree\",[])",
     "actual": "adt(\"Tree\",[])",
-    "category": "unsupported",
+    "category": "acceptance",
     "passed": true
   },
   {
@@ -176,7 +176,7 @@
     "command": "#ParseTree::Tree\u003d\u003d#Tree;",
     "expected": "true",
     "actual": "true",
-    "category": "unsupported",
+    "category": "acceptance",
     "passed": true
   },
   {
@@ -184,7 +184,7 @@
     "command": "#Tree!\u003d#node;",
     "expected": "true",
     "actual": "true",
-    "category": "unsupported",
+    "category": "acceptance",
     "passed": true
   },
   {

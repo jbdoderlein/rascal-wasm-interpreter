@@ -81,17 +81,17 @@
   },
   {
     "name": "empty",
-    "command": "(bool(){try{shortestPathPair({},1,2);}catch Java(str name,str message):return name\u003d\u003d\"IllegalArgumentException\" \u0026\u0026 message\u003d\u003d\"\";return false;})();",
-    "expected": "true",
-    "actual": "true",
+    "command": "shortestPathPair({},1,2);",
+    "expected": "[]",
+    "actual": "[]",
     "category": "acceptance",
     "passed": true
   },
   {
     "name": "empty-self",
-    "command": "(bool(){try{shortestPathPair({},1,1);}catch Java(str name,str message):return name\u003d\u003d\"IllegalArgumentException\" \u0026\u0026 message\u003d\u003d\"\";return false;})();",
-    "expected": "true",
-    "actual": "true",
+    "command": "shortestPathPair({},1,1);",
+    "expected": "[1]",
+    "actual": "[1]",
     "category": "acceptance",
     "passed": true
   },
@@ -212,6 +212,46 @@
     "command": "shortestPathPair({\u003c1,2\u003e},1,2,unused\u003d0)\u003d\u003d[1,2];",
     "expected": "true",
     "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "order-chain",
+    "command": "order({\u003c|a:///|, |b:///|\u003e, \u003c|b:///|, |c:///|\u003e});",
+    "expected": "[|a:///|,|b:///|,|c:///|]",
+    "actual": "[|a:///|,|b:///|,|c:///|]",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "order-int",
+    "command": "order({\u003c1, 2\u003e, \u003c2, 3\u003e});",
+    "expected": "[1,2,3]",
+    "actual": "[1,2,3]",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "scc-cycle",
+    "command": "stronglyConnectedComponents({\u003c1, 2\u003e, \u003c2, 1\u003e, \u003c2, 3\u003e}) \u003d\u003d {{3}, {1, 2}};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "scc-loc",
+    "command": "stronglyConnectedComponents({\u003c|a:///|, |b:///|\u003e, \u003c|b:///|, |a:///|\u003e}) \u003d\u003d {{|a:///|, |b:///|}};",
+    "expected": "true",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "nested-parameter-map",
+    "command": "(value (\u0026T x) { map[\u0026T,int] m \u003d (); void f(\u0026T v) { m[v] \u003d 1; int k \u003d m[v]; } f(x); return m; })(1);",
+    "expected": "(1:1)",
+    "actual": "(1:1)",
     "category": "acceptance",
     "passed": true
   }

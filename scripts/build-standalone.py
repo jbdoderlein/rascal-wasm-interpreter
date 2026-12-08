@@ -14,18 +14,33 @@ sys.path.insert(0, str(root / 'examples'))
 from prepare_sources import module_path, validate
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--example', choices=['counter', 'plain-ql', 'spacetime-ql', 'spacetime-dsls'], default='counter')
+parser.add_argument('--example', choices=['counter', 'plain-ql', 'spacetime-ql', 'spacetime-dsls', 'drambiguity'],
+                    default='counter')
 args = parser.parse_args()
 example = args.example
 here = root / 'examples' / ('standalone' if example == 'counter' else example)
 output = here / 'dist'
-fixture = (runpy.run_path(str(here / 'prepare.py'))['workspace']()
-           if example == 'spacetime-dsls' else validate(here))
+
+
+def library_workspace():
+    """The example entry module, the Dr Ambiguity library, and the Salix library without demos."""
+    paths = sorted((here / 'src').rglob('*.rsc')) + sorted((root / 'libraries/drambiguity/src').rglob('*.rsc'))
+    paths += [p for p in sorted((root / 'libraries/salix/src').rglob('*.rsc')) if 'demo' not in p.parts]
+    return {'modules': [{'source': p.as_uri(), 'code': p.read_text()} for p in paths]}
+
+
+if example == 'spacetime-dsls':
+    fixture = runpy.run_path(str(here / 'prepare.py'))['workspace']()
+elif example == 'drambiguity':
+    fixture = library_workspace()
+else:
+    fixture = validate(here)
 entry = {
     'counter': Path('salix/demo/basic/Counter.rsc'),
     'plain-ql': Path('plainql/App.rsc'),
     'spacetime-ql': Path('browser/SpacetimeQL.rsc'),
     'spacetime-dsls': Path('browser/SpacetimeQL.rsc'),
+    'drambiguity': Path('demo/DrAmbiguity.rsc'),
 }[example]
 modules = []
 for module in fixture['modules']:
@@ -56,6 +71,12 @@ if example in ['spacetime-ql', 'spacetime-dsls']:
     licenses.append((pack / 'NOTICE.md', 'NOTICE.spacetime.md'))
     licenses += [(p, 'licenses/spacetime/' + p.relative_to(pack / 'licenses').as_posix())
                  for p in sorted((pack / 'licenses').rglob('*')) if p.is_file()]
+if example == 'drambiguity':
+    pack = root / 'libraries/drambiguity'
+    # Bootstrap, jQuery, and Popper keep their license files next to the assets.
+    assets += [(p, p.relative_to(pack / 'assets').as_posix())
+               for p in sorted((pack / 'assets').rglob('*')) if p.is_file()]
+    licenses.append((pack / 'licenses/LICENSE.drambiguity', 'LICENSE.drambiguity'))
 for source, _ in assets + licenses:
     if not source.is_file():
         raise FileNotFoundError(source)
@@ -72,7 +93,7 @@ for name in ['runtime-client.js', 'runtime-worker.js', 'content-host.js', 'frame
 html = (here / 'index.html').read_text()
 loader = (root / 'browser/logo-loader.html').read_text()
 html = html.replace('</title>', '</title>\n<link rel="stylesheet" href="./runtime/logo-loader.css">', 1)
-if example == 'spacetime-dsls':
+if example in ['spacetime-dsls', 'drambiguity']:
     html = html.replace('<!-- APP_LOADER -->', loader)
 else:
     html = html.replace('<body>', '<body>\n' + loader, 1)

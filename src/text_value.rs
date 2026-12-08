@@ -525,6 +525,30 @@ impl Reader<'_> {
         }
     }
     fn node(&mut self, name: String, expected: Option<&Type>, depth: usize) -> Result<Value> {
+        // StandardTextReader.readConstructor reads the external type type[T] as the abstract data
+        // type `type`, with the constructor type(Symbol symbol, map[Symbol,Production] definitions).
+        // The type store has that constructor only when the definitions declare Symbol and
+        // Production, as for a model with a type[Tree] field (salix::util::SaveLoad).
+        let declared = |reader: &Self, datatype: &str| reader.schemas.iter().any(|s| s.datatype == datatype);
+        if name == "type"
+            && matches!(expected, Some(Type::Applied(n, args)) if n == "type" && args.len() == 1)
+            && declared(self, "Symbol")
+            && declared(self, "Production")
+        {
+            let symbol_type = Type::Named("Symbol".into());
+            self.expect('(')?;
+            let symbol = self.value(&symbol_type, depth + 1)?;
+            self.expect(',')?;
+            let definitions = self.value(
+                &Type::Map(
+                    Box::new(symbol_type),
+                    Box::new(Type::Named("Production".into())),
+                ),
+                depth + 1,
+            )?;
+            self.expect(')')?;
+            return crate::reification::from_parts(symbol, definitions).map_err(ReadError::Unsupported);
+        }
         let mut selected = None;
         let mut bindings = BTreeMap::new();
         let datatype = match expected {

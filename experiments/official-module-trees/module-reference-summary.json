@@ -4,7 +4,7 @@
     "entry": "Module",
     "uri": "test:///module-corpus/empty.rsc",
     "sourceSha256": "b6d3557c5139ebaab52209d7fd22204ff13af0ce78e2f6ea360f9d722d86e162",
-    "elapsedMs": 6584.377291,
+    "elapsedMs": 14621.370803,
     "type": "Module",
     "top": false,
     "yield": "module Tiny",
@@ -96,7 +96,7 @@
     "entry": "start[Module]",
     "uri": "test:///module-corpus/empty.rsc",
     "sourceSha256": "bca537f2d84f103684f919ea54704d723db74f4d23705efacf78bb9a9f748563",
-    "elapsedMs": 9.989615,
+    "elapsedMs": 41.222361,
     "type": "start[Module]",
     "top": true,
     "yield": "module Tiny\n",
@@ -173,7 +173,7 @@
     "entry": "Module",
     "uri": "test:///module-corpus/function.rsc",
     "sourceSha256": "ebc6fc93de518b85b2c2b4c4fab53337b9be9fab9aeeb271196220206ed54ea4",
-    "elapsedMs": 17.554156,
+    "elapsedMs": 105.15886,
     "type": "Module",
     "top": false,
     "yield": "module Tiny\nint answer() = 42;",
@@ -265,7 +265,7 @@
     "entry": "start[Module]",
     "uri": "test:///module-corpus/function.rsc",
     "sourceSha256": "a4eafe1c9877c16442dbddeaa7e05c4970048270e752d48e4528d9b340da92c6",
-    "elapsedMs": 5.75222,
+    "elapsedMs": 30.381506,
     "type": "start[Module]",
     "top": true,
     "yield": "module Tiny\nint answer() = 42;\n",
@@ -342,7 +342,7 @@
     "entry": "Module",
     "uri": "test:///module-corpus/adt-block.rsc",
     "sourceSha256": "6b09affb69355d4ecaf2a32930cac7f457354cb0f9a64ee7755988c6f006b9ff",
-    "elapsedMs": 13.966433,
+    "elapsedMs": 38.79274,
     "type": "Module",
     "top": false,
     "yield": "module Tiny\ndata Term = leaf(int n);\nint answer() { return 42; }",
@@ -434,7 +434,7 @@
     "entry": "start[Module]",
     "uri": "test:///module-corpus/adt-block.rsc",
     "sourceSha256": "0d9f59b8bbc861c0ede4fe879c8ca3707697dd324ad58c2fe8c5a98e3fa29e04",
-    "elapsedMs": 7.435776,
+    "elapsedMs": 27.172492,
     "type": "start[Module]",
     "top": true,
     "yield": "module Tiny\ndata Term = leaf(int n);\nint answer() { return 42; }\n",
@@ -511,7 +511,7 @@
     "entry": "Module",
     "uri": "test:///module-corpus/layout.rsc",
     "sourceSha256": "2d16e508e7adf2f1c4787f425ea24864da78dcaae97f54b2e6caef49f6ea910d",
-    "elapsedMs": 4.616925,
+    "elapsedMs": 26.751675,
     "exception": {
       "children": [
         {
@@ -527,7 +527,7 @@
     "entry": "start[Module]",
     "uri": "test:///module-corpus/layout.rsc",
     "sourceSha256": "2d16e508e7adf2f1c4787f425ea24864da78dcaae97f54b2e6caef49f6ea910d",
-    "elapsedMs": 5.005926,
+    "elapsedMs": 26.728756,
     "type": "start[Module]",
     "top": true,
     "yield": "// before\nmodule Tiny // header\n/* declaration */ int answer() = 42; // after\n",
@@ -604,7 +604,7 @@
     "entry": "Module",
     "uri": "test:///module-corpus/unicode.rsc",
     "sourceSha256": "c5df4c5c4cc32a6acf81e760fc5fd70304374513840fb0dc9f9976ecb2c50aa3",
-    "elapsedMs": 9.985669,
+    "elapsedMs": 29.263106,
     "type": "Module",
     "top": false,
     "yield": "module Tiny\nstr text() = \"é😀\";",
@@ -696,7 +696,7 @@
     "entry": "start[Module]",
     "uri": "test:///module-corpus/unicode.rsc",
     "sourceSha256": "ae604e0ba93c48ff6d01ac776b7b0cd8828517acbf742850329d5d110f9bec48",
-    "elapsedMs": 5.638362,
+    "elapsedMs": 24.44473,
     "type": "start[Module]",
     "top": true,
     "yield": "module Tiny\nstr text() = \"é😀\";\n",
@@ -773,7 +773,7 @@
     "entry": "Module",
     "uri": "test:///module-corpus/invalid.rsc",
     "sourceSha256": "bce2dcce8cf864ee302616af6ff43f162bbd7b6033cbb57e15150fdc9d927b34",
-    "elapsedMs": 2.305278,
+    "elapsedMs": 11.273355,
     "exception": {
       "children": [
         {
@@ -789,7 +789,7 @@
     "entry": "start[Module]",
     "uri": "test:///module-corpus/invalid.rsc",
     "sourceSha256": "3b826418171abddccb370aaf44d63c01bebf4fbc4c1c1fc7d2b606e4a971ba19",
-    "elapsedMs": 4.254447,
+    "elapsedMs": 30.309042,
     "exception": {
       "children": [
         {
@@ -805,7 +805,7 @@
     "entry": "Module",
     "uri": "test:///module-corpus/incomplete.rsc",
     "sourceSha256": "31e409a79c44bd912124dc37361ecb180f7101b0e53117785f2123b34847bea6",
-    "elapsedMs": 3.441997,
+    "elapsedMs": 25.60865,
     "exception": {
       "children": [
         {
@@ -821,7 +821,7 @@
     "entry": "start[Module]",
     "uri": "test:///module-corpus/incomplete.rsc",
     "sourceSha256": "83c5886e568cc8f15c7484c4ddc1148436a8aa15f3f38ae146f25747f25c7a09",
-    "elapsedMs": 2.599929,
+    "elapsedMs": 12.969154,
     "exception": {
       "children": [
         {

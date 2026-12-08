@@ -83,7 +83,7 @@ The packaging task supplies the HTML page, module sources, and Wasm artifact.
 The frame executes the complete application document, including its head, CSS, scripts, and inline event handlers.
 The build copies the pinned original `salix.js` with its license. The original client applies patches and manages events, commands, subscriptions, and alien widgets.
 Rascal language and library support can still limit an application.
-The iframe uses `sandbox="allow-scripts"` and an opaque origin. It has no direct access to the IDE document.
+The iframe uses `sandbox="allow-scripts allow-downloads"` and an opaque origin (D46). It has no direct access to the IDE document.
 Static `browser-content` output keeps its separate script-disabled policy.
 
 `mountContent` and `launchSalix` accept `assetBaseURL` and `assetRoots`:

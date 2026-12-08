@@ -1085,26 +1085,19 @@ fn value_match(
         }
         Ok(true)
     };
-    // AbstractAppl.match ignores layout and literal trees. For other
-    // applications, it compares productions by equality before matching children.
-    if let (Value::Data { declaration, .. }, Some((production, children))) =
-        (subject, super::concrete::tree_application(subject))
-    {
-        if declaration.as_ref().is_none_or(|c| c.declaration_only) {
-            if matches!(
-                super::concrete::tree_symbol(subject),
-                Some(Value::Data { datatype, constructor, .. }) if datatype == "Symbol"
-                    && matches!(constructor.as_str(), "layouts" | "lit" | "cilit")
-            ) {
-                return Ok(true);
-            }
-            if let Some((other_production, other_children)) = super::concrete::tree_application(pin)
-            {
-                return Ok(equal(production, other_production, interrupt, span)?
-                    && fields_match(children, other_children)?);
-            }
+    // AbstractAppl.match: an ignorable tree matches any value. Other trees need the
+    // same production and call `match` on the peer arguments.
+    if let Some((production, args)) = super::concrete::tree_application(subject) {
+        if super::concrete::is_match_ignorable(subject) {
+            return Ok(true);
+        }
+        let Some((other_production, other_args)) = super::concrete::tree_application(pin) else {
+            return Ok(false);
+        };
+        if !equal(production, other_production, interrupt, span)? {
             return Ok(false);
         }
+        return fields_match(other_args, args);
     }
     match (subject, pin) {
         (Value::List(a), Value::List(b)) => fields_match(a, b),

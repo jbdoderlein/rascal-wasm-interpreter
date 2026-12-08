@@ -76,6 +76,9 @@ impl Evaluator<'_> {
                     ]),
                 });
             }
+            DateTimeNative::Print => {
+                return self.print_datetime(name, dt(0), arguments.get(1), span);
+            }
             _ => {
                 return Err(self.error(
                     span,
@@ -85,5 +88,68 @@ impl Evaluator<'_> {
             }
         };
         Ok(TypedValue::plain(result))
+    }
+
+    /// Prelude.printDate, printTime, and printDateTime. The value must have the fields
+    /// that the function prints. The JVM reports a missing date or time as
+    /// DateTimePrintingError with a format string and as IllegalArgumentException without one.
+    fn print_datetime(
+        &self,
+        name: &str,
+        value: &DateTimeValue,
+        pattern: Option<&TypedValue>,
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        use crate::datetime_format::{format, Fields, FormatError};
+        let (date, time) = value.binary_parts();
+        let (default, fields, missing) = match name {
+            "printDate" => ("yyyy-MM-dd", Fields { date, time: None }, date.is_none()),
+            "printTime" => ("HH:mm:ss.SSSZ", Fields { date: None, time }, time.is_none()),
+            _ => (
+                "yyyy-MM-dd HH:mm:ss.SSSZ",
+                Fields { date, time },
+                date.is_none() || time.is_none(),
+            ),
+        };
+        let pattern = match pattern.map(|p| &p.value) {
+            Some(Value::String(text)) => Some(text.as_str()),
+            Some(_) => unreachable!("The native declaration takes a format string."),
+            None => None,
+        };
+        if missing {
+            let message = format!("Cannot print {} with {name}.", value.display());
+            return Err(match pattern {
+                Some(_) => self.runtime_error(
+                    span,
+                    "DateTimePrintingError",
+                    message.clone(),
+                    vec![Value::String(message)],
+                ),
+                None => self.runtime_error(
+                    span,
+                    "Java",
+                    "IllegalArgumentException",
+                    vec![
+                        Value::String("IllegalArgumentException".into()),
+                        Value::String(message),
+                    ],
+                ),
+            });
+        }
+        let text = format(pattern.unwrap_or(default), &fields).map_err(|error| {
+            let detail = match error {
+                FormatError::Unsupported(what) => format!("{what} is not supported"),
+                // ICU fills the other fields from the current date or time.
+                FormatError::Missing(part) => {
+                    format!("{name} with {part} pattern letters is not supported")
+                }
+            };
+            self.error(
+                span,
+                "UnsupportedOperation",
+                format!("DateTime::{name}: {detail}."),
+            )
+        })?;
+        Ok(TypedValue::plain(Value::String(text)))
     }
 }

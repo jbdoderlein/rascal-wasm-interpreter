@@ -370,17 +370,18 @@ fn validate(value: &Value, ty: &Type, schemas: &Datatypes) -> Result<(), &'stati
             validate(a, k, schemas)?;
             validate(b, v, schemas)
         }),
+        // The `type` constructor checks only the static types Symbol and map[Symbol,Production].
+        // Keyword parameters, such as a weight that a program declares on Production, remain.
         (
             Value::Data {
                 datatype,
                 constructor,
                 fields,
                 arguments,
-                keywords,
                 ..
             },
             Type::Named(name),
-        ) if datatype == name && arguments.is_empty() && keywords.is_empty() => {
+        ) if datatype == name && arguments.is_empty() => {
             let constructor = schemas
                 .get(name)
                 .and_then(|d| d.constructors.get(constructor))

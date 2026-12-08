@@ -1155,3 +1155,85 @@ first push. Publish the tested archive and verify its hash before pushing the
 BetterRascal pin. Keep the release state in the local Git directory so the same
 command can complete a partial release. Dry runs inspect the repositories and
 show the plan.
+
+## D44. Rascal reference revision 01991b1c25
+
+Status: confirmed by the user on 2026-12-01.
+
+Move the pinned Rascal reference from `92135ec11c531a9d92697ba4ea158f16a496d119`
+to `01991b1c25ea380044ce082eac799ac8ab44cccc` (upstream `main`, 189 commits later). The new revision uses
+TypePal 0.17.4 and vallang 1.1.2.
+
+- Origin: fetch the reference from `https://github.com/usethesource/rascal`.
+  The fork `jbdoderlein/rascal` does not contain the new revision.
+- Type models: no release contains the new checker. Build the standard-library
+  `.tpl` files with the pinned checker on the JVM and package those files.
+  They replace the models from the released `0.43.0-RC21` jar.
+- Fixtures: run every JVM comparison again at the new revision. Record each
+  changed observation. Follow the new reference behavior.
+
+Reasons: the checker merges imported type models in a fixed order (#3014,
+workaround for #2934), computes overload types once per type (#2992, #3000),
+and writes smaller type models with shared values (#2976). Other changes fix
+module names and definition targets (#2979, #3004, #2977, #2955).
+
+Result on 2026-12-01:
+
+- `stdlib/`: 11 files changed upstream. The snapshot had no local edits.
+- Runtime changes that follow the new reference:
+  - `shortestPathPair` accepts an empty graph (#3005).
+  - `writeBinaryValueFile` accepts `optimizeSharing`. This writer emits no
+    reference windows. A JVM file written with sharing reads correctly.
+  - A map lookup with a type-parameter key uses the parameter bound, as
+    vallang `comparable` does (`MapResult.subscript`). The new checker calls
+    `analysis::graphs::Graph::order`, which needs this.
+- The browser checker copy qualifies the new overload filters (see
+  PACKAGING.md), as approved for identical inherited helpers on 2026-11-20.
+- JVM runners: 75 of 101 pass at the new revision. The other 26 also fail at
+  the old revision in a fresh worktree. They need the `salix-core` checkout,
+  generated inputs, or arguments. Their records are unchanged.
+- The type models are 34.7 MB for 188 modules (38.5 MB for 181 before).
+  The SDK archive is 37.6 MB (41.4 MB before). A small check takes the same
+  time (about 18.7 s natively). Most of it is checker startup.
+- The native suite has three failing tests: `salix_diff`, `type_subtype`, and
+  `value_io`. They fail on `origin/main` too.
+
+## D45. Dr Ambiguity demo page
+
+Status: confirmed by the user on 2026-12-03.
+
+Publish Dr Ambiguity as a site example at `examples/drambiguity/`, linked from the home page.
+
+- Source: vendor `https://github.com/cwi-swat/drambiguity` at
+  `a165d2339842d38ae7eebfa7cf69733ba01d943b` into `libraries/drambiguity/`, with its
+  BSD-2-Clause license and a `provenance.json` (origin, revision, SHA-256 hashes).
+  The user selected the upstream repository. Its `src/` equals the fork revision that the
+  native probe ran without bypasses.
+- Assets: `DrAmbiguity.rsc` loads Bootstrap, jQuery, and Popper from CDN URLs. The library
+  contains these files with their MIT licenses. `library.json` and the page `assetRoots` map
+  the CDN URLs to them, as the SpaceTime library does for Cytoscape. The page requests no
+  external files.
+- Page: `examples/drambiguity/` with an entry module, built by `scripts/build-standalone.py`.
+  `scripts/build-site.py` publishes it on the shared packaged runtime, as the SpaceTime gallery.
+
+Reasons: Dr Ambiguity runs unchanged since DA-29. A vendored snapshot keeps the site build
+independent of sibling checkouts and CDNs, and follows the Salix and SpaceTime libraries.
+
+Result on 2026-12-03: `tests/drambiguity.cjs` (standalone) and `tests/site.cjs` (site, with
+service worker isolation) pass in Chromium. The page starts in about 6.5 s. All four tabs render.
+Format and Commit work.
+
+## D46. Downloads from application frames
+
+Status: confirmed by the user on 2026-12-03.
+
+Add `allow-downloads` to the sandbox of the interactive Content frame:
+`sandbox="allow-scripts allow-downloads"`. The frame keeps its opaque origin and has no
+`allow-same-origin`, `allow-modals`, or `allow-popups` permission.
+
+Reason: Salix `downloadTextFile` creates a link with a `download` attribute in the
+application document. Chromium blocks that download in a frame without `allow-downloads`.
+Dr Ambiguity File > Save uses it through `salix::util::SaveLoad`.
+
+Alternatives not selected: a relay through the host page (changes the owned `salix.js`
+client and the host bridge), and no downloads (Save has no effect).

@@ -97,6 +97,25 @@ impl Evaluator<'_> {
         }
         Span { start, end }
     }
+    /// The formal parameters and lexical flag of a parameterized syntax declaration.
+    fn syntax_template(&self, name: &str) -> Option<(Vec<SyntaxType>, bool)> {
+        self.session
+            .grammar_environment
+            .definitions
+            .iter()
+            .filter_map(|(symbol, _)| SyntaxType::from_symbol(symbol).ok())
+            .find_map(|symbol| match symbol {
+                SyntaxType::Parameterized(base, parameters, lexical)
+                    if base == name
+                        && parameters
+                            .iter()
+                            .all(|parameter| matches!(parameter, SyntaxType::Parameter(_))) =>
+                {
+                    Some((parameters, lexical))
+                }
+                _ => None,
+            })
+    }
     fn check_type_visibility(&self, name: &str, span: Span) -> Result<(), ExecutionError> {
         if !name.contains("::")
             && self
@@ -112,6 +131,42 @@ impl Evaluator<'_> {
             ));
         }
         Ok(())
+    }
+    /// The element or separator type of a regular syntax type. SymbolFactory reads a
+    /// parameterized sort there, as `{KeywordArgument[&T] ","}+` in lang::rascal::format::Rascal.
+    /// A plain type annotation such as `#Box[Number]` stays a user type (UndeclaredType).
+    fn resolve_symbol(&self, ty: &Type, span: Span) -> Result<Type, ExecutionError> {
+        let Type::Applied(name, args) = ty else {
+            return self.resolve_type(ty, span);
+        };
+        // The grammar environment keeps templates in its definitions only.
+        let Some((parameters, lexical)) = self.syntax_template(name) else {
+            return self.resolve_type(ty, span);
+        };
+        if args.len() != parameters.len() {
+            return Err(self.error(
+                span,
+                "TypeArgumentMismatch",
+                "The number of syntax arguments does not match the declaration.",
+            ));
+        }
+        let arguments = args
+            .iter()
+            .map(|arg| match self.resolve_symbol(arg, span)? {
+                Type::Syntax(symbol) => Ok(symbol),
+                Type::Parameter(parameter, _) => Ok(SyntaxType::Parameter(parameter)),
+                _ => Err(self.error(
+                    span,
+                    "UnexpectedType",
+                    "A syntax argument requires a syntax type.",
+                )),
+            })
+            .collect::<Result<Vec<_>, ExecutionError>>()?;
+        Ok(Type::Syntax(SyntaxType::Parameterized(
+            name.clone(),
+            arguments,
+            lexical,
+        )))
     }
     pub(super) fn resolve_type(&self, ty: &Type, span: Span) -> Result<Type, ExecutionError> {
         Ok(match ty {
@@ -169,7 +224,7 @@ impl Evaluator<'_> {
                 if ["$syntax*", "$syntax+", "$syntax?"].contains(&name.as_str())
                     && args.len() == 1 =>
             {
-                let Some(inner) = regular_syntax_symbol(self.resolve_type(&args[0], span)?) else {
+                let Some(inner) = regular_syntax_symbol(self.resolve_symbol(&args[0], span)?) else {
                     return Err(self.error(
                         span,
                         "UnexpectedType",
@@ -194,8 +249,8 @@ impl Evaluator<'_> {
                     && args.len() == 2 =>
             {
                 let (Some(inner), Some(separator)) = (
-                    regular_syntax_symbol(self.resolve_type(&args[0], span)?),
-                    regular_syntax_symbol(self.resolve_type(&args[1], span)?),
+                    regular_syntax_symbol(self.resolve_symbol(&args[0], span)?),
+                    regular_syntax_symbol(self.resolve_symbol(&args[1], span)?),
                 ) else {
                     return Err(self.error(
                         span,
@@ -782,20 +837,38 @@ impl Evaluator<'_> {
                 }
             }
         }
-        let Value::Data {
-            arguments,
-            fields,
-            keywords,
-            declaration: Some(c),
-            ..
-        } = &value.value
-        else {
-            return Err(self.error(
+        let missing = || {
+            self.error(
                 span,
                 "UndeclaredField",
                 format!("Field {name:?} is not available."),
-            ));
+            )
         };
+        let Value::Data {
+            datatype,
+            constructor,
+            arguments,
+            fields,
+            keywords,
+            declaration,
+        } = &value.value
+        else {
+            return Err(missing());
+        };
+        // A value from readTextValueString has no declaration when the reading module does not
+        // see the constructor, as in salix::util::SaveLoad. ConstructorResult computes a default
+        // from the constructor type in the accessing environment, so use the visible declaration.
+        let c = match declaration {
+            Some(c) => c.clone(),
+            None => match self.qualified_constructor(datatype, constructor, span) {
+                Ok(Some(TypedValue {
+                    value: Value::Constructor(c),
+                    ..
+                })) if c.fields.len() == fields.len() => c,
+                _ => return Err(missing()),
+            },
+        };
+        let c = &c;
         if self.depth >= FUNCTION_CALL_LIMIT {
             return Err(self.error(
                 span,

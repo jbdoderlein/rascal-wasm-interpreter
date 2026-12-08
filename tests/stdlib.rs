@@ -12,7 +12,7 @@ fn run(session: &mut Session, code: &str, expected: &str) {
 }
 fn error(session: &mut Session, code: &str, expected: &str) {
     let result = session.evaluate("test:///stdlib", code);
-    let diagnostic = result.diagnostic.unwrap();
+    let diagnostic = result.diagnostic.clone().unwrap_or_else(|| panic!("{code}: {result:?}"));
     assert_eq!(diagnostic.kind, expected, "{code}");
     assert_eq!(diagnostic.location.source, "test:///stdlib");
     assert!(diagnostic.location.offset + diagnostic.location.length <= code.chars().count());
@@ -424,11 +424,8 @@ fn default_sort_handles_large_inputs_and_preserves_values() {
         "Set::sort({3,1,2})==[1,2,3] && List::sort([])==[];",
         "true",
     );
-    error(
-        &mut session,
-        "List::sort([true,false]);",
-        "UnsupportedOperation",
-    );
+    // BoolResult orders false before true (experiments/dramb-gaps order-sort-bools).
+    run(&mut session, "List::sort([true,false]);", "[false,true]");
 }
 
 #[test]

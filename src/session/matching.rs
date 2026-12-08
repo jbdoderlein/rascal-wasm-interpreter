@@ -666,13 +666,11 @@ impl<'e> Evaluator<'e> {
             }
             Type::List(t) | Type::Set(t) => *t.clone(),
             Type::Map(key, _) => *key.clone(),
-            Type::Tuple(_) | Type::Node | Type::Named(_) | Type::Applied(_, _) => {
-                return Err(self.error(
-                    iterable.span,
-                    "UnsupportedOperation",
-                    "Enumeration of tuple or node children is not supported yet.",
-                ));
-            }
+            // IteratorFactory.elementType: value for nodes, constructors, and tuples.
+            // EnumeratorResult iterates shallowly: NodeChildIterator visits the positional
+            // children and TupleElementIterator visits the tuple fields. A descendant pattern
+            // then searches inside each child.
+            Type::Tuple(_) | Type::Node | Type::Named(_) | Type::Applied(_, _) => Type::Value,
             Type::Value => {
                 return Err(self.error(
                     iterable.span,
@@ -703,6 +701,23 @@ impl<'e> Evaluator<'e> {
             match subject.value {
                 Value::List(xs) | Value::Set(xs) => xs,
                 Value::Map(entries) => entries.into_iter().map(|(key, _)| key).collect(),
+                Value::Tuple(xs) => {
+                    // IteratorFactory.make: the lub of the field types must be comparable
+                    // with the pattern type.
+                    if let Type::Tuple(fields) = subject.ty.unlabel() {
+                        let lub = fields.iter().fold(Type::Void, |lub, field| lub.lub(field));
+                        if !pattern_may_match(&expected, &lub) {
+                            return Err(self.error(
+                                error_span,
+                                "UnexpectedType",
+                                "The pattern cannot match the tuple field types.",
+                            ));
+                        }
+                    }
+                    xs
+                }
+                Value::Node { children, .. } => children,
+                Value::Data { fields, .. } => fields,
                 _ => {
                     return Err(self.error(
                         iterable.span,

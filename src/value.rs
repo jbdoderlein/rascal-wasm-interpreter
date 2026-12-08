@@ -376,12 +376,13 @@ impl Value {
                         .iter()
                         .map(|(name, value)| format!("{name}={}", value.display())),
                 );
-                let name = if constructor == "loc" {
-                    "\\loc"
+                // The JVM text writer escapes `loc` and constructor names with `-`, such as
+                // \iter-star-seps. Other names, including keywords like `data`, stay plain.
+                if constructor == "loc" || constructor.contains('-') {
+                    format!("\\{constructor}({})", parts.join(","))
                 } else {
-                    constructor
-                };
-                format!("{name}({})", parts.join(","))
+                    format!("{constructor}({})", parts.join(","))
+                }
             }
             Self::Function(fs) => fs
                 .iter()
@@ -591,6 +592,146 @@ pub(crate) fn map_find(xs: &[(Value, Value)], key: &Value) -> Result<Option<usiz
 }
 fn element_type<'a>(xs: impl Iterator<Item = &'a Value>) -> Type {
     xs.fold(Type::Void, |a, v| a.lub(&v.ty()))
+}
+impl Value {
+    /// `new StandardTextWriter(true, 2)`, as in Prelude.iprintToString (vallang 1.1.2).
+    pub fn indented_display(&self) -> String {
+        let mut out = String::new();
+        indented(self, 0, &mut out);
+        out
+    }
+}
+/// StandardTextWriter.indented: the dynamic types that put elements on separate lines.
+/// A parse tree has a nonterminal type and a reified type value has a reified type.
+/// Both are external types, which do not indent.
+fn indents(value: &Value) -> bool {
+    match value {
+        Value::List(_) | Value::Set(_) | Value::Map(_) | Value::Tuple(_) | Value::Location(_) => true,
+        Value::Node { .. } => true,
+        Value::Data { datatype, .. } => datatype != "Tree" && datatype != "type",
+        _ => false,
+    }
+}
+fn newline(indent: bool, tab: usize, out: &mut String) {
+    if indent {
+        out.push('\n');
+        out.push_str(&" ".repeat(2 * tab));
+    }
+}
+fn indented_elements(xs: &[Value], indent: bool, tab: usize, out: &mut String) {
+    for (i, x) in xs.iter().enumerate() {
+        if i > 0 {
+            out.push(',');
+            newline(indent, tab, out);
+        }
+        indented(x, tab, out);
+    }
+}
+fn indented(value: &Value, tab: usize, out: &mut String) {
+    match value {
+        Value::List(xs) => {
+            let indent = xs.len() > 1 && xs.iter().any(indents);
+            out.push('[');
+            newline(indent, tab + 1, out);
+            indented_elements(xs, indent, tab + 1, out);
+            newline(indent, tab, out);
+            out.push(']');
+        }
+        Value::Set(xs) => {
+            // checkIndent(ISet) inspects only the first element.
+            let indent = xs.len() > 1 && xs.first().is_some_and(indents);
+            out.push('{');
+            newline(indent, tab + 1, out);
+            indented_elements(xs, indent, tab + 1, out);
+            newline(indent, tab, out);
+            out.push('}');
+        }
+        Value::Map(entries) => {
+            let indent = entries.len() > 1 && entries.iter().any(|(k, v)| indents(k) || indents(v));
+            out.push('(');
+            newline(indent, tab + 1, out);
+            for (i, (k, v)) in entries.iter().enumerate() {
+                if i > 0 {
+                    out.push(',');
+                    newline(indent, tab + 1, out);
+                }
+                indented(k, tab + 1, out);
+                out.push(':');
+                indented(v, tab + 1, out);
+            }
+            newline(indent, tab, out);
+            out.push(')');
+        }
+        // visitTuple never indents, but its elements can.
+        Value::Tuple(xs) => {
+            out.push('<');
+            for (i, x) in xs.iter().enumerate() {
+                if i > 0 {
+                    out.push(',');
+                }
+                indented(x, tab, out);
+            }
+            out.push('>');
+        }
+        Value::Node {
+            name,
+            children,
+            keywords,
+        } => {
+            let indent = children.len() + keywords.len() > 1
+                && (children.iter().any(indents) || keywords.values().any(indents));
+            out.push_str(&quote(name));
+            out.push('(');
+            newline(indent, tab + 1, out);
+            indented_elements(children, indent, tab + 1, out);
+            if !keywords.is_empty() && !children.is_empty() {
+                out.push(',');
+            }
+            for (i, (key, value)) in keywords.iter().enumerate() {
+                if i > 0 {
+                    out.push(',');
+                }
+                // visitNode calls indent() here, with the writer setting, which is on.
+                newline(true, tab + 1, out);
+                out.push_str(key);
+                out.push('=');
+                indented(value, tab + 1, out);
+            }
+            out.push(')');
+        }
+        Value::Data {
+            constructor,
+            fields,
+            keywords,
+            ..
+        } => {
+            let indent = fields.len() + keywords.len() > 1
+                && (fields.iter().any(indents) || keywords.values().any(indents));
+            if constructor == "loc" || constructor.contains('-') {
+                out.push('\\');
+            }
+            out.push_str(constructor);
+            out.push('(');
+            newline(indent, tab + 1, out);
+            indented_elements(fields, indent, tab + 1, out);
+            if !keywords.is_empty() && !fields.is_empty() {
+                out.push(',');
+                newline(indent, tab + 1, out);
+            }
+            for (i, (key, value)) in keywords.iter().enumerate() {
+                if i > 0 {
+                    out.push(',');
+                    newline(indent, tab + 1, out);
+                }
+                out.push_str(key);
+                out.push('=');
+                indented(value, tab + 1, out);
+            }
+            // visitConstructor writes no line break before `)`.
+            out.push(')');
+        }
+        other => out.push_str(&other.display()),
+    }
 }
 fn display_values(xs: &[Value]) -> String {
     xs.iter().map(Value::display).collect::<Vec<_>>().join(",")

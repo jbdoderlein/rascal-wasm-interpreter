@@ -1,0 +1,223 @@
+[
+  {
+    "name": "import",
+    "command": "import Issues;",
+    "expected": "?"
+  },
+  {
+    "name": "import-list",
+    "command": "import List;",
+    "expected": "?"
+  },
+  {
+    "name": "import-parsetree",
+    "command": "import ParseTree;",
+    "expected": "?"
+  },
+  {
+    "name": "import-valueio",
+    "command": "import ValueIO;",
+    "expected": "?"
+  },
+  {
+    "name": "import-io",
+    "command": "import IO;",
+    "expected": "?"
+  },
+  {
+    "name": "callable-equal",
+    "command": "incEqual();",
+    "expected": "?"
+  },
+  {
+    "name": "callable-not-equal",
+    "command": "incNotEqual();",
+    "expected": "?"
+  },
+  {
+    "name": "callable-repl-not-equal",
+    "command": "inc != inc;",
+    "expected": "?"
+  },
+  {
+    "name": "overload-in-list",
+    "command": "ovInList();",
+    "expected": "?"
+  },
+  {
+    "name": "overload-in-set",
+    "command": "ovInSet();",
+    "expected": "?"
+  },
+  {
+    "name": "overload-equal",
+    "command": "ovEqual();",
+    "expected": "?"
+  },
+  {
+    "name": "overload-map-lookup",
+    "command": "ovMapLookup();",
+    "expected": "?"
+  },
+  {
+    "name": "tuple-broad-field",
+    "command": "tupleBroadField();",
+    "expected": "?"
+  },
+  {
+    "name": "tuple-broad-replacement",
+    "command": "tupleBroadReplacement();",
+    "expected": "?"
+  },
+  {
+    "name": "box-broad-field",
+    "command": "boxBroadField();",
+    "expected": "?"
+  },
+  {
+    "name": "path-short",
+    "command": "size(chainPath(9999));",
+    "expected": "?"
+  },
+  {
+    "name": "path-long",
+    "command": "size(chainPath(10000));",
+    "expected": "?"
+  },
+  {
+    "name": "reader-spaces-in-number",
+    "command": "readTextValueString(#int, \"1 2\");",
+    "expected": "?"
+  },
+  {
+    "name": "unary-minus-ambiguous",
+    "command": "1+2*-3;",
+    "expected": "?"
+  },
+  {
+    "name": "unary-minus-bracketed",
+    "command": "1+2*(-3);",
+    "expected": "?"
+  },
+  {
+    "name": "reify-priority",
+    "command": "defNames(#list[Pri]);",
+    "expected": "?"
+  },
+  {
+    "name": "reify-direct",
+    "command": "[ s.name | Symbol s <- (#Pri).definitions, s has name, s.name in {\"Pri\", \"Leaf\"} ];",
+    "expected": "?"
+  },
+  {
+    "name": "reify-labeled",
+    "command": "defNames(#list[Top]);",
+    "expected": "?"
+  },
+  {
+    "name": "reify-unlabeled",
+    "command": "defNames(#list[Top2]);",
+    "expected": "?"
+  },
+  {
+    "name": "param-formal",
+    "command": "argCount(parse(#Call, \"f(x=1,y=2)\").args);",
+    "expected": "?"
+  },
+  {
+    "name": "plus-formal-separated",
+    "command": "plusList(parse(#Bars, \"1|2\").items);",
+    "expected": "?"
+  },
+  {
+    "name": "plus-formal-empty-star",
+    "command": "plusList(parse(#Leaves, \"\").items);",
+    "expected": "?"
+  },
+  {
+    "name": "plus-formal-nonempty-star",
+    "command": "plusList(parse(#Leaves, \"1 2\").items);",
+    "expected": "?"
+  },
+  {
+    "name": "read-reified-top",
+    "command": "readTextValueString(#type[Leaf], iprintToString(#Leaf));",
+    "expected": "?"
+  },
+  {
+    "name": "read-reified-field",
+    "command": "readTextValueString(#Holder, iprintToString(holder(#Leaf))) == holder(#Leaf);",
+    "expected": "?"
+  },
+  {
+    "name": "pattern-reified-int",
+    "command": "type(_, _) := #int;",
+    "expected": "?"
+  },
+  {
+    "name": "pattern-reified-sort",
+    "command": "type(_, _) := #Leaf;",
+    "expected": "?"
+  },
+  {
+    "name": "pattern-reified-value",
+    "command": "(bool () { value t = #int; return type(_, _) := t; })();",
+    "expected": "?"
+  },
+  {
+    "name": "iprint-node-keyword",
+    "command": "iprintToString(\"f\"(1, k=2));",
+    "expected": "?"
+  },
+  {
+    "name": "iprint-node-positional",
+    "command": "iprintToString(\"f\"(1, 2));",
+    "expected": "?"
+  },
+  {
+    "name": "iprint-constructor",
+    "command": "iprintToString(pair([1], 2));",
+    "expected": "?"
+  },
+  {
+    "name": "iprint-list",
+    "command": "iprintToString([[1], 2]);",
+    "expected": "?"
+  },
+  {
+    "name": "iprint-set-a",
+    "command": "iprintToString({[1], 2, 3});",
+    "expected": "?"
+  },
+  {
+    "name": "iprint-set-b",
+    "command": "iprintToString({1, [2], 3});",
+    "expected": "?"
+  },
+  {
+    "name": "memo-varargs",
+    "command": "memoSequence();",
+    "expected": "?"
+  },
+  {
+    "name": "uptill-fresh-import",
+    "command": "import List;",
+    "expected": "?",
+    "freshSession": true
+  },
+  {
+    "name": "uptill-fresh-negative",
+    "command": "upTill(-1);",
+    "expected": "?"
+  },
+  {
+    "name": "uptill-fill-cache",
+    "command": "upTill(5);",
+    "expected": "?"
+  },
+  {
+    "name": "uptill-cached-negative",
+    "command": "upTill(-1);",
+    "expected": "?"
+  }
+]

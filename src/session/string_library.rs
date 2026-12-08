@@ -44,7 +44,7 @@ pub(super) fn exports(module: &str, name: &str) -> bool {
             "uncapitalize",
         ]
         .contains(&name),
-        "Boolean" => ["fromString", "toInt", "toString"].contains(&name),
+        "Boolean" => ["arbBool", "fromString", "toInt", "toString"].contains(&name),
         "Node" => [
             "arity",
             "getName",
@@ -91,8 +91,20 @@ impl Evaluator<'_> {
         args: &[TypedValue],
         span: Span,
     ) -> Option<Result<TypedValue, ExecutionError>> {
+        // Boolean.rsc declares arbBool without parameters. Prelude.arbBool uses a uniform random bit.
+        if name == "arbBool"
+            && args.is_empty()
+            && self.session.imports.contains("Boolean")
+            && qualification.is_none_or(|q| q == "Boolean")
+        {
+            return Some(
+                crate::entropy::random_index(2)
+                    .map(|bit| plain(Value::Boolean(bit == 1)))
+                    .map_err(|message| self.error(span, "UnsupportedOperation", message)),
+            );
+        }
         let first = args.first()?;
-        let boolean = self.session.imports.contains("Boolean")
+        let boolean =self.session.imports.contains("Boolean")
             && exports("Boolean", name)
             && qualification.is_none_or(|q| q == "Boolean")
             && (name == "fromString" || matches!(first.value, Value::Boolean(_)));

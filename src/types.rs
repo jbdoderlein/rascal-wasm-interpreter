@@ -90,6 +90,8 @@ impl Type {
                     Self::Named("Tree".into())
                 }
             }
+            // NonTerminalType.lubWithAbstractData, lubWithConstructor, and lubWithNode:
+            // Tree for the Tree datatype, node for another datatype or node.
             (Self::Syntax(_), Self::Named(name)) | (Self::Named(name), Self::Syntax(_))
                 if name == "Tree" =>
             {

@@ -19,7 +19,7 @@ async function main(){
     const frame=page.frameLocator('iframe');
     assert.equal(await frame.locator('span').textContent(),'0');
     assert.equal(await page.locator('#editor,#userinput,#output').count(),0);
-    assert.equal(await page.locator('iframe').getAttribute('sandbox'),'allow-scripts');
+    assert.equal(await page.locator('iframe').getAttribute('sandbox'),'allow-scripts allow-downloads');
     assert.equal(await page.evaluate(()=>crossOriginIsolated),true);
     assert.equal(await page.evaluate(()=>document.querySelector('iframe').contentDocument===null),true);
     const bounds=await page.locator('iframe').boundingBox();assert.equal(bounds.width,1280);assert.equal(bounds.height,800);

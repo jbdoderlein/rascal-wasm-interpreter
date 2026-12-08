@@ -10,14 +10,14 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
-REVISION = '92135ec11c531a9d92697ba4ea158f16a496d119'
-TYPEPAL_VERSION = '0.17.3'
-TYPEPAL_SHA256 = 'c822c59ba070aca8b5421bad9d1b28e231f1589c6a067ce1068b311d4c6460e4'
+REVISION = '01991b1c25ea380044ce082eac799ac8ab44cccc'
+TYPEPAL_VERSION = '0.17.4'
+TYPEPAL_SHA256 = '62c293e278aaeab9693c3f7547b08b571296de6da488c34a798988c7ff89f3c0'
 DEFAULT_TYPEPAL_JAR = Path.home() / '.m2/repository/org/rascalmpl/typepal' / TYPEPAL_VERSION / f'typepal-{TYPEPAL_VERSION}.jar'
 CHECKER = 'lang::rascalcore::check::Checker'
-MODEL_RELEASE = '0.43.0-RC21'
-MODEL_ARCHIVE = Path.home() / '.m2/repository/org/rascalmpl/rascal' / MODEL_RELEASE / f'rascal-{MODEL_RELEASE}.jar'
-MODEL_SHA256 = '153b348f273bd71cc80c6c8c7089a4eb6aca9fda7b27d5813838ee4f6f0f1bdb'
+# D44: no release contains the pinned checker. `mvn compile` at the pinned revision writes the library type models.
+MODEL_ROOT = ROOT / 'references/rascal/target/classes'
+MODEL_BUILD = 'mvn -B -f references/rascal/pom.xml -Drascal.tutor.skip -DskipTests -Dlicense.skip=true compile'
 NAME = r'\\?[A-Za-z_][A-Za-z0-9_]*(?:::\\?[A-Za-z_][A-Za-z0-9_]*)*'
 IMPORT = re.compile(r'^\s*(import|extend)\s+(' + NAME + r')\s*;', re.M)
 
@@ -53,6 +53,27 @@ def browser_checker_sources(sources):
         checker + 'AType.rsc': [
             ('return s == t || asubtype(s,t) || asubtype(t,s);',
              f'return s == t || {atype}::asubtype(s,t) || {atype}::asubtype(t,s);'),
+        ],
+        # D44: the overload filters from #2992 and #3000 have an empty-set clause.
+        # The callers see inherited copies of both helpers.
+        checker + 'CollectExpression.rsc': [
+            ('import IO;\n', f'import IO;\nimport {utils};\n'),
+            ('validOverloads = filterOverloadsByAType(overloads, validOverloadTypes);',
+             f'validOverloads = {utils}::filterOverloadsByAType(overloads, validOverloadTypes);'),
+            ('return <filterOverloadsByAType(overloads, filteredOverloadTypes), identicalFormals>;',
+             f'return <{utils}::filterOverloadsByAType(overloads, filteredOverloadTypes), identicalFormals>;'),
+            ('validReturnTypeOverloads = filterAndRetypeOverloads(overloads, validReturnTypeOverloadTypes);',
+             f'validReturnTypeOverloads = {utils}::filterAndRetypeOverloads(overloads, validReturnTypeOverloadTypes);'),
+            ('return overloadedAType(filterAndRetypeOverloads(overloads, returnTypeForOverloadedActuals));',
+             f'return overloadedAType({utils}::filterAndRetypeOverloads(overloads, returnTypeForOverloadedActuals));'),
+        ],
+        checker + 'ComputeType.rsc': [
+            ('= filterOverloadsByAType(overloads, checkAndFilterOverloadTypes(expr, overloads, expected, s));',
+             f'= {utils}::filterOverloadsByAType(overloads, checkAndFilterOverloadTypes(expr, overloads, expected, s));'),
+            ('if(size(filterOverloadsByAType(overloads, unResolvedConstructorOverloadTypes)) > 1) {',
+             f'if(size({utils}::filterOverloadsByAType(overloads, unResolvedConstructorOverloadTypes)) > 1) {{'),
+            ('return <filterOverloadsByAType(overloads, filteredTypes), identicalFields>;',
+             f'return <{utils}::filterOverloadsByAType(overloads, filteredTypes), identicalFields>;'),
         ],
     }
     result = []
@@ -151,24 +172,29 @@ def prepare_sdk_checker(directory, adapter, typepal_jar=DEFAULT_TYPEPAL_JAR):
 
 
 def package_library_models(directory):
-    if hashlib.sha256(MODEL_ARCHIVE.read_bytes()).hexdigest() != MODEL_SHA256:
-        raise ValueError('The Rascal model archive hash differs.')
-    with zipfile.ZipFile(MODEL_ARCHIVE) as archive:
-        files = set(archive.namelist())
-        for name in sorted(files):
-            relative = PurePosixPath(name)
-            if relative.parts[0] != 'rascal' or relative.suffix != '.tpl' or not relative.name.startswith('$'):
-                continue
-            model = relative.relative_to('rascal').with_name(relative.name[1:])
-            source = model.with_suffix('.rsc')
-            owned = ROOT / 'stdlib' / source
-            original = f'org/rascalmpl/library/{source}'
-            if original not in files or not owned.is_file() or owned.read_bytes() != archive.read(original):
-                continue
-            target = directory / 'models' / model
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(archive.read(name))
-    save(directory / 'models-source.json', {'artifact': f'org.rascalmpl:rascal:{MODEL_RELEASE}', 'sha256': MODEL_SHA256})
+    """Copy the type models that the pinned checker wrote during `mvn compile` (D44).
+    Keep a model only when the owned stdlib source equals the pinned source."""
+    reference = ROOT / 'references/rascal'
+    actual = subprocess.check_output(['git', '-C', str(reference), 'rev-parse', 'HEAD'], text=True).strip()
+    if actual != REVISION:
+        raise ValueError(f'The Rascal revision differs: {actual}')
+    built = MODEL_ROOT / 'rascal'
+    if not built.is_dir():
+        raise ValueError(f'Build the type models first: {MODEL_BUILD}')
+    count = 0
+    for path in sorted(built.rglob('$*.tpl')):
+        relative = PurePosixPath(path.relative_to(built).as_posix())
+        model = relative.with_name(relative.name[1:])
+        source = model.with_suffix('.rsc')
+        owned = ROOT / 'stdlib' / source
+        original = reference / 'src/org/rascalmpl/library' / source
+        if not original.is_file() or not owned.is_file() or owned.read_bytes() != original.read_bytes():
+            continue
+        target = directory / 'models' / model
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(path.read_bytes())
+        count += 1
+    save(directory / 'models-source.json', {'revision': REVISION, 'typepal': TYPEPAL_VERSION, 'build': MODEL_BUILD, 'models': count})
 
 
 def main():

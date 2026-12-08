@@ -28,7 +28,7 @@ if args.backend in ['native','all']:
     print('Native factory: %.1f ms'%data['evaluateMs'])
 if args.backend in ['jvm','all']:
     build=ROOT/'experiments/reference/build'
-    pin='92135ec11c531a9d92697ba4ea158f16a496d119'
+    pin='01991b1c25ea380044ce082eac799ac8ab44cccc'
     assert subprocess.check_output(['git','-C',str(ROOT/'references/rascal'),'rev-parse','HEAD'],text=True).strip()==pin
     cp=':'.join([str(build),str(ROOT/'references/rascal/target/classes'),(build/'classpath.txt').read_text().strip()])
     (HERE/'build').mkdir(exist_ok=True)

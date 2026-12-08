@@ -213,27 +213,38 @@ impl Evaluator<'_> {
         let Value::Data { fields, .. } = &mut value else {
             unreachable!()
         };
+        // Definitions are ordinary immutable values. A later declaration cannot change this map.
+        let grammar = &self.session.grammar_environment.definitions;
+        // Expression.ReifyType: `#N` for a nonterminal N has the whole grammar of the environment.
+        if matches!(ty.unlabel(), Type::Syntax(_)) {
+            let Value::Map(definitions) = &mut fields[1] else {
+                unreachable!()
+            };
+            definitions.extend(grammar.clone());
+            return Ok(value);
+        }
+        // TypeReifier: each nonterminal in the type, also in a reached ADT, adds the rules
+        // that NonTerminalType.addRulesForSort reaches from it.
+        let mut starts = Vec::new();
+        syntax_symbols(&fields[0], &mut starts);
+        syntax_symbols(&fields[1], &mut starts);
+        let mut rules: Vec<(Value, Vec<Value>)> = Vec::new();
+        for start in &starts {
+            if (self.interrupt)() {
+                return Err("Interrupted");
+            }
+            add_rules_for_sort(start, grammar, &mut rules, &mut Vec::new());
+        }
         let Value::Map(definitions) = &mut fields[1] else {
             unreachable!()
         };
-        // Definitions are ordinary immutable values. A later declaration cannot change this map.
-        // Include the current grammar only when the requested type contains a syntax type.
-        fn syntax(ty: &Type) -> bool {
-            match ty {
-                Type::Syntax(_) => true,
-                Type::List(t) | Type::Set(t) | Type::Label(t, _) | Type::Parameter(_, t) => {
-                    syntax(t)
-                }
-                Type::Map(a, b) => syntax(a) || syntax(b),
-                Type::Tuple(ts) | Type::Applied(_, ts) | Type::Overloaded(ts) => {
-                    ts.iter().any(syntax)
-                }
-                Type::Function(r, ts) => syntax(r) || ts.iter().any(syntax),
-                _ => false,
-            }
-        }
-        if syntax(ty) {
-            definitions.extend(self.session.grammar_environment.definitions.clone());
+        for (sort, alternatives) in rules {
+            let choice = super::concrete::data(
+                "Production",
+                "choice",
+                vec![sort.clone(), Value::Set(alternatives.into())],
+            );
+            definitions.push((sort, choice));
         }
         Ok(value)
     }
@@ -421,6 +432,7 @@ impl Evaluator<'_> {
         self.error(span, kind, message)
     }
 
+    /// With `first_ambiguity`, an ambiguity returns its cluster instead of the Ambiguity exception.
     fn parse_reified(
         &self,
         reified: &Value,
@@ -563,5 +575,124 @@ impl Evaluator<'_> {
             ));
         }
         self.parse_reified(&parser.reified, &args, parser.options, false, span)
+    }
+}
+
+/// The constructors of syntax symbols. A Rascal type symbol such as adt(...) or list(...) is not one.
+const SYNTAX_SYMBOLS: &[&str] = &[
+    "sort", "lex", "keywords", "layouts", "parameterized-sort", "parameterized-lex", "lit",
+    "cilit", "char-class", "empty", "opt", "iter", "iter-star", "iter-seps", "iter-star-seps",
+    "alt", "seq", "start", "conditional",
+];
+
+/// The symbols of the nonterminal types in a reified type value: the outermost syntax symbols.
+fn syntax_symbols(value: &Value, out: &mut Vec<Value>) {
+    match value {
+        Value::Data {
+            datatype,
+            constructor,
+            ..
+        } if datatype == "Symbol" && SYNTAX_SYMBOLS.contains(&constructor.as_str()) => {
+            if !out.iter().any(|known| known.equal(value).unwrap_or(false)) {
+                out.push(value.clone());
+            }
+        }
+        Value::Data { fields, .. } => fields.iter().for_each(|f| syntax_symbols(f, out)),
+        Value::List(xs) | Value::Set(xs) | Value::Tuple(xs) => {
+            xs.iter().for_each(|x| syntax_symbols(x, out))
+        }
+        Value::Map(entries) => entries.iter().for_each(|(k, v)| {
+            syntax_symbols(k, out);
+            syntax_symbols(v, out);
+        }),
+        _ => {}
+    }
+}
+
+/// NonTerminalType.addRulesForSort. Only default productions (`prod`) add the sorts of their symbols.
+fn add_rules_for_sort(
+    sort: &Value,
+    grammar: &[(Value, Value)],
+    rules: &mut Vec<(Value, Vec<Value>)>,
+    done: &mut Vec<Value>,
+) {
+    if done.iter().any(|d| d.equal(sort).unwrap_or(false)) {
+        return;
+    }
+    let Some((_, choice)) = grammar.iter().find(|(key, _)| key.equal(sort).unwrap_or(false)) else {
+        return;
+    };
+    let Some([_, Value::Set(alternatives)]) = super::concrete::parts(choice, "Production", "choice") else {
+        return;
+    };
+    for rule in alternatives.iter() {
+        let index = match rules.iter().position(|(key, _)| key.equal(sort).unwrap_or(false)) {
+            Some(index) => index,
+            None => {
+                rules.push((sort.clone(), Vec::new()));
+                rules.len() - 1
+            }
+        };
+        if !rules[index].1.iter().any(|r| r.equal(rule).unwrap_or(false)) {
+            rules[index].1.push(rule.clone());
+        }
+        if !done.iter().any(|d| d.equal(sort).unwrap_or(false)) {
+            done.push(sort.clone());
+        }
+        if let Some([_, Value::List(symbols), _]) = super::concrete::parts(rule, "Production", "prod") {
+            for symbol in symbols.iter() {
+                add_rules_for_symbol(symbol, grammar, rules, done);
+            }
+        }
+    }
+}
+
+/// NonTerminalType.addRulesForSymbol. A composite symbol is visited bottom-up.
+fn add_rules_for_symbol(
+    symbol: &Value,
+    grammar: &[(Value, Value)],
+    rules: &mut Vec<(Value, Vec<Value>)>,
+    done: &mut Vec<Value>,
+) {
+    let Value::Data { datatype, constructor, fields, .. } = symbol else {
+        return;
+    };
+    // SymbolAdapter.isSort removes labels; isLex and isKeyword do not. A labeled sort, such as
+    // `GlPri p`, then has no rules under its labeled symbol, as on the JVM.
+    let mut unlabeled = symbol;
+    while let Some([_, inner]) = super::concrete::parts(unlabeled, "Symbol", "label") {
+        unlabeled = inner;
+    }
+    let is_sort = super::concrete::parts(unlabeled, "Symbol", "sort").is_some();
+    if datatype == "Symbol" && (is_sort || matches!(constructor.as_str(), "lex" | "keywords")) {
+        add_rules_for_sort(symbol, grammar, rules, done);
+    } else {
+        for field in fields.iter() {
+            visit_symbols(field, grammar, rules, done);
+        }
+        add_rules_for_sort(symbol, grammar, rules, done);
+    }
+}
+
+/// The BottomUpVisitor in addRulesForSymbol: children first, then each Symbol constructor.
+fn visit_symbols(
+    value: &Value,
+    grammar: &[(Value, Value)],
+    rules: &mut Vec<(Value, Vec<Value>)>,
+    done: &mut Vec<Value>,
+) {
+    match value {
+        Value::Data { datatype, fields, .. } => {
+            for field in fields.iter() {
+                visit_symbols(field, grammar, rules, done);
+            }
+            if datatype == "Symbol" {
+                add_rules_for_sort(value, grammar, rules, done);
+            }
+        }
+        Value::List(xs) | Value::Set(xs) | Value::Tuple(xs) => {
+            xs.iter().for_each(|x| visit_symbols(x, grammar, rules, done))
+        }
+        _ => {}
     }
 }

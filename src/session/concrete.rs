@@ -5,7 +5,7 @@ use super::*;
 use crate::command::ConcretePart;
 use crate::grammar_values::SyntaxType;
 
-fn data(datatype: &str, constructor: &str, fields: Vec<Value>) -> Value {
+pub(super) fn data(datatype: &str, constructor: &str, fields: Vec<Value>) -> Value {
     Value::Data {
         datatype: datatype.into(),
         constructor: constructor.into(),
@@ -51,6 +51,14 @@ pub(super) fn tree_symbol(value: &Value) -> Option<&Value> {
 pub(super) fn is_layout(value: &Value) -> bool {
     tree_symbol(value).is_some_and(|s| parts(s, "Symbol", "layouts").is_some())
 }
+/// RascalValueFactory.AbstractAppl.isMatchIgnorable: layout, literal and case-insensitive literal trees.
+pub(super) fn is_match_ignorable(value: &Value) -> bool {
+    tree_symbol(value).is_some_and(|s| {
+        ["layouts", "lit", "cilit"]
+            .iter()
+            .any(|name| parts(s, "Symbol", name).is_some())
+    })
+}
 pub(super) fn constructor_name(value: &Value) -> Option<&str> {
     let (Value::Data { fields, .. }, _) = tree_application(value)? else {
         return None;
@@ -85,7 +93,7 @@ pub(super) fn constructor_arguments(value: &Value) -> Option<Vec<Value>> {
         Some(arguments.to_vec())
     }
 }
-fn iterative(symbol: &Value) -> Option<(&Value, usize)> {
+pub(super) fn iterative(symbol: &Value) -> Option<(&Value, usize)> {
     for name in ["iter", "iter-star", "iter-seps", "iter-star-seps"] {
         if let Some(fields) = parts(unlabel(symbol), "Symbol", name) {
             return match fields {

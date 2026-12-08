@@ -56,7 +56,7 @@ impl Evaluator<'_> {
         let result = self
             .call(function.right.clone(), args, span)
             .and_then(|right| {
-                self.call_with_keywords(function.left.clone(), vec![right], keywords, span)
+                self.call_with_keywords(function.left.clone(), vec![right], keywords, None, span)
             });
         self.depth -= 1;
         result
@@ -245,7 +245,7 @@ impl Evaluator<'_> {
             parameters,
             keywords: constructor.keywords.clone(),
             guard: Vec::new(),
-            // ConstructorFunction is a default alternative in JVM overload resolution.
+            // ConstructorFunction is a default candidate. Box.rsc `Box NULL() = U([])` runs first.
             is_default: true,
             name: Some(constructor.name.clone()),
             type_bindings: BTreeMap::new(),
@@ -257,6 +257,14 @@ impl Evaluator<'_> {
             accumulators: Vec::new(),
         })
         .into()
+    }
+    /// The type of a pattern inside a formal. AntiPattern.getType is the type of its inner
+    /// pattern, as in `[*_, !p, *_]` (analysis::diff::edits::HiFiTreeDiff).
+    fn nested_formal_type(&self, pattern: &Pattern) -> Result<Type, ExecutionError> {
+        match &pattern.kind {
+            PatternKind::Anti(inner) => self.nested_formal_type(inner),
+            _ => self.formal_type(pattern),
+        }
     }
     fn formal_type(&self, pattern: &Pattern) -> Result<Type, ExecutionError> {
         Ok(match &pattern.kind {
@@ -275,13 +283,13 @@ impl Evaluator<'_> {
             },
             PatternKind::Tuple(ps) => Type::Tuple(
                 ps.iter()
-                    .map(|p| self.formal_type(p))
+                    .map(|p| self.nested_formal_type(p))
                     .collect::<Result<_, _>>()?,
             ),
             PatternKind::List(ps) | PatternKind::Set(ps) => {
                 let mut t = Type::Void;
                 for p in ps {
-                    t = t.lub(&self.formal_type(p)?);
+                    t = t.lub(&self.nested_formal_type(p)?);
                 }
                 if matches!(pattern.kind, PatternKind::List(_)) {
                     Type::List(Box::new(t))
@@ -289,7 +297,7 @@ impl Evaluator<'_> {
                     Type::Set(Box::new(t))
                 }
             }
-            PatternKind::Splice(p) => self.formal_type(p)?,
+            PatternKind::Splice(p) => self.nested_formal_type(p)?,
             PatternKind::Node(..) => Type::Node,
             PatternKind::Constructor(name, children, _) => {
                 let mut types = self
@@ -392,6 +400,7 @@ impl Evaluator<'_> {
                 ));
             }
         }
+        // NamedFunction.toString appends each keyword parameter as `type name= ...`.
         let signature = format!(
             "{} {}({});",
             display_type(&result),
@@ -399,6 +408,11 @@ impl Evaluator<'_> {
             types
                 .iter()
                 .map(display_type)
+                .chain(
+                    resolved_keywords
+                        .iter()
+                        .map(|k| format!("{} {}= ...", display_type(&k.ty), k.name))
+                )
                 .collect::<Vec<_>>()
                 .join(", ")
         );
@@ -451,6 +465,9 @@ impl Evaluator<'_> {
         else {
             unreachable!()
         };
+        // The declaration result is the declared function. The binding joins it with the
+        // earlier alternatives of the same name.
+        let declared = Value::Function(alternatives.clone());
         if let Some(binding) = self.session.scopes.get(self.scope).bindings.get(&name) {
             match &binding.value {
                 Value::Function(old) => {
@@ -480,7 +497,7 @@ impl Evaluator<'_> {
                 callable_declaration: true,
             },
         );
-        Ok(TypedValue::plain(value))
+        Ok(TypedValue::plain(declared))
     }
     pub(super) fn call(
         &mut self,
@@ -488,13 +505,15 @@ impl Evaluator<'_> {
         args: Vec<TypedValue>,
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
-        self.call_with_keywords(callee, args, BTreeMap::new(), span)
+        self.call_with_keywords(callee, args, BTreeMap::new(), None, span)
     }
+    /// `qualified` is the callee name when the call expression uses a module qualifier.
     pub(super) fn call_with_keywords(
         &mut self,
         callee: TypedValue,
         args: Vec<TypedValue>,
         keywords: BTreeMap<String, TypedValue>,
+        qualified: Option<&str>,
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
         if matches!(callee.ty.unlabel(), Type::Value)
@@ -554,6 +573,26 @@ impl Evaluator<'_> {
                         format!("The evaluator permits at most {FUNCTION_CALL_LIMIT} nested function calls."),
                     ));
                 }
+                // OverloadedFunction joins the imported source declarations with the library
+                // declarations of the same name, and the reified type constructor `type`.
+                // Those are not Function values here. When no source alternative accepts the
+                // arguments, they are the only JVM candidates left, so call them.
+                // A qualified call keeps its qualifier: ModuleEnvironment.getVariable selects
+                // only the declarations of that module.
+                let library_name = alternatives
+                    .first()
+                    .and_then(|f| f.name.clone())
+                    .filter(|name| {
+                        keywords.is_empty()
+                            && alternatives.iter().all(|f| f.name.as_ref() == Some(name))
+                    })
+                    .map(|name| match qualified {
+                        Some(q) if q.ends_with(&format!("::{name}")) => q.to_string(),
+                        _ => name,
+                    })
+                    .filter(|name| {
+                        name == "type" || super::library::available(name, &self.session.imports)
+                    });
                 // Constructor-dispatched alternatives precede other primary alternatives.
                 let mut alternatives = alternatives;
                 let priority = |f: &FunctionCandidate| {
@@ -693,6 +732,20 @@ impl Evaluator<'_> {
                         Err(ExecutionError::Transfer(flow)) if matches!(&*flow,Flow::Fail(n) if n.is_none() || n.as_ref()==f.name.as_ref()) =>
                             {}
                         Err(e) => return Err(e),
+                    }
+                }
+                if let Some(name) = library_name {
+                    // The reified type constructor reports its own static type errors.
+                    if name == "type" {
+                        return self.call_builtin(name, args, BTreeMap::new(), span);
+                    }
+                    match self.call_builtin(name, args.clone(), BTreeMap::new(), span) {
+                        Err(ExecutionError::Diagnostic(d))
+                            if matches!(
+                                d.kind.as_str(),
+                                "CallFailed" | "ArgumentsMismatch" | "UnexpectedType"
+                            ) => {}
+                        result => return result,
                     }
                 }
                 Err(self.runtime_error(
@@ -1237,7 +1290,12 @@ impl Evaluator<'_> {
                         Ok(true)
                     })?;
                     if let Some(x) = result {
-                        return Ok(x);
+                        // Statement.Switch.interpret returns nothing() after a matching case.
+                        // Control flow such as return and break still leaves the switch.
+                        return Ok(match x {
+                            Flow::Value(_) => Flow::Value(TypedValue::plain(Value::Void)),
+                            other => other,
+                        });
                     }
                     if matcher.is_none() {
                         break;

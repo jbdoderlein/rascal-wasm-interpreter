@@ -33,7 +33,7 @@ impl SyntaxType {
             return true;
         }
         match (self, other) {
-            // The bound of a syntax parameter is Tree.
+            // NonTerminalType.isSubtypeOfNonTerminal checks the parameter bound, `Tree`.
             (_, Parameter(_)) => true,
             (CharClass(a), CharClass(b)) => a
                 .iter()
@@ -43,9 +43,8 @@ impl SyntaxType {
                 Sort(a) | Lex(a) | Layouts(a) | Keywords(a),
                 Sort(b) | Lex(b) | Layouts(b) | Keywords(b),
             ) => a == b,
-            (Parameterized(a, aa, _), Parameterized(b, ba, _)) => {
-                a == b && aa.len() == ba.len() && aa.iter().zip(ba).all(|(a, b)| a.is_subtype_of(b))
-            }
+            // NonTerminalType.isSubtypeOfNonTerminal compares parameterized sorts with SymbolAdapter.isEqual.
+            (Parameterized(a, aa, _), Parameterized(b, ba, _)) => a == b && aa == ba,
             (Start(a), Start(b)) | (Optional(a), Optional(b)) => a.is_subtype_of(b),
             (Iter(a, ap), Iter(b, bp)) => (*ap || !*bp) && a.is_subtype_of(b),
             (Separated(a, aseps, ap), Separated(b, bseps, bp)) => {
@@ -1688,11 +1687,13 @@ impl Default for ParseOptions {
 /// The payload of a Rascal `Ambiguity(loc, str, str)` exception.
 #[derive(Clone, Debug)]
 pub(crate) struct AmbiguityReport {
-    pub tree: Value,
     /// `None` when the cluster alternatives have no source location.
     pub location: Option<Value>,
     pub nonterminal: String,
     pub sentence: String,
+    /// `amb(alternatives)` without `src`, as UPTRNodeFactory passes it to `Ambiguous`.
+    /// `firstAmbiguity` returns this tree.
+    pub tree: Value,
 }
 
 /// A parse failure. An ambiguity without `allowAmbiguity` also has an exception payload.
@@ -3101,7 +3102,8 @@ mod tests {
                 .parse("test:///input", "eefef", options, &|| false)
                 .unwrap();
             assert_eq!(tree.tree_yield().as_deref(), Some("eefef"));
-            assert!(tree.display().contains("cycle(iter-star("));
+            // The display escapes the `iter-star` constructor name, as the JVM does.
+            assert!(tree.display().contains(r"cycle(\iter-star("));
         }
     }
     #[test]

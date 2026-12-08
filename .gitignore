@@ -23,6 +23,7 @@ __pycache__/
 /examples/plain-ql/generated/
 /examples/plain-ql/dist/
 /examples/spacetime-dsls/dist/
+/examples/drambiguity/dist/
 /examples/spacetime-dsls/generated/
 
 # Packaged original browser client.

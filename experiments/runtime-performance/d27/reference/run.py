@@ -5,7 +5,7 @@ import hashlib,json,subprocess
 
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[3]
-assert subprocess.check_output(['git','-C',str(ROOT/'references/rascal'),'rev-parse','HEAD'],text=True).strip()=='92135ec11c531a9d92697ba4ea158f16a496d119'
+assert subprocess.check_output(['git','-C',str(ROOT/'references/rascal'),'rev-parse','HEAD'],text=True).strip()=='01991b1c25ea380044ce082eac799ac8ab44cccc'
 build=ROOT/'experiments/reference/build'
 classpath=':'.join([str(build),str(ROOT/'references/rascal/target/classes'),(build/'classpath.txt').read_text().strip()])
 commands=[]

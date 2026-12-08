@@ -35,14 +35,15 @@ The tested SpaceTime QL adaptation is in the standalone example source snapshot.
 
 ### Optional checker
 
-Fetch the pinned Rascal checkout and the TypePal artifact before you build a
-checker SDK. Maven must put TypePal and the Rascal model artifact in its
-default local repository.
+Fetch the pinned Rascal checkout and build it before you build a checker SDK.
+The Maven build puts TypePal in the default local repository. It also runs the
+pinned checker on the standard library and writes the type model files to
+`references/rascal/target/classes/rascal/` ([D44](DECISIONS.md#d44-rascal-reference-revision-01991b1c25)).
+The library check takes several minutes.
 
 ```sh
 python3 scripts/fetch-references.py rascal
-mvn -f references/rascal/pom.xml dependency:get -Dartifact=org.rascalmpl:typepal:0.17.3 -Dtransitive=false
-mvn -f references/rascal/pom.xml dependency:get -Dartifact=org.rascalmpl:rascal:0.43.0-RC21 -Dtransitive=false
+mvn -B -f references/rascal/pom.xml -Drascal.tutor.skip -DskipTests -Dlicense.skip=true compile
 python3 scripts/package.py --checker
 ```
 
@@ -56,8 +57,10 @@ source matches the pinned SDK source. The checker requests these files on
 demand. See [D37](DECISIONS.md#d37-jvm-compatible-type-model-files).
 
 The browser copy qualifies the list-relation and subtype queries that the
-checker uses to match generic types. These calls use the declarations in
-`ATypeUtils` and `AType` when the checker has several inherited copies.
+checker uses to match generic types. It also qualifies the overload filters
+`filterOverloadsByAType` and `filterAndRetypeOverloads`. These calls use the
+declarations in `ATypeUtils` and `AType` when the checker has several
+inherited copies.
 
 SDK callers can pass `modelOutput=|memory:///Main.tpl|` to `checkSavedModule`
 to write the prepared model of the entry module. Use `ValueIO` to read the

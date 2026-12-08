@@ -8,7 +8,7 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 BUILD = ROOT / 'experiments/reference/build'
-PIN = '92135ec11c531a9d92697ba4ea158f16a496d119'
+PIN = '01991b1c25ea380044ce082eac799ac8ab44cccc'
 assert subprocess.check_output(['git','-C',str(ROOT/'references/rascal'),'rev-parse','HEAD'],text=True).strip() == PIN
 cp = ':'.join([str(BUILD),str(ROOT/'references/rascal/target/classes'),(BUILD/'classpath.txt').read_text().strip()])
 for directory in [HERE, ROOT/'experiments/open-function-results']:

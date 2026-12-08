@@ -289,12 +289,16 @@ fn extension_ancestors(name: &str, graph: &PreparedModules) -> BTreeSet<String> 
 }
 
 // Grammar.dependencies: imports, transitive extends, and imports followed by extends.
+// An extended module contributes its imports too: extend copies them into the extending module.
 fn grammar_dependencies(name: &str, graph: &PreparedModules) -> Vec<String> {
-    let mut dependencies = extension_ancestors(name, graph);
-    for (command, _) in &graph.modules[name].1.declarations {
-        if let Command::Import(imported, _) = command {
-            if graph.modules.contains_key(imported) {
-                dependencies.extend(extension_ancestors(imported, graph));
+    let ancestors = extension_ancestors(name, graph);
+    let mut dependencies = ancestors.clone();
+    for ancestor in &ancestors {
+        for (command, _) in &graph.modules[ancestor].1.declarations {
+            if let Command::Import(imported, _) = command {
+                if graph.modules.contains_key(imported) {
+                    dependencies.extend(extension_ancestors(imported, graph));
+                }
             }
         }
     }
@@ -1195,38 +1199,14 @@ impl Session {
             stores.remove(name);
             let mut environment =
                 graph_environment(name, &graph, &stores, &types, &aliases, &local_types, false);
+            // Modules.fuse composes the module with Grammar.dependencies: its extends, its
+            // direct imports, and the extends of those imports. Syntax that a module only
+            // reaches through the imports of an import is not visible.
+            let visible: BTreeSet<String> = grammar_dependencies(name, &graph).into_iter().collect();
             let (grammar_codes, grammar_origins): (Vec<_>, Vec<_>) = graph
                 .order
                 .iter()
-                .filter(|dependency| {
-                    fn reachable(
-                        current: &str,
-                        target: &str,
-                        graph: &PreparedModules,
-                        seen: &mut BTreeSet<String>,
-                    ) -> bool {
-                        if current == target {
-                            return true;
-                        }
-                        if !seen.insert(current.into()) {
-                            return false;
-                        }
-                        graph.modules[current]
-                            .1
-                            .declarations
-                            .iter()
-                            .any(|(command, _)| {
-                                if let Command::Import(next, _) | Command::Extend(next, _) = command
-                                {
-                                    graph.modules.contains_key(next)
-                                        && reachable(next, target, graph, seen)
-                                } else {
-                                    false
-                                }
-                            })
-                    }
-                    reachable(name, dependency, &graph, &mut BTreeSet::new())
-                })
+                .filter(|dependency| *dependency == name || visible.contains(*dependency))
                 .flat_map(|dependency| {
                     let (origin, module) = &graph.modules[dependency];
                     let dependencies = grammar_dependencies(dependency, &graph);
@@ -1646,8 +1626,11 @@ impl Evaluator<'_> {
                                     || a.datatype == b.datatype
                                         && a.fields == b.fields
                                         && a.type_parameters == b.type_parameters
+                                        // Common keyword defaults belong to the datatype,
+                                        // as in Box2Text, Tree2Box and Formatters.
                                         && (ignore_keyword_defaults
-                                            || a.keywords.is_empty() && b.keywords.is_empty())
+                                            || a.keywords.len() == a.common_keywords
+                                                && b.keywords.len() == b.common_keywords)
                             }
                             _ => false,
                         }
@@ -1737,7 +1720,8 @@ impl Evaluator<'_> {
             };
             let mut add_bucket = |modules: &mut dyn Iterator<Item = &String>| {
                 let first = alternatives.len();
-                let mut providers = 0;
+                // The providers that add primary and default alternatives to this bucket.
+                let (mut primaries, mut defaults) = (0, 0);
                 for target in modules.filter_map(|name| scope.imports.get(name)) {
                     let Some(binding) = self
                         .session
@@ -1750,22 +1734,38 @@ impl Evaluator<'_> {
                     };
                     match &binding.value {
                         Value::Function(functions) => {
-                            let before = alternatives.len();
+                            let (mut primary, mut default) = (false, false);
                             for function in functions {
                                 if matches!(&function.body, FunctionBody::Constructor(c) if copies_local_schema(c))
                                 {
                                     continue;
                                 }
+                                let declared = |f: &FunctionCandidate| {
+                                    f.syntax == function.syntax
+                                        && f.source.name() == function.source.name()
+                                };
+                                // AbstractFunction.equals: the same declaration environment and AST.
                                 // Keep the earlier uncertain candidate if a later
                                 // bucket also exports its declaration.
-                                if !alternatives.iter().any(|f| {
+                                if alternatives.iter().any(|f| {
                                     !f.unresolved_import_order
-                                        && Arc::ptr_eq(&f.function, &function.function)
+                                        && (Arc::ptr_eq(&f.function, &function.function)
+                                            || (f.environment == function.environment
+                                                && declared(f)))
                                 }) {
-                                    alternatives.push(function.clone());
+                                    continue;
                                 }
+                                // A copy of a declaration from an extended module has its own
+                                // environment. It is a separate alternative, but it does not make
+                                // its provider a second source of this declaration.
+                                if !alternatives.iter().any(declared) {
+                                    primary |= !function.is_default;
+                                    default |= function.is_default;
+                                }
+                                alternatives.push(function.clone());
                             }
-                            providers += usize::from(alternatives.len() != before);
+                            primaries += usize::from(primary);
+                            defaults += usize::from(default);
                         }
                         Value::Constructor(constructor) if !copies_local_schema(constructor) => {
                             constructors.push((alternatives.len(), constructor));
@@ -1773,28 +1773,35 @@ impl Evaluator<'_> {
                         _ => (),
                     }
                 }
-                if providers > 1 {
-                    let bucket = &mut alternatives[first..];
-                    let mut defaults = bucket.iter().filter(|function| function.is_default);
-                    let same_default = defaults.next().is_some_and(|first| {
-                        let Some(value) = boolean_default(first) else {
-                            return false;
-                        };
-                        defaults.all(|function| {
-                            function.parameter_types == first.parameter_types
-                                && boolean_default(function) == Some(value)
+                // OverloadedFunction tries all primary candidates before the default candidates,
+                // and a constructor is a default candidate. The import order matters only
+                // between alternatives of one class from different providers.
+                let bucket = &mut alternatives[first..];
+                let mut bucket_defaults = bucket.iter().filter(|function| function.is_default);
+                let same_default = bucket_defaults.next().is_some_and(|first| {
+                    let Some(value) = boolean_default(first) else {
+                        return false;
+                    };
+                    bucket_defaults.all(|function| {
+                        function.parameter_types == first.parameter_types
+                            && boolean_default(function) == Some(value)
+                    })
+                });
+                // The order matters only when clauses from different environments can overlap.
+                for index in 0..bucket.len() {
+                    let function = &bucket[index];
+                    let class_unresolved = if function.is_default {
+                        defaults > 1 && !same_default
+                    } else {
+                        primaries > 1
+                    };
+                    if class_unresolved
+                        && bucket.iter().any(|other| {
+                            function.environment != other.environment
+                                && !disjoint_clauses(function, other)
                         })
-                    });
-                    for index in 0..bucket.len() {
-                        let function = &bucket[index];
-                        if (!function.is_default || !same_default)
-                            && bucket.iter().any(|other| {
-                                function.environment != other.environment
-                                    && !disjoint_clauses(function, other)
-                            })
-                        {
-                            bucket[index].unresolved_import_order = true;
-                        }
+                    {
+                        bucket[index].unresolved_import_order = true;
                     }
                 }
             };

@@ -53,7 +53,7 @@
     "expected": "UnexpectedType",
     "actual": "Expected int (int), but got value\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
     "error": "UnexpectedType",
-    "errorLocation": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/spacetime-dsls/generic-modules/GenericContract.rsc|(1132,20,\u003c24,75\u003e,\u003c24,95\u003e)",
+    "errorLocation": "|file:///home/jbdod/CWI/rascal-wasm-repin/experiments/spacetime-dsls/generic-modules/GenericContract.rsc|(1132,20,\u003c24,75\u003e,\u003c24,95\u003e)",
     "category": "acceptance",
     "passed": true
   },
@@ -63,7 +63,7 @@
     "expected": "UnexpectedType",
     "actual": "Expected int (int), but got str (str)\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|",
     "error": "UnexpectedType",
-    "errorLocation": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/experiments/spacetime-dsls/generic-modules/GenericContract.rsc|(1189,43,\u003c25,33\u003e,\u003c25,76\u003e)",
+    "errorLocation": "|file:///home/jbdod/CWI/rascal-wasm-repin/experiments/spacetime-dsls/generic-modules/GenericContract.rsc|(1189,43,\u003c25,33\u003e,\u003c25,76\u003e)",
     "category": "acceptance",
     "passed": true
   },

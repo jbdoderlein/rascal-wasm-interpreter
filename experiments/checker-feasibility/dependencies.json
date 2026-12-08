@@ -1,13 +1,13 @@
 {
-  "rascalRevision": "92135ec11c531a9d92697ba4ea158f16a496d119",
-  "typepalVersion": "0.17.3",
-  "typepalArchiveSha256": "c822c59ba070aca8b5421bad9d1b28e231f1589c6a067ce1068b311d4c6460e4",
+  "rascalRevision": "01991b1c25ea380044ce082eac799ac8ab44cccc",
+  "typepalVersion": "0.17.4",
+  "typepalArchiveSha256": "62c293e278aaeab9693c3f7547b08b571296de6da488c34a798988c7ff89f3c0",
   "roots": [
     "lang::rascalcore::check::Checker",
     "lang::rascalcore::check::Summary"
   ],
   "sourceModules": 80,
-  "sourceCharacters": 1206863,
+  "sourceCharacters": 1214740,
   "nativeModules": [
     "Content",
     "Exception",
@@ -46,8 +46,8 @@
       "name": "Message",
       "origin": "stdlib",
       "path": "stdlib/Message.rsc",
-      "sha256": "82f4eb22b158a6335a7fcbda34862a7d03bba8c414bef5d372fcec7a0d8a32ca",
-      "characters": 4775
+      "sha256": "54c0058d644bea6f319d01835f536dc503dc2c13fbceb3979240e601ce7fdc94",
+      "characters": 4862
     },
     {
       "name": "analysis::diff::edits::ExecuteTextEdits",
@@ -88,8 +88,8 @@
       "name": "analysis::typepal::Collector",
       "origin": "typepal",
       "path": "experiments/checker-feasibility/build/typepal/analysis/typepal/Collector.rsc",
-      "sha256": "6169bcbb1ebc19047e135b9f22d35b66e7cfc42a24a938d71e9ff1f22c3245f7",
-      "characters": 54157
+      "sha256": "96c72769b2407494dd5061ad6f5abc6b1cb5cfef83de99cc9cc721bba79f0de9",
+      "characters": 54129
     },
     {
       "name": "analysis::typepal::ConfigurableScopeGraph",
@@ -165,8 +165,8 @@
       "name": "analysis::typepal::StringSimilarity",
       "origin": "typepal",
       "path": "experiments/checker-feasibility/build/typepal/analysis/typepal/StringSimilarity.rsc",
-      "sha256": "bfb14ab46c2794ed545b0cbdf16e5e2417134dbe5bf1783d1ec471a3fc6f119e",
-      "characters": 3626
+      "sha256": "452215328e2148ca3042390c5ac38335adc53218b3120d14c3e65b347e7813b2",
+      "characters": 3585
     },
     {
       "name": "analysis::typepal::TModel",
@@ -179,8 +179,8 @@
       "name": "analysis::typepal::TypePal",
       "origin": "typepal",
       "path": "experiments/checker-feasibility/build/typepal/analysis/typepal/TypePal.rsc",
-      "sha256": "9e1ec6221476715b84cbcd36241b3e1c19ff16a5c0f2e53a03ce791617b527c3",
-      "characters": 2177
+      "sha256": "9b0904902ed14c8941baac3546d3afef3b34e3e0e3d9c4f5077c2286fee6fafc",
+      "characters": 2145
     },
     {
       "name": "analysis::typepal::Version",
@@ -270,22 +270,22 @@
       "name": "lang::rascalcore::check::ADTandGrammar",
       "origin": "checker",
       "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/ADTandGrammar.rsc",
-      "sha256": "f5e9d9e4861c01ea9c30eac6ece2e47210d12c2073573169b4d04562087be9e6",
-      "characters": 17206
+      "sha256": "3ec25735e45a0d2cb5ee99df4122dcf927a1ddea07f22dc0604f786488dc6684",
+      "characters": 17219
     },
     {
       "name": "lang::rascalcore::check::AType",
       "origin": "checker",
       "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/AType.rsc",
-      "sha256": "8f28ce955177a2d6a3349780e2298feeaa1e1dab23a0002738d872c178d59746",
-      "characters": 34370
+      "sha256": "940e8057283ac4c317beedb0676ffe21c80fa10cffd0b7f9b6c131858d0e7745",
+      "characters": 34310
     },
     {
       "name": "lang::rascalcore::check::ATypeBase",
       "origin": "checker",
       "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/ATypeBase.rsc",
-      "sha256": "705dc9a4045630bfa10303a417bcdda3d1413cf9442e2b1510306ba831524579",
-      "characters": 17436
+      "sha256": "44dfe472f1c3f03527d75cd44a5bea7009b861bdac1f693e53506b6cd353cea0",
+      "characters": 17384
     },
     {
       "name": "lang::rascalcore::check::ATypeExceptions",
@@ -298,22 +298,22 @@
       "name": "lang::rascalcore::check::ATypeInstantiation",
       "origin": "checker",
       "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/ATypeInstantiation.rsc",
-      "sha256": "3040ea29849b1b12f80e0347524dfd36acf97168acbe1b59dcc569303d8e7317",
-      "characters": 11211
+      "sha256": "f70deda2b8b1e395a62fb4927598121667f16c5a5dc4ee5e5efe7a7da35fa7cd",
+      "characters": 11928
     },
     {
       "name": "lang::rascalcore::check::ATypeParamBase",
       "origin": "checker",
       "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/ATypeParamBase.rsc",
-      "sha256": "3f6f50f7966e2abb44c90bbc680a868f92fd5e75cb741f602b31b1fcff15e27b",
-      "characters": 3907
+      "sha256": "e6ce3d39fde91d62ee199d6d1ca511273ecbcb4ae7d990a4518fd7af645bf34d",
+      "characters": 3892
     },
     {
       "name": "lang::rascalcore::check::ATypeUtils",
       "origin": "checker",
       "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/ATypeUtils.rsc",
-      "sha256": "c078c1e1ddc2480d7b822e0ace0d660189831274616901d3a54bd756e23e91d7",
-      "characters": 67123
+      "sha256": "ae8f7654cdacc0b2641cb8f0dc260067ee53527e0550cf046b195f77f2145066",
+      "characters": 67968
     },
     {
       "name": "lang::rascalcore::check::BacktrackFree",
@@ -326,8 +326,8 @@
       "name": "lang::rascalcore::check::BasicRascalConfig",
       "origin": "checker",
       "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/BasicRascalConfig.rsc",
-      "sha256": "f645999b4f110d12410d2583f7d1196fec8bbdcb01db270f8c2db96be7a3ce2b",
-      "characters": 8171
+      "sha256": "e0f252a016ba123415972f6111e158f9f1923d8ce2d1430cbf59c58948a3685f",
+      "characters": 8404
     },
     {
       "name": "lang::rascalcore::check::BuiltinFields",
@@ -340,36 +340,36 @@
       "name": "lang::rascalcore::check::Checker",
       "origin": "checker",
       "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/Checker.rsc",
-      "sha256": "76373cbf56f09f59abdd7e4b57e87cdf0ec83257e6b41cf0ca2c09f2345773b3",
-      "characters": 29001
+      "sha256": "d581506a06584d6d70b2e75dc406a8cc5efb4f7bf6550453471c1a9f17c2476f",
+      "characters": 31069
     },
     {
       "name": "lang::rascalcore::check::CheckerCommon",
       "origin": "checker",
       "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/CheckerCommon.rsc",
-      "sha256": "6861c848e710ddaf4acbfee413b64f5444c722d81f80b66918b5be560e8582a4",
-      "characters": 19991
+      "sha256": "e376bb61dfbb681de7b8739747906a08eb7b3234be087f23751c3297e99f19b0",
+      "characters": 19952
     },
     {
       "name": "lang::rascalcore::check::CollectDataDeclaration",
       "origin": "checker",
       "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/CollectDataDeclaration.rsc",
-      "sha256": "1bb94a82dd87d89b88318edc1c4ad2a833c868309a5a550be6fc8a42bda0f917",
-      "characters": 8604
+      "sha256": "322b62a256131279bdfae88885c093e33abf0d9679d3eb389e5fd47c26edd030",
+      "characters": 8679
     },
     {
       "name": "lang::rascalcore::check::CollectDeclaration",
       "origin": "checker",
       "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/CollectDeclaration.rsc",
-      "sha256": "c1da7889b0b2228f4f2f4161084c338197b54715cd9bae31f47fb765040789c7",
-      "characters": 32949
+      "sha256": "1fc365c7005df3459212aeb25aa46fcb42c938998ffaa5b1f58fed8e8cf75ca5",
+      "characters": 33067
     },
     {
       "name": "lang::rascalcore::check::CollectExpression",
       "origin": "checker",
       "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/CollectExpression.rsc",
-      "sha256": "f6fe0f90444fb16b67d572ad075f5ec7a19282d2902b28405ef1ecf5d178ddb4",
-      "characters": 57388
+      "sha256": "4776985e50efb9f4664448a1edbed7cbbdb44f02428b5428bff5347b3b93f515",
+      "characters": 57619
     },
     {
       "name": "lang::rascalcore::check::CollectLiteral",
@@ -382,8 +382,8 @@
       "name": "lang::rascalcore::check::CollectOperators",
       "origin": "checker",
       "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/CollectOperators.rsc",
-      "sha256": "89aa3e6fe7c2cd731f603e560d66207146daa30bc048e46f7ec0912a3ef9c547",
-      "characters": 36209
+      "sha256": "caa9f5e0bbb4eea3b4abf5775d35b7a141540ccc65593328aac3a5f2588b98a2",
+      "characters": 36494
     },
     {
       "name": "lang::rascalcore::check::CollectPattern",
@@ -396,8 +396,8 @@
       "name": "lang::rascalcore::check::CollectStatement",
       "origin": "checker",
       "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/CollectStatement.rsc",
-      "sha256": "1b0e095c3d060745ad48d7ad3a6c6fc3740bd7fd9bd375707e2e06209de83561",
-      "characters": 59772
+      "sha256": "eb5aa83d1e0b2fab16cdbc2c6311ef3c81d404de1c06175226b8058e147fe95e",
+      "characters": 60070
     },
     {
       "name": "lang::rascalcore::check::CollectSyntaxDeclaration",
@@ -417,8 +417,8 @@
       "name": "lang::rascalcore::check::ComputeType",
       "origin": "checker",
       "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/ComputeType.rsc",
-      "sha256": "d5c285a0ed4da56804c634896fa17a77b5b533272ac2d8c792bc366ae04c6f75",
-      "characters": 64777
+      "sha256": "676805ed9e3ab43edaba631c4ffcb09dad228beb33b48bdb937f284cff2f550f",
+      "characters": 65443
     },
     {
       "name": "lang::rascalcore::check::DependencyViewer",
@@ -438,22 +438,22 @@
       "name": "lang::rascalcore::check::Import",
       "origin": "checker",
       "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/Import.rsc",
-      "sha256": "a2c03751b937fc9c7ecf2fdbda97b6579b1d16bc8bdd27f202a012c88e7eaca0",
-      "characters": 23999
+      "sha256": "2586ea02718b6954f05c07a4266835da6504f5fea594e0158950d84a80b2c68a",
+      "characters": 24777
     },
     {
       "name": "lang::rascalcore::check::LogicalLocations",
       "origin": "checker",
       "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/LogicalLocations.rsc",
-      "sha256": "fefebd8bb440462c9bec0189d54b12efefe7565088c4383589817275e7d757b4",
-      "characters": 1384
+      "sha256": "c0a15dbd59a02f7b52cfadbc91433a2ae397f5793a990a28775cf43a7b628154",
+      "characters": 1656
     },
     {
       "name": "lang::rascalcore::check::ModuleLocations",
       "origin": "checker",
       "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/ModuleLocations.rsc",
-      "sha256": "62abbd254e9d88dd0e8173382a0b70ed398974e551af88df5ea1ed28fc1a53c0",
-      "characters": 10772
+      "sha256": "1eaf6babbbf4ab91eee21fd8af73fa0f244aa7537d77f392fd9442eeafec29ee",
+      "characters": 11383
     },
     {
       "name": "lang::rascalcore::check::NameUtils",
@@ -473,8 +473,8 @@
       "name": "lang::rascalcore::check::RascalConfig",
       "origin": "checker",
       "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/RascalConfig.rsc",
-      "sha256": "680f9b359de6becacf21c7de1adeef6528418d060c67cb4c2f1b1651779022c6",
-      "characters": 29871
+      "sha256": "c867ae0e9b0ef0cb9d06aa07334ab27363214f9b0e7a76bc4a3c7e455b4ad72e",
+      "characters": 30799
     },
     {
       "name": "lang::rascalcore::check::ScopeInfo",
@@ -494,8 +494,8 @@
       "name": "lang::rascalcore::check::SyntaxGetters",
       "origin": "checker",
       "path": "references/rascal/src/org/rascalmpl/compiler/lang/rascalcore/check/SyntaxGetters.rsc",
-      "sha256": "0b3ab85ba17b69bad42d1536f39e5fe8f7e23907e96ef5cfe3604f9f0c67587a",
-      "characters": 5314
+      "sha256": "90b1ebf736eeda3085a05e211f3e4613771493ddc3f2350f490b937805ee9b23",
+      "characters": 5233
     },
     {
       "name": "lang::rascalcore::compile::CompileTimeError",
@@ -1589,7 +1589,19 @@
     {
       "from": "lang::rascalcore::check::ModuleLocations",
       "kind": "import",
+      "to": "lang::rascalcore::check::NameUtils",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::ModuleLocations",
+      "kind": "import",
       "to": "util::Memo",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::ModuleLocations",
+      "kind": "import",
+      "to": "lang::rascal::syntax::Rascal",
       "native": false
     },
     {
@@ -2511,6 +2523,12 @@
       "native": false
     },
     {
+      "from": "lang::rascalcore::check::LogicalLocations",
+      "kind": "import",
+      "to": "util::Reflective",
+      "native": false
+    },
+    {
       "from": "analysis::typepal::Collector",
       "kind": "import",
       "to": "Node",
@@ -2593,6 +2611,24 @@
       "kind": "extend",
       "to": "analysis::typepal::ICollector",
       "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::NameUtils",
+      "kind": "import",
+      "to": "lang::rascal::syntax::Rascal",
+      "native": false
+    },
+    {
+      "from": "lang::rascalcore::check::NameUtils",
+      "kind": "import",
+      "to": "List",
+      "native": true
+    },
+    {
+      "from": "lang::rascalcore::check::NameUtils",
+      "kind": "import",
+      "to": "String",
+      "native": true
     },
     {
       "from": "util::PathConfig",
@@ -3292,24 +3328,6 @@
     },
     {
       "from": "analysis::diff::edits::ExecuteTextEdits",
-      "kind": "import",
-      "to": "String",
-      "native": true
-    },
-    {
-      "from": "lang::rascalcore::check::NameUtils",
-      "kind": "import",
-      "to": "lang::rascal::syntax::Rascal",
-      "native": false
-    },
-    {
-      "from": "lang::rascalcore::check::NameUtils",
-      "kind": "import",
-      "to": "List",
-      "native": true
-    },
-    {
-      "from": "lang::rascalcore::check::NameUtils",
       "kind": "import",
       "to": "String",
       "native": true

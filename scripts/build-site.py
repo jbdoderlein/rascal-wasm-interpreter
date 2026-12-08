@@ -29,6 +29,17 @@ p.write_text(p.read_text().replace('./runtime/logo-loader.css', '../../runtime/l
              .replace('src="./gallery.js"', 'src="./start.js"'))
 shutil.copyfile(output / 'gallery-start.js', example / 'start.js')
 (output / 'gallery-start.js').unlink()
+# Dr Ambiguity uses the packaged runtime as well.
+subprocess.run([sys.executable, str(ROOT / 'scripts/build-standalone.py'), '--example', 'drambiguity'], cwd=ROOT, check=True)
+example = output / 'examples/drambiguity'
+shutil.copytree(ROOT / 'examples/drambiguity/dist', example)
+shutil.rmtree(example / 'runtime')
+(example / 'rascal_wasm_interpreter.wasm').unlink()
+p = example / 'index.html'
+p.write_text(p.read_text().replace('./runtime/', '../../runtime/')
+             .replace("new URL('./rascal_wasm_interpreter.wasm'", "new URL('../../runtime/rascal_wasm_interpreter.wasm'")
+             .replace('<body>', '<script src="../../isolation.js"></script>\n<body>', 1)
+             .replace('<header>', '<header>\n  <a href="../../">← Home</a>', 1))
 (output / '.nojekyll').touch()
 shutil.copyfile(ROOT / 'LICENSE', output / 'LICENSE')
 shutil.copyfile(ROOT / 'THIRD_PARTY.md', output / 'THIRD_PARTY.md')

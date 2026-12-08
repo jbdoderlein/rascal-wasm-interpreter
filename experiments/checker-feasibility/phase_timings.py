@@ -8,9 +8,8 @@ import re
 import statistics
 import subprocess
 from hashlib import sha256
-from zipfile import ZipFile
 
-from prepare import MODEL_ARCHIVE, MODEL_RELEASE, MODEL_SHA256
+from prepare import MODEL_ROOT, REVISION
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -212,10 +211,9 @@ def main():
     STUDY.mkdir(parents=True, exist_ok=True)
     model_file = None
     if args.map_model:
-        assert sha256(MODEL_ARCHIVE.read_bytes()).hexdigest() == MODEL_SHA256
+        source = MODEL_ROOT / 'rascal' / '$Map.tpl'
         model_file = STUDY / 'Map.tpl'
-        with ZipFile(MODEL_ARCHIVE) as archive:
-            model_file.write_bytes(archive.read('rascal/$Map.tpl'))
+        model_file.write_bytes(source.read_bytes())
     native = prepare('native', args.map_model)
     prepare('browser', args.map_model)
     reference = json.loads((HERE / 'checker-memory-jvm.json').read_text())
@@ -256,7 +254,7 @@ def main():
         if 'linearMemoryBytes' in result:
             elapsed[target]['linearMemoryBytes'] = result['linearMemoryBytes']
     result = {'cpu': args.cpu, 'expectedResult': expected, 'measurements': elapsed,
-              'mapModel': {'release': MODEL_RELEASE, 'sha256': sha256(model_file.read_bytes()).hexdigest()} if model_file else None}
+              'mapModel': {'revision': REVISION, 'sha256': sha256(model_file.read_bytes()).hexdigest()} if model_file else None}
     (STUDY / 'results.json').write_text(json.dumps(result, indent=2) + '\n')
     print(STUDY / 'results.json')
 

@@ -56,7 +56,7 @@
     "error": "Throw",
     "actual": "IO(\"The requested encoding was UTF-8 but the file contained a BOM for UTF-16LE.\")",
     "constructor": "IO",
-    "errorLocation": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/IO.rsc|(18622,1660,<547,0>,<576,24>)",
+    "errorLocation": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/IO.rsc|(18622,1660,<547,0>,<576,24>)",
     "passed": true
   },
   {
@@ -102,7 +102,7 @@
     "error": "Throw",
     "actual": "PathNotFound(|project://resource-reference/missing.txt|)",
     "constructor": "PathNotFound",
-    "errorLocation": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/IO.rsc|(18622,1660,<547,0>,<576,24>)",
+    "errorLocation": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/IO.rsc|(18622,1660,<547,0>,<576,24>)",
     "passed": true
   },
   {
@@ -113,7 +113,7 @@
     "error": "Throw",
     "actual": "IO(\"Unsupported scheme \\'resource-reference-unsupported\\'\")",
     "constructor": "IO",
-    "errorLocation": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/IO.rsc|(18622,1660,<547,0>,<576,24>)",
+    "errorLocation": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/IO.rsc|(18622,1660,<547,0>,<576,24>)",
     "passed": true
   },
   {
@@ -145,7 +145,7 @@
     "error": "Throw",
     "actual": "ParseError(|project://resource-reference/empty.txt|(0,0,<1,0>,<1,0>))",
     "constructor": "ParseError",
-    "errorLocation": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/ParseTree.rsc|(24104,3103,<491,0>,<522,239>)",
+    "errorLocation": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/ParseTree.rsc|(24104,3103,<491,0>,<522,239>)",
     "passed": true
   },
   {
@@ -163,7 +163,7 @@
     "error": "Throw",
     "actual": "ParseError(|project://resource-reference/region-error.txt|(2,1,<1,2>,<1,3>))",
     "constructor": "ParseError",
-    "errorLocation": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/ParseTree.rsc|(24104,3103,<491,0>,<522,239>)",
+    "errorLocation": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/ParseTree.rsc|(24104,3103,<491,0>,<522,239>)",
     "passed": true
   },
   {
@@ -172,7 +172,7 @@
     "expectedConstructor": "IO",
     "expectedLocation": "|rascalfillinlater:///|",
     "error": "Throw",
-    "actual": "IO(\"IO error: java.io.FileNotFoundException: /home/jbdod/CWI/rascal-wasm-interpreter/experiments/project-resources/reference/fixtures/missing.txt (No such file or directory)\")",
+    "actual": "IO(\"IO error: java.io.FileNotFoundException: /home/jbdod/CWI/rascal-wasm-repin/experiments/project-resources/reference/fixtures/missing.txt (Aucun fichier ou dossier de ce nom)\")",
     "constructor": "IO",
     "errorLocation": "|rascalfillinlater:///|",
     "passed": true
@@ -196,7 +196,7 @@
     "error": "Throw",
     "actual": "ParseError(|project://resource-reference/error.txt|(3,1,<2,0>,<2,1>))",
     "constructor": "ParseError",
-    "errorLocation": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/rascal/target/classes/org/rascalmpl/library/ParseTree.rsc|(24104,3103,<491,0>,<522,239>)",
+    "errorLocation": "|file:///home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/target/classes/org/rascalmpl/library/ParseTree.rsc|(24104,3103,<491,0>,<522,239>)",
     "passed": true
   },
   {

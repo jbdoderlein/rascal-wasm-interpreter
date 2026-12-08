@@ -7,7 +7,7 @@ Keep source inspection, syntax preparation, module loading, and successful type 
 Do not treat an import graph or a successful parse as evidence that the checker executes.
 
 The reference checkout is optional and ignored. Fetch it with `python3 scripts/fetch-references.py rascal`.
-The checker uses Rascal revision `92135ec11c531a9d92697ba4ea158f16a496d119` and TypePal `0.17.3`, as specified in its POM.
+The checker uses Rascal revision `01991b1c25ea380044ce082eac799ac8ab44cccc` and TypePal `0.17.4`, as specified in its POM ([D44](../../docs/DECISIONS.md#d44-rascal-reference-revision-01991b1c25)).
 The current Java language server is an integration reference, not a pinned execution oracle.
 
 ## Reproduce
@@ -25,7 +25,7 @@ python3 experiments/checker-feasibility/run_features.py
 python3 experiments/checker-feasibility/run_grammar.py
 ```
 
-`prepare.py` accepts `--typepal-jar /path/to/typepal-0.17.3.jar`.
+`prepare.py` accepts `--typepal-jar /path/to/typepal-0.17.4.jar`.
 It defaults to the Maven cache and verifies the recorded SHA-256.
 Maven compilation below downloads that dependency if it is absent. Run preparation again afterward.
 The script generates `build/checker-browser-workspace.json` for Wasm execution.

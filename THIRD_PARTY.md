@@ -23,6 +23,9 @@ The comparison provenance is in `experiments/spacetime-dsls/math-provenance.json
 `libraries/salix/` retains its BSD-2-Clause license, source notices, and original browser client.
 `libraries/spacetime/` records its provenance and includes the Cytoscape MIT license.
 See its `NOTICE.md` for the unresolved SpaceTime project license.
+`libraries/drambiguity/` retains the Dr Ambiguity BSD-2-Clause license (`licenses/LICENSE.drambiguity`).
+Its `assets/` directory contains Bootstrap 4.0.0 and 4.5.3, jQuery 3.2.1, and Popper 1.12.9, each with its MIT license.
+Its `provenance.json` records the origin and SHA-256 hash of each file.
 The runtime does not embed these optional library sources or client assets.
 
 ## Grammar playground editor

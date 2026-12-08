@@ -142,7 +142,8 @@ Response headers remain data. They do not set browser cookies or alter iframe pe
 
 ## Frame and startup
 
-Use a separate iframe with `sandbox="allow-scripts"` and no `allow-same-origin` permission.
+Use a separate iframe with `sandbox="allow-scripts allow-downloads"` and no `allow-same-origin` permission.
+The `allow-downloads` token lets Salix `downloadTextFile` save a file (D46).
 Only the bundled adapter bootstrap executes, through a generated CSP nonce.
 Do not execute the application document's script elements or inline event attributes.
 The adapter replaces Index's server-based bootstrap.

@@ -61,14 +61,14 @@
   },
   {
     "name": "empty",
-    "command": "(bool(){try{shortestPathPair({},1,2);}catch Java(str name,str message):return name==\"IllegalArgumentException\" && message==\"\";return false;})();",
-    "expected": "true",
+    "command": "shortestPathPair({},1,2);",
+    "expected": "[]",
     "freshSession": false
   },
   {
     "name": "empty-self",
-    "command": "(bool(){try{shortestPathPair({},1,1);}catch Java(str name,str message):return name==\"IllegalArgumentException\" && message==\"\";return false;})();",
-    "expected": "true",
+    "command": "shortestPathPair({},1,1);",
+    "expected": "[1]",
     "freshSession": false
   },
   {
@@ -159,6 +159,36 @@
     "name": "unknown-keyword",
     "command": "shortestPathPair({<1,2>},1,2,unused=0)==[1,2];",
     "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "order-chain",
+    "command": "order({<|a:///|, |b:///|>, <|b:///|, |c:///|>});",
+    "expected": "[|a:///|,|b:///|,|c:///|]",
+    "freshSession": false
+  },
+  {
+    "name": "order-int",
+    "command": "order({<1, 2>, <2, 3>});",
+    "expected": "[1,2,3]",
+    "freshSession": false
+  },
+  {
+    "name": "scc-cycle",
+    "command": "stronglyConnectedComponents({<1, 2>, <2, 1>, <2, 3>}) == {{3}, {1, 2}};",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "scc-loc",
+    "command": "stronglyConnectedComponents({<|a:///|, |b:///|>, <|b:///|, |a:///|>}) == {{|a:///|, |b:///|}};",
+    "expected": "true",
+    "freshSession": false
+  },
+  {
+    "name": "nested-parameter-map",
+    "command": "(value (&T x) { map[&T,int] m = (); void f(&T v) { m[v] = 1; int k = m[v]; } f(x); return m; })(1);",
+    "expected": "(1:1)",
     "freshSession": false
   }
 ]

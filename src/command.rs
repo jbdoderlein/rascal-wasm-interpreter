@@ -748,6 +748,11 @@ impl CommandParser {
     }
 }
 
+/// The blank class of the `newline` concrete part in Rascal.rsc.
+fn is_margin_blank(c: char) -> bool {
+    matches!(c, ' ' | '\t' | '\u{A0}' | '\u{1680}' | '\u{2000}'..='\u{200A}' | '\u{202F}' | '\u{205F}' | '\u{3000}')
+}
+
 fn command_grammar(start: &str) -> Grammar {
     let mut b = GrammarBuilder::new();
     let names = [
@@ -2066,6 +2071,8 @@ fn command_grammar(start: &str) -> Grammar {
         ],
     );
     b.condition(if_only, 1, Condition::NotFollow(name_chars.clone()));
+    // Rascal.rsc ifThen ends with `() !>> "else"`.
+    b.condition(if_only, 8, Condition::NotFollowText("else".into()));
     for (head, alternative) in [("ClosedIf", "ClosedStmt"), ("OpenIf", "OpenStmt")] {
         let id = b.production(
             nt[head],
@@ -2085,8 +2092,9 @@ fn command_grammar(start: &str) -> Grammar {
                 n(alternative),
             ],
         );
+        // Rascal.rsc ifThenElse has no follow restriction on "else", so `elseif (c) s`
+        // is `else if (c) s`. lang/rascal/format/Escape.rsc uses this form.
         b.condition(id, 1, Condition::NotFollow(name_chars.clone()));
-        b.condition(id, 9, Condition::NotFollow(name_chars.clone()));
     }
     b.production(nt["Label"], "empty", vec![]);
     b.production(nt["Label"], "label", vec![n("Name"), l(":"), n("W")]);
@@ -2751,6 +2759,29 @@ fn command_grammar(start: &str) -> Grammar {
         "more",
         vec![n("CallArgList"), l(","), n("W"), n("CallArg")],
     );
+    // Rascal.rsc KeywordArguments: OptionalComma [,\ (\t\n] << {KeywordArgument ","}+.
+    // The comma before the first keyword argument is optional after a separator character.
+    let keyword_without_comma = b.production(
+        nt["CallArgList"],
+        "more_keyword",
+        vec![n("CallArgList"), n("W"), n("CallArg")],
+    );
+    b.condition(
+        keyword_without_comma,
+        2,
+        Condition::Precede(vec![
+            (',', ','),
+            (' ', ' '),
+            ('(', '('),
+            ('\t', '\t'),
+            ('\n', '\n'),
+        ]),
+    );
+    b.condition(
+        keyword_without_comma,
+        2,
+        Condition::Except("positional".into()),
+    );
     b.production(nt["CallArg"], "positional", vec![n("Expr")]);
     b.production(
         nt["CallArg"],
@@ -3225,6 +3256,7 @@ impl Reader<'_> {
                     "examples",
                     "example",
                     "deprecated",
+                    "experimental",
                     "memo",
                     // The test runner uses these tags. Direct calls still run the body.
                     "expected",
@@ -3540,6 +3572,29 @@ impl Reader<'_> {
                 }
             }
         }
+        // Rascal.rsc ConcretePart: a line break is `newline`, "\n" then blanks then "'".
+        // Import.java (`newline`) keeps only the "\n".
+        for part in &mut parts {
+            let ConcretePart::Text(text) = part else {
+                continue;
+            };
+            let mut result = String::with_capacity(text.len());
+            let mut chars = text.chars().peekable();
+            while let Some(ch) = chars.next() {
+                result.push(ch);
+                if ch != '\n' {
+                    continue;
+                }
+                while chars.next_if(|c| is_margin_blank(*c)).is_some() {}
+                if chars.next() != Some('\'') {
+                    return Err(self.syntax_error(
+                        node,
+                        "A line break in a concrete fragment requires a margin quote.",
+                    ));
+                }
+            }
+            *text = result;
+        }
         Ok(parts)
     }
     fn types(&self, node: NodeId, result: &mut Vec<Type>) {
@@ -3649,6 +3704,9 @@ impl Reader<'_> {
             if self.label(cursor) == "more" {
                 result.push(c[3]);
                 cursor = c[0];
+            } else if self.label(cursor) == "more_keyword" {
+                result.push(c[2]);
+                cursor = c[0];
             } else {
                 result.push(c[0]);
                 break;
@@ -3729,6 +3787,17 @@ impl Reader<'_> {
         Ok(())
     }
 
+    /// `type` is a keyword. Rascal.rsc has only `reifiedType: "type" "(" symbol "," definitions ")"`
+    /// for expressions and patterns. Other uses need the escaped name `\type`.
+    fn check_type_keyword(&self, callee: NodeId, reified: bool) -> Result<(), Diagnostic> {
+        if !reified && self.text(callee).trim() == "type" {
+            return Err(self.syntax_error(
+                callee,
+                "The keyword type needs two arguments: type(symbol, definitions). Use \\type as a name.",
+            ));
+        }
+        Ok(())
+    }
     fn syntax_error(&self, node: NodeId, message: &str) -> Diagnostic {
         Diagnostic::at(
             self.forest.source(),
@@ -4026,6 +4095,9 @@ impl Reader<'_> {
                             positional.push(self.pattern(a[0])?);
                         }
                     }
+                }
+                if self.label(node) == "constructor" {
+                    self.check_type_keyword(c[0], positional.len() == 2 && keywords.is_empty())?;
                 }
                 if self.label(node) == "node" {
                     let name = Pattern {
@@ -4338,7 +4410,13 @@ impl Reader<'_> {
                 Box::new(self.expr(c[3])?),
                 Box::new(self.expr(c[6])?),
             ),
-            "call" => ExprKind::Call(Box::new(self.expr(c[0])?), self.arguments(c[3])?),
+            "call" => {
+                let arguments = self.arguments(c[3])?;
+                let reified = arguments.len() == 2
+                    && arguments.iter().all(|a| matches!(a, CallArgument::Positional(_)));
+                self.check_type_keyword(c[0], reified)?;
+                ExprKind::Call(Box::new(self.expr(c[0])?), arguments)
+            }
             "index" => ExprKind::Index(
                 Box::new(self.expr(c[0])?),
                 self.list_nodes(c[3])

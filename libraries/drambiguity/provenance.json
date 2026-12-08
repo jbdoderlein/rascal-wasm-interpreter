@@ -1,0 +1,92 @@
+{
+  "origin": "https://github.com/cwi-swat/drambiguity",
+  "revision": "a165d2339842d38ae7eebfa7cf69733ba01d943b",
+  "paths": [
+    "src/",
+    "licenses/LICENSE.drambiguity (LICENSE.md)"
+  ],
+  "additionalOrigins": [
+    {
+      "paths": [
+        "assets/bootstrap-4.0.0/css/bootstrap.min.css"
+      ],
+      "origin": "https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css",
+      "version": "4.0.0"
+    },
+    {
+      "paths": [
+        "assets/bootstrap-4.0.0/LICENSE"
+      ],
+      "origin": "https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/LICENSE",
+      "version": "4.0.0"
+    },
+    {
+      "paths": [
+        "assets/jquery/jquery-3.2.1.slim.min.js"
+      ],
+      "origin": "https://code.jquery.com/jquery-3.2.1.slim.min.js",
+      "version": "3.2.1"
+    },
+    {
+      "paths": [
+        "assets/jquery/LICENSE.txt"
+      ],
+      "origin": "https://cdn.jsdelivr.net/npm/jquery@3.2.1/LICENSE.txt",
+      "version": "3.2.1"
+    },
+    {
+      "paths": [
+        "assets/popper.js-1.12.9/dist/umd/popper.min.js"
+      ],
+      "origin": "https://cdn.jsdelivr.net/npm/popper.js@1.12.9/dist/umd/popper.min.js",
+      "version": "1.12.9"
+    },
+    {
+      "paths": [
+        "assets/popper.js-1.12.9/LICENSE.md"
+      ],
+      "origin": "https://github.com/floating-ui/floating-ui/blob/v1.12.9/LICENSE.md",
+      "version": "1.12.9"
+    },
+    {
+      "paths": [
+        "assets/bootstrap-4.5.3/js/bootstrap.bundle.min.js"
+      ],
+      "origin": "https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/js/bootstrap.bundle.min.js",
+      "version": "4.5.3"
+    },
+    {
+      "paths": [
+        "assets/bootstrap-4.5.3/LICENSE"
+      ],
+      "origin": "https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/LICENSE",
+      "version": "4.5.3"
+    }
+  ],
+  "adaptations": "None. The sources and assets are unchanged. library.json maps the CDN URLs in DrAmbiguity.rsc to the local assets.",
+  "files": {
+    "assets/bootstrap-4.0.0/LICENSE": "7bdab4494c73e3d7271a70d395947a9eb2a68f08d98740fc2308843e319298f9",
+    "assets/bootstrap-4.0.0/css/bootstrap.min.css": "2c0f3dcfe93d7e380c290fe4ab838ed8cadff1596d62697f5444be460d1f876d",
+    "assets/bootstrap-4.5.3/LICENSE": "9b2ce2d9793f14f0fb1a77ce64961acc1157fb25858156c47139491107970acb",
+    "assets/bootstrap-4.5.3/js/bootstrap.bundle.min.js": "8d7089253dca29c9cd8d9deb7ec69b0a3d445f88f6a26478c719be1f90adcb01",
+    "assets/jquery/LICENSE.txt": "2b3ed8ba424423a50b023e728530d94bc385cfc7c328ad65a3dfee9c7c0531c5",
+    "assets/jquery/jquery-3.2.1.slim.min.js": "9365920887b11b33a3dc4ba28a0f93951f200341263e3b9cefd384798e4be398",
+    "assets/popper.js-1.12.9/LICENSE.md": "2961310ed05cd9373a08b8191c071425a7fede0ca5d807ca38fa5f5f61c5b834",
+    "assets/popper.js-1.12.9/dist/umd/popper.min.js": "a52f7aa54d7bcaafa056ee0a050262dfc5694ae28dee8b4cac3429af37ff0d66",
+    "licenses/LICENSE.drambiguity": "69883c5ae8dca885f1763dfbbe133b5c01597593a02fc8c9ea018a65e793e9c1",
+    "src/analysis/grammars/dramb/Brackets.rsc": "ec494afe7c68d6c9bb7d5927aaeacd820d41380c3542310e77b1ac4a5a475dae",
+    "src/analysis/grammars/dramb/Conditions.rsc": "e55300e08481739dae7b55b881e1fcfc9360bd539519a612b1c8b01de0b749d3",
+    "src/analysis/grammars/dramb/Detection.rsc": "bb8002ca6b952062804966591657c97bbd3df29dcc1868750b7a07a50b609370",
+    "src/analysis/grammars/dramb/Diagnose.rsc": "f0453a1f59b7a4c3a5f58920ac8a02780e304ff8a0c7cb7c17ca30f57f06a806",
+    "src/analysis/grammars/dramb/DrAmbiguity.rsc": "028b10ca7343a650a3ac159a63bf282817cbc11e466a18f22b3a8074d2beba34",
+    "src/analysis/grammars/dramb/GenerateTrees.rsc": "22153d9659d7495dd3fa176a3b6dea0d41c33a1117847ac24fc039f563aba017",
+    "src/analysis/grammars/dramb/GrammarEditor.rsc": "5e9916ca5ea2e992d287ec2415579b797181076b59940eb619aa5b90f53397ab",
+    "src/analysis/grammars/dramb/Model.rsc": "df2c46fc75427cfaff1d23ce0ed11042019917e04d0ae6aaa9582ffb01afc694",
+    "src/analysis/grammars/dramb/Popups.rsc": "36f73d107a0158d999725a1851928457a6ad8ef080e74ebf143689f731a4e7b2",
+    "src/analysis/grammars/dramb/Regression.rsc": "9264d836f50255481089be0d94e1872d9ddd8fbfe7f78279c6a227e806448767",
+    "src/analysis/grammars/dramb/Simplify.rsc": "23c8ff70ab59946dcdb8dfc537e22bc6d5ab0e04cbb32cff0db3d0927e912715",
+    "src/analysis/grammars/dramb/Termination.rsc": "a6f14b8560502a728d6bae486f32304ed7623438fa675a5e6daffa259ce28991",
+    "src/analysis/grammars/dramb/Util.rsc": "0860daf2460ee274c8da54fc2fb34351c91be6d86aa9bccf1b38ba48bc29f248",
+    "src/salix/lib/Bootstrap.rsc": "cc5a162c56dcb7af0218fc5ba289e3bf7e6bfe4e762bbc3310a9e4e0a38f56f1"
+  }
+}

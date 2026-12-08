@@ -1016,18 +1016,10 @@ impl Evaluator<'_> {
                     let value = self.collection_value(expression)?;
                     let text = match value.value {
                         Value::String(s) => s,
-                        Value::Data {
-                            ref datatype,
-                            ref constructor,
-                            ref arguments,
-                            ..
-                        } if datatype == "type"
-                            && constructor == "type"
-                            && arguments.len() == 1 =>
-                        {
-                            arguments[0].name()
-                        }
-                        other => other.tree_yield().unwrap_or_else(|| other.display()),
+                        other => other
+                            .tree_yield()
+                            .or_else(|| reified_type_text(&other))
+                            .unwrap_or_else(|| other.display()),
                     };
                     let mut lines = text.split_inclusive('\n').peekable();
                     while let Some(line) = lines.next() {
@@ -1598,7 +1590,11 @@ impl Evaluator<'_> {
         }
         let (args, keywords) = self.evaluate_call_arguments(arguments)?;
         self.current_span = self.trim_span(span);
-        let result = self.call_with_keywords(value, args, keywords, span);
+        let qualified = match &callee.kind {
+            ExprKind::Name(name) if name.contains("::") => Some(name.as_str()),
+            _ => None,
+        };
+        let result = self.call_with_keywords(value, args, keywords, qualified, span);
         self.current_span = self.trim_span(span);
         result
     }
@@ -2168,6 +2164,15 @@ impl Evaluator<'_> {
                 "The declared value type does not support membership checks.",
             ));
         }
+        // ValueResult.lessThanOrEqual compares runtime types that are comparable. Other pairs
+        // give false. A number lub compares as numbers.
+        if matches!(op, "<" | "<=" | ">" | ">=")
+            && (matches!(left.ty.unlabel(), Type::Value) || matches!(right.ty.unlabel(), Type::Value))
+        {
+            if !crate::ordering::comparable(&left.value, &right.value) {
+                return Ok(TypedValue::plain(Value::Boolean(false)));
+            }
+        }
         if let Some(result) = self.location_binary(op, &left, &right, span) {
             return result;
         }
@@ -2328,6 +2333,41 @@ impl Evaluator<'_> {
     fn boolean(&mut self, expression: &Expr) -> Result<bool, ExecutionError> {
         self.boolean_value(expression)
     }
+    /// `<`, `<=`, `>`, and `>=` from LessThanOrEqualResult. Result.lessThan uses `isLess`.
+    /// ElementResult.greaterThan and greaterThanOrEqual swap the operands.
+    pub(super) fn ordered_comparison(
+        &self,
+        op: &str,
+        a: &Value,
+        b: &Value,
+        span: Span,
+    ) -> Result<bool, ExecutionError> {
+        let order = |x: &Value, y: &Value| {
+            crate::ordering::less_equal(x, y, self.interrupt).map_err(|error| match error {
+                crate::ordering::OrderError::Unsupported => self.error(
+                    span,
+                    "UnsupportedOperation",
+                    format!("Operator {op} is not supported for these values."),
+                ),
+                crate::ordering::OrderError::Interrupted => {
+                    self.error(span, "Interrupted", "Execution was interrupted.")
+                }
+                crate::ordering::OrderError::Message(message) => self.semantic(message, span),
+            })
+        };
+        Ok(match op {
+            "<" => order(a, b)?.0,
+            "<=" => {
+                let (less, equal) = order(a, b)?;
+                less || equal
+            }
+            ">" => order(b, a)?.0,
+            _ => {
+                let (less, equal) = order(b, a)?;
+                less || equal
+            }
+        })
+    }
     fn binary(&self, op: &str, a: Value, b: Value, span: Span) -> Result<Value, ExecutionError> {
         if let (Value::DateTime(left), Value::DateTime(right)) = (&a, &b) {
             if matches!(op, "==" | "!=" | "<" | "<=" | ">" | ">=") {
@@ -2366,6 +2406,12 @@ impl Evaluator<'_> {
             };
             return Ok(Value::Boolean(if op == "in" { found } else { !found }));
         }
+        // ListResult.lessThanOrEqualList: an ordered sublist test with element equality.
+        if matches!(op, "<" | "<=" | ">" | ">=")
+            && matches!((&a, &b), (Value::List(_), Value::List(_)))
+        {
+            return self.ordered_comparison(op, &a, &b, span).map(Value::Boolean);
+        }
         if matches!(
             (&a, &b),
             (Value::List(_), Value::List(_))
@@ -2374,6 +2420,19 @@ impl Evaluator<'_> {
         ) {
             return crate::collections::binary(op, &a, &b, self.interrupt)
                 .map_err(|e| self.error(span, e.kind, e.message));
+        }
+        {
+            use crate::ordering::{kind, Kind};
+            if matches!(op, "<" | "<=" | ">" | ">=")
+                && matches!(
+                    (kind(&a), kind(&b)),
+                    (Kind::Node, Kind::Node)
+                        | (Kind::Boolean, Kind::Boolean)
+                        | (Kind::Tuple, Kind::Tuple)
+                )
+            {
+                return self.ordered_comparison(op, &a, &b, span).map(Value::Boolean);
+            }
         }
         match (a, b) {
             (Value::Integer(a), Value::Integer(b)) => Ok(match op {
@@ -3557,6 +3616,36 @@ impl Evaluator<'_> {
         }))
     }
 }
+/// String interpolation of a reified type value prints the type: `E` for sort("E"),
+/// `"+"` for lit("+"), nothing for layouts, and `list[int]` for list(int()).
+/// The JVM displays the same value as a constructor term elsewhere.
+fn reified_type_text(value: &Value) -> Option<String> {
+    let Value::Data {
+        datatype,
+        constructor,
+        fields,
+        ..
+    } = value
+    else {
+        return None;
+    };
+    if datatype != "type" || constructor != "type" {
+        return None;
+    }
+    let symbol = fields.first()?;
+    // vallang MapType.toString separates its fields with ", "; tuples and relations use ",".
+    fn type_text(t: &Type) -> String {
+        match t {
+            Type::Map(k, v) => format!("map[{}, {}]", type_text(k), type_text(v)),
+            other => display_type(other),
+        }
+    }
+    match crate::reification::symbol_type(symbol).ok()? {
+        Type::Syntax(_) => Some(crate::grammar_values::print_symbol(symbol, false)),
+        other => Some(type_text(&other)),
+    }
+}
+
 fn display_type(t: &Type) -> String {
     match t {
         Type::Function(r, ps) => format!(

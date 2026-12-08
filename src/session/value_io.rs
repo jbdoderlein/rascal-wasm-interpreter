@@ -334,9 +334,11 @@ impl Evaluator<'_> {
                 "writeBinaryValueFile requires a location and a value.",
             ));
         };
+        // Prelude.writeBinaryValueFile maps optimizeSharing to vallang StrongWithSharing.
+        // This writer emits no reference windows. Readers get the same value either way.
         let mut compression = true;
         for (key, argument) in keywords {
-            if key != "compression" {
+            if key != "compression" && key != "optimizeSharing" {
                 return Err(self.error(
                     span,
                     "UndeclaredKeywordParameter",
@@ -347,10 +349,12 @@ impl Evaluator<'_> {
                 return Err(self.error(
                     span,
                     "UnexpectedType",
-                    "The compression flag must have type bool.",
+                    format!("The {key} flag must have type bool."),
                 ));
             };
-            compression = enabled;
+            if key == "compression" {
+                compression = enabled;
+            }
         }
         if location.scheme() != "memory" || location.defined("offset").unwrap_or(false) {
             return Err(self.error(
