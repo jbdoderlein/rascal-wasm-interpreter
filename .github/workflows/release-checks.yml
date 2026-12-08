@@ -1,0 +1,51 @@
+name: Release checks
+
+# Runs after scripts/release-sdk.py pushes a release tag. The result is a report.
+# It does not stop the release. See D47 in docs/DECISIONS.md.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Run the native release test suite
+        run: cargo test --locked --release --no-fail-fast
+
+  upstream-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Compare the upstream Rascal tests with the recorded JVM results
+        run: |
+          revision=$(python3 -c "import json; print(json.load(open('stdlib/provenance.json'))['revision'][:10])")
+          mkdir -p upstream-results
+          summary=()
+          for group in basic concrete functionality library modules; do
+            baseline=experiments/upstream-tests/reference-$revision-$group.json
+            python3 experiments/upstream-tests/run.py --baseline "$baseline" \
+              --module-budget 45000000 --call-budget 45000000 --module-timeout 60 \
+              --output "upstream-results/$group.json" > "upstream-results/$group.log" 2>&1
+            summary+=("$group" "$baseline" "upstream-results/$group.json")
+          done
+          python3 experiments/upstream-tests/summary.py "${summary[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: upstream-results
+          path: upstream-results/

@@ -24,9 +24,24 @@ This uses the recorded JVM results for the revision in
 `stdlib/provenance.json`. Both reference revisions above have pilot results.
 The runner checks each test module's source hash before starting Rust.
 
-For the `01991b1c25` snapshot, the basic, concrete syntax, and functionality
-groups also have recorded JVM results. Use the group file to avoid another
-JVM run.
+For the `01991b1c25` snapshot, the basic, concrete syntax, functionality,
+library, and modules groups also have recorded JVM results. The modules group
+contains `extend_function1`, `extends1` to `extends5`, `imports`, and `loading`.
+Use the group file to avoid another JVM run.
+
+## Release checks
+
+The workflow `.github/workflows/release-checks.yml` runs the five groups on
+each pushed `v*` tag and on a manual request (D47). It writes the table from
+`summary.py` to the job summary and uploads the native results. To make the
+same table locally:
+
+```sh
+python3 experiments/upstream-tests/summary.py \
+  basic experiments/upstream-tests/reference-01991b1c25-basic.json /tmp/basic.json
+```
+
+Give one group name, baseline, and native result file for each group.
 
 ```sh
 python3 experiments/upstream-tests/run.py \

@@ -1,0 +1,2294 @@
+{
+  "revision": "01991b1c25ea380044ce082eac799ac8ab44cccc",
+  "modules": [
+    {
+      "module": "lang::rascal::tests::extend_function1::M1",
+      "path": "lang/rascal/tests/extend_function1/M1.rsc",
+      "sha256": "61a32fe82bb3e6f198877cc942e9fc53879623e97ef2fe8b427c8af9d7caa3b9",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::extend_function1::M2",
+      "path": "lang/rascal/tests/extend_function1/M2.rsc",
+      "sha256": "769b994c9e3b12d103eef97623541f907e7b6c7553b35956a03d8eb3a07c011d",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::extend_function1::M3",
+      "path": "lang/rascal/tests/extend_function1/M3.rsc",
+      "sha256": "dfd9f4212d794849cd0424e2fbbe893945bcf2189c66b8e57090b0188a1bf4c9",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "t1",
+          "line": 9
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "t2",
+          "line": 15
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "t3",
+          "line": 16
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::extends1::A1",
+      "path": "lang/rascal/tests/extends1/A1.rsc",
+      "sha256": "bea69fda201e50d4c89a03f7ba4bb3e85086186bae08d4a9608a35a87d0789ca",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "a1base1",
+          "line": 7
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "a1base2",
+          "line": 9
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "a1base3",
+          "line": 11
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "a1base4",
+          "line": 13
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "a1base5",
+          "line": 15
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "a1base6",
+          "line": 17
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "a1base7",
+          "line": 19
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "a1extendedBase1",
+          "line": 21
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "a1extendedBase2",
+          "line": 23
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "a1extendedBase3",
+          "line": 25
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "a1extendedBase4",
+          "line": 27
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "a1extendedBase5",
+          "line": 29
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "a1extendedBase6",
+          "line": 31
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "a1extendedBase7",
+          "line": 33
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "a1extendedBase8",
+          "line": 35
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::extends1::A2",
+      "path": "lang/rascal/tests/extends1/A2.rsc",
+      "sha256": "71997ac3c9ab5fba77dbb221239123f6f7f485c75741cbe6af9c67671170306e",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "a2base1",
+          "line": 7
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "a2base2",
+          "line": 9
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "a2base3",
+          "line": 11
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "a2base4",
+          "line": 13
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "a2base5",
+          "line": 15
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "a2base6",
+          "line": 17
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "a2base7",
+          "line": 19
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "a2extendedBase1",
+          "line": 21
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "a2extendedBase2",
+          "line": 23
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "a2extendedBase3",
+          "line": 25
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "a2extendedBase4",
+          "line": 27
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "a2extendedBase5",
+          "line": 29
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "a2extendedBase6",
+          "line": 31
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "a2extendedBase7",
+          "line": 33
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "a2extendedBase8",
+          "line": 35
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::extends1::ABSTRACTTYPE",
+      "path": "lang/rascal/tests/extends1/ABSTRACTTYPE.rsc",
+      "sha256": "2900335da12a5aeb8a33c6c485c0d43f102322c71cc98b68f46f20f151bbf04e",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "TPcomparable1",
+          "line": 13
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "ATcomparable1",
+          "line": 17
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "TPcomparable2",
+          "line": 14
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PTcomparable1",
+          "line": 17
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "ATcomparable2",
+          "line": 18
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "TPsubtype1",
+          "line": 16
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PTcomparable2",
+          "line": 18
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "ATcomparable3",
+          "line": 20
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PTcomparable3",
+          "line": 20
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "ATcomparable4",
+          "line": 21
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PTcomparableP4",
+          "line": 21
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "ATcomparable5",
+          "line": 23
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PTcomparable5",
+          "line": 23
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "ATcomparable6",
+          "line": 24
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PTcomparable6",
+          "line": 24
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "ATcomparable7",
+          "line": 26
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PTcomparable7",
+          "line": 26
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "ATcomparable8",
+          "line": 27
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PTcomparable8",
+          "line": 27
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "ATsubtype1",
+          "line": 29
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PTsubtype1",
+          "line": 29
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "ATsubtype2",
+          "line": 30
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PTsubtype2",
+          "line": 30
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "ATsubtype3",
+          "line": 31
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PTsubtype3",
+          "line": 31
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "ATsubtype4",
+          "line": 32
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PTsubtype4",
+          "line": 32
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "ATsubtype5",
+          "line": 33
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PTsubtype5",
+          "line": 33
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "ATsubtype6",
+          "line": 34
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PTsubtype6",
+          "line": 34
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "ATsubtype7",
+          "line": 35
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PTsubtype7",
+          "line": 35
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "ATubtype8",
+          "line": 36
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "ATubtype9",
+          "line": 37
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "PTsubtype8",
+          "line": 37
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::extends1::B1",
+      "path": "lang/rascal/tests/extends1/B1.rsc",
+      "sha256": "be604b726b11c4cc9be1b823e03650cb6c494b188857379fe52c820767590439",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "b1base1",
+          "line": 10
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "b1base2",
+          "line": 12
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "b1base3",
+          "line": 14
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "b1base4",
+          "line": 16
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "b1base5",
+          "line": 18
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "b1base6",
+          "line": 20
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "b1base7",
+          "line": 22
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "b1tadd1",
+          "line": 26
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "b1tadd2",
+          "line": 27
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "b1tadd3",
+          "line": 28
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::extends1::B2",
+      "path": "lang/rascal/tests/extends1/B2.rsc",
+      "sha256": "904bb02028dc7e9cefc9f51771be2ae6d497b034b36a96abf34026a0af13d91a",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "b2base1",
+          "line": 10
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "b2base2",
+          "line": 12
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "b2base3",
+          "line": 14
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "b2base4",
+          "line": 16
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "b2base5",
+          "line": 18
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "b2base6",
+          "line": 20
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "b2base7",
+          "line": 22
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "b2extendedBase1",
+          "line": 24
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "b2extendedBase2",
+          "line": 26
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "b2extendedBase3",
+          "line": 28
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "b2extendedBase4",
+          "line": 30
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "b2extendedBase5",
+          "line": 32
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "b2extendedBase6",
+          "line": 34
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "b2extendedBase7",
+          "line": 36
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "b2extendedBase8",
+          "line": 38
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "b2tadd1",
+          "line": 42
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "b2tadd2",
+          "line": 43
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "b2tadd3",
+          "line": 44
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::extends1::B3",
+      "path": "lang/rascal/tests/extends1/B3.rsc",
+      "sha256": "080bc0256a8647cecbc323dc761bc14c60c1b2f8ac0a6a89847173019f49f4c5",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "b3tadd1",
+          "line": 10
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "b3tadd2",
+          "line": 11
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "b3tadd3",
+          "line": 12
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::extends1::Base",
+      "path": "lang/rascal/tests/extends1/Base.rsc",
+      "sha256": "77a83b9b01e2538d207fd699a4316e3721122f655e7beae4caac078b2068f2b7",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::extends1::Base1",
+      "path": "lang/rascal/tests/extends1/Base1.rsc",
+      "sha256": "cc0cc5903b53ba2a8062a78121ced2b506e7af80a67906dbaef8e603f11bad37",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::extends1::Base2",
+      "path": "lang/rascal/tests/extends1/Base2.rsc",
+      "sha256": "ad90fdd84f219fcc2d6fa02d2041c7a3b83df84a9a4e76aadddd0449c1204e8e",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::extends1::Base3",
+      "path": "lang/rascal/tests/extends1/Base3.rsc",
+      "sha256": "e44d6e7999db64e7d68726f3be78fcdc0493482b5757d5486384af0c00f0e956",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::extends1::BaseExtended",
+      "path": "lang/rascal/tests/extends1/BaseExtended.rsc",
+      "sha256": "b0b0ccf4716d429cbb66c836e90abbd1b62f6f91c348f02ded4cceeb823ab73a",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::extends1::CHECKTYPES",
+      "path": "lang/rascal/tests/extends1/CHECKTYPES.rsc",
+      "sha256": "2d36be0e48d26f2ba0ba1413694c2b469367975be1984a82177bb0ddee42f533",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "CTcomparable1",
+          "line": 12
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "CTcomparable2",
+          "line": 13
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "CTcomparable3",
+          "line": 15
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "CTcomparable4",
+          "line": 16
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "CTcomparable5",
+          "line": 18
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "CTcomparable6",
+          "line": 19
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "CTcomparable7",
+          "line": 21
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "CTcomparable8",
+          "line": 22
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "CTsubtype1",
+          "line": 24
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "CTsubtype2",
+          "line": 25
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "CTsubtype3",
+          "line": 26
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "CTsubtype4",
+          "line": 27
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "CTsubtype5",
+          "line": 28
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "CTsubtype6",
+          "line": 29
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "CTsubtype7",
+          "line": 30
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "CTsubtype8",
+          "line": 31
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "CTsubtype9",
+          "line": 32
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::extends1::COMPILER",
+      "path": "lang/rascal/tests/extends1/COMPILER.rsc",
+      "sha256": "29f397eb93104ec1b4928e025c2d4b8e41604a0f2f35c58dbc948e6b15f10b2b",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "CMcomparable1",
+          "line": 12
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "CMcomparable2",
+          "line": 13
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "CMcomparable3",
+          "line": 15
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "CMcomparable4",
+          "line": 16
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "CMcomparable5",
+          "line": 18
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "CMcomparable6",
+          "line": 19
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "CMcomparable7",
+          "line": 21
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "CMcomparable8",
+          "line": 22
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "CMcomparable9",
+          "line": 24
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "CMcomparable10",
+          "line": 25
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "CMsubtype1",
+          "line": 27
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "CMsubtype2",
+          "line": 28
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "CMsubtype3",
+          "line": 29
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "CMsubtype4",
+          "line": 30
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "CMsubtype5",
+          "line": 31
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "CMsubtype6",
+          "line": 32
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "CMsubtype7",
+          "line": 33
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "CMsubtype8",
+          "line": 34
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "CMsubtype9",
+          "line": 35
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::extends1::Extension1",
+      "path": "lang/rascal/tests/extends1/Extension1.rsc",
+      "sha256": "52c9f521be00da32cc98a3884757637b316cba39fe5c111145f0b9e09a29965e",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "apply1",
+          "line": 11
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "apply2",
+          "line": 13
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::extends1::Extension2",
+      "path": "lang/rascal/tests/extends1/Extension2.rsc",
+      "sha256": "7aa40714d3bd6cdda662538dd00f23c1c625bd79a4dd88d2203364a90b46eafb",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "apply1",
+          "line": 15
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "apply2",
+          "line": 16
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::extends1::Extension3",
+      "path": "lang/rascal/tests/extends1/Extension3.rsc",
+      "sha256": "930fe329773b84c1e70703e283439b38c07f2f132e8d4dc83e922972c4626e9d",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "apply1",
+          "line": 18
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "apply2",
+          "line": 19
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "apply3",
+          "line": 20
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::extends1::PARENT",
+      "path": "lang/rascal/tests/extends1/PARENT.rsc",
+      "sha256": "442b2e84d0a4c1448102ba09d1fd648c10604cb0320e1757ead30eb04bc5deb2",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "dontShareANameResolutionCache1",
+          "line": 6
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "dontShareANameResolutionCache2",
+          "line": 11
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::extends1::PARSETREE",
+      "path": "lang/rascal/tests/extends1/PARSETREE.rsc",
+      "sha256": "e045cee6815b61d32d0b46279411bf2bbb9a6f5553e213b61280898227c5d36b",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "TPcomparable1",
+          "line": 13
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "TPcomparable2",
+          "line": 14
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PTcomparable1",
+          "line": 17
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "TPsubtype1",
+          "line": 16
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PTcomparable2",
+          "line": 18
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PTcomparable3",
+          "line": 20
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PTcomparableP4",
+          "line": 21
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PTcomparable5",
+          "line": 23
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PTcomparable6",
+          "line": 24
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PTcomparable7",
+          "line": 26
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PTcomparable8",
+          "line": 27
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PTsubtype1",
+          "line": 29
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PTsubtype2",
+          "line": 30
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PTsubtype3",
+          "line": 31
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PTsubtype4",
+          "line": 32
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PTsubtype5",
+          "line": 33
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PTsubtype6",
+          "line": 34
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PTsubtype7",
+          "line": 35
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "PTsubtype8",
+          "line": 37
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::extends1::TYPE",
+      "path": "lang/rascal/tests/extends1/TYPE.rsc",
+      "sha256": "c6d52952341984a981bbb9b428a2aa1f9fddf1f110c176170239990d14b2aa57",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "TPcomparable1",
+          "line": 13
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "TPcomparable2",
+          "line": 14
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "TPsubtype1",
+          "line": 16
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::extends1::UseExtendBase",
+      "path": "lang/rascal/tests/extends1/UseExtendBase.rsc",
+      "sha256": "34649056225f0966b01f43ff41a63aaeab22b499b96568ce0493131331754639",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "base1",
+          "line": 7
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "base2",
+          "line": 9
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "base3",
+          "line": 11
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "base4",
+          "line": 13
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "base5",
+          "line": 15
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "base6",
+          "line": 17
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "base7",
+          "line": 19
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "extend1",
+          "line": 23
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "extend2",
+          "line": 25
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "extend3",
+          "line": 29
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::extends1::UseExtendBaseExtended",
+      "path": "lang/rascal/tests/extends1/UseExtendBaseExtended.rsc",
+      "sha256": "757fb458b47e3005f7ec2e86e660efc06554e8d07ae2c60e46cd48e1f023fb83",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "base1",
+          "line": 7
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "base2",
+          "line": 9
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "base3",
+          "line": 11
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "base4",
+          "line": 13
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "base5",
+          "line": 15
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "base6",
+          "line": 17
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "base7",
+          "line": 19
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "extendedBase1",
+          "line": 21
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "extendedBase2",
+          "line": 23
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "extendedBase3",
+          "line": 25
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "extendedBase4",
+          "line": 27
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "extendedBase5",
+          "line": 29
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "extendedBase6",
+          "line": 31
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "extendedBase7",
+          "line": 33
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "extendedBase8",
+          "line": 35
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "extend1",
+          "line": 39
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "extend2",
+          "line": 41
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "extend3",
+          "line": 45
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::extends1::UseImportBase",
+      "path": "lang/rascal/tests/extends1/UseImportBase.rsc",
+      "sha256": "7d02dd99f434f410c9d82883fd0a446c90f47d9be3bc210c8046d54bdfd75224",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "base1",
+          "line": 5
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "base2",
+          "line": 7
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "base3",
+          "line": 9
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "base4",
+          "line": 11
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "base5",
+          "line": 13
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "base6",
+          "line": 15
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "base7",
+          "line": 17
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::extends1::UseImportBaseExtended",
+      "path": "lang/rascal/tests/extends1/UseImportBaseExtended.rsc",
+      "sha256": "c64c8fe8805ec83b1f31b9ef10dc278cfdeccf68c63ee1d8004cd3f06e3d2507",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "base1",
+          "line": 5
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "base2",
+          "line": 7
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "base3",
+          "line": 9
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "base4",
+          "line": 11
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "base5",
+          "line": 13
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "base6",
+          "line": 15
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "base7",
+          "line": 17
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "extendedBase1",
+          "line": 19
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "extendedBase2",
+          "line": 21
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "extendedBase3",
+          "line": 23
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "extendedBase4",
+          "line": 25
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "extendedBase5",
+          "line": 27
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "extendedBase6",
+          "line": 29
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "extendedBase7",
+          "line": 31
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "extendedBase8",
+          "line": 33
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::extends2::CHECKER",
+      "path": "lang/rascal/tests/extends2/CHECKER.rsc",
+      "sha256": "f5370b43d1f6eba3bf6c34bca6afe3f72527b9e22709dc039f1d190fd69ec5c5",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::extends2::COLLECTOR",
+      "path": "lang/rascal/tests/extends2/COLLECTOR.rsc",
+      "sha256": "c3b2b4e2baf83e0c7bddf084fefa46de3dfd71511741d73634285f02d37b598b",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::extends2::RUNCHECKER",
+      "path": "lang/rascal/tests/extends2/RUNCHECKER.rsc",
+      "sha256": "0b3fd686d43473a1f9db8b67f460b93a422bf1ae6da103ca9f99d7f76a7101fb",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "collect1",
+          "line": 9
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "doCollect1",
+          "line": 12
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "indirectDoCollect1",
+          "line": 15
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::extends2::TYPEPAL",
+      "path": "lang/rascal/tests/extends2/TYPEPAL.rsc",
+      "sha256": "9e43d1fb98ae7a9cf5cd3316a53807fb98d79485f5ee05fe3ce99d1dcb61b1e0",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::extends3::A",
+      "path": "lang/rascal/tests/extends3/A.rsc",
+      "sha256": "7cc9384cf11fcb8605d18fbeae81eea54a3d2339a846d46f49f3ed30aa8222f4",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::extends3::B",
+      "path": "lang/rascal/tests/extends3/B.rsc",
+      "sha256": "5cb4ed8ec5efa80ad59d91557f8fa940ac7e58d103c85cd535e3352603f75373",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::extends3::C",
+      "path": "lang/rascal/tests/extends3/C.rsc",
+      "sha256": "bddcfaf9cdb39ebb2735f974cf9cce6ee74069623ad819d411a628aef52357b2",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::extends3::D",
+      "path": "lang/rascal/tests/extends3/D.rsc",
+      "sha256": "dde50d046c6dca80117b3f30c8743afae1c61b9a395d4a2ea5a949ee9fddc5ea",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::extends3::E",
+      "path": "lang/rascal/tests/extends3/E.rsc",
+      "sha256": "e3320c1b40002124f0ce02f0b5474a559783671bfe4b6f55fe817fe4ff7408dc",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::extends3::F",
+      "path": "lang/rascal/tests/extends3/F.rsc",
+      "sha256": "b833770fcac8f951e3b3ee6e71e320d20f0a25f64f656e7bdba094d61885091a",
+      "tests": [
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "match",
+          "line": 4
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::extends3::Modules2DefinitionTest",
+      "path": "lang/rascal/tests/extends3/Modules2DefinitionTest.rsc",
+      "sha256": "4d6a6692e4f7de0c4812510c05c1399d7823dc772d51d254d81b578dac0f6687",
+      "tests": [
+        {
+          "status": "error",
+          "error": "Throw",
+          "message": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/src/org/rascalmpl/library/lang/rascal/tests/extends3/Modules2DefinitionTest.rsc:14,28: IO(\"You can only access ls on an existing location.\")",
+          "name": "layoutPropagationOverImportAndExtendTest",
+          "line": 12
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::extends4::A",
+      "path": "lang/rascal/tests/extends4/A.rsc",
+      "sha256": "8ec578cca50e44f9a9dfeb459ac0aab4b6ba194de3fb5b21ff4f26c8219fb231",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::extends4::B",
+      "path": "lang/rascal/tests/extends4/B.rsc",
+      "sha256": "1d5f06253d7210b5538c7d4899baf27625af57d9c64d754235c0417058096767",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::extends4::C",
+      "path": "lang/rascal/tests/extends4/C.rsc",
+      "sha256": "ec14fe8f436722ef44f8abdd3c83c7d4fadd892216c61c6b0e2ddab1a4026fdb",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "privateExtendedGlobalShouldNotHidePublicConstructor",
+          "line": 7
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::extends5::BasicTModel",
+      "path": "lang/rascal/tests/extends5/BasicTModel.rsc",
+      "sha256": "da3484a5e051a748fae2be244b5fcbe949207660dcd79a2e6a7cf7a717c83fdc",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::extends5::ConfigurableScopeGraph",
+      "path": "lang/rascal/tests/extends5/ConfigurableScopeGraph.rsc",
+      "sha256": "2ded7ce9486e56671b2f9b5757f895862a6f8cc65cf9f62bfa0f3e2b9285157f",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::extends5::StringSimilarity",
+      "path": "lang/rascal/tests/extends5/StringSimilarity.rsc",
+      "sha256": "7b4a992add09da3c93004307fe5d1c3bcc2f7f3653d83fa4e35a10871be167d7",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::extends5::TModel",
+      "path": "lang/rascal/tests/extends5/TModel.rsc",
+      "sha256": "58fe07546f54a7d5a3267ca91fea57a4d3a36f36432d0609ad2993ca73f6d2e4",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::extends5::Top",
+      "path": "lang/rascal/tests/extends5/Top.rsc",
+      "sha256": "02a4b6399779e4d937b9bb30953d983fc864985f88d88d41126a0745cfec9bd1",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::imports::C1",
+      "path": "lang/rascal/tests/imports/C1.rsc",
+      "sha256": "df529f66fe6b7c6db0abbaf52eb7ed7027266b3daa019377f0131fcb55357790",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::imports::C2",
+      "path": "lang/rascal/tests/imports/C2.rsc",
+      "sha256": "3a418d86bbf793ebfe972fd3b6f2302b2834f1d0b7bb6c98974f8849bbdd846c",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::imports::CyclicImports1",
+      "path": "lang/rascal/tests/imports/CyclicImports1.rsc",
+      "sha256": "6c45876244397f2f60252275025d94ea63b7d864e6d51c3886866c08b29e4cc6",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Cycle1",
+          "line": 6
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Cycle2",
+          "line": 7
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Cycle3",
+          "line": 9
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Cycle4",
+          "line": 10
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Cycle5",
+          "line": 12
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Cycle6",
+          "line": 13
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Cycle7",
+          "line": 15
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Cycle8",
+          "line": 16
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::imports::IMP1",
+      "path": "lang/rascal/tests/imports/IMP1.rsc",
+      "sha256": "60f130ecd0a8b31c1a609bd02e8508eacb7e1cef68ccd176ed938dcecb020786",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::imports::IMP2",
+      "path": "lang/rascal/tests/imports/IMP2.rsc",
+      "sha256": "9e8019ed9137f78daa7c463e5eb77db39c1da3a1fcd82643ded6ca3d70433c9e",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::imports::Imports1",
+      "path": "lang/rascal/tests/imports/Imports1.rsc",
+      "sha256": "50f0cccd93cac49d1daac9c3a0ff338b49f3b50484c0d50d1472d3333b2fe2fd",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Test11",
+          "line": 5
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Test12",
+          "line": 7
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Test13",
+          "line": 10
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::imports::Imports2",
+      "path": "lang/rascal/tests/imports/Imports2.rsc",
+      "sha256": "dc18d59b2ce320f07f74b5bf56f692a12e6b2059d9503e4132afe36c60b7e24d",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Test21",
+          "line": 5
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Test22",
+          "line": 7
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Test23",
+          "line": 9
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::imports::Imports3",
+      "path": "lang/rascal/tests/imports/Imports3.rsc",
+      "sha256": "b385a0d76249399018af739e9df4e160808f587d688e83e88e3bd9eed4c4b385",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Test31",
+          "line": 5
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Test32",
+          "line": 7
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Test33",
+          "line": 9
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Test34",
+          "line": 11
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Test35",
+          "line": 13
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::imports::Imports4",
+      "path": "lang/rascal/tests/imports/Imports4.rsc",
+      "sha256": "1db815290e8be738ec68a20caa712fdd6f0ec55981236d9b94ca77d765325246",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Test41",
+          "line": 5
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Test42",
+          "line": 7
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Test43",
+          "line": 9
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::imports::Imports5",
+      "path": "lang/rascal/tests/imports/Imports5.rsc",
+      "sha256": "973fa9480f09394adc9e183404e3778f50d3c10db63b2d036555d510d5907469",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Test51",
+          "line": 7
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Test52",
+          "line": 9
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Test53",
+          "line": 11
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Test54",
+          "line": 13
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Test55",
+          "line": 15
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::imports::Imports6",
+      "path": "lang/rascal/tests/imports/Imports6.rsc",
+      "sha256": "b24bef113980c57d7d8771b4a9d611f7ba468c8b1823b5c16dafb5de42665786",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Test61",
+          "line": 5
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Test62",
+          "line": 7
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::imports::Imports7",
+      "path": "lang/rascal/tests/imports/Imports7.rsc",
+      "sha256": "bf28b39b34ed2256183a8dff5c037b35f40085c8df71c101fefc164a17a7e6e7",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Test71",
+          "line": 7
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Test72",
+          "line": 9
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Test73",
+          "line": 11
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Test74",
+          "line": 13
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::imports::Imports8",
+      "path": "lang/rascal/tests/imports/Imports8.rsc",
+      "sha256": "2d88f610f4bdf6946c5cb70abaf98a650132cdb8e1a7cf4841739ffc9b63ff98",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "import1",
+          "line": 6
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "import2",
+          "line": 7
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "import3",
+          "line": 8
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "import4",
+          "line": 9
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::imports::Imports9",
+      "path": "lang/rascal/tests/imports/Imports9.rsc",
+      "sha256": "44faa35e03e53d1729ef89ae632d5f7cf37ba961cf12557c4b26bee37fae76fa",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Test91",
+          "line": 6
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Test92",
+          "line": 11
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Test93",
+          "line": 17
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Test94",
+          "line": 23
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Test95",
+          "line": 29
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::imports::M1",
+      "path": "lang/rascal/tests/imports/M1.rsc",
+      "sha256": "def3ee489ae001e41463c70c92cafd24eed961a958f85dd5f6e0537aab644ae9",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::imports::M2",
+      "path": "lang/rascal/tests/imports/M2.rsc",
+      "sha256": "a08819029c3bf52c887eb7c2a2bbe575309461a504819cf2ef6940fcd2bf874e",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::imports::M4",
+      "path": "lang/rascal/tests/imports/M4.rsc",
+      "sha256": "b8ee2882f1fe0e314fca22a3cbf75b8e75ecdd8b81d7b74254dda3444aa499c2",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::imports::M5",
+      "path": "lang/rascal/tests/imports/M5.rsc",
+      "sha256": "d9047d07e5565da96c64d60509cb3bbf5becbf462937503160a76717821788cc",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::imports::M6",
+      "path": "lang/rascal/tests/imports/M6.rsc",
+      "sha256": "c8f0b2a6cf69accfdbd05e36768bf11c924c25e2985bb9c492c7df00bf5e5adc",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::imports::M7",
+      "path": "lang/rascal/tests/imports/M7.rsc",
+      "sha256": "e6a7487089d8ac6b975c559f080de159c5ec0396ad8ad466a178a8c6b01e24bc",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::imports::M9",
+      "path": "lang/rascal/tests/imports/M9.rsc",
+      "sha256": "91282094bccfdeb5bcb0a8725701e2b9709804e52c7b6405c2b73286175ebfbb",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::imports::Mbase",
+      "path": "lang/rascal/tests/imports/Mbase.rsc",
+      "sha256": "a3c6bd4b8093ebbc890cb2f262d555da2d36efd56a749c869831c99fc323cf40",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::imports::ModuleInitRange",
+      "path": "lang/rascal/tests/imports/ModuleInitRange.rsc",
+      "sha256": "a9c7b5a37563bd2bf485a6ca68e0a3124df7fc63226603febf3f15f59b23e63e",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "rangeInit",
+          "line": 5
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::loading::LoadingErrorModules",
+      "path": "lang/rascal/tests/loading/LoadingErrorModules.rsc",
+      "sha256": "cc2765dbe5bd5349911535cb18fed21ba380c8e80bf41b8d7782d8c5522a88cc",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "moduleWithParseError",
+          "line": 12
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "moduleWithTransientParseError",
+          "line": 31
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "moduleWithTransitiveParseError",
+          "line": 52
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "moduleWithStaticError",
+          "line": 73
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "importNonExistingModule",
+          "line": 92
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "importBrokenModuleName",
+          "line": 136
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    }
+  ]
+}

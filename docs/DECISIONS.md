@@ -1237,3 +1237,23 @@ Dr Ambiguity File > Save uses it through `salix::util::SaveLoad`.
 
 Alternatives not selected: a relay through the host page (changes the owned `salix.js`
 client and the host bridge), and no downloads (Save has no effect).
+
+## D47. Release checks in GitHub Actions
+
+Status: confirmed by the user on 2026-12-08.
+
+The workflow `.github/workflows/release-checks.yml` starts on each pushed `v*` tag
+and on a manual request. It has two jobs:
+
+- The native release test suite: `cargo test --locked --release --no-fail-fast`.
+- The upstream Rascal test comparison for the groups basic, concrete, functionality,
+  library, and modules. It uses the recorded JVM baselines at the pinned revision.
+  It does not run the JVM. The job writes a coverage table to the job summary and
+  uploads the native results.
+
+The workflow reports results. It does not stop a release, because
+`scripts/release-sdk.py` publishes the release after it pushes the tag.
+
+Alternatives not selected: a release gate in `release-sdk.py` that waits for a green
+run before it tags (slower releases), and a run on each push to `main` (more Actions
+minutes on a private repository).
