@@ -17,13 +17,14 @@ fn subtype_matches_selected_jvm_types_and_rejects_unsupported_symbols() {
         let source = format!("test:///repl/{}", case["name"].as_str().unwrap());
         let result = session.evaluate(&source, case["command"].as_str().unwrap());
         if case["category"] == "reference-only" {
-            assert!(
-                result
-                    .diagnostic
-                    .as_ref()
-                    .is_some_and(|d| d.kind.starts_with("Unsupported")),
-                "{case}: {result:?}"
-            );
+            // An unsupported case can become supported. It must then give the JVM value.
+            let unsupported = result
+                .diagnostic
+                .as_ref()
+                .is_some_and(|d| d.kind.starts_with("Unsupported"));
+            let supported = result.diagnostic.is_none()
+                && result.value.as_deref() == case["expected"].as_str();
+            assert!(unsupported || supported, "{case}: {result:?}");
         } else if case.get("expectedError").is_some() {
             let error = result.diagnostic.unwrap();
             assert_eq!(error.kind, "CallFailed");
