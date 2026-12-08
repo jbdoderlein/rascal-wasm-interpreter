@@ -1,0 +1,5030 @@
+{
+  "revision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+  "modules": [
+    {
+      "module": "lang::rascal::tests::concrete::AtColumnRequirement",
+      "path": "lang/rascal/tests/concrete/AtColumnRequirement.rsc",
+      "sha256": "cf95507d2b61e1eac0a1228cd5bc8eba3c1261b6332ea21978b32e81cb2e5fd1",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "testA",
+          "line": 18
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "testBab",
+          "line": 20
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "testBba",
+          "line": 22
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::Call",
+      "path": "lang/rascal/tests/concrete/Call.rsc",
+      "sha256": "bb9bf6064e10ec87bd62f3a32ae9f42f6213330bc57b693ea4d1824e97d6255f",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "dispatchTestLexical",
+          "line": 9
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "dispatchTestSyntax",
+          "line": 17
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::CaseInsensitiveMatching",
+      "path": "lang/rascal/tests/concrete/CaseInsensitiveMatching.rsc",
+      "sha256": "d660d6031fefc13864b9bd2e1878c8ae4d3d2849360c710c93132e4a0388ba5f",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchAnyway1",
+          "line": 5
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchAnyway2",
+          "line": 6
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchAnyway3",
+          "line": 7
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchAnyway4",
+          "line": 8
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchAnyway5",
+          "line": 9
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::Character",
+      "path": "lang/rascal/tests/concrete/Character.rsc",
+      "sha256": "328df1cf9cf3a288d76c1375e1f8b4b3956f687c01eda027a5c11c9f1846302a",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "fieldsFromLexicals",
+          "line": 8
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "fieldsFromLexicals2",
+          "line": 11
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "staticFieldProjectType",
+          "line": 15
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "singleA",
+          "line": 20
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "singleB",
+          "line": 21
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "notSingleB",
+          "line": 22
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "singleAB1",
+          "line": 23
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "singleAB2",
+          "line": 24
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "notSingleAB",
+          "line": 25
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "charclassLUB",
+          "line": 27
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "charclassLUB2",
+          "line": 28
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "characterClassSubType",
+          "line": 35
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "shortestRangesArePrinted",
+          "line": 46
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "complementOfNothingIsEverything",
+          "line": 47
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "charClassOrderedRanges",
+          "line": 48
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "charClassMergedRanges",
+          "line": 49
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "charClassExtendedRanges",
+          "line": 50
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::DanglingElse",
+      "path": "lang/rascal/tests/concrete/DanglingElse.rsc",
+      "sha256": "9f22163b9fe50f415198f9eb062e1e11a5819a06a17af947879e9d8c2e38d5ca",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "noElse1",
+          "line": 23
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "noElse2",
+          "line": 25
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "noElse3",
+          "line": 27
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "noElse1Trailing",
+          "line": 29
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "noElse2Trailing",
+          "line": 31
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "noElse3Trailing",
+          "line": 33
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "ifElse1",
+          "line": 35
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "ifElse2",
+          "line": 37
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "ifElse3",
+          "line": 39
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "ifElseElse1",
+          "line": 41
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "ifElseElse2",
+          "line": 43
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "ifElseElse3",
+          "line": 45
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::Field",
+      "path": "lang/rascal/tests/concrete/Field.rsc",
+      "sha256": "8d6b03e8dcef4bc37c6204b6a7566f11886b2b8931ac8496dfb806a9bff926fc",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "stripLabels",
+          "line": 6
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::FieldProjectionBug",
+      "path": "lang/rascal/tests/concrete/FieldProjectionBug.rsc",
+      "sha256": "14a90e8fc038cfc2ccf03b33472cbd0434d0d79b192085a7437056de17d4b1a1",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::FirstAmbiguity",
+      "path": "lang/rascal/tests/concrete/FirstAmbiguity.rsc",
+      "sha256": "d365099d54b06fd8f2a00d708cc7fdb456a29fad3b76041275427090295e78de",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "firstAmbDoesNotThrowStaticErrors",
+          "line": 8
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::Function",
+      "path": "lang/rascal/tests/concrete/Function.rsc",
+      "sha256": "067ab10919aa4634609c9ec8cd74fd2ea2efe9e1a8f72feadab56335002ba064",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "useExtraFormalInConcreteListPattern1",
+          "line": 13
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::IsDefined",
+      "path": "lang/rascal/tests/concrete/IsDefined.rsc",
+      "sha256": "b824ef95e50f8d45698c359f67c7d0d0a93c4d251b85e072886df48cd39e5333",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "isDefinedConcrete1",
+          "line": 9
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "isDefinedConcrete2",
+          "line": 11
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "isDefinedConcrete3",
+          "line": 13
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "isDefinedConcrete4",
+          "line": 15
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "hasConcrete1",
+          "line": 17
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "hasConcrete2",
+          "line": 19
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "hasConcrete3",
+          "line": 21
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "hasConcrete4",
+          "line": 23
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::Issue1913",
+      "path": "lang/rascal/tests/concrete/Issue1913.rsc",
+      "sha256": "c399b54b65e5608760b97f6ffa18ce9faab832254439e2f1d05cdfe014681109",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "issue1913",
+          "line": 10
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::Issue2147",
+      "path": "lang/rascal/tests/concrete/Issue2147.rsc",
+      "sha256": "d417a2897e45be82be4a57720175da2c78dedabd2ae5cc4b6704187bd3e56f4c",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "issue2147_deepMatch",
+          "line": 7
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "issue2147_visit",
+          "line": 19
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::Issue2938",
+      "path": "lang/rascal/tests/concrete/Issue2938.rsc",
+      "sha256": "f7a7384d838c3cccae3fd1a5b48f6006474d7bde612f0e67b7656a6b4992577e",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "tryParser",
+          "line": 15
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::Layout",
+      "path": "lang/rascal/tests/concrete/Layout.rsc",
+      "sha256": "a87e2619caf2a2cac56827a96b4be822dd1921b8e6849b6d3870443db59183ab",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "layoutA",
+          "line": 16
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "layoutB",
+          "line": 17
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "layoutC",
+          "line": 18
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "layoutD",
+          "line": 19
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "layoutE",
+          "line": 20
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::Locations",
+      "path": "lang/rascal/tests/concrete/Locations.rsc",
+      "sha256": "0cff026bf2e780d49df9cd8abd40ddaf6059a27fb3def81d823831fac1c3a5b7",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteExpressionsHaveSourceLocations1a",
+          "line": 11
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "parsedExpressionsHaveSourceLocations1a",
+          "line": 14
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteExpressionsHaveSourceLocations1b",
+          "line": 17
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "parsedExpressionsHaveSourceLocations1b",
+          "line": 20
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteExpressionsHaveSourceLocations1c",
+          "line": 23
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "parsedExpressionsHaveSourceLocations1c",
+          "line": 26
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteExpressionsHaveSourceLocations2a",
+          "line": 29
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "parsedExpressionsHaveSourceLocations2a",
+          "line": 32
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteExpressionsHaveSourceLocations2b",
+          "line": 35
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "parsedExpressionsHaveSourceLocations2b",
+          "line": 38
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteExpressionsHaveSourceLocations2c",
+          "line": 41
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "parsedExpressionsHaveSourceLocations2c",
+          "line": 44
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteExpressionsHaveSourceLocationsLegacy1a",
+          "line": 47
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "parsedExpressionsHaveSourceLocationsLegacy1a",
+          "line": 50
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteExpressionsHaveSourceLocationsLegacy1b",
+          "line": 53
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "parsedExpressionsHaveSourceLocationsLegacy1b",
+          "line": 56
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteExpressionsHaveSourceLocationsLegacy1c",
+          "line": 59
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "parsedExpressionsHaveSourceLocationsLegacy1c",
+          "line": 62
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteExpressionsSourceLocationsLengthLegacy1a",
+          "line": 65
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "parsedExpressionsSourceLocationsLengthLegacy1a",
+          "line": 68
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteExpressionsSourceLocationsLength2a",
+          "line": 71
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "parsedExpressionsSourceLocationsLength1a",
+          "line": 74
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteExpressionsSourceLocationsLength1a",
+          "line": 77
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "parsedExpressionsSourceLocationsLength2a",
+          "line": 80
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteExpressionsSourceLocationsLength2b",
+          "line": 83
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteExpressionsSourceLocationsCorrect1",
+          "line": 86
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteExpressionsSourceLocationsCorrect2",
+          "line": 89
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteExpressionsSourceLocationsCorrect3",
+          "line": 92
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteExpressionsAssignSourceLocation1",
+          "line": 95
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteExpressionsAssignSourceLocationLegacy1",
+          "line": 101
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteExpressionsHaveSourceLocationsAfterVisitWithMatch",
+          "line": 107
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteExpressionsHaveSourceLocationsAfterVisitWithNoMatch",
+          "line": 117
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::Matching",
+      "path": "lang/rascal/tests/concrete/Matching.rsc",
+      "sha256": "9180856ef467b44008caf4d75a3d260e41ef9f3f9f46eea9a83162b07efe8e88",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "plusToStar",
+          "line": 23
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "plusToStarIndirect",
+          "line": 25
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "testIs",
+          "line": 31
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "testAs",
+          "line": 36
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "testMatchC",
+          "line": 41
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "testFieldSelectC",
+          "line": 46
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "testFieldSelectC2",
+          "line": 50
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "testConcreteListC1",
+          "line": 55
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "testConcreteListC2",
+          "line": 61
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "testConcreteListD1",
+          "line": 66
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "testConcreteListD2",
+          "line": 72
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "dispatchTest",
+          "line": 80
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::ModulesWithStoredParsers",
+      "path": "lang/rascal/tests/concrete/ModulesWithStoredParsers.rsc",
+      "sha256": "441cbd173eb717fff6dfd150be09e75f9df9d20bffe8aca10c5730f7c2ee4f5f",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "storeParserNonModule",
+          "line": 14
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "storeModuleParsersWorkedSimpleGrammar",
+          "line": 36
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "storeModuleParsersWorkedForBiggerGrammar",
+          "line": 47
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::OtherSyntax",
+      "path": "lang/rascal/tests/concrete/OtherSyntax.rsc",
+      "sha256": "6ce6dad3c463fe19d2cbcbb8a00c258023aeef21a5fb824a789b094eb0dc0e1d",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::ParameterizedNonTerminals",
+      "path": "lang/rascal/tests/concrete/ParameterizedNonTerminals.rsc",
+      "sha256": "1ea5ffacb14089d2b50af703e20540e4da92cfdd7290fdacfd6ff3dd21a27947",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PA1",
+          "line": 19
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PA2",
+          "line": 21
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PA3",
+          "line": 23
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PA4",
+          "line": 28
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PA5",
+          "line": 34
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PA5a",
+          "line": 40
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PA6",
+          "line": 42
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PA7",
+          "line": 44
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PA8",
+          "line": 46
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "PA9",
+          "line": 48
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "PB1",
+          "line": 51
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "PB2",
+          "line": 54
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "QA1",
+          "line": 57
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "QA2",
+          "line": 58
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "QA3",
+          "line": 59
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "RA1",
+          "line": 61
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "RA2",
+          "line": 62
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "RA3",
+          "line": 63
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::ParseTreeEquality",
+      "path": "lang/rascal/tests/concrete/ParseTreeEquality.rsc",
+      "sha256": "54a1c991f567f39e5b2585e1ed058d19c280c884e69416db2de8b9c081c77516",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::Parsing",
+      "path": "lang/rascal/tests/concrete/Parsing.rsc",
+      "sha256": "f50f122cac06dce208695f1c6b688543d62cca984f73491694d8df092be3464e",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "strExpr",
+          "line": 13
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "allowAmb",
+          "line": 15
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "disallowAmb",
+          "line": 17
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "disallowAmb2",
+          "line": 26
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "locExpr",
+          "line": 35
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "parsingWithADynamicGrammar",
+          "line": 41
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "parsingWithAGrammarFromADifferentModule",
+          "line": 44
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "parsingWithAParameterGrammar",
+          "line": 47
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "parsingWithARemoteParameterGrammar",
+          "line": 53
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "parsingWithAManualGrammar",
+          "line": 59
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "saveAndRestoreParser",
+          "line": 65
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::Patterns1",
+      "path": "lang/rascal/tests/concrete/Patterns1.rsc",
+      "sha256": "2c21fb8daad9db231a08b1a9485c7f355443d79f891b4245e2d0a6b5ee58c380",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchA1",
+          "line": 57
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchA2",
+          "line": 58
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchDE1",
+          "line": 60
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchDE2",
+          "line": 61
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchDE3",
+          "line": 62
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchDE4",
+          "line": 63
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchDE5",
+          "line": 64
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchAs101",
+          "line": 66
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchAs102",
+          "line": 67
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchAs103",
+          "line": 68
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchAs104",
+          "line": 69
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchAs105",
+          "line": 70
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchAs106",
+          "line": 71
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchAs107",
+          "line": 73
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchAs108",
+          "line": 74
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchAs109",
+          "line": 75
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchAs110",
+          "line": 76
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchAs111",
+          "line": 77
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchAs112",
+          "line": 78
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchAs113",
+          "line": 79
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchAs114",
+          "line": 81
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchAs115",
+          "line": 82
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchAs116",
+          "line": 83
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchAs117",
+          "line": 84
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchAs118",
+          "line": 86
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchAs119",
+          "line": 87
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchAs120",
+          "line": 88
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchAs121",
+          "line": 89
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchAs122",
+          "line": 91
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchAs123",
+          "line": 92
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchBs01",
+          "line": 94
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchBs02",
+          "line": 95
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchBs03",
+          "line": 96
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchBs04",
+          "line": 98
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchBs05",
+          "line": 99
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchBs06",
+          "line": 101
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchBs07",
+          "line": 102
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchBs08",
+          "line": 103
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchBs09",
+          "line": 104
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchBs10",
+          "line": 106
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchBs11",
+          "line": 107
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchBs12",
+          "line": 108
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchBs13",
+          "line": 109
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchCs101",
+          "line": 111
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchCs102",
+          "line": 112
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchCs103",
+          "line": 113
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchCs104",
+          "line": 115
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchCs105",
+          "line": 116
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchCs106",
+          "line": 117
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchCs107",
+          "line": 118
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchCs108",
+          "line": 120
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchCs109",
+          "line": 121
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchCs110",
+          "line": 123
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchCs111",
+          "line": 124
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchCs112",
+          "line": 126
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchCs113",
+          "line": 127
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchCs114",
+          "line": 130
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchDs01",
+          "line": 132
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchDs02",
+          "line": 133
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchDs03",
+          "line": 134
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchDs04",
+          "line": 135
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchDs05",
+          "line": 136
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchDs06",
+          "line": 137
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchDs07",
+          "line": 138
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchDs08",
+          "line": 140
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchDs09",
+          "line": 141
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchDs10",
+          "line": 142
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchDs11",
+          "line": 143
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchDs12",
+          "line": 144
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchDs13",
+          "line": 145
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteListEnum1",
+          "line": 147
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteListEnum2",
+          "line": 148
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteListEnum3",
+          "line": 149
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteListEnum4",
+          "line": 150
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteListEnum5",
+          "line": 151
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteListEnum6",
+          "line": 152
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "lexicalListEnum1",
+          "line": 154
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "lexicalListEnum2",
+          "line": 155
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "lexicalSequenceMatch1",
+          "line": 157
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "lexicalSequenceMatch2",
+          "line": 158
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "lexicalSequenceMatch3",
+          "line": 159
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "lexicalSequenceMatch4",
+          "line": 160
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "syntaxSequenceMatch1",
+          "line": 163
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "syntaxSequenceMatch2",
+          "line": 164
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "syntaxSequenceMatch3",
+          "line": 165
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "syntaxSequenceMatch4",
+          "line": 166
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "lexicalTokenMatch1",
+          "line": 168
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "lexicalTokenMatch2",
+          "line": 169
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchVisit1",
+          "line": 172
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchVisit2",
+          "line": 179
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "concreteMatchVisitLayout",
+          "line": 187
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteReplaceInLayout",
+          "line": 196
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatchWithStart",
+          "line": 203
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteSwitch1",
+          "line": 206
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteSwitch2",
+          "line": 213
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteSwitch3",
+          "line": 221
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteSwitch4",
+          "line": 229
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteSwitch5",
+          "line": 237
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteSwitch6",
+          "line": 245
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteSwitch7",
+          "line": 253
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteSwitch8",
+          "line": 263
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteSwitch9",
+          "line": 273
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteSwitch10",
+          "line": 283
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteSwitch11",
+          "line": 293
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteSwitch12",
+          "line": 303
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteSwitch13",
+          "line": 313
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteSwitch14",
+          "line": 323
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchInsideLexicalCyclicGrammar1",
+          "line": 333
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchInsideLexical",
+          "line": 336
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchInsideSyntaxCyclicGrammar2",
+          "line": 339
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchInsideSyntax",
+          "line": 342
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchInsideSyntax2",
+          "line": 345
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "callAs1",
+          "line": 354
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "callAs2",
+          "line": 355
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "callAs3",
+          "line": 356
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "callAs4",
+          "line": 358
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "callAs5",
+          "line": 359
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "callCs1",
+          "line": 365
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "callCs2",
+          "line": 366
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "callCs3",
+          "line": 367
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "callCs4",
+          "line": 369
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "callCs5",
+          "line": 370
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "around1",
+          "line": 374
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "around2",
+          "line": 376
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "around3",
+          "line": 378
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "around4",
+          "line": 382
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "around5",
+          "line": 384
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "callNoTree",
+          "line": 388
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "callOneTree",
+          "line": 389
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "callTwoTrees",
+          "line": 390
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "callTreeTrees",
+          "line": 391
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listArgAndEmptyBody",
+          "line": 395
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "descentInParameterizedSort1",
+          "line": 402
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "descentInParameterizedSort2",
+          "line": 403
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "descentInParameterizedSort3",
+          "line": 405
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "descentInParameterizedSort4",
+          "line": 406
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "descentInParameterizedSort5",
+          "line": 408
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "descentInParameterizedSort6",
+          "line": 409
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::Patterns2",
+      "path": "lang/rascal/tests/concrete/Patterns2.rsc",
+      "sha256": "30d059141e815903a98cbc5707cbf4bc040e44e46c71dfc9dd39ae176532736e",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch201",
+          "line": 22
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch202",
+          "line": 23
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch203",
+          "line": 24
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch204",
+          "line": 25
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch205",
+          "line": 27
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch206",
+          "line": 29
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch207",
+          "line": 30
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch208",
+          "line": 31
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch209",
+          "line": 32
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch210",
+          "line": 33
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch211",
+          "line": 36
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch212",
+          "line": 37
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch213",
+          "line": 38
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch214",
+          "line": 39
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch215",
+          "line": 40
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch216",
+          "line": 41
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch220",
+          "line": 56
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch221",
+          "line": 58
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch222",
+          "line": 59
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch223",
+          "line": 60
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch224",
+          "line": 61
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch225",
+          "line": 62
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "semiConcrete1",
+          "line": 65
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "semiConcrete2",
+          "line": 66
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch230",
+          "line": 68
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch231",
+          "line": 71
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch232",
+          "line": 79
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch233",
+          "line": 82
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch234",
+          "line": 90
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch235",
+          "line": 93
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch236",
+          "line": 101
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch237",
+          "line": 104
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch238",
+          "line": 112
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch239",
+          "line": 115
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch240",
+          "line": 123
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch241",
+          "line": 126
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch242",
+          "line": 134
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch243",
+          "line": 143
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch244",
+          "line": 159
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch245",
+          "line": 161
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch246a",
+          "line": 169
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch247a",
+          "line": 171
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch246b",
+          "line": 179
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch247b",
+          "line": 181
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch248",
+          "line": 189
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch249",
+          "line": 191
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch250",
+          "line": 199
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch251",
+          "line": 202
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch252",
+          "line": 210
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch253",
+          "line": 213
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch254",
+          "line": 221
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch255",
+          "line": 223
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch256",
+          "line": 231
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteMatch257",
+          "line": 233
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchAppl1",
+          "line": 241
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchAppl2",
+          "line": 249
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::Patterns3",
+      "path": "lang/rascal/tests/concrete/Patterns3.rsc",
+      "sha256": "259b4a0e5241ea58780d50d736960f2b1d09829119ea08e8efae5457ae60c9e1",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concrete1",
+          "line": 14
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concrete2",
+          "line": 15
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concrete3",
+          "line": 25
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concrete4",
+          "line": 26
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::Patterns4",
+      "path": "lang/rascal/tests/concrete/Patterns4.rsc",
+      "sha256": "966d24368e8322e110c32c657a24bd1ecc4a7c33ed958fa15e90b1bbf2b2c4c7",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "optionalNotPresentIsFalse",
+          "line": 24
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "optionalPresentIsTrue",
+          "line": 25
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "optAbsent",
+          "line": 27
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "optPresent",
+          "line": 36
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "optAbsentInParameter",
+          "line": 53
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "optPresentInParameter",
+          "line": 63
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::Patterns5",
+      "path": "lang/rascal/tests/concrete/Patterns5.rsc",
+      "sha256": "0f7f90e03956ae9ade17257cc2d73e88dc4cb12bc4cc1d008c1c6a47cc693fbf",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchApplRegular1",
+          "line": 11
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "visitApplRegular",
+          "line": 15
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchApplRegular2",
+          "line": 17
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "getHoleTypesInConcretePattern",
+          "line": 49
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::PostParseFilter",
+      "path": "lang/rascal/tests/concrete/PostParseFilter.rsc",
+      "sha256": "6ec95ca163efa6ba72ad6bcd412055fda88ff161c61d0f959c614071bdfdc681",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "t1",
+          "line": 14
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::PrefixMatching",
+      "path": "lang/rascal/tests/concrete/PrefixMatching.rsc",
+      "sha256": "67a135a51e3654e27dd06ec7a549013f84e65aa3f1e23eb6eb52b6389634e057",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "prefixAssignStatement",
+          "line": 15
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "prefixAssignTree",
+          "line": 21
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "prefixAssignValue",
+          "line": 27
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "specialCaseForAppl1",
+          "line": 33
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "specialCaseForAppl2",
+          "line": 37
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteAssignStatement",
+          "line": 41
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteAssignTree",
+          "line": 47
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteAssignValue",
+          "line": 53
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::Regulars",
+      "path": "lang/rascal/tests/concrete/Regulars.rsc",
+      "sha256": "530b36c41c352381046613cf5df85051945c8acdf8061eb9a4cdb037468add65",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "normalSort",
+          "line": 27
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "normalLex",
+          "line": 30
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "starListEmpty",
+          "line": 35
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "starListSingle",
+          "line": 38
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "starListMany",
+          "line": 41
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "starListCompanionSingle",
+          "line": 44
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "starListCompanionMany",
+          "line": 47
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "starListWithElementHole",
+          "line": 50
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "starListWithSubListHoleEmpty",
+          "line": 53
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "starListWithSubListHoleNonEmpty",
+          "line": 56
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "plusListSingle",
+          "line": 61
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "plusListMany",
+          "line": 64
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "plusListCompanionEmpty",
+          "line": 67
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "plusListCompanionSingle",
+          "line": 70
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "plusListCompanionMany",
+          "line": 73
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "optAbsent",
+          "line": 78
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "optPresent",
+          "line": 81
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "optHole",
+          "line": 84
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "empty",
+          "line": 89
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "altA",
+          "line": 93
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "altB",
+          "line": 96
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "altHoleA",
+          "line": 99
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "altHoleB",
+          "line": 102
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::SubscriptAndSlice",
+      "path": "lang/rascal/tests/concrete/SubscriptAndSlice.rsc",
+      "sha256": "259978bb9604a17b0f2ac9a921b9e402f52f553faad68b38b4526d6051fdddb8",
+      "tests": [
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "lexSubscript1",
+          "line": 21
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "lexSubscript2",
+          "line": 23
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "lexSubscript3",
+          "line": 25
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "lexSubscript4",
+          "line": 28
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "lexSubscript5",
+          "line": 30
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "lexSubscript6",
+          "line": 32
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "lexSubscript7",
+          "line": 35
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "lexSubscript8",
+          "line": 38
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "lexSubscriptSep1",
+          "line": 42
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "lexSubscriptSep2",
+          "line": 44
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "lexSubscriptSep3",
+          "line": 46
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "lexSubscriptSep4",
+          "line": 49
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "lexSubscriptSep5",
+          "line": 51
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "lexSubscriptSep6",
+          "line": 53
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "lexSubscriptSep7",
+          "line": 56
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "lexSubscriptSep8",
+          "line": 59
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "lexSlice1",
+          "line": 63
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "lexSlice2",
+          "line": 65
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "lexSlice3",
+          "line": 67
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "lexSlice4",
+          "line": 69
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "lexSlice5",
+          "line": 71
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "lexSlice6",
+          "line": 73
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "lexSlice7",
+          "line": 75
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "lexSlice8",
+          "line": 77
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "lexSliceNeg1",
+          "line": 80
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "lexSliceNeg2",
+          "line": 82
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "lexSliceStep1",
+          "line": 85
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "lexSliceStep2",
+          "line": 87
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "lexSliceNegStep1",
+          "line": 90
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "lexSliceSep1",
+          "line": 93
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "lexSliceSep2",
+          "line": 95
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "lexSliceSep3",
+          "line": 97
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "lexSliceSep4",
+          "line": 99
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "lexSliceSep5",
+          "line": 101
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "lexSliceSep6",
+          "line": 103
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "lexSliceSep7",
+          "line": 105
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "lexSliceSep8",
+          "line": 107
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "lexSliceSepStep1",
+          "line": 110
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "lexSliceSepStep2",
+          "line": 112
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "lexSliceSepNegStep1",
+          "line": 115
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "lexIllegalSlice",
+          "line": 118
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "cfgSubscript1",
+          "line": 122
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "cfgSubscript2",
+          "line": 124
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "cfgSubscript3",
+          "line": 126
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "cfgSubscript4",
+          "line": 129
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "cfgSubscript5",
+          "line": 131
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "cfgSubscript6",
+          "line": 133
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "cfgSubscript7",
+          "line": 136
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "cfgSubscript8",
+          "line": 139
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "cfgSubscriptSep1",
+          "line": 143
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "cfgSubscriptSep2",
+          "line": 145
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "cfgSubscriptSep3",
+          "line": 147
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "cfgSubscriptSep4",
+          "line": 150
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "cfgSubscriptSep5",
+          "line": 152
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "cfgSubscriptSep6",
+          "line": 154
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "cfgSubscriptSep7",
+          "line": 157
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "cfgSubscriptSep8",
+          "line": 160
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "cfgSlice1",
+          "line": 164
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "cfgSlice2",
+          "line": 166
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "cfgSlice3",
+          "line": 168
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "cfgSlice4",
+          "line": 170
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "cfgSlice5",
+          "line": 172
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "cfgSlice6",
+          "line": 174
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "cfgSlice7",
+          "line": 176
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "cfgSlice8",
+          "line": 178
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "cfgSliceStep1",
+          "line": 181
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "cfgSliceStep2",
+          "line": 183
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "cfgSliceNegStep1",
+          "line": 186
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "cfgSliceSep1",
+          "line": 189
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "cfgSliceSep2",
+          "line": 191
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "cfgSliceSep3",
+          "line": 193
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "cfgSliceSep4",
+          "line": 195
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "cfgSliceSep5",
+          "line": 197
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "cfgSliceSep6",
+          "line": 199
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "cfgSliceSep7",
+          "line": 201
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "cfgSliceSep8",
+          "line": 203
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "cfgSliceSepStep1",
+          "line": 206
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "cfgSliceSepStep2",
+          "line": 208
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "cfgSliceSepNegStep1",
+          "line": 211
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "cfgIllegalSlice",
+          "line": 214
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "cfgIllegalSliceSep",
+          "line": 218
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::Syntax1",
+      "path": "lang/rascal/tests/concrete/Syntax1.rsc",
+      "sha256": "8cc73661a10d8c1975d17dcd66b589df089291d18e0283838f085c57553baabe",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "tX1",
+          "line": 29
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "tX2",
+          "line": 30
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "tX3",
+          "line": 31
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "tX4",
+          "line": 32
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "tX5",
+          "line": 33
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "tX7b",
+          "line": 34
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "parseD1",
+          "line": 36
+        },
+        {
+          "status": "passed",
+          "exception_kind": "rascal",
+          "error": "Throw",
+          "message": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/src/org/rascalmpl/library/ParseTree.rsc:491,0: ParseError(|unknown:///|(0,1,<1,0>,<1,1>))",
+          "expected": "ParseError",
+          "name": "parseD2",
+          "line": 38
+        },
+        {
+          "status": "passed",
+          "exception_kind": "rascal",
+          "error": "Throw",
+          "message": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/src/org/rascalmpl/library/ParseTree.rsc:491,0: ParseError(|unknown:///|(1,1,<1,1>,<1,2>))",
+          "expected": "ParseError",
+          "name": "parseD3",
+          "line": 40
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "parseD4",
+          "line": 43
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "parseD5",
+          "line": 44
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "parseDS",
+          "line": 46
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "parseDSfromFile",
+          "line": 48
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "singleA",
+          "line": 53
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "DSmatch",
+          "line": 55
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "DvarsTypedInsert2",
+          "line": 57
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "DvarsTypedInsert3",
+          "line": 59
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "DvarsTypedInsert4",
+          "line": 61
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "DvarsTypedInsert5",
+          "line": 63
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "sortA",
+          "line": 65
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "sortB",
+          "line": 66
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "sortC",
+          "line": 67
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "sortD",
+          "line": 68
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "sortDS",
+          "line": 69
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "sortE",
+          "line": 70
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "sortES1",
+          "line": 71
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "sortES2",
+          "line": 72
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "asType1",
+          "line": 74
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "asType2",
+          "line": 76
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "cntDS1",
+          "line": 80
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "cntDS2",
+          "line": 81
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "cntDS3",
+          "line": 82
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "cntES1",
+          "line": 86
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "cntES2",
+          "line": 87
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "cntES3",
+          "line": 88
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "cntES4",
+          "line": 89
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "cntES5",
+          "line": 90
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::Syntax2",
+      "path": "lang/rascal/tests/concrete/Syntax2.rsc",
+      "sha256": "661d6f52116f5cc53f07db55aaf5c6ea946aa7bc9849b03a81cc8c4982d8e584",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Pico1",
+          "line": 7
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Pico2",
+          "line": 9
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Pico3",
+          "line": 11
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PicoQuotedId",
+          "line": 18
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PicoQuotedType",
+          "line": 20
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PicoQuotedExp1",
+          "line": 21
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PicoQuotedExp2",
+          "line": 22
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PicoQuotedExp3",
+          "line": 23
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PicoQuotedExp4",
+          "line": 24
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PicoQuotedExp5",
+          "line": 25
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PicoQuotedExp6",
+          "line": 26
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PicoQuotedStat1",
+          "line": 28
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PicoQuotedIfElse1",
+          "line": 30
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PicoQuotedWhile1",
+          "line": 32
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PicoQuotedProgram1",
+          "line": 35
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PicoQuotedProgram2",
+          "line": 39
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PicoQuotedProgram3",
+          "line": 43
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PicoQuotedProgram4",
+          "line": 47
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PicoQuotedProgram5",
+          "line": 51
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PicoAssign1",
+          "line": 58
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PicoAssign2",
+          "line": 65
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PicoAssign3",
+          "line": 72
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PicoAssign4",
+          "line": 79
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PicoAssign5",
+          "line": 86
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PicoAssign6",
+          "line": 93
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PicoAssign7",
+          "line": 100
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "PicoAssign8",
+          "line": 107
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "descendPicoStatement1",
+          "line": 117
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "descendPicoStatement2",
+          "line": 123
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::Syntax3",
+      "path": "lang/rascal/tests/concrete/Syntax3.rsc",
+      "sha256": "47e60de8088c56d747ab3dcb688caa06b0910f8c97c3eb54058a28c856bcd6fe",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "resolveableAmbIsGone",
+          "line": 21
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "twoAmbsLeft",
+          "line": 23
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::Syntax4",
+      "path": "lang/rascal/tests/concrete/Syntax4.rsc",
+      "sha256": "518f9232f4c6fbbf1cf8fb2ba78c9f6a27c39eb316e43a8ef788d2444a324bb4",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "lexicalMatch1",
+          "line": 7
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "lexicalMatch2",
+          "line": 8
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "lexicalMatch3",
+          "line": 10
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "lexicalMatch4",
+          "line": 11
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "lexicalMatch5",
+          "line": 13
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "lexicalMatch6",
+          "line": 14
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "cntStats1",
+          "line": 18
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "cntStats2",
+          "line": 19
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchPat1",
+          "line": 23
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchSetPat1",
+          "line": 24
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchSetPat2",
+          "line": 25
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListPat1",
+          "line": 27
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListPat2",
+          "line": 28
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchQNamePat1",
+          "line": 30
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchQNamePat2",
+          "line": 31
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchMultiPat1",
+          "line": 33
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchMultiPat2",
+          "line": 34
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchSplice1Pat",
+          "line": 36
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchSplice2Pat",
+          "line": 37
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchNegativPat",
+          "line": 38
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchLitPat1",
+          "line": 40
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchLitPat2",
+          "line": 41
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchTuplePat1",
+          "line": 43
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchTuplePat2",
+          "line": 44
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchTypedVarPat1",
+          "line": 46
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchTypedVarPat2",
+          "line": 47
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchTypedVarPat3",
+          "line": 48
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchTypedVarPat4",
+          "line": 49
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchCallPat",
+          "line": 54
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchVarBecomesPat1",
+          "line": 56
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchVarBecomesPat2",
+          "line": 57
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchAsTypePat",
+          "line": 59
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchDescendentPat",
+          "line": 60
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchAntiPat",
+          "line": 61
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchTypedVarBecomesPat1",
+          "line": 63
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchTypedVarBecomesPat2",
+          "line": 64
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchTypedVarBecomesPat3",
+          "line": 65
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchTypedVarBecomesPat4",
+          "line": 66
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchTypedVarBecomesPat5",
+          "line": 67
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::Syntax5",
+      "path": "lang/rascal/tests/concrete/Syntax5.rsc",
+      "sha256": "cf68da16862b2c2386a9e8113b0854351f61da28595c5fef2895611793739193",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "expr1",
+          "line": 7
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "expr2",
+          "line": 9
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "pat1",
+          "line": 11
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "assign1",
+          "line": 13
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "isThisATuple",
+          "line": 15
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteFragmentHasSrc",
+          "line": 17
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteFragmentHasLegacyLoc",
+          "line": 21
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteFragmentHasCorrectSrcs",
+          "line": 25
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::Syntax6",
+      "path": "lang/rascal/tests/concrete/Syntax6.rsc",
+      "sha256": "1f28968a5dca45b5ccec34a3d9bfe9576f4ff7e9674cd7df378582c8a9984b84",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "expIsAmbiguous",
+          "line": 10
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "visitAndDeepMatchGoThroughAmb",
+          "line": 12
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::Syntax7",
+      "path": "lang/rascal/tests/concrete/Syntax7.rsc",
+      "sha256": "648a71002c9d0c6d01c435a27a24dd9ac138d303e06511fcf4824d5928c40993",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "caseInsensitiveFollowRequirement1",
+          "line": 31
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "caseInsensitiveFollowRequirement2",
+          "line": 34
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "caseInsensitiveFollowRequirement3",
+          "line": 37
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "caseInsensitiveFollowRequirement4",
+          "line": 40
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "caseInsensitiveFollowRequirement5",
+          "line": 43
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "caseInsensitiveFollowRestriction",
+          "line": 46
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "caseInsensitiveFollowRestriction2",
+          "line": 49
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "caseInsensitiveFollowRestriction3",
+          "line": 52
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "caseInsensitiveFollowRestriction4",
+          "line": 55
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "caseInsensitiveFollowRestriction5",
+          "line": 58
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "caseInsensitivePrecedeRequirement1",
+          "line": 61
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "caseInsensitivePrecedeRequirement2",
+          "line": 64
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "caseInsensitivePrecedeRequirement3",
+          "line": 67
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "caseInsensitivePrecedeRequirement4",
+          "line": 70
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "caseInsensitivePrecedeRequirement5",
+          "line": 73
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "caseInsensitivePrecedeRestriction",
+          "line": 76
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "caseInsensitivePrecedeRestriction2",
+          "line": 79
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "caseInsensitivePrecedeRestriction3",
+          "line": 82
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "caseInsensitivePrecedeRestriction4",
+          "line": 85
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "caseInsensitivePrecedeRestriction5",
+          "line": 88
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "caseInsensitiveKeyword1",
+          "line": 91
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "caseInsensitiveKeyword2",
+          "line": 94
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "caseInsensitiveKeyword3",
+          "line": 97
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "caseInsensitiveKeyword4",
+          "line": 100
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "caseInsensitiveKeyword5",
+          "line": 103
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "caseInsensitiveKeyword6",
+          "line": 106
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::Syntax8",
+      "path": "lang/rascal/tests/concrete/Syntax8.rsc",
+      "sha256": "8b578781d1edcfa40e28a9ffcd23014756f3d198c01ffd152844aae7a9f31ede",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "cntABPStar0",
+          "line": 11
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "cntABPStar3",
+          "line": 12
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "cntABPlus1",
+          "line": 14
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "cntABPlus3",
+          "line": 15
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "cntABStarSep0",
+          "line": 17
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "cntABStarSep3",
+          "line": 18
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "cntABPlusSep1",
+          "line": 20
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "cntABPlusSep3",
+          "line": 21
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "all1",
+          "line": 23
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "all2",
+          "line": 24
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "all3",
+          "line": 25
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "all4",
+          "line": 26
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "any1",
+          "line": 28
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "any2",
+          "line": 29
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "any3",
+          "line": 30
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "any4",
+          "line": 31
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "sizeABStar0",
+          "line": 35
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "sizeABStar1",
+          "line": 37
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "sizeABStar2",
+          "line": 39
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "sizeABPlus1",
+          "line": 42
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "sizeABPlus2",
+          "line": 44
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "sizeABPlus3",
+          "line": 46
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "sizeABStarSep0",
+          "line": 51
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "sizeABStarSep1",
+          "line": 53
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "sizeABStarSep2",
+          "line": 55
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "sizeABPlusSep1",
+          "line": 58
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "sizeABPlusSep2",
+          "line": 60
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "sizeABPlusSep3",
+          "line": 62
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::SyntaxKeywordFields",
+      "path": "lang/rascal/tests/concrete/SyntaxKeywordFields.rsc",
+      "sha256": "db2701820fd1ee69d2af0073161507e9a94a876730944872029564d9f575d81d",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "assignKw",
+          "line": 15
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "eqTest0",
+          "line": 22
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "eqTest1",
+          "line": 23
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "eqTest3",
+          "line": 28
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "eqTest4",
+          "line": 30
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "updateKw",
+          "line": 32
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "neqKwTest1",
+          "line": 34
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "defKw",
+          "line": 36
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "normalProd",
+          "line": 38
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "normalArgs",
+          "line": 40
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "ambTest",
+          "line": 43
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "ambTest2",
+          "line": 45
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "ambTest3",
+          "line": 47
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "ambTest4",
+          "line": 49
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "charTest",
+          "line": 55
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "charTest2",
+          "line": 57
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "charTest3",
+          "line": 59
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "charTest4",
+          "line": 61
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::Terms",
+      "path": "lang/rascal/tests/concrete/Terms.rsc",
+      "sha256": "a74773a7bc60270b8cc0b083407f9316b39688952bd2911262dfc811c72b180f",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteTerm1",
+          "line": 36
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteTerm2",
+          "line": 38
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteTerm3",
+          "line": 40
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "concreteTerm4",
+          "line": 42
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "testAssociativity",
+          "line": 44
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "testPriority",
+          "line": 46
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::recovery::BasicRecoveryTests",
+      "path": "lang/rascal/tests/concrete/recovery/BasicRecoveryTests.rsc",
+      "sha256": "44d0d7eebc3d05e5cc7dc144c10a4090209723fd2e2556dd09ea7760e3b4afcb",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "basicOk",
+          "line": 27
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "abx",
+          "line": 29
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "axc",
+          "line": 31
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::recovery::ErrorLocationTests",
+      "path": "lang/rascal/tests/concrete/recovery/ErrorLocationTests.rsc",
+      "sha256": "6b7cfa3be2a0e740c124ea370549bfae088c7f84ea4d015c6915e5c5a7f1b8e8",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::recovery::ErrorRecoveryBenchmark",
+      "path": "lang/rascal/tests/concrete/recovery/ErrorRecoveryBenchmark.rsc",
+      "sha256": "95de2e94ca9f7e5f6f4937a87d0b4756776b5dfafc6142ea26de0732bb8e6821",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::recovery::ErrorTreeSemanticsTests",
+      "path": "lang/rascal/tests/concrete/recovery/ErrorTreeSemanticsTests.rsc",
+      "sha256": "11b6b9b26de27413f45af4c2545d760faccf5e13cfed8ab73e060e3ce1521dda",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "verifyTestTree",
+          "line": 120
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "testDeepMatch",
+          "line": 136
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "testVisit",
+          "line": 153
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "testIs",
+          "line": 170
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "testHasBeforeDot",
+          "line": 172
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "testHasAfterDot",
+          "line": 174
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "testIsDefinedBeforeDot",
+          "line": 176
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "testIsDefinedValidTree",
+          "line": 178
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "testTreeBuiltinFieldPresence",
+          "line": 183
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "testTreeKeywordFieldPresence",
+          "line": 190
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "testIsDefinedAfterDot",
+          "line": 196
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "testFieldAccessBeforeDot",
+          "line": 198
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "testFieldAssignmentBeforeDot",
+          "line": 209
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "testFieldAssignmentAfterDot",
+          "line": 215
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "testBracketFieldAssignmentBeforeDot",
+          "line": 225
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "testBracketFieldAssignmentAfterDot",
+          "line": 230
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "testIndexedFieldBeforeDot",
+          "line": 240
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "testIndexedFieldAfterDot",
+          "line": 242
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "testIndexedFieldTrueOutOfBounds",
+          "line": 251
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "testIndexedFieldAssignmentBeforeDot",
+          "line": 262
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "testIndexedFieldAssignmentAtOrAfterDot",
+          "line": 270
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "testConcreteMatchWithErrors",
+          "line": 281
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "testNodeDeepMatchAmbMemo",
+          "line": 343
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "testConcreteDeepMatchAmbMemo",
+          "line": 353
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "testAmbMatchAmbMemo",
+          "line": 363
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "testVisitAmbMemo",
+          "line": 371
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "testVisitReplacementAmbMemo",
+          "line": 383
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::recovery::ListRecoveryTests",
+      "path": "lang/rascal/tests/concrete/recovery/ListRecoveryTests.rsc",
+      "sha256": "5e2cac28d947320bd712b6677a6cc4cb8f45be5fa3fe4010b373e1d7133f5f79",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listOk",
+          "line": 34
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listTypo",
+          "line": 36
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listTypoWs",
+          "line": 38
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::recovery::NestedRecoveryTests",
+      "path": "lang/rascal/tests/concrete/recovery/NestedRecoveryTests.rsc",
+      "sha256": "879ee4843e3ac3cb0f8a012c214d72dc08b97383faff0149a3de6f35a9a99c12",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "nestedOk",
+          "line": 29
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "nestedTypo",
+          "line": 31
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::recovery::NonAsciiTest",
+      "path": "lang/rascal/tests/concrete/recovery/NonAsciiTest.rsc",
+      "sha256": "49e9417f17b2c335d63b9551ea3a13faf0dad69eb88945bfd94e7fd478aa2473",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "nonAsciiOk",
+          "line": 28
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "nonAsciiError",
+          "line": 30
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::recovery::ParseBenchmark",
+      "path": "lang/rascal/tests/concrete/recovery/ParseBenchmark.rsc",
+      "sha256": "ab5e826522b69546de8f41926490e057d18238d2cb0a8b9bd98e4f97b2c06e9e",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::recovery::PicoRecoveryTests",
+      "path": "lang/rascal/tests/concrete/recovery/PicoRecoveryTests.rsc",
+      "sha256": "2b979a0b86a6ea43ef13b6f75fe2689622dfe5fc02822c4630b1b2e72b15068c",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "picoOk",
+          "line": 26
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "picoTypo",
+          "line": 43
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "picoMissingSemi",
+          "line": 60
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "picoTypoSmall",
+          "line": 79
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "picoMissingSemiSmall",
+          "line": 86
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "picoEof",
+          "line": 94
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "picoEofError",
+          "line": 96
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::recovery::PrefixSharingTest",
+      "path": "lang/rascal/tests/concrete/recovery/PrefixSharingTest.rsc",
+      "sha256": "05184d5a72764cc8f17401635af6dd5b71df6c28929bf52070cd4a3263c27721",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "exprOk",
+          "line": 18
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "exprUnknownTerminator",
+          "line": 20
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "exprUnknownOperator",
+          "line": 22
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::recovery::RascalRecoveryTests",
+      "path": "lang/rascal/tests/concrete/recovery/RascalRecoveryTests.rsc",
+      "sha256": "793a835273f2d50daf2853445152640a2dad2dc19484b2d15403409d0bb3ff9d",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "rascalOk",
+          "line": 23
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "rascalFunctionDeclarationOk",
+          "line": 31
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "rascalModuleFollowedBySemi",
+          "line": 33
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "rascalOperatorTypo",
+          "line": 38
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "rascalIllegalStatement",
+          "line": 44
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "rascalMissingCloseParen",
+          "line": 46
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "rascalFunctionDeclarationMissingCloseParen",
+          "line": 48
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "rascalIfMissingExpr",
+          "line": 50
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "rascalIfBodyEmpty",
+          "line": 52
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "rascalMissingOpeningParen",
+          "line": 54
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "rascalFunFunMissingCloseParen",
+          "line": 62
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "rascalIfMissingOpeningParen",
+          "line": 64
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "rascalIfMissingCloseParen",
+          "line": 70
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "rascalIfMissingSemi",
+          "line": 77
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::recovery::RecoveryCheckSupport",
+      "path": "lang/rascal/tests/concrete/recovery/RecoveryCheckSupport.rsc",
+      "sha256": "39c211c833ca66c78a846238be0f920b6e588a1abd683415fc95bbbbea6a6dc4",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::recovery::RecoveryTestSupport",
+      "path": "lang/rascal/tests/concrete/recovery/RecoveryTestSupport.rsc",
+      "sha256": "fb507d0165c2e3a2908023bcee95adb72b54f177d6e3b9977694a28d4b475751",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::recovery::ToyRascal",
+      "path": "lang/rascal/tests/concrete/recovery/ToyRascal.rsc",
+      "sha256": "7cb18f74b24d33a0be4c60d4774d74756193b5b81a2a6ae02afcbd5e9f5ea67e",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::recovery::ToyRascalRecoveryTests",
+      "path": "lang/rascal/tests/concrete/recovery/ToyRascalRecoveryTests.rsc",
+      "sha256": "ef36f1c7cef8f28d92216d904a64066623d42c21b42f6962024cd1a0b2623e30",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "toyRascalOk",
+          "line": 40
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "toyRascalMissingOpenParen",
+          "line": 45
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "toyRascalMissingCloseParen",
+          "line": 50
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "toyRascalMissingIfBody",
+          "line": 55
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::recovery::bugs::DataTypeSlow",
+      "path": "lang/rascal/tests/concrete/recovery/bugs/DataTypeSlow.rsc",
+      "sha256": "c6ac5a284405a209694ed074dabf8f51c497282d27be3912ccc49d90524ef751",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::recovery::bugs::FCASlow",
+      "path": "lang/rascal/tests/concrete/recovery/bugs/FCASlow.rsc",
+      "sha256": "4f2cd6d45b24e06e4356688ac2a2eafcb85751aa83014eac4c7486a8fa902a8c",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::recovery::bugs::FlowGraphOutOfMemoryBug",
+      "path": "lang/rascal/tests/concrete/recovery/bugs/FlowGraphOutOfMemoryBug.rsc",
+      "sha256": "7a233425ad8aefc750b5fb801a671228f00641329b7ae625735aea82784f0b9b",
+      "tests": [
+        {
+          "status": "error",
+          "error": "Throw",
+          "message": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/src/org/rascalmpl/library/IO.rsc:547,0: IO(\"Unsupported scheme \\'project\\'\")",
+          "name": "testFlowGraphBug",
+          "line": 11
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::recovery::bugs::HtmlAstSlow",
+      "path": "lang/rascal/tests/concrete/recovery/bugs/HtmlAstSlow.rsc",
+      "sha256": "5deecd32ae7773282f8659cef71b50864697742e7535dd6f4c61affdaeb61df8",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::recovery::bugs::InfiniteLoopBug",
+      "path": "lang/rascal/tests/concrete/recovery/bugs/InfiniteLoopBug.rsc",
+      "sha256": "3512c1d38f102988247c8cd54db66cad97c9d876b5074860e0a1a5a8c9c84a1a",
+      "tests": [
+        {
+          "status": "error",
+          "error": "Throw",
+          "message": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/src/org/rascalmpl/library/IO.rsc:547,0: IO(\"Unsupported scheme \\'project\\'\")",
+          "name": "testInfiniteLoop",
+          "line": 20
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::recovery::bugs::MinimalMultiError",
+      "path": "lang/rascal/tests/concrete/recovery/bugs/MinimalMultiError.rsc",
+      "sha256": "04ac65951e8020a771fa72014b1b484a7b1d02cb0d3adfcb61cc60c577c8041e",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "multiOk",
+          "line": 25
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "multiOneError",
+          "line": 27
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "multiTwoError",
+          "line": 29
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::recovery::bugs::MultiErrorBug",
+      "path": "lang/rascal/tests/concrete/recovery/bugs/MultiErrorBug.rsc",
+      "sha256": "f285f0d487998ffc2f5d879cd809882166a0bdedf425b9dfb51dbf1f78d9805d",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::recovery::bugs::MultiErrorPico",
+      "path": "lang/rascal/tests/concrete/recovery/bugs/MultiErrorPico.rsc",
+      "sha256": "dae4628a20ae74fd8d55199c8c770037b815ef967da0d3fb2460bcbeab02ea33",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::recovery::bugs::MultiProdRecovery",
+      "path": "lang/rascal/tests/concrete/recovery/bugs/MultiProdRecovery.rsc",
+      "sha256": "023bae6617838575cf295eb1dd89d71ecccc5bb7d93094dbbf4ef8522821f4d3",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "multiProdOk",
+          "line": 30
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "multiProdOperatorError",
+          "line": 32
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::recovery::bugs::OvertakeBug",
+      "path": "lang/rascal/tests/concrete/recovery/bugs/OvertakeBug.rsc",
+      "sha256": "7312e3866c18ccf4314006fb20e796b9bf42aca34fcfc326121bc80cbd41565a",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::recovery::bugs::OvertakenNullableBug",
+      "path": "lang/rascal/tests/concrete/recovery/bugs/OvertakenNullableBug.rsc",
+      "sha256": "4ba1dc76346ea26c60fb35d91c4b7ebd88e9fd499b30ad6971017acd8253f82a",
+      "tests": [
+        {
+          "status": "error",
+          "error": "Throw",
+          "message": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/src/org/rascalmpl/library/IO.rsc:547,0: IO(\"Unsupported scheme \\'project\\'\")",
+          "name": "testOvertakeNullableBug",
+          "line": 22
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::recovery::bugs::Patterns3Slow",
+      "path": "lang/rascal/tests/concrete/recovery/bugs/Patterns3Slow.rsc",
+      "sha256": "66eb7dc0ed348e8b5fa5669cbf941bba537489a053213617fd3492789d78b03e",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::recovery::bugs::PreferAvoidSlow",
+      "path": "lang/rascal/tests/concrete/recovery/bugs/PreferAvoidSlow.rsc",
+      "sha256": "059adca643d7188416ac74030a55b1c5f705a564aef193e71666feccd42b6f32",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::recovery::bugs::ScratchNPE",
+      "path": "lang/rascal/tests/concrete/recovery/bugs/ScratchNPE.rsc",
+      "sha256": "e4db12c9ec16440f0bca838e68c042d2cbfdd5a7623d62d02dc94f3b9d5c3c09",
+      "tests": [],
+      "load": {
+        "status": "loaded"
+      }
+    }
+  ]
+}

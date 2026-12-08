@@ -27,11 +27,11 @@ The results are `[3,2,1]`, `[2,4,6]`, `true`, `true`, `[1,2,3]`, and `"a/b/c"`.
 | --- | --- |
 | Size | `size(xs)`, `isEmpty(xs)` |
 | Ends | `head(xs)`, `getFirstFrom(xs)`, `last(xs)`, `head(xs,n)`, `tail(xs)`, `tail(xs,n)`, `prefix(xs)` |
-| Selection | `elementAt(xs,index)`, `slice(xs,start,length)`, `take(n,xs)`, `drop(n,xs)` |
+| Selection | `elementAt(xs,index)`, `slice(xs,start,length)`, `take(n,xs)`, `drop(n,xs)`, `takeOneFrom(xs)` |
 | Updates | `delete(xs,index)`, `insertAt(xs,index,element)`, `remove(xs,index)`, `push(element,xs)` |
 | Indexes | `index(xs)`, `indexOf(xs,element)`, `lastIndexOf(xs,element)` |
-| Structure | `reverse(xs)`, `concat(xss)`, `dup(xs)`, `toSet(xs)`, `split(xs)`, `headTail(xs)`, `pop(xs)` |
-| Text and counts | `intercalate(separator,xs)`, `intersperse(separator,xs)`, `distribution(xs)` |
+| Structure | `reverse(xs)`, `concat(xss)`, `dup(xs)`, `toSet(xs)`, `toRel(xs)`, `permutations(xs)`, `split(xs)`, `headTail(xs)`, `pop(xs)` |
+| Text and counts | `intercalate(separator,xs)`, `intersperse(separator,xs)`, `distribution(xs)`, `toString(xs)`, `itoString(xs)` |
 | Callbacks | `mapper(xs,function)`, `reducer(xs,function,unit)` |
 | Order and sum | `min(xs)`, `max(xs)`, `sort(xs)`, `sum(xs)` |
 
@@ -41,6 +41,8 @@ Both require enough elements. `take` and `drop` permit a count above the list le
 `elementAt` accepts negative indexes. `delete` and `insertAt` require nonnegative indexes.
 `remove` leaves the list unchanged when the index does not exist.
 `dup` removes repeated values and preserves the first occurrence.
+`takeOneFrom` returns the selected element and the remaining list.
+`toRel` returns the set of adjacent pairs. `permutations` returns a set of lists.
 Updates return new values. They do not change the input binding.
 
 ## Map
@@ -50,11 +52,13 @@ Updates return new values. They do not change the input binding.
 | Size | `size(m)`, `isEmpty(m)` |
 | Keys and values | `domain(m)`, `range(m)`, `delete(m,key)` |
 | Restrictions | `domainR(m,keys)`, `domainX(m,keys)`, `rangeR(m,values)`, `rangeX(m,values)` |
-| Conversion | `invert(m)`, `invertUnique(m)`, `toList(m)` |
+| Conversion | `invert(m)`, `invertUnique(m)`, `toList(m)`, `toRel(m)`, `toString(m)`, `itoString(m)` |
 | Callbacks | `mapper(m,keyFunction,valueFunction)` |
 
 `R` retains selected entries. `X` excludes selected entries.
 `invert` collects original keys into sets. `invertUnique` requires unique original values.
+`toRel` pairs each key with its value. When the declared value type is a list or set, it pairs the key with each member.
+A map field label selects the set of keys or values for that label.
 Map `mapper` applies separate functions to keys and values.
 If transformed keys are equal, a later entry replaces the earlier entry.
 Map iteration order does not specify which unequal value survives that collision.
@@ -64,7 +68,8 @@ Map iteration order does not specify which unequal value survives that collision
 | Functions | Supported signatures |
 | --- | --- |
 | Size | `size(s)`, `isEmpty(s)` |
-| Conversion | `toList(s)`, `union(sets)` |
+| Conversion | `toList(s)`, `union(sets)`, `toMap(pairs)`, `toMapUnique(pairs)`, `toString(s)`, `itoString(s)` |
+| Selection | `takeOneFrom(s)` |
 | Callbacks | `mapper(s,function)`, `reducer(s,function,unit)` |
 | Order and sum | `min(s)`, `max(s)`, `sort(s)`, `sum(s)` |
 
@@ -97,6 +102,7 @@ The String bindings support these functions:
 
 - `size`, `isEmpty`, `reverse`, `charAt`, `chars`, `stringChar`, `stringChars`, and `isValidCharacter`.
 - `contains`, `startsWith`, `endsWith`, `findAll`, `findFirst`, and `findLast`.
+- `squeeze(str, str)` and `squeeze` with a reified character class.
 - `replaceAll`, `replaceFirst`, `replaceLast`, and two- or three-argument `substring`.
 - `split`, `trim`, `removeWhitespace`, and `escape`.
 - One- or two-argument `toInt`.
@@ -108,6 +114,10 @@ An empty search string matches every boundary. Replacement with an empty search 
 `split(separator,input)` removes trailing empty fields, as the pinned Java implementation does.
 `trim` removes boundary characters through U+0020. It does not use Rust's broader whitespace trim.
 `escape` replaces individual characters. It does not replace arbitrary substrings.
+`squeeze` collapses consecutive copies of a selected character.
+The reified overload keeps line terminators, as its Rascal regex does.
+The string overload supports character ranges, negation, and Unicode digit classes.
+It reports unsupported syntax for nested regex classes and class operations.
 `toInt` recognizes the reference decimal, octal, and hexadecimal forms. Its second argument selects a radix.
 Capitalization uses generated scalar case tables from the pinned JDK.
 Generate the tables with `experiments/reference/UnicodeCaseTables.java`.
@@ -292,10 +302,20 @@ The unchanged vis::Text node renderer and Salix Diff run against these selected 
 `import Exception` supplies selected `RuntimeException` declarations and field metadata.
 Supported constructors are `IndexOutOfBounds(int)`, `ArithmeticException(str)`, `NoSuchKey(value)`,
 `EmptyList()`, `EmptySet()`, `UnavailableInformation()`, `IO(str)`, `ParseError(loc)`, `Ambiguity(loc,str,str)`, and `Java(str,str)`.
-`ParseTree::parse` supports `allowAmbiguity` and `maxAmbDepth`. See [parse forests](../experiments/ambiguity/README.md).
+`ParseTree::parse` and `ParseTree::parser` support `allowAmbiguity` and `maxAmbDepth`.
+Parser callables retain their options. See [parse forests](../experiments/ambiguity/README.md).
 The module does not supply all upstream constructors or overloaded declarations.
 Full datatype reification reports `UnsupportedOperation` for this incomplete native schema.
 See [exception handling](EXCEPTIONS.md) for generated failure values and catch limits.
+
+## util::ParseErrorRecovery
+
+The source module loads with Rust bindings for `hasParseErrors`,
+`findAllParseErrors`, `disambiguateParseErrors`, and `pruneAmbiguities`.
+These functions accept UPTR trees with `error` and `skipped` productions.
+The shared parser generates these trees for selected malformed inputs
+when `allowRecovery=true`. The [upstream recovery results](../experiments/upstream-tests/README.md)
+record the remaining differences from the JVM.
 
 ## ValueIO
 

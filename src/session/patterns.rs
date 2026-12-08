@@ -30,7 +30,8 @@ pub(super) enum ResolvedPatternKind {
     Anti(Box<ResolvedPattern>),
     Concrete {
         production: Value,
-        children: Vec<ResolvedPattern>,
+        list_stride: Option<usize>,
+        children: crate::shared::Shared<Vec<ResolvedPattern>>,
     },
     Tuple(Vec<ResolvedPattern>),
     List(Vec<ResolvedPattern>),
@@ -51,6 +52,20 @@ pub(super) enum ResolvedPatternKind {
     },
 }
 
+impl ResolvedPatternKind {
+    fn list_splice_minimum(&self) -> Option<usize> {
+        use crate::grammar_values::SyntaxType;
+        match self {
+            Self::Splice(_) => Some(0),
+            Self::ConcreteListBind { symbol, .. } => Some(usize::from(matches!(
+                symbol,
+                SyntaxType::Iter(_, true) | SyntaxType::Separated(_, _, true)
+            ))),
+            _ => None,
+        }
+    }
+}
+
 pub(super) type MatchBindings = BTreeMap<String, TypedValue>;
 
 #[derive(Clone, Debug)]
@@ -69,6 +84,7 @@ enum Task {
         values: crate::shared::Shared<Vec<Value>>,
         pattern: usize,
         value: usize,
+        stride: usize,
     },
     Set {
         patterns: Arc<Vec<ResolvedPattern>>,
@@ -98,6 +114,7 @@ enum Cursor {
     Descendants {
         pending: Vec<(Value, bool)>,
         syntax: bool,
+        visited_ambiguities: Vec<Value>,
     },
     Length {
         next: usize,
@@ -118,6 +135,8 @@ pub(super) struct Matcher {
     choices: Vec<Choice>,
     bindings: MatchBindings,
     last: MatchBindings,
+    dynamic_types: BTreeMap<String, Type>,
+    bind_formal_types: bool,
     resume: bool,
     finished: bool,
     span: Span,
@@ -133,6 +152,8 @@ impl Matcher {
             choices: Vec::new(),
             bindings: BTreeMap::new(),
             last: BTreeMap::new(),
+            dynamic_types: BTreeMap::new(),
+            bind_formal_types: false,
             resume: false,
             finished: false,
         }
@@ -144,6 +165,22 @@ impl Matcher {
 
     pub(super) fn last_bindings(&self) -> &MatchBindings {
         &self.last
+    }
+
+    pub(super) fn bind_formal_types(&mut self, bindings: BTreeMap<String, Type>) {
+        // RascalFunction keeps this environment until the whole formal is exhausted.
+        self.bind_formal_types = true;
+        self.dynamic_types = bindings;
+    }
+
+    pub(super) fn use_dynamic_types(&mut self, bindings: &BTreeMap<String, Type>) {
+        if !self.bind_formal_types {
+            self.dynamic_types.clone_from(bindings);
+        }
+    }
+
+    pub(super) fn dynamic_types(&self) -> &BTreeMap<String, Type> {
+        &self.dynamic_types
     }
 
     pub(super) fn next(
@@ -225,6 +262,8 @@ impl Matcher {
                         }
                         let mut probe = Self::new(*child, subject);
                         probe.bindings = self.bindings.clone();
+                        probe.dynamic_types = self.dynamic_types.clone();
+                        probe.bind_formal_types = self.bind_formal_types;
                         Ok(probe.next(interrupt, lookup, field)?.is_none())
                     }
                     ResolvedPatternKind::Descendant(child, syntax) => {
@@ -234,6 +273,7 @@ impl Matcher {
                             Cursor::Descendants {
                                 pending: vec![(value, false)],
                                 syntax,
+                                visited_ambiguities: Vec::new(),
                             },
                         );
                         Ok(false)
@@ -241,6 +281,7 @@ impl Matcher {
                     ResolvedPatternKind::Concrete {
                         production,
                         children,
+                        list_stride,
                     } => {
                         let Some((actual, args)) =
                             super::concrete::tree_application(&subject.value)
@@ -250,12 +291,40 @@ impl Matcher {
                         if !equal(&production, actual, interrupt, pattern.span)? {
                             return Ok(false);
                         }
+                        // ConcreteApplicationPattern matches literal trees by production.
+                        if super::concrete::tree_symbol(&subject.value).is_some_and(|symbol| {
+                            super::concrete::parts(symbol, "Symbol", "lit").is_some()
+                                || super::concrete::parts(symbol, "Symbol", "cilit").is_some()
+                        }) {
+                            return Ok(true);
+                        }
+                        if let Some(stride) = list_stride {
+                            if children
+                                .iter()
+                                .any(|child| child.kind.list_splice_minimum().is_some())
+                            {
+                                self.pending.push(Task::List {
+                                    patterns: Arc::new(children.into_owned()),
+                                    values: args.to_vec().into(),
+                                    pattern: 0,
+                                    value: 0,
+                                    stride,
+                                });
+                                return Ok(true);
+                            }
+                            return self.fields(
+                                children.into_owned(),
+                                args.iter().step_by(stride).cloned().collect(),
+                                interrupt,
+                                pattern.span,
+                            );
+                        }
                         let args = args
                             .iter()
                             .filter(|a| !super::concrete::is_layout(a))
                             .cloned()
                             .collect();
-                        self.fields(children, args, interrupt, pattern.span)
+                        self.fields(children.into_owned(), args, interrupt, pattern.span)
                     }
                     ResolvedPatternKind::ConcreteListBind { name, symbol } => {
                         let Some(value) = super::concrete::capture_list(&subject.value, &symbol)
@@ -292,6 +361,27 @@ impl Matcher {
                         if let Some(ty) = &ty {
                             if !dynamic_matches(&subject.value, ty, interrupt, pattern.span)? {
                                 return Ok(false);
+                            }
+                            if self.bind_formal_types {
+                                if !crate::generics::match_dynamic_type(
+                                    ty,
+                                    &subject.value,
+                                    &mut self.dynamic_types,
+                                ) {
+                                    return Ok(false);
+                                }
+                            } else if !self.dynamic_types.is_empty()
+                                && crate::generics::has_parameters(ty)
+                            {
+                                let expected = crate::generics::substitute(ty, &self.dynamic_types);
+                                if !dynamic_matches(
+                                    &subject.value,
+                                    &expected,
+                                    interrupt,
+                                    pattern.span,
+                                )? {
+                                    return Ok(false);
+                                }
                             }
                         }
                         if let Some(name) = name {
@@ -534,6 +624,7 @@ impl Matcher {
                             values,
                             pattern: 0,
                             value: 0,
+                            stride: 1,
                         });
                         Ok(true)
                     }
@@ -566,39 +657,43 @@ impl Matcher {
                 ref values,
                 pattern,
                 value,
+                stride,
             } => {
+                let count = values.len().div_ceil(stride);
                 if pattern == patterns.len() {
-                    return Ok(value == values.len());
+                    return Ok(value == count);
                 }
-                if matches!(patterns[pattern].kind, ResolvedPatternKind::Splice(_)) {
+                if let Some(min) = patterns[pattern].kind.list_splice_minimum() {
                     let mut required = 0;
                     for p in &patterns[pattern + 1..] {
                         check_interrupt(interrupt, p.span)?;
-                        if !matches!(p.kind, ResolvedPatternKind::Splice(_)) {
-                            required += 1;
-                        }
+                        required += p.kind.list_splice_minimum().unwrap_or(1);
                     }
-                    let Some(max) = values.len().checked_sub(value + required) else {
+                    let Some(max) = count.checked_sub(value + required) else {
                         return Ok(false);
                     };
+                    if max < min {
+                        return Ok(false);
+                    }
                     let next = if pattern + 1 == patterns.len() {
                         max
                     } else {
-                        0
+                        min
                     };
                     self.choice(task, Cursor::Length { next, max });
                     // The normal failure path starts the new choice.
                     Ok(false)
-                } else if value < values.len() {
+                } else if value < count {
                     let child = Task::matching(
                         patterns[pattern].clone(),
-                        TypedValue::plain(values[value].clone()),
+                        TypedValue::plain(values[value * stride].clone()),
                     );
                     self.pending.push(Task::List {
                         patterns: patterns.clone(),
                         values: values.clone(),
                         pattern: pattern + 1,
                         value: value + 1,
+                        stride,
                     });
                     self.pending.push(child);
                     Ok(true)
@@ -683,8 +778,15 @@ impl Choice {
         span: Span,
     ) -> Result<Option<Vec<Task>>, MatchError> {
         match (&self.task, &mut self.cursor) {
-            (Task::Match(pattern, _), Cursor::Descendants { pending, syntax }) => {
-                while let Some((value, ready)) = pending.pop() {
+            (
+                Task::Match(pattern, _),
+                Cursor::Descendants {
+                    pending,
+                    syntax,
+                    visited_ambiguities,
+                },
+            ) => {
+                'descendants: while let Some((value, ready)) = pending.pop() {
                     check_interrupt(interrupt, span)?;
                     if ready {
                         return Ok(Some(vec![Task::matching(
@@ -692,7 +794,19 @@ impl Choice {
                             TypedValue::plain(value),
                         )]));
                     }
-                    let children = descendant_children(&value, *syntax);
+                    let children = if let Some(alternatives) = ambiguity_children(&value) {
+                        // DescendantReader visits an ambiguity once and traverses its alternatives directly.
+                        for seen in visited_ambiguities.iter() {
+                            if equal(&value, seen, interrupt, span)? {
+                                continue 'descendants;
+                            }
+                        }
+                        visited_ambiguities.push(value.clone());
+                        // DescendantReader.pushAmb pushes alternatives onto a LIFO stack.
+                        alternatives.iter().rev().cloned().collect()
+                    } else {
+                        descendant_children(&value, *syntax)
+                    };
                     pending.push((value, true));
                     for child in children.into_iter().rev() {
                         pending.push((child, false));
@@ -709,6 +823,7 @@ impl Choice {
                     values,
                     pattern,
                     value,
+                    stride,
                 },
                 Cursor::Length { next, max },
             ) => {
@@ -717,26 +832,37 @@ impl Choice {
                 }
                 let length = *next;
                 *next += 1;
-                let ResolvedPatternKind::Splice(child) = &patterns[*pattern].kind else {
-                    unreachable!()
+                let start = (*value * *stride).min(values.len());
+                let size = if length == 0 {
+                    0
+                } else {
+                    (length - 1) * *stride + 1
                 };
-                let mut segment = Vec::with_capacity(length);
-                for v in &values[*value..*value + length] {
+                let mut segment = Vec::with_capacity(size);
+                for v in &values[start..start + size] {
                     check_interrupt(interrupt, span)?;
                     segment.push(v.clone());
                 }
-                // ListPattern:430 uses the dynamic type of the sublist.
+                // ListPattern matches a splice without the separators at its edges.
+                let (pattern_to_match, captured) = match &patterns[*pattern].kind {
+                    ResolvedPatternKind::Splice(child) => {
+                        ((**child).clone(), Value::List(segment.into()))
+                    }
+                    ResolvedPatternKind::ConcreteListBind { symbol, .. } => (
+                        patterns[*pattern].clone(),
+                        super::concrete::list_capture(symbol, segment),
+                    ),
+                    _ => unreachable!(),
+                };
                 Ok(Some(vec![
                     Task::List {
                         patterns: patterns.clone(),
                         values: values.clone(),
                         pattern: pattern + 1,
                         value: value + length,
+                        stride: *stride,
                     },
-                    Task::matching(
-                        (**child).clone(),
-                        TypedValue::plain(Value::List(segment.into())),
-                    ),
+                    Task::matching(pattern_to_match, TypedValue::plain(captured)),
                 ]))
             }
             (
@@ -823,6 +949,19 @@ impl Choice {
             _ => unreachable!(),
         }
     }
+}
+
+fn ambiguity_children(value: &Value) -> Option<&[Value]> {
+    let Value::Data { declaration, .. } = value else {
+        return None;
+    };
+    if declaration.as_ref().is_some_and(|c| !c.declaration_only) {
+        return None;
+    }
+    let [Value::Set(alternatives)] = super::concrete::parts(value, "Tree", "amb")? else {
+        return None;
+    };
+    Some(alternatives)
 }
 
 // DescendantReader visits children before their parent.
@@ -946,6 +1085,27 @@ fn value_match(
         }
         Ok(true)
     };
+    // AbstractAppl.match ignores layout and literal trees. For other
+    // applications, it compares productions by equality before matching children.
+    if let (Value::Data { declaration, .. }, Some((production, children))) =
+        (subject, super::concrete::tree_application(subject))
+    {
+        if declaration.as_ref().is_none_or(|c| c.declaration_only) {
+            if matches!(
+                super::concrete::tree_symbol(subject),
+                Some(Value::Data { datatype, constructor, .. }) if datatype == "Symbol"
+                    && matches!(constructor.as_str(), "layouts" | "lit" | "cilit")
+            ) {
+                return Ok(true);
+            }
+            if let Some((other_production, other_children)) = super::concrete::tree_application(pin)
+            {
+                return Ok(equal(production, other_production, interrupt, span)?
+                    && fields_match(children, other_children)?);
+            }
+            return Ok(false);
+        }
+    }
     match (subject, pin) {
         (Value::List(a), Value::List(b)) => fields_match(a, b),
         (Value::Tuple(a), Value::Tuple(b)) => {
@@ -1407,10 +1567,12 @@ mod tests {
             result.push(bindings);
             assert!(result.len() < 1000, "The cursor did not terminate.");
         }
-        assert!(matcher
-            .next(&|| false, &no_lookup, &mut no_field)
-            .unwrap()
-            .is_none());
+        assert!(
+            matcher
+                .next(&|| false, &no_lookup, &mut no_field)
+                .unwrap()
+                .is_none()
+        );
         result
     }
     fn assert_value(binding: &TypedValue, expected: Value) {
@@ -1539,10 +1701,12 @@ mod tests {
             1
         );
         let mut failed = matcher(tuple(), Value::Tuple(vec![int(1), int(2)].into()));
-        assert!(failed
-            .next(&|| false, &no_lookup, &mut no_field)
-            .unwrap()
-            .is_none());
+        assert!(
+            failed
+                .next(&|| false, &no_lookup, &mut no_field)
+                .unwrap()
+                .is_none()
+        );
         assert_value(&failed.last_bindings()["x"], int(1));
         assert_eq!(
             all(matcher(
@@ -1593,14 +1757,18 @@ mod tests {
             .unwrap()
             .unwrap();
         assert_eq!(bindings["x"].ty, Type::Value);
-        assert!(Matcher::new(typed(None, Type::Bool), subject.clone())
-            .next(&|| false, &no_lookup, &mut no_field)
-            .unwrap()
-            .is_none());
-        assert!(Matcher::new(typed(None, Type::Int), subject)
-            .next(&|| false, &no_lookup, &mut no_field)
-            .unwrap()
-            .is_some());
+        assert!(
+            Matcher::new(typed(None, Type::Bool), subject.clone())
+                .next(&|| false, &no_lookup, &mut no_field)
+                .unwrap()
+                .is_none()
+        );
+        assert!(
+            Matcher::new(typed(None, Type::Int), subject)
+                .next(&|| false, &no_lookup, &mut no_field)
+                .unwrap()
+                .is_some()
+        );
         let pattern = p(ResolvedPatternKind::Tuple(vec![
             bind("x"),
             typed(Some("x"), Type::Bool),
@@ -1747,10 +1915,12 @@ mod tests {
             p(ResolvedPatternKind::Tuple(vec![bind("x"), literal(2)])),
             Value::Tuple(vec![int(1), int(3)].into()),
         );
-        assert!(cursor
-            .next(&|| false, &no_lookup, &mut no_field)
-            .unwrap()
-            .is_none());
+        assert!(
+            cursor
+                .next(&|| false, &no_lookup, &mut no_field)
+                .unwrap()
+                .is_none()
+        );
         assert_value(&cursor.last_bindings()["x"], int(1));
         let mut cursor = matcher(
             p(ResolvedPatternKind::Pin(TypedValue::plain(Value::Builtin(
@@ -1811,10 +1981,12 @@ mod tests {
             .unwrap();
         assert_value(&second["a"], Value::List(vec![int(1)].into()));
         assert_value(&second["b"], Value::List(vec![].into()));
-        assert!(cursor
-            .next(&|| false, &lookup, &mut no_field)
-            .unwrap()
-            .is_none());
+        assert!(
+            cursor
+                .next(&|| false, &lookup, &mut no_field)
+                .unwrap()
+                .is_none()
+        );
     }
 
     #[test]
@@ -1854,10 +2026,12 @@ mod tests {
             Value::Set((0..100).map(int).collect()),
         );
         // A first result must not require enumeration of all subsets.
-        assert!(cursor
-            .next(&|| false, &no_lookup, &mut no_field)
-            .unwrap()
-            .is_some());
+        assert!(
+            cursor
+                .next(&|| false, &no_lookup, &mut no_field)
+                .unwrap()
+                .is_some()
+        );
         assert!(cursor.choices.len() <= 2);
         assert_eq!(
             cursor

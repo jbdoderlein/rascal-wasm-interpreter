@@ -1,4 +1,4 @@
-//! Read value data without name lookup or expression evaluation.
+//! Read and write Vallang text values.
 //! Reference: Prelude.readTextValueString and vallang StandardTextReader.
 use crate::value::Constructor;
 use crate::{
@@ -17,6 +17,199 @@ pub(crate) enum ReadError {
     Limit,
 }
 type Result<T> = std::result::Result<T, ReadError>;
+
+pub(crate) fn write(value: &Value, indent: bool, interrupt: &dyn Fn() -> bool) -> Result<String> {
+    let mut output = String::new();
+    Writer {
+        output: &mut output,
+        indent,
+        tabs: 0,
+        interrupt,
+    }
+    .value(value, 0)?;
+    Ok(output)
+}
+
+struct Writer<'a> {
+    output: &'a mut String,
+    indent: bool,
+    tabs: usize,
+    interrupt: &'a dyn Fn() -> bool,
+}
+
+fn indented_value(value: &Value) -> bool {
+    match value {
+        Value::Data { datatype, .. } => !matches!(datatype.as_str(), "Tree" | "type"),
+        Value::Node { .. }
+        | Value::List(_)
+        | Value::Set(_)
+        | Value::Map(_)
+        | Value::Tuple(_)
+        | Value::Location(_) => true,
+        _ => false,
+    }
+}
+
+impl Writer<'_> {
+    fn check(&self) -> Result<()> {
+        if (self.interrupt)() {
+            Err(ReadError::Interrupted)
+        } else if self.output.len() > crate::resources::MAX_RESOURCE_BYTES {
+            Err(ReadError::Limit)
+        } else {
+            Ok(())
+        }
+    }
+
+    fn quoted(&mut self, text: &str) -> Result<()> {
+        self.output.push('"');
+        for (index, c) in text.chars().enumerate() {
+            if index % 256 == 0 {
+                self.check()?;
+            }
+            crate::value::quote_character(self.output, c);
+        }
+        self.output.push('"');
+        self.check()
+    }
+
+    fn line_break(&mut self, indent: bool) {
+        if indent {
+            self.output.push('\n');
+            self.output.extend(std::iter::repeat_n(' ', self.tabs * 2));
+        }
+    }
+
+    fn value(&mut self, value: &Value, depth: usize) -> Result<()> {
+        self.check()?;
+        if depth > 64 {
+            return Err(ReadError::Limit);
+        }
+        match value {
+            Value::String(text) => self.quoted(text)?,
+            Value::Node {
+                name,
+                children,
+                keywords,
+            } => {
+                self.quoted(name)?;
+                self.node(children, keywords, depth, true)?;
+            }
+            Value::Data {
+                constructor,
+                fields,
+                keywords,
+                ..
+            } => {
+                if constructor.contains('-') || constructor == "loc" {
+                    self.output.push('\\');
+                }
+                self.output.push_str(constructor);
+                self.node(fields, keywords, depth, false)?;
+            }
+            Value::List(items) | Value::Set(items) => {
+                let (open, close, indent) = match value {
+                    Value::List(_) => (
+                        '[',
+                        ']',
+                        self.indent && items.len() > 1 && items.iter().any(indented_value),
+                    ),
+                    _ => (
+                        '{',
+                        '}',
+                        self.indent && items.len() > 1 && indented_value(&items[0]),
+                    ),
+                };
+                self.output.push(open);
+                self.tabs += 1;
+                self.line_break(indent);
+                self.items(items, depth, indent)?;
+                self.tabs -= 1;
+                self.line_break(indent);
+                self.output.push(close);
+            }
+            Value::Tuple(items) => {
+                self.output.push('<');
+                self.items(items, depth, false)?;
+                self.output.push('>');
+            }
+            Value::Map(entries) => {
+                let indent = self.indent
+                    && entries.len() > 1
+                    && entries
+                        .iter()
+                        .any(|(key, value)| indented_value(key) || indented_value(value));
+                self.output.push('(');
+                self.tabs += 1;
+                for (index, (key, value)) in entries.iter().enumerate() {
+                    if index > 0 {
+                        self.output.push(',');
+                    }
+                    self.line_break(indent);
+                    self.value(key, depth + 1)?;
+                    self.output.push(':');
+                    self.value(value, depth + 1)?;
+                }
+                self.tabs -= 1;
+                self.line_break(indent);
+                self.output.push(')');
+            }
+            Value::Boolean(_)
+            | Value::Integer(_)
+            | Value::Real(_)
+            | Value::Rational(_)
+            | Value::Location(_)
+            | Value::DateTime(_) => self.output.push_str(&value.display()),
+            _ => {
+                return Err(ReadError::Unsupported(
+                    "The value has no supported text encoding.",
+                ))
+            }
+        }
+        self.check()
+    }
+
+    fn items(&mut self, items: &[Value], depth: usize, indent: bool) -> Result<()> {
+        for (index, value) in items.iter().enumerate() {
+            if index > 0 {
+                self.output.push(',');
+                self.line_break(indent);
+            }
+            self.value(value, depth + 1)?;
+        }
+        Ok(())
+    }
+
+    fn node(
+        &mut self,
+        children: &[Value],
+        keywords: &BTreeMap<String, Value>,
+        depth: usize,
+        quoted_name: bool,
+    ) -> Result<()> {
+        let indent = self.indent
+            && children.len() + keywords.len() > 1
+            && children.iter().chain(keywords.values()).any(indented_value);
+        self.output.push('(');
+        self.tabs += 1;
+        self.line_break(indent);
+        self.items(children, depth, indent)?;
+        for (index, (name, value)) in keywords.iter().enumerate() {
+            if !children.is_empty() || index > 0 {
+                self.output.push(',');
+                self.line_break(indent && (!quoted_name || index > 0));
+            }
+            // Vallang adds a line break for every keyword field of a plain node.
+            self.line_break(quoted_name && self.indent);
+            self.output.push_str(name);
+            self.output.push('=');
+            self.value(value, depth + 1)?;
+        }
+        self.output.push(')');
+        self.tabs -= 1;
+        Ok(())
+    }
+}
 
 #[derive(Clone)]
 struct Schema {

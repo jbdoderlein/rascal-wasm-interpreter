@@ -147,6 +147,7 @@ impl Session {
             depth: 0,
             loops: 0,
             type_bindings: BTreeMap::new(),
+            dynamic_type_bindings: BTreeMap::new(),
             function_name: None,
             current_span: Span { start: 0, end: 0 },
             accumulators: Vec::new(),

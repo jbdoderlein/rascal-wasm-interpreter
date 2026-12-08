@@ -21,7 +21,11 @@ pub(crate) fn uuid_bytes() -> Result<[u8; 16], String> {
 
 /// Select a uniform index without modulo bias. The collection must be nonempty.
 pub(crate) fn random_index(length: usize) -> Result<usize, String> {
-    let bound = length as u64;
+    random_below(length as u64).map(|value| value as usize)
+}
+
+/// Select uniformly below a positive bound, including on Wasm targets.
+pub(crate) fn random_below(bound: u64) -> Result<u64, String> {
     let threshold = bound.wrapping_neg() % bound;
     loop {
         #[cfg(target_arch = "wasm32")]
@@ -33,7 +37,7 @@ pub(crate) fn random_index(length: usize) -> Result<usize, String> {
             u64::from_le_bytes(bytes)
         };
         if sample >= threshold {
-            return Ok((sample % bound) as usize);
+            return Ok(sample % bound);
         }
     }
 }

@@ -403,10 +403,6 @@ impl Evaluator<'_> {
             (Value::Set(a), Value::Set(b), Type::Set(at), Type::Set(bt)) => (a, b, at, bt, true),
             _ => return None,
         };
-        // Products involving relation operands require the relation algebra.
-        if matches!(at.unlabel(), Type::Tuple(_)) || matches!(bt.unlabel(), Type::Tuple(_)) {
-            return None;
-        }
         Some((|| {
             let mut values = Vec::new();
             for x in a {

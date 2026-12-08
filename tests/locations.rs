@@ -1,4 +1,40 @@
 use rascal_wasm_interpreter::Session;
+
+#[test]
+fn disjunction_after_a_list_is_not_a_location() {
+    let mut session = Session::new();
+    let source = "test:///location-disjunction";
+    for code in ["import String;", "str s = \"abc\";"] {
+        assert!(session.evaluate(source, code).diagnostic.is_none());
+    }
+    let result = session.evaluate(source, "[] != [size(s)]\n || (false);");
+    assert_eq!(result.value.as_deref(), Some("true"), "{result:?}");
+    let result = session.evaluate(source, "||;");
+    assert_eq!(result.diagnostic.unwrap().kind, "UnsupportedSyntax");
+}
+
+#[test]
+fn extension_uses_the_last_nonempty_path_segment() {
+    let mut session = Session::new();
+    for (command, expected) in [
+        (r#"|file:///a.txt/b.noot/|.extension"#, r#""noot""#),
+        (r#"|file:///a.txt/b/|.extension"#, r#""""#),
+        (
+            r#"|file:///a.txt/b.noot/|[extension="aap"]"#,
+            "|file:///a.txt/b.aap/|",
+        ),
+        (
+            r#"|file:///a/b.noot/|[extension=".aap"]"#,
+            "|file:///a/b.aap/|",
+        ),
+        (r#"|file:///a/b.noot/|[extension=""]"#, "|file:///a/b/|"),
+        (r#"|file:///|[extension=".aap"]"#, "|file:///|"),
+    ] {
+        let result = session.evaluate("test:///location-extension", command);
+        assert_eq!(result.value.as_deref(), Some(expected), "{result:?}");
+    }
+}
+
 #[test]
 fn selected_locations_match_the_pinned_jvm() {
     let cases: Vec<serde_json::Value> =

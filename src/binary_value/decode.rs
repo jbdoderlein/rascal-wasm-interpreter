@@ -273,6 +273,14 @@ impl Decoder<'_> {
         if children.len() != declaration.fields.len() {
             return Err(FIELDS);
         }
+        // RascalValueFactory reconstructs the represented type from the symbol.
+        if declaration.datatype == "type" && declaration.name == "type" {
+            let [symbol, definitions] = <[Value; 2]>::try_from(children).map_err(|_| FIELDS)?;
+            if !keywords.is_empty() {
+                return Err(FIELDS);
+            }
+            return crate::reification::from_parts(symbol, definitions).map_err(Error::Format);
+        }
         let mut arguments = declaration.type_parameters.clone();
         let mut inferred = BTreeMap::new();
         if !arguments.is_empty() {

@@ -4,13 +4,16 @@ use super::*;
 use crate::command::{Pattern, PatternKind, VisitCase, VisitCaseBody, VisitStrategy};
 use std::ops::Range;
 
-const VISIT_DEPTH_LIMIT: usize = 32;
+pub(super) const VISIT_DEPTH_LIMIT: usize = 32;
 
+#[derive(Clone)]
 struct VisitResult {
     value: Value,
     matched: bool,
     changed: bool,
 }
+type AmbiguityMemo = Vec<(Value, VisitResult)>;
+
 enum VisitMatcher {
     Default,
     Pattern(Matcher),
@@ -59,7 +62,14 @@ impl Evaluator<'_> {
                 .all(|case| case.pattern.as_ref().is_some_and(is_concrete_pattern));
             self.visits.push(label.map(str::to_owned));
             let result = (|| {
-                let result = self.visit_node(subject.value, strategy, cases, span, concrete)?;
+                let result = self.visit_node(
+                    subject.value,
+                    strategy,
+                    cases,
+                    span,
+                    concrete,
+                    &mut Vec::new(),
+                )?;
                 let ty = if matches!(strategy, VisitStrategy::Default) {
                     if !result.value.matches(&subject.ty) {
                         return Err(self.error(
@@ -91,6 +101,7 @@ impl Evaluator<'_> {
         cases: &[VisitCase],
         span: Span,
         concrete: bool,
+        memo: &mut AmbiguityMemo,
     ) -> Result<VisitResult, ExecutionError> {
         self.check(span)?;
         if self.traversal_depth >= VISIT_DEPTH_LIMIT {
@@ -101,7 +112,7 @@ impl Evaluator<'_> {
             ));
         }
         self.traversal_depth += 1;
-        let result = self.visit_node_inner(value, strategy, cases, span, concrete);
+        let result = self.visit_node_inner(value, strategy, cases, span, concrete, memo);
         self.traversal_depth -= 1;
         result
     }
@@ -113,6 +124,7 @@ impl Evaluator<'_> {
         cases: &[VisitCase],
         span: Span,
         concrete: bool,
+        memo: &mut AmbiguityMemo,
     ) -> Result<VisitResult, ExecutionError> {
         // TraversalEvaluator treats strings separately for every strategy.
         if let Value::String(text) = value {
@@ -158,7 +170,32 @@ impl Evaluator<'_> {
                 ));
             }
         }
-        let mut children = self.visit_children(result.value, strategy, cases, span, concrete)?;
+        let mut children = if super::concrete::parts(&result.value, "Tree", "amb").is_some() {
+            // The JVM remembers the traversal of an amb constructor's children.
+            // Rules on the constructor itself still run for each occurrence.
+            let mut cached = None;
+            for (key, previous) in memo.iter() {
+                self.check(span)?;
+                if key
+                    .equal(&result.value)
+                    .map_err(|m| self.semantic(m, span))?
+                {
+                    cached = Some(previous.clone());
+                    break;
+                }
+            }
+            if let Some(cached) = cached {
+                cached
+            } else {
+                let key = result.value.clone();
+                let children =
+                    self.visit_children(result.value, strategy, cases, span, concrete, memo)?;
+                memo.push((key, children.clone()));
+                children
+            }
+        } else {
+            self.visit_children(result.value, strategy, cases, span, concrete, memo)?
+        };
         if top_down {
             children.matched |= result.matched;
             children.changed |= result.changed;
@@ -403,6 +440,7 @@ impl Evaluator<'_> {
         cases: &[VisitCase],
         span: Span,
         concrete: bool,
+        memo: &mut AmbiguityMemo,
     ) -> Result<VisitResult, ExecutionError> {
         if concrete {
             if let Some(Value::Data { constructor, .. }) = super::concrete::tree_symbol(&value) {
@@ -410,7 +448,7 @@ impl Evaluator<'_> {
                     return Ok(VisitResult::unchanged(value));
                 }
                 let is_top = constructor == "start";
-                return self.visit_tree_arguments(value, strategy, cases, span, is_top);
+                return self.visit_tree_arguments(value, strategy, cases, span, is_top, memo);
             }
             if super::concrete::parts(&value, "Tree", "char").is_some() {
                 return Ok(VisitResult::unchanged(value));
@@ -419,7 +457,7 @@ impl Evaluator<'_> {
         let mut matched = false;
         let mut changed = false;
         let mut child = |e: &mut Self, value| {
-            let result = e.visit_node(value, strategy, cases, span, concrete)?;
+            let result = e.visit_node(value, strategy, cases, span, concrete, memo)?;
             matched |= result.matched;
             changed |= result.changed;
             Ok::<_, ExecutionError>(result.value)
@@ -620,6 +658,7 @@ impl Evaluator<'_> {
         cases: &[VisitCase],
         span: Span,
         is_top: bool,
+        memo: &mut AmbiguityMemo,
     ) -> Result<VisitResult, ExecutionError> {
         let (_, args) = super::concrete::tree_application(&value).unwrap();
         let mut matched = false;
@@ -629,7 +668,7 @@ impl Evaluator<'_> {
             if !concrete_argument {
                 continue;
             }
-            let child = self.visit_node(arg.clone(), strategy, cases, span, true)?;
+            let child = self.visit_node(arg.clone(), strategy, cases, span, true, memo)?;
             matched |= child.matched;
             if child.changed {
                 replacements.push((index, child.value));

@@ -5,19 +5,19 @@ Reference: Rascal `92135ec11c531a9d92697ba4ea158f16a496d119`.
 
 ## Supported behavior
 
-`ParseTree::parse` accepts these keyword parameters:
+`ParseTree::parse` and `ParseTree::parser` accept these keyword parameters:
 
 | Parameter | Behavior |
 | --- | --- |
 | `allowAmbiguity` | `true` returns a forest with `amb` clusters. `false` throws `Ambiguity(loc, str, str)`. |
 | `maxAmbDepth` | Limits the nesting of clusters. The default is 2. `-1` has no limit. |
 | `hasSideEffects` | Accepted. Without filters it has no effect. |
-| `allowRecovery` | `false` is accepted. `true` is an explicit `UnsupportedOperation`. |
-| `maxRecoveryAttempts`, `maxRecoveryTokens` | Accepted. Without recovery they have no effect. |
+| `allowRecovery` | Enables token-boundary recovery in the shared parser. A recovered tree can contain `error` and `skipped` productions. |
+| `maxRecoveryAttempts`, `maxRecoveryTokens` | Limit the number of recovery attempts and candidate tokens. Both limits must fit a signed 32-bit integer. |
 | `filters` | `{}` is accepted. A nonempty set is an explicit `UnsupportedOperation`. |
 
-`parser(...)` keyword options remain an explicit `UnsupportedOperation`.
-The parser value stores only the reified grammar.
+A parser value retains the reified grammar and its options.
+Call-time keyword arguments do not change this retained configuration.
 
 Inline parsing `[T] e` now returns a forest with an unlimited cluster depth.
 The reference `Expression.AsType` calls the parser with `allowAmbiguity=true` and `UNLIMITED_AMB_DEPTH`.
@@ -65,7 +65,8 @@ Set-valued results are compared as sorted lists or by Rascal equality, not by di
 - When several clusters are nested in different alternatives, the thrown cluster can differ from the JVM for the same reason.
 - Cyclic forests remain an explicit `UnsupportedOperation`. The reference returns `cycle` nodes.
 - Lists with nullable elements in an ambiguous position are not compared.
-- Error recovery and parse filters remain unsupported.
+- Recovery preserves the parsed prefix and the source of the skipped text. Some recovery alternatives and error-tree operations still differ from the JVM.
+- Parse filters remain unsupported.
 - The JVM displays constructor names such as `\iter-star-seps` with a backslash. This runtime does not.
   This is a separate value display difference. The cases compare these productions by value.
 

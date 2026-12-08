@@ -83,6 +83,7 @@ Concrete syntax equality, layout handling, and collection keys need separate typ
    Add the required nonterminal type, field, yield, and matching behavior.
    Generic ADT operations alone do not supply Rascal tree semantics.
 5. Add a parser callable value that retains the reified type through shared immutable ownership.
+   The callable also retains the ambiguity and recovery options from its creation.
    Its calls prepare and parse from those retained definitions with the existing shared engine.
    This value does not retain a mutable grammar environment or introduce another scope collector.
 6. Compile the parser data for each call initially. Do not add a persistent compilation cache.

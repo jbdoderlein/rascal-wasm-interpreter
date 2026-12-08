@@ -98,3 +98,18 @@ fn round_trips_constructor_types_keywords_and_collections() {
         );
     }
 }
+
+#[test]
+fn binary_values_restore_the_represented_type() {
+    let mut session = new_session();
+    value(
+        &mut session,
+        "writeBinaryValueFile(|memory:///type.rv|, #map[str,int]);",
+        None,
+    );
+    value(
+        &mut session,
+        "readBinaryValueFile(#type[map[str,int]], |memory:///type.rv|) == #map[str,int];",
+        Some("true"),
+    );
+}

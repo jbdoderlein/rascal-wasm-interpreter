@@ -17,6 +17,50 @@ pub(crate) enum HtmlIo {
     WriteFile,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum ParseErrorRecovery {
+    HasErrors,
+    FindErrors,
+    Disambiguate,
+    Prune,
+}
+
+impl ParseErrorRecovery {
+    fn lookup(name: &str) -> Option<Self> {
+        Some(match name {
+            "hasParseErrors" => Self::HasErrors,
+            "findAllParseErrors" => Self::FindErrors,
+            "disambiguateParseErrors" => Self::Disambiguate,
+            "pruneAmbiguities" => Self::Prune,
+            _ => return None,
+        })
+    }
+
+    fn accepts(self, result: &Type, parameters: &[Type]) -> bool {
+        let tree = Type::Named("Tree".into());
+        match self {
+            Self::HasErrors => result == &Type::Bool && parameters == [tree],
+            Self::FindErrors => {
+                parameters == [tree.clone()] && result == &Type::List(Box::new(tree))
+            }
+            Self::Disambiguate | Self::Prune => {
+                matches!(result, Type::Parameter(_, bound) if bound.as_ref() == &tree)
+                    && matches!(parameters, [parameter] if parameter == result)
+            }
+        }
+    }
+
+    fn accepts_keywords(self, keywords: &[KeywordParameter]) -> bool {
+        match self {
+            Self::HasErrors | Self::FindErrors => keywords.is_empty(),
+            Self::Disambiguate => matches!(keywords, [parameter]
+                if parameter.name == "allowAmbiguity" && parameter.ty == Type::Bool),
+            Self::Prune => matches!(keywords, [parameter]
+                if parameter.name == "maxDepth" && parameter.ty == Type::Int),
+        }
+    }
+}
+
 impl HtmlIo {
     fn lookup(name: &str) -> Option<Self> {
         Some(match name {
@@ -80,8 +124,10 @@ pub(crate) enum NativeBinding {
     ReadManifest,
     TypeOf,
     IsEmpty,
-    MapRange,
-    RelationRange,
+    MapProjection,
+    ListIndex,
+    RelationIndex,
+    ListRelationIndex,
     CollectionDelete,
     CollectionSplit,
     MathMinMax,
@@ -94,9 +140,13 @@ pub(crate) enum NativeBinding {
     IdeService(IdeService),
     DateTime(DateTimeNative),
     HtmlIo(HtmlIo),
+    ParseErrorRecovery(ParseErrorRecovery),
 }
 impl NativeBinding {
     pub(crate) fn accepts_keywords(self, keywords: &[KeywordParameter]) -> bool {
+        if let Self::ParseErrorRecovery(operation) = self {
+            return operation.accepts_keywords(keywords);
+        }
         if let Self::HtmlIo(operation) = self {
             return operation.accepts_keywords(keywords);
         }
@@ -119,11 +169,22 @@ impl NativeBinding {
     }
     pub(crate) fn lookup(module: &str, name: &str, class: Option<&str>) -> Option<Self> {
         match (module, name, class) {
+            (
+                "util::ParseErrorRecovery",
+                name,
+                Some("org.rascalmpl.library.util.ParseErrorRecovery"),
+            ) => ParseErrorRecovery::lookup(name).map(Self::ParseErrorRecovery),
             ("lang::html::IO", name, Some("org.rascalmpl.library.lang.html.IO")) => {
                 HtmlIo::lookup(name).map(Self::HtmlIo)
             }
             ("lang::rascalcore::check::AType", "eq", Some("org.rascalmpl.library.Type")) => {
                 Some(Self::StructuralEquality)
+            }
+            ("Relation", "index", Some("org.rascalmpl.library.Prelude")) => {
+                Some(Self::RelationIndex)
+            }
+            ("ListRelation", "index", Some("org.rascalmpl.library.Prelude")) => {
+                Some(Self::ListRelationIndex)
             }
             ("DateTime", name, Some("org.rascalmpl.library.Prelude")) => {
                 DateTimeNative::lookup(name).map(Self::DateTime)
@@ -168,6 +229,7 @@ impl NativeBinding {
     }
     pub(crate) fn accepts(self, result: &Type, parameters: &[Type]) -> bool {
         match self {
+            Self::ParseErrorRecovery(operation) => operation.accepts(result, parameters),
             Self::MathMinMax => {
                 matches!(result, Type::Parameter(_, bound) if bound.as_ref() == &Type::Num)
                     && matches!(parameters, [left, right] if left == result && right == result)
@@ -190,24 +252,33 @@ impl NativeBinding {
                         [Type::List(_) | Type::Set(_) | Type::Map(..) | Type::Str]
                     )
             }
-            Self::MapRange => match parameters {
-                [Type::Map(_, value)] => result == &Type::Set(value.clone()),
+            Self::MapProjection => match parameters {
+                [Type::Map(key, value)] => {
+                    result == &Type::Set(key.clone())
+                        || result == &Type::Set(value.clone())
+                        || result == &Type::Map(value.clone(), Box::new(Type::Set(key.clone())))
+                }
                 _ => false,
             },
-            Self::RelationRange => match parameters {
-                [Type::Set(element)] => match element.as_ref() {
-                    Type::Tuple(fields) if (2..=5).contains(&fields.len()) => {
-                        let output = if fields.len() == 2 {
-                            fields[1].clone()
-                        } else {
-                            Type::Tuple(fields[1..].to_vec())
-                        };
-                        result == &Type::Set(Box::new(output))
-                    }
-                    _ => false,
-                },
-                _ => false,
-            },
+            Self::ListIndex => {
+                matches!(parameters, [Type::List(_)]) && result == &Type::List(Box::new(Type::Int))
+            }
+            Self::RelationIndex | Self::ListRelationIndex => {
+                let ([input], Type::Map(key, values)) = (parameters, result) else {
+                    return false;
+                };
+                let row = match (self, input.unlabel()) {
+                    (Self::RelationIndex, Type::Set(row))
+                    | (Self::ListRelationIndex, Type::List(row)) => row,
+                    _ => return false,
+                };
+                matches!((row.unlabel(), values.unlabel()), (Type::Tuple(fields), Type::Set(value))
+                    if matches!(fields.as_slice(), [left, right]
+                        if left.unlabel() == key.unlabel()
+                            && right.unlabel() == value.unlabel()
+                            && matches!(key.unlabel(), Type::Parameter(_, _))
+                            && matches!(value.unlabel(), Type::Parameter(_, _))))
+            }
             Self::CollectionDelete => match parameters {
                 [Type::List(_), Type::Int] => result == &parameters[0],
                 [Type::Map(key, _), arg_key] => result == &parameters[0] && key.as_ref() == arg_key,

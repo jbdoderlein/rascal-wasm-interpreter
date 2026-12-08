@@ -525,6 +525,10 @@ impl SourceLocationValue {
         result.validate_region()?;
         Ok(result)
     }
+    pub(crate) fn offset_and_length(&self) -> Option<(i32, i32)> {
+        self.region.as_ref().map(|r| (r.offset, r.length))
+    }
+
     pub fn defined(&self, name: &str) -> Result<bool, LocationError> {
         Ok(match name {
             "scheme" | "authority" | "path" | "query" | "fragment" | "uri" | "top"
@@ -537,7 +541,7 @@ impl SourceLocationValue {
                 return Err(error(
                     "UnsupportedOperation",
                     "Directory access requires a location resolver.",
-                ))
+                ));
             }
             _ => false,
         })
@@ -597,6 +601,7 @@ impl SourceLocationValue {
                 .unwrap_or("")
                 .into(),
             "extension" => path
+                .trim_end_matches('/')
                 .rsplit('/')
                 .next()
                 .and_then(|s| s.rsplit_once('.'))
@@ -677,13 +682,13 @@ impl SourceLocationValue {
                 return Err(error(
                     "UnsupportedOperation",
                     "This location operation is not supported yet.",
-                ))
+                ));
             }
             _ => {
                 return Err(error(
                     "UndeclaredField",
                     format!("Location field {name:?} is not declared."),
-                ))
+                ));
             }
         };
         Ok((Value::String(string), Type::Str))
@@ -765,14 +770,19 @@ impl SourceLocationValue {
                         result.path = Some(format!("{s}/{file}"));
                     }
                     "extension" => {
-                        let slash = path.rfind('/').unwrap_or(0);
-                        let dot = path[slash..].rfind('.').map(|i| i + slash);
-                        let base = dot.map_or(path, |i| &path[..i]);
-                        result.path = Some(if s.is_empty() {
-                            base.into()
-                        } else {
-                            format!("{base}.{s}")
-                        });
+                        let name_path = path.trim_end_matches('/');
+                        if let Some(slash) = name_path.rfind('/') {
+                            let name = &name_path[slash + 1..];
+                            let stem = name.rsplit_once('.').map_or(name, |(stem, _)| stem);
+                            let dot = if s.is_empty() || s.starts_with('.') {
+                                ""
+                            } else {
+                                "."
+                            };
+                            let trailing = &path[name_path.len()..];
+                            result.path =
+                                Some(format!("{}{stem}{dot}{s}{trailing}", &path[..=slash]));
+                        }
                     }
                     _ => unreachable!(),
                 }
@@ -790,13 +800,13 @@ impl SourceLocationValue {
                 return Err(error(
                     "UnsupportedOperation",
                     "This location update is not supported yet.",
-                ))
+                ));
             }
             _ => {
                 return Err(error(
                     "UndeclaredField",
                     format!("Location field {name:?} is not declared."),
-                ))
+                ));
             }
         }
         result.validate_region()?;

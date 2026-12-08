@@ -31,6 +31,9 @@ impl Evaluator<'_> {
             });
         }
         match binding {
+            NativeBinding::ParseErrorRecovery(operation) => {
+                self.parse_error_recovery(operation, &arguments[0].value, span)
+            }
             NativeBinding::HtmlIo(_) => Err(self.error(
                 span,
                 "UnsupportedOperation",
@@ -143,10 +146,18 @@ impl Evaluator<'_> {
                     span,
                 )
                 .expect("The Math import supplies this function."),
-            NativeBinding::MapRange => self.library_call("range", arguments, span),
-            NativeBinding::RelationRange => self
-                .relation_library_call(Some("Relation"), "range", &arguments, span)
-                .expect("Relation::range is available in a Relation call."),
+            NativeBinding::RelationIndex | NativeBinding::ListRelationIndex => {
+                let (Value::List(rows) | Value::Set(rows)) = &arguments[0].value else {
+                    unreachable!("The index binding receives a relation.")
+                };
+                self.relation_index(rows, span).map(TypedValue::plain)
+            }
+            NativeBinding::MapProjection => self.library_call(
+                function.name.as_deref().expect("Map functions are named."),
+                arguments,
+                span,
+            ),
+            NativeBinding::ListIndex => self.library_call("index", arguments, span),
             NativeBinding::StructuralEquality => arguments[0]
                 .value
                 .equal(&arguments[1].value)
@@ -336,5 +347,33 @@ impl Evaluator<'_> {
         }
         nodes.push(value.clone());
         Ok(nodes.len() - 1)
+    }
+    /// Prelude.indexIterable groups binary relation rows by their first element.
+    pub(super) fn relation_index(
+        &self,
+        rows: &[Value],
+        span: Span,
+    ) -> Result<Value, ExecutionError> {
+        let mut result: Vec<(Value, Value)> = Vec::new();
+        for row in rows {
+            self.check(span)?;
+            let Value::Tuple(row) = row else {
+                return Err(self.error(span, "UnexpectedType", "index requires tuple rows."));
+            };
+            let [key, value] = row.as_slice() else {
+                return Err(self.error(span, "UnexpectedType", "index requires two columns."));
+            };
+            if let Some(index) = map_find(&result, key).map_err(|m| self.semantic(m, span))? {
+                let Value::Set(values) = &mut result[index].1 else {
+                    unreachable!("The index stores sets of range values.")
+                };
+                if !contains(values, value).map_err(|m| self.semantic(m, span))? {
+                    values.push(value.clone());
+                }
+            } else {
+                result.push((key.clone(), Value::Set(vec![value.clone()].into())));
+            }
+        }
+        Ok(Value::Map(result.into()))
     }
 }

@@ -37,3 +37,30 @@ fn relation_functions_match_the_pinned_jvm() {
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
+
+#[test]
+fn list_relation_index_coexists_with_list_relation_and_map_overloads() {
+    let mut session = Session::new();
+    for code in [
+        "import List;",
+        "import ListRelation;",
+        "import Relation;",
+        "import Map;",
+    ] {
+        let result = session.evaluate("test:///list-relation-library", code);
+        assert!(result.diagnostic.is_none(), "{code}: {result:?}");
+    }
+    for code in [
+        "index([1,2]) == [0,1];",
+        "index([<1,2>,<1,3>,<1,2>]) == (1:{2,3});",
+        "index([]) == ();",
+        "List::index([<1,2>]) == [0];",
+        "ListRelation::index([<1,2>]) == (1:{2});",
+        "index({<1,2>}) == (1:{2});",
+        "carrier({<1,2>}) == {1,2} && carrier([<1,2>]) == [1,2];",
+        "domain((1:2)) == {1} && range((1:2)) == {2};",
+    ] {
+        let result = session.evaluate("test:///list-relation-library", code);
+        assert_eq!(result.value.as_deref(), Some("true"), "{code}: {result:?}");
+    }
+}

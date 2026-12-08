@@ -288,10 +288,8 @@
     "expectedError": "UndeclaredType"
   },
   {
-    "name": "unsupported-catch-diagnostic",
+    "name": "catch-native-list-bounds",
     "command": "try{head([] ,2);}catch:42;",
-    "category": "unsupported",
-    "nativeError": "UnsupportedOperation",
     "expected": "42"
   }
 ]

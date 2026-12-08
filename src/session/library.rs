@@ -9,6 +9,7 @@ const LIST: &[&str] = &[
     "head",
     "getFirstFrom",
     "getOneFrom",
+    "takeOneFrom",
     "tail",
     "last",
     "prefix",
@@ -23,6 +24,10 @@ const LIST: &[&str] = &[
     "lastIndexOf",
     "concat",
     "toSet",
+    "toRel",
+    "toString",
+    "itoString",
+    "permutations",
     "headTail",
     "pop",
     "push",
@@ -42,6 +47,7 @@ const LIST: &[&str] = &[
 const MAP: &[&str] = &[
     "size",
     "isEmpty",
+    "getOneFrom",
     "delete",
     "domain",
     "range",
@@ -52,6 +58,9 @@ const MAP: &[&str] = &[
     "invert",
     "invertUnique",
     "toList",
+    "toRel",
+    "toString",
+    "itoString",
     "mapper",
 ];
 const SET: &[&str] = &[
@@ -59,7 +68,10 @@ const SET: &[&str] = &[
     "isEmpty",
     "getFirstFrom",
     "getOneFrom",
+    "takeOneFrom",
     "toList",
+    "toString",
+    "itoString",
     "union",
     "mapper",
     "reducer",
@@ -72,8 +84,6 @@ fn exports(module: &str, name: &str) -> bool {
     match module {
         "List" => LIST.contains(&name) || super::collection_extras::exports(module, name),
         "Map" => MAP.contains(&name),
-        "ListRelation" => name == "carrier",
-        "Relation" => super::relation_library::exports(name),
         "Set" => SET.contains(&name) || super::collection_extras::exports(module, name),
         "String" | "Boolean" | "Node" => super::string_library::exports(module, name),
         "IO" => [
@@ -92,29 +102,53 @@ fn exports(module: &str, name: &str) -> bool {
         "ValueIO" => super::value_io::exports(name),
         "Content" => super::content::exports(name),
         "util::Webserver" => super::content::exports(name) || matches!(name, "serve" | "shutdown"),
-        "util::Math" => [
-            "min",
-            "max",
-            "precision",
-            "PI",
-            "sin",
-            "cos",
-            "sqrt",
-            "toInt",
-            "toReal",
-        ]
-        .contains(&name),
+        "util::Math" => super::math_library::exports(name),
         "Type" => ["typeOf", "typeCast", "subtype"].contains(&name),
-        "ParseTree" => ["parse", "parser"].contains(&name),
+        "ParseTree" => ["parse", "parser", "firstAmbiguity", "printSymbol"].contains(&name),
         "lang::json::IO" => ["parseJSON", "asJSON"].contains(&name),
         _ => false,
     }
 }
-pub(super) fn available(name: &str, imports: &BTreeSet<String>) -> bool {
-    if let Some((module, function)) = name.rsplit_once("::") {
-        imports.contains(module) && exports(module, function)
+// ParseTree.rsc extends List and Type. Its direct and inherited imports
+// are also visible through the ParseTree qualifier.
+fn parse_tree_libraries(qualified: bool) -> &'static [&'static str] {
+    if qualified {
+        &["List", "Type", "Map", "IO", "Node", "Set"]
     } else {
-        imports.iter().any(|module| exports(module, name))
+        &["List", "Type"]
+    }
+}
+
+pub(super) fn module_available(
+    module: &str,
+    qualification: Option<&str>,
+    imports: &BTreeSet<String>,
+) -> bool {
+    if let Some(qualifier) = qualification {
+        imports.contains(qualifier)
+            && (module == qualifier
+                || qualifier == "ParseTree" && parse_tree_libraries(true).contains(&module))
+    } else {
+        imports.contains(module)
+            || imports.contains("ParseTree") && parse_tree_libraries(false).contains(&module)
+    }
+}
+
+pub(super) fn available(name: &str, imports: &BTreeSet<String>) -> bool {
+    let (qualification, name) = name
+        .rsplit_once("::")
+        .map_or((None, name), |(module, member)| (Some(module), member));
+    let exports_in_scope = |module: &str| {
+        exports(module, name)
+            || module == "ParseTree"
+                && parse_tree_libraries(qualification.is_some())
+                    .iter()
+                    .any(|base| exports(base, name))
+    };
+    if let Some(qualifier) = qualification {
+        imports.contains(qualifier) && exports_in_scope(qualifier)
+    } else {
+        imports.iter().any(|module| exports_in_scope(module))
     }
 }
 fn typed(value: Value, ty: Type) -> TypedValue {
@@ -139,20 +173,18 @@ fn map(values: Vec<(Value, Value)>, key: &Type, value: &Type) -> TypedValue {
     )
 }
 impl Evaluator<'_> {
-    fn random_collection_element(
+    fn random_collection_index(
         &self,
-        values: &[Value],
-        element: &Type,
+        length: usize,
         empty: &str,
         span: Span,
-    ) -> Result<TypedValue, ExecutionError> {
-        if values.is_empty() {
+    ) -> Result<usize, ExecutionError> {
+        if length == 0 {
             return Err(self.runtime_error(span, empty, "The collection is empty.", vec![]));
         }
-        let index = crate::entropy::random_index(values.len()).map_err(|message| {
+        crate::entropy::random_index(length).map_err(|message| {
             self.runtime_error(span, "IO", &message, vec![Value::String(message.clone())])
-        })?;
-        Ok(typed(values[index].clone(), element.clone()))
+        })
     }
 
     pub(super) fn library_call(
@@ -175,17 +207,25 @@ impl Evaluator<'_> {
             )
             .into()
         };
-        if let Some(result) = self.relation_library_call(qualification, name, &args, span) {
-            return result;
-        }
-        if let Some(result) = self.list_relation_call(qualification, name, &args, span) {
-            return result;
-        }
         if let Some(result) = self.type_library_call(qualification, name, &args, span) {
             return result;
         }
         if let Some(result) = self.math_call(qualification, name, &args, span) {
             return result;
+        }
+        if name == "printSymbol" && matches!(qualification, None | Some("ParseTree")) {
+            let [symbol, layout] = args.as_slice() else {
+                return Err(fail());
+            };
+            let Value::Boolean(with_layout) = layout.value else {
+                return Err(fail());
+            };
+            if !symbol.value.matches(&Type::Named("Symbol".into())) {
+                return Err(fail());
+            }
+            return Ok(TypedValue::plain(Value::String(
+                crate::grammar_values::print_symbol(&symbol.value, with_layout),
+            )));
         }
         let Some(first) = args.first() else {
             return Err(fail());
@@ -237,10 +277,7 @@ impl Evaluator<'_> {
         if let Some(result) = self.text_library(qualification, name, &args, span) {
             return result;
         }
-        if name == "upTill"
-            && self.session.imports.contains("List")
-            && qualification.is_none_or(|q| q == "List")
-        {
+        if name == "upTill" && module_available("List", qualification, &self.session.imports) {
             if let Some(result) = self.collection_extra("List", name, &args, span) {
                 return result;
             }
@@ -261,14 +298,19 @@ impl Evaluator<'_> {
             Type::Str => "String",
             _ => return Err(fail()),
         };
-        if !self.session.imports.contains(module)
-            || !exports(module, name)
-            || qualification.is_some_and(|q| q != module)
+        if !module_available(module, qualification, &self.session.imports) || !exports(module, name)
         {
             return Err(fail());
         }
         if let Some(result) = self.collection_extra(module, name, &args, span) {
             return result;
+        }
+        if matches!(name, "toString" | "itoString") {
+            if args.len() != 1 {
+                return Err(fail());
+            }
+            let text = self.format_text_value(&first.value, name == "itoString", span)?;
+            return Ok(TypedValue::plain(Value::String(text)));
         }
         if matches!(name, "size" | "isEmpty") {
             if args.len() != 1 {
@@ -345,9 +387,26 @@ impl Evaluator<'_> {
             return Err(fail());
         }
         let empty = || self.error(span, "EmptyList", "The list is empty.");
-        let bounds = || self.error(span, "IndexOutOfBounds", "The index is outside the list.");
+        let bounds = |index: Value| {
+            self.runtime_error(
+                span,
+                "IndexOutOfBounds",
+                "The index is outside the list.",
+                vec![index],
+            )
+        };
         let result = match name {
-            "getOneFrom" => return self.random_collection_element(xs, element, "EmptyList", span),
+            "getOneFrom" | "takeOneFrom" => {
+                let index = self.random_collection_index(xs.len(), "EmptyList", span)?;
+                let picked = typed(xs[index].clone(), element.clone());
+                if name == "getOneFrom" {
+                    return Ok(picked);
+                }
+                let mut rest = Vec::with_capacity(xs.len() - 1);
+                rest.extend_from_slice(&xs[..index]);
+                rest.extend_from_slice(&xs[index + 1..]);
+                return Ok(TypedValue::tuple(vec![picked, list(rest, element)]));
+            }
             "head" | "getFirstFrom" | "last" if args.len() == 1 => {
                 let value = if name == "last" {
                     xs.last()
@@ -363,7 +422,8 @@ impl Evaluator<'_> {
             "head" | "tail" => {
                 let n = self.library_integer(&args[1], span)?;
                 if n < 0 || n as u64 > xs.len() as u64 {
-                    return Err(bounds());
+                    let offset = if name == "head" { 1 } else { xs.len() };
+                    return Err(bounds(Value::Integer(BigInt::from(n) - offset)));
                 }
                 let n = n as usize;
                 if name == "head" {
@@ -412,7 +472,7 @@ impl Evaluator<'_> {
                     || index as u64 > xs.len() as u64
                     || (index as usize == xs.len() && name != "insertAt")
                 {
-                    return Err(bounds());
+                    return Err(bounds(args[1].value.clone()));
                 }
                 let index = index as usize;
                 if name == "elementAt" {
@@ -434,7 +494,7 @@ impl Evaluator<'_> {
                     || start as u64 > xs.len() as u64
                     || len as u64 > (xs.len() - start as usize) as u64
                 {
-                    return Err(bounds());
+                    return Err(bounds(Value::Integer(BigInt::from(start) + len)));
                 }
                 xs[start as usize..start as usize + len as usize].to_vec()
             }
@@ -442,7 +502,25 @@ impl Evaluator<'_> {
                 return Ok(list(
                     (0..xs.len()).map(|i| Value::Integer(i.into())).collect(),
                     &Type::Int,
-                ))
+                ));
+            }
+            "toRel" => {
+                let mut pairs = Vec::new();
+                for pair in xs.windows(2) {
+                    self.check(span)?;
+                    let pair = Value::Tuple(pair.to_vec().into());
+                    if !contains(&pairs, &pair).map_err(|m| self.semantic(m, span))? {
+                        pairs.push(pair);
+                    }
+                }
+                return Ok(set(
+                    pairs,
+                    &Type::Tuple(vec![element.clone(), element.clone()]),
+                ));
+            }
+            "permutations" => {
+                let values = self.list_permutations(xs, span)?;
+                return Ok(set(values, &Type::List(Box::new(element.clone()))));
             }
             "indexOf" | "lastIndexOf" => {
                 let mut found = -1i64;
@@ -496,7 +574,7 @@ impl Evaluator<'_> {
                 return Ok(TypedValue::tuple(vec![
                     typed(xs.first().ok_or_else(empty)?.clone(), element.clone()),
                     list(xs[1..].to_vec(), element),
-                ]))
+                ]));
             }
             "push" => {
                 let mut result = vec![args[0].value.clone()];
@@ -557,16 +635,54 @@ impl Evaluator<'_> {
                 return Ok(TypedValue::tuple(vec![
                     list(xs[..xs.len() / 2].to_vec(), element),
                     list(xs[xs.len() / 2..].to_vec(), element),
-                ]))
+                ]));
             }
             "mapper" => return self.map_elements(xs, element, &args[1], false, span),
             "reducer" => return self.reduce_elements(xs, element, &args[1], &args[2], span),
             "min" | "max" | "sum" | "sort" => {
-                return self.ordered_elements(name, xs, element, false, span)
+                return self.ordered_elements(name, xs, element, false, span);
             }
             _ => return Err(fail()),
         };
         Ok(list(result, element))
+    }
+
+    fn list_permutations(&self, xs: &[Value], span: Span) -> Result<Vec<Value>, ExecutionError> {
+        let mut distinct: Vec<&Value> = Vec::new();
+        let mut order = Vec::with_capacity(xs.len());
+        for value in xs {
+            let mut matching_index = None;
+            for (index, previous) in distinct.iter().enumerate() {
+                self.check(span)?;
+                if previous.equal(value).map_err(|m| self.semantic(m, span))? {
+                    matching_index = Some(index);
+                    break;
+                }
+            }
+            let index = matching_index.unwrap_or(distinct.len());
+            if matching_index.is_none() {
+                distinct.push(value);
+            }
+            order.push(index);
+        }
+        order.sort_unstable();
+        let mut result = Vec::new();
+        loop {
+            self.check(span)?;
+            result.push(Value::List(
+                order.iter().map(|&index| distinct[index].clone()).collect(),
+            ));
+            // Advance to the next distinct permutation of the element indexes.
+            let Some(pivot) = order.windows(2).rposition(|pair| pair[0] < pair[1]) else {
+                return Ok(result);
+            };
+            let successor = order
+                .iter()
+                .rposition(|&index| index > order[pivot])
+                .unwrap();
+            order.swap(pivot, successor);
+            order[pivot + 1..].reverse();
+        }
     }
     fn map_library(
         &mut self,
@@ -593,6 +709,10 @@ impl Evaluator<'_> {
             return Err(fail());
         }
         match name {
+            "getOneFrom" => {
+                let index = self.random_collection_index(xs.len(), "EmptyMap", span)?;
+                Ok(typed(xs[index].0.clone(), key.clone()))
+            }
             "delete" => {
                 let mut result = xs.to_vec();
                 if let Some(i) = map_find(xs, &args[1].value).map_err(|m| self.semantic(m, span))? {
@@ -639,10 +759,11 @@ impl Evaluator<'_> {
                     self.check(span)?;
                     if let Some(i) = map_find(&result, v).map_err(|m| self.semantic(m, span))? {
                         if name == "invertUnique" {
-                            return Err(self.error(
+                            return Err(self.runtime_error(
                                 span,
                                 "MultipleKey",
                                 "The map values are not unique.",
+                                vec![v.clone(), k.clone(), result[i].1.clone()],
                             ));
                         }
                         let Value::Set(keys) = &mut result[i].1 else {
@@ -676,6 +797,32 @@ impl Evaluator<'_> {
                     .collect(),
                 &Type::Tuple(vec![key.clone(), value.clone()]),
             )),
+            "toRel" => {
+                let value_type = match value.unlabel() {
+                    Type::Set(element) | Type::List(element) => element.as_ref(),
+                    _ => value,
+                };
+                let flatten = matches!(value.unlabel(), Type::Set(_) | Type::List(_));
+                let mut pairs = Vec::new();
+                for (key, value) in xs {
+                    let start = pairs.len();
+                    let values = match value {
+                        Value::List(items) | Value::Set(items) if flatten => items.as_slice(),
+                        _ => std::slice::from_ref(value),
+                    };
+                    for value in values {
+                        self.check(span)?;
+                        let pair = Value::Tuple(vec![key.clone(), value.clone()].into());
+                        if !contains(&pairs[start..], &pair).map_err(|m| self.semantic(m, span))? {
+                            pairs.push(pair);
+                        }
+                    }
+                }
+                Ok(set(
+                    pairs,
+                    &Type::Tuple(vec![key.clone(), value_type.clone()]),
+                ))
+            }
             "mapper" => {
                 let k = self.callback_type(&args[1], std::slice::from_ref(key), span)?;
                 let v = self.callback_type(&args[2], std::slice::from_ref(value), span)?;
@@ -726,7 +873,16 @@ impl Evaluator<'_> {
             ));
         }
         match name {
-            "getOneFrom" => self.random_collection_element(xs, element, "EmptySet", span),
+            "getOneFrom" | "takeOneFrom" => {
+                let index = self.random_collection_index(xs.len(), "EmptySet", span)?;
+                let picked = typed(xs[index].clone(), element.clone());
+                if name == "getOneFrom" {
+                    return Ok(picked);
+                }
+                let mut rest = xs.to_vec();
+                rest.remove(index);
+                Ok(TypedValue::tuple(vec![picked, set(rest, element)]))
+            }
             "getFirstFrom" => xs
                 .first()
                 .cloned()
@@ -738,7 +894,11 @@ impl Evaluator<'_> {
                     Type::Set(t) => t.unlabel(),
                     Type::Void => &Type::Void,
                     _ => {
-                        return Err(self.error(span, "CallFailed", "Union requires a set of sets."))
+                        return Err(self.error(
+                            span,
+                            "CallFailed",
+                            "Union requires a set of sets.",
+                        ));
                     }
                 };
                 let mut result = Vec::new();

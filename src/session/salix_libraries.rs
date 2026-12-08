@@ -52,7 +52,13 @@ pub(super) fn native_type_schemas(module: &str) -> Vec<(&'static str, Datatype)>
     }
     match module {
         "util::Maybe" => vec![("Maybe", maybe_schema())],
-        "ParseTree" => vec![("Tree", super::parse_tree::schema())],
+        "ParseTree" => vec![
+            ("Tree", super::parse_tree::schema()),
+            (
+                "RuntimeException",
+                super::parse_tree::recovery_error_schema(),
+            ),
+        ],
         "Exception" => vec![("RuntimeException", super::exceptions::runtime_schema())],
         "Type" => vec![(
             "Exception",
@@ -297,8 +303,7 @@ impl Evaluator<'_> {
         args: &[TypedValue],
         span: Span,
     ) -> Option<Result<TypedValue, ExecutionError>> {
-        if !self.session.imports.contains("Type")
-            || qualification.is_some_and(|q| q != "Type")
+        if !super::library::module_available("Type", qualification, &self.session.imports)
             || !matches!(name, "typeOf" | "typeCast" | "subtype")
         {
             return None;
@@ -306,38 +311,44 @@ impl Evaluator<'_> {
         Some((|| {
             if name == "subtype" {
                 let symbols = match args {
-                    [TypedValue {
-                        value:
-                            Value::Data {
-                                datatype: a,
-                                fields: left,
-                                ..
-                            },
-                        ..
-                    }, TypedValue {
-                        value:
-                            Value::Data {
-                                datatype: b,
-                                fields: right,
-                                ..
-                            },
-                        ..
-                    }] if a == "type" && b == "type" && left.len() == 2 && right.len() == 2 => {
+                    [
+                        TypedValue {
+                            value:
+                                Value::Data {
+                                    datatype: a,
+                                    fields: left,
+                                    ..
+                                },
+                            ..
+                        },
+                        TypedValue {
+                            value:
+                                Value::Data {
+                                    datatype: b,
+                                    fields: right,
+                                    ..
+                                },
+                            ..
+                        },
+                    ] if a == "type" && b == "type" && left.len() == 2 && right.len() == 2 => {
                         (&left[0], &right[0])
                     }
-                    [TypedValue {
-                        value: left @ Value::Data { datatype: a, .. },
-                        ..
-                    }, TypedValue {
-                        value: right @ Value::Data { datatype: b, .. },
-                        ..
-                    }] if a == "Symbol" && b == "Symbol" => (left, right),
+                    [
+                        TypedValue {
+                            value: left @ Value::Data { datatype: a, .. },
+                            ..
+                        },
+                        TypedValue {
+                            value: right @ Value::Data { datatype: b, .. },
+                            ..
+                        },
+                    ] if a == "Symbol" && b == "Symbol" => (left, right),
                     _ => {
                         return Err(self.error(
                             span,
                             "CallFailed",
                             "subtype requires two Symbols or two reified types.",
-                        ))
+                        ));
                     }
                 };
                 let left = crate::reification::symbol_type(symbols.0)
@@ -393,200 +404,6 @@ impl Evaluator<'_> {
                 declaration: None,
             };
             Err(self.thrown(value, span))
-        })())
-    }
-
-    pub(super) fn math_call(
-        &self,
-        qualification: Option<&str>,
-        name: &str,
-        args: &[TypedValue],
-        span: Span,
-    ) -> Option<Result<TypedValue, ExecutionError>> {
-        if !self.session.imports.contains("util::Math")
-            || qualification.is_some_and(|q| q != "util::Math")
-            || !matches!(
-                name,
-                "min" | "max" | "precision" | "PI" | "sin" | "cos" | "sqrt" | "toInt" | "toReal"
-            )
-            || (matches!(name, "min" | "max") && qualification.is_none() && args.len() != 2)
-        {
-            return None;
-        }
-        if matches!(name, "toInt" | "toReal")
-            && qualification.is_none()
-            && args
-                .first()
-                .is_some_and(|v| !v.ty.is_subtype_of(&Type::Num))
-        {
-            return None;
-        }
-        Some((|| {
-            if matches!(name, "toInt" | "toReal") {
-                let [arg] = args else {
-                    return Err(self.error(
-                        span,
-                        "CallFailed",
-                        "The conversion requires one numeric argument.",
-                    ));
-                };
-                if !arg.ty.is_subtype_of(&Type::Num) {
-                    return Err(self.error(
-                        span,
-                        "CallFailed",
-                        "The conversion argument must be numeric.",
-                    ));
-                }
-                let number = match &arg.value {
-                    Value::Real(value) => value.clone(),
-                    Value::Integer(value) => crate::decimal::Decimal::integer(value)
-                        .map_err(|message| self.decimal_error(message, span))?,
-                    _ => {
-                        return Err(self.error(
-                            span,
-                            "CallFailed",
-                            "The conversion argument must be numeric.",
-                        ))
-                    }
-                };
-                return Ok(TypedValue::plain(if name == "toInt" {
-                    Value::Integer(
-                        number
-                            .truncated_coefficient(0)
-                            .map_err(|message| self.decimal_error(message, span))?,
-                    )
-                } else {
-                    Value::Real(number)
-                }));
-            }
-            if matches!(name, "PI" | "sin" | "cos" | "sqrt") {
-                self.check(span)?;
-                let result = if name == "PI" {
-                    if !args.is_empty() {
-                        return Err(self.error(span, "CallFailed", "PI requires no arguments."));
-                    }
-                    crate::decimal_math::pi()
-                } else {
-                    let [arg] = args else {
-                        return Err(self.error(
-                            span,
-                            "CallFailed",
-                            "This Math function requires one numeric argument.",
-                        ));
-                    };
-                    let number = match &arg.value {
-                        Value::Real(value) => value.clone(),
-                        Value::Integer(value) => crate::decimal::Decimal::integer(value)
-                            .map_err(|message| self.decimal_error(message, span))?,
-                        _ => {
-                            return Err(self.error(
-                                span,
-                                "CallFailed",
-                                "The Math argument must be numeric.",
-                            ))
-                        }
-                    };
-                    match name {
-                        "sin" => crate::decimal_math::sin(&number, self.interrupt),
-                        "cos" => crate::decimal_math::cos(&number, self.interrupt),
-                        "sqrt" => crate::decimal_math::sqrt(&number, self.interrupt),
-                        _ => unreachable!(),
-                    }
-                };
-                let value = result.map_err(|message| {
-                    if message == "Interrupted" {
-                        self.error(span, "Interrupted", "Execution was interrupted.")
-                    } else if matches!(
-                        message,
-                        "x < 0" | "BigInteger divide by zero" | "Division impossible"
-                    ) {
-                        self.runtime_error(
-                            span,
-                            "ArithmeticException",
-                            message,
-                            vec![Value::String(message.into())],
-                        )
-                    } else {
-                        self.decimal_error(message, span)
-                    }
-                })?;
-                return Ok(TypedValue::plain(Value::Real(value)));
-            }
-            if name == "precision" {
-                let [arg] = args else {
-                    return Err(self.error(
-                        span,
-                        "CallFailed",
-                        "This precision signature requires one number.",
-                    ));
-                };
-                let precision = match &arg.value {
-                    Value::Real(r) => r.precision(),
-                    Value::Integer(n) => crate::decimal::Decimal::integer(n)
-                        .map_err(|m| self.decimal_error(m, span))?
-                        .precision(),
-                    _ => {
-                        return Err(self.error(
-                            span,
-                            "CallFailed",
-                            "The precision argument must be numeric.",
-                        ))
-                    }
-                };
-                return Ok(TypedValue::plain(Value::Integer(precision.into())));
-            }
-            if args.len() != 2 {
-                return Err(self.error(
-                    span,
-                    "CallFailed",
-                    "This Math signature requires two supported numeric arguments.",
-                ));
-            }
-            let less = match (&args[0].value, &args[1].value) {
-                (Value::Integer(a), Value::Integer(b)) => {
-                    if name == "min" {
-                        a < b
-                    } else {
-                        a > b
-                    }
-                }
-                (Value::Integer(_) | Value::Real(_), Value::Integer(_) | Value::Real(_)) => {
-                    let a = TypedValue {
-                        value: args[0].value.clone(),
-                        ty: Type::Num,
-                    };
-                    let b = TypedValue {
-                        value: args[1].value.clone(),
-                        ty: Type::Num,
-                    };
-                    let r = self
-                        .numeric_binary(if name == "min" { "<" } else { ">" }, &a, &b, span)
-                        .unwrap()?;
-                    matches!(r.value, Value::Boolean(true))
-                }
-                _ => {
-                    return Err(self.error(
-                        span,
-                        "CallFailed",
-                        "The Math arguments do not match the numeric signature.",
-                    ))
-                }
-            };
-            let index = if less { 0 } else { 1 };
-            Ok(TypedValue {
-                value: args[index].value.clone(),
-                ty: args
-                    .iter()
-                    .map(|a| {
-                        if a.ty.is_subtype_of(&Type::Num) {
-                            a.ty.clone()
-                        } else {
-                            a.value.ty()
-                        }
-                    })
-                    .reduce(|a, b| a.lub(&b))
-                    .unwrap(),
-            })
         })())
     }
 }

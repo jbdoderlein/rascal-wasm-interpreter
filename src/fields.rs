@@ -2,6 +2,7 @@
 //!
 //! Reference: TupleResult and ConstructorResult in the pinned Rascal source.
 
+use num_bigint::BigInt;
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::{
@@ -214,8 +215,46 @@ pub(crate) fn is_concrete_tree(value: &Value, ty: &Type) -> bool {
         && matches!(value, Value::Data { datatype, declaration, .. } if datatype == "Tree" && declaration.as_ref().is_none_or(|c| c.declaration_only))
 }
 
+pub(crate) fn error_production(production: &Value) -> Option<(&[Value], &BigInt)> {
+    let Value::Data {
+        datatype,
+        constructor,
+        fields,
+        ..
+    } = production
+    else {
+        return None;
+    };
+    if datatype != "Production" || constructor != "error" {
+        return None;
+    }
+    let [
+        _,
+        Value::Data {
+            datatype,
+            constructor,
+            fields,
+            ..
+        },
+        Value::Integer(dot),
+    ] = fields.as_slice()
+    else {
+        return None;
+    };
+    if datatype != "Production" || constructor != "prod" {
+        return None;
+    }
+    let [_, Value::List(symbols), ..] = fields.as_slice() else {
+        return None;
+    };
+    Some((symbols, dot))
+}
+
 // ConcreteSyntaxResult.fieldAccess checks labels before generic Tree fields.
-fn tree_label(value: &Value, name: &str) -> Result<Option<(Value, Type)>, FieldError> {
+fn tree_label<'a>(
+    value: &'a Value,
+    name: &str,
+) -> Result<Option<(usize, &'a Value, Type)>, FieldError> {
     let Value::Data {
         datatype,
         constructor,
@@ -228,20 +267,44 @@ fn tree_label(value: &Value, name: &str) -> Result<Option<(Value, Type)>, FieldE
     if datatype != "Tree" || constructor != "appl" {
         return Ok(None);
     }
-    let [Value::Data {
-        datatype,
-        constructor,
-        fields: production,
-        ..
-    }, Value::List(args)] = fields.as_slice()
+    let [
+        prod @ Value::Data {
+            datatype,
+            constructor,
+            fields: production,
+            ..
+        },
+        Value::List(args),
+    ] = fields.as_slice()
     else {
         return Ok(None);
     };
-    if datatype != "Production" || constructor != "prod" {
+    if datatype != "Production" {
         return Ok(None);
     }
-    let Some(Value::List(symbols)) = production.get(1) else {
-        return Ok(None);
+    let (symbols, dot): (&[Value], _) = match (constructor.as_str(), production.as_slice()) {
+        ("prod", [_, Value::List(symbols), ..]) => (symbols, None),
+        ("error", _) => match error_production(prod) {
+            Some((symbols, dot)) => (symbols, Some(dot)),
+            None => return Ok(None),
+        },
+        (
+            "regular",
+            [
+                Value::Data {
+                    datatype,
+                    constructor,
+                    fields,
+                    ..
+                },
+            ],
+        ) if datatype == "Symbol" && constructor == "seq" => {
+            let [Value::List(symbols)] = fields.as_slice() else {
+                return Ok(None);
+            };
+            (symbols, None)
+        }
+        _ => return Ok(None),
     };
     for (index, symbol) in symbols.iter().enumerate() {
         let mut symbol = symbol;
@@ -276,6 +339,9 @@ fn tree_label(value: &Value, name: &str) -> Result<Option<(Value, Type)>, FieldE
         if label != name {
             continue;
         }
+        if dot.is_some_and(|dot| &BigInt::from(index) >= dot) {
+            return Err(error("ParseErrorRecovery", name));
+        }
         let ty = crate::grammar_values::SyntaxType::from_symbol(inner).map_err(|message| {
             FieldError {
                 kind: "UnsupportedOperation",
@@ -283,9 +349,17 @@ fn tree_label(value: &Value, name: &str) -> Result<Option<(Value, Type)>, FieldE
             }
         })?;
         let child = args.get(index).ok_or_else(|| error("NoSuchField", name))?;
-        return Ok(Some((child.clone(), Type::Syntax(ty))));
+        return Ok(Some((index, child, Type::Syntax(ty))));
     }
     Ok(None)
+}
+
+fn has_tree_label(value: &Value, name: &str) -> Result<bool, FieldError> {
+    match tree_label(value, name) {
+        Ok(field) => Ok(field.is_some()),
+        Err(error) if error.kind == "ParseErrorRecovery" => Ok(false),
+        Err(error) => Err(error),
+    }
 }
 pub(crate) fn read(
     value: &Value,
@@ -294,8 +368,8 @@ pub(crate) fn read(
     definitions: &Datatypes,
 ) -> Result<(Value, Type), FieldError> {
     if is_concrete_tree(value, ty) {
-        if let Some(field) = tree_label(value, name)? {
-            return Ok(field);
+        if let Some((_, child, ty)) = tree_label(value, name)? {
+            return Ok((child.clone(), ty));
         }
     }
     match (value, unlabel(ty)) {
@@ -330,7 +404,7 @@ pub(crate) fn read(
             let fields = constructor_fields(value, definitions);
             if matches!(unlabel(ty), Type::Node) {
                 if let Some((i, (field, _))) = fields.and_then(|(positional, _)| {
-                    positional.iter().enumerate().find(|(_, (_, n))| n == name)
+                    positional.iter().enumerate().rfind(|(_, (_, n))| n == name)
                 }) {
                     return Ok((values[i].clone(), field_type(value, field, definitions)));
                 }
@@ -341,7 +415,7 @@ pub(crate) fn read(
             }
             let (positional, keyword_fields) =
                 fields.ok_or_else(|| error("UndeclaredType", datatype))?;
-            if let Some(i) = positional.iter().position(|(_, n)| n == name) {
+            if let Some(i) = positional.iter().rposition(|(_, n)| n == name) {
                 return Ok((
                     values[i].clone(),
                     field_type(value, &positional[i].0, definitions),
@@ -377,7 +451,7 @@ pub(crate) fn has(
     name: &str,
     definitions: &Datatypes,
 ) -> Result<bool, FieldError> {
-    if is_concrete_tree(value, ty) && tree_label(value, name)?.is_some() {
+    if is_concrete_tree(value, ty) && has_tree_label(value, name)? {
         return Ok(true);
     }
     match (value, unlabel(ty)) {
@@ -423,7 +497,7 @@ pub(crate) fn defined(
     if matches!((value, unlabel(ty)), (Value::Tuple(_), Type::Tuple(_))) {
         tuple_index(ty, name)?;
     }
-    if is_concrete_tree(value, ty) && tree_label(value, name)?.is_some() {
+    if is_concrete_tree(value, ty) && has_tree_label(value, name)? {
         return Ok(true);
     }
     // A keyword parameter such as src is defined only when the tree sets it.
@@ -457,12 +531,24 @@ pub(crate) fn replace(
     replacement: Value,
     definitions: &Datatypes,
 ) -> Result<Value, FieldError> {
-    if is_concrete_tree(value, ty)
-        && matches!(value, Value::Data { constructor, .. } if constructor == "appl")
-        && matches!(name, "prod" | "args")
-    {
-        // ConcreteSyntaxResult.fieldUpdate rejects writes to these raw fields.
-        return Err(error("UnsupportedOperation", name));
+    if is_concrete_tree(value, ty) {
+        if let Some((index, _, _)) = tree_label(value, name)? {
+            let mut result = value.clone();
+            let Value::Data { fields, .. } = &mut result else {
+                unreachable!()
+            };
+            let Value::List(args) = &mut fields[1] else {
+                unreachable!()
+            };
+            args[index] = replacement;
+            return Ok(result);
+        }
+        if matches!(value, Value::Data { constructor, .. } if constructor == "appl")
+            && matches!(name, "prod" | "args")
+        {
+            // ConcreteSyntaxResult.fieldUpdate rejects writes to these raw fields.
+            return Err(error("UnsupportedOperation", name));
+        }
     }
     match (value, unlabel(ty)) {
         (Value::Data { datatype, .. }, Type::Syntax(_)) if datatype == "Tree" => replace(
@@ -509,7 +595,7 @@ pub(crate) fn replace(
             else {
                 unreachable!()
             };
-            if let Some(i) = positional.iter().position(|(_, n)| n == name) {
+            if let Some(i) = positional.iter().rposition(|(_, n)| n == name) {
                 values[i] = replacement;
             } else if keyword(datatype, keyword_fields, name, definitions).is_some() {
                 keywords.insert(name.into(), replacement);

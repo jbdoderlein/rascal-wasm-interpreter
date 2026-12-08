@@ -1041,6 +1041,17 @@ with the pinned JVM.
 Defer the full `check` driver and binary `.tpl` persistence. Both solver
 cases pass with the production limit of eight active try statements.
 
+## D35. Import order on resolved function candidates
+
+Status: confirmed by the user for implementation and measurement.
+
+Keep the import-order flag on each resolved candidate. The candidate
+shares its function declaration with the defining scope. Preserve
+candidate order, matching, and the diagnostic for uncertain import order.
+Keep the existing function identity and memo ownership for calls that
+can run. Compare dispatch behavior and measure the four-module checker
+case before and after the change.
+
 ## D36. Optional BetterRascal checker
 
 Status: confirmed by the user.

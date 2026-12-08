@@ -19,6 +19,9 @@ pub enum NodeKind {
     },
     Literal(String),
     Character(char),
+    Skipped {
+        error_offset: usize,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]

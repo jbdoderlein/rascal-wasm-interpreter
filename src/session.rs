@@ -13,6 +13,7 @@ mod functions;
 mod library;
 mod manifest;
 mod matching;
+mod math_library;
 pub(crate) mod memo;
 mod memory_fs;
 pub(crate) mod modules;
@@ -30,23 +31,24 @@ mod locations;
 mod message_library;
 mod native_functions;
 mod numeric;
+mod parse_error_recovery;
 mod parse_tree;
-mod relation_library;
 mod relations;
 mod runtime_grammar;
 mod salix_libraries;
+mod string_encodings;
 mod string_library;
 mod value_io;
 
 use crate::shared::Shared;
-use crate::value::{contains, map_find, Value};
+use crate::value::{Value, contains, map_find};
 use crate::{
+    Diagnostic, Source, Span,
     command::{
         Assignable, AssignableKind, CallArgument, Clause, CollectionKind, Command, CommandParser,
         Expr, ExprKind, FunctionBody, KeywordParameter, Parameter, Stmt, StmtKind, StringPart,
         StringTemplate, StringTextKind, TemplateBody, Type,
     },
-    Diagnostic, Source, Span,
 };
 use num_bigint::BigInt;
 use num_traits::{ToPrimitive, Zero};
@@ -124,14 +126,37 @@ pub(crate) struct Function {
     pub keywords: Vec<KeywordParameter>,
     pub guard: Vec<Clause>,
     pub is_default: bool,
-    pub unresolved_import_order: bool,
     pub name: Option<String>,
     pub type_bindings: BTreeMap<String, Type>,
+    pub dynamic_type_bindings: BTreeMap<String, Type>,
     pub body: FunctionBody,
     pub source: Arc<Source>,
     pub environment: usize,
     pub signature: String,
     pub accumulators: Vec<AccumulationFrame>,
+}
+
+#[derive(Clone, Debug)]
+pub(crate) struct FunctionCandidate {
+    pub function: Arc<Function>,
+    pub unresolved_import_order: bool,
+}
+
+impl From<Arc<Function>> for FunctionCandidate {
+    fn from(function: Arc<Function>) -> Self {
+        Self {
+            function,
+            unresolved_import_order: false,
+        }
+    }
+}
+
+impl std::ops::Deref for FunctionCandidate {
+    type Target = Function;
+
+    fn deref(&self) -> &Self::Target {
+        &self.function
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -250,7 +275,7 @@ impl Session {
                     value: None,
                     output: String::new(),
                     diagnostic: Some(d),
-                }
+                };
             }
         };
         let mut e = Evaluator {
@@ -267,6 +292,7 @@ impl Session {
             traversal_depth: 0,
             active_tries: 0,
             type_bindings: BTreeMap::new(),
+            dynamic_type_bindings: BTreeMap::new(),
             function_name: None,
             current_span: Span { start: 0, end: 0 },
         };
@@ -410,6 +436,7 @@ struct Evaluator<'a> {
     depth: usize,
     loops: usize,
     type_bindings: BTreeMap<String, Type>,
+    dynamic_type_bindings: BTreeMap<String, Type>,
     function_name: Option<String>,
     current_span: Span,
     accumulators: Vec<AccumulationFrame>,
@@ -777,36 +804,30 @@ impl Evaluator<'_> {
                 }
                 cursor = scope.parent;
             }
+        } else if let Some(binding) = self.session.scopes.lexical_binding(self.scope, name) {
+            if !binding.callable_declaration && !matches!(binding.value, Value::Constructor(_)) {
+                return self.read_name_binding(name, binding, span);
+            }
         }
         self.check_import_collision(name, span, false)?;
         if let Some(value) = self.imported_function(name) {
             return Ok(value);
         }
         if let Some(b) = self.lookup(name) {
-            if !name.contains("::") && library::available(name, &self.session.imports) {
-                if let Value::Constructor(constructor) = &b.value {
-                    if crate::reification::schemas()
+            if let Value::Constructor(constructor) = &b.value {
+                if !name.contains("::")
+                    && crate::reification::schemas()
                         .get(&constructor.datatype)
                         .and_then(|s| s.constructors.get(name))
                         .is_some_and(|fields| fields.positional == constructor.fields)
-                    {
-                        return Ok(TypedValue::plain(Value::Builtin(format!(
-                            "type-schema::{name}"
-                        ))));
-                    }
+                    && library::available(name, &self.session.imports)
+                {
+                    return Ok(TypedValue::plain(Value::Builtin(format!(
+                        "type-schema::{name}"
+                    ))));
                 }
             }
-            if matches!(b.value, Value::Uninitialized) {
-                return Err(self.error(
-                    span,
-                    "UninitializedVariable",
-                    format!("Variable {name:?} is not initialized."),
-                ));
-            }
-            return Ok(TypedValue {
-                value: b.value.clone(),
-                ty: b.ty.clone(),
-            });
+            return self.read_name_binding(name, b, span);
         }
         if let Some((module, _)) = name.rsplit_once("::") {
             if !self.session.imports.contains(module) {
@@ -841,6 +862,24 @@ impl Evaluator<'_> {
             },
             format!("Name {name:?} is not declared in this scope."),
         ))
+    }
+    fn read_name_binding(
+        &self,
+        name: &str,
+        binding: &Binding,
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        if matches!(binding.value, Value::Uninitialized) {
+            return Err(self.error(
+                span,
+                "UninitializedVariable",
+                format!("Variable {name:?} is not initialized."),
+            ));
+        }
+        Ok(TypedValue {
+            value: binding.value.clone(),
+            ty: binding.ty.clone(),
+        })
     }
     fn walk_clauses<F>(
         &mut self,
@@ -977,6 +1016,17 @@ impl Evaluator<'_> {
                     let value = self.collection_value(expression)?;
                     let text = match value.value {
                         Value::String(s) => s,
+                        Value::Data {
+                            ref datatype,
+                            ref constructor,
+                            ref arguments,
+                            ..
+                        } if datatype == "type"
+                            && constructor == "type"
+                            && arguments.len() == 1 =>
+                        {
+                            arguments[0].name()
+                        }
                         other => other.tree_yield().unwrap_or_else(|| other.display()),
                     };
                     let mut lines = text.split_inclusive('\n').peekable();
@@ -1173,7 +1223,7 @@ impl Evaluator<'_> {
         span: Span,
     ) -> Result<(), ExecutionError> {
         if let Type::Map(expected, _) = ty.unlabel() {
-            if !types_overlap(expected, &key.ty) {
+            if !expected.is_subtype_of(&key.ty) && !key.ty.is_subtype_of(expected) {
                 return Err(self.error(
                     span,
                     "UnexpectedType",
@@ -1250,6 +1300,14 @@ impl Evaluator<'_> {
         name: &str,
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
+        if let Type::Map(key, value_type) = value.ty.unlabel() {
+            if let Some(index) = [key.as_ref(), value_type.as_ref()]
+                .iter()
+                .position(|field| matches!(field, Type::Label(_, label) if label == name))
+            {
+                return self.project_value(value, &[index], span);
+            }
+        }
         if let Type::List(element) | Type::Set(element) = value.ty.unlabel() {
             if matches!(element.unlabel(), Type::Tuple(_)) {
                 let index = crate::fields::tuple_index(element, name)
@@ -1260,6 +1318,15 @@ impl Evaluator<'_> {
         match crate::fields::read(&value.value, &value.ty, name, &self.session.datatypes) {
             Ok((value, ty)) => Ok(TypedValue { value, ty }),
             Err(error) if error.kind == "KeywordDefault" => self.keyword_default(value, name, span),
+            Err(error) if error.kind == "ParseErrorRecovery" => {
+                let cause = self.runtime_error(
+                    span,
+                    "NoSuchField",
+                    error.message,
+                    vec![Value::String(name.into())],
+                );
+                Err(self.tree_recovery_error(&value.value, cause, span))
+            }
             Err(error) if error.kind == "NoSuchField" => Err(self.runtime_error(
                 span,
                 "NoSuchField",
@@ -1279,6 +1346,11 @@ impl Evaluator<'_> {
                 .map_err(|error| self.error(e.span, error.kind, error.message)),
             ExprKind::Name(name) => self.resolve_name(name, e.span),
             ExprKind::Call(callee, arguments) => self.call_expr(callee, arguments, e.span),
+            ExprKind::Binary(op, _, _) if matches!(op.as_str(), "<<" | ">>") => Err(self.error(
+                e.span,
+                "UnsupportedOperation",
+                "The expression append and insert operators have no interpreter implementation.",
+            )),
             ExprKind::Binary(op, left, right)
                 if !matches!(op.as_str(), "&&" | "||" | "==>" | "<==>") =>
             {
@@ -1300,7 +1372,9 @@ impl Evaluator<'_> {
                 cases,
             } => self.visit_expression(label.as_deref(), *strategy, subject, cases, e.span),
             ExprKind::Location(parts) => self.location_literal(parts, e.span),
-            ExprKind::Concrete(ty, parts) => self.concrete_expression(ty, parts, e.span),
+            ExprKind::Concrete(ty, parts, start) => {
+                self.concrete_expression(ty, parts, *start, e.span)
+            }
             ExprKind::Reify(ty) => {
                 let ty = self.resolve_type(ty, e.span)?;
                 let value = self.reify_with_grammar(&ty).map_err(|message| {
@@ -1576,7 +1650,9 @@ impl Evaluator<'_> {
                 let value = self.expr(receiver)?;
                 match (&value.value, value.ty.unlabel()) {
                     (tree, ty) if crate::fields::is_concrete_tree(tree, ty) => Value::Boolean(
-                        concrete::constructor_name(&value.value) == Some(name.as_str()),
+                        !concrete::tree_application(tree).is_some_and(|(production, _)| {
+                            concrete::parts(production, "Production", "error").is_some()
+                        }) && concrete::constructor_name(tree) == Some(name.as_str()),
                     ),
                     (
                         Value::Data { constructor, .. },
@@ -1590,7 +1666,7 @@ impl Evaluator<'_> {
                             self.trim_span(receiver.span),
                             "UnsupportedOperation",
                             "The is operator requires a node or constructor value.",
-                        ))
+                        ));
                     }
                 }
             }
@@ -1773,48 +1849,17 @@ impl Evaluator<'_> {
         }
     }
     fn range_expr(&mut self, e: &Expr) -> Result<TypedValue, ExecutionError> {
-        let value = match &e.kind {
+        match &e.kind {
             ExprKind::Range(first, last) => {
                 let first = self.expr(first)?;
                 let last = self.expr(last)?;
-                if !matches!(first.ty.unlabel(), Type::Int)
-                    || !matches!(last.ty.unlabel(), Type::Int)
-                {
-                    return Err(self.error(
-                        e.span,
-                        "UnsupportedOperation",
-                        "The declared types do not support range construction.",
-                    ));
-                }
-                let start = self.integer_value(first, e.span)?;
-                let end = self.integer_value(last, e.span)?;
-                let next = &start
-                    + if start < end {
-                        BigInt::from(1)
-                    } else {
-                        BigInt::from(-1)
-                    };
-                self.range(start, next, end, e.span)?
+                self.numeric_range(first, None, last, e.span)
             }
             ExprKind::RangeStep(first, second, last) => {
                 let first = self.expr(first)?;
                 let last = self.expr(last)?;
-                let next = self.expr(second)?;
-                if !matches!(first.ty.unlabel(), Type::Int)
-                    || !matches!(last.ty.unlabel(), Type::Int)
-                {
-                    return Err(self.error(
-                        e.span,
-                        "UnsupportedOperation",
-                        "The declared types do not support range construction.",
-                    ));
-                }
-                self.range(
-                    self.integer_value(first, second.span)?,
-                    self.integer_value(next, second.span)?,
-                    self.integer_value(last, second.span)?,
-                    e.span,
-                )?
+                let second = self.expr(second)?;
+                self.numeric_range(first, Some(second), last, e.span)
             }
             ExprKind::Slice {
                 value,
@@ -1854,14 +1899,10 @@ impl Evaluator<'_> {
                 } else {
                     receiver.ty
                 };
-                return Ok(TypedValue { value, ty });
+                Ok(TypedValue { value, ty })
             }
             _ => unreachable!("The dispatcher selects the expression group."),
-        };
-        Ok(TypedValue {
-            value,
-            ty: Type::List(Box::new(Type::Int)),
-        })
+        }
     }
     fn interpolated_expr(&mut self, parts: &[StringPart]) -> Result<TypedValue, ExecutionError> {
         let frame = self.begin_accumulation(None);
@@ -1934,21 +1975,54 @@ impl Evaluator<'_> {
                 &left.value,
                 &right.value,
             ) {
-                (Type::Set(ty), Type::Loc | Type::Tuple(_), Value::Set(values), _) => {
-                    return self.insert_set_element(values.clone(), ty, right, span);
-                }
                 (Type::Set(ty), rhs, Value::Set(values), element)
-                    if !matches!(ty.unlabel(), Type::Tuple(_))
-                        && !matches!(
-                            rhs,
-                            Type::Set(_) | Type::Void | Type::Function(..) | Type::Overloaded(_)
-                        )
-                        && !matches!(element, Value::Void | Value::Uninitialized) =>
+                    if !matches!(
+                        rhs,
+                        Type::Set(_) | Type::Void | Type::Function(..) | Type::Overloaded(_)
+                    ) && !matches!(element, Value::Void | Value::Uninitialized) =>
                 {
                     return self.insert_set_element(values.clone(), ty, right, span);
                 }
-                (Type::Loc | Type::Tuple(_), Type::Set(ty), _, Value::Set(values)) => {
+                (lhs, Type::Set(ty), element, Value::Set(values))
+                    if !matches!(
+                        lhs,
+                        Type::List(_)
+                            | Type::Set(_)
+                            | Type::Void
+                            | Type::Function(..)
+                            | Type::Overloaded(_)
+                    ) && !matches!(element, Value::Void | Value::Uninitialized) =>
+                {
                     return self.insert_set_element(values.clone(), ty, left, span);
+                }
+                (Type::Tuple(a), Type::Tuple(b), Value::Tuple(xs), Value::Tuple(ys)) => {
+                    let mut labels = BTreeSet::new();
+                    // TupleResult keeps labels only when both sides have distinct field names.
+                    let keep_labels = !a.is_empty()
+                        && !b.is_empty()
+                        && a.iter().chain(b).all(
+                            |field| matches!(field, Type::Label(_, label) if labels.insert(label)),
+                        );
+                    let fields = a
+                        .iter()
+                        .chain(b)
+                        .map(|field| {
+                            if keep_labels {
+                                field.clone()
+                            } else {
+                                field.unlabel().clone()
+                            }
+                        })
+                        .collect();
+                    let mut values = Vec::with_capacity(xs.len() + ys.len());
+                    for value in xs.iter().chain(ys.iter()) {
+                        self.check(span)?;
+                        values.push(value.clone());
+                    }
+                    return Ok(TypedValue {
+                        value: Value::Tuple(values.into()),
+                        ty: Type::Tuple(fields),
+                    });
                 }
                 _ => (),
             }
@@ -2036,7 +2110,12 @@ impl Evaluator<'_> {
         }
         // ListResult.removeElement deletes one occurrence and keeps the list type.
         if let ("-", Type::List(element), Value::List(_)) = (op, left.ty.unlabel(), &left.value) {
-            if !matches!(element.unlabel(), Type::Tuple(_))
+            let same_shape = match (element.unlabel(), right.ty.unlabel()) {
+                (Type::Tuple(fields), Type::Tuple(removed)) => fields.len() == removed.len(),
+                (Type::Tuple(_), _) => false,
+                _ => true,
+            };
+            if same_shape
                 && !matches!(
                     right.ty.unlabel(),
                     Type::List(_) | Type::Function(..) | Type::Overloaded(_) | Type::Void
@@ -2157,7 +2236,7 @@ impl Evaluator<'_> {
             )),
         }
     }
-    fn range(
+    fn integer_range(
         &self,
         mut start: BigInt,
         second: BigInt,
@@ -2206,7 +2285,7 @@ impl Evaluator<'_> {
                                 expression.span,
                                 "UnexpectedType",
                                 "The splice value does not match its declared collection type.",
-                            ))
+                            ));
                         }
                     }
                 } else {
@@ -2282,7 +2361,7 @@ impl Evaluator<'_> {
                         span,
                         "UnexpectedType",
                         "Membership requires a list, set, or map.",
-                    ))
+                    ));
                 }
             };
             return Ok(Value::Boolean(if op == "in" { found } else { !found }));
@@ -2344,7 +2423,7 @@ impl Evaluator<'_> {
                         span,
                         "UnsupportedOperation",
                         "This integer operation is not supported.",
-                    ))
+                    ));
                 }
             }),
             (Value::Boolean(a), Value::Boolean(b)) if op == "<==>" => Ok(Value::Boolean(a == b)),
@@ -2435,6 +2514,44 @@ impl Evaluator<'_> {
                     ty: Type::Named("Tree".into()),
                 });
             }
+            if let Some((symbols, _)) = concrete::tree_application(&value.value)
+                .and_then(|(production, _)| crate::fields::error_production(production))
+            {
+                if !matches!(key.ty.unlabel(), Type::Int) {
+                    return Err(self.error(
+                        span,
+                        "UnexpectedType",
+                        "The index must have type int.",
+                    ));
+                }
+                let elements = concrete::constructor_arguments(&value.value).unwrap_or_default();
+                let index = if elements.is_empty() {
+                    Err(self.error(span, "EmptyList", "The list is empty."))
+                } else {
+                    self.integer_index(&key.value, elements.len(), span)
+                };
+                let index = index.map_err(|error| {
+                    let arity = symbols
+                        .iter()
+                        .step_by(2)
+                        .filter(|symbol| {
+                            let symbol = concrete::parts(symbol, "Symbol", "label")
+                                .map_or(*symbol, |fields| &fields[1]);
+                            concrete::parts(symbol, "Symbol", "lit").is_none()
+                                && concrete::parts(symbol, "Symbol", "cilit").is_none()
+                        })
+                        .count();
+                    if matches!(&key.value, Value::Integer(index) if index < &BigInt::from(arity)) {
+                        self.tree_recovery_error(&value.value, error, span)
+                    } else {
+                        error
+                    }
+                })?;
+                return Ok(TypedValue {
+                    value: elements[index].clone(),
+                    ty: Type::Named("Tree".into()),
+                });
+            }
         }
         if let Some(result) = self.relation_select(value, &[Some(key.clone())], span) {
             return result;
@@ -2466,7 +2583,7 @@ impl Evaluator<'_> {
                     span,
                     "UnsupportedOperation",
                     "This declared type does not support indexing.",
-                ))
+                ));
             }
         };
         let result = match &value.value {
@@ -3461,20 +3578,6 @@ fn parse_integer(s: &str) -> BigInt {
     };
     BigInt::parse_bytes(digits.as_bytes(), radix)
         .expect("The grammar validates the integer spelling.")
-}
-
-fn types_overlap(a: &Type, b: &Type) -> bool {
-    match (a, b) {
-        (Type::Label(a, _), b) => types_overlap(a, b),
-        (a, Type::Label(b, _)) => types_overlap(a, b),
-        (Type::Value | Type::Void, _) | (_, Type::Value | Type::Void) => true,
-        (Type::List(a), Type::List(b)) | (Type::Set(a), Type::Set(b)) => types_overlap(a, b),
-        (Type::Map(ak, av), Type::Map(bk, bv)) => types_overlap(ak, bk) && types_overlap(av, bv),
-        (Type::Tuple(a), Type::Tuple(b)) => {
-            a.len() == b.len() && a.iter().zip(b).all(|(a, b)| types_overlap(a, b))
-        }
-        _ => a == b,
-    }
 }
 
 #[cfg(test)]

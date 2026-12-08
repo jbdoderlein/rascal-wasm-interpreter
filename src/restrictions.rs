@@ -22,6 +22,11 @@ pub enum Condition {
     NotFollowText(String),
     PrecedeText(String),
     NotPrecedeText(String),
+    FollowInsensitive(String),
+    NotFollowInsensitive(String),
+    PrecedeInsensitive(String),
+    NotPrecedeInsensitive(String),
+    ExcludeInsensitive(String),
     BeginLine,
     AtColumn(usize),
     EndLine,
@@ -42,6 +47,11 @@ impl Condition {
             | Self::NotFollowText(_)
             | Self::PrecedeText(_)
             | Self::NotPrecedeText(_)
+            | Self::FollowInsensitive(_)
+            | Self::NotFollowInsensitive(_)
+            | Self::PrecedeInsensitive(_)
+            | Self::NotPrecedeInsensitive(_)
+            | Self::ExcludeInsensitive(_)
             | Self::BeginLine
             | Self::AtColumn(_)
             | Self::EndLine => &[],
@@ -55,12 +65,22 @@ impl Condition {
                 | Self::NotPrecede(_)
                 | Self::PrecedeText(_)
                 | Self::NotPrecedeText(_)
+                | Self::PrecedeInsensitive(_)
+                | Self::NotPrecedeInsensitive(_)
                 | Self::BeginLine
                 | Self::AtColumn(_)
         )
     }
 
     pub(crate) fn allows(&self, source: &Source, span: Span) -> bool {
+        // Literals.rsc folds ASCII letters when it generates these filters.
+        let matches_insensitive = |input: &[char], text: &str| {
+            input.len() == text.chars().count()
+                && input
+                    .iter()
+                    .zip(text.chars())
+                    .all(|(a, b)| a.eq_ignore_ascii_case(&b))
+        };
         let in_class = |offset: Option<usize>, ranges: &[(char, char)]| {
             offset
                 .and_then(|offset| source.characters.get(offset))
@@ -104,6 +124,24 @@ impl Condition {
                 .copied()
                 .take(text.chars().count())
                 .eq(text.chars().rev()),
+            Self::FollowInsensitive(text) | Self::NotFollowInsensitive(text) => {
+                let matched = source.characters[span.end..]
+                    .get(..text.chars().count())
+                    .is_some_and(|input| matches_insensitive(input, text));
+                matched == matches!(self, Self::FollowInsensitive(_))
+            }
+            Self::PrecedeInsensitive(text) | Self::NotPrecedeInsensitive(text) => {
+                let matched = span
+                    .start
+                    .checked_sub(text.chars().count())
+                    .is_some_and(|start| {
+                        matches_insensitive(&source.characters[start..span.start], text)
+                    });
+                matched == matches!(self, Self::PrecedeInsensitive(_))
+            }
+            Self::ExcludeInsensitive(text) => {
+                !matches_insensitive(&source.characters[span.start..span.end], text)
+            }
             Self::Except(_) => unreachable!("Label exclusions use nesting contexts."),
             Self::BeginLine => source.position(span.start).is_some_and(|p| p.column == 0),
             Self::AtColumn(column) => source

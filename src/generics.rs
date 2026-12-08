@@ -86,6 +86,55 @@ pub(crate) fn has_overloads(ty: &Type) -> bool {
     }
 }
 
+pub(crate) fn has_parameters(ty: &Type) -> bool {
+    match ty {
+        Type::Parameter(..) => true,
+        Type::Label(inner, _) | Type::List(inner) | Type::Set(inner) => has_parameters(inner),
+        Type::Map(key, value) => has_parameters(key) || has_parameters(value),
+        Type::Tuple(fields) | Type::Applied(_, fields) | Type::Overloaded(fields) => {
+            fields.iter().any(has_parameters)
+        }
+        Type::Function(result, args) => has_parameters(result) || args.iter().any(has_parameters),
+        _ => false,
+    }
+}
+
+/// Infer a formal parameter's bindings from the value type.
+pub(crate) fn match_dynamic_type(
+    formal: &Type,
+    value: &crate::value::Value,
+    bindings: &mut BTreeMap<String, Type>,
+) -> bool {
+    if !has_parameters(formal) {
+        return true;
+    }
+    let mut actual = value.ty();
+    if has_parameters(&actual) {
+        // TypedVariablePattern.next renames open argument types before inference.
+        let open = parameters(&actual);
+        let mut used: BTreeSet<_> = open.keys().chain(bindings.keys()).cloned().collect();
+        used.extend(parameters(formal).into_keys());
+        for bound in bindings.values() {
+            used.extend(parameters(bound).into_keys());
+        }
+        let mut renamings = BTreeMap::new();
+        for (name, bound) in open {
+            let mut fresh = format!("{name}:dynamic");
+            while !used.insert(fresh.clone()) {
+                fresh.push(':');
+            }
+            renamings.insert(name, Type::Parameter(fresh, Box::new(bound)));
+        }
+        actual = substitute(&actual, &renamings);
+    }
+    let mut inferred = bindings.clone();
+    if !match_type(formal, &actual, &mut inferred) {
+        return false;
+    }
+    *bindings = inferred;
+    true
+}
+
 /// Collect parameter names and their declared bounds, including nested bounds.
 pub(crate) fn parameters(ty: &Type) -> BTreeMap<String, Type> {
     let mut result = BTreeMap::new();

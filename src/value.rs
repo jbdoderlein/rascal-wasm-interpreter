@@ -4,9 +4,15 @@ use num_bigint::BigInt;
 
 use crate::command::{KeywordParameter, Type};
 use crate::grammar_values::SyntaxType;
-use crate::session::{ComposedFunction, Function};
+use crate::session::{ComposedFunction, Function, FunctionCandidate};
 use crate::shared::Shared;
 use crate::Source;
+
+#[derive(Clone, Debug)]
+pub(crate) struct ParserValue {
+    pub reified: Value,
+    pub options: crate::grammar_values::ParseOptions,
+}
 
 #[derive(Clone, Debug)]
 pub(crate) struct Constructor {
@@ -55,11 +61,11 @@ pub(crate) enum Value {
         keywords: Shared<BTreeMap<String, Value>>,
         declaration: Option<Arc<Constructor>>,
     },
-    Function(Vec<Arc<Function>>),
+    Function(Vec<FunctionCandidate>),
     Composed(Arc<ComposedFunction>),
     Builtin(String),
     Constructor(Arc<Constructor>),
-    Parser(Arc<Value>),
+    Parser(Arc<ParserValue>),
     Uninitialized,
     Void,
 }
@@ -155,6 +161,24 @@ impl Value {
                 datatype,
                 constructor,
                 fields,
+                declaration,
+                ..
+            } if datatype == "Tree"
+                && constructor == "char"
+                && declaration.as_ref().is_none_or(|c| c.declaration_only) =>
+            {
+                use num_traits::ToPrimitive;
+                if let [Self::Integer(code)] = fields.as_slice() {
+                    if let Some(c) = code.to_u32().and_then(char::from_u32) {
+                        return Type::Syntax(SyntaxType::CharClass(vec![(c, c)]));
+                    }
+                }
+                Type::Named("Tree".into())
+            }
+            Self::Data {
+                datatype,
+                constructor,
+                fields,
                 ..
             } if datatype == "Tree" && constructor == "appl" => {
                 if let [Self::Data { fields, .. }, Self::List(args)] = fields.as_slice() {
@@ -174,6 +198,34 @@ impl Value {
                     }
                 }
                 Type::Named("Tree".into())
+            }
+            Self::Data {
+                datatype,
+                constructor,
+                fields,
+                ..
+            } if datatype == "Tree" && constructor == "cycle" => {
+                if let [symbol, _] = fields.as_slice() {
+                    if let Ok(ty) = SyntaxType::from_symbol(symbol) {
+                        return Type::Syntax(ty);
+                    }
+                }
+                Type::Named("Tree".into())
+            }
+            Self::Data {
+                datatype,
+                constructor,
+                fields,
+                ..
+            } if datatype == "Tree" && constructor == "amb" => {
+                // The JVM uses the syntax type of the first alternative.
+                if let [Self::Set(alternatives)] = fields.as_slice() {
+                    alternatives
+                        .first()
+                        .map_or(Type::Syntax(SyntaxType::Empty), Self::ty)
+                } else {
+                    Type::Named("Tree".into())
+                }
             }
             Self::Data {
                 datatype,
@@ -212,8 +264,8 @@ impl Value {
             {
                 Type::Function(Box::new(Type::Void), vec![Type::Loc])
             }
-            Self::Parser(reified) => {
-                let result = match reified.as_ref() {
+            Self::Parser(parser) => {
+                let result = match &parser.reified {
                     Self::Data { arguments, .. } => {
                         arguments.first().cloned().unwrap_or(Type::Value)
                     }
@@ -270,6 +322,11 @@ impl Value {
                     };
                     pending.push(alternatives.first()?);
                 }
+                Self::Data {
+                    datatype,
+                    constructor,
+                    ..
+                } if datatype == "Tree" && constructor == "cycle" => {}
                 _ => return None,
             }
         }
@@ -349,16 +406,14 @@ impl Value {
         if matches!(self, Self::Composed(_)) || matches!(other, Self::Composed(_)) {
             return Ok(false);
         }
-        if let (Self::Parser(a), Self::Parser(b)) = (self, other) {
-            return if Arc::ptr_eq(a, b) {
-                Ok(true)
-            } else {
-                Err("Equality between distinct parser functions is not supported yet.")
-            };
+        if matches!((self, other), (Self::Parser(_), Self::Parser(_))) {
+            return Ok(false);
         }
         if let (Self::Function(a), Self::Function(b)) = (self, other) {
             if a.len() == 1 || b.len() == 1 {
-                return Ok(a.len() == 1 && b.len() == 1 && Arc::ptr_eq(&a[0], &b[0]));
+                return Ok(a.len() == 1
+                    && b.len() == 1
+                    && Arc::ptr_eq(&a[0].function, &b[0].function));
             }
             for is_default in [false, true] {
                 let mut left = a.iter().filter(|f| f.is_default == is_default);
@@ -379,7 +434,7 @@ impl Value {
         Ok(match (self, other) {
             (Self::Composed(a), Self::Composed(b)) => Arc::ptr_eq(a, b),
             (Self::Parser(_), Self::Parser(_)) => {
-                return Err("Collection equality for parser functions is not supported yet.")
+                return Err("Collection equality for parser functions is not supported yet.");
             }
             (Self::Function(a), Self::Function(b)) => {
                 if a.len() != 1 || b.len() != 1 {
@@ -398,7 +453,7 @@ impl Value {
                     && a.fields == b.fields
             }
             (Self::Builtin(_), Self::Builtin(_)) => {
-                return Err("Equality between native library functions is not supported yet.")
+                return Err("Equality between native library functions is not supported yet.");
             }
             (Self::Integer(a), Self::Integer(b)) => a == b,
             (Self::Rational(a), Self::Rational(b)) => a == b,
@@ -543,29 +598,33 @@ fn display_values(xs: &[Value]) -> String {
 fn quote(value: &str) -> String {
     let mut out = String::from("\"");
     for c in value.chars() {
-        match c {
-            '"' => out.push_str("\\\""),
-            '\'' => out.push_str("\\'"),
-            '\\' => out.push_str("\\\\"),
-            '<' => out.push_str("\\<"),
-            '>' => out.push_str("\\>"),
-            '\n' => out.push_str("\\n"),
-            '\r' => out.push_str("\\r"),
-            '\t' => out.push_str("\\t"),
-            '\u{8}' => out.push_str("\\b"),
-            '\u{c}' => out.push_str("\\f"),
-            c if c.is_ascii_control() => out.push_str(&format!("\\a{:02x}", c as u32)),
-            c if c.is_control()
-                || (c.is_whitespace() && c != ' ')
-                || ('\u{fff0}'..='\u{ffff}').contains(&c) =>
-            {
-                out.push_str(&format!("\\u{:04x}", c as u32))
-            }
-            c => out.push(c),
-        }
+        quote_character(&mut out, c);
     }
     out.push('"');
     out
+}
+
+pub(crate) fn quote_character(out: &mut String, c: char) {
+    match c {
+        '"' => out.push_str("\\\""),
+        '\'' => out.push_str("\\'"),
+        '\\' => out.push_str("\\\\"),
+        '<' => out.push_str("\\<"),
+        '>' => out.push_str("\\>"),
+        '\n' => out.push_str("\\n"),
+        '\r' => out.push_str("\\r"),
+        '\t' => out.push_str("\\t"),
+        '\u{8}' => out.push_str("\\b"),
+        '\u{c}' => out.push_str("\\f"),
+        c if c.is_ascii_control() => out.push_str(&format!("\\a{:02x}", c as u32)),
+        c if c.is_control()
+            || (c.is_whitespace() && c != ' ')
+            || ('\u{fff0}'..='\u{ffff}').contains(&c) =>
+        {
+            out.push_str(&format!("\\u{:04x}", c as u32))
+        }
+        c => out.push(c),
+    }
 }
 
 #[cfg(test)]
@@ -759,9 +818,9 @@ mod tests {
             keywords: vec![],
             guard: vec![],
             is_default: false,
-            unresolved_import_order: false,
             name: None,
             type_bindings: BTreeMap::new(),
+            dynamic_type_bindings: BTreeMap::new(),
             body: FunctionBody::Expression(Expr {
                 kind: ExprKind::Integer("1".into()),
                 span: crate::Span { start: 0, end: 1 },
@@ -776,10 +835,13 @@ mod tests {
         second.parameter_types = vec![Type::Int];
         second.signature = "bool (int);".into();
         let first_type = Type::Function(Box::new(Type::Int), vec![Type::Str]);
-        assert_eq!(Value::Function(vec![first.clone()]).ty(), first_type);
-        assert_eq!(Value::Function(vec![first.clone()]).display(), "int (str);");
+        assert_eq!(Value::Function(vec![first.clone().into()]).ty(), first_type);
         assert_eq!(
-            Value::Function(vec![first, Arc::new(second)]).ty(),
+            Value::Function(vec![first.clone().into()]).display(),
+            "int (str);"
+        );
+        assert_eq!(
+            Value::Function(vec![first.into(), Arc::new(second).into()]).ty(),
             Type::Overloaded(vec![
                 first_type,
                 Type::Function(Box::new(Type::Bool), vec![Type::Int]),

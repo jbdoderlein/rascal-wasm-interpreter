@@ -36,3 +36,8 @@ Do not download browser binaries for work that does not require a browser check.
 Report the checks actually executed and their limits.
 Keep the last broad checkpoint separate from the focused checks for the current change.
 An untested target remains unverified; do not count it as a failure or a pass.
+
+Use the [upstream test runner](../experiments/upstream-tests/README.md) to
+compare unchanged Rascal modules with the pinned JVM. Run only the modules
+needed for the change. Use the pilot to measure coverage across several
+language areas.

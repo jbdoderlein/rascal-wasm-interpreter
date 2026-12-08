@@ -471,11 +471,11 @@
     "passed": true
   },
   {
-    "name": "unsupported-catch-diagnostic",
+    "name": "catch-native-list-bounds",
     "command": "try{head([] ,2);}catch:42;",
     "expected": "42",
     "actual": "42",
-    "category": "unsupported",
+    "category": "acceptance",
     "passed": true
   }
 ]

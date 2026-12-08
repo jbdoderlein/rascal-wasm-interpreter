@@ -23,6 +23,9 @@ for(const test of cases) {
   if(test.name==='overload-wrong-type') {
    assert.equal(location.source,'test:///IDXY.rsc');
    assert.deepEqual(location.begin,{line:11,column:14});
+  } else if(test.name==='constructor-wrong-type') {
+   assert.equal(location.source,'test:///IDCtor.rsc');
+   assert.deepEqual(location.begin,{line:6,column:20});
   } else if(test.name==='qualified-unavailable-module') {
    assert.equal(location.source,source);assert.equal(location.offset,0);
   } else if(test.name==='narrow-overloaded-value') {
@@ -30,7 +33,7 @@ for(const test of cases) {
    assert.deepEqual(location.begin,{line:12,column:20});
    assert.equal(location.length,1);
   }
-  if(test.name!=='narrow-overloaded-value')assert.equal(location.length,6);
+  if(test.name!=='narrow-overloaded-value')assert.equal(location.length,test.name==='constructor-wrong-type'?11:6);
  } else {assert.equal(result.diagnostic,null,`${test.name}: ${JSON.stringify(result)}`);assert.equal(result.value??'void',test.expected,test.name);}
  observations.push({name:test.name,status:unsupported?'unsupported':'matched',passed:true});
 }

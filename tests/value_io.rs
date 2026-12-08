@@ -97,16 +97,22 @@ fn value_io_import_reset_and_unsupported_file_operations_are_explicit() {
         let result = session.evaluate("test:///value-io", code);
         assert!(result.diagnostic.is_none(), "{result:?}");
     }
-    for code in [
-        "getFileLength(|memory:///file|);",
-        "readBinaryValueFile(#value,|memory:///file|);",
-        "writeTextValueFile(|memory:///file|,1);",
+    for (code, expected) in [
+        ("getFileLength(|memory:///file|);", "IO"),
+        (
+            "readBinaryValueFile(#value,|memory:///file|);",
+            "PathNotFound",
+        ),
+        (
+            "writeTextValueFile(|project://test/file|,1);",
+            "UnsupportedOperation",
+        ),
     ] {
         let diagnostic = session
             .evaluate("test:///value-io", code)
             .diagnostic
             .unwrap();
-        assert_eq!(diagnostic.kind, "UnsupportedOperation");
+        assert_eq!(diagnostic.kind, expected);
         assert_eq!(diagnostic.location.source, "test:///value-io");
         assert!(diagnostic.location.offset + diagnostic.location.length <= code.chars().count());
     }
@@ -126,6 +132,27 @@ fn value_io_import_reset_and_unsupported_file_operations_are_explicit() {
             .kind,
         "UndeclaredVariable"
     );
+}
+
+#[test]
+fn text_value_writes_use_utf8_and_replace_the_file() {
+    let mut session = Session::new();
+    for (code, expected) in [
+        ("import ValueIO;", None),
+        ("import IO;", None),
+        (r#"writeTextValueFile(|memory:///value|,"a😀");"#, None),
+        (r#"readFile(|memory:///value|) == "\"a😀\"";"#, Some("true")),
+        ("getFileLength(|memory:///value|(2,2));", Some("7")),
+        ("writeTextValueFile(|memory:///value|, (1:[2,3]));", None),
+        (
+            "readTextValueFile(#map[int,list[int]], |memory:///value|) == (1:[2,3]);",
+            Some("true"),
+        ),
+    ] {
+        let result = session.evaluate("test:///value-io", code);
+        assert!(result.diagnostic.is_none(), "{code}: {result:?}");
+        assert_eq!(result.value.as_deref(), expected, "{code}");
+    }
 }
 
 #[test]
@@ -154,4 +181,36 @@ fn changed_constructor_schemas_are_rejected_before_field_access() {
         )
         .result;
     assert_eq!(result.diagnostic.unwrap().kind, "UnsupportedOperation");
+}
+
+#[test]
+fn text_value_files_use_the_configured_resource_reader() {
+    let mut session = Session::new();
+    for (code, expected) in [
+        ("import IO;", None),
+        ("import ValueIO;", None),
+        ("import Exception;", None),
+        (
+            r#"{ loc f=|memory://node-probe/valid.txt|; writeFile(f,"(1:2)"); readTextValueFile(#map[int,int],f) == (1:2); }"#,
+            Some("true"),
+        ),
+        (
+            r#"{ loc f=|memory://node-probe/node.txt|; writeFile(f,"f(1)"); readTextValueFile(f) == "f"(1); }"#,
+            Some("true"),
+        ),
+        (
+            r#"bool badFile() {loc f=|memory://node-probe/bad.txt|; writeFile(f,"["); try {readTextValueFile(#list[int],f);} catch ParseError(loc p): return p.uri==f.uri && p.offset==2; return false;}"#,
+            Some("bool badFile();"),
+        ),
+        ("badFile();", Some("true")),
+        (
+            "bool missingFile() {try {readTextValueFile(|memory://node-probe/missing.txt|);} catch IO(_): return true; return false;}",
+            Some("bool missingFile();"),
+        ),
+        ("missingFile();", Some("true")),
+    ] {
+        let result = session.evaluate("test:///value-io", code);
+        assert!(result.diagnostic.is_none(), "{code}: {result:?}");
+        assert_eq!(result.value.as_deref(), expected, "{code}");
+    }
 }

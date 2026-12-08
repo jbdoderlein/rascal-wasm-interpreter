@@ -232,7 +232,7 @@ mod tests {
         let Value::Function(functions) = &session.scopes.get(scope).bindings["f"].value else {
             panic!()
         };
-        let function = functions[0].clone();
+        let function = functions[0].function.clone();
         (session, function)
     }
     #[test]

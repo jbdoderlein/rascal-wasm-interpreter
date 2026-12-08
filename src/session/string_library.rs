@@ -19,6 +19,7 @@ pub(super) fn exports(module: &str, name: &str) -> bool {
             "findAll",
             "findFirst",
             "findLast",
+            "squeeze",
             "replaceAll",
             "replaceFirst",
             "replaceLast",
@@ -27,8 +28,15 @@ pub(super) fn exports(module: &str, name: &str) -> bool {
             "trim",
             "removeWhitespace",
             "toLowerCase",
+            "toUpperCase",
             "escape",
+            "deescape",
             "toInt",
+            "toReal",
+            "toBase32",
+            "fromBase32",
+            "toBase64",
+            "fromBase64",
             "left",
             "right",
             "center",
@@ -42,8 +50,15 @@ pub(super) fn exports(module: &str, name: &str) -> bool {
             "getName",
             "getChildren",
             "getKeywordParameters",
+            "getAnnotations",
             "setKeywordParameters",
+            "setAnnotations",
+            "makeNode",
             "unset",
+            "delAnnotation",
+            "delAnnotations",
+            "unsetRec",
+            "delAnnotationsRec",
             "toString",
         ]
         .contains(&name),
@@ -84,12 +99,15 @@ impl Evaluator<'_> {
         if boolean {
             return Some(self.boolean_library(name, args, span));
         }
-        let node = self.session.imports.contains("Node")
+        if super::library::module_available("Node", qualification, &self.session.imports)
             && exports("Node", name)
-            && qualification.is_none_or(|q| q == "Node")
-            && first.ty.is_subtype_of(&Type::Node);
-        if node {
-            return Some(self.node_library(name, args, span));
+        {
+            if matches!(name, "unsetRec" | "delAnnotationsRec") {
+                return Some(self.unset_recursive_keywords(name, args, span));
+            }
+            if first.ty.is_subtype_of(&Type::Node) {
+                return Some(self.node_library(name, args, span));
+            }
         }
         if self.session.imports.contains("String")
             && exports("String", name)
@@ -145,11 +163,21 @@ impl Evaluator<'_> {
         args: &[TypedValue],
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
-        if name == "setKeywordParameters" {
+        if matches!(name, "setKeywordParameters" | "setAnnotations") {
             return self.set_node_keywords(args, span);
         }
-        if name == "unset" {
+        if name == "unset"
+            || name == "delAnnotation" && args.len() == 2 && args[1].ty.unlabel() == &Type::Str
+            || name == "delAnnotations" && args.len() == 1
+        {
             return self.unset_node_keywords(args, span);
+        }
+        if matches!(name, "delAnnotation" | "delAnnotations" | "makeNode") {
+            return Err(self.error(
+                span,
+                "CallFailed",
+                "The arguments do not match a Node signature.",
+            ));
         }
         if args.len() != 1 {
             return Err(self.error(
@@ -181,7 +209,7 @@ impl Evaluator<'_> {
                 value: Value::List(fields.clone()),
                 ty: Type::List(Box::new(Type::Value)),
             },
-            "getKeywordParameters" => TypedValue {
+            "getKeywordParameters" | "getAnnotations" => TypedValue {
                 value: Value::Map(
                     keywords
                         .iter()
@@ -209,31 +237,92 @@ impl Evaluator<'_> {
         let [original, map] = args else {
             return Err(fail());
         };
-        let Type::Map(keys, _) = map.ty.unlabel() else {
-            return Err(fail());
-        };
-        if !keys.is_subtype_of(&Type::Str) {
-            return Err(fail());
-        }
-        let Value::Map(entries) = &map.value else {
-            return Err(fail());
-        };
         let mut result = original.clone();
         let (Value::Node { keywords, .. } | Value::Data { keywords, .. }) = &mut result.value
         else {
             return Err(fail());
         };
-        let mut replacement = BTreeMap::new();
+        *keywords = self.node_keyword_map(map, span)?.into();
+        Ok(result)
+    }
+
+    fn node_keyword_map(
+        &self,
+        map: &TypedValue,
+        span: Span,
+    ) -> Result<BTreeMap<String, Value>, ExecutionError> {
+        let fail = || {
+            self.error(
+                span,
+                "CallFailed",
+                "Keyword parameters require a map[str,value].",
+            )
+        };
+        let (Type::Map(keys, _), Value::Map(entries)) = (map.ty.unlabel(), &map.value) else {
+            return Err(fail());
+        };
+        if !keys.is_subtype_of(&Type::Str) {
+            return Err(fail());
+        }
+        let mut result = BTreeMap::new();
         for (key, value) in entries {
             self.check(span)?;
             let Value::String(name) = key else {
                 return Err(fail());
             };
-            replacement.insert(name.clone(), value.clone());
+            result.insert(name.clone(), value.clone());
         }
-        *keywords = replacement.into();
         Ok(result)
     }
+
+    pub(super) fn make_node_call(
+        &self,
+        name: &str,
+        args: &[TypedValue],
+        keywords: &BTreeMap<String, TypedValue>,
+        span: Span,
+    ) -> Option<Result<TypedValue, ExecutionError>> {
+        let (qualification, member) = name
+            .rsplit_once("::")
+            .map_or((None, name), |(module, member)| (Some(module), member));
+        if member != "makeNode"
+            || !super::library::module_available("Node", qualification, &self.session.imports)
+        {
+            return None;
+        }
+        Some((|| {
+            let Some((name, rest)) = args.split_first() else {
+                return Err(self.error(span, "CallFailed", "makeNode requires a string name."));
+            };
+            let (Type::Str, Value::String(name)) = (name.ty.unlabel(), &name.value) else {
+                return Err(self.error(span, "CallFailed", "makeNode requires a string name."));
+            };
+            let children = match rest {
+                [TypedValue {
+                    ty,
+                    value: Value::List(children),
+                }] if matches!(ty.unlabel(), Type::List(_)) => children.clone(),
+                _ => rest.iter().map(|value| value.value.clone()).collect(),
+            };
+            let mut fields = BTreeMap::new();
+            for (name, value) in keywords {
+                if name != "keywordParameters" {
+                    return Err(self.error(
+                        span,
+                        "UndeclaredKeywordParameter",
+                        format!("makeNode does not declare keyword parameter {name:?}."),
+                    ));
+                }
+                fields = self.node_keyword_map(value, span)?;
+            }
+            Ok(plain(Value::Node {
+                name: name.clone(),
+                children,
+                keywords: fields.into(),
+            }))
+        })())
+    }
+
     fn unset_node_keywords(
         &self,
         args: &[TypedValue],
@@ -280,6 +369,168 @@ impl Evaluator<'_> {
         }
         Ok(result)
     }
+    fn unset_recursive_keywords(
+        &self,
+        member: &str,
+        args: &[TypedValue],
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        let fail = || {
+            self.error(
+                span,
+                "CallFailed",
+                "unsetRec requires a value and an optional keyword name or set of names.",
+            )
+        };
+        let (original, rest) = args.split_first().ok_or_else(fail)?;
+        let names = match rest {
+            [] => None,
+            [TypedValue {
+                ty,
+                value: Value::String(name),
+            }] if member != "delAnnotationsRec" && ty.unlabel() == &Type::Str => {
+                Some(BTreeSet::from([name.as_str()]))
+            }
+            [TypedValue {
+                ty,
+                value: Value::Set(values),
+            }] if member != "delAnnotationsRec"
+                && original.ty.is_subtype_of(&Type::Node)
+                && matches!(ty.unlabel(), Type::Set(element) if element.is_subtype_of(&Type::Str)) =>
+            {
+                let mut names = BTreeSet::new();
+                for value in values {
+                    self.check(span)?;
+                    let Value::String(name) = value else {
+                        return Err(fail());
+                    };
+                    names.insert(name.as_str());
+                }
+                Some(names)
+            }
+            _ => return Err(fail()),
+        };
+        if names.as_ref().is_some_and(BTreeSet::is_empty) {
+            return Ok(original.clone());
+        }
+        let mut result = original.clone();
+        self.unset_keyword_tree(&mut result.value, names.as_ref(), span, 0)?;
+        Ok(result)
+    }
+
+    fn unset_keyword_tree(
+        &self,
+        value: &mut Value,
+        names: Option<&BTreeSet<&str>>,
+        span: Span,
+        depth: usize,
+    ) -> Result<bool, ExecutionError> {
+        self.check(span)?;
+        if depth >= super::traversal::VISIT_DEPTH_LIMIT {
+            return Err(self.error(
+                span,
+                "ResourceLimit",
+                "Keyword removal exceeded the visit depth limit.",
+            ));
+        }
+        let child = |value: &mut Value| self.unset_keyword_tree(value, names, span, depth + 1);
+        let children = |values: &mut Shared<Vec<Value>>| {
+            let mut changed = false;
+            for index in 0..values.len() {
+                let mut value = values[index].clone();
+                if child(&mut value)? {
+                    values[index] = value;
+                    changed = true;
+                }
+            }
+            Ok::<_, ExecutionError>(changed)
+        };
+        match value {
+            Value::Node {
+                children: fields,
+                keywords,
+                ..
+            }
+            | Value::Data {
+                fields, keywords, ..
+            } => {
+                let mut changed = children(fields)?;
+                if let Some(names) = names {
+                    let mut replacement = BTreeMap::new();
+                    let mut keywords_changed = false;
+                    for (name, value) in keywords.iter() {
+                        self.check(span)?;
+                        let mut value = value.clone();
+                        keywords_changed |= child(&mut value)?;
+                        if names.contains(name.as_str()) {
+                            keywords_changed = true;
+                        } else {
+                            replacement.insert(name.clone(), value);
+                        }
+                    }
+                    if keywords_changed {
+                        *keywords = replacement.into();
+                        changed = true;
+                    }
+                } else if !keywords.is_empty() {
+                    // Prelude.unsetRec clears keywords and only visits positional children.
+                    *keywords = Shared::default();
+                    changed = true;
+                }
+                Ok(changed)
+            }
+            Value::List(values) | Value::Tuple(values) => children(values),
+            Value::Set(values) => {
+                if !children(values)? {
+                    return Ok(false);
+                }
+                let mut distinct = Vec::new();
+                for value in values.iter() {
+                    self.check(span)?;
+                    if !contains(&distinct, value)
+                        .map_err(|message| self.semantic(message, span))?
+                    {
+                        distinct.push(value.clone());
+                    }
+                }
+                *values = distinct.into();
+                Ok(true)
+            }
+            Value::Map(entries) => {
+                let mut changed = false;
+                let mut pairs = Vec::with_capacity(entries.len());
+                let mut rewritten = Vec::new();
+                for (key, value) in entries.iter() {
+                    let (mut key, mut value) = (key.clone(), value.clone());
+                    let pair_changed = child(&mut key)? | child(&mut value)?;
+                    changed |= pair_changed;
+                    if pair_changed && names.is_none() {
+                        // The native all-keywords overload joins changed entries last.
+                        rewritten.push((key, value));
+                    } else {
+                        pairs.push((key, value));
+                    }
+                }
+                if changed {
+                    let mut distinct = Vec::new();
+                    for (key, value) in pairs.into_iter().chain(rewritten) {
+                        self.check(span)?;
+                        if let Some(index) = map_find(&distinct, &key)
+                            .map_err(|message| self.semantic(message, span))?
+                        {
+                            distinct[index] = (key, value);
+                        } else {
+                            distinct.push((key, value));
+                        }
+                    }
+                    *entries = distinct.into();
+                }
+                Ok(changed)
+            }
+            _ => Ok(false),
+        }
+    }
+
     fn string_library(
         &mut self,
         name: &str,
@@ -294,10 +545,11 @@ impl Evaluator<'_> {
             )
         };
         let illegal = || {
-            self.error(
+            self.runtime_error(
                 span,
                 "IllegalArgument",
                 "The argument is not valid for this operation.",
+                vec![],
             )
         };
         if matches!(name, "stringChar" | "isValidCharacter") {
@@ -309,7 +561,7 @@ impl Evaluator<'_> {
                 return Ok(plain(Value::Boolean((0..=0x10ffff).contains(&n))));
             }
             if !(0..=0x10ffff).contains(&n) {
-                return Err(illegal());
+                return Err(self.invalid_code_point(n, span));
             }
             let c = char::from_u32(n as u32).ok_or_else(|| {
                 self.error(
@@ -342,7 +594,7 @@ impl Evaluator<'_> {
                     span,
                 )?;
                 if !(0..=0x10ffff).contains(&n) {
-                    return Err(illegal());
+                    return Err(self.invalid_code_point(n, span));
                 }
                 let c = char::from_u32(n as u32).ok_or_else(|| {
                     self.error(
@@ -368,12 +620,15 @@ impl Evaluator<'_> {
             "left" | "right" | "center" | "substring" => 2..=3,
             "toInt" => 1..=2,
             "charAt" | "contains" | "startsWith" | "endsWith" | "findAll" | "findFirst"
-            | "findLast" | "split" | "escape" => 2..=2,
+            | "findLast" | "split" | "escape" | "squeeze" => 2..=2,
             "replaceAll" | "replaceFirst" | "replaceLast" => 3..=3,
             _ => 1..=1,
         };
         if !arity.contains(&args.len()) {
             return Err(fail());
+        }
+        if name == "squeeze" {
+            return self.squeeze(text, args, span);
         }
         if name == "toLowerCase" {
             let mut lower = String::with_capacity(text.len());
@@ -393,6 +648,50 @@ impl Evaluator<'_> {
             }
             return Ok(plain(Value::String(lower)));
         }
+        if name == "toUpperCase" {
+            let mut upper = String::with_capacity(text.len());
+            for c in text.chars() {
+                self.check(span)?;
+                let expansions = case_tables::UPPER_EXPANSIONS;
+                match expansions.binary_search_by_key(&(c as u32), |&(from, _)| from) {
+                    Ok(index) => upper.push_str(expansions[index].1),
+                    Err(_) => upper.push(case(c, true)),
+                }
+            }
+            return Ok(plain(Value::String(upper)));
+        }
+        if name == "toReal" {
+            let normalized;
+            let text = if text.is_ascii() {
+                text.as_str()
+            } else {
+                normalized = text
+                    .chars()
+                    .map(|c| {
+                        let cp = c as u32;
+                        let zeroes = case_tables::DECIMAL_ZEROES;
+                        let index = zeroes.partition_point(|zero| *zero <= cp);
+                        index
+                            .checked_sub(1)
+                            .map(|index| cp - zeroes[index])
+                            .filter(|digit| *digit < 10)
+                            .map_or(c, |digit| (b'0' + digit as u8) as char)
+                    })
+                    .collect::<String>();
+                &normalized
+            };
+            let number = crate::decimal::Decimal::parse(text).map_err(|message| {
+                if message == "The real digit limit was reached." {
+                    self.error(span, "ResourceLimit", message)
+                } else {
+                    illegal()
+                }
+            })?;
+            return Ok(plain(Value::Real(number)));
+        }
+        if name == "deescape" {
+            return self.deescape(text, span).map(|s| plain(Value::String(s)));
+        }
         let second_string = || -> Result<&str, ExecutionError> {
             match args.get(1) {
                 Some(TypedValue {
@@ -410,10 +709,11 @@ impl Evaluator<'_> {
             "charAt" => {
                 let i = self.library_integer(&args[1], span)?;
                 let c = if i < 0 { None } else { scalar.get(i as usize) }.ok_or_else(|| {
-                    self.error(
+                    self.runtime_error(
                         span,
                         "IndexOutOfBounds",
                         "The character index is outside the string.",
+                        vec![args[1].value.clone()],
                     )
                 })?;
                 Value::Integer((*c as u32).into())
@@ -507,10 +807,16 @@ impl Evaluator<'_> {
                     scalar.len() as i64
                 };
                 if begin < 0 || end < begin || end as u64 > scalar.len() as u64 {
-                    return Err(self.error(
+                    let culprit = if args.len() == 2 || begin < 0 || begin >= scalar.len() as i64 {
+                        &args[1]
+                    } else {
+                        &args[2]
+                    };
+                    return Err(self.runtime_error(
                         span,
                         "IndexOutOfBounds",
                         "The substring region is outside the string.",
+                        vec![culprit.value.clone()],
                     ));
                 }
                 Value::String(scalar[begin as usize..end as usize].iter().collect())
@@ -682,10 +988,22 @@ impl Evaluator<'_> {
                     .strip_prefix('-')
                     .or_else(|| signed.strip_prefix('+'))
                     .unwrap_or(&signed);
-                if unsigned.is_empty() || !unsigned.chars().all(|c| c.is_digit(radix)) {
-                    return Err(illegal());
+                if let Some(number) = BigInt::parse_bytes(signed.as_bytes(), radix)
+                    .filter(|_| !unsigned.is_empty() && unsigned.chars().all(|c| c.is_digit(radix)))
+                {
+                    Value::Integer(number)
+                } else {
+                    if args.len() == 2 {
+                        return Err(illegal());
+                    }
+                    let message = integer_parse_error(unsigned, radix);
+                    return Err(self.runtime_error(
+                        span,
+                        "IllegalArgument",
+                        &message,
+                        vec![Value::String(text.clone()), Value::String(message.clone())],
+                    ));
                 }
-                Value::Integer(BigInt::parse_bytes(signed.as_bytes(), radix).ok_or_else(illegal)?)
             }
             _ => return Err(fail()),
         };
@@ -696,4 +1014,175 @@ impl Evaluator<'_> {
         };
         Ok(TypedValue { value: result, ty })
     }
+
+    fn squeeze(
+        &self,
+        text: &str,
+        args: &[TypedValue],
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        use crate::grammar_values::SyntaxType::CharClass;
+        let fail = || {
+            self.runtime_error(
+                span,
+                "CallFailed",
+                "squeeze requires a string or a reified character class.",
+                vec![Value::List(
+                    args.iter().map(|arg| arg.value.clone()).collect(),
+                )],
+            )
+        };
+        let legacy;
+        let (ranges, skip_line_breaks) = match &args[1].value {
+            Value::String(chars) => {
+                legacy = super::regex::character_class(chars, self.interrupt, span).map_err(
+                    |error| {
+                        if error.kind == "PatternSyntaxException" {
+                            self.runtime_error(
+                                error.span,
+                                "Java",
+                                &error.message,
+                                vec![
+                                    Value::String("PatternSyntaxException".into()),
+                                    Value::String(error.message.clone()),
+                                ],
+                            )
+                        } else {
+                            self.error(error.span, error.kind, error.message)
+                        }
+                    },
+                )?;
+                (legacy.as_slice(), false)
+            }
+            Value::Data {
+                datatype,
+                arguments,
+                ..
+            } if datatype == "type" => match arguments.as_slice() {
+                [Type::Syntax(CharClass(ranges))]
+                    if !ranges.iter().any(|(start, _)| *start == '\0') =>
+                {
+                    (ranges.as_slice(), true)
+                }
+                _ => return Err(fail()),
+            },
+            _ => return Err(fail()),
+        };
+        let mut previous = None;
+        let mut output = String::with_capacity(text.len());
+        for character in text.chars() {
+            self.check(span)?;
+            // The reified overload uses a Java regex dot to select repeated characters.
+            if previous == Some(character)
+                && !(skip_line_breaks
+                    && matches!(character, '\r' | '\n' | '\u{85}' | '\u{2028}' | '\u{2029}'))
+                && ranges
+                    .iter()
+                    .any(|&(first, last)| first <= character && character <= last)
+            {
+                continue;
+            }
+            output.push(character);
+            previous = Some(character);
+        }
+        Ok(plain(Value::String(output)))
+    }
+
+    fn deescape(&self, mut text: &str, span: Span) -> Result<String, ExecutionError> {
+        let mut output = String::with_capacity(text.len());
+        while let Some(c) = text.chars().next() {
+            self.check(span)?;
+            text = &text[c.len_utf8()..];
+            if c == '\\' {
+                let simple = match text.as_bytes().first() {
+                    Some(b'"' | b'\'' | b'<' | b'>' | b'\\' | b' ') => {
+                        Some(text.as_bytes()[0] as char)
+                    }
+                    Some(b't') => Some('\t'),
+                    Some(b'n') => Some('\n'),
+                    Some(b'f') => Some('\u{c}'),
+                    Some(b'b') => Some('\u{8}'),
+                    _ => None,
+                };
+                if let Some(replacement) = simple {
+                    output.push(replacement);
+                    text = &text[1..];
+                    continue;
+                }
+                let count = match text.as_bytes() {
+                    [b'u', ..] => 4,
+                    [b'U', ..] => 6,
+                    [b'a', b'0'..=b'7', ..] => 2,
+                    _ => 0,
+                };
+                if count > 0 {
+                    if let Some(digits) = text
+                        .get(1..=count)
+                        .filter(|s| s.bytes().all(|b| b.is_ascii_hexdigit()))
+                    {
+                        let code =
+                            u32::from_str_radix(digits, 16).expect("six hex digits fit in u32");
+                        let replacement = char::from_u32(code).ok_or_else(|| {
+                            if code > 0x10ffff {
+                                self.invalid_code_point(i64::from(code), span)
+                            } else {
+                                self.error(
+                                    span,
+                                    "UnsupportedOperation",
+                                    "Surrogate code points are not supported in Rust strings.",
+                                )
+                            }
+                        })?;
+                        output.push(replacement);
+                        text = &text[count + 1..];
+                        continue;
+                    }
+                }
+            }
+            output.push(c);
+        }
+        Ok(output)
+    }
+
+    fn invalid_code_point(&self, n: i64, span: Span) -> ExecutionError {
+        self.runtime_error(
+            span,
+            "IllegalArgument",
+            "The integer is outside the Unicode code point range.",
+            vec![Value::Integer(n.into()), Value::String(String::new())],
+        )
+    }
+}
+
+fn integer_parse_error(digits: &str, radix: u32) -> String {
+    if digits.is_empty() {
+        return "Zero length BigInteger".into();
+    }
+    if digits.contains(['+', '-']) {
+        return "Illegal embedded sign character".into();
+    }
+    // Java parses groups of digits that fit in a positive signed int.
+    let digits = digits.trim_start_matches('0');
+    let mut group_size = 1;
+    let mut power = radix as i32;
+    while let Some(next) = power.checked_mul(radix as i32) {
+        power = next;
+        group_size += 1;
+    }
+    let first_size = (digits.len() - 1) % group_size + 1;
+    let mut start = 0;
+    let mut end = first_size;
+    while end <= digits.len() {
+        let group = &digits[start..end];
+        if !group.chars().all(|c| c.is_digit(radix)) {
+            return if radix == 10 {
+                format!("For input string: \"{group}\"")
+            } else {
+                format!("For input string: \"{group}\" under radix {radix}")
+            };
+        }
+        start = end;
+        end += group_size;
+    }
+    unreachable!("An invalid digit must occur in a digit group.")
 }

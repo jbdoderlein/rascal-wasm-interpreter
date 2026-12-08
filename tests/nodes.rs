@@ -76,3 +76,20 @@ fn literal_node_patterns_support_backtracking_and_function_dispatch() {
         value(&mut s, code, expected);
     }
 }
+
+#[test]
+fn node_library_preserves_varargs_and_removes_nested_keywords() {
+    let mut s = Session::new();
+    value(&mut s, "import Node;", "void");
+    for code in [
+        r#"makeNode("f", [1,2], keywordParameters=("kw":3)) == "f"(1,2,kw=3);"#,
+        r#"makeNode("f", [1,2], 3) == "f"([1,2],3);"#,
+        r#"makeNode("f", [[1,2]]) == "f"([1,2]);"#,
+        r#"unsetRec(["n"(k=2),{"n"(k=1),"n"(k=2)}]) == ["n"(),{"n"()}];"#,
+        r#"unsetRec(("k"(p=1):1, "k"():2)) == ("k"():1);"#,
+        r#"unsetRec("n"(child="x"(remove=1, keep=2), remove=3), "remove") == "n"(child="x"(keep=2));"#,
+        r#"delAnnotationsRec("n"("x"(a=1), b=2)) == "n"("x"());"#,
+    ] {
+        value(&mut s, code, "true");
+    }
+}

@@ -1,0 +1,6494 @@
+{
+  "revision": "92135ec11c531a9d92697ba4ea158f16a496d119",
+  "modules": [
+    {
+      "module": "lang::rascal::tests::basic::Functions",
+      "path": "lang/rascal/tests/basic/Functions.rsc",
+      "sha256": "c6b9eb51887e4180ef2e9011b477027122a0ff6a8eba6146bfd368aa6c963eb6",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "testCallWithTypeParameterBound",
+          "line": 13
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "normalizedCall",
+          "line": 15
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "normalizedVisit",
+          "line": 17
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "giveOr1",
+          "line": 22
+        },
+        {
+          "status": "skipped",
+          "reason": "private",
+          "name": "callKwp",
+          "line": 24
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "functionWithWhen",
+          "line": 36
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "functionWithVarargsAndKeyword1",
+          "line": 42
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "functionWithVarargsAndKeyword2",
+          "line": 43
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "functionWithVarargsAndKeyword3",
+          "line": 44
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "functionWithVarargsAndKeyword4",
+          "line": 45
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "overloadedWithVarArgs1",
+          "line": 51
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "overloadedWithVarArgs2",
+          "line": 52
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "overloadedWithVarArgs3",
+          "line": 53
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "overloadedWithVarArgs4",
+          "line": 55
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "overloadedWithVarArgs5",
+          "line": 56
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "overloadedWithVarArgs6",
+          "line": 57
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "overloadedWithVarArgs7",
+          "line": 59
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "overloadedWithVarArgs8",
+          "line": 60
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "overloadedWithVarArgs9",
+          "line": 61
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "nestedFunctionCall1",
+          "line": 84
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "nestedFunctionCall2",
+          "line": 85
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "nestedFunctionCall3",
+          "line": 86
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "nestedFunctions3",
+          "line": 112
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "nestedFunctions4",
+          "line": 123
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "capture1",
+          "line": 131
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "closure1",
+          "line": 141
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "parameterizedFunctionsDoNotReturnVoid",
+          "line": 173
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "functionTypeArgumentVariance1",
+          "line": 178
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "functionTypeArgumentVariance2",
+          "line": 181
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "functionTypeArgumentVariance3",
+          "line": 184
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "higherOrderFunctionCompatibility1",
+          "line": 189
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "higherOrderFunctionCompatibility2",
+          "line": 214
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "higherOrderVoidFunctionCompatibility",
+          "line": 262
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "returnOfAnInstantiatedGenericFunction",
+          "line": 273
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "curryAConstructor",
+          "line": 287
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "selfApplyCurry",
+          "line": 297
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "accessParameterInClosure",
+          "line": 315
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "assignVariableInNestedFunctions",
+          "line": 325
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "assignVariableInNestedFunctionWithVisit",
+          "line": 340
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "sharedFormal",
+          "line": 363
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "assignVariableInNestedFunctions1",
+          "line": 365
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "assignVariableInVisit1",
+          "line": 374
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "assignVariableInNestedFunctions2",
+          "line": 381
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "assignVariableInVisit2",
+          "line": 389
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "assignVariableInNestedFunctions3",
+          "line": 397
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "assignVariableInVisit3",
+          "line": 415
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "assignVariableInNestedFunctions4",
+          "line": 430
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "assignVariableInVisit4",
+          "line": 448
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "assignVariableInNestedFunctions5",
+          "line": 463
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "assignVariableInVisit5",
+          "line": 487
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "assignVariableViaFunctionValue",
+          "line": 509
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "namedParameterInClosure",
+          "line": 522
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "useExtraFormalInConstructor1",
+          "line": 536
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "useExtraFormalInListPattern1",
+          "line": 545
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "functionNameStartsWithUnderscore",
+          "line": 549
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "innerAndOuterFunctionUseSameParameterName1",
+          "line": 551
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "innerAndOuterFunctionUseSameParameterName2",
+          "line": 561
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "innerAndOuterFunctionUseSameParameterName3",
+          "line": 571
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "innerAndOuterFunctionUseSameParameterName4",
+          "line": 582
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "stackoverflow",
+          "line": 592
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "noCodeClone",
+          "line": 614
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "javaFunctionsKeepLabels",
+          "line": 618
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "javaFunctionsLaterBindings",
+          "line": 624
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "functionParameterNameEqualToFunctionName",
+          "line": 632
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::basic::Integers",
+      "path": "lang/rascal/tests/basic/Integers.rsc",
+      "sha256": "c058d6bd42fb8331ce2344bfff9e4cc02ac055b794c53f89fa4fb6714ae0cf01",
+      "tests": [
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "divByZero",
+          "line": 5
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "commAdd",
+          "line": 8
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "commMul",
+          "line": 10
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "assocAdd",
+          "line": 12
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "assocMul",
+          "line": 14
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "idemZero",
+          "line": 16
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "neutralAddZero",
+          "line": 18
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "neutralMulOne",
+          "line": 20
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "neutralDivOne",
+          "line": 22
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "dualMulDiv",
+          "line": 24
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "MulDivMod",
+          "line": 26
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "dualAddSub",
+          "line": 28
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "distMulAdd",
+          "line": 30
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "lessGreater",
+          "line": 32
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "less",
+          "line": 34
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "greaterEqual",
+          "line": 36
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "transLess",
+          "line": 38
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "transEq",
+          "line": 40
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "reflexEq",
+          "line": 42
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "commEq",
+          "line": 44
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "plusMinStable",
+          "line": 46
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::basic::Lists",
+      "path": "lang/rascal/tests/basic/Lists.rsc",
+      "sha256": "c4945066d6783d6ec1fb2c8dabb9d7f267b27fdfd3bc0a02fc58290ad994080b",
+      "tests": [
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "concat1",
+          "line": 18
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "concat2",
+          "line": 19
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "concat3",
+          "line": 20
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "diff",
+          "line": 32
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "equal1",
+          "line": 56
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "equal2",
+          "line": 57
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "notEqual1",
+          "line": 59
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "notEqual2",
+          "line": 60
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "inList",
+          "line": 100
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "notInList",
+          "line": 105
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "intersection",
+          "line": 109
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "lesseq",
+          "line": 111
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "less",
+          "line": 112
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "greatereq",
+          "line": 114
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "greater",
+          "line": 115
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "splicing",
+          "line": 117
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "subscription",
+          "line": 119
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "subscriptionWrapped",
+          "line": 129
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "sliceFirst",
+          "line": 138
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "sliceFirst2",
+          "line": 146
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "sliceFirstSecond",
+          "line": 182
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "sliceEmpty",
+          "line": 189
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "sliceOverEnd",
+          "line": 191
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "sliceEnd",
+          "line": 193
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "sliceSecondEnd",
+          "line": 199
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "sliceFirstSecondEnd",
+          "line": 214
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "sliceFirstNegative",
+          "line": 221
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "sliceEndNegative",
+          "line": 227
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "sliceFirstNegativeSecondNegative",
+          "line": 233
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "sliceSecondNegative",
+          "line": 243
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "sliceOutOfBoundIndex1",
+          "line": 250
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "sliceOutOfBoundIndex2",
+          "line": 251
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "sliceOutOfBoundIndex3",
+          "line": 252
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "sliceOutOfBoundIndex4",
+          "line": 253
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "sliceOutOfBoundIndex5",
+          "line": 254
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "sliceOutOfBoundIndex6",
+          "line": 255
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "assignSlice1",
+          "line": 257
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "assignSlice2",
+          "line": 258
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "assignSlice3",
+          "line": 259
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "assignSlice4",
+          "line": 260
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "assignStep1",
+          "line": 262
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "assignStep2",
+          "line": 263
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "assignStep3",
+          "line": 264
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "assignStep4",
+          "line": 265
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "assignStep5",
+          "line": 266
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "assignStep6",
+          "line": 267
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "assignStep7",
+          "line": 269
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "assignStep8",
+          "line": 270
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "assignStep9",
+          "line": 272
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "assignStep10",
+          "line": 273
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "assignStep11",
+          "line": 274
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "assignStep12",
+          "line": 276
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "assignStep13",
+          "line": 277
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "assignAdd1",
+          "line": 279
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "assignAdd2",
+          "line": 280
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "assignAdd3",
+          "line": 281
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "assignAdd4",
+          "line": 282
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "assignSub1",
+          "line": 284
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "assignSub2",
+          "line": 285
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "assignSub3",
+          "line": 286
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "assignSub4",
+          "line": 287
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "assignProd1",
+          "line": 289
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "assignProd2",
+          "line": 290
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "assignProd3",
+          "line": 291
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "assignProd4",
+          "line": 292
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "AssignFromEnd1",
+          "line": 296
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "AssignFromEnd2",
+          "line": 297
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "AssignFromEnd3",
+          "line": 298
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "AssignNestedList1",
+          "line": 302
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "AccessNestedList1",
+          "line": 303
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "AssignNestedList2",
+          "line": 304
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "AccessNestedList2",
+          "line": 305
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tstDelete",
+          "line": 309
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tstDrop",
+          "line": 323
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tstDup",
+          "line": 331
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tstGetOneFrom",
+          "line": 337
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tstHead",
+          "line": 339
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tstHeadN",
+          "line": 341
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tstHeadTail",
+          "line": 349
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tstIndex",
+          "line": 351
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tstIndexOf",
+          "line": 353
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tstInsertAt",
+          "line": 362
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "simplerIntercalateWithNegativeMatch",
+          "line": 369
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tstIntercalate",
+          "line": 376
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tstIsEmpty",
+          "line": 381
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tstLast",
+          "line": 383
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tstLastIndexOf",
+          "line": 385
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tstMapper",
+          "line": 394
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tstMax",
+          "line": 399
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tstMerge",
+          "line": 401
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tstMin",
+          "line": 403
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tstMix",
+          "line": 405
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tstPermutations",
+          "line": 419
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tstPop",
+          "line": 424
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tstPrefix",
+          "line": 426
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tstPush",
+          "line": 428
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tstReverse",
+          "line": 430
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tstSize",
+          "line": 432
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tstSort",
+          "line": 436
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tstSplit",
+          "line": 438
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tstSum",
+          "line": 443
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tstTail",
+          "line": 445
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tstTailN",
+          "line": 447
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tstTake",
+          "line": 454
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tstTakeOneFrom",
+          "line": 462
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tstTakeWhile",
+          "line": 475
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tstToMapUnique",
+          "line": 479
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tstTop",
+          "line": 482
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tstToRel",
+          "line": 484
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tstToSet",
+          "line": 486
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "tstToString",
+          "line": 488
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tstUnzip2",
+          "line": 492
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tstUnzip3",
+          "line": 494
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tstUpTill",
+          "line": 497
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tstZip",
+          "line": 499
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "dtstSlice",
+          "line": 504
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "dtstDelete",
+          "line": 515
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "dtstDrop",
+          "line": 524
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "dtstHead",
+          "line": 533
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "dtstTail",
+          "line": 544
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "dtstPrefix",
+          "line": 554
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "dtstDifference",
+          "line": 561
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "dtstIntersection",
+          "line": 581
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::basic::Maps",
+      "path": "lang/rascal/tests/basic/Maps.rsc",
+      "sha256": "b8d9a5ba3e772fd99f1795dec7d33e5ae064043a2d02201606cb08975995ae40",
+      "tests": [
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "composition1",
+          "line": 27
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "composition2",
+          "line": 28
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "composition3",
+          "line": 29
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "composition4",
+          "line": 30
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "comprehension1",
+          "line": 33
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "comprehension2",
+          "line": 34
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "comprehension3",
+          "line": 35
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "difference1",
+          "line": 38
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "difference2",
+          "line": 39
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "difference3",
+          "line": 40
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "difference4",
+          "line": 41
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "difference5",
+          "line": 42
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "equal1",
+          "line": 45
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "equal2",
+          "line": 46
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "equal3",
+          "line": 47
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "equal4",
+          "line": 53
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "equal5",
+          "line": 61
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "equal6",
+          "line": 62
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "in1",
+          "line": 70
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "in2",
+          "line": 71
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "in3",
+          "line": 72
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "in4",
+          "line": 73
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "in5",
+          "line": 74
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "in6",
+          "line": 75
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "intersection1",
+          "line": 78
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "intersection2",
+          "line": 79
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "intersection3",
+          "line": 80
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "intersection4",
+          "line": 81
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "intersection5",
+          "line": 82
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "intersection6",
+          "line": 83
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "intersection7",
+          "line": 84
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "notequal1",
+          "line": 87
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "notequal2",
+          "line": 88
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "notequal3",
+          "line": 89
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "notequal4",
+          "line": 96
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "notequal5",
+          "line": 102
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "notequal6",
+          "line": 103
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "notequal7",
+          "line": 109
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "notequal8",
+          "line": 110
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "notin1",
+          "line": 113
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "notin2",
+          "line": 114
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "pm1",
+          "line": 117
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "pm2",
+          "line": 118
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "pm3",
+          "line": 119
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "pm4",
+          "line": 120
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "strictsubmap1",
+          "line": 123
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "strictsubmap2",
+          "line": 124
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "strictsupermap1",
+          "line": 127
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "strictsupermap2",
+          "line": 128
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "submap1",
+          "line": 131
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "submap2",
+          "line": 132
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "submap3",
+          "line": 133
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "submap4",
+          "line": 134
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "subscription1",
+          "line": 137
+        },
+        {
+          "status": "passed",
+          "exception_kind": "rascal",
+          "error": "Throw",
+          "message": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal/src/org/rascalmpl/library/lang/rascal/tests/basic/Maps.rsc:138,59: NoSuchKey(2)",
+          "expected": "NoSuchKey",
+          "name": "subscription2",
+          "line": 138
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "subscription3",
+          "line": 139
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "subscription4",
+          "line": 140
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "supermap1",
+          "line": 143
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "supermap2",
+          "line": 144
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "supermap3",
+          "line": 145
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "supermap4",
+          "line": 146
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "union1",
+          "line": 149
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "union2",
+          "line": 150
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "union3",
+          "line": 151
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "union4",
+          "line": 152
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "increment1",
+          "line": 155
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "union",
+          "line": 180
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "diff",
+          "line": 189
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "intersection",
+          "line": 191
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "lesseq",
+          "line": 194
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "less",
+          "line": 196
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "greatereq",
+          "line": 198
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "greater",
+          "line": 199
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "intKeyHandling1",
+          "line": 201
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "intKeyHandling2",
+          "line": 207
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "intKeyHandling3",
+          "line": 213
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "intKeyHandling4",
+          "line": 222
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "intKeyHandling5",
+          "line": 228
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "intKeyHandling6",
+          "line": 234
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::basic::Sets",
+      "path": "lang/rascal/tests/basic/Sets.rsc",
+      "sha256": "64acc4f4685169ba449c33a97ab1e86eb0d2d4a07dc7d39ccb08a08c30bb24cd",
+      "tests": [
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "eqSet",
+          "line": 18
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "union1",
+          "line": 31
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "union2",
+          "line": 32
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "union3",
+          "line": 33
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "diff",
+          "line": 45
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "equal1",
+          "line": 52
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "equal2",
+          "line": 53
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "notEqual1",
+          "line": 55
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "notEqual2",
+          "line": 56
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "intersection",
+          "line": 58
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "lesseq",
+          "line": 60
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "less",
+          "line": 61
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "greatereq",
+          "line": 63
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "greater",
+          "line": 64
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tst_in",
+          "line": 66
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tst_notin",
+          "line": 67
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "splicing",
+          "line": 69
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tst_classify",
+          "line": 76
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tst_getOneFrom",
+          "line": 96
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tst_group1",
+          "line": 98
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tst_group2",
+          "line": 99
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tst_index1",
+          "line": 101
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tst_index2",
+          "line": 102
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tst_index3",
+          "line": 103
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tst_max",
+          "line": 107
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tst_min",
+          "line": 109
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tst_size",
+          "line": 113
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tst_sort",
+          "line": 115
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tst_sum",
+          "line": 117
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tst_takeOneFrom",
+          "line": 119
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tst_getSingleFrom",
+          "line": 125
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tst_getSingleFromExample",
+          "line": 132
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tst_getSingleFromMore",
+          "line": 136
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tst_toList",
+          "line": 142
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tst_toMap",
+          "line": 144
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "tst_toMapUnique",
+          "line": 150
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "dtstDifference",
+          "line": 161
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "dtstIntersection",
+          "line": 174
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::AtColumnRequirement",
+      "path": "lang/rascal/tests/concrete/AtColumnRequirement.rsc",
+      "sha256": "cf95507d2b61e1eac0a1228cd5bc8eba3c1261b6332ea21978b32e81cb2e5fd1",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "testA",
+          "line": 18
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "testBab",
+          "line": 20
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "testBba",
+          "line": 22
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::concrete::CaseInsensitiveMatching",
+      "path": "lang/rascal/tests/concrete/CaseInsensitiveMatching.rsc",
+      "sha256": "d660d6031fefc13864b9bd2e1878c8ae4d3d2849360c710c93132e4a0388ba5f",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchAnyway1",
+          "line": 5
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchAnyway2",
+          "line": 6
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchAnyway3",
+          "line": 7
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchAnyway4",
+          "line": 8
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchAnyway5",
+          "line": 9
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::functionality::Comprehension",
+      "path": "lang/rascal/tests/functionality/Comprehension.rsc",
+      "sha256": "d383fb1e3537d4ba7280b797b18b16502a32159cbaf025c9220ffee801114fb0",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "emptySetGeneratorError1",
+          "line": 19
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "emptySetGeneratorError2",
+          "line": 21
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension1",
+          "line": 23
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension2",
+          "line": 24
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension3",
+          "line": 26
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension4",
+          "line": 27
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension5",
+          "line": 29
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension6",
+          "line": 30
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension7",
+          "line": 32
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension8",
+          "line": 33
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension9",
+          "line": 35
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension10",
+          "line": 36
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension11",
+          "line": 38
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension12",
+          "line": 39
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension13",
+          "line": 41
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension14",
+          "line": 42
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension15",
+          "line": 44
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension16",
+          "line": 45
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension17",
+          "line": 47
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension18",
+          "line": 48
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension19",
+          "line": 50
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension20",
+          "line": 51
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension21",
+          "line": 53
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension22",
+          "line": 54
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension23",
+          "line": 56
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension24",
+          "line": 57
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension25",
+          "line": 59
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension26",
+          "line": 60
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension27",
+          "line": 62
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension28",
+          "line": 63
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension29",
+          "line": 65
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension30",
+          "line": 66
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension31",
+          "line": 68
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension32",
+          "line": 69
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension33",
+          "line": 71
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension34",
+          "line": 72
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension35",
+          "line": 74
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension36",
+          "line": 75
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension37",
+          "line": 77
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension38",
+          "line": 78
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension39",
+          "line": 80
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension40",
+          "line": 81
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension41",
+          "line": 83
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension42",
+          "line": 84
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension43",
+          "line": 85
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "any1",
+          "line": 89
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "any2",
+          "line": 90
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "any3",
+          "line": 91
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "any4",
+          "line": 92
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "any5",
+          "line": 93
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "any6",
+          "line": 95
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "any7",
+          "line": 96
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "any8",
+          "line": 97
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "any9",
+          "line": 99
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "any10",
+          "line": 100
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "any11",
+          "line": 102
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "any12",
+          "line": 103
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "any13",
+          "line": 105
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "any14",
+          "line": 106
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "any15",
+          "line": 108
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "any16",
+          "line": 109
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "any17",
+          "line": 111
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "any18",
+          "line": 112
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "any19",
+          "line": 114
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "any20",
+          "line": 115
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "any21",
+          "line": 117
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "any22",
+          "line": 118
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "any23",
+          "line": 119
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "any24",
+          "line": 121
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "any25",
+          "line": 122
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "any26",
+          "line": 123
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "any27",
+          "line": 125
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "any28",
+          "line": 126
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "any29",
+          "line": 127
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "any30",
+          "line": 128
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "any31",
+          "line": 129
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "any32",
+          "line": 131
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "any33",
+          "line": 132
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "any34",
+          "line": 133
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "any35",
+          "line": 134
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "any36",
+          "line": 135
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "all1",
+          "line": 139
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "all2",
+          "line": 140
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "all3",
+          "line": 141
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "all4",
+          "line": 142
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "all5",
+          "line": 143
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "all6",
+          "line": 144
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "all7",
+          "line": 146
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "all8",
+          "line": 147
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "all9",
+          "line": 148
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "all10",
+          "line": 149
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "all11",
+          "line": 150
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "all12",
+          "line": 151
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "all13",
+          "line": 153
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "all14",
+          "line": 154
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "all15",
+          "line": 157
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "all16",
+          "line": 159
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "all17",
+          "line": 161
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "all18",
+          "line": 164
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "all19",
+          "line": 165
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "all20",
+          "line": 167
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "toplevelEnum1a",
+          "line": 171
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "toplevelEnum1b",
+          "line": 172
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "toplevelEnum1c",
+          "line": 174
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "toplevelEnum2a",
+          "line": 179
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "toplevelEnum2b",
+          "line": 180
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "toplevelEnum2c",
+          "line": 182
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "toplevelEnumAsArg1",
+          "line": 189
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "toplevelEnumAsArg2",
+          "line": 190
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "toplevelEnumAsArg3",
+          "line": 192
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "toplevelEnumAsArg4",
+          "line": 193
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "assignAny1",
+          "line": 196
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "assignAny2",
+          "line": 201
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "anyAsArg1",
+          "line": 206
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "anyAsArg2",
+          "line": 207
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "assignAll1",
+          "line": 209
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "assignAll2",
+          "line": 214
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "allAsArg1",
+          "line": 219
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "allAsArg2",
+          "line": 220
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "all20b",
+          "line": 225
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "all21b",
+          "line": 230
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "all22b",
+          "line": 235
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "all23",
+          "line": 238
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "all24",
+          "line": 241
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "all25",
+          "line": 243
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "all26",
+          "line": 244
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "all27",
+          "line": 246
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "all28",
+          "line": 252
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension44",
+          "line": 260
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension45",
+          "line": 261
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension46",
+          "line": 263
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension47",
+          "line": 264
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension48",
+          "line": 266
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension49",
+          "line": 267
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension50",
+          "line": 269
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension51",
+          "line": 270
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension52",
+          "line": 272
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension53",
+          "line": 273
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension54",
+          "line": 275
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension55",
+          "line": 276
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension56",
+          "line": 282
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension57",
+          "line": 283
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension58",
+          "line": 285
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension59",
+          "line": 286
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension60",
+          "line": 287
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension61",
+          "line": 289
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension62",
+          "line": 290
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension63",
+          "line": 291
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension64",
+          "line": 292
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension65",
+          "line": 294
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension66",
+          "line": 295
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension67",
+          "line": 296
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension68",
+          "line": 297
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehension69",
+          "line": 299
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehensionNested1",
+          "line": 303
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehensionNested2",
+          "line": 304
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehensionNested3",
+          "line": 305
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehensionNested4",
+          "line": 306
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehensionNested5",
+          "line": 307
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehensionNested6",
+          "line": 308
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehensionNestedGenerator",
+          "line": 310
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehensionNestedRange1",
+          "line": 312
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "emptySetGeneratorError3",
+          "line": 316
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "emptyListGeneratorError1",
+          "line": 320
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "emptyListGeneratorError2",
+          "line": 324
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension1",
+          "line": 329
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension2",
+          "line": 330
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension3",
+          "line": 331
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension4",
+          "line": 333
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension5",
+          "line": 334
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension6",
+          "line": 335
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension7",
+          "line": 337
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension8",
+          "line": 338
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension9",
+          "line": 340
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension10",
+          "line": 341
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension11",
+          "line": 343
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension12",
+          "line": 344
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension13",
+          "line": 346
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension14",
+          "line": 347
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension15",
+          "line": 349
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension16",
+          "line": 350
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension17",
+          "line": 352
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension18",
+          "line": 353
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension19",
+          "line": 355
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension20",
+          "line": 356
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension21",
+          "line": 358
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension22",
+          "line": 359
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension23",
+          "line": 361
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension24",
+          "line": 362
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension25",
+          "line": 366
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension26",
+          "line": 367
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension27",
+          "line": 369
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension28",
+          "line": 370
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension29",
+          "line": 372
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension30",
+          "line": 373
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension31",
+          "line": 375
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension32",
+          "line": 376
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension33",
+          "line": 378
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension34",
+          "line": 379
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension35",
+          "line": 381
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension36",
+          "line": 382
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension37",
+          "line": 384
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension38",
+          "line": 385
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension39",
+          "line": 389
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension40",
+          "line": 390
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension41",
+          "line": 391
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension42",
+          "line": 393
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension43",
+          "line": 394
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension44",
+          "line": 396
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension45",
+          "line": 397
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension46",
+          "line": 399
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension47",
+          "line": 400
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension48",
+          "line": 402
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension49",
+          "line": 403
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension50",
+          "line": 405
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension51",
+          "line": 406
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension52",
+          "line": 408
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension53",
+          "line": 409
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension54",
+          "line": 411
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension55",
+          "line": 413
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension56",
+          "line": 420
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension57",
+          "line": 421
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension58",
+          "line": 423
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension59",
+          "line": 425
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension60",
+          "line": 426
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension61",
+          "line": 428
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension62",
+          "line": 429
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehension63",
+          "line": 431
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehensionNested1",
+          "line": 435
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehensionNested2",
+          "line": 436
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehensionNested3",
+          "line": 437
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehensionNested4",
+          "line": 438
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehensionNested5",
+          "line": 439
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehensionNested6",
+          "line": 440
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listComprehensionNestedGenerator",
+          "line": 442
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "setComprehensionNestedRange2",
+          "line": 444
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "emptyTupleGeneratorError3",
+          "line": 448
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "emptyTupleGeneratorError4",
+          "line": 449
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "relationComprehension1",
+          "line": 453
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "relationComprehension2",
+          "line": 454
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "relationComprehension3",
+          "line": 456
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "relationComprehension4",
+          "line": 457
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "relationComprehension5",
+          "line": 459
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "relationComprehension6",
+          "line": 460
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "relationComprehension7",
+          "line": 462
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "relationComprehension8",
+          "line": 463
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "relationComprehension9",
+          "line": 466
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "relationComprehension10",
+          "line": 467
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "relationComprehension11",
+          "line": 469
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "relationComprehension12",
+          "line": 470
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "relationComprehension13",
+          "line": 472
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "relationComprehension14",
+          "line": 473
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "relationComprehension15",
+          "line": 475
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "relationComprehension16",
+          "line": 476
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "emptyMapGeneratorError1",
+          "line": 480
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "emptyMapGeneratorError2",
+          "line": 482
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "mapComprehension1",
+          "line": 486
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "mapComprehension2",
+          "line": 487
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "mapComprehension3",
+          "line": 489
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "mapComprehension4",
+          "line": 490
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "mapComprehension5",
+          "line": 492
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "mapComprehension6",
+          "line": 494
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "mapComprehensionNested1",
+          "line": 498
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "mapComprehensionNested2",
+          "line": 499
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "mapComprehensionNested3",
+          "line": 500
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "mapComprehensionNestedGenerator",
+          "line": 503
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "nodeGenerator1",
+          "line": 509
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "nodeGenerator2",
+          "line": 511
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "nodeGenerator3",
+          "line": 512
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "nodeGenerator4",
+          "line": 514
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "nodeGenerator5",
+          "line": 515
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "nodeGenerator6",
+          "line": 517
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "nodeGenerator7",
+          "line": 518
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "nodeGenerator8",
+          "line": 520
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "nodeGenerator9",
+          "line": 522
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "nodeGenerator10",
+          "line": 523
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "nodeGenerator11",
+          "line": 525
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "nodeGenerator12",
+          "line": 526
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "nodeGenerator13",
+          "line": 528
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "regularGenerators1",
+          "line": 532
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "regularGenerators2",
+          "line": 533
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "regularGenerators3",
+          "line": 534
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::functionality::KeywordParameter",
+      "path": "lang/rascal/tests/functionality/KeywordParameter.rsc",
+      "sha256": "2fccc31f847a86ece77f01b80e892454add7bad44097e3cad7ea475999b76acf",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "keywordParam10",
+          "line": 16
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "keywordParam11",
+          "line": 17
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "keywordParam12",
+          "line": 18
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "keywordParam13",
+          "line": 19
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "keywordParam2",
+          "line": 21
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "keywordParam3",
+          "line": 26
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "keywordParam4",
+          "line": 42
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "keywordParam5",
+          "line": 51
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "keywordParam6",
+          "line": 58
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "keywordParam71",
+          "line": 62
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "keywordParam72",
+          "line": 63
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "keywordParam73",
+          "line": 64
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "keywordParam81",
+          "line": 74
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "keywordParam82",
+          "line": 75
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "keywordParam9",
+          "line": 79
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "keywordParam91",
+          "line": 85
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "keywordParam92",
+          "line": 89
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "keywordParam93",
+          "line": 99
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "keywordParam101",
+          "line": 110
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "keywordParam102",
+          "line": 120
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "keywordParam103",
+          "line": 130
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "keywordParam104",
+          "line": 140
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "keywordParam105",
+          "line": 150
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "keywordParam106",
+          "line": 160
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "keywordParam107",
+          "line": 173
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "keywordParam108",
+          "line": 186
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "sharedKWParams1",
+          "line": 203
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "sharedKWParams2",
+          "line": 204
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "sharedKWParams3",
+          "line": 205
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "has1",
+          "line": 210
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "has2",
+          "line": 211
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "has3",
+          "line": 212
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "has4",
+          "line": 213
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "has5",
+          "line": 214
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "has6",
+          "line": 216
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "has7",
+          "line": 217
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "has8",
+          "line": 218
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "has9",
+          "line": 219
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "has10",
+          "line": 220
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "has11",
+          "line": 222
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "has12",
+          "line": 223
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "has13",
+          "line": 224
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "has14",
+          "line": 225
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "has15",
+          "line": 226
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "when1",
+          "line": 233
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "when2",
+          "line": 234
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "parametrizedDataTypeWithKwParam",
+          "line": 238
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "fieldsNamesOfKeywordParametersIssue1851",
+          "line": 244
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "keywordParameterInClosure1",
+          "line": 251
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "keywordParameterInClosure2",
+          "line": 260
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "keywordParameterInClosure3",
+          "line": 269
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "outer1_1",
+          "line": 287
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "outer1_11",
+          "line": 288
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "outer1_11_kw",
+          "line": 289
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "outer2_1",
+          "line": 297
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "outer2_11",
+          "line": 298
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "outer2_11_kw",
+          "line": 299
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "outer3_1",
+          "line": 310
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "outer3_11",
+          "line": 311
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "outer3_11_kw",
+          "line": 312
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "outer4_1",
+          "line": 324
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "outer4_11",
+          "line": 325
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "outer4_11_kw",
+          "line": 326
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "outer5_1",
+          "line": 338
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "outer5_11",
+          "line": 339
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "outer5_11_kw",
+          "line": 340
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "nestedFunctionCallUsesOuterKeywordParameter",
+          "line": 342
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "staticTypesOfCommonKeywordDefaults",
+          "line": 358
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::functionality::PatternList1",
+      "path": "lang/rascal/tests/functionality/PatternList1.rsc",
+      "sha256": "7c827342b818141b22c6de915f6cb57731595b0113b3519dc75e85c7e55bbba0",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchModuleVar1",
+          "line": 19
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchModuleVar2",
+          "line": 20
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList1",
+          "line": 24
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList2",
+          "line": 25
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList3",
+          "line": 27
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList4",
+          "line": 28
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList5",
+          "line": 29
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList6",
+          "line": 31
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList7",
+          "line": 32
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList8",
+          "line": 34
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList9",
+          "line": 35
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList10",
+          "line": 37
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList11",
+          "line": 38
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList12",
+          "line": 40
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList13",
+          "line": 42
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList14",
+          "line": 43
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList15",
+          "line": 45
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList16",
+          "line": 46
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList17",
+          "line": 48
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList18",
+          "line": 49
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList19",
+          "line": 51
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList20",
+          "line": 52
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList21",
+          "line": 54
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList22",
+          "line": 55
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList23",
+          "line": 56
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList24",
+          "line": 57
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList25",
+          "line": 58
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList26",
+          "line": 59
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList27",
+          "line": 60
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList28",
+          "line": 61
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList29",
+          "line": 62
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList30",
+          "line": 64
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList31",
+          "line": 65
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList32",
+          "line": 66
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList33",
+          "line": 68
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList34",
+          "line": 69
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList35",
+          "line": 70
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList36",
+          "line": 72
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList37",
+          "line": 73
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList38",
+          "line": 74
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList39",
+          "line": 75
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList40",
+          "line": 76
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList41",
+          "line": 77
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList42",
+          "line": 79
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList43",
+          "line": 80
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList44",
+          "line": 82
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList45",
+          "line": 83
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList46",
+          "line": 84
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList47",
+          "line": 85
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList48",
+          "line": 87
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList49",
+          "line": 88
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList50",
+          "line": 89
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList51",
+          "line": 91
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList52",
+          "line": 92
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList53",
+          "line": 93
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList54",
+          "line": 95
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList55",
+          "line": 96
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList56",
+          "line": 97
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchList60",
+          "line": 99
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListDynamic1",
+          "line": 611
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListDynamic2",
+          "line": 612
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListDynamic3",
+          "line": 613
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListDynamic4",
+          "line": 614
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListDynamic5",
+          "line": 615
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListDynamic6",
+          "line": 616
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListDynamic7",
+          "line": 617
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListDynamicNoMatch1",
+          "line": 619
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListDynamicNoMatch2",
+          "line": 620
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListDynamicNoMatch3",
+          "line": 621
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListDynamicNoMatch4",
+          "line": 622
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListDynamicNoMatch5",
+          "line": 623
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListDynamicNoMatch6",
+          "line": 624
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListDynamicNoMatch7",
+          "line": 625
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "matchList",
+          "line": 627
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListFalse1",
+          "line": 629
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListModuleVar1",
+          "line": 631
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListModuleVar2",
+          "line": 632
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListModuleVar3",
+          "line": 633
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "matchListModuleVar4",
+          "line": 634
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchNestedList1",
+          "line": 639
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchNestedList3",
+          "line": 641
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchNestedList4",
+          "line": 642
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchNestedList5",
+          "line": 643
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchNestedList6",
+          "line": 645
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchNestedList7",
+          "line": 646
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchNestedList8",
+          "line": 648
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchNestedList9",
+          "line": 650
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchNestedList10",
+          "line": 651
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchNestedList11",
+          "line": 653
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchNestedList12",
+          "line": 654
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchNestedList13",
+          "line": 656
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchNestedList14",
+          "line": 658
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchExternalListVars1",
+          "line": 669
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "matchExternalListVars2",
+          "line": 672
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListMultiVars1",
+          "line": 677
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListMultiVars2",
+          "line": 678
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListMultiVars3",
+          "line": 679
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListSpliceVars1",
+          "line": 683
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListSpliceVars2",
+          "line": 684
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListSpliceVars3",
+          "line": 685
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListSpliceVars4",
+          "line": 686
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListSpliceVars5",
+          "line": 687
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListSpliceVars6",
+          "line": 688
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListSpliceVarsInOr",
+          "line": 690
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListTuples1",
+          "line": 696
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListTuples2",
+          "line": 697
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListTuples3",
+          "line": 698
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListTuples4",
+          "line": 699
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListTuples5",
+          "line": 700
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListTuples6",
+          "line": 701
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListTuples7",
+          "line": 702
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListTuples8",
+          "line": 704
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListLists1",
+          "line": 714
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListLists2",
+          "line": 715
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListLists3",
+          "line": 716
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListLists4",
+          "line": 717
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListLists5",
+          "line": 718
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListLists6",
+          "line": 719
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListLists7",
+          "line": 720
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListADTs1",
+          "line": 726
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListADTs2",
+          "line": 727
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListADTs3",
+          "line": 728
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListADTs4",
+          "line": 729
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListADTs5",
+          "line": 730
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListADTs6",
+          "line": 731
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListADTs7",
+          "line": 732
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListHasOrderedElement1",
+          "line": 736
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListHasOrderedElement2",
+          "line": 737
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListHasOrderedElement3",
+          "line": 738
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListHasOrderedElement4",
+          "line": 739
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListHasOrderedElement5",
+          "line": 740
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListHasDuplicateElement1",
+          "line": 744
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListHasDuplicateElement2",
+          "line": 745
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListHasDuplicateElement3",
+          "line": 746
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListHasDuplicateElement4",
+          "line": 747
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListHasDuplicateElement5",
+          "line": 748
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListHasDuplicateElement6",
+          "line": 749
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListHasDuplicateElement7",
+          "line": 750
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListHasDuplicateElement8",
+          "line": 751
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsDuo1",
+          "line": 755
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsDuo2",
+          "line": 756
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsDuo3",
+          "line": 757
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsDuo4",
+          "line": 758
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsDuo5",
+          "line": 759
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsDuo6",
+          "line": 760
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsDuo7",
+          "line": 761
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsDuo8",
+          "line": 762
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsDuo9",
+          "line": 766
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsDuo10",
+          "line": 767
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsDuo11",
+          "line": 768
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsDuo12",
+          "line": 769
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsDuo13",
+          "line": 770
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsDuo14",
+          "line": 771
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsDuo15",
+          "line": 772
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsDuo16",
+          "line": 773
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsDuo17",
+          "line": 777
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsDuo18",
+          "line": 778
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsDuo19",
+          "line": 779
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsDuo20",
+          "line": 780
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsDuo21",
+          "line": 781
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsDuo22",
+          "line": 782
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsDuo23",
+          "line": 783
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsDuo24",
+          "line": 784
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsTrio1",
+          "line": 788
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsTrio2",
+          "line": 789
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsTrio3",
+          "line": 790
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsTrio4",
+          "line": 791
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsTrio5",
+          "line": 792
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsTrio6",
+          "line": 793
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsTrio7",
+          "line": 794
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsTrio8",
+          "line": 795
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsTrio9",
+          "line": 799
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsTrio10",
+          "line": 800
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsTrio11",
+          "line": 801
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsTrio12",
+          "line": 802
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsTrio13",
+          "line": 803
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsTrio14",
+          "line": 804
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsTrio15",
+          "line": 805
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsTrio16",
+          "line": 806
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsTrio17",
+          "line": 810
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsTrio18",
+          "line": 811
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsTrio19",
+          "line": 812
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsTrio20",
+          "line": 813
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsTrio21",
+          "line": 814
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsTrio22",
+          "line": 815
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsTrio23",
+          "line": 816
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchListIsTrio24",
+          "line": 817
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "listCount1",
+          "line": 821
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "listCount2",
+          "line": 835
+        },
+        {
+          "status": "skipped",
+          "reason": "property_test",
+          "name": "listCount3",
+          "line": 849
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchTypedListVarBecomes1",
+          "line": 951
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchTypedListVarBecomes2",
+          "line": 952
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchTypedListVarBecomes3",
+          "line": 953
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchTypedListVarBecomes4",
+          "line": 954
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "matchTypedListVarInOr",
+          "line": 956
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listNamedElem1",
+          "line": 962
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listNamedElem2",
+          "line": 963
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listNamedElem3",
+          "line": 964
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listTypeNamedElem1",
+          "line": 966
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listTypeNamedElem2",
+          "line": 967
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "listTypeNamedElem3",
+          "line": 968
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::functionality::Visit1",
+      "path": "lang/rascal/tests/functionality/Visit1.rsc",
+      "sha256": "efd522b5f1ed2df642ea927c01eceba7e166fe3740c503e543f6b4f87a137e9c",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "visit1a",
+          "line": 16
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "visit1b",
+          "line": 25
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "visit2a",
+          "line": 36
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "visit2b",
+          "line": 44
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "visit3a",
+          "line": 56
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "visit3b",
+          "line": 64
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "visit4a",
+          "line": 75
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "visit4b",
+          "line": 83
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "visit5",
+          "line": 94
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "visit6",
+          "line": 103
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "visit3",
+          "line": 112
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "visit7",
+          "line": 121
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "visit8",
+          "line": 130
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "visit9",
+          "line": 140
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "visit10",
+          "line": 150
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "visit11",
+          "line": 165
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "visit12",
+          "line": 182
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "visit13",
+          "line": 198
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "visit14",
+          "line": 214
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "visit15",
+          "line": 230
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "visit16a",
+          "line": 247
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "visit16b",
+          "line": 259
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "visit17a",
+          "line": 272
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "visit17b",
+          "line": 284
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "visit18",
+          "line": 296
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "visit19",
+          "line": 310
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "visit20",
+          "line": 324
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "visit21",
+          "line": 341
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "visit22",
+          "line": 346
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "visit23",
+          "line": 367
+        },
+        {
+          "status": "skipped",
+          "reason": "ignored",
+          "name": "visit24",
+          "line": 369
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "visit27",
+          "line": 373
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "visit28",
+          "line": 383
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Cnt1",
+          "line": 482
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Cnt2",
+          "line": 483
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Cnt3",
+          "line": 484
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Cnt4",
+          "line": 485
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Cnt5",
+          "line": 486
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Cnt6",
+          "line": 487
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Cnt7",
+          "line": 488
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Cnt8",
+          "line": 489
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "When1",
+          "line": 493
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "When2",
+          "line": 494
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "When3",
+          "line": 495
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "When4",
+          "line": 496
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "NewTreeVisibleBottomUp",
+          "line": 500
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Drepl1",
+          "line": 505
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Drepl2",
+          "line": 506
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Drepl3",
+          "line": 507
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "FrepA1",
+          "line": 517
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "FrepA2",
+          "line": 518
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "FrepA3",
+          "line": 519
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "FrepA4",
+          "line": 520
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "FrepA5",
+          "line": 521
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "FrepA6",
+          "line": 522
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "FrepA7",
+          "line": 523
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "FrepA8",
+          "line": 524
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "FrepB1",
+          "line": 528
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "FrepB2",
+          "line": 529
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "FrepB3",
+          "line": 530
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "FrepB4",
+          "line": 531
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "FrepB5",
+          "line": 532
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "FrepB6",
+          "line": 533
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "FrepB7",
+          "line": 534
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "FrepB8",
+          "line": 535
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "FrepG2H3a1",
+          "line": 539
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "FrepG2H3a2",
+          "line": 540
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "FrepG2H3a3",
+          "line": 541
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "FrepG2H3a4",
+          "line": 542
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "FrepG2H3a5",
+          "line": 543
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "FrepG2H3a6",
+          "line": 544
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "FrepG2H3a7",
+          "line": 545
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "FrepG2H3a8",
+          "line": 546
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "FrepG2H3b1",
+          "line": 550
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "FrepG2H3b2",
+          "line": 551
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "FrepG2H3b3",
+          "line": 552
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "FrepG2H3b4",
+          "line": 553
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "FrepG2H3b5",
+          "line": 554
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "FrepG2H3b6",
+          "line": 555
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "FrepG2H3b7",
+          "line": 556
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "FrepG2H3b8",
+          "line": 557
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Inc1",
+          "line": 561
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Inc2",
+          "line": 562
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Inc3",
+          "line": 563
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Inc4",
+          "line": 564
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Inc5",
+          "line": 565
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Inc6",
+          "line": 566
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Inc7",
+          "line": 567
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Inc8",
+          "line": 568
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "IncAndCount1",
+          "line": 572
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "IncAndCount2",
+          "line": 573
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "IncAndCount3",
+          "line": 574
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "IncAndCount4",
+          "line": 575
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "IncAndCount5",
+          "line": 576
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "IncAndCount6",
+          "line": 577
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "IncAndCount7",
+          "line": 578
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "IncAndCount8",
+          "line": 579
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "srepl1",
+          "line": 583
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "srepl2",
+          "line": 584
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "srepl3",
+          "line": 585
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "srepl4",
+          "line": 586
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "order1",
+          "line": 590
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "order2",
+          "line": 591
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "order3",
+          "line": 592
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "order4",
+          "line": 593
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "visitWithAnno1",
+          "line": 605
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "visitWithAnno2",
+          "line": 614
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "visitWithAnno3",
+          "line": 622
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "visitWithAnno4",
+          "line": 631
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "visitWithAnno5",
+          "line": 641
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "visitWithAnno6",
+          "line": 663
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "visitWithAnno7",
+          "line": 665
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit1a1",
+          "line": 670
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit1a2",
+          "line": 671
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit1a3",
+          "line": 672
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit1a4",
+          "line": 673
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit1a5",
+          "line": 674
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit1b1",
+          "line": 678
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit1b2",
+          "line": 679
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit1b3",
+          "line": 680
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit1b4",
+          "line": 681
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit1b5",
+          "line": 682
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit2a1",
+          "line": 686
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit2a2",
+          "line": 687
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit2a3",
+          "line": 688
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit2a4",
+          "line": 689
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit2a5",
+          "line": 690
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit3a1",
+          "line": 694
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit3a2",
+          "line": 695
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit3a3",
+          "line": 696
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit3a4",
+          "line": 697
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit3a5",
+          "line": 698
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit4a1",
+          "line": 702
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit4a2",
+          "line": 703
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit4a3",
+          "line": 704
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit4a4",
+          "line": 705
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit4a5",
+          "line": 706
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit51",
+          "line": 718
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit52",
+          "line": 719
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit53",
+          "line": 720
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit54",
+          "line": 721
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit55",
+          "line": 722
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit56",
+          "line": 723
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit57",
+          "line": 724
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit61",
+          "line": 736
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit62",
+          "line": 737
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit63",
+          "line": 738
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit64",
+          "line": 739
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit65",
+          "line": 740
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit66",
+          "line": 741
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit67",
+          "line": 742
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit71",
+          "line": 748
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit72",
+          "line": 749
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit73",
+          "line": 750
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit74",
+          "line": 751
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit75",
+          "line": 752
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringVisit76",
+          "line": 753
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringUnicodeVisitEmoji1",
+          "line": 756
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringUnicodeVisitEmoji1TD",
+          "line": 762
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringUnicodeVisitEmoji1TDB",
+          "line": 768
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringUnicodeVisitEmoji1BU",
+          "line": 774
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringUnicodeVisitEmoji1BUB",
+          "line": 780
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringUnicodeVisitEmoji1INNER",
+          "line": 786
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringUnicodeVisitEmoji1OUTER",
+          "line": 792
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringUnicodeVisitEmoji2",
+          "line": 798
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringUnicodeVisitEmoji3",
+          "line": 803
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringUnicodeVisitEmoji4",
+          "line": 809
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringUnicodeVisitEmoji5",
+          "line": 814
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringUnicodeVisitEmoji6",
+          "line": 820
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "StringUnicodeVisitEmoji7",
+          "line": 827
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "KeywordVisit1",
+          "line": 837
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "KeywordVisit2",
+          "line": 838
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "nestedEmptyStringVisit1",
+          "line": 840
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "nestedEmptyStringVisit2",
+          "line": 851
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    },
+    {
+      "module": "lang::rascal::tests::imports::Imports1",
+      "path": "lang/rascal/tests/imports/Imports1.rsc",
+      "sha256": "50f0cccd93cac49d1daac9c3a0ff338b49f3b50484c0d50d1472d3333b2fe2fd",
+      "tests": [
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Test11",
+          "line": 5
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Test12",
+          "line": 7
+        },
+        {
+          "status": "passed",
+          "value": "true",
+          "name": "Test13",
+          "line": 10
+        }
+      ],
+      "load": {
+        "status": "loaded"
+      }
+    }
+  ]
+}

@@ -62,7 +62,7 @@ impl Evaluator<'_> {
         result
     }
 
-    pub(super) fn type_of_function(&self) -> Arc<Function> {
+    pub(super) fn type_of_function(&self) -> FunctionCandidate {
         self.native_standard_function(
             "Type",
             "typeOf",
@@ -72,7 +72,7 @@ impl Evaluator<'_> {
         )
     }
 
-    pub(super) fn collection_functions(&self, name: &str) -> Vec<Arc<Function>> {
+    pub(super) fn collection_functions(&self, name: &str) -> Vec<FunctionCandidate> {
         use crate::standard_native::NativeBinding;
         let parameter = |name: &str| Box::new(Type::Parameter(name.into(), Box::new(Type::Value)));
         let list = Type::List(parameter("T"));
@@ -132,35 +132,29 @@ impl Evaluator<'_> {
                     NativeBinding::CollectionSplit,
                 ),
             ],
-            "range" => {
-                let mut ranges = vec![(
-                    "Map",
-                    Type::Set(map_value),
-                    vec![map],
-                    NativeBinding::MapRange,
-                )];
-                let fields = ["T0", "T1", "T2", "T3", "T4"].map(|name| *parameter(name));
-                for arity in 2..=fields.len() {
-                    let input = Type::Tuple(fields[..arity].to_vec());
-                    let output = if arity == 2 {
-                        fields[1].clone()
-                    } else {
-                        Type::Tuple(fields[1..arity].to_vec())
-                    };
-                    ranges.push((
-                        "Relation",
-                        Type::Set(Box::new(output)),
-                        vec![Type::Set(Box::new(input))],
-                        NativeBinding::RelationRange,
-                    ));
-                }
-                ranges
+            "domain" | "range" | "invert" => {
+                let key = parameter("K");
+                let result = match name {
+                    "domain" => Type::Set(key),
+                    "range" => Type::Set(map_value),
+                    "invert" => Type::Map(map_value, Box::new(Type::Set(key))),
+                    _ => unreachable!(),
+                };
+                vec![("Map", result, vec![map], NativeBinding::MapProjection)]
             }
+            "index" => vec![(
+                "List",
+                Type::List(Box::new(Type::Int)),
+                vec![list],
+                NativeBinding::ListIndex,
+            )],
             _ => return Vec::new(),
         };
         signatures
             .into_iter()
-            .filter(|(module, ..)| self.session.imports.contains(*module))
+            .filter(|(module, ..)| {
+                super::library::module_available(module, None, &self.session.imports)
+            })
             .map(|(module, result, arguments, binding)| {
                 self.native_standard_function(module, name, result, arguments, binding)
             })
@@ -174,7 +168,7 @@ impl Evaluator<'_> {
         result: Type,
         arguments: Vec<Type>,
         binding: crate::standard_native::NativeBinding,
-    ) -> Arc<Function> {
+    ) -> FunctionCandidate {
         let span = Span { start: 0, end: 0 };
         let types = arguments
             .iter()
@@ -204,21 +198,22 @@ impl Evaluator<'_> {
             keywords: vec![],
             guard: vec![],
             is_default: false,
-            unresolved_import_order: false,
             name: Some(name.into()),
             type_bindings: BTreeMap::new(),
+            dynamic_type_bindings: BTreeMap::new(),
             body: FunctionBody::Native { binding, span },
             signature,
             source: Source::new(format!("stdlib:///{module}.rsc"), "").into(),
             environment: self.scope,
             accumulators: vec![],
         })
+        .into()
     }
 
     pub(super) fn constructor_alternative(
         &self,
         constructor: &Arc<crate::value::Constructor>,
-    ) -> Arc<Function> {
+    ) -> FunctionCandidate {
         let span = Span { start: 0, end: 0 };
         let parameters = constructor
             .fields
@@ -250,28 +245,25 @@ impl Evaluator<'_> {
             parameters,
             keywords: constructor.keywords.clone(),
             guard: Vec::new(),
-            is_default: false,
-            unresolved_import_order: false,
+            // ConstructorFunction is a default alternative in JVM overload resolution.
+            is_default: true,
             name: Some(constructor.name.clone()),
             type_bindings: BTreeMap::new(),
+            dynamic_type_bindings: BTreeMap::new(),
             body: FunctionBody::Constructor(constructor.clone()),
             signature: callable_type.name(),
             source: constructor.source.clone(),
             environment: constructor.environment,
             accumulators: Vec::new(),
         })
+        .into()
     }
     fn formal_type(&self, pattern: &Pattern) -> Result<Type, ExecutionError> {
         Ok(match &pattern.kind {
             PatternKind::Concrete(ty, _) => self.concrete_type(ty, pattern.span)?,
             PatternKind::Descendant(_) => Type::Value,
-            PatternKind::Anti(_) => {
-                return Err(self.error(
-                    pattern.span,
-                    "UnsupportedOperation",
-                    "An anti-pattern cannot be a direct function parameter pattern.",
-                ));
-            }
+            // Expression.Anti has type void in a formal parameter's type calculation.
+            PatternKind::Anti(_) => Type::Void,
             PatternKind::Regex(_) => Type::Str,
             PatternKind::Typed(ty, _) | PatternKind::Guarded(ty, _) => {
                 self.resolve_type(ty, pattern.span)?
@@ -354,6 +346,13 @@ impl Evaluator<'_> {
         let mut names = BTreeSet::new();
         for p in &mut parameters {
             self.check(p.span)?;
+            if matches!(p.pattern.kind, PatternKind::Anti(_)) {
+                return Err(self.error(
+                    p.span,
+                    "IllegalArgumentException",
+                    "A function parameter tuple cannot contain a void field.",
+                ));
+            }
             let mut ty =
                 crate::generics::substitute(&self.formal_type(&p.pattern)?, &self.type_bindings);
             if p.varargs {
@@ -403,24 +402,27 @@ impl Evaluator<'_> {
                 .collect::<Vec<_>>()
                 .join(", ")
         );
-        Ok(Value::Function(vec![Arc::new(Function {
-            memo,
-            syntax,
-            result,
-            parameter_types: types,
-            parameters,
-            keywords: resolved_keywords,
-            guard,
-            is_default,
-            unresolved_import_order: false,
-            name: name.map(str::to_string),
-            type_bindings: self.type_bindings.clone(),
-            body,
-            source: self.source.clone(),
-            environment: self.scope,
-            signature,
-            accumulators: self.accumulators.clone(),
-        })]))
+        Ok(Value::Function(vec![
+            Arc::new(Function {
+                memo,
+                syntax,
+                result,
+                parameter_types: types,
+                parameters,
+                keywords: resolved_keywords,
+                guard,
+                is_default,
+                name: name.map(str::to_string),
+                type_bindings: self.type_bindings.clone(),
+                dynamic_type_bindings: self.dynamic_type_bindings.clone(),
+                body,
+                source: self.source.clone(),
+                environment: self.scope,
+                signature,
+                accumulators: self.accumulators.clone(),
+            })
+            .into(),
+        ]))
     }
     #[allow(clippy::too_many_arguments)] // These fields mirror the function AST.
     pub(super) fn declare_function(
@@ -464,7 +466,7 @@ impl Evaluator<'_> {
                         span,
                         "RedeclaredVariable",
                         "This name is already bound to a value.",
-                    ))
+                    ));
                 }
             }
         }
@@ -512,7 +514,7 @@ impl Evaluator<'_> {
             ));
         }
         match callee.value {
-            Value::Parser(reified) => self.invoke_parser(&reified, args, keywords, span),
+            Value::Parser(parser) => self.invoke_parser(&parser, args, span),
             Value::Composed(function) => self.call_composed(function, args, keywords, span),
             Value::Location(location) if matches!(callee.ty.unlabel(), Type::Loc) => {
                 if !keywords.is_empty() {
@@ -554,7 +556,7 @@ impl Evaluator<'_> {
                 }
                 // Constructor-dispatched alternatives precede other primary alternatives.
                 let mut alternatives = alternatives;
-                let priority = |f: &Arc<Function>| {
+                let priority = |f: &FunctionCandidate| {
                     (
                         f.is_default,
                         f.parameters
@@ -618,7 +620,7 @@ impl Evaluator<'_> {
                             .session
                             .scopes
                             .memo
-                            .lookup(&f, &args, &keywords, now, self.interrupt)
+                            .lookup(&f.function, &args, &keywords, now, self.interrupt)
                             .map_err(|message| {
                                 if message == "Interrupted" {
                                     self.error(span, "Interrupted", "Memo lookup was interrupted.")
@@ -647,7 +649,13 @@ impl Evaluator<'_> {
                                     .session
                                     .scopes
                                     .memo
-                                    .lookup(&f, &prepared.arguments, &keywords, now, self.interrupt)
+                                    .lookup(
+                                        &f.function,
+                                        &prepared.arguments,
+                                        &keywords,
+                                        now,
+                                        self.interrupt,
+                                    )
                                     .map_err(|message| {
                                         if message == "Interrupted" {
                                             self.error(
@@ -671,7 +679,7 @@ impl Evaluator<'_> {
                                     }
                                 } else {
                                     self.session.scopes.memo.store(
-                                        &f,
+                                        &f.function,
                                         &prepared.arguments,
                                         &keywords,
                                         value.clone(),
@@ -888,6 +896,12 @@ impl Evaluator<'_> {
         if let Some(result) = self.resource_call(&name, &args, &keywords, span) {
             return result;
         }
+        if let Some(result) = self.string_encoding_call(&name, &args, &keywords, span) {
+            return result;
+        }
+        if let Some(result) = self.make_node_call(&name, &args, &keywords, span) {
+            return result;
+        }
         if !keywords.is_empty() {
             return Err(self.error(
                 span,
@@ -899,7 +913,7 @@ impl Evaluator<'_> {
     }
     fn call_alternative(
         &mut self,
-        f: &Function,
+        f: &FunctionCandidate,
         args: &[TypedValue],
         keywords: &BTreeMap<String, TypedValue>,
         bindings: BTreeMap<String, Type>,
@@ -911,6 +925,10 @@ impl Evaluator<'_> {
         let old_scope = std::mem::replace(&mut self.scope, call_scope);
         let old_source = std::mem::replace(&mut self.source, f.source.clone());
         let old_types = std::mem::replace(&mut self.type_bindings, bindings);
+        let old_dynamic_types = std::mem::replace(
+            &mut self.dynamic_type_bindings,
+            f.dynamic_type_bindings.clone(),
+        );
         let old_loops = std::mem::replace(&mut self.loops, 0);
         let old_accumulators = std::mem::replace(&mut self.accumulators, f.accumulators.clone());
         let old_labels = std::mem::take(&mut self.control_labels);
@@ -944,6 +962,7 @@ impl Evaluator<'_> {
         self.scope = old_scope;
         self.source = old_source;
         self.type_bindings = old_types;
+        self.dynamic_type_bindings = old_dynamic_types;
         self.loops = old_loops;
         self.accumulators = old_accumulators;
         self.control_labels = old_labels;
@@ -955,7 +974,7 @@ impl Evaluator<'_> {
     }
     fn match_formals(
         &mut self,
-        f: &Function,
+        f: &FunctionCandidate,
         args: &[TypedValue],
         index: usize,
         keywords: &BTreeMap<String, TypedValue>,
@@ -968,6 +987,7 @@ impl Evaluator<'_> {
         let pattern = &f.parameters[index].pattern;
         let (resolved, _) = self.resolved_pattern(pattern)?;
         let mut matcher = Matcher::new(resolved, args[index].clone());
+        matcher.bind_formal_types(self.dynamic_type_bindings.clone());
         let scope = self.scope;
         let before = self.session.scopes.get(scope).bindings.clone();
         let mut failed = false;
@@ -975,7 +995,13 @@ impl Evaluator<'_> {
             self.scope = scope;
             self.session.scopes.get_mut(scope).bindings = before.clone();
             self.install_matches(&matches);
-            match self.match_formals(f, args, index + 1, keywords, call_source, span) {
+            let old_dynamic_types = std::mem::replace(
+                &mut self.dynamic_type_bindings,
+                matcher.dynamic_types().clone(),
+            );
+            let result = self.match_formals(f, args, index + 1, keywords, call_source, span);
+            self.dynamic_type_bindings = old_dynamic_types;
+            match result {
                 Ok(Some(result)) => return Ok(Some(result)),
                 Ok(None) => {}
                 Err(ExecutionError::Transfer(flow)) if matches!(&*flow,Flow::Fail(n) if n.is_none()||n.as_ref()==f.name.as_ref()) => {
@@ -1007,6 +1033,13 @@ impl Evaluator<'_> {
                 // TypedVariablePattern.next repeats static matching in formal order.
                 // Keep open caller parameters after the initial tuple match.
                 crate::generics::match_type(ty, &actual.ty, &mut self.type_bindings);
+                if !crate::generics::match_dynamic_type(
+                    ty,
+                    &actual.value,
+                    &mut self.dynamic_type_bindings,
+                ) {
+                    return Ok(false);
+                }
                 if name != "_" {
                     self.insert(
                         name.clone(),
@@ -1024,7 +1057,7 @@ impl Evaluator<'_> {
     }
     fn execute_bound_body(
         &mut self,
-        f: &Function,
+        f: &FunctionCandidate,
         keywords: &BTreeMap<String, TypedValue>,
         call_source: &Source,
         span: Span,

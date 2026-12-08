@@ -183,7 +183,9 @@ Missing `readFile` inputs throw `PathNotFound(loc)`. Missing parser inputs throw
 Grammar parse failures throw catchable `ParseError(loc)` with the input source position.
 Diagnostic messages for host IO are host-specific. Their call-site spans differ from the JVM's
 standard-library declaration spans. The comparison checks exception payloads and parser input locations.
-Only configured project resources are supported. Other schemes are explicit unsupported cases.
+Resource reads support configured project files, session memory files, and bundled standard-library source.
+Bundled reads use the `stdlib:///path/Module.rsc` location produced by the module loader.
+The reader applies the same UTF-8 and source range rules to the bundled text.
 
 ## Production verification
 

@@ -3,6 +3,33 @@ use super::*;
 use crate::command::CatchHandler;
 
 impl Evaluator<'_> {
+    pub(super) fn tree_recovery_error(
+        &self,
+        tree: &Value,
+        error: ExecutionError,
+        span: Span,
+    ) -> ExecutionError {
+        let Value::Data { keywords, .. } = tree else {
+            return error;
+        };
+        let Some(location @ Value::Location(_)) = keywords.get("src") else {
+            return self.error(
+                span,
+                "NullPointerException",
+                "The error tree has no source location.",
+            );
+        };
+        let ExecutionError::Thrown(cause) = error else {
+            return error;
+        };
+        self.runtime_error(
+            span,
+            "ParseErrorRecovery",
+            cause.diagnostic.message,
+            vec![cause.value, location.clone()],
+        )
+    }
+
     pub(super) fn thrown(&self, value: Value, span: Span) -> ExecutionError {
         ExecutionError::Thrown(Box::new(ThrownValue {
             diagnostic: Diagnostic::at(&self.source, span, "Throw", value.display()),
@@ -51,10 +78,10 @@ impl Evaluator<'_> {
                 match result {
                     Ok(Flow::Fail(_)) => continue,
                     Err(ExecutionError::Transfer(flow)) if matches!(*flow, Flow::Fail(_)) => {
-                        continue
+                        continue;
                     }
                     Ok(Flow::Value(_)) => {
-                        return Ok(Some(Flow::Value(TypedValue::plain(Value::Void))))
+                        return Ok(Some(Flow::Value(TypedValue::plain(Value::Void))));
                     }
                     other => return other.map(Some),
                 }
@@ -118,9 +145,19 @@ pub(super) fn runtime_schema() -> crate::fields::Datatype {
             vec![(Type::List(Box::new(Type::Value)), "arguments")],
         ),
         ("IndexOutOfBounds", vec![(Type::Int, "index")]),
+        ("IllegalArgument", vec![]),
         ("ArithmeticException", vec![(Type::Str, "message")]),
         ("NoSuchKey", vec![(Type::Value, "key")]),
+        (
+            "MultipleKey",
+            vec![
+                (Type::Value, "key"),
+                (Type::Value, "first"),
+                (Type::Value, "second"),
+            ],
+        ),
         ("EmptyList", vec![]),
+        ("EmptyMap", vec![]),
         ("EmptySet", vec![]),
         ("UnavailableInformation", vec![]),
         ("IO", vec![(Type::Str, "message")]),
@@ -138,7 +175,14 @@ pub(super) fn runtime_schema() -> crate::fields::Datatype {
     ];
     Datatype {
         native_origin: None,
-        overloads: BTreeMap::new(),
+        overloads: BTreeMap::from([(
+            "IllegalArgument".into(),
+            vec![ConstructorFields {
+                common_keywords: 0,
+                positional: vec![(Type::Value, "v".into()), (Type::Str, "message".into())],
+                keywords: vec![],
+            }],
+        )]),
         common_keywords: Vec::new(),
         reification_incomplete: true,
         parameters: vec![],

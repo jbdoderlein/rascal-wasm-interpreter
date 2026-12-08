@@ -2,6 +2,64 @@ use rascal_wasm_interpreter::Session;
 use serde_json::Value;
 
 #[test]
+fn generic_patterns_use_the_dynamic_types_in_the_defining_call() {
+    let mut session = Session::new();
+    let source = "test:///dynamic-formal-types";
+    for code in [
+        "bool accepts(type[&T] _, value x) = &T _ := x;",
+        "value wide = 1;",
+        "type[value] wideType = #int;",
+        "bool fromValue(&T witness, value x) = &T _ := x;",
+        "bool nested(type[&T] _, list[value] xs) = [&T _] := xs;",
+        "bool mixed(<type[&T] _, 0>, value v) = &T _ := v;",
+        "bool (value) checker(type[&T] _) = bool(value x) { return &T _ := x; };",
+        "bool (value) intChecker = checker(wideType);",
+        "bool (value) strChecker = checker(#str);",
+        "bool other(value x) = &T _ := x;",
+        "bool outer(type[&T] _, value x) = other(x);",
+        "bool repeated(&T a, &T b, value x) = &T _ := x;",
+        "bool choose([*value before,&T item,*value after], value x) = &T _ := x when before != [];",
+    ] {
+        success(&mut session, source, code);
+    }
+    for code in [
+        r#"accepts(wideType, 1) && !accepts(wideType, "x");"#,
+        r#"fromValue(wide, 1) && !fromValue(wide, "x");"#,
+        r#"nested(#int, [1]) && !nested(#int, ["x"]);"#,
+        r#"mixed(<#int, 0>, 1) && !mixed(<#int, 0>, "x");"#,
+        r#"intChecker(1) && !intChecker("x") && strChecker("x") && !strChecker(1);"#,
+        r#"outer(#int, "x");"#,
+        r#"repeated(1, 2, 3) && !repeated(1, 2, "x") && repeated(1, "a", true);"#,
+        r#"choose([1,"a"], false) && choose(["a",1], false);"#,
+    ] {
+        let result = success(&mut session, source, code);
+        assert_eq!(result.value.as_deref(), Some("true"), "{code}");
+    }
+}
+
+#[test]
+fn anti_patterns_work_inside_function_formals() {
+    let mut session = Session::new();
+    let source = "test:///anti-formals";
+    for code in [
+        "bool differentHeads([head], [!head]) = true;",
+        "default bool differentHeads(list[value] _, list[value] _) = false;",
+    ] {
+        success(&mut session, source, code);
+    }
+    for (code, expected) in [
+        ("differentHeads([1],[2]);", "true"),
+        ("differentHeads([1],[1]);", "false"),
+        ("differentHeads([1],[]);", "false"),
+    ] {
+        let result = success(&mut session, source, code);
+        assert_eq!(result.value.as_deref(), Some(expected), "{code}");
+    }
+    let result = session.evaluate(source, "bool different(!0) = true;");
+    assert_eq!(result.diagnostic.unwrap().kind, "IllegalArgumentException");
+}
+
+#[test]
 fn anti_patterns_use_the_pinned_child_search() {
     let source = "test:///anti-pattern";
     let mut session = Session::new();

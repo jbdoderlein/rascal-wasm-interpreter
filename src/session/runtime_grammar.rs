@@ -1,6 +1,7 @@
 //! Runtime grammar declarations and retained ParseTree callables.
 use super::*;
-use crate::grammar_values::SyntaxType;
+use crate::grammar_values::{RecoveryOptions, SyntaxType};
+use crate::value::ParserValue;
 
 #[derive(Clone, Debug, Default)]
 pub(super) struct GrammarEnvironment {
@@ -154,6 +155,7 @@ impl Evaluator<'_> {
                 crate::grammar_values::ParseOptions {
                     allow_ambiguity: true,
                     max_amb_depth: i64::MAX,
+                    ..Default::default()
                 },
                 self.interrupt,
             )
@@ -244,20 +246,36 @@ impl Evaluator<'_> {
         span: Span,
     ) -> Option<Result<TypedValue, ExecutionError>> {
         let member = name.strip_prefix("ParseTree::").unwrap_or(name);
-        if !matches!(member, "parse" | "parser")
+        if !matches!(member, "parse" | "parser" | "firstAmbiguity")
             || (name == member && !self.session.imports.contains("ParseTree"))
         {
             return None;
         }
         Some((|| {
-            if member == "parser" && !keywords.is_empty() {
-                return Err(self.error(
-                    span,
-                    "UnsupportedOperation",
-                    "parser keyword options are not supported.",
-                ));
-            }
-            let options = self.parse_options(keywords, span)?;
+            let first_ambiguity = member == "firstAmbiguity";
+            let options = if first_ambiguity {
+                if !keywords.is_empty() {
+                    return Err(self.error(
+                        span,
+                        "UndeclaredKeywordParameter",
+                        "firstAmbiguity does not declare keyword parameters.",
+                    ));
+                }
+                if args.len() != 2 {
+                    return Err(self.error(
+                        span,
+                        "CallFailed",
+                        "firstAmbiguity requires a reified syntax type and input.",
+                    ));
+                }
+                crate::grammar_values::ParseOptions {
+                    allow_ambiguity: false,
+                    max_amb_depth: i64::MAX,
+                    ..Default::default()
+                }
+            } else {
+                self.parse_options(keywords, span)?
+            };
             let Some(reified) = args.first() else {
                 return Err(self.error(
                     span,
@@ -298,9 +316,10 @@ impl Evaluator<'_> {
                 }
                 crate::grammar_values::prepare(&fields[0], &fields[1], self.interrupt)
                     .map_err(|message| self.grammar_error(message, span))?;
-                return Ok(TypedValue::plain(Value::Parser(Arc::new(
-                    reified.value.clone(),
-                ))));
+                return Ok(TypedValue::plain(Value::Parser(Arc::new(ParserValue {
+                    reified: reified.value.clone(),
+                    options,
+                }))));
             }
             if args.len() == 3 && matches!(args[1].value, Value::Location(_)) {
                 return Err(self.error(
@@ -309,79 +328,93 @@ impl Evaluator<'_> {
                     "parse accepts a resource location without a separate origin.",
                 ));
             }
-            self.parse_reified(&reified.value, &args[1..], options, span)
+            self.parse_reified(&reified.value, &args[1..], options, first_ambiguity, span)
         })())
     }
 
-    /// Read the keyword parameters of `ParseTree::parse`.
-    /// Recovery and filters remain unsupported. Their default values have no effect.
+    /// Read the keyword parameters shared by `ParseTree::parse` and `ParseTree::parser`.
     fn parse_options(
         &self,
         keywords: &BTreeMap<String, TypedValue>,
         span: Span,
     ) -> Result<crate::grammar_values::ParseOptions, ExecutionError> {
-        use num_traits::ToPrimitive;
         let mut options = crate::grammar_values::ParseOptions::default();
+        let mut allow_recovery = false;
+        let mut recovery = RecoveryOptions {
+            max_attempts: 30,
+            max_tokens: 3,
+        };
+        let int = |number: &BigInt| {
+            number.to_i32().ok_or_else(|| {
+                self.runtime_error(
+                    span,
+                    "Java",
+                    "BigInteger out of int range",
+                    vec![
+                        Value::String("ArithmeticException".into()),
+                        Value::String("BigInteger out of int range".into()),
+                    ],
+                )
+            })
+        };
         for (name, argument) in keywords {
+            let expected = match name.as_str() {
+                "allowAmbiguity" | "hasSideEffects" | "allowRecovery" => Type::Bool,
+                "maxAmbDepth" | "maxRecoveryAttempts" | "maxRecoveryTokens" => Type::Int,
+                "filters" => {
+                    let tree = Type::Named("Tree".into());
+                    Type::Set(Box::new(Type::Function(Box::new(tree.clone()), vec![tree])))
+                }
+                // AbstractFunction.bindKeywordArgs uses only declared keywords.
+                _ => continue,
+            };
+            if !argument.ty.is_subtype_of(&expected) || !argument.value.matches(&expected) {
+                return Err(self.error(
+                    span,
+                    "UnexpectedType",
+                    format!(
+                        "Expected {}, but got {}.",
+                        expected.name(),
+                        argument.ty.name()
+                    ),
+                ));
+            }
             match (name.as_str(), &argument.value) {
                 ("allowAmbiguity", Value::Boolean(allow)) => options.allow_ambiguity = *allow,
                 ("maxAmbDepth", Value::Integer(depth)) => {
-                    // The reference maps -1 to an unlimited depth.
-                    options.max_amb_depth = match depth.to_i64() {
-                        Some(-1) => i64::MAX,
-                        Some(depth) => depth,
-                        None => i64::MAX,
+                    options.max_amb_depth = match int(depth)? {
+                        -1 => i64::MAX,
+                        depth => i64::from(depth),
                     };
                 }
-                ("hasSideEffects", Value::Boolean(_))
-                | ("allowRecovery", Value::Boolean(false))
-                | ("maxRecoveryAttempts" | "maxRecoveryTokens", Value::Integer(_)) => {}
-                ("filters", Value::Set(filters)) if filters.is_empty() => {}
-                ("allowRecovery", Value::Boolean(true)) => {
-                    return Err(self.error(
-                        span,
-                        "UnsupportedOperation",
-                        "Parse error recovery is not supported.",
-                    ))
+                ("allowRecovery", Value::Boolean(allow)) => allow_recovery = *allow,
+                ("maxRecoveryAttempts", Value::Integer(attempts)) => {
+                    recovery.max_attempts = int(attempts)?;
                 }
+                ("maxRecoveryTokens", Value::Integer(tokens)) => {
+                    recovery.max_tokens = int(tokens)?;
+                }
+                ("hasSideEffects", Value::Boolean(_)) => {}
+                ("filters", Value::Set(filters)) if filters.is_empty() => {}
                 ("filters", Value::Set(_)) => {
                     return Err(self.error(
                         span,
                         "UnsupportedOperation",
                         "Parse filters are not supported.",
-                    ))
+                    ));
                 }
-                (
-                    "allowAmbiguity"
-                    | "maxAmbDepth"
-                    | "hasSideEffects"
-                    | "allowRecovery"
-                    | "maxRecoveryAttempts"
-                    | "maxRecoveryTokens"
-                    | "filters",
-                    _,
-                ) => {
-                    return Err(self.error(
-                        span,
-                        "CallFailed",
-                        format!("The keyword argument {name} has an invalid type."),
-                    ))
-                }
-                _ => {
-                    return Err(self.error(
-                        span,
-                        "UndeclaredKeywordParameter",
-                        format!("parse does not declare the keyword parameter {name}."),
-                    ))
-                }
+                _ => unreachable!("The keyword value has its declared type."),
             }
         }
+        options.recovery = allow_recovery.then_some(recovery);
         Ok(options)
     }
 
     pub(super) fn grammar_error(&self, message: String, span: Span) -> ExecutionError {
         let kind = if (self.interrupt)() {
             "Interrupted"
+        } else if message == crate::grammar_values::MISSING_REGULAR_ENTRY {
+            "UndeclaredNonTerminal"
         } else {
             "UnsupportedGrammar"
         };
@@ -393,6 +426,7 @@ impl Evaluator<'_> {
         reified: &Value,
         args: &[TypedValue],
         options: crate::grammar_values::ParseOptions,
+        first_ambiguity: bool,
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
         let Value::Data { fields, .. } = reified else {
@@ -432,10 +466,21 @@ impl Evaluator<'_> {
         };
         let grammar = crate::grammar_values::prepare(&fields[0], &fields[1], self.interrupt)
             .map_err(|message| self.grammar_error(message, span))?;
-        let value = grammar
-            .parse(&origin, text, options, self.interrupt)
-            .map_err(|failure| self.parse_exception(failure))?;
-        Ok(TypedValue::plain(value))
+        let value = match grammar.parse(&origin, text, options, self.interrupt) {
+            Ok(value) => value,
+            Err(failure) if first_ambiguity && failure.ambiguity.is_some() => {
+                failure.ambiguity.unwrap().tree
+            }
+            Err(failure) => return Err(self.parse_exception(failure)),
+        };
+        Ok(if first_ambiguity {
+            TypedValue {
+                value,
+                ty: Type::Named("Tree".into()),
+            }
+        } else {
+            TypedValue::plain(value)
+        })
     }
 
     /// Convert a parse failure to the reference ParseError or Ambiguity exception.
@@ -506,18 +551,17 @@ impl Evaluator<'_> {
 
     pub(super) fn invoke_parser(
         &self,
-        reified: &Value,
+        parser: &ParserValue,
         args: Vec<TypedValue>,
-        keywords: BTreeMap<String, TypedValue>,
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
-        if !keywords.is_empty() || args.len() != 2 {
+        if args.len() != 2 {
             return Err(self.error(
                 span,
                 "CallFailed",
                 "A parser requires text and a source location.",
             ));
         }
-        self.parse_reified(reified, &args, Default::default(), span)
+        self.parse_reified(&parser.reified, &args, parser.options, false, span)
     }
 }

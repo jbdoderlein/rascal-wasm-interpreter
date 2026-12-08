@@ -40,49 +40,86 @@ impl Evaluator<'_> {
             if name == "writeBinaryValueFile" {
                 return self.write_binary_value(args, keywords, span);
             }
-            if name != "readTextValueString" {
-                return Err(self.error(span,"UnsupportedOperation","ValueIO file operations require a resource backend. This backend is not implemented."));
+            if name == "writeTextValueFile" {
+                return self.write_text_value(args, keywords, span);
             }
             if !keywords.is_empty() {
                 return Err(self.error(
                     span,
                     "UndeclaredKeywordParameter",
-                    "readTextValueString does not declare keyword parameters.",
+                    format!("{name} does not declare keyword parameters."),
                 ));
             }
+            if name == "getFileLength" {
+                let [TypedValue {
+                    value: Value::Location(location),
+                    ..
+                }] = args
+                else {
+                    return Err(self.error(
+                        span,
+                        "CallFailed",
+                        "getFileLength requires a location.",
+                    ));
+                };
+                let bytes = self.resource_bytes(location, span, true)?;
+                return Ok(TypedValue::plain(Value::Integer(bytes.len().into())));
+            }
+            if !matches!(name, "readTextValueString" | "readTextValueFile") {
+                return Err(self.error(
+                    span,
+                    "UnsupportedOperation",
+                    "Reading text values with embedded types is not supported.",
+                ));
+            }
+            let fail = || {
+                self.error(
+                    span,
+                    "CallFailed",
+                    if name == "readTextValueFile" {
+                        "readTextValueFile requires a location and accepts a reified type before it."
+                    } else {
+                        "readTextValueString requires a string, or a reified type and a string."
+                    },
+                )
+            };
             let empty = Value::Map(vec![].into());
-            let (ty, definitions, text) =
-                match args {
-                    [TypedValue {
-                        value: Value::String(text),
-                        ..
-                    }] => (Type::Value, &empty, text),
-                    [TypedValue {
-                        value:
-                            Value::Data {
-                                datatype,
-                                constructor,
-                                arguments,
-                                fields,
-                                ..
-                            },
-                        ..
-                    }, TypedValue {
-                        value: Value::String(text),
-                        ..
-                    }] if datatype == "type"
+            let (ty, definitions, input) = match args {
+                [input] => (Type::Value, &empty, input),
+                [TypedValue {
+                    value:
+                        Value::Data {
+                            datatype,
+                            constructor,
+                            arguments,
+                            fields,
+                            ..
+                        },
+                    ..
+                }, input]
+                    if datatype == "type"
                         && constructor == "type"
                         && arguments.len() == 1
                         && fields.len() == 2 =>
-                    {
-                        (arguments[0].clone(), &fields[1], text)
-                    }
-                    _ => return Err(self.error(
-                        span,
-                        "CallFailed",
-                        "readTextValueString requires a string, or a reified type and a string.",
-                    )),
-                };
+                {
+                    (arguments[0].clone(), &fields[1], input)
+                }
+                _ => return Err(fail()),
+            };
+            let file_text;
+            let file_location;
+            let (text, origin) = match (&input.value, name) {
+                (Value::String(text), "readTextValueString") => {
+                    file_location =
+                        crate::location::SourceLocationValue::parse("unknown:///").unwrap();
+                    (text, &file_location)
+                }
+                (Value::Location(location), "readTextValueFile") => {
+                    file_text = self.resource_text(location, span, true, false)?;
+                    (&file_text, location.as_ref())
+                }
+                _ => return Err(fail()),
+            };
             let constructor = |datatype: &str, name: &str| match self
                 .qualified_constructor(datatype, name, span)
             {
@@ -98,14 +135,12 @@ impl Evaluator<'_> {
                         use crate::text_value::ReadError;
                         match error {
                             ReadError::Syntax(offset) => {
-                                let location =
-                                    crate::location::SourceLocationValue::parse("unknown:///")
-                                        .unwrap()
-                                        .call(&[
-                                            Value::Integer(offset.into()),
-                                            Value::Integer(1.into()),
-                                        ])
-                                        .unwrap();
+                                let location = origin
+                                    .call(&[
+                                        Value::Integer(offset.into()),
+                                        Value::Integer(1.into()),
+                                    ])
+                                    .unwrap_or_else(|_| origin.clone());
                                 self.runtime_error(
                                     span,
                                     "ParseError",
@@ -216,6 +251,70 @@ impl Evaluator<'_> {
                 self.error(span, "Interrupted", "Binary value IO was interrupted.")
             }
         }
+    }
+
+    fn write_text_value(
+        &mut self,
+        args: &[TypedValue],
+        keywords: &BTreeMap<String, TypedValue>,
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        if !keywords.is_empty() {
+            return Err(self.error(
+                span,
+                "UndeclaredKeywordParameter",
+                "writeTextValueFile does not declare keyword parameters.",
+            ));
+        }
+        let [TypedValue {
+            value: Value::Location(location),
+            ..
+        }, value] = args
+        else {
+            return Err(self.error(
+                span,
+                "CallFailed",
+                "writeTextValueFile requires a location and a value.",
+            ));
+        };
+        if location.scheme() != "memory" || location.defined("offset").unwrap_or(false) {
+            return Err(self.error(
+                span,
+                "UnsupportedOperation",
+                "Text value writes require a memory location without a source range.",
+            ));
+        }
+        let bytes = self.format_text_value(&value.value, false, span)?.into_bytes();
+        self.session
+            .memory_files
+            .store(location, Some(bytes))
+            .map_err(|error| self.resource_failure(location, error, span, false))?;
+        Ok(TypedValue::plain(Value::Void))
+    }
+
+    pub(super) fn format_text_value(
+        &self,
+        value: &Value,
+        indent: bool,
+        span: Span,
+    ) -> Result<String, ExecutionError> {
+        crate::text_value::write(value, indent, self.interrupt).map_err(|error| {
+            use crate::text_value::ReadError;
+            match error {
+                ReadError::Interrupted => {
+                    self.error(span, "Interrupted", "Text value writing was interrupted.")
+                }
+                ReadError::Limit => self.error(
+                    span,
+                    "ResourceLimit",
+                    "The text value writer limit was reached.",
+                ),
+                ReadError::Unsupported(message) => {
+                    self.error(span, "UnsupportedOperation", message)
+                }
+                _ => unreachable!("The text writer does not parse values."),
+            }
+        })
     }
 
     fn write_binary_value(

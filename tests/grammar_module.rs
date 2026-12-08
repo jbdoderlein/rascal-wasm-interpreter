@@ -113,6 +113,64 @@ fn unsupported_source_constructs_are_rejected() {
 }
 
 #[test]
+fn adjacent_alternatives_include_an_empty_production() {
+    let module = prepare_grammar_module(
+        "test:///alternatives",
+        r#"module M lexical A = "a"; lexical B = "b"; lexical X = A || B;
+            lexical U = ("x" [a] || [b]);"#,
+    )
+    .unwrap();
+    for input in ["a", "", "b"] {
+        assert!(
+            module.parse("X", "test:///input", input).is_ok(),
+            "{input:?}"
+        );
+    }
+    for input in ["xa", "xb"] {
+        assert!(
+            module.parse("U", "test:///input", input).is_ok(),
+            "{input:?}"
+        );
+    }
+    let ambiguous = prepare_grammar_module("test:///union", "module M lexical X = [a] || [b];");
+    assert!(matches!(
+        ambiguous,
+        Err(GrammarModuleError::AmbiguousSource(_))
+    ));
+}
+
+#[test]
+fn case_insensitive_literals_filter_grammar_symbols() {
+    let module = prepare_grammar_module(
+        "test:///conditions",
+        r#"module M
+            lexical F = ":" >> 'éa' [éÉ] [aA];
+            lexical NF = ":" !>> 'if' [a-zA-Z]+;
+            lexical P = [a-zA-Z]+ 'if' << ":";
+            lexical NP = [a-zA-Z]+ 'if' !<< ":";
+            keyword KW = 'if';
+            lexical Del = [a-zA-Z]+ \ KW;"#,
+    )
+    .unwrap();
+    for (sort, accepted, rejected) in [
+        ("F", ":éA", ":Éa"),
+        ("NF", ":ig", ":iF"),
+        ("P", "IF:", "ir:"),
+        ("NP", "ir:", "IF:"),
+        ("Del", "Ix", "iF"),
+    ] {
+        assert!(
+            module.parse(sort, "test:///input", accepted).is_ok(),
+            "{sort} accepted {accepted}"
+        );
+        assert!(
+            module.parse(sort, "test:///input", rejected).is_err(),
+            "{sort} rejected {rejected}"
+        );
+    }
+}
+
+#[test]
 fn unicode_literals_escapes_and_ranges_prepare_from_source() {
     let module = prepare_grammar_module(
         "test:///unicode.rsc",

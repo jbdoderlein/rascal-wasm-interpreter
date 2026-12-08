@@ -94,6 +94,30 @@ fn memory_files_match_reference_io_and_reset() {
 }
 
 #[test]
+fn bundled_source_reads_use_the_module_location_and_region() {
+    let (mut session, calls) = session();
+    setup(&mut session);
+    let source = include_str!("../stdlib/lang/rascal/tests/concrete/Locations.rsc");
+    let heading = "module lang::rascal::tests::concrete::Locations";
+    let start = source.find(heading).unwrap();
+    let offset = source[..start].chars().count();
+    value(
+        &mut session,
+        &format!(
+            "readFile(|stdlib:///lang/rascal/tests/concrete/Locations.rsc|({offset},{}));",
+            heading.len()
+        ),
+        &format!("{heading:?}"),
+    );
+    value(
+        &mut session,
+        "(bool(){try {readFile(|stdlib:///missing.rsc|);} catch PathNotFound(loc at): return at == |stdlib:///missing.rsc|; return false;})();",
+        "true",
+    );
+    assert!(calls.borrow().is_empty());
+}
+
+#[test]
 fn project_text_is_read_on_demand_with_decoded_paths_and_regions() {
     let (mut session, calls) = session();
     setup(&mut session);

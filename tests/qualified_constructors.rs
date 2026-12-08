@@ -2,6 +2,24 @@ use rascal_wasm_interpreter::{Evaluation, ModuleSource, Session};
 
 const ORIGIN: &str = "test:///qualified-constructors";
 
+#[test]
+fn ordinary_function_precedes_a_constructor_with_the_same_name() {
+    let mut session = Session::new();
+    for code in [
+        "data Choice = choose() | choose(int item);",
+        "bool choose() = true;",
+    ] {
+        ok(&mut session, code);
+    }
+    for code in [
+        "choose();",
+        "choose(5) == Choice::choose(5);",
+        "Choice::choose() is choose;",
+    ] {
+        value(session.evaluate(ORIGIN, code), "true");
+    }
+}
+
 fn value(result: Evaluation, expected: &str) {
     assert!(result.diagnostic.is_none(), "{result:?}");
     assert_eq!(result.value.as_deref(), Some(expected), "{result:?}");
@@ -256,4 +274,18 @@ fn native_declaration_constructors_and_returned_builtin_values_work() {
         session.evaluate(ORIGIN, "maker()(\"/\") == get(\"/\");"),
         "true",
     );
+}
+
+#[test]
+fn unnamed_constructor_fields_receive_the_jvm_positional_labels() {
+    let mut session = Session::new();
+    ok(&mut session, "data X = xf() | xf(int) | xf(int,int);");
+    value(
+        session.evaluate(ORIGIN, "xf(3,4).arg0 + xf(3,4).arg1;"),
+        "7",
+    );
+    ok(&mut session, "data Clash = clash(int, int arg0);");
+    value(session.evaluate(ORIGIN, "clash(4,5).arg0;"), "5");
+    ok(&mut session, "data Explicit = explicit(int n, int n);");
+    value(session.evaluate(ORIGIN, "explicit(4,5).n;"), "5");
 }

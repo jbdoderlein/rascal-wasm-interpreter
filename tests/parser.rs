@@ -30,6 +30,7 @@ fn shape(grammar: &Grammar, forest: &ParseForest, id: NodeId) -> String {
     match &node.kind {
         NodeKind::Literal(text) => format!("{text:?}"),
         NodeKind::Character(character) => format!("{character:?}"),
+        NodeKind::Skipped { .. } => unreachable!("This parser does not recover."),
         NodeKind::Nonterminal { alternatives, .. } => {
             let alternatives: BTreeSet<_> = alternatives
                 .iter()

@@ -147,7 +147,9 @@ fn unresolved_bucket_only_rejects_calls_that_reach_it() {
         ("BC", "module BC int f(int n)=3;"),
         (
             "Main",
-            "module Main import Ab; import BC; import P; int use(int n)=f(n);",
+            "module Main import Ab; import BC; import P;
+int use(int n)=f(n);
+int local(int n) { int f = n; { return f; } }",
         ),
     ]
     .into_iter()
@@ -161,6 +163,10 @@ fn unresolved_bucket_only_rejects_calls_that_reach_it() {
     let error = run(&mut session, &modules, "use(0);").diagnostic.unwrap();
     assert_eq!(error.kind, "UnsupportedOperation");
     assert_eq!(error.location.source, "test:///Main.rsc");
+    value(run(&mut session, &modules, "Ab::f(0);"), "2");
+    value(run(&mut session, &modules, "BC::f(0);"), "3");
+    value(run(&mut session, &modules, "use(1);"), "1");
+    value(run(&mut session, &modules, "local(9);"), "9");
 }
 
 #[test]

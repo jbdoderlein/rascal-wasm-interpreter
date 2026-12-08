@@ -229,3 +229,38 @@ fn imported_functions_use_the_reference_order() {
     let mut session = Session::new();
     value(run(&mut session, &modules, "answer();"), "1");
 }
+
+#[test]
+fn cyclic_imports_use_early_local_aliases_and_defer_imported_types() {
+    let modules = sources(&[
+        (
+            "Main",
+            "module Main import CycleA; tuple[int,str] result() = <answer(),title()>;",
+        ),
+        ("Base", "module Base alias Element = int;"),
+        (
+            "CycleA",
+            r#"module CycleA
+extend Base;
+import CycleB;
+alias Items[&T <: Element] = list[&T];
+alias Numbers = Items[int];
+alias Late = Foreign;
+Late title() = "cycle";
+int answer() = first([7]);
+"#,
+        ),
+        (
+            "CycleB",
+            r#"module CycleB
+import CycleA;
+alias Foreign = str;
+int first(CycleA::Numbers xs) = xs[0];
+"#,
+        ),
+    ]);
+    value(
+        run(&mut Session::new(), &modules, "result();"),
+        r#"<7,"cycle">"#,
+    );
+}

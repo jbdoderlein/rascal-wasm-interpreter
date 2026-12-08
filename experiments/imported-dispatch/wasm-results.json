@@ -1,5 +1,5 @@
 {
-  "bytes": 6885751,
+  "bytes": 7493275,
   "observations": [
     {
       "name": "load-suite",
@@ -123,17 +123,17 @@
     },
     {
       "name": "constructor-symbol-overloads",
-      "status": "unsupported",
+      "status": "matched",
       "passed": true
     },
     {
       "name": "constructor-retained",
-      "status": "unsupported",
+      "status": "matched",
       "passed": true
     },
     {
       "name": "constructor-wrong-type",
-      "status": "unsupported",
+      "status": "matched",
       "passed": true
     },
     {

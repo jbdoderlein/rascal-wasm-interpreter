@@ -75,6 +75,12 @@ impl Type {
             return b.clone();
         }
         match (a, b) {
+            (
+                Self::Syntax(crate::grammar_values::SyntaxType::CharClass(a)),
+                Self::Syntax(crate::grammar_values::SyntaxType::CharClass(b)),
+            ) => Self::Syntax(crate::grammar_values::SyntaxType::CharClass(
+                crate::grammar_module::normalize_class(a.iter().chain(b).copied().collect()),
+            )),
             (Self::Syntax(a), Self::Syntax(b)) => {
                 if a.is_subtype_of(b) {
                     Self::Syntax(b.clone())
@@ -84,6 +90,13 @@ impl Type {
                     Self::Named("Tree".into())
                 }
             }
+            (Self::Syntax(_), Self::Named(name)) | (Self::Named(name), Self::Syntax(_))
+                if name == "Tree" =>
+            {
+                Self::Named("Tree".into())
+            }
+            (Self::Syntax(_), Self::Node | Self::Named(_) | Self::Applied(_, _))
+            | (Self::Node | Self::Named(_) | Self::Applied(_, _), Self::Syntax(_)) => Self::Node,
             // ParameterType.lub is asymmetric. Do not erase the left parameter.
             (Self::Parameter(_, bound), _) => {
                 if b.is_subtype_of(bound) {

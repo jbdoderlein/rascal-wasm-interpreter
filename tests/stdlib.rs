@@ -19,6 +19,172 @@ fn error(session: &mut Session, code: &str, expected: &str) {
 }
 
 #[test]
+fn collection_conversions_and_exception_payloads_match_the_pinned_jvm() {
+    let mut session = Session::new();
+    for (code, expected) in [
+        ("import List;", "void"),
+        ("import Set;", "void"),
+        ("import Map;", "void"),
+        ("import Exception;", "void"),
+        ("permutations([2,1,2]) == {[2,1,2],[2,2,1],[1,2,2]};", "true"),
+        ("List::toRel([1,2,1,2]) == {<1,2>,<2,1>};", "true"),
+        ("Map::toRel((1: [2,2], 3: [])) == {<1,2>};", "true"),
+        ("Set::toMap({<1,2>,<1,3>}) == (1: {2,3});", "true"),
+        (
+            r#"itoString([<[],[1,[]]>,2]) == "[\n  \<[],[\n    1,\n    []\n  ]\>,\n  2\n]";"#,
+            "true",
+        ),
+        (
+            r#"itoString(["n"([], a=2), 3]) == "[\n  \"n\"(\n    [],\n    a=2),\n  3\n]";"#,
+            "true",
+        ),
+        (
+            r#"bool mapLabels() {
+                map[value a,value b] m = ("1":"1",2:2,3:3);
+                return (m - ("1":"1")).a == {2,3} && (m & (2:2,3:3)).b == {2,3};
+            }"#,
+            "bool mapLabels();",
+        ),
+        ("mapLabels();", "true"),
+        (
+            r#"bool collectionErrors() {
+                int count = 0;
+                try { head([1,2],3); } catch IndexOutOfBounds(2): count += 1;
+                try { tail([1,2],3); } catch IndexOutOfBounds(1): count += 1;
+                try { slice([1,2],1,2); } catch IndexOutOfBounds(3): count += 1;
+                try { toMapUnique([<1,10>,<1,20>]); } catch MultipleKey(1,10,20): count += 1;
+                return count == 4;
+            }"#,
+            "bool collectionErrors();",
+        ),
+        ("collectionErrors();", "true"),
+    ] {
+        run(&mut session, code, expected);
+    }
+}
+
+#[test]
+fn squeeze_matches_pinned_jvm_character_class_semantics() {
+    let mut session = Session::new();
+    for (code, expected) in [
+        ("import String;", "void"),
+        ("import Exception;", "void"),
+        (r#"squeeze("Hi 🍝🍝World","🍝");"#, r#""Hi 🍝World""#),
+        (
+            r#"String::squeeze("Hi 🍝🍝World",#[🍝]);"#,
+            r#""Hi 🍝World""#,
+        ),
+        (r#"squeeze("aa bb cc aaaa","^b");"#, r#""a bb c a""#),
+        (r#"squeeze("aa111١١","\\d");"#, r#""aa1١""#),
+        (r#"squeeze("aa\n\n\r\r\t\t",#![]);"#, r#""a\n\n\r\r\t""#),
+        (r#"squeeze("aa\n\n","\n");"#, r#""aa\n""#),
+        (r#"squeeze("aa","") == squeeze("aa",#[]);"#, "true"),
+        (
+            r#"bool invalidRange() {
+                try { squeeze("abc","z-a"); }
+                catch Java("PatternSyntaxException", str message):
+                    return message == "Illegal character range near index 3\n[z-a]\n   ^";
+                return false;
+            }"#,
+            "bool invalidRange();",
+        ),
+        ("invalidRange();", "true"),
+    ] {
+        run(&mut session, code, expected);
+    }
+    error(&mut session, r#"squeeze("abc",#str);"#, "CallFailed");
+    error(
+        &mut session,
+        r#"squeeze("\a00\a00",#[\a00]);"#,
+        "CallFailed",
+    );
+}
+
+#[test]
+fn string_conversions_match_pinned_jvm_edge_cases() {
+    let mut session = Session::new();
+    for (code, expected) in [
+        ("import String;", "void"),
+        ("import Exception;", "void"),
+        (r#"toUpperCase("ßﬃᾀ");"#, r#""SSFFIἈΙ""#),
+        (r#"toReal("+१२.३e1");"#, "123."),
+        (r#"deescape("XX\\u0061YY\\u0062ZZ");"#, r#""XXaYYbZZ""#),
+        (r#"toBase64("é", charset="ISO-8859-1");"#, r#""6Q==""#),
+        (r#"toBase32("a", charset="UTF-16");"#, r#""737QAYI=""#),
+        (r#"fromBase32("737QAYI=", charset="UTF-16");"#, r#""a""#),
+        (r#"fromBase32("m!e=xx");"#, r#""a""#),
+        (r#"fromBase32("A");"#, r#""\a00""#),
+        (r#"fromBase64("YR");"#, r#""a""#),
+        (r#"fromBase64("8J+YgA==");"#, r#""😀""#),
+        (
+            r#"bool invalidBase64() {
+                try { fromBase64("Y R"); }
+                catch Java("IllegalArgumentException", "Illegal base64 character 20"): return true;
+                return false;
+            }"#,
+            "bool invalidBase64();",
+        ),
+        ("invalidBase64();", "true"),
+        (
+            r#"bool invalidSubstring() {
+                try { substring("abc",1,4); }
+                catch IndexOutOfBounds(4): return true;
+                return false;
+            }"#,
+            "bool invalidSubstring();",
+        ),
+        ("invalidSubstring();", "true"),
+        (
+            r#"bool invalidEscape() {
+                try { deescape("\\U110000"); }
+                catch IllegalArgument(1114112, ""): return true;
+                return false;
+            }"#,
+            "bool invalidEscape();",
+        ),
+        ("invalidEscape();", "true"),
+        (
+            r#"bool invalidInteger() {
+                try { toInt("abc"); }
+                catch IllegalArgument("abc", "For input string: \"abc\""): return true;
+                return false;
+            }"#,
+            "bool invalidInteger();",
+        ),
+        ("invalidInteger();", "true"),
+    ] {
+        run(&mut session, code, expected);
+    }
+}
+
+#[test]
+fn map_get_one_from_returns_a_key_and_throws_empty_map() {
+    let mut session = Session::new();
+    for code in [
+        "import Map;",
+        "import Set;",
+        "import List;",
+        "import Exception;",
+    ] {
+        let result = session.evaluate("test:///map-get-one", code);
+        assert!(result.diagnostic.is_none(), "{code}: {result:?}");
+    }
+    run(
+        &mut session,
+        r#"Map::getOneFrom(("a":1,"b":2)) in {"a","b"};"#,
+        "true",
+    );
+    run(&mut session, r#"getOneFrom(("a":1));"#, r#""a""#);
+    run(
+        &mut session,
+        "bool emptyMap() {try {getOneFrom(());} catch EmptyMap(): return true; return false;}",
+        "bool emptyMap();",
+    );
+    run(&mut session, "emptyMap();", "true");
+    error(&mut session, "Map::getOneFrom(());", "EmptyMap");
+}
+
+#[test]
 fn collection_and_source_is_empty_overloads_match_the_pinned_jvm() {
     let source = "test:///Mixed.rsc";
     let modules = [ModuleSource {
@@ -304,4 +470,35 @@ fn default_sort_interrupts_inside_merge_and_preserves_session() {
         "descending==[4095..-1] && List::sort([3,1,2])==[1,2,3];",
         "true",
     );
+}
+
+#[test]
+fn parse_tree_exposes_extensions_and_qualified_imports() {
+    let mut session = Session::new();
+    run(&mut session, "import ParseTree;", "void");
+    for (code, expected) in [
+        ("size([1,2]);", "2"),
+        ("ParseTree::reverse([1,2]);", "[2,1]"),
+        ("ParseTree::upTill(3);", "[0,1,2]"),
+        (
+            r#"{ loc f=|memory://parse-tree/visible.txt|; ParseTree::writeFile(f,"text"); ParseTree::readFile(f); }"#,
+            "\"text\"",
+        ),
+        ("typeOf(1) == (#int).symbol;", "true"),
+        ("ParseTree::typeOf(1) == (#int).symbol;", "true"),
+        ("ParseTree::size({1,2});", "2"),
+        ("ParseTree::size((1:2));", "1"),
+        ("ParseTree::domain((1:2));", "{1}"),
+        ("ParseTree::getChildren(\"x\"());", "[]"),
+    ] {
+        run(&mut session, code, expected);
+    }
+    error(&mut session, "List::size([1]);", "UndeclaredModule");
+    error(&mut session, "Set::size({1});", "UndeclaredModule");
+    error(&mut session, "size({1});", "CallFailed");
+    error(&mut session, "domain((1:2));", "UndeclaredVariable");
+    error(&mut session, "println(\"hello\");", "UndeclaredVariable");
+    run(&mut session, "import List;", "void");
+    run(&mut session, "List::size([1,2]);", "2");
+    run(&mut session, "size([1,2]);", "2");
 }

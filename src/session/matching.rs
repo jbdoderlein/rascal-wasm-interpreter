@@ -167,7 +167,7 @@ impl<'e> Evaluator<'e> {
             PatternKind::Concrete(ty, parts) => {
                 let (resolved, ty) = self.concrete_pattern(ty, parts, pattern.span)?;
                 for part in parts {
-                    if let crate::command::ConcretePart::Hole(_, name) = part {
+                    if let crate::command::ConcretePart::Hole(_, name, _) = part {
                         if name != "_" {
                             introduced.insert(name.clone());
                         }
@@ -542,6 +542,7 @@ impl<'e> Evaluator<'e> {
         &mut self,
         matcher: &mut Matcher,
     ) -> Result<Option<MatchBindings>, ExecutionError> {
+        matcher.use_dynamic_types(&self.dynamic_type_bindings);
         let interrupt = self.interrupt;
         let span = self.current_span;
         let evaluator = std::cell::RefCell::new(&mut *self);
@@ -648,7 +649,7 @@ impl<'e> Evaluator<'e> {
                     self.error(
                         iterable.span,
                         "NotEnumerable",
-                        "This syntax tree is not a syntax list.",
+                        "This syntax tree cannot be enumerated.",
                     )
                 })?,
             )
@@ -670,21 +671,21 @@ impl<'e> Evaluator<'e> {
                     iterable.span,
                     "UnsupportedOperation",
                     "Enumeration of tuple or node children is not supported yet.",
-                ))
+                ));
             }
             Type::Value => {
                 return Err(self.error(
                     iterable.span,
                     "NotEnumerable",
                     "The declared value type cannot be enumerated.",
-                ))
+                ));
             }
             _ => {
                 return Err(self.error(
                     iterable.span,
                     "NotEnumerable",
                     "This generator requires a list, set, or map.",
-                ))
+                ));
             }
         };
         let (resolved, expected) = self.resolved_pattern(pattern)?;
@@ -707,7 +708,7 @@ impl<'e> Evaluator<'e> {
                         iterable.span,
                         "NotEnumerable",
                         "This generator requires a list, set, or map.",
-                    ))
+                    ));
                 }
             }
         };
@@ -1086,7 +1087,7 @@ pub(super) fn has_interpolated_string(pattern: &Pattern) -> bool {
             PatternKind::Literal(expression)
                 if matches!(expression.kind, ExprKind::Interpolated(_)) =>
             {
-                return true
+                return true;
             }
             PatternKind::Tuple(children)
             | PatternKind::List(children)

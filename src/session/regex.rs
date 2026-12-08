@@ -158,7 +158,15 @@ impl Expansion<'_> {
                     }
                     self.names.push(name);
                     self.append("(")?;
-                    let inner_start = end + 1;
+                    // The JVM skips regex whitespace after the capture colon.
+                    let body = end + 1;
+                    let inner_start = body
+                        + chars[body..]
+                            .iter()
+                            .take_while(|c| {
+                                matches!(c, ' ' | '\t' | '\n' | '\r' | '\u{b}' | '\u{c}')
+                            })
+                            .count();
                     end = inner_start;
                     while end < chars.len() {
                         if chars[end] == '\\' {
@@ -537,6 +545,89 @@ impl Program {
             }
             _ => self.nfa.look_matcher().matches(look, bytes, at),
         }
+    }
+}
+
+/// Parse the single-codepoint character class used by String.squeeze.
+pub(super) fn character_class(
+    source: &str,
+    interrupt: &dyn Fn() -> bool,
+    span: Span,
+) -> Result<Vec<(char, char)>, MatchError> {
+    use regex_syntax::{
+        ast::ErrorKind,
+        hir::{Class, HirKind},
+        Error,
+    };
+    poll(interrupt, span)?;
+    if source.is_empty() {
+        return Ok(Vec::new());
+    }
+    if source.len() > SOURCE_LIMIT - 2 {
+        return Err(error(
+            span,
+            "ResourceLimit",
+            "The regex character class exceeds 4096 bytes.",
+        ));
+    }
+    let pattern = format!("[{source}]");
+    let mut expansion = Expansion {
+        text: String::new(),
+        names: Vec::new(),
+        flags: Flags::default(),
+        ascii_subject: false,
+        in_class: false,
+        class_first: false,
+        lookup: &|_| None,
+        span,
+    };
+    expansion.static_part(&pattern)?;
+    // Prelude.squeeze enables Java's Unicode character classes.
+    let hir = regex_syntax::ParserBuilder::new()
+        .nest_limit(64)
+        .build()
+        .parse(&expansion.text)
+        .map_err(|failure| {
+            if let Error::Parse(parse) = &failure {
+                if matches!(parse.kind(), ErrorKind::ClassRangeInvalid)
+                    && expansion.text == pattern
+                    && pattern.is_ascii()
+                {
+                    let index = parse.span().end.offset - 1;
+                    return error(
+                        span,
+                        "PatternSyntaxException",
+                        format!(
+                            "Illegal character range near index {index}\n{pattern}\n{}^",
+                            " ".repeat(index)
+                        ),
+                    );
+                }
+            }
+            unsupported(span, &failure.to_string())
+        })?;
+    poll(interrupt, span)?;
+    match hir.kind() {
+        HirKind::Class(Class::Unicode(class)) => Ok(class
+            .iter()
+            .map(|range| (range.start(), range.end()))
+            .collect()),
+        HirKind::Literal(literal) => {
+            let mut chars = std::str::from_utf8(&literal.0)
+                .expect("A Unicode regex literal is UTF-8.")
+                .chars();
+            if let (Some(c), None) = (chars.next(), chars.next()) {
+                return Ok(vec![(c, c)]);
+            }
+            Err(unsupported(
+                span,
+                "Expected a regex class that matches a single code point.",
+            ))
+        }
+        _ => Err(unsupported(
+            span,
+            "Expected a regex class that matches a single code point.",
+        )),
     }
 }
 

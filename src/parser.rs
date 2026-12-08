@@ -7,6 +7,10 @@
 //! This increment uses an explicit agenda instead of generated methods and Java stack objects.
 //! Result groups separate forbidden child productions. Continuations share interned child prefixes.
 
+mod recovery;
+use recovery::Recovery;
+pub(crate) use recovery::{RecoveryGrammar, RecoveryRole};
+
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 use std::fmt;
 use std::hash::{BuildHasherDefault, Hasher};
@@ -119,6 +123,7 @@ struct Call {
 enum Terminal {
     Literal(String),
     Character(char),
+    Skipped(usize),
 }
 
 struct Parser<'a> {
@@ -135,6 +140,7 @@ struct Parser<'a> {
     terminals: HashMap<(Terminal, Span), NodeId>,
     failure_offset: usize,
     expected: BTreeSet<Expected>,
+    recovery: Option<Recovery<'a>>,
 }
 
 impl Grammar {
@@ -165,7 +171,30 @@ impl Grammar {
         input: impl Into<String>,
         interrupt: &dyn Fn() -> bool,
     ) -> Result<ParseForest, ParseError> {
-        self.parse_input(start, Source::new(source_name, input), interrupt, true)
+        self.parse_input(
+            start,
+            Source::new(source_name, input),
+            interrupt,
+            true,
+            None,
+        )
+    }
+
+    pub(crate) fn parse_start_recovering(
+        &self,
+        start: Nonterminal,
+        source_name: &str,
+        input: &str,
+        interrupt: &dyn Fn() -> bool,
+        recovery: RecoveryGrammar<'_>,
+    ) -> Result<ParseForest, ParseError> {
+        self.parse_input(
+            start,
+            Source::new(source_name, input),
+            interrupt,
+            true,
+            Some(recovery),
+        )
     }
 
     pub(crate) fn parse_prefix(
@@ -179,6 +208,7 @@ impl Grammar {
             Source::new(source_name, input),
             interrupt,
             false,
+            None,
         )
     }
 
@@ -188,6 +218,7 @@ impl Grammar {
         source: Source,
         interrupt: &dyn Fn() -> bool,
         require_full_input: bool,
+        recovery: Option<RecoveryGrammar<'_>>,
     ) -> Result<ParseForest, ParseError> {
         Parser {
             interrupt,
@@ -203,6 +234,7 @@ impl Grammar {
             terminals: HashMap::new(),
             failure_offset: 0,
             expected: BTreeSet::new(),
+            recovery: recovery.map(Recovery::new),
         }
         .parse(require_full_input)
     }
@@ -217,52 +249,28 @@ impl Parser<'_> {
         };
         self.check_interrupt(0)?;
         self.expand(initial);
-        while let Some(item) = self.agenda.pop_front() {
-            self.check_interrupt(item.position)?;
-            if item.position > self.failure_offset {
-                self.failure_offset = item.position;
-                self.expected.clear();
+        loop {
+            if self.recovery.is_some() {
+                self.run_recovery_agenda()?;
+            } else {
+                self.run_agenda()?;
             }
-            let production = self.grammar.production(item.production);
-            if item.dot == production.symbols.len() {
-                self.reduce(item);
-                continue;
+            let results = &self.calls[&initial].results;
+            let root = if require_full_input {
+                results.get(&self.source.len())
+            } else {
+                results.last_key_value().map(|(_, root)| root)
+            };
+            if let Some(&root) = root {
+                return Ok(ParseForest {
+                    source: self.source,
+                    nodes: self.nodes,
+                    root,
+                });
             }
-            let rejected = self.grammar.conditions[item.production.0][item.dot]
-                .iter()
-                .find(|condition| {
-                    condition.is_enter()
-                        && !condition.allows(
-                            &self.source,
-                            Span {
-                                start: item.position,
-                                end: item.position,
-                            },
-                        )
-                })
-                .cloned();
-            if let Some(condition) = rejected {
-                self.fail(item.position, Expected::Condition(condition));
-                continue;
+            if !self.recover()? {
+                break;
             }
-            match production.symbols[item.dot].clone() {
-                Symbol::Nonterminal(symbol) => self.wait(item, symbol),
-                Symbol::Literal(text) => self.match_literal(item, text)?,
-                Symbol::CharClass(ranges) => self.match_class(item, ranges),
-            }
-        }
-        let results = &self.calls[&initial].results;
-        let root = if require_full_input {
-            results.get(&self.source.len())
-        } else {
-            results.last_key_value().map(|(_, root)| root)
-        };
-        if let Some(&root) = root {
-            return Ok(ParseForest {
-                source: self.source,
-                nodes: self.nodes,
-                root,
-            });
         }
         let offset = self.failure_offset;
         let location = self
@@ -277,6 +285,46 @@ impl Parser<'_> {
             location,
             expected: self.expected.into_iter().collect(),
         })
+    }
+
+    fn run_agenda(&mut self) -> Result<(), ParseError> {
+        while let Some(item) = self.agenda.pop_front() {
+            self.run_item(item)?;
+        }
+        Ok(())
+    }
+
+    fn run_item(&mut self, item: Item) -> Result<(), ParseError> {
+        self.check_interrupt(item.position)?;
+        self.advance_failure_offset(item.position);
+        let production = self.grammar.production(item.production);
+        if item.dot == production.symbols.len() {
+            self.reduce(item, None);
+            return Ok(());
+        }
+        let rejected = self.grammar.conditions[item.production.0][item.dot]
+            .iter()
+            .find(|condition| {
+                condition.is_enter()
+                    && !condition.allows(
+                        &self.source,
+                        Span {
+                            start: item.position,
+                            end: item.position,
+                        },
+                    )
+            })
+            .cloned();
+        if let Some(condition) = rejected {
+            self.fail(item.position, Expected::Condition(condition));
+            return Ok(());
+        }
+        match production.symbols[item.dot].clone() {
+            Symbol::Nonterminal(symbol) => self.wait(item, symbol),
+            Symbol::Literal(text) => self.match_literal(item, text)?,
+            Symbol::CharClass(ranges) => self.match_class(item, ranges),
+        }
+        Ok(())
     }
 
     fn check_interrupt(&self, offset: usize) -> Result<(), ParseError> {
@@ -298,7 +346,11 @@ impl Parser<'_> {
 
     fn schedule(&mut self, item: Item) {
         if self.scheduled.insert(item) {
-            self.agenda.push_back(item);
+            if let Some(recovery) = &mut self.recovery {
+                recovery.schedule(item);
+            } else {
+                self.agenda.push_back(item);
+            }
         }
     }
 
@@ -332,6 +384,7 @@ impl Parser<'_> {
             start: item.position,
             context: self.grammar.contexts[item.production.0][item.dot],
         };
+        self.remember_unexpandable_at_eof(item, key);
         self.expand(key);
         let call = self.calls.get_mut(&key).expect("The call is expanded.");
         // The agenda processes each scheduled item once.
@@ -391,7 +444,7 @@ impl Parser<'_> {
         children
     }
 
-    fn reduce(&mut self, item: Item) {
+    fn reduce(&mut self, item: Item, skipped: Option<NodeId>) {
         let head = self.grammar.production(item.production).head;
         let key = CallKey {
             symbol: head,
@@ -416,10 +469,11 @@ impl Parser<'_> {
                 id
             }
         };
-        let alternative = Alternative {
+        let mut alternative = Alternative {
             production: item.production,
             children: self.children(item.children, item.dot),
         };
+        alternative.children.extend(skipped);
         let NodeKind::Nonterminal { alternatives, .. } = &mut self.nodes[node.0].kind else {
             unreachable!("A call result is a nonterminal node.");
         };
@@ -455,6 +509,9 @@ impl Parser<'_> {
         let kind = match &terminal {
             Terminal::Literal(text) => NodeKind::Literal(text.clone()),
             Terminal::Character(character) => NodeKind::Character(*character),
+            Terminal::Skipped(error_offset) => NodeKind::Skipped {
+                error_offset: *error_offset,
+            },
         };
         let id = NodeId(self.nodes.len());
         self.nodes.push(ForestNode { span, kind });
@@ -468,6 +525,7 @@ impl Parser<'_> {
             self.check_interrupt(end)?;
             if self.source.characters.get(end) != Some(&character) {
                 self.fail(end, Expected::Literal(text));
+                self.remember_failed(item, end);
                 return Ok(());
             }
             end += 1;
@@ -502,13 +560,18 @@ impl Parser<'_> {
             }
         }
         self.fail(item.position, Expected::CharClass(ranges));
+        self.remember_failed(item, item.position);
     }
 
-    fn fail(&mut self, offset: usize, expected: Expected) {
+    fn advance_failure_offset(&mut self, offset: usize) {
         if offset > self.failure_offset {
             self.failure_offset = offset;
             self.expected.clear();
         }
+    }
+
+    fn fail(&mut self, offset: usize, expected: Expected) {
+        self.advance_failure_offset(offset);
         if offset == self.failure_offset {
             self.expected.insert(expected);
         }

@@ -5,6 +5,15 @@ use crate::fields::{ConstructorFields, Datatype};
 use crate::grammar_values::SyntaxType;
 use crate::value::Constructor;
 
+fn regular_syntax_symbol(ty: Type) -> Option<SyntaxType> {
+    match ty {
+        Type::Syntax(symbol) => Some(symbol),
+        // SymbolFactory assigns the Tree bound to parameters in syntax symbols.
+        Type::Parameter(name, bound) if *bound == Type::Value => Some(SyntaxType::Parameter(name)),
+        _ => None,
+    }
+}
+
 impl Evaluator<'_> {
     pub(super) fn import_reification(&mut self, span: Span) -> Result<(), ExecutionError> {
         let schemas = crate::reification::schemas();
@@ -106,6 +115,27 @@ impl Evaluator<'_> {
     }
     pub(super) fn resolve_type(&self, ty: &Type, span: Span) -> Result<Type, ExecutionError> {
         Ok(match ty {
+            Type::Applied(name, args)
+                if matches!(name.as_str(), "$character-class" | "$complemented-class") =>
+            {
+                let [Type::Named(text)] = args.as_slice() else {
+                    unreachable!("The parser supplies the character class token.");
+                };
+                let ranges = crate::grammar_module::class_ranges(
+                    text,
+                    name == "$complemented-class",
+                    || self.check(span),
+                    |message| self.error(span, "UnsupportedSyntax", message),
+                )?;
+                Type::Syntax(SyntaxType::CharClass(ranges))
+            }
+            Type::Applied(name, _) if name == "$bag" => {
+                return Err(self.error(
+                    span,
+                    "UnsupportedOperation",
+                    "Bag types have no interpreter implementation.",
+                ));
+            }
             // Type.Variable.typeOf preserves the parameter in declarations and patterns.
             Type::Parameter(name, bound) => {
                 Type::Parameter(name.clone(), Box::new(self.resolve_type(bound, span)?))
@@ -114,11 +144,32 @@ impl Evaluator<'_> {
                 self.check_type_visibility(name, span)?;
                 Type::Syntax(crate::grammar_values::SyntaxType::Sort(name.clone()))
             }
+            Type::Applied(name, args) if name == "$syntax-alt" => {
+                let mut alternatives = Vec::new();
+                for arg in args {
+                    match self.resolve_type(arg, span)? {
+                        Type::Syntax(SyntaxType::Alternative(nested)) => {
+                            alternatives.extend(nested)
+                        }
+                        Type::Syntax(symbol) => alternatives.push(symbol),
+                        _ => {
+                            return Err(self.error(
+                                span,
+                                "UnexpectedType",
+                                "A syntax alternative requires syntax types.",
+                            ));
+                        }
+                    }
+                }
+                alternatives.sort();
+                alternatives.dedup();
+                Type::Syntax(SyntaxType::Alternative(alternatives))
+            }
             Type::Applied(name, args)
                 if ["$syntax*", "$syntax+", "$syntax?"].contains(&name.as_str())
                     && args.len() == 1 =>
             {
-                let Type::Syntax(inner) = self.resolve_type(&args[0], span)? else {
+                let Some(inner) = regular_syntax_symbol(self.resolve_type(&args[0], span)?) else {
                     return Err(self.error(
                         span,
                         "UnexpectedType",
@@ -142,9 +193,9 @@ impl Evaluator<'_> {
                 if matches!(name.as_str(), "$syntax-seps*" | "$syntax-seps+")
                     && args.len() == 2 =>
             {
-                let (Type::Syntax(inner), Type::Syntax(separator)) = (
-                    self.resolve_type(&args[0], span)?,
-                    self.resolve_type(&args[1], span)?,
+                let (Some(inner), Some(separator)) = (
+                    regular_syntax_symbol(self.resolve_type(&args[0], span)?),
+                    regular_syntax_symbol(self.resolve_type(&args[1], span)?),
                 ) else {
                     return Err(self.error(
                         span,
@@ -395,24 +446,22 @@ impl Evaluator<'_> {
                         span: f.span,
                     });
                 } else {
-                    positional.push((ty, f.name));
+                    // TypeDeclarationEvaluator labels an unnamed field by its position.
+                    let name = if f.name.is_empty() {
+                        format!("arg{}", positional.len())
+                    } else {
+                        f.name
+                    };
+                    positional.push((ty, name));
                 }
             }
-            let mut seen = BTreeSet::new();
-            for (ty, n) in &positional {
+            for (ty, _) in &positional {
                 self.validate_type(ty, span)?;
-                if !seen.insert(n.clone()) {
-                    return Err(self.error(
-                        span,
-                        "RedeclaredField",
-                        "A constructor field is declared twice.",
-                    ));
-                }
             }
             let (common, local) = keywords.split_at_mut(common.len());
             // The JVM keeps constructor keywords and datatype keywords in separate maps.
             for group in [&mut *common, &mut *local] {
-                let mut names = seen.clone();
+                let mut names = BTreeSet::new();
                 for k in group {
                     k.ty = self.resolve_type(&k.ty, k.span)?;
                     if !names.insert(k.name.clone()) {
@@ -475,7 +524,7 @@ impl Evaluator<'_> {
                             span,
                             "UnsupportedOverloading",
                             "This constructor name is already in use.",
-                        ))
+                        ));
                     }
                 },
                 Some(_) => {
@@ -483,7 +532,7 @@ impl Evaluator<'_> {
                         span,
                         "UnsupportedOverloading",
                         "This constructor name is already in use.",
-                    ))
+                    ));
                 }
                 None => Vec::new(),
             };
@@ -643,16 +692,18 @@ impl Evaluator<'_> {
         } else {
             Type::Applied(c.datatype.clone(), arguments.clone())
         };
+        let char_tree = c.declaration_only && c.name == "char";
+        let value = Value::Data {
+            datatype: c.datatype.clone(),
+            constructor: c.name.clone(),
+            arguments,
+            fields: args.into_iter().map(|a| a.value).collect(),
+            keywords: keywords.into_iter().map(|(n, v)| (n, v.value)).collect(),
+            declaration: Some(c),
+        };
         Ok(TypedValue {
-            ty,
-            value: Value::Data {
-                datatype: c.datatype.clone(),
-                constructor: c.name.clone(),
-                arguments,
-                fields: args.into_iter().map(|a| a.value).collect(),
-                keywords: keywords.into_iter().map(|(n, v)| (n, v.value)).collect(),
-                declaration: Some(c),
-            },
+            ty: if char_tree { value.ty() } else { ty },
+            value,
         })
     }
     pub(super) fn data_field_type(&self, datatype: &str, arguments: &[Type], ty: &Type) -> Type {
@@ -708,6 +759,29 @@ impl Evaluator<'_> {
                     .evaluate_datatype_default(scope, &defaults, bindings, keywords, name, span);
             }
         }
+        // The parser builds Tree values directly, without a constructor declaration.
+        // Their ParseTree defaults are constant and remain available on bare trees.
+        if let Value::Data {
+            datatype,
+            constructor,
+            fields,
+            declaration: None,
+            ..
+        } = &value.value
+        {
+            if datatype == "Tree" && matches!(name, "src" | "parseError") {
+                let default = self
+                    .session
+                    .datatypes
+                    .get(datatype)
+                    .and_then(|schema| schema.fields(constructor, fields.len()))
+                    .and_then(|fields| fields.keywords.iter().find(|field| field.name == name))
+                    .map(|field| field.default.clone());
+                if let Some(default) = default {
+                    return self.expr(&default);
+                }
+            }
+        }
         let Value::Data {
             arguments,
             fields,
@@ -742,6 +816,7 @@ impl Evaluator<'_> {
             }
         }
         let old_types = std::mem::replace(&mut self.type_bindings, bindings);
+        let old_dynamic_types = std::mem::take(&mut self.dynamic_type_bindings);
         self.depth += 1;
         let result = (|| {
             for ((ty, n), v) in c.fields.iter().zip(fields) {
@@ -796,6 +871,7 @@ impl Evaluator<'_> {
         self.scope = old_scope;
         self.source = old_source;
         self.type_bindings = old_types;
+        self.dynamic_type_bindings = old_dynamic_types;
         if let Some(x) = saved_environment {
             self.session.replace_environment(x);
         }
@@ -1004,6 +1080,7 @@ impl Evaluator<'_> {
         let old_scope = self.scope;
         let old_source = self.source.clone();
         let old_types = std::mem::replace(&mut self.type_bindings, bindings);
+        let old_dynamic_types = std::mem::take(&mut self.dynamic_type_bindings);
         self.scope = self.session.scopes.allocate(scope);
         self.depth += 1;
         let result = (|| {
@@ -1042,6 +1119,7 @@ impl Evaluator<'_> {
         self.scope = old_scope;
         self.source = old_source;
         self.type_bindings = old_types;
+        self.dynamic_type_bindings = old_dynamic_types;
         if let Some(x) = saved_environment {
             self.session.replace_environment(x);
         }

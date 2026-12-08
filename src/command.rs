@@ -114,7 +114,7 @@ pub(crate) enum PatternKind {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum ConcretePart {
     Text(String),
-    Hole(Type, String),
+    Hole(Type, String, Span),
 }
 
 #[derive(Clone, Debug)]
@@ -151,7 +151,7 @@ pub(crate) enum ExprKind {
     Name(String),
     Reify(Type),
     InlineParse(Type, Box<Expr>),
-    Concrete(Type, Vec<ConcretePart>),
+    Concrete(Type, Vec<ConcretePart>, usize),
     Unary(String, Box<Expr>),
     Binary(String, Box<Expr>, Box<Expr>),
     Conditional(Box<Expr>, Box<Expr>, Box<Expr>),
@@ -726,10 +726,11 @@ impl CommandParser {
                         forest.source(),
                         r.span(item),
                         "UnsupportedSyntax",
-                        "Imports must precede declarations and have no visibility modifier.",
+                        "Imports require an unmodified declaration in the module header.",
                     ));
                 }
-            } else {
+            } else if !matches!(declaration, Command::Grammar { .. }) {
+                // Rascal's header permits syntax definitions between imports.
                 body = true;
             }
             declarations.push((declaration, visibility));
@@ -767,6 +768,9 @@ fn command_grammar(start: &str) -> Grammar {
         "ConcreteParts",
         "ConcretePart",
         "BindingType",
+        "DeclarationType",
+        "SeparatedSyntaxType",
+        "TypeAlternatives",
         "SyntaxSeparator",
         "Stmt",
         "CatchesAny",
@@ -794,6 +798,7 @@ fn command_grammar(start: &str) -> Grammar {
         "Digits",
         "DigitsTail",
         "UriText",
+        "UriChunks",
         "RealLiteral",
         "RationalLiteral",
         "DateTimeLiteral",
@@ -1065,13 +1070,18 @@ fn command_grammar(start: &str) -> Grammar {
         let rule = b.production(nt["RealLiteral"], label, symbols);
         b.condition(rule, 0, Condition::NotPrecede(vec![('.', '.')]));
     }
-    // Rascal.rsc: location URLChars exclude whitespace, the pipe, and interpolation starts.
-    b.production(nt["UriText"], "empty", vec![]);
+    // Rascal.rsc: ProtocolPart always ends in ://, including interpolated protocols.
     b.production(
         nt["UriText"],
+        "uri",
+        vec![n("UriChunks"), l("://"), n("UriChunks")],
+    );
+    b.production(nt["UriChunks"], "empty", vec![]);
+    b.production(
+        nt["UriChunks"],
         "raw",
         vec![
-            n("UriText"),
+            n("UriChunks"),
             Symbol::CharClass(vec![
                 ('\0', '\u{8}'),
                 ('\u{b}', '\u{c}'),
@@ -1083,9 +1093,9 @@ fn command_grammar(start: &str) -> Grammar {
         ],
     );
     b.production(
-        nt["UriText"],
+        nt["UriChunks"],
         "expression",
-        vec![n("UriText"), l("<"), n("W"), n("Expr"), l(">")],
+        vec![n("UriChunks"), l("<"), n("W"), n("Expr"), l(">")],
     );
     for target in ["Expr", "Pattern"] {
         b.production(
@@ -1499,6 +1509,42 @@ fn command_grammar(start: &str) -> Grammar {
         "bracket",
         vec![l("("), n("W"), n("Type"), l(")"), n("W")],
     );
+    b.production(
+        nt["Type"],
+        "empty_symbol",
+        vec![l("("), n("W"), l(")"), n("W")],
+    );
+    for (op, label) in [
+        ("*", "symbol_star"),
+        ("+", "symbol_plus"),
+        ("?", "symbol_optional"),
+    ] {
+        b.production(
+            nt["Type"],
+            label,
+            vec![l("("), n("W"), n("Type"), l(op), n("W"), l(")"), n("W")],
+        );
+    }
+    b.production(nt["TypeAlternatives"], "one", vec![n("Type")]);
+    b.production(
+        nt["TypeAlternatives"],
+        "more",
+        vec![n("Type"), l("|"), n("W"), n("TypeAlternatives")],
+    );
+    b.production(
+        nt["Type"],
+        "symbol_alternative",
+        vec![
+            l("("),
+            n("W"),
+            n("Type"),
+            l("|"),
+            n("W"),
+            n("TypeAlternatives"),
+            l(")"),
+            n("W"),
+        ],
+    );
     b.production(nt["Type"], "named", vec![n("ModuleName")]);
     b.production(
         nt["Type"],
@@ -1553,7 +1599,7 @@ fn command_grammar(start: &str) -> Grammar {
     b.production(nt["Guard"], "empty", vec![]);
     let guard = b.production(nt["Guard"], "when", vec![l("when"), n("W"), n("Clauses")]);
     b.condition(guard, 0, Condition::NotFollow(name_chars.clone()));
-    for kind in ["list", "set", "map", "tuple", "rel", "lrel"] {
+    for kind in ["list", "set", "map", "tuple", "rel", "lrel", "bag"] {
         let mut symbols = vec![l(kind), n("W"), l("["), n("W"), n("Type")];
         if kind == "map" {
             symbols[4] = n("FieldType");
@@ -1643,6 +1689,18 @@ fn command_grammar(start: &str) -> Grammar {
     );
     b.condition(data_abstract, 0, Condition::NotFollow(name_chars.clone()));
     let (grammar_declaration, _) = crate::grammar_module::add_declaration_syntax(&mut b);
+    let character_class = Symbol::Nonterminal(b.nonterminal("$grammarModuleClass"));
+    b.production(
+        nt["Type"],
+        "character_class",
+        vec![character_class.clone(), n("W")],
+    );
+    b.production(
+        nt["Type"],
+        "complemented_class",
+        vec![l("!"), n("W"), character_class, n("W")],
+    );
+    let grammar_name = Symbol::Nonterminal(b.nonterminal("$grammarModuleNonterminalToken"));
     b.production(
         nt["Command"],
         "grammar",
@@ -1830,7 +1888,7 @@ fn command_grammar(start: &str) -> Grammar {
     b.production(
         nt["SimpleStmt"],
         "declare",
-        vec![n("Type"), n("Variables"), l(";"), n("W")],
+        vec![n("DeclarationType"), n("Variables"), l(";"), n("W")],
     );
     b.production(nt["Variables"], "one", vec![n("Variable")]);
     b.production(
@@ -2317,14 +2375,10 @@ fn command_grammar(start: &str) -> Grammar {
         );
         b.condition(id, 0, Condition::NotFollow(name_chars.clone()));
     }
-    let return_empty = b.production(
-        nt["SimpleStmt"],
-        "return",
-        vec![l("return"), n("W"), l(";"), n("W")],
-    );
-    b.condition(return_empty, 0, Condition::NotFollow(name_chars.clone()));
     // Rascal.rsc: DataTarget uses a colon. Its operand is one statement.
     for (head, body) in [("ClosedStmt", "ClosedStmt"), ("OpenStmt", "OpenStmt")] {
+        let return_stmt = b.production(nt[head], "return", vec![l("return"), n("W"), n(body)]);
+        b.condition(return_stmt, 0, Condition::NotFollow(name_chars.clone()));
         for keyword in ["append", "insert"] {
             let id = b.production(
                 nt[head],
@@ -2334,12 +2388,6 @@ fn command_grammar(start: &str) -> Grammar {
             b.condition(id, 0, Condition::NotFollow(name_chars.clone()));
         }
     }
-    let return_value = b.production(
-        nt["SimpleStmt"],
-        "return_value",
-        vec![l("return"), n("W"), n("TerminatedExpr")],
-    );
-    b.condition(return_value, 0, Condition::NotFollow(name_chars.clone()));
     for (label, message) in [("assert", false), ("assert_message", true)] {
         let mut symbols = vec![l("assert"), n("W"), n("Expr")];
         if message {
@@ -2464,9 +2512,21 @@ fn command_grammar(start: &str) -> Grammar {
         "hole",
         vec![l("<"), n("W"), n("BindingType"), n("Name"), l(">")],
     );
-    b.production(nt["BindingType"], "plain", vec![n("Type")]);
-    for op in ["*", "+", "?"] {
+    for target in ["BindingType", "DeclarationType"] {
+        b.production(nt[target], "plain", vec![n("Type")]);
+        b.production(nt[target], "separated", vec![n("SeparatedSyntaxType")]);
+    }
+    for (op, declaration) in [
+        ("*", "decl_star"),
+        ("+", "decl_plus"),
+        ("?", "decl_optional"),
+    ] {
         b.production(nt["BindingType"], op, vec![n("Type"), l(op), n("W")]);
+        b.production(
+            nt["DeclarationType"],
+            declaration,
+            vec![grammar_name.clone(), l(op), n("W")],
+        );
     }
     b.production(nt["SyntaxSeparator"], "type", vec![n("Type")]);
     b.production(
@@ -2476,7 +2536,7 @@ fn command_grammar(start: &str) -> Grammar {
     );
     for op in ["*", "+"] {
         b.production(
-            nt["BindingType"],
+            nt["SeparatedSyntaxType"],
             if op == "*" {
                 "separated_star"
             } else {
@@ -2501,7 +2561,7 @@ fn command_grammar(start: &str) -> Grammar {
             vec![
                 l("("),
                 n("W"),
-                n("Type"),
+                n("BindingType"),
                 l(")"),
                 n("W"),
                 l("`"),
@@ -2882,7 +2942,7 @@ fn command_grammar(start: &str) -> Grammar {
         (&["o"][..], Associativity::Left),
         (&["*", "join", "/", "%"][..], Associativity::Left),
         (&["&"][..], Associativity::Left),
-        (&["+", "-"][..], Associativity::Left),
+        (&["+", "-", "<<", ">>"][..], Associativity::Left),
         (&["mod"][..], Associativity::Left),
         (&["in", "notin"][..], Associativity::NonAssoc),
         (&["<", "<=", ">", ">="][..], Associativity::NonAssoc),
@@ -2907,6 +2967,9 @@ fn command_grammar(start: &str) -> Grammar {
                 // Rascal.rsc: lessThan is "<" !>> "-".
                 if *op == "<" {
                     b.condition(id, 1, Condition::NotFollow(vec![('-', '-')]));
+                }
+                if *op == "<<" {
+                    b.condition(id, 1, Condition::NotFollow(vec![('=', '=')]));
                 }
                 if *op == "-" {
                     for &closure in &closures {
@@ -2950,7 +3013,7 @@ fn command_grammar(start: &str) -> Grammar {
     b.production(
         nt["ModuleStatement"],
         "declare",
-        vec![n("Type"), n("Variables"), l(";"), n("W")],
+        vec![n("DeclarationType"), n("Variables"), l(";"), n("W")],
     );
     b.production(nt["ModuleStatement"], "function", vec![n("Function")]);
     let native = b.production(
@@ -3118,6 +3181,7 @@ impl Reader<'_> {
                 }
                 NodeKind::Literal(text) => write!(result, "L{text:?}").unwrap(),
                 NodeKind::Character(character) => write!(result, "C{character:?}").unwrap(),
+                NodeKind::Skipped { .. } => unreachable!("Command parsing does not recover."),
             }
         }
         Ok(result)
@@ -3140,7 +3204,15 @@ impl Reader<'_> {
             let tag = children[0];
             let nodes = self.children(tag);
             let name = self.name(nodes[2]);
-            if (self.label(tag) == "expression" && !(name == "memo" && !header))
+            let expression_allowed = if header {
+                name == "contributor"
+                    && nodes
+                        .get(5)
+                        .is_some_and(|node| self.label(*node) == "location")
+            } else {
+                name == "memo"
+            };
+            if (self.label(tag) == "expression" && !expression_allowed)
                 || ![
                     "doc",
                     "license",
@@ -3154,6 +3226,20 @@ impl Reader<'_> {
                     "example",
                     "deprecated",
                     "memo",
+                    // The test runner uses these tags. Direct calls still run the body.
+                    "expected",
+                    "issue",
+                    "ignore",
+                    "Ignore",
+                    "ignoreInterpreter",
+                    "IgnoreInterpreter",
+                    "ignoreCompiler",
+                    "IgnoreCompiler",
+                    "expect",
+                    "ignoreAnnotations",
+                    "tries",
+                    "maxDepth",
+                    "maxWidth",
                 ]
                 .contains(&name.as_str())
                     && !(native && name == "javaClass" && self.label(tag) == "contents")
@@ -3312,6 +3398,37 @@ impl Reader<'_> {
             "value" => Type::Value,
             "node" => Type::Node,
             "bracket" => self.ty(c[2]),
+            "empty_symbol" => Type::Syntax(crate::grammar_values::SyntaxType::Empty),
+            form @ ("character_class" | "complemented_class") => {
+                let (name, index) = if form == "complemented_class" {
+                    ("$complemented-class", 2)
+                } else {
+                    ("$character-class", 0)
+                };
+                Type::Applied(name.into(), vec![Type::Named(self.text(c[index]).into())])
+            }
+            "symbol_star" | "symbol_plus" | "symbol_optional" => Type::Applied(
+                match self.label(node) {
+                    "symbol_star" => "$syntax*",
+                    "symbol_plus" => "$syntax+",
+                    _ => "$syntax?",
+                }
+                .into(),
+                vec![self.ty(c[2])],
+            ),
+            "symbol_alternative" => {
+                let mut types = vec![self.ty(c[2])];
+                let mut cursor = c[5];
+                loop {
+                    let parts = self.children(cursor);
+                    types.push(self.ty(parts[0]));
+                    if self.label(cursor) == "one" {
+                        break;
+                    }
+                    cursor = parts[3];
+                }
+                Type::Applied("$syntax-alt".into(), types)
+            }
             "named" => Type::Named(self.module_name(c[0])),
             "parameter" => Type::Parameter(self.name(c[2]), Box::new(Type::Value)),
             "bounded" => Type::Parameter(self.name(c[2]), Box::new(self.ty(c[5]))),
@@ -3323,6 +3440,7 @@ impl Reader<'_> {
             "reified" => Type::Applied("type".into(), vec![self.ty(c[4])]),
             "start_type" => Type::Applied("start".into(), vec![self.ty(c[4])]),
             "list" => Type::List(Box::new(self.ty(c[4]))),
+            "bag" => Type::Applied("$bag".into(), vec![self.ty(c[4])]),
             "set" => Type::Set(Box::new(self.ty(c[4]))),
             "field" => self.ty(c[0]),
             "label" => Type::Label(Box::new(self.ty(c[0])), self.name(c[1])),
@@ -3351,6 +3469,19 @@ impl Reader<'_> {
         let children = self.children(node);
         match self.label(node) {
             "plain" => return Ok(self.ty(children[0])),
+            "separated" => return self.binding_type(children[0]),
+            kind @ ("decl_star" | "decl_plus" | "decl_optional") => {
+                let name = self.text(self.children(children[0])[0]);
+                let operator = match kind {
+                    "decl_star" => "$syntax*",
+                    "decl_plus" => "$syntax+",
+                    _ => "$syntax?",
+                };
+                return Ok(Type::Applied(
+                    operator.into(),
+                    vec![Type::Named(name.into())],
+                ));
+            }
             op @ ("*" | "+" | "?") => {
                 return Ok(Type::Applied(
                     format!("$syntax{op}"),
@@ -3395,13 +3526,13 @@ impl Reader<'_> {
             let children = self.children(node);
             if self.label(node) == "hole" {
                 let ty = self.binding_type(children[2])?;
-                parts.push(ConcretePart::Hole(ty, self.name(children[3])));
+                parts.push(ConcretePart::Hole(
+                    ty,
+                    self.name(children[3]),
+                    self.span(node),
+                ));
             } else {
-                let text = if self.label(node) == "escape" {
-                    self.text(children[1])
-                } else {
-                    self.text(node)
-                };
+                let text = self.text(node);
                 if let Some(ConcretePart::Text(previous)) = parts.last_mut() {
                     previous.push_str(text);
                 } else {
@@ -3802,7 +3933,9 @@ impl Reader<'_> {
             }
         };
         let kind = match self.label(node) {
-            "concrete" => PatternKind::Concrete(self.ty(c[2]), self.concrete_parts(c[6])?),
+            "concrete" => {
+                PatternKind::Concrete(self.binding_type(c[2])?, self.concrete_parts(c[6])?)
+            }
             "descendant" => PatternKind::Descendant(Box::new(self.pattern(c[2])?)),
             "anti" => PatternKind::Anti(Box::new(self.pattern(c[2])?)),
             "name" => name_kind(self.pattern_name(c[0])),
@@ -3934,17 +4067,23 @@ impl Reader<'_> {
         };
         Ok(Pattern { kind, span })
     }
-    fn location_parts(&self, mut node: NodeId) -> Result<Vec<LocationPart>, Diagnostic> {
+    fn location_parts(&self, node: NodeId) -> Result<Vec<LocationPart>, Diagnostic> {
+        let c = self.children(node);
         let mut reversed = Vec::new();
-        while self.label(node) != "empty" {
-            self.check_interrupt(node)?;
-            let c = self.children(node);
-            reversed.push(if self.label(node) == "raw" {
-                LocationPart::Text(self.text(c[1]).into())
-            } else {
-                LocationPart::Expression(self.expr(c[3])?)
-            });
-            node = c[0];
+        for (index, mut node) in [c[2], c[0]].into_iter().enumerate() {
+            if index == 1 {
+                reversed.push(LocationPart::Text("://".into()));
+            }
+            while self.label(node) != "empty" {
+                self.check_interrupt(node)?;
+                let c = self.children(node);
+                reversed.push(if self.label(node) == "raw" {
+                    LocationPart::Text(self.text(c[1]).into())
+                } else {
+                    LocationPart::Expression(self.expr(c[3])?)
+                });
+                node = c[0];
+            }
         }
         reversed.reverse();
         let mut parts = Vec::new();
@@ -4118,7 +4257,7 @@ impl Reader<'_> {
         let kind = match self.label(node) {
             "visit" => self.visit(c[0])?,
             "regex" => {
-                return Err(self.syntax_error(c[0], "A regex literal requires a pattern context."))
+                return Err(self.syntax_error(c[0], "A regex literal requires a pattern context."));
             }
             "integer" => ExprKind::Integer(self.integer(c[0])),
             "real" => ExprKind::Real(self.text(c[0]).into()),
@@ -4129,7 +4268,11 @@ impl Reader<'_> {
             "string" => self.string_literal_kind(c[0])?,
             "location" => ExprKind::Location(self.location_parts(c[1])?),
             "reify" => ExprKind::Reify(self.ty(c[2])),
-            "concrete" => ExprKind::Concrete(self.ty(c[2]), self.concrete_parts(c[6])?),
+            "concrete" => ExprKind::Concrete(
+                self.binding_type(c[2])?,
+                self.concrete_parts(c[6])?,
+                self.span(c[6]).start,
+            ),
             "type_constructor" => ExprKind::Name("type".into()),
             "it" => ExprKind::Name("it".into()),
             "list_comprehension" | "set_comprehension" => {
@@ -4369,16 +4512,16 @@ impl Reader<'_> {
         result.reverse();
         Ok(result)
     }
-    fn data_statement(&self, node: NodeId) -> Result<Box<Stmt>, Diagnostic> {
+    fn statement_operand(&self, node: NodeId) -> Result<Box<Stmt>, Diagnostic> {
         let statement = self.stmt(node)?;
-        // Rascal.rsc: append and insert exclude direct function and variable declarations.
+        // Rascal.rsc excludes direct declarations from statement operands.
         if matches!(
             statement.kind,
             StmtKind::Declare(..) | StmtKind::Function { .. }
         ) {
             return Err(self.syntax_error(
                 node,
-                "This statement cannot be a direct append or insert operand.",
+                "A statement operand requires a statement other than a declaration.",
             ));
         }
         Ok(Box::new(statement))
@@ -4427,13 +4570,13 @@ impl Reader<'_> {
         let kind = match self.label(node) {
             "labeled" => StmtKind::Labeled(self.name(c[0]), Box::new(self.stmt(c[3])?)),
             "visit" => StmtKind::Expr(self.expr(node)?),
-            "append" => StmtKind::Append(self.target(c[2]), self.data_statement(c[3])?),
-            "insert" => StmtKind::Insert(self.target(c[2]), self.data_statement(c[3])?),
+            "append" => StmtKind::Append(self.target(c[2]), self.statement_operand(c[3])?),
+            "insert" => StmtKind::Insert(self.target(c[2]), self.statement_operand(c[3])?),
             "statement" => return self.stmt(c[0]),
             "empty_block" => StmtKind::Block(vec![]),
             "empty" => StmtKind::Empty,
             "expr" => StmtKind::Expr(self.expr(c[0])?),
-            "declare" => StmtKind::Declare(self.ty(c[0]), self.variables(c[1])?),
+            "declare" => StmtKind::Declare(self.binding_type(c[0])?, self.variables(c[1])?),
             "function" | "tagged_function" => {
                 let tags = (self.label(node) == "tagged_function").then_some(c[0]);
                 let function_node = *c.last().expect("A function statement contains a function.");
@@ -4493,8 +4636,17 @@ impl Reader<'_> {
             }
             "fail" => StmtKind::Fail(None),
             "fail_label" => StmtKind::Fail(Some(self.name(c[2]))),
-            "return" => StmtKind::Return(None),
-            "return_value" => StmtKind::Return(Some(self.terminated_expr(c[2])?)),
+            "return" => {
+                let operand = self.statement_operand(c[2])?;
+                StmtKind::Return(match operand.kind {
+                    StmtKind::Empty => None,
+                    StmtKind::Expr(value) => Some(value),
+                    _ => Some(Expr {
+                        span: operand.span,
+                        kind: ExprKind::Statement(operand),
+                    }),
+                })
+            }
             "throw" => StmtKind::Throw(self.terminated_expr(c[2])?),
             "try" | "try_finally" => {
                 let mut handlers = Vec::new();
@@ -5044,13 +5196,15 @@ mod tests {
                 "{code}"
             );
         }
-        assert!(parser
-            .parse_module(
-                "test:///Wrong.rsc",
-                "module Actual\n int broken = ;",
-                &|| false
-            )
-            .is_err());
+        assert!(
+            parser
+                .parse_module(
+                    "test:///Wrong.rsc",
+                    "module Actual\n int broken = ;",
+                    &|| false
+                )
+                .is_err()
+        );
     }
 
     #[test]
@@ -5176,9 +5330,11 @@ mod tests {
         assert!(matches!(expression(&parser, "(#Box)[0]").kind,
             ExprKind::Index(base, _) if matches!(base.kind, ExprKind::Reify(Type::Named(_)))));
         // Rascal.rsc: reifyType forbids a following unconsumed '['.
-        assert!(parser
-            .parse("test:///reification", "#Box[0]", &|| false)
-            .is_err());
+        assert!(
+            parser
+                .parse("test:///reification", "#Box[0]", &|| false)
+                .is_err()
+        );
     }
 
     #[test]
@@ -5422,9 +5578,18 @@ mod tests {
     fn constructor_common_keywords_and_keyword_patterns() {
         // Rascal.rsc: CommonKeywordParameters and Variant. Salix Node.hnode.
         let parser = CommandParser::new();
-        let Command::Data { parameters, keywords, constructors, .. } = parse(&parser,
-            "data Tree[&T](str id=\"\", bool visible=true) = leaf(&T item, int size=1) | branch(list[Tree[&T]] kids);")
-            else { panic!("Expected data."); };
+        let Command::Data {
+            parameters,
+            keywords,
+            constructors,
+            ..
+        } = parse(
+            &parser,
+            "data Tree[&T](str id=\"\", bool visible=true) = leaf(&T item, int size=1) | branch(list[Tree[&T]] kids);",
+        )
+        else {
+            panic!("Expected data.");
+        };
         assert_eq!(parameters.len(), 1);
         assert_eq!(keywords.len(), 2);
         assert_eq!(keywords[0].name, "id");
@@ -5526,9 +5691,11 @@ mod tests {
             matches!(&cases[1].pattern, Some(Pattern { kind: PatternKind::Becomes(_, name, _), .. }) if name == "n")
         );
         assert!(cases[2].pattern.is_none());
-        assert!(cases
-            .iter()
-            .all(|case| case.guard.is_empty() && case.body.len() == 1));
+        assert!(
+            cases
+                .iter()
+                .all(|case| case.guard.is_empty() && case.body.len() == 1)
+        );
         assert_eq!(cases[0].span.start, 13);
         assert!(matches!(
             statement(&parser, "fail;").kind,
@@ -5628,6 +5795,39 @@ mod tests {
     }
 
     #[test]
+    fn module_header_accepts_a_contributor_location() {
+        let parser = CommandParser::new();
+        let module = parser
+            .parse_module(
+                "test:///M.rsc",
+                "@contributor=|mailto://owner@example.org| module M",
+                &|| false,
+            )
+            .unwrap();
+        assert_eq!(module.name, "M");
+    }
+
+    #[test]
+    fn module_imports_can_follow_header_grammar_declarations() {
+        let parser = CommandParser::new();
+        let module = parser.parse_module(
+            "test:///M.rsc",
+            r#"module M syntax A = "a"; import ParseTree; @issue{1868} test bool supported() = true;"#,
+            &|| false,
+        ).unwrap();
+        assert!(matches!(module.declarations[0].0, Command::Grammar { .. }));
+        assert!(matches!(module.declarations[1].0, Command::Import(..)));
+        let diagnostic = parser
+            .parse_module(
+                "test:///M.rsc",
+                "module M int x = 1; import ParseTree;",
+                &|| false,
+            )
+            .unwrap_err();
+        assert_eq!(diagnostic.kind, "UnsupportedSyntax");
+    }
+
+    #[test]
     fn module_declarations_keep_the_shared_schema() {
         let parser = CommandParser::new();
         let module = parser
@@ -5707,9 +5907,11 @@ mod tests {
             panic!("Expected the outer if without else.");
         };
         assert!(matches!(body.kind, StmtKind::For { .. }));
-        assert!(parser
-            .parse("test:///invalid", "for();", &|| false)
-            .is_err());
+        assert!(
+            parser
+                .parse("test:///invalid", "for();", &|| false)
+                .is_err()
+        );
     }
 
     #[test]
@@ -5785,9 +5987,11 @@ mod tests {
     fn regex_lexical_rules_and_expression_restriction() {
         let parser = CommandParser::new();
         let grammar = command_grammar("RegExpLiteral");
-        assert!(grammar
-            .parse_with_interrupt("test:///regex", "/abc/", &|| false)
-            .is_ok());
+        assert!(
+            grammar
+                .parse_with_interrupt("test:///regex", "/abc/", &|| false)
+                .is_ok()
+        );
         let error = parser
             .parse("test:///regex", "  /é😀/im", &|| false)
             .unwrap_err();
@@ -6146,9 +6350,11 @@ mod tests {
         assert!(
             matches!(&parts[4], StringPart::Text {value, kind: StringTextKind::Post, ..} if value.is_empty())
         );
-        assert!(parser
-            .parse("test:///invalid", r#""<>""#, &|| false)
-            .is_err());
+        assert!(
+            parser
+                .parse("test:///invalid", r#""<>""#, &|| false)
+                .is_err()
+        );
     }
 
     #[test]
@@ -6253,12 +6459,16 @@ mod tests {
         assert!(
             matches!(&parts[0], StringPart::Text {value, indent, ..} if value == "\n  'x" && indent.is_empty())
         );
-        assert!(parser
-            .parse("test:///invalid", r#""literal>""#, &|| false)
-            .is_err());
-        assert!(parser
-            .parse("test:///invalid", r#""literal'""#, &|| false)
-            .is_err());
+        assert!(
+            parser
+                .parse("test:///invalid", r#""literal>""#, &|| false)
+                .is_err()
+        );
+        assert!(
+            parser
+                .parse("test:///invalid", r#""literal'""#, &|| false)
+                .is_err()
+        );
     }
 
     #[test]
@@ -6273,7 +6483,9 @@ mod tests {
             ("innermost ", VisitStrategy::Innermost),
             ("outermost ", VisitStrategy::Outermost),
         ] {
-            let text = format!("({prefix}visit([1]) {{ case int n => n + 1 when n > 0, n < 5 case 0 => 1 }}) == [2]");
+            let text = format!(
+                "({prefix}visit([1]) {{ case int n => n + 1 when n > 0, n < 5 case 0 => 1 }}) == [2]"
+            );
             let ExprKind::Binary(op, left, _) = expression(&parser, &text).kind else {
                 panic!("Expected a comparison.");
             };
@@ -6475,7 +6687,10 @@ mod tests {
             panic!("Expected a labeled inner if.");
         };
         assert!(matches!(inner.kind, StmtKind::If(_, _, Some(_))));
-        parse(&parser, "(int(){int result=0;choice: if(x<-[1,2,3]){if(x<3) fail choice;result=x;}return result;})();");
+        parse(
+            &parser,
+            "(int(){int result=0;choice: if(x<-[1,2,3]){if(x<3) fail choice;result=x;}return result;})();",
+        );
         parse(&parser, "{ result = choice: { 1; } return result; }");
         parse(
             &parser,
@@ -6653,7 +6868,9 @@ mod tests {
     #[test]
     fn selected_unchanged_language_exercise_functions_parse() {
         let parser = CommandParser::new();
-        let fixture = include_str!("../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc");
+        let fixture = include_str!(
+            "../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc"
+        );
         for name in [
             "stringEscapes",
             "stringMargin",
@@ -7156,9 +7373,11 @@ mod tests {
                 }
             );
         }
-        assert!(parser
-            .parse("test:///data", "data T = ;", &|| false)
-            .is_err());
+        assert!(
+            parser
+                .parse("test:///data", "data T = ;", &|| false)
+                .is_err()
+        );
     }
 
     #[test]
@@ -7366,7 +7585,6 @@ mod tests {
             "x<+1>",
             "x<08>",
             "x<0xG>",
-            "x<1+2>",
             "x<0,>",
             "x<if>",
             "x.0",
@@ -7394,8 +7612,9 @@ mod tests {
             assert_eq!(error.kind, "UnsupportedSyntax", "{text}: {error:?}");
             assert_eq!(error.location.source, "test:///unsupported");
         }
+        // The last `>` in `x<1+2>` can be the first half of a `>>` token.
         for text in [
-            "x.", "x has ", "x is ", "x[key=", "x<0,", "pair(x,", "<x,y> =", "x<-1>",
+            "x.", "x has ", "x is ", "x[key=", "x<0,", "pair(x,", "<x,y> =", "x<-1>", "x<1+2>",
         ] {
             let error = parser
                 .parse("test:///incomplete", text, &|| false)
@@ -7717,7 +7936,10 @@ mod tests {
     #[test]
     fn statement_values_and_empty_function_bodies() {
         let parser = CommandParser::new();
-        let block = statement(&parser, "{ int x; x = { int local = 2; local + 3; }; int y; y = if (x == 5) 10; else 20; return x == 5 && y == 10; }");
+        let block = statement(
+            &parser,
+            "{ int x; x = { int local = 2; local + 3; }; int y; y = if (x == 5) 10; else 20; return x == 5 && y == 10; }",
+        );
         let StmtKind::Block(items) = block.kind else {
             panic!("Expected a block.");
         };
@@ -7983,11 +8205,15 @@ mod tests {
         assert!(matches!(expression(&parser, "(a ? b : c | true)").kind,
             ExprKind::Comprehension { results, .. }
             if matches!(results[0].kind, ExprKind::Otherwise(_, _))));
-        assert!(parser
-            .parse("test:///mapping", "(a ? b: c, d: e)", &|| false)
-            .is_err());
+        assert!(
+            parser
+                .parse("test:///mapping", "(a ? b: c, d: e)", &|| false)
+                .is_err()
+        );
 
-        let fixture = include_str!("../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc");
+        let fixture = include_str!(
+            "../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc"
+        );
         let start = fixture.find("test bool booleanOperators()").unwrap() + "test ".len();
         let rest = &fixture[start..];
         let end = rest.find("\ntest ").unwrap();

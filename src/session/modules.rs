@@ -5,7 +5,7 @@
 
 use super::*;
 use crate::command::{Module, ModuleVisibility};
-use std::collections::{hash_map::Entry, HashMap};
+use std::collections::{HashMap, hash_map::Entry};
 
 #[derive(Clone, Debug, Serialize)]
 pub struct WorkspaceEvaluation {
@@ -134,8 +134,6 @@ pub(super) fn native_module(name: &str) -> bool {
         "IO",
         "ValueIO",
         "List",
-        "ListRelation",
-        "Relation",
         "ParseTree",
         "Exception",
         "Map",
@@ -184,15 +182,20 @@ fn graph_environment(
     skeletons: &crate::fields::Datatypes,
     qualified: &BTreeMap<String, Alias>,
     local_types: &BTreeMap<String, BTreeSet<String>>,
+    before_imports: bool,
 ) -> ModuleEnvironment {
     let mut visible = local_types[name].clone();
     let mut native_aliases = BTreeMap::new();
     visible.extend(crate::reification::schemas().keys().cloned());
     let mut imports = BTreeSet::new();
-    for owner in extension_ancestors(name, graph) {
-        for (command, _) in &graph.modules[&owner].1.declarations {
+    let extensions = extension_ancestors(name, graph);
+    for owner in &extensions {
+        for (command, _) in &graph.modules[owner].1.declarations {
             if let Command::Import(dependency, _) | Command::Extend(dependency, _) = command {
                 if matches!(command, Command::Import(..)) {
+                    if before_imports && owner == name {
+                        continue;
+                    }
                     imports.insert(dependency.clone());
                 }
                 if super::content::module(dependency) {
@@ -215,14 +218,28 @@ fn graph_environment(
         }
         for (command, _) in &graph.modules[&current].1.declarations {
             if let Command::Import(dependency, _) | Command::Extend(dependency, _) = command {
-                if graph.modules.contains_key(dependency) {
+                if (!before_imports || current != name || matches!(command, Command::Extend(..)))
+                    && graph.modules.contains_key(dependency)
+                {
                     pending.push(dependency.clone());
                 }
             }
         }
     }
     let mut datatypes = skeletons.clone();
-    let mut aliases = qualified.clone();
+    let mut aliases = if before_imports {
+        qualified
+            .iter()
+            .filter(|(name, _)| {
+                name.rsplit_once("::").is_some_and(|(module, _)| {
+                    reachable.contains(module) || imports.contains(module)
+                })
+            })
+            .map(|(name, alias)| (name.clone(), alias.clone()))
+            .collect()
+    } else {
+        qualified.clone()
+    };
     visible.extend(native_aliases.keys().cloned());
     aliases.extend(native_aliases);
     for module in &graph.order {
@@ -578,7 +595,7 @@ impl Session {
                     return ModulePreparation {
                         missing_modules: Vec::new(),
                         diagnostic: Some(d),
-                    }
+                    };
                 }
             }
         };
@@ -896,9 +913,14 @@ impl Session {
                         if let Command::Extend(_, span) = command {
                             if initializing.contains(dependency) {
                                 let input = &modules[&name].0;
-                                return Err(Diagnostic::at(&Source::new(&input.source, &input.code),
-                                    *span, "CyclicImportExtend",
-                                    format!("Module {dependency:?} is not initialized during extension.")));
+                                return Err(Diagnostic::at(
+                                    &Source::new(&input.source, &input.code),
+                                    *span,
+                                    "CyclicImportExtend",
+                                    format!(
+                                        "Module {dependency:?} is not initialized during extension."
+                                    ),
+                                ));
                             }
                         }
                         pending.push((dependency.clone(), false));
@@ -918,6 +940,32 @@ impl Session {
             sources: snapshots,
             inputs: sources.to_vec(),
         })
+    }
+
+    fn module_evaluator<'s>(
+        &'s mut self,
+        input: &ModuleSource,
+        scope: usize,
+        interrupt: &'s dyn Fn() -> bool,
+    ) -> Evaluator<'s> {
+        Evaluator {
+            session: self,
+            source: Arc::new(Source::new(&input.source, &input.code)),
+            interrupt,
+            scope,
+            output: String::new(),
+            depth: 0,
+            loops: 0,
+            accumulators: Vec::new(),
+            control_labels: Vec::new(),
+            visits: Vec::new(),
+            traversal_depth: 0,
+            active_tries: 0,
+            type_bindings: BTreeMap::new(),
+            dynamic_type_bindings: BTreeMap::new(),
+            function_name: None,
+            current_span: Span { start: 0, end: 0 },
+        }
     }
 
     fn load_modules(
@@ -1080,10 +1128,73 @@ impl Session {
         // Keep reuse inside this load so a new source graph builds its own definitions.
         let mut prepared_grammars = HashMap::new();
         let mut stores: BTreeMap<String, ModuleEnvironment> = BTreeMap::new();
-        for name in &graph.order {
+        'initialize: for name in &graph.order {
             let (input, module) = &graph.modules[name];
+            // Import.loadModule predeclares local types before an import recurses.
+            // A forward edge in this postorder reenters such a module.
+            for (command, _) in &module.declarations {
+                let Command::Import(dependency, _) = command else {
+                    continue;
+                };
+                if dependency == name || stores.contains_key(dependency) {
+                    continue;
+                }
+                let Some((source, imported)) = graph.modules.get(dependency) else {
+                    continue;
+                };
+                let pending: Vec<_> = imported
+                    .declarations
+                    .iter()
+                    .filter(|(command, _)| matches!(command, Command::Alias { .. }))
+                    .map(|(command, _)| command.clone())
+                    .collect();
+                if pending.is_empty() {
+                    continue;
+                }
+                let early = graph_environment(
+                    dependency,
+                    &graph,
+                    &stores,
+                    &types,
+                    &aliases,
+                    &local_types,
+                    true,
+                );
+                let inherited = early.aliases.clone();
+                self.replace_environment(early);
+                let mut evaluator = self.module_evaluator(source, scopes[dependency], interrupt);
+                if let Err(error) = evaluator.initialize_aliases(pending, true) {
+                    result.diagnostic = Some(match error {
+                        ExecutionError::Diagnostic(diagnostic) => *diagnostic,
+                        _ => unreachable!("Type declarations do not evaluate statements."),
+                    });
+                    break 'initialize;
+                }
+                let mut declared = BTreeMap::new();
+                for (command, _) in &imported.declarations {
+                    if let Command::Alias { name, .. } = command {
+                        if let Some(alias) = self
+                            .aliases
+                            .get(name)
+                            .filter(|_| !inherited.contains_key(name))
+                        {
+                            declared.insert(name.clone(), alias.clone());
+                            aliases.insert(format!("{dependency}::{name}"), alias.clone());
+                        }
+                    }
+                }
+                stores.insert(
+                    dependency.clone(),
+                    ModuleEnvironment {
+                        aliases: declared.into(),
+                        ..ModuleEnvironment::default()
+                    },
+                );
+            }
+            // Normal initialization resolves the module's own aliases again with imports.
+            stores.remove(name);
             let mut environment =
-                graph_environment(name, &graph, &stores, &types, &aliases, &local_types);
+                graph_environment(name, &graph, &stores, &types, &aliases, &local_types, false);
             let (grammar_codes, grammar_origins): (Vec<_>, Vec<_>) = graph
                 .order
                 .iter()
@@ -1207,23 +1318,7 @@ impl Session {
                 .collect();
             self.scopes.get_mut(scopes[name]).environment = Some(environment.clone());
             self.replace_environment(environment);
-            let mut evaluator = Evaluator {
-                session: self,
-                source: Arc::new(Source::new(&input.source, &input.code)),
-                interrupt,
-                scope: scopes[name],
-                output: String::new(),
-                depth: 0,
-                loops: 0,
-                accumulators: Vec::new(),
-                control_labels: Vec::new(),
-                visits: Vec::new(),
-                traversal_depth: 0,
-                active_tries: 0,
-                type_bindings: BTreeMap::new(),
-                function_name: None,
-                current_span: Span { start: 0, end: 0 },
-            };
+            let mut evaluator = self.module_evaluator(input, scopes[name], interrupt);
             let outcome = evaluator.initialize_module(module.declarations.clone());
             result.output.push_str(&evaluator.output);
             if let Err(error) = outcome {
@@ -1354,8 +1449,15 @@ impl Session {
         if result.diagnostic.is_none() {
             self.dispose_current_content();
             for (name, mut env) in initialized {
-                let context =
-                    graph_environment(&name, &graph, &stores, &types, &aliases, &local_types);
+                let context = graph_environment(
+                    &name,
+                    &graph,
+                    &stores,
+                    &types,
+                    &aliases,
+                    &local_types,
+                    false,
+                );
                 env.datatypes = context.datatypes;
                 env.aliases = context.aliases;
                 self.scopes.get_mut(scopes[&name]).environment = Some(env);
@@ -1438,7 +1540,7 @@ impl Evaluator<'_> {
                             if let FunctionBody::Constructor(constructor) = &mut inherited.body {
                                 Arc::make_mut(constructor).environment = self.scope;
                             }
-                            *function = Arc::new(inherited);
+                            function.function = Arc::new(inherited);
                         }
                     }
                 }
@@ -1529,20 +1631,29 @@ impl Evaluator<'_> {
                             && matches!(b.value, Value::Function(_) | Value::Constructor(_))
                     }))
             {
-                let equivalent =
-                    bindings
-                        .iter()
-                        .all(|binding| match (&bindings[0].value, &binding.value) {
+                let constructors_compatible = bindings.iter().enumerate().all(|(index, left)| {
+                    bindings[index + 1..].iter().all(|right| {
+                        match (&left.value, &right.value) {
                             (Value::Constructor(a), Value::Constructor(b)) => {
-                                a.datatype == b.datatype
-                                    && a.fields == b.fields
-                                    && a.type_parameters == b.type_parameters
-                                    && (ignore_keyword_defaults
-                                        || a.keywords.is_empty() && b.keywords.is_empty())
+                                // ConstructorFunction.call selects arguments by dynamic type.
+                                let disjoint = a.fields.len() != b.fields.len()
+                                    || a.fields.iter().zip(&b.fields).any(|((a, _), (b, _))| {
+                                        !a.is_subtype_of(b)
+                                            && !b.is_subtype_of(a)
+                                            && !a.intersects(b)
+                                    });
+                                disjoint
+                                    || a.datatype == b.datatype
+                                        && a.fields == b.fields
+                                        && a.type_parameters == b.type_parameters
+                                        && (ignore_keyword_defaults
+                                            || a.keywords.is_empty() && b.keywords.is_empty())
                             }
                             _ => false,
-                        });
-                if !equivalent {
+                        }
+                    })
+                });
+                if !constructors_compatible {
                     return Err(self.error(
                         span,
                         "UnsupportedOverloading",
@@ -1561,8 +1672,13 @@ impl Evaluator<'_> {
         let mut cursor = Some(self.scope);
         let mut alternatives = Vec::new();
         let mut external = false;
-        let native_overloads = matches!(name, "isEmpty" | "delete" | "range" | "split")
-            || matches!(name, "min" | "max") && self.session.imports.contains("util::Math");
+        let type_of = name == "typeOf"
+            && super::library::module_available("Type", None, &self.session.imports);
+        let native_overloads = matches!(
+            name,
+            "isEmpty" | "delete" | "domain" | "range" | "invert" | "index" | "split"
+        ) || matches!(name, "min" | "max")
+            && self.session.imports.contains("util::Math");
         while let Some(id) = cursor {
             let scope = self.session.scopes.get(id);
             if external {
@@ -1591,13 +1707,6 @@ impl Evaluator<'_> {
                 match &binding.value {
                     Value::Function(functions) => {
                         alternatives.extend(functions.iter().cloned());
-                        if scope.module_name.is_none()
-                            && !(name == "typeOf" && self.session.imports.contains("Type"))
-                            && !(native_overloads
-                                && super::library::available(name, &self.session.imports))
-                        {
-                            return None;
-                        }
                     }
                     Value::Constructor(c)
                         if crate::reification::schemas()
@@ -1612,6 +1721,12 @@ impl Evaluator<'_> {
                     }
                     _ => return None,
                 }
+            }
+            // Environment.getAllFunctions collects named clauses from each local scope.
+            // ModuleEnvironment adds imports after the local and module clauses.
+            if id != 0 && scope.module_name.is_none() {
+                cursor = scope.parent;
+                continue;
             }
             let copies_local_schema = |candidate: &crate::value::Constructor| {
                 schema_constructor.as_ref().is_some_and(|local| {
@@ -1641,7 +1756,12 @@ impl Evaluator<'_> {
                                 {
                                     continue;
                                 }
-                                if !alternatives.iter().any(|f| Arc::ptr_eq(f, function)) {
+                                // Keep the earlier uncertain candidate if a later
+                                // bucket also exports its declaration.
+                                if !alternatives.iter().any(|f| {
+                                    !f.unresolved_import_order
+                                        && Arc::ptr_eq(&f.function, &function.function)
+                                }) {
                                     alternatives.push(function.clone());
                                 }
                             }
@@ -1665,9 +1785,15 @@ impl Evaluator<'_> {
                                 && boolean_default(function) == Some(value)
                         })
                     });
-                    for function in bucket {
-                        if !function.is_default || !same_default {
-                            Arc::make_mut(function).unresolved_import_order = true;
+                    for index in 0..bucket.len() {
+                        let function = &bucket[index];
+                        if (!function.is_default || !same_default)
+                            && bucket.iter().any(|other| {
+                                function.environment != other.environment
+                                    && !disjoint_clauses(function, other)
+                            })
+                        {
+                            bucket[index].unresolved_import_order = true;
                         }
                     }
                 }
@@ -1682,13 +1808,18 @@ impl Evaluator<'_> {
             if native_overloads && (!alternatives.is_empty() || !constructors.is_empty()) {
                 alternatives.extend(self.collection_functions(name));
             }
-            if !alternatives.is_empty() {
+            let overloaded_constructors = constructors.first().is_some_and(|(_, first)| {
+                constructors[1..].iter().any(|(_, candidate)| {
+                    candidate.datatype != first.datatype || candidate.fields != first.fields
+                })
+            });
+            if !alternatives.is_empty() || overloaded_constructors {
                 for (index, (position, constructor)) in constructors.into_iter().enumerate() {
                     alternatives
                         .insert(position + index, self.constructor_alternative(constructor));
                 }
                 // Type.typeOf(value) participates in source overload dispatch.
-                if name == "typeOf" && self.session.imports.contains("Type") {
+                if type_of {
                     alternatives.push(self.type_of_function());
                 }
                 if let Some(constructor) = schema_constructor {
@@ -1909,6 +2040,19 @@ impl Evaluator<'_> {
                     });
             }
         }
+        self.initialize_aliases(aliases, false)?;
+        for command in data.into_iter().chain(functions).chain(globals) {
+            self.command(command)?;
+        }
+        self.check(Span { start: 0, end: 0 })?;
+        Ok(exports)
+    }
+
+    fn initialize_aliases(
+        &mut self,
+        mut aliases: Vec<Command>,
+        before_imports: bool,
+    ) -> Result<(), ExecutionError> {
         // The reference permits aliases that refer to later type declarations.
         // Retry unresolved aliases. Reject a cycle or a missing type when no alias resolves.
         while !aliases.is_empty() {
@@ -1916,6 +2060,7 @@ impl Evaluator<'_> {
             let mut pending = Vec::new();
             let mut unresolved = None;
             for command in aliases {
+                self.check(Span { start: 0, end: 0 })?;
                 let Command::Alias {
                     parameters,
                     ty,
@@ -1941,16 +2086,38 @@ impl Evaluator<'_> {
                 }
             }
             if pending.len() == before {
+                if before_imports {
+                    return Ok(());
+                }
                 return Err(unresolved.unwrap());
             }
             aliases = pending;
         }
-        for command in data.into_iter().chain(functions).chain(globals) {
-            self.command(command)?;
-        }
-        self.check(Span { start: 0, end: 0 })?;
-        Ok(exports)
+        Ok(())
     }
+}
+
+// These clauses cannot accept the same call, regardless of import order.
+fn disjoint_clauses(left: &Function, right: &Function) -> bool {
+    if [left, right]
+        .iter()
+        .any(|function| function.parameters.last().is_some_and(|p| p.varargs))
+    {
+        return false;
+    }
+    left.parameters.len() != right.parameters.len()
+        || left
+            .parameters
+            .iter()
+            .zip(&right.parameters)
+            .zip(left.parameter_types.iter().zip(&right.parameter_types))
+            .any(|((left, right), (a, b))| {
+                matches!(left.pattern.kind, crate::command::PatternKind::Typed(..))
+                    && matches!(right.pattern.kind, crate::command::PatternKind::Typed(..))
+                    && !a.is_subtype_of(b)
+                    && !b.is_subtype_of(a)
+                    && !a.intersects(b)
+            })
 }
 
 // The order of unconditional defaults with the same Boolean result has no effect.

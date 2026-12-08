@@ -149,6 +149,126 @@ impl Evaluator<'_> {
         })())
     }
 
+    pub(super) fn numeric_range(
+        &self,
+        mut first: TypedValue,
+        second: Option<TypedValue>,
+        mut last: TypedValue,
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        let start = first.ty.unlabel();
+        let end = last.ty.unlabel();
+        let numeric = |ty: &Type| matches!(ty, Type::Int | Type::Real | Type::Rat | Type::Num);
+        if !numeric(start)
+            || !numeric(end)
+            || matches!(
+                (start, end),
+                (Type::Rat, Type::Int | Type::Real | Type::Num)
+            )
+            || second.is_some() && matches!((start, end), (Type::Int, Type::Rat))
+        {
+            return Err(self.error(
+                span,
+                "UnsupportedOperation",
+                format!(
+                    "Range construction is not supported on {} and {}.",
+                    start.name(),
+                    end.name()
+                ),
+            ));
+        }
+
+        // RealResult widens the integer endpoint for these dispatches.
+        if matches!((start, end), (Type::Int, Type::Real)) {
+            first = self.range_real(first, span)?;
+        } else if second.is_some() && matches!((start, end), (Type::Real, Type::Int)) {
+            last = self.range_real(last, span)?;
+        }
+
+        // The JVM range loop operates on INumber values. The declared types
+        // select the dispatch above and determine the result list type.
+        let op = |op, left: &Value, right: &Value| {
+            let left = TypedValue::plain(left.clone());
+            let right = TypedValue::plain(right.clone());
+            self.numeric_binary(op, &left, &right, span).map_or_else(
+                || self.binary(op, left.value, right.value, span),
+                |result| result.map(|value| value.value),
+            )
+        };
+        let second = if let Some(second) = second {
+            if !numeric(second.ty.unlabel()) {
+                return Err(self.error(
+                    span,
+                    "UnexpectedType",
+                    format!("Expected num, but got {}.", second.ty.name()),
+                ));
+            }
+            second
+        } else {
+            let ascending = matches!(op("<", &first.value, &last.value)?, Value::Boolean(true));
+            let one = BigInt::from(1);
+            let (unit, ty) = match last.ty.unlabel() {
+                Type::Real => (
+                    Value::Real(Decimal {
+                        coefficient: BigInt::from(10),
+                        scale: 1,
+                    }),
+                    Type::Real.lub(&first.ty),
+                ),
+                Type::Rat if ascending => {
+                    if matches!(first.ty.unlabel(), Type::Int) {
+                        return Err(self.error(
+                            span,
+                            "ClassCastException",
+                            "The rational second value does not match the declared int type.",
+                        ));
+                    }
+                    (Value::Rational(Rational::integer(&one)), first.ty.clone())
+                }
+                _ => (Value::Integer(one), first.ty.clone()),
+            };
+            TypedValue {
+                value: op(if ascending { "+" } else { "-" }, &first.value, &unit)?,
+                ty,
+            }
+        };
+        let ty = Type::List(Box::new(second.ty.lub(&first.ty.lub(&last.ty))));
+        let value = match (first.value, second.value, last.value) {
+            (Value::Integer(first), Value::Integer(second), Value::Integer(last)) => {
+                self.integer_range(first, second, last, span)?
+            }
+            (mut first, second, last) => {
+                let step = op("-", &second, &first)?;
+                let zero = op("-", &step, &step)?;
+                let compare = if matches!(op(">", &step, &zero)?, Value::Boolean(true)) {
+                    "<"
+                } else if matches!(op("<", &step, &zero)?, Value::Boolean(true)) {
+                    ">"
+                } else {
+                    return Ok(TypedValue {
+                        value: Value::List(vec![].into()),
+                        ty,
+                    });
+                };
+                let mut values = Vec::new();
+                while matches!(op(compare, &first, &last)?, Value::Boolean(true)) {
+                    self.check(span)?;
+                    let next = op("+", &first, &step)?;
+                    values.push(first);
+                    first = next;
+                }
+                Value::List(values.into())
+            }
+        };
+        Ok(TypedValue { value, ty })
+    }
+
+    fn range_real(&self, value: TypedValue, span: Span) -> Result<TypedValue, ExecutionError> {
+        let value = self.integer_value(value, span)?;
+        let real = Decimal::integer(&value).map_err(|message| self.decimal_error(message, span))?;
+        Ok(TypedValue::plain(Value::Real(real)))
+    }
+
     fn rational_binary(
         &self,
         op: &str,

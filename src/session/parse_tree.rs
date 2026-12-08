@@ -85,6 +85,24 @@ pub(super) fn schema() -> Datatype {
             .collect(),
     }
 }
+pub(super) fn recovery_error_schema() -> Datatype {
+    Datatype {
+        constructors: BTreeMap::from([(
+            "ParseErrorRecovery".into(),
+            ConstructorFields {
+                common_keywords: 0,
+                positional: vec![
+                    (Type::Named("RuntimeException".into()), "trigger".into()),
+                    (Type::Loc, "src".into()),
+                ],
+                keywords: vec![],
+            },
+        )]),
+        reification_incomplete: true,
+        ..Datatype::default()
+    }
+}
+
 impl Evaluator<'_> {
     pub(super) fn extend_parse_tree(&mut self, span: Span) -> Result<TypedValue, ExecutionError> {
         self.import_parse_tree(span)?;
@@ -95,7 +113,7 @@ impl Evaluator<'_> {
                 exports.extend(datatype.constructors.keys().cloned());
             }
         }
-        for name in ["parse", "parser"] {
+        for name in ["parse", "parser", "firstAmbiguity", "printSymbol"] {
             self.insert(
                 name.into(),
                 Binding {
@@ -107,6 +125,7 @@ impl Evaluator<'_> {
             );
             exports.insert(name.into());
         }
+        exports.insert("ParseErrorRecovery".into());
         if let Some(names) = &mut self.session.scopes.get_mut(self.scope).exports {
             names.extend(exports);
         }
@@ -115,83 +134,12 @@ impl Evaluator<'_> {
 
     pub(super) fn import_parse_tree(&mut self, span: Span) -> Result<(), ExecutionError> {
         self.import_reification(span)?;
-        self.import_native_adt("ParseTree", "Tree", schema(), span)
-    }
-    pub(super) fn list_relation_call(
-        &self,
-        qualification: Option<&str>,
-        name: &str,
-        args: &[TypedValue],
-        span: Span,
-    ) -> Option<Result<TypedValue, ExecutionError>> {
-        if name != "carrier"
-            || !matches!(qualification, None | Some("ListRelation"))
-            || !self.session.imports.contains("ListRelation")
-        {
-            return None;
-        }
-        Some((|| {
-            let fail = || {
-                self.error(
-                    span,
-                    "CallFailed",
-                    "carrier requires a list relation with two through five columns.",
-                )
-            };
-            let [input] = args else {
-                return Err(fail());
-            };
-            let Value::List(rows) = &input.value else {
-                return Err(fail());
-            };
-            let fields = match input.ty.unlabel() {
-                Type::List(element) => match element.unlabel() {
-                    Type::Tuple(fields) if (2..=5).contains(&fields.len()) => Some(fields),
-                    Type::Void if rows.is_empty() => {
-                        return Ok(TypedValue {
-                            value: Value::List(vec![].into()),
-                            ty: Type::List(Box::new(Type::Void)),
-                        })
-                    }
-                    _ => None,
-                },
-                _ => None,
-            };
-            let arity = if let Some(fields) = fields {
-                fields.len()
-            } else if let Some(Value::Tuple(first)) = rows.first() {
-                first.len()
-            } else if rows.is_empty() {
-                2
-            } else {
-                return Err(fail());
-            };
-            if !(2..=5).contains(&arity)
-                || rows
-                    .iter()
-                    .any(|row| !matches!(row,Value::Tuple(values) if values.len()==arity))
-            {
-                return Err(fail());
-            }
-            // Static type matching binds &T. A failed match retains its value bound.
-            let element = fields.map_or(Type::Value, |fields| {
-                fields.iter().fold(Type::Void, |ty, field| ty.lub(field))
-            });
-            let mut values = Vec::new();
-            for row in rows {
-                self.check(span)?;
-                let Value::Tuple(items) = row else {
-                    unreachable!("A list relation contains tuples.")
-                };
-                for item in items {
-                    self.check(span)?;
-                    values.push(item.clone());
-                }
-            }
-            Ok(TypedValue {
-                value: Value::List(values.into()),
-                ty: Type::List(Box::new(element)),
-            })
-        })())
+        self.import_native_adt("ParseTree", "Tree", schema(), span)?;
+        self.import_native_adt(
+            "ParseTree",
+            "RuntimeException",
+            recovery_error_schema(),
+            span,
+        )
     }
 }

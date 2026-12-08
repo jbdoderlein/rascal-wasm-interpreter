@@ -8,7 +8,7 @@ pub(super) fn exports(module: &str, name: &str) -> bool {
             name,
             "sort" | "takeWhile" | "merge" | "mix" | "upTill" | "toMap" | "toMapUnique"
         ),
-        "Set" => matches!(name, "sort" | "power" | "power1"),
+        "Set" => matches!(name, "sort" | "power" | "power1" | "toMap" | "toMapUnique"),
         _ => false,
     }
 }
@@ -194,31 +194,36 @@ impl Evaluator<'_> {
                     }
                     if let Some(index) = found {
                         if name == "toMapUnique" {
-                            return Err(self.error(
+                            return Err(self.runtime_error(
                                 span,
                                 "MultipleKey",
                                 "The list contains a duplicate map key.",
+                                vec![fields[0].clone(), entries[index].1.clone(), fields[1].clone()],
                             ));
                         }
-                        let Value::List(values) = &mut entries[index].1 else {
+                        let (Value::List(values) | Value::Set(values)) = &mut entries[index].1 else {
                             unreachable!()
                         };
                         values.push(fields[1].clone());
                     } else {
                         entries.push((
                             fields[0].clone(),
-                            if name == "toMap" {
+                            if name == "toMapUnique" {
+                                fields[1].clone()
+                            } else if module == "List" {
                                 Value::List(vec![fields[1].clone()].into())
                             } else {
-                                fields[1].clone()
+                                Value::Set(vec![fields[1].clone()].into())
                             },
                         ));
                     }
                 }
-                let result_value = if name == "toMap" {
+                let result_value = if name == "toMapUnique" {
+                    value
+                } else if module == "List" {
                     Type::List(Box::new(value))
                 } else {
-                    value
+                    Type::Set(Box::new(value))
                 };
                 Ok(extra_typed(
                     Value::Map(entries.into()),
@@ -306,10 +311,14 @@ impl Evaluator<'_> {
                 ],
                 span,
             )? {
-                return Err(self.error(
+                return Err(self.runtime_error(
                     span,
                     "IllegalArgument",
                     "A sorting comparator must not compare a value as less than itself.",
+                    vec![
+                        callback.value.clone(),
+                        Value::String("A sorting comparator must not compare a value as less than itself.".into()),
+                    ],
                 ));
             }
         }

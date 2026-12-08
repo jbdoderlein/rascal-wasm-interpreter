@@ -161,6 +161,19 @@ impl Decimal {
     }
     /// Divide at an explicit scale with HALF_EVEN. Keep ordinary division unchanged.
     pub fn divide_at_scale(&self, other: &Self, scale: i32) -> Result<Self, &'static str> {
+        self.divide_to_scale(other, scale, rounded_even)
+    }
+
+    pub fn divide_half_up(&self, other: &Self, scale: i32) -> Result<Self, &'static str> {
+        self.divide_to_scale(other, scale, rounded_div)
+    }
+
+    fn divide_to_scale(
+        &self,
+        other: &Self,
+        scale: i32,
+        round: fn(&BigInt, &BigInt) -> BigInt,
+    ) -> Result<Self, &'static str> {
         if other.coefficient.is_zero() {
             return Err("Division by zero");
         }
@@ -173,8 +186,48 @@ impl Decimal {
                 &other.coefficient * power(-shift)?,
             )
         };
-        Self::checked(rounded_even(&numerator, &denominator), scale)
+        Self::checked(round(&numerator, &denominator), scale)
     }
+    pub(crate) fn divide_truncated(&self, other: &Self, scale: i32) -> Result<Self, &'static str> {
+        self.divide_to_scale(other, scale, |a, b| a / b)
+    }
+
+    pub(crate) fn round_significant(
+        &self,
+        precision: usize,
+        half_even: bool,
+    ) -> Result<Self, &'static str> {
+        let digits = self.precision();
+        if precision == 0 || digits <= precision {
+            return Ok(self.clone());
+        }
+        let removed =
+            i64::try_from(digits - precision).map_err(|_| "The real digit limit was reached.")?;
+        let divisor = power(removed)?;
+        let mut coefficient = if half_even {
+            rounded_even(&self.coefficient, &divisor)
+        } else {
+            rounded_div(&self.coefficient, &divisor)
+        };
+        let mut scale = i64::from(self.scale) - removed;
+        if coefficient.magnitude().to_str_radix(10).len() > precision {
+            coefficient /= 10;
+            scale -= 1;
+        }
+        Self::checked(
+            coefficient,
+            i32::try_from(scale).map_err(|_| "The real scale is outside the supported range.")?,
+        )
+    }
+
+    pub fn round_integer(&self) -> Result<BigInt, &'static str> {
+        if self.scale > 0 {
+            Ok(rounded_div(&self.coefficient, &power(self.scale.into())?))
+        } else {
+            self.truncated_coefficient(0)
+        }
+    }
+
     /// Return the coefficient at the requested scale. Truncate toward zero.
     pub fn truncated_coefficient(&self, scale: i32) -> Result<BigInt, &'static str> {
         let shift = i64::from(scale) - i64::from(self.scale);
@@ -186,6 +239,34 @@ impl Decimal {
         }
     }
     pub fn divide(&self, other: &Self, minimum_precision: usize) -> Result<Self, &'static str> {
+        let precision = minimum_precision
+            .max(self.precision())
+            .max(other.precision());
+        self.divide_to_precision(other, precision, rounded_div)
+    }
+
+    pub(crate) fn divide_half_up_precision(
+        &self,
+        other: &Self,
+        precision: usize,
+    ) -> Result<Self, &'static str> {
+        self.divide_to_precision(other, precision, rounded_div)
+    }
+
+    pub(crate) fn divide_half_even_precision(
+        &self,
+        other: &Self,
+        precision: usize,
+    ) -> Result<Self, &'static str> {
+        self.divide_to_precision(other, precision, rounded_even)
+    }
+
+    fn divide_to_precision(
+        &self,
+        other: &Self,
+        precision: usize,
+        round: fn(&BigInt, &BigInt) -> BigInt,
+    ) -> Result<Self, &'static str> {
         if other.coefficient.is_zero() {
             return Err("Division by zero");
         }
@@ -197,9 +278,6 @@ impl Decimal {
                     .map_err(|_| "The real scale is outside the supported range.")?,
             });
         }
-        let precision = minimum_precision
-            .max(self.precision())
-            .max(other.precision());
         let a = self.coefficient.abs();
         let b = other.coefficient.abs();
         let mut adjusted = self.precision() as i64 - other.precision() as i64;
@@ -223,7 +301,7 @@ impl Decimal {
             )
         };
         let exact = (&numerator % &denominator).is_zero();
-        let mut coefficient = rounded_div(&numerator, &denominator);
+        let mut coefficient = round(&numerator, &denominator);
         if coefficient.magnitude().to_str_radix(10).len() > precision {
             coefficient /= 10;
             scale -= 1;

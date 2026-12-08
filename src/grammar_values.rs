@@ -33,6 +33,11 @@ impl SyntaxType {
             return true;
         }
         match (self, other) {
+            // The bound of a syntax parameter is Tree.
+            (_, Parameter(_)) => true,
+            (CharClass(a), CharClass(b)) => a
+                .iter()
+                .all(|&(from, to)| b.iter().any(|&(first, last)| first <= from && to <= last)),
             (Layouts(_), Layouts(_)) => true,
             (
                 Sort(a) | Lex(a) | Layouts(a) | Keywords(a),
@@ -44,10 +49,16 @@ impl SyntaxType {
             (Start(a), Start(b)) | (Optional(a), Optional(b)) => a.is_subtype_of(b),
             (Iter(a, ap), Iter(b, bp)) => (*ap || !*bp) && a.is_subtype_of(b),
             (Separated(a, aseps, ap), Separated(b, bseps, bp)) => {
+                // NonTerminalType compares the explicit separator when layout surrounds it.
+                let asep = aseps.get(usize::from(aseps.len() == 3));
+                let bsep = bseps.get(usize::from(bseps.len() == 3));
                 (*ap || !*bp)
                     && a.is_subtype_of(b)
-                    && aseps.len() == bseps.len()
-                    && aseps.iter().zip(bseps).all(|(a, b)| a.is_subtype_of(b))
+                    && match (asep, bsep) {
+                        (Some(a), Some(b)) => a.is_subtype_of(b),
+                        (None, None) => true,
+                        _ => false,
+                    }
             }
             _ => false,
         }
@@ -72,7 +83,7 @@ impl SyntaxType {
                 "({})",
                 items.iter().map(Self::name).collect::<Vec<_>>().join(" ")
             ),
-            Self::CharClass(ranges) => format!("{ranges:?}"),
+            Self::CharClass(ranges) => print_symbol(&class_symbol(ranges), false),
             Self::Empty => "()".into(),
             Self::Separated(s, seps, plus) => {
                 if seps.iter().all(|s| matches!(s, Self::Layouts(_))) {
@@ -109,7 +120,7 @@ impl SyntaxType {
                             vec![Value::String("Tree".into()), Value::List(vec![].into())],
                         ),
                     ],
-                )
+                );
             }
             Self::Parameterized(n, args, lexical) => {
                 return sym(
@@ -122,7 +133,7 @@ impl SyntaxType {
                         Value::String(n.clone()),
                         Value::List(args.iter().map(Self::symbol).collect()),
                     ],
-                )
+                );
             }
             Self::Sort(n) => ("sort", Value::String(n.clone())),
             Self::Keywords(n) => ("keywords", Value::String(n.clone())),
@@ -593,6 +604,19 @@ pub(crate) fn definition_values(
     Ok((types, Value::Map(defs.into())))
 }
 
+fn is_layout_symbol(symbol: &Value) -> bool {
+    matches!(parts(symbol, "Symbol"), Ok(("layouts", _)))
+}
+
+fn separator_has_layout(separator: &Value) -> bool {
+    if let Ok(("seq", [Value::List(items)])) = parts(separator, "Symbol") {
+        if let [first, _, last] = items.as_slice() {
+            return is_layout_symbol(first) || is_layout_symbol(last);
+        }
+    }
+    is_layout_symbol(separator)
+}
+
 fn reify_atoms(
     atoms: &[crate::grammar_module::Atom],
     module: &crate::grammar_module::GrammarDefinitions,
@@ -714,7 +738,8 @@ fn reify_atoms(
             )?
             .pop()
             .unwrap();
-            let separators = if syntax {
+            // Layout.rsc keeps a separator with explicit layout at its boundary.
+            let separators = if syntax && !separator_has_layout(&separator) {
                 vec![layout.clone(), separator, layout.clone()]
             } else {
                 vec![separator]
@@ -768,14 +793,11 @@ fn reify_atoms(
         } else {
             sym("conditional", vec![current, Value::Set(checks.into())])
         };
-        let bare = match parts(&current, "Symbol")? {
-            ("label", [_, s]) => s,
-            _ => &current,
-        };
         if syntax
-            && !symbols.is_empty()
-            && !same(symbols.last().unwrap(), &layout)
-            && !same(bare, &layout)
+            && symbols
+                .last()
+                .is_some_and(|symbol| !is_layout_symbol(symbol))
+            && !is_layout_symbol(&current)
         {
             symbols.push(layout.clone());
         }
@@ -799,6 +821,31 @@ enum Output {
     Literal(Value),
     Production(Value),
     Regular { production: Value, tail: bool },
+}
+
+impl Output {
+    fn recovery_role(&self) -> crate::parser::RecoveryRole {
+        use crate::parser::RecoveryRole;
+        match self {
+            Self::Transparent => RecoveryRole::Other,
+            Self::Literal(_) => RecoveryRole::Literal,
+            Self::Regular { .. } => RecoveryRole::Expandable,
+            Self::Production(production) => {
+                let Ok((_, [head, ..])) = parts(production, "Production") else {
+                    return RecoveryRole::Other;
+                };
+                let head = match parts(head, "Symbol") {
+                    Ok(("label", [_, inner])) => inner,
+                    _ => head,
+                };
+                match parts(head, "Symbol") {
+                    Ok(("sort" | "parameterized-sort", _)) => RecoveryRole::Sort,
+                    Ok(("layouts", _)) => RecoveryRole::Layout,
+                    _ => RecoveryRole::Other,
+                }
+            }
+        }
+    }
 }
 
 fn opposite_case(c: char) -> char {
@@ -884,7 +931,9 @@ impl Compiler<'_> {
                         ("bracket", []) | ("tag", [_]) => {}
                         ("assoc", [a]) if assoc.is_none() => assoc = Some(association(a)?),
                         _ => {
-                            return Err("This grammar production attribute is not supported.".into())
+                            return Err(
+                                "This grammar production attribute is not supported.".into()
+                            );
                         }
                     }
                 }
@@ -1456,6 +1505,100 @@ pub(crate) fn compile_module(
     Ok((grammar, symbols))
 }
 
+pub(crate) const MISSING_REGULAR_ENTRY: &str = "The grammar does not declare this regular symbol.";
+
+fn regular_entry(
+    requested: &Value,
+    definitions: &[(Value, Value)],
+    interrupt: &dyn Fn() -> bool,
+) -> Result<Option<Value>, String> {
+    use SyntaxType::*;
+    let Ok(
+        expected @ (Iter(..) | Separated(..) | Optional(_) | Alternative(_) | Sequence(_) | Empty),
+    ) = SyntaxType::from_symbol(requested)
+    else {
+        return Ok(None);
+    };
+    let equivalent = |ty: &SyntaxType| ty.is_subtype_of(&expected) && expected.is_subtype_of(ty);
+    let mut pending: Vec<_> = definitions
+        .iter()
+        .map(|(_, production)| production)
+        .collect();
+    let mut entry = None;
+    while let Some(value) = pending.pop() {
+        checkpoint(interrupt)?;
+        match value {
+            Value::Data {
+                datatype,
+                constructor,
+                fields,
+                ..
+            } if datatype == "Production" => {
+                // Regular.rsc generates entries from the right-hand side of each production.
+                if constructor == "prod" {
+                    pending.extend(fields.get(1));
+                } else {
+                    pending.extend(fields);
+                }
+            }
+            Value::Data {
+                datatype,
+                constructor,
+                fields,
+                ..
+            } if datatype == "Symbol" => {
+                if matches!(
+                    constructor.as_str(),
+                    "iter"
+                        | "iter-star"
+                        | "iter-seps"
+                        | "iter-star-seps"
+                        | "opt"
+                        | "seq"
+                        | "alt"
+                        | "empty"
+                ) {
+                    if let Ok(actual) = SyntaxType::from_symbol(value) {
+                        let candidate = if equivalent(&actual) {
+                            Some(value.clone())
+                        } else {
+                            let companion = match constructor.as_str() {
+                                "iter" => "iter-star",
+                                "iter-star" => "iter",
+                                "iter-seps" => "iter-star-seps",
+                                "iter-star-seps" => "iter-seps",
+                                _ => "",
+                            };
+                            if companion.is_empty() {
+                                None
+                            } else {
+                                let symbol = sym(companion, fields.to_vec());
+                                SyntaxType::from_symbol(&symbol)
+                                    .ok()
+                                    .filter(equivalent)
+                                    .map(|_| symbol)
+                            }
+                        };
+                        if let Some(candidate) = candidate {
+                            if entry.as_ref().is_some_and(|entry| !same(entry, &candidate)) {
+                                return Err(
+                                    "The grammar has multiple entries for this regular symbol."
+                                        .into(),
+                                );
+                            }
+                            entry = Some(candidate);
+                        }
+                    }
+                }
+                pending.extend(fields);
+            }
+            Value::List(items) | Value::Set(items) => pending.extend(items),
+            _ => {}
+        }
+    }
+    entry.map(Some).ok_or_else(|| MISSING_REGULAR_ENTRY.into())
+}
+
 pub(crate) fn prepare(
     symbol: &Value,
     definitions: &Value,
@@ -1475,6 +1618,8 @@ pub(crate) fn prepare(
         }
     }
     let definitions = expand_parameters(definitions, std::slice::from_ref(symbol), interrupt)?;
+    let regular = regular_entry(symbol, &definitions, interrupt)?;
+    let symbol = regular.as_ref().unwrap_or(symbol);
     let mut c = Compiler {
         builder: crate::GrammarBuilder::new(),
         definitions: &definitions,
@@ -1522,12 +1667,20 @@ pub(crate) struct ParseOptions {
     pub allow_ambiguity: bool,
     /// The remaining nesting of ambiguity clusters. `i64::MAX` has no limit.
     pub max_amb_depth: i64,
+    pub recovery: Option<RecoveryOptions>,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct RecoveryOptions {
+    pub max_attempts: i32,
+    pub max_tokens: i32,
 }
 impl Default for ParseOptions {
     fn default() -> Self {
         Self {
             allow_ambiguity: false,
             max_amb_depth: 2,
+            recovery: None,
         }
     }
 }
@@ -1535,6 +1688,7 @@ impl Default for ParseOptions {
 /// The payload of a Rascal `Ambiguity(loc, str, str)` exception.
 #[derive(Clone, Debug)]
 pub(crate) struct AmbiguityReport {
+    pub tree: Value,
     /// `None` when the cluster alternatives have no source location.
     pub location: Option<Value>,
     pub nonterminal: String,
@@ -1564,16 +1718,44 @@ impl PreparedGrammar {
         options: ParseOptions,
         interrupt: &dyn Fn() -> bool,
     ) -> Result<Value, ParseFailure> {
-        let forest = self
-            .grammar
-            .parse_start(self.start, source, input, interrupt)
-            .map_err(parse_diagnostic)?;
+        let forest = if let Some(recovery) = options
+            .recovery
+            .filter(|recovery| recovery.max_attempts > 0)
+        {
+            let roles = self
+                .outputs
+                .values()
+                .map(Output::recovery_role)
+                .collect::<Vec<_>>();
+            self.grammar.parse_start_recovering(
+                self.start,
+                source,
+                input,
+                interrupt,
+                crate::parser::RecoveryGrammar {
+                    roles: &roles,
+                    max_attempts: recovery.max_attempts,
+                    max_tokens: recovery.max_tokens,
+                },
+            )
+        } else {
+            self.grammar
+                .parse_start(self.start, source, input, interrupt)
+        }
+        .map_err(parse_diagnostic)?;
+        let recovered = options.recovery.is_some()
+            && forest
+                .nodes()
+                .iter()
+                .any(|node| matches!(node.kind, crate::NodeKind::Skipped { .. }));
         let mut converter = Converter {
             forest: &forest,
             outputs: &self.outputs,
             interrupt,
             allow_ambiguity: options.allow_ambiguity,
-            active: vec![false; forest.nodes().len()],
+            recovered,
+            active: vec![None; forest.nodes().len()],
+            cycle_count: 0,
             count: 0,
             converted: BTreeMap::new(),
         };
@@ -1588,6 +1770,13 @@ struct ListGraph {
     starts: BTreeSet<crate::NodeId>,
     predecessors: BTreeMap<crate::NodeId, Vec<crate::NodeId>>,
     lasts: Vec<crate::NodeId>,
+    nullable_elements: BTreeSet<crate::NodeId>,
+}
+
+#[derive(Clone)]
+enum ListItem {
+    Node(crate::NodeId, i64),
+    Cycle(Value),
 }
 
 /// Convert a parse forest to Rascal Tree values.
@@ -1598,7 +1787,9 @@ struct Converter<'a> {
     outputs: &'a BTreeMap<crate::ProductionId, Output>,
     interrupt: &'a dyn Fn() -> bool,
     allow_ambiguity: bool,
-    active: Vec<bool>,
+    recovered: bool,
+    active: Vec<Option<usize>>,
+    cycle_count: usize,
     count: usize,
     converted: BTreeMap<(crate::NodeId, i64), Value>,
 }
@@ -1673,7 +1864,7 @@ impl Converter<'_> {
                     "Tree",
                     "char",
                     vec![Value::Integer((*c as u32).into())],
-                ))
+                ));
             }
             crate::NodeKind::Literal(text) => {
                 let symbols = text.chars().map(|c| class_symbol(&[(c, c)])).collect();
@@ -1682,20 +1873,44 @@ impl Converter<'_> {
                     text,
                 ));
             }
+            crate::NodeKind::Skipped { .. } => {
+                let symbol = sym("iter-star", vec![class_symbol(&[('\u{1}', '\u{10ffff}')])]);
+                let production = data("Production", "skipped", vec![symbol]);
+                return self.located(
+                    literal_tree(production, self.forest.source().slice(node.span).unwrap()),
+                    node.span,
+                );
+            }
             crate::NodeKind::Nonterminal { alternatives, .. } => alternatives,
         };
+        let output = &self.outputs[&alternatives[0].production];
+        if let Some(ancestor_depth) = self.active[id.0] {
+            let production = match output {
+                Output::Production(p) | Output::Regular { production: p, .. } => p,
+                Output::Transparent | Output::Literal(_) => {
+                    return Err(self.error(
+                        node.span,
+                        "UnsupportedGrammar",
+                        "A token or condition cannot define a cycle.",
+                    ));
+                }
+            };
+            let tree = cycle_tree(production, depth - ancestor_depth);
+            self.cycle_count += 1;
+            let (_, [symbol, ..]) = parts(production, "Production").unwrap() else {
+                unreachable!("The cyclic production has a definition symbol.");
+            };
+            // Layout cycles do not carry a source range in the JVM.
+            if matches!(parts(symbol, "Symbol"), Ok(("layouts", _))) {
+                return Ok(tree);
+            }
+            return self.located(tree, node.span);
+        }
         if let Some(value) = self.converted.get(&(id, budget)) {
             return Ok(value.clone());
         }
-        if self.active[id.0] {
-            return Err(self.error(
-                node.span,
-                "UnsupportedOperation",
-                "Cyclic parse trees are not supported.",
-            ));
-        }
-        self.active[id.0] = true;
-        let output = &self.outputs[&alternatives[0].production];
+        self.active[id.0] = Some(depth);
+        let cycle_count = self.cycle_count;
         let value = if let Output::Literal(production) = output {
             Ok(literal_tree(
                 production.clone(),
@@ -1715,9 +1930,12 @@ impl Converter<'_> {
         } else {
             self.production(id, budget, depth)
         };
-        self.active[id.0] = false;
+        self.active[id.0] = None;
         let value = value?;
-        self.converted.insert((id, budget), value.clone());
+        // A cycle marker refers to an ancestor at this particular stack depth.
+        if cycle_count == self.cycle_count {
+            self.converted.insert((id, budget), value.clone());
+        }
         Ok(value)
     }
 
@@ -1744,7 +1962,7 @@ impl Converter<'_> {
             if ambiguous && budget <= 0 && group(alternative) != first {
                 continue;
             }
-            let production = match &self.outputs[&alternative.production] {
+            let mut production = match &self.outputs[&alternative.production] {
                 Output::Production(p) | Output::Regular { production: p, .. } => p.clone(),
                 Output::Transparent | Output::Literal(_) => unreachable!(),
             };
@@ -1752,11 +1970,43 @@ impl Converter<'_> {
             for child in &alternative.children {
                 children.push(self.convert(*child, child_budget, depth + 1)?);
             }
-            let value = data(
+            let skipped =
+                alternative
+                    .children
+                    .last()
+                    .and_then(|id| match self.forest.node(*id).kind {
+                        crate::NodeKind::Skipped { error_offset } => Some(error_offset),
+                        _ => None,
+                    });
+            if skipped.is_some() {
+                let (_, [head, ..]) = parts(&production, "Production").unwrap() else {
+                    unreachable!("The recovered production has a definition symbol.");
+                };
+                production = data(
+                    "Production",
+                    "error",
+                    vec![
+                        head.clone(),
+                        production,
+                        Value::Integer((children.len() - 1).into()),
+                    ],
+                );
+            }
+            let mut value = data(
                 "Tree",
                 "appl",
                 vec![production, Value::List(children.into())],
             );
+            if let Some(error_offset) = skipped {
+                let location = self.location(Span {
+                    start: error_offset,
+                    end: error_offset + usize::from(error_offset < self.forest.source().len()),
+                })?;
+                let Value::Data { keywords, .. } = &mut value else {
+                    unreachable!()
+                };
+                keywords.insert("parseError".into(), location);
+            }
             insert_unique(&mut values, self.located(value, node.span)?);
         }
         self.cluster(values, Some(node.span), true)
@@ -1775,7 +2025,16 @@ impl Converter<'_> {
         }
         let located = span.is_some();
         let span = span.unwrap_or(Span { start: 0, end: 0 });
-        if !self.allow_ambiguity {
+        let mut clean = Vec::new();
+        if !self.allow_ambiguity && self.recovered {
+            for value in &values {
+                if self.has_clean_tree(value, span)? {
+                    clean.push(value.clone());
+                }
+            }
+        }
+        if !self.allow_ambiguity && (!self.recovered || clean.len() > 1) {
+            let values = if self.recovered { clean } else { values };
             let mut failure =
                 self.error(span, "Ambiguity", "The input has more than one parse tree.");
             failure.ambiguity = Some(Box::new(AmbiguityReport {
@@ -1784,8 +2043,9 @@ impl Converter<'_> {
                 } else {
                     None
                 },
-                nonterminal: print_symbol(&tree_type(&values[0])),
+                nonterminal: print_symbol(&tree_type(&values[0]), false),
                 sentence: values[0].tree_yield().unwrap_or_default(),
+                tree: data("Tree", "amb", vec![Value::Set(values.into())]),
             }));
             return Err(failure);
         }
@@ -1794,6 +2054,47 @@ impl Converter<'_> {
             self.located(cluster, span)
         } else {
             Ok(cluster)
+        }
+    }
+
+    fn has_clean_tree(&self, tree: &Value, span: Span) -> Result<bool, ParseFailure> {
+        if (self.interrupt)() {
+            return Err(self.error(span, "Interrupted", "Tree conversion was interrupted."));
+        }
+        let Value::Data {
+            datatype,
+            constructor,
+            fields,
+            ..
+        } = tree
+        else {
+            return Ok(true);
+        };
+        debug_assert_eq!(datatype, "Tree");
+        match (constructor.as_str(), fields.as_slice()) {
+            ("appl", [production, Value::List(children)]) => {
+                if matches!(
+                    parts(production, "Production"),
+                    Ok(("error" | "skipped", _))
+                ) {
+                    return Ok(false);
+                }
+                for child in children {
+                    if !self.has_clean_tree(child, span)? {
+                        return Ok(false);
+                    }
+                }
+                Ok(true)
+            }
+            ("amb", [Value::Set(alternatives)]) => {
+                for alternative in alternatives {
+                    if self.has_clean_tree(alternative, span)? {
+                        return Ok(true);
+                    }
+                }
+                Ok(false)
+            }
+            _ => Ok(true),
         }
     }
 
@@ -1816,9 +2117,11 @@ impl Converter<'_> {
             self.gather(
                 &graph,
                 last,
-                vec![(last, budget)],
+                vec![ListItem::Node(last, budget)],
                 budget,
                 depth,
+                BTreeSet::new(),
+                true,
                 &mut cache,
                 &mut gathered,
             )?;
@@ -1846,6 +2149,7 @@ impl Converter<'_> {
             starts: BTreeSet::new(),
             predecessors: BTreeMap::new(),
             lasts: Vec::new(),
+            nullable_elements: BTreeSet::new(),
         };
         let link = |graph: &mut ListGraph, from: crate::NodeId, to: crate::NodeId| {
             let entry = graph.predecessors.entry(to).or_default();
@@ -1860,6 +2164,13 @@ impl Converter<'_> {
                 continue;
             }
             let node = self.forest.node(list);
+            if (self.interrupt)() {
+                return Err(self.error(
+                    node.span,
+                    "Interrupted",
+                    "Tree conversion was interrupted.",
+                ));
+            }
             for alternative in node.alternatives() {
                 let Output::Regular { production, tail } = &self.outputs[&alternative.production]
                 else {
@@ -1882,6 +2193,10 @@ impl Converter<'_> {
                 } else {
                     &children[..]
                 };
+                let element = self.forest.node(items[0]).span;
+                if element.start == element.end {
+                    graph.nullable_elements.insert(items[0]);
+                }
                 if list == root {
                     graph.starts.insert(items[0]);
                 }
@@ -1902,39 +2217,83 @@ impl Converter<'_> {
         Ok(graph)
     }
 
-    /// ListContainerNodeFlattener.gatherProduction. `postfix` holds items and their depth budgets.
+    /// ListContainerNodeFlattener.gatherProduction. `postfix` holds items in reverse order.
     #[allow(clippy::too_many_arguments)]
     fn gather(
         &mut self,
         graph: &ListGraph,
         mut item: crate::NodeId,
-        mut postfix: Vec<(crate::NodeId, i64)>,
+        mut postfix: Vec<ListItem>,
         mut budget: i64,
         depth: usize,
+        mut blocked: BTreeSet<(crate::NodeId, crate::NodeId)>,
+        mut last: bool,
         cache: &mut BTreeMap<(Vec<crate::NodeId>, i64), Vec<Value>>,
         out: &mut Vec<Vec<Value>>,
     ) -> Result<(), ParseFailure> {
         loop {
-            let prefixes = graph.predecessors.get(&item).cloned().unwrap_or_default();
+            let span = self.forest.node(item).span;
+            if (self.interrupt)() {
+                return Err(self.error(span, "Interrupted", "Tree conversion was interrupted."));
+            }
+            if graph.nullable_elements.contains(&item) {
+                if let Some(path) = self.list_cycle(graph, item, &blocked)? {
+                    // Cut the edge that would repeat the first element of the cycle.
+                    blocked.insert((*path.last().unwrap(), item));
+                    let mut nodes = path.iter().rev().copied().collect::<Vec<_>>();
+                    if path.len() > 1 {
+                        nodes.insert(0, item);
+                    }
+                    let children = nodes
+                        .into_iter()
+                        .map(|child| self.convert(child, budget, depth + 1))
+                        .collect::<Result<_, _>>()?;
+                    let once = data(
+                        "Tree",
+                        "appl",
+                        vec![graph.production.clone(), Value::List(children)],
+                    );
+                    let cycle =
+                        self.cluster(vec![cycle_tree(&graph.production, 1), once], None, false)?;
+                    if path.len() > 1 && last {
+                        // The original last element precedes the separated cycle.
+                        postfix.insert(0, ListItem::Cycle(cycle));
+                    } else {
+                        *postfix.last_mut().unwrap() = ListItem::Cycle(cycle);
+                    }
+                }
+            }
+            let starts = graph.starts.contains(&item);
+            let predecessors = graph.predecessors.get(&item).map_or(&[][..], Vec::as_slice);
+            // A start link and cycle links still count when the JVM prunes prefixes.
+            let ambiguous = predecessors.len() + usize::from(starts) > 1;
+            let prefixes: Vec<_> = predecessors
+                .iter()
+                .copied()
+                .filter(|prefix| !blocked.contains(&(item, *prefix)))
+                .collect();
             if prefixes.is_empty() {
-                if !graph.starts.contains(&item) {
-                    return Err(self.error(
-                        self.forest.node(item).span,
-                        "UnsupportedGrammar",
-                        "A list item has no predecessor.",
-                    ));
+                if !starts {
+                    return Ok(());
                 }
                 out.push(self.build(Vec::new(), &postfix, depth)?);
                 return Ok(());
             }
-            if prefixes.len() == 1 || budget <= 0 {
+            if starts {
+                out.push(self.build(Vec::new(), &postfix, depth)?);
+                if budget <= 0 {
+                    return Ok(());
+                }
+            }
+            if !ambiguous || budget <= 0 {
                 item = prefixes[0];
-                postfix.insert(0, (item, budget));
+                postfix.push(ListItem::Node(item, budget));
+                last = false;
                 continue;
             }
             budget = budget.saturating_sub(1);
             let key = (prefixes.clone(), budget);
-            let prefix = match cache.get(&key) {
+            let prefix = match blocked.is_empty().then(|| cache.get(&key)).flatten() {
                 Some(prefix) => prefix.clone(),
                 None => {
                     let mut alternatives = Vec::new();
@@ -1942,12 +2301,17 @@ impl Converter<'_> {
                         self.gather(
                             graph,
                             *p,
-                            vec![(*p, budget)],
+                            vec![ListItem::Node(*p, budget)],
                             budget,
                             depth,
+                            blocked.clone(),
+                            false,
                             cache,
                             &mut alternatives,
                         )?;
+                    }
+                    if alternatives.is_empty() {
+                        return Ok(());
                     }
                     let prefix = if alternatives.len() == 1 {
                         alternatives.pop().unwrap()
@@ -1964,7 +2328,9 @@ impl Converter<'_> {
                         // The reference adds no location to a sublist cluster or its alternatives.
                         vec![self.cluster(values, None, false)?]
                     };
-                    cache.insert(key, prefix.clone());
+                    if blocked.is_empty() {
+                        cache.insert(key, prefix.clone());
+                    }
                     prefix
                 }
             };
@@ -1973,14 +2339,48 @@ impl Converter<'_> {
         }
     }
 
+    fn list_cycle(
+        &self,
+        graph: &ListGraph,
+        element: crate::NodeId,
+        blocked: &BTreeSet<(crate::NodeId, crate::NodeId)>,
+    ) -> Result<Option<Vec<crate::NodeId>>, ParseFailure> {
+        let span = self.forest.node(element).span;
+        let mut pending = vec![vec![element]];
+        let mut visited = BTreeSet::from([element]);
+        while let Some(path) = pending.pop() {
+            let item = *path.last().unwrap();
+            if (self.interrupt)() {
+                return Err(self.error(span, "Interrupted", "Tree conversion was interrupted."));
+            }
+            for &prefix in graph.predecessors.get(&item).into_iter().flatten() {
+                if blocked.contains(&(item, prefix)) {
+                    continue;
+                }
+                if prefix == element {
+                    return Ok(Some(path));
+                }
+                if self.forest.node(prefix).span == span && visited.insert(prefix) {
+                    let mut next = path.clone();
+                    next.push(prefix);
+                    pending.push(next);
+                }
+            }
+        }
+        Ok(None)
+    }
+
     fn build(
         &mut self,
         mut children: Vec<Value>,
-        postfix: &[(crate::NodeId, i64)],
+        postfix: &[ListItem],
         depth: usize,
     ) -> Result<Vec<Value>, ParseFailure> {
-        for (item, budget) in postfix {
-            children.push(self.convert(*item, *budget, depth + 1)?);
+        for item in postfix.iter().rev() {
+            children.push(match item {
+                ListItem::Node(id, budget) => self.convert(*id, *budget, depth + 1)?,
+                ListItem::Cycle(value) => value.clone(),
+            });
         }
         Ok(children)
     }
@@ -2026,77 +2426,128 @@ fn tree_type(tree: &Value) -> Value {
         Ok(("amb", [Value::Set(alternatives)])) => {
             alternatives.first().map(tree_type).unwrap_or(Value::Void)
         }
+        Ok(("cycle", [symbol, _])) => symbol.clone(),
         _ => Value::Void,
     }
 }
 
-/// SymbolAdapter.toString(symbol, false) at the pinned reference revision.
-fn print_symbol(symbol: &Value) -> String {
+fn cycle_tree(production: &Value, depth: usize) -> Value {
+    let (_, [symbol, ..]) = parts(production, "Production").unwrap() else {
+        unreachable!("The cyclic production has a definition symbol.");
+    };
+    data(
+        "Tree",
+        "cycle",
+        vec![symbol.clone(), Value::Integer(depth.into())],
+    )
+}
+
+/// SymbolAdapter.toString at the pinned reference revision.
+pub(crate) fn print_symbol(symbol: &Value, with_layout: bool) -> String {
     let Ok((name, fields)) = parts(symbol, "Symbol") else {
         return String::new();
     };
+    let print = |value: &Value| print_symbol(value, with_layout);
+    let is_layout = |value: &Value| matches!(parts(value, "Symbol"), Ok(("layouts", _)));
     let list = |items: &[Value], separator: &str| {
-        let mut out = String::new();
-        for (i, item) in items.iter().enumerate() {
-            if i > 0 && matches!(parts(item, "Symbol"), Ok(("layouts", _))) {
-                continue;
-            }
-            if i > 0 {
-                out.push_str(separator);
-            }
-            out.push_str(&print_symbol(item));
+        let Some((first, rest)) = items.split_first() else {
+            return String::new();
+        };
+        // The JVM always suppresses layout in the first member.
+        let mut out = print_symbol(first, false);
+        for item in rest.iter().filter(|item| with_layout || !is_layout(item)) {
+            out.push_str(separator);
+            out.push_str(&print(item));
         }
         out
     };
-    let only_layout =
-        |seps: &[Value]| seps.len() == 1 && matches!(parts(&seps[0], "Symbol"), Ok(("layouts", _)));
     match (name, fields) {
-        ("label", [Value::String(label), inner]) => format!("{} {label}", print_symbol(inner)),
+        ("label", [Value::String(label), inner]) => format!("{} {label}", print(inner)),
         ("sort" | "lex" | "keywords", [Value::String(n)]) => n.clone(),
         ("empty", []) => "()".into(),
         ("char-class", [Value::List(ranges)]) => print_class(ranges),
-        ("iter-seps", [inner, Value::List(seps)]) if only_layout(seps) => {
-            format!("{}+", print_symbol(inner))
-        }
-        ("iter-seps", [inner, Value::List(seps)]) => {
-            let mut out = format!("{{{}", print_symbol(inner));
-            for sep in seps.iter() {
+        ("iter-seps" | "iter-star-seps", [inner, Value::List(seps)]) => {
+            let plus = name == "iter-seps";
+            let quantifier = if plus { "+" } else { "*" };
+            if !with_layout && seps.len() == 1 && is_layout(&seps[0]) {
+                return format!("{}{quantifier}", print(inner));
+            }
+            let mut out = format!("{{{}", print(inner));
+            for sep in seps.iter().filter(|sep| plus || !is_layout(sep)) {
                 out.push(' ');
-                out.push_str(&print_symbol(sep));
+                out.push_str(&print(sep));
             }
-            out + "}+"
+            out.push('}');
+            out + quantifier
         }
-        ("iter-star-seps", [inner, Value::List(seps)]) if only_layout(seps) => {
-            format!("{}*", print_symbol(inner))
-        }
-        ("iter-star-seps", [inner, Value::List(seps)]) => {
-            let mut out = format!("{{{}", print_symbol(inner));
-            for sep in seps.iter() {
-                if !matches!(parts(sep, "Symbol"), Ok(("layouts", _))) {
-                    out.push(' ');
-                    out.push_str(&print_symbol(sep));
-                }
-            }
-            out + "}*"
-        }
-        ("iter", [inner]) => format!("{}+", print_symbol(inner)),
-        ("iter-star", [inner]) => format!("{}*", print_symbol(inner)),
-        ("opt", [inner]) => format!("{}?", print_symbol(inner)),
+        ("iter", [inner]) => format!("{}+", print(inner)),
+        ("iter-star", [inner]) => format!("{}*", print(inner)),
+        ("opt", [inner]) => format!("{}?", print(inner)),
         ("seq", [Value::List(items)]) => format!("({})", list(items, " ")),
         // The reference never sets its first-element flag, so it prints no alternative separator.
         ("alt", [Value::Set(items)]) => {
-            format!("({})", items.iter().map(print_symbol).collect::<String>())
+            format!("({})", items.iter().map(print).collect::<String>())
         }
+        ("layouts", [layout]) if with_layout => format!("layout[{}]", layout.display()),
         ("layouts", _) => String::new(),
         ("lit", [Value::String(s)]) => format!("\"{s}\""),
         ("cilit", [Value::String(s)]) => format!("'{s}'"),
         ("parameterized-sort" | "parameterized-lex", [Value::String(n), Value::List(ps)]) => {
             format!("{n}[{}]", list(ps, ","))
         }
-        ("start", [inner]) => format!("start[{}]", print_symbol(inner)),
-        ("conditional", [inner, _]) => print_symbol(inner),
-        _ => name.to_string(),
+        ("start", [inner]) => format!("start[{}]", print(inner)),
+        ("parameter", [Value::String(name), _]) => format!("&{name}"),
+        (
+            "int" | "str" | "real" | "bool" | "rat" | "node" | "value" | "void" | "num"
+            | "datetime" | "loc",
+            [],
+        ) => name.to_string(),
+        ("set" | "list" | "bag", [inner]) => format!("{name}[{}]", print(inner)),
+        ("reified", [inner]) => format!("type[{}]", print(inner)),
+        ("rel" | "lrel" | "tuple", [Value::List(items)]) => format!("{name}[{}]", list(items, ",")),
+        ("map", [key, value]) => format!("map[{},{}]", print(key), print(value)),
+        ("conditional", [inner, Value::Set(conditions)]) => {
+            print_conditional(inner, conditions, with_layout)
+        }
+        ("adt" | "alias", [Value::String(name), Value::List(params), ..]) => {
+            if params.is_empty() {
+                name.clone()
+            } else {
+                format!("{name}[{}]", list(params, ","))
+            }
+        }
+        ("func", [result, Value::List(params), _]) => {
+            format!("{}({})", print(result), list(params, ","))
+        }
+        // SymbolAdapter falls through to the constructor text for remaining symbols.
+        _ => symbol.display(),
     }
+}
+
+fn print_conditional(inner: &Value, conditions: &[Value], with_layout: bool) -> String {
+    let print = |value| print_symbol(value, with_layout);
+    let mut out = String::new();
+    for condition in conditions {
+        match parts(condition, "Condition") {
+            Ok(("precede", [symbol])) => out.push_str(&format!("{} << ", print(symbol))),
+            Ok(("not-precede", [symbol])) => out.push_str(&format!("{} !<< ", print(symbol))),
+            Ok(("begin-of-line", [])) => out.push_str("^ "),
+            _ => {}
+        }
+    }
+    out.push_str(&print(inner));
+    for condition in conditions {
+        match parts(condition, "Condition") {
+            Ok(("follow", [symbol])) => out.push_str(&format!(" >> {}", print(symbol))),
+            Ok(("not-follow", [symbol])) => out.push_str(&format!(" !>> {}", print(symbol))),
+            Ok(("delete", [symbol])) => out.push_str(&format!(" \\ {}", print(symbol))),
+            // The JVM's except case includes the end-of-line suffix.
+            Ok(("except", [Value::String(label)])) => out.push_str(&format!("!{label} $")),
+            Ok(("end-of-line", [])) => out.push_str(" $"),
+            _ => {}
+        }
+    }
+    out
 }
 
 /// SymbolAdapter.charClassToString with its shorter-complement rule.
@@ -2486,6 +2937,30 @@ mod tests {
         assert_eq!(yield_text(&tree), " 12 ");
         assert!(same(&fields(&fields(&tree)[0])[0], &start));
     }
+
+    #[test]
+    fn manual_layout_takes_the_place_of_automatic_layout() {
+        let code = r#"module M
+            layout Manual = @manual "***";
+            layout Auto = [\ ]*;
+            syntax B = "a" Manual "b" "c";
+            syntax D = {"a" (Manual "," Manual)}*;"#;
+        for (sort, input, padded) in [
+            ("B", "a***b c", "a ***b c"),
+            ("D", "a***,***a", "a ***,***a"),
+        ] {
+            let (symbol, defs) = load(code, sort);
+            let grammar = prepare(&symbol, &defs, &|| false).unwrap();
+            let tree = grammar
+                .parse("test:///input", input, ParseOptions::default(), &|| false)
+                .unwrap();
+            assert_eq!(yield_text(&tree), input);
+            assert!(grammar
+                .parse("test:///input", padded, ParseOptions::default(), &|| false)
+                .is_err());
+        }
+    }
+
     #[test]
     fn repetition_and_optional_do_not_expose_engine_helpers() {
         for (op, input, count) in [
@@ -2578,7 +3053,7 @@ mod tests {
             .is_ok());
     }
     #[test]
-    fn ambiguity_and_cycles_are_rejected() {
+    fn ambiguity_requires_permission_and_cycles_have_a_finite_marker() {
         let (s, d) = load(EXPR, "Exp");
         let error = prepare(&s, &d, &|| false)
             .unwrap()
@@ -2588,13 +3063,46 @@ mod tests {
         assert_eq!(error.kind, "Ambiguity");
         assert_eq!(error.location.source, "test:///input");
         let (s, d) = load("module M syntax A=A | ;", "A");
-        let result = prepare(&s, &d, &|| false).unwrap().parse(
-            "test:///input",
-            "",
-            ParseOptions::default(),
-            &|| false,
+        let grammar = prepare(&s, &d, &|| false).unwrap();
+        let result = grammar.parse("test:///input", "", ParseOptions::default(), &|| false);
+        assert_eq!(result.unwrap_err().diagnostic.kind, "Ambiguity");
+        let tree = grammar
+            .parse(
+                "test:///input",
+                "",
+                ParseOptions {
+                    allow_ambiguity: true,
+                    ..ParseOptions::default()
+                },
+                &|| false,
+            )
+            .unwrap();
+        assert_eq!(
+            tree.display(),
+            r#"amb({appl(prod(sort("A"),[],{}),[],src=|test:///input|(0,0,<1,0>,<1,0>)),appl(prod(sort("A"),[sort("A")],{}),[cycle(sort("A"),1,src=|test:///input|(0,0,<1,0>,<1,0>))],src=|test:///input|(0,0,<1,0>,<1,0>))},src=|test:///input|(0,0,<1,0>,<1,0>))"#
         );
-        assert!(result.is_err());
+    }
+
+    #[test]
+    fn nullable_list_cycles_keep_the_input_yield() {
+        let (symbol, defs) = load(
+            r#"module M lexical E = "e"; lexical F = "f";
+               lexical Es = {E ","}*; lexical Fs = F*; lexical EFs = (Es | Fs)*;"#,
+            "EFs",
+        );
+        let grammar = prepare(&symbol, &defs, &|| false).unwrap();
+        for max_amb_depth in [2, i64::MAX] {
+            let options = ParseOptions {
+                allow_ambiguity: true,
+                max_amb_depth,
+                ..ParseOptions::default()
+            };
+            let tree = grammar
+                .parse("test:///input", "eefef", options, &|| false)
+                .unwrap();
+            assert_eq!(tree.tree_yield().as_deref(), Some("eefef"));
+            assert!(tree.display().contains("cycle(iter-star("));
+        }
     }
     #[test]
     fn errors_keep_input_locations() {
@@ -2685,6 +3193,7 @@ mod tests {
 
 fn condition_value(condition: &crate::Condition) -> Value {
     use crate::Condition::*;
+    let insensitive = |text: &String| Some(sym("cilit", vec![Value::String(text.clone())]));
     let (name, symbol) = match condition {
         Follow(ranges) => ("follow", Some(class_symbol(ranges))),
         NotFollow(ranges) => ("not-follow", Some(class_symbol(ranges))),
@@ -2716,6 +3225,11 @@ fn condition_value(condition: &crate::Condition) -> Value {
             "not-precede",
             Some(sym("lit", vec![Value::String(text.clone())])),
         ),
+        FollowInsensitive(text) => ("follow", insensitive(text)),
+        NotFollowInsensitive(text) => ("not-follow", insensitive(text)),
+        PrecedeInsensitive(text) => ("precede", insensitive(text)),
+        NotPrecedeInsensitive(text) => ("not-precede", insensitive(text)),
+        ExcludeInsensitive(text) => ("delete", insensitive(text)),
         BeginLine => ("begin-of-line", None),
         EndLine => ("end-of-line", None),
         AtColumn(column) => ("at-column", Some(Value::Integer((*column).into()))),
@@ -2767,15 +3281,15 @@ fn keyword_exclusions(
                 }
             }
             ("lit", [Value::String(text)]) => checks.push(crate::Condition::Exclude(text.clone())),
+            ("cilit", [Value::String(text)]) => {
+                checks.push(crate::Condition::ExcludeInsensitive(text.clone()))
+            }
             ("char-class", [Value::List(ranges)]) => checks.push(crate::Condition::ExcludeClass(
                 ranges
                     .iter()
                     .map(character_range)
                     .collect::<Result<_, _>>()?,
             )),
-            ("cilit", _) => {
-                return Err("Case-insensitive keyword exclusions are not supported.".into())
-            }
             // The pinned generator emits no filter for sort, lex, or regular operands.
             _ => {}
         }
@@ -2832,6 +3346,14 @@ fn conditional_parts<'a>(
                     "delete" => crate::Condition::Exclude(text.clone()),
                     "precede" => crate::Condition::PrecedeText(text.clone()),
                     "not-precede" => crate::Condition::NotPrecedeText(text.clone()),
+                    _ => return Err("This literal condition is not supported.".into()),
+                },
+                ("cilit", [Value::String(text)]) => match name {
+                    "follow" => crate::Condition::FollowInsensitive(text.clone()),
+                    "not-follow" => crate::Condition::NotFollowInsensitive(text.clone()),
+                    "delete" => crate::Condition::ExcludeInsensitive(text.clone()),
+                    "precede" => crate::Condition::PrecedeInsensitive(text.clone()),
+                    "not-precede" => crate::Condition::NotPrecedeInsensitive(text.clone()),
                     _ => return Err("This literal condition is not supported.".into()),
                 },
                 ("char-class", [Value::List(ranges)]) => {

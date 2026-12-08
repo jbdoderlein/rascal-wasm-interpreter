@@ -216,6 +216,19 @@ impl Scopes {
     pub fn find(&self, id: ScopeId, name: &str) -> Option<ScopeId> {
         self.find_kind(id, name, false).map(|(scope, _)| scope)
     }
+    // Stop before imports or the REPL's external parent can affect lookup.
+    pub fn lexical_binding(&self, mut id: ScopeId, name: &str) -> Option<&Binding> {
+        loop {
+            let scope = self.get(id);
+            if let Some(binding) = scope.bindings.get(name) {
+                return Some(binding);
+            }
+            if id == 0 || !scope.imports.is_empty() {
+                return None;
+            }
+            id = scope.parent?;
+        }
+    }
     pub fn lookup(&self, id: ScopeId, name: &str, variables_only: bool) -> Option<&Binding> {
         let (scope, external) = self.find_kind(id, name, variables_only)?;
         if external {
@@ -300,10 +313,13 @@ impl Scopes {
             while let Some(v) = values.pop() {
                 match v {
                     Value::Function(fs) => {
-                        for function in fs {
-                            if functions.insert(crate::session::memo::MemoStore::identity(function))
+                        for candidate in fs {
+                            if !candidate.unresolved_import_order
+                                && functions.insert(crate::session::memo::MemoStore::identity(
+                                    &candidate.function,
+                                ))
                             {
-                                values.extend(self.memo.roots(function));
+                                values.extend(self.memo.roots(&candidate.function));
                             }
                         }
                         pending.extend(fs.iter().map(|f| f.environment));
@@ -319,7 +335,7 @@ impl Scopes {
                             values.push(&function.right.value);
                         }
                     }
-                    Value::Parser(value) => values.push(value.as_ref()),
+                    Value::Parser(parser) => values.push(&parser.reified),
                     Value::List(xs) | Value::Set(xs) | Value::Tuple(xs) => values.extend(xs),
                     Value::Map(xs) => {
                         for (k, v) in xs {
@@ -366,9 +382,9 @@ impl Scopes {
 mod tests {
     use super::*;
     use crate::{
+        Source, Span,
         command::{Expr, ExprKind, FunctionBody, Type},
         session::Function,
-        Source, Span,
     };
     use std::sync::Arc;
     #[test]
@@ -414,27 +430,30 @@ mod tests {
     }
 
     fn function(environment: usize) -> Value {
-        Value::Function(vec![Arc::new(Function {
-            memo: None,
-            syntax: "test-function".into(),
-            environment,
-            result: Type::Int,
-            parameters: vec![],
-            parameter_types: vec![],
-            keywords: vec![],
-            guard: vec![],
-            is_default: false,
-            unresolved_import_order: false,
-            name: None,
-            type_bindings: BTreeMap::new(),
-            body: FunctionBody::Expression(Expr {
-                kind: ExprKind::Integer("1".into()),
-                span: Span { start: 0, end: 1 },
-            }),
-            source: Arc::new(Source::new("test:///gc", "1")),
-            signature: "int ();".into(),
-            accumulators: vec![],
-        })])
+        Value::Function(vec![
+            Arc::new(Function {
+                memo: None,
+                syntax: "test-function".into(),
+                environment,
+                result: Type::Int,
+                parameters: vec![],
+                parameter_types: vec![],
+                keywords: vec![],
+                guard: vec![],
+                is_default: false,
+                name: None,
+                type_bindings: BTreeMap::new(),
+                dynamic_type_bindings: BTreeMap::new(),
+                body: FunctionBody::Expression(Expr {
+                    kind: ExprKind::Integer("1".into()),
+                    span: Span { start: 0, end: 1 },
+                }),
+                source: Arc::new(Source::new("test:///gc", "1")),
+                signature: "int ();".into(),
+                accumulators: vec![],
+            })
+            .into(),
+        ])
     }
     fn binding(value: Value) -> Binding {
         Binding {
@@ -488,7 +507,7 @@ mod tests {
             scope: target,
             label: Some("result".into()),
         }];
-        let closure = Value::Function(vec![Arc::new(closure)]);
+        let closure = Value::Function(vec![Arc::new(closure).into()]);
         scopes.get_mut(target).bindings.insert(
             "$accumulator".into(),
             binding(Value::List(vec![closure.clone()].into())),

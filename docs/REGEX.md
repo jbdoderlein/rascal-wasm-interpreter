@@ -36,6 +36,8 @@ The `i` modifier and predefined character or boundary classes currently require 
 Unicode case matching also requires an explicit error when the expanded pattern contains non-ASCII characters.
 
 Named captures use `<name:pattern>`.
+The matcher skips whitespace immediately after the colon. It preserves
+whitespace in the rest of the capture body.
 An unmatched capture starts as an empty string.
 During enumeration, an unmatched capture retains the value from the previous match.
 For example, `/<x:a>|<y:b>/` over `abba` produces
@@ -67,7 +69,7 @@ The unsupported cases cover these families:
 - Empty searches over supplementary characters and explicit surrogate escapes.
 
 These cases report `UnsupportedOperation`. They do not return approximate match results.
-Regex string rewriting through visit remains unsupported by the existing string traversal path.
+String visits can rewrite the range of a regex match.
 This subset does not claim complete Java regex compatibility.
 
 ## Host limits

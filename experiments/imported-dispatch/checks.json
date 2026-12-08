@@ -24,16 +24,16 @@
     "patterns-extend-import",
     "fail-across-modules",
     "overload-wrong-type",
+    "constructor-symbol-overloads",
+    "constructor-retained",
+    "constructor-wrong-type",
     "qualified-unavailable-module",
     "narrow-overloaded-value",
     "shape-after-errors"
   ],
-  "unsupported": {
-    "constructor-symbol-overloads": "Imported constructors from different ADTs require unsupported overload resolution.",
-    "constructor-retained": "Imported constructors from different ADTs require unsupported overload resolution.",
-    "constructor-wrong-type": "Imported constructors from different ADTs require unsupported overload resolution."
-  },
+  "unsupported": {},
   "runtimeErrors": {
-    "overload-wrong-type": "CallFailed"
+    "overload-wrong-type": "CallFailed",
+    "constructor-wrong-type": "CallFailed"
   }
 }

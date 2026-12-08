@@ -318,6 +318,8 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
         "ColumnDigits",
         "ColumnHexDigits",
         "ClassDifference",
+        "ClassUnion",
+        "ClassUnionOperand",
         "Class",
         "ClassChars",
         "W",
@@ -531,6 +533,16 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
         "difference",
         vec![n("ClassDifference"), l("-"), n("W"), n("ClassToken")],
     );
+    for operand in ["ClassToken", "ClassDifference"] {
+        b.production(nt["ClassUnionOperand"], "operand", vec![n(operand)]);
+    }
+    for first in ["ClassUnionOperand", "ClassUnion"] {
+        b.production(
+            nt["ClassUnion"],
+            "union",
+            vec![n(first), l("||"), n("W"), n("ClassUnionOperand")],
+        );
+    }
     b.production(nt["Class"], "class", vec![l("["), n("ClassChars"), l("]")]);
     b.production(nt["ClassChars"], "empty", vec![]);
     b.production(
@@ -637,12 +649,11 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
     );
     b.condition(priority, 1, Condition::NotFollow(vec![('>', '>')]));
     b.production(nt["Alts"], "one", vec![n("Prod")]);
-    let alternative = b.production(
+    b.production(
         nt["Alts"],
         "alternatives",
         vec![n("Alts"), l("|"), n("W"), n("Prod")],
     );
-    b.condition(alternative, 1, Condition::NotFollow(vec![('|', '|')]));
     b.production(
         nt["Prod"],
         "production",
@@ -743,6 +754,7 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
         "InsensitiveToken",
         "ClassToken",
         "ClassDifference",
+        "ClassUnion",
     ] {
         b.production(
             nt["Primary"],
@@ -795,6 +807,11 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
         );
         b.production(
             nt["Atom"],
+            format!("{label}-insensitive"),
+            vec![n("InsensitiveToken"), l(operator), n("W"), n("Atom")],
+        );
+        b.production(
+            nt["Atom"],
             format!("{label}-complement"),
             vec![
                 l("!"),
@@ -828,6 +845,11 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
             format!("{op}text"),
             vec![l(op), n("W"), n("StringToken")],
         );
+        b.production(
+            nt["Condition"],
+            format!("{op}insensitive"),
+            vec![l(op), n("W"), n("InsensitiveToken")],
+        );
     }
     b.production(nt["Excepts"], "empty", vec![]);
     b.production(
@@ -850,6 +872,11 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
         nt["Condition"],
         "exclude",
         vec![l("\\"), n("W"), n("StringToken")],
+    );
+    b.production(
+        nt["Condition"],
+        "exclude-insensitive",
+        vec![l("\\"), n("W"), n("InsensitiveToken")],
     );
     b.production(
         nt["Condition"],
@@ -1217,7 +1244,7 @@ impl Reader<'_> {
             let value = match self.label(value) {
                 "empty" => None,
                 "string" => Some(
-                    self.decode(self.children(value)[2], false)?
+                    self.decode(self.children(value)[2])?
                         .into_iter()
                         .map(|(c, _)| c)
                         .collect(),
@@ -1278,6 +1305,8 @@ impl Reader<'_> {
                 | "not-precede-complement"
                 | "precede-text"
                 | "not-precede-text"
+                | "precede-insensitive"
+                | "not-precede-insensitive"
         ) {
             self.check_interrupt(atom)?;
             let children = self.children(atom);
@@ -1308,16 +1337,19 @@ impl Reader<'_> {
                 atom = subject;
                 continue;
             }
-            if self.label(atom).ends_with("-text") {
+            let label = self.label(atom);
+            if label.ends_with("-text") || label.ends_with("-insensitive") {
                 let text = self
-                    .decode(children[0], false)?
+                    .decode(children[0])?
                     .into_iter()
                     .map(|(c, _)| c)
                     .collect();
-                prefix_conditions.push(if self.label(atom).starts_with("not-") {
-                    Condition::NotPrecedeText(text)
-                } else {
-                    Condition::PrecedeText(text)
+                prefix_conditions.push(match label {
+                    "precede-text" => Condition::PrecedeText(text),
+                    "not-precede-text" => Condition::NotPrecedeText(text),
+                    "precede-insensitive" => Condition::PrecedeInsensitive(text),
+                    "not-precede-insensitive" => Condition::NotPrecedeInsensitive(text),
+                    _ => unreachable!(),
                 });
                 atom = children[3];
                 continue;
@@ -1435,12 +1467,13 @@ impl Reader<'_> {
                     })?
             }
             "StringToken" | "InsensitiveToken" => Symbol::Literal(
-                self.decode(primary, false)?
+                self.decode(primary)?
                     .into_iter()
                     .map(|(character, _)| character)
                     .collect(),
             ),
             "ClassToken" | "ClassDifference" => Symbol::CharClass(self.class(primary)?),
+            "ClassUnion" => Symbol::CharClass(self.class_union(primary)?),
             "complement" => Symbol::CharClass(
                 complement_class(self.class(self.children(children[0])[2])?)
                     .map_err(|message| self.error(primary, message))?,
@@ -1513,24 +1546,36 @@ impl Reader<'_> {
                     }
                 }
                 "!>>text" => Condition::NotFollowText(
-                    self.decode(operand, false)?
+                    self.decode(operand)?
                         .into_iter()
                         .map(|(c, _)| c)
                         .collect(),
                 ),
                 ">>text" => Condition::FollowText(
-                    self.decode(operand, false)?
+                    self.decode(operand)?
                         .into_iter()
                         .map(|(c, _)| c)
                         .collect(),
                 ),
+                ">>insensitive" | "!>>insensitive" | "exclude-insensitive" => {
+                    let text = self
+                        .decode(operand)?
+                        .into_iter()
+                        .map(|(c, _)| c)
+                        .collect();
+                    match self.label(condition) {
+                        ">>insensitive" => Condition::FollowInsensitive(text),
+                        "!>>insensitive" => Condition::NotFollowInsensitive(text),
+                        _ => Condition::ExcludeInsensitive(text),
+                    }
+                }
                 ">>" => Condition::Follow(self.class(operand)?),
                 "exclude-keywords" => Condition::ExcludeKeywords {
                     name: self.token(operand).to_owned(),
                     words: vec![],
                 },
                 "exclude" => Condition::Exclude(
-                    self.decode(operand, false)?
+                    self.decode(operand)?
                         .into_iter()
                         .map(|(character, _)| character)
                         .collect(),
@@ -1559,65 +1604,25 @@ impl Reader<'_> {
         })
     }
 
-    fn decode(&self, token: NodeId, class: bool) -> Result<Vec<(char, bool)>, GrammarModuleError> {
-        let text = self.token(token);
-        let text = &text[1..text.len() - 1];
-        let mut characters = text.chars();
-        let mut result = Vec::new();
-        while let Some(character) = characters.next() {
-            self.check_interrupt(token)?;
-            if character != '\\' {
-                if !class && matches!(character, '\'' | '"' | '<' | '>') {
-                    return Err(
-                        self.error(token, "Escape the quote or angle bracket in the string.")
-                    );
-                }
-                if !class || !character.is_whitespace() {
-                    result.push((character, false));
-                }
-                continue;
-            }
-            let Some(escape) = characters.next() else {
-                return Err(self.error(token, "Incomplete escape."));
-            };
-            let decoded = match escape {
-                'n' => '\n',
-                'r' => '\r',
-                't' => '\t',
-                'b' => '\u{8}',
-                'f' => '\u{c}',
-                '\'' => '\'',
-                '\\' => '\\',
-                '"' => '"',
-                '<' | '>' => escape,
-                ' ' | '[' | ']' | '-' if class => escape,
-                'a' | 'u' | 'U' => {
-                    let count = match escape {
-                        'a' => 2,
-                        'u' => 4,
-                        _ => 6,
-                    };
-                    let digits: String = characters.by_ref().take(count).collect();
-                    if digits.len() != count
-                        || !digits
-                            .chars()
-                            .all(|character| character.is_ascii_hexdigit())
-                    {
-                        return Err(self.error(token, "Invalid Unicode escape."));
-                    }
-                    let value = u32::from_str_radix(&digits, 16).unwrap();
-                    if escape == 'a' && value > 127 {
-                        return Err(self.error(token, "ASCII escape exceeds 127."));
-                    }
-                    char::from_u32(value).ok_or_else(|| {
-                        self.error(token, "The escape is not a Unicode scalar value.")
-                    })?
-                }
-                _ => return Err(self.error(token, format!("Unsupported escape \\{escape}."))),
-            };
-            result.push((decoded, true));
+    fn decode(&self, token: NodeId) -> Result<Vec<(char, bool)>, GrammarModuleError> {
+        decode_token(
+            self.token(token),
+            false,
+            || self.check_interrupt(token),
+            |message| self.error(token, message),
+        )
+    }
+
+    fn class_union(&self, mut node: NodeId) -> Result<Vec<(char, char)>, GrammarModuleError> {
+        let mut ranges = Vec::new();
+        while self.label(node) == "union" {
+            self.check_interrupt(node)?;
+            let children = self.children(node);
+            ranges.extend(self.class(self.children(children[3])[0])?);
+            node = children[0];
         }
-        Ok(result)
+        ranges.extend(self.class(self.children(node)[0])?);
+        Ok(normalize_class(ranges))
     }
 
     fn class(&self, token: NodeId) -> Result<Vec<(char, char)>, GrammarModuleError> {
@@ -1639,50 +1644,133 @@ impl Reader<'_> {
     }
 
     fn class_token(&self, token: NodeId) -> Result<Vec<(char, char)>, GrammarModuleError> {
-        let characters = self.decode(token, true)?;
-        if characters.contains(&('[', false)) {
-            return Err(self.error(token, "Nested character classes are not supported."));
-        }
-        let mut ranges = Vec::new();
-        let mut index = 0;
-        while index < characters.len() {
-            self.check_interrupt(token)?;
-            let check = |value: (char, bool)| {
-                if !value.1 && matches!(value.0, '-' | '"' | '\'' | '<' | '>') {
-                    Err(self.error(
-                        token,
-                        "Escape the special character in the character class.",
-                    ))
-                } else {
-                    Ok(())
-                }
-            };
-            check(characters[index])?;
-            if index + 2 < characters.len() && characters[index + 1] == ('-', false) {
-                check(characters[index + 2])?;
-                ranges.push((characters[index].0, characters[index + 2].0));
-                index += 3;
-            } else {
-                ranges.push((characters[index].0, characters[index].0));
-                index += 1;
-            }
-        }
-        if ranges.iter().any(|(a, b)| a > b) {
-            return Ok(ranges);
-        }
-        ranges.sort_unstable();
-        let mut normalized: Vec<(char, char)> = Vec::new();
-        for (a, b) in ranges {
-            if let Some(last) = normalized.last_mut() {
-                if a as u32 <= (last.1 as u32).saturating_add(1) {
-                    last.1 = last.1.max(b);
-                    continue;
-                }
-            }
-            normalized.push((a, b));
-        }
-        Ok(normalized)
+        class_ranges(
+            self.token(token),
+            false,
+            || self.check_interrupt(token),
+            |message| self.error(token, message),
+        )
     }
+}
+
+fn decode_token<E>(
+    text: &str,
+    class: bool,
+    check: impl Fn() -> Result<(), E>,
+    error: impl Fn(String) -> E,
+) -> Result<Vec<(char, bool)>, E> {
+    let text = &text[1..text.len() - 1];
+    let mut characters = text.chars();
+    let mut result = Vec::new();
+    while let Some(character) = characters.next() {
+        check()?;
+        if character != '\\' {
+            if !class && matches!(character, '\'' | '"' | '<' | '>') {
+                return Err(error("Escape the quote or angle bracket in the string.".into()));
+            }
+            if !class || !character.is_whitespace() {
+                result.push((character, false));
+            }
+            continue;
+        }
+        let Some(escape) = characters.next() else {
+            return Err(error("Incomplete escape.".into()));
+        };
+        let decoded = match escape {
+            'n' => '\n',
+            'r' => '\r',
+            't' => '\t',
+            'b' => '\u{8}',
+            'f' => '\u{c}',
+            '\'' => '\'',
+            '\\' => '\\',
+            '"' => '"',
+            '<' | '>' => escape,
+            ' ' | '[' | ']' | '-' if class => escape,
+            'a' | 'u' | 'U' => {
+                let count = match escape {
+                    'a' => 2,
+                    'u' => 4,
+                    _ => 6,
+                };
+                let digits: String = characters.by_ref().take(count).collect();
+                if digits.len() != count
+                    || !digits
+                        .chars()
+                        .all(|character| character.is_ascii_hexdigit())
+                {
+                    return Err(error("Invalid Unicode escape.".into()));
+                }
+                let value = u32::from_str_radix(&digits, 16).unwrap();
+                if escape == 'a' && value > 127 {
+                    return Err(error("ASCII escape exceeds 127.".into()));
+                }
+                char::from_u32(value).ok_or_else(|| {
+                    error("The escape is not a Unicode scalar value.".into())
+                })?
+            }
+            _ => return Err(error(format!("Unsupported escape \\{escape}."))),
+        };
+        result.push((decoded, true));
+    }
+    Ok(result)
+}
+
+pub(crate) fn class_ranges<E>(
+    text: &str,
+    complemented: bool,
+    check: impl Fn() -> Result<(), E>,
+    error: impl Fn(String) -> E,
+) -> Result<Vec<(char, char)>, E> {
+    let characters = decode_token(text, true, &check, &error)?;
+    if characters.contains(&('[', false)) {
+        return Err(error("Nested character classes are not supported.".into()));
+    }
+    let mut ranges = Vec::new();
+    let mut index = 0;
+    while index < characters.len() {
+        check()?;
+        let check = |value: (char, bool)| {
+            if !value.1 && matches!(value.0, '-' | '"' | '\'' | '<' | '>') {
+                Err(error("Escape the special character in the character class.".into()))
+            } else {
+                Ok(())
+            }
+        };
+        check(characters[index])?;
+        if index + 2 < characters.len() && characters[index + 1] == ('-', false) {
+            check(characters[index + 2])?;
+            ranges.push((characters[index].0, characters[index + 2].0));
+            index += 3;
+        } else {
+            ranges.push((characters[index].0, characters[index].0));
+            index += 1;
+        }
+    }
+    let ranges = normalize_class(ranges);
+    if complemented {
+        complement_class(ranges).map_err(|message| error(message.into()))
+    } else {
+        Ok(ranges)
+    }
+}
+
+pub(crate) fn normalize_class(mut ranges: Vec<(char, char)>) -> Vec<(char, char)> {
+    if ranges.iter().any(|(a, b)| a > b) {
+        return ranges;
+    }
+    ranges.sort_unstable();
+    let mut normalized: Vec<(char, char)> = Vec::new();
+    for (a, b) in ranges {
+        if let Some(last) = normalized.last_mut() {
+            if a as u32 <= (last.1 as u32).saturating_add(1) {
+                last.1 = last.1.max(b);
+                continue;
+            }
+        }
+        normalized.push((a, b));
+    }
+    normalized
 }
 
 fn complement_class(mut ranges: Vec<(char, char)>) -> Result<Vec<(char, char)>, &'static str> {

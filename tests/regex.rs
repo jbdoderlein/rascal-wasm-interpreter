@@ -1,4 +1,21 @@
 use rascal_wasm_interpreter::{ModuleSource, Session};
+
+#[test]
+fn named_capture_ignores_whitespace_after_the_colon() {
+    let mut session = Session::new();
+    for (command, expected) in [
+        (
+            r#"[c | /\\<c: [\" \' \< \> \\ b f n r t]>/m := "\\n"]"#,
+            r#"["n"]"#,
+        ),
+        (r#"[c | /<c: a >$/ := "a "]"#, r#"["a "]"#),
+        (r#"[c | /<c: \ a>$/ := " a"]"#, r#"[" a"]"#),
+    ] {
+        let result = session.evaluate("test:///named-capture-spacing", command);
+        assert_eq!(result.value.as_deref(), Some(expected), "{result:?}");
+    }
+}
+
 #[test]
 fn regex_patterns_follow_the_pinned_reference() {
     let cases: Vec<serde_json::Value> =

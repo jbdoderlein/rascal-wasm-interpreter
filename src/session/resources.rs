@@ -1,4 +1,4 @@
-//! Read project resources and access session-local memory files.
+//! Read bundled sources, project resources, and session-local memory files.
 use super::*;
 use crate::{location::SourceLocationValue, ResourceError, ResourceRequest, MAX_RESOURCE_BYTES};
 
@@ -44,16 +44,27 @@ impl Evaluator<'_> {
     ) -> Result<Vec<u8>, ExecutionError> {
         self.check(span)?;
         let fail = |error| self.resource_failure(location, error, span, parsing);
-        let bytes = if location.scheme() == "memory" {
-            self.session.memory_files.read(location).map_err(fail)?
-        } else {
-            let request = ResourceRequest::from_location(location).map_err(fail)?;
-            let reader = self.session.resource_reader.as_ref().ok_or_else(|| {
-                fail(ResourceError::Unsupported(
-                    "No project resource reader is configured.".into(),
-                ))
-            })?;
-            reader.read(&request, self.interrupt).map_err(fail)?
+        let bytes = match location.scheme() {
+            "memory" => self.session.memory_files.read(location).map_err(fail)?,
+            "stdlib" => {
+                let uri = location.uri();
+                let source = uri
+                    .strip_prefix("stdlib:///")
+                    .and_then(|path| path.strip_suffix(".rsc"))
+                    .filter(|path| !path.contains([':', '?', '#']))
+                    .and_then(|path| crate::standard_library::source(&path.replace('/', "::")))
+                    .ok_or_else(|| fail(ResourceError::NotFound))?;
+                source.as_bytes().to_vec()
+            }
+            _ => {
+                let request = ResourceRequest::from_location(location).map_err(fail)?;
+                let reader = self.session.resource_reader.as_ref().ok_or_else(|| {
+                    fail(ResourceError::Unsupported(
+                        "No project resource reader is configured.".into(),
+                    ))
+                })?;
+                reader.read(&request, self.interrupt).map_err(fail)?
+            }
         };
         self.check(span)?;
         if bytes.len() > MAX_RESOURCE_BYTES {
@@ -130,7 +141,9 @@ impl Evaluator<'_> {
         keywords: &BTreeMap<String, TypedValue>,
         span: Span,
     ) -> Option<Result<TypedValue, ExecutionError>> {
-        let member = name.strip_prefix("IO::").unwrap_or(name);
+        let (qualification, member) = name
+            .rsplit_once("::")
+            .map_or((None, name), |(module, member)| (Some(module), member));
         if !matches!(
             member,
             "readFile"
@@ -140,7 +153,7 @@ impl Evaluator<'_> {
                 | "isFile"
                 | "mkDirectory"
                 | "lastModified"
-        ) || !self.session.imports.contains("IO")
+        ) || !super::library::module_available("IO", qualification, &self.session.imports)
         {
             return None;
         }

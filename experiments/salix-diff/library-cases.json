@@ -156,15 +156,13 @@
   {
     "name": "tree-construction",
     "command": "char(97);",
-    "category": "unsupported",
-    "expected": "char(97)",
-    "nativeError": "UnsupportedOperation"
+    "category": "acceptance",
+    "expected": "char(97)"
   },
   {
     "name": "tree-interpolation",
     "command": "\"<char(97)>\";",
-    "category": "unsupported",
-    "nativeError": "UnsupportedOperation",
+    "category": "acceptance",
     "expected": "\"a\""
   },
   {
