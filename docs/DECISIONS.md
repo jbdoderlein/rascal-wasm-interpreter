@@ -1306,3 +1306,24 @@ Check each function with the upstream test modules that call it.
 
 Loading these modules from source and binding only their `java` functions (the D20 path)
 is a later, separate decision. It is not approved by this entry.
+
+## D51. Coverage and code size in the release checks
+
+Status: confirmed by the user on 2026-12-09 ("Job summary only" and
+"Java without generated AST").
+
+The Rascal JVM CI measures Java line coverage with JaCoCo and uploads it to Codecov
+(`.github/workflows/build.yaml` and `pom.xml` in the Rascal repository).
+The release checks (D47) get two report jobs:
+
+- `coverage` runs the native tests and the five upstream groups under `cargo llvm-cov`.
+  It writes the total and the per-file line coverage of the runtime to the job summary,
+  and uploads `lcov.info` as an artifact. Files under `tests/` and `examples/` are excluded.
+  No external service and no token. Test failures do not stop the report: the other jobs
+  judge the test results.
+- `code-size` runs `scripts/sloc-report.py`. It counts the Rust code lines of `src/` and of
+  `tests/` and `examples/` with cloc. It compares `src/` with the stored count of the pinned
+  JVM: Java under `src/org/rascalmpl` without the generated `ast/` package
+  (`experiments/sloc/jvm-<revision>.json`).
+  After a change of the Rascal pin, record the count again with
+  `scripts/sloc-report.py --record references/rascal`.

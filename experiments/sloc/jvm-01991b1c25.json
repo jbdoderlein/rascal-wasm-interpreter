@@ -1,0 +1,7 @@
+{
+  "revision": "01991b1c25ea380044ce082eac799ac8ab44cccc",
+  "scope": "Java under src/org/rascalmpl, without the generated ast/ package",
+  "files": 801,
+  "code": 104598,
+  "cloc": "2.10"
+}

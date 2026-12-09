@@ -49,3 +49,69 @@ jobs:
         with:
           name: upstream-results
           path: upstream-results/
+
+  # Rust line coverage of the runtime (D51). The native-tests and upstream-tests jobs
+  # judge the test results; this job reports only which runtime lines the tests reach.
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: llvm-tools-preview
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@cargo-llvm-cov
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run the native and upstream tests with coverage instrumentation
+        run: |
+          # show-env instruments every cargo build, also the one that run.py starts.
+          source <(cargo llvm-cov show-env --export-prefix)
+          cargo llvm-cov clean --workspace
+          cargo test --locked --release --no-fail-fast || echo "Some native tests failed."
+          revision=$(python3 -c "import json; print(json.load(open('stdlib/provenance.json'))['revision'][:10])")
+          for group in basic concrete functionality library modules; do
+            python3 experiments/upstream-tests/run.py \
+              --baseline "experiments/upstream-tests/reference-$revision-$group.json" \
+              --module-budget 45000000 --call-budget 45000000 --module-timeout 180 \
+              --output "/tmp/coverage-$group.json" > "/tmp/coverage-$group.log" 2>&1 \
+              || echo "The upstream $group run failed."
+          done
+          mkdir -p coverage
+          ignore='(^|/)(tests|examples)/'
+          cargo llvm-cov report --release --ignore-filename-regex "$ignore" --lcov --output-path coverage/lcov.info
+          cargo llvm-cov report --release --ignore-filename-regex "$ignore" --summary-only > coverage/summary.txt
+          {
+            echo "## Rust line coverage"
+            echo
+            echo "Native tests and the five upstream groups. Files under tests/ and examples/ are excluded."
+            echo
+            echo '```'
+            grep -E '^(Filename|TOTAL)' coverage/summary.txt
+            echo '```'
+            echo
+            echo '<details><summary>Coverage per file</summary>'
+            echo
+            echo '```'
+            cat coverage/summary.txt
+            echo '```'
+            echo '</details>'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage
+          path: coverage/
+
+  # Code lines of this project compared with the pinned JVM implementation (D51).
+  code-size:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install cloc
+        run: sudo apt-get update && sudo apt-get install -y cloc
+      - name: Compare the code size with the pinned JVM implementation
+        run: python3 scripts/sloc-report.py | tee -a "$GITHUB_STEP_SUMMARY"
