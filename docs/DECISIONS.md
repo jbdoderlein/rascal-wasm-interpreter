@@ -1289,3 +1289,20 @@ the deployment start together. The site builds the runtime from the tagged commi
 
 The `github-pages` environment had a branch rule for `main` only. A tag rule for `v*`
 lets the tag runs deploy. A manual run from `main` can still deploy.
+
+## D50. Missing standard-library functions in the Rust modules
+
+Status: confirmed by the user on 2026-12-09 (choice "Rust now, migrate later").
+
+The runtime implements `List`, `Set`, `Map`, `Type`, `IO`, `String`, `Boolean`, `Node`,
+and `lang::json::IO` in Rust (`modules::native_module`). It does not load their `.rsc` source.
+Thus a function that the source writes in Rascal is missing until it is written in Rust.
+
+Add the missing functions that the upstream tests call to these Rust modules.
+This includes the functions that the source writes in Rascal, for example `isSorted`,
+`group`, `classify`, `comparable`, and `equivalent`.
+Follow the pinned Rascal source and its Java class for each function.
+Check each function with the upstream test modules that call it.
+
+Loading these modules from source and binding only their `java` functions (the D20 path)
+is a later, separate decision. It is not approved by this entry.

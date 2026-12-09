@@ -42,9 +42,11 @@ pub(super) fn exports(module: &str, name: &str) -> bool {
             "center",
             "capitalize",
             "uncapitalize",
+            "wrap",
+            "toLocation",
         ]
         .contains(&name),
-        "Boolean" => ["arbBool", "fromString", "toInt", "toString"].contains(&name),
+        "Boolean" => ["arbBool", "fromString", "toInt", "toReal", "toString"].contains(&name),
         "Node" => [
             "arity",
             "getName",
@@ -135,6 +137,74 @@ impl Evaluator<'_> {
         }
         None
     }
+    /// Prelude.wrap. Positions count code points, and the line separator is `\n`.
+    fn wrap_text(&self, text: &str, width: i32, span: Span) -> Result<String, ExecutionError> {
+        let src: Vec<char> = text.chars().collect();
+        let wrap_at = width.max(1) as usize;
+        let length = src.len();
+        let mut result = String::new();
+        let mut begin = 0;
+        while length - begin > wrap_at {
+            self.check(span)?;
+            while begin < length && src[begin] == ' ' {
+                begin += 1;
+            }
+            let mut end = begin + wrap_at;
+            while end > begin && end < length && src[end] != ' ' {
+                end -= 1;
+            }
+            if end > length {
+                // The JVM substring call fails here with an index error.
+                return Err(self.error(
+                    span,
+                    "UnsupportedOperation",
+                    "wrap of trailing spaces is not supported: the reference fails with an index error.",
+                ));
+            }
+            if end > begin {
+                result.extend(&src[begin..end]);
+                result.push('\n');
+                begin = end + 1;
+            } else {
+                end = begin + wrap_at;
+                while end < length && src[end] != ' ' {
+                    end += 1;
+                }
+                result.extend(&src[begin..end]);
+                if end < length {
+                    result.push('\n');
+                }
+                begin = end + 1;
+            }
+        }
+        if begin < length {
+            result.extend(&src[begin..]);
+        }
+        Ok(result)
+    }
+
+    /// String.rsc: `(/<car:.*>\:\/\/<cdr:.*>/ := s) ? |<car>://<cdr>| : |cwd:///<s>|`.
+    /// The JVM regex uses `find`, and `.` does not match a line terminator. Thus the match
+    /// is the first line that contains `://`, split at its last `://`.
+    fn string_to_location(&self, text: &str, span: Span) -> Result<TypedValue, ExecutionError> {
+        let line = text
+            .split(['\n', '\r', '\u{85}', '\u{2028}', '\u{2029}'])
+            .find(|line| line.contains("://"));
+        let uri = match line {
+            Some(line) => {
+                let (car, cdr) = line.rsplit_once("://").expect("the line contains ://");
+                format!("{car}://{cdr}")
+            }
+            None => format!("cwd:///{text}"),
+        };
+        crate::location::SourceLocationValue::parse(&uri)
+            .map(|location| TypedValue {
+                value: Value::Location(Box::new(location)),
+                ty: Type::Loc,
+            })
+            .map_err(|e| self.error(span, e.kind, e.message))
+    }
+
     fn boolean_library(
         &self,
         name: &str,
@@ -164,6 +234,11 @@ impl Evaluator<'_> {
                 }
             }),
             ("toInt", Value::Boolean(b)) => Value::Integer(if *b { 1 } else { 0 }.into()),
+            // Boolean.rsc: `return b ? 1.0 : 0.0;`. The literals have one decimal digit.
+            ("toReal", Value::Boolean(b)) => Value::Real(
+                crate::decimal::Decimal::parse(if *b { "1.0" } else { "0.0" })
+                    .map_err(|message| self.semantic(message, span))?,
+            ),
             ("toString", Value::Boolean(b)) => Value::String(b.to_string()),
             _ => return Err(fail()),
         };
@@ -564,6 +639,27 @@ impl Evaluator<'_> {
                 vec![],
             )
         };
+        if name == "wrap" {
+            let [text, width] = args else {
+                return Err(fail());
+            };
+            let Value::String(text) = &text.value else {
+                return Err(fail());
+            };
+            // Prelude.wrap uses intValue: the low 32 bits.
+            let width = self.library_integer(width, span)? as i32;
+            return Ok(plain(Value::String(self.wrap_text(text, width, span)?)));
+        }
+        if name == "toLocation" {
+            let [TypedValue {
+                value: Value::String(text),
+                ..
+            }] = args
+            else {
+                return Err(fail());
+            };
+            return self.string_to_location(text, span);
+        }
         if matches!(name, "stringChar" | "isValidCharacter") {
             if args.len() != 1 {
                 return Err(fail());

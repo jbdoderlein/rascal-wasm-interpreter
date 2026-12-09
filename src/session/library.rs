@@ -81,6 +81,18 @@ const SET: &[&str] = &[
     "sum",
     "sort",
 ];
+pub(super) const TYPE_FUNCTIONS: &[&str] = &[
+    "typeOf",
+    "typeCast",
+    "subtype",
+    "eq",
+    "lub",
+    "glb",
+    "intersects",
+    "comparable",
+    "equivalent",
+    "make",
+];
 fn exports(module: &str, name: &str) -> bool {
     match module {
         "List" => LIST.contains(&name) || super::collection_extras::exports(module, name),
@@ -105,7 +117,7 @@ fn exports(module: &str, name: &str) -> bool {
         "Content" => super::content::exports(name),
         "util::Webserver" => super::content::exports(name) || matches!(name, "serve" | "shutdown"),
         "util::Math" => super::math_library::exports(name),
-        "Type" => ["typeOf", "typeCast", "subtype"].contains(&name),
+        "Type" => TYPE_FUNCTIONS.contains(&name),
         "ParseTree" => ["parse", "parser", "firstAmbiguity", "printSymbol"].contains(&name),
         "lang::json::IO" => ["parseJSON", "asJSON"].contains(&name),
         _ => false,

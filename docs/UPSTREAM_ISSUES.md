@@ -333,6 +333,36 @@ chain also continues after its first error handler.
 - Fix: distinguish a `Response` from an `Error`, and stop the chain after a failure.
 - This runtime: keeps the client unchanged. The host reports its own diagnostic.
 
+## 17. Type lattice property tests check only `#value`
+
+Not a wrong result. A coverage gap in `lang/rascal/tests/basic/Types.rsc`.
+Most lub and glb properties have `type[value]` parameters, for example
+`glbReflectsSubtype(type[value] a, type[value] b)`. `ReifiedType.randomValue` reifies the
+declared type argument, so each run receives `#value` for every such parameter.
+Thus these tests check only `lub(#value,#value)` and `glb(#value,#value)`.
+`lubNum(type[num] t, type[num] u)` checks only `lub(#num,#num)`.
+
+- Fix: generate random reified types for a `type[T]` parameter, for example with the
+  vallang `RandomTypesConfig`, and keep only the types that are subtypes of `T`.
+- This runtime: copies the generator. `tests/stdlib_additions.rs` compares `lub`, `glb`,
+  `comparable`, `equivalent`, and `intersects` with a JVM table for all 1521 pairs of 39 types
+  (`tests/fixtures/type-lattice`).
+
+A related representation difference, found with that table:
+
+```rascal
+data P[&T] = p(&T x) | q();
+glb(#P[int], #P[str]);                          // type(adt("P",[]),())
+glb(#P[int], #P[str]) == #P[void];              // false: #P[void] is adt("P",[void()])
+equivalent(glb(#P[int], #P[str]), #P[void]);    // true
+```
+
+- Cause: `AbstractDataType.glbWithAbstractData` builds the type from the glb of the parameter
+  tuples. `TypeFactory.tupleType` makes a tuple with a void field `void`, so the ADT gets
+  the parameter tuple `void` and its symbol has no parameters.
+- Fix: keep the parameters, for example `P[void]`, when the parameter glb has a void field.
+- This runtime: copies the JVM result (`Type::glb` in `src/types.rs`).
+
 ## Not reported
 
 These behaviors looked strange at first but are consistent:

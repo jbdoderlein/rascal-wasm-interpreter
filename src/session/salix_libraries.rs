@@ -296,6 +296,149 @@ impl Evaluator<'_> {
         Ok(symbol)
     }
 
+    /// `eq`, `lub`, `glb`, `intersects`, `comparable`, `equivalent`, and `make` of Type.rsc.
+    /// Reference: Type.rsc and org.rascalmpl.library.Type in the pinned Rascal source.
+    fn type_lattice_call(
+        &mut self,
+        name: &str,
+        args: &[TypedValue],
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        if name == "eq" {
+            let [x, y] = args else {
+                return Err(self.error(span, "CallFailed", "eq requires two values."));
+            };
+            // Type.eq uses IValue.equals: no coercion between numbers of different types.
+            let same = x.value.equal(&y.value).map_err(|m| self.semantic(m, span))?;
+            return Ok(TypedValue::plain(Value::Boolean(same)));
+        }
+        if name == "make" {
+            return self.type_make(args, span);
+        }
+        // Each function has a Symbol form and a reified type form.
+        let operand = |value: &Value| -> Option<(Value, bool)> {
+            match value {
+                Value::Data {
+                    datatype,
+                    fields,
+                    ..
+                } if datatype == "type" && fields.len() == 2 => Some((fields[0].clone(), true)),
+                Value::Data { datatype, .. } if datatype == "Symbol" => Some((value.clone(), false)),
+                _ => None,
+            }
+        };
+        let (Some((left, left_type)), Some((right, right_type))) = (
+            args.first().and_then(|a| operand(&a.value)),
+            args.get(1).and_then(|a| operand(&a.value)),
+        ) else {
+            return Err(self.error(
+                span,
+                "CallFailed",
+                format!("{name} requires two Symbols or two reified types."),
+            ));
+        };
+        if args.len() != 2 || left_type != right_type {
+            return Err(self.error(
+                span,
+                "CallFailed",
+                format!("{name} requires two Symbols or two reified types."),
+            ));
+        }
+        let unsupported = |e: &Self, message: &str| e.error(span, "UnsupportedOperation", message);
+        let left = crate::reification::symbol_type(&left).map_err(|m| unsupported(self, m))?;
+        let right = crate::reification::symbol_type(&right).map_err(|m| unsupported(self, m))?;
+        let result = match name {
+            "comparable" => left.is_subtype_of(&right) || right.is_subtype_of(&left),
+            "equivalent" => left.is_subtype_of(&right) && right.is_subtype_of(&left),
+            "intersects" => left.intersects(&right),
+            _ => {
+                let ty = if name == "lub" { left.lub(&right) } else { left.glb(&right) };
+                let symbol = crate::reification::type_symbol(&ty, self.interrupt)
+                    .map_err(|m| unsupported(self, m))?;
+                if !left_type {
+                    return Ok(TypedValue {
+                        value: symbol,
+                        ty: Type::Named("Symbol".into()),
+                    });
+                }
+                // `type(lub(t.symbol, u.symbol), ())`.
+                let value = crate::reification::from_parts(symbol, Value::Map(Vec::new().into()))
+                    .map_err(|m| unsupported(self, m))?;
+                return Ok(TypedValue {
+                    value,
+                    ty: Type::Applied("type".into(), vec![Type::Value]),
+                });
+            }
+        };
+        Ok(TypedValue::plain(Value::Boolean(result)))
+    }
+
+    /// `make(type[&T] typ, str name, list[value] args, map[str,value] keywordArgs = ())`.
+    /// The JVM looks up the constructor by name and argument types, and throws
+    /// `IllegalArgument(typ)` when there is no such constructor.
+    fn type_make(&mut self, args: &[TypedValue], span: Span) -> Result<TypedValue, ExecutionError> {
+        let fail = |e: &Self| e.error(span, "CallFailed", "make requires a reified type, a name, a list, and an optional map.");
+        let (reified, name, children, keywords) = match args {
+            [t, n, c] => (t, n, c, None),
+            [t, n, c, k] => (t, n, c, Some(k)),
+            _ => return Err(fail(self)),
+        };
+        let (
+            Value::Data {
+                datatype,
+                arguments,
+                ..
+            },
+            Value::String(constructor),
+            Value::List(children),
+        ) = (&reified.value, &name.value, &children.value)
+        else {
+            return Err(fail(self));
+        };
+        if datatype != "type" || arguments.len() != 1 {
+            return Err(fail(self));
+        }
+        let mut named = BTreeMap::new();
+        if let Some(keywords) = keywords {
+            let Value::Map(entries) = &keywords.value else {
+                return Err(fail(self));
+            };
+            for (key, value) in entries.iter() {
+                let Value::String(key) = key else {
+                    return Err(fail(self));
+                };
+                named.insert(key.clone(), TypedValue::plain(value.clone()));
+            }
+        }
+        let illegal = |e: &Self| {
+            e.runtime_error(
+                span,
+                "IllegalArgument",
+                "make found no constructor for this name and these arguments.",
+                vec![reified.value.clone()],
+            )
+        };
+        let (Type::Named(adt) | Type::Applied(adt, _)) = arguments[0].unlabel() else {
+            return Err(illegal(self));
+        };
+        let adt = adt.clone();
+        let callee = match self.qualified_constructor(&adt, constructor, span) {
+            Ok(Some(callee)) => callee,
+            Ok(None) => return Err(illegal(self)),
+            Err(error) if error.kind() == Some("UndeclaredVariable") => {
+                return Err(illegal(self));
+            }
+            Err(error) => return Err(error),
+        };
+        let children = children.iter().cloned().map(TypedValue::plain).collect();
+        match self.call_with_keywords(callee, children, named, None, span) {
+            Err(error) if matches!(error.kind(), Some("CallFailed" | "ArgumentsMismatch" | "UndeclaredKeywordParameter")) => {
+                Err(illegal(self))
+            }
+            result => result,
+        }
+    }
+
     pub(super) fn type_library_call(
         &mut self,
         qualification: Option<&str>,
@@ -304,9 +447,12 @@ impl Evaluator<'_> {
         span: Span,
     ) -> Option<Result<TypedValue, ExecutionError>> {
         if !super::library::module_available("Type", qualification, &self.session.imports)
-            || !matches!(name, "typeOf" | "typeCast" | "subtype")
+            || !super::library::TYPE_FUNCTIONS.contains(&name)
         {
             return None;
+        }
+        if !matches!(name, "typeOf" | "typeCast" | "subtype") {
+            return Some(self.type_lattice_call(name, args, span));
         }
         Some((|| {
             if name == "subtype" {

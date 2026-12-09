@@ -165,6 +165,81 @@ impl Type {
         }
     }
 
+    /// The greatest lower bound. Source: vallang 1.1.2 `glb` and `glbWith*` in
+    /// ValueType, VoidType, DefaultSubtypeOfValue, the number types, ListType, SetType,
+    /// MapType, TupleType, NodeType, AbstractDataType, FunctionType, and ParameterType.
+    pub(crate) fn glb(&self, other: &Type) -> Type {
+        let a = self.unlabel();
+        let b = other.unlabel();
+        if a == b {
+            return a.clone();
+        }
+        match (a, b) {
+            (Self::Void, _) | (_, Self::Void) => Self::Void,
+            (Self::Value, other) | (other, Self::Value) => other.clone(),
+            (Self::Overloaded(types), _) => overload_type(types).glb(b),
+            (_, Self::Overloaded(types)) => a.glb(&overload_type(types)),
+            (Self::Parameter(_, bound), _) => {
+                if bound.is_subtype_of(b) {
+                    a.clone()
+                } else {
+                    bound.glb(b)
+                }
+            }
+            // A concrete type dispatches to `glbWithParameter` of the default class.
+            (_, Self::Parameter(_, bound)) => a.glb(bound),
+            (Self::Num, number @ (Self::Int | Self::Rat | Self::Real))
+            | (number @ (Self::Int | Self::Rat | Self::Real), Self::Num) => number.clone(),
+            (Self::List(x), Self::List(y)) => Self::List(Box::new(x.glb(y))),
+            (Self::Set(x), Self::Set(y)) => Self::Set(Box::new(x.glb(y))),
+            // MapType.glbWithMap: mapTypeFromTuple of the field tuple glb.
+            (Self::Map(ak, av), Self::Map(bk, bv)) => {
+                match glb_fields(&[ak.as_ref(), av.as_ref()], &[bk.as_ref(), bv.as_ref()]) {
+                    Self::Tuple(mut fields) => {
+                        let value = fields.pop().unwrap();
+                        Self::Map(Box::new(fields.pop().unwrap()), Box::new(value))
+                    }
+                    _ => Self::Map(Box::new(Self::Void), Box::new(Self::Void)),
+                }
+            }
+            (Self::Tuple(x), Self::Tuple(y)) if x.len() == y.len() => glb_fields(
+                &x.iter().collect::<Vec<_>>(),
+                &y.iter().collect::<Vec<_>>(),
+            ),
+            (Self::Node, data @ (Self::Named(_) | Self::Applied(_, _)))
+            | (data @ (Self::Named(_) | Self::Applied(_, _)), Self::Node) => data.clone(),
+            // AbstractDataType.glbWithAbstractData builds the type from the parameter tuple
+            // glb. A void parameter makes that tuple void, and the ADT loses its parameters.
+            (Self::Applied(x, xp), Self::Applied(y, yp)) if x == y && xp.len() == yp.len() => {
+                match glb_fields(&xp.iter().collect::<Vec<_>>(), &yp.iter().collect::<Vec<_>>())
+                {
+                    Self::Tuple(fields) => Self::Applied(x.clone(), fields),
+                    _ => Self::Named(x.clone()),
+                }
+            }
+            // FunctionType.glbWithFunction: glb of the results, lub of the parameters.
+            (Self::Function(ar, ap), Self::Function(br, bp)) if ap.len() == bp.len() => {
+                Self::Function(
+                    Box::new(ar.glb(br)),
+                    join_fields(
+                        &ap.iter().collect::<Vec<_>>(),
+                        &bp.iter().collect::<Vec<_>>(),
+                    ),
+                )
+            }
+            (Self::Syntax(_), _) | (_, Self::Syntax(_)) => {
+                if a.is_subtype_of(b) {
+                    a.clone()
+                } else if b.is_subtype_of(a) {
+                    b.clone()
+                } else {
+                    Self::Void
+                }
+            }
+            _ => Self::Void,
+        }
+    }
+
     // Source: vallang 1.1.1 intersectsWith* in DefaultSubtypeOfValue,
     // ListType, SetType, MapType, TupleType, FunctionType, and NodeType.
     pub(crate) fn intersects(&self, other: &Type) -> bool {
@@ -186,7 +261,8 @@ impl Type {
             (Self::Int, Self::Int)
             | (Self::Rat, Self::Rat)
             | (Self::Real, Self::Real)
-            | (Self::Loc, Self::Loc) => true,
+            | (Self::Loc, Self::Loc)
+            | (Self::DateTime, Self::DateTime) => true,
             (Self::Parameter(_, bound), _) => a == b || bound.intersects(b),
             (_, Self::Parameter(_, bound)) => a.intersects(bound),
             (Self::Int | Self::Rat | Self::Real, Self::Num)
@@ -226,6 +302,37 @@ pub(crate) fn overload_type(types: &[Type]) -> Type {
 // TupleTypeWithFieldNames.lubWithTuple/lubNamedTupleTypes, inspected with javap.
 // Double dispatch makes mixed labels depend on operand order:
 // named.lub(unnamed) removes labels. unnamed.lub(named) retains the names.
+/// vallang 1.1.2 `a.glb(b)` for tuple fields: `b.glbWithTuple(a)`. The labels remain
+/// only when both tuples have the same labels (TupleTypeWithFieldNames.glbNamedTupleTypes).
+/// A void field makes the whole tuple void (TypeFactory.tupleType).
+fn glb_fields(a: &[&Type], b: &[&Type]) -> Type {
+    let labels = |fields: &[&Type]| -> Option<Vec<String>> {
+        fields
+            .iter()
+            .map(|t| match t {
+                Type::Label(_, name) => Some(name.clone()),
+                _ => None,
+            })
+            .collect()
+    };
+    let names = match (labels(a), labels(b)) {
+        (Some(x), Some(y)) if !x.is_empty() && x == y => Some(x),
+        _ => None,
+    };
+    let mut fields = Vec::with_capacity(a.len());
+    for (i, (a, b)) in a.iter().zip(b).enumerate() {
+        let ty = b.glb(a);
+        if matches!(ty, Type::Void) {
+            return Type::Void;
+        }
+        fields.push(match &names {
+            Some(names) => Type::Label(Box::new(ty), names[i].clone()),
+            None => ty,
+        });
+    }
+    Type::Tuple(fields)
+}
+
 fn join_fields(a: &[&Type], b: &[&Type]) -> Vec<Type> {
     let named_a = !a.is_empty() && a.iter().all(|t| matches!(t, Type::Label(_, _)));
     let named_b = !b.is_empty() && b.iter().all(|t| matches!(t, Type::Label(_, _)));

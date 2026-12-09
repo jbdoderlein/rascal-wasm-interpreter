@@ -6,13 +6,89 @@ pub(super) fn exports(module: &str, name: &str) -> bool {
     match module {
         "List" => matches!(
             name,
-            "sort" | "takeWhile" | "merge" | "mix" | "upTill" | "toMap" | "toMapUnique" | "zip2"
+            "sort"
+                | "takeWhile"
+                | "merge"
+                | "mix"
+                | "upTill"
+                | "toMap"
+                | "toMapUnique"
+                | "zip2"
+                | "isSorted"
+                | "shuffle"
+                | "group"
+                | "unzip2"
+                | "unzip3"
+                | "top"
         ),
         "Set" => matches!(
             name,
-            "sort" | "power" | "power1" | "toMap" | "toMapUnique"
+            "sort"
+                | "power"
+                | "power1"
+                | "toMap"
+                | "toMapUnique"
+                | "getSingleFrom"
+                | "group"
+                | "classify"
+                | "index"
         ),
         _ => false,
+    }
+}
+
+/// java.util.Random, for `shuffle(list, seed)`.
+struct JavaRandom(u64);
+
+impl JavaRandom {
+    const MASK: u64 = (1 << 48) - 1;
+
+    /// Prelude.shuffle: `new Random(2305843009213693951L * seed.hashCode())`.
+    fn for_shuffle(seed: &num_bigint::BigInt) -> Self {
+        let seed = 2305843009213693951_i64.wrapping_mul(integer_hash(seed) as i64);
+        Self((seed as u64 ^ 0x5DEECE66D) & Self::MASK)
+    }
+
+    fn next(&mut self, bits: u32) -> i32 {
+        self.0 = (self.0.wrapping_mul(0x5DEECE66D).wrapping_add(0xB)) & Self::MASK;
+        (self.0 >> (48 - bits)) as i32
+    }
+
+    fn next_int(&mut self, bound: i32) -> i32 {
+        let mut r = self.next(31);
+        let m = bound - 1;
+        if (bound & m) == 0 {
+            return ((bound as i64 * r as i64) >> 31) as i32;
+        }
+        let mut u = r;
+        loop {
+            r = u % bound;
+            if u.wrapping_sub(r).wrapping_add(m) >= 0 {
+                return r;
+            }
+            u = self.next(31);
+        }
+    }
+}
+
+/// vallang `IInteger.hashCode`: IntegerValue for 32-bit values, else BigInteger.hashCode.
+fn integer_hash(value: &num_bigint::BigInt) -> i32 {
+    use num_traits::ToPrimitive;
+    if let Some(value) = value.to_i32() {
+        let mut h = value ^ 0x85ebca6b_u32 as i32;
+        h ^= ((h as u32) >> 13) as i32;
+        h = h.wrapping_mul(0x5bd1e995);
+        h ^= ((h as u32) >> 15) as i32;
+        return h;
+    }
+    let (sign, digits) = value.to_u32_digits();
+    let mut h: i32 = 0;
+    for digit in digits.iter().rev() {
+        h = (31_i64 * h as i64 + *digit as i64) as i32;
+    }
+    match sign {
+        num_bigint::Sign::Minus => h.wrapping_neg(),
+        _ => h,
     }
 }
 
@@ -314,8 +390,273 @@ impl Evaluator<'_> {
                     Type::Set(Box::new(Type::Set(Box::new(element.clone())))),
                 ))
             }
+            "isSorted" if args.len() == 1 => self.is_sorted(xs, element, None, span),
+            "shuffle" if args.len() <= 2 => {
+                let mut values = xs.to_vec();
+                let mut random = match args.get(1) {
+                    Some(seed) => {
+                        let Value::Integer(seed) = &seed.value else {
+                            return Err(self.extra_signature(span));
+                        };
+                        Some(JavaRandom::for_shuffle(seed))
+                    }
+                    None => None,
+                };
+                // IList.shuffle: Fisher-Yates from the last index down.
+                for i in (1..values.len()).rev() {
+                    self.check(span)?;
+                    let j = match &mut random {
+                        Some(random) => random.next_int(i as i32 + 1) as usize,
+                        None => crate::entropy::random_index(i + 1)
+                            .map_err(|message| self.error(span, "UnsupportedOperation", message))?,
+                    };
+                    values.swap(i, j);
+                }
+                Ok(extra_list(values, element))
+            }
+            "group" if args.len() == 2 && module == "List" => {
+                self.extra_bool_callback(&args[1], &[element.clone(), element.clone()], span)?;
+                // List.rsc: `[hd, *takeWhile(tl, bool (&T a) { return similar(a, hd); })]`.
+                let mut groups = Vec::new();
+                let mut start = 0;
+                while start < xs.len() {
+                    let head = &xs[start];
+                    let mut end = start + 1;
+                    while end < xs.len()
+                        && self.extra_predicate(
+                            &args[1],
+                            vec![
+                                extra_typed(xs[end].clone(), element.clone()),
+                                extra_typed(head.clone(), element.clone()),
+                            ],
+                            span,
+                        )?
+                    {
+                        end += 1;
+                    }
+                    groups.push(Value::List(xs[start..end].to_vec().into()));
+                    start = end;
+                }
+                Ok(extra_list(groups, &Type::List(Box::new(element.clone()))))
+            }
+            "group" if args.len() == 2 => {
+                self.extra_bool_callback(&args[1], &[element.clone(), element.clone()], span)?;
+                let similar = &args[1];
+                // Set.rsc: sort with `similar(a,b) ? false : a < b`, then take runs of
+                // elements similar to the head of each run.
+                let sorted = self.extra_sort_by(xs, span, |e, a, b| {
+                    let (a, b) = (
+                        extra_typed(a.clone(), element.clone()),
+                        extra_typed(b.clone(), element.clone()),
+                    );
+                    if e.extra_predicate(similar, vec![a.clone(), b.clone()], span)? {
+                        return Ok(false);
+                    }
+                    Ok(matches!(
+                        e.binary_typed("<", a, b, span)?.value,
+                        Value::Boolean(true)
+                    ))
+                })?;
+                let mut groups = Vec::new();
+                let mut start = 0;
+                while start < sorted.len() {
+                    let head = &sorted[start];
+                    let mut end = start + 1;
+                    while end < sorted.len()
+                        && self.extra_predicate(
+                            similar,
+                            vec![
+                                extra_typed(sorted[end].clone(), element.clone()),
+                                extra_typed(head.clone(), element.clone()),
+                            ],
+                            span,
+                        )?
+                    {
+                        end += 1;
+                    }
+                    // The runs are disjoint and not empty, so the groups are distinct sets.
+                    groups.push(Value::Set(sorted[start..end].to_vec().into()));
+                    start = end;
+                }
+                Ok(extra_typed(
+                    Value::Set(groups.into()),
+                    Type::Set(Box::new(Type::Set(Box::new(element.clone())))),
+                ))
+            }
+            // Set.rsc: `toMap({<getClass(e),e> | e <- input})`.
+            "classify" if args.len() == 2 => {
+                let Type::Function(result, parameters) = args[1].ty.unlabel() else {
+                    return Err(self.extra_signature(span));
+                };
+                if parameters.len() != 1 {
+                    return Err(self.extra_signature(span));
+                }
+                let mut entries: Vec<(Value, Vec<Value>)> = Vec::new();
+                for x in xs {
+                    self.check(span)?;
+                    let key = self.call(
+                        args[1].clone(),
+                        vec![extra_typed(x.clone(), element.clone())],
+                        span,
+                    )?;
+                    let mut found = None;
+                    for (index, (k, _)) in entries.iter().enumerate() {
+                        if k.equal(&key.value).map_err(|m| self.semantic(m, span))? {
+                            found = Some(index);
+                            break;
+                        }
+                    }
+                    match found {
+                        Some(index) => entries[index].1.push(x.clone()),
+                        None => entries.push((key.value, vec![x.clone()])),
+                    }
+                }
+                let entries: Vec<(Value, Value)> = entries
+                    .into_iter()
+                    .map(|(k, vs)| (k, Value::Set(vs.into())))
+                    .collect();
+                Ok(extra_typed(
+                    Value::Map(entries.into()),
+                    Type::Map(
+                        Box::new(result.unlabel().clone()),
+                        Box::new(Type::Set(Box::new(element.clone()))),
+                    ),
+                ))
+            }
+            // List.rsc: `&T top([&T t, *&T _]) = t;`. An empty list fails the pattern.
+            "top" if args.len() == 1 => match xs.first() {
+                Some(x) => Ok(extra_typed(x.clone(), element.clone())),
+                None => Err(self.runtime_error(
+                    span,
+                    "CallFailed",
+                    "top requires a list with at least one element.",
+                    vec![Value::List(vec![first.value.clone()].into())],
+                )),
+            },
+            // Set.rsc: `sl = toList(s); return (sl[i] : i | i <- index(sl));`.
+            "index" if args.len() == 1 => {
+                let entries: Vec<(Value, Value)> = xs
+                    .iter()
+                    .enumerate()
+                    .map(|(i, x)| (x.clone(), Value::Integer(i.into())))
+                    .collect();
+                Ok(extra_typed(
+                    Value::Map(entries.into()),
+                    Type::Map(Box::new(element.clone()), Box::new(Type::Int)),
+                ))
+            }
+            // Set.rsc: `getFirstFrom(st) when size(st) == 1`.
+            "getSingleFrom" if args.len() == 1 && xs.len() == 1 => {
+                Ok(extra_typed(xs[0].clone(), element.clone()))
+            }
+            // The `when` condition fails: the JVM throws CallFailed([st]).
+            "getSingleFrom" if args.len() == 1 => Err(self.runtime_error(
+                span,
+                "CallFailed",
+                "getSingleFrom requires a set with exactly one element.",
+                vec![Value::List(vec![first.value.clone()].into())],
+            )),
+            // List.rsc: `<[t | <t,_> <- lst], [u | <_,u> <- lst]>` and the triple form.
+            "unzip2" | "unzip3" if args.len() == 1 => {
+                let arity = if name == "unzip2" { 2 } else { 3 };
+                let fields = match element.unlabel() {
+                    Type::Tuple(fields) if fields.len() == arity => {
+                        fields.iter().map(|t| t.unlabel().clone()).collect()
+                    }
+                    Type::Void => vec![Type::Void; arity],
+                    _ => return Err(self.extra_signature(span)),
+                };
+                let mut columns = vec![Vec::with_capacity(xs.len()); arity];
+                for x in xs {
+                    self.check(span)?;
+                    let Value::Tuple(values) = x else {
+                        return Err(self.extra_signature(span));
+                    };
+                    for (column, value) in columns.iter_mut().zip(values.iter()) {
+                        column.push(value.clone());
+                    }
+                }
+                Ok(extra_typed(
+                    Value::Tuple(
+                        columns
+                            .into_iter()
+                            .map(|c| Value::List(c.into()))
+                            .collect::<Vec<_>>()
+                            .into(),
+                    ),
+                    Type::Tuple(fields.into_iter().map(|t| Type::List(Box::new(t))).collect()),
+                ))
+            }
             _ => Err(self.extra_signature(span)),
         }
+    }
+
+    /// List.rsc `isSorted(l, less = bool (&T a, &T b) { return a < b; })`:
+    /// `!any([*_, &T a, &T b, *_] := l, less(b, a))`.
+    pub(super) fn is_sorted(
+        &mut self,
+        xs: &[Value],
+        element: &Type,
+        less: Option<&TypedValue>,
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        if let Some(less) = less {
+            self.extra_bool_callback(less, &[element.clone(), element.clone()], span)?;
+        }
+        for pair in xs.windows(2) {
+            self.check(span)?;
+            let (a, b) = (
+                extra_typed(pair[0].clone(), element.clone()),
+                extra_typed(pair[1].clone(), element.clone()),
+            );
+            let out_of_order = match less {
+                Some(less) => self.extra_predicate(less, vec![b, a], span)?,
+                None => matches!(self.binary_typed("<", b, a, span)?.value, Value::Boolean(true)),
+            };
+            if out_of_order {
+                return Ok(TypedValue::plain(Value::Boolean(false)));
+            }
+        }
+        Ok(TypedValue::plain(Value::Boolean(true)))
+    }
+
+    /// `isSorted` with the keyword argument `less`. Other library calls do not reach here.
+    pub(super) fn collection_keyword_call(
+        &mut self,
+        name: &str,
+        args: &[TypedValue],
+        keywords: &BTreeMap<String, TypedValue>,
+        span: Span,
+    ) -> Option<Result<TypedValue, ExecutionError>> {
+        let (qualification, name) = name
+            .rsplit_once("::")
+            .map_or((None, name), |(module, function)| (Some(module), function));
+        if name != "isSorted"
+            || keywords.is_empty()
+            || !super::library::module_available("List", qualification, &self.session.imports)
+        {
+            return None;
+        }
+        Some((|| {
+            let [TypedValue {
+                value: Value::List(xs),
+                ty,
+            }] = args
+            else {
+                return Err(self.extra_signature(span));
+            };
+            let Type::List(element) = ty.unlabel() else {
+                return Err(self.extra_signature(span));
+            };
+            if keywords.keys().any(|k| k != "less") {
+                return Err(self.error(
+                    span,
+                    "UndeclaredKeywordParameter",
+                    "isSorted declares only the keyword parameter less.",
+                ));
+            }
+            self.is_sorted(xs, element, keywords.get("less"), span)
+        })())
     }
 
     fn extra_signature(&self, span: Span) -> ExecutionError {
@@ -379,7 +720,25 @@ impl Evaluator<'_> {
                 ));
             }
         }
-        // Merge sorted runs. Each comparison can fail or interrupt evaluation.
+        self.extra_sort_by(xs, span, |e, a, b| {
+            e.extra_predicate(
+                callback,
+                vec![
+                    extra_typed(a.clone(), element.clone()),
+                    extra_typed(b.clone(), element.clone()),
+                ],
+                span,
+            )
+        })
+    }
+
+    /// A stable merge sort. `less(a, b)` can fail or interrupt evaluation.
+    fn extra_sort_by(
+        &mut self,
+        xs: &[Value],
+        span: Span,
+        mut less: impl FnMut(&mut Self, &Value, &Value) -> Result<bool, ExecutionError>,
+    ) -> Result<Vec<Value>, ExecutionError> {
         let mut values = xs.to_vec();
         let mut width = 1;
         while width < values.len() {
@@ -396,14 +755,7 @@ impl Evaluator<'_> {
                     } else if j == end {
                         false
                     } else {
-                        self.extra_predicate(
-                            callback,
-                            vec![
-                                extra_typed(values[j].clone(), element.clone()),
-                                extra_typed(values[i].clone(), element.clone()),
-                            ],
-                            span,
-                        )?
+                        less(self, &values[j], &values[i])?
                     };
                     if take_right {
                         next.push(values[j].clone());

@@ -964,6 +964,9 @@ impl Evaluator<'_> {
         if let Some(result) = self.make_node_call(&name, &args, &keywords, span) {
             return result;
         }
+        if let Some(result) = self.collection_keyword_call(&name, &args, &keywords, span) {
+            return result;
+        }
         if !keywords.is_empty() {
             return Err(self.error(
                 span,

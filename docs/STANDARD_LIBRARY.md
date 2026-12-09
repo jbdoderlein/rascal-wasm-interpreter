@@ -85,7 +85,18 @@ List also supports `sort(xs,less)`, `takeWhile(xs,predicate)`, `merge(left,right
 `takeWhile` stops at the first false predicate.
 `dropWhile` is not a function in the pinned List source.
 
-Set also supports `sort(s,less)`, `power(s)`, and `power1(s)`.
+List also supports `isSorted(xs)`, `isSorted(xs, less=f)`, `shuffle(xs)`, `shuffle(xs,seed)`,
+`group(xs,similar)`, `unzip2(pairs)`, `unzip3(triples)`, and `top(xs)` (D50).
+`shuffle(xs,seed)` gives the same order as the JVM. It uses `java.util.Random` and the vallang integer hash.
+`shuffle(xs)` uses the runtime entropy source. `top([])` throws `CallFailed([[]])`.
+
+Set also supports `sort(s,less)`, `power(s)`, `power1(s)`, `getSingleFrom(s)`, `group(s,similar)`,
+`classify(s,getClass)`, and `index(s)` (D50).
+`getSingleFrom` throws `CallFailed([s])` when `s` does not have exactly one element.
+`group` sorts with `similar(a,b) ? false : a < b` and takes runs, as Set.rsc does.
+That comparator is not a total order when `similar` is not compatible with `<`.
+Then the groups depend on the set iteration order, and they can differ from the JVM groups.
+`index` numbers the elements in the set iteration order.
 `power1` excludes the empty subset.
 The power-set result grows exponentially. Each construction loop checks interruption.
 Negative or oversized `upTill` counts produce `UnsupportedOperation`.
@@ -108,6 +119,14 @@ The String bindings support these functions:
 - One- or two-argument `toInt`.
 - Two- or three-argument `left`, `right`, and `center`.
 - `capitalize`, `uncapitalize`, and `toLowerCase`.
+- `wrap(str, int)` and `toLocation(str)` (D50).
+
+`wrap` follows Prelude.wrap and uses `\n` as the line separator.
+When only spaces remain after a break and they are longer than the width, the JVM fails with an index error.
+The runtime reports `UnsupportedOperation` for that case.
+`toLocation` uses the first line that contains `://` and splits it at its last `://`.
+The JVM regex match uses `find`, and `.` does not match a line terminator.
+Without `://`, the result is `|cwd:///s|`.
 
 Character indexes count Unicode scalar values. Search includes overlapping matches.
 An empty search string matches every boundary. Replacement with an empty search string leaves the input unchanged.
@@ -134,9 +153,9 @@ These limits remain separate from matching reference behavior.
 
 ## Boolean and Node
 
-`import Boolean;` supplies `fromString(str)`, `toInt(bool)`, and `toString(bool)`.
+`import Boolean;` supplies `arbBool()`, `fromString(str)`, `toInt(bool)`, `toReal(bool)`, and `toString(bool)`.
 `fromString` accepts exactly `"true"` and `"false"`. Other strings raise `IllegalArgument`.
-Real conversion and random Boolean generation remain unsupported.
+`toReal` returns `1.0` or `0.0`, as the Rascal source does.
 
 `import Node;` supplies `arity`, `getName`, `getChildren`, `getKeywordParameters`, and `toString` for general nodes and supported ADT values.
 `unset` removes explicit keyword values by name or by a set of names.
@@ -175,7 +194,7 @@ Fallback can handle these runtime errors.
 
 Ordering supports integer and string collections. Sum supports integer collections.
 Other Rascal numeric types remain unsupported.
-Random selection, shuffle, relation conversions, and other unlisted signatures remain unsupported.
+Random selection, relation conversions, and other unlisted signatures remain unsupported.
 Negative `take` and `drop` counts produce `UnsupportedOperation`.
 Indexes outside the signed 64-bit range produce `UnsupportedOperation`.
 The implementation does not reproduce Java integer truncation or internal Java failures.
@@ -253,6 +272,18 @@ node experiments/browser-checks/run.cjs
 `import Type;` supplies native Symbol, Production, and related constructors for the supported reification path.
 Use the reification constructors without a module qualifier.
 The selected `Type::typeOf` and `Type::typeCast` calls also accept a module qualifier.
+`eq`, `lub`, `glb`, `intersects`, `comparable`, `equivalent`, and `make` are also supported (D50).
+`eq` compares without number coercion. `lub` and `glb` accept two Symbols or two reified types.
+`glb` follows the vallang 1.1.2 `glbWith*` rules. For two function types it takes the
+`glb` of the results and the `lub` of the parameters.
+A tuple glb keeps labels only when both tuples have the same labels. A void field makes the
+tuple `void`, a map `map[void,void]`, and a parameterized ADT loses its parameters, as in the JVM.
+`#map[K,V]` with a void field reifies to `map(void(),void())`, as `BasicType.Map` does.
+`tests/stdlib_additions.rs` compares all 1521 pairs of 39 types with a JVM table.
+The upstream lattice properties use `type[value]` parameters, which always receive `#value`.
+See [upstream issue 17](UPSTREAM_ISSUES.md).
+`make(#D, name, args)` and `make(#D, name, args, keywordArgs)` throw `IllegalArgument(#D)`
+when no constructor of that name accepts the arguments.
 `#T`, `type[T]`, and `type(symbol, definitions)` are language forms.
 See [module dependencies and reification](MODULES_REIFICATION.md) for examples and limits.
 The complete upstream Type module remains outside this binding.

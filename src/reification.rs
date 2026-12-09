@@ -107,6 +107,12 @@ impl Builder<'_> {
             Node => symbol("node", vec![]),
             List(t) => symbol("list", vec![self.symbol(t)?]),
             Set(t) => symbol("set", vec![self.symbol(t)?]),
+            // BasicType.Map uses mapTypeFromTuple: a void field makes the field tuple
+            // void, and the map type becomes map[void,void].
+            Map(k, v) if matches!(k.unlabel(), Void) || matches!(v.unlabel(), Void) => symbol(
+                "map",
+                vec![symbol("void", vec![]), symbol("void", vec![])],
+            ),
             Map(k, v) => {
                 let (key, value) = match (k.as_ref(), v.as_ref()) {
                     (Label(key, key_name), Label(value, value_name)) => (
