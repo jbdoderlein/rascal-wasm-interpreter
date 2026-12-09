@@ -1103,10 +1103,12 @@ impl Evaluator<'_> {
                     return Ok(false);
                 }
                 if name != "_" {
+                    // The formal type gets the type parameter bindings of the call, as the
+                    // static type of the variable. `n / w` with `&T` bound to num divides as num.
                     self.insert(
                         name.clone(),
                         Binding {
-                            ty: ty.clone(),
+                            ty: crate::generics::substitute(ty, &self.type_bindings),
                             value: actual.value.clone(),
                             inferred: false,
                             callable_declaration: false,

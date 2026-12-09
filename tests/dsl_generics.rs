@@ -55,3 +55,29 @@ fn constructor_keywords_match_the_pinned_jvm() {
         }
     }
 }
+
+/// A parameter variable has the instantiated type of the call as its static type.
+/// Reference: pinned JVM evaluation of the same commands (2026-12-09).
+/// `lang::rascal::tests::library::analysis::statistics::RangeUtils::assureRangeTest`
+/// depends on this.
+#[test]
+fn parameter_variables_have_the_instantiated_static_type() {
+    let mut session = Session::new();
+    for (command, expected) in [
+        ("&T <: num f1(&T <: num n, &T <: num w) = n / w;", None),
+        ("&T <: num f2(&T <: num n, &T <: num w) { t = n; return t / w; }", None),
+        ("&T <: num f3(&T <: num n, &T <: num lo, &T <: num hi) { w = hi - lo; return n / w; }", None),
+        ("&T <: num f4(&T <: num n, &T <: num w) { t = n; t -= 1; return t / w; }", None),
+        ("{ num x = 17; f1(x, 10); }", Some("1.7")),
+        ("{ num x = 17; f2(x, 10); }", Some("1.7")),
+        ("{ num x = 17; f3(x, 0, 10); }", Some("1.7")),
+        ("{ num x = 17; f4(x, 10); }", Some("1.6")),
+        ("f1(17, 10);", Some("1")),
+    ] {
+        let result = session.evaluate("test:///generic-num", command);
+        assert!(result.diagnostic.is_none(), "{command}: {result:?}");
+        if let Some(expected) = expected {
+            assert_eq!(result.value.as_deref(), Some(expected), "{command}");
+        }
+    }
+}
