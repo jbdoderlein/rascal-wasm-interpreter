@@ -7,6 +7,7 @@ fn maybe_schema() -> Datatype {
     let parameter = Type::Parameter("A".into(), Box::new(Type::Value));
     Datatype {
         native_origin: None,
+        order: Vec::new(),
         overloads: BTreeMap::new(),
         common_keywords: Vec::new(),
         reification_incomplete: false,
@@ -64,6 +65,7 @@ pub(super) fn native_type_schemas(module: &str) -> Vec<(&'static str, Datatype)>
             "Exception",
             Datatype {
                 native_origin: None,
+                order: Vec::new(),
                 overloads: BTreeMap::new(),
                 common_keywords: Vec::new(),
                 reification_incomplete: false,

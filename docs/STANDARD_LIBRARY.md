@@ -301,9 +301,8 @@ See [the implementation and reference checks](SALIX_LIBRARIES.md).
 
 ## String JSON operations
 
-`import lang::json::IO;` supplies selected `parseJSON` and `asJSON` bindings.
-The reader supports current scalar and container types and general nodes.
-The writer also supports current ADT values and selected formatting options.
+`import lang::json::IO;` supplies `parseJSON`, `asJSON`, `readJSON`, and `writeJSON`.
+The reader and the writer follow the pinned implementation, with the differences of D53.
 Both calls accept module qualifiers and work in importing workspace modules.
 See [the JSON support record](JSON_LIBRARY.md) for null defaults, event-decoder checks, and explicit limits.
 

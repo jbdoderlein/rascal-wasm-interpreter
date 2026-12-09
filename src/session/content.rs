@@ -176,6 +176,7 @@ fn fields(pos: Vec<(Type, &str)>, keywords: Vec<KeywordParameter>) -> Constructo
 fn schema(constructors: Vec<(&str, ConstructorFields)>) -> Datatype {
     Datatype {
         native_origin: Some("Content"),
+        order: Vec::new(),
         constructors: constructors
             .into_iter()
             .map(|(n, f)| (n.into(), f))

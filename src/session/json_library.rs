@@ -1,46 +1,44 @@
 //! String JSON operations. Reference: lang/json/IO.rsc and JsonValueReader/Writer.java.
 use super::*;
-use serde::de::{MapAccess, Visitor};
-use serde::Deserialize;
-use serde_json::value::RawValue;
-use std::fmt;
+use super::json_reader::{NullValue, ReadOptions};
 
 const MODULE: &str = "lang::json::IO";
 const MAX_DEPTH: usize = 64;
 
-// Keep object occurrences in source order. A duplicate must not hide a type error.
-struct Object(Vec<(String, Box<RawValue>)>);
-impl<'de> Deserialize<'de> for Object {
-    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
-        struct Fields;
-        impl<'de> Visitor<'de> for Fields {
-            type Value = Object;
-            fn expecting(&self, f: &mut fmt::Formatter) -> fmt::Result {
-                f.write_str("a JSON object")
-            }
-            fn visit_map<M: MapAccess<'de>>(self, mut map: M) -> Result<Object, M::Error> {
-                let mut fields = vec![];
-                while let Some(pair) = map.next_entry()? {
-                    fields.push(pair);
-                }
-                Ok(Object(fields))
-            }
-        }
-        d.deserialize_map(Fields)
-    }
-}
-
-#[derive(Default)]
+/// JsonValueWriter settings, with the defaults of `asJSON` in lang/json/IO.rsc.
 struct WriteOptions {
     indent: usize,
     drop_origins: bool,
     constructors: bool,
     datatypes: bool,
+    dates_as_int: bool,
+    date_format: String,
+    rationals_as_string: bool,
+    unpacked_locations: bool,
+    file_locations_as_path: bool,
+    formatter: Option<TypedValue>,
+}
+
+impl Default for WriteOptions {
+    fn default() -> Self {
+        Self {
+            indent: 0,
+            drop_origins: true,
+            constructors: false,
+            datatypes: false,
+            dates_as_int: false,
+            date_format: "yyyy-MM-dd'T'HH:mm:ssZ".into(),
+            rationals_as_string: false,
+            unpacked_locations: false,
+            file_locations_as_path: true,
+            formatter: None,
+        }
+    }
 }
 
 impl Evaluator<'_> {
     pub(super) fn json_library_call(
-        &self,
+        &mut self,
         name: &str,
         args: &[TypedValue],
         keywords: &BTreeMap<String, TypedValue>,
@@ -51,74 +49,47 @@ impl Evaluator<'_> {
             .map_or((None, name), |(q, n)| (Some(q), n));
         if !self.session.imports.contains(MODULE)
             || qualification.is_some_and(|q| q != MODULE)
-            || !matches!(name, "parseJSON" | "asJSON")
+            || !matches!(name, "parseJSON" | "asJSON" | "writeJSON" | "readJSON")
         {
             return None;
         }
         let span = self.trim_span(span);
         Some((|| {
-            if name == "asJSON" {
-                if args.len() != 1 {
-                    return Err(self.error(span, "CallFailed", "asJSON requires one value."));
-                }
-                let mut options = WriteOptions {
-                    drop_origins: true,
-                    ..WriteOptions::default()
-                };
-                for (key, value) in keywords {
-                    match key.as_str() {
-                        "indent" => {
-                            let Value::Integer(n) = &value.value else {
-                                return Err(self.error(
-                                    span,
-                                    "UnexpectedType",
-                                    "The JSON indentation must have type int.",
-                                ));
-                            };
-                            let Some(n) = n.to_i32() else {
-                                return Err(self.error(span,"UnsupportedOperation","JSON indentation outside the signed 32-bit range is not supported."));
-                            };
-                            options.indent = if n > 0 { (n % 9) as usize } else { 0 };
-                        }
-                        "explicitConstructorNames" => {
-                            options.constructors = self.json_bool(value, span)?
-                        }
-                        "explicitDataTypes" => options.datatypes = self.json_bool(value, span)?,
-                        "dropOrigins" => options.drop_origins = self.json_bool(value, span)?,
-                        "unpackedLocations"
-                        | "dateTimeAsInt"
-                        | "rationalsAsString"
-                        | "fileLocationsAsPathOnly" => {
-                            self.json_bool(value, span)?;
-                        }
-                        "dateTimeFormat" => {
-                            if !matches!(value.value, Value::String(_)) {
-                                return Err(self.error(
-                                    span,
-                                    "UnexpectedType",
-                                    "The JSON date format must have type str.",
-                                ));
-                            }
-                        }
-                        "formatter" => {
-                            return Err(self.error(
-                                span,
-                                "UnsupportedOperation",
-                                "Custom JSON formatters are not supported.",
-                            ))
-                        }
-                        _ => {} // The pinned function ignores unknown keyword arguments.
+            if matches!(name, "asJSON" | "writeJSON") {
+                let (target, value) = match (name, args) {
+                    ("asJSON", [value]) => (None, value),
+                    (
+                        "writeJSON",
+                        [TypedValue {
+                            value: Value::Location(target),
+                            ..
+                        }, value],
+                    ) => (Some(target), value),
+                    _ => {
+                        return Err(self.error(
+                            span,
+                            "CallFailed",
+                            format!("The arguments do not match the signature of {name}."),
+                        ))
                     }
-                }
+                };
+                let options = self.json_write_options(keywords, span)?;
                 let mut out = String::new();
-                self.write_json(&args[0].value, &options, &mut out, 0, span)?;
-                return Ok(TypedValue::plain(Value::String(out)));
+                self.write_json(&value.value, &options, &mut out, 0, span)?;
+                return match target {
+                    None => Ok(TypedValue::plain(Value::String(out))),
+                    // IO.writeJSON writes UTF-8 without a byte order mark.
+                    Some(target) => {
+                        self.store_file(target, out.into_bytes(), span)?;
+                        Ok(TypedValue::plain(Value::Void))
+                    }
+                };
             }
             if args.len() != 2 {
                 return Err(self.error(
                     span,
                     "CallFailed",
-                    "parseJSON requires a reified type and a string.",
+                    format!("{name} requires a reified type and a source."),
                 ));
             }
             let Value::Data {
@@ -128,67 +99,31 @@ impl Evaluator<'_> {
                 ..
             } = &args[0].value
             else {
-                return Err(self.error(span, "CallFailed", "parseJSON requires a reified type."));
+                return Err(self.error(span, "CallFailed", format!("{name} requires a reified type.")));
             };
             if datatype != "type" || constructor != "type" || arguments.len() != 1 {
-                return Err(self.error(span, "CallFailed", "parseJSON requires a reified type."));
+                return Err(self.error(span, "CallFailed", format!("{name} requires a reified type.")));
             }
-            let Value::String(text) = &args[1].value else {
-                return Err(self.error(span, "CallFailed", "parseJSON requires a string."));
-            };
-            for (key, value) in keywords {
-                match key.as_str() {
-                    "lenient"
-                    | "trackOrigins"
-                    | "explicitConstructorNames"
-                    | "explicitDataTypes" => {
-                        if self.json_bool(value, span)? {
-                            return Err(self.error(
-                                span,
-                                "UnsupportedOperation",
-                                format!("JSON option {key:?} is not supported when true."),
-                            ));
-                        }
-                    }
-                    "dateTimeFormat" => {
-                        if !matches!(value.value, Value::String(_)) {
-                            return Err(self.error(
-                                span,
-                                "UnexpectedType",
-                                "The JSON date format must have type str.",
-                            ));
-                        }
-                    }
-                    "parser" | "nulls" => {
-                        return Err(self.error(
-                            span,
-                            "UnsupportedOperation",
-                            "Custom JSON parsers and null mappings are not supported.",
-                        ))
-                    }
-                    _ => {}
+            let file_text;
+            let text = match (name, &args[1].value) {
+                ("parseJSON", Value::String(text)) => text,
+                // IO.readJSON reads with URIResolverRegistry.getCharacterReader.
+                ("readJSON", Value::Location(location)) => {
+                    file_text = self.resource_text(location, span, false, None)?;
+                    &file_text
                 }
-            }
-            self.check(span)?;
-            // Raw values retain large integers. Decode only the first document, as the reference does.
-            let mut decoder = serde_json::Deserializer::from_str(text).into_iter::<Box<RawValue>>();
-            let raw = decoder
-                .next()
-                .transpose()
-                .map_err(|e| self.json_decode_error(e, span))?
-                .ok_or_else(|| self.error(span, "ParseError", "The JSON input is empty."))?;
-            let end = decoder.byte_offset();
-            if matches!(raw.get().as_bytes().first(), Some(b'0'..=b'9' | b'-'))
-                && text.as_bytes().get(end).is_some_and(u8::is_ascii_digit)
-            {
-                return Err(self.error(
-                    span,
-                    "UnsupportedOperation",
-                    "Legacy JSON number spellings are not supported.",
-                ));
-            }
+                _ => {
+                    return Err(self.error(
+                        span,
+                        "CallFailed",
+                        format!("The arguments do not match the signature of {name}."),
+                    ))
+                }
+            };
             let ty = arguments[0].clone();
-            let value = self.read_json(&raw, &ty, 0, span)?;
+            let options = self.json_read_options(name, &args[1].value, keywords, span)?;
+            self.check(span)?;
+            let value = self.json_read_document(text, &ty, &options, span)?;
             Ok(TypedValue { value, ty })
         })())
     }
@@ -204,221 +139,14 @@ impl Evaluator<'_> {
             ))
         }
     }
-    fn json_decode_error(&self, error: serde_json::Error, span: Span) -> ExecutionError {
-        // Gson accepts legacy lexical forms which serde_json does not accept.
-        let kind = if error.is_syntax() {
-            "UnsupportedOperation"
-        } else {
-            "ParseError"
-        };
-        self.error(span, kind, format!("The JSON decoder stopped: {error}"))
-    }
-    fn json_depth(&self, depth: usize, span: Span) -> Result<(), ExecutionError> {
+    pub(super) fn json_depth(&self, depth: usize, span: Span) -> Result<(), ExecutionError> {
         self.check(span)?;
         if depth > MAX_DEPTH {
             return Err(self.error(span, "ResourceLimit", "The JSON nesting limit was reached."));
         }
         Ok(())
     }
-    fn read_json(
-        &self,
-        raw: &RawValue,
-        expected: &Type,
-        depth: usize,
-        span: Span,
-    ) -> Result<Value, ExecutionError> {
-        self.json_depth(depth, span)?;
-        let ty = expected.unlabel();
-        let text = raw.get();
-        let failure = || {
-            self.error(
-                span,
-                "ParseError",
-                format!("The JSON value does not match {}.", expected.name()),
-            )
-        };
-        if text == "null" {
-            return match ty {
-                Type::Int => Ok(Value::Integer((-1).into())),
-                Type::Real | Type::Num => {
-                    Ok(Value::Real(crate::decimal::Decimal::parse("-1.0").unwrap()))
-                }
-                Type::Bool => Ok(Value::Boolean(false)),
-                Type::Str => Ok(Value::String(String::new())),
-                Type::Value | Type::Node => Ok(Value::Node {
-                    name: "null".into(),
-                    children: vec![].into(),
-                    keywords: BTreeMap::new().into(),
-                }),
-                Type::List(_) => Ok(Value::List(vec![].into())),
-                Type::Set(_) => Ok(Value::Set(vec![].into())),
-                Type::Map(..) => Ok(Value::Map(vec![].into())),
-                _ => Err(self.error(
-                    span,
-                    "UnsupportedOperation",
-                    "The JSON null default for this type is not supported.",
-                )),
-            };
-        }
-        match ty {
-            Type::Value => {
-                let inferred = match text.as_bytes()[0] {
-                    b'"' => Type::Str,
-                    b'[' => Type::List(Box::new(Type::Value)),
-                    b'{' => Type::Node,
-                    b't' | b'f' => Type::Bool,
-                    _ => Type::Num,
-                };
-                self.read_json(raw, &inferred, depth + 1, span)
-            }
-            Type::Int | Type::Num | Type::Real => {
-                let token = if text.starts_with('"') {
-                    serde_json::from_str::<String>(text)
-                        .map_err(|e| self.json_decode_error(e, span))?
-                } else {
-                    text.into()
-                };
-                if matches!(ty, Type::Num)
-                    && (token.starts_with('[')
-                        || token.contains('r')
-                            && token
-                                .as_bytes()
-                                .first()
-                                .is_some_and(|c| c.is_ascii_digit() || matches!(c, b'+' | b'-')))
-                {
-                    return Err(self.error(
-                        span,
-                        "UnsupportedOperation",
-                        "Rational JSON numbers are not supported.",
-                    ));
-                }
-                if matches!(ty, Type::Real)
-                    || matches!(ty, Type::Num) && token.contains(['.', 'e', 'E'])
-                {
-                    return crate::decimal::Decimal::parse(&token)
-                        .map(Value::Real)
-                        .map_err(|m| {
-                            if m.contains("limit") || m.contains("range") {
-                                self.decimal_error(m, span)
-                            } else {
-                                self.error(span, "ParseError", m)
-                            }
-                        });
-                }
-                BigInt::parse_bytes(token.as_bytes(), 10)
-                    .map(Value::Integer)
-                    .ok_or_else(failure)
-            }
-            Type::Bool => match text {
-                "true" => Ok(Value::Boolean(true)),
-                "false" => Ok(Value::Boolean(false)),
-                _ => Err(failure()),
-            },
-            Type::Str => {
-                if text.starts_with('"') {
-                    serde_json::from_str(text)
-                        .map(Value::String)
-                        .map_err(|e| self.json_decode_error(e, span))
-                } else if matches!(text.as_bytes()[0], b'0'..=b'9' | b'-') {
-                    Ok(Value::String(text.into()))
-                } else {
-                    Err(failure())
-                }
-            }
-            Type::List(element) | Type::Set(element) => {
-                let array: Vec<Box<RawValue>> =
-                    serde_json::from_str(text).map_err(|_| failure())?;
-                let mut values = vec![];
-                for raw in array {
-                    let value = self.read_json(&raw, element, depth + 1, span)?;
-                    if !matches!(ty, Type::Set(_))
-                        || !crate::value::contains(&values, &value)
-                            .map_err(|m| self.semantic(m, span))?
-                    {
-                        values.push(value);
-                    }
-                }
-                Ok(if matches!(ty, Type::Set(_)) {
-                    Value::Set(values.into())
-                } else {
-                    Value::List(values.into())
-                })
-            }
-            Type::Tuple(types) => {
-                let array: Vec<Box<RawValue>> =
-                    serde_json::from_str(text).map_err(|_| failure())?;
-                if array.len() != types.len() {
-                    return Err(failure());
-                }
-                Ok(Value::Tuple(
-                    array
-                        .iter()
-                        .zip(types)
-                        .map(|(r, t)| self.read_json(r, t, depth + 1, span))
-                        .collect::<Result<_, _>>()?,
-                ))
-            }
-            Type::Map(key, value) => {
-                let mut pairs = vec![];
-                if text.starts_with('{') {
-                    let Object(fields) =
-                        serde_json::from_str(text).map_err(|e| self.json_decode_error(e, span))?;
-                    if !fields.is_empty() && !matches!(key.unlabel(), Type::Str) {
-                        return Err(failure());
-                    }
-                    for (name, raw) in fields {
-                        let value = self.read_json(&raw, value, depth + 1, span)?;
-                        self.json_put(&mut pairs, Value::String(name), value, span)?;
-                    }
-                } else {
-                    let array: Vec<Vec<Box<RawValue>>> =
-                        serde_json::from_str(text).map_err(|_| failure())?;
-                    for pair in array {
-                        let [k, v] = pair.as_slice() else {
-                            return Err(failure());
-                        };
-                        let k = self.read_json(k, key, depth + 1, span)?;
-                        let v = self.read_json(v, value, depth + 1, span)?;
-                        self.json_put(&mut pairs, k, v, span)?;
-                    }
-                }
-                Ok(Value::Map(pairs.into()))
-            }
-            Type::Node => {
-                let Object(fields) = serde_json::from_str(text).map_err(|_| failure())?;
-                let mut name = "object".into();
-                let mut children = BTreeMap::new();
-                let mut keywords = BTreeMap::new();
-                for (key, raw) in fields {
-                    if key == "_name" {
-                        let Value::String(n) = self.read_json(&raw, &Type::Str, depth + 1, span)?
-                        else {
-                            unreachable!()
-                        };
-                        name = n;
-                    } else {
-                        let value = self.read_json(&raw, &Type::Value, depth + 1, span)?;
-                        if key.starts_with("__arg") {
-                            children.insert(key, value);
-                        } else {
-                            keywords.insert(key, value);
-                        }
-                    }
-                }
-                Ok(Value::Node {
-                    name,
-                    children: children.into_values().collect(),
-                    keywords: keywords.into(),
-                })
-            }
-            _ => Err(self.error(
-                span,
-                "UnsupportedOperation",
-                "JSON decoding for this type is not supported.",
-            )),
-        }
-    }
-    fn json_put(
+    pub(super) fn json_put(
         &self,
         pairs: &mut Vec<(Value, Value)>,
         key: Value,
@@ -435,22 +163,143 @@ impl Evaluator<'_> {
         Ok(())
     }
 
-    pub(super) fn content_json(&self, value: &Value, span: Span) -> Result<String, ExecutionError> {
+    pub(super) fn content_json(
+        &mut self,
+        value: &Value,
+        span: Span,
+    ) -> Result<String, ExecutionError> {
         let mut out = String::new();
-        self.write_json(
-            value,
-            &WriteOptions {
-                drop_origins: true,
-                ..WriteOptions::default()
-            },
-            &mut out,
-            0,
-            span,
-        )?;
+        self.write_json(value, &WriteOptions::default(), &mut out, 0, span)?;
         Ok(out)
     }
-    fn write_json(
+
+    fn json_read_options(
         &self,
+        name: &str,
+        source: &Value,
+        keywords: &BTreeMap<String, TypedValue>,
+        span: Span,
+    ) -> Result<ReadOptions, ExecutionError> {
+        let root = match (name, source) {
+            ("readJSON", Value::Location(location)) => location.as_ref().clone(),
+            _ => crate::location::SourceLocationValue::parse("unknown:///").unwrap(),
+        };
+        let mut options = ReadOptions {
+            date_format: "yyyy-MM-dd'T'HH:mm:ssZ".into(),
+            track_origins: false,
+            constructors: false,
+            datatypes: false,
+            parser: None,
+            nulls: ReadOptions::default_nulls(),
+            root,
+        };
+        for (key, value) in keywords {
+            match key.as_str() {
+                // The pinned interpreter reads leniently in both cases.
+                "lenient" => {
+                    self.json_bool(value, span)?;
+                }
+                "trackOrigins" => options.track_origins = self.json_bool(value, span)?,
+                "explicitConstructorNames" => options.constructors = self.json_bool(value, span)?,
+                "explicitDataTypes" => options.datatypes = self.json_bool(value, span)?,
+                "dateTimeFormat" => {
+                    let Value::String(format) = &value.value else {
+                        return Err(self.error(
+                            span,
+                            "UnexpectedType",
+                            "The JSON date format must have type str.",
+                        ));
+                    };
+                    options.date_format = format.clone();
+                }
+                "parser" => options.parser = Some(value.clone()),
+                "nulls" => {
+                    let Value::Map(pairs) = &value.value else {
+                        return Err(self.error(span, "UnexpectedType", "The JSON nulls must be a map."));
+                    };
+                    options.nulls = pairs
+                        .iter()
+                        .map(|(key, value)| match key {
+                            Value::Data { arguments, .. } if arguments.len() == 1 => {
+                                Ok((arguments[0].clone(), NullValue::Value(value.clone())))
+                            }
+                            _ => Err(self.error(
+                                span,
+                                "UnexpectedType",
+                                "The JSON nulls keys must be reified types.",
+                            )),
+                        })
+                        .collect::<Result<_, _>>()?;
+                }
+                _ => {}
+            }
+        }
+        // JsonValueReader.setExplicitDataTypes also sets explicitConstructorNames.
+        options.constructors |= options.datatypes;
+        Ok(options)
+    }
+
+    fn json_write_options(
+        &self,
+        keywords: &BTreeMap<String, TypedValue>,
+        span: Span,
+    ) -> Result<WriteOptions, ExecutionError> {
+        let mut options = WriteOptions::default();
+        for (key, value) in keywords {
+            match key.as_str() {
+                "indent" => {
+                    let Value::Integer(n) = &value.value else {
+                        return Err(self.error(
+                            span,
+                            "UnexpectedType",
+                            "The JSON indentation must have type int.",
+                        ));
+                    };
+                    let Some(n) = n.to_i32() else {
+                        return Err(self.error(
+                            span,
+                            "UnsupportedOperation",
+                            "JSON indentation outside the signed 32-bit range is not supported.",
+                        ));
+                    };
+                    options.indent = if n > 0 { (n % 9) as usize } else { 0 };
+                }
+                "explicitConstructorNames" => options.constructors = self.json_bool(value, span)?,
+                "explicitDataTypes" => options.datatypes = self.json_bool(value, span)?,
+                "dropOrigins" => options.drop_origins = self.json_bool(value, span)?,
+                "dateTimeAsInt" => options.dates_as_int = self.json_bool(value, span)?,
+                "rationalsAsString" => options.rationals_as_string = self.json_bool(value, span)?,
+                "unpackedLocations" => options.unpacked_locations = self.json_bool(value, span)?,
+                "fileLocationsAsPathOnly" => {
+                    options.file_locations_as_path = self.json_bool(value, span)?
+                }
+                "dateTimeFormat" => {
+                    let Value::String(format) = &value.value else {
+                        return Err(self.error(
+                            span,
+                            "UnexpectedType",
+                            "The JSON date format must have type str.",
+                        ));
+                    };
+                    options.date_format = format.clone();
+                }
+                // JsonValueWriter.setFormatters ignores a formatter for `value`, such as
+                // the default `str (value _) { fail; }`.
+                "formatter" => {
+                    let ignored = matches!(&value.ty, Type::Function(_, parameters)
+                        if parameters.first().is_some_and(|p| matches!(p.unlabel(), Type::Value)));
+                    if !ignored {
+                        options.formatter = Some(value.clone());
+                    }
+                }
+                _ => {} // The pinned function ignores unknown keyword arguments.
+            }
+        }
+        Ok(options)
+    }
+
+    fn write_json(
+        &mut self,
         value: &Value,
         options: &WriteOptions,
         out: &mut String,
@@ -487,6 +336,20 @@ impl Evaluator<'_> {
                     .map(|(k, v)| {
                         let Value::String(k) = k else { unreachable!() };
                         (k.clone(), v)
+                    })
+                    .collect();
+                self.write_json_object(fields, options, out, depth, span)?;
+            }
+            Value::Map(xs)
+                if !options.unpacked_locations
+                    && xs.iter().all(|(k, _)| matches!(k, Value::Location(_))) =>
+            {
+                // JsonValueWriter.visitMap writes a `file` key as its path in all cases.
+                let fields = xs
+                    .iter()
+                    .map(|(k, v)| {
+                        let Value::Location(k) = k else { unreachable!() };
+                        (json_location(k, true), v)
                     })
                     .collect();
                 self.write_json_object(fields, options, out, depth, span)?;
@@ -545,6 +408,22 @@ impl Evaluator<'_> {
                         "Maybe JSON serialization has a reference failure and is not supported.",
                     ));
                 }
+                if let Some(formatter) = &options.formatter {
+                    let argument = TypedValue::plain(value.clone());
+                    match self.call(formatter.clone(), vec![argument], span) {
+                        Ok(TypedValue {
+                            value: Value::String(text),
+                            ..
+                        }) => {
+                            out.push_str(&json_string(&text));
+                            return Ok(());
+                        }
+                        Ok(_) => (),
+                        // JsonValueWriter ignores a Rascal exception of the formatter.
+                        Err(error) if Self::runtime_failure(&error) => (),
+                        Err(error) => return Err(error),
+                    }
+                }
                 if !options.constructors
                     && !options.datatypes
                     && fields.is_empty()
@@ -595,18 +474,94 @@ impl Evaluator<'_> {
                 object.extend(keywords.iter().map(|(name, v)| (name.clone(), v)));
                 self.write_json_object(object, options, out, depth, span)?;
             }
+            Value::Rational(r) if options.rationals_as_string => out.push_str(&json_string(&r.repr())),
+            Value::Rational(r) => {
+                let (numerator, denominator) = r.parts();
+                out.push('[');
+                json_separator(out, 0, depth + 1, options.indent);
+                out.push_str(&numerator.to_string());
+                json_separator(out, 1, depth + 1, options.indent);
+                out.push_str(&denominator.to_string());
+                json_close(out, false, depth, options.indent, ']');
+            }
+            Value::Location(location) if options.unpacked_locations => {
+                let text = |name: &str| match location.read(name) {
+                    Ok((value, _)) => value,
+                    Err(_) => Value::String(String::new()),
+                };
+                let mut fields = vec![
+                    ("scheme".to_string(), text("scheme")),
+                    ("authority".into(), text("authority")),
+                    ("path".into(), text("path")),
+                ];
+                for name in ["fragment", "query"] {
+                    if !matches!(text(name), Value::String(ref part) if part.is_empty()) {
+                        fields.push((name.into(), text(name)));
+                    }
+                }
+                if location.defined("offset").unwrap_or(false) {
+                    fields.push(("offset".into(), text("offset")));
+                    fields.push(("length".into(), text("length")));
+                }
+                if location.defined("begin").unwrap_or(false) {
+                    fields.push(("begin".into(), text("begin")));
+                    fields.push(("end".into(), text("end")));
+                }
+                let fields = fields.iter().map(|(name, value)| (name.clone(), value)).collect();
+                self.write_json_object(fields, options, out, depth, span)?;
+            }
+            Value::Location(location) => out.push_str(&json_string(&json_location(
+                location,
+                options.file_locations_as_path,
+            ))),
+            Value::DateTime(date) if options.dates_as_int => {
+                out.push_str(&date.instant().to_string())
+            }
+            Value::DateTime(date) => {
+                use crate::datetime_format::{format, Fields, FormatError};
+                let (date_part, time) = date.binary_parts();
+                // Prelude.getCalendarForDateTime requires a date and a time.
+                if date_part.is_none() || time.is_none() {
+                    let message = format!(
+                        "Cannot print datetime {} using format string: {}",
+                        date.display(),
+                        options.date_format
+                    );
+                    return Err(self.runtime_error(
+                        span,
+                        "DateTimePrintingError",
+                        message.clone(),
+                        vec![Value::String(message)],
+                    ));
+                }
+                let text = format(&options.date_format, &Fields { date: date_part, time })
+                    .map_err(|error| {
+                        let detail = match error {
+                            FormatError::Unsupported(what) => format!("{what} is not supported"),
+                            FormatError::Missing(part) => {
+                                format!("a value without {part} fields is not supported")
+                            }
+                        };
+                        self.error(
+                            span,
+                            "UnsupportedOperation",
+                            format!("JSON datetime formatting: {detail}."),
+                        )
+                    })?;
+                out.push_str(&json_string(&text));
+            }
             _ => {
                 return Err(self.error(
                     span,
                     "IO",
-                    "External values are not supported by JSON serialization.",
+                    "External values are not supported by JSon serialisation yet",
                 ))
             }
         }
         Ok(())
     }
     fn write_json_object(
-        &self,
+        &mut self,
         fields: Vec<(String, &Value)>,
         options: &WriteOptions,
         out: &mut String,
@@ -627,6 +582,18 @@ impl Evaluator<'_> {
         Ok(())
     }
 }
+/// A location without an offset is its URI, or its path for a `file` location.
+/// A location with an offset is its Rascal text.
+fn json_location(location: &crate::location::SourceLocationValue, file_as_path: bool) -> String {
+    if location.defined("offset").unwrap_or(false) {
+        location.display()
+    } else if file_as_path && location.scheme() == "file" {
+        location.authority_and_path().1.to_string()
+    } else {
+        location.uri()
+    }
+}
+
 fn json_string(s: &str) -> String {
     serde_json::to_string(s)
         .unwrap()

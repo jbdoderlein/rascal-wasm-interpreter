@@ -109,7 +109,7 @@ fn exports(module: &str, name: &str) -> bool {
         "util::Math" => super::math_library::exports(name),
         "Type" => TYPE_FUNCTIONS.contains(&name),
         "ParseTree" => ["parse", "parser", "firstAmbiguity", "printSymbol"].contains(&name),
-        "lang::json::IO" => ["parseJSON", "asJSON"].contains(&name),
+        "lang::json::IO" => ["parseJSON", "asJSON", "writeJSON", "readJSON"].contains(&name),
         _ => false,
     }
 }

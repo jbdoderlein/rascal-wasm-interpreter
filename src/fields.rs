@@ -20,6 +20,8 @@ pub(crate) struct ConstructorFields {
 #[derive(Clone, Debug, Default)]
 pub(crate) struct Datatype {
     pub native_origin: Option<&'static str>,
+    /// Constructor names in declaration order. Built-in schemas leave it empty.
+    pub order: Vec<String>,
     pub overloads: BTreeMap<String, Vec<ConstructorFields>>,
     pub common_keywords: Vec<KeywordParameter>,
     pub reification_incomplete: bool,
@@ -45,6 +47,11 @@ impl Datatype {
         Some(result)
     }
     pub fn merge_variants(&mut self, other: &Self) {
+        for name in &other.order {
+            if !self.order.contains(name) {
+                self.order.push(name.clone());
+            }
+        }
         for (name, fields) in &other.constructors {
             if self.constructors.get(name).is_some_and(|current| {
                 !same_constructor_signature(&current.positional, &fields.positional)
@@ -90,6 +97,19 @@ impl Datatype {
         } else {
             overloads.push(fields.clone());
         }
+    }
+    /// All constructor alternatives: declared ones in declaration order, then the
+    /// others in name order. Each name lists its overloads after its first variant.
+    pub fn alternatives(&self) -> Vec<(&str, &ConstructorFields)> {
+        let names = self.order.iter().map(String::as_str).chain(
+            self.constructors
+                .keys()
+                .map(String::as_str)
+                .filter(|name| !self.order.iter().any(|o| o == name)),
+        );
+        names
+            .flat_map(|name| self.variants(name).map(move |fields| (name, fields)))
+            .collect()
     }
     fn all_fields(&self) -> impl Iterator<Item = &ConstructorFields> {
         self.constructors
@@ -782,6 +802,7 @@ mod tests {
             "Term".into(),
             Datatype {
                 native_origin: None,
+                order: Vec::new(),
                 overloads: BTreeMap::new(),
                 common_keywords: Vec::new(),
                 reification_incomplete: false,
@@ -870,6 +891,7 @@ mod tests {
             "Box".into(),
             Datatype {
                 native_origin: None,
+                order: Vec::new(),
                 overloads: BTreeMap::new(),
                 common_keywords: Vec::new(),
                 reification_incomplete: false,

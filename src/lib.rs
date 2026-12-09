@@ -22,6 +22,7 @@ mod grammar;
 mod grammar_module;
 mod grammar_values;
 mod ide_services;
+mod json_cursor;
 mod location;
 mod monitor;
 mod ordering;

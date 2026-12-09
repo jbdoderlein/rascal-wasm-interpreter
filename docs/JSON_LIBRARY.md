@@ -11,6 +11,10 @@ It adds no host protocol or source resolver.
 
 - `parseJSON(type[&T] expected, str input)`
 - `asJSON(value input)`
+- `readJSON(type[&T] expected, loc src)` (D53)
+- `writeJSON(loc target, value val)` (D53)
+
+The file functions use the session file system of D52.
 
 Qualified calls such as `lang::json::IO::parseJSON` also work.
 The functions are available in the REPL and in importing workspace modules.
@@ -48,17 +52,45 @@ A node object can use `_name` for its name and `__arg...` fields for positional 
 The reader sorts positional field names lexicographically, as the reference does.
 Other fields become node keyword parameters.
 
-Selected default null values:
+The `nulls` keyword argument maps types to the value for a JSON `null`.
+Its default is `defaultJSONNULLValues`. The reader uses the entry of the most specific
+supertype of the expected type, ordered as vallang `Type.compareTo` orders types.
+The value must have the expected type. Otherwise, the null is not replaced:
+a list or set element is dropped, a keyword field keeps its default, and a
+top-level null gives `ParseError`.
 
-| Expected type | Result |
-| --- | --- |
-| `int` | `-1` |
-| `bool` | `false` |
-| `str` | `""` |
-| `value` or `node` | `"null"()` |
-| `list[T]` | `[]` |
-| `set[T]` | `{}` |
-| `map[K,V]` | `()` |
+## Reader parity (D53)
+
+The reader follows `JsonValueReader` of the pinned interpreter.
+`src/json_cursor.rs` reads tokens with the lenient rules of the Gson `JsonReader`.
+The pinned interpreter reads leniently also when `lenient=false`.
+Thus the reader accepts comments, unquoted names and values, single-quoted strings,
+`=` and `=>` after names, `;` between values, and a missing array element (read as `null`).
+`01` is a string token, so `parseJSON(#int, "01")` gives `1`.
+
+- ADT objects: positional fields by label, keyword fields, `_constructor` and `_type`
+  (required first when `explicitConstructorNames` or `explicitDataTypes` is true).
+  A missing argument or an unknown field gives `ParseError`.
+- ADT strings: the `parser` function first, then a nullary constructor with that name.
+- `Maybe[T]`: `null` gives `nothing()`, another value gives `just(...)`.
+- Rationals: `[n,d]` or a string such as `"2r4"`.
+- Locations: Rascal location text, an encoded URI, a file path, or an object with
+  `scheme`, `authority`, `path`, `fragment`, `query`, `offset`, `length`, `begin`, and `end`.
+- Datetimes: a number is milliseconds since the epoch. A string is parsed with
+  `dateTimeFormat`. The result is in UTC.
+- `trackOrigins=true` adds `src` (or `rascal-src` when `src` exists) to ADT values and nodes.
+  The root is `|unknown:///|` for `parseJSON` and the file for `readJSON`.
+- A `ParseError` has the input position and the `reason` and `path` keyword fields.
+
+Differences from the JVM:
+
+- When the data type has several constructors, the JVM reads an object with an arbitrary
+  one (hash-set order). The reader uses the first declared constructor (user decision, D53).
+- A date format without a zone letter uses UTC. The JVM uses the time zone of the host.
+- The date parser supports the letters `y M d H k h m s S Z X` and quoted text.
+  Other letters give `UnsupportedOperation`.
+- The error offset of the JVM uses the internal Gson buffer position. For some tokens it
+  is one smaller than the column. The reader uses the character offset.
 
 The reader accepts integer strings when an integer is expected.
 A number read as a string keeps its JSON token text.
@@ -86,29 +118,27 @@ Supported writer options:
 | `dropOrigins=bool` | Default: true. Drop the selected node origin field. Prefer `rascal-src` when that field exists, otherwise `src`. |
 | `explicitConstructorNames=bool` | Include `_constructor` for ADTs. |
 | `explicitDataTypes=bool` | Include `_constructor` and `_type` for ADTs. |
+| `dateTimeFormat=str`, `dateTimeAsInt=bool` | Datetime text or the instant in milliseconds. |
+| `rationalsAsString=bool` | `"1r3"` instead of `[1,3]`. |
+| `unpackedLocations=bool`, `fileLocationsAsPathOnly=bool` | Location objects, and file paths. |
+| `formatter=str(value)` | Applied to constructors. A Rascal exception in it is ignored. |
 
 Indentation outside the signed 32-bit range is unsupported.
-Date, location, and rational formatting flags are type-checked but do not affect current value types.
 Unknown keyword arguments are ignored, as in the pinned functions.
-Custom parsers, formatters, and null mappings remain unsupported.
+A datetime without a date writes in UTC. The JVM uses the time zone of the host.
 
 ## Limits and errors
 
 The comparison suite has 99 reference commands.
-It supports 90 commands, marks seven unsupported cases, and records two reference failures separately.
+It supports 97 commands and records two reference failures separately.
+For `json-parse-adt` the JVM chose another constructor; the expected value follows D53.
 The reference fails when it serializes `just(3)` or `nothing()`.
 The native writer reports an explicit unsupported diagnostic for generic Maybe values.
 
-The reader does not yet support ADT construction, rational values, source locations, dates, origin tracking, explicit constructor parsing, or lenient mode.
-Common legacy JSON forms, including comments, single-quoted strings, and leading-zero numbers, remain unsupported.
-Lexical forms outside the strict decoder receive `UnsupportedOperation`.
-Incomplete JSON and supported type mismatches receive `ParseError`.
-External callable values cannot be serialized and receive `IO`.
+Incomplete JSON and type mismatches receive `ParseError`.
+Function values cannot be serialized.
 
-The native diagnostics use the Rascal call site.
-The JVM throws a runtime value from the library and includes a JSON input location.
-This increment does not retain those exception objects or implement general exception handlers.
-Fallback and definedness handle the supported JSON runtime errors.
+A JSON read error throws the `ParseError` value of the JVM, which a `catch` clause can match.
 Unsupported operations remain explicit and do not activate a fallback.
 
 Recursive conversion and serialization check interruption.
@@ -117,8 +147,7 @@ The lexical decoder and individual scalar encoders perform finite operations bet
 The lexer does not poll the interpreter interrupt flag inside a single token scan.
 Reset removes the import. Interrupt preserves existing session bindings.
 
-Only the string operations are exported.
-File JSON operations and `defaultJSONNULLValues` remain outside this binding.
+`defaultJSONNULLValues` is not a binding. The reader uses its value when `nulls` is not given.
 
 ## Salix evidence and remaining blockers
 

@@ -211,6 +211,152 @@ pub(crate) fn format(pattern: &str, fields: &Fields) -> Result<String, FormatErr
     Ok(out)
 }
 
+/// One element of a pattern: literal text or a letter with its count.
+enum Element {
+    Text(String),
+    Letter(char, usize),
+}
+
+fn elements(pattern: &str) -> Vec<Element> {
+    let chars: Vec<char> = pattern.chars().collect();
+    let mut out = Vec::new();
+    let mut i = 0;
+    let mut text = String::new();
+    while i < chars.len() {
+        let c = chars[i];
+        if c == '\'' {
+            if chars.get(i + 1) == Some(&'\'') {
+                text.push('\'');
+                i += 2;
+                continue;
+            }
+            i += 1;
+            while i < chars.len() {
+                if chars[i] == '\'' {
+                    if chars.get(i + 1) == Some(&'\'') {
+                        text.push('\'');
+                        i += 2;
+                        continue;
+                    }
+                    break;
+                }
+                text.push(chars[i]);
+                i += 1;
+            }
+            i += 1;
+        } else if c.is_ascii_alphabetic() {
+            let mut count = 1;
+            while chars.get(i + count) == Some(&c) {
+                count += 1;
+            }
+            if !text.is_empty() {
+                out.push(Element::Text(std::mem::take(&mut text)));
+            }
+            out.push(Element::Letter(c, count));
+            i += count;
+        } else {
+            text.push(c);
+            i += 1;
+        }
+    }
+    if !text.is_empty() {
+        out.push(Element::Text(text));
+    }
+    out
+}
+
+#[derive(Debug)]
+pub(crate) enum ParseFailure {
+    /// The pattern uses a letter that this parser does not implement.
+    Unsupported(String),
+    /// The text does not match the pattern.
+    Mismatch,
+}
+
+/// SimpleDateFormat.parse for the numeric letters `y M d H k h m s S` and the zone
+/// letters `Z X`. Missing fields take the 1970-01-01T00:00:00.000 defaults.
+/// A pattern without a zone uses UTC; the JVM uses the default time zone of the host.
+/// The result is the date and time fields with the parsed offset.
+pub(crate) fn parse(pattern: &str, text: &str) -> Result<([i32; 3], [i32; 6]), ParseFailure> {
+    let elements = elements(pattern);
+    let chars: Vec<char> = text.chars().collect();
+    let mut i = 0;
+    let mut date = [1970, 1, 1];
+    let mut time = [0, 0, 0, 0, 0, 0];
+    for (index, element) in elements.iter().enumerate() {
+        match element {
+            Element::Text(literal) => {
+                for expected in literal.chars() {
+                    if chars.get(i) != Some(&expected) {
+                        return Err(ParseFailure::Mismatch);
+                    }
+                    i += 1;
+                }
+            }
+            Element::Letter(letter @ ('Z' | 'X'), _) => {
+                if *letter == 'X' && chars.get(i) == Some(&'Z') {
+                    i += 1;
+                    continue;
+                }
+                let sign = match chars.get(i) {
+                    Some('+') => 1,
+                    Some('-') => -1,
+                    _ => return Err(ParseFailure::Mismatch),
+                };
+                i += 1;
+                let digits = |i: &mut usize, n: usize| -> Result<i32, ParseFailure> {
+                    let part: String = chars.get(*i..*i + n).ok_or(ParseFailure::Mismatch)?.iter().collect();
+                    let value = part.parse().map_err(|_| ParseFailure::Mismatch)?;
+                    *i += n;
+                    Ok(value)
+                };
+                let hours = digits(&mut i, 2)?;
+                if chars.get(i) == Some(&':') {
+                    i += 1;
+                }
+                let minutes = if chars.get(i).is_some_and(char::is_ascii_digit) {
+                    digits(&mut i, 2)?
+                } else {
+                    0
+                };
+                time[4] = sign * hours;
+                time[5] = sign * minutes;
+            }
+            Element::Letter(letter, count) => {
+                let slot = match letter {
+                    'y' => &mut date[0],
+                    'M' if *count <= 2 => &mut date[1],
+                    'd' => &mut date[2],
+                    'H' | 'k' | 'h' => &mut time[0],
+                    'm' => &mut time[1],
+                    's' => &mut time[2],
+                    'S' => &mut time[3],
+                    other => {
+                        return Err(ParseFailure::Unsupported(format!(
+                            "{count} {other} letters"
+                        )))
+                    }
+                };
+                // An adjacent numeric field limits this field to its letter count.
+                let adjacent = matches!(elements.get(index + 1), Some(Element::Letter(next, _)) if !matches!(next, 'Z' | 'X'));
+                let start = i;
+                while chars.get(i).is_some_and(char::is_ascii_digit)
+                    && (!adjacent || i - start < *count)
+                {
+                    i += 1;
+                }
+                let digits: String = chars[start..i].iter().collect();
+                let mut value: i32 = digits.parse().map_err(|_| ParseFailure::Mismatch)?;
+                if *letter == 'k' && value == 24 || *letter == 'h' && value == 12 {
+                    value = 0;
+                }
+                *slot = value;
+            }
+        }
+    }
+    Ok((date, time))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

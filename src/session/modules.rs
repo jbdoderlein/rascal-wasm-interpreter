@@ -1039,6 +1039,7 @@ impl Session {
                         .entry(name.clone())
                         .or_insert_with(|| crate::fields::Datatype {
                             native_origin: None,
+                            order: Vec::new(),
                             overloads: BTreeMap::new(),
                             common_keywords: Vec::new(),
                             reification_incomplete: false,
@@ -1353,6 +1354,7 @@ impl Session {
                         let target = local_data.entry(name.clone()).or_insert_with(|| {
                             crate::fields::Datatype {
                                 native_origin: None,
+                                order: Vec::new(),
                                 overloads: BTreeMap::new(),
                                 common_keywords: Vec::new(),
                                 reification_incomplete: schema.reification_incomplete,
@@ -2039,6 +2041,7 @@ impl Evaluator<'_> {
                     .entry(name.clone())
                     .or_insert_with(|| crate::fields::Datatype {
                         native_origin: None,
+                        order: Vec::new(),
                         overloads: BTreeMap::new(),
                         common_keywords: Vec::new(),
                         reification_incomplete: false,

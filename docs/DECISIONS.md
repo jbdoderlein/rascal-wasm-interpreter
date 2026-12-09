@@ -1356,3 +1356,45 @@ Implementation:
   `src/session/resources.rs`.
 - `src/session/memory_fs.rs` stores a creation time for each entry and keeps a separate
   root for each scheme and authority.
+
+## D53. JSON reader and writer parity
+
+Status: confirmed by the user on 2026-12-09 ("First declared").
+
+This batch continues D50 for `lang::json::IO`.
+The reader follows `JsonValueReader` and the writer follows `JsonValueWriter` of the
+pinned interpreter. `readJSON` and `writeJSON` use the session file system of D52.
+
+The pinned reader is lenient also when `lenient=false`, because it reads through the
+lenient Gson reader. The reader models the Gson token rules in `src/json_cursor.rs`
+and replaces the strict `serde_json` decoder.
+
+Decision: when the expected data type has several constructors, the reader reads a JSON
+object with the first declared constructor. The JVM uses an arbitrary one: the first element of
+a hash set, with a warning. `Datatype::order` records the declaration order.
+For the `json-parse-adt` reference case, the JVM chose `item` and the reader chooses `leaf`.
+
+Other documented differences:
+
+- A datetime string without a zone letter, and a written date-only value, use UTC.
+  The JVM uses the time zone of the host.
+- The datetime parser supports the letters `y M d H k h m s S Z X`.
+  Other letters give `UnsupportedOperation`.
+- The error offset is the character offset. The JVM offset comes from the internal
+  Gson buffer and can be one smaller.
+
+Implementation:
+
+- `src/json_cursor.rs`: tokens, positions, and the JSON path.
+- `src/session/json_reader.rs`: the typed reader, null inference, and origins.
+- `src/session/json_library.rs`: the options and the writer.
+- `src/datetime_format.rs`: `parse` for `dateTimeFormat`.
+- `src/session/math_library.rs`: `util::Math::fitDouble`, which `JSONIOTests` uses.
+  It follows `Math.fitDouble`: the result is `BigDecimal.valueOf` of the double value.
+
+Results: the upstream comparison passes 5,930 of 6,512 tests. The library group gains
+26 tests and no group loses a test. `JSONIOTests::dealWithNull` still fails, because it
+reads the module variable `defaultJSONNULLValues` and native modules cannot export
+variables. That needs a separate decision.
+
+See [the JSON support record](JSON_LIBRARY.md).

@@ -339,9 +339,7 @@
     "command": "int keyed(int n,int k=0)=n+k;",
     "expected": "int keyed(int, int k= ...);",
     "freshSession": false,
-    "category": "reference-observation",
-    "nativeExpected": "int keyed(int);",
-    "presentationNote": "The existing REPL signature display omits keyword parameters."
+    "category": "reference-observation"
   },
   {
     "name": "typeof-functionkw",

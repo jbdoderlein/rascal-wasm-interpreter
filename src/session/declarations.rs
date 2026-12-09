@@ -449,6 +449,7 @@ impl Evaluator<'_> {
             .entry(name.clone())
             .or_insert_with(|| Datatype {
                 native_origin: None,
+                order: Vec::new(),
                 overloads: BTreeMap::new(),
                 common_keywords: Vec::new(),
                 reification_incomplete: false,
@@ -611,6 +612,7 @@ impl Evaluator<'_> {
             match data.constructors.entry(constructor.clone()) {
                 std::collections::btree_map::Entry::Vacant(entry) => {
                     entry.insert(fields);
+                    data.order.push(constructor.clone());
                 }
                 std::collections::btree_map::Entry::Occupied(_) => {
                     data.overloads

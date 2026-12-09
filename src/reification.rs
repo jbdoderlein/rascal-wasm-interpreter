@@ -1029,6 +1029,7 @@ mod tests {
             "Tree".into(),
             Datatype {
                 native_origin: None,
+                order: Vec::new(),
                 overloads: BTreeMap::new(),
                 common_keywords: Vec::new(),
                 reification_incomplete: false,
@@ -1174,6 +1175,7 @@ mod tests {
                 name.into(),
                 Datatype {
                     native_origin: None,
+                    order: Vec::new(),
                     overloads: BTreeMap::new(),
                     common_keywords: Vec::new(),
                     reification_incomplete: false,

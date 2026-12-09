@@ -63,6 +63,7 @@ pub(super) fn schema() -> Datatype {
     ];
     Datatype {
         native_origin: None,
+        order: Vec::new(),
         overloads: BTreeMap::new(),
         common_keywords: Vec::new(),
         reification_incomplete: false,

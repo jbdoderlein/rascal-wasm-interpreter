@@ -294,3 +294,175 @@ fn io_file_operations_match_the_jvm() {
         check(&mut session, command, expected);
     }
 }
+
+/// JsonValueWriter for rationals, locations, datetimes, formatters, and writeJSON.
+#[test]
+fn json_writer_matches_the_jvm() {
+    let mut session = Session::new();
+    check(&mut session, "import lang::json::IO;", Ok("ok"));
+    check(&mut session, "import IO;", Ok("ok"));
+    for (command, expected) in [
+        ("asJSON(1r3);", Ok(r#""[1,3]""#)),
+        ("asJSON(-2r4, rationalsAsString=true);", Ok(r#""\"-1r2\"""#)),
+        ("asJSON(|file:///a/b.txt|);", Ok(r#""\"/a/b.txt\"""#)),
+        (
+            "asJSON(|file:///a/b.txt|, fileLocationsAsPathOnly=false);",
+            Ok(r#""\"file:///a/b.txt\"""#),
+        ),
+        (
+            "asJSON(|http://x.org/a%20b/é?q=1#f|);",
+            Ok(r#""\"http://x.org/a%20b/%C3%A9?q=1#f\"""#),
+        ),
+        (
+            "asJSON(|memory://m/a|(1,2,<1,0>,<1,2>));",
+            Ok(r#""\"|memory://m/a|(1,2,\<1,0\>,\<1,2\>)\"""#),
+        ),
+        (
+            "asJSON(|memory://m/a|(1,2,<1,0>,<1,2>), unpackedLocations=true);",
+            Ok(r#""{\"scheme\":\"memory\",\"authority\":\"m\",\"path\":\"/a\",\"offset\":1,\"length\":2,\"begin\":[1,0],\"end\":[1,2]}""#),
+        ),
+        (
+            "asJSON(|http://x.org/p?q=1#f|, unpackedLocations=true);",
+            Ok(r#""{\"scheme\":\"http\",\"authority\":\"x.org\",\"path\":\"/p\",\"fragment\":\"f\",\"query\":\"q=1\"}""#),
+        ),
+        (
+            "asJSON($2020-01-02T03:04:05.006+01:00$);",
+            Ok(r#""\"2020-01-02T03:04:05+0100\"""#),
+        ),
+        (
+            "asJSON($2020-01-02T03:04:05.006+01:00$, dateTimeAsInt=true);",
+            Ok(r#""1577930645006""#),
+        ),
+        ("asJSON($2020-01-02$);", Err("DateTimePrintingError")),
+        (
+            "asJSON($2020-01-02T03:04:05.006+00:00$, dateTimeFormat=\"yyyy/MM/dd\");",
+            Ok(r#""\"2020/01/02\"""#),
+        ),
+        (
+            "asJSON((|file:///a|: 1), unpackedLocations=true);",
+            Ok(r#""[[{\"scheme\":\"file\",\"authority\":\"\",\"path\":\"/a\"},1]]""#),
+        ),
+        ("asJSON([1r2, 0.5], indent=2);", Ok(r#""[\n  [\n    1,\n    2\n  ],\n  0.5\n]""#)),
+        ("data Prop = T() | F() | and(Prop a, Prop b);", Ok("ok")),
+        ("str fmt(T()) = \"t\";", Ok("ok")),
+        (
+            "asJSON([T(), F(), and(T(), F())], formatter=fmt);",
+            Ok(r#""[\"t\",\"F\",{\"a\":\"t\",\"b\":\"F\"}]""#),
+        ),
+        ("writeJSON(|memory://j/x.json|, (\"a\": [1, 2.5]));", Ok("ok")),
+        ("readFile(|memory://j/x.json|);", Ok(r#""{\"a\":[1,2.5]}""#)),
+        ("readJSON(#map[str,list[num]], |memory://j/x.json|);", Ok(r#"("a":[1,2.5])"#)),
+        ("writeJSON(|memory://j/y.json|, [1], indent=3);", Ok("ok")),
+        ("readFile(|memory://j/y.json|);", Ok(r#""[\n   1\n]""#)),
+    ] {
+        check(&mut session, command, expected);
+    }
+}
+
+/// The expected values are observations of the pinned JVM interpreter (D53).
+#[test]
+fn json_reader_matches_the_jvm() {
+    let mut session = Session::new();
+    for declaration in [
+        "import lang::json::IO;",
+        "import util::Maybe;",
+        "import util::Math;",
+        "data E = a() | b();",
+        "data P = p(int x, str k = \"d\");",
+        "value why(type[&T] t, str s, bool e = false) { try { parseJSON(t, s, explicitConstructorNames=e); } catch ParseError(_, reason=r, path=p): return <r, p>; return <\"\", \"\">; }",
+    ] {
+        check(&mut session, declaration, Ok("ok"));
+    }
+    let reason = |arguments: &str| format!("why({arguments});");
+    for (command, expected) in [
+        (r#"parseJSON(#list[int],"[1,]");"#.to_string(), Ok("[1,-1]")),
+        (r#"parseJSON(#int,"1 2");"#.into(), Ok("1")),
+        (r#"parseJSON(#Maybe[int],"null");"#.into(), Ok("nothing()")),
+        (r#"parseJSON(#node,"null");"#.into(), Ok(r#""null"()"#)),
+        (r#"parseJSON(#real,"1");"#.into(), Ok("1.")),
+        (r#"parseJSON(#rat,"[2,4]");"#.into(), Ok("1r2")),
+        (r#"parseJSON(#rat,"\"2r4\"");"#.into(), Ok("1r2")),
+        (r#"parseJSON(#loc,"\"/a/b\"");"#.into(), Ok("|file:///a/b|")),
+        (
+            r#"parseJSON(#loc,"\"|memory://m/a|(1,2)\"");"#.into(),
+            Ok("|memory://m/a|(1,2)"),
+        ),
+        (
+            r#"parseJSON(#loc,"{\"scheme\":\"http\",\"authority\":\"x.org\",\"path\":\"/p\",\"offset\":1,\"length\":2}");"#.into(),
+            Ok("|http://x.org/p|(1,2)"),
+        ),
+        (
+            r#"parseJSON(#datetime,"\"2020-01-02T03:04:05+0100\"");"#.into(),
+            Ok("$2020-01-02T02:04:05.000+00:00$"),
+        ),
+        (
+            r#"parseJSON(#datetime,"1577930645006");"#.into(),
+            Ok("$2020-01-02T02:04:05.006+00:00$"),
+        ),
+        (r#"parseJSON(#E,"\"b\"");"#.into(), Ok("b()")),
+        (r#"parseJSON(#P,"{\"x\":1}");"#.into(), Ok("p(1)")),
+        (r#"parseJSON(#P,"{\"x\":1,\"k\":null}");"#.into(), Ok("p(1)")),
+        (
+            reason(r#"#P,"{}""#),
+            Ok(r#"<"Missing argument x to P = p(int x):$","$">"#),
+        ),
+        (
+            reason(r#"#P,"{\"x\":1,\"y\":2}""#),
+            Ok(r#"<"Unknown field y:$.y","$.y">"#),
+        ),
+        (
+            r#"parseJSON(#P,"{\"_constructor\":\"p\",\"x\":1}",explicitConstructorNames=true);"#.into(),
+            Ok("p(1)"),
+        ),
+        (
+            reason(r#"#P,"{\"x\":1}",e=true"#),
+            Ok(r#"<"Missing a _constructor field: $.x","$.x">"#),
+        ),
+        (
+            r#"parseJSON(#P,"{\"_type\":\"P\",\"_constructor\":\"p\",\"x\":1}",explicitConstructorNames=true,explicitDataTypes=true);"#.into(),
+            Ok("p(1)"),
+        ),
+        (
+            r#"parseJSON(#node,"{\"_name\":\"f\",\"__arg1\":2,\"__arg0\":1,\"k\":true}");"#.into(),
+            Ok(r#""f"(1,2,k=true)"#),
+        ),
+        (
+            r#"parseJSON(#list[node],"\n [ {\"n\" : 1},\n  {\"n\":2}]",trackOrigins=true) == ["object"(src=|unknown:///|(4,9,<2,3>,<2,12>),n=1),"object"(src=|unknown:///|(17,7,<3,2>,<3,9>),n=2)];"#.into(),
+            Ok("true"),
+        ),
+        (
+            r#"parseJSON(#P,"{\"x\":1}",trackOrigins=true) == p(1,src=|unknown:///|(0,7,<1,0>,<1,7>));"#.into(),
+            Ok("true"),
+        ),
+        (
+            reason(r#"#str,"true""#),
+            Ok(r#"<"Expected a string but was BOOLEAN at line 1 column 5 path $\nSee https://github.com/google/gson/blob/main/Troubleshooting.md#unexpected-json-structure","$">"#),
+        ),
+        (r#"parseJSON(#tuple[int,int],"[1,null]");"#.into(), Ok("<1,-1>")),
+        (r#"parseJSON(#int,"null");"#.into(), Ok("-1")),
+        (
+            r#"parseJSON(#list[str],"[\"a\",null]",nulls=());"#.into(),
+            Ok(r#"["a"]"#),
+        ),
+        (
+            r#"parseJSON(#map[str,int],"{\"a\":1} // c");"#.into(),
+            Ok(r#"("a":1)"#),
+        ),
+        (
+            r#"parseJSON(#loc,asJSON(|fosh://a/b/%20%09%0A/c|(3,4),unpackedLocations=true));"#.into(),
+            Ok("|fosh://a/b/%20%09%0A/c|(3,4)"),
+        ),
+        (
+            r#"parseJSON(#P,asJSON(p(1),explicitDataTypes=true),explicitDataTypes=true);"#.into(),
+            Ok("p(1)"),
+        ),
+        // util::Math::fitDouble, used by JSONIOTests.
+        ("fitDouble(1.23456789012345678901234);".into(), Ok("1.2345678901234567")),
+        ("fitDouble(100.);".into(), Ok("100.0")),
+        ("fitDouble(1e20);".into(), Ok("1.0E+20")),
+        ("fitDouble(1e-400);".into(), Ok("0.0")),
+        ("fitDouble(1e400);".into(), Err("ArithmeticException")),
+    ] {
+        check(&mut session, &command, expected);
+    }
+}

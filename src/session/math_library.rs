@@ -19,6 +19,7 @@ pub(super) fn exports(name: &str) -> bool {
             | "denominator"
             | "E"
             | "exp"
+            | "fitDouble"
             | "floor"
             | "ln"
             | "log"
@@ -43,6 +44,28 @@ pub(super) fn exports(name: &str) -> bool {
             | "toString"
             | "unscaled"
     )
+}
+
+/// Java Double.toString: plain text for 1e-3 <= |x| < 1e7, else `d.dddEn`.
+/// Both forms have at least one fraction digit.
+fn java_double_text(x: f64) -> String {
+    if x == 0.0 || (1e-3..1e7).contains(&x.abs()) {
+        let text = format!("{x}");
+        if text.contains('.') {
+            text
+        } else {
+            format!("{text}.0")
+        }
+    } else {
+        let text = format!("{x:e}");
+        let (mantissa, exponent) = text.split_once('e').expect("exponent form");
+        let mantissa = if mantissa.contains('.') {
+            mantissa.to_string()
+        } else {
+            format!("{mantissa}.0")
+        };
+        format!("{mantissa}E{exponent}")
+    }
 }
 
 fn numeric_value(value: &Value) -> bool {
@@ -291,6 +314,24 @@ impl Evaluator<'_> {
                     value: Value::Real(n),
                 }],
             ) if ty.unlabel() == &Type::Real => Value::Integer(n.coefficient.clone()),
+            // Math.fitDouble: values.real(r.doubleValue()), which is BigDecimal.valueOf.
+            ("fitDouble", [arg]) if arg.ty.unlabel() == &Type::Real => {
+                let Value::Real(n) = &arg.value else {
+                    return Err(fail());
+                };
+                let x: f64 = n.repr().trim_end_matches('.').parse().map_err(|_| fail())?;
+                if x.is_infinite() {
+                    // The Java message text has no interpolation.
+                    let message = "<r> is outside of float boundaries";
+                    return Err(self.runtime_error(
+                        span,
+                        "ArithmeticException",
+                        message,
+                        vec![Value::String(message.into())],
+                    ));
+                }
+                computed(Decimal::parse(&java_double_text(x)))?
+            }
             ("PI", []) => computed(decimal_math::pi())?,
             // BigDecimalCalculations.E rounded to the default scale.
             ("E", []) => computed(Decimal::parse("2.7182818285"))?,

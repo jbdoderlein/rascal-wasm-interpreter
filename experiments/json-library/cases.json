@@ -211,37 +211,19 @@
     "name": "json-leading-comment",
     "command": "parseJSON(#int,\"/* hi */3\");",
     "expected": "3",
-    "category": "reference-observation",
-    "implementationStatus": "unsupported",
-    "nativeError": "UnsupportedOperation",
-    "nativeSpan": [
-      0,
-      27
-    ]
+    "category": "reference-observation"
   },
   {
     "name": "json-single-quotes",
     "command": "parseJSON(#str,\"\\'hello\\'\");",
     "category": "reference-observation",
-    "implementationStatus": "unsupported",
-    "nativeError": "UnsupportedOperation",
-    "expected": "\"hello\"",
-    "nativeSpan": [
-      0,
-      27
-    ]
+    "expected": "\"hello\""
   },
   {
     "name": "json-leading-zero",
     "command": "parseJSON(#int,\"01\");",
     "expected": "1",
-    "category": "reference-observation",
-    "implementationStatus": "unsupported",
-    "nativeError": "UnsupportedOperation",
-    "nativeSpan": [
-      0,
-      20
-    ]
+    "category": "reference-observation"
   },
   {
     "name": "json-str-escape",
@@ -480,49 +462,25 @@
     "name": "json-nulls-option",
     "command": "parseJSON(#int,\"null\",nulls=(#int:7));",
     "expected": "7",
-    "category": "reference-observation",
-    "implementationStatus": "unsupported",
-    "nativeError": "UnsupportedOperation",
-    "nativeSpan": [
-      0,
-      37
-    ]
+    "category": "reference-observation"
   },
   {
     "name": "json-lenient",
     "command": "parseJSON(#map[str,int],\"{x:1}\",lenient=true);",
     "expected": "(\"x\":1)",
-    "category": "reference-observation",
-    "implementationStatus": "unsupported",
-    "nativeError": "UnsupportedOperation",
-    "nativeSpan": [
-      0,
-      45
-    ]
+    "category": "reference-observation"
   },
   {
     "name": "json-origin-option",
     "command": "parseJSON(#node,\"{\\\"x\\\":1}\",trackOrigins=true) has src;",
     "expected": "true",
-    "category": "reference-observation",
-    "implementationStatus": "unsupported",
-    "nativeError": "UnsupportedOperation",
-    "nativeSpan": [
-      0,
-      46
-    ]
+    "category": "reference-observation"
   },
   {
     "name": "json-parse-adt",
     "command": "parseJSON(#JsonTerm,\"{\\\"n\\\":3}\")==leaf(3);",
-    "category": "reference-observation",
-    "expectedError": "Throw",
-    "implementationStatus": "unsupported",
-    "nativeError": "UnsupportedOperation",
-    "nativeSpan": [
-      0,
-      32
-    ]
+    "category": "decision-D53",
+    "expected": "true"
   },
   {
     "name": "json-qualified",

@@ -29,6 +29,7 @@ pub use modules::{
 };
 mod concrete;
 mod json_library;
+mod json_reader;
 mod locations;
 mod message_library;
 mod native_functions;

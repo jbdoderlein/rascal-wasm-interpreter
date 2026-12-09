@@ -183,6 +183,7 @@ pub(super) fn runtime_schema() -> crate::fields::Datatype {
     ];
     Datatype {
         native_origin: None,
+        order: Vec::new(),
         overloads: BTreeMap::from([(
             "IllegalArgument".into(),
             vec![ConstructorFields {

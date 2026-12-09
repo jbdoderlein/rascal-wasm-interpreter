@@ -611,7 +611,7 @@ impl Evaluator<'_> {
         }
     }
 
-    fn store_file(
+    pub(super) fn store_file(
         &mut self,
         location: &SourceLocationValue,
         bytes: Vec<u8>,
