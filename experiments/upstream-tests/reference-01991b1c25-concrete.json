@@ -53,9 +53,7 @@
     {"module": "lang::rascal::tests::concrete::Field", "path": "lang/rascal/tests/concrete/Field.rsc", "sha256": "8d6b03e8dcef4bc37c6204b6a7566f11886b2b8931ac8496dfb806a9bff926fc", "load": {"status": "loaded"}, "tests": [
       {"status": "passed", "value": "true", "name": "stripLabels", "line": 6}
     ]},
-    {"module": "lang::rascal::tests::concrete::FieldProjectionBug", "path": "lang/rascal/tests/concrete/FieldProjectionBug.rsc", "sha256": "14a90e8fc038cfc2ccf03b33472cbd0434d0d79b192085a7437056de17d4b1a1", "load": {"status": "loaded"}, "tests": [
-
-    ]},
+    {"module": "lang::rascal::tests::concrete::FieldProjectionBug", "path": "lang/rascal/tests/concrete/FieldProjectionBug.rsc", "sha256": "14a90e8fc038cfc2ccf03b33472cbd0434d0d79b192085a7437056de17d4b1a1", "load": {"status": "loaded"}, "tests": []},
     {"module": "lang::rascal::tests::concrete::FirstAmbiguity", "path": "lang/rascal/tests/concrete/FirstAmbiguity.rsc", "sha256": "d365099d54b06fd8f2a00d708cc7fdb456a29fad3b76041275427090295e78de", "load": {"status": "loaded"}, "tests": [
       {"status": "passed", "value": "true", "name": "firstAmbDoesNotThrowStaticErrors", "line": 8}
     ]},
@@ -142,9 +140,7 @@
       {"status": "passed", "value": "true", "name": "storeModuleParsersWorkedSimpleGrammar", "line": 36},
       {"status": "passed", "value": "true", "name": "storeModuleParsersWorkedForBiggerGrammar", "line": 47}
     ]},
-    {"module": "lang::rascal::tests::concrete::OtherSyntax", "path": "lang/rascal/tests/concrete/OtherSyntax.rsc", "sha256": "6ce6dad3c463fe19d2cbcbb8a00c258023aeef21a5fb824a789b094eb0dc0e1d", "load": {"status": "loaded"}, "tests": [
-
-    ]},
+    {"module": "lang::rascal::tests::concrete::OtherSyntax", "path": "lang/rascal/tests/concrete/OtherSyntax.rsc", "sha256": "6ce6dad3c463fe19d2cbcbb8a00c258023aeef21a5fb824a789b094eb0dc0e1d", "load": {"status": "loaded"}, "tests": []},
     {"module": "lang::rascal::tests::concrete::ParameterizedNonTerminals", "path": "lang/rascal/tests/concrete/ParameterizedNonTerminals.rsc", "sha256": "1ea5ffacb14089d2b50af703e20540e4da92cfdd7290fdacfd6ff3dd21a27947", "load": {"status": "loaded"}, "tests": [
       {"status": "passed", "value": "true", "name": "PA1", "line": 19},
       {"status": "passed", "value": "true", "name": "PA2", "line": 21},
@@ -165,9 +161,7 @@
       {"status": "passed", "value": "true", "name": "RA2", "line": 62},
       {"status": "passed", "value": "true", "name": "RA3", "line": 63}
     ]},
-    {"module": "lang::rascal::tests::concrete::ParseTreeEquality", "path": "lang/rascal/tests/concrete/ParseTreeEquality.rsc", "sha256": "54a1c991f567f39e5b2585e1ed058d19c280c884e69416db2de8b9c081c77516", "load": {"status": "loaded"}, "tests": [
-
-    ]},
+    {"module": "lang::rascal::tests::concrete::ParseTreeEquality", "path": "lang/rascal/tests/concrete/ParseTreeEquality.rsc", "sha256": "54a1c991f567f39e5b2585e1ed058d19c280c884e69416db2de8b9c081c77516", "load": {"status": "loaded"}, "tests": []},
     {"module": "lang::rascal::tests::concrete::Parsing", "path": "lang/rascal/tests/concrete/Parsing.rsc", "sha256": "f50f122cac06dce208695f1c6b688543d62cca984f73491694d8df092be3464e", "load": {"status": "loaded"}, "tests": [
       {"status": "passed", "value": "true", "name": "strExpr", "line": 13},
       {"status": "passed", "value": "true", "name": "allowAmb", "line": 15},
@@ -528,8 +522,8 @@
       {"status": "passed", "value": "true", "name": "tX5", "line": 33},
       {"status": "passed", "value": "true", "name": "tX7b", "line": 34},
       {"status": "passed", "value": "true", "name": "parseD1", "line": 36},
-      {"status": "passed", "exception_kind": "rascal", "error": "Throw", "expected": "ParseError", "name": "parseD2", "line": 38},
-      {"status": "passed", "exception_kind": "rascal", "error": "Throw", "expected": "ParseError", "name": "parseD3", "line": 40},
+      {"status": "passed", "exception_kind": "rascal", "error": "Throw", "message": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/src/org/rascalmpl/library/ParseTree.rsc:491,0: ParseError(|unknown:///|(0,1,<1,0>,<1,1>))", "expected": "ParseError", "name": "parseD2", "line": 38},
+      {"status": "passed", "exception_kind": "rascal", "error": "Throw", "message": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/src/org/rascalmpl/library/ParseTree.rsc:491,0: ParseError(|unknown:///|(1,1,<1,1>,<1,2>))", "expected": "ParseError", "name": "parseD3", "line": 40},
       {"status": "passed", "value": "true", "name": "parseD4", "line": 43},
       {"status": "passed", "value": "true", "name": "parseD5", "line": 44},
       {"status": "passed", "value": "true", "name": "parseDS", "line": 46},
@@ -740,12 +734,8 @@
       {"status": "passed", "value": "true", "name": "abx", "line": 29},
       {"status": "passed", "value": "true", "name": "axc", "line": 31}
     ]},
-    {"module": "lang::rascal::tests::concrete::recovery::ErrorLocationTests", "path": "lang/rascal/tests/concrete/recovery/ErrorLocationTests.rsc", "sha256": "6b7cfa3be2a0e740c124ea370549bfae088c7f84ea4d015c6915e5c5a7f1b8e8", "load": {"status": "loaded"}, "tests": [
-
-    ]},
-    {"module": "lang::rascal::tests::concrete::recovery::ErrorRecoveryBenchmark", "path": "lang/rascal/tests/concrete/recovery/ErrorRecoveryBenchmark.rsc", "sha256": "95de2e94ca9f7e5f6f4937a87d0b4756776b5dfafc6142ea26de0732bb8e6821", "load": {"status": "loaded"}, "tests": [
-
-    ]},
+    {"module": "lang::rascal::tests::concrete::recovery::ErrorLocationTests", "path": "lang/rascal/tests/concrete/recovery/ErrorLocationTests.rsc", "sha256": "6b7cfa3be2a0e740c124ea370549bfae088c7f84ea4d015c6915e5c5a7f1b8e8", "load": {"status": "loaded"}, "tests": []},
+    {"module": "lang::rascal::tests::concrete::recovery::ErrorRecoveryBenchmark", "path": "lang/rascal/tests/concrete/recovery/ErrorRecoveryBenchmark.rsc", "sha256": "95de2e94ca9f7e5f6f4937a87d0b4756776b5dfafc6142ea26de0732bb8e6821", "load": {"status": "loaded"}, "tests": []},
     {"module": "lang::rascal::tests::concrete::recovery::ErrorTreeSemanticsTests", "path": "lang/rascal/tests/concrete/recovery/ErrorTreeSemanticsTests.rsc", "sha256": "11b6b9b26de27413f45af4c2545d760faccf5e13cfed8ab73e060e3ce1521dda", "load": {"status": "loaded"}, "tests": [
       {"status": "passed", "value": "true", "name": "verifyTestTree", "line": 120},
       {"status": "passed", "value": "true", "name": "testDeepMatch", "line": 136},
@@ -788,9 +778,7 @@
       {"status": "passed", "value": "true", "name": "nonAsciiOk", "line": 28},
       {"status": "passed", "value": "true", "name": "nonAsciiError", "line": 30}
     ]},
-    {"module": "lang::rascal::tests::concrete::recovery::ParseBenchmark", "path": "lang/rascal/tests/concrete/recovery/ParseBenchmark.rsc", "sha256": "ab5e826522b69546de8f41926490e057d18238d2cb0a8b9bd98e4f97b2c06e9e", "load": {"status": "loaded"}, "tests": [
-
-    ]},
+    {"module": "lang::rascal::tests::concrete::recovery::ParseBenchmark", "path": "lang/rascal/tests/concrete/recovery/ParseBenchmark.rsc", "sha256": "ab5e826522b69546de8f41926490e057d18238d2cb0a8b9bd98e4f97b2c06e9e", "load": {"status": "loaded"}, "tests": []},
     {"module": "lang::rascal::tests::concrete::recovery::PicoRecoveryTests", "path": "lang/rascal/tests/concrete/recovery/PicoRecoveryTests.rsc", "sha256": "2b979a0b86a6ea43ef13b6f75fe2689622dfe5fc02822c4630b1b2e72b15068c", "load": {"status": "loaded"}, "tests": [
       {"status": "passed", "value": "true", "name": "picoOk", "line": 26},
       {"status": "passed", "value": "true", "name": "picoTypo", "line": 43},
@@ -821,65 +809,41 @@
       {"status": "passed", "value": "true", "name": "rascalIfMissingCloseParen", "line": 70},
       {"status": "passed", "value": "true", "name": "rascalIfMissingSemi", "line": 77}
     ]},
-    {"module": "lang::rascal::tests::concrete::recovery::RecoveryCheckSupport", "path": "lang/rascal/tests/concrete/recovery/RecoveryCheckSupport.rsc", "sha256": "39c211c833ca66c78a846238be0f920b6e588a1abd683415fc95bbbbea6a6dc4", "load": {"status": "loaded"}, "tests": [
-
-    ]},
-    {"module": "lang::rascal::tests::concrete::recovery::RecoveryTestSupport", "path": "lang/rascal/tests/concrete/recovery/RecoveryTestSupport.rsc", "sha256": "fb507d0165c2e3a2908023bcee95adb72b54f177d6e3b9977694a28d4b475751", "load": {"status": "loaded"}, "tests": [
-
-    ]},
-    {"module": "lang::rascal::tests::concrete::recovery::ToyRascal", "path": "lang/rascal/tests/concrete/recovery/ToyRascal.rsc", "sha256": "7cb18f74b24d33a0be4c60d4774d74756193b5b81a2a6ae02afcbd5e9f5ea67e", "load": {"status": "loaded"}, "tests": [
-
-    ]},
+    {"module": "lang::rascal::tests::concrete::recovery::RecoveryCheckSupport", "path": "lang/rascal/tests/concrete/recovery/RecoveryCheckSupport.rsc", "sha256": "39c211c833ca66c78a846238be0f920b6e588a1abd683415fc95bbbbea6a6dc4", "load": {"status": "loaded"}, "tests": []},
+    {"module": "lang::rascal::tests::concrete::recovery::RecoveryTestSupport", "path": "lang/rascal/tests/concrete/recovery/RecoveryTestSupport.rsc", "sha256": "fb507d0165c2e3a2908023bcee95adb72b54f177d6e3b9977694a28d4b475751", "load": {"status": "loaded"}, "tests": []},
+    {"module": "lang::rascal::tests::concrete::recovery::ToyRascal", "path": "lang/rascal/tests/concrete/recovery/ToyRascal.rsc", "sha256": "7cb18f74b24d33a0be4c60d4774d74756193b5b81a2a6ae02afcbd5e9f5ea67e", "load": {"status": "loaded"}, "tests": []},
     {"module": "lang::rascal::tests::concrete::recovery::ToyRascalRecoveryTests", "path": "lang/rascal/tests/concrete/recovery/ToyRascalRecoveryTests.rsc", "sha256": "ef36f1c7cef8f28d92216d904a64066623d42c21b42f6962024cd1a0b2623e30", "load": {"status": "loaded"}, "tests": [
       {"status": "passed", "value": "true", "name": "toyRascalOk", "line": 40},
       {"status": "passed", "value": "true", "name": "toyRascalMissingOpenParen", "line": 45},
       {"status": "passed", "value": "true", "name": "toyRascalMissingCloseParen", "line": 50},
       {"status": "passed", "value": "true", "name": "toyRascalMissingIfBody", "line": 55}
     ]},
-    {"module": "lang::rascal::tests::concrete::recovery::bugs::DataTypeSlow", "path": "lang/rascal/tests/concrete/recovery/bugs/DataTypeSlow.rsc", "sha256": "c6ac5a284405a209694ed074dabf8f51c497282d27be3912ccc49d90524ef751", "load": {"status": "loaded"}, "tests": [
-
-    ]},
-    {"module": "lang::rascal::tests::concrete::recovery::bugs::FCASlow", "path": "lang/rascal/tests/concrete/recovery/bugs/FCASlow.rsc", "sha256": "4f2cd6d45b24e06e4356688ac2a2eafcb85751aa83014eac4c7486a8fa902a8c", "load": {"status": "loaded"}, "tests": [
-
-    ]},
+    {"module": "lang::rascal::tests::concrete::recovery::bugs::DataTypeSlow", "path": "lang/rascal/tests/concrete/recovery/bugs/DataTypeSlow.rsc", "sha256": "c6ac5a284405a209694ed074dabf8f51c497282d27be3912ccc49d90524ef751", "load": {"status": "loaded"}, "tests": []},
+    {"module": "lang::rascal::tests::concrete::recovery::bugs::FCASlow", "path": "lang/rascal/tests/concrete/recovery/bugs/FCASlow.rsc", "sha256": "4f2cd6d45b24e06e4356688ac2a2eafcb85751aa83014eac4c7486a8fa902a8c", "load": {"status": "loaded"}, "tests": []},
     {"module": "lang::rascal::tests::concrete::recovery::bugs::FlowGraphOutOfMemoryBug", "path": "lang/rascal/tests/concrete/recovery/bugs/FlowGraphOutOfMemoryBug.rsc", "sha256": "7a233425ad8aefc750b5fb801a671228f00641329b7ae625735aea82784f0b9b", "load": {"status": "loaded"}, "tests": [
-      {"status": "error", "error": "Throw", "name": "testFlowGraphBug", "line": 11}
+      {"status": "error", "error": "Throw", "message": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/src/org/rascalmpl/library/IO.rsc:547,0: IO(\"Unsupported scheme \\'project\\'\")", "name": "testFlowGraphBug", "line": 11}
     ]},
-    {"module": "lang::rascal::tests::concrete::recovery::bugs::HtmlAstSlow", "path": "lang/rascal/tests/concrete/recovery/bugs/HtmlAstSlow.rsc", "sha256": "5deecd32ae7773282f8659cef71b50864697742e7535dd6f4c61affdaeb61df8", "load": {"status": "loaded"}, "tests": [
-
-    ]},
+    {"module": "lang::rascal::tests::concrete::recovery::bugs::HtmlAstSlow", "path": "lang/rascal/tests/concrete/recovery/bugs/HtmlAstSlow.rsc", "sha256": "5deecd32ae7773282f8659cef71b50864697742e7535dd6f4c61affdaeb61df8", "load": {"status": "loaded"}, "tests": []},
     {"module": "lang::rascal::tests::concrete::recovery::bugs::InfiniteLoopBug", "path": "lang/rascal/tests/concrete/recovery/bugs/InfiniteLoopBug.rsc", "sha256": "3512c1d38f102988247c8cd54db66cad97c9d876b5074860e0a1a5a8c9c84a1a", "load": {"status": "loaded"}, "tests": [
-      {"status": "error", "error": "Throw", "name": "testInfiniteLoop", "line": 20}
+      {"status": "error", "error": "Throw", "message": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/src/org/rascalmpl/library/IO.rsc:547,0: IO(\"Unsupported scheme \\'project\\'\")", "name": "testInfiniteLoop", "line": 20}
     ]},
     {"module": "lang::rascal::tests::concrete::recovery::bugs::MinimalMultiError", "path": "lang/rascal/tests/concrete/recovery/bugs/MinimalMultiError.rsc", "sha256": "04ac65951e8020a771fa72014b1b484a7b1d02cb0d3adfcb61cc60c577c8041e", "load": {"status": "loaded"}, "tests": [
       {"status": "passed", "value": "true", "name": "multiOk", "line": 25},
       {"status": "passed", "value": "true", "name": "multiOneError", "line": 27},
       {"status": "passed", "value": "true", "name": "multiTwoError", "line": 29}
     ]},
-    {"module": "lang::rascal::tests::concrete::recovery::bugs::MultiErrorBug", "path": "lang/rascal/tests/concrete/recovery/bugs/MultiErrorBug.rsc", "sha256": "f285f0d487998ffc2f5d879cd809882166a0bdedf425b9dfb51dbf1f78d9805d", "load": {"status": "loaded"}, "tests": [
-
-    ]},
-    {"module": "lang::rascal::tests::concrete::recovery::bugs::MultiErrorPico", "path": "lang/rascal/tests/concrete/recovery/bugs/MultiErrorPico.rsc", "sha256": "dae4628a20ae74fd8d55199c8c770037b815ef967da0d3fb2460bcbeab02ea33", "load": {"status": "loaded"}, "tests": [
-
-    ]},
+    {"module": "lang::rascal::tests::concrete::recovery::bugs::MultiErrorBug", "path": "lang/rascal/tests/concrete/recovery/bugs/MultiErrorBug.rsc", "sha256": "f285f0d487998ffc2f5d879cd809882166a0bdedf425b9dfb51dbf1f78d9805d", "load": {"status": "loaded"}, "tests": []},
+    {"module": "lang::rascal::tests::concrete::recovery::bugs::MultiErrorPico", "path": "lang/rascal/tests/concrete/recovery/bugs/MultiErrorPico.rsc", "sha256": "dae4628a20ae74fd8d55199c8c770037b815ef967da0d3fb2460bcbeab02ea33", "load": {"status": "loaded"}, "tests": []},
     {"module": "lang::rascal::tests::concrete::recovery::bugs::MultiProdRecovery", "path": "lang/rascal/tests/concrete/recovery/bugs/MultiProdRecovery.rsc", "sha256": "023bae6617838575cf295eb1dd89d71ecccc5bb7d93094dbbf4ef8522821f4d3", "load": {"status": "loaded"}, "tests": [
       {"status": "passed", "value": "true", "name": "multiProdOk", "line": 30},
       {"status": "passed", "value": "true", "name": "multiProdOperatorError", "line": 32}
     ]},
-    {"module": "lang::rascal::tests::concrete::recovery::bugs::OvertakeBug", "path": "lang/rascal/tests/concrete/recovery/bugs/OvertakeBug.rsc", "sha256": "7312e3866c18ccf4314006fb20e796b9bf42aca34fcfc326121bc80cbd41565a", "load": {"status": "loaded"}, "tests": [
-
-    ]},
+    {"module": "lang::rascal::tests::concrete::recovery::bugs::OvertakeBug", "path": "lang/rascal/tests/concrete/recovery/bugs/OvertakeBug.rsc", "sha256": "7312e3866c18ccf4314006fb20e796b9bf42aca34fcfc326121bc80cbd41565a", "load": {"status": "loaded"}, "tests": []},
     {"module": "lang::rascal::tests::concrete::recovery::bugs::OvertakenNullableBug", "path": "lang/rascal/tests/concrete/recovery/bugs/OvertakenNullableBug.rsc", "sha256": "4ba1dc76346ea26c60fb35d91c4b7ebd88e9fd499b30ad6971017acd8253f82a", "load": {"status": "loaded"}, "tests": [
-      {"status": "error", "error": "Throw", "name": "testOvertakeNullableBug", "line": 22}
+      {"status": "error", "error": "Throw", "message": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/src/org/rascalmpl/library/IO.rsc:547,0: IO(\"Unsupported scheme \\'project\\'\")", "name": "testOvertakeNullableBug", "line": 22}
     ]},
-    {"module": "lang::rascal::tests::concrete::recovery::bugs::Patterns3Slow", "path": "lang/rascal/tests/concrete/recovery/bugs/Patterns3Slow.rsc", "sha256": "66eb7dc0ed348e8b5fa5669cbf941bba537489a053213617fd3492789d78b03e", "load": {"status": "loaded"}, "tests": [
-
-    ]},
-    {"module": "lang::rascal::tests::concrete::recovery::bugs::PreferAvoidSlow", "path": "lang/rascal/tests/concrete/recovery/bugs/PreferAvoidSlow.rsc", "sha256": "059adca643d7188416ac74030a55b1c5f705a564aef193e71666feccd42b6f32", "load": {"status": "loaded"}, "tests": [
-
-    ]},
-    {"module": "lang::rascal::tests::concrete::recovery::bugs::ScratchNPE", "path": "lang/rascal/tests/concrete/recovery/bugs/ScratchNPE.rsc", "sha256": "e4db12c9ec16440f0bca838e68c042d2cbfdd5a7623d62d02dc94f3b9d5c3c09", "load": {"status": "loaded"}, "tests": [
-
-    ]}
+    {"module": "lang::rascal::tests::concrete::recovery::bugs::Patterns3Slow", "path": "lang/rascal/tests/concrete/recovery/bugs/Patterns3Slow.rsc", "sha256": "66eb7dc0ed348e8b5fa5669cbf941bba537489a053213617fd3492789d78b03e", "load": {"status": "loaded"}, "tests": []},
+    {"module": "lang::rascal::tests::concrete::recovery::bugs::PreferAvoidSlow", "path": "lang/rascal/tests/concrete/recovery/bugs/PreferAvoidSlow.rsc", "sha256": "059adca643d7188416ac74030a55b1c5f705a564aef193e71666feccd42b6f32", "load": {"status": "loaded"}, "tests": []},
+    {"module": "lang::rascal::tests::concrete::recovery::bugs::ScratchNPE", "path": "lang/rascal/tests/concrete/recovery/bugs/ScratchNPE.rsc", "sha256": "e4db12c9ec16440f0bca838e68c042d2cbfdd5a7623d62d02dc94f3b9d5c3c09", "load": {"status": "loaded"}, "tests": []}
   ]
 }

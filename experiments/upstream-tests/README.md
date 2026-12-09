@@ -29,6 +29,21 @@ library, and modules groups also have recorded JVM results. The modules group
 contains `extend_function1`, `extends1` to `extends5`, `imports`, and `loading`.
 Use the group file to avoid another JVM run.
 
+## Property tests
+
+A test with parameters is a property test (D48). The JVM probe runs each
+property test as `TestEvaluator` does, once with each of the seeds 1, 2, and 3.
+It reads `@tries`, `@maxDepth`, `@maxWidth`, and `@expected`. The status is
+`passed` or `failed` when the three runs agree. Otherwise the status is
+`flaky`, and the native runner reports `reference_flaky` and does not run the
+test.
+
+The native runner calls `Session::run_property_test` once with seed 1. The
+runtime generator follows vallang `randomValue`, but the random numbers are not
+the same as in the JVM. Compare the pass or fail result only. The native
+`output` field gives the seed and the arguments of a failing try. A property
+test gets 4 times the call budget.
+
 ## Release checks
 
 The workflow `.github/workflows/release-checks.yml` runs the five groups on
@@ -171,8 +186,8 @@ an update. Across the first basic run and the focused reruns, native Rust
 passes 523 of the 632 JVM-passing cases.
 
 `@expect` and `@ignoreAnnotations` are metadata in these reference tests.
-`@tries`, `@maxDepth`, and `@maxWidth` configure JVM property tests. The
-native runner currently skips those property tests.
+`@tries`, `@maxDepth`, and `@maxWidth` configure property tests. The
+runner skipped property tests until D48.
 
 ### Current workspace revision
 

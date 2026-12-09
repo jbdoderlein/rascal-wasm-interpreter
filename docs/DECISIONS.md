@@ -1257,3 +1257,23 @@ The workflow reports results. It does not stop a release, because
 Alternatives not selected: a release gate in `release-sdk.py` that waits for a green
 run before it tags (slower releases), and a run on each push to `main` (more Actions
 minutes on a private repository).
+
+## D48. Property tests with random arguments
+
+Status: confirmed by the user on 2026-12-09.
+
+Run Rascal tests that have parameters, as the JVM `TestEvaluator` and `QuickCheck` do.
+
+- Generator: port vallang 1.1.2 `Type.randomValue`, `RandomUtil`, and
+  `TypeFactory.randomType` into the runtime crate. The generator uses the session
+  type store for data types, aliases, and type parameters. It uses a seeded
+  SplitMix64 generator in the crate. No new dependency.
+- API: one public session method runs a property test with a seed. It reads `@tries`
+  (default 500), `@maxDepth` (default 5), `@maxWidth` (default 5), and `@expected`.
+- No shrinking. A failure reports the seed and the failing arguments. JVM shrinking
+  changes only the failure message.
+- Comparison: pass or fail only. The JVM probe records the property test results.
+  A test whose JVM result is not stable has a separate status and is not a failure.
+
+Alternatives not selected: generation in the test runner through printed literals
+(no access to aliases and data types), and a port of the shrinking loop.

@@ -67,7 +67,7 @@
       {"status": "passed", "value": "true", "name": "listOrLrel8", "line": 306},
       {"status": "passed", "value": "true", "name": "enumerableAlias", "line": 308},
       {"status": "passed", "value": "true", "name": "assignableTupleAlias", "line": 319},
-      {"status": "passed", "exception_kind": "jvm", "error": "UnexpectedType", "expected": "UnexpectedType", "name": "assignableTupleAliasError", "line": 326}
+      {"status": "passed", "exception_kind": "jvm", "error": "UnexpectedType", "message": "Expected tuple[value,value,value], but got T[int]\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UnexpectedType|", "expected": "UnexpectedType", "name": "assignableTupleAliasError", "line": 326}
     ]},
     {"module": "lang::rascal::tests::functionality::Annotation", "path": "lang/rascal/tests/functionality/Annotation.rsc", "sha256": "af3f31f55f0685accbee2ca5465788a0aab230c7a1ed7ba96465ef134e66ee1b", "load": {"status": "loaded"}, "tests": [
       {"status": "passed", "value": "true", "name": "boolannotations1", "line": 25},
@@ -147,16 +147,16 @@
       {"status": "passed", "value": "true", "name": "assigningClosureToVariableBug8771", "line": 120},
       {"status": "passed", "value": "true", "name": "testKwParams1", "line": 127},
       {"status": "passed", "value": "true", "name": "testKwParams2", "line": 134},
-      {"status": "passed", "exception_kind": "jvm", "error": "UninitializedVariable", "expected": "UninitializedVariable", "name": "testUnInitAssignment1", "line": 141},
+      {"status": "passed", "exception_kind": "jvm", "error": "UninitializedVariable", "message": "Uninitialized variable: assignment operator\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UninitializedVariable|", "expected": "UninitializedVariable", "name": "testUnInitAssignment1", "line": 141},
       {"status": "skipped", "reason": "ignored", "name": "testUnInitAssignment2", "line": 148},
       {"status": "passed", "value": "true", "name": "testInitAssignment3", "line": 156},
-      {"status": "passed", "exception_kind": "jvm", "error": "UninitializedVariable", "expected": "UninitializedVariable", "name": "testUnInitAssignment4", "line": 162},
+      {"status": "passed", "exception_kind": "jvm", "error": "UninitializedVariable", "message": "Uninitialized variable: assignment operator\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UninitializedVariable|", "expected": "UninitializedVariable", "name": "testUnInitAssignment4", "line": 162},
       {"status": "skipped", "reason": "ignored", "name": "testUnInitAssignment5", "line": 170},
-      {"status": "passed", "exception_kind": "jvm", "error": "UninitializedVariable", "expected": "UninitializedVariable", "name": "testUnInitAssignment6", "line": 178},
+      {"status": "passed", "exception_kind": "jvm", "error": "UninitializedVariable", "message": "Uninitialized variable: assignment operator\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UninitializedVariable|", "expected": "UninitializedVariable", "name": "testUnInitAssignment6", "line": 178},
       {"status": "skipped", "reason": "ignored", "name": "testUnInitAssignment7", "line": 186},
-      {"status": "passed", "exception_kind": "jvm", "error": "UninitializedVariable", "expected": "UninitializedVariable", "name": "testUnInitAssignment8", "line": 194},
+      {"status": "passed", "exception_kind": "jvm", "error": "UninitializedVariable", "message": "Uninitialized variable: assignment operator\nAdvice: |https://www.rascal-mpl.org/docs/Rascal/Errors/CompileTimeErrors/UninitializedVariable|", "expected": "UninitializedVariable", "name": "testUnInitAssignment8", "line": 194},
       {"status": "skipped", "reason": "ignored", "name": "testUnInitAssignment9", "line": 202},
-      {"status": "passed", "exception_kind": "rascal", "error": "Throw", "expected": "IndexOutOfBounds", "name": "testUnInitAssignment10", "line": 210},
+      {"status": "passed", "exception_kind": "rascal", "error": "Throw", "message": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/src/org/rascalmpl/library/lang/rascal/tests/functionality/Assignment.rsc:213,4: IndexOutOfBounds(0)", "expected": "IndexOutOfBounds", "name": "testUnInitAssignment10", "line": 210},
       {"status": "passed", "value": "true", "name": "testSetIfUndefinedKeyIssue1713", "line": 217},
       {"status": "passed", "value": "true", "name": "testListIfUndefinedKeyIssue1713", "line": 227}
     ]},
@@ -289,34 +289,22 @@
       {"status": "passed", "value": "true", "name": "bt1", "line": 468},
       {"status": "passed", "value": "true", "name": "bt2", "line": 469},
       {"status": "passed", "value": "true", "name": "bt3", "line": 470},
-      {"status": "skipped", "reason": "property_test", "name": "bt", "line": 471},
+      {"status": "passed", "property": true, "name": "bt", "line": 471},
       {"status": "passed", "value": "true", "name": "negativeMatch1", "line": 478},
       {"status": "passed", "value": "true", "name": "negativeMatch2", "line": 479}
     ]},
-    {"module": "lang::rascal::tests::functionality::CallAux", "path": "lang/rascal/tests/functionality/CallAux.rsc", "sha256": "3daa4eb4b7fd5daeb02e29f8badc8f993378c63a02bcd9582728185fb691aad8", "load": {"status": "loaded"}, "tests": [
-
-    ]},
+    {"module": "lang::rascal::tests::functionality::CallAux", "path": "lang/rascal/tests/functionality/CallAux.rsc", "sha256": "3daa4eb4b7fd5daeb02e29f8badc8f993378c63a02bcd9582728185fb691aad8", "load": {"status": "loaded"}, "tests": []},
     {"module": "lang::rascal::tests::functionality::CommonKeywordParameter4::A", "path": "lang/rascal/tests/functionality/CommonKeywordParameter4/A.rsc", "sha256": "ccf7029d29295ec08a3fc72df46cfdce49882d5a111abdcb92e1d4cd53d23f38", "load": {"status": "loaded"}, "tests": [
       {"status": "passed", "value": "true", "name": "testA1", "line": 5}
     ]},
-    {"module": "lang::rascal::tests::functionality::CommonKeywordParameter4::B", "path": "lang/rascal/tests/functionality/CommonKeywordParameter4/B.rsc", "sha256": "825248e346e0133d42078575b32f453965f6b5a92d034cd786ac16a535c164fe", "load": {"status": "loaded"}, "tests": [
-
-    ]},
-    {"module": "lang::rascal::tests::functionality::CommonKeywordParameter4::C", "path": "lang/rascal/tests/functionality/CommonKeywordParameter4/C.rsc", "sha256": "b692d76e5c6cdda0fe4373f57717be294e79c7781a6318164770e4ed20b9bad9", "load": {"status": "loaded"}, "tests": [
-
-    ]},
+    {"module": "lang::rascal::tests::functionality::CommonKeywordParameter4::B", "path": "lang/rascal/tests/functionality/CommonKeywordParameter4/B.rsc", "sha256": "825248e346e0133d42078575b32f453965f6b5a92d034cd786ac16a535c164fe", "load": {"status": "loaded"}, "tests": []},
+    {"module": "lang::rascal::tests::functionality::CommonKeywordParameter4::C", "path": "lang/rascal/tests/functionality/CommonKeywordParameter4/C.rsc", "sha256": "b692d76e5c6cdda0fe4373f57717be294e79c7781a6318164770e4ed20b9bad9", "load": {"status": "loaded"}, "tests": []},
     {"module": "lang::rascal::tests::functionality::CommonKeywordParameterImport1::DiamondBottom", "path": "lang/rascal/tests/functionality/CommonKeywordParameterImport1/DiamondBottom.rsc", "sha256": "e59c193f2b4c8b84621960b9ffb1e059115c41ef62e55ad08ced06dd7666781b", "load": {"status": "loaded"}, "tests": [
       {"status": "passed", "value": "true", "name": "diamondTest", "line": 7}
     ]},
-    {"module": "lang::rascal::tests::functionality::CommonKeywordParameterImport1::DiamondLeft", "path": "lang/rascal/tests/functionality/CommonKeywordParameterImport1/DiamondLeft.rsc", "sha256": "6a584f0bd2b067ab39d23ceb4562b0db1197c20ca9e540311be869810805b8ec", "load": {"status": "loaded"}, "tests": [
-
-    ]},
-    {"module": "lang::rascal::tests::functionality::CommonKeywordParameterImport1::DiamondRight", "path": "lang/rascal/tests/functionality/CommonKeywordParameterImport1/DiamondRight.rsc", "sha256": "a4b39410c4628ace1d8ff4996a1ee62d04908c8ad3e8cdf6147629fc37dee156", "load": {"status": "loaded"}, "tests": [
-
-    ]},
-    {"module": "lang::rascal::tests::functionality::CommonKeywordParameterImport1::DiamondTop", "path": "lang/rascal/tests/functionality/CommonKeywordParameterImport1/DiamondTop.rsc", "sha256": "e19cfaae4a8c057499209b631a16abb36a6b6f54d47dee62247b58eb74d3934a", "load": {"status": "loaded"}, "tests": [
-
-    ]},
+    {"module": "lang::rascal::tests::functionality::CommonKeywordParameterImport1::DiamondLeft", "path": "lang/rascal/tests/functionality/CommonKeywordParameterImport1/DiamondLeft.rsc", "sha256": "6a584f0bd2b067ab39d23ceb4562b0db1197c20ca9e540311be869810805b8ec", "load": {"status": "loaded"}, "tests": []},
+    {"module": "lang::rascal::tests::functionality::CommonKeywordParameterImport1::DiamondRight", "path": "lang/rascal/tests/functionality/CommonKeywordParameterImport1/DiamondRight.rsc", "sha256": "a4b39410c4628ace1d8ff4996a1ee62d04908c8ad3e8cdf6147629fc37dee156", "load": {"status": "loaded"}, "tests": []},
+    {"module": "lang::rascal::tests::functionality::CommonKeywordParameterImport1::DiamondTop", "path": "lang/rascal/tests/functionality/CommonKeywordParameterImport1/DiamondTop.rsc", "sha256": "e19cfaae4a8c057499209b631a16abb36a6b6f54d47dee62247b58eb74d3934a", "load": {"status": "loaded"}, "tests": []},
     {"module": "lang::rascal::tests::functionality::CommonKeywordParameterImport2::DiamondBottom", "path": "lang/rascal/tests/functionality/CommonKeywordParameterImport2/DiamondBottom.rsc", "sha256": "d8e0d0ceeefd506fa469bc3bb8b6e4f4ce467374cfc2f8ff40823aa1c95d8f9f", "load": {"status": "loaded"}, "tests": [
       {"status": "passed", "value": "true", "name": "diamondTest", "line": 7},
       {"status": "passed", "value": "true", "name": "Bottom_Top_x_has_no_left", "line": 9},
@@ -737,13 +725,13 @@
       {"status": "passed", "value": "true", "name": "bool8", "line": 33},
       {"status": "passed", "value": "true", "name": "bool9", "line": 34},
       {"status": "passed", "value": "true", "name": "bool10", "line": 35},
-      {"status": "passed", "exception_kind": "rascal", "error": "Throw", "expected": "NoSuchField", "name": "bool11", "line": 37},
+      {"status": "passed", "exception_kind": "rascal", "error": "Throw", "message": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/src/org/rascalmpl/library/lang/rascal/tests/functionality/DataDeclaration.rsc:38,45: NoSuchField(\"left\")", "expected": "NoSuchField", "name": "bool11", "line": 37},
       {"status": "passed", "value": "true", "name": "boolFieldUpdate1", "line": 42},
       {"status": "passed", "value": "true", "name": "boolFieldUpdate2", "line": 43},
       {"status": "passed", "value": "true", "name": "boolFieldUpdate3", "line": 44},
       {"status": "passed", "value": "true", "name": "boolFieldUpdate4", "line": 45},
       {"status": "passed", "value": "true", "name": "boolFieldUpdate5", "line": 46},
-      {"status": "passed", "exception_kind": "rascal", "error": "Throw", "expected": "NoSuchField", "name": "boolFieldUpdate6", "line": 48},
+      {"status": "passed", "exception_kind": "rascal", "error": "Throw", "message": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/src/org/rascalmpl/library/lang/rascal/tests/functionality/DataDeclaration.rsc:49,56: NoSuchField(\"left\")", "expected": "NoSuchField", "name": "boolFieldUpdate6", "line": 48},
       {"status": "passed", "value": "true", "name": "let1", "line": 53},
       {"status": "passed", "value": "true", "name": "let2", "line": 54},
       {"status": "passed", "value": "true", "name": "let3", "line": 55},
@@ -1146,7 +1134,7 @@
       {"status": "passed", "value": "true", "name": "testList47", "line": 539},
       {"status": "skipped", "reason": "ignored", "name": "testList48", "line": 541},
       {"status": "skipped", "reason": "ignored", "name": "testList49", "line": 544},
-      {"status": "passed", "exception_kind": "rascal", "error": "Throw", "expected": "IndexOutOfBounds", "name": "SubscriptError11", "line": 548},
+      {"status": "passed", "exception_kind": "rascal", "error": "Throw", "message": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/src/org/rascalmpl/library/lang/rascal/tests/functionality/DataType.rsc:549,40: IndexOutOfBounds(5)", "expected": "IndexOutOfBounds", "name": "SubscriptError11", "line": 548},
       {"status": "passed", "value": "true", "name": "testListSplicing1", "line": 553},
       {"status": "passed", "value": "true", "name": "testListSplicing2", "line": 555},
       {"status": "passed", "value": "true", "name": "testListSplicing3", "line": 557},
@@ -1665,9 +1653,7 @@
       {"status": "passed", "value": "true", "name": "nestedFunctionCallUsesOuterKeywordParameter", "line": 342},
       {"status": "passed", "value": "true", "name": "staticTypesOfCommonKeywordDefaults", "line": 358}
     ]},
-    {"module": "lang::rascal::tests::functionality::KeywordParameterExtend1::Extended", "path": "lang/rascal/tests/functionality/KeywordParameterExtend1/Extended.rsc", "sha256": "62950bb1b9ea82e20eeb6d82ab64e0613f8781af9b139962a1e88a25cd92b492", "load": {"status": "loaded"}, "tests": [
-
-    ]},
+    {"module": "lang::rascal::tests::functionality::KeywordParameterExtend1::Extended", "path": "lang/rascal/tests/functionality/KeywordParameterExtend1/Extended.rsc", "sha256": "62950bb1b9ea82e20eeb6d82ab64e0613f8781af9b139962a1e88a25cd92b492", "load": {"status": "loaded"}, "tests": []},
     {"module": "lang::rascal::tests::functionality::KeywordParameterExtend1::Extending", "path": "lang/rascal/tests/functionality/KeywordParameterExtend1/Extending.rsc", "sha256": "886d33956f0d8d971f430e7ed9ff99f725a80e3795d7257a521996c53d98df28", "load": {"status": "loaded"}, "tests": [
       {"status": "passed", "value": "true", "name": "extendedCommonKeyParamNotOverwritten", "line": 10},
       {"status": "passed", "value": "true", "name": "extendingCommonKeyParamNotOverwritten", "line": 14}
@@ -1755,15 +1741,9 @@
       {"status": "passed", "value": "true", "name": "Right_ry_has_no_leftsq", "line": 28},
       {"status": "passed", "value": "true", "name": "Right_ry_has_no_leftcb", "line": 29}
     ]},
-    {"module": "lang::rascal::tests::functionality::KeywordParameterImport1::DiamondTop", "path": "lang/rascal/tests/functionality/KeywordParameterImport1/DiamondTop.rsc", "sha256": "f14f85020920d207d01052fbad2ee47b113fff07c7fa27fb00fa8f5f812528b8", "load": {"status": "loaded"}, "tests": [
-
-    ]},
-    {"module": "lang::rascal::tests::functionality::KeywordParameterImport2::Import1", "path": "lang/rascal/tests/functionality/KeywordParameterImport2/Import1.rsc", "sha256": "15f08810ceb88c5a9537992364b37ce7556d71372e4149938572a07694d47183", "load": {"status": "loaded"}, "tests": [
-
-    ]},
-    {"module": "lang::rascal::tests::functionality::KeywordParameterImport2::Import2", "path": "lang/rascal/tests/functionality/KeywordParameterImport2/Import2.rsc", "sha256": "5312b6e01f86387f3f8c88fe27f86c7373c9127d48ba6544ee8250febe20f315", "load": {"status": "loaded"}, "tests": [
-
-    ]},
+    {"module": "lang::rascal::tests::functionality::KeywordParameterImport1::DiamondTop", "path": "lang/rascal/tests/functionality/KeywordParameterImport1/DiamondTop.rsc", "sha256": "f14f85020920d207d01052fbad2ee47b113fff07c7fa27fb00fa8f5f812528b8", "load": {"status": "loaded"}, "tests": []},
+    {"module": "lang::rascal::tests::functionality::KeywordParameterImport2::Import1", "path": "lang/rascal/tests/functionality/KeywordParameterImport2/Import1.rsc", "sha256": "15f08810ceb88c5a9537992364b37ce7556d71372e4149938572a07694d47183", "load": {"status": "loaded"}, "tests": []},
+    {"module": "lang::rascal::tests::functionality::KeywordParameterImport2::Import2", "path": "lang/rascal/tests/functionality/KeywordParameterImport2/Import2.rsc", "sha256": "5312b6e01f86387f3f8c88fe27f86c7373c9127d48ba6544ee8250febe20f315", "load": {"status": "loaded"}, "tests": []},
     {"module": "lang::rascal::tests::functionality::KeywordParameterImport2::Tests", "path": "lang/rascal/tests/functionality/KeywordParameterImport2/Tests.rsc", "sha256": "da34a92dc7fc5420bc6bcb316b6cac6c2700cf28e355c7ce9c6e6bbc102afcc1", "load": {"status": "loaded"}, "tests": [
       {"status": "passed", "value": "true", "name": "sameModuleDef1", "line": 16},
       {"status": "passed", "value": "true", "name": "sameModuleDef2", "line": 17},
@@ -2146,9 +2126,9 @@
       {"status": "passed", "value": "true", "name": "matchListIsTrio22", "line": 815},
       {"status": "passed", "value": "true", "name": "matchListIsTrio23", "line": 816},
       {"status": "passed", "value": "true", "name": "matchListIsTrio24", "line": 817},
-      {"status": "skipped", "reason": "property_test", "name": "listCount1", "line": 821},
-      {"status": "skipped", "reason": "property_test", "name": "listCount2", "line": 835},
-      {"status": "skipped", "reason": "property_test", "name": "listCount3", "line": 849},
+      {"status": "passed", "property": true, "name": "listCount1", "line": 821},
+      {"status": "passed", "property": true, "name": "listCount2", "line": 835},
+      {"status": "passed", "property": true, "name": "listCount3", "line": 849},
       {"status": "passed", "value": "true", "name": "matchTypedListVarBecomes1", "line": 951},
       {"status": "passed", "value": "true", "name": "matchTypedListVarBecomes2", "line": 952},
       {"status": "passed", "value": "true", "name": "matchTypedListVarBecomes3", "line": 953},
@@ -2633,21 +2613,19 @@
       {"status": "passed", "value": "true", "name": "reifyReified1", "line": 50},
       {"status": "passed", "value": "true", "name": "reifyReified2", "line": 51},
       {"status": "passed", "value": "true", "name": "reifyReified3", "line": 52},
-      {"status": "skipped", "reason": "property_test", "name": "everyTypeCanBeReifiedWithoutExceptions", "line": 54},
+      {"status": "passed", "property": true, "name": "everyTypeCanBeReifiedWithoutExceptions", "line": 54},
       {"status": "passed", "value": "true", "name": "allConstructorsAreDefined", "line": 56},
       {"status": "passed", "value": "true", "name": "allConstructorsForAnAlternativeDefineTheSameSort", "line": 59},
-      {"status": "skipped", "reason": "property_test", "name": "typeParameterReificationIsStatic1", "line": 62},
-      {"status": "skipped", "reason": "property_test", "name": "typeParameterReificationIsStatic2", "line": 63},
+      {"status": "passed", "property": true, "name": "typeParameterReificationIsStatic1", "line": 62},
+      {"status": "passed", "property": true, "name": "typeParameterReificationIsStatic2", "line": 63},
       {"status": "skipped", "reason": "ignored", "name": "typeParameterReificationIsStatic3", "line": 65},
-      {"status": "skipped", "reason": "property_test", "name": "dynamicTypesAreAlwaysGeneric", "line": 74},
+      {"status": "passed", "property": true, "name": "dynamicTypesAreAlwaysGeneric", "line": 74},
       {"status": "skipped", "reason": "ignored", "name": "allConstructorsHaveTheCommonKwParam", "line": 79},
       {"status": "passed", "value": "true", "name": "axiomHasItsKwParam", "line": 83},
       {"status": "skipped", "reason": "ignored", "name": "axiomsKwParamIsExclusive", "line": 87},
       {"status": "passed", "value": "true", "name": "reifyParametrizedAdtNextToEmptySymbol", "line": 95}
     ]},
-    {"module": "lang::rascal::tests::functionality::Scoping", "path": "lang/rascal/tests/functionality/Scoping.rsc", "sha256": "f42c5361050e50aec31c0d223f16a58ea6dd45490974e5fd824c0278e463658d", "load": {"status": "loaded"}, "tests": [
-
-    ]},
+    {"module": "lang::rascal::tests::functionality::Scoping", "path": "lang/rascal/tests/functionality/Scoping.rsc", "sha256": "f42c5361050e50aec31c0d223f16a58ea6dd45490974e5fd824c0278e463658d", "load": {"status": "loaded"}, "tests": []},
     {"module": "lang::rascal::tests::functionality::SimpleVisit", "path": "lang/rascal/tests/functionality/SimpleVisit.rsc", "sha256": "1333b9ea515d2abd602f92e1dd71cc42f75ffbd20ce9b6c3b648d789fda0db5a", "load": {"status": "loaded"}, "tests": [
       {"status": "passed", "value": "true", "name": "visitTest", "line": 5},
       {"status": "passed", "value": "true", "name": "matchTest", "line": 13}
@@ -2655,8 +2633,8 @@
     {"module": "lang::rascal::tests::functionality::Statement", "path": "lang/rascal/tests/functionality/Statement.rsc", "sha256": "4f4fd96aad8a87426260acb957b9bb5be7350a425d663f9776d55c3c587aefce", "load": {"status": "loaded"}, "tests": [
       {"status": "passed", "value": "true", "name": "testAssert1", "line": 17},
       {"status": "passed", "value": "true", "name": "testAssert2", "line": 18},
-      {"status": "passed", "exception_kind": "rascal", "error": "Throw", "expected": "AssertionFailed", "name": "assertError1", "line": 20},
-      {"status": "passed", "exception_kind": "rascal", "error": "Throw", "expected": "AssertionFailed", "name": "assertError2", "line": 23},
+      {"status": "passed", "exception_kind": "rascal", "error": "Throw", "message": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/src/org/rascalmpl/library/lang/rascal/tests/functionality/Statement.rsc:21,26: AssertionFailed()", "expected": "AssertionFailed", "name": "assertError1", "line": 20},
+      {"status": "passed", "exception_kind": "rascal", "error": "Throw", "message": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/src/org/rascalmpl/library/lang/rascal/tests/functionality/Statement.rsc:24,41: AssertionFailed(\"1 really differs from 2\")", "expected": "AssertionFailed", "name": "assertError2", "line": 23},
       {"status": "passed", "value": "true", "name": "assignment1", "line": 28},
       {"status": "passed", "value": "true", "name": "assignment2", "line": 29},
       {"status": "passed", "value": "true", "name": "assignment3", "line": 30},
@@ -2713,7 +2691,7 @@
       {"status": "passed", "value": "true", "name": "ifThenElse2", "line": 274},
       {"status": "passed", "value": "true", "name": "solve1", "line": 280},
       {"status": "passed", "value": "true", "name": "solve2", "line": 286},
-      {"status": "passed", "exception_kind": "rascal", "error": "Throw", "expected": "IndexOutOfBounds", "name": "solveIndexOutOfBounds1", "line": 292},
+      {"status": "passed", "exception_kind": "rascal", "error": "Throw", "message": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/src/org/rascalmpl/library/lang/rascal/tests/functionality/Statement.rsc:295,17: IndexOutOfBounds(-1)", "expected": "IndexOutOfBounds", "name": "solveIndexOutOfBounds1", "line": 292},
       {"status": "passed", "value": "true", "name": "removeIdPairs1", "line": 310},
       {"status": "passed", "value": "true", "name": "removeIdPairs2", "line": 311},
       {"status": "passed", "value": "true", "name": "removeIdPairs3", "line": 312},
@@ -2730,12 +2708,12 @@
       {"status": "passed", "value": "true", "name": "listTest6", "line": 28},
       {"status": "passed", "value": "true", "name": "listTest7", "line": 29},
       {"status": "passed", "value": "true", "name": "listTest8", "line": 30},
-      {"status": "passed", "exception_kind": "rascal", "error": "Throw", "expected": "IndexOutOfBounds", "name": "listError1", "line": 32},
-      {"status": "passed", "exception_kind": "rascal", "error": "Throw", "expected": "IndexOutOfBounds", "name": "listError2", "line": 35},
+      {"status": "passed", "exception_kind": "rascal", "error": "Throw", "message": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/src/org/rascalmpl/library/lang/rascal/tests/functionality/Subscription.rsc:33,35: IndexOutOfBounds(4)", "expected": "IndexOutOfBounds", "name": "listError1", "line": 32},
+      {"status": "passed", "exception_kind": "rascal", "error": "Throw", "message": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/src/org/rascalmpl/library/lang/rascal/tests/functionality/Subscription.rsc:36,51: IndexOutOfBounds(4)", "expected": "IndexOutOfBounds", "name": "listError2", "line": 35},
       {"status": "passed", "value": "true", "name": "mapTest1", "line": 40},
       {"status": "passed", "value": "true", "name": "mapTest2", "line": 41},
       {"status": "passed", "value": "true", "name": "mapTest3", "line": 42},
-      {"status": "passed", "exception_kind": "rascal", "error": "Throw", "expected": "NoSuchKey", "name": "mapTest4", "line": 44},
+      {"status": "passed", "exception_kind": "rascal", "error": "Throw", "message": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/src/org/rascalmpl/library/lang/rascal/tests/functionality/Subscription.rsc:45,42: NoSuchKey(4)", "expected": "NoSuchKey", "name": "mapTest4", "line": 44},
       {"status": "passed", "value": "true", "name": "mapTest5", "line": 47},
       {"status": "passed", "value": "true", "name": "mapTest6", "line": 48},
       {"status": "passed", "value": "true", "name": "mapTest7", "line": 49},
@@ -2759,7 +2737,7 @@
       {"status": "passed", "value": "true", "name": "nodeTest1", "line": 82},
       {"status": "passed", "value": "true", "name": "nodeTest2", "line": 83},
       {"status": "passed", "value": "true", "name": "nodeTest3", "line": 84},
-      {"status": "passed", "exception_kind": "rascal", "error": "Throw", "expected": "IndexOutOfBounds", "name": "nodeBoundsError", "line": 88}
+      {"status": "passed", "exception_kind": "rascal", "error": "Throw", "message": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/src/org/rascalmpl/library/lang/rascal/tests/functionality/Subscription.rsc:89,45: IndexOutOfBounds(3)", "expected": "IndexOutOfBounds", "name": "nodeBoundsError", "line": 88}
     ]},
     {"module": "lang::rascal::tests::functionality::Switch", "path": "lang/rascal/tests/functionality/Switch.rsc", "sha256": "c1b13594966a9a14b9cda841099ed618654b739a68134b087235689a5e3912e9", "load": {"status": "loaded"}, "tests": [
       {"status": "passed", "value": "true", "name": "testSwitch1a", "line": 5},
@@ -3035,7 +3013,7 @@
       {"status": "passed", "value": "true", "name": "testCompute", "line": 10}
     ]},
     {"module": "lang::rascal::tests::functionality::storedParsers::StoredParserTests", "path": "lang/rascal/tests/functionality/storedParsers/StoredParserTests.rsc", "sha256": "d00486e3d43bf24626d52ec3b24b32a059aec4a65d20057b7417d0afd8a26e51", "load": {"status": "loaded"}, "tests": [
-      {"status": "error", "error": "Throw", "name": "testStorageAndUse", "line": 19}
+      {"status": "error", "error": "Throw", "message": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/src/org/rascalmpl/library/util/Reflective.rsc:375,0: IO(\"No such file: |project://rascal|\")", "name": "testStorageAndUse", "line": 19}
     ]}
   ]
 }

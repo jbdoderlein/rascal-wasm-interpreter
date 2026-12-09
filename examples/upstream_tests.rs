@@ -27,7 +27,15 @@ struct Test {
     reason: Option<String>,
     expected: Option<String>,
     exception_kind: Option<ExceptionKind>,
+    #[serde(default)]
+    property: bool,
 }
+
+/// The fixed seed of native property tests (D48).
+const PROPERTY_SEED: u64 = 1;
+/// A property test makes up to 500 calls. It gets this many call budgets, so that
+/// a test that does not stop ends before the module time limit.
+const PROPERTY_BUDGET_FACTOR: usize = 4;
 
 #[derive(Clone, Copy, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -53,6 +61,18 @@ fn run_test(
     exception_helpers: &mut bool,
     call_budget: usize,
 ) -> (&'static str, Evaluation) {
+    if test.property {
+        // The runtime checks `@expected` for each try.
+        let polls = Cell::new(0);
+        let budget = call_budget.saturating_mul(PROPERTY_BUDGET_FACTOR);
+        let name = format!("{module}::\\{}", test.name);
+        let result =
+            session.run_property_test("test:///upstream/property", &name, PROPERTY_SEED, &|| {
+                polls.set(polls.get() + 1);
+                polls.get() > budget
+            });
+        return (status(&result), result);
+    }
     let call = format!("{module}::\\{}();", test.name);
     let command = match test.exception_kind {
         None => call,
@@ -150,6 +170,8 @@ fn main() {
         let outcome = if test.status == "skipped" {
             observation["reason"] = json!(test.reason);
             "skipped"
+        } else if test.status == "flaky" {
+            "reference_flaky"
         } else if test.status != "passed" {
             "reference_failure"
         } else if load["status"] != "loaded" {
@@ -164,6 +186,9 @@ fn main() {
             );
             observation["value"] = json!(result.value);
             observation["diagnostic"] = json!(result.diagnostic);
+            if test.property && !result.output.is_empty() {
+                observation["output"] = json!(result.output);
+            }
             status
         };
         observation["status"] = json!(outcome);

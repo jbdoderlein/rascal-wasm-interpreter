@@ -66,7 +66,7 @@ def capture_reference(checkout, classpath_file, revision, paths, output):
         subprocess.run([
             'java', '-Xmx2g', '-cp', os.pathsep.join([name, classpath]), 'UpstreamProbe',
             classes, library, observations, *paths,
-        ], check=True, timeout=600)
+        ], check=True, timeout=3600)
         write(output, {'revision': revision, 'modules': json.loads(observations.read_text())})
 
 
@@ -122,6 +122,7 @@ def run_native(modules, module_budget, call_budget, timeout):
                     outcome = {'name': test['name'], 'line': test['line'], 'reference': test['status']}
                     outcome['status'] = {
                         'passed': 'module_result_unavailable', 'skipped': 'skipped',
+                        'flaky': 'reference_flaky',
                     }.get(test['status'], 'reference_failure')
                     if test['status'] == 'skipped':
                         outcome['reason'] = test['reason']

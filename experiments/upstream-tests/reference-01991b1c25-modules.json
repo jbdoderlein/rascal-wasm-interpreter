@@ -1662,8 +1662,9 @@
       "sha256": "b833770fcac8f951e3b3ee6e71e320d20f0a25f64f656e7bdba094d61885091a",
       "tests": [
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "failed",
+          "property": true,
+          "message": "Test lang::rascal::tests::extends3::F::match failed due to\n\ttest threw unexpected exception\n\nActual parameters:\n\tB =>appl(prod(sort(\"B\"),[],{}),[])\n\nException:\n|rascalfillinlater:///|: CallFailed([appl(\n      prod(\n        sort(\"B\"),\n        [],\n        {}),\n      [])])\n",
           "name": "match",
           "line": 4
         }

@@ -970,6 +970,7 @@ mod tests {
             environment: 0,
             signature: "int (str);".into(),
             accumulators: vec![],
+            property: Default::default(),
         });
         let mut second = (*first).clone();
         second.result = Type::Bool;

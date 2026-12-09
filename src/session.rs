@@ -18,6 +18,7 @@ pub(crate) mod memo;
 mod memory_fs;
 pub(crate) mod modules;
 mod patterns;
+mod property;
 mod reflective;
 mod regex;
 mod resources;
@@ -134,6 +135,7 @@ pub(crate) struct Function {
     pub environment: usize,
     pub signature: String,
     pub accumulators: Vec<AccumulationFrame>,
+    pub property: crate::command::PropertyTags,
 }
 
 #[derive(Clone, Debug)]
@@ -258,6 +260,33 @@ impl Session {
                 .result;
         }
         self.evaluate_repl(source, code, command, interrupt)
+    }
+    /// Run a test function with random arguments, as the pinned JVM test runner does (D48).
+    /// `test` is an expression that names one test function, for example `M::\\t`.
+    /// The value is `true` when all tries pass. A failure gives `false` or the error,
+    /// and the output gives the seed and the arguments of the failing try.
+    pub fn run_property_test(
+        &mut self,
+        source: &str,
+        test: &str,
+        seed: u64,
+        interrupt: &dyn Fn() -> bool,
+    ) -> Evaluation {
+        let code = format!("{test};");
+        let command = self.parser.parse(source, &code, interrupt).and_then(|command| match command {
+            Command::Expression(e)
+            | Command::Statement(Stmt {
+                kind: StmtKind::Expr(e),
+                ..
+            }) => Ok(Command::PropertyTest(e, seed)),
+            _ => Err(Diagnostic::at(
+                &Source::new(source, &code),
+                Span { start: 0, end: test.len() },
+                "UnsupportedOperation",
+                "A property test requires an expression that names the test function.",
+            )),
+        });
+        self.evaluate_repl(source, &code, command, interrupt)
     }
     fn evaluate_current_with_interrupt(
         &mut self,
@@ -595,10 +624,13 @@ impl Evaluator<'_> {
                 guard,
                 is_default,
                 body,
+                property,
                 span,
             } => self.declare_function(
-                syntax, result, name, parameters, keywords, guard, is_default, body, span,
+                syntax, result, name, parameters, keywords, guard, is_default, body, property,
+                span,
             ),
+            Command::PropertyTest(test, seed) => self.property_test(&test, seed),
             Command::Data {
                 name,
                 parameters,
@@ -3569,6 +3601,7 @@ impl Evaluator<'_> {
             guard.clone(),
             *is_default,
             body.clone(),
+            Default::default(),
             s.span,
         )?))
     }

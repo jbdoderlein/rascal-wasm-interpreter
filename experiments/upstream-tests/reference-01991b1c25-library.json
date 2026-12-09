@@ -101,38 +101,38 @@
       "sha256": "b692664929bf59ec9ed7d02cdc5952222503d6577dccbe22dbd3d1c8c03ab3b5",
       "tests": [
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "createDate_sampled",
           "line": 15
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "createTime_sampled",
           "line": 20
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "printDate_simpleFormat",
           "line": 25
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "printTime_simpleFormat",
           "line": 28
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "printDateTime_simpleFormat",
           "line": 31
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "incrementDays_withOneDay",
           "line": 34
         }
@@ -1346,7 +1346,7 @@
           "status": "passed",
           "exception_kind": "rascal",
           "error": "Throw",
-          "message": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/src/org/rascalmpl/library/List.rsc:595,0: IllegalArgument(function(|file:///home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/src/org/rascalmpl/library/lang/rascal/tests/library/List.rsc|(10292,34,<254,61>,<254,95>)),\"A reflexive comparator can not be used for sorting. At least one element is less than itself: org.rascalmpl.library.Prelude$Less@31e4bb20\")",
+          "message": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/src/org/rascalmpl/library/List.rsc:595,0: IllegalArgument(function(|file:///home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/src/org/rascalmpl/library/lang/rascal/tests/library/List.rsc|(10292,34,<254,61>,<254,95>)),\"A reflexive comparator can not be used for sorting. At least one element is less than itself: org.rascalmpl.library.Prelude$Less@4275c20c\")",
           "expected": "IllegalArgument",
           "name": "sort2e",
           "line": 254
@@ -1355,7 +1355,7 @@
           "status": "passed",
           "exception_kind": "rascal",
           "error": "Throw",
-          "message": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/src/org/rascalmpl/library/List.rsc:595,0: IllegalArgument(function(|file:///home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/src/org/rascalmpl/library/lang/rascal/tests/library/List.rsc|(10405,34,<255,61>,<255,95>)),\"A reflexive comparator can not be used for sorting. At least one element is less than itself: org.rascalmpl.library.Prelude$Less@f001896\")",
+          "message": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/src/org/rascalmpl/library/List.rsc:595,0: IllegalArgument(function(|file:///home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/src/org/rascalmpl/library/lang/rascal/tests/library/List.rsc|(10405,34,<255,61>,<255,95>)),\"A reflexive comparator can not be used for sorting. At least one element is less than itself: org.rascalmpl.library.Prelude$Less@6731787b\")",
           "expected": "IllegalArgument",
           "name": "sort2f",
           "line": 255
@@ -1388,7 +1388,7 @@
           "status": "passed",
           "exception_kind": "rascal",
           "error": "Throw",
-          "message": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/src/org/rascalmpl/library/List.rsc:595,0: IllegalArgument(function(|file:///home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/src/org/rascalmpl/library/lang/rascal/tests/library/List.rsc|(10491,35,<258,0>,<258,35>)),\"A reflexive comparator can not be used for sorting. At least one element is less than itself: org.rascalmpl.library.Prelude$Less@2a7686a7\")",
+          "message": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/src/org/rascalmpl/library/List.rsc:595,0: IllegalArgument(function(|file:///home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/src/org/rascalmpl/library/lang/rascal/tests/library/List.rsc|(10491,35,<258,0>,<258,35>)),\"A reflexive comparator can not be used for sorting. At least one element is less than itself: org.rascalmpl.library.Prelude$Less@71ae31b0\")",
           "expected": "IllegalArgument",
           "name": "sort2k",
           "line": 266
@@ -1397,26 +1397,26 @@
           "status": "passed",
           "exception_kind": "rascal",
           "error": "Throw",
-          "message": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/src/org/rascalmpl/library/List.rsc:595,0: IllegalArgument(function(|file:///home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/src/org/rascalmpl/library/lang/rascal/tests/library/List.rsc|(10563,39,<260,0>,<260,39>)),\"A reflexive comparator can not be used for sorting. At least one element is less than itself: org.rascalmpl.library.Prelude$Less@7ec3394b\")",
+          "message": "/home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/src/org/rascalmpl/library/List.rsc:595,0: IllegalArgument(function(|file:///home/jbdod/CWI/rascal-wasm-interpreter/references/rascal-next/src/org/rascalmpl/library/lang/rascal/tests/library/List.rsc|(10563,39,<260,0>,<260,39>)),\"A reflexive comparator can not be used for sorting. At least one element is less than itself: org.rascalmpl.library.Prelude$Less@6f0ca692\")",
           "expected": "IllegalArgument",
           "name": "sort2l",
           "line": 267
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "shuffleFirstIndex",
           "line": 270
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "shuffleLastIndex",
           "line": 271
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "shuffleStable",
           "line": 272
         },
@@ -2737,8 +2737,8 @@
       "sha256": "cb8899100c84634366b40f0f2a5884e686a44ef6d291ec3584ad7a41bb6081f2",
       "tests": [
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "delete1",
           "line": 25
         },
@@ -2761,26 +2761,26 @@
           "line": 28
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "delete5",
           "line": 29
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "delete6",
           "line": 41
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "delete7",
           "line": 42
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "delete8",
           "line": 43
         },
@@ -2803,56 +2803,56 @@
           "line": 48
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "domain4",
           "line": 49
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "domain5",
           "line": 50
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "domain6",
           "line": 51
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "domainR1",
           "line": 54
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "domainR2",
           "line": 55
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "domainR3",
           "line": 56
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "domainX1",
           "line": 64
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "domainX2",
           "line": 65
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "domainX3",
           "line": 66
         },
@@ -2878,8 +2878,8 @@
           "line": 78
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "getOneFrom4",
           "line": 79
         },
@@ -2908,14 +2908,14 @@
           "line": 85
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "invert5",
           "line": 86
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "invert6",
           "line": 87
         },
@@ -2953,20 +2953,20 @@
           "line": 94
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "invertUnique6",
           "line": 96
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "invertUnique7",
           "line": 105
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "invertUnique8",
           "line": 114
         },
@@ -3025,56 +3025,56 @@
           "line": 141
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "range4",
           "line": 142
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "range5",
           "line": 143
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "range6",
           "line": 144
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "rangeR1",
           "line": 147
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "rangeR2",
           "line": 148
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "rangeR3",
           "line": 149
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "rangeX1",
           "line": 157
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "rangeX2",
           "line": 158
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "rangeX3",
           "line": 159
         },
@@ -3097,14 +3097,14 @@
           "line": 170
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "size4",
           "line": 171
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "size5",
           "line": 172
         },
@@ -3127,14 +3127,14 @@
           "line": 177
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "toList4",
           "line": 178
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "toList5",
           "line": 179
         },
@@ -3157,56 +3157,56 @@
           "line": 185
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "toRel_g4",
           "line": 187
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "toRel_g5",
           "line": 188
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "toRel_g6",
           "line": 189
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "toRel_v1",
           "line": 192
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "toRel_v2",
           "line": 193
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "toRel_v3",
           "line": 194
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "toRel_v4",
           "line": 195
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "toRel_v5",
           "line": 196
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "toRel_v6",
           "line": 197
         },
@@ -3229,26 +3229,26 @@
           "line": 202
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "toRel_s4",
           "line": 203
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "toRel_s5",
           "line": 204
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "toRel_s6",
           "line": 205
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "toRel_s7",
           "line": 206
         },
@@ -3271,38 +3271,38 @@
           "line": 211
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "toRel_l4",
           "line": 212
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "toRel_l5",
           "line": 213
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "toRel_l6",
           "line": 214
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "toRel_l7",
           "line": 215
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "toRel_l8",
           "line": 216
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "toRel_l9",
           "line": 217
         },
@@ -3343,20 +3343,20 @@
           "line": 227
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "toStrings1",
           "line": 230
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "toStrings2",
           "line": 231
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "toStrings3",
           "line": 232
         },
@@ -5175,14 +5175,14 @@
           "line": 25
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "getFirstFrom7",
           "line": 26
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "getFirstFrom8",
           "line": 27
         },
@@ -6690,110 +6690,110 @@
           "line": 106
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "valueText",
           "line": 109
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "nodeText",
           "line": 110
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "strText",
           "line": 111
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "mapText",
           "line": 112
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "setText",
           "line": 113
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "listText",
           "line": 114
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "tupleText",
           "line": 115
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "numText",
           "line": 116
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "valueBinary",
           "line": 118
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "nodeBinary",
           "line": 119
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "strBinary",
           "line": 120
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "mapBinary",
           "line": 121
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "setBinary",
           "line": 122
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "listBinary",
           "line": 123
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "tupleBinary",
           "line": 124
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "numBinary",
           "line": 125
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "disablingCompressionWorks",
           "line": 129
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "disablingCompressionWorksWithSharedValues",
           "line": 142
         },
@@ -6810,8 +6810,8 @@
           "line": 159
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "aliasesNested",
           "line": 171
         },
@@ -7088,8 +7088,8 @@
           "line": 18
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "testNoMadeUpAttributes",
           "line": 47
         },
@@ -7261,26 +7261,26 @@
           "line": 179
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "sccPreservesElements",
           "line": 181
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "sccDisjointComponents",
           "line": 186
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "sccNoDuplicatesInOrder",
           "line": 193
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "sccOrderEqualsComponents",
           "line": 198
         },
@@ -7631,38 +7631,38 @@
       "sha256": "d4c59c0b5b742265bef277081ba68f1029ccfdee89a63fd7a9cff06f8b3164cd",
       "tests": [
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "geometricLessThanArithmeticMean",
           "line": 15
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "meanTimesSizeEqualsSum",
           "line": 21
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "percentileRelation",
           "line": 26
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "varianceIsPositive",
           "line": 41
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "kurtoiseNeverBelowZero",
           "line": 47
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "standardDeviationIsPositive",
           "line": 53
         }
@@ -7677,8 +7677,8 @@
       "sha256": "dde9cf23d4c09d4727ebd12d35dbf3b5bf8b087469f91f89ba536393be6b5f14",
       "tests": [
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "assureRangeTest",
           "line": 38
         },
@@ -7723,50 +7723,50 @@
           "line": 71
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "csvWithLoc",
           "line": 78
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "csvWithStr",
           "line": 79
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "csvWithList",
           "line": 80
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "csvWithSet",
           "line": 81
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "csvWithMap",
           "line": 82
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "csvWithNode",
           "line": 83
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "csvMoreTuples",
           "line": 89
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "csvMoreRandomTypes",
           "line": 94
         },
@@ -7877,86 +7877,86 @@
           "line": 38
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "jsonWithBool1",
           "line": 54
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "jsonWithInt1",
           "line": 55
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "jsonWithReal1",
           "line": 56
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "jsonWithRat1",
           "line": 57
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "jsonWithNum1",
           "line": 58
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "jsonWithLoc1",
           "line": 60
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "jsonWithLoc2",
           "line": 61
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "jsonWithLoc3",
           "line": 62
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "jsonWithStr1",
           "line": 63
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "jsonWithDatetime1",
           "line": 64
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "jsonWithDatetime2",
           "line": 65
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "jsonWithList1",
           "line": 66
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "jsonWithSet1",
           "line": 67
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "jsonWithMap1",
           "line": 68
         },
@@ -7967,50 +7967,50 @@
           "line": 69
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "jsonWithRational1",
           "line": 71
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "jsonWithRational2",
           "line": 72
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "jsonWithDATA11",
           "line": 74
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "jsonWithDATA21",
           "line": 75
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "jsonWithDATA12",
           "line": 76
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "jsonWithDATA22",
           "line": 77
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "jsonWithDATA13",
           "line": 78
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "jsonWithDATA23",
           "line": 79
         },
@@ -8039,8 +8039,8 @@
           "line": 91
         },
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "json4",
           "line": 92
         },
@@ -8298,8 +8298,8 @@
       "sha256": "b963ad7dabcac7830897eee41515ed452c51116d65871d827cbcecda90217b6a",
       "tests": [
         {
-          "status": "skipped",
-          "reason": "property_test",
+          "status": "passed",
+          "property": true,
           "name": "commonSuffixCommutative",
           "line": 12
         },

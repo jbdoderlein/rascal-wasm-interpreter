@@ -434,6 +434,9 @@ pub(crate) struct ConstructorField {
 pub(crate) enum Command {
     Statement(Stmt),
     Expression(Expr),
+    /// Run the test function that the expression names with random arguments.
+    /// Only `Session::run_property_test` makes this command.
+    PropertyTest(Expr, u64),
     Import(String, Span),
     Extend(String, Span),
     Grammar {
@@ -464,8 +467,19 @@ pub(crate) enum Command {
         guard: Vec<Clause>,
         is_default: bool,
         body: FunctionBody,
+        property: PropertyTags,
         span: Span,
     },
+}
+
+/// The QuickCheck tags of a test function.
+/// Reference: `TestEvaluator.runTests` and `QuickCheck` in the pinned Rascal source.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(crate) struct PropertyTags {
+    pub tries: Option<String>,
+    pub max_depth: Option<String>,
+    pub max_width: Option<String>,
+    pub expected: Option<String>,
 }
 
 pub(crate) struct CommandParser {
@@ -714,8 +728,9 @@ impl CommandParser {
                     *syntax = format!("tags:{}{}", r.callable_syntax(children[0])?, syntax);
                 }
             }
-            if let Command::Function { body, .. } = &mut declaration {
+            if let Command::Function { body, property, .. } = &mut declaration {
                 r.apply_function_tags(children[0], body)?;
+                *property = r.property_tags(children[0]);
             }
             if matches!(declaration, Command::Import(..) | Command::Extend(..)) {
                 if body
@@ -3317,6 +3332,28 @@ impl Reader<'_> {
         }
         Ok(())
     }
+    /// Read the QuickCheck tags. `AbstractFunction.getTag` gives the text between the braces.
+    fn property_tags(&self, mut tags: NodeId) -> PropertyTags {
+        let mut result = PropertyTags::default();
+        while self.label(tags) != "empty" {
+            let items = self.children(tags);
+            let tag = items[0];
+            if self.label(tag) == "contents" {
+                let fields = self.children(tag);
+                let text = self.text(fields[3]);
+                let text = Some(text[1..text.len() - 1].to_string());
+                match self.name(fields[2]).as_str() {
+                    "tries" => result.tries = text,
+                    "maxDepth" => result.max_depth = text,
+                    "maxWidth" => result.max_width = text,
+                    "expected" => result.expected = text,
+                    _ => {}
+                }
+            }
+            tags = items[1];
+        }
+        result
+    }
     fn native_function(
         &self,
         module: &str,
@@ -3374,6 +3411,7 @@ impl Reader<'_> {
                 binding,
                 span: self.span(node),
             },
+            property: PropertyTags::default(),
             span: self.span(node),
         })
     }
@@ -3636,6 +3674,7 @@ impl Reader<'_> {
                         guard,
                         is_default,
                         body,
+                        property: PropertyTags::default(),
                         span: self.span(node),
                     },
                     _ => Command::Statement(statement),

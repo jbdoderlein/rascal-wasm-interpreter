@@ -206,6 +206,7 @@ impl Evaluator<'_> {
             source: Source::new(format!("stdlib:///{module}.rsc"), "").into(),
             environment: self.scope,
             accumulators: vec![],
+            property: Default::default(),
         })
         .into()
     }
@@ -255,6 +256,7 @@ impl Evaluator<'_> {
             source: constructor.source.clone(),
             environment: constructor.environment,
             accumulators: Vec::new(),
+            property: Default::default(),
         })
         .into()
     }
@@ -434,6 +436,7 @@ impl Evaluator<'_> {
                 environment: self.scope,
                 signature,
                 accumulators: self.accumulators.clone(),
+                property: Default::default(),
             })
             .into(),
         ]))
@@ -449,6 +452,7 @@ impl Evaluator<'_> {
         guard: Vec<Clause>,
         is_default: bool,
         body: FunctionBody,
+        property: crate::command::PropertyTags,
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
         let Value::Function(mut alternatives) = self.make_function(
@@ -465,6 +469,11 @@ impl Evaluator<'_> {
         else {
             unreachable!()
         };
+        if property != crate::command::PropertyTags::default() {
+            let function = Arc::get_mut(&mut alternatives[0].function)
+                .expect("A new declaration has no other owner.");
+            function.property = property;
+        }
         // The declaration result is the declared function. The binding joins it with the
         // earlier alternatives of the same name.
         let declared = Value::Function(alternatives.clone());

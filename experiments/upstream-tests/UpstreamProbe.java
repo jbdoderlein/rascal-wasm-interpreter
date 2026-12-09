@@ -1,5 +1,6 @@
 import java.io.PrintWriter;
 import java.io.Reader;
+import java.io.StringWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
@@ -8,23 +9,32 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
+import java.util.TreeSet;
 
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import io.usethesource.vallang.IBool;
 import io.usethesource.vallang.IString;
+import io.usethesource.vallang.IValue;
 import io.usethesource.vallang.IValueFactory;
+import io.usethesource.vallang.type.Type;
+import io.usethesource.vallang.type.TypeFactory.RandomTypesConfig;
 import org.rascalmpl.debug.NullRascalMonitor;
 import org.rascalmpl.exceptions.Throw;
 import org.rascalmpl.interpreter.Evaluator;
+import org.rascalmpl.interpreter.TestEvaluator;
+import org.rascalmpl.interpreter.env.ModuleEnvironment;
 import org.rascalmpl.interpreter.result.AbstractFunction;
 import org.rascalmpl.shell.ShellEvaluatorFactory;
 import org.rascalmpl.test.infrastructure.QuickCheck;
 import org.rascalmpl.uri.URIUtil;
 
-/** Read and execute the deterministic tests in unchanged upstream modules. */
+/** Read and execute the tests in unchanged upstream modules. */
 public final class UpstreamProbe {
+    /** Each property test runs once with each seed. Different results give the status flaky. */
+    private static final long[] PROPERTY_SEEDS = {1, 2, 3};
+
     private static final class ExpectedException extends QuickCheck {
         ExpectedException(IValueFactory factory) {
             super(new Random(0), factory);
@@ -84,6 +94,8 @@ public final class UpstreamProbe {
             if (skip != null) {
                 observation = record("skipped");
                 observation.addProperty("reason", skip);
+            } else if (f.getArity() != 0 || f.hasVarArgs()) {
+                observation = property(evaluator.__getVf(), environment, f);
             } else {
                 String expected = null;
                 try {
@@ -113,10 +125,48 @@ public final class UpstreamProbe {
         for (String tag : new String[]{"ignore", "Ignore", "ignoreInterpreter", "IgnoreInterpreter"}) {
             if (f.hasTag(tag)) return "ignored";
         }
-        if (f.getArity() != 0 || f.hasVarArgs()) return "property_test";
         if (privateTest) return "private";
         if (overloaded) return "overloaded_test_name";
         return null;
+    }
+
+    /** Run a property test as TestEvaluator.runTests does, once for each seed. */
+    private static JsonObject property(IValueFactory factory, ModuleEnvironment environment, AbstractFunction f) {
+        var outcomes = new TreeSet<String>();
+        String message = null;
+        for (long seed : PROPERTY_SEEDS) {
+            String outcome;
+            var text = new StringWriter();
+            try {
+                int maxDepth = TestEvaluator.readIntTag(f, QuickCheck.MAXDEPTH, 5);
+                int maxWidth = TestEvaluator.readIntTag(f, QuickCheck.MAXWIDTH, 5);
+                int tries = TestEvaluator.readIntTag(f, QuickCheck.TRIES, 500);
+                var types = RandomTypesConfig.defaultConfig(new Random(seed)).withoutRandomAbstractDatatypes();
+                String expected = f.hasTag(QuickCheck.EXPECT_TAG) ? ((IString) f.getTag(QuickCheck.EXPECT_TAG)).getValue() : null;
+                var check = new QuickCheck(new Random(seed), factory);
+                QuickCheck.TestResult result = check.test(environment.getName() + "::" + f.getName(), f.getFormals(), expected,
+                    (Type[] actuals, IValue[] arguments) -> {
+                        try {
+                            IValue value = f.call(arguments);
+                            return value instanceof IBool && ((IBool) value).getValue()
+                                ? QuickCheck.SUCCESS : new QuickCheck.TestResult(false, null);
+                        } catch (Throwable thrown) {
+                            return new QuickCheck.UnExpectedExceptionThrownResult(f.getName(), actuals, Map.of(), arguments, thrown);
+                        }
+                    }, environment.getStore(), tries, maxDepth, maxWidth, types);
+                outcome = result.succeeded() ? "passed" : "failed";
+                result.writeMessage(new PrintWriter(text, true));
+            } catch (Exception | AssertionError | StackOverflowError failure) {
+                outcome = "error";
+                text.write(failure.toString());
+            }
+            outcomes.add(outcome);
+            if (!outcome.equals("passed") && message == null) message = text.toString();
+        }
+        var result = record(outcomes.size() > 1 ? "flaky" : outcomes.first());
+        result.addProperty("property", true);
+        if (message != null) result.addProperty("message", message);
+        return result;
     }
 
     public static void main(String[] args) throws Exception {

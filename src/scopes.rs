@@ -451,6 +451,7 @@ mod tests {
                 source: Arc::new(Source::new("test:///gc", "1")),
                 signature: "int ();".into(),
                 accumulators: vec![],
+                property: Default::default(),
             })
             .into(),
         ])
