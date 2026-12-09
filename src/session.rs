@@ -1943,6 +1943,24 @@ impl Evaluator<'_> {
         result?;
         Ok(TypedValue::plain(Value::String(rendered.text)))
     }
+    /// A number with a type parameter as its static type operates as the instantiated
+    /// type, or else as the bound. Reference: `ResultFactory.visitParameter` chooses the
+    /// result class with the static type bindings of the current environment.
+    fn number_operand(&self, mut operand: TypedValue) -> TypedValue {
+        if !matches!(
+            operand.value,
+            Value::Integer(_) | Value::Rational(_) | Value::Real(_)
+        ) {
+            return operand;
+        }
+        while let Type::Parameter(name, bound) = operand.ty.unlabel() {
+            operand.ty = match self.type_bindings.get(name) {
+                Some(bound_type) if bound_type != operand.ty.unlabel() => bound_type.clone(),
+                _ => (**bound).clone(),
+            };
+        }
+        operand
+    }
     fn binary_typed(
         &self,
         op: &str,
@@ -1950,6 +1968,7 @@ impl Evaluator<'_> {
         right: TypedValue,
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
+        let (left, right) = (self.number_operand(left), self.number_operand(right));
         if op == "o" {
             if Self::function_operand(&left) && Self::function_operand(&right) {
                 return Ok(Self::function_composition(left, right));

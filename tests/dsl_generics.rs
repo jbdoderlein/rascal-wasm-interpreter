@@ -56,12 +56,13 @@ fn constructor_keywords_match_the_pinned_jvm() {
     }
 }
 
-/// A parameter variable has the instantiated type of the call as its static type.
-/// Reference: pinned JVM evaluation of the same commands (2026-12-09).
+/// A number whose static type is a type parameter operates as the instantiated type of
+/// the call. The variable keeps its declared type. Reference: pinned JVM evaluation of
+/// the same commands (2026-12-09).
 /// `lang::rascal::tests::library::analysis::statistics::RangeUtils::assureRangeTest`
 /// depends on this.
 #[test]
-fn parameter_variables_have_the_instantiated_static_type() {
+fn parameter_numbers_operate_as_the_instantiated_type() {
     let mut session = Session::new();
     for (command, expected) in [
         ("&T <: num f1(&T <: num n, &T <: num w) = n / w;", None),
