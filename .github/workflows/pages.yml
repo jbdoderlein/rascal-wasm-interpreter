@@ -1,8 +1,10 @@
 name: Deploy runtime GitHub Pages
 
+# Deploys each SDK release: scripts/release-sdk.py pushes the tag v<version>.
+# The github-pages environment must allow v* tags. See D49 in docs/DECISIONS.md.
 on:
   push:
-    branches: [main]
+    tags: ['v*']
   workflow_dispatch:
 
 permissions:

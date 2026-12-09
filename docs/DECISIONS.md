@@ -1277,3 +1277,15 @@ Run Rascal tests that have parameters, as the JVM `TestEvaluator` and `QuickChec
 
 Alternatives not selected: generation in the test runner through printed literals
 (no access to aliases and data types), and a port of the shrinking loop.
+
+## D49. Deploy the runtime site for each SDK release
+
+Status: confirmed by the user on 2026-12-09.
+
+The Pages workflow `.github/workflows/pages.yml` starts on each pushed `v*` tag and on
+a manual request. A push to `main` does not deploy the site. `scripts/release-sdk.py`
+pushes `main` and the release tag in one atomic push, so the release checks (D47) and
+the deployment start together. The site builds the runtime from the tagged commit.
+
+The `github-pages` environment had a branch rule for `main` only. A tag rule for `v*`
+lets the tag runs deploy. A manual run from `main` can still deploy.

@@ -62,7 +62,9 @@ The separate gallery regression covers the other DSL events and QL branch edits.
 ## Deployment
 
 `.github/workflows/pages.yml` builds and checks the site before it uploads a Pages artifact.
-A push to `main`, or a manual workflow dispatch, starts deployment.
+A pushed `v*` SDK release tag, or a manual workflow dispatch, starts deployment (D49).
+A push to `main` does not deploy the site.
+The `github-pages` environment allows the `main` branch and `v*` tags.
 The workflow builds the runtime from the same commit. It does not download a separate release.
 No cross-repository secret is required.
 
