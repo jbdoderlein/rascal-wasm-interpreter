@@ -376,9 +376,47 @@ See [source native bindings](SOURCE_NATIVE_BINDINGS.md) for typing, comparison c
 
 `IO.readFile` and location input for `ParseTree.parse` now use an explicitly configured resource provider.
 The native provider maps project names to filesystem roots. The browser maps them to relative HTTP roots.
-Selected UTF-8 decoding, BOM removal, codepoint regions, and error payloads match the pinned JVM.
+Charset decoding (see "IO files and charsets"), BOM removal, codepoint regions, and error payloads match the pinned JVM.
 Project file metadata, directory listing, and project writes remain unsupported.
 See [D21](PROJECT_RESOURCES.md) for the implemented ABI and checks.
+
+## IO files and charsets
+
+The `IO` module operates on session files with the `memory://` and `tmp:///` schemes (D31, D52).
+Reads also accept bundled `stdlib:///` sources and project resources.
+`src/session/io_library.rs` implements the functions. `src/unicode.rs` implements the charsets.
+
+- Read: `readFile` (`charset=`, `inferCharset=`), `readFileEnc`, `readFileLines`,
+  `readFileLinesEnc`, `readFileBytes`, `md5HashFile`, `readBase32`, `readBase64`,
+  `toBase64`, and `uuencode`.
+- Write: `writeFile` (`charset=`), `writeFileEnc`, `writeFileLines`, `writeFileBytes`,
+  `appendToFile` (`charset=`, `inferCharset=`), `appendToFileEnc`, `writeBase32`,
+  `writeBase64`, and `uudecode`.
+- Files: `exists`, `isFile`, `isDirectory`, `isReadable`, `isWritable`, `mkDirectory`,
+  `lastModified`, `created`, `setLastModified`, `touch`, `listEntries`, `remove`
+  (`recursive=`), `rename`, `move`, `copy` (`recursive=`, `overwrite=`), `copyFile`,
+  `copyDirectory`, and `find`.
+- Print: `iprint` and `iprintln` (`lineLimit=`). `resolveLocation` returns its argument.
+
+Charsets: UTF-8, UTF-16, UTF-16BE, UTF-16LE, UTF-32, UTF-32BE, UTF-32LE, US-ASCII, and
+ISO-8859-1, with their JDK aliases. Another charset name gives `UnsupportedOperation`.
+A write adds the byte order mark of `ByteOrderMarker`: `UTF-16` writes little-endian with
+`FF FE`, and `UTF-32` writes big-endian with `00 00 FE FF`. UTF-8 has no mark.
+An append does not write a mark. `appendToFile` without a charset uses the charset of the
+existing file. A read with a charset checks the mark. A read without a charset infers it from
+the mark or the content, as `UnicodeDetector` does.
+
+Differences from the JVM:
+
+- `listEntries` gives the names in name order. The JVM order comes from a hash map.
+- `resolveLocation(|tmp:///x|)` gives `|tmp:///x|`. The JVM gives a host `file:///` path.
+- The `file:///` scheme, `watch`, `unwatch`, `registerLocations`, `unregisterLocations`,
+  and `findResources` give `UnsupportedOperation` (D52).
+- A write to a location with an offset gives `UnsupportedOperation`.
+
+`copy` within one scheme copies the JVM `MemoryResolver` defect: an overwrite replaces the
+file and then gives `IO` (see UPSTREAM_ISSUES.md, entry 18).
+`tests/stdlib_additions.rs` compares the charsets and file operations with JVM results.
 
 ## util::Benchmark
 

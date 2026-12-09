@@ -363,6 +363,23 @@ equivalent(glb(#P[int], #P[str]), #P[void]);    // true
 - Fix: keep the parameters, for example `P[void]`, when the parameter glb has a void field.
 - This runtime: copies the JVM result (`Type::glb` in `src/types.rs`).
 
+## 18. Memory `copy` with `overwrite=true` fails after it copies
+
+```rascal
+writeFile(|memory://t/long|, "123456789");
+writeFile(|memory://t/short|, "321");
+copy(|memory://t/short|, |memory://t/long|, overwrite=true);  // IO("/long")
+readFile(|memory://t/long|);                                  // "321"
+```
+
+- Cause: `MemoryResolver.copyFile` calls `replaceFile` when the target exists, but it has no
+  `return` after that call. The next `addFile` throws `FileAlreadyExistsException`.
+  `rename` and `move` within the `memory` scheme use the same copy, so they also fail when the
+  target exists and `overwrite=true`.
+- No upstream test copies to an existing memory file.
+- Fix: return after `replaceFile`.
+- This runtime: copies the JVM result (`copy_file` in `src/session/io_library.rs`).
+
 ## Not reported
 
 These behaviors looked strange at first but are consistent:

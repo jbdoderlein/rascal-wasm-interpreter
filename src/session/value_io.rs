@@ -115,7 +115,7 @@ impl Evaluator<'_> {
                     (text, &file_location)
                 }
                 (Value::Location(location), "readTextValueFile") => {
-                    file_text = self.resource_text(location, span, true, false)?;
+                    file_text = self.resource_text(location, span, true, Some(crate::unicode::Charset::Utf8))?;
                     (&file_text, location.as_ref())
                 }
                 _ => return Err(fail()),

@@ -136,7 +136,7 @@ impl Evaluator<'_> {
         let (text, origin) = match &input.value {
             Value::String(text) => (text.clone(), self.source.name().to_owned()),
             Value::Location(location) => (
-                self.resource_text(location, span, true, true)?,
+                self.resource_text(location, span, true, None)?,
                 location.uri(),
             ),
             _ => unreachable!("The operand has a string or resource location type."),
@@ -458,14 +458,14 @@ impl Evaluator<'_> {
                 ..
             }] => (text.as_str(), origin.uri()),
             [TypedValue { value: Value::Location(input), .. }] => {
-                owned = self.resource_text(input, span, true, true)?;
+                owned = self.resource_text(input, span, true, None)?;
                 (owned.as_str(), input.uri())
             }
             [TypedValue { value: Value::Location(input), .. }, TypedValue { value: Value::Location(origin), .. }] => {
                 if input != origin {
                     return Err(self.error(span,"IllegalArgumentException","input and origin should be equal: <input> != <origin>"));
                 }
-                owned = self.resource_text(input, span, true, true)?;
+                owned = self.resource_text(input, span, true, None)?;
                 (owned.as_str(), origin.uri())
             }
             _ => {

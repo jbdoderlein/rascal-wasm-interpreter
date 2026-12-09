@@ -208,7 +208,8 @@ impl DateTimeValue {
         text.push('$');
         text
     }
-    fn instant(&self) -> i64 {
+    /// Milliseconds since the epoch, as `IDateTime.getInstant`.
+    pub(crate) fn instant(&self) -> i64 {
         let days = if let Some([year, month, day]) = self.date {
             let year = i64::from(year) - i64::from(month <= 2);
             let era = year.div_euclid(400);

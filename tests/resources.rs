@@ -201,7 +201,6 @@ fn missing_files_are_catchable_and_invalid_paths_do_not_read() {
         "readFile(|project://sample/a%2Fb/../secret|);",
         "readFile(|https://example.org/file|);",
         "readFile(|project://sample/a?x=1|);",
-        "readFile(|project://sample/hello.txt|, charset=\"UTF-16\");",
     ] {
         let result = session.evaluate("test:///invalid", code);
         assert_eq!(
@@ -291,11 +290,8 @@ fn selected_file_reads_match_the_pinned_jvm_values_and_exception_payloads() {
         } else {
             command.into()
         };
-        // General schemes and non-UTF-8 inference remain unsupported, not approximate reads.
-        if matches!(
-            name,
-            "utf16-default" | "read-unsupported" | "parse-unsupported"
-        ) {
+        // General schemes remain unsupported, not approximate reads.
+        if matches!(name, "read-unsupported" | "parse-unsupported") {
             let result = session.evaluate("test:///unsupported", command);
             assert_eq!(
                 result.diagnostic.unwrap().kind,

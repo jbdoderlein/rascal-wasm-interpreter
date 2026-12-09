@@ -99,20 +99,10 @@ fn exports(module: &str, name: &str) -> bool {
         "Map" => MAP.contains(&name),
         "Set" => SET.contains(&name) || super::collection_extras::exports(module, name),
         "String" | "Boolean" | "Node" => super::string_library::exports(module, name),
-        "IO" => [
-            "print",
-            "println",
-            "iprintToString",
-            "readFile",
-            "writeFile",
-            "exists",
-            "isDirectory",
-            "isFile",
-            "mkDirectory",
-            "lastModified",
-            "md5Hash",
-        ]
-        .contains(&name),
+        "IO" => {
+            ["print", "println", "iprintToString", "md5Hash"].contains(&name)
+                || super::io_library::exports(name)
+        }
         "ValueIO" => super::value_io::exports(name),
         "Content" => super::content::exports(name),
         "util::Webserver" => super::content::exports(name) || matches!(name, "serve" | "shutdown"),

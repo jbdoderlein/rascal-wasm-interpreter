@@ -180,67 +180,13 @@ impl Evaluator<'_> {
             }
             self.check(span)?;
             let result = if encoding {
-                let bytes = charset.encode(input);
-                let (alphabet, width, block) = if base32 {
-                    (BASE32, 5, 8)
-                } else {
-                    (BASE64, 6, 4)
-                };
-                let mut result = String::new();
-                let mut bits = 0u16;
-                let mut remaining = 0;
-                for (i, byte) in bytes.into_iter().enumerate() {
-                    if i % 256 == 0 {
-                        self.check(span)?;
-                    }
-                    bits = (bits << 8) | u16::from(byte);
-                    remaining += 8;
-                    while remaining >= width {
-                        remaining -= width;
-                        let index = usize::from(bits >> remaining) & (alphabet.len() - 1);
-                        result.push(char::from(alphabet[index]));
-                    }
-                }
-                if remaining > 0 {
-                    let index = usize::from(bits << (width - remaining)) & (alphabet.len() - 1);
-                    result.push(char::from(alphabet[index]));
-                }
-                if padding {
-                    result.extend(std::iter::repeat_n(
-                        '=',
-                        (block - result.len() % block) % block,
-                    ));
-                }
-                result
+                encode_base(&charset.encode(input), base32, padding, &mut || {
+                    self.check(span)
+                })?
             } else {
                 let mut bytes = Vec::new();
                 if base32 {
-                    let mut bits = 0u16;
-                    let mut remaining = 0;
-                    let mut digits = 0;
-                    for (i, byte) in input.bytes().enumerate() {
-                        if i % 256 == 0 {
-                            self.check(span)?;
-                        }
-                        let digit = match byte {
-                            b'A'..=b'Z' => byte - b'A',
-                            b'a'..=b'z' => byte - b'a',
-                            b'2'..=b'7' => byte - b'2' + 26,
-                            b'=' => break,
-                            _ => continue,
-                        };
-                        digits += 1;
-                        bits = (bits << 5) | u16::from(digit);
-                        remaining += 5;
-                        if remaining >= 8 {
-                            remaining -= 8;
-                            bytes.push((bits >> remaining) as u8);
-                        }
-                    }
-                    // Apache Commons Codec's lenient mode emits a byte for a lone digit.
-                    if digits % 8 == 1 {
-                        bytes.push(((bits & 31) >> 2) as u8);
-                    }
+                    bytes = decode_base32(input, &mut || self.check(span))?;
                 } else {
                     let encoded: Vec<_> = input.encode_utf16().map(|unit| unit as u8).collect();
                     // The pinned streaming decoder checks each 4096-byte block.
@@ -267,7 +213,84 @@ impl Evaluator<'_> {
     }
 }
 
-fn decode_base64(input: &[u8], output: &mut Vec<u8>) -> Result<(), String> {
+/// Base32 (Apache Commons Codec) or Base64 (StreamingBase64) encoding.
+/// `check` runs every 256 bytes.
+pub(super) fn encode_base<E>(
+    bytes: &[u8],
+    base32: bool,
+    padding: bool,
+    check: &mut dyn FnMut() -> Result<(), E>,
+) -> Result<String, E> {
+    let (alphabet, width, block) = if base32 {
+        (BASE32, 5, 8)
+    } else {
+        (BASE64, 6, 4)
+    };
+    let mut result = String::new();
+    let mut bits = 0u16;
+    let mut remaining = 0;
+    for (i, byte) in bytes.iter().enumerate() {
+        if i % 256 == 0 {
+            check()?;
+        }
+        bits = (bits << 8) | u16::from(*byte);
+        remaining += 8;
+        while remaining >= width {
+            remaining -= width;
+            let index = usize::from(bits >> remaining) & (alphabet.len() - 1);
+            result.push(char::from(alphabet[index]));
+        }
+    }
+    if remaining > 0 {
+        let index = usize::from(bits << (width - remaining)) & (alphabet.len() - 1);
+        result.push(char::from(alphabet[index]));
+    }
+    if padding {
+        result.extend(std::iter::repeat_n(
+            '=',
+            (block - result.len() % block) % block,
+        ));
+    }
+    Ok(result)
+}
+
+/// Apache Commons Codec Base32 decoding in lenient mode: other characters are skipped,
+/// and `=` ends the input. `check` runs every 256 bytes.
+pub(super) fn decode_base32<E>(
+    input: &str,
+    check: &mut dyn FnMut() -> Result<(), E>,
+) -> Result<Vec<u8>, E> {
+    let mut bytes = Vec::new();
+    let mut bits = 0u16;
+    let mut remaining = 0;
+    let mut digits = 0;
+    for (i, byte) in input.bytes().enumerate() {
+        if i % 256 == 0 {
+            check()?;
+        }
+        let digit = match byte {
+            b'A'..=b'Z' => byte - b'A',
+            b'a'..=b'z' => byte - b'a',
+            b'2'..=b'7' => byte - b'2' + 26,
+            b'=' => break,
+            _ => continue,
+        };
+        digits += 1;
+        bits = (bits << 5) | u16::from(digit);
+        remaining += 5;
+        if remaining >= 8 {
+            remaining -= 8;
+            bytes.push((bits >> remaining) as u8);
+        }
+    }
+    // Apache Commons Codec's lenient mode emits a byte for a lone digit.
+    if digits % 8 == 1 {
+        bytes.push(((bits & 31) >> 2) as u8);
+    }
+    Ok(bytes)
+}
+
+pub(super) fn decode_base64(input: &[u8], output: &mut Vec<u8>) -> Result<(), String> {
     if input.len() < 2 {
         return Err("Input byte[] should at least have 2 bytes for base64 bytes".into());
     }

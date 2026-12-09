@@ -41,6 +41,7 @@ mod standard_native;
 mod binary_value;
 mod text_value;
 mod types;
+mod unicode;
 mod value;
 #[cfg(target_arch = "wasm32")]
 mod wasm;

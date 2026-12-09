@@ -26,7 +26,7 @@ impl Evaluator<'_> {
                     unreachable!()
                 };
                 let origin = input.uri();
-                let text = self.resource_text(input, span, true, true)?;
+                let text = self.resource_text(input, span, true, None)?;
                 let environment = self.fixed_rascal_grammar(span)?;
                 let root = SyntaxType::Start(Box::new(SyntaxType::Sort("Module".into())));
                 let grammar = crate::grammar_values::prepare(

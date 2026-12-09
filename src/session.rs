@@ -4,6 +4,7 @@ mod accumulation;
 mod collection_extras;
 mod content;
 mod interactive_content;
+mod io_library;
 pub(crate) use content::callable_type as content_callable_type;
 pub use interactive_content::{ContentPreview, ContentResponse, ContentResult};
 mod datetime_library;

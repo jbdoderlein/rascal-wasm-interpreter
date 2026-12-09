@@ -955,7 +955,7 @@ impl Evaluator<'_> {
         if let Some(result) = self.value_io_call(&name, &args, &keywords, span) {
             return result;
         }
-        if let Some(result) = self.resource_call(&name, &args, &keywords, span) {
+        if let Some(result) = self.io_call(&name, &args, &keywords, span) {
             return result;
         }
         if let Some(result) = self.string_encoding_call(&name, &args, &keywords, span) {

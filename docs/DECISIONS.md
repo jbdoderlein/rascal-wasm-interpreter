@@ -1327,3 +1327,32 @@ The release checks (D47) get two report jobs:
   (`experiments/sloc/jvm-<revision>.json`).
   After a change of the Rascal pin, record the count again with
   `scripts/sloc-report.py --record references/rascal`.
+
+## D52. IO functions, charsets, and the tmp scheme
+
+Status: confirmed by the user on 2026-12-09 ("Session memory" and
+"Defer, report unsupported").
+
+This batch continues D50 for the `IO` module.
+The file functions operate on the session memory file system. Their behavior follows
+`Prelude.java` and the `org.rascalmpl.unicode` package of the pinned interpreter.
+Writing adds the byte order mark that `UnicodeOutputStreamWriter` adds.
+Reading with an inferred charset follows `UnicodeInputStreamReader` and `UnicodeDetector`.
+
+- `tmp:///` files are stored in the session memory file system, in a root separate from
+  `memory://`. They last until the session resets.
+  `resolveLocation(|tmp:///x|)` returns `|tmp:///x|`. The JVM returns a `file:///` path in
+  the host temp folder. The runtime has no host file system, so this difference is documented.
+- The `file:///` scheme, `watch`, `registerLocations`, `unregisterLocations`, and
+  `findResources` report `UnsupportedOperation`. They need a host file system, asynchronous
+  events, or a class path. They are a later, separate decision.
+
+Implementation:
+
+- `src/unicode.rs` has the charsets. The project resource reads (`ParseTree.parse` of a
+  location, `readTextValueFile`, and `util::Reflective`) use the same decoder. This replaces
+  the earlier UTF-8-only decoder.
+- `src/session/io_library.rs` has the IO functions. It replaces `resource_call` in
+  `src/session/resources.rs`.
+- `src/session/memory_fs.rs` stores a creation time for each entry and keeps a separate
+  root for each scheme and authority.
