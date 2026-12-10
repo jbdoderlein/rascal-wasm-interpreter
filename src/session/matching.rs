@@ -144,6 +144,14 @@ impl<'e> Evaluator<'e> {
             self.check_import_collision(name, pattern.span, false)?;
         }
         let (kind, ty) = match &pattern.kind {
+            // Expression.Map.buildMatcher in the pinned interpreter.
+            PatternKind::Map(_) => {
+                return Err(self.error(
+                    pattern.span,
+                    "ImplementationError",
+                    "Map in pattern not yet implemented",
+                ))
+            }
             PatternKind::Guarded(ty, inner) => {
                 let ty = self.resolve_type(ty, pattern.span)?;
                 let (inner, inner_type) =

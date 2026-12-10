@@ -39,7 +39,12 @@ These behaviors follow the pinned interpreter. See the reference cases before ch
 
 Regex, descendant, becomes, anti, concrete syntax, and keyword-field patterns remain unsupported.
 Generic ADTs, function dispatch by patterns, and `visit` remain separate work.
-Literal map patterns are unsupported. A typed map binding is supported.
+Literal map patterns such as `()` and `("a":x)` parse, as in the pinned interpreter.
+A formal parameter with a map pattern has the type of `Expression.Map.typeOf`, for example
+`bool f({()})` has the signature `bool f(set[map[void,value]])`.
+A match of a map pattern reports `ImplementationError` "Map in pattern not yet implemented",
+as `Expression.Map.buildMatcher` does. A `catch` does not handle it. A call reports it also
+when another overload matches. A typed map binding is supported.
 Matching directly inside Boolean equivalence (`<==>`) reports `UnsupportedOperation`.
 General exception statements are unsupported. One reference guard case requires them and has a separate unsupported check.
 This increment does not establish complete matching support for every statement or language construct.

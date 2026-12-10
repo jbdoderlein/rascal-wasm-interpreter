@@ -318,3 +318,34 @@ fn matching_inside_equivalence_is_explicitly_unsupported() {
         Some("2")
     );
 }
+
+/// The pinned interpreter parses map patterns, but Expression.Map.buildMatcher throws
+/// ImplementationError. A call fails also when another overload would match.
+/// The expected values are JVM observations (basic/Overloading.rsc uses such a formal).
+#[test]
+fn map_patterns_parse_but_do_not_match_as_in_the_jvm() {
+    let mut session = Session::new();
+    let source = "test:///map-patterns";
+    for (code, expected) in [
+        ("bool f({()}) = true;", "bool f(set[map[void,value]]);"),
+        ("default bool f(value _) = false;", "bool f(value);"),
+        (
+            r#"bool g(("a":int x, "b":2)) = true;"#,
+            "bool g(map[str,value]);",
+        ),
+    ] {
+        let result = success(&mut session, source, code);
+        assert_eq!(result.value.as_deref(), Some(expected), "{code}");
+    }
+    for code in [
+        "f(1);",
+        "f({()});",
+        "() := ();",
+        r#"("a":x) := ("a":1);"#,
+        "try { () := (); } catch: 1;",
+    ] {
+        let diagnostic = session.evaluate(source, code).diagnostic.expect(code);
+        assert_eq!(diagnostic.kind, "ImplementationError", "{code}");
+        assert_eq!(diagnostic.message, "Map in pattern not yet implemented", "{code}");
+    }
+}

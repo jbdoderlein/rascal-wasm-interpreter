@@ -102,6 +102,8 @@ pub(crate) enum PatternKind {
     Tuple(Vec<Pattern>),
     List(Vec<Pattern>),
     Set(Vec<Pattern>),
+    /// Rascal.rsc Pattern.map. The pinned interpreter parses it but cannot match it.
+    Map(Vec<(Pattern, Pattern)>),
     Splice(Box<Pattern>),
     Constructor(String, Vec<Pattern>, Vec<(String, Pattern)>),
     Node(Box<Pattern>, Vec<Pattern>, Vec<(String, Pattern)>),
@@ -909,6 +911,9 @@ fn command_grammar(start: &str) -> Grammar {
         "PatternArgs",
         "PatternArgList",
         "PatternArg",
+        "PatternMappings",
+        "PatternMappingList",
+        "PatternMapping",
         "Guard",
         "Cases",
         "Case",
@@ -2252,6 +2257,25 @@ fn command_grammar(start: &str) -> Grammar {
             vec![l(open), n("W"), n(contents), l(close), n("W")],
         );
     }
+    // Rascal.rsc: Pattern.map, "(" {Mapping[Pattern] ","}* ")".
+    b.production(
+        nt["Pattern"],
+        "map",
+        vec![l("("), n("W"), n("PatternMappings"), l(")"), n("W")],
+    );
+    b.production(nt["PatternMappings"], "empty", vec![]);
+    b.production(nt["PatternMappings"], "mappings", vec![n("PatternMappingList")]);
+    b.production(nt["PatternMappingList"], "one", vec![n("PatternMapping")]);
+    b.production(
+        nt["PatternMappingList"],
+        "more",
+        vec![n("PatternMappingList"), l(","), n("W"), n("PatternMapping")],
+    );
+    b.production(
+        nt["PatternMapping"],
+        "mapping",
+        vec![n("Pattern"), l(":"), n("W"), n("Pattern")],
+    );
     b.production(
         nt["Pattern"],
         "constructor",
@@ -4029,6 +4053,25 @@ impl Reader<'_> {
             _ => unreachable!(),
         }
     }
+    fn pattern_mappings(&self, node: NodeId) -> Result<Vec<(Pattern, Pattern)>, Diagnostic> {
+        self.check_interrupt(node)?;
+        let c = self.children(node);
+        match self.label(node) {
+            "empty" => Ok(Vec::new()),
+            "mappings" => self.pattern_mappings(c[0]),
+            "one" => {
+                let m = self.children(c[0]);
+                Ok(vec![(self.pattern(m[0])?, self.pattern(m[3])?)])
+            }
+            "more" => {
+                let mut mappings = self.pattern_mappings(c[0])?;
+                let m = self.children(c[3]);
+                mappings.push((self.pattern(m[0])?, self.pattern(m[3])?));
+                Ok(mappings)
+            }
+            _ => unreachable!(),
+        }
+    }
     fn pattern(&self, node: NodeId) -> Result<Pattern, Diagnostic> {
         self.check_interrupt(node)?;
         let c = self.children(node);
@@ -4111,6 +4154,7 @@ impl Reader<'_> {
             "tuple" => PatternKind::Tuple(self.patterns(c[2])?),
             "list" => PatternKind::List(self.patterns(c[2])?),
             "set" => PatternKind::Set(self.patterns(c[2])?),
+            "map" => PatternKind::Map(self.pattern_mappings(c[2])?),
             "constructor" | "node" | "named_node" => {
                 let mut positional = Vec::new();
                 let mut keywords = Vec::new();
@@ -6341,12 +6385,16 @@ mod tests {
             expression(&parser, "!x := 1").kind,
             ExprKind::Match(pattern, _, false) if matches!(pattern.kind, PatternKind::Anti(_))
         ));
+        // Rascal.rsc Pattern.map: the pinned interpreter parses `(x:y)` as a map pattern.
+        assert!(matches!(
+            expression(&parser, "(x:y) := ()").kind,
+            ExprKind::Match(pattern, _, false) if matches!(&pattern.kind, PatternKind::Map(m) if m.len() == 1)
+        ));
         for text in [
             "x := y := 1",
             "x !:= y := 1",
             "1 + 2 := 3",
             "f(x)(y) := f(1)",
-            "(x:y) := ()",
         ] {
             let error = parser
                 .parse("test:///unsupported", text, &|| false)

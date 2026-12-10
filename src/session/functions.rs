@@ -299,6 +299,14 @@ impl Evaluator<'_> {
                     Type::Set(Box::new(t))
                 }
             }
+            // Expression.Map.typeOf: the key types from void, the value types from value.
+            PatternKind::Map(mappings) => {
+                let mut key = Type::Void;
+                for (from, _) in mappings {
+                    key = key.lub(&self.nested_formal_type(from)?);
+                }
+                Type::Map(Box::new(key), Box::new(Type::Value))
+            }
             PatternKind::Splice(p) => self.nested_formal_type(p)?,
             PatternKind::Node(..) => Type::Node,
             PatternKind::Constructor(name, children, _) => {
