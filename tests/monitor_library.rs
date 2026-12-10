@@ -58,7 +58,8 @@ fn interrupting_a_job_preserves_completed_writes_and_recovers() {
     let polls = Cell::new(0);
     let stopped = session.evaluate_with_interrupt("test:///monitor-loop", "spin();", &|| {
         polls.set(polls.get() + 1);
-        polls.get() >= 5000
+        // Parsing and the first job call use about 5000 polls. Leave room for loop iterations.
+        polls.get() >= 50000
     });
     assert_eq!(stopped.diagnostic.unwrap().kind, "Interrupted");
     assert_eq!(

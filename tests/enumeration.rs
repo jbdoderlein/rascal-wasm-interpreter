@@ -131,7 +131,6 @@ fn enumeration_errors_keep_source_locations_and_session_state() {
             "UndeclaredVariable",
         ),
         ("(int x <- [7]) ? x : 0;", "UndeclaredVariable"),
-        ("(int x <- [1]) <==> true;", "UnsupportedOperation"),
     ] {
         let diagnostic = session
             .evaluate("test:///enumeration-error", code)
@@ -160,6 +159,10 @@ fn enumeration_errors_keep_source_locations_and_session_state() {
         );
         value(&mut session, "1+1;", "2");
     }
+    // Pinned JVM: EquivalenceResult accepts enumerator operands.
+    value(&mut session, "(int x <- [1]) <==> true;", "true");
+    value(&mut session, "(int x <- []) <==> true;", "false");
+    value(&mut session, "(int x <- []) <==> false;", "true");
     // TupleElementIterator enumerates tuple fields (experiments/dramb-gaps enum-tuple-statement).
     value(&mut session, "_ <- <1,2>;", "true");
     value(&mut session, "value items=[1];", "[1]");
