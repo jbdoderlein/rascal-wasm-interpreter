@@ -407,13 +407,19 @@ An append does not write a mark. `appendToFile` without a charset uses the chars
 existing file. A read with a charset checks the mark. A read without a charset infers it from
 the mark or the content, as `UnicodeDetector` does.
 
+A text write to a location with an offset and a length follows `Prelude.writeFileEnc`.
+It reads the file with the charset and replaces the code points in the range with the text.
+`appendToFile` keeps the range and inserts the text after it. A range past the end appends.
+The result replaces the file. A missing file gives `PathNotFound` with the ranged location.
+`writeFileBytes`, `writeTextValueFile`, and `writeBinaryValueFile` ignore the range and
+replace the file, as `URIResolverRegistry.getOutputStream` does.
+
 Differences from the JVM:
 
 - `listEntries` gives the names in name order. The JVM order comes from a hash map.
 - `resolveLocation(|tmp:///x|)` gives `|tmp:///x|`. The JVM gives a host `file:///` path.
 - The `file:///` scheme, `watch`, `unwatch`, `registerLocations`, `unregisterLocations`,
   and `findResources` give `UnsupportedOperation` (D52).
-- A write to a location with an offset gives `UnsupportedOperation`.
 
 `copy` within the `memory` scheme reproduces a JVM `MemoryResolver` defect.
 An overwrite replaces the file and then gives `IO` (see UPSTREAM_ISSUES.md, entry 18).

@@ -427,7 +427,8 @@ impl Evaluator<'_> {
                         .touch(file)
                         .map_err(|error| self.io_failure(file, error, span))?;
                 } else {
-                    self.store_file(file, Vec::new(), span)?;
+                    // Prelude.touch: writeFile(sloc, [""], "UTF-8").
+                    self.write_text(file, "", Some(Charset::Utf8), false, false, span)?;
                 }
                 void()
             }
@@ -617,14 +618,8 @@ impl Evaluator<'_> {
         bytes: Vec<u8>,
         span: Span,
     ) -> Result<(), ExecutionError> {
+        // URIResolverRegistry.getOutputStream ignores a source range: the write replaces the file.
         let location = self.stored("writeFile", location, span)?;
-        if location.defined("offset").unwrap_or(false) {
-            return Err(self.error(
-                span,
-                "UnsupportedOperation",
-                "File writes require a location without a source range.",
-            ));
-        }
         self.check(span)?;
         self.session
             .memory_files
@@ -634,6 +629,9 @@ impl Evaluator<'_> {
 
     /// Prelude.writeFile and appendToFile. An append that infers the charset uses the
     /// charset of the existing file. An append does not write a byte order mark.
+    /// For a location with a source range, Prelude.writeFileEnc reads the file with the
+    /// charset and keeps the code points before the range and after it. An append keeps
+    /// the range itself. The result replaces the complete file.
     fn write_text(
         &mut self,
         location: &SourceLocationValue,
@@ -656,7 +654,18 @@ impl Evaluator<'_> {
                 charset = unicode::detect_charset(&bytes);
             }
         }
-        unicode::encode_file(charset, text, append, &mut bytes);
+        if let Some((offset, length)) = location.offset_and_length() {
+            let existing = self.resource_decoded(location, span, false, Some(charset))?;
+            let offset = usize::try_from(offset).unwrap_or(0);
+            let end = offset.saturating_add(usize::try_from(length).unwrap_or(0));
+            let at = |n: usize| existing.char_indices().nth(n).map_or(existing.len(), |(i, _)| i);
+            let prefix = &existing[..at(if append { end } else { offset })];
+            let combined = [prefix, text, &existing[at(end)..]].concat();
+            bytes.clear();
+            unicode::encode_file(charset, &combined, append, &mut bytes);
+        } else {
+            unicode::encode_file(charset, text, append, &mut bytes);
+        }
         self.store_file(location, bytes, span)
     }
 

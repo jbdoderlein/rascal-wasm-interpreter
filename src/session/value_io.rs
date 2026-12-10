@@ -277,11 +277,12 @@ impl Evaluator<'_> {
                 "writeTextValueFile requires a location and a value.",
             ));
         };
-        if location.scheme() != "memory" || location.defined("offset").unwrap_or(false) {
+        // getOutputStream ignores a source range: the write replaces the file.
+        if location.scheme() != "memory" {
             return Err(self.error(
                 span,
                 "UnsupportedOperation",
-                "Text value writes require a memory location without a source range.",
+                "Text value writes require a memory location.",
             ));
         }
         let bytes = self.format_text_value(&value.value, false, span)?.into_bytes();
@@ -356,11 +357,12 @@ impl Evaluator<'_> {
                 compression = enabled;
             }
         }
-        if location.scheme() != "memory" || location.defined("offset").unwrap_or(false) {
+        // getOutputStream ignores a source range: the write replaces the file.
+        if location.scheme() != "memory" {
             return Err(self.error(
                 span,
                 "UnsupportedOperation",
-                "Binary value writes require a memory location without a source range.",
+                "Binary value writes require a memory location.",
             ));
         }
         let bytes = crate::binary_value::encode(

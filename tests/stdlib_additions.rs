@@ -295,6 +295,54 @@ fn io_file_operations_match_the_jvm() {
     }
 }
 
+/// Prelude.writeFileEnc with a source range, and writers that use getOutputStream.
+/// The expected values come from the pinned JVM interpreter.
+#[test]
+fn ranged_file_writes_match_the_jvm() {
+    let mut session = Session::new();
+    check(&mut session, "import IO;", Ok("ok"));
+    check(&mut session, "import ValueIO;", Ok("ok"));
+    check(&mut session, "loc f = |memory://rw/a.txt|;", Ok("ok"));
+    check(&mut session, "value t0() { try { writeFile(f, \"abcdef\"); writeFile(f[offset=2][length=2], \"XY\"); return readFile(f); } catch e: return e; }", Ok("ok"));
+    check(&mut session, "value t1() { try { writeFile(f, \"abcdef\"); writeFile(f[offset=2][length=0], \"XY\"); return readFile(f); } catch e: return e; }", Ok("ok"));
+    check(&mut session, "value t2() { try { writeFile(f, \"abcdef\"); writeFile(f[offset=4][length=10], \"XY\"); return readFile(f); } catch e: return e; }", Ok("ok"));
+    check(&mut session, "value t3() { try { writeFile(f, \"abcdef\"); writeFile(f[offset=10][length=1], \"XY\"); return readFile(f); } catch e: return e; }", Ok("ok"));
+    check(&mut session, "value t4() { try { writeFile(f, \"a😀bc\"); writeFile(f[offset=1][length=1], \"Z\"); return readFile(f); } catch e: return e; }", Ok("ok"));
+    check(&mut session, "value t5() { try { writeFile(f, \"a😀bc\"); writeFile(f[offset=2][length=1], \"Z\"); return readFile(f); } catch e: return e; }", Ok("ok"));
+    check(&mut session, "value t6() { try { writeFile(f, \"abcdef\"); appendToFile(f[offset=1][length=2], \"XY\"); return readFile(f); } catch e: return e; }", Ok("ok"));
+    check(&mut session, "value t7() { try { writeFileEnc(f, \"UTF-16\", \"abcdef\"); writeFileEnc(f[offset=2][length=2], \"UTF-16\", \"XY\"); return readFileBytes(f); } catch e: return e; }", Ok("ok"));
+    check(&mut session, "value t8() { try { writeFileEnc(f, \"UTF-16\", \"abcdef\"); appendToFileEnc(f[offset=2][length=2], \"UTF-16\", \"XY\"); return readFileBytes(f); } catch e: return e; }", Ok("ok"));
+    check(&mut session, "value t9() { try { writeFileEnc(f, \"UTF-16\", \"abcdef\"); appendToFile(f[offset=2][length=2], \"XY\"); return readFileBytes(f); } catch e: return e; }", Ok("ok"));
+    check(&mut session, "value t10() { try { writeFile(|memory://rw/none.txt|(0,10), \"x\"); return true; } catch e: return e; }", Ok("ok"));
+    check(&mut session, "value t11() { try { writeFile(|memory://rw/none.txt|(200,10), \"x\"); return true; } catch e: return e; }", Ok("ok"));
+    check(&mut session, "value t12() { try { touch(|memory://rw/none2.txt|(0,1)); return true; } catch e: return e; }", Ok("ok"));
+    check(&mut session, "value t13() { try { writeFile(f, \"abcdef\"); writeFileBytes(f[offset=1][length=1], [65,66]); return readFile(f); } catch e: return e; }", Ok("ok"));
+    check(&mut session, "value t14() { try { writeFile(f, \"abcdef\"); writeTextValueFile(f[offset=1][length=1], 42); return readFile(f); } catch e: return e; }", Ok("ok"));
+    check(&mut session, "value t15() { try { writeFile(f, \"abcdef\"); writeBinaryValueFile(f[offset=1][length=1], 42); return readBinaryValueFile(#int, f); } catch e: return e; }", Ok("ok"));
+    check(&mut session, "value t16() { try { appendToFile(|memory://rw/none3.txt|(0,1), \"x\"); return true; } catch e: return e; }", Ok("ok"));
+    for (command, expected) in [
+        ("t0();", "\"abXYef\""),
+        ("t1();", "\"abXYcdef\""),
+        ("t2();", "\"abcdXY\""),
+        ("t3();", "\"abcdefXY\""),
+        ("t4();", "\"aZbc\""),
+        ("t5();", "\"a😀Zc\""),
+        ("t6();", "\"abcXYdef\""),
+        ("t7();", "[255,254,97,0,98,0,88,0,89,0,101,0,102,0]"),
+        ("t8();", "[97,0,98,0,99,0,100,0,88,0,89,0,101,0,102,0]"),
+        ("t9();", "[97,0,98,0,99,0,100,0,88,0,89,0,101,0,102,0]"),
+        ("t10();", "PathNotFound(|memory://rw/none.txt|(0,10))"),
+        ("t11();", "PathNotFound(|memory://rw/none.txt|(200,10))"),
+        ("t12();", "PathNotFound(|memory://rw/none2.txt|(0,1))"),
+        ("t13();", "\"AB\""),
+        ("t14();", "\"42\""),
+        ("t15();", "42"),
+        ("t16();", "PathNotFound(|memory://rw/none3.txt|(0,1))"),
+    ] {
+        check(&mut session, command, Ok(expected));
+    }
+}
+
 /// JsonValueWriter for rationals, locations, datetimes, formatters, and writeJSON.
 #[test]
 fn json_writer_matches_the_jvm() {

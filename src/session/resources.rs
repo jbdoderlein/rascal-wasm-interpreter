@@ -86,23 +86,7 @@ impl Evaluator<'_> {
         parsing: bool,
         charset: Option<Charset>,
     ) -> Result<String, ExecutionError> {
-        let fail = |error| self.resource_failure(location, error, span, parsing);
-        let bytes = self.resource_bytes(location, span, parsing)?;
-        let text = match charset {
-            None => unicode::decode_inferred(&bytes),
-            Some(charset) => unicode::decode_with(charset, &bytes).map_err(|error| {
-                fail(match error {
-                    unicode::DecodeError::Mismatch(found) => ResourceError::Io(format!(
-                        "The requested encoding was {} but the file contained a BOM for {found}.",
-                        charset.name()
-                    )),
-                    unicode::DecodeError::Unsupported => ResourceError::Unsupported(format!(
-                        "The file starts with a UTF-8 byte order mark, but the requested encoding is {}.",
-                        charset.name()
-                    )),
-                })
-            })?,
-        };
+        let text = self.resource_decoded(location, span, parsing, charset)?;
         self.check(span)?;
         let mut result = String::with_capacity(text.len());
         if location.defined("offset").unwrap_or(false) {
@@ -127,5 +111,32 @@ impl Evaluator<'_> {
             result.push_str(&text);
         }
         Ok(result)
+    }
+
+    /// UnicodeInputStreamReader on the complete file, also for a location with a source range.
+    pub(super) fn resource_decoded(
+        &self,
+        location: &SourceLocationValue,
+        span: Span,
+        parsing: bool,
+        charset: Option<Charset>,
+    ) -> Result<String, ExecutionError> {
+        let fail = |error| self.resource_failure(location, error, span, parsing);
+        let bytes = self.resource_bytes(location, span, parsing)?;
+        Ok(match charset {
+            None => unicode::decode_inferred(&bytes),
+            Some(charset) => unicode::decode_with(charset, &bytes).map_err(|error| {
+                fail(match error {
+                    unicode::DecodeError::Mismatch(found) => ResourceError::Io(format!(
+                        "The requested encoding was {} but the file contained a BOM for {found}.",
+                        charset.name()
+                    )),
+                    unicode::DecodeError::Unsupported => ResourceError::Unsupported(format!(
+                        "The file starts with a UTF-8 byte order mark, but the requested encoding is {}.",
+                        charset.name()
+                    )),
+                })
+            })?,
+        })
     }
 }
