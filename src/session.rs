@@ -2649,58 +2649,47 @@ impl Evaluator<'_> {
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
         if crate::fields::is_concrete_tree(&value.value, &value.ty) {
-            if let Some(elements) = concrete::subscript_list_elements(&value.value) {
-                if !matches!(key.ty.unlabel(), Type::Int) {
-                    return Err(self.error(
-                        span,
-                        "UnexpectedType",
-                        "The index must have type int.",
-                    ));
-                }
-                let index = self.integer_index(&key.value, elements.len(), span)?;
-                return Ok(TypedValue {
-                    value: elements[index].clone(),
-                    ty: Type::Named("Tree".into()),
-                });
+            let elements = concrete::subscript_elements(&value.value).ok_or_else(|| {
+                self.error(
+                    span,
+                    "UnsupportedOperation",
+                    "Indexing requires a context-free application or a concrete list.",
+                )
+            })?;
+            if !matches!(key.ty.unlabel(), Type::Int) {
+                return Err(self.error(span, "UnexpectedType", "The index must have type int."));
             }
-            if let Some((symbols, _)) = concrete::tree_application(&value.value)
-                .and_then(|(production, _)| crate::fields::error_production(production))
-            {
-                if !matches!(key.ty.unlabel(), Type::Int) {
-                    return Err(self.error(
-                        span,
-                        "UnexpectedType",
-                        "The index must have type int.",
-                    ));
-                }
-                let elements = concrete::constructor_arguments(&value.value).unwrap_or_default();
-                let index = if elements.is_empty() {
-                    Err(self.error(span, "EmptyList", "The list is empty."))
-                } else {
-                    self.integer_index(&key.value, elements.len(), span)
+            let index = if elements.is_empty() {
+                Err(self.error(span, "EmptyList", "The list is empty."))
+            } else {
+                self.integer_index(&key.value, elements.len(), span)
+            };
+            let index = index.map_err(|error| {
+                let Some((symbols, _)) = concrete::tree_application(&value.value)
+                    .and_then(|(production, _)| crate::fields::error_production(production))
+                else {
+                    return error;
                 };
-                let index = index.map_err(|error| {
-                    let arity = symbols
-                        .iter()
-                        .step_by(2)
-                        .filter(|symbol| {
-                            let symbol = concrete::parts(symbol, "Symbol", "label")
-                                .map_or(*symbol, |fields| &fields[1]);
-                            concrete::parts(symbol, "Symbol", "lit").is_none()
-                                && concrete::parts(symbol, "Symbol", "cilit").is_none()
-                        })
-                        .count();
-                    if matches!(&key.value, Value::Integer(index) if index < &BigInt::from(arity)) {
-                        self.tree_recovery_error(&value.value, error, span)
-                    } else {
-                        error
-                    }
-                })?;
-                return Ok(TypedValue {
-                    value: elements[index].clone(),
-                    ty: Type::Named("Tree".into()),
-                });
-            }
+                let arity = symbols
+                    .iter()
+                    .step_by(2)
+                    .filter(|symbol| {
+                        let symbol = concrete::parts(symbol, "Symbol", "label")
+                            .map_or(*symbol, |fields| &fields[1]);
+                        concrete::parts(symbol, "Symbol", "lit").is_none()
+                            && concrete::parts(symbol, "Symbol", "cilit").is_none()
+                    })
+                    .count();
+                if matches!(&key.value, Value::Integer(index) if index < &BigInt::from(arity)) {
+                    self.tree_recovery_error(&value.value, error, span)
+                } else {
+                    error
+                }
+            })?;
+            return Ok(TypedValue {
+                value: elements[index].clone(),
+                ty: Type::Named("Tree".into()),
+            });
         }
         if let Some(result) = self.relation_select(value, &[Some(key.clone())], span) {
             return result;

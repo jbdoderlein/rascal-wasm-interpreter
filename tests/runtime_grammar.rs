@@ -260,3 +260,44 @@ fn imported_grammar_edit_replaces_shared_definitions() {
         workspace[3].source
     );
 }
+
+#[test]
+fn concrete_tree_indexing_uses_context_free_children() {
+    let mut session = Session::new();
+    for code in [
+        "import ParseTree;",
+        "import Exception;",
+        r"layout Space = [\ ]*;",
+        "lexical Digit = [0-9]+;",
+        r#"start syntax Range = Digit left "-" 'to' Digit right;"#,
+        "syntax Marker = \"!\";",
+        r#"Range r = parse(#Range, "11 - TO 22");"#,
+        r#"Tree root = parse(#start[Range], " 11 - TO 22 ");"#,
+        r#"bool bounds() {
+            try { r[2]; }
+            catch IndexOutOfBounds(2): return true;
+            return false;
+        }"#,
+        r#"bool empty() {
+            try { parse(#Marker, "!")[0]; }
+            catch EmptyList(): return true;
+            return false;
+        }"#,
+    ] {
+        ok(&mut session, code);
+    }
+
+    for code in [
+        r#""<r[0]>,<r[1]>,<r[-1]>" == "11,22,22";"#,
+        r#"r[0] == r.left && r[1] == r.right && r[0].src == r.left.src;"#,
+        r#"root[0] == root.top && root[0][1] == root.top.right;"#,
+        "bounds() && empty();",
+    ] {
+        assert_eq!(ok(&mut session, code).as_deref(), Some("true"), "{code}");
+    }
+
+    let result = session.evaluate("test:///wrong-tree-index", r#"r["x"];"#);
+    let diagnostic = result.diagnostic.expect("Reject a string index.");
+    assert_eq!(diagnostic.kind, "UnexpectedType");
+    assert_eq!(diagnostic.location.offset, 2);
+}

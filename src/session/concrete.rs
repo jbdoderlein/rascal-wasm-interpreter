@@ -76,22 +76,17 @@ pub(super) fn constructor_arguments(value: &Value) -> Option<Vec<Value>> {
     if parts(symbol, "Symbol", "sort").is_some()
         || parts(symbol, "Symbol", "parameterized-sort").is_some()
     {
-        Some(
-            arguments
-                .iter()
-                .step_by(2)
-                .filter(|value| {
-                    !tree_symbol(value).is_some_and(|symbol| {
-                        parts(symbol, "Symbol", "lit").is_some()
-                            || parts(symbol, "Symbol", "cilit").is_some()
-                    })
-                })
-                .cloned()
-                .collect(),
-        )
+        Some(context_free_arguments(arguments).cloned().collect())
     } else {
         Some(arguments.to_vec())
     }
+}
+fn context_free_arguments(arguments: &[Value]) -> impl Iterator<Item = &Value> {
+    arguments.iter().step_by(2).filter(|value| {
+        !tree_symbol(value).is_some_and(|symbol| {
+            parts(symbol, "Symbol", "lit").is_some() || parts(symbol, "Symbol", "cilit").is_some()
+        })
+    })
 }
 pub(super) fn iterative(symbol: &Value) -> Option<(&Value, usize)> {
     for name in ["iter", "iter-star", "iter-seps", "iter-star-seps"] {
@@ -153,19 +148,20 @@ pub(super) fn list_elements(value: &Value) -> Option<Vec<Value>> {
     Some(args.iter().step_by(step).cloned().collect())
 }
 
-// ConcreteSyntaxResult.subscript uses TreeAdapter.getListASTArgs.
-pub(super) fn subscript_list_elements(value: &Value) -> Option<Vec<Value>> {
+// ConcreteSyntaxResult.subscript uses TreeAdapter.getListASTArgs or getASTArgs.
+pub(super) fn subscript_elements(value: &Value) -> Option<Vec<&Value>> {
     let (_, args) = tree_application(value)?;
     let symbol = tree_symbol(value)?;
-    let (_, step) = iterative(symbol)?;
-    let step = if parts(unlabel(symbol), "Symbol", "iter").is_some()
-        || parts(unlabel(symbol), "Symbol", "iter-star").is_some()
-    {
-        2
-    } else {
-        step
-    };
-    Some(args.iter().step_by(step).cloned().collect())
+    if let Some((_, step)) = iterative(symbol) {
+        return Some(args.iter().step_by(step.max(2)).collect());
+    }
+    if parts(symbol, "Symbol", "start").is_some() {
+        return Some(args.get(1).into_iter().chain(args.iter().skip(3)).collect());
+    }
+    if parts(symbol, "Symbol", "lex").is_some() {
+        return None;
+    }
+    Some(context_free_arguments(args).collect())
 }
 
 // Entries contain structural patterns only. Match values remain per invocation.
