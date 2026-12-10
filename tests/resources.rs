@@ -306,3 +306,84 @@ fn selected_file_reads_match_the_pinned_jvm_values_and_exception_payloads() {
         }
     }
 }
+
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn native_files_use_the_host_when_the_session_enables_access() {
+    use std::{fs, path::PathBuf, time::SystemTime};
+
+    struct TempDirectory(PathBuf);
+
+    impl Drop for TempDirectory {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    let nonce = SystemTime::UNIX_EPOCH.elapsed().unwrap().as_nanos();
+    let directory = TempDirectory(std::env::temp_dir().join(format!(
+        "rascal-native-files-{}-{nonce}",
+        std::process::id()
+    )));
+    fs::create_dir(&directory.0).unwrap();
+    let path = directory.0.to_str().unwrap().replace('\\', "/").replace(' ', "%20");
+    let slash = if path.starts_with('/') { "" } else { "/" };
+    let root = format!("file://{slash}{path}");
+    let file = format!("|{root}/sub/some%20file.txt|");
+
+    let mut session = Session::new();
+    setup(&mut session);
+    let result = session.evaluate("test:///native-files", &format!("readFile({file});"));
+    assert_eq!(result.diagnostic.unwrap().kind, "UnsupportedOperation");
+
+    session.set_native_file_access(true);
+    value(
+        &mut session,
+        &format!("{{ loc file = {file}; writeFile(file, \"A😀B\"); appendToFile(file, \"C\"); readFile(file(1,2)); }}"),
+        "\"😀B\"",
+    );
+    let on_disk = fs::read(directory.0.join("sub/some file.txt")).unwrap();
+    assert!(on_disk.ends_with("A😀BC".as_bytes()));
+
+    value(
+        &mut session,
+        &format!("{{ loc dir = |{root}/sub|; exists(dir) && isDirectory(dir) && isFile({file}) && dir.ls? && dir.ls == [{file}] && listEntries(dir) == [\"some file.txt\"]; }}"),
+        "true",
+    );
+    value(
+        &mut session,
+        &format!("{{ setLastModified({file}, $2024-01-02T03:04:05.000+00:00$); lastModified({file}) == $2024-01-02T03:04:05.000+00:00$; }}"),
+        "true",
+    );
+
+    for code in ["import ValueIO;", "import lang::json::IO;"] {
+        assert!(session.evaluate("test:///native-files", code).diagnostic.is_none());
+    }
+    value(
+        &mut session,
+        &format!("{{ loc f = |{root}/value.rv|; writeBinaryValueFile(f, [1,2,3]); readBinaryValueFile(#list[int], f); }}"),
+        "[1,2,3]",
+    );
+    value(
+        &mut session,
+        &format!("{{ loc f = |{root}/value.json|; writeJSON(f, [1,2,3]); readJSON(#list[int], f); }}"),
+        "[1,2,3]",
+    );
+
+    session.reset();
+    setup(&mut session);
+    value(&mut session, &format!("readFile({file});"), "\"A😀BC\"");
+    value(
+        &mut session,
+        &format!("{{ remove(|{root}/sub|); !exists({file}); }}"),
+        "true",
+    );
+    assert!(!directory.0.join("sub").exists());
+    let missing = session.evaluate("test:///native-files", &format!("readFile({file});"));
+    assert_eq!(missing.diagnostic.unwrap().kind, "PathNotFound");
+
+    session.set_native_file_access(false);
+    let disabled = session.evaluate("test:///native-files", &format!("writeFile({file}, \"denied\");"));
+    assert_eq!(disabled.diagnostic.unwrap().kind, "UnsupportedOperation");
+    assert!(!directory.0.join("sub").exists());
+}

@@ -6,6 +6,8 @@ use std::{cell::Cell, env, fs};
 struct Workspace {
     active: String,
     modules: Vec<ModuleSource>,
+    #[serde(default, rename = "nativeFiles")]
+    native_files: bool,
     #[serde(default, rename = "projectRoots")]
     project_roots: std::collections::BTreeMap<String, std::path::PathBuf>,
 }
@@ -22,6 +24,7 @@ fn main() {
         serde_json::from_str(&fs::read_to_string(&path).expect("Read the workspace."))
             .expect("Parse the workspace.");
     let mut session = Session::new();
+    session.set_native_file_access(workspace.native_files);
     if !workspace.project_roots.is_empty() {
         let base = std::path::Path::new(&path).parent().unwrap();
         let roots = workspace

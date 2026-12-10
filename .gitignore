@@ -9,6 +9,9 @@ __pycache__/
 
 # Rust build output.
 /target/
+/packaging/arch/pkg/
+/packaging/arch/src/
+/packaging/arch/*.pkg.tar.*
 
 # Generated browser runtime and test dependencies.
 /web/rascal_wasm_interpreter.wasm

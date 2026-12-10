@@ -165,6 +165,90 @@ It rejects paths that resolve outside those roots. The session checks the return
 Reset clears Rascal bindings and preserves the host provider configuration.
 A new browser runtime supplies fresh root configuration and workers.
 
+## Run a native Rascal project
+
+Build `rascal` with `cargo build --locked --release --bin rascal`. On Arch Linux,
+run `makepkg -si` in `packaging/arch` to build the package from this checkout
+and install it with Pacman. Run the project command from the project root.
+
+```sh
+rascal run my::Tool -- arg1 arg2
+rascal run my::Tool --function part1
+```
+
+- `Source` in `META-INF/RASCAL.MF` gives the source directories in search order.
+  Separate multiple directories with commas. The default is `src`.
+  Without a manifest, the launcher uses `src/main/rascal` if it exists.
+- `Main-Module` selects the entry module. Use a positional module name or
+  `--module` to set or override it.
+  `Main-Function` selects the function and defaults to `main`. Use `--function`
+  to override it. The launcher passes all arguments after `--` as one `list[str]`.
+  If you supply no arguments and the function has a zero-parameter alternative,
+  the launcher calls that alternative.
+  An integer result gives the process exit status. Other results go to standard output.
+- `Project-Name` sets the authority of `project://` URIs for the project root.
+  When absent, the launcher uses the top-level `artifactId` from `pom.xml` or
+  the name of the project directory.
+- Use `--source DIR` once for each external Rascal source directory. Use paths
+  relative to the project root or absolute paths. The runtime supplies the bundled
+  standard library. The launcher does not resolve Maven dependencies or run Java.
+
+The launcher gives Rascal code access to local files with the permissions of
+the current process. Use it with trusted code.
+[Launcher decision](DECISIONS.md#d55-native-project-launcher)
+
+### Run a single file
+
+```sh
+rascal MyFile.rsc arg1 arg2
+```
+
+Give the file a `module` declaration and a `main(list[str] args)` or `main()` function.
+The launcher passes all arguments after the filename to `main`.
+The file can import bundled library modules. Use project mode to load
+other local modules. The current directory stays the same during execution.
+
+## Native file access
+
+On native Rust, call `Session::set_native_file_access(true)` to use
+`file:///` and `cwd:///` URIs. The session uses the process's OS permissions. Enable
+this option only for trusted Rascal modules. The option persists through
+session reset. The browser has separate resource providers.
+
+The native backend supports text and byte reads and writes, appends,
+`listEntries`, `.ls`, directory creation and removal, file and directory
+checks, `touch`, and timestamps. File reads also work through ParseTree,
+ValueIO, and JSON. Reads use the shared 8 MiB resource limit. Locations
+use no authority, query, or fragment. A `file:///` path is absolute.
+A `cwd:///` path starts at the process working directory.
+[Native file decision](DECISIONS.md#d54-native-file-access)
+
+For the native performance probe, supply a workspace JSON file:
+
+```json
+{
+  "nativeFiles": true,
+  "active": "workspace:///Main.rsc",
+  "modules": [
+    {
+      "source": "workspace:///Main.rsc",
+      "code": "module Main\nimport IO;\nstr digest(loc input) = md5HashFile(input);"
+    }
+  ]
+}
+```
+
+```sh
+cargo build --locked --release --example performance_probe
+target/release/examples/performance_probe workspace.json 'digest(|file:///path/to/input.txt|);'
+```
+
+Add the project modules and their local dependencies to `modules`.
+The probe reports `sessionMs` and `evaluateMs`. The latter includes
+module loading and the command. For a JVM comparison, use the same
+source, input path, and operation. Compare cold runs separately from
+measurements that reuse a session.
+
 ## Supported Rascal operations
 
 `import IO; readFile(loc)` supports UTF-8 text, a matching UTF-8 BOM, and the selected

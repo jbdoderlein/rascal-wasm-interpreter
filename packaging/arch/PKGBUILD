@@ -1,0 +1,27 @@
+# Build this package from the repository checkout.
+pkgname=rascal-wasm-interpreter
+pkgver=0.1.20
+pkgrel=2
+pkgdesc='Native Rascal interpreter and project launcher'
+arch=('x86_64' 'aarch64')
+url='https://github.com/jbdoderlein/rascal-wasm-interpreter'
+license=('MIT' 'BSD-2-Clause' 'EPL-1.0')
+depends=('glibc' 'libgcc')
+makedepends=('cargo')
+options=('!debug')
+
+build() {
+  local checkout="$startdir/../.."
+  cargo build --locked --release --bin rascal \
+    --manifest-path "$checkout/Cargo.toml" --target-dir "$checkout/target"
+}
+
+package() {
+  local checkout="$startdir/../.."
+  local licenses="$pkgdir/usr/share/licenses/$pkgname"
+  install -Dm755 "$checkout/target/release/rascal" "$pkgdir/usr/bin/rascal"
+  install -Dm644 "$checkout/LICENSE" "$licenses/LICENSE"
+  install -Dm644 "$checkout/THIRD_PARTY.md" "$licenses/THIRD_PARTY.md"
+  install -Dm644 "$checkout/stdlib/licenses/LICENSE.rascal" "$licenses/LICENSE.rascal"
+  install -Dm644 -t "$licenses/vallang" "$checkout"/licenses/vallang/*
+}

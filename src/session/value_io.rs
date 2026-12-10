@@ -278,18 +278,15 @@ impl Evaluator<'_> {
             ));
         };
         // getOutputStream ignores a source range: the write replaces the file.
-        if location.scheme() != "memory" {
+        if location.scheme() != "memory" && !self.session.files.is_native(location) {
             return Err(self.error(
                 span,
                 "UnsupportedOperation",
-                "Text value writes require a memory location.",
+                "Text value writes require a memory location or enabled native file access.",
             ));
         }
         let bytes = self.format_text_value(&value.value, false, span)?.into_bytes();
-        self.session
-            .memory_files
-            .store(location, Some(bytes))
-            .map_err(|error| self.resource_failure(location, error, span, false))?;
+        self.store_file(location, bytes, span)?;
         Ok(TypedValue::plain(Value::Void))
     }
 
@@ -358,11 +355,11 @@ impl Evaluator<'_> {
             }
         }
         // getOutputStream ignores a source range: the write replaces the file.
-        if location.scheme() != "memory" {
+        if location.scheme() != "memory" && !self.session.files.is_native(location) {
             return Err(self.error(
                 span,
                 "UnsupportedOperation",
-                "Binary value writes require a memory location.",
+                "Binary value writes require a memory location or enabled native file access.",
             ));
         }
         let bytes = crate::binary_value::encode(
@@ -372,10 +369,7 @@ impl Evaluator<'_> {
             self.interrupt,
         )
         .map_err(|error| self.binary_value_error(error, span))?;
-        self.session
-            .memory_files
-            .store(location, Some(bytes))
-            .map_err(|error| self.resource_failure(location, error, span, false))?;
+        self.store_file(location, bytes, span)?;
         Ok(TypedValue::plain(Value::Void))
     }
 }

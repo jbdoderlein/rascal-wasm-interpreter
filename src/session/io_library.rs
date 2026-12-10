@@ -1,5 +1,5 @@
-//! IO module functions on session files (D31, D52). The `memory` and `tmp` schemes are
-//! stored in the session. Reads also accept bundled and project resources.
+//! IO module functions for session and native files (D31, D52, D54).
+//! Reads also accept bundled and project resources.
 //! Reference: Prelude.java, URIResolverRegistry, and MemoryResolver at the pinned revision.
 use super::memory_fs::stored_scheme;
 use super::string_encodings::{decode_base32, decode_base64, encode_base};
@@ -114,6 +114,38 @@ fn no_such_file(location: &SourceLocationValue) -> ResourceError {
 }
 
 impl Evaluator<'_> {
+    pub(super) fn native_directory_children(
+        &mut self,
+        location: &SourceLocationValue,
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        let info = self.session.files.metadata(location).map_err(|error| {
+            let error = if matches!(error, ResourceError::NotFound) {
+                ResourceError::Io("You can only access ls on an existing location.".into())
+            } else {
+                error
+            };
+            self.resource_failure(location, error, span, false)
+        })?;
+        if !info.is_directory {
+            return Err(self.resource_failure(
+                location,
+                ResourceError::Io("You can only access ls on a directory, or a container.".into()),
+                span,
+                false,
+            ));
+        }
+        let names = self.session.files.children(location)
+            .map_err(|error| self.io_failure(location, error, span))?;
+        let (Value::Location(top), _) = location.read("top").expect("A location has a top URI.") else {
+            unreachable!();
+        };
+        let values = names.into_iter()
+            .map(|name| Value::Location(Box::new(child(&top, &name))))
+            .collect::<Vec<_>>();
+        Ok(TypedValue::plain(Value::List(values.into())))
+    }
+
     pub(super) fn io_call(
         &mut self,
         name: &str,
@@ -350,16 +382,16 @@ impl Evaluator<'_> {
             "exists" | "isDirectory" | "isFile" => {
                 arity(1)?;
                 let file = location(0)?;
-                if !stored_scheme(file) {
+                if !self.session.files.supports(file) {
                     if matches!(file.scheme(), "error" | "unknown") {
                         return Ok(TypedValue::plain(Value::Boolean(false)));
                     }
                     return Err(self.unsupported_scheme(member, file, span));
                 }
-                let result = match self.session.memory_files.get(file) {
+                let result = match self.session.files.metadata(file) {
                     Ok(entry) => match member {
-                        "isFile" => entry.bytes.is_some(),
-                        "isDirectory" => entry.bytes.is_none(),
+                        "isFile" => entry.is_file,
+                        "isDirectory" => entry.is_directory,
                         _ => true,
                     },
                     Err(ResourceError::NotFound | ResourceError::Io(_)) => false,
@@ -369,8 +401,8 @@ impl Evaluator<'_> {
             }
             "isReadable" | "isWritable" => {
                 arity(1)?;
-                let file = self.stored(member, location(0)?, span)?;
-                match self.session.memory_files.get(file) {
+                let file = self.memory_location(member, location(0)?, span)?;
+                match self.session.files.memory.get(file) {
                     Ok(entry) if entry.bytes.is_some() => {
                         Ok(TypedValue::plain(Value::Boolean(true)))
                     }
@@ -391,8 +423,8 @@ impl Evaluator<'_> {
                 let file = self.stored(member, file, span)?;
                 let stamp = self
                     .session
-                    .memory_files
-                    .get(file)
+                    .files
+                    .metadata(file)
                     .map(|entry| {
                         if member == "created" {
                             entry.created
@@ -400,7 +432,13 @@ impl Evaluator<'_> {
                             entry.modified
                         }
                     })
-                    .map_err(|error| self.resource_failure(file, error, span, false))?;
+                    .map_err(|error| self.resource_failure(file, error, span, false))?
+                    .ok_or_else(|| self.resource_failure(
+                        file,
+                        ResourceError::Io(format!("The file does not provide {member}.")),
+                        span,
+                        false,
+                    ))?;
                 let date = DateTimeValue::from_epoch_millis(stamp).map_err(|error| {
                     self.io_failure(file, ResourceError::Io(error.message), span)
                 })?;
@@ -413,17 +451,17 @@ impl Evaluator<'_> {
                     return Err(call_failed());
                 };
                 self.session
-                    .memory_files
+                    .files
                     .set_modified(file, i128::from(date.instant()))
-                    .map_err(|_| self.io_failure(file, no_such_file(file), span))?;
+                    .map_err(|error| self.io_failure(file, error, span))?;
                 void()
             }
             "touch" => {
                 arity(1)?;
                 let file = self.stored(member, location(0)?, span)?;
-                if self.session.memory_files.get(file).is_ok() {
+                if self.session.files.metadata(file).is_ok() {
                     self.session
-                        .memory_files
+                        .files
                         .touch(file)
                         .map_err(|error| self.io_failure(file, error, span))?;
                 } else {
@@ -436,7 +474,7 @@ impl Evaluator<'_> {
                 arity(1)?;
                 let file = self.stored(member, location(0)?, span)?;
                 self.session
-                    .memory_files
+                    .files
                     .store(file, None)
                     .map_err(|error| self.io_failure(file, error, span))?;
                 void()
@@ -446,7 +484,7 @@ impl Evaluator<'_> {
                 let file = self.stored(member, location(0)?, span)?;
                 let names = self
                     .session
-                    .memory_files
+                    .files
                     .children(file)
                     .map_err(|error| self.resource_failure(file, error, span, false))?;
                 let values: Vec<_> = names.into_iter().map(Value::String).collect();
@@ -455,13 +493,21 @@ impl Evaluator<'_> {
             "remove" => {
                 arity(1)?;
                 let file = self.stored(member, location(0)?, span)?;
-                self.remove_file(file, keyword_bool("recursive", true)?, span)?;
+                let recursive = keyword_bool("recursive", true)?;
+                #[cfg(not(target_arch = "wasm32"))]
+                if self.session.files.is_native(file) {
+                    self.check(span)?;
+                    self.session.files.remove_native(file, recursive)
+                        .map_err(|error| self.io_failure(file, error, span))?;
+                    return void();
+                }
+                self.remove_file(file, recursive, span)?;
                 void()
             }
             "rename" | "move" | "copy" | "copyFile" | "copyDirectory" => {
                 arity(2)?;
-                let source = self.stored(member, location(0)?, span)?;
-                let target = self.stored(member, location(1)?, span)?;
+                let source = self.memory_location(member, location(0)?, span)?;
+                let target = self.memory_location(member, location(1)?, span)?;
                 let (recursive, overwrite) = match member {
                     "rename" => (true, keyword_bool("overwrite", false)?),
                     "move" => (true, keyword_bool("overwrite", true)?),
@@ -526,14 +572,18 @@ impl Evaluator<'_> {
                 for directory in directories {
                     let candidate = child(directory, name);
                     // `find` calls `exists`, which has the same scheme limits.
-                    if !stored_scheme(&candidate) {
+                    if !self.session.files.supports(&candidate) {
                         if matches!(candidate.scheme(), "error" | "unknown") {
                             candidates.push(Value::Location(Box::new(candidate)));
                             continue;
                         }
                         return Err(self.unsupported_scheme("exists", &candidate, span));
                     }
-                    let found = self.session.memory_files.get(&candidate).is_ok();
+                    let found = match self.session.files.metadata(&candidate) {
+                        Ok(_) => true,
+                        Err(ResourceError::NotFound | ResourceError::Io(_)) => false,
+                        Err(error) => return Err(self.io_failure(&candidate, error, span)),
+                    };
                     if found {
                         return Ok(TypedValue::plain(Value::Location(Box::new(candidate))));
                     }
@@ -567,8 +617,21 @@ impl Evaluator<'_> {
         })
     }
 
-    /// Accept a location that the session stores.
+    /// Accept a location with a configured file backend.
     fn stored<'l>(
+        &self,
+        member: &str,
+        location: &'l SourceLocationValue,
+        span: Span,
+    ) -> Result<&'l SourceLocationValue, ExecutionError> {
+        if self.session.files.supports(location) {
+            Ok(location)
+        } else {
+            Err(self.unsupported_scheme(member, location, span))
+        }
+    }
+
+    fn memory_location<'l>(
         &self,
         member: &str,
         location: &'l SourceLocationValue,
@@ -622,7 +685,7 @@ impl Evaluator<'_> {
         let location = self.stored("writeFile", location, span)?;
         self.check(span)?;
         self.session
-            .memory_files
+            .files
             .store(location, Some(bytes))
             .map_err(|error| self.resource_failure(location, error, span, false))
     }
@@ -647,8 +710,8 @@ impl Evaluator<'_> {
         if append {
             bytes = self
                 .session
-                .memory_files
-                .read(location)
+                .files
+                .read(location, self.interrupt)
                 .map_err(|error| self.resource_failure(location, error, span, false))?;
             if infer {
                 charset = unicode::detect_charset(&bytes);
@@ -679,13 +742,13 @@ impl Evaluator<'_> {
         self.check(span)?;
         let directory = self
             .session
-            .memory_files
+            .files.memory
             .get(location)
             .is_ok_and(|entry| entry.bytes.is_none());
         if directory && recursive {
             let names = self
                 .session
-                .memory_files
+                .files.memory
                 .children(location)
                 .map_err(|error| self.io_failure(location, error, span))?;
             for name in names {
@@ -693,7 +756,7 @@ impl Evaluator<'_> {
             }
         }
         self.session
-            .memory_files
+            .files.memory
             .remove_entry(location)
             .map_err(|error| self.io_failure(location, error, span))
     }
@@ -710,7 +773,7 @@ impl Evaluator<'_> {
     ) -> Result<(), ExecutionError> {
         self.check(span)?;
         let local = source.scheme() == "memory" && target.scheme() == "memory";
-        let files = &mut self.session.memory_files;
+        let files = &mut self.session.files.memory;
         let (bytes, target_entry) = match files.get(source) {
             Ok(entry) => (
                 entry.bytes.clone(),
@@ -754,26 +817,26 @@ impl Evaluator<'_> {
                     self.remove_file(target, false, span)?;
                 }
                 self.session
-                    .memory_files
+                    .files.memory
                     .store(target, None)
                     .map_err(|error| self.io_failure(target, error, span))?;
                 let names = self
                     .session
-                    .memory_files
+                    .files.memory
                     .children(source)
                     .map_err(|error| self.io_failure(source, error, span))?;
                 for name in names {
                     let (from, to) = (child(source, &name), child(target, &name));
                     let file = self
                         .session
-                        .memory_files
+                        .files.memory
                         .get(&from)
                         .is_ok_and(|entry| entry.bytes.is_some());
                     if file || recursive {
                         self.copy_file(&from, &to, recursive, overwrite, span)?;
                     } else {
                         self.session
-                            .memory_files
+                            .files.memory
                             .store(&to, None)
                             .map_err(|error| self.io_failure(&to, error, span))?;
                     }

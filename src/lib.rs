@@ -24,6 +24,7 @@ mod grammar_values;
 mod ide_services;
 mod json_cursor;
 mod location;
+mod manifest;
 mod monitor;
 mod ordering;
 mod parser;
@@ -55,6 +56,8 @@ pub use grammar_module::{
     prepare_grammar_module, prepare_grammar_module_with_interrupt, GrammarModule,
     GrammarModuleError,
 };
+#[cfg(not(target_arch = "wasm32"))]
+pub use manifest::manifest_main_attributes;
 pub use parser::{Expected, ParseError, ParseErrorKind};
 #[cfg(not(target_arch = "wasm32"))]
 pub use resources::ProjectFileReader;

@@ -16,6 +16,7 @@ mod manifest;
 mod matching;
 mod math_library;
 pub(crate) mod memo;
+mod files;
 mod memory_fs;
 pub(crate) mod modules;
 mod patterns;
@@ -171,7 +172,7 @@ pub(crate) struct Alias {
 
 pub struct Session {
     resource_reader: Option<Arc<dyn crate::ResourceReader>>,
-    memory_files: memory_fs::MemoryFiles,
+    files: files::Files,
     parser: CommandParser,
     concrete_patterns: std::cell::RefCell<concrete::PatternCache>,
     grammar_environment: Shared<runtime_grammar::GrammarEnvironment>,
@@ -196,7 +197,7 @@ impl Session {
     pub fn new() -> Self {
         Self {
             resource_reader: None,
-            memory_files: memory_fs::MemoryFiles::default(),
+            files: files::Files::default(),
             parser: CommandParser::new(),
             concrete_patterns: std::cell::RefCell::default(),
             grammar_environment: Shared::default(),
@@ -214,7 +215,7 @@ impl Session {
         }
     }
     pub fn reset(&mut self) {
-        self.memory_files = memory_fs::MemoryFiles::default();
+        self.files.memory = memory_fs::MemoryFiles::default();
         self.concrete_patterns.get_mut().clear();
         self.scopes = crate::scopes::Scopes::new();
         self.imports.clear();
@@ -231,6 +232,12 @@ impl Session {
     /// Set host file access. Reset clears Rascal state and preserves this host configuration.
     pub fn set_resource_reader(&mut self, reader: impl crate::ResourceReader + 'static) {
         self.resource_reader = Some(Arc::new(reader));
+    }
+    /// Enable native file and cwd URIs for trusted Rascal code. Use the process's OS permissions.
+    /// Reset preserves this host setting.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn set_native_file_access(&mut self, enabled: bool) {
+        self.files.native_access = enabled;
     }
     pub fn evaluate(&mut self, source: &str, code: &str) -> Evaluation {
         self.evaluate_with_interrupt(source, code, &|| false)
@@ -1235,6 +1242,17 @@ impl Evaluator<'_> {
             }
             ExprKind::Field(receiver, name) => {
                 let value = self.expr(receiver)?;
+                if let (Value::Location(location), Type::Loc, "ls") =
+                    (&value.value, value.ty.unlabel(), name.as_str())
+                {
+                    if self.session.files.is_native(location) {
+                        return match self.session.files.metadata(location) {
+                            Ok(info) => Ok(info.is_directory),
+                            Err(crate::ResourceError::NotFound | crate::ResourceError::Io(_)) => Ok(false),
+                            Err(error) => Err(self.resource_failure(location, error, receiver.span, false)),
+                        };
+                    }
+                }
                 crate::fields::defined(&value.value, &value.ty, name, &self.session.datatypes)
                     .map_err(|error| {
                         self.error(self.trim_span(receiver.span), error.kind, error.message)
@@ -1331,6 +1349,11 @@ impl Evaluator<'_> {
         name: &str,
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
+        if let (Value::Location(location), Type::Loc, "ls") = (&value.value, value.ty.unlabel(), name) {
+            if self.session.files.is_native(location) {
+                return self.native_directory_children(location, span);
+            }
+        }
         if let Type::Map(key, value_type) = value.ty.unlabel() {
             if let Some(index) = [key.as_ref(), value_type.as_ref()]
                 .iter()

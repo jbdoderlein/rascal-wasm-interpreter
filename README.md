@@ -129,6 +129,21 @@ Try the grammar source example:
 cargo run --locked --example grammar -- examples/Example/Expressions.rsc Expr '1 + 2 * 3'
 ```
 
+## Native command line
+
+On Arch Linux, run `cd packaging/arch && makepkg -si` to install `rascal`.
+To build it directly, run `cargo build --locked --release --bin rascal`.
+The executable is `target/release/rascal`.
+
+```sh
+rascal MyFile.rsc arg1 arg2
+rascal run my::Tool -- arg1 arg2
+```
+
+Run the second command from the project root. The launcher reads
+`META-INF/RASCAL.MF` and loads local imports as needed.
+[Native launcher options and benchmark setup](docs/PROJECT_RESOURCES.md#run-a-native-rascal-project)
+
 ## Start work
 
 Read the confirmed decisions and relevant source investigation before implementation.

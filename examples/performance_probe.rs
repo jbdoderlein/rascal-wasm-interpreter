@@ -6,6 +6,8 @@ use std::{cell::Cell, env, fs};
 struct Workspace {
     active: String,
     modules: Vec<ModuleSource>,
+    #[serde(default, rename = "nativeFiles")]
+    native_files: bool,
     #[serde(default, rename = "projectRoots")]
     project_roots: std::collections::BTreeMap<String, std::path::PathBuf>,
 }
@@ -23,6 +25,7 @@ fn main() {
             .expect("Parse the workspace.");
     let session_start = std::time::Instant::now();
     let mut session = Session::new();
+    session.set_native_file_access(workspace.native_files);
     let session_ms = session_start.elapsed().as_secs_f64() * 1000.0;
     if !workspace.project_roots.is_empty() {
         let base = std::path::Path::new(&path).parent().unwrap();

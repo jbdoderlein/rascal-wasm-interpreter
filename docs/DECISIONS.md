@@ -1398,3 +1398,52 @@ reads the module variable `defaultJSONNULLValues` and native modules cannot expo
 variables. That needs a separate decision.
 
 See [the JSON support record](JSON_LIBRARY.md).
+
+## D54. Native file access
+
+Status: confirmed by the user. The user selected native `file:///` access
+for project execution and JVM comparisons.
+
+Native hosts enable file access explicitly with
+`Session::set_native_file_access(true)`. The host grants trusted Rascal
+code the process's OS file permissions. Each session starts with this
+setting disabled. Reset preserves the host setting.
+The same backend resolves `cwd:///` against the process working directory,
+as in the reference `CWDURIResolver`.
+
+The native backend uses `std::fs`. It shares byte reads, encoding,
+source ranges, and Rascal error handling with the session file backend.
+The browser continues to use the existing session and project providers.
+`project://` remains a separate read-only interface for configured roots.
+
+This increment covers reads, writes, appends, directory creation, listing
+and removal, file and directory checks, and timestamps. Native directory
+listing sorts names. Reads retain the existing resource byte limit.
+Native filesystem watches, access probes, and file copy and rename
+are separate increments.
+
+## D55. Native project launcher
+
+Status: confirmed by the user. Run trusted Rascal projects from their root
+with the native interpreter.
+
+Read source roots and the optional entry point from `META-INF/RASCAL.MF`.
+Use the POM's top-level `artifactId` for the project name if the manifest
+has no name. Accept explicit local source roots for external libraries.
+The launcher does not run Maven, resolve Maven dependencies, or start a JVM.
+
+Use the existing session module preparation API to find missing imports.
+Read their sources before running any initializers. Use the existing
+resource provider for `project://` and enable D54 for `file:///`.
+Pass arguments after `--` as a single `list[str]` argument to the entry
+function. The browser has separate launch and resource configuration.
+
+The user also requested a `rascal` command and an Arch Linux package.
+`rascal FILE.rsc ARGS...` runs a single Rascal module from disk.
+Pass all arguments after the filename to the entry function `main`.
+Use the bundled standard library. Project metadata and local import roots
+apply only to `rascal run`. The Arch recipe builds from the local checkout.
+
+`rascal run` accepts a positional module name.
+When the argument list is empty, the launcher selects an exported
+zero-parameter alternative if present. It initializes the module once.

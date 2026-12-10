@@ -623,6 +623,20 @@ impl Session {
         }
     }
 
+    /// Check if the active module exports a function with no positional parameters.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn workspace_exports_nullary_function(&self, name: &str) -> bool {
+        let binding = self
+            .module
+            .as_ref()
+            .and_then(|module| self.scopes.get(module.scope).exported_binding(name));
+        matches!(
+            binding.map(|binding| &binding.value),
+            Some(Value::Function(alternatives))
+                if alternatives.iter().any(|entry| entry.function.parameters.is_empty())
+        )
+    }
+
     pub fn evaluate_workspace_with_interrupt(
         &mut self,
         source: &str,
