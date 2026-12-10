@@ -43,7 +43,8 @@ jobs:
               --output "upstream-results/$group.json" > "upstream-results/$group.log" 2>&1
             summary+=("$group" "$baseline" "upstream-results/$group.json")
           done
-          python3 experiments/upstream-tests/summary.py "${summary[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 experiments/upstream-tests/summary.py "${summary[@]}" |
+            tee -a upstream-results/summary.md "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

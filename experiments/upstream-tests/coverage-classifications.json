@@ -1,0 +1,73 @@
+[
+  {
+    "category": "design",
+    "module": "basic/Memoization",
+    "tests": ["memoExpire"],
+    "message": "Local Java declarations require Java interoperability.",
+    "reason": "The test declares a local Java sleep function. The project plan excludes general Java interoperability."
+  },
+  {
+    "category": "design",
+    "module": "basic/Functions",
+    "tests": ["stackoverflow"],
+    "message": "The evaluator permits at most 96 nested function calls.",
+    "reason": "The approved evaluator guard replaces the JVM stack overflow."
+  },
+  {
+    "category": "design",
+    "message": "findResources is not available in the browser runtime (D52).",
+    "reason": "D52 defers host classpath lookup."
+  },
+  {
+    "category": "design",
+    "message": "unregisterLocations is not available in the browser runtime (D52).",
+    "reason": "D52 defers host location registration."
+  },
+  {
+    "category": "design",
+    "module": "library/IO",
+    "tests": ["watchDoesNotCrashOnURIRewrites"],
+    "message": "Type \"FileSystemChange\" is not declared.",
+    "reason": "D52 defers filesystem watches."
+  },
+  {
+    "category": "design",
+    "module": "functionality/TryCatch",
+    "tests": ["pathNotFoundException1"],
+    "message": "Only configured project resources can be read.",
+    "reason": "D52 defers arbitrary file URLs."
+  },
+  {
+    "category": "design",
+    "module": "basic/Locations",
+    "tests": ["mvnSchemeTest"],
+    "message": "isDirectory does not support the \"home\" scheme (D52).",
+    "reason": "The test needs a host Maven repository. The project plan excludes JVM packaging."
+  },
+  {
+    "category": "design",
+    "module": "basic/Locations",
+    "tests": ["jarWorks", "mavenWorks"],
+    "message": "This location operation is not supported yet.",
+    "reason": "The tests need a host Maven repository. The project plan excludes JVM packaging."
+  },
+  {
+    "category": "missing",
+    "message": "Name \"storeParsers\" is not declared in this scope.",
+    "reason": "Parser persistence is pending."
+  },
+  {
+    "category": "missing",
+    "module": "library/lang/json/JSONIOTests",
+    "tests": ["dealWithNull"],
+    "message": "Name \"defaultJSONNULLValues\" is not declared in this scope.",
+    "reason": "The port still needs the JSON null-default helper."
+  },
+  {
+    "category": "error",
+    "module": "basic/Relations",
+    "tests": ["fieldSelectionNoFields"],
+    "message": "Field \"name\" is not available on this value.",
+    "reason": "The pinned test expects UndeclaredField."
+  }
+]

@@ -407,6 +407,7 @@ pub(crate) enum StmtKind {
     Continue(Option<String>),
     Switch(Expr, Vec<SwitchCase>),
     Fail(Option<String>),
+    LocalJavaDeclaration,
     Function {
         syntax: String,
         result: Type,
@@ -3107,24 +3108,26 @@ fn command_grammar(start: &str) -> Grammar {
         vec![n("DeclarationType"), n("Variables"), l(";"), n("W")],
     );
     b.production(nt["ModuleStatement"], "function", vec![n("Function")]);
-    let native = b.production(
-        nt["ModuleDeclaration"],
-        "module_native",
-        vec![
-            l("java"),
-            n("W"),
-            n("Type"),
-            n("Name"),
-            l("("),
-            n("W"),
-            n("Params"),
-            l(")"),
-            n("W"),
-            l(";"),
-            n("W"),
-        ],
-    );
+    let native_signature = vec![
+        l("java"),
+        n("W"),
+        n("Type"),
+        n("Name"),
+        l("("),
+        n("W"),
+        n("Params"),
+        l(")"),
+        n("W"),
+        l(";"),
+        n("W"),
+    ];
+    let native = b.production(nt["ModuleDeclaration"], "module_native", native_signature.clone());
     b.condition(native, 0, Condition::NotFollow(name_chars.clone()));
+    let mut local_signature = vec![n("Tags")];
+    local_signature.extend(native_signature);
+    let local = b.production(nt["SimpleStmt"], "local_java", local_signature);
+    b.condition(local, 1, Condition::NotFollow(name_chars.clone()));
+    b.disallow_child(simple_operand, 0, local);
     b.production(
         nt["ModuleDeclaration"],
         "module_stmt",
@@ -4744,6 +4747,10 @@ impl Reader<'_> {
             "empty" => StmtKind::Empty,
             "expr" => StmtKind::Expr(self.expr(c[0])?),
             "declare" => StmtKind::Declare(self.binding_type(c[0])?, self.variables(c[1])?),
+            "local_java" => {
+                self.validate_tags_with_native(c[0], true)?;
+                StmtKind::LocalJavaDeclaration
+            }
             "function" | "tagged_function" => {
                 let tags = (self.label(node) == "tagged_function").then_some(c[0]);
                 let function_node = *c.last().expect("A function statement contains a function.");

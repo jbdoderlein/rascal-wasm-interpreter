@@ -471,8 +471,11 @@ pub(crate) fn symbol_type(value: &Value) -> Result<Type, &'static str> {
         ("void", []) => Type::Void,
         ("value", []) => Type::Value,
         ("node", []) => Type::Node,
+        ("label", [Value::String(_), inner]) => symbol_type(inner)?,
         ("list", xs) => Type::List(Box::new(unary(xs)?)),
         ("set", xs) => Type::Set(Box::new(unary(xs)?)),
+        ("lrel", [xs]) => Type::List(Box::new(tuple_type(types(xs)?))),
+        ("rel", [xs]) => Type::Set(Box::new(tuple_type(types(xs)?))),
         ("map", [k, v]) => {
             let mut fields = types(&Value::List(vec![k.clone(), v.clone()].into()))?;
             if !fields.iter().all(|field| matches!(field, Type::Label(..))) {
@@ -516,7 +519,7 @@ pub(crate) fn symbol_type(value: &Value) -> Result<Type, &'static str> {
 }
 
 // TypeFactory.fromSymbols removes all labels when one field has no label.
-fn tuple_type(mut fields: Vec<Type>) -> Type {
+pub(crate) fn tuple_type(mut fields: Vec<Type>) -> Type {
     if fields.iter().any(|t| matches!(t.unlabel(), Type::Void)) {
         return Type::Void;
     }
@@ -1314,7 +1317,10 @@ mod tests {
             reify(&partial, &Datatypes::new()).unwrap().display(),
             "type(tuple([int(),str()]),())"
         );
-        assert!(from_parts(label("x", symbol("int", vec![])), Value::Map(vec![].into())).is_err());
+        let labeled = label("x", symbol("int", vec![]));
+        let value = from_parts(labeled.clone(), Value::Map(vec![].into())).unwrap();
+        assert_eq!(symbol_type(&labeled).unwrap(), Type::Int);
+        assert_eq!(value.display(), "type(label(\"x\",int()),())");
         let adt = symbol(
             "adt",
             vec![

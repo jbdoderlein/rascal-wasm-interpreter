@@ -75,11 +75,7 @@ impl JavaRandom {
 fn integer_hash(value: &num_bigint::BigInt) -> i32 {
     use num_traits::ToPrimitive;
     if let Some(value) = value.to_i32() {
-        let mut h = value ^ 0x85ebca6b_u32 as i32;
-        h ^= ((h as u32) >> 13) as i32;
-        h = h.wrapping_mul(0x5bd1e995);
-        h ^= ((h as u32) >> 15) as i32;
-        return h;
+        return small_integer_hash(value) as i32;
     }
     let (sign, digits) = value.to_u32_digits();
     let mut h: i32 = 0;
@@ -89,6 +85,34 @@ fn integer_hash(value: &num_bigint::BigInt) -> i32 {
     match sign {
         num_bigint::Sign::Minus => h.wrapping_neg(),
         _ => h,
+    }
+}
+
+fn small_integer_hash(value: i32) -> u32 {
+    let mut hash = value as u32 ^ 0x85ebca6b;
+    hash ^= hash >> 13;
+    hash = hash.wrapping_mul(0x5bd1e995);
+    hash ^ (hash >> 15)
+}
+
+// Capsule emits a node's payload before it visits that node's children.
+// The small integer hash is one-to-one, so distinct keys never collide.
+fn integer_payload_order(entries: &[(u32, Value)], shift: u32, output: &mut Vec<Value>) {
+    let bucket = |entry: &(u32, Value)| (entry.0 >> shift) & 31;
+    let groups = || entries.chunk_by(|a, b| bucket(a) == bucket(b));
+    for group in groups() {
+        if let [(_, value)] = group {
+            output.push(value.clone());
+        }
+    }
+    for group in groups() {
+        if group.len() > 1 {
+            if shift == 30 {
+                output.extend(group.iter().map(|(_, value)| value.clone()));
+            } else {
+                integer_payload_order(group, shift + 5, output);
+            }
+        }
     }
 }
 
@@ -103,6 +127,35 @@ fn extra_list(values: Vec<Value>, element: &Type) -> TypedValue {
 }
 
 impl Evaluator<'_> {
+    pub(super) fn integer_collection_order(
+        &self,
+        values: crate::shared::Shared<Vec<Value>>,
+        span: Span,
+    ) -> Result<crate::shared::Shared<Vec<Value>>, ExecutionError> {
+        if values.len() < 2 {
+            return Ok(values);
+        }
+        let mut entries = Vec::new();
+        for value in values.iter() {
+            self.check(span)?;
+            let Value::Integer(key) = value else {
+                return Ok(values);
+            };
+            let Some(key) = key.to_i32() else {
+                return Ok(values);
+            };
+            entries.push((small_integer_hash(key), value.clone()));
+        }
+        entries.sort_by_key(|(hash, _)| {
+            (0..=30).step_by(5).fold(0u64, |key, shift| {
+                (key << 5) | u64::from((hash >> shift) & 31)
+            })
+        });
+        let mut ordered = Vec::with_capacity(entries.len());
+        integer_payload_order(&entries, 0, &mut ordered);
+        Ok(ordered.into())
+    }
+
     pub(super) fn collection_extra(
         &mut self,
         module: &str,

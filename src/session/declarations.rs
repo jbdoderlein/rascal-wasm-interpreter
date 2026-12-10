@@ -373,17 +373,23 @@ impl Evaluator<'_> {
                 Box::new(self.resolve_type(k, span)?),
                 Box::new(self.resolve_type(v, span)?),
             ),
-            Type::Tuple(ts) => Type::Tuple(
+            Type::Tuple(ts) => crate::reification::tuple_type(
                 ts.iter()
                     .map(|t| self.resolve_type(t, span))
                     .collect::<Result<_, _>>()?,
             ),
-            Type::Function(r, ps) => Type::Function(
-                Box::new(self.resolve_type(r, span)?),
-                ps.iter()
+            Type::Function(r, ps) => {
+                let result = self.resolve_type(r, span)?;
+                let parameters = ps
+                    .iter()
                     .map(|t| self.resolve_type(t, span))
-                    .collect::<Result<_, _>>()?,
-            ),
+                    .collect::<Result<_, _>>()?;
+                // FunctionType.java returns the bottom type of the argument tuple.
+                match crate::reification::tuple_type(parameters) {
+                    Type::Tuple(fields) => Type::Function(Box::new(result), fields),
+                    bottom => bottom,
+                }
+            }
             Type::Overloaded(ts) => Type::Overloaded(
                 ts.iter()
                     .map(|t| self.resolve_type(t, span))

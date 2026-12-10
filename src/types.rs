@@ -269,6 +269,10 @@ impl Type {
             | (Self::Num, Self::Int | Self::Rat | Self::Real | Self::Num) => true,
             (Self::Bool, Self::Bool) | (Self::Str, Self::Str) => true,
             (Self::Syntax(a), Self::Syntax(b)) => a.is_subtype_of(b) || b.is_subtype_of(a),
+            // NonTerminalType intersects the built-in Tree ADT.
+            (Self::Syntax(_), Self::Named(name)) | (Self::Named(name), Self::Syntax(_)) => {
+                name == "Tree"
+            }
             (Self::Named(a), Self::Named(b)) => a == b,
             (Self::Applied(a, ap), Self::Applied(b, bp)) => {
                 a == b && ap.len() == bp.len() && ap.iter().zip(bp).all(|(a, b)| a.intersects(b))

@@ -58,7 +58,7 @@ impl MemoryFiles {
     ) -> Result<(), ResourceError> {
         let (root, path) = key(location);
         self.ensure_root(&root)?;
-        let stamp = next_stamp(&mut self.last_stamp)?;
+        let stamp = next_stamp(location.scheme(), &mut self.last_stamp)?;
         let entries = self.roots.get_mut(&root).unwrap();
         let existing = entries.get(&path);
         if let Some(entry) = existing {
@@ -130,7 +130,7 @@ impl MemoryFiles {
     /// directory must be empty. Removing the root keeps it.
     pub fn remove_entry(&mut self, location: &SourceLocationValue) -> Result<(), ResourceError> {
         let (root, path) = key(location);
-        let stamp = next_stamp(&mut self.last_stamp)?;
+        let stamp = next_stamp(location.scheme(), &mut self.last_stamp)?;
         let Some(entries) = self.roots.get_mut(&root) else {
             return Ok(());
         };
@@ -166,13 +166,13 @@ impl MemoryFiles {
 
     /// Set the modification time of an existing entry to now.
     pub fn touch(&mut self, location: &SourceLocationValue) -> Result<(), ResourceError> {
-        let stamp = next_stamp(&mut self.last_stamp)?;
+        let stamp = next_stamp(location.scheme(), &mut self.last_stamp)?;
         self.set_modified(location, stamp)
     }
 
     fn ensure_root(&mut self, root: &(String, String)) -> Result<(), ResourceError> {
         if !self.roots.contains_key(root) {
-            let stamp = next_stamp(&mut self.last_stamp)?;
+            let stamp = next_stamp(&root.0, &mut self.last_stamp)?;
             self.roots.insert(
                 root.clone(),
                 BTreeMap::from([(
@@ -217,10 +217,13 @@ fn normalize(path: &str) -> String {
         .join("/")
 }
 
-fn next_stamp(last: &mut i128) -> Result<i128, ResourceError> {
+fn next_stamp(scheme: &str, last: &mut i128) -> Result<i128, ResourceError> {
     let now = Benchmark::RealTime
         .execute()
         .map_err(|(_, message)| ResourceError::Io(message))?;
+    if scheme == "tmp" {
+        return Ok(now);
+    }
     *last = now.max(last.saturating_add(1));
     Ok(*last)
 }

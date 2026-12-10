@@ -45,7 +45,8 @@ A formal parameter with a map pattern has the type of `Expression.Map.typeOf`, f
 A match of a map pattern reports `ImplementationError` "Map in pattern not yet implemented",
 as `Expression.Map.buildMatcher` does. A `catch` does not handle it. A call reports it also
 when another overload matches. A typed map binding is supported.
-Matching directly inside Boolean equivalence (`<==>`) reports `UnsupportedOperation`.
+Boolean equivalence (`<==>`) compares the results of matching or enumeration.
+It restarts the right operand when the left operand advances.
 General exception statements are unsupported. One reference guard case requires them and has a separate unsupported check.
 This increment does not establish complete matching support for every statement or language construct.
 

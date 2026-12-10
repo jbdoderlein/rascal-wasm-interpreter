@@ -103,7 +103,7 @@ impl Evaluator<'_> {
                 ));
             }
             if matches!(value.value, Value::Void | Value::Uninitialized) {
-                return Err(self.error(span, "UnexpectedType", "Append requires a value."));
+                return Err(self.error(body.span, "NonVoidTypeRequired", "Append requires a value."));
             }
             let binding = self
                 .session

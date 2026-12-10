@@ -689,8 +689,8 @@ impl Evaluator<'_> {
             .map_err(|error| self.io_failure(location, error, span))
     }
 
-    /// URIResolverRegistry.copy. Within one scheme this is MemoryResolver.localCopy;
-    /// between `memory` and `tmp` it is the registry's generic copy.
+    /// URIResolverRegistry.copy. The memory scheme uses MemoryResolver.localCopy.
+    /// The tmp scheme uses filesystem copy behavior.
     fn copy_file(
         &mut self,
         source: &SourceLocationValue,
@@ -700,7 +700,7 @@ impl Evaluator<'_> {
         span: Span,
     ) -> Result<(), ExecutionError> {
         self.check(span)?;
-        let local = source.scheme() == target.scheme();
+        let local = source.scheme() == "memory" && target.scheme() == "memory";
         let files = &mut self.session.memory_files;
         let (bytes, target_entry) = match files.get(source) {
             Ok(entry) => (

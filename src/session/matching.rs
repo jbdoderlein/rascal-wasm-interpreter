@@ -4,6 +4,9 @@ use super::*;
 use crate::command::{Pattern, PatternKind};
 
 type BooleanVisitor<'a, 'e> = dyn FnMut(&mut Evaluator<'e>) -> Result<bool, ExecutionError> + 'a;
+// Equivalence must pause each operand independently, including on failure.
+type BooleanStep<'a, 'e> =
+    Box<dyn FnMut(&mut Evaluator<'e>) -> Result<Option<bool>, ExecutionError> + 'a>;
 
 impl<'e> Evaluator<'e> {
     pub(super) fn resolved_pattern(
@@ -640,15 +643,13 @@ impl<'e> Evaluator<'e> {
             }
         }
     }
-    fn walk_enumerator(
+    fn prepare_enumerator(
         &mut self,
         pattern: &Pattern,
         iterable: &Expr,
         span: Span,
-        mode: ClauseMode,
-        fresh: bool,
-        visit: &mut BooleanVisitor<'_, 'e>,
-    ) -> Result<WalkResult, ExecutionError> {
+    ) -> Result<(crate::shared::Shared<Vec<Value>>, Type, ResolvedPattern), ExecutionError> {
+        self.check(span)?;
         let subject = self.expr(iterable)?;
         let error_span = self.current_span;
         let syntax_elements = if matches!(subject.ty.unlabel(), Type::Syntax(_)) {
@@ -707,8 +708,12 @@ impl<'e> Evaluator<'e> {
             elements.into()
         } else {
             match subject.value {
-                Value::List(xs) | Value::Set(xs) => xs,
-                Value::Map(entries) => entries.into_iter().map(|(key, _)| key).collect(),
+                Value::List(xs) => xs,
+                Value::Set(xs) => self.integer_collection_order(xs, span)?,
+                Value::Map(entries) => {
+                    let keys = entries.into_iter().map(|(key, _)| key).collect();
+                    self.integer_collection_order(keys, span)?
+                }
                 Value::Tuple(xs) => {
                     // IteratorFactory.make: the lub of the field types must be comparable
                     // with the pattern type.
@@ -735,6 +740,19 @@ impl<'e> Evaluator<'e> {
                 }
             }
         };
+        Ok((values, element, resolved))
+    }
+
+    fn walk_enumerator(
+        &mut self,
+        pattern: &Pattern,
+        iterable: &Expr,
+        span: Span,
+        mode: ClauseMode,
+        fresh: bool,
+        visit: &mut BooleanVisitor<'_, 'e>,
+    ) -> Result<WalkResult, ExecutionError> {
+        let (values, element, resolved) = self.prepare_enumerator(pattern, iterable, span)?;
         let parent = self.scope;
         let shared = if mode == ClauseMode::Any {
             parent
@@ -810,6 +828,217 @@ impl<'e> Evaluator<'e> {
         let result = self.boolean_value(expression);
         self.scope = parent;
         result
+    }
+    fn isolated_step(
+        &mut self,
+        step: &mut BooleanStep<'_, 'e>,
+    ) -> Result<Option<bool>, ExecutionError> {
+        let parent = self.scope;
+        self.scope = self.session.scopes.allocate(parent);
+        let result = step(self);
+        self.scope = parent;
+        result
+    }
+
+    fn equivalence_steps<'a>(
+        &mut self,
+        left: &'a Expr,
+        right: &'a Expr,
+    ) -> Result<BooleanStep<'a, 'e>, ExecutionError>
+    where
+        'e: 'a,
+    {
+        let mut left_step = self.boolean_steps(left)?;
+        let mut right_step = self.boolean_steps(right)?;
+        let mut left_result = None;
+        Ok(Box::new(move |e: &mut Self| {
+            if left_result.is_none() {
+                left_result = e.isolated_step(&mut left_step)?;
+            }
+            let Some(mut left_value) = left_result else {
+                return Ok(None);
+            };
+            let right_value = if let Some(value) = e.isolated_step(&mut right_step)? {
+                value
+            } else {
+                left_result = e.isolated_step(&mut left_step)?;
+                let Some(next) = left_result else {
+                    return Ok(None);
+                };
+                left_value = next;
+                let parent = e.scope;
+                let result = (|| {
+                    right_step = e.boolean_steps(right)?;
+                    let result = right_step(e);
+                    // EquivalenceResult calls next directly after init. An
+                    // exhausted EnumeratorResult needs hasNext to resume.
+                    if matches!(right.kind, ExprKind::Enumerate(..)) {
+                        right_step = Box::new(|_| Ok(None));
+                    }
+                    result
+                })();
+                e.scope = parent;
+                result?.unwrap_or(false)
+            };
+            Ok(Some(left_value == right_value))
+        }))
+    }
+
+    fn boolean_steps<'a>(
+        &mut self,
+        expression: &'a Expr,
+    ) -> Result<BooleanStep<'a, 'e>, ExecutionError>
+    where
+        'e: 'a,
+    {
+        self.check(expression.span)?;
+        match &expression.kind {
+            ExprKind::Match(pattern, subject, negative) => {
+                let value = self.expr(subject)?;
+                let mut matcher = self.prepare_match(pattern, value, self.current_span)?;
+                let mut first = true;
+                let mut finished = false;
+                Ok(Box::new(move |e: &mut Self| {
+                    if finished {
+                        return Ok(None);
+                    }
+                    let previous_steps = matcher.steps();
+                    let bindings = e.matcher_next(&mut matcher)?;
+                    e.install_matches(bindings.as_ref().unwrap_or_else(|| matcher.last_bindings()));
+                    let rejected =
+                        first || pattern_has_list(pattern) || matcher.steps() != previous_steps;
+                    first = false;
+                    if bindings.is_some() {
+                        return Ok(Some(!*negative));
+                    }
+                    finished = true;
+                    Ok(rejected.then_some(*negative))
+                }))
+            }
+            ExprKind::Enumerate(pattern, iterable) => {
+                let mut enumeration = None;
+                let mut matcher: Option<Matcher> = None;
+                let mut pending = true;
+                let mut accepted = false;
+                Ok(Box::new(move |e: &mut Self| {
+                    if !pending {
+                        return Ok(None);
+                    }
+                    if enumeration.is_none() {
+                        let (values, element, resolved) =
+                            e.prepare_enumerator(pattern, iterable, expression.span)?;
+                        enumeration = Some((values.into_iter(), element, resolved));
+                    }
+                    let (values, element, resolved) = enumeration.as_mut().unwrap();
+                    loop {
+                        let mut trailing_failure = false;
+                        if let Some(active) = &mut matcher {
+                            let previous_steps = active.steps();
+                            if let Some(bindings) = e.matcher_next(active)? {
+                                e.install_matches(&bindings);
+                                accepted = true;
+                                return Ok(Some(true));
+                            }
+                            trailing_failure =
+                                pattern_has_list(pattern) || active.steps() != previous_steps;
+                            e.install_matches(active.last_bindings());
+                        }
+                        let Some(value) = values.next() else {
+                            pending = false;
+                            return Ok((!accepted || trailing_failure).then_some(false));
+                        };
+                        e.check(expression.span)?;
+                        accepted = false;
+                        matcher = Some(Matcher::new(
+                            resolved.clone(),
+                            TypedValue {
+                                value,
+                                ty: element.clone(),
+                            },
+                        ));
+                    }
+                }))
+            }
+            ExprKind::Binary(op, left, right) if op == "<==>" => self.equivalence_steps(left, right),
+            ExprKind::Binary(op, left, right) if op == "&&" => {
+                let mut left = self.boolean_steps(left)?;
+                let mut previous_right: Option<BooleanStep<'a, 'e>> = None;
+                Ok(Box::new(move |e: &mut Self| {
+                    let mut rejected = false;
+                    loop {
+                        if let Some(step) = &mut previous_right {
+                            match step(e)? {
+                                Some(true) => return Ok(Some(true)),
+                                Some(false) => rejected = true,
+                                None => {}
+                            }
+                        }
+                        match left(e)? {
+                            Some(true) => previous_right = Some(e.boolean_steps(right)?),
+                            Some(false) => {
+                                previous_right = None;
+                                return Ok(Some(false));
+                            }
+                            None => {
+                                previous_right = None;
+                                return Ok(rejected.then_some(false));
+                            }
+                        }
+                    }
+                }))
+            }
+            ExprKind::Binary(op, left, right) if matches!(op.as_str(), "||" | "==>") => {
+                let implication = op == "==>";
+                let mut left = Some(self.boolean_steps(left)?);
+                let mut right_step: Option<BooleanStep<'a, 'e>> = None;
+                Ok(Box::new(move |e: &mut Self| {
+                    if let Some(step) = &mut left {
+                        let accepted = if implication {
+                            !e.isolated_step(step)?.unwrap_or(false)
+                        } else {
+                            step(e)?.unwrap_or(false)
+                        };
+                        if implication || !accepted {
+                            left = None;
+                        }
+                        if accepted {
+                            return Ok(Some(true));
+                        }
+                    }
+                    if right_step.is_none() {
+                        right_step = Some(e.boolean_steps(right)?);
+                    }
+                    right_step.as_mut().unwrap()(e)
+                }))
+            }
+            ExprKind::Unary(op, inner) if op == "!" => {
+                let mut inner = Some(self.boolean_steps(inner)?);
+                Ok(Box::new(move |e: &mut Self| {
+                    if let Some(mut step) = inner.take() {
+                        return Ok(Some(!e.isolated_step(&mut step)?.unwrap_or(false)));
+                    }
+                    Ok(None)
+                }))
+            }
+            _ => {
+                let mut pending = Some(expression);
+                Ok(Box::new(move |e: &mut Self| {
+                    pending.take().map(|expression| e.boolean_result(expression)).transpose()
+                }))
+            }
+        }
+    }
+
+    fn boolean_result(&mut self, expression: &Expr) -> Result<bool, ExecutionError> {
+        let value = self.expr(expression)?;
+        match (&value.value, value.ty.unlabel()) {
+            (Value::Boolean(value), Type::Bool) => Ok(*value),
+            _ => Err(self.error(
+                expression.span,
+                "UnexpectedType",
+                "The condition must have type bool.",
+            )),
+        }
     }
     fn walk_boolean(
         &mut self,
@@ -890,39 +1119,25 @@ impl<'e> Evaluator<'e> {
                 }
             }
             ExprKind::Binary(op, left, right) if op == "<==>" => {
-                if contains_match(left) || contains_match(right) {
-                    return Err(self.error(
-                        expression.span,
-                        "UnsupportedOperation",
-                        "Matching or enumeration inside Boolean equivalence is not supported yet.",
-                    ));
+                let mut steps = self.equivalence_steps(left, right)?;
+                let mut outcome = WalkResult::default();
+                while let Some(accepted) = steps(self)? {
+                    self.check(expression.span)?;
+                    if !accepted {
+                        outcome.rejected = true;
+                        break;
+                    }
+                    outcome.matched = true;
+                    if visit(self)? {
+                        outcome.stopped = true;
+                        break;
+                    }
                 }
-                let a = self.isolated_boolean(left)?;
-                let b = self.isolated_boolean(right)?;
-                if a == b {
-                    Ok(WalkResult {
-                        matched: true,
-                        rejected: false,
-                        stopped: visit(self)?,
-                    })
-                } else {
-                    Ok(WalkResult {
-                        matched: false,
-                        rejected: true,
-                        stopped: false,
-                    })
-                }
+                Ok(outcome)
             }
             _ => {
-                let value = self.expr(expression)?;
-                let (Value::Boolean(value), Type::Bool) = (&value.value, value.ty.unlabel()) else {
-                    return Err(self.error(
-                        expression.span,
-                        "UnexpectedType",
-                        "The condition must have type bool.",
-                    ));
-                };
-                if *value {
+                let value = self.boolean_result(expression)?;
+                if value {
                     Ok(WalkResult {
                         matched: true,
                         rejected: false,
@@ -1080,15 +1295,6 @@ fn pattern_may_match(a: &Type, b: &Type) -> bool {
         _ => false,
     }
 }
-fn contains_match(expression: &Expr) -> bool {
-    match &expression.kind {
-        ExprKind::Match(_, _, _) | ExprKind::Enumerate(_, _) => true,
-        ExprKind::Unary(_, e) => contains_match(e),
-        ExprKind::Binary(_, a, b) => contains_match(a) || contains_match(b),
-        _ => false,
-    }
-}
-
 fn pattern_has_list(pattern: &Pattern) -> bool {
     match &pattern.kind {
         PatternKind::List(_) => true,

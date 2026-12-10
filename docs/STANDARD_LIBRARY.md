@@ -75,6 +75,8 @@ Map iteration order does not specify which unequal value survives that collision
 
 `mapper` removes repeated results. `union` combines a set of sets.
 Sets and maps do not promise an iteration order.
+Enumeration of sets of 32-bit integers and maps with 32-bit integer keys
+follows the pinned JVM trie order.
 Use `sort` when a list with a specified order is required.
 For set reducers, use an operation that does not depend on iteration order.
 
@@ -413,8 +415,9 @@ Differences from the JVM:
   and `findResources` give `UnsupportedOperation` (D52).
 - A write to a location with an offset gives `UnsupportedOperation`.
 
-`copy` within one scheme copies the JVM `MemoryResolver` defect: an overwrite replaces the
-file and then gives `IO` (see UPSTREAM_ISSUES.md, entry 18).
+`copy` within the `memory` scheme reproduces a JVM `MemoryResolver` defect.
+An overwrite replaces the file and then gives `IO` (see UPSTREAM_ISSUES.md, entry 18).
+An overwrite between `tmp` files succeeds. The `tmp` scheme uses wall-clock timestamps.
 `tests/stdlib_additions.rs` compares the charsets and file operations with JVM results.
 
 ## util::Benchmark

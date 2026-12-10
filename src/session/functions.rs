@@ -600,7 +600,7 @@ impl Evaluator<'_> {
                     .first()
                     .and_then(|f| f.name.clone())
                     .filter(|name| {
-                        keywords.is_empty()
+                        (keywords.is_empty() || name == "indent")
                             && alternatives.iter().all(|f| f.name.as_ref() == Some(name))
                     })
                     .map(|name| match qualified {
@@ -756,7 +756,7 @@ impl Evaluator<'_> {
                     if name == "type" {
                         return self.call_builtin(name, args, BTreeMap::new(), span);
                     }
-                    match self.call_builtin(name, args.clone(), BTreeMap::new(), span) {
+                    match self.call_builtin(name, args.clone(), keywords, span) {
                         Err(ExecutionError::Diagnostic(d))
                             if matches!(
                                 d.kind.as_str(),
@@ -823,6 +823,18 @@ impl Evaluator<'_> {
             }
             Cow::Borrowed(args)
         };
+        // A type parameter can supply a callable argument. Use its binding for
+        // function matching without changing the variable's declared type.
+        for (index, formal) in f.parameter_types.iter().enumerate() {
+            if matches!(formal.unlabel(), Type::Function(..))
+                && matches!(arguments[index].ty.unlabel(), Type::Parameter(..))
+            {
+                let ty = crate::generics::substitute(&arguments[index].ty, &self.type_bindings);
+                if matches!(ty.unlabel(), Type::Function(..) | Type::Overloaded(_)) {
+                    arguments.to_mut()[index].ty = ty;
+                }
+            }
+        }
         let mut caller_parameters = BTreeMap::new();
         for argument in arguments.iter() {
             caller_parameters.extend(crate::generics::parameters(&argument.ty));
@@ -969,6 +981,9 @@ impl Evaluator<'_> {
         if let Some(result) = self.string_encoding_call(&name, &args, &keywords, span) {
             return result;
         }
+        if let Some(result) = self.string_indent_call(&name, &args, &keywords, span) {
+            return result;
+        }
         if let Some(result) = self.make_node_call(&name, &args, &keywords, span) {
             return result;
         }
@@ -1022,6 +1037,7 @@ impl Evaluator<'_> {
             self.match_formals(f, args, 0, keywords, &old_source, span)
         };
         let result = match result {
+            Err(ExecutionError::Transfer(flow)) if matches!(&*flow, Flow::RejectCall) => Ok(None),
             Err(ExecutionError::Transfer(flow)) if matches!(&*flow,Flow::Fail(n) if n.is_some() && n.as_ref()!=f.name.as_ref()) => {
                 Err(self.error(
                     f.body.span(),
@@ -1193,8 +1209,19 @@ impl Evaluator<'_> {
         f: &Function,
         value: TypedValue,
     ) -> Result<TypedValue, ExecutionError> {
+        // NamedFunction.checkReturnTypeIsNotVoid rejects this candidate before computeReturn.
+        if matches!(f.result.unlabel(), Type::Parameter(..))
+            && matches!(
+                crate::generics::substitute(&f.result, &self.dynamic_type_bindings),
+                Type::Void
+            )
+        {
+            return Err(ExecutionError::Transfer(Box::new(Flow::RejectCall)));
+        }
         // RascalFunction.computeReturn checks the declared result before instantiation.
-        if !value.ty.is_subtype_of(&f.result) {
+        if !value.ty.is_subtype_of(&f.result)
+            || (matches!(value.ty.unlabel(), Type::Void) && !matches!(f.result.unlabel(), Type::Void))
+        {
             return Err(self.error(
                 f.body.span(),
                 "UnexpectedType",
@@ -1231,13 +1258,34 @@ impl Evaluator<'_> {
     ) -> Result<(), ExecutionError> {
         for p in parameters {
             let expected = self.resolve_type(&p.ty, p.span)?;
-            let value = if let Some(v) = provided.get(&p.name) {
+            let actual = provided.get(&p.name);
+            // The pinned interpreter records presence separately from the value.
+            // Assignment to the keyword does not change this flag.
+            self.insert(
+                Self::keyword_presence_name(&p.name),
+                Binding {
+                    ty: Type::Bool,
+                    value: Value::Boolean(actual.is_some()),
+                    inferred: false,
+                    callable_declaration: false,
+                },
+            );
+            let value = if let Some(v) = actual {
                 v.clone()
             } else {
-                self.expr(&p.default)?
+                self.insert(
+                    p.name.clone(),
+                    Binding {
+                        ty: expected.clone(),
+                        value: Value::Uninitialized,
+                        inferred: false,
+                        callable_declaration: false,
+                    },
+                );
+                self.collection_value(&p.default)?
             };
             if !value.value.matches(&expected) {
-                let source = if provided.contains_key(&p.name) {
+                let source = if actual.is_some() {
                     call_source
                 } else {
                     &self.source
@@ -1261,6 +1309,9 @@ impl Evaluator<'_> {
             );
         }
         Ok(())
+    }
+    pub(super) fn keyword_presence_name(name: &str) -> String {
+        format!("${name}isSet")
     }
     pub(super) fn switch_statement(
         &mut self,

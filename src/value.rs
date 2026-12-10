@@ -247,6 +247,14 @@ impl Value {
                 Box::new(datatype_type(&c.datatype, &c.type_parameters)),
                 c.fields.iter().map(|(ty, _)| ty.clone()).collect(),
             ),
+            Self::Builtin(name)
+                if matches!(
+                    name.as_str(),
+                    "toUpperCase" | "String::toUpperCase" | "toLowerCase" | "String::toLowerCase"
+                ) =>
+            {
+                Type::Function(Box::new(Type::Str), vec![Type::Str])
+            }
             Self::Builtin(name) if matches!(name.as_str(), "serve" | "util::Webserver::serve") => {
                 Type::Function(
                     Box::new(Type::Void),

@@ -89,3 +89,44 @@ fn fallback_catches_a_failure_during_the_second_read() {
         assert_eq!(result.value.as_deref(), Some(expected), "{code}");
     }
 }
+#[test]
+fn conditional_field_assignment_does_not_evaluate_the_keyword_default() {
+    let mut session = Session::new();
+    let source = "test:///conditional-field-assignment";
+    for code in [
+        "int reads = 0;",
+        "int defaultValue() { reads += 1; return 7; }",
+        "data ConditionalField = conditionalField(int n = defaultValue());",
+        "ConditionalField item = conditionalField();",
+        "item.n ?= 3;",
+        "item.n ?= 4;",
+    ] {
+        let result = session.evaluate(source, code);
+        assert!(result.diagnostic.is_none(), "{code}: {result:?}");
+    }
+    let result = session.evaluate(source, "<item.n,reads,item.n?>;");
+    assert_eq!(result.value.as_deref(), Some("<3,0,true>"), "{result:?}");
+}
+
+#[test]
+fn function_keyword_definedness_follows_the_original_call() {
+    let mut session = Session::new();
+    let source = "test:///function-keyword-definedness";
+    for code in [
+        "bool assignKeyword(int n = 1) { n=3; return n?; }",
+        "bool () captureKeyword(int n = 1) = bool () { return n?; };",
+        "bool outer(bool n = true) { bool inner(bool n = n?) { return n; } return inner(); }",
+    ] {
+        let result = session.evaluate(source, code);
+        assert!(result.diagnostic.is_none(), "{code}: {result:?}");
+    }
+    let result = session.evaluate(
+        source,
+        "<assignKeyword(),assignKeyword(n=1),captureKeyword()(),captureKeyword(n=1)(),outer(n=true)>;",
+    );
+    assert_eq!(
+        result.value.as_deref(),
+        Some("<false,true,false,true,false>"),
+        "{result:?}"
+    );
+}

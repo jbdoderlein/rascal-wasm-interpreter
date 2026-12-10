@@ -13,6 +13,7 @@ pub(super) fn exports(module: &str, name: &str) -> bool {
             "stringChar",
             "stringChars",
             "isValidCharacter",
+            "indent",
             "contains",
             "startsWith",
             "endsWith",
@@ -86,6 +87,73 @@ fn plain(value: Value) -> TypedValue {
     TypedValue::plain(value)
 }
 impl Evaluator<'_> {
+    pub(super) fn string_indent_call(
+        &self,
+        name: &str,
+        arguments: &[TypedValue],
+        keywords: &BTreeMap<String, TypedValue>,
+        span: Span,
+    ) -> Option<Result<TypedValue, ExecutionError>> {
+        if !matches!(name, "indent" | "String::indent") || !self.session.imports.contains("String") {
+            return None;
+        }
+        Some((|| {
+            let fail = || {
+                self.error(
+                    span,
+                    "CallFailed",
+                    "indent requires two strings and an optional indentFirstLine bool.",
+                )
+            };
+            let [indentation, content] = arguments else {
+                return Err(fail());
+            };
+            if indentation.ty.unlabel() != &Type::Str || content.ty.unlabel() != &Type::Str {
+                return Err(fail());
+            }
+            let (Value::String(indentation), Value::String(content)) =
+                (&indentation.value, &content.value)
+            else {
+                return Err(fail());
+            };
+            let first = match keywords.get("indentFirstLine") {
+                None if keywords.is_empty() => false,
+                Some(TypedValue {
+                    value: Value::Boolean(first),
+                    ty,
+                }) if keywords.len() == 1 && ty.unlabel() == &Type::Bool => *first,
+                _ => return Err(fail()),
+            };
+            if indentation.is_empty() {
+                return Ok(plain(Value::String(content.clone())));
+            }
+            let mut result = String::new();
+            if first {
+                result.push_str(indentation);
+            }
+            let mut chars = content.char_indices().peekable();
+            let mut start = 0;
+            while let Some((index, c)) = chars.next() {
+                self.check(span)?;
+                let end = match c {
+                    '\r' if chars.peek().is_some_and(|(_, next)| *next == '\n') => {
+                        chars.next();
+                        index + 2
+                    }
+                    '\r' | '\n' => index + 1,
+                    _ => continue,
+                };
+                result.push_str(&content[start..end]);
+                if end < content.len() {
+                    result.push_str(indentation);
+                }
+                start = end;
+            }
+            result.push_str(&content[start..]);
+            Ok(plain(Value::String(result)))
+        })())
+    }
+
     pub(super) fn text_library(
         &mut self,
         qualification: Option<&str>,

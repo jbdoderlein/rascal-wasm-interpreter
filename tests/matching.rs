@@ -307,15 +307,33 @@ fn recursive_boolean_guards_reach_the_resource_limit() {
 }
 
 #[test]
-fn matching_inside_equivalence_is_explicitly_unsupported() {
+fn equivalence_restarts_the_right_operand_and_isolates_bindings() {
     let mut session = Session::new();
-    let result = session.evaluate("test:///match-equivalence", "(int x := 1) <==> true;");
-    assert_eq!(result.diagnostic.unwrap().kind, "UnsupportedOperation");
+    let source = "test:///match-equivalence";
+    for (code, expected) in [
+        ("(int x := 1) <==> true;", "true"),
+        ("x?;", "false"),
+        ("(0 := 1) <==> (2 := 3);", "true"),
+        ("((int x := 1) || false) <==> x?;", "false"),
+    ] {
+        assert_eq!(
+            success(&mut session, source, code).value.as_deref(),
+            Some(expected)
+        );
+    }
+    for code in [
+        "int checks = 0;",
+        "bool tick() { checks+=1; return true; }",
+        "int loops = 0;",
+        "if ([*int _, int _, *int _] := [1,2,3] <==> tick()) { loops += 1; fail; }",
+        "int both = 0;",
+        "if ((int n <- [1,2]) <==> (int m <- [3,4])) { both += 1; fail; }",
+    ] {
+        success(&mut session, source, code);
+    }
     assert_eq!(
-        success(&mut session, "test:///match-recover", "1+1;")
-            .value
-            .as_deref(),
-        Some("2")
+        success(&mut session, source, "<loops,checks,both,n?,m?>;").value.as_deref(),
+        Some("<3,4,3,false,false>")
     );
 }
 

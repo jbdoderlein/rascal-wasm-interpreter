@@ -390,6 +390,7 @@ enum Flow {
     Continue(Option<String>),
     Fail(Option<String>),
     Insert(TypedValue),
+    RejectCall,
 }
 #[derive(Debug)]
 enum ExecutionError {
@@ -1202,18 +1203,22 @@ impl Evaluator<'_> {
     fn expression_defined(&mut self, expression: &Expr) -> Result<bool, ExecutionError> {
         self.check(expression.span)?;
         match &expression.kind {
-            ExprKind::Name(name) => match self.resolve_name(name, expression.span) {
-                Ok(_) => Ok(true),
-                Err(ExecutionError::Diagnostic(d))
-                    if matches!(
-                        d.kind.as_str(),
-                        "UndeclaredVariable" | "UninitializedVariable"
-                    ) =>
+            ExprKind::Name(name) => {
+                if let Some(Binding { value: Value::Boolean(present), .. }) =
+                    self.lookup_variable(&Self::keyword_presence_name(name))
                 {
-                    Ok(false)
+                    return Ok(*present);
                 }
-                Err(error) => Err(error),
-            },
+                match self.resolve_name(name, expression.span) {
+                    Ok(_) => Ok(true),
+                    Err(ExecutionError::Diagnostic(d))
+                        if matches!(
+                            d.kind.as_str(),
+                            "UndeclaredVariable" | "UninitializedVariable"
+                        ) => Ok(false),
+                    Err(error) => Err(error),
+                }
+            }
             ExprKind::Index(receiver, indices) => {
                 let value = self.expr(receiver)?;
                 let keys = self.subscript_keys(indices)?;
@@ -1799,6 +1804,15 @@ impl Evaluator<'_> {
                     self.check(e.span)?;
                     let index = match selector {
                         crate::command::FieldSelector::Name(name) => {
+                            if matches!(projection_type, Type::Void)
+                                && matches!(receiver_value.ty.unlabel(), Type::List(_) | Type::Set(_))
+                            {
+                                return Err(self.error(
+                                    self.trim_span(receiver.span),
+                                    "UndeclaredField",
+                                    format!("Field {name:?} is not available on this value."),
+                                ));
+                            }
                             crate::fields::tuple_index(projection_type, name).map_err(|error| {
                                 self.error(self.trim_span(receiver.span), error.kind, error.message)
                             })?
@@ -2715,7 +2729,7 @@ impl Evaluator<'_> {
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
         if matches!(rhs.value, Value::Void | Value::Uninitialized) {
-            return Err(self.error(span, "UnexpectedType", "The assignment requires a value."));
+            return Err(self.error(span, "NonVoidTypeRequired", "The assignment requires a value."));
         }
         let previous = previous.filter(|v| !matches!(v.value, Value::Uninitialized));
         match (op, previous) {
@@ -2937,8 +2951,26 @@ impl Evaluator<'_> {
                         "A positional field assignment requires the declared ADT type.",
                     ));
                 }
-                let old =
-                    self.field_result(&value, name, target.span)
+                // A missing keyword accepts ?= without evaluating its default.
+                let unset_keyword_type = match &value.value {
+                    Value::Data { keywords, .. }
+                        if op == "?="
+                            && !keywords.contains_key(name)
+                            && matches!(value.ty.unlabel(), Type::Named(_) | Type::Applied(..)) =>
+                    {
+                        crate::fields::keyword_update_type(
+                            &value.value,
+                            name,
+                            &self.session.datatypes,
+                        )
+                    }
+                    _ => None,
+                };
+                let (previous, field_type) = if let Some(ty) = unset_keyword_type {
+                    (None, ty)
+                } else {
+                    let old = self
+                        .field_result(&value, name, target.span)
                         .map_err(|error| match error {
                             error if error.kind() == Some("NoSuchField") => self.error(
                                 target.span,
@@ -2947,18 +2979,21 @@ impl Evaluator<'_> {
                             ),
                             other => other,
                         })?;
-                if matches!(value.value, Value::Data { .. }) && !rhs.ty.is_subtype_of(&old.ty) {
+                    let ty = old.ty.clone();
+                    (Some(old), ty)
+                };
+                if matches!(value.value, Value::Data { .. }) && !rhs.ty.is_subtype_of(&field_type) {
                     return Err(self.error(
                         target.span,
                         "UnexpectedType",
                         format!(
                             "Field {name:?} requires {}, got {}.",
-                            old.ty.name(),
+                            field_type.name(),
                             rhs.ty.name()
                         ),
                     ));
                 }
-                let next = self.assignment_value(Some(old), op, rhs, span)?;
+                let next = self.assignment_value(previous, op, rhs, span)?;
                 let updated = crate::fields::replace(
                     &value.value,
                     &value.ty,
@@ -3402,6 +3437,13 @@ impl Evaluator<'_> {
                 unreachable!("The dispatcher selects the statement group.")
             }
             StmtKind::Empty => Flow::Value(TypedValue::plain(Value::Void)),
+            StmtKind::LocalJavaDeclaration => {
+                return Err(self.error(
+                    s.span,
+                    "UnsupportedOperation",
+                    "Local Java declarations require Java interoperability.",
+                ));
+            }
             StmtKind::Declare(ty, declarations) => {
                 let mut result = Flow::Value(TypedValue::plain(Value::Void));
                 for (name, expression) in declarations {
@@ -3432,6 +3474,13 @@ impl Evaluator<'_> {
                     ));
                 }
                 match self.control_stmt(body)? {
+                    Flow::Value(value) if matches!(value.ty.unlabel(), Type::Void) => {
+                        return Err(self.error(
+                            body.span,
+                            "NonVoidTypeRequired",
+                            "Insert requires a value.",
+                        ));
+                    }
                     Flow::Value(value) => Flow::Insert(value),
                     other => other,
                 }
@@ -3453,7 +3502,7 @@ impl Evaluator<'_> {
             }
 
             StmtKind::Throw(expression) => {
-                let value = self.expr(expression)?;
+                let value = self.collection_value(expression)?;
                 return Err(self.thrown(value.value, expression.span));
             }
 
@@ -3643,7 +3692,7 @@ impl Evaluator<'_> {
         }
         let value = if let Some(expression) = expression {
             let value = self.expr(expression)?;
-            if !value.matches(&ty) {
+            if matches!(value.ty.unlabel(), Type::Void) || !value.matches(&ty) {
                 return Err(self.error(
                     expression.span,
                     "UnexpectedType",

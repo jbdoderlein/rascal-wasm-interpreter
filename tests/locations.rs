@@ -1,6 +1,31 @@
 use rascal_wasm_interpreter::Session;
 
 #[test]
+fn location_ordering_uses_the_declared_left_operand() {
+    let mut session = Session::new();
+    let source = "test:///location-order";
+    for code in [
+        "value a = |memory:///a|;",
+        "value b = |memory:///b|;",
+        "loc x = |memory:///a|;",
+        "loc y = |memory:///b|;",
+    ] {
+        let result = session.evaluate(source, code);
+        assert!(result.diagnostic.is_none(), "{code}: {result:?}");
+    }
+    let result = session.evaluate(source, "<a<=b,a<=y,x<=b,b>=a,y>=a,b>=x>;");
+    assert_eq!(
+        result.value.as_deref(),
+        Some("<true,true,false,true,true,false>"),
+        "{result:?}"
+    );
+    for code in ["x < b;", "a > y;"] {
+        let error = session.evaluate(source, code).diagnostic.unwrap();
+        assert_eq!(error.kind, "UnsupportedOperation");
+    }
+}
+
+#[test]
 fn disjunction_after_a_list_is_not_a_location() {
     let mut session = Session::new();
     let source = "test:///location-disjunction";

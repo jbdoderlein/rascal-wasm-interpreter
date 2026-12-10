@@ -38,7 +38,7 @@ The helper restores clause scopes after success, failure, errors, and interrupti
 The existing Boolean operators handle enumerator alternatives through `walk_boolean`.
 Tests cover conjunction, disjunction, negation, implication, function guards, and labeled failure.
 Tests also cover return, continue, break, closure retention, errors, and interruption during pattern search.
-Boolean equivalence with a match or enumerator remains explicitly unsupported.
+Boolean equivalence now supports match and enumerator operands.
 
 ## Reference evidence
 

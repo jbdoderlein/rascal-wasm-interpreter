@@ -169,23 +169,30 @@ impl Evaluator<'_> {
             return None;
         }
         Some((|| {
+            let (a, a_type, b, b_type) = if matches!(op, ">" | ">=") {
+                (b, right.ty.unlabel(), a, left.ty.unlabel())
+            } else {
+                (a, left.ty.unlabel(), b, right.ty.unlabel())
+            };
+            let inclusive = matches!(op, "<=" | ">=");
+            // ElementResult reverses greater comparisons. ValueResult dispatches
+            // on both runtime types when it is on the left of the comparison.
+            if matches!((a_type, b_type), (Type::Loc, Type::Value)) && inclusive {
+                return Ok(TypedValue::plain(Value::Boolean(false)));
+            }
             if !matches!(
-                (left.ty.unlabel(), right.ty.unlabel()),
-                (Type::Loc, Type::Loc)
+                (a_type, b_type),
+                (Type::Loc, Type::Loc) | (Type::Value, Type::Loc | Type::Value)
             ) {
                 return Err(self.error(
                     span,
                     "UnsupportedOperation",
-                    "Location ordering requires declared loc operands.",
+                    "This location comparison is not defined for the declared operand types.",
                 ));
             }
-            let (less, equal) = if matches!(op, ">" | ">=") {
-                b.less_equal(a)
-            } else {
-                a.less_equal(b)
-            };
+            let (less, equal) = a.less_equal(b);
             Ok(TypedValue::plain(Value::Boolean(
-                if matches!(op, "<=" | ">=") {
+                if inclusive {
                     less || equal
                 } else {
                     less && !equal

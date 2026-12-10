@@ -48,8 +48,30 @@ test gets 4 times the call budget.
 
 The workflow `.github/workflows/release-checks.yml` runs the five groups on
 each pushed `v*` tag and on a manual request (D47). It writes the table from
-`summary.py` to the job summary and uploads the native results. To make the
-same table locally:
+`summary.py` to the job summary. The `upstream-results` artifact includes
+the Markdown report and the raw native results.
+
+The report assigns each JVM-passing test to one of four categories:
+
+| Category | Meaning |
+| --- | --- |
+| Passed | The native result meets the reference test. |
+| Error | An assertion fails, an exception differs, or the test cannot run because of an unexpected diagnostic or runner failure. |
+| Not implemented | The test encounters a known missing feature, library operation, or test runner capability. |
+| Unsupported by design | A recorded project decision accounts for the observed result. |
+
+The report lists each open test or module load blocker under its category.
+The `Not compared` column counts ignored tests and cases without a stable
+JVM pass. A focused report counts only the modules in the native results.
+
+[Coverage classifications](coverage-classifications.json) record exceptions
+to the general diagnostic rules. Each entry matches the observed message
+and can also identify the module and test. A test that passes always counts
+as passed. A changed diagnostic must match another rule to retain its
+classification. Add a reason and cite the decision for each entry marked
+`design`.
+
+To make the same report locally:
 
 ```sh
 python3 experiments/upstream-tests/summary.py \
@@ -57,6 +79,10 @@ python3 experiments/upstream-tests/summary.py \
 ```
 
 Give one group name, baseline, and native result file for each group.
+
+The current full native comparison on `01991b1c25` records 6,171 passes
+out of 6,280 JVM passes. The report counts 99 cases as not implemented
+and 10 as unsupported by design. The error count is zero.
 
 ```sh
 python3 experiments/upstream-tests/run.py \
@@ -214,6 +240,40 @@ and release Wasm. All 150 cases in the upstream `String` library group
 also pass in the native rerun. The combined native Basic result is
 559 of 623.
 [JVM string binding](https://github.com/usethesource/rascal/blob/92135ec11c531a9d92697ba4ea158f16a496d119/src/org/rascalmpl/library/Prelude.java#L3102)
+
+### Basic types and expressions on the current reference
+
+All 52 Basic `Types` cases pass in native Rust on the `01991b1c25`
+baseline. A label preserves the original type symbol and delegates
+subtype checks to the enclosed type. Relation symbols decode as
+collections of tuples. A function type with a `void` argument
+resolves to `void`, including when the argument is a tuple that
+contains a `void` field.
+[Pinned function type evaluation](https://github.com/usethesource/rascal/blob/01991b1c25ea380044ce082eac799ac8ab44cccc/src/org/rascalmpl/semantics/dynamic/FunctionType.java#L38)
+
+Location ordering follows JVM dispatch for `loc` and `value` operands.
+Conditional assignment with `?=` sets an omitted constructor keyword
+without evaluating its default. An explicit keyword value remains in place.
+[Pinned field assignment](https://github.com/usethesource/rascal/blob/01991b1c25ea380044ce082eac799ac8ab44cccc/src/org/rascalmpl/semantics/dynamic/Assignable.java#L282)
+
+All 72 Basic `Booleans` cases and all 72 eligible `Equality` cases pass
+in native Rust. Boolean equivalence keeps an independent position in
+each operand's match sequence. It restarts the right operand when
+the left operand advances. A failed match supplies a Boolean result.
+[Pinned equivalence evaluator](https://github.com/usethesource/rascal/blob/01991b1c25ea380044ce082eac799ac8ab44cccc/src/org/rascalmpl/interpreter/matching/EquivalenceResult.java)
+
+Basic `IsDefined` passes 109 of 111 JVM-passing tests. The definedness
+operator reports whether the caller supplied a function keyword.
+It preserves that result through assignments and closure captures.
+The two open cases require host location fields and directory access.
+[Pinned keyword binding](https://github.com/usethesource/rascal/blob/01991b1c25ea380044ce082eac799ac8ab44cccc/src/org/rascalmpl/interpreter/result/AbstractFunction.java#L643)
+
+`Functions` and `Generics` now pass the self-application and void
+result cases. A function rejects a candidate whose inferred result is
+`void` when the declared result type requires a value.
+`Memoization` loads and both property tests pass. The expiration test
+reports the local Java declaration when execution reaches it.
+[Pinned return type check](https://github.com/usethesource/rascal/blob/01991b1c25ea380044ce082eac799ac8ab44cccc/src/org/rascalmpl/interpreter/result/NamedFunction.java#L168)
 
 ## Concrete syntax test group
 
@@ -515,10 +575,10 @@ and `append`, as the pinned grammar does. In `Visit1`, this resolves
 `insert N + D;` as addition. Before this change, the second parse read
 `N+` as a syntax type and `D` as the declared variable.
 
-The unchanged `Visit1` module passes 156 of 170 JVM-passing tests in
-native Rust and release Wasm. Twelve cases require supplementary Unicode
-in string visits. The other two depend on map iteration order when a
-reducer concatenates its results.
+The parser fix brought `Visit1` to 156 of 170 JVM-passing tests in
+native Rust and release Wasm. Matching the JVM iteration order for
+32-bit integer map keys brings the native result to 158 of 170.
+The 12 open cases require supplementary Unicode in string visits.
 [Pinned statement grammar](https://github.com/usethesource/rascal/blob/01991b1c25ea380044ce082eac799ac8ab44cccc/src/org/rascalmpl/library/lang/rascal/syntax/Rascal.rsc#L634)
 
 ## Import, extension, and module loading groups
@@ -636,7 +696,12 @@ once, keeps each strongly connected component together, and respects
 edges between components. The upstream assertions still report four
 false results.
 
-Function declarations now accept anti-patterns inside list formals.
-`HiFiTreeDiffTests` loads. Its 18 cases still fail, with two ambiguous
-parses and 16 calls that fail to match a function alternative.
+The current native run passes all 84 eligible `GraphTests` cases.
+Set and map enumeration for 32-bit integers follows the order of the
+pinned Capsule trie. It visits each node's entries before its children.
+
+All 18 `HiFiTreeDiffTests` cases and all three `FormatterTests` cases
+pass in native Rust. A syntax type can intersect `Tree` in a function
+signature. The runtime also implements `String::indent` and preserves
+CR, LF, and CRLF line boundaries.
 [JVM map key checks](https://github.com/usethesource/rascal/blob/92135ec11c531a9d92697ba4ea158f16a496d119/src/org/rascalmpl/interpreter/result/MapResult.java#L66)

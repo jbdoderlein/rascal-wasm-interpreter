@@ -94,6 +94,8 @@ fn generic_reified_parameters_and_shared_message_extensions() {
         "#Msg(str).definitions==#Msg.definitions;",
         "type(#Msg.symbol,#Msg.definitions)==#Msg;",
         "#Msg!=#Msg(str);",
+        "#int(tuple[void])==#void;",
+        "#int(list[void])!=#void;",
     ] {
         let result = session.evaluate("test:///reification", command);
         assert!(result.diagnostic.is_none(), "{result:?}");

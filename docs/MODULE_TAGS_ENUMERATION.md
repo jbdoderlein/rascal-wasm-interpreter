@@ -70,7 +70,7 @@ all((_ <- []));                // false
 
 The implementation follows these recorded results.
 Tuple and node-child enumeration remain explicitly unsupported.
-Boolean equivalence with enumeration remains unsupported under the existing matching limit.
+Boolean equivalence can consume enumeration results from either operand.
 
 ## Unchanged Salix source
 
