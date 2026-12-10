@@ -802,6 +802,7 @@ fn command_grammar(start: &str) -> Grammar {
         "CatchClosed",
         "CatchOpen",
         "ClosedStmt",
+        "ClosedStatementOperand",
         "OpenStmt",
         "SimpleStmt",
         "ClosedIf",
@@ -1894,12 +1895,13 @@ fn command_grammar(start: &str) -> Grammar {
         vec![l("test"), n("W"), n("Function")],
     );
     b.condition(test_function, 0, Condition::NotFollow(name_chars.clone()));
-    b.production(nt["SimpleStmt"], "function", vec![n("Function")]);
-    b.production(
+    let local_function = b.production(nt["SimpleStmt"], "function", vec![n("Function")]);
+    let tagged_function = b.production(
         nt["SimpleStmt"],
         "tagged_function",
         vec![n("LocalFunctionTags"), n("Function")],
     );
+    let mut declarations = vec![local_function, tagged_function];
     for visibility in ["public", "private"] {
         let rule = b.production(
             nt["SimpleStmt"],
@@ -1907,14 +1909,15 @@ fn command_grammar(start: &str) -> Grammar {
             vec![n("Tags"), l(visibility), n("W"), n("Function")],
         );
         b.condition(rule, 1, Condition::NotFollow(name_chars.clone()));
+        declarations.push(rule);
     }
     let statement_expr = b.production(nt["SimpleStmt"], "expr", vec![n("Expr"), l(";"), n("W")]);
     // Rascal.rsc: Declarator and Variable retain declaration order.
-    b.production(
+    declarations.push(b.production(
         nt["SimpleStmt"],
         "declare",
         vec![n("DeclarationType"), n("Variables"), l(";"), n("W")],
-    );
+    ));
     b.production(nt["Variables"], "one", vec![n("Variable")]);
     b.production(
         nt["Variables"],
@@ -2023,7 +2026,22 @@ fn command_grammar(start: &str) -> Grammar {
     // Closed statements have no unmatched `if` at the end. This binds `else` to the nearest `if`.
     b.production(nt["Stmt"], "statement", vec![n("ClosedStmt")]);
     b.production(nt["Stmt"], "statement", vec![n("OpenStmt")]);
-    b.production(nt["ClosedStmt"], "statement", vec![n("SimpleStmt")]);
+    let closed_simple = b.production(nt["ClosedStmt"], "statement", vec![n("SimpleStmt")]);
+    // Rascal.rsc excludes direct declarations from return, append, and insert operands.
+    let compound_operand = b.production(
+        nt["ClosedStatementOperand"],
+        "statement",
+        vec![n("ClosedStmt")],
+    );
+    b.disallow_child(compound_operand, 0, closed_simple);
+    let simple_operand = b.production(
+        nt["ClosedStatementOperand"],
+        "statement",
+        vec![n("SimpleStmt")],
+    );
+    for declaration in declarations {
+        b.disallow_child(simple_operand, 0, declaration);
+    }
     b.production(nt["ClosedStmt"], "statement", vec![n("ClosedIf")]);
     b.production(nt["OpenStmt"], "statement", vec![n("OpenIf")]);
     for (catch, body) in [
@@ -2423,7 +2441,10 @@ fn command_grammar(start: &str) -> Grammar {
         b.condition(id, 0, Condition::NotFollow(name_chars.clone()));
     }
     // Rascal.rsc: DataTarget uses a colon. Its operand is one statement.
-    for (head, body) in [("ClosedStmt", "ClosedStmt"), ("OpenStmt", "OpenStmt")] {
+    for (head, body) in [
+        ("ClosedStmt", "ClosedStatementOperand"),
+        ("OpenStmt", "OpenStmt"),
+    ] {
         let return_stmt = b.production(nt[head], "return", vec![l("return"), n("W"), n(body)]);
         b.condition(return_stmt, 0, Condition::NotFollow(name_chars.clone()));
         for keyword in ["append", "insert"] {
@@ -4673,21 +4694,6 @@ impl Reader<'_> {
         result.reverse();
         Ok(result)
     }
-    fn statement_operand(&self, node: NodeId) -> Result<Box<Stmt>, Diagnostic> {
-        let statement = self.stmt(node)?;
-        // Rascal.rsc excludes direct declarations from statement operands.
-        if matches!(
-            statement.kind,
-            StmtKind::Declare(..) | StmtKind::Function { .. }
-        ) {
-            return Err(self.syntax_error(
-                node,
-                "A statement operand requires a statement other than a declaration.",
-            ));
-        }
-        Ok(Box::new(statement))
-    }
-
     fn catches(&self, mut node: NodeId, result: &mut Vec<CatchHandler>) -> Result<(), Diagnostic> {
         let mut handlers = Vec::new();
         loop {
@@ -4731,8 +4737,8 @@ impl Reader<'_> {
         let kind = match self.label(node) {
             "labeled" => StmtKind::Labeled(self.name(c[0]), Box::new(self.stmt(c[3])?)),
             "visit" => StmtKind::Expr(self.expr(node)?),
-            "append" => StmtKind::Append(self.target(c[2]), self.statement_operand(c[3])?),
-            "insert" => StmtKind::Insert(self.target(c[2]), self.statement_operand(c[3])?),
+            "append" => StmtKind::Append(self.target(c[2]), Box::new(self.stmt(c[3])?)),
+            "insert" => StmtKind::Insert(self.target(c[2]), Box::new(self.stmt(c[3])?)),
             "statement" => return self.stmt(c[0]),
             "empty_block" => StmtKind::Block(vec![]),
             "empty" => StmtKind::Empty,
@@ -4798,7 +4804,7 @@ impl Reader<'_> {
             "fail" => StmtKind::Fail(None),
             "fail_label" => StmtKind::Fail(Some(self.name(c[2]))),
             "return" => {
-                let operand = self.statement_operand(c[2])?;
+                let operand = Box::new(self.stmt(c[2])?);
                 StmtKind::Return(match operand.kind {
                     StmtKind::Empty => None,
                     StmtKind::Expr(value) => Some(value),
@@ -6743,6 +6749,24 @@ mod tests {
             &parser,
             r"\visit-label: visit(1){case 1: insert \visit-label: 2;}",
         );
+    }
+
+    #[test]
+    fn statement_operands_exclude_direct_declarations() {
+        let parser = CommandParser::new();
+        for keyword in ["return", "append", "insert"] {
+            parse(&parser, &format!("{{ {keyword} N + D; }}"));
+            assert!(
+                parser
+                    .parse(
+                        "test:///invalid",
+                        &format!("{{ {keyword} int n = 1; }}"),
+                        &|| false,
+                    )
+                    .is_err()
+            );
+            parse(&parser, &format!("{{ {keyword} {{ int n = 1; n; }} }}"));
+        }
     }
 
     #[test]

@@ -508,6 +508,19 @@ list type. The values in a stepped range follow numeric promotion as the
 range advances. The JVM reports `ClassCastException` for `[1..3r1]`.
 [Rascal range evaluation](https://github.com/usethesource/rascal/blob/01991b1c25ea380044ce082eac799ac8ab44cccc/src/org/rascalmpl/interpreter/result/IntegerResult.java)
 
+### Visit1 on the current reference
+
+The parser now excludes direct declarations after `return`, `insert`,
+and `append`, as the pinned grammar does. In `Visit1`, this resolves
+`insert N + D;` as addition. Before this change, the second parse read
+`N+` as a syntax type and `D` as the declared variable.
+
+The unchanged `Visit1` module passes 156 of 170 JVM-passing tests in
+native Rust and release Wasm. Twelve cases require supplementary Unicode
+in string visits. The other two depend on map iteration order when a
+reducer concatenates its results.
+[Pinned statement grammar](https://github.com/usethesource/rascal/blob/01991b1c25ea380044ce082eac799ac8ab44cccc/src/org/rascalmpl/library/lang/rascal/syntax/Rascal.rsc#L634)
+
 ## Import, extension, and module loading groups
 
 The [module baseline](reference-92135ec11c-modules.json) records the
