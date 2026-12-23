@@ -441,3 +441,49 @@ impl Evaluator<'_> {
         }
     }
 }
+
+#[cfg(all(test, feature = "browser-salix"))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn exhausting_preview_tokens_preserves_the_previous_preview() {
+        let mut session = Session::new();
+        let source = "test:///preview-limit";
+        let result = session.evaluate(source, "import Content;");
+        assert!(result.diagnostic.is_none(), "{result:?}");
+
+        let capture = |session: &mut Session, code: &str| {
+            session
+                .evaluate_content_with_interrupt(source, code, None, &|| false)
+                .result
+        };
+        let original = capture(
+            &mut session,
+            r#"content("first",Response(Request r){return plain("first");});"#,
+        );
+        assert!(original.diagnostic.is_none(), "{original:?}");
+        let preview = original.preview.expect("first preview");
+
+        session.next_content_id = u64::MAX;
+        let result = capture(
+            &mut session,
+            r#"content("second",Response(Request r){return plain("second");});"#,
+        );
+        assert!(result.preview.is_none(), "{result:?}");
+        assert!(result.value.is_some(), "{result:?}");
+        let diagnostic = result.diagnostic.expect("preview token limit");
+        assert_eq!(diagnostic.message, "The preview token limit was reached.");
+        assert_eq!(diagnostic.location.source, source);
+        assert_eq!(session.next_content_id, u64::MAX);
+        assert_eq!(session.content_preview().unwrap().handle, preview.handle);
+        let response = session.content_request_with_interrupt(
+            &preview.handle,
+            "/",
+            Default::default(),
+            &|| false,
+        );
+        assert!(response.diagnostic.is_none(), "{response:?}");
+        assert_eq!(response.response.unwrap().body, "first");
+    }
+}

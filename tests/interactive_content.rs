@@ -371,6 +371,23 @@ mod enabled {
         assert_eq!(success(&mut session, "writes;").value.as_deref(), Some("1"));
     }
 
+    #[test]
+    fn callback_with_an_unresolved_break_expires_the_preview() {
+        let mut session = imported();
+        let handle = capture(
+            &mut session,
+            r#"content("app",Response(Request r){return plain("<while(true) {break outside;>never<}>");});"#,
+        );
+        let result = request(&mut session, &handle, "/");
+        assert!(result.response.is_none(), "{result:?}");
+        let diagnostic = result.diagnostic.expect("break has no target");
+        assert_eq!(diagnostic.kind, "UnexpectedControlFlow");
+        assert_eq!(diagnostic.location.source, SOURCE);
+        assert_eq!(diagnostic.location.offset, 0);
+        assert!(session.content_preview().is_none());
+        host_error(request(&mut session, &handle, "/"), "ExpiredPreview");
+    }
+
     fn modules(count: i32) -> Vec<ModuleSource> {
         vec![ModuleSource {
             source: "test:///PreviewModule.rsc".into(),

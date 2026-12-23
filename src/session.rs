@@ -290,7 +290,7 @@ impl Session {
             }) => Ok(Command::PropertyTest(e, seed)),
             _ => Err(Diagnostic::at(
                 &Source::new(source, &code),
-                Span { start: 0, end: test.len() },
+                Span { start: 0, end: test.chars().count() },
                 "UnsupportedOperation",
                 "A property test requires an expression that names the test function.",
             )),
