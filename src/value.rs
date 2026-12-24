@@ -61,7 +61,7 @@ pub(crate) enum Value {
         keywords: crate::keywords::Keywords,
         declaration: Option<Arc<Constructor>>,
     },
-    Function(Vec<FunctionCandidate>),
+    Function(Shared<Vec<FunctionCandidate>>),
     Composed(Arc<ComposedFunction>),
     Builtin(String),
     Constructor(Arc<Constructor>),
@@ -149,11 +149,11 @@ impl Value {
             Self::Location(_) => Type::Loc,
             Self::Boolean(_) => Type::Bool,
             Self::String(_) => Type::Str,
-            Self::List(xs) => Type::List(Box::new(element_type(xs.iter()))),
-            Self::Set(xs) => Type::Set(Box::new(element_type(xs.iter()))),
+            Self::List(xs) => Type::List(Shared::from(element_type(xs.iter()))),
+            Self::Set(xs) => Type::Set(Shared::from(element_type(xs.iter()))),
             Self::Map(xs) => Type::Map(
-                Box::new(element_type(xs.iter().map(|p| &p.0))),
-                Box::new(element_type(xs.iter().map(|p| &p.1))),
+                Shared::from(element_type(xs.iter().map(|p| &p.0))),
+                Shared::from(element_type(xs.iter().map(|p| &p.1))),
             ),
             Self::Tuple(xs) => Type::Tuple(xs.iter().map(Self::ty).collect()),
             Self::Node { .. } => Type::Node,
@@ -234,17 +234,17 @@ impl Value {
             } => datatype_type(datatype, arguments),
             Self::Function(alternatives) => {
                 if let [f] = alternatives.as_slice() {
-                    return Type::Function(Box::new(f.result.clone()), f.parameter_types.clone());
+                    return Type::Function(Shared::from(f.result.clone()), f.parameter_types.clone());
                 }
                 let types: Vec<_> = alternatives
                     .iter()
-                    .map(|f| Type::Function(Box::new(f.result.clone()), f.parameter_types.clone()))
+                    .map(|f| Type::Function(Shared::from(f.result.clone()), f.parameter_types.clone()))
                     .collect();
                 Type::Overloaded(types.into())
             }
             Self::Composed(function) => function.ty.clone(),
             Self::Constructor(c) => Type::Function(
-                Box::new(datatype_type(&c.datatype, &c.type_parameters)),
+                Shared::from(datatype_type(&c.datatype, &c.type_parameters)),
                 c.fields.iter().map(|(ty, _)| ty.clone()).collect(),
             ),
             Self::Builtin(name)
@@ -253,15 +253,15 @@ impl Value {
                     "toUpperCase" | "String::toUpperCase" | "toLowerCase" | "String::toLowerCase"
                 ) =>
             {
-                Type::Function(Box::new(Type::Str), vec![Type::Str])
+                Type::Function(Shared::from(Type::Str), vec![Type::Str])
             }
             Self::Builtin(name) if matches!(name.as_str(), "serve" | "util::Webserver::serve") => {
                 Type::Function(
-                    Box::new(Type::Void),
+                    Shared::from(Type::Void),
                     vec![
                         Type::Loc,
                         Type::Function(
-                            Box::new(Type::Named("Response".into())),
+                            Shared::from(Type::Named("Response".into())),
                             vec![Type::Named("Request".into())],
                         ),
                     ],
@@ -270,7 +270,7 @@ impl Value {
             Self::Builtin(name)
                 if matches!(name.as_str(), "shutdown" | "util::Webserver::shutdown") =>
             {
-                Type::Function(Box::new(Type::Void), vec![Type::Loc])
+                Type::Function(Shared::from(Type::Void), vec![Type::Loc])
             }
             Self::Parser(parser) => {
                 let result = match &parser.reified {
@@ -279,7 +279,7 @@ impl Value {
                     }
                     _ => Type::Value,
                 };
-                Type::Function(Box::new(result), vec![Type::Value, Type::Loc])
+                Type::Function(Shared::from(result), vec![Type::Value, Type::Loc])
             }
             Self::Builtin(name) => {
                 crate::session::content_callable_type(name).unwrap_or(Type::Value)
@@ -833,11 +833,11 @@ mod tests {
         let element = Type::Tuple(vec![Type::Value, Type::Str]);
         assert_eq!(
             Value::List(values.clone().into()).ty(),
-            Type::List(Box::new(element.clone()))
+            Type::List(Shared::from(element.clone()))
         );
         assert_eq!(
             Value::Set(values.clone().into()).ty(),
-            Type::Set(Box::new(element.clone()))
+            Type::Set(Shared::from(element.clone()))
         );
         assert_eq!(
             Value::Map(
@@ -848,7 +848,7 @@ mod tests {
                 .into()
             )
             .ty(),
-            Type::Map(Box::new(Type::Int), Box::new(element))
+            Type::Map(Shared::from(Type::Int), Shared::from(element))
         );
         assert_eq!(values[0].ty(), Type::Tuple(vec![Type::Int, Type::Str]));
     }
@@ -857,24 +857,24 @@ mod tests {
     fn empty_collections_keep_void_element_types() {
         assert_eq!(
             Value::List(vec![].into()).ty(),
-            Type::List(Box::new(Type::Void))
+            Type::List(Shared::from(Type::Void))
         );
         assert_eq!(
             Value::Set(vec![].into()).ty(),
-            Type::Set(Box::new(Type::Void))
+            Type::Set(Shared::from(Type::Void))
         );
         assert_eq!(
             Value::Map(vec![].into()).ty(),
-            Type::Map(Box::new(Type::Void), Box::new(Type::Void))
+            Type::Map(Shared::from(Type::Void), Shared::from(Type::Void))
         );
-        assert!(Value::List(vec![].into()).matches(&Type::List(Box::new(Type::Int))));
+        assert!(Value::List(vec![].into()).matches(&Type::List(Shared::from(Type::Int))));
         assert!(Value::Map(vec![].into())
-            .matches(&Type::Map(Box::new(Type::Str), Box::new(Type::Bool))));
+            .matches(&Type::Map(Shared::from(Type::Str), Shared::from(Type::Bool))));
     }
 
     #[test]
     fn matches_preserves_void_and_uninitialized_rules_in_nested_values() {
-        let label = Type::Label(Box::new(Type::Void), "field".into());
+        let label = Type::Label(Shared::from(Type::Void), "field".into());
         assert!(Value::Void.matches(&Type::Void));
         assert!(Value::Void.matches(&label));
         assert!(!Value::Void.matches(&Type::Value));
@@ -883,11 +883,11 @@ mod tests {
             assert!(!Value::Uninitialized.matches(&ty));
         }
         assert!(!Value::List(vec![Value::Uninitialized].into())
-            .matches(&Type::List(Box::new(Type::Int))));
+            .matches(&Type::List(Shared::from(Type::Int))));
         assert!(!Value::Tuple(vec![Value::Void].into()).matches(&Type::Tuple(vec![Type::Value])));
         assert!(
             Value::Tuple(vec![integer(1)].into()).matches(&Type::Tuple(vec![Type::Label(
-                Box::new(Type::Int),
+                Shared::from(Type::Int),
                 "x".into()
             )]))
         );
@@ -910,15 +910,15 @@ mod tests {
     #[test]
     fn constructor_matches_pinned_function_overlap() {
         let constructor = constructor_value(Type::Value);
-        assert!(constructor.matches(&Type::Function(Box::new(Type::Value), vec![Type::Int])));
+        assert!(constructor.matches(&Type::Function(Shared::from(Type::Value), vec![Type::Int])));
         assert!(!constructor.matches(&Type::Function(
-            Box::new(Type::Named("Other".into())),
+            Shared::from(Type::Named("Other".into())),
             vec![Type::Int]
         )));
-        assert!(!constructor.matches(&Type::Function(Box::new(Type::Value), vec![])));
+        assert!(!constructor.matches(&Type::Function(Shared::from(Type::Value), vec![])));
         let narrow = constructor_value(Type::Int);
-        assert!(narrow.matches(&Type::Function(Box::new(Type::Value), vec![Type::Value])));
-        assert!(!narrow.matches(&Type::Function(Box::new(Type::Value), vec![Type::Bool])));
+        assert!(narrow.matches(&Type::Function(Shared::from(Type::Value), vec![Type::Value])));
+        assert!(!narrow.matches(&Type::Function(Shared::from(Type::Value), vec![Type::Bool])));
     }
     fn data(keywords: crate::VecMap<Value>) -> Value {
         Value::Data {
@@ -986,24 +986,24 @@ mod tests {
         code.result = Type::Bool;
         code.parameter_types = vec![Type::Int];
         code.signature = "bool (int);".into();
-        let first_type = Type::Function(Box::new(Type::Int), vec![Type::Str]);
-        assert_eq!(Value::Function(vec![first.clone().into()]).ty(), first_type);
+        let first_type = Type::Function(Shared::from(Type::Int), vec![Type::Str]);
+        assert_eq!(Value::Function(vec![first.clone().into()].into()).ty(), first_type);
         assert_eq!(
-            Value::Function(vec![first.clone().into()]).display(),
+            Value::Function(vec![first.clone().into()].into()).display(),
             "int (str);"
         );
         assert_eq!(
-            Value::Function(vec![first.into(), Arc::new(second).into()]).ty(),
+            Value::Function(vec![first.into(), Arc::new(second).into()].into()).ty(),
             Type::Overloaded(vec![
                 first_type,
-                Type::Function(Box::new(Type::Bool), vec![Type::Int]),
+                Type::Function(Shared::from(Type::Bool), vec![Type::Int]),
             ].into())
         );
     }
 
     #[test]
     fn generic_constructor_type_retains_open_parameters() {
-        let parameter = Type::Parameter("T".into(), Box::new(Type::Value));
+        let parameter = Type::Parameter("T".into(), Shared::from(Type::Value));
         let Value::Constructor(c) = constructor_value(parameter.clone()) else {
             unreachable!()
         };
@@ -1012,7 +1012,7 @@ mod tests {
         assert_eq!(
             Value::Constructor(Arc::new(declaration)).ty(),
             Type::Function(
-                Box::new(Type::Applied("Tree".into(), vec![parameter.clone()])),
+                Shared::from(Type::Applied("Tree".into(), vec![parameter.clone()])),
                 vec![parameter],
             )
         );

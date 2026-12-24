@@ -12,7 +12,7 @@ impl Evaluator<'_> {
         self.session.scopes.get_mut(scope).bindings.insert(
             VALUES.into(),
             Binding {
-                ty: Type::List(Box::new(Type::Void)),
+                ty: Type::List(Shared::from(Type::Void)),
                 value: Value::List(Vec::new().into()),
                 inferred: true,
                 callable_declaration: false,
@@ -121,7 +121,7 @@ impl Evaluator<'_> {
             let Type::List(element) = &binding.ty else {
                 unreachable!()
             };
-            binding.ty = Type::List(Box::new(element.lub(&value.value.ty())));
+            binding.ty = Type::List(Shared::from(element.lub(&value.value.ty())));
             let Value::List(values) = &mut binding.value else {
                 unreachable!()
             };

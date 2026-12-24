@@ -215,7 +215,7 @@ pub(crate) fn prepare_grammar_module_with_contexts(
             if message == "Interrupted" {
                 let mut location = location;
                 location.length = 0;
-                location.end = location.begin.clone();
+                location.end = location.begin;
                 GrammarModuleError::Parse(ParseError {
                     kind: ParseErrorKind::Interrupted,
                     location,

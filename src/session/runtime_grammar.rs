@@ -374,7 +374,7 @@ impl Evaluator<'_> {
                 "maxAmbDepth" | "maxRecoveryAttempts" | "maxRecoveryTokens" => Type::Int,
                 "filters" => {
                     let tree = Type::Named("Tree".into());
-                    Type::Set(Box::new(Type::Function(Box::new(tree.clone()), vec![tree])))
+                    Type::Set(Shared::from(Type::Function(Shared::from(tree.clone()), vec![tree])))
                 }
                 // AbstractFunction.bindKeywordArgs uses only declared keywords.
                 _ => continue,

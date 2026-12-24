@@ -278,7 +278,7 @@ impl Evaluator<'_> {
                 }
             }
         }
-        let element = Box::new(if af.is_empty() || bf.is_empty() {
+        let element = Shared::from(if af.is_empty() || bf.is_empty() {
             Type::Void
         } else {
             Type::Tuple(vec![af[0].clone(), bf[1].clone()])
@@ -321,8 +321,8 @@ impl Evaluator<'_> {
             }
             _ => None,
         };
-        let (at, a_set) = operand(left).ok_or_else(&unsupported)?;
-        let (bt, b_set) = operand(right).ok_or_else(&unsupported)?;
+        let (at, a_set) = operand(left).ok_or_else(unsupported)?;
+        let (bt, b_set) = operand(right).ok_or_else(unsupported)?;
         let a_relation = matches!(at, Type::Tuple(_) | Type::Void);
         let b_relation = matches!(bt, Type::Tuple(_) | Type::Void);
         if a_set != b_set && !(a_set && !a_relation && b_relation) {
@@ -356,7 +356,7 @@ impl Evaluator<'_> {
         };
         let mut types = fields(at, a.is_empty());
         types.extend(fields(bt, b.is_empty()));
-        let element = Box::new(Type::Tuple(types));
+        let element = Shared::from(Type::Tuple(types));
         let mut rows = Vec::new();
         for x in a {
             for y in b {
@@ -411,7 +411,7 @@ impl Evaluator<'_> {
                     values.push(Value::Tuple(vec![x.clone(), y.clone()].into()));
                 }
             }
-            let element = Box::new(Type::Tuple(vec![
+            let element = Shared::from(Type::Tuple(vec![
                 at.unlabel().clone(),
                 bt.unlabel().clone(),
             ]));
@@ -440,7 +440,7 @@ impl Evaluator<'_> {
         if let (Value::Map(entries), Type::Map(key, value)) =
             (&receiver.value, receiver.ty.unlabel())
         {
-            let fields = [*key.clone(), *value.clone()];
+            let fields = [(**key).clone(), (**value).clone()];
             if indices
                 .iter()
                 .enumerate()
@@ -479,7 +479,7 @@ impl Evaluator<'_> {
             }
             return Ok(TypedValue {
                 value: Value::Set(result.into()),
-                ty: Type::Set(Box::new(element)),
+                ty: Type::Set(Shared::from(element)),
             });
         }
         let (items, element, is_set) = match (&receiver.value, receiver.ty.unlabel()) {
@@ -516,9 +516,9 @@ impl Evaluator<'_> {
                 Value::List(result.into())
             },
             ty: if is_set {
-                Type::Set(Box::new(projected_element))
+                Type::Set(Shared::from(projected_element))
             } else {
-                Type::List(Box::new(projected_element))
+                Type::List(Shared::from(projected_element))
             },
         })
     }
@@ -700,9 +700,9 @@ impl Evaluator<'_> {
                 Type::Tuple(tail)
             };
             result.ty = if is_set {
-                Type::Set(Box::new(element))
+                Type::Set(Shared::from(element))
             } else {
-                Type::List(Box::new(element))
+                Type::List(Shared::from(element))
             };
             Ok(result)
         })())

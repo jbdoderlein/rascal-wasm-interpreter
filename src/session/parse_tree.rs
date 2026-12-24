@@ -55,14 +55,14 @@ pub(super) fn schema() -> Datatype {
             "appl",
             vec![
                 (Type::Named("Production".into()), "prod"),
-                (Type::List(Box::new(tree.clone())), "args"),
+                (Type::List(Shared::from(tree.clone())), "args"),
             ],
         ),
         (
             "cycle",
             vec![(symbol, "symbol"), (Type::Int, "cycleLength")],
         ),
-        ("amb", vec![(Type::Set(Box::new(tree)), "alternatives")]),
+        ("amb", vec![(Type::Set(Shared::from(tree)), "alternatives")]),
         ("char", vec![(Type::Int, "character")]),
     ];
     Datatype {

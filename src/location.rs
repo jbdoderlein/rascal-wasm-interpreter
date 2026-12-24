@@ -1,4 +1,5 @@
 //! Owned Rascal location values. Reference: SourceLocationResult and vallang 1.1.1.
+use crate::shared::Shared;
 use crate::{command::Type, value::Value};
 use num_traits::ToPrimitive;
 
@@ -261,8 +262,8 @@ fn pair((a, b): (i32, i32)) -> Value {
 }
 fn pair_type() -> Type {
     Type::Tuple(vec![
-        Type::Label(Box::new(Type::Int), "line".into()),
-        Type::Label(Box::new(Type::Int), "column".into()),
+        Type::Label(Shared::from(Type::Int), "line".into()),
+        Type::Label(Shared::from(Type::Int), "column".into()),
     ])
 }
 impl SourceLocationValue {

@@ -140,7 +140,7 @@ impl std::ops::Deref for Function {
 
 #[derive(Clone, Debug)]
 pub(crate) struct FunctionCode {
-    pub syntax: String,
+    pub syntax: crate::command::SyntaxHash,
     pub memo: Option<memo::MemoConfig>,
     pub result: Type,
     pub parameters: Vec<Parameter>,
@@ -1004,15 +1004,15 @@ impl Evaluator<'_> {
         Ok(match kind {
             CollectionKind::List => TypedValue {
                 value: Value::List(elements.into()),
-                ty: Type::List(Box::new(element_type)),
+                ty: Type::List(Shared::from(element_type)),
             },
             CollectionKind::Set => TypedValue {
                 value: Value::Set(elements.into()),
-                ty: Type::Set(Box::new(element_type)),
+                ty: Type::Set(Shared::from(element_type)),
             },
             CollectionKind::Map => TypedValue {
                 value: Value::Map(mappings.into()),
-                ty: Type::Map(Box::new(key_type), Box::new(element_type)),
+                ty: Type::Map(Shared::from(key_type), Shared::from(element_type)),
             },
         })
     }
@@ -1602,7 +1602,7 @@ impl Evaluator<'_> {
             unreachable!()
         };
         self.make_function(
-            syntax.clone(),
+            *syntax,
             result.clone(),
             None,
             parameters.clone(),
@@ -1846,7 +1846,7 @@ impl Evaluator<'_> {
             ExprKind::Project(receiver, selectors) => {
                 let receiver_value = self.expr(receiver)?;
                 let map_fields = if let Type::Map(key, value) = receiver_value.ty.unlabel() {
-                    Some(Type::Tuple(vec![*key.clone(), *value.clone()]))
+                    Some(Type::Tuple(vec![(**key).clone(), (**value).clone()]))
                 } else {
                     None
                 };
@@ -1898,7 +1898,7 @@ impl Evaluator<'_> {
                 let values = self.elements(elements, &mut ty)?;
                 Ok(TypedValue {
                     value: Value::List(values.into_iter().map(|v| v.value).collect()),
-                    ty: Type::List(Box::new(ty)),
+                    ty: Type::List(Shared::from(ty)),
                 })
             }
             ExprKind::Tuple(elements) => {
@@ -1916,7 +1916,7 @@ impl Evaluator<'_> {
                 }
                 Ok(TypedValue {
                     value: Value::Set(values.into()),
-                    ty: Type::Set(Box::new(ty)),
+                    ty: Type::Set(Shared::from(ty)),
                 })
             }
             ExprKind::Map(elements) => {
@@ -1942,7 +1942,7 @@ impl Evaluator<'_> {
                 }
                 Ok(TypedValue {
                     value: Value::Map(values.into()),
-                    ty: Type::Map(Box::new(key_type), Box::new(value_type)),
+                    ty: Type::Map(Shared::from(key_type), Shared::from(value_type)),
                 })
             }
             _ => unreachable!("The dispatcher selects the expression group."),
@@ -1995,7 +1995,7 @@ impl Evaluator<'_> {
                 )
                 .map_err(|error| self.error(e.span, error.kind, error.message))?;
                 let ty = if matches!(receiver.value, Value::Node { .. } | Value::Data { .. }) {
-                    Type::List(Box::new(Type::Value))
+                    Type::List(Shared::from(Type::Value))
                 } else {
                     receiver.ty
                 };
@@ -2190,7 +2190,7 @@ impl Evaluator<'_> {
                     }
                     return Ok(TypedValue {
                         value: Value::List(result.into()),
-                        ty: Type::List(Box::new(ty.lub(&element.ty))),
+                        ty: Type::List(Shared::from(ty.lub(&element.ty))),
                     });
                 }
             }
@@ -2349,7 +2349,7 @@ impl Evaluator<'_> {
             .map_err(|error| self.error(span, error.kind, error.message))?;
         Ok(TypedValue {
             value,
-            ty: Type::Set(Box::new(element.ty.lub(element_type))),
+            ty: Type::Set(Shared::from(element.ty.lub(element_type))),
         })
     }
     fn integer_value(&self, value: TypedValue, span: Span) -> Result<BigInt, ExecutionError> {
@@ -2399,7 +2399,7 @@ impl Evaluator<'_> {
             if let ExprKind::Splice(inner) = &expression.kind {
                 let value = self.expr(inner)?;
                 let element = match value.ty.unlabel() {
-                    Type::List(ty) | Type::Set(ty) => Some(*ty.clone()),
+                    Type::List(ty) | Type::Set(ty) => Some((**ty).clone()),
                     _ => None,
                 };
                 if let Some(element) = element {
@@ -2746,7 +2746,7 @@ impl Evaluator<'_> {
             ));
         }
         let ty = match value.ty.unlabel() {
-            Type::List(element) | Type::Map(_, element) => *element.clone(),
+            Type::List(element) | Type::Map(_, element) => (**element).clone(),
             Type::Tuple(fields) => {
                 let i = self.integer_index(&key.value, fields.len(), span)?;
                 fields[i].unlabel().clone()
@@ -3333,7 +3333,7 @@ impl Evaluator<'_> {
                         }
                         let i = self.integer_index(&key.value, values.len(), index.span)?;
                         let element = match value.ty.unlabel() {
-                            Type::List(t) => *t.clone(),
+                            Type::List(t) => (**t).clone(),
                             _ => {
                                 return Err(self.error(
                                     target.span,
@@ -3352,7 +3352,7 @@ impl Evaluator<'_> {
                             span,
                         )?;
                         if self.target_inferred(receiver) {
-                            ty = Type::List(Box::new(element.lub(&next.ty)));
+                            ty = Type::List(Shared::from(element.lub(&next.ty)));
                         }
                         let released = self.release_collection(
                             receiver,
@@ -3372,7 +3372,7 @@ impl Evaluator<'_> {
                     }
                     Value::Map(mut values) => {
                         let (key_type, element) = match value.ty.unlabel() {
-                            Type::Map(k, v) => (*k.clone(), *v.clone()),
+                            Type::Map(k, v) => ((**k).clone(), (**v).clone()),
                             _ => {
                                 return Err(self.error(
                                     target.span,
@@ -3395,8 +3395,8 @@ impl Evaluator<'_> {
                         )?;
                         if self.target_inferred(receiver) {
                             ty = Type::Map(
-                                Box::new(key_type.lub(&key.ty)),
-                                Box::new(element.lub(&next.ty)),
+                                Shared::from(key_type.lub(&key.ty)),
+                                Shared::from(element.lub(&next.ty)),
                             );
                         }
                         let released = self.release_collection(
@@ -3876,7 +3876,7 @@ impl Evaluator<'_> {
             unreachable!()
         };
         Ok(Flow::Value(self.declare_function(
-            syntax.clone(),
+            *syntax,
             result.clone(),
             name.clone(),
             parameters.clone(),

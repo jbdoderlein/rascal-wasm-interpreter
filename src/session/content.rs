@@ -79,7 +79,7 @@ pub(crate) fn callable_type(name: &str) -> Option<Type> {
     if !module(origin) || !exports(name) {
         return None;
     }
-    let function = |result, parameters| Type::Function(Box::new(result), parameters);
+    let function = |result, parameters| Type::Function(Shared::from(result), parameters);
     let mut alternatives = Vec::new();
     for (datatype, schema) in schemas() {
         for fields in schema.variants(name) {
@@ -154,19 +154,19 @@ fn keyword(name: &str, ty: Type, default: Expr) -> KeywordParameter {
     }
 }
 fn string_map() -> Type {
-    Type::Map(Box::new(Type::Str), Box::new(Type::Str))
+    Type::Map(Shared::from(Type::Str), Shared::from(Type::Str))
 }
 fn named(name: &str) -> Type {
     Type::Named(name.into())
 }
 fn body_type() -> Type {
     Type::Function(
-        Box::new(Type::Value),
+        Shared::from(Type::Value),
         vec![Type::Applied("type".into(), vec![Type::Value])],
     )
 }
 fn callback_type() -> Type {
-    Type::Function(Box::new(named("Response")), vec![named("Request")])
+    Type::Function(Shared::from(named("Response")), vec![named("Request")])
 }
 fn fields(pos: Vec<(Type, &str)>, keywords: Vec<KeywordParameter>) -> Shared<ConstructorFields> {
     ConstructorFields {
@@ -267,7 +267,7 @@ pub(super) fn schemas() -> BTreeMap<String, Datatype> {
         ),
         keyword(
             "formatter",
-            Type::Function(Box::new(Type::Str), vec![Type::Value]),
+            Type::Function(Shared::from(Type::Str), vec![Type::Value]),
             formatter(),
         ),
     ];
@@ -733,7 +733,7 @@ impl Evaluator<'_> {
                 )
             }
             [value, format]
-                if format.matches(&Type::Function(Box::new(Type::Str), vec![Type::Value])) =>
+                if format.matches(&Type::Function(Shared::from(Type::Str), vec![Type::Value])) =>
             {
                 let mut options = BTreeMap::new();
                 options.insert("formatter".into(), format.clone());

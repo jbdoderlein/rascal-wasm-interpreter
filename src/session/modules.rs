@@ -7,6 +7,7 @@ use super::*;
 use crate::name::Name;
 use crate::command::{Module, ModuleVisibility};
 use std::collections::{HashMap, hash_map::Entry};
+use std::cell::RefCell;
 
 #[derive(Clone, Debug, Serialize)]
 pub struct WorkspaceEvaluation {
@@ -128,6 +129,8 @@ struct PreparedModules {
     order: Vec<String>,
     sources: BTreeMap<String, String>,
     inputs: Vec<ModuleSource>,
+    /// The results of `extension_ancestors`. The modules do not change.
+    ancestors: RefCell<BTreeMap<String, Arc<BTreeSet<String>>>>,
 }
 
 pub(super) fn native_module(name: &str) -> bool {
@@ -190,8 +193,8 @@ fn graph_environment(
     visible.extend(crate::reification::schemas().keys().cloned());
     let mut imports = BTreeSet::new();
     let extensions = extension_ancestors(name, graph);
-    let mut visible_modules = extensions.clone();
-    for owner in &extensions {
+    let mut visible_modules = BTreeSet::clone(&extensions);
+    for owner in extensions.iter() {
         for (command, _) in &graph.modules[owner].1.declarations {
             if let Command::Import(dependency, _) | Command::Extend(dependency, _) = command {
                 if matches!(command, Command::Import(..)) {
@@ -208,7 +211,7 @@ fn graph_environment(
                 }
                 if let Some(types) = local_types.get(dependency) {
                     visible.extend(types.iter().cloned());
-                    visible_modules.extend(extension_ancestors(dependency, graph));
+                    visible_modules.extend(extension_ancestors(dependency, graph).iter().cloned());
                 }
             }
         }
@@ -349,7 +352,10 @@ fn datatype_identity(
 }
 
 // Extension ancestors contribute local declarations. Imports retain their own scope.
-fn extension_ancestors(name: &str, graph: &PreparedModules) -> BTreeSet<String> {
+fn extension_ancestors(name: &str, graph: &PreparedModules) -> Arc<BTreeSet<String>> {
+    if let Some(known) = graph.ancestors.borrow().get(name) {
+        return known.clone();
+    }
     let mut result = BTreeSet::new();
     let mut pending = vec![name.to_owned()];
     while let Some(name) = pending.pop() {
@@ -364,6 +370,9 @@ fn extension_ancestors(name: &str, graph: &PreparedModules) -> BTreeSet<String> 
             }
         }
     }
+    let result = Arc::new(result);
+    let mut ancestors = graph.ancestors.borrow_mut();
+    ancestors.insert(name.to_owned(), result.clone());
     result
 }
 
@@ -371,12 +380,12 @@ fn extension_ancestors(name: &str, graph: &PreparedModules) -> BTreeSet<String> 
 // An extended module contributes its imports too: extend copies them into the extending module.
 fn grammar_dependencies(name: &str, graph: &PreparedModules) -> Vec<String> {
     let ancestors = extension_ancestors(name, graph);
-    let mut dependencies = ancestors.clone();
-    for ancestor in &ancestors {
+    let mut dependencies = BTreeSet::clone(&ancestors);
+    for ancestor in ancestors.iter() {
         for (command, _) in &graph.modules[ancestor].1.declarations {
             if let Command::Import(imported, _) = command {
                 if graph.modules.contains_key(imported) {
-                    dependencies.extend(extension_ancestors(imported, graph));
+                    dependencies.extend(extension_ancestors(imported, graph).iter().cloned());
                 }
             }
         }
@@ -1036,6 +1045,7 @@ impl Session {
             order,
             sources: snapshots,
             inputs: sources.to_vec(),
+            ancestors: RefCell::default(),
         })
     }
 
@@ -1223,9 +1233,9 @@ impl Session {
                                 Alias {
                                     parameters: schema.parameters.clone(),
                                     ty: if schema.parameters.is_empty() {
-                                        Type::Named(name.clone())
+                                        Type::Named(name.clone().into())
                                     } else {
-                                        Type::Applied(name.clone(), schema.parameters.clone())
+                                        Type::Applied(name.clone().into(), schema.parameters.clone())
                                     },
                                 }.into(),
                             );
@@ -1246,9 +1256,9 @@ impl Session {
                         Alias {
                             parameters: parameters.clone(),
                             ty: if parameters.is_empty() {
-                                Type::Named(identity)
+                                Type::Named(identity.into())
                             } else {
-                                Type::Applied(identity, parameters.clone())
+                                Type::Applied(identity.into(), parameters.clone())
                             },
                         }.into(),
                     );
@@ -1258,6 +1268,15 @@ impl Session {
         let mut initialized = BTreeMap::new();
         // Keep reuse inside this load so a new source graph builds its own definitions.
         let mut prepared_grammars = HashMap::new();
+        let grammar_modules: BTreeSet<&String> = graph
+            .modules
+            .iter()
+            .filter(|(_, (_, module))| {
+                let mut commands = module.declarations.iter().map(|(command, _)| command);
+                commands.any(|command| matches!(command, Command::Grammar { .. }))
+            })
+            .map(|(name, _)| name)
+            .collect();
         let mut stores: BTreeMap<String, ModuleEnvironment> = BTreeMap::new();
         'initialize: for name in &graph.order {
             let (input, module) = &graph.modules[name];
@@ -1330,31 +1349,17 @@ impl Session {
             // direct imports, and the extends of those imports. Syntax that a module only
             // reaches through the imports of an import is not visible.
             let visible: BTreeSet<String> = grammar_dependencies(name, &graph).into_iter().collect();
-            let (grammar_codes, grammar_origins): (Vec<_>, Vec<_>) = graph
+            // These modules determine the grammar, because a load does not change a module.
+            let contributors: Vec<&String> = graph
                 .order
                 .iter()
-                .filter(|dependency| *dependency == name || visible.contains(*dependency))
-                .flat_map(|dependency| {
-                    let (origin, module) = &graph.modules[dependency];
-                    let dependencies = grammar_dependencies(dependency, &graph);
-                    module.declarations.iter().filter_map(move |(command, _)| {
-                        if let Command::Grammar { code, span, .. } = command {
-                            Some((
-                                super::runtime_grammar::GrammarEntry {
-                                    code: code.clone(),
-                                    module: dependency.clone(),
-                                    dependencies: dependencies.clone(),
-                                },
-                                (origin, *span),
-                            ))
-                        } else {
-                            None
-                        }
-                    })
+                .filter(|dependency| {
+                    grammar_modules.contains(dependency)
+                        && (*dependency == name || visible.contains(*dependency))
                 })
-                .unzip();
-            if !grammar_codes.is_empty() {
-                match prepared_grammars.entry(grammar_codes) {
+                .collect();
+            if !contributors.is_empty() {
+                match prepared_grammars.entry(contributors) {
                     Entry::Occupied(entry) => {
                         if interrupt() {
                             result.diagnostic = Some(Diagnostic::at(
@@ -1368,8 +1373,27 @@ impl Session {
                         environment.grammar = Shared::clone(entry.get());
                     }
                     Entry::Vacant(entry) => {
+                        let (grammar_codes, grammar_origins): (Vec<_>, Vec<_>) = entry
+                            .key()
+                            .iter()
+                            .flat_map(|dependency| {
+                                let (origin, module) = &graph.modules[*dependency];
+                                let dependencies = grammar_dependencies(dependency, &graph);
+                                module.declarations.iter().filter_map(move |(command, _)| {
+                                    let Command::Grammar { code, span, .. } = command else {
+                                        return None;
+                                    };
+                                    let entry = super::runtime_grammar::GrammarEntry {
+                                        code: code.clone(),
+                                        module: (*dependency).clone(),
+                                        dependencies: dependencies.clone(),
+                                    };
+                                    Some((entry, (origin, *span)))
+                                })
+                            })
+                            .unzip();
                         let (grammar_source, contexts) =
-                            super::runtime_grammar::grammar_source(entry.key());
+                            super::runtime_grammar::grammar_source(&grammar_codes);
                         match crate::grammar_values::declarations_with_contexts(
                             &input.source,
                             &grammar_source,
@@ -1380,7 +1404,7 @@ impl Session {
                                 let grammar =
                                     Shared::from(super::runtime_grammar::GrammarEnvironment {
                                         types,
-                                        declarations: entry.key().clone(),
+                                        declarations: grammar_codes,
                                         definitions,
                                     });
                                 entry.insert(grammar.clone());
@@ -1528,9 +1552,9 @@ impl Session {
                         Alias {
                             parameters: schema.parameters.clone(),
                             ty: if schema.parameters.is_empty() {
-                                Type::Named(local.clone())
+                                Type::Named(local.clone().into())
                             } else {
-                                Type::Applied(local.clone(), schema.parameters.clone())
+                                Type::Applied(local.clone().into(), schema.parameters.clone())
                             },
                         }.into(),
                     );
@@ -1622,7 +1646,7 @@ impl Evaluator<'_> {
         let alternatives = |value: &Value| match value {
             Value::Function(functions) => Some(functions.clone()),
             Value::Constructor(constructor) => {
-                Some(vec![self.constructor_alternative(constructor)])
+                Some(vec![self.constructor_alternative(constructor)].into())
             }
             _ => None,
         };
@@ -1854,11 +1878,11 @@ impl Evaluator<'_> {
             }
             // A module scope with no local alternatives gives the same result on each call.
             let key = (id != 0 && scope.module_name.is_some() && alternatives.is_empty())
-                .then(|| (id, name.to_owned(), type_of, native_overloads));
-            if let Some(found) = key
-                .as_ref()
-                .and_then(|key| self.session.scopes.lookups.borrow().get(key).cloned())
-            {
+                .then_some((id, type_of, native_overloads));
+            if let Some(found) = key.and_then(|key| {
+                let lookups = self.session.scopes.lookups.borrow();
+                lookups.get(&key)?.get(name).cloned()
+            }) {
                 return found;
             }
             let mut schema_constructor = None;
@@ -2019,19 +2043,27 @@ impl Evaluator<'_> {
                 if let Some(constructor) = schema_constructor {
                     alternatives.push(self.constructor_alternative(&constructor));
                 }
-                let result = TypedValue::plain(Value::Function(alternatives));
+                let result = TypedValue::plain(Value::Function(alternatives.into()));
                 if let Some(key) = key {
                     self.session
                         .scopes
                         .lookups
                         .borrow_mut()
-                        .insert(key, Some(result.clone()));
+                        .entry(key)
+                        .or_default()
+                        .insert(name.to_owned(), Some(result.clone()));
                 }
                 return Some(result);
             }
             if !constructors.is_empty() || schema_constructor.is_some() {
                 if let Some(key) = key {
-                    self.session.scopes.lookups.borrow_mut().insert(key, None);
+                    self.session
+                        .scopes
+                        .lookups
+                        .borrow_mut()
+                        .entry(key)
+                        .or_default()
+                        .insert(name.to_owned(), None);
                 }
                 return None;
             }

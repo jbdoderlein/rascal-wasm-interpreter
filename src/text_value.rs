@@ -1,5 +1,6 @@
 //! Read and write Vallang text values.
 //! Reference: Prelude.readTextValueString and vallang StandardTextReader.
+use crate::shared::Shared;
 use crate::value::Constructor;
 use crate::{
     command::Type,
@@ -379,7 +380,7 @@ impl Reader<'_> {
                     );
                 }
                 self.schemas.push(Schema {
-                    datatype: datatype.clone(),
+                    datatype: datatype.into(),
                     parameters: parameters.clone(),
                     name: name.clone(),
                     fields,
@@ -541,8 +542,8 @@ impl Reader<'_> {
             self.expect(',')?;
             let definitions = self.value(
                 &Type::Map(
-                    Box::new(symbol_type),
-                    Box::new(Type::Named("Production".into())),
+                    Shared::from(symbol_type),
+                    Shared::from(Type::Named("Production".into())),
                 ),
                 depth + 1,
             )?;
@@ -662,7 +663,7 @@ impl Reader<'_> {
                 .map(|p| crate::generics::substitute(p, &inferred))
                 .map(|p| {
                     if let Type::Parameter(_, bound) = p {
-                        *bound
+                        bound.into_owned()
                     } else {
                         p
                     }
@@ -842,8 +843,8 @@ fn data<'a>(value: &'a Value, datatype: &str, name: &str) -> Option<&'a [Value]>
 fn field_type(value: &Value) -> std::result::Result<Type, &'static str> {
     if let Some([Value::String(name), inner]) = data(value, "Symbol", "label") {
         return Ok(Type::Label(
-            Box::new(crate::reification::symbol_type(inner)?),
-            name.clone(),
+            Shared::from(crate::reification::symbol_type(inner)?),
+            name.into(),
         ));
     }
     crate::reification::symbol_type(value)

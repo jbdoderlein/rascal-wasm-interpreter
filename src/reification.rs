@@ -1,5 +1,6 @@
 //! Pure type values. See docs/tasks/REIFICATION_VALUES.md for reference sources.
 
+use crate::shared::Shared;
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::{
@@ -356,8 +357,8 @@ pub(crate) fn from_parts(symbol: Value, definitions: Value) -> Result<Value, &'s
     validate(
         &definitions,
         &Type::Map(
-            Box::new(Type::Named("Symbol".into())),
-            Box::new(Type::Named("Production".into())),
+            Shared::from(Type::Named("Symbol".into())),
+            Shared::from(Type::Named("Production".into())),
         ),
         schemas,
     )?;
@@ -389,7 +390,7 @@ fn validate(value: &Value, ty: &Type, schemas: &Datatypes) -> Result<(), &'stati
             Type::Named(name),
         ) if datatype == name && arguments.is_empty() => {
             let constructor = schemas
-                .get(name)
+                .get(name.as_str())
                 .and_then(|d| d.constructors.get(constructor.as_str()))
                 .ok_or(UNSUPPORTED)?;
             if constructor.positional.len() != fields.len() {
@@ -452,7 +453,7 @@ pub(crate) fn symbol_type(value: &Value) -> Result<Type, &'static str> {
                         let [Value::String(name), inner] = fields.as_slice() else {
                             return Err(INVALID);
                         };
-                        return Ok(Type::Label(Box::new(symbol_type(inner)?), name.clone()));
+                        return Ok(Type::Label(Shared::from(symbol_type(inner)?), name.clone().into()));
                     }
                 }
                 symbol_type(value)
@@ -472,10 +473,10 @@ pub(crate) fn symbol_type(value: &Value) -> Result<Type, &'static str> {
         ("value", []) => Type::Value,
         ("node", []) => Type::Node,
         ("label", [Value::String(_), inner]) => symbol_type(inner)?,
-        ("list", xs) => Type::List(Box::new(unary(xs)?)),
-        ("set", xs) => Type::Set(Box::new(unary(xs)?)),
-        ("lrel", [xs]) => Type::List(Box::new(tuple_type(types(xs)?))),
-        ("rel", [xs]) => Type::Set(Box::new(tuple_type(types(xs)?))),
+        ("list", xs) => Type::List(Shared::from(unary(xs)?)),
+        ("set", xs) => Type::Set(Shared::from(unary(xs)?)),
+        ("lrel", [xs]) => Type::List(Shared::from(tuple_type(types(xs)?))),
+        ("rel", [xs]) => Type::Set(Shared::from(tuple_type(types(xs)?))),
         ("map", [k, v]) => {
             let mut fields = types(&Value::List(vec![k.clone(), v.clone()].into()))?;
             if !fields.iter().all(|field| matches!(field, Type::Label(..))) {
@@ -486,12 +487,12 @@ pub(crate) fn symbol_type(value: &Value) -> Result<Type, &'static str> {
             }
             let value = fields.pop().unwrap();
             let key = fields.pop().unwrap();
-            Type::Map(Box::new(key), Box::new(value))
+            Type::Map(Shared::from(key), Shared::from(value))
         }
         ("tuple", [xs]) => tuple_type(types(xs)?),
         ("reified", xs) => Type::Applied("type".into(), vec![unary(xs)?]),
         ("parameter", [Value::String(name), bound]) => {
-            Type::Parameter(name.clone(), Box::new(symbol_type(bound)?))
+            Type::Parameter(name.clone(), Shared::from(symbol_type(bound)?))
         }
         ("adt", [Value::String(name), parameters]) => {
             // ADT parameters retain void. An empty constructor can bind &T to void.
@@ -503,16 +504,16 @@ pub(crate) fn symbol_type(value: &Value) -> Result<Type, &'static str> {
                 return Err(UNSUPPORTED);
             }
             if args.is_empty() {
-                Type::Named(name.clone())
+                Type::Named(name.clone().into())
             } else {
-                Type::Applied(name.clone(), args)
+                Type::Applied(name.clone().into(), args)
             }
         }
         ("func", [result, parameters, Value::List(keywords)]) if keywords.is_empty() => {
             let Type::Tuple(parameters) = tuple_type(types(parameters)?) else {
                 return Err(INVALID);
             };
-            Type::Function(Box::new(symbol_type(result)?), parameters)
+            Type::Function(Shared::from(symbol_type(result)?), parameters)
         }
         _ => return Err(UNSUPPORTED),
     })
@@ -561,11 +562,11 @@ fn build_schemas() -> Datatypes {
         vec![
             (Type::Named("Symbol".into()), "def"),
             (
-                Type::List(Box::new(Type::Named("Symbol".into()))),
+                Type::List(Shared::from(Type::Named("Symbol".into()))),
                 "symbols",
             ),
             (
-                Type::Set(Box::new(Type::Named("Attr".into()))),
+                Type::Set(Shared::from(Type::Named("Attr".into()))),
                 "attributes",
             ),
         ],
@@ -581,15 +582,15 @@ fn build_schemas() -> Datatypes {
         vec![
             (Type::Named("Symbol".into()), "def"),
             (
-                Type::List(Box::new(Type::Named("Symbol".into()))),
+                Type::List(Shared::from(Type::Named("Symbol".into()))),
                 "symbols",
             ),
             (
-                Type::List(Box::new(Type::Named("Symbol".into()))),
+                Type::List(Shared::from(Type::Named("Symbol".into()))),
                 "kwTypes",
             ),
             (
-                Type::Set(Box::new(Type::Named("Attr".into()))),
+                Type::Set(Shared::from(Type::Named("Attr".into()))),
                 "attributes",
             ),
         ],
@@ -600,15 +601,15 @@ fn build_schemas() -> Datatypes {
         vec![
             (Type::Named("Symbol".into()), "def"),
             (
-                Type::List(Box::new(Type::Named("Symbol".into()))),
+                Type::List(Shared::from(Type::Named("Symbol".into()))),
                 "symbols",
             ),
             (
-                Type::List(Box::new(Type::Named("Symbol".into()))),
+                Type::List(Shared::from(Type::Named("Symbol".into()))),
                 "kwTypes",
             ),
             (
-                Type::Set(Box::new(Type::Named("Attr".into()))),
+                Type::Set(Shared::from(Type::Named("Attr".into()))),
                 "attributes",
             ),
         ],
@@ -619,7 +620,7 @@ fn build_schemas() -> Datatypes {
         vec![
             (Type::Named("Symbol".into()), "def"),
             (
-                Type::Set(Box::new(Type::Named("Production".into()))),
+                Type::Set(Shared::from(Type::Named("Production".into()))),
                 "alternatives",
             ),
         ],
@@ -630,7 +631,7 @@ fn build_schemas() -> Datatypes {
         vec![
             (Type::Named("Symbol".into()), "def"),
             (
-                Type::List(Box::new(Type::Named("Production".into()))),
+                Type::List(Shared::from(Type::Named("Production".into()))),
                 "choices",
             ),
         ],
@@ -650,7 +651,7 @@ fn build_schemas() -> Datatypes {
             (Type::Named("Symbol".into()), "def"),
             (Type::Named("Associativity".into()), "assoc"),
             (
-                Type::Set(Box::new(Type::Named("Production".into()))),
+                Type::Set(Shared::from(Type::Named("Production".into()))),
                 "alternatives",
             ),
         ],
@@ -729,7 +730,7 @@ fn build_schemas() -> Datatypes {
         "Symbol",
         "seq",
         vec![(
-            Type::List(Box::new(Type::Named("Symbol".into()))),
+            Type::List(Shared::from(Type::Named("Symbol".into()))),
             "symbols",
         )],
     );
@@ -742,7 +743,7 @@ fn build_schemas() -> Datatypes {
         "Symbol",
         "alt",
         vec![(
-            Type::Set(Box::new(Type::Named("Symbol".into()))),
+            Type::Set(Shared::from(Type::Named("Symbol".into()))),
             "alternatives",
         )],
     );
@@ -760,7 +761,7 @@ fn build_schemas() -> Datatypes {
         vec![
             (Type::Named("Symbol".into()), "symbol"),
             (
-                Type::Set(Box::new(Type::Named("Condition".into()))),
+                Type::Set(Shared::from(Type::Named("Condition".into()))),
                 "conditions",
             ),
         ],
@@ -771,7 +772,7 @@ fn build_schemas() -> Datatypes {
         vec![
             (Type::Named("Symbol".into()), "symbol"),
             (
-                Type::List(Box::new(Type::Named("Symbol".into()))),
+                Type::List(Shared::from(Type::Named("Symbol".into()))),
                 "separators",
             ),
         ],
@@ -782,7 +783,7 @@ fn build_schemas() -> Datatypes {
         vec![
             (Type::Named("Symbol".into()), "symbol"),
             (
-                Type::List(Box::new(Type::Named("Symbol".into()))),
+                Type::List(Shared::from(Type::Named("Symbol".into()))),
                 "separators",
             ),
         ],
@@ -803,7 +804,7 @@ fn build_schemas() -> Datatypes {
         vec![
             (Type::Str, "name"),
             (
-                Type::List(Box::new(Type::Named("Symbol".into()))),
+                Type::List(Shared::from(Type::Named("Symbol".into()))),
                 "parameters",
             ),
         ],
@@ -814,7 +815,7 @@ fn build_schemas() -> Datatypes {
         vec![
             (Type::Str, "name"),
             (
-                Type::List(Box::new(Type::Named("Symbol".into()))),
+                Type::List(Shared::from(Type::Named("Symbol".into()))),
                 "parameters",
             ),
         ],
@@ -829,7 +830,7 @@ fn build_schemas() -> Datatypes {
         "Symbol",
         "char-class",
         vec![(
-            Type::List(Box::new(Type::Named("CharRange".into()))),
+            Type::List(Shared::from(Type::Named("CharRange".into()))),
             "ranges",
         )],
     );
@@ -853,7 +854,7 @@ fn build_schemas() -> Datatypes {
         "Symbol",
         "rel",
         vec![(
-            Type::List(Box::new(Type::Named("Symbol".into()))),
+            Type::List(Shared::from(Type::Named("Symbol".into()))),
             "symbols",
         )],
     );
@@ -861,7 +862,7 @@ fn build_schemas() -> Datatypes {
         "Symbol",
         "lrel",
         vec![(
-            Type::List(Box::new(Type::Named("Symbol".into()))),
+            Type::List(Shared::from(Type::Named("Symbol".into()))),
             "symbols",
         )],
     );
@@ -869,7 +870,7 @@ fn build_schemas() -> Datatypes {
         "Symbol",
         "tuple",
         vec![(
-            Type::List(Box::new(Type::Named("Symbol".into()))),
+            Type::List(Shared::from(Type::Named("Symbol".into()))),
             "symbols",
         )],
     );
@@ -897,7 +898,7 @@ fn build_schemas() -> Datatypes {
         vec![
             (Type::Str, "name"),
             (
-                Type::List(Box::new(Type::Named("Symbol".into()))),
+                Type::List(Shared::from(Type::Named("Symbol".into()))),
                 "parameters",
             ),
         ],
@@ -913,11 +914,11 @@ fn build_schemas() -> Datatypes {
         vec![
             (Type::Named("Symbol".into()), "ret"),
             (
-                Type::List(Box::new(Type::Named("Symbol".into()))),
+                Type::List(Shared::from(Type::Named("Symbol".into()))),
                 "parameters",
             ),
             (
-                Type::List(Box::new(Type::Named("Symbol".into()))),
+                Type::List(Shared::from(Type::Named("Symbol".into()))),
                 "kwTypes",
             ),
         ],
@@ -928,7 +929,7 @@ fn build_schemas() -> Datatypes {
         vec![
             (Type::Str, "name"),
             (
-                Type::List(Box::new(Type::Named("Symbol".into()))),
+                Type::List(Shared::from(Type::Named("Symbol".into()))),
                 "parameters",
             ),
             (Type::Named("Symbol".into()), "aliased"),
@@ -941,7 +942,7 @@ fn build_schemas() -> Datatypes {
             (Type::Named("Symbol".into()), "adt"),
             (Type::Str, "name"),
             (
-                Type::List(Box::new(Type::Named("Symbol".into()))),
+                Type::List(Shared::from(Type::Named("Symbol".into()))),
                 "parameters",
             ),
         ],
@@ -951,11 +952,11 @@ fn build_schemas() -> Datatypes {
         "overloaded",
         vec![
             (
-                Type::Set(Box::new(Type::Named("Symbol".into()))),
+                Type::Set(Shared::from(Type::Named("Symbol".into()))),
                 "overloads",
             ),
             (
-                Type::Set(Box::new(Type::Named("Symbol".into()))),
+                Type::Set(Shared::from(Type::Named("Symbol".into()))),
                 "defaults",
             ),
         ],
@@ -967,11 +968,11 @@ fn build_schemas() -> Datatypes {
             (Type::Named("Symbol".into()), "sort"),
             (Type::Str, "name"),
             (
-                Type::List(Box::new(Type::Named("Symbol".into()))),
+                Type::List(Shared::from(Type::Named("Symbol".into()))),
                 "parameters",
             ),
             (
-                Type::Set(Box::new(Type::Named("Attr".into()))),
+                Type::Set(Shared::from(Type::Named("Attr".into()))),
                 "attributes",
             ),
         ],
@@ -989,8 +990,8 @@ fn build_schemas() -> Datatypes {
             (Type::Named("Symbol".into()), "symbol"),
             (
                 Type::Map(
-                    Box::new(Type::Named("Symbol".into())),
-                    Box::new(Type::Named("Production".into())),
+                    Shared::from(Type::Named("Symbol".into())),
+                    Shared::from(Type::Named("Production".into())),
                 ),
                 "definitions",
             ),
@@ -998,7 +999,7 @@ fn build_schemas() -> Datatypes {
     );
 
     result.get_mut("type").unwrap().parameters =
-        vec![Type::Parameter("T".into(), Box::new(Type::Value))];
+        vec![Type::Parameter("T".into(), Shared::from(Type::Value))];
     result
 }
 
@@ -1025,7 +1026,7 @@ mod tests {
         (&fields[0], &fields[1])
     }
     fn parameter() -> Type {
-        Type::Parameter("T".into(), Box::new(Type::Value))
+        Type::Parameter("T".into(), Shared::from(Type::Value))
     }
     fn tree() -> Datatypes {
         Datatypes::from([(
@@ -1051,7 +1052,7 @@ mod tests {
                         ConstructorFields {
                             common_keywords: 0,
                             positional: vec![(
-                                Type::List(Box::new(Type::Applied(
+                                Type::List(Shared::from(Type::Applied(
                                     "Tree".into(),
                                     vec![parameter()],
                                 ))),
@@ -1089,16 +1090,16 @@ mod tests {
     #[test]
     fn collections_labels_reified_and_function_symbols_round_trip() {
         let tuple = Type::Tuple(vec![
-            Type::Label(Box::new(Type::Int), "key".into()),
-            Type::Label(Box::new(Type::Str), "text".into()),
+            Type::Label(Shared::from(Type::Int), "key".into()),
+            Type::Label(Shared::from(Type::Str), "text".into()),
         ]);
         let types = [
-            Type::List(Box::new(tuple.clone())),
-            Type::Set(Box::new(tuple.clone())),
-            Type::Map(Box::new(Type::Int), Box::new(tuple.clone())),
+            Type::List(Shared::from(tuple.clone())),
+            Type::Set(Shared::from(tuple.clone())),
+            Type::Map(Shared::from(Type::Int), Shared::from(tuple.clone())),
             tuple,
             Type::Applied("type".into(), vec![Type::Int]),
-            Type::Function(Box::new(Type::Bool), vec![Type::Int, Type::Str]),
+            Type::Function(Shared::from(Type::Bool), vec![Type::Int, Type::Str]),
             parameter(),
         ];
         for ty in types {
@@ -1111,7 +1112,7 @@ mod tests {
         }
         assert_eq!(
             reify(
-                &Type::Function(Box::new(Type::Int), vec![Type::Str]),
+                &Type::Function(Shared::from(Type::Int), vec![Type::Str]),
                 &Datatypes::new()
             )
             .unwrap()
@@ -1219,7 +1220,7 @@ mod tests {
             .unwrap()
             .keywords
             .push(KeywordParameter {
-                ty: Type::List(Box::new(parameter())),
+                ty: Type::List(Shared::from(parameter())),
                 name: "items".into(),
                 default: Expr {
                     kind: ExprKind::List(vec![]),
@@ -1310,7 +1311,7 @@ mod tests {
             "type(void(),())"
         );
         let partial = Type::Tuple(vec![
-            Type::Label(Box::new(Type::Int), "x".into()),
+            Type::Label(Shared::from(Type::Int), "x".into()),
             Type::Str,
         ]);
         assert_eq!(
@@ -1333,7 +1334,7 @@ mod tests {
             Type::Applied("Tree".into(), vec![Type::Void])
         );
         assert!(reify(
-            &Type::Function(Box::new(Type::Int), vec![Type::Void]),
+            &Type::Function(Shared::from(Type::Int), vec![Type::Void]),
             &Datatypes::new()
         )
         .is_err());
@@ -1374,7 +1375,7 @@ mod tests {
         );
         assert_eq!(
             symbol_type(&symbol).unwrap(),
-            Type::Parameter("T".into(), Box::new(Type::Named("Tree".into())))
+            Type::Parameter("T".into(), Shared::from(Type::Named("Tree".into())))
         );
     }
 }

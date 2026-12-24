@@ -144,7 +144,7 @@ pub(super) fn runtime_schema() -> crate::fields::Datatype {
         ("NoSuchField", vec![(Type::Str, "name")]),
         (
             "CallFailed",
-            vec![(Type::List(Box::new(Type::Value)), "arguments")],
+            vec![(Type::List(Shared::from(Type::Value)), "arguments")],
         ),
         ("IndexOutOfBounds", vec![(Type::Int, "index")]),
         ("IllegalArgument", vec![]),

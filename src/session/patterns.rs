@@ -1706,8 +1706,8 @@ mod tests {
             for v in a {
                 assert!(!member(v, b, &|| false, Span { start: 0, end: 0 }).unwrap());
             }
-            assert_eq!(result["a"].ty, Type::Set(Box::new(Type::Int)));
-            assert_eq!(result["b"].ty, Type::Set(Box::new(Type::Int)));
+            assert_eq!(result["a"].ty, Type::Set(Shared::from(Type::Int)));
+            assert_eq!(result["b"].ty, Type::Set(Shared::from(Type::Int)));
         }
         let mut counts: Vec<_> = results
             .iter()
@@ -1864,7 +1864,7 @@ mod tests {
 
     #[test]
     fn structural_children_discard_static_labels() {
-        let labelled = Type::Tuple(vec![Type::Label(Box::new(Type::Int), "field".into())]);
+        let labelled = Type::Tuple(vec![Type::Label(Shared::from(Type::Int), "field".into())]);
         let value = Value::Tuple(vec![int(1)].into());
         let subject = TypedValue {
             value: Value::Tuple(vec![value.clone()].into()),
@@ -1877,7 +1877,7 @@ mod tests {
         assert_eq!(result["x"].ty, value.ty());
         let subject = TypedValue {
             value: Value::List(vec![value.clone()].into()),
-            ty: Type::List(Box::new(labelled)),
+            ty: Type::List(Shared::from(labelled)),
         };
         let result = Matcher::new(p(ResolvedPatternKind::List(vec![bind("x")])), subject)
             .next(&|| false, &no_lookup, &mut no_field)
@@ -1886,13 +1886,13 @@ mod tests {
         assert_eq!(result["x"].ty, value.ty());
         let subject = TypedValue {
             value: Value::List(vec![int(1)].into()),
-            ty: Type::List(Box::new(Type::Value)),
+            ty: Type::List(Shared::from(Type::Value)),
         };
         let result = Matcher::new(p(ResolvedPatternKind::List(vec![splice("x")])), subject)
             .next(&|| false, &no_lookup, &mut no_field)
             .unwrap()
             .unwrap();
-        assert_eq!(result["x"].ty, Type::List(Box::new(Type::Int)));
+        assert_eq!(result["x"].ty, Type::List(Shared::from(Type::Int)));
     }
 
     #[test]
@@ -1925,7 +1925,7 @@ mod tests {
             p(ResolvedPatternKind::List(vec![splice("x")])),
             Value::List(vec![].into()),
         ));
-        assert_eq!(results[0]["x"].ty, Type::List(Box::new(Type::Void)));
+        assert_eq!(results[0]["x"].ty, Type::List(Shared::from(Type::Void)));
     }
 
     #[test]
@@ -1985,7 +1985,7 @@ mod tests {
         let pattern = p(ResolvedPatternKind::List(vec![
             p(ResolvedPatternKind::Splice(Box::new(typed(
                 Some("a"),
-                Type::List(Box::new(Type::Int)),
+                Type::List(Shared::from(Type::Int)),
             )))),
             p(ResolvedPatternKind::LivePin {
                 name: "pin".into(),
@@ -1993,7 +1993,7 @@ mod tests {
             }),
             p(ResolvedPatternKind::Splice(Box::new(typed(
                 Some("b"),
-                Type::List(Box::new(Type::Int)),
+                Type::List(Shared::from(Type::Int)),
             )))),
         ]));
         let mut cursor = matcher(pattern, Value::List(vec![int(1), int(2)].into()));
@@ -2088,7 +2088,7 @@ mod tests {
         );
         assert!(count.get() <= 21);
         let value = Value::List((0..100).map(int).collect());
-        let mut cursor = matcher(typed(Some("x"), Type::List(Box::new(Type::Int))), value);
+        let mut cursor = matcher(typed(Some("x"), Type::List(Shared::from(Type::Int))), value);
         count.set(0);
         assert_eq!(
             cursor

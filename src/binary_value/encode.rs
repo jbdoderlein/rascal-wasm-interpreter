@@ -1,5 +1,6 @@
 //! Encode values with the same wire messages as the JVM writer.
 
+use crate::shared::Shared;
 use num_traits::ToPrimitive;
 
 use crate::{command::Type, fields::Datatypes, resources::MAX_RESOURCE_BYTES, value::Value};
@@ -232,7 +233,7 @@ impl Writer<'_> {
                         if name.is_empty() {
                             ty.clone()
                         } else {
-                            Type::Label(Box::new(ty.clone()), name.clone())
+                            Type::Label(Shared::from(ty.clone()), name.clone().into())
                         }
                     })
                     .collect();

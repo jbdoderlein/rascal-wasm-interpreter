@@ -453,7 +453,7 @@ pub(crate) fn definition_values(
             message,
             location: declaration.location.clone(),
         };
-        checkpoint(interrupt).map_err(&fail)?;
+        checkpoint(interrupt).map_err(fail)?;
         let def = types[&declaration.name].symbol();
         let syntax = matches!(declaration.kind.as_str(), "syntax" | "start");
         let mut levels = vec![];
@@ -466,7 +466,7 @@ pub(crate) fn definition_values(
                     vec![]
                 } else {
                     reify_atoms(&rule.atoms, &module, &types, syntax, &layout, interrupt)
-                        .map_err(&fail)?
+                        .map_err(fail)?
                 };
                 let head = if rule.label.is_empty() {
                     def.clone()

@@ -48,15 +48,15 @@ impl ReadOptions {
             (Type::Value, NullValue::Value(null_node())),
             (Type::Str, NullValue::Value(Value::String(String::new()))),
             (
-                Type::List(Box::new(Type::Value)),
+                Type::List(Shared::from(Type::Value)),
                 NullValue::Value(Value::List(vec![].into())),
             ),
             (
-                Type::Set(Box::new(Type::Value)),
+                Type::Set(Shared::from(Type::Value)),
                 NullValue::Value(Value::Set(vec![].into())),
             ),
             (
-                Type::Map(Box::new(Type::Value), Box::new(Type::Value)),
+                Type::Map(Shared::from(Type::Value), Shared::from(Type::Value)),
                 NullValue::Value(Value::Map(vec![].into())),
             ),
             (
@@ -367,7 +367,7 @@ impl Evaluator<'_> {
             Type::Value => match json!(self, r, span, r.cursor.peek()) {
                 Token::Number => self.json_read(r, &Type::Num, span),
                 Token::String => self.json_read(r, &Type::Str, span),
-                Token::BeginArray => self.json_read(r, &Type::List(Box::new(Type::Value)), span),
+                Token::BeginArray => self.json_read(r, &Type::List(Shared::from(Type::Value)), span),
                 Token::BeginObject => self.json_read(r, &Type::Node, span),
                 Token::Boolean => self.json_read(r, &Type::Bool, span),
                 Token::Name => Ok(Some(Value::String(json!(self, r, span, r.cursor.next_name())))),
@@ -467,7 +467,7 @@ impl Evaluator<'_> {
             },
             Type::Node => self.json_read_node(r, span),
             Type::Parameter(_, bound) => self.json_read(r, bound, span),
-            Type::Named(name) | Type::Applied(name, _) if self.session.datatypes.contains_key(name) => {
+            Type::Named(name) | Type::Applied(name, _) if self.session.datatypes.contains_key(name.as_str()) => {
                 self.json_read_data(r, &ty, name, span)
             }
             Type::Void => fail(self, r, format!("Can not read json values of type void: {}", r.cursor.path())),
@@ -779,7 +779,7 @@ impl Evaluator<'_> {
                     if let Some(value) = self.json_read(r, &keyword.ty, span)? {
                         keywords.insert(label, value);
                     }
-                } else if let Some(value) = self.json_null(r, &Type::Named(owner.clone()), span)? {
+                } else if let Some(value) = self.json_null(r, &Type::Named(owner.clone().into()), span)? {
                     keywords.insert(label, value);
                 }
             } else if !explicit_constructor && label == "_constructor" || !explicit_type && label == "_type" {

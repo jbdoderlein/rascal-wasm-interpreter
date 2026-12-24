@@ -232,7 +232,7 @@ impl Evaluator<'_> {
                 ty,
             }
         };
-        let ty = Type::List(Box::new(second.ty.lub(&first.ty.lub(&last.ty))));
+        let ty = Type::List(Shared::from(second.ty.lub(&first.ty.lub(&last.ty))));
         let value = match (first.value, second.value, last.value) {
             (Value::Integer(first), Value::Integer(second), Value::Integer(last)) => {
                 self.integer_range(first, second, last, span)?

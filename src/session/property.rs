@@ -291,16 +291,16 @@ impl TypeGenerator {
             Bool | ReifiedBool => Type::Bool,
             DateTime => Type::DateTime,
             Int | FunctionInt => Type::Int,
-            List => Type::List(Box::new(self.next(random))),
+            List => Type::List(Shared::from(self.next(random))),
             Map => {
                 let key = self.next(random);
-                Type::Map(Box::new(key), Box::new(self.next(random)))
+                Type::Map(Shared::from(key), Shared::from(self.next(random)))
             }
             Node => Type::Node,
             Number => Type::Num,
             Rat => Type::Rat,
             Real => Type::Real,
-            Set => Type::Set(Box::new(self.next(random))),
+            Set => Type::Set(Shared::from(self.next(random))),
             Loc => Type::Loc,
             Str | NonTerminalStr => Type::Str,
             Tuple => {
@@ -370,7 +370,7 @@ impl Evaluator<'_> {
                 "A property test requires exactly one test function.",
             )
         })?;
-        let callee = TypedValue::plain(Value::Function(vec![function.clone()]));
+        let callee = TypedValue::plain(Value::Function(vec![function.clone()].into()));
         if function.parameters.iter().any(|p| p.varargs) {
             return Err(self.error(
                 span,
@@ -675,7 +675,7 @@ impl Evaluator<'_> {
                     .map_err(|m| self.semantic(m, span))?
             }
             Type::Named(name) | Type::Applied(name, _)
-                if self.session.datatypes.contains_key(name) =>
+                if self.session.datatypes.contains_key(name.as_str()) =>
             {
                 return self.random_data(random, ty, bindings, depth, width, span);
             }
@@ -700,11 +700,11 @@ impl Evaluator<'_> {
         span: Span,
     ) -> Result<Value, ExecutionError> {
         let (name, arguments) = match ty {
-            Type::Named(name) => (name.clone(), Vec::new()),
-            Type::Applied(name, arguments) => (name.clone(), arguments.clone()),
+            Type::Named(name) => (*name, Vec::new()),
+            Type::Applied(name, arguments) => (*name, arguments.clone()),
             _ => unreachable!("The caller selects data types."),
         };
-        let datatype = self.session.datatypes[&name].clone();
+        let datatype = self.session.datatypes[name.as_str()].clone();
         // `uninstantiatedADT.match(type, bindings)` binds the data type parameters.
         let mut data_bindings = BTreeMap::new();
         for (parameter, argument) in datatype.parameters.iter().zip(&arguments) {
@@ -809,7 +809,7 @@ fn expected_exception(error: &ExecutionError, expected: &str) -> bool {
 /// `RandomUtil.alwaysIncreasesDepth`.
 fn increases_depth(fields: &[Type], datatypes: &crate::fields::Datatypes) -> bool {
     fields.iter().any(|field| match field.unlabel() {
-        Type::Named(name) | Type::Applied(name, _) => datatypes.contains_key(name),
+        Type::Named(name) | Type::Applied(name, _) => datatypes.contains_key(name.as_str()),
         Type::Tuple(fields) => increases_depth(fields, datatypes),
         _ => false,
     })

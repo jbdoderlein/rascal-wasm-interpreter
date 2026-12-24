@@ -1,5 +1,6 @@
 //! Pure type parameter binding and substitution.
 
+use crate::shared::Shared;
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::command::Type;
@@ -27,21 +28,21 @@ fn substitute_inner(
                 Some(value) if value != ty => substitute_inner(value, bindings, active),
                 _ => Parameter(
                     name.clone(),
-                    Box::new(substitute_inner(bound, bindings, active)),
+                    Shared::from(substitute_inner(bound, bindings, active)),
                 ),
             };
             active.remove(name);
             result
         }
         Label(inner, name) => Label(
-            Box::new(substitute_inner(inner, bindings, active)),
-            name.clone(),
+            Shared::from(substitute_inner(inner, bindings, active)),
+            *name,
         ),
-        List(inner) => List(Box::new(substitute_inner(inner, bindings, active))),
-        Set(inner) => Set(Box::new(substitute_inner(inner, bindings, active))),
+        List(inner) => List(Shared::from(substitute_inner(inner, bindings, active))),
+        Set(inner) => Set(Shared::from(substitute_inner(inner, bindings, active))),
         Map(key, value) => Map(
-            Box::new(substitute_inner(key, bindings, active)),
-            Box::new(substitute_inner(value, bindings, active)),
+            Shared::from(substitute_inner(key, bindings, active)),
+            Shared::from(substitute_inner(value, bindings, active)),
         ),
         Tuple(fields) => Tuple(
             fields
@@ -50,13 +51,13 @@ fn substitute_inner(
                 .collect(),
         ),
         Applied(name, args) => Applied(
-            name.clone(),
+            *name,
             args.iter()
                 .map(|t| substitute_inner(t, bindings, active))
                 .collect(),
         ),
         Function(result, args) => Function(
-            Box::new(substitute_inner(result, bindings, active)),
+            Shared::from(substitute_inner(result, bindings, active)),
             args.iter()
                 .map(|t| substitute_inner(t, bindings, active))
                 .collect(),
@@ -122,7 +123,7 @@ pub(crate) fn match_dynamic_type(
             while !used.insert(fresh.clone()) {
                 fresh.push(':');
             }
-            renamings.insert(name, Type::Parameter(fresh, Box::new(bound)));
+            renamings.insert(name, Type::Parameter(fresh, Shared::from(bound)));
         }
         actual = substitute(&actual, &renamings);
     }
@@ -305,27 +306,27 @@ mod tests {
     use Type::*;
 
     fn parameter(name: &str) -> Type {
-        Parameter(name.into(), Box::new(Value))
+        Parameter(name.into(), Shared::from(Value))
     }
     fn list(ty: Type) -> Type {
-        List(Box::new(ty))
+        List(Shared::from(ty))
     }
     fn function(result: Type, args: Vec<Type>) -> Type {
-        Function(Box::new(result), args)
+        Function(Shared::from(result), args)
     }
     fn label(ty: Type, name: &str) -> Type {
-        Label(Box::new(ty), name.into())
+        Label(Shared::from(ty), name.into())
     }
 
     #[test]
     fn map_and_tuple_binding_preserves_actual_field_types() {
         let formal = Map(
-            Box::new(parameter("K")),
-            Box::new(Tuple(vec![label(parameter("T"), "formal")])),
+            Shared::from(parameter("K")),
+            Shared::from(Tuple(vec![label(parameter("T"), "formal")])),
         );
         let actual = Map(
-            Box::new(Str),
-            Box::new(Tuple(vec![label(list(Int), "actual")])),
+            Shared::from(Str),
+            Shared::from(Tuple(vec![label(list(Int), "actual")])),
         );
         let mut bindings = BTreeMap::new();
         assert!(match_type(&formal, &actual, &mut bindings));
@@ -336,8 +337,8 @@ mod tests {
         assert_eq!(
             substitute(&formal, &bindings),
             Map(
-                Box::new(Str),
-                Box::new(Tuple(vec![label(list(Int), "formal")]))
+                Shared::from(Str),
+                Shared::from(Tuple(vec![label(list(Int), "formal")]))
             )
         );
     }
@@ -359,7 +360,7 @@ mod tests {
 
     #[test]
     fn bounded_mismatch_returns_false_without_replacing_binding() {
-        let n = Parameter("N".into(), Box::new(Num));
+        let n = Parameter("N".into(), Shared::from(Num));
         let mut bindings = BTreeMap::new();
         assert!(!match_type(&n, &Str, &mut bindings));
         assert!(bindings.is_empty());
@@ -368,7 +369,7 @@ mod tests {
         assert_eq!(bindings["N"], Num);
         assert!(!match_type(&n, &Bool, &mut bindings));
         assert_eq!(bindings["N"], Num);
-        let t = Parameter("T".into(), Box::new(list(parameter("E"))));
+        let t = Parameter("T".into(), Shared::from(list(parameter("E"))));
         assert!(match_type(&t, &list(Str), &mut bindings));
         assert_eq!(bindings["E"], Str);
     }
@@ -376,8 +377,8 @@ mod tests {
     #[test]
     fn repeated_binding_checks_join_against_bound() {
         // Parameter LUB can exceed the bound although both inputs fit it.
-        let t = Parameter("T".into(), Box::new(Num));
-        let first = Parameter("U".into(), Box::new(Int));
+        let t = Parameter("T".into(), Shared::from(Num));
+        let first = Parameter("U".into(), Shared::from(Int));
         let mut bindings = BTreeMap::new();
         assert!(match_type(&t, &first, &mut bindings));
         assert!(!match_type(&t, &Int, &mut bindings));
@@ -413,12 +414,12 @@ mod tests {
 
     #[test]
     fn unknown_parameters_remain_open_and_explicit_bounds_close_them() {
-        let ty = Parameter("T".into(), Box::new(list(parameter("E"))));
+        let ty = Parameter("T".into(), Shared::from(list(parameter("E"))));
         assert_eq!(substitute(&ty, &BTreeMap::new()), ty);
         let bindings = BTreeMap::from([("E".into(), Int)]);
         assert_eq!(
             substitute(&ty, &bindings),
-            Parameter("T".into(), Box::new(list(Int)))
+            Parameter("T".into(), Shared::from(list(Int)))
         );
         assert_eq!(substitute(&ty, &parameters(&ty)), list(Value));
         let t = parameter("T");
@@ -457,7 +458,10 @@ mod tests {
     #[test]
     fn empty_collections_bind_parameters_to_void() {
         let mut bindings = BTreeMap::new();
-        let ty = Map(Box::new(parameter("K")), Box::new(list(parameter("V"))));
+        let ty = Map(
+            Shared::from(parameter("K")),
+            Shared::from(list(parameter("V"))),
+        );
         assert!(match_type(&ty, &Void, &mut bindings));
         assert_eq!(bindings["K"], Void);
         assert_eq!(bindings["V"], Void);

@@ -4,7 +4,7 @@ use crate::fields::{ConstructorFields, Datatype};
 use crate::value::Constructor;
 
 fn maybe_schema() -> Datatype {
-    let parameter = Type::Parameter("A".into(), Box::new(Type::Value));
+    let parameter = Type::Parameter("A".into(), Shared::from(Type::Value));
     Datatype {
         native_origin: None,
         order: Vec::new(),
@@ -258,14 +258,14 @@ impl Evaluator<'_> {
         }
         let ty = match value {
             Value::Constructor(c) => Type::Function(
-                Box::new(if c.type_parameters.is_empty() {
-                    Type::Named(c.datatype.into())
+                Shared::from(if c.type_parameters.is_empty() {
+                    Type::Named(c.datatype)
                 } else {
-                    Type::Applied(c.datatype.into(), c.type_parameters.clone())
+                    Type::Applied(c.datatype, c.type_parameters.clone())
                 }),
                 c.fields
                     .iter()
-                    .map(|(ty, name)| Type::Label(Box::new(ty.clone()), name.clone()))
+                    .map(|(ty, name)| Type::Label(Shared::from(ty.clone()), name.clone().into()))
                     .collect(),
             ),
             _ => value.ty(),
@@ -429,7 +429,7 @@ impl Evaluator<'_> {
         let (Type::Named(adt) | Type::Applied(adt, _)) = arguments[0].unlabel() else {
             return Err(illegal(self));
         };
-        let adt = adt.clone();
+        let adt = *adt;
         let callee = match self.qualified_constructor(&adt, constructor, span) {
             Ok(Some(callee)) => callee,
             Ok(None) => return Err(illegal(self)),

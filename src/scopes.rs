@@ -202,7 +202,7 @@ impl Scope {
     }
 }
 /// The scope, the name, and the session imports that add native alternatives.
-pub(crate) type LookupKey = (ScopeId, String, bool, bool);
+pub(crate) type LookupKey = (ScopeId, bool, bool);
 /// The overloaded function of an import lookup, or none for another kind of name.
 pub(crate) type Lookup = Option<crate::session::TypedValue>;
 
@@ -210,7 +210,7 @@ pub(crate) type Lookup = Option<crate::session::TypedValue>;
 pub(crate) struct Scopes {
     pub(crate) memo: crate::session::memo::MemoStore,
     /// Imported function lookups from module scopes. A change to a module scope clears them.
-    pub(crate) lookups: RefCell<FastMap<LookupKey, Lookup>>,
+    pub(crate) lookups: RefCell<FastMap<LookupKey, FastMap<String, Lookup>>>,
     /// The imports of a scope that export a name. A change to a module scope clears all entries.
     exporters: RefCell<FastMap<ScopeId, FastMap<String, Arc<[ScopeId]>>>>,
     /// An empty slot costs one pointer.
@@ -336,12 +336,16 @@ impl Scopes {
     }
     pub fn lookup_mut(&mut self, id: ScopeId, name: &str) -> Option<&mut Binding> {
         let (scope, external) = self.find_kind(id, name, false)?;
-        let scope = self.get_mut(scope);
-        if external && scope.exports_constructor_over_variable(name) {
-            scope.shadowed_constructors.get_mut(name)
-        } else {
-            scope.bindings.get_mut(name)
+        if external && self.get(scope).exports_constructor_over_variable(name) {
+            return self.get_mut(scope).shadowed_constructors.get_mut(name);
         }
+        // The lookup caches depend on the names and the declared functions of a
+        // scope. The value of a variable does not change them.
+        if self.get(scope).bindings.get(name)?.callable_declaration {
+            return self.get_mut(scope).bindings.get_mut(name);
+        }
+        let scope = self.slots[scope].as_mut().expect("A retained scope is live.");
+        scope.bindings.get_mut(name)
     }
     fn find_kind(
         &self,
@@ -554,7 +558,7 @@ mod tests {
                 property: Default::default(),
 }) })
             .into(),
-        ])
+        ].into())
     }
     fn binding(value: Value) -> Binding {
         Binding {
@@ -609,7 +613,7 @@ mod tests {
             scope: target,
             label: Some("result".into()),
         }];
-        let closure = Value::Function(vec![Arc::new(closure).into()]);
+        let closure = Value::Function(vec![Arc::new(closure).into()].into());
         scopes.get_mut(target).bindings.insert(
             "$accumulator".into(),
             binding(Value::List(vec![closure.clone()].into())),

@@ -163,7 +163,7 @@ impl Evaluator<'_> {
             })
             .collect::<Result<Vec<_>, ExecutionError>>()?;
         Ok(Type::Syntax(SyntaxType::Parameterized(
-            name.clone(),
+            name.to_string(),
             arguments,
             lexical,
         )))
@@ -193,11 +193,11 @@ impl Evaluator<'_> {
             }
             // Type.Variable.typeOf preserves the parameter in declarations and patterns.
             Type::Parameter(name, bound) => {
-                Type::Parameter(name.clone(), Box::new(self.resolve_type(bound, span)?))
+                Type::Parameter(name.clone(), Shared::from(self.resolve_type(bound, span)?))
             }
-            Type::Named(name) if self.session.grammar_environment.types.contains_key(name) => {
+            Type::Named(name) if self.session.grammar_environment.types.contains_key(name.as_str()) => {
                 self.check_type_visibility(name, span)?;
-                Type::Syntax(crate::grammar_values::SyntaxType::Sort(name.clone()))
+                Type::Syntax(crate::grammar_values::SyntaxType::Sort(name.to_string()))
             }
             Type::Applied(name, args) if name == "$syntax-alt" => {
                 let mut alternatives = Vec::new();
@@ -283,24 +283,24 @@ impl Evaluator<'_> {
                         .iter()
                         .filter_map(|p| {
                             if let Type::Parameter(n, b) = p {
-                                Some((n.clone(), *b.clone()))
+                                Some((n.clone(), (**b).clone()))
                             } else {
                                 None
                             }
                         })
                         .collect();
                     crate::generics::substitute(&alias.ty, &defaults)
-                } else if let Some(data) = self.session.datatypes.get(name) {
+                } else if let Some(data) = self.session.datatypes.get(name.as_str()) {
                     if data.parameters.is_empty() {
                         ty.clone()
                     } else {
                         Type::Applied(
-                            name.clone(),
+                            *name,
                             data.parameters
                                 .iter()
                                 .map(|p| {
                                     if let Type::Parameter(_, b) = p {
-                                        *b.clone()
+                                        (**b).clone()
                                     } else {
                                         p.clone()
                                     }
@@ -324,7 +324,7 @@ impl Evaluator<'_> {
                         "A reified type requires one type argument.",
                     ));
                 }
-                Type::Applied(name.clone(), vec![self.resolve_type(&args[0], span)?])
+                Type::Applied(*name, vec![self.resolve_type(&args[0], span)?])
             }
             Type::Applied(name, args) => {
                 self.check_type_visibility(name, span)?;
@@ -334,7 +334,7 @@ impl Evaluator<'_> {
                     .collect::<Result<Vec<_>, _>>()?;
                 let parameters = if let Some(a) = self.session.aliases.get(name.as_str()) {
                     &a.parameters
-                } else if let Some(d) = self.session.datatypes.get(name) {
+                } else if let Some(d) = self.session.datatypes.get(name.as_str()) {
                     &d.parameters
                 } else {
                     return Err(self.error(
@@ -363,15 +363,15 @@ impl Evaluator<'_> {
                 if let Some(a) = self.session.aliases.get(name.as_str()) {
                     crate::generics::substitute(&a.ty, &binding)
                 } else {
-                    Type::Applied(name.clone(), args)
+                    Type::Applied(*name, args)
                 }
             }
-            Type::Label(t, n) => Type::Label(Box::new(self.resolve_type(t, span)?), n.clone()),
-            Type::List(t) => Type::List(Box::new(self.resolve_type(t, span)?)),
-            Type::Set(t) => Type::Set(Box::new(self.resolve_type(t, span)?)),
+            Type::Label(t, n) => Type::Label(Shared::from(self.resolve_type(t, span)?), *n),
+            Type::List(t) => Type::List(Shared::from(self.resolve_type(t, span)?)),
+            Type::Set(t) => Type::Set(Shared::from(self.resolve_type(t, span)?)),
             Type::Map(k, v) => Type::Map(
-                Box::new(self.resolve_type(k, span)?),
-                Box::new(self.resolve_type(v, span)?),
+                Shared::from(self.resolve_type(k, span)?),
+                Shared::from(self.resolve_type(v, span)?),
             ),
             Type::Tuple(ts) => crate::reification::tuple_type(
                 ts.iter()
@@ -386,7 +386,7 @@ impl Evaluator<'_> {
                     .collect::<Result<_, _>>()?;
                 // FunctionType.java returns the bottom type of the argument tuple.
                 match crate::reification::tuple_type(parameters) {
-                    Type::Tuple(fields) => Type::Function(Box::new(result), fields),
+                    Type::Tuple(fields) => Type::Function(Shared::from(result), fields),
                     bottom => bottom,
                 }
             }
@@ -581,7 +581,7 @@ impl Evaluator<'_> {
                     Value::Constructor(old) => {
                         vec![self.constructor_alternative(old)]
                     }
-                    Value::Function(old) => old.clone(),
+                    Value::Function(old) => old.to_vec(),
                     _ => {
                         return Err(self.error(
                             span,
@@ -632,7 +632,7 @@ impl Evaluator<'_> {
                 Value::Constructor(declaration)
             } else {
                 alternatives.push(self.constructor_alternative(&declaration));
-                Value::Function(alternatives)
+                Value::Function(alternatives.into())
             };
             let binding = Binding {
                 ty: value.ty(),
@@ -752,9 +752,9 @@ impl Evaluator<'_> {
             })
             .collect::<Vec<_>>();
         let ty = if arguments.is_empty() {
-            Type::Named(c.datatype.into())
+            Type::Named(c.datatype)
         } else {
-            Type::Applied(c.datatype.into(), arguments.clone())
+            Type::Applied(c.datatype, arguments.clone())
         };
         let char_tree = c.declaration_only && c.name == "char";
         let value = Value::Data {

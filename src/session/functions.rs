@@ -102,13 +102,14 @@ impl Evaluator<'_> {
 
     pub(super) fn collection_functions(&self, name: &str) -> Vec<FunctionCandidate> {
         use crate::standard_native::NativeBinding;
-        let parameter = |name: &str| Box::new(Type::Parameter(name.into(), Box::new(Type::Value)));
+        let parameter =
+            |name: &str| Shared::from(Type::Parameter(name.into(), Shared::from(Type::Value)));
         let list = Type::List(parameter("T"));
         let map_value = parameter("V");
         let map = Type::Map(parameter("K"), map_value.clone());
         let signatures = match name {
             "min" | "max" if self.session.imports.contains("util::Math") => {
-                let number = Type::Parameter("T".into(), Box::new(Type::Num));
+                let number = Type::Parameter("T".into(), Shared::from(Type::Num));
                 vec![(
                     "util::Math",
                     number.clone(),
@@ -142,14 +143,14 @@ impl Evaluator<'_> {
                 (
                     "Map",
                     map.clone(),
-                    vec![map, *parameter("K")],
+                    vec![map, parameter("K").into_owned()],
                     NativeBinding::CollectionDelete,
                 ),
             ],
             "split" => vec![
                 (
                     "String",
-                    Type::List(Box::new(Type::Str)),
+                    Type::List(Shared::from(Type::Str)),
                     vec![Type::Str, Type::Str],
                     NativeBinding::CollectionSplit,
                 ),
@@ -165,14 +166,14 @@ impl Evaluator<'_> {
                 let result = match name {
                     "domain" => Type::Set(key),
                     "range" => Type::Set(map_value),
-                    "invert" => Type::Map(map_value, Box::new(Type::Set(key))),
+                    "invert" => Type::Map(map_value, Shared::from(Type::Set(key))),
                     _ => unreachable!(),
                 };
                 vec![("Map", result, vec![map], NativeBinding::MapProjection)]
             }
             "index" => vec![(
                 "List",
-                Type::List(Box::new(Type::Int)),
+                Type::List(Shared::from(Type::Int)),
                 vec![list],
                 NativeBinding::ListIndex,
             )],
@@ -219,7 +220,7 @@ impl Evaluator<'_> {
             .collect();
         Arc::new(Function { environment: { self.session.scopes.capture(); self.scope }, code: Arc::new(FunctionCode {
             memo: None,
-            syntax: format!("native:{module}::{name}"),
+            syntax: format!("native:{module}::{name}").into(),
             result,
             parameter_types: arguments,
             parameters,
@@ -267,8 +268,9 @@ impl Evaluator<'_> {
                 constructor.datatype,
                 constructor.name,
                 callable_type.name()
-            ),
-            result: *result.clone(),
+            )
+            .into(),
+            result: (**result).clone(),
             parameter_types: constructor.fields.iter().map(|(t, _)| t.clone()).collect(),
             parameters,
             keywords: constructor.keywords.clone(),
@@ -320,9 +322,9 @@ impl Evaluator<'_> {
                     t = t.lub(&self.nested_formal_type(p)?);
                 }
                 if matches!(pattern.kind, PatternKind::List(_)) {
-                    Type::List(Box::new(t))
+                    Type::List(Shared::from(t))
                 } else {
-                    Type::Set(Box::new(t))
+                    Type::Set(Shared::from(t))
                 }
             }
             // Expression.Map.typeOf: the key types from void, the value types from value.
@@ -331,7 +333,7 @@ impl Evaluator<'_> {
                 for (from, _) in mappings {
                     key = key.lub(&self.nested_formal_type(from)?);
                 }
-                Type::Map(Box::new(key), Box::new(Type::Value))
+                Type::Map(Shared::from(key), Shared::from(Type::Value))
             }
             PatternKind::Splice(p) => self.nested_formal_type(p)?,
             PatternKind::Node(..) => Type::Node,
@@ -355,7 +357,7 @@ impl Evaluator<'_> {
     #[allow(clippy::too_many_arguments)] // These fields mirror the function AST.
     pub(super) fn make_function(
         &mut self,
-        syntax: String,
+        syntax: crate::command::SyntaxHash,
         result: Type,
         name: Option<&str>,
         mut parameters: Vec<Parameter>,
@@ -400,7 +402,7 @@ impl Evaluator<'_> {
             let mut ty =
                 crate::generics::substitute(&self.formal_type(&p.pattern)?, &self.type_bindings);
             if p.varargs {
-                ty = Type::List(Box::new(ty));
+                ty = Type::List(Shared::from(ty));
             }
             if let PatternKind::Typed(t, _) = &mut p.pattern.kind {
                 *t = ty.clone();
@@ -472,12 +474,12 @@ impl Evaluator<'_> {
                 property: Default::default(),
 }) })
             .into(),
-        ]))
+        ].into()))
     }
     #[allow(clippy::too_many_arguments)] // These fields mirror the function AST.
     pub(super) fn declare_function(
         &mut self,
-        syntax: String,
+        syntax: crate::command::SyntaxHash,
         result: Type,
         name: String,
         parameters: Vec<Parameter>,
@@ -621,7 +623,8 @@ impl Evaluator<'_> {
                 // arguments, they are the only JVM candidates left, so call them.
                 // A qualified call keeps its qualifier: ModuleEnvironment.getVariable selects
                 // only the declarations of that module.
-                let library_name = alternatives
+                let library_name = |session: &Session| {
+                    alternatives
                     .first()
                     .and_then(|f| f.name.clone())
                     .filter(|name| {
@@ -633,10 +636,10 @@ impl Evaluator<'_> {
                         _ => name,
                     })
                     .filter(|name| {
-                        name == "type" || super::library::available(name, &self.session.imports)
-                    });
+                        name == "type" || super::library::available(name, &session.imports)
+                    })
+                };
                 // Constructor-dispatched alternatives precede other primary alternatives.
-                let mut alternatives = alternatives;
                 let priority = |f: &FunctionCandidate| {
                     (
                         f.is_default,
@@ -646,16 +649,22 @@ impl Evaluator<'_> {
                             .unwrap_or(usize::MAX),
                     )
                 };
-                alternatives.sort_by_key(priority);
-                for f in alternatives {
-                    // AbstractPatternDispatchedFunction selects by the constructor
-                    // name of the first argument.
-                    if let (Some(formal), Some(actual)) = (f.parameters.first(), args.first()) {
-                        if !formal.varargs && different_constructor(&formal.pattern, &actual.value) {
-                            continue;
+                // AbstractPatternDispatchedFunction selects by the constructor
+                // name of the first argument.
+                let mut candidates: Vec<_> = alternatives
+                    .iter()
+                    .filter(|f| match (f.parameters.first(), args.first()) {
+                        (Some(formal), Some(actual)) => {
+                            formal.varargs || !different_constructor(&formal.pattern, &actual.value)
                         }
-                    }
-                    let Some(prepared) = self.prepare_function_arguments(&f, &args, span) else {
+                        _ => true,
+                    })
+                    .collect();
+                if candidates.len() > 1 {
+                    candidates.sort_by_cached_key(|f| priority(f));
+                }
+                for f in candidates {
+                    let Some(prepared) = self.prepare_function_arguments(f, &args, span) else {
                         continue;
                     };
                     if f.unresolved_import_order {
@@ -721,7 +730,7 @@ impl Evaluator<'_> {
                         }
                     }
                     match self.call_alternative(
-                        &f,
+                        f,
                         &prepared.arguments,
                         &keywords,
                         prepared.bindings,
@@ -783,7 +792,7 @@ impl Evaluator<'_> {
                         Err(e) => return Err(e),
                     }
                 }
-                if let Some(name) = library_name {
+                if let Some(name) = library_name(self.session) {
                     // The reified type constructor reports its own static type errors.
                     if name == "type" {
                         return self.call_builtin(name, args, BTreeMap::new(), span);
@@ -849,7 +858,7 @@ impl Evaluator<'_> {
                 let ty = rest.iter().fold(Type::Void, |t, x| t.lub(&x.ty));
                 packed.push(TypedValue {
                     value: Value::List(rest.iter().map(|x| x.value.clone()).collect()),
-                    ty: Type::List(Box::new(ty)),
+                    ty: Type::List(Shared::from(ty)),
                 });
                 Cow::Owned(packed)
             }
@@ -887,9 +896,9 @@ impl Evaluator<'_> {
             );
             renamed.insert(
                 name.clone(),
-                Type::Parameter(fresh.clone(), Box::new(bound.clone())),
+                Type::Parameter(fresh.clone(), Shared::from(bound.clone())),
             );
-            restore_parameters.insert(fresh, Type::Parameter(name, Box::new(bound)));
+            restore_parameters.insert(fresh, Type::Parameter(name, Shared::from(bound)));
         }
         if !renamed.is_empty()
             || arguments
@@ -982,8 +991,8 @@ impl Evaluator<'_> {
             }
             if !args[0].value.matches(&Type::Named("Symbol".into()))
                 || !args[1].value.matches(&Type::Map(
-                    Box::new(Type::Named("Symbol".into())),
-                    Box::new(Type::Named("Production".into())),
+                    Shared::from(Type::Named("Symbol".into())),
+                    Shared::from(Type::Named("Production".into())),
                 ))
             {
                 return Err(self.error(

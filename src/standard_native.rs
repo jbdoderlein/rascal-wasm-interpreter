@@ -8,6 +8,7 @@ use crate::location::LocationNative;
 use crate::monitor::Monitor;
 use crate::reflective::Reflective;
 use crate::semver::SemVerNative;
+use crate::shared::Shared;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub(crate) enum HtmlIo {
@@ -41,7 +42,7 @@ impl ParseErrorRecovery {
         match self {
             Self::HasErrors => result == &Type::Bool && parameters == [tree],
             Self::FindErrors => {
-                parameters == [tree.clone()] && result == &Type::List(Box::new(tree))
+                parameters == [tree.clone()] && result == &Type::List(Shared::from(tree))
             }
             Self::Disambiguate | Self::Prune => {
                 matches!(result, Type::Parameter(_, bound) if bound.as_ref() == &tree)
@@ -256,12 +257,13 @@ impl NativeBinding {
                 [Type::Map(key, value)] => {
                     result == &Type::Set(key.clone())
                         || result == &Type::Set(value.clone())
-                        || result == &Type::Map(value.clone(), Box::new(Type::Set(key.clone())))
+                        || result == &Type::Map(value.clone(), Shared::from(Type::Set(key.clone())))
                 }
                 _ => false,
             },
             Self::ListIndex => {
-                matches!(parameters, [Type::List(_)]) && result == &Type::List(Box::new(Type::Int))
+                matches!(parameters, [Type::List(_)])
+                    && result == &Type::List(Shared::from(Type::Int))
             }
             Self::RelationIndex | Self::ListRelationIndex => {
                 let ([input], Type::Map(key, values)) = (parameters, result) else {
@@ -285,7 +287,7 @@ impl NativeBinding {
                 _ => false,
             },
             Self::CollectionSplit => match parameters {
-                [Type::Str, Type::Str] => result == &Type::List(Box::new(Type::Str)),
+                [Type::Str, Type::Str] => result == &Type::List(Shared::from(Type::Str)),
                 [list @ Type::List(_)] => result == &Type::Tuple(vec![list.clone(), list.clone()]),
                 _ => false,
             },

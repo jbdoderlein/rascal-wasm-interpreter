@@ -44,9 +44,9 @@ impl<'e> Evaluator<'e> {
             })
             .map(|(name, schema)| {
                 if schema.parameters.is_empty() {
-                    Type::Named(name.clone())
+                    Type::Named(name.clone().into())
                 } else {
-                    Type::Applied(name.clone(), schema.parameters.clone())
+                    Type::Applied(name.clone().into(), schema.parameters.clone())
                 }
             })
             .collect()
@@ -283,9 +283,9 @@ impl<'e> Evaluator<'e> {
                 let mut ty = self.resolve_type(ty, pattern.span)?;
                 if let Some(set) = container {
                     ty = if set {
-                        Type::Set(Box::new(ty))
+                        Type::Set(Shared::from(ty))
                     } else {
-                        Type::List(Box::new(ty))
+                        Type::List(Shared::from(ty))
                     };
                 }
                 let name = if name == "_" {
@@ -394,8 +394,8 @@ impl<'e> Evaluator<'e> {
                     }
                     let t = if matches!(child.kind, PatternKind::Splice(_)) {
                         match t.unlabel() {
-                            Type::List(t) | Type::Set(t) => *t.clone(),
-                            Type::Map(key, _) => *key.clone(),
+                            Type::List(t) | Type::Set(t) => (**t).clone(),
+                            Type::Map(key, _) => (**key).clone(),
                             _ => Type::Value,
                         }
                     } else {
@@ -405,9 +405,9 @@ impl<'e> Evaluator<'e> {
                     result.push(p);
                 }
                 if set {
-                    (R::Set(result), Type::Set(Box::new(element)))
+                    (R::Set(result), Type::Set(Shared::from(element)))
                 } else {
-                    (R::List(result), Type::List(Box::new(element)))
+                    (R::List(result), Type::List(Shared::from(element)))
                 }
             }
             PatternKind::Splice(child) => {
@@ -497,7 +497,7 @@ impl<'e> Evaluator<'e> {
                 let datatypes = types
                     .into_iter()
                     .map(|ty| match ty {
-                        Type::Named(name) | Type::Applied(name, _) => name,
+                        Type::Named(name) | Type::Applied(name, _) => name.into(),
                         _ => unreachable!("The pattern types are datatypes."),
                     })
                     .collect();
@@ -687,8 +687,8 @@ impl<'e> Evaluator<'e> {
                 }
                 element
             }
-            Type::List(t) | Type::Set(t) => *t.clone(),
-            Type::Map(key, _) => *key.clone(),
+            Type::List(t) | Type::Set(t) => (**t).clone(),
+            Type::Map(key, _) => (**key).clone(),
             // IteratorFactory.elementType: value for nodes, constructors, and tuples.
             // EnumeratorResult iterates shallowly: NodeChildIterator visits the positional
             // children and TupleElementIterator visits the tuple fields. A descendant pattern

@@ -7,6 +7,7 @@ use std::{
 
 use num_bigint::BigInt;
 
+use crate::shared::Shared;
 use crate::{
     command::Type,
     datetime::DateTimeValue,
@@ -383,7 +384,7 @@ impl Decoder<'_> {
                 let fields = positional
                     .into_iter()
                     .map(|ty| match ty {
-                        Label(inner, name) => (*inner, name),
+                        Label(inner, name) => (inner.into_owned(), name.into()),
                         ty => (ty, String::new()),
                     })
                     .collect::<Vec<_>>();
@@ -391,7 +392,7 @@ impl Decoder<'_> {
                     .filter(|declaration| declaration.type_parameters == parameters)
                     .unwrap_or_else(|| {
                         Arc::new(Constructor {
-                            datatype: datatype.into(),
+                            datatype: datatype,
                             declaration_only: true,
                             name: name.into(),
                             fields,
@@ -447,7 +448,7 @@ impl Decoder<'_> {
                             labels
                                 .iter()
                                 .zip(members)
-                                .map(|(label, ty)| Label(Box::new(ty), (*label).into()))
+                                .map(|(label, ty)| Label(Shared::from(ty), (*label).into()))
                                 .collect(),
                         )
                     } else {
@@ -455,7 +456,7 @@ impl Decoder<'_> {
                     }
                 }
                 117 | 119 => {
-                    let element = Box::new(self.plain(nested(field(m, 1).ok_or(FIELDS)?)?)?);
+                    let element = Shared::from(self.plain(nested(field(m, 1).ok_or(FIELDS)?)?)?);
                     if m.id == 117 {
                         List(element)
                     } else {
@@ -469,10 +470,10 @@ impl Decoder<'_> {
                             types[*id as usize - 1] = Some(self.plain(nested(field)?)?);
                         }
                     }
-                    let mut member = |id: usize| -> Result<Box<Type>, Error> {
+                    let mut member = |id: usize| -> Result<Shared<Type>, Error> {
                         let ty = types[id].take().ok_or(FIELDS)?;
-                        Ok(Box::new(match text(m, id as u32 + 3)? {
-                            Some(label) => Label(Box::new(ty), label.into()),
+                        Ok(Shared::from(match text(m, id as u32 + 3)? {
+                            Some(label) => Label(Shared::from(ty), label.into()),
                             None => ty,
                         }))
                     };
@@ -480,7 +481,7 @@ impl Decoder<'_> {
                 }
                 120 => Parameter(
                     text(m, 1)?.ok_or(FIELDS)?.into(),
-                    Box::new(self.plain(nested(field(m, 2).ok_or(FIELDS)?)?)?),
+                    Shared::from(self.plain(nested(field(m, 2).ok_or(FIELDS)?)?)?),
                 ),
                 121 => {
                     let mut aliased = None;

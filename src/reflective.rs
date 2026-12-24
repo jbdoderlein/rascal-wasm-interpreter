@@ -2,6 +2,7 @@
 use crate::command::{KeywordParameter, Type};
 use crate::grammar_values::SyntaxType;
 use crate::rational::Rational;
+use crate::shared::Shared;
 use crate::value::Value;
 use num_bigint::{BigInt, Sign};
 use num_traits::ToPrimitive;
@@ -63,7 +64,7 @@ impl Reflective {
             }
             Self::EvalCommands => {
                 matches!(result,Type::List(row) if matches!(row.unlabel(), Type::Tuple(fields) if fields.len()==3 && fields.iter().all(|t|t.unlabel()==&Type::Str)))
-                    && parameters == [Type::List(Box::new(Type::Str)), Type::Loc]
+                    && parameters == [Type::List(Shared::from(Type::Str)), Type::Loc]
             }
             Self::ResolveProject | Self::ResolveModule => {
                 result == &Type::Loc && parameters == [Type::Str]

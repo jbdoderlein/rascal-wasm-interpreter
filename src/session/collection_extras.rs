@@ -122,7 +122,7 @@ fn extra_typed(value: Value, ty: Type) -> TypedValue {
 fn extra_list(values: Vec<Value>, element: &Type) -> TypedValue {
     extra_typed(
         Value::List(values.into()),
-        Type::List(Box::new(element.clone())),
+        Type::List(Shared::from(element.clone())),
     )
 }
 
@@ -221,7 +221,7 @@ impl Evaluator<'_> {
                 };
                 self.extra_bool_callback(&args[1], &[element.clone(), element.clone()], span)?;
                 // JavaMethod binds the comparator first, then the collection element type.
-                let parameter = Type::Parameter("sort:element".into(), Box::new(Type::Value));
+                let parameter = Type::Parameter("sort:element".into(), Shared::from(Type::Value));
                 let mut bindings = BTreeMap::new();
                 if !parameters
                     .iter()
@@ -357,13 +357,13 @@ impl Evaluator<'_> {
                     }
                 }
                 let result_value = match (name, module) {
-                    ("toMap", "Set") => Type::Set(Box::new(value)),
-                    ("toMap", _) => Type::List(Box::new(value)),
+                    ("toMap", "Set") => Type::Set(Shared::from(value)),
+                    ("toMap", _) => Type::List(Shared::from(value)),
                     _ => value,
                 };
                 Ok(extra_typed(
                     Value::Map(entries.into()),
-                    Type::Map(Box::new(key), Box::new(result_value)),
+                    Type::Map(Shared::from(key), Shared::from(result_value)),
                 ))
             }
             // List.rsc zip2(a, b) and zip2(a, defA, b, defB).
@@ -411,8 +411,8 @@ impl Evaluator<'_> {
                     values.push(Value::Tuple(vec![a, b].into()));
                 }
                 let pair = Type::Tuple(vec![
-                    Type::Label(Box::new(first_type), "first".into()),
-                    Type::Label(Box::new(second_type), "second".into()),
+                    Type::Label(Shared::from(first_type), "first".into()),
+                    Type::Label(Shared::from(second_type), "second".into()),
                 ]);
                 Ok(extra_list(values, &pair))
             }
@@ -440,7 +440,7 @@ impl Evaluator<'_> {
                 }
                 Ok(extra_typed(
                     Value::Set(subsets.into()),
-                    Type::Set(Box::new(Type::Set(Box::new(element.clone())))),
+                    Type::Set(Shared::from(Type::Set(Shared::from(element.clone())))),
                 ))
             }
             "isSorted" if args.len() == 1 => self.is_sorted(xs, element, None, span),
@@ -490,7 +490,7 @@ impl Evaluator<'_> {
                     groups.push(Value::List(xs[start..end].to_vec().into()));
                     start = end;
                 }
-                Ok(extra_list(groups, &Type::List(Box::new(element.clone()))))
+                Ok(extra_list(groups, &Type::List(Shared::from(element.clone()))))
             }
             "group" if args.len() == 2 => {
                 self.extra_bool_callback(&args[1], &[element.clone(), element.clone()], span)?;
@@ -533,7 +533,7 @@ impl Evaluator<'_> {
                 }
                 Ok(extra_typed(
                     Value::Set(groups.into()),
-                    Type::Set(Box::new(Type::Set(Box::new(element.clone())))),
+                    Type::Set(Shared::from(Type::Set(Shared::from(element.clone())))),
                 ))
             }
             // Set.rsc: `toMap({<getClass(e),e> | e <- input})`.
@@ -571,8 +571,8 @@ impl Evaluator<'_> {
                 Ok(extra_typed(
                     Value::Map(entries.into()),
                     Type::Map(
-                        Box::new(result.unlabel().clone()),
-                        Box::new(Type::Set(Box::new(element.clone()))),
+                        Shared::from(result.unlabel().clone()),
+                        Shared::from(Type::Set(Shared::from(element.clone()))),
                     ),
                 ))
             }
@@ -595,7 +595,7 @@ impl Evaluator<'_> {
                     .collect();
                 Ok(extra_typed(
                     Value::Map(entries.into()),
-                    Type::Map(Box::new(element.clone()), Box::new(Type::Int)),
+                    Type::Map(Shared::from(element.clone()), Shared::from(Type::Int)),
                 ))
             }
             // Set.rsc: `getFirstFrom(st) when size(st) == 1`.
@@ -637,7 +637,7 @@ impl Evaluator<'_> {
                             .collect::<Vec<_>>()
                             .into(),
                     ),
-                    Type::Tuple(fields.into_iter().map(|t| Type::List(Box::new(t))).collect()),
+                    Type::Tuple(fields.into_iter().map(|t| Type::List(Shared::from(t))).collect()),
                 ))
             }
             _ => Err(self.extra_signature(span)),

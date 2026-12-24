@@ -1,5 +1,6 @@
 //! Type operations for the supported Rascal types.
 
+use crate::shared::Shared;
 use crate::command::Type;
 
 impl Type {
@@ -118,7 +119,7 @@ impl Type {
             (Self::Applied(an, ap), Self::Applied(bn, bp)) if an == bn && ap.len() == bp.len() => {
                 // AbstractDataType double dispatch reverses the parameter tuples.
                 Self::Applied(
-                    an.clone(),
+                    *an,
                     join_fields(
                         &bp.iter().collect::<Vec<_>>(),
                         &ap.iter().collect::<Vec<_>>(),
@@ -126,8 +127,8 @@ impl Type {
                 )
             }
             // vallang double dispatch reverses the recursive operands.
-            (Self::List(a), Self::List(b)) => Self::List(Box::new(b.lub(a))),
-            (Self::Set(a), Self::Set(b)) => Self::Set(Box::new(b.lub(a))),
+            (Self::List(a), Self::List(b)) => Self::List(Shared::from(b.lub(a))),
+            (Self::Set(a), Self::Set(b)) => Self::Set(Shared::from(b.lub(a))),
             (Self::Map(ak, av), Self::Map(bk, bv)) => {
                 // An empty map has void field types. Its field tuple is void,
                 // so TupleType LUB preserves the other map's field names.
@@ -139,7 +140,7 @@ impl Type {
                 }
                 // MapType.lubWithMap joins the field tuples in reverse order.
                 let fields = join_fields(&[bk.as_ref(), bv.as_ref()], &[ak.as_ref(), av.as_ref()]);
-                Self::Map(Box::new(fields[0].clone()), Box::new(fields[1].clone()))
+                Self::Map(Shared::from(fields[0].clone()), Shared::from(fields[1].clone()))
             }
             (Self::Tuple(a), Self::Tuple(b)) if a.len() == b.len() => Self::Tuple(join_fields(
                 &a.iter().collect::<Vec<_>>(),
@@ -149,7 +150,7 @@ impl Type {
                 // vallang 1.1.1 FunctionType.lubWithFunction joins both parts.
                 // Double dispatch reverses the return and parameter tuple operands.
                 Self::Function(
-                    Box::new(br.lub(ar)),
+                    Shared::from(br.lub(ar)),
                     join_fields(
                         &bp.iter().collect::<Vec<_>>(),
                         &ap.iter().collect::<Vec<_>>(),
@@ -190,16 +191,16 @@ impl Type {
             (_, Self::Parameter(_, bound)) => a.glb(bound),
             (Self::Num, number @ (Self::Int | Self::Rat | Self::Real))
             | (number @ (Self::Int | Self::Rat | Self::Real), Self::Num) => number.clone(),
-            (Self::List(x), Self::List(y)) => Self::List(Box::new(x.glb(y))),
-            (Self::Set(x), Self::Set(y)) => Self::Set(Box::new(x.glb(y))),
+            (Self::List(x), Self::List(y)) => Self::List(Shared::from(x.glb(y))),
+            (Self::Set(x), Self::Set(y)) => Self::Set(Shared::from(x.glb(y))),
             // MapType.glbWithMap: mapTypeFromTuple of the field tuple glb.
             (Self::Map(ak, av), Self::Map(bk, bv)) => {
                 match glb_fields(&[ak.as_ref(), av.as_ref()], &[bk.as_ref(), bv.as_ref()]) {
                     Self::Tuple(mut fields) => {
                         let value = fields.pop().unwrap();
-                        Self::Map(Box::new(fields.pop().unwrap()), Box::new(value))
+                        Self::Map(Shared::from(fields.pop().unwrap()), Shared::from(value))
                     }
-                    _ => Self::Map(Box::new(Self::Void), Box::new(Self::Void)),
+                    _ => Self::Map(Shared::from(Self::Void), Shared::from(Self::Void)),
                 }
             }
             (Self::Tuple(x), Self::Tuple(y)) if x.len() == y.len() => glb_fields(
@@ -213,14 +214,14 @@ impl Type {
             (Self::Applied(x, xp), Self::Applied(y, yp)) if x == y && xp.len() == yp.len() => {
                 match glb_fields(&xp.iter().collect::<Vec<_>>(), &yp.iter().collect::<Vec<_>>())
                 {
-                    Self::Tuple(fields) => Self::Applied(x.clone(), fields),
-                    _ => Self::Named(x.clone()),
+                    Self::Tuple(fields) => Self::Applied(*x, fields),
+                    _ => Self::Named(*x),
                 }
             }
             // FunctionType.glbWithFunction: glb of the results, lub of the parameters.
             (Self::Function(ar, ap), Self::Function(br, bp)) if ap.len() == bp.len() => {
                 Self::Function(
-                    Box::new(ar.glb(br)),
+                    Shared::from(ar.glb(br)),
                     join_fields(
                         &ap.iter().collect::<Vec<_>>(),
                         &bp.iter().collect::<Vec<_>>(),
@@ -310,11 +311,11 @@ pub(crate) fn overload_type(types: &[Type]) -> Type {
 /// only when both tuples have the same labels (TupleTypeWithFieldNames.glbNamedTupleTypes).
 /// A void field makes the whole tuple void (TypeFactory.tupleType).
 fn glb_fields(a: &[&Type], b: &[&Type]) -> Type {
-    let labels = |fields: &[&Type]| -> Option<Vec<String>> {
+    let labels = |fields: &[&Type]| -> Option<Vec<crate::name::Name>> {
         fields
             .iter()
             .map(|t| match t {
-                Type::Label(_, name) => Some(name.clone()),
+                Type::Label(_, name) => Some(*name),
                 _ => None,
             })
             .collect()
@@ -330,7 +331,7 @@ fn glb_fields(a: &[&Type], b: &[&Type]) -> Type {
             return Type::Void;
         }
         fields.push(match &names {
-            Some(names) => Type::Label(Box::new(ty), names[i].clone()),
+            Some(names) => Type::Label(Shared::from(ty), names[i]),
             None => ty,
         });
     }
@@ -350,7 +351,7 @@ fn join_fields(a: &[&Type], b: &[&Type]) -> Vec<Type> {
         .map(|(a, b)| {
             let ty = b.lub(a);
             match b {
-                Type::Label(_, name) if keep_names => Type::Label(Box::new(ty), name.clone()),
+                Type::Label(_, name) if keep_names => Type::Label(Shared::from(ty), *name),
                 _ => ty,
             }
         })
@@ -363,23 +364,23 @@ mod tests {
     use Type::*;
 
     fn label(ty: Type, name: &str) -> Type {
-        Label(Box::new(ty), name.into())
+        Label(Shared::from(ty), name.into())
     }
 
     fn list(ty: Type) -> Type {
-        List(Box::new(ty))
+        List(Shared::from(ty))
     }
 
     fn set(ty: Type) -> Type {
-        Set(Box::new(ty))
+        Set(Shared::from(ty))
     }
 
     fn map(key: Type, value: Type) -> Type {
-        Map(Box::new(key), Box::new(value))
+        Map(Shared::from(key), Shared::from(value))
     }
 
     fn function(result: Type, parameters: Vec<Type>) -> Type {
-        Function(Box::new(result), parameters)
+        Function(Shared::from(result), parameters)
     }
 
     fn samples() -> Vec<Type> {
@@ -512,8 +513,8 @@ mod tests {
 
     #[test]
     fn numeric_supertype_and_parameter_bounds_follow_reference() {
-        let t = Parameter("T".into(), Box::new(Value));
-        let n = Parameter("N".into(), Box::new(Num));
+        let t = Parameter("T".into(), Shared::from(Value));
+        let n = Parameter("N".into(), Shared::from(Num));
         assert!(Int.is_subtype_of(&Num));
         assert!(!Num.is_subtype_of(&Int));
         assert_eq!(Int.lub(&Num), Num);

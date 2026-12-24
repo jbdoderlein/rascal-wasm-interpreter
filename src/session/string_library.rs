@@ -362,7 +362,7 @@ impl Evaluator<'_> {
             "getName" => plain(Value::String(constructor.into())),
             "getChildren" => TypedValue {
                 value: Value::List(fields.clone()),
-                ty: Type::List(Box::new(Type::Value)),
+                ty: Type::List(Shared::from(Type::Value)),
             },
             "getKeywordParameters" | "getAnnotations" => TypedValue {
                 value: Value::Map(
@@ -371,7 +371,7 @@ impl Evaluator<'_> {
                         .map(|(name, value)| (Value::String(name.clone()), value.clone()))
                         .collect(),
                 ),
-                ty: Type::Map(Box::new(Type::Str), Box::new(Type::Value)),
+                ty: Type::Map(Shared::from(Type::Str), Shared::from(Type::Value)),
             },
             "toString" => plain(Value::String(args[0].value.display())),
             _ => unreachable!(),
@@ -1054,7 +1054,7 @@ impl Evaluator<'_> {
                 else {
                     return Err(fail());
                 };
-                if !ty.is_subtype_of(&Type::Map(Box::new(Type::Str), Box::new(Type::Str))) {
+                if !ty.is_subtype_of(&Type::Map(Shared::from(Type::Str), Shared::from(Type::Str))) {
                     return Err(fail());
                 }
                 let mut result = String::new();
@@ -1184,8 +1184,8 @@ impl Evaluator<'_> {
             _ => return Err(fail()),
         };
         let ty = match name {
-            "chars" | "findAll" => Type::List(Box::new(Type::Int)),
-            "split" => Type::List(Box::new(Type::Str)),
+            "chars" | "findAll" => Type::List(Shared::from(Type::Int)),
+            "split" => Type::List(Shared::from(Type::Str)),
             _ => result.ty(),
         };
         Ok(TypedValue { value: result, ty })

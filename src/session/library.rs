@@ -161,19 +161,19 @@ fn typed(value: Value, ty: Type) -> TypedValue {
 fn list(values: impl Into<Shared<crate::entries::Elements>>, element: &Type) -> TypedValue {
     typed(
         Value::List(values.into()),
-        Type::List(Box::new(element.clone())),
+        Type::List(Shared::from(element.clone())),
     )
 }
 fn set(values: impl Into<Shared<crate::entries::Elements>>, element: &Type) -> TypedValue {
     typed(
         Value::Set(values.into()),
-        Type::Set(Box::new(element.clone())),
+        Type::Set(Shared::from(element.clone())),
     )
 }
 fn map(values: impl Into<Shared<crate::entries::Entries>>, key: &Type, value: &Type) -> TypedValue {
     typed(
         Value::Map(values.into()),
-        Type::Map(Box::new(key.clone()), Box::new(value.clone())),
+        Type::Map(Shared::from(key.clone()), Shared::from(value.clone())),
     )
 }
 impl Evaluator<'_> {
@@ -543,7 +543,7 @@ impl Evaluator<'_> {
             }
             "permutations" => {
                 let values = self.list_permutations(xs, span)?;
-                return Ok(set(values, &Type::List(Box::new(element.clone()))));
+                return Ok(set(values, &Type::List(Shared::from(element.clone()))));
             }
             "indexOf" | "lastIndexOf" => {
                 let mut found = -1i64;
@@ -650,8 +650,8 @@ impl Evaluator<'_> {
                 }
                 return Ok(map(
                     result,
-                    &Type::Label(Box::new(element.clone()), "element".into()),
-                    &Type::Label(Box::new(Type::Int), "occurs".into()),
+                    &Type::Label(Shared::from(element.clone()), "element".into()),
+                    &Type::Label(Shared::from(Type::Int), "occurs".into()),
                 ));
             }
             "split" => {
@@ -810,7 +810,7 @@ impl Evaluator<'_> {
                     result,
                     value,
                     &if name == "invert" {
-                        Type::Set(Box::new(key.clone()))
+                        Type::Set(Shared::from(key.clone()))
                     } else {
                         key.clone()
                     },
@@ -962,7 +962,7 @@ impl Evaluator<'_> {
         if let Type::Function(result, _) = function.ty.unlabel() {
             let expected = Type::Function(result.clone(), parameters.to_vec());
             if function.ty.is_subtype_of(&expected) && !matches!(result.unlabel(), Type::Void) {
-                return Ok(*result.clone());
+                return Ok((**result).clone());
             }
         }
         Err(self.error(

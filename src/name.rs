@@ -104,3 +104,13 @@ impl std::borrow::Borrow<str> for Name {
         self.0
     }
 }
+impl From<&Name> for Name {
+    fn from(name: &Name) -> Self {
+        *name
+    }
+}
+impl<'de> serde::Deserialize<'de> for Name {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        std::borrow::Cow::<str>::deserialize(deserializer).map(|text| (&*text).into())
+    }
+}

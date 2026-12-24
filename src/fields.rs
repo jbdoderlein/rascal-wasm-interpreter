@@ -800,8 +800,8 @@ mod tests {
         (
             Value::Tuple(vec![Value::Integer(1.into()), Value::Integer(2.into())].into()),
             Type::Tuple(vec![
-                Type::Label(Box::new(Type::Int), "left".into()),
-                Type::Label(Box::new(Type::Int), "right".into()),
+                Type::Label(Shared::from(Type::Int), "left".into()),
+                Type::Label(Shared::from(Type::Int), "right".into()),
             ]),
         )
     }
@@ -927,9 +927,9 @@ mod tests {
     }
     fn generic_data() -> (Value, Datatypes) {
         use crate::command::{Expr, ExprKind};
-        let parameter = Type::Parameter("T".into(), Box::new(Type::Value));
+        let parameter = Type::Parameter("T".into(), Shared::from(Type::Value));
         let keyword = KeywordParameter {
-            ty: Type::List(Box::new(parameter.clone())),
+            ty: Type::List(Shared::from(parameter.clone())),
             name: "items".into(),
             default: Expr {
                 kind: ExprKind::List(vec![]),
@@ -986,7 +986,7 @@ mod tests {
         .unwrap();
         assert_eq!(
             read(&replaced, &ty, "items", &definitions).unwrap().1,
-            Type::List(Box::new(Type::Int))
+            Type::List(Shared::from(Type::Int))
         );
         assert_eq!(replaced.ty(), ty);
         assert_eq!(value.display(), "box(1)");
