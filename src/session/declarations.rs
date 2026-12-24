@@ -79,7 +79,7 @@ impl Evaluator<'_> {
         };
         let start = span.start + text[..byte].chars().count();
         let mut end = start + name.chars().count();
-        let rest = &self.source.characters[end..span.end];
+        let rest = &self.source.characters()[end..span.end];
         if rest.first() == Some(&'[') {
             let mut depth = 0;
             for ch in rest {
@@ -277,7 +277,7 @@ impl Evaluator<'_> {
             }
             Type::Named(name) => {
                 self.check_type_visibility(name, span)?;
-                if let Some(alias) = self.session.aliases.get(name) {
+                if let Some(alias) = self.session.aliases.get(name.as_str()) {
                     let defaults = alias
                         .parameters
                         .iter()
@@ -332,7 +332,7 @@ impl Evaluator<'_> {
                     .iter()
                     .map(|t| self.resolve_type(t, span))
                     .collect::<Result<Vec<_>, _>>()?;
-                let parameters = if let Some(a) = self.session.aliases.get(name) {
+                let parameters = if let Some(a) = self.session.aliases.get(name.as_str()) {
                     &a.parameters
                 } else if let Some(d) = self.session.datatypes.get(name) {
                     &d.parameters
@@ -360,7 +360,7 @@ impl Evaluator<'_> {
                         ));
                     }
                 }
-                if let Some(a) = self.session.aliases.get(name) {
+                if let Some(a) = self.session.aliases.get(name.as_str()) {
                     crate::generics::substitute(&a.ty, &binding)
                 } else {
                     Type::Applied(name.clone(), args)
@@ -406,7 +406,7 @@ impl Evaluator<'_> {
         ty: Type,
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
-        if self.session.aliases.contains_key(&name) || self.session.datatypes.contains_key(&name) {
+        if self.session.aliases.contains_key(name.as_str()) || self.session.datatypes.contains_key(&name) {
             return Err(self.error(
                 span,
                 "RedeclaredType",
@@ -421,7 +421,7 @@ impl Evaluator<'_> {
         if let Some(visible) = &mut self.session.visible_types {
             visible.insert(name.clone());
         }
-        self.session.aliases.insert(name, Alias { parameters, ty }.into());
+        self.session.aliases.insert(name.into(), Alias { parameters, ty }.into());
         Ok(TypedValue::plain(Value::Void))
     }
     pub(super) fn declare_data(
@@ -435,7 +435,7 @@ impl Evaluator<'_> {
         if let Some(visible) = &mut self.session.visible_types {
             visible.insert(name.clone());
         }
-        if self.session.aliases.contains_key(&name) {
+        if self.session.aliases.contains_key(name.as_str()) {
             return Err(self.error(span, "RedeclaredType", "An alias already has this name."));
         }
         let parameters = parameters

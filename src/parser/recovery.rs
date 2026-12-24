@@ -44,7 +44,7 @@ impl<'a> Recovery<'a> {
 
     pub(super) fn schedule(&mut self, item: Item) {
         self.agenda
-            .entry(item.position)
+            .entry(item.position())
             .or_default()
             .push_back(item);
     }
@@ -56,7 +56,7 @@ enum Token<'a> {
     CaseInsensitive(ProductionId),
 }
 
-impl Parser<'_> {
+impl<'a> Parser<'a> {
     pub(super) fn run_recovery_agenda(&mut self) -> Result<(), ParseError> {
         loop {
             let recovery = self.recovery.as_ref().unwrap();
@@ -116,7 +116,7 @@ impl Parser<'_> {
         let Some(recovery) = &mut self.recovery else {
             return;
         };
-        if item.position != self.source.len() {
+        if item.position() != self.source.len() {
             return;
         }
         let roles = recovery.grammar.roles;
@@ -141,27 +141,44 @@ impl Parser<'_> {
             }
         });
         if !can_expand {
-            recovery.failed.entry(item.position).or_default().push(item);
+            recovery
+                .failed
+                .entry(item.position())
+                .or_default()
+                .push(item);
         }
     }
 
-    fn parent_items(&self, item: Item) -> &[Item] {
-        let key = CallKey {
-            symbol: self.grammar.production(item.production).head,
-            start: item.start,
-            context: item.context,
-        };
-        &self.calls[&key].waiting
+    fn parent_items(&self, item: Item) -> Vec<Item> {
+        let mut items = Vec::new();
+        let call = &self.calls[item.call.0 as usize];
+        let position = small(call.key.start);
+        let mut next = call.waiting.map(|(first, _)| first);
+        while let Some(index) = next {
+            let (parent, following) = self.waiting_item(position, index);
+            items.push(parent);
+            next = following;
+        }
+        items
     }
 
     /// The nonterminal of this item also has an empty match at its start.
     fn matched_empty(&self, item: Item) -> bool {
-        let key = CallKey {
-            symbol: self.grammar.production(item.production).head,
-            start: item.start,
-            context: item.context,
+        let call = &self.calls[item.call.0 as usize];
+        call.result(call.key.start).is_ok()
+    }
+
+    fn skipped(&mut self, error_offset: usize, span: Span) -> NodeId {
+        let id = NodeId(self.nodes.len());
+        match self.skipped.entry((error_offset, span)) {
+            Entry::Occupied(entry) => return *entry.get(),
+            Entry::Vacant(entry) => entry.insert(id),
         };
-        self.calls[&key].results.contains_key(&key.start)
+        self.nodes.push(ForestNode {
+            span,
+            kind: NodeKind::Skipped { error_offset },
+        });
+        id
     }
 
     pub(super) fn recover(&mut self) -> Result<bool, ParseError> {
@@ -188,13 +205,13 @@ impl Parser<'_> {
         for start in pending {
             // A failed first item in a nullable repetition is a leaf failure.
             // The JVM does not recover from that leaf when the empty branch matched.
-            if start.dot == 0
-                && roles[start.production.0] == RecoveryRole::Expandable
+            if start.dot() == 0
+                && roles[start.production().0] == RecoveryRole::Expandable
                 && (self.matched_empty(start)
                     // A star list takes its first items through a nonempty helper.
                     || self.parent_items(start).iter().any(|parent| {
-                        parent.dot == 0
-                            && roles[parent.production.0] == RecoveryRole::Expandable
+                        parent.dot() == 0
+                            && roles[parent.production().0] == RecoveryRole::Expandable
                             && self.matched_empty(*parent)
                     }))
             {
@@ -206,11 +223,11 @@ impl Parser<'_> {
             while let Some((item, prefix)) = pending.pop() {
                 self.check_interrupt(error_offset)?;
                 // A failed terminal inside a lowered token can have its prefix in a caller.
-                let prefix = prefix || item.dot > 0;
+                let prefix = prefix || item.dot() > 0;
                 if !seen.insert((item, prefix)) {
                     continue;
                 }
-                if roles[item.production.0] == RecoveryRole::Sort {
+                if roles[item.production().0] == RecoveryRole::Sort {
                     if let Some(key) = self.nonterminal_recovery_key(item, roles) {
                         // The JVM compares nonterminal stack nodes by their
                         // grammar symbol and filters, without the input position.
@@ -233,15 +250,15 @@ impl Parser<'_> {
                 );
             }
         }
-        candidates.sort_by_key(|item| std::cmp::Reverse(item.position));
+        candidates.sort_by_key(|item| std::cmp::Reverse(item.position()));
         let mut resumed = false;
         for item in candidates {
             self.check_interrupt(error_offset)?;
             for end in self.recovery_ends(item, roles, error_offset, max_tokens)? {
-                let skipped = self.terminal(
-                    Terminal::Skipped(error_offset),
+                let skipped = self.skipped(
+                    error_offset,
                     Span {
-                        start: item.position,
+                        start: item.position(),
                         end,
                     },
                 );
@@ -253,7 +270,7 @@ impl Parser<'_> {
                     .or_default()
                     .push((
                         Item {
-                            position: end,
+                            position: small(end),
                             ..item
                         },
                         skipped,
@@ -265,8 +282,8 @@ impl Parser<'_> {
     }
 
     fn is_expandable_slot(&self, item: Item, roles: &[RecoveryRole]) -> bool {
-        let production = self.grammar.production(item.production);
-        let Some(Symbol::Nonterminal(symbol)) = production.symbols.get(item.dot) else {
+        let production = self.grammar.production(item.production());
+        let Some(Symbol::Nonterminal(symbol)) = production.symbols.get(item.dot()) else {
             return false;
         };
         self.grammar.alternatives[symbol.0]
@@ -279,15 +296,15 @@ impl Parser<'_> {
         item: Item,
         roles: &[RecoveryRole],
     ) -> Option<(Nonterminal, usize, &[Condition])> {
-        let production = self.grammar.production(item.production);
-        let Symbol::Nonterminal(symbol) = production.symbols.get(item.dot)? else {
+        let production = self.grammar.production(item.production());
+        let Symbol::Nonterminal(symbol) = production.symbols.get(item.dot())? else {
             return None;
         };
         let first = self.grammar.alternatives[symbol.0].first()?;
         (roles[first.0] != RecoveryRole::Literal).then_some((
             *symbol,
-            self.grammar.contexts[item.production.0][item.dot],
-            &self.grammar.conditions[item.production.0][item.dot],
+            self.grammar.contexts[item.production().0][item.dot()],
+            &self.grammar.conditions[item.production().0][item.dot()],
         ))
     }
 
@@ -301,7 +318,7 @@ impl Parser<'_> {
         let length = self.source.len();
         if error_offset == length {
             // SGTDBF cannot shift a recovery token queued at the current EOF.
-            return Ok(if item.position < length {
+            return Ok(if item.position() < length {
                 vec![length]
             } else {
                 Vec::new()
@@ -310,42 +327,43 @@ impl Parser<'_> {
         if max_tokens == 0 {
             return Ok(Vec::new());
         }
-        let last = self.grammar.production(item.production).symbols.len() - 1;
-        let mut ends = self.boundary_tokens(item.production, last, true, roles)?;
+        let last = self.grammar.production(item.production()).symbols.len() - 1;
+        let mut ends = self.boundary_tokens(item.production(), last, true, roles)?;
         // The JVM tests for a context-free parent production at the current
         // stack node. In an unshared production only the final slot has one.
-        if item.dot == last {
+        if item.dot() == last {
             ends.push(Token::Literal("\n"));
         }
         let parents = self.parent_items(item);
         let parent = parents.first().map(|first| {
             // ExpectBuilder shares a prefix with the longest production first.
             // Match the following token from that production's continuation.
-            let first_prod = self.grammar.production(first.production);
-            let prefix_len = first.dot + 1;
+            let first_prod = self.grammar.production(first.production());
+            let prefix_len = first.dot() + 1;
             parents
                 .iter()
                 .filter(|parent| {
-                    let production = self.grammar.production(parent.production);
+                    let production = self.grammar.production(parent.production());
                     production.head == first_prod.head
-                        && parent.dot == first.dot
-                        && parent.start == first.start
+                        && parent.dot() == first.dot()
+                        && self.calls[parent.call.0 as usize].key.start
+                            == self.calls[first.call.0 as usize].key.start
                         && production.symbols[..prefix_len] == first_prod.symbols[..prefix_len]
-                        && self.grammar.contexts[parent.production.0][..prefix_len]
-                            == self.grammar.contexts[first.production.0][..prefix_len]
-                        && self.grammar.conditions[parent.production.0][..prefix_len]
-                            == self.grammar.conditions[first.production.0][..prefix_len]
+                        && self.grammar.contexts[parent.production().0][..prefix_len]
+                            == self.grammar.contexts[first.production().0][..prefix_len]
+                        && self.grammar.conditions[parent.production().0][..prefix_len]
+                            == self.grammar.conditions[first.production().0][..prefix_len]
                 })
-                .max_by_key(|parent| self.grammar.production(parent.production).symbols.len())
+                .max_by_key(|parent| self.grammar.production(parent.production()).symbols.len())
                 .unwrap_or(first)
         });
         let mut next = match parent {
             // A list element ends its helper rule. The next token follows the
             // recursive call of that rule.
-            Some(parent) if roles[parent.production.0] == RecoveryRole::Expandable => {
+            Some(parent) if roles[parent.production().0] == RecoveryRole::Expandable => {
                 let mut tokens = Vec::new();
-                for element in parents {
-                    for token in self.repetition_tokens(*element, roles)? {
+                for element in parents.iter().copied() {
+                    for token in self.repetition_tokens(element, roles)? {
                         if !tokens.contains(&token) {
                             tokens.push(token);
                         }
@@ -354,13 +372,13 @@ impl Parser<'_> {
                 tokens
             }
             Some(parent) => {
-                self.boundary_tokens(parent.production, parent.dot + 1, false, roles)?
+                self.boundary_tokens(parent.production(), parent.dot() + 1, false, roles)?
             }
             None => Vec::new(),
         };
         let mut results = Vec::new();
-        let limit = (item.position + LOOKAHEAD).min(length);
-        for position in item.position..limit {
+        let limit = (item.position() + LOOKAHEAD).min(length);
+        for position in item.position()..limit {
             self.check_interrupt(position)?;
             if results.len() >= max_tokens || (ends.is_empty() && next.is_empty()) {
                 break;
@@ -374,7 +392,7 @@ impl Parser<'_> {
                 }
                 true
             });
-            if position > item.position && !results.contains(&position) {
+            if position > item.position() && !results.contains(&position) {
                 if let Some(index) = next
                     .iter()
                     .position(|token| self.match_recovery_token(*token, position).is_some())
@@ -394,18 +412,18 @@ impl Parser<'_> {
         roles: &[RecoveryRole],
     ) -> Result<Vec<Token<'_>>, ParseError> {
         let mut tokens = Vec::new();
-        if roles[element.production.0] != RecoveryRole::Expandable {
+        if roles[element.production().0] != RecoveryRole::Expandable {
             return Ok(tokens);
         }
-        let head = self.grammar.production(element.production).head;
+        let head = self.grammar.production(element.production()).head;
         for caller in self.parent_items(element) {
-            let symbols = &self.grammar.production(caller.production).symbols;
-            if roles[caller.production.0] == RecoveryRole::Expandable
-                && caller.dot == 0
+            let symbols = &self.grammar.production(caller.production()).symbols;
+            if roles[caller.production().0] == RecoveryRole::Expandable
+                && caller.dot() == 0
                 && symbols.len() > 1
                 && matches!(symbols.first(), Some(Symbol::Nonterminal(s)) if *s == head)
             {
-                tokens.extend(self.boundary_tokens(caller.production, 1, false, roles)?);
+                tokens.extend(self.boundary_tokens(caller.production(), 1, false, roles)?);
             }
         }
         Ok(tokens)
@@ -468,7 +486,7 @@ impl Parser<'_> {
     }
 
     fn match_recovery_token(&self, token: Token<'_>, position: usize) -> Option<usize> {
-        let mut input = self.source.characters[position..].iter();
+        let mut input = self.source.characters()[position..].iter();
         let length = match token {
             Token::Literal(text) => {
                 let mut length = 0;

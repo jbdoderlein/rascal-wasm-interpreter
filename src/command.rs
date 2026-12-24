@@ -3,6 +3,7 @@
 use std::cell::RefCell;
 use std::collections::{BTreeMap, VecDeque};
 
+use crate::shared::Shared;
 use crate::{
     Associativity, Condition, Diagnostic, Grammar, GrammarBuilder, NodeId, ParseForest, Span,
     Symbol,
@@ -191,7 +192,7 @@ pub(crate) enum ExprKind {
         keywords: Vec<KeywordParameter>,
         guard: Vec<Clause>,
         is_default: bool,
-        body: Box<Stmt>,
+        body: Shared<Stmt>,
     },
 }
 
@@ -332,10 +333,10 @@ pub(crate) enum FunctionBody {
         configuration: Option<Box<Expr>>,
         body: Box<FunctionBody>,
     },
-    Expression(Expr),
+    Expression(Shared<Expr>),
     #[serde(skip)]
     Constructor(std::sync::Arc<crate::value::Constructor>),
-    Block(Box<Stmt>),
+    Block(Shared<Stmt>),
     Native {
         binding: crate::standard_native::NativeBinding,
         span: Span,
@@ -646,7 +647,7 @@ impl CommandParser {
         reader.check_interrupt(forest.root()).ok()?;
         let name = reader.children(forest.root())[4];
         // A trailing colon indicates an incomplete qualified name.
-        if forest.source().characters.get(reader.span(name).end) == Some(&':') {
+        if forest.source().characters().get(reader.span(name).end) == Some(&':') {
             return None;
         }
         let result = reader.module_name(name);
@@ -718,13 +719,11 @@ impl CommandParser {
         let c = r.children(forest.root());
         r.validate_header_tags(c[1])?;
         let name = r.module_name(c[4]);
-        let mut cursor = c[5];
+        let items = r.items(c[5]);
         let mut declarations = Vec::new();
         let mut body = false;
-        while r.label(cursor) != "empty" {
-            r.check_interrupt(cursor)?;
-            let c = r.children(cursor);
-            let item = c[0];
+        for item in items {
+            r.check_interrupt(item)?;
             let children = r.children(item);
             let visibility = match r.label(item) {
                 "public" => ModuleVisibility::Public,
@@ -767,7 +766,6 @@ impl CommandParser {
                 body = true;
             }
             declarations.push((declaration, visibility));
-            cursor = c[1];
         }
         r.check_interrupt(forest.root())?;
         let module = Module {
@@ -878,6 +876,7 @@ fn command_grammar(start: &str) -> Grammar {
         "HorizontalSpace",
         "Chars",
         "W",
+        "Layout",
         "Line",
         "Comment",
         "Type",
@@ -963,7 +962,7 @@ fn command_grammar(start: &str) -> Grammar {
     b.production(
         nt["Tail"],
         "tail",
-        vec![Symbol::CharClass(name_chars.clone()), n("Tail")],
+        vec![n("Tail"), Symbol::CharClass(name_chars.clone())],
     );
     let name = b.production(nt["Name"], "name", vec![n("Word"), n("W")]);
     b.condition(name, 0, Condition::NotFollow(name_chars.clone()));
@@ -986,7 +985,7 @@ fn command_grammar(start: &str) -> Grammar {
     b.production(
         nt["EscapedTail"],
         "tail",
-        vec![Symbol::CharClass(escaped_chars.clone()), n("EscapedTail")],
+        vec![n("EscapedTail"), Symbol::CharClass(escaped_chars.clone())],
     );
     let escaped = b.production(nt["Name"], "escaped", vec![n("EscapedWord"), n("W")]);
     b.condition(escaped, 0, Condition::NotFollow(escaped_chars));
@@ -1000,7 +999,7 @@ fn command_grammar(start: &str) -> Grammar {
     b.production(
         nt["DigitsTail"],
         "tail",
-        vec![Symbol::CharClass(vec![('0', '9')]), n("DigitsTail")],
+        vec![n("DigitsTail"), Symbol::CharClass(vec![('0', '9')])],
     );
     let integer = b.production(nt["Integer"], "integer", vec![n("Digits"), n("W")]);
     b.condition(integer, 0, Condition::NotFollow(vec![('0', '9')]));
@@ -1018,7 +1017,7 @@ fn command_grammar(start: &str) -> Grammar {
             vec![Symbol::CharClass(ranges.clone()), n(tail)],
         );
         b.production(nt[tail], "empty", vec![]);
-        b.production(nt[tail], "tail", vec![Symbol::CharClass(ranges), n(tail)]);
+        b.production(nt[tail], "tail", vec![n(tail), Symbol::CharClass(ranges)]);
     }
     for (label, prefix, digits) in [
         ("hex", "0x", "HexDigits"),
@@ -1325,7 +1324,7 @@ fn command_grammar(start: &str) -> Grammar {
     b.production(
         nt["HorizontalSpace"],
         "space",
-        vec![Symbol::CharClass(horizontal), n("HorizontalSpace")],
+        vec![n("HorizontalSpace"), Symbol::CharClass(horizontal)],
     );
     b.production(
         nt["Chars"],
@@ -1336,7 +1335,7 @@ fn command_grammar(start: &str) -> Grammar {
     b.production(
         nt["TemplateStats"],
         "more",
-        vec![n("Stmt"), n("TemplateStats")],
+        vec![n("TemplateStats"), n("Stmt")],
     );
     b.production(
         nt["TemplateBody"],
@@ -1405,7 +1404,7 @@ fn command_grammar(start: &str) -> Grammar {
     );
     b.condition(do_while, 0, Condition::NotFollow(name_chars.clone()));
     b.condition(do_while, 3, Condition::NotFollow(name_chars.clone()));
-    let end_layout = b.production(nt["W"], "empty", vec![l("")]);
+    let end_layout = b.production(nt["W"], "layout", vec![n("Layout")]);
     let layout_whitespace = vec![(' ', ' '), ('\t', '\n'), ('\r', '\r')];
     // Rascal.rsc: layout consumes following whitespace and comment openers.
     // Header discovery can stop before an unfinished body.
@@ -1418,12 +1417,15 @@ fn command_grammar(start: &str) -> Grammar {
     }
     b.condition(end_layout, 0, Condition::NotFollowText("//".into()));
     b.condition(end_layout, 0, Condition::NotFollowText("/*".into()));
+    // Lists use left recursion, so that the parser makes one result for each
+    // item and not one for each suffix.
+    b.production(nt["Layout"], "empty", vec![]);
     b.production(
-        nt["W"],
+        nt["Layout"],
         "space",
-        vec![Symbol::CharClass(layout_whitespace), n("W")],
+        vec![n("Layout"), Symbol::CharClass(layout_whitespace)],
     );
-    b.production(nt["W"], "comment", vec![n("Comment"), n("W")]);
+    b.production(nt["Layout"], "comment", vec![n("Layout"), n("Comment")]);
     let line_chars = vec![('\0', '\t'), ('\u{b}', '\u{c}'), ('\u{e}', '\u{10ffff}')];
     b.production(nt["Line"], "empty", vec![]);
     b.production(
@@ -2038,7 +2040,7 @@ fn command_grammar(start: &str) -> Grammar {
     b.production(nt["SimpleStmt"], "statement", vec![n("LabeledBlock")]);
     b.production(nt["Stmts"], "one", vec![n("Stmt")]);
     b.production(nt["SimpleStmt"], "empty", vec![l(";"), n("W")]);
-    b.production(nt["Stmts"], "more", vec![n("Stmt"), n("Stmts")]);
+    b.production(nt["Stmts"], "more", vec![n("Stmts"), n("Stmt")]);
     // Closed statements have no unmatched `if` at the end. This binds `else` to the nearest `if`.
     b.production(nt["Stmt"], "statement", vec![n("ClosedStmt")]);
     b.production(nt["Stmt"], "statement", vec![n("OpenStmt")]);
@@ -2417,7 +2419,7 @@ fn command_grammar(start: &str) -> Grammar {
     );
     b.condition(switch, 1, Condition::NotFollow(name_chars.clone()));
     b.production(nt["Cases"], "one", vec![n("Case")]);
-    b.production(nt["Cases"], "more", vec![n("Case"), n("Cases")]);
+    b.production(nt["Cases"], "more", vec![n("Cases"), n("Case")]);
     let case = b.production(
         nt["Case"],
         "case",
@@ -2519,7 +2521,7 @@ fn command_grammar(start: &str) -> Grammar {
     b.production(
         nt["VisitCases"],
         "more",
-        vec![n("VisitCase"), n("VisitCases")],
+        vec![n("VisitCases"), n("VisitCase")],
     );
     for (label, separator, body) in [("rewrite", "=>", "Expr"), ("action", ":", "Stmt")] {
         let mut symbols = vec![
@@ -3210,7 +3212,7 @@ fn command_grammar(start: &str) -> Grammar {
     b.production(
         nt["ModuleItems"],
         "more",
-        vec![n("ModuleItem"), n("ModuleItems")],
+        vec![n("ModuleItems"), n("ModuleItem")],
     );
     b.production(nt["ModuleName"], "one", vec![n("Name")]);
     b.production(
@@ -3956,8 +3958,8 @@ impl Reader<'_> {
     fn function_body(&self, node: NodeId) -> Result<FunctionBody, Diagnostic> {
         let c = self.children(node);
         Ok(match self.label(node) {
-            "expression" => FunctionBody::Expression(self.expr(c[2])?),
-            "block" => FunctionBody::Block(Box::new(self.stmt(c[0])?)),
+            "expression" => FunctionBody::Expression(self.expr(c[2])?.into()),
+            "block" => FunctionBody::Block(self.stmt(c[0])?.into()),
             _ => unreachable!(),
         })
     }
@@ -4336,21 +4338,26 @@ impl Reader<'_> {
         }
         Ok(parts)
     }
-    fn template_stats(&self, mut node: NodeId) -> Result<Vec<Stmt>, Diagnostic> {
-        let mut statements = Vec::new();
-        while self.label(node) != "empty" {
-            let c = self.children(node);
-            statements.push(self.stmt(c[0])?);
-            node = c[1];
+    /// Read a left-recursive list in source order.
+    fn items(&self, mut node: NodeId) -> Vec<NodeId> {
+        let mut items = Vec::new();
+        while let [rest, item] = *self.children(node) {
+            items.push(item);
+            node = rest;
         }
-        Ok(statements)
+        items.extend(self.children(node));
+        items.reverse();
+        items
+    }
+    fn statements(&self, node: NodeId) -> Result<Vec<Stmt>, Diagnostic> {
+        self.items(node).into_iter().map(|node| self.stmt(node)).collect()
     }
     fn template_body(&self, node: NodeId) -> Result<TemplateBody, Diagnostic> {
         let c = self.children(node);
         Ok(TemplateBody {
-            before: self.template_stats(c[2])?,
+            before: self.statements(c[2])?,
             parts: self.string_parts(c[3], false)?,
-            after: self.template_stats(c[4])?,
+            after: self.statements(c[4])?,
             span: self.span(node),
         })
     }
@@ -4399,11 +4406,8 @@ impl Reader<'_> {
             _ => unreachable!(),
         };
         let mut cases = Vec::new();
-        let mut cursor = c[11];
-        loop {
-            self.check_interrupt(cursor)?;
-            let nodes = self.children(cursor);
-            let case = nodes[0];
+        for case in self.items(c[11]) {
+            self.check_interrupt(case)?;
             let children = self.children(case);
             let default = self.label(case) == "default";
             let rewrite = self.label(case) == "rewrite";
@@ -4425,10 +4429,6 @@ impl Reader<'_> {
                 },
                 span: self.span(case),
             });
-            if self.label(cursor) == "one" {
-                break;
-            }
-            cursor = nodes[1];
         }
         Ok(ExprKind::Visit {
             label: self.target(c[0]),
@@ -4598,7 +4598,7 @@ impl Reader<'_> {
                 keywords: vec![],
                 guard: vec![],
                 is_default: false,
-                body: Box::new(self.stmt(c[4])?),
+                body: self.stmt(c[4])?.into(),
             },
             "<-" => ExprKind::Enumerate(Box::new(self.pattern(c[0])?), Box::new(self.expr(c[3])?)),
             ":=" | "!:=" => ExprKind::Match(
@@ -4613,7 +4613,7 @@ impl Reader<'_> {
                 keywords: self.parameter_keywords(c[3])?,
                 guard: vec![],
                 is_default: false,
-                body: Box::new(self.stmt(c[6])?),
+                body: self.stmt(c[6])?.into(),
             },
             operator => ExprKind::Binary(
                 operator.into(),
@@ -4806,11 +4806,8 @@ impl Reader<'_> {
             }
             "switch" => {
                 let mut cases = Vec::new();
-                let mut cursor = c[9];
-                loop {
-                    self.check_interrupt(cursor)?;
-                    let nodes = self.children(cursor);
-                    let case = nodes[0];
+                for case in self.items(c[9]) {
+                    self.check_interrupt(case)?;
                     let children = self.children(case);
                     let is_default = self.label(case) == "default";
                     cases.push(SwitchCase {
@@ -4823,10 +4820,6 @@ impl Reader<'_> {
                         body: vec![self.stmt(children[if is_default { 4 } else { 5 }])?],
                         span: self.span(case),
                     });
-                    if self.label(cursor) == "one" {
-                        break;
-                    }
-                    cursor = nodes[1];
                 }
                 StmtKind::Switch(self.expr(c[4])?, cases)
             }
@@ -4881,17 +4874,7 @@ impl Reader<'_> {
                 if c.len() == 1 {
                     return self.stmt(c[0]);
                 }
-                let mut statements = Vec::new();
-                let mut cursor = c[2];
-                loop {
-                    let c = self.children(cursor);
-                    statements.push(self.stmt(c[0])?);
-                    if self.label(cursor) == "one" {
-                        break;
-                    }
-                    cursor = c[1];
-                }
-                StmtKind::Block(statements)
+                StmtKind::Block(self.statements(c[2])?)
             }
             "while" => StmtKind::While(self.clauses(c[4])?, Box::new(self.stmt(c[7])?)),
             "solve" => {
@@ -5932,10 +5915,8 @@ mod tests {
         assert!(matches!(result, Type::Function(_, _)));
         assert!(matches!(
             body,
-            FunctionBody::Expression(Expr {
-                kind: ExprKind::Call(_, _),
-                ..
-            })
+            FunctionBody::Expression(expression)
+                if matches!(expression.kind, ExprKind::Call(_, _))
         ));
         let start = counter.find("Model update(").unwrap();
         let end = start + counter[start..].find("\n}").unwrap() + 2;
@@ -7361,7 +7342,7 @@ mod tests {
         else {
             panic!("Expected a block function.");
         };
-        let StmtKind::Block(statements) = block.kind else {
+        let StmtKind::Block(statements) = &block.kind else {
             panic!("Expected a block.");
         };
         assert!(matches!(statements[0].kind, StmtKind::Function { .. }));

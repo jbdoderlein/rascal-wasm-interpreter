@@ -323,6 +323,7 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
         "Class",
         "ClassChars",
         "W",
+        "Layout",
         "Comment",
         "Line",
         "BlockCommentBody",
@@ -344,7 +345,7 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
     b.production(
         nt["Tail"],
         "tail",
-        vec![Symbol::CharClass(name_chars.clone()), n("Tail")],
+        vec![n("Tail"), Symbol::CharClass(name_chars.clone())],
     );
     let nonterminal = b.production(
         nt["Nonterminal"],
@@ -379,8 +380,8 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
         nt["EscapedNameTail"],
         "tail",
         vec![
-            Symbol::CharClass(escaped_chars.clone()),
             n("EscapedNameTail"),
+            Symbol::CharClass(escaped_chars.clone()),
         ],
     );
     let escaped_name = b.production(
@@ -398,22 +399,26 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
     ] {
         b.production(nt[token], "token", vec![n(raw), n("W")]);
     }
-    b.production(nt["W"], "empty", vec![]);
+    // Layout takes all spaces and comments. Lists use left recursion, so that
+    // the parser makes one result for each item and not one for each suffix.
+    let spaces = vec![(' ', ' '), ('\t', '\n'), ('\r', '\r')];
+    let layout = b.production(nt["W"], "layout", vec![n("Layout")]);
+    b.condition(layout, 0, Condition::NotFollow(spaces.clone()));
+    b.condition(layout, 0, Condition::NotFollowText("//".into()));
+    b.condition(layout, 0, Condition::NotFollowText("/*".into()));
+    b.production(nt["Layout"], "empty", vec![]);
     b.production(
-        nt["W"],
+        nt["Layout"],
         "space",
-        vec![
-            Symbol::CharClass(vec![(' ', ' '), ('\t', '\n'), ('\r', '\r')]),
-            n("W"),
-        ],
+        vec![n("Layout"), Symbol::CharClass(spaces)],
     );
-    b.production(nt["W"], "comment", vec![n("Comment"), n("W")]);
+    b.production(nt["Layout"], "comment", vec![n("Layout"), n("Comment")]);
     b.production(nt["Line"], "empty", vec![]);
     let line_chars = vec![('\0', '\t'), ('\u{b}', '\u{c}'), ('\u{e}', '\u{10ffff}')];
     b.production(
         nt["Line"],
         "line",
-        vec![Symbol::CharClass(line_chars.clone()), n("Line")],
+        vec![n("Line"), Symbol::CharClass(line_chars.clone())],
     );
     let comment = b.production(nt["Comment"], "comment", vec![l("//"), n("Line")]);
     b.condition(comment, 1, Condition::NotFollow(line_chars));
@@ -448,6 +453,7 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
         nt["StringChars"],
         "plain",
         vec![
+            n("StringChars"),
             Symbol::CharClass(vec![
                 ('\0', '\t'),
                 ('\u{b}', '\u{c}'),
@@ -455,16 +461,15 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
                 ('#', '['),
                 (']', '\u{10ffff}'),
             ]),
-            n("StringChars"),
         ],
     );
     b.production(
         nt["StringChars"],
         "escape",
         vec![
+            n("StringChars"),
             l("\\"),
             Symbol::CharClass(vec![('\0', '\u{10ffff}')]),
-            n("StringChars"),
         ],
     );
     b.production(
@@ -477,6 +482,7 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
         nt["InsensitiveChars"],
         "plain",
         vec![
+            n("InsensitiveChars"),
             Symbol::CharClass(vec![
                 ('\0', '\t'),
                 ('\u{b}', '\u{c}'),
@@ -485,16 +491,15 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
                 ('(', '['),
                 (']', '\u{10ffff}'),
             ]),
-            n("InsensitiveChars"),
         ],
     );
     b.production(
         nt["InsensitiveChars"],
         "escape",
         vec![
+            n("InsensitiveChars"),
             l("\\"),
             Symbol::CharClass(vec![('\0', '\u{10ffff}')]),
-            n("InsensitiveChars"),
         ],
     );
     let digit = Symbol::CharClass(vec![('0', '9')]);
@@ -504,7 +509,7 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
         ("ColumnHexDigits", hex_digit.clone()),
     ] {
         b.production(nt[digits], "empty", vec![]);
-        b.production(nt[digits], "more", vec![character, n(digits)]);
+        b.production(nt[digits], "more", vec![n(digits), character]);
     }
     let number = b.production(
         nt["ColumnNumber"],
@@ -549,17 +554,17 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
         nt["ClassChars"],
         "plain",
         vec![
-            Symbol::CharClass(vec![('\0', '['), ('^', '\u{10ffff}')]),
             n("ClassChars"),
+            Symbol::CharClass(vec![('\0', '['), ('^', '\u{10ffff}')]),
         ],
     );
     b.production(
         nt["ClassChars"],
         "escape",
         vec![
+            n("ClassChars"),
             l("\\"),
             Symbol::CharClass(vec![('\0', '\u{10ffff}')]),
-            n("ClassChars"),
         ],
     );
     let module = b.production(
@@ -575,7 +580,7 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
         vec![n("QName"), l("::"), n("W"), n("NameToken")],
     );
     b.production(nt["Decls"], "empty", vec![]);
-    b.production(nt["Decls"], "declarations", vec![n("Decl"), n("Decls")]);
+    b.production(nt["Decls"], "declarations", vec![n("Decls"), n("Decl")]);
     b.production(nt["Head"], "plain", vec![n("NameToken")]);
     b.production(
         nt["Head"],
@@ -712,9 +717,9 @@ pub(crate) fn add_declaration_syntax(b: &mut GrammarBuilder) -> (Nonterminal, No
     b.production(nt["Label"], "empty", vec![]);
     b.production(nt["Label"], "label", vec![n("NameToken"), l(":"), n("W")]);
     let empty_sequence = b.production(nt["Seq"], "empty", vec![]);
-    let sequence = b.production(nt["Sequence"], "sequence", vec![n("Atom"), n("Seq")]);
-    b.disallow_child(sequence, 1, empty_sequence);
-    b.production(nt["Seq"], "sequence", vec![n("Atom"), n("Seq")]);
+    let sequence = b.production(nt["Sequence"], "sequence", vec![n("Seq"), n("Atom")]);
+    b.disallow_child(sequence, 0, empty_sequence);
+    b.production(nt["Seq"], "sequence", vec![n("Seq"), n("Atom")]);
     b.production(
         nt["Atom"],
         "atom",
@@ -942,6 +947,16 @@ impl Reader<'_> {
     fn children(&self, node: NodeId) -> &[NodeId] {
         &self.forest.node(node).alternatives()[0].children
     }
+    /// Read a left-recursive list in source order.
+    fn items(&self, mut node: NodeId) -> Vec<NodeId> {
+        let mut items = Vec::new();
+        while let [rest, item] = *self.children(node) {
+            items.push(item);
+            node = rest;
+        }
+        items.reverse();
+        items
+    }
     fn text(&self, node: NodeId) -> &str {
         self.forest
             .source()
@@ -996,10 +1011,8 @@ impl Reader<'_> {
         let mut definitions = Vec::new();
         let mut kinds = BTreeMap::new();
         let mut formal_names = BTreeMap::new();
-        let mut cursor = root[4];
-        while self.label(cursor) != "empty" {
-            self.check_interrupt(cursor)?;
-            let declaration = self.children(cursor)[0];
+        for declaration in self.items(root[4]) {
+            self.check_interrupt(declaration)?;
             let children = self.children(declaration);
             let kind = self.label(declaration).to_owned();
             let name_node = if kind == "start" {
@@ -1045,7 +1058,6 @@ impl Reader<'_> {
             }
             symbols.insert(name, symbol);
             definitions.push((kind, declaration));
-            cursor = self.children(cursor)[1];
         }
         if definitions.is_empty() {
             return Err(self.error(
@@ -1277,16 +1289,13 @@ impl Reader<'_> {
 
     fn atoms(
         &self,
-        mut sequence: NodeId,
+        sequence: NodeId,
         symbols: &BTreeMap<String, Nonterminal>,
     ) -> Result<Vec<Atom>, GrammarModuleError> {
-        let mut atoms = Vec::new();
-
-        while self.label(sequence) != "empty" {
-            atoms.push(self.atom(self.children(sequence)[0], symbols)?);
-            sequence = self.children(sequence)[1];
-        }
-        Ok(atoms)
+        self.items(sequence)
+            .into_iter()
+            .map(|atom| self.atom(atom, symbols))
+            .collect()
     }
 
     fn atom(

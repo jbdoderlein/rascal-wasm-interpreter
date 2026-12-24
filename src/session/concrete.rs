@@ -230,7 +230,7 @@ struct CompiledGrammars {
 struct TypeTables {
     grammar: std::sync::Weak<super::runtime_grammar::GrammarEnvironment>,
     datatypes: std::sync::Weak<crate::fields::Datatypes>,
-    aliases: std::sync::Weak<BTreeMap<String, Shared<super::Alias>>>,
+    aliases: std::sync::Weak<BTreeMap<crate::name::Name, Shared<super::Alias>>>,
     visible: Option<std::sync::Weak<std::collections::BTreeSet<String>>>,
 }
 impl TypeTables {

@@ -99,3 +99,8 @@ impl std::fmt::Debug for Name {
         std::fmt::Debug::fmt(self.0, f)
     }
 }
+impl std::borrow::Borrow<str> for Name {
+    fn borrow(&self) -> &str {
+        self.0
+    }
+}

@@ -83,7 +83,7 @@ impl Condition {
         };
         let in_class = |offset: Option<usize>, ranges: &[(char, char)]| {
             offset
-                .and_then(|offset| source.characters.get(offset))
+                .and_then(|offset| source.characters().get(offset))
                 .is_some_and(|character| {
                     ranges
                         .iter()
@@ -102,30 +102,30 @@ impl Condition {
             Self::ExcludeClass(ranges) => {
                 span.end.checked_sub(span.start) != Some(1) || !in_class(Some(span.start), ranges)
             }
-            Self::FollowText(text) => source.characters[span.end..]
+            Self::FollowText(text) => source.characters()[span.end..]
                 .iter()
                 .copied()
                 .take(text.chars().count())
                 .eq(text.chars()),
-            Self::NotFollowText(text) => !source.characters[span.end..]
+            Self::NotFollowText(text) => !source.characters()[span.end..]
                 .iter()
                 .copied()
                 .take(text.chars().count())
                 .eq(text.chars()),
-            Self::PrecedeText(text) => source.characters[..span.start]
+            Self::PrecedeText(text) => source.characters()[..span.start]
                 .iter()
                 .rev()
                 .copied()
                 .take(text.chars().count())
                 .eq(text.chars().rev()),
-            Self::NotPrecedeText(text) => !source.characters[..span.start]
+            Self::NotPrecedeText(text) => !source.characters()[..span.start]
                 .iter()
                 .rev()
                 .copied()
                 .take(text.chars().count())
                 .eq(text.chars().rev()),
             Self::FollowInsensitive(text) | Self::NotFollowInsensitive(text) => {
-                let matched = source.characters[span.end..]
+                let matched = source.characters()[span.end..]
                     .get(..text.chars().count())
                     .is_some_and(|input| matches_insensitive(input, text));
                 matched == matches!(self, Self::FollowInsensitive(_))
@@ -135,12 +135,12 @@ impl Condition {
                     .start
                     .checked_sub(text.chars().count())
                     .is_some_and(|start| {
-                        matches_insensitive(&source.characters[start..span.start], text)
+                        matches_insensitive(&source.characters()[start..span.start], text)
                     });
                 matched == matches!(self, Self::PrecedeInsensitive(_))
             }
             Self::ExcludeInsensitive(text) => {
-                !matches_insensitive(&source.characters[span.start..span.end], text)
+                !matches_insensitive(&source.characters()[span.start..span.end], text)
             }
             Self::Except(_) => unreachable!("Label exclusions use nesting contexts."),
             Self::BeginLine => source.position(span.start).is_some_and(|p| p.column == 0),
@@ -148,7 +148,7 @@ impl Condition {
                 .position(span.start)
                 .is_some_and(|p| p.column == *column),
             Self::EndLine => source
-                .characters
+                .characters()
                 .get(span.end)
                 .is_none_or(|c| *c == '\n' || *c == '\r'),
         }

@@ -5,13 +5,15 @@
 //! Expansion, continuation edges, result sharing, and late edge propagation follow
 //! the reference's handleExpects, moveToNext, handleEdgeList, and nullable propagation roles.
 //! This increment uses an explicit agenda instead of generated methods and Java stack objects.
-//! Result groups separate forbidden child productions. Continuations share interned child prefixes.
+//! Result groups separate forbidden child productions. Continuations share child prefixes.
 
 mod recovery;
+mod store;
 use recovery::Recovery;
 pub(crate) use recovery::{RecoveryGrammar, RecoveryRole};
+use store::Store;
 
-use std::collections::{BTreeMap, BTreeSet, VecDeque};
+use std::collections::{hash_map::Entry, BTreeMap, BTreeSet, VecDeque};
 use std::fmt;
 
 use crate::hash::{FastMap, FastSet};
@@ -74,34 +76,96 @@ struct CallKey {
 
 // Zero identifies the empty prefix. Other IDs index the per-parse prefix store, plus one.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-struct PrefixId(usize);
+struct PrefixId(u32);
 
 impl PrefixId {
     const EMPTY: Self = Self(0);
 }
 
-// An item is a continuation with an interned sequence of shared result nodes.
+// The position where an item failed, and whether a terminal did not match there.
+struct Rejection {
+    position: usize,
+    terminal: bool,
+}
+
+// Zero-based index of a call in the per-parse call store.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+struct CallId(u32);
+
+// An item is a continuation with a chain of shared result nodes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 struct Item {
-    production: ProductionId,
-    start: usize,
-    context: usize,
-    dot: usize,
-    position: usize,
+    production: u32,
+    call: CallId,
+    dot: u32,
+    position: u32,
     children: PrefixId,
 }
 
-#[derive(Default)]
-struct Call {
-    waiting: Vec<Item>,
-    results: BTreeMap<usize, NodeId>,
+impl Item {
+    fn production(&self) -> ProductionId {
+        ProductionId(self.production as usize)
+    }
+    fn dot(&self) -> usize {
+        self.dot as usize
+    }
+    fn position(&self) -> usize {
+        self.position as usize
+    }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Hash)]
-enum Terminal {
-    Literal(String),
-    Character(char),
-    Skipped(usize),
+// An item that waits for the results of a call. The call has the position of the item.
+struct Waiting {
+    production: u32,
+    call: CallId,
+    dot: u32,
+    children: PrefixId,
+    // The next continuation of the same call. Zero is the end, because a new entry
+    // always comes after the entries that it follows.
+    next: u32,
+}
+
+// The stores use 32-bit indices to keep the many items small.
+fn small(index: usize) -> u32 {
+    u32::try_from(index).expect("The parser supports 32-bit indices.")
+}
+
+struct Call {
+    key: CallKey,
+    // The first and last index in `Parser::waiting`.
+    waiting: Option<(u32, u32)>,
+    // Results in the order of their end positions.
+    results: Vec<(usize, NodeId)>,
+}
+
+impl Call {
+    fn result(&self, end: usize) -> Result<NodeId, usize> {
+        self.results
+            .binary_search_by_key(&end, |(end, _)| *end)
+            .map(|index| self.results[index].1)
+    }
+}
+
+// The grammar parts that did not match at the failure offset.
+#[derive(Clone, Copy)]
+enum Failure<'a> {
+    Symbol(&'a Symbol),
+    Condition(&'a Condition),
+    EndOfInput,
+}
+
+impl From<Failure<'_>> for Expected {
+    fn from(failure: Failure<'_>) -> Self {
+        match failure {
+            Failure::Symbol(Symbol::Literal(text)) => Self::Literal(text.clone()),
+            Failure::Symbol(Symbol::CharClass(ranges)) => Self::CharClass(ranges.clone()),
+            Failure::Symbol(Symbol::Nonterminal(_)) => {
+                unreachable!("Only a terminal can fail to match.")
+            }
+            Failure::Condition(condition) => Self::Condition(condition.clone()),
+            Failure::EndOfInput => Self::EndOfInput,
+        }
+    }
 }
 
 struct Parser<'a> {
@@ -111,13 +175,18 @@ struct Parser<'a> {
     source: Source,
     agenda: VecDeque<Item>,
     scheduled: FastSet<Item>,
-    calls: FastMap<CallKey, Call>,
-    prefixes: Vec<(PrefixId, NodeId)>,
+    call_ids: FastMap<CallKey, CallId>,
+    calls: Vec<Call>,
+    waiting: Store<Waiting>,
+    prefixes: Store<(PrefixId, u32)>,
+    // Only error recovery compares items, so only it interns prefixes.
     prefix_ids: FastMap<(PrefixId, NodeId), PrefixId>,
     nodes: Vec<ForestNode>,
-    terminals: FastMap<(Terminal, Span), NodeId>,
+    characters: Vec<Option<NodeId>>,
+    literals: FastMap<(usize, &'a str), NodeId>,
+    skipped: FastMap<(usize, Span), NodeId>,
     failure_offset: usize,
-    expected: BTreeSet<Expected>,
+    expected: Vec<Failure<'a>>,
     recovery: Option<Recovery<'a>>,
 }
 
@@ -214,16 +283,20 @@ impl<'a> Parser<'a> {
             interrupt,
             grammar,
             start,
+            characters: vec![None; source.len()],
             source,
             agenda: VecDeque::new(),
             scheduled: FastSet::default(),
-            calls: FastMap::default(),
-            prefixes: Vec::new(),
+            call_ids: FastMap::default(),
+            calls: Vec::new(),
+            waiting: Store::new(),
+            prefixes: Store::new(),
             prefix_ids: FastMap::default(),
             nodes: Vec::new(),
-            terminals: FastMap::default(),
+            literals: FastMap::default(),
+            skipped: FastMap::default(),
             failure_offset: 0,
-            expected: BTreeSet::new(),
+            expected: Vec::new(),
             recovery: recovery.map(Recovery::new),
         }
     }
@@ -234,20 +307,20 @@ impl<'a> Parser<'a> {
             context: 0,
         };
         self.check_interrupt(0)?;
-        self.expand(initial);
+        let initial = self.expand(initial);
         loop {
             if self.recovery.is_some() {
                 self.run_recovery_agenda()?;
             } else {
                 self.run_agenda()?;
             }
-            let results = &self.calls[&initial].results;
+            let call = &self.calls[initial.0 as usize];
             let root = if require_full_input {
-                results.get(&self.source.len())
+                call.result(self.source.len()).ok()
             } else {
-                results.last_key_value().map(|(_, root)| root)
+                call.results.last().map(|(_, root)| *root)
             };
-            if let Some(&root) = root {
+            if let Some(root) = root {
                 return Ok(ParseForest {
                     source: self.source,
                     nodes: self.nodes,
@@ -269,7 +342,13 @@ impl<'a> Parser<'a> {
         Err(ParseError {
             kind: ParseErrorKind::Syntax,
             location,
-            expected: self.expected.into_iter().collect(),
+            expected: self
+                .expected
+                .into_iter()
+                .map(Expected::from)
+                .collect::<BTreeSet<_>>()
+                .into_iter()
+                .collect(),
         })
     }
 
@@ -281,36 +360,81 @@ impl<'a> Parser<'a> {
     }
 
     fn run_item(&mut self, item: Item) -> Result<(), ParseError> {
-        self.check_interrupt(item.position)?;
-        self.advance_failure_offset(item.position);
-        let production = self.grammar.production(item.production);
-        if item.dot == production.symbols.len() {
-            self.reduce(item, None);
-            return Ok(());
+        self.check_interrupt(item.position())?;
+        if self.recovery.is_some() {
+            // Recovery can move the failure offset back, so test the item now.
+            if let Some(rejection) = self.reject(item) {
+                if rejection.terminal {
+                    self.remember_failed(item, rejection.position);
+                }
+                return Ok(());
+            }
         }
-        let rejected = self.grammar.conditions[item.production.0][item.dot]
-            .iter()
-            .find(|condition| {
-                condition.is_enter()
-                    && !condition.allows(
-                        &self.source,
-                        Span {
-                            start: item.position,
-                            end: item.position,
-                        },
-                    )
-            })
-            .cloned();
-        if let Some(condition) = rejected {
-            self.fail(item.position, Expected::Condition(condition));
-            return Ok(());
-        }
-        match production.symbols[item.dot].clone() {
-            Symbol::Nonterminal(symbol) => self.wait(item, symbol),
-            Symbol::Literal(text) => self.match_literal(item, text)?,
-            Symbol::CharClass(ranges) => self.match_class(item, ranges),
+        let grammar = self.grammar;
+        match grammar
+            .production(item.production())
+            .symbols
+            .get(item.dot())
+        {
+            None => self.reduce(item, None),
+            Some(Symbol::Nonterminal(symbol)) => self.wait(item, *symbol),
+            Some(Symbol::Literal(text)) => {
+                let node = self.literal(item.position(), text);
+                self.advance(item, item.position() + text.chars().count(), node);
+            }
+            Some(Symbol::CharClass(_)) => {
+                let node = self.character(item.position());
+                self.advance(item, item.position() + 1, node);
+            }
         }
         Ok(())
+    }
+
+    /// Test the conditions before the next symbol, and the symbol if it is a terminal.
+    fn reject(&mut self, item: Item) -> Option<Rejection> {
+        self.advance_failure_offset(item.position());
+        let grammar = self.grammar;
+        let symbol = grammar
+            .production(item.production())
+            .symbols
+            .get(item.dot())?;
+        let here = Span {
+            start: item.position(),
+            end: item.position(),
+        };
+        if let Some(condition) = grammar.conditions[item.production().0][item.dot()]
+            .iter()
+            .find(|condition| condition.is_enter() && !condition.allows(&self.source, here))
+        {
+            self.fail(item.position(), Failure::Condition(condition));
+            return Some(Rejection {
+                position: item.position(),
+                terminal: false,
+            });
+        }
+        let input = &self.source.characters()[item.position()..];
+        let mismatch = match symbol {
+            Symbol::Nonterminal(_) => return None,
+            Symbol::Literal(text) => {
+                let mut input = input.iter();
+                text.chars()
+                    .position(|character| input.next() != Some(&character))
+            }
+            Symbol::CharClass(ranges) => {
+                let matched = input.first().is_some_and(|character| {
+                    ranges
+                        .iter()
+                        .any(|(start, end)| start <= character && character <= end)
+                });
+                (!matched).then_some(0)
+            }
+        };
+        let position = item.position() + mismatch?;
+        self.fail(position, Failure::Symbol(symbol));
+        Some(Rejection {
+            position,
+            terminal: true,
+        })
     }
 
     fn check_interrupt(&self, offset: usize) -> Result<(), ParseError> {
@@ -335,7 +459,10 @@ impl<'a> Parser<'a> {
         // `children` records that path, so two steps never produce the same item.
         // Error recovery adds items of its own and can repeat one.
         let Some(recovery) = &mut self.recovery else {
-            self.agenda.push_back(item);
+            // Many items fail at once. Do not put them in the agenda.
+            if self.reject(item).is_none() {
+                self.agenda.push_back(item);
+            }
             return;
         };
         if self.scheduled.insert(item) {
@@ -344,88 +471,117 @@ impl<'a> Parser<'a> {
     }
 
     // Expand each call once. A left-recursive call subscribes to the existing call.
-    fn expand(&mut self, key: CallKey) {
-        if self.calls.contains_key(&key) {
-            return;
-        }
-        self.calls.insert(key, Call::default());
-        for production in &self.grammar.alternatives[key.symbol.0] {
-            if self.grammar.forbidden[key.context]
+    fn expand(&mut self, key: CallKey) -> CallId {
+        let id = CallId(small(self.calls.len()));
+        match self.call_ids.entry(key) {
+            Entry::Occupied(entry) => return *entry.get(),
+            Entry::Vacant(entry) => entry.insert(id),
+        };
+        self.calls.push(Call {
+            key,
+            waiting: None,
+            results: Vec::new(),
+        });
+        let grammar = self.grammar;
+        for production in &grammar.alternatives[key.symbol.0] {
+            if grammar.forbidden[key.context]
                 .binary_search(production)
                 .is_ok()
             {
                 continue;
             }
             self.schedule(Item {
-                production: *production,
-                start: key.start,
-                context: key.context,
+                production: small(production.0),
+                call: id,
                 dot: 0,
-                position: key.start,
+                position: small(key.start),
                 children: PrefixId::EMPTY,
             });
         }
+        id
     }
 
     fn wait(&mut self, item: Item, symbol: Nonterminal) {
         let key = CallKey {
             symbol,
-            start: item.position,
-            context: self.grammar.contexts[item.production.0][item.dot],
+            start: item.position(),
+            context: self.grammar.contexts[item.production().0][item.dot()],
         };
         self.remember_unexpandable_at_eof(item, key);
-        self.expand(key);
-        let call = self.calls.get_mut(&key).expect("The call is expanded.");
+        let id = self.expand(key);
         // The agenda processes each scheduled item once.
-        call.waiting.push(item);
+        let index = small(self.waiting.len());
+        self.waiting.push(Waiting {
+            production: item.production,
+            call: item.call,
+            dot: item.dot,
+            children: item.children,
+            next: 0,
+        });
+        let call = &mut self.calls[id.0 as usize];
+        call.waiting = Some(match call.waiting {
+            None => (index, index),
+            Some((first, last)) => {
+                self.waiting[last as usize].next = index;
+                (first, index)
+            }
+        });
         // Replay prior reductions to late edges. This includes zero-width results.
-        let previous: Vec<_> = call
-            .results
-            .iter()
-            .map(|(end, node)| (*end, *node))
-            .collect();
-        for (end, node) in previous {
+        for index in 0..self.calls[id.0 as usize].results.len() {
+            let (end, node) = self.calls[id.0 as usize].results[index];
             self.advance(item, end, node);
         }
     }
 
+    /// Return an item that waits at this position, and the index of the next one.
+    fn waiting_item(&self, position: u32, index: u32) -> (Item, Option<u32>) {
+        let waiting = &self.waiting[index as usize];
+        let item = Item {
+            production: waiting.production,
+            call: waiting.call,
+            dot: waiting.dot,
+            position,
+            children: waiting.children,
+        };
+        (item, (waiting.next != 0).then_some(waiting.next))
+    }
+
     fn advance(&mut self, mut item: Item, end: usize, node: NodeId) {
-        let rejected = self.grammar.conditions[item.production.0][item.dot]
+        let grammar = self.grammar;
+        let span = Span {
+            start: item.position(),
+            end,
+        };
+        if let Some(condition) = grammar.conditions[item.production().0][item.dot()]
             .iter()
-            .find(|condition| {
-                !condition.is_enter()
-                    && !condition.allows(
-                        &self.source,
-                        Span {
-                            start: item.position,
-                            end,
-                        },
-                    )
-            })
-            .cloned();
-        if let Some(condition) = rejected {
-            self.fail(end, Expected::Condition(condition));
+            .find(|condition| !condition.is_enter() && !condition.allows(&self.source, span))
+        {
+            self.fail(end, Failure::Condition(condition));
             return;
         }
         item.dot += 1;
-        item.position = end;
+        item.position = small(end);
         item.children = self.extend_prefix(item.children, node);
         self.schedule(item);
     }
 
     fn extend_prefix(&mut self, prefix: PrefixId, node: NodeId) -> PrefixId {
-        *self.prefix_ids.entry((prefix, node)).or_insert_with(|| {
-            let id = PrefixId(self.prefixes.len() + 1);
-            self.prefixes.push((prefix, node));
-            id
-        })
+        let id = PrefixId(small(self.prefixes.len() + 1));
+        if self.recovery.is_some() {
+            match self.prefix_ids.entry((prefix, node)) {
+                Entry::Occupied(entry) => return *entry.get(),
+                Entry::Vacant(entry) => entry.insert(id),
+            };
+        }
+        self.prefixes.push((prefix, small(node.0)));
+        id
     }
 
     fn children(&self, mut prefix: PrefixId, length: usize) -> Vec<NodeId> {
         let mut children = Vec::with_capacity(length);
         while prefix != PrefixId::EMPTY {
-            let (previous, node) = self.prefixes[prefix.0 - 1];
-            children.push(node);
+            let (previous, node) = self.prefixes[prefix.0 as usize - 1];
+            children.push(NodeId(node as usize));
             prefix = previous;
         }
         debug_assert_eq!(children.len(), length);
@@ -434,122 +590,86 @@ impl<'a> Parser<'a> {
     }
 
     fn reduce(&mut self, item: Item, skipped: Option<NodeId>) {
-        let head = self.grammar.production(item.production).head;
-        let key = CallKey {
-            symbol: head,
-            start: item.start,
-            context: item.context,
+        let mut children = self.children(item.children, item.dot());
+        children.extend(skipped);
+        let alternative = Alternative {
+            production: item.production(),
+            children,
         };
-        let existing = self.calls[&key].results.get(&item.position).copied();
-        let node = match existing {
-            Some(id) => id,
-            None => {
-                let id = NodeId(self.nodes.len());
-                self.nodes.push(ForestNode {
-                    span: Span {
-                        start: item.start,
-                        end: item.position,
-                    },
-                    kind: NodeKind::Nonterminal {
-                        symbol: head,
-                        alternatives: Vec::new(),
-                    },
-                });
-                id
+        let call = &mut self.calls[item.call.0 as usize];
+        let index = match call.result(item.position()) {
+            Ok(node) => {
+                let NodeKind::Nonterminal { alternatives, .. } = &mut self.nodes[node.0].kind
+                else {
+                    unreachable!("A call result is a nonterminal node.");
+                };
+                // Parents already refer to this shared node. New alternatives remain visible there.
+                if !alternatives.contains(&alternative) {
+                    alternatives.push(alternative);
+                }
+                return;
             }
+            Err(index) => index,
         };
-        let mut alternative = Alternative {
-            production: item.production,
-            children: self.children(item.children, item.dot),
-        };
-        alternative.children.extend(skipped);
-        let NodeKind::Nonterminal { alternatives, .. } = &mut self.nodes[node.0].kind else {
-            unreachable!("A call result is a nonterminal node.");
-        };
-        if !alternatives.contains(&alternative) {
-            alternatives.push(alternative);
-        }
-        if existing.is_some() {
-            // Parents already refer to this shared node. New alternatives remain visible there.
-            return;
-        }
-        let call = self
-            .calls
-            .get_mut(&key)
-            .expect("The production has an expanded call.");
-        call.results.insert(item.position, node);
-        let waiting = call.waiting.clone();
-        for continuation in waiting {
-            self.advance(continuation, item.position, node);
+        let key = call.key;
+        let node = NodeId(self.nodes.len());
+        call.results.insert(index, (item.position(), node));
+        self.nodes.push(ForestNode {
+            span: Span {
+                start: key.start,
+                end: item.position(),
+            },
+            kind: NodeKind::Nonterminal {
+                symbol: key.symbol,
+                alternatives: vec![alternative],
+            },
+        });
+        let position = small(key.start);
+        let mut next = call.waiting.map(|(first, _)| first);
+        while let Some(index) = next {
+            let (continuation, following) = self.waiting_item(position, index);
+            self.advance(continuation, item.position(), node);
+            next = following;
         }
         if key.symbol == self.start
             && key.start == 0
             && key.context == 0
-            && item.position < self.source.len()
+            && item.position() < self.source.len()
         {
-            self.fail(item.position, Expected::EndOfInput);
+            self.fail(item.position(), Failure::EndOfInput);
         }
     }
 
-    fn terminal(&mut self, terminal: Terminal, span: Span) -> NodeId {
-        if let Some(id) = self.terminals.get(&(terminal.clone(), span)) {
-            return *id;
-        }
-        let kind = match &terminal {
-            Terminal::Literal(text) => NodeKind::Literal(text.clone()),
-            Terminal::Character(character) => NodeKind::Character(*character),
-            Terminal::Skipped(error_offset) => NodeKind::Skipped {
-                error_offset: *error_offset,
-            },
-        };
+    fn literal(&mut self, start: usize, text: &'a str) -> NodeId {
         let id = NodeId(self.nodes.len());
-        self.nodes.push(ForestNode { span, kind });
-        self.terminals.insert((terminal, span), id);
+        match self.literals.entry((start, text)) {
+            Entry::Occupied(entry) => return *entry.get(),
+            Entry::Vacant(entry) => entry.insert(id),
+        };
+        self.nodes.push(ForestNode {
+            span: Span {
+                start,
+                end: start + text.chars().count(),
+            },
+            kind: NodeKind::Literal(text.to_owned()),
+        });
         id
     }
 
-    fn match_literal(&mut self, item: Item, text: String) -> Result<(), ParseError> {
-        let mut end = item.position;
-        for character in text.chars() {
-            self.check_interrupt(end)?;
-            if self.source.characters.get(end) != Some(&character) {
-                self.fail(end, Expected::Literal(text));
-                self.remember_failed(item, end);
-                return Ok(());
-            }
-            end += 1;
+    fn character(&mut self, start: usize) -> NodeId {
+        let id = NodeId(self.nodes.len());
+        if let Some(id) = self.characters[start] {
+            return id;
         }
-        let node = self.terminal(
-            Terminal::Literal(text),
-            Span {
-                start: item.position,
-                end,
+        self.characters[start] = Some(id);
+        self.nodes.push(ForestNode {
+            span: Span {
+                start,
+                end: start + 1,
             },
-        );
-        self.advance(item, end, node);
-        Ok(())
-    }
-
-    fn match_class(&mut self, item: Item, ranges: Vec<(char, char)>) {
-        if let Some(character) = self.source.characters.get(item.position).copied() {
-            if ranges
-                .iter()
-                .any(|(start, end)| *start <= character && character <= *end)
-            {
-                let end = item.position + 1;
-                let node = self.terminal(
-                    Terminal::Character(character),
-                    Span {
-                        start: item.position,
-                        end,
-                    },
-                );
-                self.advance(item, end, node);
-                return;
-            }
-        }
-        self.fail(item.position, Expected::CharClass(ranges));
-        self.remember_failed(item, item.position);
+            kind: NodeKind::Character(self.source.characters()[start]),
+        });
+        id
     }
 
     fn advance_failure_offset(&mut self, offset: usize) {
@@ -559,10 +679,10 @@ impl<'a> Parser<'a> {
         }
     }
 
-    fn fail(&mut self, offset: usize, expected: Expected) {
+    fn fail(&mut self, offset: usize, expected: Failure<'a>) {
         self.advance_failure_offset(offset);
         if offset == self.failure_offset {
-            self.expected.insert(expected);
+            self.expected.push(expected);
         }
     }
 }

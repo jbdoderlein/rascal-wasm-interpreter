@@ -104,10 +104,9 @@ impl ImportOrder {
     }
 }
 
+/// The parts of a scope that only modules and declarations of constructors use.
 #[derive(Debug)]
-pub(crate) struct Scope {
-    pub parent: Option<ScopeId>,
-    pub bindings: Bindings,
+pub(crate) struct ScopeExtras {
     pub shadowed_constructors: BTreeMap<String, Binding>,
     pub datatype_defaults: BTreeMap<String, Vec<ScopedKeyword>>,
     pub public_variables: BTreeSet<String>,
@@ -118,6 +117,55 @@ pub(crate) struct Scope {
     pub imports: BTreeMap<String, ScopeId>,
     pub import_order: ImportOrder,
     pub import_capacity_known: bool,
+}
+
+impl Default for ScopeExtras {
+    fn default() -> Self {
+        Self {
+            shadowed_constructors: BTreeMap::new(),
+            datatype_defaults: BTreeMap::new(),
+            public_variables: BTreeSet::new(),
+            environment: None,
+            exports: None,
+            module_name: None,
+            bootstrap_parser: false,
+            imports: BTreeMap::new(),
+            import_order: ImportOrder::default(),
+            import_capacity_known: true,
+        }
+    }
+}
+
+#[derive(Debug)]
+pub(crate) struct Scope {
+    pub parent: Option<ScopeId>,
+    pub bindings: Bindings,
+    // A change of one of these fields allocates them.
+    extras: Option<Box<ScopeExtras>>,
+}
+impl Scope {
+    fn new(parent: Option<ScopeId>) -> Self {
+        Self {
+            parent,
+            bindings: Bindings::new(),
+            extras: None,
+        }
+    }
+}
+impl std::ops::Deref for Scope {
+    type Target = ScopeExtras;
+    fn deref(&self) -> &ScopeExtras {
+        thread_local!(static EMPTY: &'static ScopeExtras = Box::leak(Box::default()));
+        match &self.extras {
+            Some(extras) => extras,
+            None => EMPTY.with(|empty| *empty),
+        }
+    }
+}
+impl std::ops::DerefMut for Scope {
+    fn deref_mut(&mut self) -> &mut ScopeExtras {
+        self.extras.get_or_insert_default()
+    }
 }
 impl Scope {
     pub fn add_datatype_defaults(&mut self, datatype: String, defaults: Vec<ScopedKeyword>) {
@@ -188,20 +236,7 @@ impl Scopes {
             memo: Default::default(),
             lookups: Default::default(),
             exporters: Default::default(),
-            slots: vec![Some(Box::new(Scope {
-                parent: None,
-                bindings: Bindings::new(),
-                shadowed_constructors: BTreeMap::new(),
-                datatype_defaults: BTreeMap::new(),
-                public_variables: BTreeSet::new(),
-                environment: None,
-                exports: None,
-                module_name: None,
-                bootstrap_parser: false,
-                imports: BTreeMap::new(),
-                import_order: ImportOrder::default(),
-                import_capacity_known: true,
-            }))],
+            slots: vec![Some(Box::new(Scope::new(None)))],
             free: Vec::new(),
             captures: Default::default(),
             content_root: None,
@@ -231,20 +266,7 @@ impl Scopes {
         self.allocate_with_parent(None)
     }
     fn allocate_with_parent(&mut self, parent: Option<ScopeId>) -> ScopeId {
-        let scope = Some(Box::new(Scope {
-            parent,
-            bindings: Bindings::new(),
-            shadowed_constructors: BTreeMap::new(),
-            datatype_defaults: BTreeMap::new(),
-            public_variables: BTreeSet::new(),
-            environment: None,
-            exports: None,
-            module_name: None,
-            bootstrap_parser: false,
-            imports: BTreeMap::new(),
-            import_order: ImportOrder::default(),
-            import_capacity_known: true,
-        }));
+        let scope = Some(Box::new(Scope::new(parent)));
         if let Some(id) = self.free.pop() {
             self.slots[id] = scope;
             id
@@ -525,7 +547,7 @@ mod tests {
                 body: FunctionBody::Expression(Expr {
                     kind: ExprKind::Integer("1".into()),
                     span: Span { start: 0, end: 1 },
-                }),
+                }.into()),
                 source: Arc::new(Source::new("test:///gc", "1")),
                 signature: "int ();".into(),
                 accumulators: vec![],
@@ -583,6 +605,7 @@ mod tests {
         };
         let mut closure = (*functions[0]).clone();
         Arc::make_mut(&mut closure.code).accumulators = vec![crate::session::AccumulationFrame {
+            mark: 0,
             scope: target,
             label: Some("result".into()),
         }];

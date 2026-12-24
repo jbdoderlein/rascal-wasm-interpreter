@@ -186,7 +186,7 @@ impl Evaluator<'_> {
         )
         .map_err(|diagnostic| self.error(span, &diagnostic.kind, diagnostic.message))?;
         for name in types.keys() {
-            if self.session.datatypes.contains_key(name) || self.session.aliases.contains_key(name)
+            if self.session.datatypes.contains_key(name) || self.session.aliases.contains_key(name.as_str())
             {
                 return Err(self.error(
                     span,

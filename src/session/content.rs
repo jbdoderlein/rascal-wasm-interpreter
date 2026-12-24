@@ -1,6 +1,7 @@
 //! Content values and in-process callbacks. Browser and server hosts are separate.
 use super::*;
 use crate::fields::{ConstructorFields, Datatype};
+use crate::name::Name;
 use crate::value::Constructor;
 
 const STATUSES: &[&str] = &[
@@ -115,7 +116,7 @@ pub(crate) fn callable_type(name: &str) -> Option<Type> {
         _ => Some(Type::Overloaded(alternatives.into())),
     }
 }
-pub(super) fn aliases(module: &str) -> BTreeMap<String, Shared<Alias>> {
+pub(super) fn aliases(module: &str) -> BTreeMap<Name, Shared<Alias>> {
     let mut aliases = BTreeMap::new();
     for (name, ty) in [("Body", body_type()), ("ViewColumn", Type::Int)] {
         for key in [
@@ -124,7 +125,7 @@ pub(super) fn aliases(module: &str) -> BTreeMap<String, Shared<Alias>> {
             format!("Content::{name}"),
         ] {
             aliases.insert(
-                key,
+                key.into(),
                 Alias {
                     parameters: vec![],
                     ty: ty.clone(),
@@ -201,7 +202,7 @@ fn formatter() -> Expr {
         keywords: vec![],
         guard: vec![],
         is_default: false,
-        body: Box::new(Stmt {
+        body: Shared::from(Stmt {
             kind: StmtKind::Block(vec![Stmt {
                 kind: StmtKind::Fail(None),
                 span: ZERO,
@@ -448,7 +449,7 @@ impl Evaluator<'_> {
         }
         for name in schemas.keys() {
             self.session.aliases.insert(
-                format!("{module}::{name}"),
+                format!("{module}::{name}").into(),
                 Alias {
                     parameters: vec![],
                     ty: named(name),
@@ -461,7 +462,7 @@ impl Evaluator<'_> {
         }
         let aliases = aliases(module);
         if let Some(visible) = &mut self.session.visible_types {
-            visible.extend(aliases.keys().cloned());
+            visible.extend(aliases.keys().map(ToString::to_string));
         }
         self.session.aliases.extend(aliases);
         for key in ["mimeTypes".to_owned(), format!("{module}::mimeTypes")] {

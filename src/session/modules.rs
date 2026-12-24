@@ -4,6 +4,7 @@
 //! Declaration.Variable makes default globals private. FunctionDeclaration makes default functions public.
 
 use super::*;
+use crate::name::Name;
 use crate::command::{Module, ModuleVisibility};
 use std::collections::{HashMap, hash_map::Entry};
 
@@ -25,7 +26,7 @@ pub(crate) struct ModuleEnvironment {
     imports: Shared<BTreeSet<String>>,
     pub(crate) extensions: Shared<BTreeMap<String, usize>>,
     datatypes: Shared<crate::fields::Datatypes>,
-    aliases: Shared<BTreeMap<String, Shared<Alias>>>,
+    aliases: Shared<BTreeMap<Name, Shared<Alias>>>,
     visible_types: Option<Shared<BTreeSet<String>>>,
     local_types: Shared<BTreeSet<String>>,
     grammar: Shared<super::runtime_grammar::GrammarEnvironment>,
@@ -180,7 +181,7 @@ fn graph_environment(
     graph: &PreparedModules,
     stores: &BTreeMap<String, ModuleEnvironment>,
     skeletons: &crate::fields::Datatypes,
-    qualified: &BTreeMap<String, Shared<Alias>>,
+    qualified: &BTreeMap<Name, Shared<Alias>>,
     local_types: &BTreeMap<String, BTreeSet<String>>,
     before_imports: bool,
 ) -> ModuleEnvironment {
@@ -237,7 +238,7 @@ fn graph_environment(
                     reachable.contains(module) || imports.contains(module)
                 })
             })
-            .map(|(name, alias)| (name.clone(), alias.clone()))
+            .map(|(name, alias)| (*name, alias.clone()))
             .collect()
     } else {
         qualified.clone()
@@ -245,7 +246,7 @@ fn graph_environment(
     aliases.retain(|name, alias| {
         !matches!(&alias.ty, Type::Named(target) | Type::Applied(target, _) if target == name)
     });
-    visible.extend(native_aliases.keys().cloned());
+    visible.extend(native_aliases.keys().map(ToString::to_string));
     aliases.extend(native_aliases);
     for module in &graph.order {
         if !reachable.contains(module) {
@@ -297,8 +298,8 @@ fn graph_environment(
         }
     }
     for (local, identity) in isolated {
-        if let Some(alias) = identity.as_ref().and_then(|identity| qualified.get(identity)) {
-            aliases.insert(local, alias.clone());
+        if let Some(alias) = identity.as_ref().and_then(|identity| qualified.get(identity.as_str())) {
+            aliases.insert(local.into(), alias.clone());
         } else {
             visible.remove(&local);
         }
@@ -472,7 +473,7 @@ impl Session {
         let imported_aliases: BTreeSet<String> = native_import
             .as_ref()
             .filter(|m| super::content::module(m))
-            .map(|m| super::content::aliases(m).into_keys().collect())
+            .map(|m| super::content::aliases(m).into_keys().map(Into::into).collect())
             .unwrap_or_default();
         let declared_data = match &command {
             Ok(Command::Data { name, .. }) => Some(name.clone()),
@@ -488,7 +489,7 @@ impl Session {
         visible.imports = own.imports.clone();
         let mut names = visible.local_types.clone();
         names.extend(own.datatypes.keys().cloned());
-        names.extend(own.aliases.keys().cloned());
+        names.extend(own.aliases.keys().map(ToString::to_string));
         names.extend(own.grammar.types.keys().cloned());
         for scope in self.scopes.get(0).imports.values() {
             if let Some(environment) = &self.scopes.get(*scope).environment {
@@ -606,7 +607,7 @@ impl Session {
         self.grammar_environment = owned_grammar;
         for name in inherited_aliases {
             if response.diagnostic.is_none()
-                && (imported_aliases.contains(&name)
+                && (imported_aliases.contains(name.as_str())
                     || native_import
                         .as_ref()
                         .is_some_and(|m| name.starts_with(&format!("{m}::"))))
@@ -1198,13 +1199,13 @@ impl Session {
                 .collect();
             local_types.get_mut(name).unwrap().extend(inherited);
         }
-        let mut aliases = BTreeMap::new();
+        let mut aliases: BTreeMap<Name, Shared<Alias>> = BTreeMap::new();
         for (_, module) in graph.modules.values() {
             for (command, _) in &module.declarations {
                 if let Command::Import(dependency, _) | Command::Extend(dependency, _) = command {
                     for (name, schema) in super::salix_libraries::native_type_schemas(dependency) {
                         aliases.insert(
-                            format!("{dependency}::{name}"),
+                            format!("{dependency}::{name}").into(),
                             Alias {
                                 parameters: schema.parameters.clone(),
                                 ty: if schema.parameters.is_empty() {
@@ -1218,7 +1219,7 @@ impl Session {
                     if matches!(dependency.as_str(), "Type" | "ParseTree" | "Prelude") {
                         for (name, schema) in crate::reification::schemas() {
                             aliases.insert(
-                                format!("{dependency}::{name}"),
+                                format!("{dependency}::{name}").into(),
                                 Alias {
                                     parameters: schema.parameters.clone(),
                                     ty: if schema.parameters.is_empty() {
@@ -1241,7 +1242,7 @@ impl Session {
                 {
                     let identity = datatype_identity(&types, module, name);
                     aliases.insert(
-                        format!("{module}::{name}"),
+                        format!("{module}::{name}").into(),
                         Alias {
                             parameters: parameters.clone(),
                             ty: if parameters.is_empty() {
@@ -1305,11 +1306,11 @@ impl Session {
                     if let Command::Alias { name, .. } = command {
                         if let Some(alias) = self
                             .aliases
-                            .get(name)
-                            .filter(|_| !inherited.contains_key(name))
+                            .get(name.as_str())
+                            .filter(|_| !inherited.contains_key(name.as_str()))
                         {
-                            declared.insert(name.clone(), alias.clone());
-                            aliases.insert(format!("{dependency}::{name}"), alias.clone());
+                            declared.insert(name.into(), alias.clone());
+                            aliases.insert(format!("{dependency}::{name}").into(), alias.clone());
                         }
                     }
                 }
@@ -1500,20 +1501,20 @@ impl Session {
                         target.merge_variants(&schema);
                     }
                     Command::Alias { name: local, .. } => {
-                        let alias = self.aliases[local].clone();
-                        local_aliases.insert(local.clone(), alias.clone());
-                        aliases.insert(format!("{name}::{local}"), alias);
+                        let alias = self.aliases[local.as_str()].clone();
+                        local_aliases.insert(local.into(), alias.clone());
+                        aliases.insert(format!("{name}::{local}").into(), alias);
                     }
                     _ => {}
                 }
             }
             // Qualified names belong to the extending module as well as the base.
             for local in &local_types[name] {
-                if let Some(alias) = self.aliases.get(local) {
-                    aliases.insert(format!("{name}::{local}"), alias.clone());
+                if let Some(alias) = self.aliases.get(local.as_str()) {
+                    aliases.insert(format!("{name}::{local}").into(), alias.clone());
                 } else if self.grammar_environment.types.contains_key(local) {
                     aliases.insert(
-                        format!("{name}::{local}"),
+                        format!("{name}::{local}").into(),
                         Alias {
                             parameters: vec![],
                             ty: Type::Syntax(crate::grammar_values::SyntaxType::Sort(
@@ -1523,7 +1524,7 @@ impl Session {
                     );
                 } else if let Some(schema) = self.datatypes.get(local) {
                     aliases.insert(
-                        format!("{name}::{local}"),
+                        format!("{name}::{local}").into(),
                         Alias {
                             parameters: schema.parameters.clone(),
                             ty: if schema.parameters.is_empty() {
@@ -2225,7 +2226,7 @@ impl Evaluator<'_> {
                 if !registered.insert(name.clone()) {
                     continue;
                 }
-                if self.session.aliases.contains_key(name) {
+                if self.session.aliases.contains_key(name.as_str()) {
                     return Err(self.error(
                         *span,
                         "RedeclaredType",
@@ -2343,10 +2344,10 @@ fn boolean_default(function: &Function) -> Option<bool> {
         return None;
     }
     match &function.body {
-        FunctionBody::Expression(Expr {
-            kind: ExprKind::Boolean(value),
-            ..
-        }) => Some(*value),
+        FunctionBody::Expression(expression) => match expression.kind {
+            ExprKind::Boolean(value) => Some(value),
+            _ => None,
+        },
         _ => None,
     }
 }

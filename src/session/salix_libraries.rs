@@ -200,7 +200,7 @@ impl Evaluator<'_> {
             Type::Applied(name.into(), schema.parameters.clone())
         };
         self.session.aliases.insert(
-            format!("{module}::{name}"),
+            format!("{module}::{name}").into(),
             Alias {
                 parameters: schema.parameters.clone(),
                 ty,

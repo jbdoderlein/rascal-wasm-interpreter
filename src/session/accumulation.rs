@@ -6,7 +6,8 @@ const CLOSED: &str = "$closed";
 
 impl Evaluator<'_> {
     pub(super) fn begin_accumulation(&mut self, label: Option<&str>) -> AccumulationFrame {
-        self.session.scopes.capture();
+        // A function value that captures the frame adds a capture, and keeps the scope.
+        let mark = self.session.scopes.captures.get();
         let scope = self.session.scopes.allocate_detached();
         self.session.scopes.get_mut(scope).bindings.insert(
             VALUES.into(),
@@ -19,6 +20,7 @@ impl Evaluator<'_> {
         );
         let frame = AccumulationFrame {
             scope,
+            mark,
             label: label.map(str::to_owned),
         };
         self.session.scopes.get_mut(scope).bindings.insert(
@@ -53,14 +55,16 @@ impl Evaluator<'_> {
                 .unwrap()
                 .value = Value::Boolean(true);
         }
-        match result {
+        let result = match result {
             Ok(Flow::Value(_)) => Ok(Flow::Value(TypedValue::plain(
                 self.session.scopes.get(frame.scope).bindings[VALUES]
                     .value
                     .clone(),
             ))),
             other => other,
-        }
+        };
+        self.session.scopes.release(frame.scope, frame.mark);
+        result
     }
     pub(super) fn finish_string_accumulation(&mut self, frame: AccumulationFrame) {
         // Accumulator.done returns its string before finalizing a separate list writer.
@@ -69,6 +73,7 @@ impl Evaluator<'_> {
             .pop()
             .expect("A rendered string has an accumulation frame.");
         debug_assert_eq!(popped.scope, frame.scope);
+        self.session.scopes.release(frame.scope, frame.mark);
     }
     pub(super) fn append_statement(
         &mut self,

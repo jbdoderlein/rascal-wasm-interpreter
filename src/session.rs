@@ -45,6 +45,7 @@ mod string_encodings;
 mod string_library;
 mod value_io;
 
+use crate::name::Name;
 use crate::shared::Shared;
 use crate::value::{contains, Value};
 use crate::{
@@ -119,6 +120,8 @@ impl TypedValue {
 #[derive(Clone, Debug)]
 pub(crate) struct AccumulationFrame {
     pub scope: usize,
+    /// The number of captures when the scope was made.
+    pub mark: u64,
     pub label: Option<String>,
 }
 
@@ -194,7 +197,7 @@ pub struct Session {
     imports: Shared<BTreeSet<String>>,
     datatypes: Shared<crate::fields::Datatypes>,
     constructor_index: crate::fields::ConstructorIndex,
-    aliases: Shared<BTreeMap<String, Shared<Alias>>>,
+    aliases: Shared<BTreeMap<Name, Shared<Alias>>>,
     visible_types: Option<Shared<BTreeSet<String>>>,
     module: Option<modules::ActiveModule>,
     repl_environment: Option<modules::ModuleEnvironment>,

@@ -1,3 +1,5 @@
+use std::sync::OnceLock;
+
 /// Offsets count Unicode scalar values, not UTF-8 bytes or UTF-16 code units.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, serde::Serialize, serde::Deserialize)]
 pub struct Span {
@@ -25,24 +27,29 @@ pub struct Location {
 pub struct Source {
     name: String,
     text: String,
-    pub(crate) characters: Vec<char>,
-    bytes: Vec<usize>,
+    length: usize,
+    // The parser needs the characters. A module that is not parsed does not.
+    characters: OnceLock<Vec<char>>,
+    // The byte offset of each character. ASCII text needs no table.
+    bytes: Option<Vec<usize>>,
     line_starts: Vec<usize>,
 }
 
 impl Source {
     pub fn new(name: impl Into<String>, text: impl Into<String>) -> Self {
         let text = text.into();
-        let characters: Vec<char> = text.chars().collect();
-        let mut bytes: Vec<usize> = text.char_indices().map(|(byte, _)| byte).collect();
-        bytes.push(text.len());
+        let bytes = (!text.is_ascii()).then(|| {
+            let offsets = text.char_indices().map(|(byte, _)| byte);
+            offsets.chain([text.len()]).collect::<Vec<_>>()
+        });
+        let length = bytes.as_ref().map_or(text.len(), |bytes| bytes.len() - 1);
         let mut line_starts = vec![0];
         let mut carriage_return = false;
         // Follow PositionStore.index in the pinned Rascal parser.
-        for (offset, character) in characters.iter().enumerate() {
-            if *character == '\r' {
+        for (offset, character) in text.chars().enumerate() {
+            if character == '\r' {
                 carriage_return = true;
-            } else if *character == '\n' {
+            } else if character == '\n' {
                 line_starts.push(offset + 1);
                 carriage_return = false;
             } else if carriage_return {
@@ -53,7 +60,8 @@ impl Source {
         Self {
             name: name.into(),
             text,
-            characters,
+            length,
+            characters: OnceLock::new(),
             bytes,
             line_starts,
         }
@@ -67,16 +75,24 @@ impl Source {
         &self.text
     }
 
+    pub(crate) fn characters(&self) -> &[char] {
+        self.characters
+            .get_or_init(|| self.text.chars().collect())
+    }
+
     pub fn len(&self) -> usize {
-        self.characters.len()
+        self.length
     }
 
     pub fn is_empty(&self) -> bool {
-        self.characters.is_empty()
+        self.length == 0
     }
 
     pub fn byte_offset(&self, offset: usize) -> Option<usize> {
-        self.bytes.get(offset).copied()
+        match &self.bytes {
+            Some(bytes) => bytes.get(offset).copied(),
+            None => (offset <= self.length).then_some(offset),
+        }
     }
 
     pub fn position(&self, offset: usize) -> Option<Position> {

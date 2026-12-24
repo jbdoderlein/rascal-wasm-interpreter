@@ -975,7 +975,7 @@ mod tests {
             body: FunctionBody::Expression(Expr {
                 kind: ExprKind::Integer("1".into()),
                 span: crate::Span { start: 0, end: 1 },
-            }),
+            }.into()),
             source: Arc::new(Source::new("test:///value", "1")),
             signature: "int (str);".into(),
             accumulators: vec![],
