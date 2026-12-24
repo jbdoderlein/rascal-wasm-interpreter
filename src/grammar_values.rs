@@ -2266,6 +2266,13 @@ impl Converter<'_> {
                 pending.push(rest);
             }
         }
+        // Repairs with equal scores keep this order, so it must not depend on
+        // the recursion of the list rules. The JVM uses the order of a hash set.
+        let late_first = |id: &crate::NodeId| std::cmp::Reverse(self.forest.node(*id).span.start);
+        for items in graph.predecessors.values_mut() {
+            items.sort_by_key(late_first);
+        }
+        graph.lasts.sort_by_key(late_first);
         Ok(graph)
     }
 

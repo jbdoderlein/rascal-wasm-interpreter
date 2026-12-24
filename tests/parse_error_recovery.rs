@@ -306,3 +306,23 @@ fn recovery_in_lists_matches_the_pinned_jvm() {
         assert_eq!(result.value.as_deref(), Some(expected), "{code}");
     }
 }
+
+// RascalRecoveryTests.rascalFunFunMissingCloseParen. Two repairs skip 11 characters.
+#[test]
+fn equal_repairs_in_a_list_match_the_pinned_jvm() {
+    let mut session = Session::new();
+    let source = "test:///equal-repairs";
+    for code in [
+        r"import lang::rascal::\syntax::Rascal;",
+        "import ParseTree;",
+        "import util::ParseErrorRecovery;",
+    ] {
+        let result = session.evaluate(source, code);
+        assert!(result.diagnostic.is_none(), "{code}: {result:?}");
+    }
+    let result = session.evaluate(
+        source,
+        r#"[getErrorText(e) | e <- findBestParseErrors(parse(#start[Module], "module A void f(){void g({}} void h(){}", allowRecovery=true, allowAmbiguity=true))] == ["void g({}", "} "];"#,
+    );
+    assert_eq!(result.value.as_deref(), Some("true"), "{result:?}");
+}
