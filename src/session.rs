@@ -45,6 +45,7 @@ mod string_encodings;
 mod string_library;
 mod value_io;
 
+use crate::integer::Integer;
 use crate::name::Name;
 use crate::shared::Shared;
 use crate::value::{contains, Value};
@@ -1370,8 +1371,8 @@ impl Evaluator<'_> {
         let Value::Integer(index) = key else {
             return Err(self.error(span, "UnexpectedType", "The index must have type int."));
         };
-        let len = BigInt::from(length);
-        Ok(index >= &(-&len) && index < &len)
+        let len = Integer::from(length);
+        Ok(index >= &-&len && index < &len)
     }
     pub(super) fn field_result(
         &mut self,
@@ -1641,7 +1642,7 @@ impl Evaluator<'_> {
                 ty: operand.ty,
             }),
             ("-", Value::Integer(value)) => Ok(TypedValue {
-                value: Value::Integer(-value),
+                value: Value::Integer(-&value),
                 ty: operand.ty.unlabel().clone(),
             }),
             _ => Err(self.error(span, "UnexpectedType", "Negation requires a number.")),
@@ -1986,6 +1987,7 @@ impl Evaluator<'_> {
                 let first = first.map(|v| self.integer_value(v, span)).transpose()?;
                 let step = step.map(|v| self.integer_value(v, span)).transpose()?;
                 let last = last.map(|v| self.integer_value(v, span)).transpose()?;
+                let [first, step, last] = [first, step, last].map(|v| v.map(BigInt::from));
                 let value = crate::collections::slice(
                     &receiver.value,
                     first.as_ref(),
@@ -2040,6 +2042,14 @@ impl Evaluator<'_> {
         right: TypedValue,
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
+        // Most operations have two small integers. Other results use the general path.
+        if let (Type::Int, Type::Int, Value::Integer(a), Value::Integer(b)) =
+            (&left.ty, &right.ty, &left.value, &right.value)
+        {
+            if let Some(value) = small_integer_operation(op, a, b) {
+                return Ok(TypedValue::plain(value));
+            }
+        }
         let (left, right) = (self.number_operand(left), self.number_operand(right));
         if op == "o" {
             if Self::function_operand(&left) && Self::function_operand(&right) {
@@ -2352,7 +2362,7 @@ impl Evaluator<'_> {
             ty: Type::Set(Shared::from(element.ty.lub(element_type))),
         })
     }
-    fn integer_value(&self, value: TypedValue, span: Span) -> Result<BigInt, ExecutionError> {
+    fn integer_value(&self, value: TypedValue, span: Span) -> Result<Integer, ExecutionError> {
         if !matches!(value.ty.unlabel(), Type::Int) {
             return Err(self.error(
                 span,
@@ -2371,20 +2381,20 @@ impl Evaluator<'_> {
     }
     fn integer_range(
         &self,
-        mut start: BigInt,
-        second: BigInt,
-        end: BigInt,
+        mut start: Integer,
+        second: Integer,
+        end: Integer,
         span: Span,
     ) -> Result<Value, ExecutionError> {
-        let step = second - &start;
+        let step = &second - &start;
         let mut result = Vec::new();
         if step.is_zero() {
             return Ok(Value::List(result.into()));
         }
-        while (step > BigInt::zero() && start < end) || (step < BigInt::zero() && start > end) {
+        while (!step.is_negative() && start < end) || (step.is_negative() && start > end) {
             self.check(span)?;
-            result.push(Value::Integer(start.clone()));
-            start += &step;
+            let next = &start + &step;
+            result.push(Value::Integer(std::mem::replace(&mut start, next)));
         }
         Ok(Value::List(result.into()))
     }
@@ -2564,9 +2574,9 @@ impl Evaluator<'_> {
         }
         match (a, b) {
             (Value::Integer(a), Value::Integer(b)) => Ok(match op {
-                "+" => Value::Integer(a + b),
-                "-" => Value::Integer(a - b),
-                "*" => Value::Integer(a * b),
+                "+" => Value::Integer(&a + &b),
+                "-" => Value::Integer(&a - &b),
+                "*" => Value::Integer(&a * &b),
                 "mod" => {
                     if b.is_zero() {
                         return Err(self.runtime_error(
@@ -2576,7 +2586,7 @@ impl Evaluator<'_> {
                             vec![Value::String("/ by zero".into())],
                         ));
                     }
-                    if b < BigInt::zero() {
+                    if b.is_negative() {
                         return Err(self.error(
                             span,
                             "UnsupportedOperation",
@@ -2584,8 +2594,8 @@ impl Evaluator<'_> {
                         ));
                     }
                     let remainder = &a % &b;
-                    Value::Integer(if remainder < BigInt::zero() {
-                        remainder + b
+                    Value::Integer(if remainder.is_negative() {
+                        &remainder + &b
                     } else {
                         remainder
                     })
@@ -2599,7 +2609,7 @@ impl Evaluator<'_> {
                             vec![Value::String("/ by zero".into())],
                         ));
                     }
-                    Value::Integer(if op == "/" { a / b } else { a % b })
+                    Value::Integer(if op == "/" { &a / &b } else { &a % &b })
                 }
                 "<" => Value::Boolean(a < b),
                 "<=" => Value::Boolean(a <= b),
@@ -2637,8 +2647,8 @@ impl Evaluator<'_> {
         let Value::Integer(n) = key else {
             return Err(self.error(span, "UnexpectedType", "The index must have type int."));
         };
-        let n = if n < &BigInt::zero() {
-            n + BigInt::from(len)
+        let n = if n.is_negative() {
+            n + &len.into()
         } else {
             n.clone()
         };
@@ -2718,7 +2728,7 @@ impl Evaluator<'_> {
                             && concrete::parts(symbol, "Symbol", "cilit").is_none()
                     })
                     .count();
-                if matches!(&key.value, Value::Integer(index) if index < &BigInt::from(arity)) {
+                if matches!(&key.value, Value::Integer(index) if index < &arity.into()) {
                     self.tree_recovery_error(&value.value, error, span)
                 } else {
                     error
@@ -2862,7 +2872,7 @@ impl Evaluator<'_> {
                     ));
                 }
                 match v.value {
-                    Value::Integer(index) => Ok(index),
+                    Value::Integer(index) => Ok(index.into()),
                     _ => Err(self.error(
                         e.unwrap().span,
                         "UnsupportedSubscript",
@@ -3060,8 +3070,13 @@ impl Evaluator<'_> {
                 if let Some(next) = self.append_in_place(target, op, &rhs, span)? {
                     return Ok(next);
                 }
-                let old = self.lookup(name).cloned();
-                let operation_span = if old
+                let binding = self.lookup(name);
+                let old = binding.map(|b| (b.inferred, b.ty.clone()));
+                let previous = binding.map(|b| TypedValue {
+                    value: b.value.clone(),
+                    ty: b.ty.clone(),
+                });
+                let operation_span = if previous
                     .as_ref()
                     .is_none_or(|b| matches!(b.value, Value::Uninitialized))
                 {
@@ -3069,24 +3084,20 @@ impl Evaluator<'_> {
                 } else {
                     span
                 };
-                let previous = old.as_ref().map(|b| TypedValue {
-                    value: b.value.clone(),
-                    ty: b.ty.clone(),
-                });
                 let mut next = self.assignment_value(previous, op, rhs, operation_span)?;
-                if let Some(old) = old {
-                    if old.inferred {
-                        next.ty = old.ty.lub(&next.ty);
+                if let Some((inferred, ty)) = old {
+                    if inferred {
+                        next.ty = ty.lub(&next.ty);
                     } else {
                         // AssignableEvaluator.newResult checks the runtime value type.
-                        if !next.value.matches(&old.ty) {
+                        if !next.value.matches(&ty) {
                             return Err(self.error(
                                 span,
                                 "UnexpectedType",
-                                format!("The assignment must have type {}.", old.ty.name()),
+                                format!("The assignment must have type {}.", ty.name()),
                             ));
                         }
-                        next.ty = old.ty;
+                        next.ty = ty;
                     }
                     let binding = self.lookup_mut(name).unwrap();
                     binding.value = next.value.clone();
@@ -3774,7 +3785,7 @@ impl Evaluator<'_> {
                 let Value::Integer(number) = &value.value else {
                     unreachable!()
                 };
-                if number <= &BigInt::zero() {
+                if number <= &0.into() {
                     return Err(self.runtime_error(
                         self.current_span,
                         "IndexOutOfBounds",
@@ -3976,7 +3987,27 @@ fn display_type(t: &Type) -> String {
     }
 }
 
-fn parse_integer(s: &str) -> BigInt {
+fn small_integer_operation(op: &str, a: &Integer, b: &Integer) -> Option<Value> {
+    let (Integer::Small(a), Integer::Small(b)) = (a, b) else {
+        return None;
+    };
+    let result = match op {
+        "+" => a.checked_add(*b)?,
+        "-" => a.checked_sub(*b)?,
+        "*" => a.checked_mul(*b)?,
+        "/" => a.checked_div(*b)?,
+        "%" => a.checked_rem(*b)?,
+        "<" => return Some(Value::Boolean(a < b)),
+        "<=" => return Some(Value::Boolean(a <= b)),
+        ">" => return Some(Value::Boolean(a > b)),
+        ">=" => return Some(Value::Boolean(a >= b)),
+        "==" => return Some(Value::Boolean(a == b)),
+        "!=" => return Some(Value::Boolean(a != b)),
+        _ => return None,
+    };
+    Some(Value::Integer(Integer::Small(result)))
+}
+fn parse_integer(s: &str) -> Integer {
     let (digits, radix) = if s.starts_with("0x") || s.starts_with("0X") {
         (&s[2..], 16)
     } else if s.len() > 1 && s.starts_with('0') {
@@ -3984,8 +4015,12 @@ fn parse_integer(s: &str) -> BigInt {
     } else {
         (s, 10)
     };
+    if let Ok(n) = i64::from_str_radix(digits, radix) {
+        return n.into();
+    }
     BigInt::parse_bytes(digits.as_bytes(), radix)
         .expect("The grammar validates the integer spelling.")
+        .into()
 }
 
 #[cfg(test)]

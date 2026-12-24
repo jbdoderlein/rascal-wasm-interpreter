@@ -19,7 +19,11 @@ impl MemoConfig {
             None => vec![],
         };
         let integer = |v: &Value| match v {
-            Value::Integer(n) => Some((n & BigInt::from(u32::MAX)).to_u32().unwrap() as i32),
+            Value::Integer(n) => Some(
+                (n.big().as_ref() & BigInt::from(u32::MAX))
+                    .to_u32()
+                    .unwrap() as i32,
+            ),
             _ => None,
         };
         for value in values {
@@ -365,7 +369,7 @@ mod tests {
     fn cached_argument_closures_keep_their_scope_alive() {
         let mut session = Session::new();
         let source = "workspace:///ArgumentRoot.rsc";
-        let code="module ArgumentRoot @memo int apply(int(int) f)=f(2); int run(){int n=5;int inner(int x)=x+n;return apply(inner);}";
+        let code = "module ArgumentRoot @memo int apply(int(int) f)=f(2); int run(){int n=5;int inner(int x)=x+n;return apply(inner);}";
         let result = session
             .evaluate_workspace_with_interrupt(
                 "test:///memo-argument",

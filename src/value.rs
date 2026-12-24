@@ -1,6 +1,5 @@
 use std::sync::Arc;
 
-use num_bigint::BigInt;
 
 use crate::command::{KeywordParameter, Type};
 use crate::grammar_values::SyntaxType;
@@ -37,7 +36,7 @@ fn datatype_type(name: crate::name::Name, arguments: &[Type]) -> Type {
 
 #[derive(Clone, Debug)]
 pub(crate) enum Value {
-    Integer(BigInt),
+    Integer(crate::integer::Integer),
     Rational(Box<crate::rational::Rational>),
     Real(Box<crate::decimal::Decimal>),
     DateTime(Box<crate::datetime::DateTimeValue>),

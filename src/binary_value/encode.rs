@@ -150,7 +150,7 @@ impl Writer<'_> {
                 if let Some(value) = value.to_i32() {
                     self.integer(1, value)?;
                 } else {
-                    self.bytes(2, &value.to_signed_bytes_be())?;
+                    self.bytes(2, &value.big().to_signed_bytes_be())?;
                 }
             }
             Value::Real(value) => {
@@ -162,9 +162,9 @@ impl Writer<'_> {
                 self.start(33)?;
                 let (numerator, denominator) = value.parts();
                 self.tag(1, 4)?;
-                self.value(&Value::Integer(numerator), depth + 1)?;
+                self.value(&Value::Integer(numerator.into()), depth + 1)?;
                 self.tag(2, 4)?;
-                self.value(&Value::Integer(denominator), depth + 1)?;
+                self.value(&Value::Integer(denominator.into()), depth + 1)?;
             }
             Value::Location(location) => {
                 self.start(5)?;

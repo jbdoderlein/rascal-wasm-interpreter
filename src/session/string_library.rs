@@ -1167,7 +1167,7 @@ impl Evaluator<'_> {
                 if let Some(number) = BigInt::parse_bytes(signed.as_bytes(), radix)
                     .filter(|_| !unsigned.is_empty() && unsigned.chars().all(|c| c.is_digit(radix)))
                 {
-                    Value::Integer(number)
+                    Value::Integer(number.into())
                 } else {
                     if args.len() == 2 {
                         return Err(illegal());

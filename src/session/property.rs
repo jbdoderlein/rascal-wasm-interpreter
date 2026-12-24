@@ -488,7 +488,7 @@ impl Evaluator<'_> {
                 return self.random_value(random, ty, bindings, depth, width, span)
             }
             Type::Bool => Value::Boolean(random.boolean()),
-            Type::Int => Value::Integer(random_integer(random, depth)),
+            Type::Int => Value::Integer(random_integer(random, depth).into()),
             Type::Real => Value::Real(Box::new(random_real(random, depth))),
             Type::Rat => Value::Rational(Box::new(random_rational(random))),
             Type::Num => {

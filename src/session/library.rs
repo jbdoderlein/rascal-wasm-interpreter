@@ -444,7 +444,7 @@ impl Evaluator<'_> {
                 let n = self.library_integer(&args[1], span)?;
                 if n < 0 || n as u64 > xs.len() as u64 {
                     let offset = if name == "head" { 1 } else { xs.len() };
-                    return Err(bounds(Value::Integer(BigInt::from(n) - offset)));
+                    return Err(bounds(Value::Integer((BigInt::from(n) - offset).into())));
                 }
                 let n = n as usize;
                 if name == "head" {
@@ -515,7 +515,7 @@ impl Evaluator<'_> {
                     || start as u64 > xs.len() as u64
                     || len as u64 > (xs.len() - start as usize) as u64
                 {
-                    return Err(bounds(Value::Integer(BigInt::from(start) + len)));
+                    return Err(bounds(Value::Integer((BigInt::from(start) + len).into())));
                 }
                 xs[start as usize..start as usize + len as usize].to_vec()
             }
@@ -643,7 +643,7 @@ impl Evaluator<'_> {
                         let Value::Integer(n) = result.value_mut(i) else {
                             unreachable!()
                         };
-                        *n += 1;
+                        *n = &*n + &1.into();
                     } else {
                         result.push_new((x.clone(), Value::Integer(1.into())));
                     }

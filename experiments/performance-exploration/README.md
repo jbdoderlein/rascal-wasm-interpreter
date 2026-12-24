@@ -43,7 +43,7 @@ machine. They can be about 15% too high.
 | `visit` that rewrites a tree | 312 ms | 163 ms | 219 MB | 47 MB |
 | Parse of an 8,000 element list | 710 ms | 316 ms | 433 MB | 246 MB |
 
-After these changes, 896 native tests, 2,985 Wasm smoke checks, and the browser
+After these changes, 897 native tests, 2,985 Wasm smoke checks, and the browser
 checks `test:package` and `test:loading` passed. The checker output is the same
 for four modules. `tests/runtime_storage.rs` also
 passes on the source tree of the first step, so it records unchanged behavior.
@@ -102,6 +102,11 @@ These changes do not change the behavior of a program.
   replaces it. The file is 0.99 MB, not 1.52 MB.
 - **Module loading.** The loader computes the ancestors of a module once. It
   collects the grammar text only for a new set of grammar modules.
+- **Smaller values.** Rational numbers, real numbers, and type arguments are
+  behind pointers, because most values do not have them.
+- **Compact integers.** An integer that fits in 64 bits needs no allocation, and
+  an operation on two such integers takes a direct path. The loop of 1,000,000
+  steps went from 10.7 to 8.0 billion instructions. The checker does not change.
 - **Calls.** An import lookup allocates no key, and the change of a variable
   keeps the lookup caches.
 

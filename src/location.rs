@@ -216,7 +216,7 @@ fn position(value: &Value, update: bool) -> Result<(i32, i32), LocationError> {
     }
     Ok((a, b))
 }
-fn update_integer(n: &num_bigint::BigInt) -> Result<i32, LocationError> {
+fn update_integer(n: &crate::integer::Integer) -> Result<i32, LocationError> {
     n.to_i32()
         .ok_or_else(|| error("ArithmeticException", "BigInteger out of int range"))
 }

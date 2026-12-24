@@ -249,7 +249,7 @@ impl Evaluator<'_> {
                         let text = json!(self, r, span, r.cursor.next_string());
                         if ty == Type::Int {
                             match BigInt::parse_bytes(text.as_bytes(), 10) {
-                                Some(n) => Ok(Some(Value::Integer(n))),
+                                Some(n) => Ok(Some(Value::Integer(n.into()))),
                                 None => fail(self, r, format!("Expected integer but got For input string: \"{text}\"")),
                             }
                         } else {
@@ -397,7 +397,7 @@ impl Evaluator<'_> {
                     }
                 } else {
                     match BigInt::parse_bytes(text.as_bytes(), 10) {
-                        Some(n) => Ok(Some(Value::Integer(n))),
+                        Some(n) => Ok(Some(Value::Integer(n.into()))),
                         None => fail(self, r, format!("For input string: \"{text}\"")),
                     }
                 }
@@ -415,7 +415,7 @@ impl Evaluator<'_> {
                         let (Some(Value::Integer(n)), Some(Value::Integer(d))) = (numerator, denominator) else {
                             return fail(self, r, "Unexpected internal NullPointerException".into());
                         };
-                        match crate::rational::Rational::new(n, d) {
+                        match crate::rational::Rational::new(n.into(), d.into()) {
                             Ok(q) => Ok(Some(Value::Rational(Box::new(q)))),
                             Err(m) => fail(self, r, m.into()),
                         }

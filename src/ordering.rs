@@ -83,7 +83,7 @@ fn numbers(a: &Value, b: &Value) -> Result<(bool, bool), OrderError> {
             let decimal = |v: &Value| match v {
                 Value::Real(r) => Ok((**r).clone()),
                 Value::Rational(r) => r.decimal(precision),
-                Value::Integer(n) => Decimal::integer(n),
+                Value::Integer(n) => Decimal::integer(&n.big()),
                 _ => unreachable!("numbers receives numeric values"),
             };
             let a = decimal(a).map_err(OrderError::Message)?;
@@ -93,7 +93,7 @@ fn numbers(a: &Value, b: &Value) -> Result<(bool, bool), OrderError> {
         _ => {
             let rational = |v: &Value| match v {
                 Value::Rational(r) => (**r).clone(),
-                Value::Integer(n) => Rational::integer(n),
+                Value::Integer(n) => Rational::integer(&n.big()),
                 _ => unreachable!("numbers receives integers or rationals here"),
             };
             Ok(flags(

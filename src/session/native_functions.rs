@@ -177,7 +177,7 @@ impl Evaluator<'_> {
                 })?;
                 if binding == NativeBinding::UuidInteger {
                     return Ok(TypedValue::plain(Value::Integer(
-                        BigInt::from_signed_bytes_be(&bytes),
+                        BigInt::from_signed_bytes_be(&bytes).into(),
                     )));
                 }
                 let hex: String = bytes.iter().map(|byte| format!("{byte:02x}")).collect();

@@ -451,7 +451,7 @@ impl Evaluator<'_> {
                         let Value::Integer(seed) = &seed.value else {
                             return Err(self.extra_signature(span));
                         };
-                        Some(JavaRandom::for_shuffle(seed))
+                        Some(JavaRandom::for_shuffle(&seed.big()))
                     }
                     None => None,
                 };

@@ -174,7 +174,7 @@ impl Decoder<'_> {
             1 => return self.values.get(integer(m, 1)?.ok_or(FIELDS)?),
             2 => Value::Boolean(field(m, 1).is_some()),
             3 => Value::Integer(match bytes(m, 2)? {
-                Some(bytes) if !bytes.is_empty() => BigInt::from_signed_bytes_be(bytes),
+                Some(bytes) if !bytes.is_empty() => BigInt::from_signed_bytes_be(bytes).into(),
                 Some(_) => return Err(FIELDS),
                 None => integer(m, 1)?.ok_or(FIELDS)?.into(),
             }),
@@ -209,7 +209,7 @@ impl Decoder<'_> {
                     let Value::Integer(value) = self.value(nested(field)?)? else {
                         return Err(FIELDS);
                     };
-                    *part = value;
+                    *part = value.into();
                 }
                 Value::Rational(Box::new(
                     crate::rational::Rational::new(numerator, denominator).map_err(Error::Format)?,
@@ -392,7 +392,7 @@ impl Decoder<'_> {
                     .filter(|declaration| declaration.type_parameters == parameters)
                     .unwrap_or_else(|| {
                         Arc::new(Constructor {
-                            datatype: datatype,
+                            datatype,
                             declaration_only: true,
                             name: name.into(),
                             fields,

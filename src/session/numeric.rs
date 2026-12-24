@@ -105,7 +105,7 @@ impl Evaluator<'_> {
             let decimal = |v: &Value| match v {
                 Value::Real(r) => Ok((**r).clone()),
                 Value::Rational(r) => r.decimal(precision),
-                Value::Integer(n) => Decimal::integer(n),
+                Value::Integer(n) => Decimal::integer(&n.big()),
                 _ => unreachable!(),
             };
             let arithmetic_error = |message: &'static str| {
@@ -234,7 +234,7 @@ impl Evaluator<'_> {
                         first.ty.clone(),
                     )
                 }
-                _ => (Value::Integer(one), first.ty.clone()),
+                _ => (Value::Integer(one.into()), first.ty.clone()),
             };
             TypedValue {
                 value: op(if ascending { "+" } else { "-" }, &first.value, &unit)?,
@@ -274,7 +274,8 @@ impl Evaluator<'_> {
 
     fn range_real(&self, value: TypedValue, span: Span) -> Result<TypedValue, ExecutionError> {
         let value = self.integer_value(value, span)?;
-        let real = Decimal::integer(&value).map_err(|message| self.decimal_error(message, span))?;
+        let real =
+            Decimal::integer(&value.big()).map_err(|message| self.decimal_error(message, span))?;
         Ok(TypedValue::plain(Value::Real(Box::new(real))))
     }
 
@@ -287,7 +288,7 @@ impl Evaluator<'_> {
     ) -> Result<TypedValue, ExecutionError> {
         let rational = |value: &Value| match value {
             Value::Rational(value) => (**value).clone(),
-            Value::Integer(value) => Rational::integer(value),
+            Value::Integer(value) => Rational::integer(&value.big()),
             _ => unreachable!(),
         };
         let a = rational(&left.value);

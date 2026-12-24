@@ -374,7 +374,7 @@ impl Evaluator<'_> {
                         return Err(call_failed());
                     };
                     // OutputStream.write((byte) intValue) keeps the low eight bits.
-                    bytes.push((n & BigInt::from(0xff)).to_u8().unwrap_or(0));
+                    bytes.push((n.big().as_ref() & BigInt::from(0xff)).to_u8().unwrap_or(0));
                 }
                 self.store_file(file, bytes, span)?;
                 void()

@@ -355,7 +355,7 @@ impl Evaluator<'_> {
             max_attempts: 30,
             max_tokens: 3,
         };
-        let int = |number: &BigInt| {
+        let int = |number: &crate::integer::Integer| {
             number.to_i32().ok_or_else(|| {
                 self.runtime_error(
                     span,
@@ -531,7 +531,7 @@ impl Evaluator<'_> {
         }
         if diagnostic.kind == "ParseError" {
             let position = &diagnostic.location;
-            let number = |n: usize| Value::Integer(BigInt::from(n));
+            let number = |n: usize| Value::Integer(n.into());
             if let Ok(location) = crate::location::SourceLocationValue::parse(&position.source)
                 .and_then(|location| {
                     location.call(&[

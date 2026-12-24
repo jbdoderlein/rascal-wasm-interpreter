@@ -2,7 +2,6 @@
 //!
 //! Reference: TupleResult and ConstructorResult in the pinned Rascal source.
 
-use num_bigint::BigInt;
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::{
@@ -285,7 +284,7 @@ pub(crate) fn is_concrete_tree(value: &Value, ty: &Type) -> bool {
         && matches!(value, Value::Data { datatype, declaration, .. } if datatype == "Tree" && declaration.as_ref().is_none_or(|c| c.declaration_only))
 }
 
-pub(crate) fn error_production(production: &Value) -> Option<(&[Value], &BigInt)> {
+pub(crate) fn error_production(production: &Value) -> Option<(&[Value], &crate::integer::Integer)> {
     let Value::Data {
         datatype,
         constructor,
@@ -409,7 +408,7 @@ fn tree_label<'a>(
         if label != name {
             continue;
         }
-        if dot.is_some_and(|dot| &BigInt::from(index) >= dot) {
+        if dot.is_some_and(|dot| *dot <= index.into()) {
             return Err(error("ParseErrorRecovery", name));
         }
         let ty = crate::grammar_values::SyntaxType::from_symbol(inner).map_err(|message| {

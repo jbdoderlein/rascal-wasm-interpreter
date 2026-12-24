@@ -77,7 +77,7 @@ fn numeric_value(value: &Value) -> bool {
 
 fn decimal(value: &Value) -> Result<Decimal, &'static str> {
     match value {
-        Value::Integer(value) => Decimal::integer(value),
+        Value::Integer(value) => Decimal::integer(&value.big()),
         Value::Rational(value) => value.decimal(PRECISION),
         Value::Real(value) => Ok((**value).clone()),
         _ => unreachable!("The Math signature requires a number."),
@@ -86,7 +86,7 @@ fn decimal(value: &Value) -> Result<Decimal, &'static str> {
 
 fn truncate(value: &Value) -> Result<(BigInt, bool), &'static str> {
     match value {
-        Value::Integer(value) => Ok((value.clone(), false)),
+        Value::Integer(value) => Ok((value.big().into_owned(), false)),
         Value::Rational(value) => {
             let (numerator, denominator) = value.parts();
             if denominator.is_zero() {
@@ -204,20 +204,20 @@ impl Evaluator<'_> {
             }
         };
         let integer = |arg: &TypedValue| match &arg.value {
-            Value::Integer(value) if arg.ty.unlabel() == &Type::Int => Ok(value.clone()),
+            Value::Integer(value) if arg.ty.unlabel() == &Type::Int => Ok(value.big().into_owned()),
             _ => Err(fail()),
         };
         let value = match (name, args) {
             ("abs", [arg]) => {
                 let value = match &arg.value {
-                    Value::Integer(value) => Value::Integer(value.abs()),
+                    Value::Integer(value) if value.is_negative() => Value::Integer(-value),
                     Value::Real(value) if value.coefficient.is_negative() => {
                         Value::Real(Box::new(value.negate()))
                     }
                     Value::Rational(value) if value.parts().0.is_negative() => {
                         Value::Rational(Box::new(value.clone().negate()))
                     }
-                    Value::Rational(_) | Value::Real(_) => arg.value.clone(),
+                    Value::Integer(_) | Value::Rational(_) | Value::Real(_) => arg.value.clone(),
                     _ => return Err(fail()),
                 };
                 return Ok(TypedValue {
@@ -246,7 +246,7 @@ impl Evaluator<'_> {
                         value += 1;
                     }
                 }
-                Value::Integer(value)
+                Value::Integer(value.into())
             }
             ("toReal", [arg]) => Value::Real(Box::new(number(arg)?)),
             ("toString", [arg])
@@ -256,18 +256,16 @@ impl Evaluator<'_> {
             }
             (
                 "numerator" | "denominator" | "remainder",
-                [
-                    TypedValue {
-                        ty,
-                        value: Value::Rational(value),
-                    },
-                ],
+                [TypedValue {
+                    ty,
+                    value: Value::Rational(value),
+                }],
             ) if ty.unlabel() == &Type::Rat => {
                 let (numerator, denominator) = value.parts();
                 Value::Integer(match name {
-                    "numerator" => numerator,
-                    "denominator" => denominator,
-                    "remainder" if !denominator.is_zero() => numerator % denominator,
+                    "numerator" => numerator.into(),
+                    "denominator" => denominator.into(),
+                    "remainder" if !denominator.is_zero() => (numerator % denominator).into(),
                     "remainder" => return Err(conversion_error("/ by zero")),
                     _ => unreachable!(),
                 })
@@ -306,19 +304,17 @@ impl Evaluator<'_> {
                 Value::Integer(match name {
                     "precision" => n.precision().into(),
                     "scale" => n.scale.into(),
-                    "round" => n.round_integer().map_err(conversion_error)?,
+                    "round" => n.round_integer().map_err(conversion_error)?.into(),
                     _ => unreachable!(),
                 })
             }
             (
                 "unscaled",
-                [
-                    TypedValue {
-                        ty,
-                        value: Value::Real(n),
-                    },
-                ],
-            ) if ty.unlabel() == &Type::Real => Value::Integer(n.coefficient.clone()),
+                [TypedValue {
+                    ty,
+                    value: Value::Real(n),
+                }],
+            ) if ty.unlabel() == &Type::Real => Value::Integer(n.coefficient.clone().into()),
             // Math.fitDouble: values.real(r.doubleValue()), which is BigDecimal.valueOf.
             ("fitDouble", [arg]) if arg.ty.unlabel() == &Type::Real => {
                 let Value::Real(n) = &arg.value else {
@@ -420,10 +416,11 @@ impl Evaluator<'_> {
                     ty: numeric_type(a).lub(&numeric_type(b)),
                 });
             }
-            ("arbInt", []) => Value::Integer(self.math_random_integer(None, span)?),
-            ("arbInt", [limit]) => {
-                Value::Integer(self.math_random_integer(Some(&integer(limit)?), span)?)
-            }
+            ("arbInt", []) => Value::Integer(self.math_random_integer(None, span)?.into()),
+            ("arbInt", [limit]) => Value::Integer(
+                self.math_random_integer(Some(&integer(limit)?), span)?
+                    .into(),
+            ),
             ("arbReal", []) => {
                 // Java Random.nextDouble samples uniformly from the same 53-bit grid.
                 let bits = self.math_random(1 << 53, span)?;

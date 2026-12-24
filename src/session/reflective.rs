@@ -38,6 +38,7 @@ impl Evaluator<'_> {
                         unreachable!()
                     };
                     // IInteger.intValue keeps the low 32 bits.
+                    let arity = arity.big();
                     let low = arity.iter_u32_digits().next().unwrap_or(0) as i32;
                     let low = if arity.sign() == num_bigint::Sign::Minus {
                         low.wrapping_neg()

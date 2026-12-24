@@ -341,7 +341,7 @@ impl Imploder<'_, '_> {
                 if let Some(number) = BigInt::parse_bytes(text.as_bytes(), 10)
                     .filter(|_| unsigned.bytes().all(|byte| byte.is_ascii_digit()))
                 {
-                    return Ok(Value::Integer(number));
+                    return Ok(Value::Integer(number.into()));
                 }
                 Err(self.number_format(
                     super::super::string_library::integer_parse_error(unsigned, 10),
