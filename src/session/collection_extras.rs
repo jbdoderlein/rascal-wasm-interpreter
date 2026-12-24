@@ -129,9 +129,9 @@ fn extra_list(values: Vec<Value>, element: &Type) -> TypedValue {
 impl Evaluator<'_> {
     pub(super) fn integer_collection_order(
         &self,
-        values: crate::shared::Shared<Vec<Value>>,
+        values: crate::shared::Shared<crate::entries::Elements>,
         span: Span,
-    ) -> Result<crate::shared::Shared<Vec<Value>>, ExecutionError> {
+    ) -> Result<crate::shared::Shared<crate::entries::Elements>, ExecutionError> {
         if values.len() < 2 {
             return Ok(values);
         }

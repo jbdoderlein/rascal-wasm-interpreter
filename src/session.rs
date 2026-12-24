@@ -2,6 +2,7 @@
 
 mod accumulation;
 mod collection_extras;
+mod compressed_stream;
 mod content;
 mod interactive_content;
 mod io_library;
@@ -45,7 +46,7 @@ mod string_library;
 mod value_io;
 
 use crate::shared::Shared;
-use crate::value::{Value, contains, map_find};
+use crate::value::{contains, Value};
 use crate::{
     Diagnostic, Source, Span,
     command::{
@@ -94,6 +95,7 @@ pub(crate) struct TypedValue {
 
 #[derive(Debug)]
 pub(crate) struct ComposedFunction {
+    pub(crate) choice: bool,
     pub(crate) left: TypedValue,
     pub(crate) right: TypedValue,
     pub(crate) ty: Type,
@@ -120,8 +122,21 @@ pub(crate) struct AccumulationFrame {
     pub label: Option<String>,
 }
 
+/// A function in one environment. A module that extends another module shares the code.
 #[derive(Clone, Debug)]
 pub(crate) struct Function {
+    pub environment: usize,
+    pub code: Arc<FunctionCode>,
+}
+impl std::ops::Deref for Function {
+    type Target = FunctionCode;
+    fn deref(&self) -> &FunctionCode {
+        &self.code
+    }
+}
+
+#[derive(Clone, Debug)]
+pub(crate) struct FunctionCode {
     pub syntax: String,
     pub memo: Option<memo::MemoConfig>,
     pub result: Type,
@@ -135,7 +150,6 @@ pub(crate) struct Function {
     pub dynamic_type_bindings: BTreeMap<String, Type>,
     pub body: FunctionBody,
     pub source: Arc<Source>,
-    pub environment: usize,
     pub signature: String,
     pub accumulators: Vec<AccumulationFrame>,
     pub property: crate::command::PropertyTags,
@@ -179,7 +193,8 @@ pub struct Session {
     scopes: crate::scopes::Scopes,
     imports: Shared<BTreeSet<String>>,
     datatypes: Shared<crate::fields::Datatypes>,
-    aliases: Shared<BTreeMap<String, Alias>>,
+    constructor_index: crate::fields::ConstructorIndex,
+    aliases: Shared<BTreeMap<String, Shared<Alias>>>,
     visible_types: Option<Shared<BTreeSet<String>>>,
     module: Option<modules::ActiveModule>,
     repl_environment: Option<modules::ModuleEnvironment>,
@@ -204,6 +219,7 @@ impl Session {
             scopes: crate::scopes::Scopes::new(),
             imports: Shared::default(),
             datatypes: crate::reification::schemas().clone().into(),
+            constructor_index: Default::default(),
             aliases: Shared::default(),
             visible_types: None,
             module: None,
@@ -228,6 +244,12 @@ impl Session {
         self.capture_content = false;
         self.content_attachment = None;
         self.content_paused = false;
+    }
+    /// Use modules from `prepare_module_artifact` instead of parsing their sources.
+    /// Reset preserves them.
+    pub fn load_prepared_modules(&mut self, artifact: &[u8]) -> Result<(), String> {
+        *self.parser.prepared.get_mut() = crate::prepared::PreparedSources::read(artifact)?;
+        Ok(())
     }
     /// Set host file access. Reset clears Rascal state and preserves this host configuration.
     pub fn set_resource_reader(&mut self, reader: impl crate::ResourceReader + 'static) {
@@ -428,6 +450,7 @@ impl ExecutionError {
 }
 #[derive(Debug)]
 struct ThrownValue {
+    dispatch_mismatch: bool,
     value: Value,
     diagnostic: Diagnostic,
 }
@@ -657,14 +680,15 @@ impl Evaluator<'_> {
         member: &str,
         span: Span,
     ) -> Result<Option<TypedValue>, ExecutionError> {
-        // An alias is not an ADT namespace in the pinned interpreter.
-        let Some(schema) = self.session.datatypes.get(datatype) else {
+        let identity = match self.session.aliases.get(datatype).map(|alias| &alias.ty) {
+            Some(Type::Named(name) | Type::Applied(name, _))
+                if crate::scopes::split_qualified(name).is_some_and(|(_, local)| local == datatype) => name,
+            _ => datatype,
+        };
+        let Some(schema) = self.session.datatypes.get(identity) else {
             return Ok(None);
         };
-        if self
-            .resolve_type(&Type::Named(datatype.into()), span)
-            .is_err()
-        {
+        if self.resolve_type(&Type::Named(datatype.into()), span).is_err() {
             return Ok(None);
         }
         let missing = || {
@@ -701,7 +725,7 @@ impl Evaluator<'_> {
             let mut candidates = Vec::new();
             let mut consider = |binding: &Binding| {
                 let mut add = |constructor: &Arc<crate::value::Constructor>| {
-                    if constructor.datatype == datatype
+                    if constructor.datatype == identity
                         && constructor.name == member
                         && !candidates
                             .iter()
@@ -814,7 +838,7 @@ impl Evaluator<'_> {
     }
     fn resolve_name(&self, name: &str, span: Span) -> Result<TypedValue, ExecutionError> {
         let span = self.trim_span(span);
-        if let Some((module, member)) = name.rsplit_once("::") {
+        if let Some((module, member)) = crate::scopes::split_qualified(name) {
             if let Some(constructor) = self.qualified_constructor(module, member, span)? {
                 return Ok(constructor);
             }
@@ -857,9 +881,9 @@ impl Evaluator<'_> {
         }
         if let Some(b) = self.lookup(name) {
             if let Value::Constructor(constructor) = &b.value {
-                if !name.contains("::")
+                if crate::scopes::split_qualified(name).is_none()
                     && crate::reification::schemas()
-                        .get(&constructor.datatype)
+                        .get(constructor.datatype.as_str())
                         .and_then(|s| s.constructors.get(name))
                         .is_some_and(|fields| fields.positional == constructor.fields)
                     && library::available(name, &self.session.imports)
@@ -871,7 +895,7 @@ impl Evaluator<'_> {
             }
             return self.read_name_binding(name, b, span);
         }
-        if let Some((module, _)) = name.rsplit_once("::") {
+        if let Some((module, _)) = crate::scopes::split_qualified(name) {
             if !self.session.imports.contains(module) {
                 return Err(self.error(
                     span,
@@ -882,7 +906,7 @@ impl Evaluator<'_> {
         }
         let builtin = name == "type" || library::available(name, &self.session.imports);
         if builtin {
-            if name.rsplit_once("::").is_some_and(|(module, member)| {
+            if crate::scopes::split_qualified(name).is_some_and(|(module, member)| {
                 content::module(module) && content::constructor_only(member)
             }) {
                 return Err(self.error(
@@ -945,8 +969,8 @@ impl Evaluator<'_> {
     ) -> Result<TypedValue, ExecutionError> {
         let parent = self.scope;
         self.scope = self.session.scopes.allocate(parent);
-        let mut elements = Vec::new();
-        let mut mappings = Vec::new();
+        let mut elements = crate::entries::Elements::default();
+        let mut mappings = crate::entries::Entries::default();
         let mut element_type = Type::Void;
         let mut key_type = Type::Void;
         let result = self.walk_clauses(clauses, 0, ClauseMode::Shared, &mut |e| {
@@ -956,17 +980,17 @@ impl Evaluator<'_> {
                 let value = e.collection_value(value)?;
                 key_type = key_type.lub(&key.ty);
                 element_type = element_type.lub(&value.ty);
-                if let Some(i) = map_find(&mappings, &key.value).map_err(|m| e.semantic(m, span))? {
-                    mappings[i].1 = value.value;
+                if let Some(i) = mappings.find(&key.value).map_err(|m| e.semantic(m, span))? {
+                    *mappings.value_mut(i) = value.value;
                 } else {
-                    mappings.push((key.value, value.value));
+                    mappings.push_new((key.value, value.value));
                 }
             } else {
                 for value in e.elements(heads, &mut element_type)? {
                     if matches!(kind, CollectionKind::List)
-                        || !contains(&elements, &value.value).map_err(|m| e.semantic(m, span))?
+                        || !elements.holds(&value.value).map_err(|m| e.semantic(m, span))?
                     {
-                        elements.push(value.value);
+                        elements.push_new(value.value);
                     }
                 }
             }
@@ -1245,12 +1269,15 @@ impl Evaluator<'_> {
                 if let (Value::Location(location), Type::Loc, "ls") =
                     (&value.value, value.ty.unlabel(), name.as_str())
                 {
-                    if self.session.files.is_native(location) {
+                    if self.session.files.supports(location) {
                         return match self.session.files.metadata(location) {
                             Ok(info) => Ok(info.is_directory),
                             Err(crate::ResourceError::NotFound | crate::ResourceError::Io(_)) => Ok(false),
                             Err(error) => Err(self.resource_failure(location, error, receiver.span, false)),
                         };
+                    }
+                    if location.scheme() == "project" && self.session.resource_reader.is_none() {
+                        return Ok(false);
                     }
                 }
                 crate::fields::defined(&value.value, &value.ty, name, &self.session.datatypes)
@@ -1306,7 +1333,7 @@ impl Evaluator<'_> {
             return Err(self.error(span, "UnexpectedType", "The index must have type int."));
         }
         match (&value.value, value.ty.unlabel()) {
-            (Value::Map(entries), Type::Map(_, _)) => Ok(map_find(entries, &key.value)
+            (Value::Map(entries), Type::Map(_, _)) => Ok(entries.find(&key.value)
                 .map_err(|m| self.semantic(m, span))?
                 .is_some()),
             (Value::List(items), Type::List(_)) | (Value::Tuple(items), Type::Tuple(_)) => {
@@ -1350,8 +1377,8 @@ impl Evaluator<'_> {
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
         if let (Value::Location(location), Type::Loc, "ls") = (&value.value, value.ty.unlabel(), name) {
-            if self.session.files.is_native(location) {
-                return self.native_directory_children(location, span);
+            if self.session.files.supports(location) {
+                return self.directory_children(location, span);
             }
         }
         if let Type::Map(key, value_type) = value.ty.unlabel() {
@@ -1653,10 +1680,13 @@ impl Evaluator<'_> {
         let (args, keywords) = self.evaluate_call_arguments(arguments)?;
         self.current_span = self.trim_span(span);
         let qualified = match &callee.kind {
-            ExprKind::Name(name) if name.contains("::") => Some(name.as_str()),
+            ExprKind::Name(name) if crate::scopes::split_qualified(name).is_some() => Some(name.as_str()),
             _ => None,
         };
-        let result = self.call_with_keywords(value, args, keywords, qualified, span);
+        let mut result = self.call_with_keywords(value, args, keywords, qualified, span);
+        if let Err(ExecutionError::Thrown(error)) = &mut result {
+            error.dispatch_mismatch = false;
+        }
         self.current_span = self.trim_span(span);
         result
     }
@@ -1873,12 +1903,12 @@ impl Evaluator<'_> {
                 Ok(TypedValue::tuple(values))
             }
             ExprKind::Set(elements) => {
-                let mut values = Vec::new();
+                let mut values = crate::entries::Elements::default();
                 let mut ty = Type::Void;
                 for value in self.elements(elements, &mut ty)? {
                     self.check(e.span)?;
-                    if !contains(&values, &value.value).map_err(|m| self.semantic(m, e.span))? {
-                        values.push(value.value);
+                    if !values.holds(&value.value).map_err(|m| self.semantic(m, e.span))? {
+                        values.push_new(value.value);
                     }
                 }
                 Ok(TypedValue {
@@ -1887,7 +1917,7 @@ impl Evaluator<'_> {
                 })
             }
             ExprKind::Map(elements) => {
-                let mut values = Vec::new();
+                let mut values = crate::entries::Entries::default();
                 let mut key_type = Type::Void;
                 let mut value_type = Type::Void;
                 for (key, value) in elements {
@@ -1895,7 +1925,7 @@ impl Evaluator<'_> {
                     let value = self.collection_value(value)?;
                     key_type = key_type.lub(&key_value.ty);
                     value_type = value_type.lub(&value.ty);
-                    if map_find(&values, &key_value.value)
+                    if values.find(&key_value.value)
                         .map_err(|m| self.semantic(m, e.span))?
                         .is_some()
                     {
@@ -1905,7 +1935,7 @@ impl Evaluator<'_> {
                             "A map literal contains the same key more than once.",
                         ));
                     }
-                    values.push((key_value.value, value.value));
+                    values.push_new((key_value.value, value.value));
                 }
                 Ok(TypedValue {
                     value: Value::Map(values.into()),
@@ -2029,6 +2059,11 @@ impl Evaluator<'_> {
             })));
         }
         if op == "+" {
+            if (matches!(left.value, Value::Composed(_)) || matches!(right.value, Value::Composed(_)))
+                && Self::function_operand(&left) && Self::function_operand(&right)
+            {
+                return Ok(Self::function_choice(left, right));
+            }
             if let (Value::Function(left_functions), Value::Function(right_functions)) =
                 (&left.value, &right.value)
             {
@@ -2302,7 +2337,7 @@ impl Evaluator<'_> {
     }
     fn insert_set_element(
         &self,
-        values: Shared<Vec<Value>>,
+        values: Shared<crate::entries::Elements>,
         element_type: &Type,
         element: TypedValue,
         span: Span,
@@ -2481,9 +2516,9 @@ impl Evaluator<'_> {
         if op == "in" || op == "notin" {
             let found = match &b {
                 Value::List(xs) | Value::Set(xs) => {
-                    contains(xs, &a).map_err(|m| self.semantic(m, span))?
+                    xs.holds(&a).map_err(|m| self.semantic(m, span))?
                 }
-                Value::Map(xs) => map_find(xs, &a)
+                Value::Map(xs) => xs.find(&a)
                     .map_err(|m| self.semantic(m, span))?
                     .is_some(),
                 _ => {
@@ -2624,7 +2659,7 @@ impl Evaluator<'_> {
                     chars[self.integer_index(key, chars.len(), span)?].to_string(),
                 ))
             }
-            Value::Map(xs) => map_find(xs, key)
+            Value::Map(xs) => xs.find(key)
                 .map_err(|m| self.semantic(m, span))?
                 .map(|i| xs[i].1.clone())
                 .ok_or_else(|| {
@@ -2760,9 +2795,10 @@ impl Evaluator<'_> {
             .source
             .slice(span)
             .expect("The span belongs to its source.");
+        // Count only the removed characters. The expression text can be long.
         Span {
             start: span.start,
-            end: span.start + text.trim_end().chars().count(),
+            end: span.end - text[text.trim_end().len()..].chars().count(),
         }
     }
     fn assignment_location(&self, target: &Assignable) -> Span {
@@ -2868,6 +2904,129 @@ impl Evaluator<'_> {
     fn target_inferred(&self, target: &Assignable) -> bool {
         matches!(&target.kind,AssignableKind::Name(name) if self.lookup(name).is_some_and(|b|b.inferred))
     }
+    /// Release the reference of a plain variable to a collection, so that an
+    /// element assignment changes the collection without a copy (D59).
+    /// `held` tells if the variable holds the collection that the statement read.
+    /// `fits` tells if the new element matches the declared collection type.
+    /// Give the name and the type that the variable keeps. `None` selects the
+    /// normal assignment path. All checks that can fail come before the release.
+    fn release_collection<'a>(
+        &mut self,
+        target: &'a Assignable,
+        ty: &Type,
+        held: impl Fn(&Value) -> bool,
+        fits: impl Fn(&Type) -> bool,
+    ) -> Result<Option<(&'a str, Type)>, ExecutionError> {
+        let AssignableKind::Name(name) = &target.kind else {
+            return Ok(None);
+        };
+        // A native library global can be immutable. The normal path checks it.
+        if name == "mimeTypes" {
+            return Ok(None);
+        }
+        self.check(target.span)?;
+        self.check_import_collision(name, target.span, false)?;
+        let Some(binding) = self.lookup_mut(name) else {
+            return Ok(None);
+        };
+        if !held(&binding.value) {
+            return Ok(None);
+        }
+        let kept = if binding.inferred {
+            binding.ty.lub(ty)
+        } else if fits(&binding.ty) {
+            binding.ty.clone()
+        } else {
+            return Ok(None);
+        };
+        binding.value = Value::Uninitialized;
+        Ok(Some((name, kept)))
+    }
+    fn store_released(&mut self, name: &str, value: Value, ty: Type) -> TypedValue {
+        let binding = self
+            .lookup_mut(name)
+            .expect("The released variable stays bound.");
+        binding.value = value.clone();
+        binding.ty = ty.clone();
+        TypedValue { value, ty }
+    }
+    /// `+=` on a list variable. The variable owns the list, so it can grow in
+    /// place. A copy for each step makes a loop of n appends take O(n^2) time.
+    /// `None` selects the normal assignment path.
+    fn append_in_place(
+        &mut self,
+        target: &Assignable,
+        op: &str,
+        rhs: &TypedValue,
+        span: Span,
+    ) -> Result<Option<TypedValue>, ExecutionError> {
+        let AssignableKind::Name(name) = &target.kind else {
+            return Ok(None);
+        };
+        if op != "+=" || matches!(rhs.value, Value::Void | Value::Uninitialized) {
+            return Ok(None);
+        }
+        let Some((held, ty)) = self.lookup(name).and_then(|b| match (&b.value, b.ty.unlabel()) {
+            (Value::List(values), Type::List(_)) | (Value::Set(values), Type::Set(_)) => {
+                Some((values.clone(), b.ty.clone()))
+            }
+            _ => None,
+        }) else {
+            return Ok(None);
+        };
+        // An empty collection of the same type gives the added elements and the
+        // result type. `+` takes both from the types and `rhs`.
+        let is_set = matches!(ty.unlabel(), Type::Set(_));
+        let empty = Vec::new().into();
+        let added = self.binary_typed(
+            "+",
+            TypedValue {
+                value: if is_set { Value::Set(empty) } else { Value::List(empty) },
+                ty,
+            },
+            TypedValue {
+                value: rhs.value.clone(),
+                ty: rhs.ty.clone(),
+            },
+            span,
+        )?;
+        let tail: Vec<Value> = match &added.value {
+            Value::List(tail) if !is_set => tail.to_vec(),
+            Value::Set(tail) if is_set => {
+                let mut fresh = Vec::new();
+                for value in tail {
+                    if !held.holds(value).map_err(|m| self.semantic(m, span))? {
+                        fresh.push(value.clone());
+                    }
+                }
+                fresh
+            }
+            _ => return Ok(None),
+        };
+        let released = self.release_collection(
+            target,
+            &added.ty,
+            |value| matches!(value, Value::List(other) | Value::Set(other) if other.ptr_eq(&held)),
+            |declared| match declared.unlabel() {
+                // The variable already holds values of this type.
+                Type::List(element) | Type::Set(element) => tail.iter().all(|v| v.matches(element)),
+                _ => false,
+            },
+        )?;
+        let Some((name, kept)) = released else {
+            return Ok(None);
+        };
+        let mut values = held;
+        let value = if is_set {
+            let items: &mut crate::entries::Elements = &mut values;
+            tail.into_iter().for_each(|value| items.push_new(value));
+            Value::Set(values)
+        } else {
+            values.extend(tail);
+            Value::List(values)
+        };
+        Ok(Some(self.store_released(name, value, kept)))
+    }
     fn assign(
         &mut self,
         target: &Assignable,
@@ -2894,6 +3053,9 @@ impl Evaluator<'_> {
                         "Mutation of native library globals is not implemented.",
                         target.span,
                     ));
+                }
+                if let Some(next) = self.append_in_place(target, op, &rhs, span)? {
+                    return Ok(next);
                 }
                 let old = self.lookup(name).cloned();
                 let operation_span = if old
@@ -3189,7 +3351,20 @@ impl Evaluator<'_> {
                         if self.target_inferred(receiver) {
                             ty = Type::List(Box::new(element.lub(&next.ty)));
                         }
+                        let released = self.release_collection(
+                            receiver,
+                            &ty,
+                            |held| matches!(held, Value::List(other) if other.ptr_eq(&values)),
+                            |declared| match declared.unlabel() {
+                                Type::Value => next.value.matches(declared),
+                                Type::List(element) => next.value.matches(element),
+                                _ => false,
+                            },
+                        )?;
                         values[i] = next.value;
+                        if let Some((name, ty)) = released {
+                            return Ok(self.store_released(name, Value::List(values), ty));
+                        }
                         Value::List(values)
                     }
                     Value::Map(mut values) => {
@@ -3203,7 +3378,8 @@ impl Evaluator<'_> {
                                 ))
                             }
                         };
-                        let i = map_find(&values, &key.value)
+                        let i = values
+                            .find(&key.value)
                             .map_err(|m| self.semantic(m, index.span))?;
                         let next = self.assignment_value(
                             i.map(|i| TypedValue {
@@ -3220,10 +3396,25 @@ impl Evaluator<'_> {
                                 Box::new(element.lub(&next.ty)),
                             );
                         }
+                        let released = self.release_collection(
+                            receiver,
+                            &ty,
+                            |held| matches!(held, Value::Map(other) if other.ptr_eq(&values)),
+                            |declared| match declared.unlabel() {
+                                Type::Value => next.value.matches(declared),
+                                Type::Map(keys, elements) => {
+                                    key.value.matches(keys) && next.value.matches(elements)
+                                }
+                                _ => false,
+                            },
+                        )?;
                         if let Some(i) = i {
-                            values[i].1 = next.value;
+                            *values.value_mut(i) = next.value;
                         } else {
-                            values.push((key.value, next.value));
+                            values.push_new((key.value, next.value));
+                        }
+                        if let Some((name, ty)) = released {
+                            return Ok(self.store_released(name, Value::Map(values), ty));
                         }
                         Value::Map(values)
                     }
@@ -3543,9 +3734,12 @@ impl Evaluator<'_> {
     fn expression_statement(&mut self, e: &Expr) -> Result<Flow, ExecutionError> {
         Ok({
             let parent = self.scope;
-            self.scope = self.session.scopes.allocate(parent);
+            let mark = self.session.scopes.captures.get();
+            let scope = self.session.scopes.allocate(parent);
+            self.scope = scope;
             let result = self.expr(e);
             self.scope = parent;
+            self.session.scopes.release(scope, mark);
             Flow::Value(result?)
         })
     }
@@ -3627,9 +3821,12 @@ impl Evaluator<'_> {
     #[inline(never)]
     fn block_statement(&mut self, ss: &[Stmt]) -> Result<Flow, ExecutionError> {
         let old = self.scope;
-        self.scope = self.session.scopes.allocate(old);
+        let mark = self.session.scopes.captures.get();
+        let scope = self.session.scopes.allocate(old);
+        self.scope = scope;
         let result = self.block_statements(ss);
         self.scope = old;
+        self.session.scopes.release(scope, mark);
         result
     }
     #[inline(never)]
@@ -3670,6 +3867,7 @@ impl Evaluator<'_> {
             guard,
             is_default,
             body,
+            is_test,
         } = &s.kind
         else {
             unreachable!()
@@ -3683,7 +3881,10 @@ impl Evaluator<'_> {
             guard.clone(),
             *is_default,
             body.clone(),
-            Default::default(),
+            crate::command::PropertyTags {
+                is_test: *is_test,
+                ..Default::default()
+            },
             s.span,
         )?))
     }

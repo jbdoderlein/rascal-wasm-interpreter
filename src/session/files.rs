@@ -1,5 +1,6 @@
 //! File operations shared by the Rascal IO and resource readers.
 use super::memory_fs::{stored_scheme, MemoryFiles};
+use super::compressed_stream;
 use crate::{location::SourceLocationValue, ResourceError};
 
 #[derive(Default)]
@@ -21,6 +22,23 @@ impl Files {
         stored_scheme(location) || self.is_native(location)
     }
 
+    pub fn supports_stream(&self, location: &SourceLocationValue) -> bool {
+        self.supports(location) || compressed_stream::backing_location(location).is_some()
+    }
+
+    pub fn write(
+        &mut self,
+        location: &SourceLocationValue,
+        bytes: Vec<u8>,
+        interrupt: &dyn Fn() -> bool,
+    ) -> Result<(), ResourceError> {
+        if let Some(backing) = compressed_stream::backing_location(location) {
+            let compressed = compressed_stream::encode(location, &bytes, interrupt)?;
+            return self.memory.store(&backing, Some(compressed));
+        }
+        self.store(location, Some(bytes))
+    }
+
     pub fn is_native(&self, _location: &SourceLocationValue) -> bool {
         #[cfg(not(target_arch = "wasm32"))]
         if self.native_access && matches!(_location.scheme(), "file" | "cwd") {
@@ -34,6 +52,9 @@ impl Files {
         location: &SourceLocationValue,
         _interrupt: &dyn Fn() -> bool,
     ) -> Result<Vec<u8>, ResourceError> {
+        if let Some(backing) = compressed_stream::backing_location(location) {
+            return compressed_stream::decode(location, &self.memory.read(&backing)?, _interrupt);
+        }
         #[cfg(not(target_arch = "wasm32"))]
         if self.is_native(location) {
             return native::read(location, _interrupt);

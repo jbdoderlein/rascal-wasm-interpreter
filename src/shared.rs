@@ -9,6 +9,13 @@ use std::{
 pub(crate) struct Shared<T>(Arc<T>);
 
 impl<T> Shared<T> {
+    /// A writer moves the payload to a new address while this reference exists.
+    pub(crate) fn downgrade(&self) -> std::sync::Weak<T> {
+        Arc::downgrade(&self.0)
+    }
+    pub(crate) fn is(&self, known: &std::sync::Weak<T>) -> bool {
+        std::ptr::eq(Arc::as_ptr(&self.0), known.as_ptr())
+    }
     pub(crate) fn ptr_eq(&self, other: &Self) -> bool {
         Arc::ptr_eq(&self.0, &other.0)
     }
@@ -77,3 +84,14 @@ impl<A, T: FromIterator<A>> FromIterator<A> for Shared<T> {
         T::from_iter(iter).into()
     }
 }
+impl<T> AsRef<T> for Shared<T> {
+    fn as_ref(&self) -> &T {
+        &self.0
+    }
+}
+impl<T: PartialEq> PartialEq for Shared<T> {
+    fn eq(&self, other: &Self) -> bool {
+        self.ptr_eq(other) || self.0 == other.0
+    }
+}
+impl<T: Eq> Eq for Shared<T> {}

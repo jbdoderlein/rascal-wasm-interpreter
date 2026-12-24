@@ -19,7 +19,7 @@ impl Evaluator<'_> {
                 span,
                 "PathNotFound",
                 "The resource file was not found.",
-                vec![Value::Location(Box::new(location.clone()))],
+                vec![Value::Location(location.clone().into())],
             ),
             ResourceError::NotFound => self.runtime_error(
                 span,
@@ -49,7 +49,7 @@ impl Evaluator<'_> {
         self.check(span)?;
         let fail = |error| self.resource_failure(location, error, span, parsing);
         let bytes = match location.scheme() {
-            _ if self.session.files.supports(location) => {
+            _ if self.session.files.supports_stream(location) => {
                 self.session.files.read(location, self.interrupt).map_err(fail)?
             }
             "stdlib" => {

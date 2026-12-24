@@ -1,16 +1,20 @@
 //! Own variable scopes and remove unreachable scopes between commands.
 
 use crate::{session::Binding, value::Value};
+use std::cell::RefCell;
+use crate::hash::FastMap;
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
 pub(crate) type ScopeId = usize;
+
+pub(crate) type Bindings = crate::vecmap::VecMap<Binding>;
 
 #[derive(Clone, Debug)]
 pub(crate) struct ScopedKeyword {
     pub parameter: crate::command::KeywordParameter,
     pub source: std::sync::Arc<crate::Source>,
 }
-
 // ModuleEnvironment visits imports in OpenJDK 11 HashMap order.
 #[derive(Clone, Debug, Default)]
 pub(crate) struct ImportOrder {
@@ -103,7 +107,7 @@ impl ImportOrder {
 #[derive(Debug)]
 pub(crate) struct Scope {
     pub parent: Option<ScopeId>,
-    pub bindings: BTreeMap<String, Binding>,
+    pub bindings: Bindings,
     pub shadowed_constructors: BTreeMap<String, Binding>,
     pub datatype_defaults: BTreeMap<String, Vec<ScopedKeyword>>,
     pub public_variables: BTreeSet<String>,
@@ -149,20 +153,44 @@ impl Scope {
         }
     }
 }
+/// The scope, the name, and the session imports that add native alternatives.
+pub(crate) type LookupKey = (ScopeId, String, bool, bool);
+/// The overloaded function of an import lookup, or none for another kind of name.
+pub(crate) type Lookup = Option<crate::session::TypedValue>;
+
 #[derive(Debug)]
 pub(crate) struct Scopes {
     pub(crate) memo: crate::session::memo::MemoStore,
-    slots: Vec<Option<Scope>>,
+    /// Imported function lookups from module scopes. A change to a module scope clears them.
+    pub(crate) lookups: RefCell<FastMap<LookupKey, Lookup>>,
+    /// The imports of a scope that export a name. A change to a module scope clears all entries.
+    exporters: RefCell<FastMap<ScopeId, FastMap<String, Arc<[ScopeId]>>>>,
+    /// An empty slot costs one pointer.
+    slots: Vec<Option<Box<Scope>>>,
     free: Vec<ScopeId>,
+    /// Counts the values that keep a scope alive after its block ends.
+    pub(crate) captures: std::cell::Cell<u64>,
     content_root: Option<ScopeId>,
 }
+/// Split a qualified name into its module and its member. Most names have no
+/// colon, and the search for one character is much cheaper than for two.
+pub(crate) fn split_qualified(name: &str) -> Option<(&str, &str)> {
+    if name.as_bytes().contains(&b':') {
+        name.rsplit_once("::")
+    } else {
+        None
+    }
+}
+
 impl Scopes {
     pub fn new() -> Self {
         Self {
             memo: Default::default(),
-            slots: vec![Some(Scope {
+            lookups: Default::default(),
+            exporters: Default::default(),
+            slots: vec![Some(Box::new(Scope {
                 parent: None,
-                bindings: BTreeMap::new(),
+                bindings: Bindings::new(),
                 shadowed_constructors: BTreeMap::new(),
                 datatype_defaults: BTreeMap::new(),
                 public_variables: BTreeSet::new(),
@@ -173,8 +201,9 @@ impl Scopes {
                 imports: BTreeMap::new(),
                 import_order: ImportOrder::default(),
                 import_capacity_known: true,
-            })],
+            }))],
             free: Vec::new(),
+            captures: Default::default(),
             content_root: None,
         }
     }
@@ -182,7 +211,18 @@ impl Scopes {
         self.slots[id].as_ref().expect("A retained scope is live.")
     }
     pub fn get_mut(&mut self, id: ScopeId) -> &mut Scope {
-        self.slots[id].as_mut().expect("A retained scope is live.")
+        let scope = self.slots[id].as_mut().expect("A retained scope is live.");
+        if scope.module_name.is_some() {
+            if !self.lookups.get_mut().is_empty() {
+                self.lookups.get_mut().clear();
+            }
+            if !self.exporters.get_mut().is_empty() {
+                self.exporters.get_mut().clear();
+            }
+        } else if !scope.imports.is_empty() {
+            self.exporters.get_mut().remove(&id);
+        }
+        scope
     }
     pub fn allocate(&mut self, parent: ScopeId) -> ScopeId {
         self.allocate_with_parent(Some(parent))
@@ -191,9 +231,9 @@ impl Scopes {
         self.allocate_with_parent(None)
     }
     fn allocate_with_parent(&mut self, parent: Option<ScopeId>) -> ScopeId {
-        let scope = Some(Scope {
+        let scope = Some(Box::new(Scope {
             parent,
-            bindings: BTreeMap::new(),
+            bindings: Bindings::new(),
             shadowed_constructors: BTreeMap::new(),
             datatype_defaults: BTreeMap::new(),
             public_variables: BTreeSet::new(),
@@ -204,7 +244,7 @@ impl Scopes {
             imports: BTreeMap::new(),
             import_order: ImportOrder::default(),
             import_capacity_known: true,
-        });
+        }));
         if let Some(id) = self.free.pop() {
             self.slots[id] = scope;
             id
@@ -212,6 +252,41 @@ impl Scopes {
             self.slots.push(scope);
             self.slots.len() - 1
         }
+    }
+    pub fn capture(&self) {
+        self.captures.set(self.captures.get() + 1);
+    }
+    /// Free a scope now if nothing captured a scope since `mark`.
+    pub fn release(&mut self, id: ScopeId, mark: u64) {
+        if self.captures.get() != mark {
+            return;
+        }
+        if let Some(scope) = self.slots[id].take() {
+            // The slot can hold a scope with other imports later.
+            if !scope.imports.is_empty() {
+                self.exporters.get_mut().remove(&id);
+            }
+            self.free.push(id);
+        }
+    }
+    /// The imports of this scope that export `name`, in the order of `Scope::imports`.
+    pub fn exporters(&self, id: ScopeId, name: &str) -> Arc<[ScopeId]> {
+        if let Some(found) = self.exporters.borrow().get(&id).and_then(|names| names.get(name)) {
+            return found.clone();
+        }
+        let found: Arc<[ScopeId]> = self
+            .get(id)
+            .imports
+            .values()
+            .copied()
+            .filter(|imported| self.get(*imported).exported_binding(name).is_some())
+            .collect();
+        self.exporters
+            .borrow_mut()
+            .entry(id)
+            .or_default()
+            .insert(name.to_owned(), found.clone());
+        found
     }
     pub fn find(&self, id: ScopeId, name: &str) -> Option<ScopeId> {
         self.find_kind(id, name, false).map(|(scope, _)| scope)
@@ -273,9 +348,11 @@ impl Scopes {
             {
                 return None;
             }
-            for imported in scope.imports.values() {
-                if visible(self.get(*imported).exported_binding(name)) {
-                    return Some((*imported, true));
+            if !scope.imports.is_empty() {
+                for imported in self.exporters(id, name).iter() {
+                    if visible(self.get(*imported).exported_binding(name)) {
+                        return Some((*imported, true));
+                    }
                 }
             }
             external = id == 0;
@@ -287,6 +364,9 @@ impl Scopes {
     }
     pub fn collect(&mut self) {
         self.memo.expire();
+        // A freed slot can hold a different module later.
+        self.lookups.get_mut().clear();
+        self.exporters.get_mut().clear();
         let mut functions = BTreeSet::new();
         let mut compositions = BTreeSet::new();
         let mut marked = vec![false; self.slots.len()];
@@ -386,7 +466,6 @@ mod tests {
         command::{Expr, ExprKind, FunctionBody, Type},
         session::Function,
     };
-    use std::sync::Arc;
     #[test]
     fn content_root_keeps_its_callback_until_disposal() {
         let mut scopes = Scopes::new();
@@ -431,10 +510,9 @@ mod tests {
 
     fn function(environment: usize) -> Value {
         Value::Function(vec![
-            Arc::new(Function {
+            Arc::new(Function { environment, code: Arc::new(crate::session::FunctionCode {
                 memo: None,
                 syntax: "test-function".into(),
-                environment,
                 result: Type::Int,
                 parameters: vec![],
                 parameter_types: vec![],
@@ -452,7 +530,7 @@ mod tests {
                 signature: "int ();".into(),
                 accumulators: vec![],
                 property: Default::default(),
-            })
+}) })
             .into(),
         ])
     }
@@ -504,7 +582,7 @@ mod tests {
             unreachable!()
         };
         let mut closure = (*functions[0]).clone();
-        closure.accumulators = vec![crate::session::AccumulationFrame {
+        Arc::make_mut(&mut closure.code).accumulators = vec![crate::session::AccumulationFrame {
             scope: target,
             label: Some("result".into()),
         }];

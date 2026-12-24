@@ -263,7 +263,7 @@ impl Evaluator<'_> {
         };
         let af = fields(at)?;
         let bf = fields(bt)?;
-        let mut result = Vec::new();
+        let mut result = crate::entries::Elements::default();
         for x in a {
             for y in b {
                 self.check(span)?;
@@ -272,8 +272,8 @@ impl Evaluator<'_> {
                 };
                 if x[1].equal(&y[0]).map_err(|m| self.semantic(m, span))? {
                     let value = Value::Tuple(vec![x[0].clone(), y[1].clone()].into());
-                    if !set || !contains(&result, &value).map_err(|m| self.semantic(m, span))? {
-                        result.push(value);
+                    if !set || !result.holds(&value).map_err(|m| self.semantic(m, span))? {
+                        result.push_new(value);
                     }
                 }
             }
@@ -461,7 +461,7 @@ impl Evaluator<'_> {
             }
             let element = crate::fields::projection_type(&fields, indices)
                 .map_err(|error| self.error(span, error.kind, error.message))?;
-            let mut result = Vec::new();
+            let mut result = crate::entries::Elements::default();
             for (key, value) in entries {
                 self.check(span)?;
                 let field = |index: usize| if index == 0 { key } else { value };
@@ -470,8 +470,11 @@ impl Evaluator<'_> {
                 } else {
                     Value::Tuple(indices.iter().map(|index| field(*index).clone()).collect())
                 };
-                if !contains(&result, &projected).map_err(|message| self.semantic(message, span))? {
-                    result.push(projected);
+                if !result
+                    .holds(&projected)
+                    .map_err(|message| self.semantic(message, span))?
+                {
+                    result.push_new(projected);
                 }
             }
             return Ok(TypedValue {
@@ -497,13 +500,13 @@ impl Evaluator<'_> {
         };
         let projected_element = crate::fields::projection_type(fields, indices)
             .map_err(|e| self.error(span, e.kind, e.message))?;
-        let mut result = Vec::new();
+        let mut result = crate::entries::Elements::default();
         for item in items {
             self.check(span)?;
             let (value, _) = crate::fields::project(item, element, indices)
                 .map_err(|e| self.error(span, e.kind, e.message))?;
-            if !is_set || !contains(&result, &value).map_err(|e| self.semantic(e, span))? {
-                result.push(value);
+            if !is_set || !result.holds(&value).map_err(|e| self.semantic(e, span))? {
+                result.push_new(value);
             }
         }
         Ok(TypedValue {
@@ -662,7 +665,7 @@ impl Evaluator<'_> {
                         let Value::Set(keys) = &key.value else {
                             unreachable!()
                         };
-                        contains(keys, &values[index])
+                        keys.holds(&values[index])
                     } else {
                         values[index].equal(&key.value)
                     }

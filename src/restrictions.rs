@@ -171,6 +171,11 @@ pub(crate) struct Nesting {
 
 // Reference: grammar/definition/Priorities.rsc, doNotNest.
 // This prepares flat production groups, not a Rascal syntax AST or modular priority references.
+fn related(relation: &Relation, id: ProductionId) -> impl Iterator<Item = ProductionId> + '_ {
+    relation
+        .range((id, ProductionId(0))..=(id, ProductionId(usize::MAX)))
+        .map(|(_, other)| *other)
+}
 pub(crate) fn prepare_nesting(
     productions: &[Production],
     explicit: &[(ProductionId, usize, ProductionId)],
@@ -229,14 +234,9 @@ pub(crate) fn prepare_nesting(
         let before = prios.len();
         let mut extra = Vec::new();
         for &(a, b) in &prios {
-            for &(c, d) in &groups {
-                if b == c {
-                    extra.push((a, d));
-                }
-                if d == a {
-                    extra.push((c, b));
-                }
-            }
+            // A group relates each pair in both directions.
+            extra.extend(related(&groups, b).map(|d| (a, d)));
+            extra.extend(related(&groups, a).map(|c| (c, b)));
         }
         prios.extend(extra);
         close(&mut prios);
@@ -311,20 +311,20 @@ fn same_head(
     Ok(())
 }
 
+/// Make the relation transitive. Search the successors of each parent once.
 fn close(relation: &mut Relation) {
-    loop {
-        let before = relation.len();
-        let mut extra = Vec::new();
-        for &(a, b) in relation.iter() {
-            for &(c, d) in relation.iter() {
-                if b == c {
-                    extra.push((a, d));
+    let mut successors: BTreeMap<ProductionId, Vec<ProductionId>> = BTreeMap::new();
+    for &(parent, child) in relation.iter() {
+        successors.entry(parent).or_default().push(child);
+    }
+    for (&parent, children) in &successors {
+        let mut pending = children.clone();
+        while let Some(child) = pending.pop() {
+            for &next in successors.get(&child).into_iter().flatten() {
+                if relation.insert((parent, next)) {
+                    pending.push(next);
                 }
             }
-        }
-        relation.extend(extra);
-        if relation.len() == before {
-            return;
         }
     }
 }

@@ -246,6 +246,10 @@ impl Evaluator<'_> {
             for case in cases {
                 self.check(case.span)?;
                 self.current_span = case.span;
+                if case.pattern.as_ref().is_some_and(|p| super::functions::skips_case(p, &value)) {
+                    continue;
+                }
+                let mark = self.session.scopes.captures.get();
                 self.scope = self.session.scopes.allocate(parent);
                 let (mut matcher, expected) = if let Some(pattern) = &case.pattern {
                     let (resolved, expected) = self.resolved_pattern(pattern)?;
@@ -343,6 +347,8 @@ impl Evaluator<'_> {
                         break;
                     }
                 }
+                self.scope = parent;
+                self.session.scopes.release(case_scope, mark);
             }
             Ok((VisitResult::unchanged(value), None))
         })();
@@ -375,11 +381,20 @@ impl Evaluator<'_> {
                 result?;
                 return Ok(VisitResult::unchanged(Value::String(text)));
             }
-            return Err(self.error(
-                span,
-                "UnsupportedOperation",
-                "String visit does not support supplementary Unicode characters.",
-            ));
+            if !cases.iter().all(|case| {
+                case.guard.is_empty()
+                    && matches!(case.body, crate::command::VisitCaseBody::Rewrite(_))
+                    && case.pattern.as_ref().is_some_and(|pattern| match &pattern.kind {
+                        PatternKind::Regex(raw) => super::regex::supplementary_visit_pattern(raw),
+                        _ => false,
+                    })
+            }) {
+                return Err(self.error(
+                    span,
+                    "UnsupportedOperation",
+                    "This string visit can observe an isolated UTF-16 surrogate.",
+                ));
+            }
         }
         if text.is_empty() {
             return self
@@ -487,10 +502,10 @@ impl Evaluator<'_> {
                         changed,
                     });
                 }
-                let mut result = Vec::new();
+                let mut result = crate::entries::Elements::default();
                 for value in values {
-                    if !contains(&result, &value).map_err(|m| self.semantic(m, span))? {
-                        result.push(value);
+                    if !result.holds(&value).map_err(|m| self.semantic(m, span))? {
+                        result.push_new(value);
                     }
                 }
                 Value::Set(result.into())
@@ -507,14 +522,14 @@ impl Evaluator<'_> {
                         changed,
                     });
                 }
-                let mut result = Vec::new();
+                let mut result = crate::entries::Entries::default();
                 for (key, value) in values {
                     if let Some(index) =
-                        map_find(&result, &key).map_err(|m| self.semantic(m, span))?
+                        result.find(&key).map_err(|m| self.semantic(m, span))?
                     {
-                        result[index] = (key, value);
+                        result.replace(index, (key, value));
                     } else {
-                        result.push((key, value));
+                        result.push_new((key, value));
                     }
                 }
                 Value::Map(result.into())
@@ -577,7 +592,7 @@ impl Evaluator<'_> {
                             // The pinned traversal retains the original type
                             // arguments even when the represented symbol changes.
                             *stored_arguments = arguments;
-                            **stored_keywords = keywords;
+                            **stored_keywords = keywords.into();
                         }
                         return Ok(VisitResult {
                             value,
@@ -622,7 +637,7 @@ impl Evaluator<'_> {
                             keywords: stored, ..
                         } = &mut value
                         {
-                            **stored = keywords;
+                            **stored = keywords.into();
                         }
                         return Ok(VisitResult {
                             value,
@@ -689,7 +704,7 @@ impl Evaluator<'_> {
                 args[index] = replacement;
             }
             // The reference reconstructs an application without its keywords.
-            *keywords = Shared::default();
+            *keywords = Default::default();
         }
         Ok(VisitResult {
             value,

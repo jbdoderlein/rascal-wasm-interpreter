@@ -7,7 +7,7 @@ use crate::value::ParserValue;
 pub(super) struct GrammarEnvironment {
     pub types: BTreeMap<String, SyntaxType>,
     pub declarations: Vec<GrammarEntry>,
-    pub definitions: crate::shared::Shared<Vec<(Value, Value)>>,
+    pub definitions: crate::shared::Shared<crate::entries::Entries>,
 }
 
 /// Keep each declaration in its defining module when grammars are combined.
@@ -507,11 +507,12 @@ impl Evaluator<'_> {
             let location = match ambiguity.location {
                 Some(location) => location,
                 None => match crate::location::SourceLocationValue::parse("unknown:///") {
-                    Ok(location) => Value::Location(Box::new(location)),
+                    Ok(location) => Value::Location(location.into()),
                     Err(_) => return ExecutionError::Diagnostic(Box::new(diagnostic)),
                 },
             };
             return ExecutionError::Thrown(Box::new(ThrownValue {
+            dispatch_mismatch: false,
                 value: Value::Data {
                     datatype: "RuntimeException".into(),
                     constructor: "Ambiguity".into(),
@@ -546,11 +547,12 @@ impl Evaluator<'_> {
                 })
             {
                 return ExecutionError::Thrown(Box::new(ThrownValue {
+            dispatch_mismatch: false,
                     value: Value::Data {
                         datatype: "RuntimeException".into(),
                         constructor: "ParseError".into(),
                         arguments: vec![],
-                        fields: vec![Value::Location(Box::new(location))].into(),
+                        fields: vec![Value::Location(location.into())].into(),
                         keywords: BTreeMap::new().into(),
                         declaration: None,
                     },

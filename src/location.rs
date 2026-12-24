@@ -2,7 +2,7 @@
 use crate::{command::Type, value::Value};
 use num_traits::ToPrimitive;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub(crate) enum LocationNative {
     Relativize,
     Mavenize,
@@ -44,7 +44,7 @@ impl LocationNative {
         first: &SourceLocationValue,
         second: Option<&SourceLocationValue>,
     ) -> Result<Value, LocationError> {
-        let location = |value| Value::Location(Box::new(value));
+        let location = |value: SourceLocationValue| Value::Location(value.into());
         match self {
             Self::Relativize => Ok(location(
                 first.relativize(second.expect("Binary location binding")),
@@ -96,16 +96,18 @@ impl LocationNative {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub(crate) struct SourceLocationValue {
+    // Equality compares the fields in this order. Locations of one file differ
+    // only in the region, so it comes first.
+    region: Option<Region>,
     scheme: String,
     authority: Option<String>,
     path: Option<String>,
     query: Option<String>,
     fragment: Option<String>,
-    region: Option<Region>,
 }
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
 struct Region {
     offset: i32,
     length: i32,
@@ -228,6 +230,29 @@ fn int_value(value: &Value) -> Result<i32, LocationError> {
         )
     })
 }
+fn valid_server_host(host: &str) -> bool {
+    if let Some(address) = host
+        .strip_prefix('[')
+        .and_then(|host| host.strip_suffix(']'))
+    {
+        return address.parse::<std::net::Ipv6Addr>().is_ok();
+    }
+    !host.is_empty()
+        && host.trim_end_matches('.').split('.').all(|label| {
+            label
+                .as_bytes()
+                .first()
+                .is_some_and(u8::is_ascii_alphanumeric)
+                && label
+                    .as_bytes()
+                    .last()
+                    .is_some_and(u8::is_ascii_alphanumeric)
+                && label
+                    .bytes()
+                    .all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
+        })
+}
+
 fn int(n: i32) -> Value {
     Value::Integer(n.into())
 }
@@ -549,12 +574,42 @@ impl SourceLocationValue {
     fn host_scheme(&self) -> Result<bool, LocationError> {
         match self.scheme.as_str() {
             "http" | "https" => Ok(true),
-            "memory" | "file" | "test" | "tmp" | "unknown" | "browser" => Ok(false),
+            "memory" | "file" | "test" | "tmp" | "unknown" | "browser" | "project" => Ok(false),
             _ => Err(error(
                 "UnsupportedOperation",
                 "Host fields for this scheme are not supported.",
             )),
         }
+    }
+    fn server_authority(&self) -> Option<(&str, &str, i32)> {
+        let authority = self.authority.as_deref()?;
+        let (user, address) = authority.rsplit_once('@').unwrap_or(("", authority));
+        if user.contains('@') {
+            return None;
+        }
+        let (host, port) = if address.starts_with('[') {
+            let close = address.find(']')? + 1;
+            let (host, suffix) = address.split_at(close);
+            let port = if suffix.is_empty() {
+                ""
+            } else {
+                suffix.strip_prefix(':')?
+            };
+            (host, port)
+        } else {
+            address.rsplit_once(':').unwrap_or((address, ""))
+        };
+        if !valid_server_host(host) {
+            return None;
+        }
+        let port = if port.is_empty() {
+            -1
+        } else if port.bytes().all(|byte| byte.is_ascii_digit()) {
+            port.parse().ok()?
+        } else {
+            return None;
+        };
+        Some((user, host, port))
     }
     pub fn read(&self, name: &str) -> Result<(Value, Type), LocationError> {
         let path = self.path.as_deref().unwrap_or("/");
@@ -568,7 +623,7 @@ impl SourceLocationValue {
             "top" => {
                 let mut top = self.clone();
                 top.region = None;
-                return Ok((Value::Location(Box::new(top)), Type::Loc));
+                return Ok((Value::Location(top.into()), Type::Loc));
             }
             "offset" | "length" => {
                 let r = self.region.as_ref().ok_or_else(|| {
@@ -624,7 +679,7 @@ impl SourceLocationValue {
                 };
                 return self
                     .update("path", &Value::String(parent))
-                    .map(|l| (Value::Location(Box::new(l)), Type::Loc));
+                    .map(|l| (Value::Location(l.into()), Type::Loc));
             }
             "host" | "user" | "port" => {
                 if !self.host_scheme()? {
@@ -633,41 +688,12 @@ impl SourceLocationValue {
                         "This scheme does not support host fields.",
                     ));
                 }
-                let authority = self.authority.as_deref().unwrap_or("");
-                let (user, host) = authority
-                    .rsplit_once('@')
-                    .map_or(("", authority), |(u, h)| (u, h));
-                let (host, port) = if host.starts_with('[') {
-                    let close = host.find(']').ok_or_else(|| {
-                        error("UnsupportedOperation", "The host format is not supported.")
-                    })?;
-                    (
-                        &host[..=close],
-                        host[close + 1..].strip_prefix(':').unwrap_or(""),
-                    )
-                } else {
-                    host.rsplit_once(':').unwrap_or((host, ""))
-                };
-                if host.is_empty()
-                    || (!host.starts_with('[')
-                        && !host
-                            .bytes()
-                            .all(|b| b.is_ascii_alphanumeric() || b".-".contains(&b)))
-                {
-                    return Err(error(
-                        "UnsupportedOperation",
-                        "This host authority is not supported.",
-                    ));
-                }
-                let number = if port.is_empty() {
-                    -1
-                } else {
-                    port.parse::<i32>().map_err(|_| {
-                        error(
-                            "UnsupportedOperation",
-                            "This port spelling is not supported.",
-                        )
-                    })?
+                let Some((user, host, number)) = self.server_authority() else {
+                    return if name == "port" {
+                        Ok((int(-1), Type::Int))
+                    } else {
+                        Ok((Value::String(String::new()), Type::Str))
+                    };
                 };
                 if name == "port" {
                     return Ok((int(number), Type::Int));
@@ -796,7 +822,47 @@ impl SourceLocationValue {
                 )?;
                 result.region = region;
             }
-            "host" | "user" | "port" | "ls" | "params" => {
+            "host" | "user" | "port" => {
+                if !self.host_scheme()? {
+                    return Err(error(
+                        "UndeclaredField",
+                        "This scheme does not support host fields.",
+                    ));
+                }
+                let authority = self.server_authority();
+                let (user, host, port) = authority.unwrap_or(("", "", -1));
+                let (user, host, port) = match (name, value) {
+                    ("host", Value::String(host)) => (user, host.as_str(), port),
+                    ("user", Value::String(user)) if authority.is_some() => {
+                        (user.as_str(), host, port)
+                    }
+                    ("port", Value::Integer(port)) if authority.is_some() => {
+                        (user, host, update_integer(port)?)
+                    }
+                    ("user" | "port", _) if authority.is_none() => return Ok(result),
+                    _ => {
+                        return Err(error(
+                            "UnexpectedType",
+                            "The replacement type does not match the location field.",
+                        ))
+                    }
+                };
+                if !valid_server_host(host) {
+                    return Err(error("MalFormedURI", "The URI host is invalid."));
+                }
+                let mut authority = String::new();
+                if !user.is_empty() {
+                    authority.push_str(user);
+                    authority.push('@');
+                }
+                authority.push_str(host);
+                if port != -1 {
+                    authority.push(':');
+                    authority.push_str(&port.to_string());
+                }
+                return self.update("authority", &Value::String(authority));
+            }
+            "ls" | "params" => {
                 return Err(error(
                     "UnsupportedOperation",
                     "This location update is not supported yet.",

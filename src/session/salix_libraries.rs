@@ -19,7 +19,7 @@ fn maybe_schema() -> Datatype {
                     common_keywords: 0,
                     positional: vec![],
                     keywords: vec![],
-                },
+                }.into(),
             ),
             (
                 "just".into(),
@@ -27,7 +27,7 @@ fn maybe_schema() -> Datatype {
                     common_keywords: 0,
                     positional: vec![(parameter, "val".into())],
                     keywords: vec![],
-                },
+                }.into(),
             ),
         ]),
     }
@@ -79,7 +79,7 @@ pub(super) fn native_type_schemas(module: &str) -> Vec<(&'static str, Datatype)>
                             (Type::Applied("type".into(), vec![Type::Value]), "to".into()),
                         ],
                         keywords: vec![],
-                    },
+                    }.into(),
                 )]),
             },
         )],
@@ -125,7 +125,13 @@ impl Evaluator<'_> {
         schema: Datatype,
         span: Span,
     ) -> Result<(), ExecutionError> {
-        if self.session.aliases.contains_key(name) {
+        // A source datatype with this name has a module-qualified identity (D57).
+        // Its alias does not conflict with the built-in datatype.
+        let source_type = format!("::{name}");
+        if self.session.aliases.get(name).is_some_and(|alias| {
+            !matches!(&alias.ty, Type::Named(target) | Type::Applied(target, _)
+                if target.ends_with(&source_type))
+        }) {
             return Err(self.error(
                 span,
                 "RedeclaredType",
@@ -198,18 +204,18 @@ impl Evaluator<'_> {
             Alias {
                 parameters: schema.parameters.clone(),
                 ty,
-            },
+            }.into(),
         );
         for (constructor, fields) in schema.constructors {
             let value = Value::Constructor(Arc::new(Constructor {
                 declaration_only: module == "ParseTree",
                 datatype: name.into(),
-                name: constructor.clone(),
+                name: constructor.as_str().into(),
                 type_parameters: schema.parameters.clone(),
-                fields: fields.positional,
+                fields: fields.positional.clone(),
                 common_keywords: fields.keywords.len(),
-                keywords: fields.keywords,
-                environment: self.scope,
+                keywords: fields.keywords.clone(),
+                environment: { self.session.scopes.capture(); self.scope },
                 source: self.source.clone(),
             }));
             let binding = Binding {
@@ -253,9 +259,9 @@ impl Evaluator<'_> {
         let ty = match value {
             Value::Constructor(c) => Type::Function(
                 Box::new(if c.type_parameters.is_empty() {
-                    Type::Named(c.datatype.clone())
+                    Type::Named(c.datatype.into())
                 } else {
-                    Type::Applied(c.datatype.clone(), c.type_parameters.clone())
+                    Type::Applied(c.datatype.into(), c.type_parameters.clone())
                 }),
                 c.fields
                     .iter()

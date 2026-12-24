@@ -252,6 +252,26 @@ pub struct Grammar {
 }
 
 impl Grammar {
+    /// Add an alternative that is one literal, without a priority or a condition.
+    pub(crate) fn push_literal(&mut self, head: Nonterminal, text: String) -> ProductionId {
+        let id = ProductionId(self.productions.len());
+        self.productions.push(Production {
+            head,
+            label: String::new(),
+            symbols: vec![Symbol::Literal(text)],
+        });
+        self.alternatives[head.0].push(id);
+        self.conditions.push(vec![Vec::new()]);
+        self.contexts.push(vec![0]);
+        id
+    }
+    /// Remove the production that was added last.
+    pub(crate) fn pop_literal(&mut self) {
+        let production = self.productions.pop().expect("A production was added.");
+        self.alternatives[production.head.0].pop();
+        self.conditions.pop();
+        self.contexts.pop();
+    }
     pub fn name(&self, symbol: Nonterminal) -> &str {
         &self.names[symbol.0]
     }

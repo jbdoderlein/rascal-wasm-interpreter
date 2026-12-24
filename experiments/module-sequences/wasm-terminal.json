@@ -1,23 +1,23 @@
 [
   {
     "name": "long-valid",
-    "polls": 111197,
-    "elapsedMs": 14.671715999999833,
-    "memoryBytes": 108396544,
+    "polls": 30046,
+    "elapsedMs": 2.860228000000461,
+    "memoryBytes": 43515904,
     "diagnostic": null
   },
   {
     "name": "core",
-    "polls": 3772074,
-    "elapsedMs": 542.0790930000003,
-    "memoryBytes": 290979840,
+    "polls": 664173,
+    "elapsedMs": 66.15593200000058,
+    "memoryBytes": 43515904,
     "diagnostic": null
   },
   {
     "name": "html",
-    "polls": 3585504,
-    "elapsedMs": 735.7697170000001,
-    "memoryBytes": 412680192,
+    "polls": 803042,
+    "elapsedMs": 80.03420299999925,
+    "memoryBytes": 43515904,
     "diagnostic": null
   }
 ]

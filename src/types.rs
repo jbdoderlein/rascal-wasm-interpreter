@@ -566,15 +566,15 @@ mod tests {
 
     #[test]
     fn overload_type_operations_use_candidate_join() {
-        let overloaded = Overloaded(vec![function(Int, vec![Int]), function(Str, vec![Int])]);
+        let overloaded = Overloaded(vec![function(Int, vec![Int]), function(Str, vec![Int])].into());
         let exposed = function(Value, vec![Int]);
         assert!(overloaded.is_subtype_of(&exposed));
         assert!(exposed.is_subtype_of(&overloaded));
         assert_eq!(overloaded.lub(&function(Int, vec![Int])), exposed);
         assert!(overloaded.intersects(&function(Str, vec![Int])));
         assert!(!overloaded.intersects(&function(Str, vec![Bool])));
-        assert!(Overloaded(vec![]).is_subtype_of(&Int));
-        assert!(!Overloaded(vec![]).intersects(&Value));
+        assert!(Overloaded(vec![].into()).is_subtype_of(&Int));
+        assert!(!Overloaded(vec![].into()).intersects(&Value));
     }
 
     #[test]

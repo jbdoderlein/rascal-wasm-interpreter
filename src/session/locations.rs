@@ -27,9 +27,19 @@ impl Evaluator<'_> {
                 }
             }
         }
-        let location =
-            SourceLocationValue::parse(&uri).map_err(|e| self.location_error(e, span))?;
-        Ok(TypedValue::plain(Value::Location(Box::new(location))))
+        let location = SourceLocationValue::parse(&uri).map_err(|e| {
+            if e.kind == "MalFormedURI" {
+                let text = if uri.split_once("://").is_some_and(|(scheme, _)| scheme.ends_with(':')) {
+                    format!("{uri}:Opaque URI schemes are not supported; the scheme-specific part must start with a / character.")
+                } else {
+                    uri.clone()
+                };
+                self.runtime_error(span, e.kind, e.message, vec![Value::String(text)])
+            } else {
+                self.location_error(e, span)
+            }
+        })?;
+        Ok(TypedValue::plain(Value::Location(location.into())))
     }
     pub(super) fn location_call(
         &self,
@@ -68,7 +78,7 @@ impl Evaluator<'_> {
         let values: Vec<_> = args.iter().map(|v| v.value.clone()).collect();
         location
             .call(&values)
-            .map(|v| TypedValue::plain(Value::Location(Box::new(v))))
+            .map(|v| TypedValue::plain(Value::Location(v.into())))
             .map_err(|e| self.location_error(e, span))
     }
     pub(super) fn location_update(
@@ -130,7 +140,7 @@ impl Evaluator<'_> {
         let value = location
             .update(name, &rhs.value)
             .map_err(|e| self.location_error(e, span))?;
-        Ok(TypedValue::plain(Value::Location(Box::new(value))))
+        Ok(TypedValue::plain(Value::Location(value.into())))
     }
     pub(super) fn location_binary(
         &self,

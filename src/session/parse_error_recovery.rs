@@ -5,7 +5,7 @@ use super::*;
 use crate::standard_native::ParseErrorRecovery;
 use std::collections::{HashMap, HashSet};
 
-type TreeIdentity = (*const Vec<Value>, *const BTreeMap<String, Value>);
+type TreeIdentity = (*const crate::entries::Elements, *const crate::VecMap<Value>);
 
 fn tree_identity(tree: &Value) -> TreeIdentity {
     let Value::Data {

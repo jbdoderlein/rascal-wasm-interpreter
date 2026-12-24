@@ -21,7 +21,7 @@ fn main() {
     files.sort();
     let mut code =
         String::from("pub(crate) fn source(name:&str)->Option<&'static str>{match name {\n");
-    for path in files {
+    for path in &files {
         let relative = path.strip_prefix(&root).unwrap().with_extension("");
         let name = relative
             .iter()
@@ -34,6 +34,16 @@ fn main() {
         ));
     }
     code.push_str("_=>None,}}\n");
+    code.push_str("pub(crate) const MODULES: &[&str] = &[\n");
+    for path in &files {
+        let relative = path.strip_prefix(&root).unwrap().with_extension("");
+        let name = relative
+            .to_str()
+            .unwrap()
+            .replace(std::path::MAIN_SEPARATOR, "/");
+        code.push_str(&format!("{name:?},\n"));
+    }
+    code.push_str("];\n");
     fs::write(
         PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("standard_library.rs"),
         code,

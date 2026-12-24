@@ -47,3 +47,33 @@ fn collection_composition_matches_the_pinned_jvm() {
         }
     }
 }
+
+#[test]
+fn function_choice_retries_only_an_alternative_that_did_not_match() {
+    let mut session = Session::new();
+    let source = "test:///composition-choice";
+    for code in [
+        "import Exception;",
+        "int identity(int n) = n;",
+        "int zero(0) = 0;",
+        "int keep(int n) = n + 10;",
+        "int nested(int n) = zero(n);",
+    ] {
+        let result = session.evaluate(source, code);
+        assert!(result.diagnostic.is_none(), "{code}: {result:?}");
+    }
+    for (code, expected) in [
+        ("(keep + (zero o identity))(1);", "11"),
+        ("((zero o identity) + keep)(0);", "0"),
+        ("((keep o identity) + (zero o identity))(2);", "12"),
+    ] {
+        let result = session.evaluate(source, code);
+        assert_eq!(
+            result.value.as_deref(),
+            Some(expected),
+            "{code}: {result:?}"
+        );
+    }
+    let result = session.evaluate(source, "(keep + (nested o identity))(1);");
+    assert_eq!(result.diagnostic.unwrap().kind, "CallFailed");
+}

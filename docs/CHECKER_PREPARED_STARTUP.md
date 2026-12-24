@@ -30,6 +30,117 @@ keeps a copy of the exact source with each prepared module.
 
 [Raw measurements and artifact hashes](../experiments/checker-feasibility/checker-prepared-startup.json)
 
+## Product results (D58)
+
+Measured on 2026-12-23 with the current pin. The SDK now ships
+`checker/modules.prepared` (1.45 MiB). Wasm runs under Node 24. Each row is
+one run on one machine. The checker output was identical in all runs.
+
+| Wasm under Node | Source | Prepared |
+| --- | ---: | ---: |
+| Load the artifact | — | 0.15 s |
+| Checker ready | 17.6 s | 1.2 s |
+
+| Chromium, save to result | Source, before | Source, after | Prepared, after |
+| --- | ---: | ---: | ---: |
+| First save, small module | 20.9 s | 20.0 s | **2.6 s** |
+| Later save, small module | 0.44 s | 0.36 s | 0.32 s |
+| Module with 10 functions | 37.8 s | 9.9 s | **9.7 s** |
+
+"Before" and "after" refer to these interpreter changes:
+
+1. The concrete pattern cache holds 4,096 patterns, not 256. The checker has
+   more than 256 pattern sites. A 5-function module prepared 275 sites 1,537
+   times, which took 9.8 s of 10.8 s in native Rust.
+2. The closure of priority and associativity relations searches successors.
+   It no longer compares every pair with every pair.
+3. The session keeps imported function lookups from module scopes. A change
+   to a module scope or a scope collection clears them.
+
+The 10-function module took 36.2 s before, 12.9 s after changes 1 and 2, and
+9.8 s after change 3 (Wasm under Node).
+
+Run [the Wasm probe](../experiments/checker-feasibility/prepared_wasm.cjs) or
+[the browser probe](../experiments/checker-feasibility/prepared_browser.cjs).
+
+### Open cost
+
+Large modules are still slow. The next table compares the pinned JVM with
+native Rust after all changes. Each module repeats one function with a loop,
+a match, a switch, and a call. The JVM ran the same adapter in one process.
+Its values are the second run of each size. All runs reported no errors.
+
+| Functions | JVM | Native Rust | Native peak memory |
+| ---: | ---: | ---: | ---: |
+| 10 | 0.8 s | 9.7 s | 1.3 GiB |
+| 20 | 1.3 s | 23.5 s | 2.0 GiB |
+| 50 | 3.3 s | 124 s | 5.0 GiB |
+
+The checker grows linearly on the JVM. The interpreter does not. The
+50-function case needs more memory than 32-bit Wasm can address. It was not
+run in a browser. A profile of the 20-function case shows value copies,
+allocation and release, and linear map lookups with source location keys.
+It does not establish the share of each cause in the growth.
+
+This result does not support a checker in Rust now.
+
+### Element assignment in place (D59)
+
+Temporary counters showed that map assignment copied the whole map. In the
+50-function case, this was about 400 million entries. D59 removes the copy and
+the full declared type check. The times are for one check.
+
+| Functions | Native before | Native after | Wasm before | Wasm after |
+| ---: | ---: | ---: | ---: | ---: |
+| 10 | 10.3 s | 7.5 s | 11.0 s | 8.4 s |
+| 20 | 24.7 s | 14.2 s | 24.7 s | 15.2 s |
+| 50 | 130 s | 45 s | not run | not run |
+
+Wasm ran in Node, not in a browser. Peak memory did not change. The checker
+reports were identical for the three sizes (native and Wasm) and for two
+modules with type errors (native).
+
+In a prototype, linear searches in maps and sets took at most 16% of the
+remaining time. Indexed maps and sets need a new decision.
+
+### Checker coverage
+
+`util::Reflective::getFingerprint` now exists, so functions with pattern
+parameters check. Six such modules gave the same diagnostics, types, and
+definitions as the pinned JVM checker. A location literal as a parameter still
+stops the checker.
+
+The checker accepts modules with `lexical` and `syntax` declarations. Four
+differences from the pinned interpreter caused the earlier stop:
+
+- An extended module replaced functions with a constructor of the same name.
+  The interpreter now keeps both, as the pinned interpreter does.
+- `Content::head` and `Content::delete`, which `extend Content` exports again,
+  hid the `List` functions of the same name.
+- A constructor pattern did not match a parse tree. It now matches the
+  production label and the arguments without layout and literals.
+- A tree from a binary file had no `src` field when the reading module did not
+  import `ParseTree`.
+
+Thirteen modules gave the same diagnostics and definitions as the pinned JVM
+checker. The types also agree, except for the order of syntax alternatives and
+conditions in two type strings. One message lists the same words in a
+different order.
+
+A module that imports `ParseTree` or `String` also works now:
+
+- The packaging step replaces the build machine paths in the library models
+  (D61).
+- The parser builds all list rules as left-recursive rules (D62). Before, the
+  memory for one token or list grew with the square of its length. A parse of
+  `IO.rsc` needed more than 4 GB and now needs 340 MB. A list of 4,000
+  comma-separated items needed 3.5 GB and now needs 92 MB.
+- The limit for one parse tree is 1,000,000 nodes, not 100,000.
+
+Four modules that import library modules gave the same diagnostics and
+definitions as the pinned JVM checker. In Wasm, three such modules used 675 to
+812 MiB.
+
 ## Remaining startup work
 
 A separate Samply recording used the prepared path at 199 Hz. Of 1,557

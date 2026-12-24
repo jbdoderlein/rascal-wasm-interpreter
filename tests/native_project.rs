@@ -200,3 +200,102 @@ fn runs_nullary_project_entry_and_reads_from_cwd() {
     );
     assert_eq!(args.stdout, b"setup\n\"listed\"\n");
 }
+
+#[test]
+fn bare_repl_keeps_state_and_loads_project_imports() {
+    let project = Project::new();
+    project.write(
+        "META-INF/RASCAL.MF",
+        "Manifest-Version: 1.0\nProject-Name: demo\nSource: app\n\n",
+    );
+    project.write(
+        "app/Increment.rsc",
+        "module Increment\nint next(int n) = n + 1;",
+    );
+    project.write("app/Broken.rsc", "module Wrong\n");
+    let output = repl(
+        &project,
+        &[],
+        "int n = 40;\nimport Broken;\nimport Increment;\nint twice(int x) {\n  return next(next(x));\n}\ntwice(n);\n:quit\n999;\n",
+    );
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(output.status.success(), "{stderr}");
+    assert!(stdout.lines().any(|line| line == "42"), "{stdout}");
+    assert!(!stdout.contains("999"), "{stdout}");
+    assert!(stderr.contains("ModuleNameMismatch"), "{stderr}");
+}
+
+#[test]
+fn repl_can_import_from_an_extra_source_directory() {
+    let project = Project::new();
+    project.write(
+        "library/ReplGreeting.rsc",
+        "module ReplGreeting\nstr greeting() = \"hi\";",
+    );
+    let output = repl(
+        &project,
+        &["repl", "--source", "library"],
+        "import ReplGreeting;\ngreeting();\n",
+    );
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert_eq!(output.stdout, b"\"hi\"\n");
+}
+
+#[test]
+fn repl_recovers_after_runtime_and_syntax_errors() {
+    let project = Project::new();
+    let output = repl(
+        &project,
+        &["repl"],
+        "int count=7;\n1/0;\nint = ;\n\ncount+1;\n",
+    );
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(output.status.success(), "{stderr}");
+    assert_eq!(output.stdout, b"7\n8\n");
+    let errors: Vec<_> = stderr.lines().collect();
+    assert_eq!(errors.len(), 2, "{stderr}");
+    assert!(errors[0].starts_with("ArithmeticException "), "{stderr}");
+    assert!(errors[0].ends_with(" at repl:///command/2:1:2"), "{stderr}");
+    assert!(errors[1].starts_with("UnsupportedSyntax "), "{stderr}");
+    assert!(errors[1].ends_with(" at repl:///command/3:1:4"), "{stderr}");
+}
+
+#[test]
+fn repl_reports_incomplete_command_at_end_of_input() {
+    let project = Project::new();
+    let output = repl(&project, &["repl"], "int partial() {\n  return 7;\n");
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(output.status.code(), Some(1), "{stderr}");
+    assert!(output.stdout.is_empty(), "{output:?}");
+    assert!(stderr.starts_with("IncompleteInput "), "{stderr}");
+    assert!(
+        stderr.trim_end().ends_with(" at repl:///command/1:2:11"),
+        "{stderr}"
+    );
+}
+
+fn repl(project: &Project, args: &[&str], input: &str) -> Output {
+    use std::io::Write;
+    use std::process::Stdio;
+
+    let mut child = Command::new(env!("CARGO_BIN_EXE_rascal"))
+        .current_dir(&project.0)
+        .args(args)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(input.as_bytes())
+        .unwrap();
+    child.wait_with_output().unwrap()
+}

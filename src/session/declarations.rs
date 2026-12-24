@@ -32,13 +32,13 @@ impl Evaluator<'_> {
                     .or_default()
                     .push(Arc::new(Constructor {
                         declaration_only: false,
-                        datatype: datatype.clone(),
-                        name: name.clone(),
+                        datatype: datatype.into(),
+                        name: name.into(),
                         type_parameters: schema.parameters.clone(),
                         fields: fields.positional.clone(),
                         keywords: fields.keywords.clone(),
                         common_keywords: fields.common_keywords,
-                        environment: self.scope,
+                        environment: { self.session.scopes.capture(); self.scope },
                         source: self.source.clone(),
                     }));
             }
@@ -393,7 +393,8 @@ impl Evaluator<'_> {
             Type::Overloaded(ts) => Type::Overloaded(
                 ts.iter()
                     .map(|t| self.resolve_type(t, span))
-                    .collect::<Result<_, _>>()?,
+                    .collect::<Result<Vec<_>, _>>()?
+                    .into(),
             ),
             _ => ty.clone(),
         })
@@ -420,7 +421,7 @@ impl Evaluator<'_> {
         if let Some(visible) = &mut self.session.visible_types {
             visible.insert(name.clone());
         }
-        self.session.aliases.insert(name, Alias { parameters, ty });
+        self.session.aliases.insert(name, Alias { parameters, ty }.into());
         Ok(TypedValue::plain(Value::Void))
     }
     pub(super) fn declare_data(
@@ -600,21 +601,21 @@ impl Evaluator<'_> {
             };
             let declaration = Arc::new(Constructor {
                 declaration_only: false,
-                datatype: name.clone(),
-                name: constructor.clone(),
+                datatype: name.as_str().into(),
+                name: constructor.as_str().into(),
                 type_parameters: parameters.clone(),
                 fields: positional.clone(),
                 keywords: keywords.clone(),
                 common_keywords: common_keyword_count,
-                environment: self.scope,
+                environment: { self.session.scopes.capture(); self.scope },
                 source: self.source.clone(),
             });
             let data = self.session.datatypes.get_mut(&name).unwrap();
-            let fields = ConstructorFields {
+            let fields: Shared<ConstructorFields> = ConstructorFields {
                 common_keywords: common_keyword_count,
                 positional,
                 keywords,
-            };
+            }.into();
             match data.constructors.entry(constructor.clone()) {
                 std::collections::btree_map::Entry::Vacant(entry) => {
                     entry.insert(fields);
@@ -751,14 +752,14 @@ impl Evaluator<'_> {
             })
             .collect::<Vec<_>>();
         let ty = if arguments.is_empty() {
-            Type::Named(c.datatype.clone())
+            Type::Named(c.datatype.into())
         } else {
-            Type::Applied(c.datatype.clone(), arguments.clone())
+            Type::Applied(c.datatype.into(), arguments.clone())
         };
         let char_tree = c.declaration_only && c.name == "char";
         let value = Value::Data {
-            datatype: c.datatype.clone(),
-            constructor: c.name.clone(),
+            datatype: c.datatype,
+            constructor: c.name,
             arguments,
             fields: args.into_iter().map(|a| a.value).collect(),
             keywords: keywords.into_iter().map(|(n, v)| (n, v.value)).collect(),
@@ -806,7 +807,7 @@ impl Evaluator<'_> {
                 let bindings = self
                     .session
                     .datatypes
-                    .get(datatype)
+                    .get(datatype.as_str())
                     .into_iter()
                     .flat_map(|schema| &schema.parameters)
                     .zip(arguments)
@@ -836,7 +837,7 @@ impl Evaluator<'_> {
                 let default = self
                     .session
                     .datatypes
-                    .get(datatype)
+                    .get(datatype.as_str())
                     .and_then(|schema| schema.fields(constructor, fields.len()))
                     .and_then(|fields| fields.keywords.iter().find(|field| field.name == name))
                     .map(|field| field.default.clone());
@@ -963,7 +964,7 @@ impl Evaluator<'_> {
         &self,
         datatype: &str,
         name: &str,
-        keywords: &BTreeMap<String, Value>,
+        keywords: &crate::VecMap<Value>,
         span: Span,
     ) -> Result<Option<(usize, Vec<crate::scopes::ScopedKeyword>)>, ExecutionError> {
         let repl = self.repl_scope();
@@ -1013,7 +1014,7 @@ impl Evaluator<'_> {
         second: usize,
         second_fields: &[crate::scopes::ScopedKeyword],
         name: &str,
-        keywords: &BTreeMap<String, Value>,
+        keywords: &crate::VecMap<Value>,
     ) -> bool {
         for (first_field, second_field) in first_fields.iter().zip(second_fields) {
             let parameter = &first_field.parameter;
@@ -1145,7 +1146,7 @@ impl Evaluator<'_> {
         scope: usize,
         defaults: &[crate::scopes::ScopedKeyword],
         bindings: BTreeMap<String, Type>,
-        keywords: &BTreeMap<String, Value>,
+        keywords: &crate::VecMap<Value>,
         name: &str,
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {

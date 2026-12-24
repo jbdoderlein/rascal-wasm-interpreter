@@ -351,6 +351,7 @@ fn definedness_uses_the_declared_receiver_type_and_rechecks_values() {
         "UnsupportedSubscript",
         "The index must have type int.",
     );
+    value(&mut session, "|memory:///missing|.ls?;", Some("false"));
 }
 
 #[test]
@@ -690,6 +691,11 @@ fn native_location_definedness_preserves_resolver_errors() {
         "UnsupportedOperation",
         "A native file or cwd URI must have no authority, query, or fragment.",
     );
+    value(
+        &mut session,
+        "|memory:///still-missing|.ls?;",
+        Some("false"),
+    );
 }
 
 #[test]
@@ -859,6 +865,45 @@ fn compound_updates_require_a_valid_previous_value_and_replacement() {
         &mut session,
         r#"names == (1:"old") && pair == <1,2> && p == pet(1) && nums == [1,2];"#,
         Some("true"),
+    );
+}
+
+#[test]
+fn location_definedness_handles_missing_project_hosts_and_memory_directories() {
+    use rascal_wasm_interpreter::{ResourceError, ResourceReader, ResourceRequest};
+
+    struct FileReader;
+    impl ResourceReader for FileReader {
+        fn read(
+            &self,
+            _: &ResourceRequest,
+            _: &dyn Fn() -> bool,
+        ) -> Result<Vec<u8>, ResourceError> {
+            Ok(b"file".to_vec())
+        }
+    }
+
+    let mut session = Session::new();
+    value(
+        &mut session,
+        "|project://sample/no-reader|.ls?;",
+        Some("false"),
+    );
+    value(&mut session, "import IO;", None);
+    value(&mut session, "mkDirectory(|memory:///example|);", None);
+    value(&mut session, "|memory:///example|.ls?;", Some("true"));
+    value(&mut session, "|memory:///example|.ls;", Some("[]"));
+    session.set_resource_reader(FileReader);
+    error(
+        &mut session,
+        "|project://sample/file|.ls?;",
+        "UnsupportedOperation",
+        "Directory access requires a location resolver.",
+    );
+    value(
+        &mut session,
+        "readFile(|project://sample/file|);",
+        Some(r#""file""#),
     );
 }
 

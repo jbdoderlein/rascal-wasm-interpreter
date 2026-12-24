@@ -141,3 +141,42 @@ fn location_updates_survive_interruption_and_keep_old_values() {
     assert!(result.diagnostic.is_none(), "{result:?}");
     assert_eq!(result.value.as_deref(), Some("true"));
 }
+
+#[test]
+fn server_authority_updates_preserve_other_components() {
+    let mut session = Session::new();
+    for (code, expected) in [
+        (
+            r#"|http://User@a.example:8080/a?q#f|(1,2)[host="B.EXAMPLE"];"#,
+            "|http://User@b.example:8080/a?q#f|(1,2)",
+        ),
+        (
+            r#"|https://old@[::1]:443/a|[user="New Name"];"#,
+            "|https://New%20Name@[::1]:443/a|",
+        ),
+        (
+            r#"|https://old@[::1]:443/a|[port=-1];"#,
+            "|https://old@[::1]/a|",
+        ),
+        (r#"|project://unknown/some/path|.ls?;"#, "false"),
+    ] {
+        let result = session.evaluate("test:///server-authority", code);
+        assert_eq!(
+            result.value.as_deref(),
+            Some(expected),
+            "{code}: {result:?}"
+        );
+    }
+    session.evaluate("test:///server-authority", "import Exception;");
+    let result = session.evaluate(
+        "test:///server-authority",
+        "(str(){ try { |home:://opaque|; } catch MalFormedURI(str uri): return uri; return \"\"; })();",
+    );
+    assert_eq!(
+        result.value.as_deref(),
+        Some(
+            r#""home:://opaque:Opaque URI schemes are not supported; the scheme-specific part must start with a / character.""#
+        ),
+        "{result:?}"
+    );
+}

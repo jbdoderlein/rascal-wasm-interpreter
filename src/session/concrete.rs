@@ -5,10 +5,10 @@ use super::*;
 use crate::command::ConcretePart;
 use crate::grammar_values::SyntaxType;
 
-pub(super) fn data(datatype: &str, constructor: &str, fields: Vec<Value>) -> Value {
+pub(super) fn data(datatype: &'static str, constructor: &'static str, fields: Vec<Value>) -> Value {
     Value::Data {
-        datatype: datatype.into(),
-        constructor: constructor.into(),
+        datatype: crate::name::Name::fixed(datatype),
+        constructor: crate::name::Name::fixed(constructor),
         fields: fields.into(),
         arguments: vec![],
         keywords: BTreeMap::new().into(),
@@ -165,13 +165,96 @@ pub(super) fn subscript_elements(value: &Value) -> Option<Vec<&Value>> {
 }
 
 // Entries contain structural patterns only. Match values remain per invocation.
+// The pinned checker has more than 256 concrete pattern sites. A smaller limit
+// removes each entry before the next module uses it.
+const PATTERN_CACHE_CAPACITY: usize = 4096;
 #[derive(Default)]
 pub(super) struct PatternCache {
-    entries: std::collections::VecDeque<PatternEntry>,
+    // Entries by source and position. Each entry keeps its source address valid.
+    entries: crate::hash::FastMap<(usize, usize), Vec<PatternEntry>>,
+    length: usize,
     // Fixed bundled grammar data is separate from visible user grammar data.
     bootstrap: Option<Shared<super::runtime_grammar::GrammarEnvironment>>,
+    grammars: GrammarCache,
+}
+type Definitions = Shared<crate::entries::Entries>;
+/// The compiled grammars of one grammar and of its extensions for syntax holes.
+#[derive(Default)]
+struct GrammarCache {
+    base: Definitions,
+    /// Definitions, the parameterized symbol of a hole, and the extended definitions.
+    extensions: Vec<(Definitions, Value, Definitions)>,
+    compiled: Vec<CompiledGrammars>,
+}
+impl GrammarCache {
+    fn select(&mut self, base: &Definitions) {
+        if !self.base.ptr_eq(base) {
+            *self = Self {
+                base: base.clone(),
+                ..Default::default()
+            };
+        }
+    }
+    fn extension(&self, definitions: &Definitions, target: &Value) -> Option<Definitions> {
+        self.extensions
+            .iter()
+            .find(|(from, symbol, _)| {
+                from.ptr_eq(definitions) && symbol.equal(target).unwrap_or(false)
+            })
+            .map(|(_, _, extended)| extended.clone())
+    }
+    fn compiled(&mut self, definitions: &Definitions) -> &mut CompiledGrammars {
+        let position = self
+            .compiled
+            .iter()
+            .position(|grammars| grammars.definitions.ptr_eq(definitions))
+            .unwrap_or_else(|| {
+                self.compiled.push(CompiledGrammars {
+                    definitions: definitions.clone(),
+                    ..Default::default()
+                });
+                self.compiled.len() - 1
+            });
+        &mut self.compiled[position]
+    }
+}
+#[derive(Default)]
+struct CompiledGrammars {
+    definitions: Definitions,
+    prepared: Vec<crate::grammar_values::PreparedGrammar>,
+    /// The grammar and the nonterminal of each start symbol.
+    starts: Vec<(Value, usize, crate::Nonterminal)>,
+}
+/// The tables that decide what a type name means. Equal addresses are the same
+/// tables: a weak reference keeps the address, and a writer moves the payload.
+struct TypeTables {
+    grammar: std::sync::Weak<super::runtime_grammar::GrammarEnvironment>,
+    datatypes: std::sync::Weak<crate::fields::Datatypes>,
+    aliases: std::sync::Weak<BTreeMap<String, Shared<super::Alias>>>,
+    visible: Option<std::sync::Weak<std::collections::BTreeSet<String>>>,
+}
+impl TypeTables {
+    fn of(session: &Session) -> Self {
+        Self {
+            grammar: session.grammar_environment.downgrade(),
+            datatypes: session.datatypes.downgrade(),
+            aliases: session.aliases.downgrade(),
+            visible: session.visible_types.as_ref().map(Shared::downgrade),
+        }
+    }
+    fn are_current(&self, session: &Session) -> bool {
+        session.grammar_environment.is(&self.grammar)
+            && session.datatypes.is(&self.datatypes)
+            && session.aliases.is(&self.aliases)
+            && match (&session.visible_types, &self.visible) {
+                (Some(names), Some(known)) => names.is(known),
+                (None, None) => true,
+                _ => false,
+            }
+    }
 }
 struct PatternEntry {
+    tables: TypeTables,
     source: Arc<Source>,
     span: Span,
     grammar: Shared<super::runtime_grammar::GrammarEnvironment>,
@@ -182,13 +265,23 @@ struct PatternEntry {
 impl PatternCache {
     pub(super) fn clear(&mut self) {
         self.entries.clear();
+        self.length = 0;
         self.bootstrap = None;
+        self.grammars = GrammarCache::default();
+    }
+    fn key(source: &Arc<Source>, span: Span) -> (usize, usize) {
+        (Arc::as_ptr(source) as usize, span.start)
     }
     fn insert(&mut self, entry: PatternEntry) {
-        if self.entries.len() == 256 {
-            self.entries.pop_front();
+        if self.length == PATTERN_CACHE_CAPACITY {
+            self.entries.clear();
+            self.length = 0;
         }
-        self.entries.push_back(entry);
+        self.length += 1;
+        self.entries
+            .entry(Self::key(&entry.source, entry.span))
+            .or_default()
+            .push(entry);
     }
 }
 
@@ -249,6 +342,23 @@ fn hole_marker_symbol(ty: &SyntaxType) -> SyntaxType {
             }
         }
         _ => ty.clone(),
+    }
+}
+
+/// The module that defines the grammar of Rascal.
+pub(super) const RASCAL_GRAMMAR: &str = "lang::rascal::syntax::Rascal";
+
+impl PatternCache {
+    /// A loaded module with the pinned text supplies the fixed Rascal grammar.
+    pub(super) fn loaded_module(
+        &mut self,
+        name: &str,
+        code: &str,
+        grammar: &Shared<super::runtime_grammar::GrammarEnvironment>,
+    ) {
+        if name == RASCAL_GRAMMAR && crate::standard_library::source(name) == Some(code) {
+            self.bootstrap = Some(grammar.clone());
+        }
     }
 }
 
@@ -439,8 +549,14 @@ impl Evaluator<'_> {
         };
         let environment = self.concrete_grammar(span)?;
         let mut definitions = environment.definitions.clone();
+        self.session
+            .concrete_patterns
+            .borrow_mut()
+            .grammars
+            .select(&definitions);
         let mut text = String::new();
         let mut holes = Vec::new();
+        let mut grammar_holes = Vec::new();
         let mut offsets = Vec::new();
         let mut parsed_offset = 0;
         let mut source_offset = start.unwrap_or(0);
@@ -504,19 +620,36 @@ impl Evaluator<'_> {
                         .iter()
                         .any(|(key, _)| key.equal(&target).unwrap_or(false))
                     {
-                        let expanded = crate::grammar_values::expand_parameters(
-                            &definitions,
-                            std::slice::from_ref(&target),
-                            self.interrupt,
-                        )
-                        .map_err(|message| self.grammar_error(message, span))?;
-                        for (key, production) in expanded {
-                            if !definitions
-                                .iter()
-                                .any(|(existing, _)| existing.equal(&key).unwrap_or(false))
-                            {
-                                definitions.push((key, production));
+                        let cached = self
+                            .session
+                            .concrete_patterns
+                            .borrow()
+                            .grammars
+                            .extension(&definitions, &target);
+                        if let Some(extended) = cached {
+                            definitions = extended;
+                        } else {
+                            let from = definitions.clone();
+                            let expanded = crate::grammar_values::expand_parameters(
+                                &definitions,
+                                std::slice::from_ref(&target),
+                                self.interrupt,
+                            )
+                            .map_err(|message| self.grammar_error(message, span))?;
+                            for (key, production) in expanded {
+                                if !definitions
+                                    .iter()
+                                    .any(|(existing, _)| existing.equal(&key).unwrap_or(false))
+                                {
+                                    definitions.push((key, production));
+                                }
                             }
+                            self.session
+                                .concrete_patterns
+                                .borrow_mut()
+                                .grammars
+                                .extensions
+                                .push((from, target.clone(), definitions.clone()));
                         }
                     }
                     // The JVM surrounds holes with NUL. Complemented classes exclude it.
@@ -536,7 +669,7 @@ impl Evaluator<'_> {
                     if start.is_some() {
                         offsets.push((parsed_offset, source_offset));
                     }
-                    let literal = data("Symbol", "lit", vec![Value::String(marker)]);
+                    let literal = data("Symbol", "lit", vec![Value::String(marker.clone())]);
                     let production = data(
                         "Production",
                         "prod",
@@ -547,7 +680,7 @@ impl Evaluator<'_> {
                         ],
                     );
                     let Some((_, definition)) = definitions
-                        .iter_mut()
+                        .iter()
                         .find(|(key, _)| key.equal(&target).unwrap_or(false))
                     else {
                         return Err(self.error(
@@ -564,13 +697,13 @@ impl Evaluator<'_> {
                     else {
                         unreachable!()
                     };
-                    let Some(Value::Set(alternatives)) = fields.get_mut(1) else {
+                    if !matches!(fields.get(1), Some(Value::Set(_))) {
                         return Err(self.error(
                             span,
                             "UnsupportedGrammar",
                             "A syntax hole requires an ordinary choice definition.",
                         ));
-                    };
+                    }
                     if constructor != "choice" {
                         return Err(self.error(
                             span,
@@ -578,7 +711,11 @@ impl Evaluator<'_> {
                             "A syntax hole requires an ordinary choice definition.",
                         ));
                     }
-                    alternatives.push(production.clone());
+                    grammar_holes.push(crate::grammar_values::GrammarHole {
+                        target: target.clone(),
+                        marker: marker.clone(),
+                        production: production.clone(),
+                    });
                     holes.push(Hole {
                         ty: hole_type,
                         name: name.clone(),
@@ -587,33 +724,59 @@ impl Evaluator<'_> {
                 }
             }
         }
-        let grammar = crate::grammar_values::prepare(
-            &syntax.symbol(),
-            &Value::Map(definitions),
-            self.interrupt,
-        )
-        .map_err(|m| {
-            self.error(
-                span,
-                if m == "Interrupted" || (self.interrupt)() {
-                    "Interrupted"
-                } else if m == crate::grammar_values::MISSING_REGULAR_ENTRY {
-                    "SyntaxError"
-                } else {
-                    "UnsupportedGrammar"
-                },
-                if self.uses_bootstrap_grammar() && m != "Interrupted" {
-                    format!("The fixed Rascal grammar could not prepare this fragment: {m}")
-                } else {
-                    m
-                },
-            )
-        })?;
-        let mut tree = grammar
-            .parse(
+        let symbol = syntax.symbol();
+        let mut patterns = self.session.concrete_patterns.borrow_mut();
+        let cache = patterns.grammars.compiled(&definitions);
+        let cached = cache
+            .starts
+            .iter()
+            .find(|(start, _, _)| start.equal(&symbol).unwrap_or(false))
+            .map(|(_, position, start)| (*position, *start))
+            .or_else(|| {
+                // A grammar that contains the symbol has all its rules.
+                cache
+                    .prepared
+                    .iter()
+                    .enumerate()
+                    .find_map(|(position, grammar)| Some((position, grammar.entry(&symbol)?)))
+            });
+        let (position, start_symbol) = match cached {
+            Some(found) => found,
+            None => {
+                let grammar = crate::grammar_values::prepare(
+                    &symbol,
+                    &Value::Map(definitions),
+                    self.interrupt,
+                )
+                .map_err(|m| {
+                    self.error(
+                        span,
+                        if m == "Interrupted" || (self.interrupt)() {
+                            "Interrupted"
+                        } else if m == crate::grammar_values::MISSING_REGULAR_ENTRY {
+                            "SyntaxError"
+                        } else {
+                            "UnsupportedGrammar"
+                        },
+                        if self.uses_bootstrap_grammar() && m != "Interrupted" {
+                            format!("The fixed Rascal grammar could not prepare this fragment: {m}")
+                        } else {
+                            m
+                        },
+                    )
+                })?;
+                let found = (cache.prepared.len(), grammar.start());
+                cache.prepared.push(grammar);
+                cache.starts.push((symbol, found.0, found.1));
+                found
+            }
+        };
+        let mut tree = cache.prepared[position]
+            .parse_fragment(
+                start_symbol,
                 self.source.name(),
                 &text,
-                Default::default(),
+                grammar_holes,
                 self.interrupt,
             )
             .map_err(|f| self.error(span, &f.diagnostic.kind, f.diagnostic.message))?;
@@ -694,7 +857,7 @@ impl Evaluator<'_> {
             return Ok(grammar.clone());
         }
         let source = "stdlib:///lang/rascal/syntax/Rascal.rsc";
-        let code = crate::standard_library::source("lang::rascal::syntax::Rascal")
+        let code = crate::standard_library::source(RASCAL_GRAMMAR)
             .expect("The pinned standard library includes the Rascal grammar.");
         let module = self
             .session
@@ -925,11 +1088,31 @@ impl Evaluator<'_> {
         span: Span,
     ) -> Result<(ResolvedPattern, Type), ExecutionError> {
         self.check(span)?;
-        let ty = self.concrete_type(ty, span)?;
         let environment = self.concrete_grammar(span)?;
+        let known = self
+            .session
+            .concrete_patterns
+            .borrow()
+            .entries
+            .get(&PatternCache::key(&self.source, span))
+            .into_iter()
+            .flatten()
+            .rev()
+            .find(|entry| {
+                Arc::ptr_eq(&entry.source, &self.source)
+                    && entry.span == span
+                    && entry.grammar.ptr_eq(&environment)
+                    && entry.tables.are_current(self.session)
+            })
+            .map(|entry| (entry.pattern.clone(), entry.ty.clone()));
+        if let Some(known) = known {
+            return Ok(known);
+        }
+        let ty = self.concrete_type(ty, span)?;
         {
             let cache = self.session.concrete_patterns.borrow();
-            for entry in cache.entries.iter().rev().filter(|entry| {
+            let site = cache.entries.get(&PatternCache::key(&self.source, span));
+            for entry in site.into_iter().flatten().rev().filter(|entry| {
                 Arc::ptr_eq(&entry.source, &self.source)
                     && entry.span == span
                     && entry.grammar.ptr_eq(&environment)
@@ -1006,6 +1189,7 @@ impl Evaluator<'_> {
             .concrete_patterns
             .borrow_mut()
             .insert(PatternEntry {
+                tables: TypeTables::of(self.session),
                 source: self.source.clone(),
                 span,
                 grammar: environment,

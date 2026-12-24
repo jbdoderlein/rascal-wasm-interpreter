@@ -32,13 +32,6 @@
   },
   {
     "category": "design",
-    "module": "functionality/TryCatch",
-    "tests": ["pathNotFoundException1"],
-    "message": "Only configured project resources can be read.",
-    "reason": "D52 defers arbitrary file URLs."
-  },
-  {
-    "category": "design",
     "module": "basic/Locations",
     "tests": ["mvnSchemeTest"],
     "message": "isDirectory does not support the \"home\" scheme (D52).",

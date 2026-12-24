@@ -91,9 +91,8 @@ pub(crate) fn has_parameters(ty: &Type) -> bool {
         Type::Parameter(..) => true,
         Type::Label(inner, _) | Type::List(inner) | Type::Set(inner) => has_parameters(inner),
         Type::Map(key, value) => has_parameters(key) || has_parameters(value),
-        Type::Tuple(fields) | Type::Applied(_, fields) | Type::Overloaded(fields) => {
-            fields.iter().any(has_parameters)
-        }
+        Type::Tuple(fields) | Type::Applied(_, fields) => fields.iter().any(has_parameters),
+        Type::Overloaded(types) => types.iter().any(has_parameters),
         Type::Function(result, args) => has_parameters(result) || args.iter().any(has_parameters),
         _ => false,
     }
@@ -154,9 +153,14 @@ fn collect_parameters(ty: &Type, result: &mut BTreeMap<String, Type>) {
             collect_parameters(key, result);
             collect_parameters(value, result);
         }
-        Tuple(fields) | Applied(_, fields) | Overloaded(fields) => {
+        Tuple(fields) | Applied(_, fields) => {
             for field in fields {
                 collect_parameters(field, result);
+            }
+        }
+        Overloaded(types) => {
+            for ty in types.iter() {
+                collect_parameters(ty, result);
             }
         }
         Function(value, args) => {
@@ -382,18 +386,24 @@ mod tests {
 
     #[test]
     fn nested_function_substitution_retains_labels_and_alternatives() {
-        let ty = Overloaded(vec![function(
-            parameter("R"),
+        let ty = Overloaded(
             vec![function(
-                list(parameter("T")),
-                vec![Tuple(vec![label(parameter("T"), "item")])],
-            )],
-        )]);
+                parameter("R"),
+                vec![function(
+                    list(parameter("T")),
+                    vec![Tuple(vec![label(parameter("T"), "item")])],
+                )],
+            )]
+            .into(),
+        );
         let bindings = BTreeMap::from([("R".into(), Bool), ("T".into(), Int)]);
-        let expected = Overloaded(vec![function(
-            Bool,
-            vec![function(list(Int), vec![Tuple(vec![label(Int, "item")])])],
-        )]);
+        let expected = Overloaded(
+            vec![function(
+                Bool,
+                vec![function(list(Int), vec![Tuple(vec![label(Int, "item")])])],
+            )]
+            .into(),
+        );
         assert_eq!(substitute(&ty, &bindings), expected);
         assert_eq!(
             parameters(&ty),
@@ -490,7 +500,7 @@ mod tests {
 
     #[test]
     fn overload_matching_uses_the_exposed_join() {
-        let actual = Overloaded(vec![function(Int, vec![Int]), function(Str, vec![Int])]);
+        let actual = Overloaded(vec![function(Int, vec![Int]), function(Str, vec![Int])].into());
         let mut bindings = BTreeMap::new();
         assert!(match_type(
             &function(parameter("T"), vec![Int]),

@@ -2,7 +2,7 @@
 use crate::command::Type;
 use std::{cmp::Ordering, iter::Peekable, str::Split};
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub(crate) enum SemVerNative {
     Satisfies,
     Less,

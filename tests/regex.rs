@@ -176,3 +176,74 @@ fn captured_regex_values_survive_collection_between_commands() {
         Some("\"word\"")
     );
 }
+
+#[test]
+fn extended_regex_restores_captures_and_checks_adjacent_text() {
+    let mut session = Session::new();
+    for (code, expected) in [
+        (
+            r#"/^<piece:[a-z]+><piece>$/ := "abab" && piece == "ab";"#,
+            "true",
+        ),
+        (r#"/^<piece:[a-z]+><piece>$/ !:= "abac";"#, "true"),
+        (
+            r#"/(?=a)a(?!b)/ := "ac" && /(?=a)a(?!b)/ !:= "ab";"#,
+            "true",
+        ),
+        (r#"/(?\<=a|bc)d(?\<!ed)/ := "bcd";"#, "true"),
+        (r#"/(?\<=a|bc)d(?\<!ed)/ !:= "ed";"#, "true"),
+        (r#"/(?\<!a)b/ !:= "ab";"#, "true"),
+        (r#"/(?s)^a.c$/ := "a\nc";"#, "true"),
+        (
+            r#"/<first:(a)>-<second:b>/ := "a-b" && second == "a";"#,
+            "true",
+        ),
+    ] {
+        let result = session.evaluate("test:///extended-regex", code);
+        assert!(result.diagnostic.is_none(), "{code}: {result:?}");
+        assert_eq!(result.value.as_deref(), Some(expected), "{code}");
+    }
+    let source = "test:///extended-regex/unbounded";
+    let result = session.evaluate(source, r#"/(?\<=a+)b/ := "ab";"#);
+    let error = result.diagnostic.unwrap();
+    assert_eq!(error.kind, "UnsupportedOperation");
+    assert_eq!(error.location.source, source);
+}
+
+#[test]
+fn extended_regex_edge_cases_match_the_pinned_jvm() {
+    let mut session = Session::new();
+    for code in [
+        r#"/^(a|ab)\1$/ := "abab";"#,
+        r#"/^(a)?b\1$/ !:= "b";"#,
+        r#"/a\2/ !:= "a2";"#,
+        r#"/^(a)\1$/i := "aA";"#,
+        r#"/^(a*)b\1$/ := "b";"#,
+        r#"/^(?:a(?=b)|b)+$/ := "abab";"#,
+        r#"/(?\<=ab)c/ !:= "ac";"#,
+        r#"/(?\<=^a)b/ !:= "zab";"#,
+        r#"/(?\<=🌈)x/ := "🌈x";"#,
+    ] {
+        let result = session.evaluate("test:///extended-regex/edges", code);
+        assert!(result.diagnostic.is_none(), "{code}: {result:?}");
+        assert_eq!(result.value.as_deref(), Some("true"), "{code}");
+    }
+}
+
+#[test]
+fn extended_regex_errors_keep_the_pattern_range() {
+    let mut session = Session::new();
+    let source = "test:///extended-regex/range";
+    for pattern in ["/(?=(a))a/", "/(?=(?=a)a)a/", "/(?\\<=a+)b/"] {
+        let result = session.evaluate(source, &format!(r#"{pattern} := "ab";"#));
+        let diagnostic = result.diagnostic.unwrap();
+        assert_eq!(diagnostic.kind, "UnsupportedOperation", "{pattern}");
+        assert_eq!(diagnostic.location.source, source);
+        assert_eq!(diagnostic.location.offset, 0);
+        assert_eq!(
+            diagnostic.location.length,
+            pattern.chars().count(),
+            "{pattern}"
+        );
+    }
+}

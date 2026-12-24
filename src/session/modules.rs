@@ -25,7 +25,7 @@ pub(crate) struct ModuleEnvironment {
     imports: Shared<BTreeSet<String>>,
     pub(crate) extensions: Shared<BTreeMap<String, usize>>,
     datatypes: Shared<crate::fields::Datatypes>,
-    aliases: Shared<BTreeMap<String, Alias>>,
+    aliases: Shared<BTreeMap<String, Shared<Alias>>>,
     visible_types: Option<Shared<BTreeSet<String>>>,
     local_types: Shared<BTreeSet<String>>,
     grammar: Shared<super::runtime_grammar::GrammarEnvironment>,
@@ -180,7 +180,7 @@ fn graph_environment(
     graph: &PreparedModules,
     stores: &BTreeMap<String, ModuleEnvironment>,
     skeletons: &crate::fields::Datatypes,
-    qualified: &BTreeMap<String, Alias>,
+    qualified: &BTreeMap<String, Shared<Alias>>,
     local_types: &BTreeMap<String, BTreeSet<String>>,
     before_imports: bool,
 ) -> ModuleEnvironment {
@@ -189,6 +189,7 @@ fn graph_environment(
     visible.extend(crate::reification::schemas().keys().cloned());
     let mut imports = BTreeSet::new();
     let extensions = extension_ancestors(name, graph);
+    let mut visible_modules = extensions.clone();
     for owner in &extensions {
         for (command, _) in &graph.modules[owner].1.declarations {
             if let Command::Import(dependency, _) | Command::Extend(dependency, _) = command {
@@ -206,6 +207,7 @@ fn graph_environment(
                 }
                 if let Some(types) = local_types.get(dependency) {
                     visible.extend(types.iter().cloned());
+                    visible_modules.extend(extension_ancestors(dependency, graph));
                 }
             }
         }
@@ -240,6 +242,9 @@ fn graph_environment(
     } else {
         qualified.clone()
     };
+    aliases.retain(|name, alias| {
+        !matches!(&alias.ty, Type::Named(target) | Type::Applied(target, _) if target == name)
+    });
     visible.extend(native_aliases.keys().cloned());
     aliases.extend(native_aliases);
     for module in &graph.order {
@@ -258,6 +263,46 @@ fn graph_environment(
             }
         }
     }
+    // A source import supplies the short name. The qualified aliases retain
+    // both identities when the module also imports a built-in type.
+    let mut isolated: BTreeMap<String, Option<String>> = BTreeMap::new();
+    for owner in visible_modules {
+        if owner == name {
+            continue;
+        }
+        for (command, _) in &graph.modules[&owner].1.declarations {
+            let Command::Data { name: local, .. } = command else {
+                continue;
+            };
+            let identity = datatype_identity(skeletons, &owner, local);
+            if identity != *local {
+                isolated
+                    .entry(local.clone())
+                    .and_modify(|previous| {
+                        if previous.as_deref() != Some(identity.as_str()) {
+                            *previous = None;
+                        }
+                    })
+                    .or_insert(Some(identity));
+            }
+        }
+    }
+    for (command, _) in &graph.modules[name].1.declarations {
+        if let Command::Data { name: local, .. } = command {
+            let identity = datatype_identity(skeletons, name, local);
+            isolated.remove(local);
+            if identity != *local {
+                isolated.insert(local.clone(), Some(identity));
+            }
+        }
+    }
+    for (local, identity) in isolated {
+        if let Some(alias) = identity.as_ref().and_then(|identity| qualified.get(identity)) {
+            aliases.insert(local, alias.clone());
+        } else {
+            visible.remove(&local);
+        }
+    }
     ModuleEnvironment {
         imports: imports.into(),
         extensions: Shared::default(),
@@ -266,6 +311,39 @@ fn graph_environment(
         visible_types: Some(visible.into()),
         local_types: local_types[name].clone().into(),
         grammar: Shared::default(),
+    }
+}
+
+fn builtin_datatype(provider: &str, name: &str) -> bool {
+    (matches!(provider, "Type" | "ParseTree" | "Prelude")
+        && crate::reification::schemas().contains_key(name))
+        || super::salix_libraries::native_type_schemas(provider)
+            .iter()
+            .any(|(datatype, _)| *datatype == name)
+}
+
+fn imports_builtin_datatype(module: &str, graph: &PreparedModules, name: &str) -> bool {
+    extension_ancestors(module, graph).iter().any(|owner| {
+        graph.modules[owner].1.declarations.iter().any(|(command, _)| match command {
+            Command::Import(provider, _) | Command::Extend(provider, _) => {
+                builtin_datatype(provider, name)
+            }
+            Command::Grammar { .. } => builtin_datatype("ParseTree", name),
+            _ => false,
+        })
+    })
+}
+
+fn datatype_identity(
+    skeletons: &crate::fields::Datatypes,
+    module: &str,
+    name: &str,
+) -> String {
+    let qualified = format!("{module}::{name}");
+    if skeletons.contains_key(&qualified) {
+        qualified
+    } else {
+        name.to_owned()
     }
 }
 
@@ -1034,6 +1112,16 @@ impl Session {
         }
         // Predeclare ADTs for recursive fields and import cycles.
         let mut types = crate::reification::schemas().clone();
+        let builtin_names: BTreeSet<_> = types
+            .keys()
+            .cloned()
+            .chain(
+                ["Type", "ParseTree", "Exception", "Content", "util::Maybe"]
+                    .into_iter()
+                    .flat_map(super::salix_libraries::native_type_schemas)
+                    .map(|(name, _)| name.to_owned()),
+            )
+            .collect();
         for (_, module) in graph.modules.values() {
             for (command, _) in &module.declarations {
                 if let Command::Import(dependency, _) | Command::Extend(dependency, _) = command {
@@ -1043,14 +1131,21 @@ impl Session {
                 }
             }
         }
-        for (_, module) in graph.modules.values() {
+        for (owner, (_, module)) in &graph.modules {
             for (command, _) in &module.declarations {
                 if let Command::Data {
                     name, parameters, ..
                 } = command
                 {
+                    let identity = if builtin_names.contains(name)
+                        && !imports_builtin_datatype(owner, &graph, name)
+                    {
+                        format!("{owner}::{name}")
+                    } else {
+                        name.clone()
+                    };
                     types
-                        .entry(name.clone())
+                        .entry(identity)
                         .or_insert_with(|| crate::fields::Datatype {
                             native_origin: None,
                             order: Vec::new(),
@@ -1117,8 +1212,23 @@ impl Session {
                                 } else {
                                     Type::Applied(name.into(), schema.parameters)
                                 },
-                            },
+                            }.into(),
                         );
+                    }
+                    if matches!(dependency.as_str(), "Type" | "ParseTree" | "Prelude") {
+                        for (name, schema) in crate::reification::schemas() {
+                            aliases.insert(
+                                format!("{dependency}::{name}"),
+                                Alias {
+                                    parameters: schema.parameters.clone(),
+                                    ty: if schema.parameters.is_empty() {
+                                        Type::Named(name.clone())
+                                    } else {
+                                        Type::Applied(name.clone(), schema.parameters.clone())
+                                    },
+                                }.into(),
+                            );
+                        }
                     }
                 }
             }
@@ -1129,16 +1239,17 @@ impl Session {
                     name, parameters, ..
                 } = command
                 {
+                    let identity = datatype_identity(&types, module, name);
                     aliases.insert(
                         format!("{module}::{name}"),
                         Alias {
                             parameters: parameters.clone(),
                             ty: if parameters.is_empty() {
-                                Type::Named(name.clone())
+                                Type::Named(identity)
                             } else {
-                                Type::Applied(name.clone(), parameters.clone())
+                                Type::Applied(identity, parameters.clone())
                             },
-                        },
+                        }.into(),
                     );
                 }
             }
@@ -1272,6 +1383,9 @@ impl Session {
                                         definitions,
                                     });
                                 entry.insert(grammar.clone());
+                                self.concrete_patterns
+                                    .get_mut()
+                                    .loaded_module(name, &input.code, &grammar);
                                 environment.grammar = grammar;
                             }
                             Ok(_) => unreachable!(),
@@ -1314,7 +1428,13 @@ impl Session {
             self.scopes.get_mut(scopes[name]).environment = Some(environment.clone());
             self.replace_environment(environment);
             let mut evaluator = self.module_evaluator(input, scopes[name], interrupt);
-            let outcome = evaluator.initialize_module(module.declarations.clone());
+            let mut declarations = module.declarations.clone();
+            for (command, _) in &mut declarations {
+                if let Command::Data { name: local, .. } = command {
+                    *local = datatype_identity(&types, name, local);
+                }
+            }
+            let outcome = evaluator.initialize_module(declarations);
             result.output.push_str(&evaluator.output);
             if let Err(error) = outcome {
                 result.diagnostic = Some(match error {
@@ -1353,19 +1473,20 @@ impl Session {
                         local_aliases.extend(super::content::aliases("Content"));
                     }
                     Command::Data {
-                        name,
+                        name: local,
                         keywords,
                         constructors,
                         ..
                     } => {
                         let names: BTreeSet<_> = constructors.iter().map(|(n, _)| n).collect();
-                        let mut schema = self.datatypes[name].clone();
+                        let identity = datatype_identity(&types, name, local);
+                        let mut schema = self.datatypes[&identity].clone();
                         schema.constructors.retain(|n, _| names.contains(n));
                         schema.overloads.retain(|n, _| names.contains(n));
                         schema.common_keywords.retain(|field| {
                             keywords.iter().any(|declared| declared.name == field.name)
                         });
-                        let target = local_data.entry(name.clone()).or_insert_with(|| {
+                        let target = local_data.entry(identity).or_insert_with(|| {
                             crate::fields::Datatype {
                                 native_origin: None,
                                 order: Vec::new(),
@@ -1398,7 +1519,7 @@ impl Session {
                             ty: Type::Syntax(crate::grammar_values::SyntaxType::Sort(
                                 local.clone(),
                             )),
-                        },
+                        }.into(),
                     );
                 } else if let Some(schema) = self.datatypes.get(local) {
                     aliases.insert(
@@ -1410,7 +1531,7 @@ impl Session {
                             } else {
                                 Type::Applied(local.clone(), schema.parameters.clone())
                             },
-                        },
+                        }.into(),
                     );
                 }
             }
@@ -1491,6 +1612,39 @@ impl Session {
 impl Evaluator<'_> {
     // ModuleEnvironment.extend copies bindings and imports. Declared functions use
     // cloneInto(this). Closures stored in variables keep their original environment.
+    /// ModuleEnvironment.extendFunctionEnv keeps all constructors and functions
+    /// of one name. `None` means that the extended binding alone is correct.
+    fn join_callables(&self, existing: &Binding, extended: &Binding) -> Option<Value> {
+        if !existing.callable_declaration || !extended.callable_declaration {
+            return None;
+        }
+        let alternatives = |value: &Value| match value {
+            Value::Function(functions) => Some(functions.clone()),
+            Value::Constructor(constructor) => {
+                Some(vec![self.constructor_alternative(constructor)])
+            }
+            _ => None,
+        };
+        let mut joined = alternatives(&existing.value)?;
+        // A diamond contributes the same source declaration only once. The
+        // datatype, name, and field types identify a constructor. A built-in
+        // constructor can come from two modules.
+        for function in alternatives(&extended.value)? {
+            if !joined.iter().any(|old| {
+                old.syntax == function.syntax
+                    && (matches!(function.body, FunctionBody::Constructor(_))
+                        || old.source.name() == function.source.name())
+            }) {
+                joined.push(function);
+            }
+        }
+        // The same constructor on both sides stays a constructor.
+        if joined.len() == 1 && matches!(extended.value, Value::Constructor(_)) {
+            return None;
+        }
+        Some(Value::Function(joined))
+    }
+
     pub(super) fn extend_module(
         &mut self,
         name: &str,
@@ -1531,10 +1685,13 @@ impl Evaluator<'_> {
                 Value::Function(functions) => {
                     for function in functions {
                         if function.name.as_deref() == Some(name) {
-                            let mut inherited = (**function).clone();
+                            let mut inherited = (*function.function).clone();
                             inherited.environment = self.scope;
-                            if let FunctionBody::Constructor(constructor) = &mut inherited.body {
-                                Arc::make_mut(constructor).environment = self.scope;
+                            if let FunctionBody::Constructor(constructor) = &inherited.body {
+                                let mut constructor = (**constructor).clone();
+                                constructor.environment = self.scope;
+                                Arc::make_mut(&mut inherited.code).body =
+                                    FunctionBody::Constructor(Arc::new(constructor));
                             }
                             function.function = Arc::new(inherited);
                         }
@@ -1562,37 +1719,28 @@ impl Evaluator<'_> {
         for (name, mut binding) in bindings {
             // A native schema imported by the base is available in the
             // extender, but does not replace a declaration already there.
+            let scope = self.session.scopes.get(self.scope);
             if !exports.contains(&name)
                 && scope.bindings.contains_key(&name)
                 && matches!(&binding.value, Value::Constructor(constructor)
                     if crate::reification::schemas()
-                        .get(&constructor.datatype)
+                        .get(constructor.datatype.as_str())
                         .and_then(|schema| schema.constructors.get(&name))
                         .is_some_and(|fields| fields.positional == constructor.fields))
             {
                 continue;
             }
-            if let (
-                Value::Function(inherited),
-                Some(Binding {
-                    value: Value::Function(existing),
-                    ..
-                }),
-            ) = (&mut binding.value, scope.bindings.get(&name))
-            {
-                // A diamond contributes the same source declaration only once.
-                let mut joined = existing.clone();
-                for function in inherited.iter() {
-                    if !joined.iter().any(|old| {
-                        old.source.name() == function.source.name() && old.syntax == function.syntax
-                    }) {
-                        joined.push(function.clone());
-                    }
+            if let Some(existing) = scope.bindings.get(&name) {
+                if let Some(joined) = self.join_callables(existing, &binding) {
+                    binding.value = joined;
+                    binding.ty = binding.value.ty();
                 }
-                binding.value = Value::Function(joined);
-                binding.ty = binding.value.ty();
             }
-            scope.bindings.insert(name, binding);
+            self.session
+                .scopes
+                .get_mut(self.scope)
+                .bindings
+                .insert(name, binding);
         }
         self.session.imports.extend(environment.imports);
         Ok(TypedValue::plain(Value::Void))
@@ -1610,9 +1758,15 @@ impl Evaluator<'_> {
             if scope.bindings.contains_key(name) {
                 return Ok(());
             }
-            let bindings: Vec<_> = scope
-                .imports
-                .values()
+            if scope.imports.is_empty() {
+                cursor = scope.parent;
+                continue;
+            }
+            let bindings: Vec<_> = self
+                .session
+                .scopes
+                .exporters(id, name)
+                .iter()
                 .filter_map(|target| self.session.scopes.get(*target).exported_binding(name))
                 .collect();
             if bindings.len() > 1
@@ -1697,6 +1851,15 @@ impl Evaluator<'_> {
                 }
                 return None;
             }
+            // A module scope with no local alternatives gives the same result on each call.
+            let key = (id != 0 && scope.module_name.is_some() && alternatives.is_empty())
+                .then(|| (id, name.to_owned(), type_of, native_overloads));
+            if let Some(found) = key
+                .as_ref()
+                .and_then(|key| self.session.scopes.lookups.borrow().get(key).cloned())
+            {
+                return found;
+            }
             let mut schema_constructor = None;
             let mut constructors = Vec::new();
             if let Some(binding) = scope.bindings.get(name) {
@@ -1709,7 +1872,7 @@ impl Evaluator<'_> {
                     }
                     Value::Constructor(c)
                         if crate::reification::schemas()
-                            .get(&c.datatype)
+                            .get(c.datatype.as_str())
                             .and_then(|s| s.constructors.get(name))
                             .is_some_and(|fields| fields.positional == c.fields) =>
                     {
@@ -1734,11 +1897,17 @@ impl Evaluator<'_> {
                         && local.source.name() == candidate.source.name()
                 })
             };
+            let exporters = (!scope.imports.is_empty())
+                .then(|| self.session.scopes.exporters(id, name));
+            let exporters = exporters.as_deref().unwrap_or_default();
             let mut add_bucket = |modules: &mut dyn Iterator<Item = &String>| {
                 let first = alternatives.len();
                 // The providers that add primary and default alternatives to this bucket.
                 let (mut primaries, mut defaults) = (0, 0);
                 for target in modules.filter_map(|name| scope.imports.get(name)) {
+                    if !exporters.contains(target) {
+                        continue;
+                    }
                     let Some(binding) = self
                         .session
                         .scopes
@@ -1821,7 +1990,8 @@ impl Evaluator<'_> {
                     }
                 }
             };
-            if scope.import_capacity_known {
+            if exporters.is_empty() {
+            } else if scope.import_capacity_known {
                 for modules in scope.import_order.buckets() {
                     add_bucket(&mut modules.iter());
                 }
@@ -1848,9 +2018,20 @@ impl Evaluator<'_> {
                 if let Some(constructor) = schema_constructor {
                     alternatives.push(self.constructor_alternative(&constructor));
                 }
-                return Some(TypedValue::plain(Value::Function(alternatives)));
+                let result = TypedValue::plain(Value::Function(alternatives));
+                if let Some(key) = key {
+                    self.session
+                        .scopes
+                        .lookups
+                        .borrow_mut()
+                        .insert(key, Some(result.clone()));
+                }
+                return Some(result);
             }
             if !constructors.is_empty() || schema_constructor.is_some() {
+                if let Some(key) = key {
+                    self.session.scopes.lookups.borrow_mut().insert(key, None);
+                }
                 return None;
             }
             external = id == 0;
@@ -1944,14 +2125,15 @@ impl Evaluator<'_> {
                     span,
                     ..
                 } => {
-                    if alias_names.contains(name) {
+                    let local = name.rsplit("::").next().unwrap();
+                    if alias_names.contains(local) {
                         return Err(self.error(
                             *span,
                             "RedeclaredType",
                             "This type name is already declared.",
                         ));
                     }
-                    types.insert(name.clone());
+                    types.insert(local.to_owned());
                     exports.extend(constructors.iter().map(|(name, _)| name.clone()));
                     data.push(command);
                 }

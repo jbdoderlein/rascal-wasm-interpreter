@@ -438,8 +438,8 @@ impl Evaluator<'_> {
                     .or_else(|| {
                         self.session
                             .datatypes
-                            .get(datatype)
-                            .and_then(|d| d.constructors.get(constructor))
+                            .get(datatype.as_str())
+                            .and_then(|d| d.constructors.get(constructor.as_str()))
                             .map(|c| &c.positional)
                     })
                     .ok_or_else(|| {
@@ -456,8 +456,8 @@ impl Evaluator<'_> {
                         "The JSON constructor fields do not match their schema.",
                     ));
                 }
-                let constructor_value = Value::String(constructor.clone());
-                let datatype_value = Value::String(datatype.clone());
+                let constructor_value = Value::String(constructor.to_string());
+                let datatype_value = Value::String(datatype.to_string());
                 let mut object = vec![];
                 if options.constructors || options.datatypes {
                     object.push(("_constructor".into(), &constructor_value));

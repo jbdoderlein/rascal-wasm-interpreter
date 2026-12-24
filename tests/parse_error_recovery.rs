@@ -241,3 +241,68 @@ fn recovery_helpers_match_the_pinned_jvm_on_constructed_trees() {
         assert_eq!(result.diagnostic.unwrap().kind, "Java", "{code}");
     }
 }
+
+#[test]
+fn recovery_in_lists_matches_the_pinned_jvm() {
+    let mut session = Session::new();
+    let source = "test:///list-recovery";
+    for code in [
+        r##"import ParseTree;"##,
+        r##"import util::ParseErrorRecovery;"##,
+        r##"import List;"##,
+        r##"import Set;"##,
+        r##"layout W = [\ ]* !>> [\ ];"##,
+        r##"lexical Num = [0-9]+ !>> [0-9];"##,
+        r##"lexical Id = [a-w]+ !>> [a-w];"##,
+        r##"syntax Nums = {Num ","}* "$";"##,
+        r##"syntax Stm = assign: Id ":=" Num;"##,
+        r##"syntax Prog = "begin" {Stm ";"}* "end";"##,
+        r##"syntax Item = item: Id "=" Num ";";"##,
+        r##"syntax Block = "{" Item* "}";"##,
+        r##"syntax Plus = Item+ "$";"##,
+        r##"syntax B = br: "[" {B ","}* "]" | nm: Num;"##,
+        r##"syntax SepPlus = {Stm ";"}+ "$";"##,
+        r##"str show(type[&T<:Tree] t, str input) {
+  Tree tree = parse(t, input, allowRecovery=true, allowAmbiguity=true);
+  return "<sort([<"<getErrorSymbol(e)>", getErrorDot(e), getErrorText(e), e.src.offset, e.src.length> | e <- findAllParseErrors(tree)])> amb=<size({a | /a:amb(_) := tree})>";
+}"##,
+    ] {
+        let result = session.evaluate(source, code);
+        assert!(result.diagnostic.is_none(), "{code}: {result:?}");
+    }
+
+    for (code, expected) in [
+        (
+            r##"show(#Nums, "1 2, 3 $");"##,
+            r##""[\<\"sort(\\\"Nums\\\")\",0,\"1 2, 3 $\",0,8\>,\<\"sort(\\\"Nums\\\")\",1,\" 2, 3 $\",0,8\>,\<\"sort(\\\"Nums\\\")\",2,\"2, 3 $\",0,8\>] amb=1""##,
+        ),
+        (
+            r##"show(#Prog, "begin a := 1; b = 2; c := 3 end");"##,
+            r##""[\<\"label(\\\"assign\\\",sort(\\\"Stm\\\"))\",1,\" = 2\",14,5\>,\<\"label(\\\"assign\\\",sort(\\\"Stm\\\"))\",2,\"= 2\",14,5\>,\<\"sort(\\\"Prog\\\")\",2,\"a := 1; b = 2; c := 3 end\",0,31\>] amb=2""##,
+        ),
+        (
+            r##"show(#Prog, "begin a := 1 b := 2 end");"##,
+            r##""[\<\"sort(\\\"Prog\\\")\",2,\"a := 1 b := 2 end\",0,23\>,\<\"sort(\\\"Prog\\\")\",3,\" b := 2 end\",0,23\>,\<\"sort(\\\"Prog\\\")\",4,\"b := 2 end\",0,23\>] amb=1""##,
+        ),
+        (
+            r##"show(#Block, "{ a=1; b=x; c=3; d=y; }");"##,
+            r##""[\<\"label(\\\"item\\\",sort(\\\"Item\\\"))\",4,\"x;\",7,4\>,\<\"label(\\\"item\\\",sort(\\\"Item\\\"))\",4,\"y;\",17,4\>,\<\"sort(\\\"Block\\\")\",2,\"a=1; b=x; c=3; d=y; }\",0,23\>,\<\"sort(\\\"Block\\\")\",2,\"a=1; b=x; c=3; d=y; }\",0,23\>] amb=1""##,
+        ),
+        (
+            r##"show(#Plus, "a=1; b+2; c=3; $");"##,
+            r##""[\<\"label(\\\"item\\\",sort(\\\"Item\\\"))\",0,\"b+2;\",5,4\>,\<\"label(\\\"item\\\",sort(\\\"Item\\\"))\",2,\"+2;\",5,4\>,\<\"sort(\\\"Plus\\\")\",0,\"a=1; b+2; c=3; $\",0,16\>] amb=2""##,
+        ),
+        (
+            r##"show(#B, "[1,[2,x],3]");"##,
+            r##""[\<\"label(\\\"br\\\",sort(\\\"B\\\"))\",2,\"2,x]\",3,5\>] amb=0""##,
+        ),
+        (
+            r##"show(#SepPlus, "a := 1; b = 2; c := 3 $");"##,
+            r##""[\<\"label(\\\"assign\\\",sort(\\\"Stm\\\"))\",1,\" = 2\",8,5\>,\<\"label(\\\"assign\\\",sort(\\\"Stm\\\"))\",2,\"= 2\",8,5\>,\<\"sort(\\\"SepPlus\\\")\",0,\"a := 1; b = 2; c := 3 $\",0,23\>] amb=2""##,
+        ),
+    ] {
+        let result = session.evaluate(source, code);
+        assert!(result.diagnostic.is_none(), "{code}: {result:?}");
+        assert_eq!(result.value.as_deref(), Some(expected), "{code}");
+    }
+}

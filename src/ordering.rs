@@ -105,7 +105,7 @@ fn numbers(a: &Value, b: &Value) -> Result<(bool, bool), OrderError> {
     }
 }
 
-fn node_parts(value: &Value) -> (&str, &[Value], &std::collections::BTreeMap<String, Value>) {
+fn node_parts(value: &Value) -> (&str, &[Value], &crate::VecMap<Value>) {
     match value {
         Value::Node {
             name,

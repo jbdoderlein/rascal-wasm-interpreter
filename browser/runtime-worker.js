@@ -48,7 +48,18 @@ self.onmessage = ({data}) => {
   })().catch(fatal).finally(()=>{if(active===operation)active=null;});
 };
 
-async function initialize({ interruptBuffer, wasmURL, entryModule, moduleRoots = [], projectRoots = {} }) {
+async function loadPreparedModules(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Prepared module load failed: HTTP ${response.status}.`);
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  const pointer = runtime.repl_input_resize(bytes.length);
+  new Uint8Array(runtime.memory.buffer, pointer, bytes.length).set(bytes);
+  const length = runtime.module_load_prepared();
+  const { error } = JSON.parse(decoder.decode(new Uint8Array(runtime.memory.buffer, runtime.repl_output_ptr(), length).slice()));
+  if (error) throw new Error(error);
+}
+
+async function initialize({ interruptBuffer, wasmURL, preparedModules, entryModule, moduleRoots = [], projectRoots = {} }) {
   if (!(interruptBuffer instanceof SharedArrayBuffer) || interruptBuffer.byteLength !== 4) {
     throw new Error('Initialization requires a shared interrupt buffer of 4 bytes.');
   }
@@ -61,9 +72,10 @@ async function initialize({ interruptBuffer, wasmURL, entryModule, moduleRoots =
   });
   runtime = instance.exports;
   if (!(runtime.memory instanceof WebAssembly.Memory)) throw new Error('The Wasm memory export is missing.');
-  for (const name of ['repl_input_resize', 'repl_output_ptr', 'repl_evaluate', 'content_request', 'module_prepare', 'resource_result_resize']) {
+  for (const name of ['repl_input_resize', 'repl_output_ptr', 'repl_evaluate', 'content_request', 'module_prepare', 'module_load_prepared', 'resource_result_resize']) {
     if (typeof runtime[name] !== 'function') throw new Error(`The Wasm export ${name} is missing.`);
   }
+  if (preparedModules) await loadPreparedModules(preparedModules);
   if (entryModule || moduleRoots.length) project=new ProjectModules({entryModule,roots:moduleRoots,exchange,interrupted:()=>Atomics.load(flag,0)!==0});
   const capabilities = exchange('content_request', { op: 'capabilities' });
   if (typeof capabilities.interactiveContent !== 'boolean') throw new Error('The runtime capabilities are invalid.');

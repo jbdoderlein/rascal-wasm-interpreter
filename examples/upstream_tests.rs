@@ -137,6 +137,8 @@ fn main() {
         code,
     }];
     let mut session = Session::new();
+    #[cfg(not(target_arch = "wasm32"))]
+    session.set_native_file_access(true);
     let load = if module.load["status"] == "loaded" {
         let polls = Cell::new(0);
         let result = session

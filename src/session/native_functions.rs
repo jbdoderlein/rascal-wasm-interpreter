@@ -191,7 +191,7 @@ impl Evaluator<'_> {
                 );
                 let location = crate::location::SourceLocationValue::parse(&uri)
                     .map_err(|error| self.error(span, error.kind, error.message))?;
-                Ok(TypedValue::plain(Value::Location(Box::new(location))))
+                Ok(TypedValue::plain(Value::Location(location.into())))
             }
         }
     }
@@ -344,7 +344,7 @@ impl Evaluator<'_> {
         rows: &[Value],
         span: Span,
     ) -> Result<Value, ExecutionError> {
-        let mut result: Vec<(Value, Value)> = Vec::new();
+        let mut result = crate::entries::Entries::default();
         for row in rows {
             self.check(span)?;
             let Value::Tuple(row) = row else {
@@ -353,15 +353,15 @@ impl Evaluator<'_> {
             let [key, value] = row.as_slice() else {
                 return Err(self.error(span, "UnexpectedType", "index requires two columns."));
             };
-            if let Some(index) = map_find(&result, key).map_err(|m| self.semantic(m, span))? {
-                let Value::Set(values) = &mut result[index].1 else {
+            if let Some(index) = result.find(key).map_err(|m| self.semantic(m, span))? {
+                let Value::Set(values) = result.value_mut(index) else {
                     unreachable!("The index stores sets of range values.")
                 };
-                if !contains(values, value).map_err(|m| self.semantic(m, span))? {
+                if !values.holds(value).map_err(|m| self.semantic(m, span))? {
                     values.push(value.clone());
                 }
             } else {
-                result.push((key.clone(), Value::Set(vec![value.clone()].into())));
+                result.push_new((key.clone(), Value::Set(vec![value.clone()].into())));
             }
         }
         Ok(Value::Map(result.into()))

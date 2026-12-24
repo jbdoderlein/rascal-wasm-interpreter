@@ -1,7 +1,7 @@
 //! Fixed signatures for the pinned DateTime module.
 use crate::command::Type;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub(crate) enum DateTimeNative {
     Now,
     Date,

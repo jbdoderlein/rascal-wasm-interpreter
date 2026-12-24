@@ -28,6 +28,7 @@ mod manifest;
 mod monitor;
 mod ordering;
 mod parser;
+mod prepared;
 mod rational;
 mod reflective;
 mod reification;
@@ -44,10 +45,17 @@ mod binary_value;
 mod text_value;
 mod types;
 mod unicode;
+mod entries;
+mod hash;
+mod keywords;
+mod name;
 mod value;
+mod vecmap;
+pub(crate) use vecmap::VecMap;
 #[cfg(target_arch = "wasm32")]
 mod wasm;
 
+pub use binary_value::relocate_library_model;
 pub use forest::{Alternative, ForestNode, NodeId, NodeKind, ParseForest};
 pub use grammar::{
     Grammar, GrammarBuilder, GrammarError, Nonterminal, Production, ProductionId, Symbol,
@@ -59,6 +67,7 @@ pub use grammar_module::{
 #[cfg(not(target_arch = "wasm32"))]
 pub use manifest::manifest_main_attributes;
 pub use parser::{Expected, ParseError, ParseErrorKind};
+pub use prepared::prepare_module_artifact;
 #[cfg(not(target_arch = "wasm32"))]
 pub use resources::ProjectFileReader;
 pub use resources::{ResourceError, ResourceReader, ResourceRequest, MAX_RESOURCE_BYTES};

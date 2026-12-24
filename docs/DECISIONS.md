@@ -90,6 +90,7 @@ Closures refer to their defining scopes through scope identifiers.
 After each command, retain scopes reachable from session bindings, including closures inside collections.
 Remove unreachable scopes, including recursive-function cycles.
 Do not collect active frames during evaluation. Reset discards the store.
+D64 also frees a scope without captures when its block or call ends.
 Exact AST and parse-tree interfaces must follow the parser design review.
 
 On 2026-11-08, the user requested core matching. This increment uses the confirmed AST evaluator, typed results, scopes, and collector.
@@ -193,7 +194,7 @@ Reified types own immutable grammar definition values.
 Parser callables retain those values. Later declarations do not change an existing parser.
 Trees retain productions, children, layout, source locations, and nonterminal types.
 Use the existing shared engine and cooperative interruption.
-Compile parser data per call initially. Do not add a grammar registry or cache.
+Compile parser data per call for reified types. Concrete syntax patterns reuse compiled grammars (D63).
 
 The [twenty JVM observations](../experiments/spacetime-ql/grammar-snapshot/results.json)
 record retained grammar behavior. The [grammar REPL requirements](GRAMMAR_REPL.md) remain applicable.
@@ -444,6 +445,10 @@ Dependent implementation can proceed.
 
 D17 implementation: shared-parser regex literals, selected reference-compatible NFA searches, lazy captures, interruption, and resource limits are implemented.
 See [the regex report](REGEX.md) for support conditions and checks.
+
+The user confirmed an extension to D17 on 2026-12-22. Keep the Thompson NFA
+for supported regular patterns. Add bounded, interruptible Rust matching for
+backreferences and lookaround. Keep the existing Rascal capture and search interfaces.
 
 ## D18. First interactive Content browser host
 
@@ -1447,3 +1452,160 @@ apply only to `rascal run`. The Arch recipe builds from the local checkout.
 `rascal run` accepts a positional module name.
 When the argument list is empty, the launcher selects an exported
 zero-parameter alternative if present. It initializes the module once.
+
+The user confirmed that bare `rascal` opens a native REPL. Keep one
+interpreter session until the user exits. Use Rustyline for editing and
+session history. Use the existing parser to detect incomplete input.
+Reuse the native project source roots and the session interruption callback.
+
+## D56. Compressed session streams
+
+Status: confirmed by the user.
+
+Reuse the session file store for compressed bytes. Support gzip, bzip2,
+xz, and Zstandard streams in native Rust and Wasm. Use `flate2` and
+`ruzstd` for gzip and Zstandard. Use the Rust backends of `bzip2` and
+`lzma-rust2` for bzip2 and xz.
+
+## D57. Source datatypes with built-in names
+
+Status: confirmed by the user.
+
+Give a source datatype a module-qualified identity if its name matches a
+built-in datatype that the module does not import. Keep its source name
+available in the declaring module. Resolve imported types with the existing
+module scope rules. A single imported source datatype supplies the unqualified
+name. A qualified built-in name, such as `ParseTree::Symbol`, still selects
+the built-in type.
+
+## D58. Prepared checker modules in the SDK
+
+Status: confirmed by the user on 2026-12-23.
+
+Parse the checker workspace at package time with the same source revision as
+the Wasm build. Ship the parsed modules as `checker/modules.prepared`
+(gzip-compressed JSON). The browser worker loads this file before the first
+evaluation. The runtime uses a prepared module only if the source URI and the
+hash of the source text match. It rejects a file from a different runtime
+version. The workspace still supplies all source text for diagnostics.
+
+This follows the D38 and D40 experiments. The same request approves browser
+measurements, interpreter optimization of imported function lookup and pattern
+preparation, and then a new assessment of a Rust checker.
+
+## D59. Element assignment changes a collection in place
+
+Status: confirmed by the user on 2026-12-23.
+
+`m[k] = v` and `xs[i] = v` on a plain variable change the collection without a
+copy. Compound operators such as `+=` are included. The statement releases the
+reference of the variable before the change. A collection that another value
+also holds is still copied.
+
+Use this path only if the variable holds the collection that the statement read,
+and the new element matches the declared element type. Run all checks that can
+fail before the release. In all other cases, use the normal assignment path.
+
+The pinned interpreter gets the same effect from persistent maps
+(`Assignable.java`, `IMap.put`). D65 adds indexed maps and sets.
+
+## D60. Agent setup and local checks
+
+Status: confirmed by the user on 2026-12-23.
+
+`.claude/settings.json` blocks Git commands that discard uncommitted work.
+These rules apply to Claude Code only. They match command text, so they are not
+a full protection.
+
+`scripts/check.sh` runs the format check and Clippy with warnings as errors.
+It does not run tests. Select tests as [the test strategy](TESTING.md) says.
+
+`AGENTS.md` lists the commands. Agents search this file and the other long
+documents for their task. They do not read all of them first.
+
+## D61. Library model paths
+
+Status: confirmed by the user on 2026-12-23 ("no need to show me for this, do the fix").
+
+The prebuilt library type models record source paths of the build machine. A
+browser session has no such files.
+
+- The packaging step replaces each `file:` location in the library sources with a
+  `stdlib:///` location (`examples/relocate_models.rs`). Another `file:` location
+  stops the step.
+- The rewrite changes location records in the binary data only. Shared values stay
+  shared.
+- `exists`, `isFile`, and `isDirectory` answer for `stdlib:///` from the embedded
+  library sources. `stdlib:///` is the scheme that this interpreter already uses
+  for those sources.
+
+
+## D62. Left-recursive list rules
+
+Status: confirmed by the user on 2026-12-24 ("yes, make all list rules
+left-recursive and adapt error recovery").
+
+A right-recursive list rule makes parse nodes for each run from item `i` to item
+`j`. Memory grows with the square of the list length.
+
+- The interpreter lowers each `+`, `*`, `{X sep}+`, and `{X sep}*` list to a
+  left-recursive helper rule. The number of nodes grows with the list length.
+- The user grammar and the shape of parse trees do not change.
+- Error recovery changes to work with these rules.
+
+## D63. Compiled grammar cache
+
+Status: confirmed by the user on 2026-12-24 ("if handle correctly yes cache the
+grammar"). This replaces the D8 rule against a grammar cache.
+
+One check of a small module compiled the whole Rascal grammar 312 times, once
+for each concrete syntax pattern.
+
+- The session keeps the compiled grammars of one set of grammar definitions, and
+  of its extensions for syntax holes. Other definitions replace them.
+- The definitions are immutable and shared. The cache compares their address, so
+  a changed grammar never uses an old entry.
+- A syntax hole adds a rule to the compiled grammar. The rule exists only while
+  the parser reads that pattern.
+- If a program loads the pinned `lang::rascal::syntax::Rascal`, that grammar is
+  also the fixed Rascal grammar.
+- A resolved pattern is valid only for the type tables that it was resolved with.
+- Reified types and parser functions still own their definitions (D8).
+
+## D64. Early release of scopes
+
+Status: confirmed by the user on 2026-12-24 ("if tests pass and it allow to gain
+more perf go for it").
+
+The collector runs after a command. One command can check a whole program, and it
+kept all its scopes until the end.
+
+- The scope store counts captures. Each function value and each constructor that
+  keeps a scope adds one.
+- A block, call, case, or iteration releases its scope at its end if the count
+  did not change since the scope was made.
+- Otherwise, the scope stays until the collector runs, as before.
+- Code that makes a value with a scope identifier must call `Scopes::capture`.
+
+## D65. Hash index in sets and maps
+
+Status: confirmed by the user on 2026-12-24 ("good for me").
+
+- A set or a map with 32 or more elements makes a hash index at its first
+  search. An addition extends the index. Another change removes it.
+- Elements keep their insertion order. The index finds candidates, and
+  `Value::equal` decides.
+- The hash reads a limited part of a value. Equal values have equal hashes.
+
+## D66. Interned datatype and constructor names
+
+Status: confirmed by the user on 2026-12-24 ("yes if you want").
+
+- Datatype and constructor names in values refer to one table in the process. A
+  copy of a value does not copy its names.
+- The table is never emptied. It grows with the number of different names, not
+  with the number of values.
+- Names of declared types, aliases, and tuple fields in types use the same table.
+- Names of untyped nodes are ordinary strings, because a program can compute them.
+- Names of type parameters are ordinary strings, because each call generates new
+  ones.

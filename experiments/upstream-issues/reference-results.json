@@ -360,5 +360,37 @@
     "error": "Throw",
     "category": "acceptance",
     "passed": false
+  },
+  {
+    "name": "list-comparison-reuses-match",
+    "command": "[2, 2] \u003c\u003d [1, 2];",
+    "expected": "false",
+    "actual": "true",
+    "category": "acceptance",
+    "passed": false
+  },
+  {
+    "name": "json-location-import",
+    "command": "import lang::json::IO;",
+    "expected": "void",
+    "actual": "void",
+    "category": "acceptance",
+    "passed": true
+  },
+  {
+    "name": "json-location-absent-authority",
+    "command": "parseJSON(#loc, \"{\\\"scheme\\\":\\\"memory\\\",\\\"path\\\":\\\"/p\\\",\\\"query\\\":\\\"q\u003d1\\\",\\\"fragment\\\":\\\"f\\\"}\").uri;",
+    "expected": "\"memory:///p?q\u003d1#f\"",
+    "actual": "\"memory:///p\"",
+    "category": "acceptance",
+    "passed": false
+  },
+  {
+    "name": "json-location-empty-authority",
+    "command": "parseJSON(#loc, \"{\\\"scheme\\\":\\\"memory\\\",\\\"authority\\\":\\\"\\\",\\\"path\\\":\\\"/p\\\",\\\"query\\\":\\\"q\u003d1\\\",\\\"fragment\\\":\\\"f\\\"}\").uri;",
+    "expected": "\"memory:///p?q\u003d1#f\"",
+    "actual": "\"memory:///p?q\u003d1#f\"",
+    "category": "acceptance",
+    "passed": true
   }
 ]

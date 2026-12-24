@@ -80,9 +80,25 @@ python3 experiments/upstream-tests/summary.py \
 
 Give one group name, baseline, and native result file for each group.
 
-The current full native comparison on `01991b1c25` records 6,171 passes
-out of 6,280 JVM passes. The report counts 99 cases as not implemented
-and 10 as unsupported by design. The error count is zero.
+The native comparison on 2026-12-23 records 6,229 passes out of 6,280
+JVM passes on `01991b1c25`. There are 42 cases that need implementation
+and nine that are unsupported by design. The error count is zero.
+
+The Basic and Functionality comparison gives these results.
+The native runner enables local file access under D54.
+
+| Group | JVM passes | Native passes | Error | Not implemented | Unsupported by design |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Basic | 1,131 | 1,124 | 0 | 0 | 7 |
+| Functionality | 2,837 | 2,837 | 0 | 0 | 0 |
+
+The seven remaining Basic cases require capabilities outside the approved
+scope or depend on the JVM stack overflow behavior.
+
+With LLVM instrumentation, these two groups reached 24,951 of the 41,789
+interpreter lines in the native test runner (59.71%). Before the changes,
+they reached 24,119 of 41,130 lines (58.64%). Both runs used Rust 1.88.0
+and the default features.
 
 ```sh
 python3 experiments/upstream-tests/run.py \

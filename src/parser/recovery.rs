@@ -25,7 +25,7 @@ pub(super) struct Recovery<'a> {
     grammar: RecoveryGrammar<'a>,
     attempts: i32,
     failed: BTreeMap<usize, Vec<Item>>,
-    processed: StateSet<Item>,
+    processed: FastSet<Item>,
     agenda: BTreeMap<usize, VecDeque<Item>>,
     skips: BTreeMap<usize, Vec<(Item, NodeId)>>,
 }
@@ -36,7 +36,7 @@ impl<'a> Recovery<'a> {
             grammar,
             attempts: 0,
             failed: BTreeMap::new(),
-            processed: StateSet::default(),
+            processed: FastSet::default(),
             agenda: BTreeMap::new(),
             skips: BTreeMap::new(),
         }
@@ -154,6 +154,16 @@ impl Parser<'_> {
         &self.calls[&key].waiting
     }
 
+    /// The nonterminal of this item also has an empty match at its start.
+    fn matched_empty(&self, item: Item) -> bool {
+        let key = CallKey {
+            symbol: self.grammar.production(item.production).head,
+            start: item.start,
+            context: item.context,
+        };
+        self.calls[&key].results.contains_key(&key.start)
+    }
+
     pub(super) fn recover(&mut self) -> Result<bool, ParseError> {
         let Some(recovery) = &mut self.recovery else {
             return Ok(false);
@@ -172,21 +182,23 @@ impl Parser<'_> {
         let roles = recovery.grammar.roles;
         let max_tokens = recovery.grammar.max_tokens.max(0) as usize;
         let error_offset = self.failure_offset;
-        let mut seen = StateSet::default();
+        let mut seen = FastSet::default();
         let mut candidates = Vec::new();
-        let mut unique_candidates = StateSet::default();
+        let mut unique_candidates = FastSet::default();
         for start in pending {
-            if start.dot == 0 && roles[start.production.0] == RecoveryRole::Expandable {
-                let key = CallKey {
-                    symbol: self.grammar.production(start.production).head,
-                    start: start.start,
-                    context: start.context,
-                };
-                // A failed first item in a nullable repetition is a leaf failure.
-                // The JVM does not recover from that leaf when the empty branch matched.
-                if self.calls[&key].results.contains_key(&key.start) {
-                    continue;
-                }
+            // A failed first item in a nullable repetition is a leaf failure.
+            // The JVM does not recover from that leaf when the empty branch matched.
+            if start.dot == 0
+                && roles[start.production.0] == RecoveryRole::Expandable
+                && (self.matched_empty(start)
+                    // A star list takes its first items through a nonempty helper.
+                    || self.parent_items(start).iter().any(|parent| {
+                        parent.dot == 0
+                            && roles[parent.production.0] == RecoveryRole::Expandable
+                            && self.matched_empty(*parent)
+                    }))
+            {
+                continue;
             }
             let mut pending = vec![(start, false)];
             seen.clear();
@@ -328,6 +340,19 @@ impl Parser<'_> {
                 .unwrap_or(first)
         });
         let mut next = match parent {
+            // A list element ends its helper rule. The next token follows the
+            // recursive call of that rule.
+            Some(parent) if roles[parent.production.0] == RecoveryRole::Expandable => {
+                let mut tokens = Vec::new();
+                for element in parents {
+                    for token in self.repetition_tokens(*element, roles)? {
+                        if !tokens.contains(&token) {
+                            tokens.push(token);
+                        }
+                    }
+                }
+                tokens
+            }
             Some(parent) => {
                 self.boundary_tokens(parent.production, parent.dot + 1, false, roles)?
             }
@@ -362,6 +387,30 @@ impl Parser<'_> {
         Ok(results)
     }
 
+    /// The tokens that can start a further repetition after this list element.
+    fn repetition_tokens(
+        &self,
+        element: Item,
+        roles: &[RecoveryRole],
+    ) -> Result<Vec<Token<'_>>, ParseError> {
+        let mut tokens = Vec::new();
+        if roles[element.production.0] != RecoveryRole::Expandable {
+            return Ok(tokens);
+        }
+        let head = self.grammar.production(element.production).head;
+        for caller in self.parent_items(element) {
+            let symbols = &self.grammar.production(caller.production).symbols;
+            if roles[caller.production.0] == RecoveryRole::Expandable
+                && caller.dot == 0
+                && symbols.len() > 1
+                && matches!(symbols.first(), Some(Symbol::Nonterminal(s)) if *s == head)
+            {
+                tokens.extend(self.boundary_tokens(caller.production, 1, false, roles)?);
+            }
+        }
+        Ok(tokens)
+    }
+
     fn boundary_tokens(
         &self,
         production: ProductionId,
@@ -370,7 +419,7 @@ impl Parser<'_> {
         roles: &[RecoveryRole],
     ) -> Result<Vec<Token<'_>>, ParseError> {
         let mut pending = vec![(production, index)];
-        let mut seen = StateSet::default();
+        let mut seen = FastSet::default();
         let mut tokens = Vec::new();
         while let Some((production, index)) = pending.pop() {
             self.check_interrupt(self.failure_offset)?;

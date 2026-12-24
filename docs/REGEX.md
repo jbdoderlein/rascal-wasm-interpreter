@@ -45,6 +45,7 @@ For example, `/<x:a>|<y:b>/` over `abba` produces
 Closures retain captured strings after command collection.
 
 `<name>` interpolates an existing value when that name is not an earlier capture.
+At the top level, `<name>` matches the text of an earlier capture of that name.
 The implementation follows the pinned interpolation escape set.
 For example, an interpolated `a{2}` matches `aa`. Braces are not automatically escaped.
 Interpolation inside a named capture and inside an ordinary class is supported.
@@ -54,12 +55,18 @@ The state interpreter implements the selected Java line-anchor rules.
 CR, LF, CRLF, NEL, LS, and PS have reference checks.
 The `d` modifier selects LF-only line handling. The `s` modifier permits line terminators in dot matches.
 
+Leading `(?s)` enables dot matching across line terminators.
+The extended matcher supports positive and negative lookahead without captures.
+It also supports positive and negative lookbehind with a finite match length and no captures.
+Both paths use the same search budget and interruption checks.
+
 ## Explicit limits
 
-The 114-case reference inventory has 87 matching implementation observations and 27 explicit unsupported cases.
+The 114-case reference inventory has 93 matching implementation observations and 21 explicit unsupported cases.
 The unsupported cases cover these families:
 
-- Backreferences, lookaround, atomic groups, and possessive repetition.
+- Multiple-digit numeric backreferences, nested lookaround, and lookaround with captures.
+- Other inline flag forms, atomic groups, and possessive repetition.
 - Java quoting, Java-specific properties, and unimplemented escapes such as `\Z`.
 - Java class operations, nested classes, and a literal closing bracket at the start of a class.
 - Capture and interpolation names outside the current alphanumeric expansion rule.

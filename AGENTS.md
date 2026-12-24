@@ -24,19 +24,28 @@ General Java interoperability and the complete Rascal packaging system are outsi
 - Use ASD-STE100 format for user communication, code documentation, and specifications.
 - Do not apply that format to scientific papers or text intended for other people.
 
+## Commands
+
+| Purpose | Command |
+| --- | --- |
+| Check format and lint | `./scripts/check.sh` |
+| Run one native test file | `cargo test --locked --test <name>` |
+| Run all native tests | `cargo test --locked --release --no-fail-fast` |
+| Build the browser REPL | `./scripts/build-repl.sh` |
+| Serve the browser REPL | `python3 scripts/serve-repl.py` |
+| Build the SDK, then check its Wasm runtime | `python3 scripts/package.py`, then `npm test` |
+
+Compare upstream Rascal tests with [the upstream test runner](experiments/upstream-tests/README.md).
+
 ## Read before work
 
-1. Read [the project plan](docs/PLAN.md).
-2. Read [the architecture decisions](docs/DECISIONS.md).
-3. Read the relevant sections of [the source investigation](docs/DISCOVERY.md).
-4. Inspect the current worktree and the relevant reference source.
+Do not read all of the long documents. Find the parts that apply to the task.
+
+- List the architecture decisions with `grep -n '^## ' docs/DECISIONS.md`. Read the entries that apply to the task.
+- Search [the project plan](docs/PLAN.md) and [the source investigation](docs/DISCOVERY.md) for the task area.
+- Inspect the current worktree and the relevant reference source.
 
 Use the status in each architecture decision entry.
-Rust, the shared parser engine, cooperative interruption, and explicit module sources are confirmed.
-Interrupt preserves session context. Reset discards it.
-The session-owned scope store and tracing collector are confirmed for closure ownership.
-The revised product priorities remain in effect.
-Static Content display through the default-off `browser-content` feature is confirmed under D10.
 For language semantics, follow the pinned Rascal interpreter. Do not request a semantic choice when the reference establishes the behavior.
 Do not request confirmation again for a decision that the user already approved.
 Do not treat a recommendation, diagram, or example as approval of a pending choice.

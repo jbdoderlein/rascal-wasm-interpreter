@@ -267,7 +267,7 @@ impl Evaluator<'_> {
         };
         crate::location::SourceLocationValue::parse(&uri)
             .map(|location| TypedValue {
-                value: Value::Location(Box::new(location)),
+                value: Value::Location(location.into()),
                 ty: Type::Loc,
             })
             .map_err(|e| self.error(span, e.kind, e.message))
@@ -346,20 +346,20 @@ impl Evaluator<'_> {
                 name,
                 children,
                 keywords,
-            } => (name, children, keywords),
+            } => (name.as_str(), children, keywords),
             Value::Data {
                 constructor,
                 fields,
                 keywords,
                 ..
-            } => (constructor, fields, keywords),
+            } => (constructor.as_str(), fields, keywords),
             _ => {
                 return Err(self.error(span, "CallFailed", "This Node signature requires a node."))
             }
         };
         Ok(match name {
             "arity" => plain(Value::Integer(fields.len().into())),
-            "getName" => plain(Value::String(constructor.clone())),
+            "getName" => plain(Value::String(constructor.into())),
             "getChildren" => TypedValue {
                 value: Value::List(fields.clone()),
                 ty: Type::List(Box::new(Type::Value)),
@@ -405,7 +405,7 @@ impl Evaluator<'_> {
         &self,
         map: &TypedValue,
         span: Span,
-    ) -> Result<BTreeMap<String, Value>, ExecutionError> {
+    ) -> Result<crate::VecMap<Value>, ExecutionError> {
         let fail = || {
             self.error(
                 span,
@@ -427,7 +427,7 @@ impl Evaluator<'_> {
             };
             result.insert(name.clone(), value.clone());
         }
-        Ok(result)
+        Ok(result.into())
     }
 
     pub(super) fn make_node_call(
@@ -468,7 +468,7 @@ impl Evaluator<'_> {
                         format!("makeNode does not declare keyword parameter {name:?}."),
                     ));
                 }
-                fields = self.node_keyword_map(value, span)?;
+                fields = self.node_keyword_map(value, span)?.into_iter().collect();
             }
             Ok(plain(Value::Node {
                 name: name.clone(),
@@ -589,7 +589,7 @@ impl Evaluator<'_> {
             ));
         }
         let child = |value: &mut Value| self.unset_keyword_tree(value, names, span, depth + 1);
-        let children = |values: &mut Shared<Vec<Value>>| {
+        let children = |values: &mut Shared<crate::entries::Elements>| {
             let mut changed = false;
             for index in 0..values.len() {
                 let mut value = values[index].clone();
@@ -629,7 +629,7 @@ impl Evaluator<'_> {
                     }
                 } else if !keywords.is_empty() {
                     // Prelude.unsetRec clears keywords and only visits positional children.
-                    *keywords = Shared::default();
+                    *keywords = Default::default();
                     changed = true;
                 }
                 Ok(changed)
@@ -639,13 +639,13 @@ impl Evaluator<'_> {
                 if !children(values)? {
                     return Ok(false);
                 }
-                let mut distinct = Vec::new();
+                let mut distinct = crate::entries::Elements::default();
                 for value in values.iter() {
                     self.check(span)?;
-                    if !contains(&distinct, value)
+                    if !distinct.holds(value)
                         .map_err(|message| self.semantic(message, span))?
                     {
-                        distinct.push(value.clone());
+                        distinct.push_new(value.clone());
                     }
                 }
                 *values = distinct.into();
@@ -667,15 +667,15 @@ impl Evaluator<'_> {
                     }
                 }
                 if changed {
-                    let mut distinct = Vec::new();
+                    let mut distinct = crate::entries::Entries::default();
                     for (key, value) in pairs.into_iter().chain(rewritten) {
                         self.check(span)?;
-                        if let Some(index) = map_find(&distinct, &key)
+                        if let Some(index) = distinct.find(&key)
                             .map_err(|message| self.semantic(message, span))?
                         {
-                            distinct[index] = (key, value);
+                            distinct.replace(index, (key, value));
                         } else {
-                            distinct.push((key, value));
+                            distinct.push_new((key, value));
                         }
                     }
                     *entries = distinct.into();
@@ -1060,7 +1060,7 @@ impl Evaluator<'_> {
                 let mut result = String::new();
                 for &c in &scalar {
                     self.check(span)?;
-                    if let Some(i) = map_find(mapping, &Value::String(c.to_string()))
+                    if let Some(i) = mapping.find(&Value::String(c.to_string()))
                         .map_err(|m| self.semantic(m, span))?
                     {
                         let Value::String(sub) = &mapping[i].1 else {
@@ -1330,7 +1330,7 @@ impl Evaluator<'_> {
     }
 }
 
-fn integer_parse_error(digits: &str, radix: u32) -> String {
+pub(super) fn integer_parse_error(digits: &str, radix: u32) -> String {
     if digits.is_empty() {
         return "Zero length BigInteger".into();
     }

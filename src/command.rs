@@ -8,7 +8,7 @@ use crate::{
     Symbol,
 };
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub(crate) enum Type {
     Int,
     Rat,
@@ -30,7 +30,9 @@ pub(crate) enum Type {
     Syntax(crate::grammar_values::SyntaxType),
     Parameter(String, Box<Type>),
     Applied(String, Vec<Type>),
-    Overloaded(Vec<Type>),
+    /// Only evaluation makes this type. A lookup shares it with each caller.
+    #[serde(skip)]
+    Overloaded(crate::shared::Shared<Vec<Type>>),
     Label(Box<Type>, String),
 }
 impl Type {
@@ -80,18 +82,18 @@ impl Type {
     }
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) struct Expr {
     pub kind: ExprKind,
     pub span: Span,
 }
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) struct Pattern {
     pub kind: PatternKind,
     pub span: Span,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) enum PatternKind {
     Wildcard,
     Name(String),
@@ -113,13 +115,13 @@ pub(crate) enum PatternKind {
     Anti(Box<Pattern>),
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub(crate) enum ConcretePart {
     Text(String),
     Hole(Type, String, Span),
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) enum ExprKind {
     DateTime(String),
     Integer(String),
@@ -193,14 +195,14 @@ pub(crate) enum ExprKind {
     },
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) struct Parameter {
     pub pattern: Pattern,
     pub varargs: bool,
     pub span: Span,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) struct KeywordParameter {
     pub ty: Type,
     pub name: String,
@@ -208,13 +210,13 @@ pub(crate) struct KeywordParameter {
     pub span: Span,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) enum CallArgument {
     Positional(Expr),
     Keyword(String, Expr),
 }
 
-#[derive(Clone, Debug, Copy, PartialEq)]
+#[derive(Clone, Debug, Copy, PartialEq, serde::Serialize, serde::Deserialize)]
 pub(crate) enum VisitStrategy {
     Default,
     BottomUp,
@@ -225,7 +227,7 @@ pub(crate) enum VisitStrategy {
     Outermost,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) struct VisitCase {
     pub pattern: Option<Pattern>,
     pub guard: Vec<Clause>,
@@ -233,13 +235,13 @@ pub(crate) struct VisitCase {
     pub span: Span,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) enum VisitCaseBody {
     Rewrite(Expr),
     Action(Vec<Stmt>),
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) struct SwitchCase {
     pub pattern: Option<Pattern>,
     pub guard: Vec<Clause>,
@@ -247,13 +249,13 @@ pub(crate) struct SwitchCase {
     pub span: Span,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) enum FieldSelector {
     Index(String),
     Name(String),
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) enum Clause {
     Bind {
         pattern: Pattern,
@@ -263,27 +265,27 @@ pub(crate) enum Clause {
     Filter(Expr),
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) enum CollectionKind {
     List,
     Set,
     Map,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) enum StringTextKind {
     Pre,
     Middle,
     Post,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) enum LocationPart {
     Text(String),
     Expression(Expr),
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) enum StringPart {
     Text {
         value: String,
@@ -295,7 +297,7 @@ pub(crate) enum StringPart {
     Template(StringTemplate),
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) struct TemplateBody {
     pub before: Vec<Stmt>,
     pub parts: Vec<StringPart>,
@@ -303,7 +305,7 @@ pub(crate) struct TemplateBody {
     pub span: Span,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) enum StringTemplate {
     If {
         clauses: Vec<Clause>,
@@ -324,13 +326,14 @@ pub(crate) enum StringTemplate {
     },
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) enum FunctionBody {
     Memoized {
         configuration: Option<Box<Expr>>,
         body: Box<FunctionBody>,
     },
     Expression(Expr),
+    #[serde(skip)]
     Constructor(std::sync::Arc<crate::value::Constructor>),
     Block(Box<Stmt>),
     Native {
@@ -350,13 +353,13 @@ impl FunctionBody {
     }
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) struct Assignable {
     pub kind: AssignableKind,
     pub span: Span,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) enum AssignableKind {
     Name(String),
     Index(Box<Assignable>, Expr),
@@ -372,12 +375,12 @@ pub(crate) enum AssignableKind {
     Default(Box<Assignable>, Expr),
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) struct Stmt {
     pub kind: StmtKind,
     pub span: Span,
 }
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) enum StmtKind {
     Empty,
     Expr(Expr),
@@ -417,23 +420,24 @@ pub(crate) enum StmtKind {
         guard: Vec<Clause>,
         is_default: bool,
         body: FunctionBody,
+        is_test: bool,
     },
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) struct CatchHandler {
     pub pattern: Option<Pattern>,
     pub body: Stmt,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) struct ConstructorField {
     pub default: Option<Expr>,
     pub ty: Type,
     pub name: String,
     pub span: Span,
 }
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) enum Command {
     Statement(Stmt),
     Expression(Expr),
@@ -475,10 +479,11 @@ pub(crate) enum Command {
     },
 }
 
-/// The QuickCheck tags of a test function.
+/// The test modifier and QuickCheck tags of a function.
 /// Reference: `TestEvaluator.runTests` and `QuickCheck` in the pinned Rascal source.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub(crate) struct PropertyTags {
+    pub is_test: bool,
     pub tries: Option<String>,
     pub max_depth: Option<String>,
     pub max_width: Option<String>,
@@ -490,6 +495,7 @@ pub(crate) struct CommandParser {
     module_grammar: Grammar,
     header_grammar: Grammar,
     module_cache: RefCell<ModuleParseCache>,
+    pub(crate) prepared: RefCell<crate::prepared::PreparedSources>,
 }
 
 // Retain one text version per URI and at most 64 sources per parser.
@@ -543,6 +549,7 @@ impl CommandParser {
             module_grammar: command_grammar("Module"),
             header_grammar: command_grammar("ModuleHeader"),
             module_cache: RefCell::default(),
+            prepared: RefCell::default(),
         }
     }
     pub fn parse(
@@ -593,13 +600,13 @@ impl CommandParser {
     }
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) struct Module {
     pub name: String,
     pub bootstrap_parser: bool,
     pub declarations: Vec<(Command, ModuleVisibility)>,
 }
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) enum ModuleVisibility {
     Default,
     Public,
@@ -617,6 +624,9 @@ impl CommandParser {
     ) -> Option<String> {
         if interrupt() {
             return None;
+        }
+        if let Some(module) = self.prepared.borrow().get(source, code) {
+            return Some(module.name.clone());
         }
         let cached = self
             .module_cache
@@ -664,6 +674,9 @@ impl CommandParser {
             }
         };
         check_interrupt()?;
+        if let Some(module) = self.prepared.borrow().get(source, text) {
+            return Ok(module.clone());
+        }
         let cached = self
             .module_cache
             .borrow_mut()
@@ -733,7 +746,9 @@ impl CommandParser {
             }
             if let Command::Function { body, property, .. } = &mut declaration {
                 r.apply_function_tags(children[0], body)?;
+                let is_test = property.is_test;
                 *property = r.property_tags(children[0]);
+                property.is_test = is_test;
             }
             if matches!(declaration, Command::Import(..) | Command::Extend(..)) {
                 if body
@@ -3713,6 +3728,7 @@ impl Reader<'_> {
                         guard,
                         is_default,
                         body,
+                        is_test,
                     } => Command::Function {
                         syntax,
                         result,
@@ -3722,7 +3738,10 @@ impl Reader<'_> {
                         guard,
                         is_default,
                         body,
-                        property: PropertyTags::default(),
+                        property: PropertyTags {
+                            is_test,
+                            ..PropertyTags::default()
+                        },
                         span: self.span(node),
                     },
                     _ => Command::Statement(statement),
@@ -4756,8 +4775,10 @@ impl Reader<'_> {
                 let function_node = *c.last().expect("A function statement contains a function.");
                 let mut function = function_node;
                 let mut is_default = false;
+                let mut is_test = false;
                 while matches!(self.label(function), "default_function" | "test_function") {
                     is_default |= self.label(function) == "default_function";
+                    is_test |= self.label(function) == "test_function";
                     function = self.children(function)[2];
                 }
                 let c = self.children(function);
@@ -4780,6 +4801,7 @@ impl Reader<'_> {
                     },
                     is_default,
                     body: function_body,
+                    is_test,
                 }
             }
             "switch" => {
@@ -5675,7 +5697,7 @@ mod tests {
         };
         assert_eq!(ty.name(), "SalixApp[Maybe[&T]]");
         assert_eq!(
-            Type::Overloaded(vec![Type::Int, Type::Str]).name(),
+            Type::Overloaded(vec![Type::Int, Type::Str].into()).name(),
             "int,str"
         );
     }

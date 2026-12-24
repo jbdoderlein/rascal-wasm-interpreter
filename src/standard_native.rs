@@ -9,7 +9,7 @@ use crate::monitor::Monitor;
 use crate::reflective::Reflective;
 use crate::semver::SemVerNative;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub(crate) enum HtmlIo {
     ReadFile,
     ReadString,
@@ -17,7 +17,7 @@ pub(crate) enum HtmlIo {
     WriteFile,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub(crate) enum ParseErrorRecovery {
     HasErrors,
     FindErrors,
@@ -115,7 +115,7 @@ impl HtmlIo {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub(crate) enum NativeBinding {
     GraphShortestPathPair,
     Uuid,

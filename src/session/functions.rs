@@ -28,6 +28,24 @@ impl Evaluator<'_> {
             _ => Type::Void,
         };
         TypedValue::plain(Value::Composed(Arc::new(ComposedFunction {
+            choice: false,
+            left,
+            right,
+            ty,
+        })))
+    }
+
+    pub(super) fn function_choice(left: TypedValue, right: TypedValue) -> TypedValue {
+        let (left, right) = if matches!(left.value, Value::Composed(_))
+            && !matches!(right.value, Value::Composed(_))
+        {
+            (right, left)
+        } else {
+            (left, right)
+        };
+        let ty = left.ty.lub(&right.ty);
+        TypedValue::plain(Value::Composed(Arc::new(ComposedFunction {
+            choice: true,
             left,
             right,
             ty,
@@ -53,11 +71,21 @@ impl Evaluator<'_> {
         }
         self.depth += 1;
         // ComposedFunctionResult.call passes keyword arguments to the left function.
-        let result = self
-            .call(function.right.clone(), args, span)
-            .and_then(|right| {
+        let result = if function.choice {
+            let right = self.call_with_keywords(
+                function.right.clone(), args.clone(), keywords.clone(), None, span,
+            );
+            match right {
+                Err(ExecutionError::Thrown(error)) if error.dispatch_mismatch => {
+                    self.call_with_keywords(function.left.clone(), args, keywords, None, span)
+                }
+                other => other,
+            }
+        } else {
+            self.call(function.right.clone(), args, span).and_then(|right| {
                 self.call_with_keywords(function.left.clone(), vec![right], keywords, None, span)
-            });
+            })
+        };
         self.depth -= 1;
         result
     }
@@ -176,7 +204,7 @@ impl Evaluator<'_> {
             .collect::<Vec<_>>()
             .join(",");
         let signature = format!("{} {name}({types});", result.name());
-        let parameters = arguments
+        let parameters: Vec<Parameter> = arguments
             .iter()
             .cloned()
             .enumerate()
@@ -189,7 +217,7 @@ impl Evaluator<'_> {
                 span,
             })
             .collect();
-        Arc::new(Function {
+        Arc::new(Function { environment: { self.session.scopes.capture(); self.scope }, code: Arc::new(FunctionCode {
             memo: None,
             syntax: format!("native:{module}::{name}"),
             result,
@@ -204,10 +232,9 @@ impl Evaluator<'_> {
             body: FunctionBody::Native { binding, span },
             signature,
             source: Source::new(format!("stdlib:///{module}.rsc"), "").into(),
-            environment: self.scope,
             accumulators: vec![],
             property: Default::default(),
-        })
+}) })
         .into()
     }
 
@@ -216,7 +243,7 @@ impl Evaluator<'_> {
         constructor: &Arc<crate::value::Constructor>,
     ) -> FunctionCandidate {
         let span = Span { start: 0, end: 0 };
-        let parameters = constructor
+        let parameters: Vec<Parameter> = constructor
             .fields
             .iter()
             .enumerate()
@@ -233,7 +260,7 @@ impl Evaluator<'_> {
         let Type::Function(result, _) = &callable_type else {
             unreachable!("A constructor has a function type.");
         };
-        Arc::new(Function {
+        Arc::new(Function { environment: constructor.environment, code: Arc::new(FunctionCode {
             memo: None,
             syntax: format!(
                 "constructor:{}::{}:{}",
@@ -248,16 +275,15 @@ impl Evaluator<'_> {
             guard: Vec::new(),
             // ConstructorFunction is a default candidate. Box.rsc `Box NULL() = U([])` runs first.
             is_default: true,
-            name: Some(constructor.name.clone()),
+            name: Some(constructor.name.into()),
             type_bindings: BTreeMap::new(),
             dynamic_type_bindings: BTreeMap::new(),
             body: FunctionBody::Constructor(constructor.clone()),
             signature: callable_type.name(),
             source: constructor.source.clone(),
-            environment: constructor.environment,
             accumulators: Vec::new(),
             property: Default::default(),
-        })
+}) })
         .into()
     }
     /// The type of a pattern inside a formal. AntiPattern.getType is the type of its inner
@@ -427,7 +453,7 @@ impl Evaluator<'_> {
                 .join(", ")
         );
         Ok(Value::Function(vec![
-            Arc::new(Function {
+            Arc::new(Function { environment: { self.session.scopes.capture(); self.scope }, code: Arc::new(FunctionCode {
                 memo,
                 syntax,
                 result,
@@ -441,11 +467,10 @@ impl Evaluator<'_> {
                 dynamic_type_bindings: self.dynamic_type_bindings.clone(),
                 body,
                 source: self.source.clone(),
-                environment: self.scope,
                 signature,
                 accumulators: self.accumulators.clone(),
                 property: Default::default(),
-            })
+}) })
             .into(),
         ]))
     }
@@ -480,7 +505,7 @@ impl Evaluator<'_> {
         if property != crate::command::PropertyTags::default() {
             let function = Arc::get_mut(&mut alternatives[0].function)
                 .expect("A new declaration has no other owner.");
-            function.property = property;
+            Arc::make_mut(&mut function.code).property = property;
         }
         // The declaration result is the declared function. The binding joins it with the
         // earlier alternatives of the same name.
@@ -623,6 +648,13 @@ impl Evaluator<'_> {
                 };
                 alternatives.sort_by_key(priority);
                 for f in alternatives {
+                    // AbstractPatternDispatchedFunction selects by the constructor
+                    // name of the first argument.
+                    if let (Some(formal), Some(actual)) = (f.parameters.first(), args.first()) {
+                        if !formal.varargs && different_constructor(&formal.pattern, &actual.value) {
+                            continue;
+                        }
+                    }
                     let Some(prepared) = self.prepare_function_arguments(&f, &args, span) else {
                         continue;
                     };
@@ -765,14 +797,18 @@ impl Evaluator<'_> {
                         result => return result,
                     }
                 }
-                Err(self.runtime_error(
+                let mut error = self.runtime_error(
                     span,
                     "CallFailed",
                     "The arguments do not match a function alternative.",
                     vec![Value::List(
                         args.iter().map(|arg| arg.value.clone()).collect(),
                     )],
-                ))
+                );
+                if let ExecutionError::Thrown(thrown) = &mut error {
+                    thrown.dispatch_mismatch = true;
+                }
+                Err(error)
             }
             _ => Err(self.error(
                 span,
@@ -883,7 +919,7 @@ impl Evaluator<'_> {
                 });
         if matched {
             bindings.extend(inferred);
-        } else if matches!(&f.body, FunctionBody::Native { .. }) {
+        } else if matches!(f.body, FunctionBody::Native { .. }) {
             // JavaFunction requires a static signature match before invoking a native method.
             return None;
         }
@@ -914,13 +950,13 @@ impl Evaluator<'_> {
                     {
                         let declaration = Arc::new(crate::value::Constructor {
                             declaration_only: false,
-                            datatype: datatype.clone(),
+                            datatype: datatype.into(),
                             name: name.into(),
                             type_parameters: vec![],
                             fields: fields.positional.clone(),
                             keywords: vec![],
                             common_keywords: 0,
-                            environment: self.scope,
+                            environment: { self.session.scopes.capture(); self.scope },
                             source: self.source.clone(),
                         });
                         return self.construct(declaration, args, keywords, span);
@@ -966,6 +1002,22 @@ impl Evaluator<'_> {
         if let Some(result) = self.grammar_call(&name, &args, &keywords, span) {
             return result;
         }
+        // A module that extends Content exports fixed `Content::head` and
+        // `Content::delete` names. A collection library function with the same
+        // name stays an alternative, so use the unqualified name for collections.
+        let name = match name.strip_prefix("Content::") {
+            Some(member @ ("head" | "delete"))
+                if args.first().is_some_and(|a| {
+                    matches!(a.value, Value::List(_) | Value::Set(_) | Value::Map(_))
+                }) && self.session.imports.iter().any(|module| {
+                    !super::content::module(module)
+                        && super::library::available(member, &BTreeSet::from([module.clone()]))
+                }) =>
+            {
+                member.to_string()
+            }
+            _ => name,
+        };
         if let Some(result) = self.content_call(&name, &args, &keywords, span) {
             return result;
         }
@@ -1007,6 +1059,7 @@ impl Evaluator<'_> {
         bindings: BTreeMap<String, Type>,
         span: Span,
     ) -> Result<Option<TypedValue>, ExecutionError> {
+        let mark = self.session.scopes.captures.get();
         let call_scope = self.session.scopes.allocate(f.environment);
         let environment = self.environment_for_scope(f.environment);
         let saved_environment = environment.map(|x| self.session.replace_environment(x));
@@ -1049,6 +1102,7 @@ impl Evaluator<'_> {
         };
         self.depth -= 1;
         self.scope = old_scope;
+        self.session.scopes.release(call_scope, mark);
         self.source = old_source;
         self.type_bindings = old_types;
         self.dynamic_type_bindings = old_dynamic_types;
@@ -1331,7 +1385,12 @@ impl Evaluator<'_> {
         let result = (|| {
             for case in cases {
                 self.check(case.span)?;
-                self.scope = self.session.scopes.allocate(parent);
+                if case.pattern.as_ref().is_some_and(|p| skips_case(p, &value.value)) {
+                    continue;
+                }
+                let mark = self.session.scopes.captures.get();
+                let scope = self.session.scopes.allocate(parent);
+                self.scope = scope;
                 let pattern = if let Some(p) = &case.pattern {
                     Some(self.resolved_pattern(p)?.0)
                 } else {
@@ -1372,6 +1431,8 @@ impl Evaluator<'_> {
                         break;
                     }
                 }
+                self.scope = parent;
+                self.session.scopes.release(scope, mark);
             }
             Ok(Flow::Value(TypedValue::plain(Value::Void)))
         })();
@@ -1408,17 +1469,48 @@ fn pattern_checks_type(pattern: &Pattern) -> bool {
     }
 }
 
+/// Tell if a switch or visit never tries the case for this subject.
+/// Source: Cases.NodeCaseBlock and Cases.ConcreteBlock. They select by the
+/// constructor name and by the production, before they build a matcher.
+pub(super) fn skips_case(pattern: &Pattern, subject: &Value) -> bool {
+    let pattern = match &pattern.kind {
+        PatternKind::Becomes(_, _, inner) => inner,
+        _ => pattern,
+    };
+    match (&pattern.kind, subject) {
+        // Cases.IUPTR_NAMES: these cases are always tried.
+        (PatternKind::Constructor(name, ..), _)
+            if matches!(
+                name.strip_prefix("Tree::").unwrap_or(name),
+                "appl" | "amb" | "char" | "cycle"
+            ) =>
+        {
+            false
+        }
+        (PatternKind::Constructor(..), Value::Node { .. } | Value::Data { .. }) => {
+            different_constructor(pattern, subject)
+        }
+        (PatternKind::Constructor(..), _) => true,
+        (PatternKind::Concrete(..), _) => super::concrete::tree_application(subject).is_none(),
+        _ => false,
+    }
+}
+
 fn different_constructor(pattern: &Pattern, value: &Value) -> bool {
     match (&pattern.kind, value) {
+        // An abstract pattern also matches a concrete tree by its production label.
+        (_, Value::Data { datatype, .. }) if datatype == "Tree" => false,
         (PatternKind::Becomes(_, _, inner), value) => different_constructor(inner, value),
         (
             PatternKind::Constructor(expected, ..),
             Value::Data {
                 constructor: actual,
                 ..
-            }
-            | Value::Node { name: actual, .. },
+            },
         ) => expected.rsplit("::").next() != Some(actual.as_str()),
+        (PatternKind::Constructor(expected, ..), Value::Node { name: actual, .. }) => {
+            expected.rsplit("::").next() != Some(actual.as_str())
+        }
         _ => false,
     }
 }

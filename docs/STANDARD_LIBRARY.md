@@ -373,6 +373,23 @@ Its `shortestPathPair` declaration maps to a fixed Rust operation through D20.
 Unknown mappings and unsupported signatures reject module loading.
 See [source native bindings](SOURCE_NATIVE_BINDINGS.md) for typing, comparison cases, and limits.
 
+## ParseTree
+
+`implode(type[T], Tree)` converts a parse tree to a value of the target type.
+The runtime reads constructor definitions from the reified type.
+It supports labeled constructors, nodes, tuples, lists, sets, optionals, and selected lexical conversions.
+It retains source ranges and comments where the pinned JVM attaches them.
+
+The runtime reports unsupported operations for same-arity constructor overloads,
+non-ASCII numeric lexicals, and labeled trees without a source location.
+Some malformed numeric formats have different diagnostics.
+The conversion has a depth limit of 96.
+
+The 21 cases in [the fixture](../experiments/implode/cases.json) agree on native Rust,
+production Wasm, and the pinned JVM at `01991b1c25`.
+Run the native comparison with `cargo test --locked --test implode`.
+[Pinned implementation](../references/rascal/src/org/rascalmpl/library/Prelude.java#L2501)
+
 ## Project text files
 
 `IO.readFile` and location input for `ParseTree.parse` now use an explicitly configured resource provider.
@@ -382,6 +399,15 @@ Project file metadata, directory listing, and project writes remain unsupported.
 See [D21](PROJECT_RESOURCES.md) for the implemented ABI and checks.
 
 ## IO files and charsets
+
+Use `compressed+memory` or `compressed+tmp` to read or write a compressed
+stream. The original location stores the encoded bytes. The recognized file
+extensions are `.gz`, `.bz`, `.bz2`, `.xz`, and `.zst`.
+The reader can also identify these formats from the file header.
+Charset selection and source ranges apply to the decoded bytes and text.
+Compressed append and filesystem operations on the wrapped location remain
+unsupported. Use the original location for operations such as removal.
+[Compressed streams decision](DECISIONS.md#d56-compressed-session-streams)
 
 The `IO` module operates on session files with the `memory://` and `tmp:///` schemes (D31, D52).
 Reads also accept bundled `stdlib:///` sources and project resources.
@@ -451,6 +477,10 @@ See [the implementation and checks](../experiments/monitor-library/README.md).
 Updated: 2026-11-23. Selected fixed bindings implement getLineSeparator, inCompiledMode, and parseModuleWithSpaces.
 Module parsing uses the official fixed grammar, reads the configured resource, and returns public UPTR without executing declarations.
 The source parseModule wrapper also works in the reduced API test module.
+Both `getFingerprint` forms give the Java and Vallang hash codes of the pinned
+interpreter for strings, numbers, Booleans, collections, tuples, nodes, and
+constructors (updated 2026-12-23). Location, datetime, and function values, and
+concrete applications with concrete patterns, give an explicit error.
 Other Reflective calls remain explicit unsupported-operation errors.
 The complete module import still needs lang::manifest::IO::readManifest. Wasm execution remains unverified for this increment.
 See [the reduced comparisons and dependency limits](../experiments/reflective-library/README.md).

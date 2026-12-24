@@ -219,5 +219,27 @@
     "name": "uptill-cached-negative",
     "command": "upTill(-1);",
     "expected": "?"
+  },
+  {
+    "name": "list-comparison-reuses-match",
+    "command": "[2, 2] <= [1, 2];",
+    "expected": "false",
+    "freshSession": true
+  },
+  {
+    "name": "json-location-import",
+    "command": "import lang::json::IO;",
+    "expected": "void",
+    "freshSession": true
+  },
+  {
+    "name": "json-location-absent-authority",
+    "command": "parseJSON(#loc, \"{\\\"scheme\\\":\\\"memory\\\",\\\"path\\\":\\\"/p\\\",\\\"query\\\":\\\"q=1\\\",\\\"fragment\\\":\\\"f\\\"}\").uri;",
+    "expected": "\"memory:///p?q=1#f\""
+  },
+  {
+    "name": "json-location-empty-authority",
+    "command": "parseJSON(#loc, \"{\\\"scheme\\\":\\\"memory\\\",\\\"authority\\\":\\\"\\\",\\\"path\\\":\\\"/p\\\",\\\"query\\\":\\\"q=1\\\",\\\"fragment\\\":\\\"f\\\"}\").uri;",
+    "expected": "\"memory:///p?q=1#f\""
   }
 ]

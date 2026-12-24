@@ -136,12 +136,14 @@ To build it directly, run `cargo build --locked --release --bin rascal`.
 The executable is `target/release/rascal`.
 
 ```sh
+rascal
 rascal MyFile.rsc arg1 arg2
 rascal run my::Tool -- arg1 arg2
 ```
 
-Run the second command from the project root. The launcher reads
-`META-INF/RASCAL.MF` and loads local imports as needed.
+Bare `rascal` opens the REPL. To import local modules, start it from the
+project root. Project commands read `META-INF/RASCAL.MF` and load local
+imports as needed.
 [Native launcher options and benchmark setup](docs/PROJECT_RESOURCES.md#run-a-native-rascal-project)
 
 ## Start work

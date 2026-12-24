@@ -145,7 +145,7 @@ impl Evaluator<'_> {
                                     span,
                                     "ParseError",
                                     "The input is not a valid textual value.",
-                                    vec![Value::Location(Box::new(location))],
+                                    vec![Value::Location(location.into())],
                                 )
                             }
                             ReadError::Type(message) => self.runtime_error(

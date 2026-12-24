@@ -32,6 +32,7 @@ impl Evaluator<'_> {
 
     pub(super) fn thrown(&self, value: Value, span: Span) -> ExecutionError {
         ExecutionError::Thrown(Box::new(ThrownValue {
+            dispatch_mismatch: false,
             diagnostic: Diagnostic::at(&self.source, span, "Throw", value.display()),
             value,
         }))
@@ -52,6 +53,7 @@ impl Evaluator<'_> {
             declaration: None,
         };
         ExecutionError::Thrown(Box::new(ThrownValue {
+            dispatch_mismatch: false,
             value,
             diagnostic: Diagnostic::at(&self.source, span, kind, message),
         }))
@@ -172,6 +174,7 @@ pub(super) fn runtime_schema() -> crate::fields::Datatype {
             ],
         ),
         ("Java", vec![(Type::Str, "class"), (Type::Str, "message")]),
+        ("MalFormedURI", vec![(Type::Str, "uri")]),
         (
             "MultipleKey",
             vec![
@@ -190,7 +193,8 @@ pub(super) fn runtime_schema() -> crate::fields::Datatype {
                 common_keywords: 0,
                 positional: vec![(Type::Value, "v".into()), (Type::Str, "message".into())],
                 keywords: vec![],
-            }],
+            }
+            .into()],
         )]),
         common_keywords: Vec::new(),
         reification_incomplete: true,
@@ -207,7 +211,8 @@ pub(super) fn runtime_schema() -> crate::fields::Datatype {
                             .map(|(ty, name)| (ty, name.into()))
                             .collect(),
                         keywords: vec![],
-                    },
+                    }
+                    .into(),
                 )
             })
             .collect(),

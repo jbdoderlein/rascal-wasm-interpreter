@@ -1,0 +1,107 @@
+[
+  {
+    "name": "import",
+    "command": "import ImplodeCases;",
+    "expected": "void"
+  },
+  {
+    "name": "wordOK",
+    "command": "wordOK();",
+    "expected": "true"
+  },
+  {
+    "name": "collections",
+    "command": "collections();",
+    "expected": "true"
+  },
+  {
+    "name": "optional",
+    "command": "optional();",
+    "expected": "true"
+  },
+  {
+    "name": "tupleCase",
+    "command": "tupleCase();",
+    "expected": "true"
+  },
+  {
+    "name": "ambiguity",
+    "command": "ambiguity();",
+    "expected": "true"
+  },
+  {
+    "name": "wrong",
+    "command": "wrong();",
+    "expected": "\"Cannot find a constructor for Other with name integer and arity 1 for syntax type \\'E\\'\""
+  },
+  {
+    "name": "arity",
+    "command": "arity();",
+    "expected": "\"3/2\""
+  },
+  {
+    "name": "missingLex",
+    "command": "missingLex();",
+    "expected": "\"Missing lexical constructor\""
+  },
+  {
+    "name": "commentsOK",
+    "command": "commentsOK();",
+    "expected": "true"
+  },
+  {
+    "name": "sourceText",
+    "command": "sourceText();",
+    "expected": "true"
+  },
+  {
+    "name": "invalidIntPayload",
+    "command": "invalidIntPayload();",
+    "expected": "\"NumberFormatException: For input string: \\\"xx\\\"\""
+  },
+  {
+    "name": "invalidRealPayload",
+    "command": "invalidRealPayload();",
+    "expected": "\"NumberFormatException: Character x is neither a decimal digit number, decimal point, nor \\\"e\\\" notation exponential mark.\""
+  },
+  {
+    "name": "lexicalPrimitives",
+    "command": "lexicalPrimitives();",
+    "expected": "true"
+  },
+  {
+    "name": "snapshot",
+    "command": "snapshot();",
+    "expected": "true"
+  },
+  {
+    "name": "exprFields",
+    "command": "exprFields();",
+    "expected": "<1,2,2,3,2>"
+  },
+  {
+    "name": "yieldList",
+    "command": "yieldList();",
+    "expected": "[\"1\",\"2\"]"
+  },
+  {
+    "name": "invalidBool",
+    "command": "invalidBool();",
+    "expected": "\"Bool type does not match with yes\""
+  },
+  {
+    "name": "repetitions",
+    "command": "repetitions();",
+    "expected": "true"
+  },
+  {
+    "name": "genericFailure",
+    "command": "genericFailure();",
+    "expected": "\"Missing lexical constructor\""
+  },
+  {
+    "name": "qualified",
+    "command": "qualified();",
+    "expected": "true"
+  }
+]

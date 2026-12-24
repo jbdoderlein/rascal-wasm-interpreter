@@ -253,8 +253,6 @@
     "command": "(bool(){return /<x:[a-z]+>-<x>/ := \"abc-abc\" && x==\"abc\";})();",
     "category": "reference-observation",
     "freshSession": true,
-    "implementationStatus": "unsupported",
-    "nativeError": "UnsupportedOperation",
     "expected": "true"
   },
   {
@@ -262,8 +260,6 @@
     "command": "/<x:[a-z]+>-<x>/ !:= \"abc-def\";",
     "category": "reference-observation",
     "freshSession": true,
-    "implementationStatus": "unsupported",
-    "nativeError": "UnsupportedOperation",
     "expected": "true"
   },
   {
@@ -271,8 +267,6 @@
     "command": "/a(?=b)/ := \"ab\";",
     "category": "reference-observation",
     "freshSession": true,
-    "implementationStatus": "unsupported",
-    "nativeError": "UnsupportedOperation",
     "expected": "true"
   },
   {
@@ -280,8 +274,6 @@
     "command": "/(?\\<=a)b/ := \"ab\";",
     "category": "reference-observation",
     "freshSession": true,
-    "implementationStatus": "unsupported",
-    "nativeError": "UnsupportedOperation",
     "expected": "true"
   },
   {
@@ -342,8 +334,6 @@
     "command": "(bool(){return /(<x:([a-z]+)>)/ := \"abc\" && x==\"abc\";})();",
     "category": "reference-observation",
     "freshSession": true,
-    "implementationStatus": "unsupported",
-    "nativeError": "UnsupportedOperation",
     "expected": "true"
   },
   {
@@ -737,8 +727,6 @@
     "command": "(str(){if(/(a)<x:(b)>/ := \"ab\")return _0;return \"miss\";})();",
     "category": "reference-observation",
     "freshSession": true,
-    "implementationStatus": "unsupported",
-    "nativeError": "UnsupportedOperation",
     "expected": "\"a\""
   },
   {

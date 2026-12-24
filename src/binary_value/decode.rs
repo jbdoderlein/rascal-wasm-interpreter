@@ -181,7 +181,7 @@ impl Decoder<'_> {
                 coefficient: BigInt::from_signed_bytes_be(bytes(m, 1)?.ok_or(FIELDS)?),
                 scale: integer(m, 2)?.unwrap_or(0),
             }),
-            5 => Value::Location(Box::new(self.location(m)?)),
+            5 => Value::Location(self.location(m)?.into()),
             6 => Value::String(text(m, 1)?.unwrap_or("").into()),
             7 | 8 => self.node(m)?,
             9 => Value::Tuple(self.sequence(m)?.into()),
@@ -230,7 +230,7 @@ impl Decoder<'_> {
         field(m, 1).map_or_else(|| Ok(Vec::new()), |f| self.values(f))
     }
 
-    fn keywords(&mut self, mode: &Field<'_>) -> Result<BTreeMap<String, Value>, Error> {
+    fn keywords(&mut self, mode: &Field<'_>) -> Result<crate::VecMap<Value>, Error> {
         let m = nested(mode)?;
         if m.id != 13 {
             return Err(FIELDS);
@@ -295,8 +295,8 @@ impl Decoder<'_> {
             }
         }
         Ok(Value::Data {
-            datatype: declaration.datatype.clone(),
-            constructor: declaration.name.clone(),
+            datatype: declaration.datatype,
+            constructor: declaration.name,
             fields: children.into(),
             arguments,
             keywords: keywords.into(),
@@ -391,7 +391,7 @@ impl Decoder<'_> {
                     .filter(|declaration| declaration.type_parameters == parameters)
                     .unwrap_or_else(|| {
                         Arc::new(Constructor {
-                            datatype,
+                            datatype: datatype.into(),
                             declaration_only: true,
                             name: name.into(),
                             fields,

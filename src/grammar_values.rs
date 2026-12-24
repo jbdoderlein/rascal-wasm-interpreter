@@ -8,7 +8,7 @@
 use crate::{value::Value, Diagnostic, Grammar, Nonterminal, Source, Span};
 use std::collections::{BTreeMap, BTreeSet};
 
-#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, serde::Serialize, serde::Deserialize)]
 pub(crate) enum SyntaxType {
     Sort(String),
     Parameter(String),
@@ -225,10 +225,10 @@ impl SyntaxType {
         }
     }
 }
-fn data(datatype: &str, constructor: &str, fields: Vec<Value>) -> Value {
+fn data(datatype: &'static str, constructor: &'static str, fields: Vec<Value>) -> Value {
     Value::Data {
-        datatype: datatype.into(),
-        constructor: constructor.into(),
+        datatype: crate::name::Name::fixed(datatype),
+        constructor: crate::name::Name::fixed(constructor),
         fields: fields.into(),
         arguments: vec![],
         keywords: BTreeMap::new().into(),
@@ -253,7 +253,7 @@ fn parts<'a>(v: &'a Value, datatype: &str) -> Result<(&'a str, &'a [Value]), Str
 const MAX_DEFINITIONS: usize = 4096;
 const MAX_DEPTH: usize = 256;
 const MAX_PRODUCTIONS: usize = 16_384;
-const MAX_TREE_NODES: usize = 100_000;
+const MAX_TREE_NODES: usize = 1_000_000;
 fn checkpoint(interrupt: &dyn Fn() -> bool) -> Result<(), String> {
     if interrupt() {
         Err("Interrupted".into())
@@ -261,7 +261,7 @@ fn checkpoint(interrupt: &dyn Fn() -> bool) -> Result<(), String> {
         Ok(())
     }
 }
-fn sym(name: &str, fields: Vec<Value>) -> Value {
+fn sym(name: &'static str, fields: Vec<Value>) -> Value {
     data("Symbol", name, fields)
 }
 fn prod(def: Value, symbols: Vec<Value>) -> Value {
@@ -491,10 +491,9 @@ pub(crate) fn definition_values(
                     }
                 }
                 let modifier_assoc = match rule.modifier.as_str() {
-                    "assoc" => Some(data("Associativity", "left", vec![])),
-                    "left" | "right" | "non-assoc" => {
-                        Some(data("Associativity", &rule.modifier, vec![]))
-                    }
+                    "assoc" | "left" => Some(data("Associativity", "left", vec![])),
+                    "right" => Some(data("Associativity", "right", vec![])),
+                    "non-assoc" => Some(data("Associativity", "non-assoc", vec![])),
                     _ => None,
                 };
                 let attr = if rule.modifier == "bracket" {
@@ -868,6 +867,7 @@ pub(crate) struct PreparedGrammar {
     grammar: Grammar,
     start: Nonterminal,
     outputs: BTreeMap<crate::ProductionId, Output>,
+    symbols: Vec<(Value, Nonterminal)>,
 }
 struct Compiler<'a> {
     builder: crate::GrammarBuilder,
@@ -1153,7 +1153,7 @@ impl Compiler<'_> {
                     },
                 )?;
                 if name != "opt" {
-                    // Use a nonempty tail for star. This avoids duplicate derivations.
+                    // Use a nonempty helper for star. This avoids duplicate derivations.
                     let tail = if name == "iter-star" {
                         self.builder.nonterminal(format!("$tail{}", nt.0))
                     } else {
@@ -1170,7 +1170,7 @@ impl Compiler<'_> {
                         )?;
                         self.rule(
                             tail,
-                            vec![child.clone(), tail.into()],
+                            vec![tail.into(), child.clone()],
                             Output::Regular {
                                 production: regular.clone(),
                                 tail: true,
@@ -1179,7 +1179,7 @@ impl Compiler<'_> {
                     }
                     self.rule(
                         nt,
-                        vec![child, tail.into()],
+                        vec![tail.into(), child],
                         Output::Regular {
                             production: regular,
                             tail: true,
@@ -1223,11 +1223,11 @@ impl Compiler<'_> {
                         },
                     )?;
                 }
-                let mut sequence = vec![child];
+                let mut sequence = vec![tail.into()];
                 for s in separators {
                     sequence.push(self.symbol(s, depth + 1)?);
                 }
-                sequence.push(tail.into());
+                sequence.push(child);
                 self.rule(
                     nt,
                     sequence.clone(),
@@ -1637,6 +1637,7 @@ pub(crate) fn prepare(
         grammar,
         start,
         outputs: c.outputs,
+        symbols: c.symbols,
     })
 }
 fn diagnostic(source: &Source, span: Span, message: String) -> Diagnostic {
@@ -1711,7 +1712,54 @@ impl From<Diagnostic> for ParseFailure {
     }
 }
 
+/// A syntax hole: an extra alternative of `target` that matches only `marker`.
+pub(crate) struct GrammarHole {
+    pub target: Value,
+    pub marker: String,
+    pub production: Value,
+}
 impl PreparedGrammar {
+    /// The nonterminal of `symbol`. A regular symbol can need its own entry rules.
+    pub(crate) fn entry(&self, symbol: &Value) -> Option<Nonterminal> {
+        if !matches!(
+            parts(symbol, "Symbol"),
+            Ok(("sort" | "lex" | "layouts" | "keywords", _))
+        ) {
+            return None;
+        }
+        let (_, id) = self.symbols.iter().find(|(s, _)| same(s, symbol))?;
+        Some(*id)
+    }
+    pub(crate) fn start(&self) -> Nonterminal {
+        self.start
+    }
+    /// Parse a concrete syntax fragment. The holes exist only during this call.
+    pub(crate) fn parse_fragment(
+        &mut self,
+        start: Nonterminal,
+        source: &str,
+        input: &str,
+        holes: Vec<GrammarHole>,
+        interrupt: &dyn Fn() -> bool,
+    ) -> Result<Value, ParseFailure> {
+        let mut added = Vec::new();
+        for hole in holes {
+            // A target that the start symbol does not reach cannot match.
+            if let Some((_, head)) = self.symbols.iter().find(|(s, _)| same(s, &hole.target)) {
+                let id = self.grammar.push_literal(*head, hole.marker);
+                self.outputs.insert(id, Output::Production(hole.production));
+                added.push(id);
+            }
+        }
+        let own = std::mem::replace(&mut self.start, start);
+        let result = self.parse(source, input, ParseOptions::default(), interrupt);
+        self.start = own;
+        for id in added.iter().rev() {
+            self.grammar.pop_literal();
+            self.outputs.remove(id);
+        }
+        result
+    }
     pub(crate) fn parse(
         &self,
         source: &str,
@@ -1819,7 +1867,7 @@ impl Converter<'_> {
                 Value::Tuple(vec![int(location.end.line), int(location.end.column)].into()),
             ])
             .map_err(|e| self.error(span, e.kind, &e.message))?;
-        Ok(Value::Location(Box::new(value)))
+        Ok(Value::Location(value.into()))
     }
     fn located(&self, mut value: Value, span: Span) -> Result<Value, ParseFailure> {
         let location = self.location(span)?;
@@ -2099,7 +2147,7 @@ impl Converter<'_> {
         }
     }
 
-    /// ListContainerNodeFlattener.convertToUPTR. The forest stores lists as right-recursive helper chains.
+    /// ListContainerNodeFlattener.convertToUPTR. The forest stores lists as recursive helper chains.
     /// This method rebuilds the predecessor links of the reference list nodes from those chains.
     fn list(
         &mut self,
@@ -2189,30 +2237,33 @@ impl Converter<'_> {
                     graph.empty |= list == root;
                     continue;
                 }
-                let items = if *tail {
-                    &children[..children.len() - 1]
+                // With `tail`, the first child is the list before the last items.
+                let (rest, items) = if *tail {
+                    (Some(children[0]), &children[1..])
                 } else {
-                    &children[..]
+                    (None, &children[..])
                 };
-                let element = self.forest.node(items[0]).span;
+                let (first, last) = (items[0], items[items.len() - 1]);
+                let element = self.forest.node(first).span;
                 if element.start == element.end {
-                    graph.nullable_elements.insert(items[0]);
-                }
-                if list == root {
-                    graph.starts.insert(items[0]);
+                    graph.nullable_elements.insert(first);
                 }
                 for pair in items.windows(2) {
                     link(&mut graph, pair[0], pair[1]);
                 }
-                if *tail {
-                    let next = *children.last().unwrap();
-                    for first in self.forest.node(next).alternatives() {
-                        link(&mut graph, *items.last().unwrap(), first.children[0]);
-                    }
-                    pending.push(next);
-                } else if !graph.lasts.contains(&items[0]) {
-                    graph.lasts.push(items[0]);
+                // The root holds the end of the list. The alternative without a
+                // rest holds the start.
+                if list == root && !graph.lasts.contains(&last) {
+                    graph.lasts.push(last);
                 }
+                if rest.is_none() {
+                    graph.starts.insert(first);
+                }
+                let Some(rest) = rest else { continue };
+                for alternative in self.forest.node(rest).alternatives() {
+                    link(&mut graph, *alternative.children.last().unwrap(), first);
+                }
+                pending.push(rest);
             }
         }
         Ok(graph)
@@ -2707,7 +2758,7 @@ mod tests {
         let Value::Data { keywords, .. } = &mut tree else {
             unreachable!()
         };
-        keywords.insert("src".into(), Value::Location(Box::new(loc)));
+        keywords.insert("src".into(), Value::Location(loc.into()));
         tree
     }
     #[test]

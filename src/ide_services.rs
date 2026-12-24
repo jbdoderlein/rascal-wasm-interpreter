@@ -1,7 +1,7 @@
 //! Fixed signatures for the headless IDE services.
 use crate::command::{KeywordParameter, Type};
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub(crate) enum IdeService {
     Browse,
     Edit,

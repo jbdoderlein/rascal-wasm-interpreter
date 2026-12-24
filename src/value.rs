@@ -1,4 +1,4 @@
-use std::{collections::BTreeMap, sync::Arc};
+use std::sync::Arc;
 
 use num_bigint::BigInt;
 
@@ -16,9 +16,9 @@ pub(crate) struct ParserValue {
 
 #[derive(Clone, Debug)]
 pub(crate) struct Constructor {
-    pub datatype: String,
+    pub datatype: crate::name::Name,
     pub declaration_only: bool,
-    pub name: String,
+    pub name: crate::name::Name,
     pub type_parameters: Vec<Type>,
     pub fields: Vec<(Type, String)>,
     pub keywords: Vec<KeywordParameter>,
@@ -41,24 +41,24 @@ pub(crate) enum Value {
     Rational(crate::rational::Rational),
     Real(crate::decimal::Decimal),
     DateTime(Box<crate::datetime::DateTimeValue>),
-    Location(Box<crate::location::SourceLocationValue>),
+    Location(Shared<crate::location::SourceLocationValue>),
     Boolean(bool),
     String(String),
-    List(Shared<Vec<Value>>),
-    Set(Shared<Vec<Value>>),
-    Map(Shared<Vec<(Value, Value)>>),
-    Tuple(Shared<Vec<Value>>),
+    List(Shared<crate::entries::Elements>),
+    Set(Shared<crate::entries::Elements>),
+    Map(Shared<crate::entries::Entries>),
+    Tuple(Shared<crate::entries::Elements>),
     Node {
         name: String,
-        children: Shared<Vec<Value>>,
-        keywords: Shared<BTreeMap<String, Value>>,
+        children: Shared<crate::entries::Elements>,
+        keywords: crate::keywords::Keywords,
     },
     Data {
-        datatype: String,
-        constructor: String,
-        fields: Shared<Vec<Value>>,
+        datatype: crate::name::Name,
+        constructor: crate::name::Name,
+        fields: Shared<crate::entries::Elements>,
         arguments: Vec<Type>,
-        keywords: Shared<BTreeMap<String, Value>>,
+        keywords: crate::keywords::Keywords,
         declaration: Option<Arc<Constructor>>,
     },
     Function(Vec<FunctionCandidate>),
@@ -240,7 +240,7 @@ impl Value {
                     .iter()
                     .map(|f| Type::Function(Box::new(f.result.clone()), f.parameter_types.clone()))
                     .collect();
-                Type::Overloaded(types)
+                Type::Overloaded(types.into())
             }
             Self::Composed(function) => function.ty.clone(),
             Self::Constructor(c) => Type::Function(
@@ -398,11 +398,12 @@ impl Value {
                 .collect::<Vec<_>>()
                 .join("\n"),
             Self::Composed(function) => format!(
-                "{} 'o' {}",
+                "{} '{}' {}",
                 function.left.value.display(),
+                if function.choice { "+" } else { "o" },
                 function.right.value.display()
             ),
-            Self::Constructor(c) => c.name.clone(),
+            Self::Constructor(c) => c.name.into(),
             Self::Builtin(name) => name.clone(),
             Self::Parser(_) => format!("{};", self.ty().name()),
             Self::Uninitialized => "<uninitialized>".into(),
@@ -478,7 +479,7 @@ impl Value {
                 a.ptr_eq(b)
                     || a.len() == b.len()
                         && a.iter()
-                            .map(|v| contains(b, v))
+                            .map(|v| b.holds(v))
                             .collect::<Result<Vec<_>, _>>()?
                             .into_iter()
                             .all(|v| v)
@@ -491,7 +492,7 @@ impl Value {
                 } else {
                     let mut same = true;
                     for (k, v) in a {
-                        match map_find(b, k)? {
+                        match b.find(k)? {
                             Some(i) => same &= v.equal(&b[i].1)?,
                             None => same = false,
                         }
@@ -548,7 +549,7 @@ impl Value {
 pub(crate) fn callable_equal(a: &Function, b: &Function) -> bool {
     a.environment == b.environment && a.syntax == b.syntax
 }
-fn equal_values(a: &Shared<Vec<Value>>, b: &Shared<Vec<Value>>) -> Result<bool, &'static str> {
+fn equal_values(a: &Shared<crate::entries::Elements>, b: &Shared<crate::entries::Elements>) -> Result<bool, &'static str> {
     if a.ptr_eq(b) {
         return Ok(true);
     }
@@ -563,8 +564,8 @@ fn equal_values(a: &Shared<Vec<Value>>, b: &Shared<Vec<Value>>) -> Result<bool, 
     Ok(true)
 }
 fn equal_keywords(
-    a: &Shared<BTreeMap<String, Value>>,
-    b: &Shared<BTreeMap<String, Value>>,
+    a: &crate::keywords::Keywords,
+    b: &crate::keywords::Keywords,
 ) -> Result<bool, &'static str> {
     if a.ptr_eq(b) {
         return Ok(true);
@@ -779,6 +780,7 @@ pub(crate) fn quote_character(out: &mut String, c: char) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::collections::BTreeMap;
 
     #[test]
     fn nodes_keep_quoted_names_keywords_and_distinct_constructor_identity() {
@@ -793,7 +795,7 @@ mod tests {
         assert!(!node.matches(&Type::Named("Box".into())));
         assert_eq!(node.display(), "\"box\"(1,item=2)");
         assert!(node.equal(&node.clone()).unwrap());
-        let constructor = data(BTreeMap::from([("item".into(), integer(2))]));
+        let constructor = data(BTreeMap::from([("item".into(), integer(2))]).into());
         assert!(!node.equal(&constructor).unwrap());
         assert!(!constructor.equal(&node).unwrap());
         let mut changed = node.clone();
@@ -918,7 +920,7 @@ mod tests {
         assert!(narrow.matches(&Type::Function(Box::new(Type::Value), vec![Type::Value])));
         assert!(!narrow.matches(&Type::Function(Box::new(Type::Value), vec![Type::Bool])));
     }
-    fn data(keywords: BTreeMap<String, Value>) -> Value {
+    fn data(keywords: crate::VecMap<Value>) -> Value {
         Value::Data {
             datatype: "Box".into(),
             constructor: "box".into(),
@@ -931,7 +933,7 @@ mod tests {
 
     #[test]
     fn generic_data_keeps_runtime_arguments_and_explicit_keywords() {
-        let value = data(BTreeMap::from([("item".into(), integer(2))]));
+        let value = data(BTreeMap::from([("item".into(), integer(2))]).into());
         let ty = Type::Applied("Box".into(), vec![Type::Int]);
         assert_eq!(value.ty(), ty);
         assert!(value.matches(&ty));
@@ -940,7 +942,7 @@ mod tests {
         assert_eq!(value.display(), "box(1,item=2)");
         assert!(value.equal(&value.clone()).unwrap());
         assert!(!value
-            .equal(&data(BTreeMap::from([("item".into(), integer(3))])))
+            .equal(&data(BTreeMap::from([("item".into(), integer(3))]).into()))
             .unwrap());
     }
 
@@ -948,7 +950,7 @@ mod tests {
     fn callable_equality_applies_to_nested_keyword_values() {
         let callable = constructor_value(Type::Int);
         assert!(callable.equal(&callable).unwrap());
-        let value = data(BTreeMap::from([("callback".into(), callable)]));
+        let value = data(BTreeMap::from([("callback".into(), callable)]).into());
         assert!(value.equal(&value.clone()).unwrap());
         assert_eq!(
             map_find(&[(value.clone(), integer(1))], &value).unwrap(),
@@ -958,7 +960,7 @@ mod tests {
     #[test]
     fn function_types_use_parameter_types_for_every_alternative() {
         use crate::command::{Expr, ExprKind, FunctionBody};
-        let first = Arc::new(Function {
+        let first = Arc::new(Function { environment: 0, code: Arc::new(crate::session::FunctionCode {
             memo: None,
             syntax: "test-function".into(),
             result: Type::Int,
@@ -975,15 +977,15 @@ mod tests {
                 span: crate::Span { start: 0, end: 1 },
             }),
             source: Arc::new(Source::new("test:///value", "1")),
-            environment: 0,
             signature: "int (str);".into(),
             accumulators: vec![],
             property: Default::default(),
-        });
+}) });
         let mut second = (*first).clone();
-        second.result = Type::Bool;
-        second.parameter_types = vec![Type::Int];
-        second.signature = "bool (int);".into();
+        let code = Arc::make_mut(&mut second.code);
+        code.result = Type::Bool;
+        code.parameter_types = vec![Type::Int];
+        code.signature = "bool (int);".into();
         let first_type = Type::Function(Box::new(Type::Int), vec![Type::Str]);
         assert_eq!(Value::Function(vec![first.clone().into()]).ty(), first_type);
         assert_eq!(
@@ -995,7 +997,7 @@ mod tests {
             Type::Overloaded(vec![
                 first_type,
                 Type::Function(Box::new(Type::Bool), vec![Type::Int]),
-            ])
+            ].into())
         );
     }
 
@@ -1018,8 +1020,8 @@ mod tests {
     #[test]
     fn implicit_and_explicit_keyword_defaults_are_not_equal() {
         // Reference: experiments/reference/salix-prerequisites-results.json.
-        let implicit = data(BTreeMap::new());
-        let explicit = data(BTreeMap::from([("item".into(), integer(1))]));
+        let implicit = data(Default::default());
+        let explicit = data(BTreeMap::from([("item".into(), integer(1))]).into());
         assert!(!implicit.equal(&explicit).unwrap());
         assert!(!explicit.equal(&implicit).unwrap());
         assert!(explicit.equal(&explicit.clone()).unwrap());

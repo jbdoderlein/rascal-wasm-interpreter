@@ -353,15 +353,24 @@ impl Evaluator<'_> {
     ) -> Result<TypedValue, ExecutionError> {
         let callee = self.expr(test)?;
         let function = match &callee.value {
-            Value::Function(alternatives) if alternatives.len() == 1 => alternatives[0].clone(),
-            _ => {
-                return Err(self.error(
-                    span,
-                    "UnsupportedOperation",
-                    "A property test requires exactly one test function.",
-                ))
+            Value::Function(alternatives) if alternatives.len() == 1 => Some(&alternatives[0]),
+            Value::Function(alternatives) => {
+                let mut tests = alternatives
+                    .iter()
+                    .filter(|function| function.property.is_test);
+                tests.next().filter(|_| tests.next().is_none())
             }
-        };
+            _ => None,
+        }
+        .cloned()
+        .ok_or_else(|| {
+            self.error(
+                span,
+                "UnsupportedOperation",
+                "A property test requires exactly one test function.",
+            )
+        })?;
+        let callee = TypedValue::plain(Value::Function(vec![function.clone()]));
         if function.parameters.iter().any(|p| p.varargs) {
             return Err(self.error(
                 span,
@@ -494,7 +503,7 @@ impl Evaluator<'_> {
                     Value::String(random_string(random, length))
                 }
             }
-            Type::Loc => Value::Location(Box::new(random_location(random, depth))),
+            Type::Loc => Value::Location(random_location(random, depth).into()),
             Type::DateTime => {
                 let low = -700 * DAY_SECONDS;
                 let high = NOW_EPOCH_SECONDS + 700 * DAY_SECONDS;
@@ -587,7 +596,7 @@ impl Evaluator<'_> {
                 Value::List(values.into())
             }
             Type::Set(element) => {
-                let mut values = Vec::new();
+                let mut values = crate::entries::Elements::default();
                 if depth > 0 && random.boolean() {
                     let size = width.min(1 + random.below(depth));
                     if **element != Type::Void {
@@ -595,10 +604,8 @@ impl Evaluator<'_> {
                             // The reference keeps the depth for set elements.
                             let value =
                                 self.random_value(random, element, bindings, depth, width, span)?;
-                            if !crate::value::contains(&values, &value)
-                                .map_err(|m| self.semantic(m, span))?
-                            {
-                                values.push(value);
+                            if !values.holds(&value).map_err(|m| self.semantic(m, span))? {
+                                values.push_new(value);
                             }
                         }
                     }
@@ -606,7 +613,7 @@ impl Evaluator<'_> {
                 Value::Set(values.into())
             }
             Type::Map(key_type, value_type) => {
-                let mut entries: Vec<(Value, Value)> = Vec::new();
+                let mut entries = crate::entries::Entries::default();
                 if depth > 0 && random.boolean() {
                     let size = width.min(1 + random.below(depth));
                     if **key_type != Type::Void && **value_type != Type::Void {
@@ -628,11 +635,9 @@ impl Evaluator<'_> {
                                 span,
                             )?;
                             // IMapWriter.put replaces the value of an existing key.
-                            match crate::value::map_find(&entries, &key)
-                                .map_err(|m| self.semantic(m, span))?
-                            {
-                                Some(index) => entries[index].1 = value,
-                                None => entries.push((key, value)),
+                            match entries.find(&key).map_err(|m| self.semantic(m, span))? {
+                                Some(index) => *entries.value_mut(index) = value,
+                                None => entries.push_new((key, value)),
                             }
                         }
                     }

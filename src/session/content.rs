@@ -112,10 +112,10 @@ pub(crate) fn callable_type(name: &str) -> Option<Type> {
     match alternatives.as_slice() {
         [] => None,
         [ty] => Some(ty.clone()),
-        _ => Some(Type::Overloaded(alternatives)),
+        _ => Some(Type::Overloaded(alternatives.into())),
     }
 }
-pub(super) fn aliases(module: &str) -> BTreeMap<String, Alias> {
+pub(super) fn aliases(module: &str) -> BTreeMap<String, Shared<Alias>> {
     let mut aliases = BTreeMap::new();
     for (name, ty) in [("Body", body_type()), ("ViewColumn", Type::Int)] {
         for key in [
@@ -128,7 +128,8 @@ pub(super) fn aliases(module: &str) -> BTreeMap<String, Alias> {
                 Alias {
                     parameters: vec![],
                     ty: ty.clone(),
-                },
+                }
+                .into(),
             );
         }
     }
@@ -166,14 +167,15 @@ fn body_type() -> Type {
 fn callback_type() -> Type {
     Type::Function(Box::new(named("Response")), vec![named("Request")])
 }
-fn fields(pos: Vec<(Type, &str)>, keywords: Vec<KeywordParameter>) -> ConstructorFields {
+fn fields(pos: Vec<(Type, &str)>, keywords: Vec<KeywordParameter>) -> Shared<ConstructorFields> {
     ConstructorFields {
         common_keywords: 0,
         positional: pos.into_iter().map(|(t, n)| (t, n.into())).collect(),
         keywords,
     }
+    .into()
 }
-fn schema(constructors: Vec<(&str, ConstructorFields)>) -> Datatype {
+fn schema(constructors: Vec<(&str, Shared<ConstructorFields>)>) -> Datatype {
     Datatype {
         native_origin: Some("Content"),
         order: Vec::new(),
@@ -365,10 +367,10 @@ fn mime_types() -> Value {
         .collect(),
     )
 }
-fn data(datatype: &str, constructor: &str, fields: Vec<Value>) -> Value {
+fn data(datatype: &'static str, constructor: &'static str, fields: Vec<Value>) -> Value {
     Value::Data {
-        datatype: datatype.into(),
-        constructor: constructor.into(),
+        datatype: crate::name::Name::fixed(datatype),
+        constructor: crate::name::Name::fixed(constructor),
         fields: fields.into(),
         arguments: vec![],
         keywords: BTreeMap::new().into(),
@@ -450,7 +452,8 @@ impl Evaluator<'_> {
                 Alias {
                     parameters: vec![],
                     ty: named(name),
-                },
+                }
+                .into(),
             );
             if let Some(visible) = &mut self.session.visible_types {
                 visible.insert(name.clone());

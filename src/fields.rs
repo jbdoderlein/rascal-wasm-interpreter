@@ -7,6 +7,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::{
     command::{KeywordParameter, Type},
+    shared::Shared,
     value::Value,
 };
 
@@ -22,11 +23,11 @@ pub(crate) struct Datatype {
     pub native_origin: Option<&'static str>,
     /// Constructor names in declaration order. Built-in schemas leave it empty.
     pub order: Vec<String>,
-    pub overloads: BTreeMap<String, Vec<ConstructorFields>>,
+    pub overloads: BTreeMap<String, Vec<Shared<ConstructorFields>>>,
     pub common_keywords: Vec<KeywordParameter>,
     pub reification_incomplete: bool,
     pub parameters: Vec<Type>,
-    pub constructors: BTreeMap<String, ConstructorFields>,
+    pub constructors: BTreeMap<String, Shared<ConstructorFields>>,
 }
 pub(crate) fn same_constructor_signature(a: &[(Type, String)], b: &[(Type, String)]) -> bool {
     a.len() == b.len() && a.iter().zip(b).all(|((left, _), (right, _))| left == right)
@@ -37,6 +38,7 @@ impl Datatype {
             .get(name)
             .into_iter()
             .chain(self.overloads.get(name).into_iter().flatten())
+            .map(|fields| &**fields)
     }
     pub fn fields(&self, name: &str, arity: usize) -> Option<&ConstructorFields> {
         let mut candidates = self.variants(name).filter(|f| f.positional.len() == arity);
@@ -82,7 +84,7 @@ impl Datatype {
             }
         }
     }
-    fn merge_overload(&mut self, name: &str, fields: &ConstructorFields) {
+    fn merge_overload(&mut self, name: &str, fields: &Shared<ConstructorFields>) {
         if self.constructors.get(name).is_some_and(|current| {
             same_constructor_signature(&current.positional, &fields.positional)
         }) {
@@ -115,9 +117,50 @@ impl Datatype {
         self.constructors
             .values()
             .chain(self.overloads.values().flatten())
+            .map(|fields| &**fields)
     }
 }
 pub(crate) type Datatypes = BTreeMap<String, Datatype>;
+
+/// The datatypes that declare each constructor name, for each live `Datatypes` payload.
+#[derive(Default)]
+pub(crate) struct ConstructorIndex(std::cell::RefCell<crate::hash::FastMap<usize, IndexEntry>>);
+type IndexEntry = (
+    std::sync::Weak<Datatypes>,
+    std::rc::Rc<crate::hash::FastMap<String, Vec<String>>>,
+);
+
+impl ConstructorIndex {
+    pub fn declaring(
+        &self,
+        datatypes: &crate::shared::Shared<Datatypes>,
+    ) -> std::rc::Rc<crate::hash::FastMap<String, Vec<String>>> {
+        let key = datatypes.downgrade();
+        let address = key.as_ptr() as usize;
+        if let Some((_, index)) = self.0.borrow().get(&address) {
+            return index.clone();
+        }
+        let mut index: crate::hash::FastMap<String, Vec<String>> = Default::default();
+        for (datatype, schema) in datatypes.iter() {
+            let overload_only = schema
+                .overloads
+                .keys()
+                .filter(|name| !schema.constructors.contains_key(*name));
+            for name in schema.constructors.keys().chain(overload_only) {
+                index
+                    .entry(name.clone())
+                    .or_default()
+                    .push(datatype.clone());
+            }
+        }
+        let index = std::rc::Rc::new(index);
+        let mut entries = self.0.borrow_mut();
+        // A dead payload keeps its address reserved until its entry is removed.
+        entries.retain(|_, (payload, _)| payload.strong_count() > 0);
+        entries.insert(address, (key, index.clone()));
+        index
+    }
+}
 
 #[derive(Debug)]
 pub(crate) struct FieldError {
@@ -161,13 +204,20 @@ fn constructor_fields<'a>(
     else {
         return None;
     };
+    let visible = || definitions.get(datatype.as_str())?.fields(constructor, fields.len());
     if let Some(declaration) = declaration {
-        return Some((&declaration.fields, &declaration.keywords));
+        // A binary file reader that does not see a datatype gives its values a
+        // declaration without keyword fields. The datatype that is visible here
+        // declares them, such as `Tree.src`.
+        let keywords = match visible() {
+            Some(seen) if declaration.declaration_only && declaration.keywords.is_empty() => {
+                &seen.keywords
+            }
+            _ => &declaration.keywords,
+        };
+        return Some((&declaration.fields, keywords));
     }
-    let fields = definitions
-        .get(datatype)?
-        .fields(constructor, fields.len())?;
-    Some((&fields.positional, &fields.keywords))
+    visible().map(|fields| (&fields.positional[..], &fields.keywords[..]))
 }
 
 pub(crate) fn keyword<'a>(
@@ -211,7 +261,7 @@ fn field_type(value: &Value, ty: &Type, definitions: &Datatypes) -> Type {
         return ty.clone();
     };
     let bindings = definitions
-        .get(datatype)
+        .get(datatype.as_str())
         .into_iter()
         .flat_map(|d| &d.parameters)
         .zip(arguments)
@@ -447,7 +497,7 @@ pub(crate) fn read(
                     .map(|v| (v.clone(), field_type(value, &keyword.ty, definitions)))
                     .ok_or_else(|| error("KeywordDefault", name));
             }
-            let declared = definitions.get(datatype).is_some_and(|d| {
+            let declared = definitions.get(datatype.as_str()).is_some_and(|d| {
                 d.all_fields().any(|fs| {
                     fs.positional.iter().any(|(_, n)| n == name)
                         || fs.keywords.iter().any(|k| k.name == name)
@@ -580,7 +630,7 @@ pub(crate) fn replace(
         ),
         (Value::Location(location), Type::Loc) => location
             .update(name, &replacement)
-            .map(|v| Value::Location(Box::new(v)))
+            .map(|v| Value::Location(v.into()))
             .map_err(|e| FieldError {
                 kind: e.kind,
                 message: e.message,
@@ -814,7 +864,7 @@ mod tests {
                             common_keywords: 0,
                             positional: vec![(Type::Int, "number".into())],
                             keywords: vec![],
-                        },
+                        }.into(),
                     ),
                     (
                         "empty".into(),
@@ -822,7 +872,7 @@ mod tests {
                             common_keywords: 0,
                             positional: vec![],
                             keywords: vec![],
-                        },
+                        }.into(),
                     ),
                 ]),
             },
@@ -902,7 +952,7 @@ mod tests {
                         common_keywords: 0,
                         positional: vec![(parameter, "item".into())],
                         keywords: vec![keyword],
-                    },
+                    }.into(),
                 )]),
             },
         )]);

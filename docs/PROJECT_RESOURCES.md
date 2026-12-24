@@ -197,6 +197,17 @@ The launcher gives Rascal code access to local files with the permissions of
 the current process. Use it with trusted code.
 [Launcher decision](DECISIONS.md#d55-native-project-launcher)
 
+### Open the native REPL
+
+Run `rascal` to open a session. Enter Rascal commands with their usual
+terminators. If the parser needs more input, the prompt changes to `>`.
+Use the arrow keys to recall commands from this session. Press Ctrl-C to
+discard the current input or interrupt an evaluation. Enter `:quit` or
+press Ctrl-D at an empty prompt to exit.
+
+Start the REPL from the project root to import local modules. Use
+`rascal repl --source DIR` to add another source directory.
+
 ### Run a single file
 
 ```sh

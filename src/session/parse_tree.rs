@@ -2,6 +2,10 @@
 use super::*;
 use crate::fields::{ConstructorFields, Datatype};
 
+mod implode;
+
+pub(super) const FUNCTIONS: &[&str] = &["parse", "parser", "firstAmbiguity", "printSymbol", "implode"];
+
 pub(super) fn schema() -> Datatype {
     let span = Span { start: 0, end: 0 };
     let unknown = Expr {
@@ -80,7 +84,7 @@ pub(super) fn schema() -> Datatype {
                             .map(|(ty, name)| (ty, name.into()))
                             .collect(),
                         keywords: keywords.clone(),
-                    },
+                    }.into(),
                 )
             })
             .collect(),
@@ -97,7 +101,7 @@ pub(super) fn recovery_error_schema() -> Datatype {
                     (Type::Loc, "src".into()),
                 ],
                 keywords: vec![],
-            },
+            }.into(),
         )]),
         reification_incomplete: true,
         ..Datatype::default()
@@ -114,7 +118,7 @@ impl Evaluator<'_> {
                 exports.extend(datatype.constructors.keys().cloned());
             }
         }
-        for name in ["parse", "parser", "firstAmbiguity", "printSymbol"] {
+        for &name in FUNCTIONS {
             self.insert(
                 name.into(),
                 Binding {

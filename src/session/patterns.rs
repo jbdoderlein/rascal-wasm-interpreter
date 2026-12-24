@@ -66,7 +66,7 @@ impl ResolvedPatternKind {
     }
 }
 
-pub(super) type MatchBindings = BTreeMap<String, TypedValue>;
+pub(super) type MatchBindings = crate::shared::Shared<crate::vecmap::VecMap<TypedValue>>;
 
 #[derive(Clone, Debug)]
 pub(super) struct MatchError {
@@ -81,14 +81,14 @@ enum Task {
     Match(Box<ResolvedPattern>, TypedValue),
     List {
         patterns: Arc<Vec<ResolvedPattern>>,
-        values: crate::shared::Shared<Vec<Value>>,
+        values: crate::shared::Shared<crate::entries::Elements>,
         pattern: usize,
         value: usize,
         stride: usize,
     },
     Set {
         patterns: Arc<Vec<ResolvedPattern>>,
-        values: crate::shared::Shared<Vec<Value>>,
+        values: crate::shared::Shared<crate::entries::Elements>,
         pattern: usize,
         remaining: Vec<usize>,
         ty: Type,
@@ -134,7 +134,7 @@ pub(super) struct Matcher {
     pending: Vec<Task>,
     choices: Vec<Choice>,
     bindings: MatchBindings,
-    last: MatchBindings,
+    last: Option<MatchBindings>,
     dynamic_types: BTreeMap<String, Type>,
     bind_formal_types: bool,
     resume: bool,
@@ -150,8 +150,8 @@ impl Matcher {
             steps: 0,
             pending: vec![Task::matching(pattern, subject)],
             choices: Vec::new(),
-            bindings: BTreeMap::new(),
-            last: BTreeMap::new(),
+            bindings: MatchBindings::default(),
+            last: None,
             dynamic_types: BTreeMap::new(),
             bind_formal_types: false,
             resume: false,
@@ -164,7 +164,7 @@ impl Matcher {
     }
 
     pub(super) fn last_bindings(&self) -> &MatchBindings {
-        &self.last
+        self.last.as_ref().unwrap_or(&self.bindings)
     }
 
     pub(super) fn bind_formal_types(&mut self, bindings: BTreeMap<String, Type>) {
@@ -203,13 +203,13 @@ impl Matcher {
         loop {
             check_interrupt(interrupt, self.span)?;
             let Some(task) = self.pending.pop() else {
-                self.last = self.bindings.clone();
+                self.last = Some(self.bindings.clone());
                 self.resume = true;
                 return Ok(Some(self.bindings.clone()));
             };
             self.steps = self.steps.saturating_add(1);
             if !self.step(task, interrupt, lookup, field)? {
-                self.last = self.bindings.clone();
+                self.last = Some(self.bindings.clone());
                 if !self.advance(interrupt)? {
                     self.finished = true;
                     return Ok(None);
@@ -436,7 +436,7 @@ impl Matcher {
                         }
                         let cursor = program.cursor(text, pattern.span)?;
                         self.choice(
-                            Task::RegexBindings(BTreeMap::new()),
+                            Task::RegexBindings(MatchBindings::default()),
                             Cursor::Regex(Box::new(cursor)),
                         );
                         Ok(false)
@@ -569,18 +569,23 @@ impl Matcher {
                         fields,
                         keywords,
                     } => {
+                        let tree = tree_as_node(&name, &subject.value);
                         let (actual, constructor, values, general_keywords) = match &subject.value {
+                            _ if tree.is_some() => {
+                                let (label, arguments) = tree.as_ref().unwrap();
+                                (None, label.as_str(), arguments, None)
+                            }
                             Value::Data {
                                 datatype,
                                 constructor,
                                 fields,
                                 ..
-                            } => (Some(datatype), constructor, fields, None),
+                            } => (Some(datatype), constructor.as_str(), fields, None),
                             Value::Node {
                                 name,
                                 children,
                                 keywords,
-                            } => (None, name, children, Some(keywords)),
+                            } => (None, name.as_str(), children, Some(keywords)),
                             _ => return Ok(false),
                         };
                         // The pinned ReifiedTypePattern does not match the specialized type value.
@@ -588,8 +593,8 @@ impl Matcher {
                         if datatypes.as_slice() == ["type"] {
                             return Ok(false);
                         }
-                        if actual.is_some_and(|actual| !datatypes.contains(actual))
-                            || name != *constructor
+                        if actual.is_some_and(|actual| !datatypes.iter().any(|name| actual == name))
+                            || name != constructor
                             || fields.len() != values.len()
                         {
                             return Ok(false);
@@ -754,7 +759,7 @@ impl Matcher {
     fn fields(
         &mut self,
         patterns: Vec<ResolvedPattern>,
-        values: crate::shared::Shared<Vec<Value>>,
+        values: crate::shared::Shared<crate::entries::Elements>,
         interrupt: &dyn Fn() -> bool,
         span: Span,
     ) -> Result<bool, MatchError> {
@@ -1008,6 +1013,32 @@ fn check_interrupt(interrupt: &dyn Fn() -> bool, span: Span) -> Result<(), Match
     } else {
         Ok(())
     }
+}
+
+/// NodePattern matches a parse tree as TreeAsNode: its production label and its
+/// arguments without layout and literals. The raw tree constructors in
+/// Cases.IUPTR_NAMES match the tree value itself.
+fn tree_as_node(
+    name: &str,
+    subject: &Value,
+) -> Option<(String, crate::shared::Shared<crate::entries::Elements>)> {
+    let Value::Data {
+        datatype,
+        constructor,
+        ..
+    } = subject
+    else {
+        return None;
+    };
+    if datatype != "Tree"
+        || constructor != "appl"
+        || matches!(name, "appl" | "cycle" | "amb" | "char")
+    {
+        return None;
+    }
+    let label = super::concrete::constructor_name(subject)?;
+    let arguments = super::concrete::constructor_arguments(subject)?;
+    Some((label.to_string(), arguments.into()))
 }
 
 fn dynamic_matches(
@@ -1346,7 +1377,7 @@ fn can_start_match(
         Ok(true)
     };
     let keywords =
-        |patterns: &[(String, ResolvedPattern)], values: &BTreeMap<String, Value>, has_defaults| {
+        |patterns: &[(String, ResolvedPattern)], values: &crate::VecMap<Value>, has_defaults| {
             for (name, pattern) in patterns {
                 let Some(value) = values.get(name) else {
                     if has_defaults {
@@ -1403,10 +1434,15 @@ fn can_start_match(
                 declaration,
                 ..
             },
-        ) => Ok(name == constructor
-            && datatypes.contains(datatype)
-            && fields(children, values)?
-            && keywords(parameters, arguments, declaration.is_some())?),
+        ) => {
+            if let Some((label, values)) = tree_as_node(name, subject) {
+                return Ok(*name == label && fields(children, &values)?);
+            }
+            Ok(name == constructor
+                && datatypes.iter().any(|name| datatype == name)
+                && fields(children, values)?
+                && keywords(parameters, arguments, declaration.is_some())?)
+        }
         (
             R::Constructor {
                 name,

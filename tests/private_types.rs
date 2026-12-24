@@ -74,3 +74,82 @@ fn private_types_match_the_pinned_import_and_extension_cases() {
     assert_eq!(cases.len(), observations.len());
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
+
+#[test]
+fn local_datatype_and_builtin_can_share_a_source_name() {
+    let modules = [
+        ModuleSource {
+            source: "workspace:///Shell.rsc".into(),
+            code: "module Shell".into(),
+        },
+        ModuleSource {
+            source: "workspace:///LocalLabels.rsc".into(),
+            code: r#"module LocalLabels
+                import IO;
+                data Symbol = atom(str text) | label(str name, Symbol child);
+                Symbol make() = Symbol::label("a", atom("b"));
+                str childValue(label(_, atom(str s))) = s;
+            "#
+            .into(),
+        },
+        ModuleSource {
+            source: "workspace:///UseLabels.rsc".into(),
+            code: r#"module UseLabels
+                import ParseTree;
+                import LocalLabels;
+                bool separate() {
+                    value own = LocalLabels::make();
+                    value builtin = sort("S");
+                    return (LocalLabels::Symbol _ := own)
+                        && (ParseTree::Symbol _ !:= own)
+                        && (LocalLabels::Symbol _ !:= builtin)
+                        && LocalLabels::childValue(LocalLabels::make()) == "b";
+                }
+            "#
+            .into(),
+        },
+    ];
+    let mut session = Session::new();
+    let source = "test:///local-symbol";
+    for (command, expected) in [("import UseLabels;", None), ("separate();", Some("true"))] {
+        let result = session
+            .evaluate_workspace_with_interrupt(
+                source,
+                command,
+                &modules[0].source,
+                &modules,
+                &|| false,
+            )
+            .result;
+        assert!(result.diagnostic.is_none(), "{command}: {result:?}");
+        assert_eq!(result.value.as_deref(), expected, "{command}");
+    }
+}
+
+#[test]
+fn source_datatype_keeps_its_name_beside_a_native_import() {
+    // TypePal's Exception.rsc declares Exception without Type. Its importers extend ParseTree.
+    let modules = [
+        ModuleSource {
+            source: "workspace:///Failures.rsc".into(),
+            code: "module Failures data Exception = noBinding();".into(),
+        },
+        ModuleSource {
+            source: "workspace:///Graph.rsc".into(),
+            code: "module Graph extend Failures; extend ParseTree; Exception make() = noBinding();"
+                .into(),
+        },
+    ];
+    let mut session = Session::new();
+    let result = session
+        .evaluate_workspace_with_interrupt(
+            "test:///native-name",
+            "make() == noBinding();",
+            &modules[1].source,
+            &modules,
+            &|| false,
+        )
+        .result;
+    assert!(result.diagnostic.is_none(), "{result:?}");
+    assert_eq!(result.value.as_deref(), Some("true"));
+}

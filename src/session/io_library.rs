@@ -114,7 +114,7 @@ fn no_such_file(location: &SourceLocationValue) -> ResourceError {
 }
 
 impl Evaluator<'_> {
-    pub(super) fn native_directory_children(
+    pub(super) fn directory_children(
         &mut self,
         location: &SourceLocationValue,
         span: Span,
@@ -141,7 +141,7 @@ impl Evaluator<'_> {
             unreachable!();
         };
         let values = names.into_iter()
-            .map(|name| Value::Location(Box::new(child(&top, &name))))
+            .map(|name| Value::Location(child(&top, &name).into()))
             .collect::<Vec<_>>();
         Ok(TypedValue::plain(Value::List(values.into())))
     }
@@ -382,6 +382,31 @@ impl Evaluator<'_> {
             "exists" | "isDirectory" | "isFile" => {
                 arity(1)?;
                 let file = location(0)?;
+                if file.scheme() == "stdlib" {
+                    // Accept the form that reading accepts: `stdlib:///<path>`.
+                    let uri = file.uri();
+                    let Some(path) = uri
+                        .strip_prefix("stdlib:///")
+                        .filter(|path| !path.contains([':', '?', '#']))
+                    else {
+                        return Ok(TypedValue::plain(Value::Boolean(false)));
+                    };
+                    let is_file = path
+                        .strip_suffix(".rsc")
+                        .is_some_and(|module| crate::standard_library::MODULES.contains(&module));
+                    let directory = path.strip_suffix('/').unwrap_or(path);
+                    let is_directory = directory.is_empty()
+                        || crate::standard_library::MODULES.iter().any(|module| {
+                            module
+                                .strip_prefix(directory)
+                                .is_some_and(|rest| rest.starts_with('/'))
+                        });
+                    return Ok(TypedValue::plain(Value::Boolean(match member {
+                        "isFile" => is_file,
+                        "isDirectory" => is_directory,
+                        _ => is_file || is_directory,
+                    })));
+                }
                 if !self.session.files.supports(file) {
                     if matches!(file.scheme(), "error" | "unknown") {
                         return Ok(TypedValue::plain(Value::Boolean(false)));
@@ -574,7 +599,7 @@ impl Evaluator<'_> {
                     // `find` calls `exists`, which has the same scheme limits.
                     if !self.session.files.supports(&candidate) {
                         if matches!(candidate.scheme(), "error" | "unknown") {
-                            candidates.push(Value::Location(Box::new(candidate)));
+                            candidates.push(Value::Location(candidate.into()));
                             continue;
                         }
                         return Err(self.unsupported_scheme("exists", &candidate, span));
@@ -585,9 +610,9 @@ impl Evaluator<'_> {
                         Err(error) => return Err(self.io_failure(&candidate, error, span)),
                     };
                     if found {
-                        return Ok(TypedValue::plain(Value::Location(Box::new(candidate))));
+                        return Ok(TypedValue::plain(Value::Location(candidate.into())));
                     }
-                    candidates.push(Value::Location(Box::new(candidate)));
+                    candidates.push(Value::Location(candidate.into()));
                 }
                 Err(self.runtime_error(
                     span,
@@ -682,11 +707,13 @@ impl Evaluator<'_> {
         span: Span,
     ) -> Result<(), ExecutionError> {
         // URIResolverRegistry.getOutputStream ignores a source range: the write replaces the file.
-        let location = self.stored("writeFile", location, span)?;
+        if !self.session.files.supports_stream(location) {
+            return Err(self.unsupported_scheme("writeFile", location, span));
+        }
         self.check(span)?;
         self.session
             .files
-            .store(location, Some(bytes))
+            .write(location, bytes, self.interrupt)
             .map_err(|error| self.resource_failure(location, error, span, false))
     }
 
@@ -704,7 +731,12 @@ impl Evaluator<'_> {
         infer: bool,
         span: Span,
     ) -> Result<(), ExecutionError> {
-        let location = self.stored("writeFile", location, span)?;
+        if !self.session.files.supports_stream(location) {
+            return Err(self.unsupported_scheme("writeFile", location, span));
+        }
+        if append && super::compressed_stream::backing_location(location).is_some() {
+            return Err(self.error(span, "UnsupportedOperation", "Appending a compressed member is not supported."));
+        }
         let mut bytes = Vec::new();
         let mut charset = charset.unwrap_or(Charset::Utf8);
         if append {

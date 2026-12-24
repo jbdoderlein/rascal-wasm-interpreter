@@ -1,7 +1,7 @@
 //! Benchmark clocks follow util/Benchmark.rsc and the pinned JVM Timing class.
 use crate::command::Type;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub(crate) enum Benchmark {
     RealTime,
     NanoTime,

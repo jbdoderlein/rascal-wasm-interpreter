@@ -61,9 +61,8 @@ impl ReadOptions {
             ),
             (
                 Type::Loc,
-                NullValue::Value(Value::Location(Box::new(
-                    SourceLocationValue::parse("unknown:///").unwrap(),
-                ))),
+                NullValue::Value(Value::Location(
+                    SourceLocationValue::parse("unknown:///").unwrap().into())),
             ),
             (Type::Bool, NullValue::Value(Value::Boolean(false))),
         ]
@@ -136,6 +135,7 @@ impl Evaluator<'_> {
             declaration: None,
         };
         ExecutionError::Thrown(Box::new(ThrownValue {
+            dispatch_mismatch: false,
             value,
             diagnostic: Diagnostic::at(&self.source, span, "ParseError", cause),
         }))
@@ -152,10 +152,9 @@ impl Evaluator<'_> {
         let int = |n: usize| Value::Integer(n.into());
         let pair = |(a, b): (usize, usize)| Value::Tuple(vec![int(a), int(b)].into());
         let root = &r.options.root;
-        Value::Location(Box::new(
+        Value::Location(
             root.call(&[int(offset), int(length), pair(begin), pair(end)])
-                .unwrap_or_else(|_| root.clone()),
-        ))
+                .unwrap_or_else(|_| root.clone()).into())
     }
 
     /// The origin of an object from `{` to `}`.
@@ -190,7 +189,7 @@ impl Evaluator<'_> {
         let value = match best {
             None => return Ok(None),
             Some((_, NullValue::Value(value))) => value.clone(),
-            Some((_, NullValue::Nothing)) => match self.json_constructor("Maybe", "nothing", vec![], BTreeMap::new(), span)? {
+            Some((_, NullValue::Nothing)) => match self.json_constructor("Maybe", "nothing", vec![], Default::default(), span)? {
                 Some(value) => value,
                 None => return Ok(None),
             },
@@ -204,7 +203,7 @@ impl Evaluator<'_> {
         datatype: &str,
         constructor: &str,
         args: Vec<Value>,
-        keywords: BTreeMap<String, Value>,
+        keywords: crate::VecMap<Value>,
         span: Span,
     ) -> Result<Option<Value>, ExecutionError> {
         let Some(callee) = self.qualified_constructor(datatype, constructor, span)? else {
@@ -302,7 +301,7 @@ impl Evaluator<'_> {
                     return self.json_null(r, &ty, span);
                 }
                 json!(self, r, span, r.cursor.begin_array());
-                let mut values = Vec::new();
+                let mut values = crate::entries::Elements::default();
                 while json!(self, r, span, r.cursor.has_next()) {
                     let value = if self.json_is_null(r, span)? {
                         self.json_null(r, element, span)?
@@ -311,10 +310,10 @@ impl Evaluator<'_> {
                     };
                     if let Some(value) = value {
                         if !matches!(ty, Type::Set(_))
-                            || !crate::value::contains(&values, &value)
+                            || !values.holds(&value)
                                 .map_err(|m| self.semantic(m, span))?
                         {
-                            values.push(value);
+                            values.push_new(value);
                         }
                     }
                 }
@@ -491,13 +490,13 @@ impl Evaluator<'_> {
                 .map_err(|_| format!("Could not parse location {text}"))
         } else if text.contains("://") {
             SourceLocationValue::parse(text)
-                .map(|l| Value::Location(Box::new(l)))
+                .map(|l| Value::Location(l.into()))
                 .map_err(|e| e.message)
         } else {
             // URIUtil.createFileLocation.
             let path = if text.starts_with('/') { text.to_string() } else { format!("/{text}") };
             SourceLocationValue::parse(&format!("file://{path}"))
-                .map(|l| Value::Location(Box::new(l)))
+                .map(|l| Value::Location(l.into()))
                 .map_err(|e| e.message)
         };
         parsed.map_err(|message| self.json_parse_error(r, &message, span))
@@ -574,7 +573,7 @@ impl Evaluator<'_> {
         } else {
             root.call(&args).map_err(|e| self.json_parse_error(r, &e.message, span))?
         };
-        Ok(Value::Location(Box::new(location)))
+        Ok(Value::Location(location.into()))
     }
 
     /// JsonValueReader.visitNode.
@@ -632,7 +631,7 @@ impl Evaluator<'_> {
         if datatype == "Maybe" {
             if json!(self, r, span, r.cursor.peek()) == Token::Null {
                 json!(self, r, span, r.cursor.next_null());
-                return self.json_constructor("Maybe", "nothing", vec![], BTreeMap::new(), span);
+                return self.json_constructor("Maybe", "nothing", vec![], Default::default(), span);
             }
             let inner = match ty {
                 Type::Applied(_, params) if params.len() == 1 => params[0].clone(),
@@ -641,7 +640,7 @@ impl Evaluator<'_> {
             let Some(value) = self.json_read(r, &inner, span)? else {
                 return Err(self.json_parse_error(r, "Unexpected internal NullPointerException", span));
             };
-            return self.json_constructor("Maybe", "just", vec![value], BTreeMap::new(), span);
+            return self.json_constructor("Maybe", "just", vec![value], Default::default(), span);
         }
         match json!(self, r, span, r.cursor.peek()) {
             // visitNullAsAbstractData does not consume the null token.
@@ -684,7 +683,7 @@ impl Evaluator<'_> {
                 .then_some(())
         });
         if nullary.is_some() {
-            if let Some(value) = self.json_constructor(datatype, &text, vec![], BTreeMap::new(), span)? {
+            if let Some(value) = self.json_constructor(datatype, &text, vec![], Default::default(), span)? {
                 return Ok(value);
             }
         }
@@ -816,7 +815,7 @@ impl Evaluator<'_> {
             let key = if keywords.contains_key("src") { "rascal-src" } else { "src" };
             (key, self.json_origin(r, start, end))
         });
-        let Some(mut value) = self.json_constructor(&owner, &constructor, values, keywords, span)? else {
+        let Some(mut value) = self.json_constructor(&owner, &constructor, values, keywords.into(), span)? else {
             return Err(self.json_parse_error(r, &format!("No fitting constructor found for {}", r.cursor.path()), span));
         };
         if let (Some((key, origin)), Value::Data { keywords, .. }) = (origin, &mut value) {

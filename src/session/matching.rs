@@ -16,8 +16,7 @@ impl<'e> Evaluator<'e> {
         self.resolve_pattern_inner(pattern, &mut BTreeSet::new(), None)
     }
     pub(super) fn constructor_pattern_types(&self, name: &str, arity: usize) -> Vec<Type> {
-        let qualified = name
-            .rsplit_once("::")
+        let qualified = crate::scopes::split_qualified(name)
             .filter(|(qualifier, _)| self.session.datatypes.contains_key(*qualifier));
         let (datatype, member) = if let Some((datatype, member)) = qualified {
             (Some(datatype), member)
@@ -28,9 +27,15 @@ impl<'e> Evaluator<'e> {
             });
             (datatype, name)
         };
-        self.session
-            .datatypes
-            .iter()
+        let declaring = self
+            .session
+            .constructor_index
+            .declaring(&self.session.datatypes);
+        declaring
+            .get(member)
+            .into_iter()
+            .flatten()
+            .filter_map(|name| self.session.datatypes.get_key_value(name))
             .filter(|(name, schema)| {
                 datatype.is_none_or(|expected| expected == name.as_str())
                     && schema
@@ -49,7 +54,7 @@ impl<'e> Evaluator<'e> {
     // CallOrTree.computeConstructorType leaves the pattern at node when none
     // of the constructor signatures accepts its statically untyped children.
     fn untyped_overloaded_node_pattern(&self, name: &str, children: &[Pattern]) -> bool {
-        if name.contains("::")
+        if crate::scopes::split_qualified(name).is_some()
             || children.is_empty()
             || !children.iter().all(|child| match &child.kind {
                 PatternKind::Wildcard => true,
@@ -60,7 +65,16 @@ impl<'e> Evaluator<'e> {
             return false;
         }
         let mut datatypes = 0;
-        for (datatype, schema) in &self.session.datatypes {
+        let declaring = self
+            .session
+            .constructor_index
+            .declaring(&self.session.datatypes);
+        for (datatype, schema) in declaring
+            .get(name)
+            .into_iter()
+            .flatten()
+            .filter_map(|name| self.session.datatypes.get_key_value(name))
+        {
             if self
                 .session
                 .visible_types
@@ -648,7 +662,7 @@ impl<'e> Evaluator<'e> {
         pattern: &Pattern,
         iterable: &Expr,
         span: Span,
-    ) -> Result<(crate::shared::Shared<Vec<Value>>, Type, ResolvedPattern), ExecutionError> {
+    ) -> Result<(crate::shared::Shared<crate::entries::Elements>, Type, ResolvedPattern), ExecutionError> {
         self.check(span)?;
         let subject = self.expr(iterable)?;
         let error_span = self.current_span;
@@ -754,6 +768,7 @@ impl<'e> Evaluator<'e> {
     ) -> Result<WalkResult, ExecutionError> {
         let (values, element, resolved) = self.prepare_enumerator(pattern, iterable, span)?;
         let parent = self.scope;
+        let mark = self.session.scopes.captures.get();
         let shared = if mode == ClauseMode::Any {
             parent
         } else {
@@ -802,6 +817,7 @@ impl<'e> Evaluator<'e> {
         })();
         if mode != ClauseMode::Any {
             self.scope = parent;
+            self.session.scopes.release(shared, mark);
         }
         result
     }
@@ -1170,9 +1186,11 @@ impl<'e> Evaluator<'e> {
         match &clauses[index] {
             Clause::Filter(expression) => {
                 let parent = self.scope;
+                let mark = self.session.scopes.captures.get();
                 if mode != ClauseMode::Any {
                     self.scope = self.session.scopes.allocate(parent);
                 }
+                let scope = self.scope;
                 let mut aggregate = WalkResult::default();
                 let result = self.walk_boolean(expression, &mut |e| {
                     let previous = e.scope;
@@ -1190,6 +1208,9 @@ impl<'e> Evaluator<'e> {
                     Ok(result.stopped)
                 });
                 self.scope = parent;
+                if mode != ClauseMode::Any {
+                    self.session.scopes.release(scope, mark);
+                }
                 let result = result?;
                 if !result.matched || (mode == ClauseMode::Universal && result.rejected) {
                     aggregate.rejected = true;
@@ -1243,7 +1264,7 @@ impl<'e> Evaluator<'e> {
             scope = next;
         }
         let result = self.session.scopes.allocate(parent);
-        self.session.scopes.get_mut(result).bindings = bindings;
+        self.session.scopes.get_mut(result).bindings = bindings.into_iter().collect();
         result
     }
     pub(super) fn condition_statement(

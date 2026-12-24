@@ -108,7 +108,7 @@ fn exports(module: &str, name: &str) -> bool {
         "util::Webserver" => super::content::exports(name) || matches!(name, "serve" | "shutdown"),
         "util::Math" => super::math_library::exports(name),
         "Type" => TYPE_FUNCTIONS.contains(&name),
-        "ParseTree" => ["parse", "parser", "firstAmbiguity", "printSymbol"].contains(&name),
+        "ParseTree" => super::parse_tree::FUNCTIONS.contains(&name),
         "lang::json::IO" => ["parseJSON", "asJSON", "writeJSON", "readJSON"].contains(&name),
         _ => false,
     }
@@ -158,19 +158,19 @@ pub(super) fn available(name: &str, imports: &BTreeSet<String>) -> bool {
 fn typed(value: Value, ty: Type) -> TypedValue {
     TypedValue { value, ty }
 }
-fn list(values: Vec<Value>, element: &Type) -> TypedValue {
+fn list(values: impl Into<Shared<crate::entries::Elements>>, element: &Type) -> TypedValue {
     typed(
         Value::List(values.into()),
         Type::List(Box::new(element.clone())),
     )
 }
-fn set(values: Vec<Value>, element: &Type) -> TypedValue {
+fn set(values: impl Into<Shared<crate::entries::Elements>>, element: &Type) -> TypedValue {
     typed(
         Value::Set(values.into()),
         Type::Set(Box::new(element.clone())),
     )
 }
-fn map(values: Vec<(Value, Value)>, key: &Type, value: &Type) -> TypedValue {
+fn map(values: impl Into<Shared<crate::entries::Entries>>, key: &Type, value: &Type) -> TypedValue {
     typed(
         Value::Map(values.into()),
         Type::Map(Box::new(key.clone()), Box::new(value.clone())),
@@ -216,6 +216,9 @@ impl Evaluator<'_> {
         }
         if let Some(result) = self.math_call(qualification, name, &args, span) {
             return result;
+        }
+        if name == "implode" && matches!(qualification, None | Some("ParseTree")) {
+            return self.implode(&args, span);
         }
         if name == "printSymbol" && matches!(qualification, None | Some("ParseTree")) {
             let [symbol, layout] = args.as_slice() else {
@@ -482,7 +485,7 @@ impl Evaluator<'_> {
                             .enumerate()
                             .filter(|(i, _)| *i as i64 != index)
                             .map(|(_, v)| v.clone())
-                            .collect(),
+                            .collect::<Vec<_>>(),
                         element,
                     ));
                 }
@@ -518,17 +521,19 @@ impl Evaluator<'_> {
             }
             "index" => {
                 return Ok(list(
-                    (0..xs.len()).map(|i| Value::Integer(i.into())).collect(),
+                    (0..xs.len())
+                        .map(|i| Value::Integer(i.into()))
+                        .collect::<Vec<_>>(),
                     &Type::Int,
                 ));
             }
             "toRel" => {
-                let mut pairs = Vec::new();
+                let mut pairs = crate::entries::Elements::default();
                 for pair in xs.windows(2) {
                     self.check(span)?;
                     let pair = Value::Tuple(pair.to_vec().into());
-                    if !contains(&pairs, &pair).map_err(|m| self.semantic(m, span))? {
-                        pairs.push(pair);
+                    if !pairs.holds(&pair).map_err(|m| self.semantic(m, span))? {
+                        pairs.push_new(pair);
                     }
                 }
                 return Ok(set(
@@ -575,11 +580,11 @@ impl Evaluator<'_> {
                 return Ok(list(result, inner));
             }
             "toSet" | "dup" => {
-                let mut result = Vec::new();
+                let mut result = crate::entries::Elements::default();
                 for x in xs {
                     self.check(span)?;
-                    if !contains(&result, x).map_err(|m| self.semantic(m, span))? {
-                        result.push(x.clone());
+                    if !result.holds(x).map_err(|m| self.semantic(m, span))? {
+                        result.push_new(x.clone());
                     }
                 }
                 return Ok(if name == "toSet" {
@@ -631,16 +636,16 @@ impl Evaluator<'_> {
                 return Ok(list(result, &element.lub(&args[0].ty)));
             }
             "distribution" => {
-                let mut result: Vec<(Value, Value)> = Vec::new();
+                let mut result = crate::entries::Entries::default();
                 for x in xs {
                     self.check(span)?;
-                    if let Some(i) = map_find(&result, x).map_err(|m| self.semantic(m, span))? {
-                        let Value::Integer(n) = &mut result[i].1 else {
+                    if let Some(i) = result.find(x).map_err(|m| self.semantic(m, span))? {
+                        let Value::Integer(n) = result.value_mut(i) else {
                             unreachable!()
                         };
                         *n += 1;
                     } else {
-                        result.push((x.clone(), Value::Integer(1.into())));
+                        result.push_new((x.clone(), Value::Integer(1.into())));
                     }
                 }
                 return Ok(map(
@@ -706,7 +711,7 @@ impl Evaluator<'_> {
         &mut self,
         name: &str,
         args: &[TypedValue],
-        xs: &[(Value, Value)],
+        xs: &crate::entries::Entries,
         key: &Type,
         value: &Type,
         span: Span,
@@ -733,18 +738,21 @@ impl Evaluator<'_> {
             }
             "delete" => {
                 let mut result = xs.to_vec();
-                if let Some(i) = map_find(xs, &args[1].value).map_err(|m| self.semantic(m, span))? {
+                if let Some(i) = xs
+                    .find(&args[1].value)
+                    .map_err(|m| self.semantic(m, span))?
+                {
                     result.remove(i);
                 }
                 Ok(map(result, &key.lub(&args[1].ty), value))
             }
             "domain" | "range" => {
-                let mut result = Vec::new();
+                let mut result = crate::entries::Elements::default();
                 for (k, v) in xs {
                     self.check(span)?;
                     let x = if name == "domain" { k } else { v };
-                    if !contains(&result, x).map_err(|m| self.semantic(m, span))? {
-                        result.push(x.clone());
+                    if !result.holds(x).map_err(|m| self.semantic(m, span))? {
+                        result.push_new(x.clone());
                     }
                 }
                 Ok(set(result, if name == "domain" { key } else { value }))
@@ -758,8 +766,7 @@ impl Evaluator<'_> {
                 for (k, v) in xs {
                     self.check(span)?;
                     let x = if name.starts_with("domain") { k } else { v };
-                    if contains(selected, x).map_err(|m| self.semantic(m, span))?
-                        != name.ends_with('X')
+                    if selected.holds(x).map_err(|m| self.semantic(m, span))? != name.ends_with('X')
                     {
                         result.push((k.clone(), v.clone()));
                     }
@@ -772,10 +779,10 @@ impl Evaluator<'_> {
                 Ok(map(result, &k, &v))
             }
             "invert" | "invertUnique" => {
-                let mut result: Vec<(Value, Value)> = Vec::new();
+                let mut result = crate::entries::Entries::default();
                 for (k, v) in xs {
                     self.check(span)?;
-                    if let Some(i) = map_find(&result, v).map_err(|m| self.semantic(m, span))? {
+                    if let Some(i) = result.find(v).map_err(|m| self.semantic(m, span))? {
                         if name == "invertUnique" {
                             return Err(self.runtime_error(
                                 span,
@@ -784,12 +791,12 @@ impl Evaluator<'_> {
                                 vec![v.clone(), k.clone(), result[i].1.clone()],
                             ));
                         }
-                        let Value::Set(keys) = &mut result[i].1 else {
+                        let Value::Set(keys) = result.value_mut(i) else {
                             unreachable!()
                         };
                         keys.push(k.clone());
                     } else {
-                        result.push((
+                        result.push_new((
                             v.clone(),
                             if name == "invert" {
                                 Value::Set(vec![k.clone()].into())
@@ -812,7 +819,7 @@ impl Evaluator<'_> {
             "toList" => Ok(list(
                 xs.iter()
                     .map(|(k, v)| Value::Tuple(vec![k.clone(), v.clone()].into()))
-                    .collect(),
+                    .collect::<Vec<_>>(),
                 &Type::Tuple(vec![key.clone(), value.clone()]),
             )),
             "toRel" => {
@@ -844,7 +851,7 @@ impl Evaluator<'_> {
             "mapper" => {
                 let k = self.callback_type(&args[1], std::slice::from_ref(key), span)?;
                 let v = self.callback_type(&args[2], std::slice::from_ref(value), span)?;
-                let mut result = Vec::new();
+                let mut result = crate::entries::Entries::default();
                 for (old_key, old_value) in xs {
                     self.check(span)?;
                     let new_key = self.call(
@@ -857,12 +864,13 @@ impl Evaluator<'_> {
                         vec![typed(old_value.clone(), value.clone())],
                         span,
                     )?;
-                    if let Some(i) =
-                        map_find(&result, &new_key.value).map_err(|m| self.semantic(m, span))?
+                    if let Some(i) = result
+                        .find(&new_key.value)
+                        .map_err(|m| self.semantic(m, span))?
                     {
-                        result[i].1 = new_value.value;
+                        *result.value_mut(i) = new_value.value;
                     } else {
-                        result.push((new_key.value, new_value.value));
+                        result.push_new((new_key.value, new_value.value));
                     }
                 }
                 Ok(map(result, &k, &v))
@@ -924,7 +932,7 @@ impl Evaluator<'_> {
                         ));
                     }
                 };
-                let mut result = Vec::new();
+                let mut result = crate::entries::Elements::default();
                 for x in xs {
                     self.check(span)?;
                     let Value::Set(values) = x else {
@@ -932,8 +940,8 @@ impl Evaluator<'_> {
                     };
                     for value in values {
                         self.check(span)?;
-                        if !contains(&result, value).map_err(|m| self.semantic(m, span))? {
-                            result.push(value.clone());
+                        if !result.holds(value).map_err(|m| self.semantic(m, span))? {
+                            result.push_new(value.clone());
                         }
                     }
                 }
@@ -972,7 +980,7 @@ impl Evaluator<'_> {
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
         let result_type = self.callback_type(function, std::slice::from_ref(element), span)?;
-        let mut values = Vec::new();
+        let mut values = crate::entries::Elements::default();
         for x in xs {
             self.check(span)?;
             let v = self.call(
@@ -980,8 +988,8 @@ impl Evaluator<'_> {
                 vec![typed(x.clone(), element.clone())],
                 span,
             )?;
-            if !is_set || !contains(&values, &v.value).map_err(|m| self.semantic(m, span))? {
-                values.push(v.value);
+            if !is_set || !values.holds(&v.value).map_err(|m| self.semantic(m, span))? {
+                values.push_new(v.value);
             }
         }
         Ok(if is_set {

@@ -4,8 +4,28 @@ use super::*;
 use regex_automata::{
     nfa::thompson::{self, State, NFA},
     util::look::Look,
+    PatternID,
 };
+use regex_syntax::hir::{Hir, HirKind};
 use std::collections::HashSet;
+
+mod extended;
+use extended::{Extension, ExtensionKind, Search};
+
+pub(super) fn supplementary_visit_pattern(raw: &str) -> bool {
+    let Some(body) = raw.strip_prefix('/').and_then(|raw| raw.strip_suffix('/')) else {
+        return false;
+    };
+    let mut chars = body.chars();
+    while let Some(c) = chars.next() {
+        match c {
+            '\\' if chars.next() != Some('/') => return false,
+            '.' | '(' | ')' | '<' | '>' | '|' | '?' => return false,
+            _ => {}
+        }
+    }
+    !body.contains("[^") && (body.is_ascii() || !body.contains('-'))
+}
 
 const SOURCE_LIMIT: usize = 4096;
 const NFA_LIMIT: usize = 256 * 1024;
@@ -44,6 +64,8 @@ pub(super) struct Program {
     pub names: Vec<String>,
     flags: Flags,
     ascii_subject: bool,
+    capture_slots: Vec<(usize, usize)>,
+    extensions: BTreeMap<usize, Extension>,
 }
 
 struct Expansion<'a> {
@@ -53,6 +75,7 @@ struct Expansion<'a> {
     ascii_subject: bool,
     in_class: bool,
     class_first: bool,
+    extensions: Vec<ExtensionKind>,
     lookup: &'a dyn Fn(&str) -> Option<TypedValue>,
     span: Span,
 }
@@ -68,12 +91,20 @@ impl Expansion<'_> {
         }
         Ok(())
     }
-    fn interpolate(&mut self, name: &str) -> Result<(), MatchError> {
-        if self.names.iter().any(|n| n == name) {
-            return Err(unsupported(
-                self.span,
-                "Regex backreferences are not supported.",
-            ));
+    fn interpolate(&mut self, name: &str, allow_backreference: bool) -> Result<(), MatchError> {
+        if let Some(index) = self
+            .names
+            .iter()
+            .position(|n| allow_backreference && n == name)
+        {
+            if self.in_class {
+                return Err(unsupported(
+                    self.span,
+                    "Backreferences inside a class are not supported.",
+                ));
+            }
+            self.extension(ExtensionKind::Backref(index + 1), true)?;
+            return Ok(());
         }
         let value = (self.lookup)(name).ok_or_else(|| {
             error(
@@ -110,8 +141,24 @@ impl Expansion<'_> {
             escaped.push(c);
         }
         // Interpolated text remains regex source under the pinned escape rule.
-        self.static_part(&escaped)
+        self.static_part(&escaped, false)
     }
+    fn extension(&mut self, kind: ExtensionKind, empty: bool) -> Result<(), MatchError> {
+        let index = self.extensions.len();
+        if index >= 32 {
+            return Err(error(
+                self.span,
+                "ResourceLimit",
+                "A regex permits at most 32 extended operators.",
+            ));
+        }
+        self.extensions.push(kind);
+        self.append(&format!(
+            "(?P<rascal_extension_{index}>{}",
+            if empty { ")" } else { "" }
+        ))
+    }
+
     fn expand(&mut self, source: &str, declarations: bool) -> Result<(), MatchError> {
         let chars: Vec<char> = source.chars().collect();
         let mut i = 0;
@@ -121,11 +168,11 @@ impl Expansion<'_> {
                 i = (i + 2).min(chars.len());
                 continue;
             }
-            if chars[i] != '<' {
+            if chars[i] != '<' || i >= 2 && chars[i - 2..i] == ['(', '?'] {
                 i += 1;
                 continue;
             }
-            self.static_part(&chars[start..i].iter().collect::<String>())?;
+            self.static_part(&chars[start..i].iter().collect::<String>(), true)?;
             let mut end = i + 1;
             while end < chars.len() && chars[end].is_ascii_alphanumeric() {
                 end += 1;
@@ -139,7 +186,7 @@ impl Expansion<'_> {
             }
             match chars[end] {
                 '>' => {
-                    self.interpolate(&name)?;
+                    self.interpolate(&name, declarations)?;
                     i = end + 1;
                 }
                 ':' if declarations => {
@@ -173,7 +220,7 @@ impl Expansion<'_> {
                             end += 2;
                             continue;
                         }
-                        if chars[end] == '<' {
+                        if chars[end] == '<' && !(end >= 2 && chars[end - 2..end] == ['(', '?']) {
                             end += 1;
                             while end < chars.len() && chars[end] != '>' {
                                 end += 1;
@@ -208,9 +255,9 @@ impl Expansion<'_> {
             }
             start = i;
         }
-        self.static_part(&chars[start..].iter().collect::<String>())
+        self.static_part(&chars[start..].iter().collect::<String>(), declarations)
     }
-    fn static_part(&mut self, source: &str) -> Result<(), MatchError> {
+    fn static_part(&mut self, source: &str, bind_groups: bool) -> Result<(), MatchError> {
         let chars: Vec<char> = source.chars().collect();
         let mut i = 0;
         let mut class = self.in_class;
@@ -270,6 +317,12 @@ impl Expansion<'_> {
                     'd' | 'D' | 's' | 'S' | 'w' | 'W' | 'b' | 'B' => {
                         self.ascii_subject = true;
                         self.append(&format!("\\{next}"))?;
+                    }
+                    '1'..='9' if !class && !chars.get(i + 2).is_some_and(char::is_ascii_digit) => {
+                        self.extension(
+                            ExtensionKind::Backref(next.to_digit(10).unwrap() as usize),
+                            true,
+                        )?;
                     }
                     '0'..='9'
                     | 'p'
@@ -337,13 +390,32 @@ impl Expansion<'_> {
                     }
                     '(' => {
                         if chars.get(i + 1) == Some(&'?') {
-                            if chars.get(i + 2) != Some(&':') {
-                                return Err(unsupported(
-                                    self.span,
-                                    "Regex lookaround and inline flags are not supported.",
-                                ));
+                            let extension = match chars.get(i + 2..) {
+                                Some(['=', ..]) => Some((ExtensionKind::Ahead(true), 3)),
+                                Some(['!', ..]) => Some((ExtensionKind::Ahead(false), 3)),
+                                Some(['<', '=', ..]) => Some((ExtensionKind::Behind(true), 4)),
+                                Some(['<', '!', ..]) => Some((ExtensionKind::Behind(false), 4)),
+                                Some(['\\', '<', '=', ..]) => {
+                                    Some((ExtensionKind::Behind(true), 5))
+                                }
+                                Some(['\\', '<', '!', ..]) => {
+                                    Some((ExtensionKind::Behind(false), 5))
+                                }
+                                Some([':', ..]) => None,
+                                _ => {
+                                    return Err(unsupported(
+                                        self.span,
+                                        "This regex group or inline flag is not supported.",
+                                    ))
+                                }
+                            };
+                            if let Some((kind, width)) = extension {
+                                self.extension(kind, false)?;
+                                i += width;
+                                utf16 += width;
+                                continue;
                             }
-                        } else {
+                        } else if bind_groups {
                             self.names.push(format!("_{utf16}"));
                         }
                     }
@@ -397,7 +469,7 @@ impl Program {
             .rfind('/')
             .filter(|i| *i > 0)
             .ok_or_else(|| error(span, "SyntaxError", "The regex literal is not closed."))?;
-        let flags = Flags {
+        let mut flags = Flags {
             insensitive: raw[end + 1..].contains('i'),
             multiline: raw[end + 1..].contains('m'),
             dotall: raw[end + 1..].contains('s'),
@@ -409,6 +481,11 @@ impl Program {
                 "Unicode regex case matching is not supported.",
             ));
         }
+        let mut body = &raw[1..end];
+        while let Some(suffix) = body.strip_prefix("(?s)") {
+            flags.dotall = true;
+            body = suffix;
+        }
         let mut expansion = Expansion {
             text: String::new(),
             names: vec![],
@@ -418,8 +495,9 @@ impl Program {
             span,
             in_class: false,
             class_first: false,
+            extensions: Vec::new(),
         };
-        expansion.expand(&raw[1..end], true)?;
+        expansion.expand(body, true)?;
         if flags.insensitive && !expansion.text.is_ascii() {
             return Err(unsupported(
                 span,
@@ -448,38 +526,45 @@ impl Program {
             .build()
             .parse(&expansion.text)
             .map_err(|e| error(span, "SyntaxError", e.to_string()))?;
-        let mut pending = vec![&hir];
-        while let Some(node) = pending.pop() {
-            if let regex_syntax::hir::HirKind::Repetition(repetition) = node.kind() {
-                if repetition.sub.properties().minimum_len() == Some(0) {
-                    return Err(unsupported(
-                        span,
-                        "Regex repetition of a nullable expression is not supported.",
-                    ));
-                }
-            }
-            pending.extend(node.kind().subs());
+        let mut extensions = BTreeMap::new();
+        let hir = if expansion.extensions.is_empty() {
+            hir
+        } else {
+            extended::extract(hir, &expansion.extensions, &mut extensions, span)?
+        };
+        let nfa = compile_nfa(&hir, span)?;
+        if !extensions.is_empty()
+            && nfa.memory_usage()
+                + extensions
+                    .values()
+                    .map(Extension::memory_usage)
+                    .sum::<usize>()
+                > NFA_LIMIT
+        {
+            return Err(error(
+                span,
+                "ResourceLimit",
+                "The extended regex exceeds 256 KiB.",
+            ));
         }
-        let nfa = NFA::compiler()
-            .configure(thompson::Config::new().nfa_size_limit(Some(NFA_LIMIT)))
-            .build_from_hir(&hir)
-            .map_err(|e| {
-                error(
-                    span,
-                    if e.size_limit().is_some() {
-                        "ResourceLimit"
-                    } else {
-                        "SyntaxError"
-                    },
-                    e.to_string(),
-                )
-            })?;
+        let capture_slots: Vec<_> = (1..nfa.group_info().group_len(PatternID::ZERO))
+            .filter(|index| !extensions.contains_key(index))
+            .filter_map(|index| nfa.group_info().slots(PatternID::ZERO, index))
+            .collect();
+        if expansion.names.len() > capture_slots.len() || capture_slots.len() > 32 {
+            return Err(unsupported(
+                span,
+                "The regex captures cannot be represented.",
+            ));
+        }
         poll(interrupt, span)?;
         Ok(Self {
             nfa,
             names: expansion.names,
             flags,
             ascii_subject: expansion.ascii_subject,
+            capture_slots,
+            extensions,
         })
     }
     pub fn cursor(self: &Arc<Self>, subject: String, span: Span) -> Result<Cursor, MatchError> {
@@ -578,10 +663,11 @@ pub(super) fn character_class(
         ascii_subject: false,
         in_class: false,
         class_first: false,
+        extensions: Vec::new(),
         lookup: &|_| None,
         span,
     };
-    expansion.static_part(&pattern)?;
+    expansion.static_part(&pattern, false)?;
     // Prelude.squeeze enables Java's Unicode character classes.
     let hir = regex_syntax::ParserBuilder::new()
         .nest_limit(64)
@@ -670,9 +756,10 @@ impl Cursor {
         } else {
             None
         };
-        let mut bindings = BTreeMap::new();
+        let mut bindings = MatchBindings::default();
         for (i, name) in self.program.names.iter().enumerate() {
-            if let (Some(start), Some(end)) = (slots[(i + 1) * 2], slots[(i + 1) * 2 + 1]) {
+            let (start_slot, end_slot) = self.program.capture_slots[i];
+            if let (Some(start), Some(end)) = (slots[start_slot], slots[end_slot]) {
                 self.previous[i] = self.subject[start..end].to_owned();
             }
             bindings.insert(
@@ -688,88 +775,45 @@ impl Cursor {
         interrupt: &dyn Fn() -> bool,
         span: Span,
     ) -> Result<Option<Vec<Option<usize>>>, MatchError> {
-        let mut slots = vec![None; self.program.nfa.group_info().slot_len()];
-        let mut undo: Vec<(usize, Option<usize>)> = Vec::new();
-        let mut stack = vec![(self.program.nfa.start_unanchored(), start, 0)];
-        let mut visited = HashSet::new();
-        while let Some((state, at, restore)) = stack.pop() {
-            self.work += 1;
-            if self.work % 64 == 1 {
-                poll(interrupt, span)?;
-            }
-            if self.work > WORK_LIMIT
-                || stack.len() > STACK_LIMIT
-                || visited.len() > STATE_LIMIT
-                || undo.len() > STACK_LIMIT
-            {
-                return Err(error(
-                    span,
-                    "ResourceLimit",
-                    "The regex search exceeds its state or transition limit.",
-                ));
-            }
-            while undo.len() > restore {
-                let (slot, old) = undo.pop().unwrap();
-                slots[slot] = old;
-            }
-            if !visited.insert((state, at)) {
-                continue;
-            }
-            let depth = undo.len();
-            let next_at = at + 1;
-            match self.program.nfa.state(state) {
-                State::ByteRange { trans } => {
-                    if self
-                        .subject
-                        .as_bytes()
-                        .get(at)
-                        .is_some_and(|b| trans.start <= *b && *b <= trans.end)
-                    {
-                        stack.push((trans.next, next_at, depth));
-                    }
-                }
-                State::Sparse(trans) => {
-                    if let Some(next) = trans.matches(self.subject.as_bytes(), at) {
-                        stack.push((next, next_at, depth));
-                    }
-                }
-                State::Dense(trans) => {
-                    if let Some(next) = trans.matches(self.subject.as_bytes(), at) {
-                        stack.push((next, next_at, depth));
-                    }
-                }
-                State::Look { look, next } => {
-                    if self.program.assertion(*look, &self.subject, at) {
-                        stack.push((*next, at, depth));
-                    }
-                }
-                State::Union { alternates } => {
-                    for next in alternates.iter().rev() {
-                        stack.push((*next, at, depth));
-                    }
-                }
-                State::BinaryUnion { alt1, alt2 } => {
-                    stack.push((*alt2, at, depth));
-                    stack.push((*alt1, at, depth));
-                }
-                State::Capture { slot, next, .. } => {
-                    let index = slot.as_usize();
-                    undo.push((index, slots[index]));
-                    slots[index] = Some(at);
-                    stack.push((*next, at, undo.len()));
-                }
-                State::Fail => {}
-                State::Match { .. } => {
-                    if slots[0].is_some_and(|start| self.subject.is_char_boundary(start))
-                        && self.subject.is_char_boundary(at)
-                    {
-                        poll(interrupt, span)?;
-                        return Ok(Some(slots));
-                    }
-                }
-            }
+        Search {
+            program: &self.program,
+            subject: &self.subject,
+            work: &mut self.work,
+            interrupt,
+            span,
         }
-        poll(interrupt, span)?;
-        Ok(None)
+        .run(&self.program.nfa, start, false, None)
     }
 }
+
+fn compile_nfa(hir: &Hir, span: Span) -> Result<NFA, MatchError> {
+    let mut pending = vec![hir];
+    while let Some(node) = pending.pop() {
+        if let HirKind::Repetition(repetition) = node.kind() {
+            if repetition.sub.properties().minimum_len() == Some(0) {
+                return Err(unsupported(
+                    span,
+                    "Regex repetition of a nullable expression is not supported.",
+                ));
+            }
+        }
+        pending.extend(node.kind().subs());
+    }
+    NFA::compiler()
+        .configure(thompson::Config::new().nfa_size_limit(Some(NFA_LIMIT)))
+        .build_from_hir(hir)
+        .map_err(|e| {
+            error(
+                span,
+                if e.size_limit().is_some() {
+                    "ResourceLimit"
+                } else {
+                    "SyntaxError"
+                },
+                e.to_string(),
+            )
+        })
+}
+
+#[cfg(test)]
+mod search_tests;

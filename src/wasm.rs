@@ -195,6 +195,19 @@ pub extern "C" fn repl_evaluate() -> usize {
     })
 }
 
+/// Load the prepared module artifact from the input buffer.
+#[no_mangle]
+pub extern "C" fn module_load_prepared() -> usize {
+    HOST.with(|host| {
+        let mut host = host.borrow_mut();
+        let input = std::mem::take(&mut host.input);
+        let error = host.session.load_prepared_modules(&input).err();
+        host.output = serde_json::to_vec(&serde_json::json!({ "error": error }))
+            .expect("The load result can be encoded as JSON.");
+        host.output.len()
+    })
+}
+
 /// Discover missing source without executing module initialization or commands.
 #[no_mangle]
 pub extern "C" fn module_prepare() -> usize {

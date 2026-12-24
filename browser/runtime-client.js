@@ -2,7 +2,7 @@ import { ProjectResources } from './resource-host.js';
 
 /** One interpreter worker and one serial request queue per interpreter session. */
 export class RascalRuntime extends EventTarget {
-  constructor({ wasmURL, workerURL = new URL('./runtime-worker.js', import.meta.url), entryModule, moduleRoots = [], projectRoots = {} }) {
+  constructor({ wasmURL, workerURL = new URL('./runtime-worker.js', import.meta.url), preparedModules, entryModule, moduleRoots = [], projectRoots = {} }) {
     super();
     this.capabilities = null;
     this.busy = false;
@@ -28,7 +28,8 @@ export class RascalRuntime extends EventTarget {
       this._worker.onerror = event => this._fatal(new Error(event.message || 'The worker failed.'));
       this._worker.onmessageerror = () => this._fatal(new Error('The worker message is invalid.'));
       this._worker.postMessage({ type: 'initialize', wasmURL: new URL(wasmURL, globalThis.location.href).href,
-        interruptBuffer: this._flag.buffer,entryModule,projectRoots:this._resources.roots,
+        interruptBuffer: this._flag.buffer,
+        preparedModules: preparedModules && new URL(preparedModules, globalThis.location.href).href,entryModule,projectRoots:this._resources.roots,
         moduleRoots:moduleRoots.map(root=>{
           const url=new URL(root,globalThis.location.href);
           if (!['http:','https:'].includes(url.protocol) || url.search || url.hash) throw new Error('Module roots must be HTTP directories without a query or fragment.');

@@ -62,8 +62,10 @@ impl MemoConfig {
 
 #[derive(Debug)]
 struct Entry {
+    /// Equal arguments have equal hashes. A cache can hold thousands of entries.
+    hash: u64,
     arguments: Vec<Value>,
-    keywords: BTreeMap<String, Value>,
+    keywords: crate::VecMap<Value>,
     result: TypedValue,
     accessed: i128,
 }
@@ -76,6 +78,12 @@ struct Cache {
 #[derive(Debug, Default)]
 pub(crate) struct MemoStore {
     caches: BTreeMap<usize, Cache>,
+}
+fn arguments_hash(arguments: &[TypedValue]) -> u64 {
+    arguments.iter().fold(0, |hash, argument| {
+        hash.wrapping_mul(31)
+            .wrapping_add(crate::entries::hash_of(&argument.value))
+    })
 }
 impl MemoStore {
     pub(crate) fn identity(owner: &Arc<Function>) -> usize {
@@ -98,12 +106,19 @@ impl MemoStore {
             return Ok(None);
         };
         cache.expire(now);
+        if cache.entries.is_empty() {
+            return Ok(None);
+        }
+        let hash = arguments_hash(arguments);
         let mut found = None;
         for (index, entry) in cache.entries.iter().enumerate() {
             if interrupt() {
                 return Err("Interrupted");
             }
-            if entry.arguments.len() != arguments.len() || entry.keywords.len() != keywords.len() {
+            if entry.hash != hash
+                || entry.arguments.len() != arguments.len()
+                || entry.keywords.len() != keywords.len()
+            {
                 continue;
             }
             let mut same = true;
@@ -164,6 +179,7 @@ impl MemoStore {
             }
         }
         cache.entries.push_back(Entry {
+            hash: arguments_hash(arguments),
             arguments: arguments.iter().map(|v| v.value.clone()).collect(),
             keywords: keywords
                 .iter()

@@ -45,6 +45,12 @@ def main():
             sys.path.insert(0, str(ROOT / 'experiments/checker-feasibility'))
             from prepare import prepare_sdk_checker
             prepare_sdk_checker(checker, ROOT / 'browser/checker/BrowserChecker.rsc')
+        if checker is not None:
+            subprocess.run(['cargo', 'run', '--locked', '--release', '--example', 'relocate_models', '--',
+                            str(checker / 'models')], cwd=ROOT, check=True)
+            subprocess.run(['cargo', 'run', '--locked', '--release', '--example', 'prepare_modules', '--',
+                            str(checker / 'workspace.json'), str(checker / 'modules.prepared')],
+                           cwd=ROOT, check=True)
         build(selected, checker)
 
 

@@ -11,17 +11,17 @@ use crate::{
 const UNSUPPORTED: &str = "This type symbol is not supported.";
 const INVALID: &str = "The type value has invalid fields.";
 
-fn data(datatype: &str, constructor: &str, fields: Vec<Value>) -> Value {
+fn data(datatype: &'static str, constructor: &'static str, fields: Vec<Value>) -> Value {
     Value::Data {
-        datatype: datatype.into(),
-        constructor: constructor.into(),
+        datatype: crate::name::Name::fixed(datatype),
+        constructor: crate::name::Name::fixed(constructor),
         arguments: vec![],
         fields: fields.into(),
         keywords: BTreeMap::new().into(),
         declaration: None,
     }
 }
-fn symbol(constructor: &str, fields: Vec<Value>) -> Value {
+fn symbol(constructor: &'static str, fields: Vec<Value>) -> Value {
     data("Symbol", constructor, fields)
 }
 fn label(name: &str, value: Value) -> Value {
@@ -390,7 +390,7 @@ fn validate(value: &Value, ty: &Type, schemas: &Datatypes) -> Result<(), &'stati
         ) if datatype == name && arguments.is_empty() => {
             let constructor = schemas
                 .get(name)
-                .and_then(|d| d.constructors.get(constructor))
+                .and_then(|d| d.constructors.get(constructor.as_str()))
                 .ok_or(UNSUPPORTED)?;
             if constructor.positional.len() != fields.len() {
                 return Err(INVALID);
@@ -552,7 +552,7 @@ fn build_schemas() -> Datatypes {
                         .map(|(ty, name)| (ty, name.into()))
                         .collect(),
                     keywords: vec![],
-                },
+                }.into(),
             );
     };
     add(
@@ -1044,7 +1044,7 @@ mod tests {
                             common_keywords: 0,
                             positional: vec![(parameter(), "item".into())],
                             keywords: vec![],
-                        },
+                        }.into(),
                     ),
                     (
                         "branch".into(),
@@ -1058,7 +1058,7 @@ mod tests {
                                 "children".into(),
                             )],
                             keywords: vec![],
-                        },
+                        }.into(),
                     ),
                 ]),
             },
@@ -1189,7 +1189,7 @@ mod tests {
                             common_keywords: 0,
                             positional: vec![(Type::Named(other.into()), "child".into())],
                             keywords: vec![],
-                        },
+                        }.into(),
                     )]),
                 },
             );
@@ -1297,7 +1297,7 @@ mod tests {
             Value::Map(vec![(symbol("int", vec![]), symbol("int", vec![]))].into())
         )
         .is_err());
-        assert!(reify(&Type::Overloaded(vec![]), &Datatypes::new()).is_err());
+        assert!(reify(&Type::Overloaded(vec![].into()), &Datatypes::new()).is_err());
         assert!(reify(&Type::Named("Alias".into()), &Datatypes::new()).is_err());
         assert!(reify(&Type::Applied("Tree".into(), vec![]), &tree()).is_err());
         assert!(reify(&Type::Applied("type".into(), vec![]), schemas()).is_err());

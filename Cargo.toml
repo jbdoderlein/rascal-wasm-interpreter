@@ -29,10 +29,14 @@ regex-syntax = "0.8"
 md-5 = "0.10.6"
 ruzstd = "0.9.1"
 flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+bzip2 = "0.6"
+lzma-rust2 = { version = "0.25", default-features = false, features = ["std", "encoder", "xz"] }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+ctrlc = "3.4"
 getrandom = "0.3"
 roxmltree = "0.20"
+rustyline = { version = "15", default-features = false }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 libc = "0.2"

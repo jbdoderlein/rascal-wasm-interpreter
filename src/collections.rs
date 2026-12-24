@@ -16,7 +16,7 @@
 use num_bigint::BigInt;
 use num_traits::{Signed, ToPrimitive, Zero};
 
-use crate::value::{contains, map_find, Value};
+use crate::value::{contains, Value};
 
 #[derive(Debug)]
 pub(crate) struct CollectionError {
@@ -43,7 +43,7 @@ fn equality_error(message: &'static str) -> CollectionError {
 }
 
 // Limit each search batch so that long searches check for interruption.
-fn checked_contains(
+pub(crate) fn checked_contains(
     values: &[Value],
     value: &Value,
     interrupt: &dyn Fn() -> bool,
@@ -57,28 +57,14 @@ fn checked_contains(
     Ok(false)
 }
 
-fn checked_map_find(
-    values: &[(Value, Value)],
-    key: &Value,
-    interrupt: &dyn Fn() -> bool,
-) -> Result<Option<usize>, CollectionError> {
-    for (batch_index, batch) in values.chunks(64).enumerate() {
-        poll(interrupt)?;
-        if let Some(index) = map_find(batch, key).map_err(equality_error)? {
-            return Ok(Some(batch_index * 64 + index));
-        }
-    }
-    Ok(None)
-}
-
 pub(crate) fn set_insert(
-    mut values: crate::shared::Shared<Vec<Value>>,
+    mut values: crate::shared::Shared<crate::entries::Elements>,
     element: Value,
     interrupt: &dyn Fn() -> bool,
 ) -> Result<Value, CollectionError> {
     poll(interrupt)?;
-    if !checked_contains(&values, &element, interrupt)? {
-        values.push(element);
+    if !values.holds(&element).map_err(equality_error)? {
+        values.push_new(element);
     }
     Ok(Value::Set(values))
 }
@@ -121,22 +107,19 @@ pub(crate) fn binary(
             let mut result = Vec::new();
             for value in left {
                 poll(interrupt)?;
-                if checked_contains(right, value, interrupt)? {
+                if right.holds(value).map_err(equality_error)? {
                     result.push(value.clone());
                 }
             }
             Ok(Value::List(result.into()))
         }
         ("+", Value::Set(left), Value::Set(right)) => {
-            let mut result = Vec::new();
-            for value in left {
-                poll(interrupt)?;
-                result.push(value.clone());
-            }
+            // The copy keeps the index of the left set.
+            let mut result: crate::entries::Elements = (**left).clone();
             for value in right {
                 poll(interrupt)?;
-                if !checked_contains(&result, value, interrupt)? {
-                    result.push(value.clone());
+                if !result.holds(value).map_err(equality_error)? {
+                    result.push_new(value.clone());
                 }
             }
             Ok(Value::Set(result.into()))
@@ -145,7 +128,7 @@ pub(crate) fn binary(
             let mut result = Vec::new();
             for value in left {
                 poll(interrupt)?;
-                if checked_contains(right, value, interrupt)? == (op == "&") {
+                if right.holds(value).map_err(equality_error)? == (op == "&") {
                     result.push(value.clone());
                 }
             }
@@ -160,7 +143,7 @@ pub(crate) fn binary(
             let mut included = true;
             for value in subset {
                 poll(interrupt)?;
-                if !checked_contains(superset, value, interrupt)? {
+                if !superset.holds(value).map_err(equality_error)? {
                     included = false;
                 }
             }
@@ -169,17 +152,14 @@ pub(crate) fn binary(
             ))
         }
         ("+", Value::Map(left), Value::Map(right)) => {
-            let mut result = Vec::new();
-            for entry in left {
-                poll(interrupt)?;
-                result.push(entry.clone());
-            }
+            // The copy keeps the index of the left map.
+            let mut result: crate::entries::Entries = (**left).clone();
             for (key, value) in right {
                 poll(interrupt)?;
-                if let Some(index) = checked_map_find(&result, key, interrupt)? {
-                    result[index] = (key.clone(), value.clone());
+                if let Some(index) = result.find(key).map_err(equality_error)? {
+                    result.replace(index, (key.clone(), value.clone()));
                 } else {
-                    result.push((key.clone(), value.clone()));
+                    result.push_new((key.clone(), value.clone()));
                 }
             }
             Ok(Value::Map(result.into()))
@@ -192,7 +172,7 @@ pub(crate) fn binary(
             };
             for (key, value) in subset {
                 poll(interrupt)?;
-                let Some(index) = checked_map_find(superset, key, interrupt)? else {
+                let Some(index) = superset.find(key).map_err(equality_error)? else {
                     return Ok(Value::Boolean(false));
                 };
                 if !value.equal(&superset[index].1).map_err(equality_error)? {
@@ -207,7 +187,7 @@ pub(crate) fn binary(
             let mut result = Vec::new();
             for (key, value) in left {
                 poll(interrupt)?;
-                let index = checked_map_find(right, key, interrupt)?;
+                let index = right.find(key).map_err(equality_error)?;
                 let keep = if op == "-" {
                     index.is_none()
                 } else if let Some(index) = index {
@@ -986,7 +966,7 @@ mod tests {
             calls.get() == 5
         };
         assert_eq!(
-            binary("&", &list(&[-1]), &large, &stop).unwrap_err().kind,
+            binary("&", &large, &list(&[-1]), &stop).unwrap_err().kind,
             "Interrupted"
         );
         calls.set(0);

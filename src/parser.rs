@@ -11,32 +11,10 @@ mod recovery;
 use recovery::Recovery;
 pub(crate) use recovery::{RecoveryGrammar, RecoveryRole};
 
-use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::fmt;
-use std::hash::{BuildHasherDefault, Hasher};
 
-// Parser states use internal integer IDs. Their hash needs no byte-string encoding.
-#[derive(Default)]
-struct StateHasher(usize);
-impl Hasher for StateHasher {
-    fn finish(&self) -> u64 {
-        self.0 as u64
-    }
-    fn write(&mut self, bytes: &[u8]) {
-        for byte in bytes {
-            self.write_usize(*byte as usize);
-        }
-    }
-    fn write_usize(&mut self, value: usize) {
-        #[cfg(target_pointer_width = "64")]
-        const FACTOR: usize = 0x517cc1b727220a95;
-        #[cfg(target_pointer_width = "32")]
-        const FACTOR: usize = 0x9e3779b9;
-        self.0 = (self.0.rotate_left(5) ^ value).wrapping_mul(FACTOR);
-    }
-}
-type StateMap<K, V> = HashMap<K, V, BuildHasherDefault<StateHasher>>;
-type StateSet<T> = HashSet<T, BuildHasherDefault<StateHasher>>;
+use crate::hash::{FastMap, FastSet};
 
 use crate::{
     Alternative, Condition, ForestNode, Grammar, Location, NodeId, NodeKind, Nonterminal,
@@ -132,12 +110,12 @@ struct Parser<'a> {
     start: Nonterminal,
     source: Source,
     agenda: VecDeque<Item>,
-    scheduled: StateSet<Item>,
-    calls: StateMap<CallKey, Call>,
+    scheduled: FastSet<Item>,
+    calls: FastMap<CallKey, Call>,
     prefixes: Vec<(PrefixId, NodeId)>,
-    prefix_ids: StateMap<(PrefixId, NodeId), PrefixId>,
+    prefix_ids: FastMap<(PrefixId, NodeId), PrefixId>,
     nodes: Vec<ForestNode>,
-    terminals: HashMap<(Terminal, Span), NodeId>,
+    terminals: FastMap<(Terminal, Span), NodeId>,
     failure_offset: usize,
     expected: BTreeSet<Expected>,
     recovery: Option<Recovery<'a>>,
@@ -220,27 +198,35 @@ impl Grammar {
         require_full_input: bool,
         recovery: Option<RecoveryGrammar<'_>>,
     ) -> Result<ParseForest, ParseError> {
-        Parser {
+        Parser::new(self, start, source, interrupt, recovery).parse(require_full_input)
+    }
+}
+
+impl<'a> Parser<'a> {
+    fn new(
+        grammar: &'a Grammar,
+        start: Nonterminal,
+        source: Source,
+        interrupt: &'a dyn Fn() -> bool,
+        recovery: Option<RecoveryGrammar<'a>>,
+    ) -> Self {
+        Self {
             interrupt,
-            grammar: self,
+            grammar,
             start,
             source,
             agenda: VecDeque::new(),
-            scheduled: StateSet::default(),
-            calls: StateMap::default(),
+            scheduled: FastSet::default(),
+            calls: FastMap::default(),
             prefixes: Vec::new(),
-            prefix_ids: StateMap::default(),
+            prefix_ids: FastMap::default(),
             nodes: Vec::new(),
-            terminals: HashMap::new(),
+            terminals: FastMap::default(),
             failure_offset: 0,
             expected: BTreeSet::new(),
             recovery: recovery.map(Recovery::new),
         }
-        .parse(require_full_input)
     }
-}
-
-impl Parser<'_> {
     fn parse(mut self, require_full_input: bool) -> Result<ParseForest, ParseError> {
         let initial = CallKey {
             symbol: self.start,
@@ -345,12 +331,15 @@ impl Parser<'_> {
     }
 
     fn schedule(&mut self, item: Item) {
+        // A call expands once, and each waiting item receives each result once.
+        // `children` records that path, so two steps never produce the same item.
+        // Error recovery adds items of its own and can repeat one.
+        let Some(recovery) = &mut self.recovery else {
+            self.agenda.push_back(item);
+            return;
+        };
         if self.scheduled.insert(item) {
-            if let Some(recovery) = &mut self.recovery {
-                recovery.schedule(item);
-            } else {
-                self.agenda.push_back(item);
-            }
+            recovery.schedule(item);
         }
     }
 

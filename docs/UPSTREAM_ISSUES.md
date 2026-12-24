@@ -53,6 +53,12 @@ Older observations are in [REFERENCE_FINDINGS.md](REFERENCE_FINDINGS.md) (revisi
 | 14 | vallang | `iprintToString` layout is inconsistent | Cosmetic |
 | 15 | Grammar | `1+2*-3` is ambiguous | Usability |
 | 16 | Salix | The client calls `err.text()` on any error | Secondary error |
+| 19 | Interpreter | A string visit observes a suffix that starts inside an emoji | Wrong result |
+| 20 | Interpreter | An inner regex group shifts a later named capture | Wrong result |
+| 21 | Types | A source datatype and a built-in datatype with the same name match each other | Wrong result |
+| 22 | IO | A rejected compressed write empties the existing file | Data loss |
+| 23 | Interpreter | List comparison can use the same element twice | Wrong result |
+| 24 | JSON | A source location loses its query and fragment when the authority is absent | Data loss |
 
 ## 1. Function inequality is always true
 
@@ -89,7 +95,7 @@ int ovMapLookup() = (ov: 1)[ov];                                             // 
 - This runtime: `ovEqual()` is `true`. The membership tests and the map lookup report
   UnsupportedOperation, because collection equality of overloaded functions is not implemented.
 
-## 3. Tuple field update checks the subtype in the wrong direction
+## 3. Tuple field update checks the subtype in the wrong direction [PR sended]
 
 ```rascal
 data Box = box(value v);
@@ -126,7 +132,7 @@ size(chainPath(10000));   // observed: 0, expected: 10001
 - Fix: use breadth-first search (all edges have weight one), or an unbounded initial distance.
 - This runtime: copies the limit (`src/session/native_functions.rs`).
 
-## 5. upTill with a negative count depends on a cache
+## 5. upTill with a negative count depends on a cache [PR Sended]
 
 ```rascal
 // In a new session:
@@ -286,7 +292,7 @@ readTextValueString(#int, "1 2");   // observed: 12
 - Fix: skip whitespace only between tokens.
 - This runtime: copies the JVM result.
 
-## 14. iprintToString layout is inconsistent
+## 14. iprintToString layout is inconsistent [PR sended]
 
 ```rascal
 iprintToString({[1], 2, 3});    // "{\n  [1],\n  3,\n  2\n}"
@@ -363,7 +369,7 @@ equivalent(glb(#P[int], #P[str]), #P[void]);    // true
 - Fix: keep the parameters, for example `P[void]`, when the parameter glb has a void field.
 - This runtime: copies the JVM result (`Type::glb` in `src/types.rs`).
 
-## 18. Memory `copy` with `overwrite=true` fails after it copies
+## 18. Memory `copy` with `overwrite=true` fails after it copies [PR sended]
 
 ```rascal
 writeFile(|memory://t/long|, "123456789");
@@ -379,6 +385,116 @@ readFile(|memory://t/long|);                                  // "321"
 - No upstream test copies to an existing memory file.
 - Fix: return after `replaceFile`.
 - This runtime: copies the JVM result (`copy_file` in `src/session/io_library.rs`).
+
+## 19. String visits can start a suffix inside an emoji
+
+```rascal
+list[int] suffixSizes() {
+  list[int] sizes = [];
+  visit ("🌈") {
+    case str suffix: sizes += [size(suffix)];
+  }
+  return sizes;
+}
+suffixSizes(); // Observed [1,1]. Expected [1].
+```
+
+- `TraversalEvaluator.traverseString` increments a UTF-16 index by one
+  after each unchanged suffix. The second suffix starts at the low surrogate.
+- The runtime supports scalar-safe regex rewrites. A visit that can observe an
+  isolated surrogate reports `UnsupportedOperation`.
+- Verified on the pinned JVM on 2026-12-22.
+
+## 20. An inner regex group can shift a later named capture
+
+```rascal
+str capture() = (/<first:(a)>-<second:b>/ := "a-b") ? second : "";
+capture(); // Observed "a". Expected "b".
+```
+
+- `RegExpLiteral.interpolate` omits anonymous groups in the last part of
+  a named capture. `RegExpPatternValue.findMatch` then binds each name by
+  its position in that incomplete list.
+- The runtime follows the pinned binding order.
+- Verified on the pinned JVM on 2026-12-22.
+
+## 21. A local `Symbol` matches the built-in `Symbol`
+
+```rascal
+module CollisionLocal
+data Symbol = mine();
+Symbol make() = mine();
+```
+
+```rascal
+module CollisionUse
+import ParseTree;
+import CollisionLocal;
+tuple[bool,bool] crossMatch() {
+  value local = CollisionLocal::make();
+  value builtin = sort("S");
+  return <ParseTree::Symbol _ := local, CollisionLocal::Symbol _ := builtin>;
+}
+```
+
+- On the pinned JVM, `crossMatch()` returns `<true,true>`. It should
+  return `<false,false>` if each qualified type identifies its own declaration.
+- The runtime uses separate identities under D57. Both cross-matches fail.
+- Verified on the pinned JVM on 2026-12-23.
+
+## 22. A rejected compressed write empties the existing file
+
+Use a fresh temporary directory for this example. Set `raw` to a new file
+in that directory.
+
+```rascal
+import IO;
+loc raw = |file:///tmp/rascal-compression-repro/backup|;
+writeFile(raw, "keep me");
+writeFile(raw[scheme="compressed+file"], "new text");
+readFile(raw);
+```
+
+- The compressed write throws
+  `IO("We could not detect the compression based on the extension.")`.
+  The read returns `""`. The expected value is `"keep me"`.
+- The same loss occurs with a file named `backup.zip`. In that case the
+  write throws the archive format error.
+- `CompressedStreamResolver.getOutputStream` opens the backing file before
+  it calls `detectCompression`. `FileURIResolver.getOutputStream` opens the
+  file in overwrite mode. Check the codec before opening the backing file.
+- For session files, the Rust runtime checks the codec before it writes the
+  encoded bytes. A rejected write leaves the old bytes available.
+- Verified on the pinned JVM on 2026-12-23.
+
+## 23. List comparison can use the same element twice
+
+```rascal
+[2, 2] <= [1, 2];
+```
+
+- The pinned JVM returns `true`. The expected result is `false`.
+  The list on the right has only one occurrence of `2`.
+- In `ListResult.lessThanOrEqualList`, the inner loop resumes at the index
+  of the previous match. It must start after that index.
+- The Rust runtime returns the same result as the pinned JVM.
+- Verified on the pinned JVM on 2026-12-23.
+
+## 24. A JSON location loses its query and fragment when the authority is absent
+
+```rascal
+import lang::json::IO;
+parseJSON(#loc, "{\"scheme\":\"memory\",\"path\":\"/p\",\"query\":\"q=1\",\"fragment\":\"f\"}").uri;
+```
+
+- The pinned JVM returns `"memory:///p"`. The expected result is
+  `"memory:///p?q=1#f"`.
+- The location object format makes `authority` optional. Add
+  `"authority":""` to the input and the JVM keeps both fields.
+- In `JsonValueReader.sourceLocationObject`, the branch for an absent
+  authority calls the location constructor without the query and fragment.
+- The Rust runtime keeps both fields with or without an authority.
+- Verified on the pinned JVM on 2026-12-23.
 
 ## Not reported
 

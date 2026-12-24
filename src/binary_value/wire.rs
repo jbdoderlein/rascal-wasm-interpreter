@@ -25,7 +25,7 @@ pub(super) enum Field<'a> {
     Integer(i32),
     Text(&'a str),
     Bytes(&'a [u8]),
-    Integers,
+    Integers(Vec<u32>),
     Strings(Vec<&'a str>),
     Nested(Box<Message<'a>>),
     Messages(Vec<Message<'a>>),
@@ -229,12 +229,10 @@ impl<'a> Reader<'a, '_> {
         }
         match tag & TAG_MASK {
             0 => Ok(Field::Bytes(self.take(length)?)),
-            2 => {
-                for _ in 0..length {
-                    self.varint()?;
-                }
-                Ok(Field::Integers)
-            }
+            2 => (0..length)
+                .map(|_| self.varint())
+                .collect::<Result<_, _>>()
+                .map(Field::Integers),
             3 => (0..length)
                 .map(|_| {
                     let tag = self.varint()?;

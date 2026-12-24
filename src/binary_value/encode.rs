@@ -1,7 +1,5 @@
 //! Encode values with the same wire messages as the JVM writer.
 
-use std::collections::BTreeMap;
-
 use num_traits::ToPrimitive;
 
 use crate::{command::Type, fields::Datatypes, resources::MAX_RESOURCE_BYTES, value::Value};
@@ -214,7 +212,7 @@ impl Writer<'_> {
                     .as_ref()
                     .map(|d| (d.type_parameters.as_slice(), d.fields.as_slice()))
                     .or_else(|| {
-                        let data = self.datatypes.get(datatype)?;
+                        let data = self.datatypes.get(datatype.as_str())?;
                         Some((
                             data.parameters.as_slice(),
                             data.fields(constructor, fields.len())?
@@ -311,7 +309,7 @@ impl Writer<'_> {
     fn keywords(
         &mut self,
         id: u32,
-        keywords: &BTreeMap<String, Value>,
+        keywords: &crate::VecMap<Value>,
         depth: usize,
     ) -> Result<(), Error> {
         if keywords.is_empty() {

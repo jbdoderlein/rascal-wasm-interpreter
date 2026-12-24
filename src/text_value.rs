@@ -3,7 +3,7 @@
 use crate::value::Constructor;
 use crate::{
     command::Type,
-    value::{contains, map_find, Value},
+    value::Value,
 };
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -183,7 +183,7 @@ impl Writer<'_> {
     fn node(
         &mut self,
         children: &[Value],
-        keywords: &BTreeMap<String, Value>,
+        keywords: &crate::VecMap<Value>,
         depth: usize,
         quoted_name: bool,
     ) -> Result<()> {
@@ -454,7 +454,7 @@ impl Reader<'_> {
     }
     fn sequence(&mut self, expected: &Type, end: char, depth: usize) -> Result<Value> {
         self.take();
-        let mut values = vec![];
+        let mut values = crate::entries::Elements::default();
         while self.peek() != Some(end) {
             let element = match expected {
                 Type::List(t) if end == ']' => t.unlabel(),
@@ -465,8 +465,8 @@ impl Reader<'_> {
                 _ => &Type::Value,
             };
             let value = self.value(element, depth + 1)?;
-            if end != '}' || !contains(&values, &value).map_err(ReadError::Unsupported)? {
-                values.push(value);
+            if end != '}' || !values.holds(&value).map_err(ReadError::Unsupported)? {
+                values.push_new(value);
             }
             if self.peek() != Some(',') {
                 break;
@@ -482,7 +482,7 @@ impl Reader<'_> {
     }
     fn map(&mut self, expected: &Type, depth: usize) -> Result<Value> {
         self.take();
-        let mut values = vec![];
+        let mut values = crate::entries::Entries::default();
         let (key, val) = match expected {
             Type::Map(k, v) => (k.unlabel(), v.unlabel()),
             _ => (&Type::Value, &Type::Value),
@@ -491,10 +491,10 @@ impl Reader<'_> {
             let k = self.value(key, depth + 1)?;
             self.expect(':')?;
             let v = self.value(val, depth + 1)?;
-            if let Some(i) = map_find(&values, &k).map_err(ReadError::Unsupported)? {
-                values[i] = (k, v);
+            if let Some(i) = values.find(&k).map_err(ReadError::Unsupported)? {
+                values.replace(i, (k, v));
             } else {
-                values.push((k, v));
+                values.push_new((k, v));
             }
             if self.peek() != Some(',') {
                 break;
@@ -691,8 +691,8 @@ impl Reader<'_> {
                 ));
             }
             Ok(Value::Data {
-                datatype: schema.datatype,
-                constructor: name,
+                datatype: schema.datatype.into(),
+                constructor: name.into(),
                 fields: fields.into(),
                 arguments,
                 keywords: keywords.into(),
@@ -824,7 +824,7 @@ impl Reader<'_> {
                 .call(&args)
                 .map_err(|e| ReadError::Type(e.message))?;
         }
-        Ok(Value::Location(Box::new(location)))
+        Ok(Value::Location(location.into()))
     }
 }
 fn data<'a>(value: &'a Value, datatype: &str, name: &str) -> Option<&'a [Value]> {

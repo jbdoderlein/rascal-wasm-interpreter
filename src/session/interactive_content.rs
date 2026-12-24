@@ -377,7 +377,7 @@ impl Evaluator<'_> {
             )
         };
         Ok(ContentResponse {
-            status: constructor,
+            status: constructor.into(),
             mime_type,
             header,
             body,

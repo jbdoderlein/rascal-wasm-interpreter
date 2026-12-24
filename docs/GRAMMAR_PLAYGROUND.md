@@ -22,17 +22,18 @@ Supported behavior that the page uses:
 - Parse errors with a source location. Ambiguity errors with the range of the ambiguous input.
 - Pattern matching on `appl`, `prod`, and `regular` trees, `.src` locations, and string templates.
 
-Missing behavior:
+Initial limits and current status:
 
 | Feature | Current result | Effect |
 | --- | --- | --- |
-| `implode` | `UndeclaredVariable` | No AST view. This is the next task under D29. |
+| `implode` | The runtime supports selected conversions. | The page still needs an AST view under D29. |
 | `parse(..., allowAmbiguity=true)` | Implemented on 2026-11-27 | The page shows `amb` clusters. See [parse forests](../experiments/ambiguity/README.md). |
 | `catch Ambiguity(...)` | Implemented on 2026-11-27 | Not used by the page. |
 | Module syntax errors | One general message | A user cannot tell a typing error from unsupported syntax. |
 | Parse error message | Shows internal parser terms | The page shows only "Parse error" and the location. |
 
-The pinned JVM reference was not run for these observations. They describe the current interpreter.
+The first playground probe used the native runtime. The later
+[`implode` checks](STANDARD_LIBRARY.md#parsetree) compare the runtime with the pinned JVM.
 
 ## Design
 

@@ -6,6 +6,7 @@ const CLOSED: &str = "$closed";
 
 impl Evaluator<'_> {
     pub(super) fn begin_accumulation(&mut self, label: Option<&str>) -> AccumulationFrame {
+        self.session.scopes.capture();
         let scope = self.session.scopes.allocate_detached();
         self.session.scopes.get_mut(scope).bindings.insert(
             VALUES.into(),
@@ -132,7 +133,9 @@ impl Evaluator<'_> {
     ) -> Result<Flow, ExecutionError> {
         let frame = self.begin_accumulation(label);
         let parent = self.scope;
-        self.scope = self.session.scopes.allocate(parent);
+        let mark = self.session.scopes.captures.get();
+        let scope = self.session.scopes.allocate(parent);
+        self.scope = scope;
         self.loops += 1;
         let result = self
             .walk_clauses(
@@ -153,6 +156,7 @@ impl Evaluator<'_> {
             .map(|_| Flow::Value(TypedValue::plain(Value::Void)));
         self.loops -= 1;
         self.scope = parent;
+        self.session.scopes.release(scope, mark);
         self.finish_accumulation(frame, result)
     }
     pub(super) fn accumulating_loop(

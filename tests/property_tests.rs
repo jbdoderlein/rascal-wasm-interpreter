@@ -105,3 +105,17 @@ fn an_expression_that_is_not_one_function_is_an_error() {
         Some("UnsupportedOperation")
     );
 }
+
+#[test]
+fn property_uses_the_test_declaration_in_an_overload_set() {
+    let mut session = Session::new();
+    for code in [
+        "bool check(value x) = false;",
+        "test bool check(int x) = true;",
+    ] {
+        let result = session.evaluate("test:///property-overload", code);
+        assert!(result.diagnostic.is_none(), "{code}: {result:?}");
+    }
+    let result = session.run_property_test("test:///property-overload", "check", 7, &|| false);
+    assert_eq!(result.value.as_deref(), Some("true"), "{result:?}");
+}

@@ -2,6 +2,9 @@
 mod project;
 
 #[cfg(not(target_arch = "wasm32"))]
+mod repl;
+
+#[cfg(not(target_arch = "wasm32"))]
 fn main() -> std::process::ExitCode {
     match project::run() {
         Ok(status) => status.into(),
