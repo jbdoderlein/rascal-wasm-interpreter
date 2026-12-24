@@ -760,7 +760,7 @@ impl Evaluator<'_> {
         let value = Value::Data {
             datatype: c.datatype,
             constructor: c.name,
-            arguments,
+            arguments: arguments.into(),
             fields: args.into_iter().map(|a| a.value).collect(),
             keywords: keywords.into_iter().map(|(n, v)| (n, v.value)).collect(),
             declaration: Some(c),
@@ -810,7 +810,7 @@ impl Evaluator<'_> {
                     .get(datatype.as_str())
                     .into_iter()
                     .flat_map(|schema| &schema.parameters)
-                    .zip(arguments)
+                    .zip(arguments.iter())
                     .filter_map(|(parameter, argument)| {
                         if let Type::Parameter(name, _) = parameter {
                             Some((name.clone(), argument.clone()))
@@ -892,7 +892,7 @@ impl Evaluator<'_> {
         self.scope = self.session.scopes.allocate(c.environment);
         let old_source = std::mem::replace(&mut self.source, c.source.clone());
         let mut bindings = BTreeMap::new();
-        for (p, a) in c.type_parameters.iter().zip(arguments) {
+        for (p, a) in c.type_parameters.iter().zip(arguments.iter()) {
             if let Type::Parameter(n, _) = p {
                 bindings.insert(n.clone(), a.clone());
             }

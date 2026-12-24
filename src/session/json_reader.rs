@@ -24,7 +24,7 @@ pub(super) struct ReadOptions {
 impl ReadOptions {
     /// `defaultJSONNULLValues` in lang/json/IO.rsc.
     pub(super) fn default_nulls() -> Vec<(Type, NullValue)> {
-        let real = || Value::Real(crate::decimal::Decimal::parse("-1.0").unwrap());
+        let real = || Value::Real(Box::new(crate::decimal::Decimal::parse("-1.0").unwrap()));
         let null_node = || Value::Node {
             name: "null".into(),
             children: vec![].into(),
@@ -41,9 +41,9 @@ impl ReadOptions {
             (Type::Real, NullValue::Value(real())),
             (
                 Type::Rat,
-                NullValue::Value(Value::Rational(
+                NullValue::Value(Value::Rational(Box::new(
                     crate::rational::Rational::integer(&(-1).into()),
-                )),
+                ))),
             ),
             (Type::Value, NullValue::Value(null_node())),
             (Type::Str, NullValue::Value(Value::String(String::new()))),
@@ -129,7 +129,7 @@ impl Evaluator<'_> {
         let value = Value::Data {
             datatype: "RuntimeException".into(),
             constructor: "ParseError".into(),
-            arguments: vec![],
+            arguments: Default::default(),
             fields: vec![location].into(),
             keywords: keywords.into(),
             declaration: None,
@@ -254,7 +254,7 @@ impl Evaluator<'_> {
                             }
                         } else {
                             match crate::decimal::Decimal::parse(&text) {
-                                Ok(n) => Ok(Some(Value::Real(n))),
+                                Ok(n) => Ok(Some(Value::Real(Box::new(n)))),
                                 Err(m) if m.contains("limit") || m.contains("range") => {
                                     Err(self.decimal_error(m, span))
                                 }
@@ -389,7 +389,7 @@ impl Evaluator<'_> {
                     self.json_rational(r, &text, span)
                 } else if text.contains(['.', 'e', 'E']) {
                     match crate::decimal::Decimal::parse(&text) {
-                        Ok(n) => Ok(Some(Value::Real(n))),
+                        Ok(n) => Ok(Some(Value::Real(Box::new(n)))),
                         Err(m) if m.contains("limit") || m.contains("range") => {
                             Err(self.decimal_error(m, span))
                         }
@@ -416,7 +416,7 @@ impl Evaluator<'_> {
                             return fail(self, r, "Unexpected internal NullPointerException".into());
                         };
                         match crate::rational::Rational::new(n, d) {
-                            Ok(q) => Ok(Some(Value::Rational(q))),
+                            Ok(q) => Ok(Some(Value::Rational(Box::new(q)))),
                             Err(m) => fail(self, r, m.into()),
                         }
                     }
@@ -478,7 +478,7 @@ impl Evaluator<'_> {
 
     fn json_rational(&self, r: &Reader, text: &str, span: Span) -> Result<Option<Value>, ExecutionError> {
         crate::rational::Rational::parse(text)
-            .map(|q| Some(Value::Rational(q)))
+            .map(|q| Some(Value::Rational(Box::new(q))))
             .map_err(|m| self.json_parse_error(r, m, span))
     }
 

@@ -178,10 +178,10 @@ impl Decoder<'_> {
                 Some(_) => return Err(FIELDS),
                 None => integer(m, 1)?.ok_or(FIELDS)?.into(),
             }),
-            4 => Value::Real(Decimal {
+            4 => Value::Real(Box::new(Decimal {
                 coefficient: BigInt::from_signed_bytes_be(bytes(m, 1)?.ok_or(FIELDS)?),
                 scale: integer(m, 2)?.unwrap_or(0),
-            }),
+            })),
             5 => Value::Location(self.location(m)?.into()),
             6 => Value::String(text(m, 1)?.unwrap_or("").into()),
             7 | 8 => self.node(m)?,
@@ -211,9 +211,9 @@ impl Decoder<'_> {
                     };
                     *part = value;
                 }
-                Value::Rational(
+                Value::Rational(Box::new(
                     crate::rational::Rational::new(numerator, denominator).map_err(Error::Format)?,
-                )
+                ))
             }
             _ => return Err(Error::Unsupported("Unsupported Vallang value kind.")),
         };
@@ -299,7 +299,7 @@ impl Decoder<'_> {
             datatype: declaration.datatype,
             constructor: declaration.name,
             fields: children.into(),
-            arguments,
+            arguments: arguments.into(),
             keywords: keywords.into(),
             declaration: Some(declaration),
         })

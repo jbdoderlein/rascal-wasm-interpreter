@@ -47,7 +47,7 @@ impl Evaluator<'_> {
         let value = Value::Data {
             datatype: "RuntimeException".into(),
             constructor: kind.into(),
-            arguments: vec![],
+            arguments: Default::default(),
             fields: fields.into(),
             keywords: BTreeMap::new().into(),
             declaration: None,

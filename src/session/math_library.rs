@@ -79,7 +79,7 @@ fn decimal(value: &Value) -> Result<Decimal, &'static str> {
     match value {
         Value::Integer(value) => Decimal::integer(value),
         Value::Rational(value) => value.decimal(PRECISION),
-        Value::Real(value) => Ok(value.clone()),
+        Value::Real(value) => Ok((**value).clone()),
         _ => unreachable!("The Math signature requires a number."),
     }
 }
@@ -175,8 +175,9 @@ impl Evaluator<'_> {
             ),
             _ => self.decimal_error(message, span),
         };
-        let computed =
-            |result: Result<Decimal, &'static str>| result.map(Value::Real).map_err(math_error);
+        let computed = |result: Result<Decimal, &'static str>| {
+            result.map(|n| Value::Real(Box::new(n))).map_err(math_error)
+        };
         let number = |arg: &TypedValue| {
             if !arg.ty.is_subtype_of(&Type::Num) || !numeric_value(&arg.value) {
                 return Err(fail());
@@ -211,10 +212,10 @@ impl Evaluator<'_> {
                 let value = match &arg.value {
                     Value::Integer(value) => Value::Integer(value.abs()),
                     Value::Real(value) if value.coefficient.is_negative() => {
-                        Value::Real(value.negate())
+                        Value::Real(Box::new(value.negate()))
                     }
                     Value::Rational(value) if value.parts().0.is_negative() => {
-                        Value::Rational(value.clone().negate())
+                        Value::Rational(Box::new(value.clone().negate()))
                     }
                     Value::Rational(_) | Value::Real(_) => arg.value.clone(),
                     _ => return Err(fail()),
@@ -247,7 +248,7 @@ impl Evaluator<'_> {
                 }
                 Value::Integer(value)
             }
-            ("toReal", [arg]) => Value::Real(number(arg)?),
+            ("toReal", [arg]) => Value::Real(Box::new(number(arg)?)),
             ("toString", [arg])
                 if arg.ty.is_subtype_of(&Type::Num) && numeric_value(&arg.value) =>
             {
@@ -255,10 +256,12 @@ impl Evaluator<'_> {
             }
             (
                 "numerator" | "denominator" | "remainder",
-                [TypedValue {
-                    ty,
-                    value: Value::Rational(value),
-                }],
+                [
+                    TypedValue {
+                        ty,
+                        value: Value::Rational(value),
+                    },
+                ],
             ) if ty.unlabel() == &Type::Rat => {
                 let (numerator, denominator) = value.parts();
                 Value::Integer(match name {
@@ -269,9 +272,9 @@ impl Evaluator<'_> {
                     _ => unreachable!(),
                 })
             }
-            ("toRat", [a, b]) => {
-                Value::Rational(Rational::new(integer(a)?, integer(b)?).map_err(conversion_error)?)
-            }
+            ("toRat", [a, b]) => Value::Rational(Box::new(
+                Rational::new(integer(a)?, integer(b)?).map_err(conversion_error)?,
+            )),
             ("precision", [arg, precision])
                 if arg.ty.is_subtype_of(&Type::Num) && numeric_value(&arg.value) =>
             {
@@ -292,11 +295,11 @@ impl Evaluator<'_> {
                         span,
                     ));
                 }
-                Value::Real(
+                Value::Real(Box::new(
                     number(arg)?
                         .round_significant(precision as usize, false)
                         .map_err(conversion_error)?,
-                )
+                ))
             }
             ("precision" | "scale" | "round", [arg]) => {
                 let n = number(arg)?;
@@ -309,10 +312,12 @@ impl Evaluator<'_> {
             }
             (
                 "unscaled",
-                [TypedValue {
-                    ty,
-                    value: Value::Real(n),
-                }],
+                [
+                    TypedValue {
+                        ty,
+                        value: Value::Real(n),
+                    },
+                ],
             ) if ty.unlabel() == &Type::Real => Value::Integer(n.coefficient.clone()),
             // Math.fitDouble: values.real(r.doubleValue()), which is BigDecimal.valueOf.
             ("fitDouble", [arg]) if arg.ty.unlabel() == &Type::Real => {
@@ -439,7 +444,9 @@ impl Evaluator<'_> {
                 } else {
                     denominator
                 };
-                Value::Rational(Rational::new(numerator, denominator).map_err(conversion_error)?)
+                Value::Rational(Box::new(
+                    Rational::new(numerator, denominator).map_err(conversion_error)?,
+                ))
             }
             _ => return Err(fail()),
         };

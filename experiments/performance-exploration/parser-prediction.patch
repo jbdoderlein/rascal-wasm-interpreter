@@ -1,0 +1,217 @@
+diff --git b/src/first.rs b/src/first.rs
+new file mode 100644
+index 0000000..942bffd
+--- /dev/null
++++ b/src/first.rs
+@@ -0,0 +1,91 @@
++//! The characters that can start each production.
++use crate::grammar::{Nonterminal, Production, Symbol};
++
++/// A set of characters. It is exact for ASCII and treats other characters as one.
++#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
++pub(crate) struct First {
++    ascii: u128,
++    other: bool,
++    /// The empty input matches.
++    empty: bool,
++}
++impl First {
++    fn range(first: char, last: char) -> Self {
++        let mut ascii = 0;
++        for c in first as u32..=(last as u32).min(127) {
++            ascii |= 1 << c;
++        }
++        Self {
++            ascii,
++            other: last as u32 > 127,
++            empty: false,
++        }
++    }
++    fn union(self, other: Self) -> Self {
++        Self {
++            ascii: self.ascii | other.ascii,
++            other: self.other || other.other,
++            empty: self.empty || other.empty,
++        }
++    }
++    /// Whether a production can match at a position that has `next` as its next character.
++    pub fn allows(&self, next: Option<char>) -> bool {
++        self.empty
++            || match next {
++                // Holes of concrete syntax start with NUL. They are not in the table.
++                Some('\0') => true,
++                Some(c) if c.is_ascii() => self.ascii >> c as u32 & 1 == 1,
++                Some(_) => self.other,
++                None => false,
++            }
++    }
++}
++fn sequence(symbols: &[Symbol], known: &[First]) -> First {
++    let mut result = First::default();
++    for symbol in symbols {
++        let first = match symbol {
++            Symbol::Nonterminal(Nonterminal(id)) => known[*id],
++            Symbol::Literal(text) => match text.chars().next() {
++                Some(c) => First::range(c, c),
++                None => First {
++                    empty: true,
++                    ..First::default()
++                },
++            },
++            Symbol::CharClass(ranges) => ranges.iter().fold(First::default(), |set, (a, b)| {
++                set.union(First::range(*a, *b))
++            }),
++        };
++        result = result.union(First {
++            empty: false,
++            ..first
++        });
++        if !first.empty {
++            return result;
++        }
++    }
++    result.empty = true;
++    result
++}
++/// Conditions are ignored, so a set can be too large but never too small.
++pub(crate) fn first_sets(productions: &[Production], nonterminals: usize) -> Vec<First> {
++    let mut known = vec![First::default(); nonterminals];
++    loop {
++        let mut changed = false;
++        for production in productions {
++            let head = &known[production.head.0];
++            let next = head.union(sequence(&production.symbols, &known));
++            if next != *head {
++                known[production.head.0] = next;
++                changed = true;
++            }
++        }
++        if !changed {
++            break;
++        }
++    }
++    productions
++        .iter()
++        .map(|production| sequence(&production.symbols, &known))
++        .collect()
++}
+diff --git a/src/grammar.rs b/src/grammar.rs
+index 85d586f..b06e060 100644
+--- a/src/grammar.rs
++++ b/src/grammar.rs
+@@ -228,6 +228,7 @@ impl GrammarBuilder {
+             &self.groups,
+         )?;
+         Ok(Grammar {
++            first: crate::first::first_sets(&self.productions, self.names.len()),
+             conditions,
+             contexts: nesting.contexts,
+             forbidden: nesting.forbidden,
+@@ -249,6 +250,8 @@ pub struct Grammar {
+     pub(crate) conditions: Vec<Vec<Vec<Condition>>>,
+     pub(crate) contexts: Vec<Vec<usize>>,
+     pub(crate) forbidden: Vec<Vec<ProductionId>>,
++    /// The characters that can start each production.
++    pub(crate) first: Vec<crate::first::First>,
+ }
+ 
+ impl Grammar {
+@@ -263,6 +266,8 @@ impl Grammar {
+         self.alternatives[head.0].push(id);
+         self.conditions.push(vec![Vec::new()]);
+         self.contexts.push(vec![0]);
++        // The marker starts with NUL, which `First` always allows.
++        self.first.push(Default::default());
+         id
+     }
+     /// Remove the production that was added last.
+@@ -271,6 +276,7 @@ impl Grammar {
+         self.alternatives[production.head.0].pop();
+         self.conditions.pop();
+         self.contexts.pop();
++        self.first.pop();
+     }
+     pub fn name(&self, symbol: Nonterminal) -> &str {
+         &self.names[symbol.0]
+diff --git a/src/lib.rs b/src/lib.rs
+index c73930c..03d7047 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -16,6 +16,7 @@ mod decimal_math;
+ mod diagnostic;
+ mod entropy;
+ mod fields;
++mod first;
+ mod forest;
+ mod generics;
+ mod grammar;
+diff --git a/src/parser.rs b/src/parser.rs
+index e039e55..b6ea6e0 100644
+--- a/src/parser.rs
++++ b/src/parser.rs
+@@ -188,6 +188,8 @@ struct Parser<'a> {
+     failure_offset: usize,
+     expected: Vec<Failure<'a>>,
+     recovery: Option<Recovery<'a>>,
++    /// Skip productions that cannot start with the next character.
++    predict: bool,
+ }
+ 
+ impl Grammar {
+@@ -267,7 +269,8 @@ impl Grammar {
+         require_full_input: bool,
+         recovery: Option<RecoveryGrammar<'_>>,
+     ) -> Result<ParseForest, ParseError> {
+-        Parser::new(self, start, source, interrupt, recovery).parse(require_full_input)
++        let predict = recovery.is_none();
++        Parser::new(self, start, source, interrupt, recovery, predict).parse(require_full_input)
+     }
+ }
+ 
+@@ -278,6 +281,7 @@ impl<'a> Parser<'a> {
+         source: Source,
+         interrupt: &'a dyn Fn() -> bool,
+         recovery: Option<RecoveryGrammar<'a>>,
++        predict: bool,
+     ) -> Self {
+         Self {
+             interrupt,
+@@ -298,6 +302,7 @@ impl<'a> Parser<'a> {
+             failure_offset: 0,
+             expected: Vec::new(),
+             recovery: recovery.map(Recovery::new),
++            predict,
+         }
+     }
+     fn parse(mut self, require_full_input: bool) -> Result<ParseForest, ParseError> {
+@@ -331,6 +336,18 @@ impl<'a> Parser<'a> {
+                 break;
+             }
+         }
++        if self.predict {
++            // The error lists all expected symbols, so expand every production.
++            return Parser::new(
++                self.grammar,
++                self.start,
++                self.source,
++                self.interrupt,
++                None,
++                false,
++            )
++            .parse(require_full_input);
++        }
+         let offset = self.failure_offset;
+         let location = self
+             .source
+@@ -483,7 +500,11 @@ impl<'a> Parser<'a> {
+             results: Vec::new(),
+         });
+         let grammar = self.grammar;
++        let next = self.source.characters().get(key.start).copied();
+         for production in &grammar.alternatives[key.symbol.0] {
++            if self.predict && !grammar.first[production.0].allows(next) {
++                continue;
++            }
+             if grammar.forbidden[key.context]
+                 .binary_search(production)
+                 .is_ok()

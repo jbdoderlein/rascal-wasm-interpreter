@@ -99,7 +99,7 @@ pub(crate) fn fingerprint(value: &Value, concrete_patterns: bool) -> Option<i32>
             }
         }
         Value::Integer(value) => integer_hash(value),
-        Value::Rational(value @ Rational::Finite(_)) => {
+        Value::Rational(value) if matches!(**value, Rational::Finite(_)) => {
             let (numerator, denominator) = value.parts();
             if denominator == BigInt::from(1) {
                 integer_hash(&numerator)

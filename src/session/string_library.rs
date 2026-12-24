@@ -303,10 +303,10 @@ impl Evaluator<'_> {
             }),
             ("toInt", Value::Boolean(b)) => Value::Integer(if *b { 1 } else { 0 }.into()),
             // Boolean.rsc: `return b ? 1.0 : 0.0;`. The literals have one decimal digit.
-            ("toReal", Value::Boolean(b)) => Value::Real(
+            ("toReal", Value::Boolean(b)) => Value::Real(Box::new(
                 crate::decimal::Decimal::parse(if *b { "1.0" } else { "0.0" })
                     .map_err(|message| self.semantic(message, span))?,
-            ),
+            )),
             ("toString", Value::Boolean(b)) => Value::String(b.to_string()),
             _ => return Err(fail()),
         };
@@ -863,7 +863,7 @@ impl Evaluator<'_> {
                     illegal()
                 }
             })?;
-            return Ok(plain(Value::Real(number)));
+            return Ok(plain(Value::Real(Box::new(number))));
         }
         if name == "deescape" {
             return self.deescape(text, span).map(|s| plain(Value::String(s)));

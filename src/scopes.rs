@@ -679,7 +679,7 @@ mod tests {
             binding(Value::Data {
                 datatype: "Term".into(),
                 constructor: "term".into(),
-                arguments: vec![],
+                arguments: Default::default(),
                 fields: vec![].into(),
                 keywords: BTreeMap::new().into(),
                 declaration: Some(constructor(declared)),
@@ -706,7 +706,7 @@ mod tests {
             binding(Value::Data {
                 datatype: "Term".into(),
                 constructor: "term".into(),
-                arguments: vec![],
+                arguments: Default::default(),
                 fields: vec![function(positional)].into(),
                 keywords: BTreeMap::from([(
                     "callback".into(),

@@ -103,7 +103,7 @@ impl Evaluator<'_> {
                 _ => PRECISION,
             };
             let decimal = |v: &Value| match v {
-                Value::Real(r) => Ok(r.clone()),
+                Value::Real(r) => Ok((**r).clone()),
                 Value::Rational(r) => r.decimal(precision),
                 Value::Integer(n) => Decimal::integer(n),
                 _ => unreachable!(),
@@ -124,10 +124,16 @@ impl Evaluator<'_> {
             let a = decimal(&left.value).map_err(arithmetic_error)?;
             let b = decimal(&right.value).map_err(arithmetic_error)?;
             let value = match op {
-                "+" => Value::Real(a.add(&b, false).map_err(|m| self.decimal_error(m, span))?),
-                "-" => Value::Real(a.add(&b, true).map_err(|m| self.decimal_error(m, span))?),
-                "*" => Value::Real(a.multiply(&b).map_err(|m| self.decimal_error(m, span))?),
-                "/" => Value::Real(a.divide(&b, precision).map_err(arithmetic_error)?),
+                "+" => Value::Real(Box::new(
+                    a.add(&b, false).map_err(|m| self.decimal_error(m, span))?,
+                )),
+                "-" => Value::Real(Box::new(
+                    a.add(&b, true).map_err(|m| self.decimal_error(m, span))?,
+                )),
+                "*" => Value::Real(Box::new(
+                    a.multiply(&b).map_err(|m| self.decimal_error(m, span))?,
+                )),
+                "/" => Value::Real(Box::new(a.divide(&b, precision).map_err(arithmetic_error)?)),
                 _ => comparison_value(op, a.cmp(&b).map_err(|m| self.decimal_error(m, span))?),
             };
             if matches!(types, (Type::Num, Type::Rat)) && matches!(op, "+" | "-" | "*") {
@@ -209,10 +215,10 @@ impl Evaluator<'_> {
             let one = BigInt::from(1);
             let (unit, ty) = match last.ty.unlabel() {
                 Type::Real => (
-                    Value::Real(Decimal {
+                    Value::Real(Box::new(Decimal {
                         coefficient: BigInt::from(10),
                         scale: 1,
-                    }),
+                    })),
                     Type::Real.lub(&first.ty),
                 ),
                 Type::Rat if ascending => {
@@ -223,7 +229,10 @@ impl Evaluator<'_> {
                             "The rational second value does not match the declared int type.",
                         ));
                     }
-                    (Value::Rational(Rational::integer(&one)), first.ty.clone())
+                    (
+                        Value::Rational(Box::new(Rational::integer(&one))),
+                        first.ty.clone(),
+                    )
                 }
                 _ => (Value::Integer(one), first.ty.clone()),
             };
@@ -266,7 +275,7 @@ impl Evaluator<'_> {
     fn range_real(&self, value: TypedValue, span: Span) -> Result<TypedValue, ExecutionError> {
         let value = self.integer_value(value, span)?;
         let real = Decimal::integer(&value).map_err(|message| self.decimal_error(message, span))?;
-        Ok(TypedValue::plain(Value::Real(real)))
+        Ok(TypedValue::plain(Value::Real(Box::new(real))))
     }
 
     fn rational_binary(
@@ -277,7 +286,7 @@ impl Evaluator<'_> {
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
         let rational = |value: &Value| match value {
-            Value::Rational(value) => value.clone(),
+            Value::Rational(value) => (**value).clone(),
             Value::Integer(value) => Rational::integer(value),
             _ => unreachable!(),
         };
@@ -292,7 +301,7 @@ impl Evaluator<'_> {
         } else {
             a.arithmetic(op, &b)
         };
-        let value = Value::Rational(result.map_err(|message| {
+        let value = Value::Rational(Box::new(result.map_err(|message| {
             if op == "/" {
                 self.runtime_error(
                     span,
@@ -303,7 +312,7 @@ impl Evaluator<'_> {
             } else {
                 self.decimal_error(message, span)
             }
-        })?);
+        })?));
         // RationalResult and NumberResult select the result type by dispatch.
         let ty = match (left.ty.unlabel(), right.ty.unlabel(), op) {
             (Type::Num, Type::Rat, "/") | (_, Type::Num, _) | (Type::Num, Type::Int, _) => {

@@ -264,7 +264,7 @@ fn field_type(value: &Value, ty: &Type, definitions: &Datatypes) -> Type {
         .get(datatype.as_str())
         .into_iter()
         .flat_map(|d| &d.parameters)
-        .zip(arguments)
+        .zip(arguments.iter())
         .filter_map(|(parameter, argument)| {
             if let Type::Parameter(name, _) = unlabel(parameter) {
                 Some((name.clone(), argument.clone()))
@@ -881,7 +881,7 @@ mod tests {
             datatype: "Term".into(),
             constructor: "empty".into(),
             fields: vec![].into(),
-            arguments: vec![],
+            arguments: Default::default(),
             keywords: BTreeMap::new().into(),
             declaration: None,
         };
@@ -899,7 +899,7 @@ mod tests {
             datatype: "Term".into(),
             constructor: "leaf".into(),
             fields: vec![Value::Integer(1.into())].into(),
-            arguments: vec![],
+            arguments: Default::default(),
             keywords: BTreeMap::new().into(),
             declaration: None,
         };
@@ -960,7 +960,7 @@ mod tests {
             Value::Data {
                 datatype: "Box".into(),
                 constructor: "box".into(),
-                arguments: vec![Type::Int],
+                arguments: vec![Type::Int].into(),
                 fields: vec![Value::Integer(1.into())].into(),
                 keywords: BTreeMap::new().into(),
                 declaration: None,

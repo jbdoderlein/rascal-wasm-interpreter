@@ -291,7 +291,7 @@ impl Evaluator<'_> {
                 datatype: "Tree".into(),
                 constructor: "amb".into(),
                 fields: vec![Value::Set(remaining.into())].into(),
-                arguments: vec![],
+                arguments: Default::default(),
                 keywords: BTreeMap::new().into(),
                 declaration: None,
             }

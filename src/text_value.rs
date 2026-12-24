@@ -657,7 +657,7 @@ impl Reader<'_> {
             for (ty, value) in schema.fields.iter().zip(&fields) {
                 crate::generics::match_type(ty, &value.ty(), &mut inferred);
             }
-            let arguments = schema
+            let arguments: Vec<_> = schema
                 .parameters
                 .iter()
                 .map(|p| crate::generics::substitute(p, &inferred))
@@ -695,7 +695,7 @@ impl Reader<'_> {
                 datatype: schema.datatype.into(),
                 constructor: name.into(),
                 fields: fields.into(),
-                arguments,
+                arguments: arguments.into(),
                 keywords: keywords.into(),
                 declaration,
             })
@@ -723,13 +723,13 @@ impl Reader<'_> {
         }
         if text.contains('r') {
             return crate::rational::Rational::parse(&text)
-                .map(Value::Rational)
+                .map(|n| Value::Rational(Box::new(n)))
                 .map_err(|_| self.syntax());
         }
         if text.contains(['.', 'e', 'E']) {
-            Ok(Value::Real(
+            Ok(Value::Real(Box::new(
                 crate::decimal::Decimal::parse(&text).map_err(|_| self.syntax())?,
-            ))
+            )))
         } else {
             Ok(Value::Integer(text.parse().map_err(|_| self.syntax())?))
         }

@@ -27,19 +27,19 @@ pub(crate) struct Constructor {
     pub source: Arc<Source>,
 }
 
-fn datatype_type(name: &str, arguments: &[Type]) -> Type {
+fn datatype_type(name: crate::name::Name, arguments: &[Type]) -> Type {
     if arguments.is_empty() {
-        Type::Named(name.into())
+        Type::Named(name)
     } else {
-        Type::Applied(name.into(), arguments.to_vec())
+        Type::Applied(name, arguments.to_vec())
     }
 }
 
 #[derive(Clone, Debug)]
 pub(crate) enum Value {
     Integer(BigInt),
-    Rational(crate::rational::Rational),
-    Real(crate::decimal::Decimal),
+    Rational(Box<crate::rational::Rational>),
+    Real(Box<crate::decimal::Decimal>),
     DateTime(Box<crate::datetime::DateTimeValue>),
     Location(Shared<crate::location::SourceLocationValue>),
     Boolean(bool),
@@ -57,7 +57,7 @@ pub(crate) enum Value {
         datatype: crate::name::Name,
         constructor: crate::name::Name,
         fields: Shared<crate::entries::Elements>,
-        arguments: Vec<Type>,
+        arguments: TypeArguments,
         keywords: crate::keywords::Keywords,
         declaration: Option<Arc<Constructor>>,
     },
@@ -68,6 +68,30 @@ pub(crate) enum Value {
     Parser(Arc<ParserValue>),
     Uninitialized,
     Void,
+}
+
+/// The type arguments of a datatype. Most datatypes have none, and then this costs
+/// one empty pointer.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub(crate) struct TypeArguments(Option<Shared<Vec<Type>>>);
+
+static NO_ARGUMENTS: Vec<Type> = Vec::new();
+
+impl std::ops::Deref for TypeArguments {
+    type Target = Vec<Type>;
+    fn deref(&self) -> &Vec<Type> {
+        self.0.as_deref().unwrap_or(&NO_ARGUMENTS)
+    }
+}
+impl std::ops::DerefMut for TypeArguments {
+    fn deref_mut(&mut self) -> &mut Vec<Type> {
+        self.0.get_or_insert_with(Default::default)
+    }
+}
+impl From<Vec<Type>> for TypeArguments {
+    fn from(arguments: Vec<Type>) -> Self {
+        Self((!arguments.is_empty()).then(|| arguments.into()))
+    }
 }
 
 impl Value {
@@ -231,7 +255,7 @@ impl Value {
                 datatype,
                 arguments,
                 ..
-            } => datatype_type(datatype, arguments),
+            } => datatype_type(*datatype, arguments),
             Self::Function(alternatives) => {
                 if let [f] = alternatives.as_slice() {
                     return Type::Function(Shared::from(f.result.clone()), f.parameter_types.clone());
@@ -244,7 +268,7 @@ impl Value {
             }
             Self::Composed(function) => function.ty.clone(),
             Self::Constructor(c) => Type::Function(
-                Shared::from(datatype_type(&c.datatype, &c.type_parameters)),
+                Shared::from(datatype_type(c.datatype, &c.type_parameters)),
                 c.fields.iter().map(|(ty, _)| ty.clone()).collect(),
             ),
             Self::Builtin(name)
@@ -924,7 +948,7 @@ mod tests {
         Value::Data {
             datatype: "Box".into(),
             constructor: "box".into(),
-            arguments: vec![Type::Int],
+            arguments: vec![Type::Int].into(),
             fields: vec![integer(1)].into(),
             keywords: keywords.into(),
             declaration: None,

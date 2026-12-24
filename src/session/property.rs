@@ -489,8 +489,8 @@ impl Evaluator<'_> {
             }
             Type::Bool => Value::Boolean(random.boolean()),
             Type::Int => Value::Integer(random_integer(random, depth)),
-            Type::Real => Value::Real(random_real(random, depth)),
-            Type::Rat => Value::Rational(random_rational(random)),
+            Type::Real => Value::Real(Box::new(random_real(random, depth))),
+            Type::Rat => Value::Rational(Box::new(random_rational(random))),
             Type::Num => {
                 let ty = [Type::Int, Type::Real, Type::Rat][random.below(3) as usize].clone();
                 return self.random_value(random, &ty, bindings, depth, width, span);

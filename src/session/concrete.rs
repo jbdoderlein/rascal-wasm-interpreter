@@ -10,7 +10,7 @@ pub(super) fn data(datatype: &'static str, constructor: &'static str, fields: Ve
         datatype: crate::name::Name::fixed(datatype),
         constructor: crate::name::Name::fixed(constructor),
         fields: fields.into(),
-        arguments: vec![],
+        arguments: Default::default(),
         keywords: BTreeMap::new().into(),
         declaration: None,
     }

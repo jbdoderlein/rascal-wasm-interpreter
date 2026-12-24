@@ -1479,13 +1479,13 @@ impl Evaluator<'_> {
                         self.error(e.span, "NumberFormatException", m)
                     }
                 })?;
-                Ok(TypedValue::plain(Value::Real(value)))
+                Ok(TypedValue::plain(Value::Real(Box::new(value))))
             }
             ExprKind::Integer(raw) => Ok(TypedValue::plain(Value::Integer(parse_integer(raw)))),
             ExprKind::Rational(raw) => {
                 let value = crate::rational::Rational::parse(raw)
                     .map_err(|message| self.error(e.span, "ArithmeticException", message))?;
-                Ok(TypedValue::plain(Value::Rational(value)))
+                Ok(TypedValue::plain(Value::Rational(Box::new(value))))
             }
             ExprKind::Boolean(value) => Ok(TypedValue::plain(Value::Boolean(*value))),
             ExprKind::String(value) => Ok(TypedValue::plain(Value::String(value.clone()))),
@@ -1633,11 +1633,11 @@ impl Evaluator<'_> {
         }
         match (op, operand.value) {
             ("-", Value::Rational(value)) => Ok(TypedValue {
-                value: Value::Rational(value.negate()),
+                value: Value::Rational(Box::new(value.negate())),
                 ty: operand.ty,
             }),
             ("-", Value::Real(value)) => Ok(TypedValue {
-                value: Value::Real(value.negate()),
+                value: Value::Real(Box::new(value.negate())),
                 ty: operand.ty,
             }),
             ("-", Value::Integer(value)) => Ok(TypedValue {

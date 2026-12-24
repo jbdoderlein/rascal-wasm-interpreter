@@ -289,7 +289,7 @@ impl Evaluator<'_> {
                         datatype: "Symbol".into(),
                         constructor: "label".into(),
                         fields: vec![Value::String(p.name.clone()), symbol].into(),
-                        arguments: vec![],
+                        arguments: Default::default(),
                         keywords: BTreeMap::new().into(),
                         declaration: None,
                     }
@@ -553,7 +553,7 @@ impl Evaluator<'_> {
                 datatype: "Exception".into(),
                 constructor: "typeCastException".into(),
                 fields: vec![from, args[0].value.clone()].into(),
-                arguments: vec![],
+                arguments: Default::default(),
                 keywords: BTreeMap::new().into(),
                 declaration: None,
             };

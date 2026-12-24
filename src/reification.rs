@@ -16,7 +16,7 @@ fn data(datatype: &'static str, constructor: &'static str, fields: Vec<Value>) -
     Value::Data {
         datatype: crate::name::Name::fixed(datatype),
         constructor: crate::name::Name::fixed(constructor),
-        arguments: vec![],
+        arguments: Default::default(),
         fields: fields.into(),
         keywords: BTreeMap::new().into(),
         declaration: None,

@@ -1846,7 +1846,7 @@ mod tests {
             datatype: datatype.into(),
             constructor: name.into(),
             fields,
-            arguments: vec![],
+            arguments: Default::default(),
             keywords: BTreeMap::new().into(),
             declaration: None,
         };

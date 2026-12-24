@@ -516,7 +516,7 @@ impl Evaluator<'_> {
                 value: Value::Data {
                     datatype: "RuntimeException".into(),
                     constructor: "Ambiguity".into(),
-                    arguments: vec![],
+                    arguments: Default::default(),
                     fields: vec![
                         location,
                         Value::String(ambiguity.nonterminal),
@@ -551,7 +551,7 @@ impl Evaluator<'_> {
                     value: Value::Data {
                         datatype: "RuntimeException".into(),
                         constructor: "ParseError".into(),
-                        arguments: vec![],
+                        arguments: Default::default(),
                         fields: vec![Value::Location(location.into())].into(),
                         keywords: BTreeMap::new().into(),
                         declaration: None,

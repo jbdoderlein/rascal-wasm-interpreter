@@ -347,7 +347,7 @@ impl Imploder<'_, '_> {
                     super::super::string_library::integer_parse_error(unsigned, 10),
                 ))
             }
-            Type::Real => crate::decimal::Decimal::parse(&text).map(Value::Real).map_err(|message| {
+            Type::Real => crate::decimal::Decimal::parse(&text).map(|n| Value::Real(Box::new(n))).map_err(|message| {
                 let unsigned = text.strip_prefix(['+', '-']).unwrap_or(&text);
                 if let Some(ch) = unsigned.chars().find(|c| c.is_ascii() && !matches!(c, '0'..='9' | '.' | 'e' | 'E' | '+' | '-')) {
                     return self.number_format(format!(
@@ -484,7 +484,7 @@ impl Imploder<'_, '_> {
             datatype: datatype.into(),
             constructor: name.into(),
             fields: fields.into(),
-            arguments,
+            arguments: arguments.into(),
             keywords: BTreeMap::new().into(),
             declaration: None,
         })
