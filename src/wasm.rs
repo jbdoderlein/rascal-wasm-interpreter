@@ -16,6 +16,20 @@ extern "C" {
     fn read_resource(uri: *const u8, length: usize) -> i32;
 }
 
+/// The number of evaluation steps between two requests to the host. A step takes much
+/// less time than a request.
+const INTERRUPT_STEPS: u32 = 32;
+
+/// Read the interrupt flag at the first step of a command, and then at intervals.
+fn interrupt_check() -> impl Fn() -> bool {
+    let steps = std::cell::Cell::new(0);
+    move || {
+        let step = steps.get();
+        steps.set((step + 1) % INTERRUPT_STEPS);
+        step == 0 && unsafe { interrupt_requested() != 0 }
+    }
+}
+
 thread_local! {static RESOURCE_RESULT:RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) };}
 
 struct WasmResourceReader;
@@ -143,7 +157,7 @@ pub extern "C" fn repl_evaluate() -> usize {
         let output = match serde_json::from_slice::<Request>(&host.input) {
             Ok(request) => {
                 // The host reads its atomic flag. This call does not access Rust memory.
-                let interrupt = || unsafe { interrupt_requested() != 0 };
+                let interrupt = interrupt_check();
                 if request.capture_content {
                     serde_json::to_vec(
                         &host.session.evaluate_content_with_interrupt(
@@ -220,7 +234,7 @@ pub extern "C" fn module_prepare() -> usize {
                 &request.workspace.active,
                 &request.workspace.modules,
                 &request.expected_modules,
-                &|| unsafe { interrupt_requested() != 0 },
+                &interrupt_check(),
             ),
             Err(error) => crate::ModulePreparation {
                 missing_modules: Vec::new(),
@@ -251,7 +265,7 @@ pub extern "C" fn content_request() -> usize {
                 path,
                 parameters,
             }) => {
-                let interrupt = || unsafe { interrupt_requested() != 0 };
+                let interrupt = interrupt_check();
                 serde_json::to_vec(
                     &host
                         .session

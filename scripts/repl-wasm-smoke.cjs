@@ -6,7 +6,12 @@ const bytes = fs.readFileSync(process.argv[2] || path.join(__dirname, '../web/ra
 const module_ = new WebAssembly.Module(bytes);
 assert.deepEqual(WebAssembly.Module.imports(module_).sort((a,b)=>a.name.localeCompare(b.name)), [{module:"host",name:"interrupt_requested",kind:"function"},{module:"host",name:"monotonic_time_ms",kind:"function"},{module:"host",name:"random_bytes",kind:"function"},{module:"host",name:"read_resource",kind:"function"},{module:"host",name:"wall_time_ms",kind:"function"}]);
 let interrupt = () => false;
-const runtime = new WebAssembly.Instance(module_, {host:{read_resource:()=>3, wall_time_ms: () => Date.now(), monotonic_time_ms: () => performance.now(), random_bytes: () => crypto.getRandomValues(new BigUint64Array(1))[0], interrupt_requested:()=>Number(interrupt())}}).exports;
+// The runtime sends one request for 32 evaluation steps. The checks count steps.
+const interruptRequested = () => {
+  for (let step = 0; step < 32; step++) if (interrupt()) return 1;
+  return 0;
+};
+const runtime = new WebAssembly.Instance(module_, {host:{read_resource:()=>3, wall_time_ms: () => Date.now(), monotonic_time_ms: () => performance.now(), random_bytes: () => crypto.getRandomValues(new BigUint64Array(1))[0], interrupt_requested: interruptRequested}}).exports;
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 function requestBytes(bytes, operation="repl_evaluate") {

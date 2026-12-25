@@ -173,6 +173,7 @@ Reset terminates the worker, starts a new session, and clears the transcript.
 
 The main thread owns a four-byte `SharedArrayBuffer`.
 The worker supplies the Wasm import `host.interrupt_requested`, which reads the flag with `Atomics.load`.
+The runtime calls it at the first evaluation step of a command, and then once for each 32 steps.
 The main thread clears the flag before each command and sets it when the user selects Interrupt.
 This works while synchronous Wasm execution prevents the worker from receiving ordinary messages.
 

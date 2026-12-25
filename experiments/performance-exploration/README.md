@@ -202,13 +202,23 @@ In Wasm, no build setting or allocator gave a speed gain. Link-time optimization
 with `wasm-opt` reduces the file from 9.09 to 7.40 MB, and from 2.41 to 2.20 MB
 with gzip. It takes about three minutes.
 
+In native, atomic reference counts take 6% to 9% of the checker time. The test
+replaced the `lock` prefixes in a copy of the program. Wasm does not have this cost.
+
+## Interrupt requests
+
+Each evaluation step called the host to read the interrupt flag. An early
+measurement showed 1.5%. After the other changes, the cost was 5% to 6% of the
+checker time in Wasm. The runtime now sends one request for 32 steps.
+
 ## Tried without a useful gain
 
 - Fewer copies in the pattern matcher (about 1%) and of types (0.25%), before
   the changes above.
 - A temporary hash index for set and map union and difference.
 - The `rlsf` and `talc` allocators in Wasm.
-- Fewer interrupt requests to the host (about 1.5%). The smoke tests count them.
+- A cache of the function or constructor that a name gives in a module: 8% fewer
+  instructions in a call loop, but about 1% less time.
 - Source spans as pairs in the prepared modules (8 ms at startup).
 - A shorter check for import collisions (no measured change).
 
