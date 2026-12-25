@@ -228,6 +228,27 @@ same entries in a different order. The times show the possible gain of this meth
 In the Wasm profile of the complete `lang::rascal::format::Rascal`, name lookup
 takes 10.7%. The creation, filling, and release of scopes take 3.1%.
 
+The user decided on 2026-12-25 not to implement this design. The gain is too small
+for the size of the change.
+
+## Next candidates
+
+Small loops, 360,000 steps, after the JVM is warm:
+
+| Loop | JVM | Native |
+| --- | ---: | ---: |
+| `for` with an empty body | 19 ms | 45 ms |
+| `all(x <- s, x in m)` | 55 ms | 127 ms |
+| `m[x]` | 87 ms | 174 ms |
+| A set comprehension with a call and a field | 428 ms | 600 ms |
+| `any(<_, _, t> <- r, t is c)` | 46 ms | 40 ms |
+
+A typed value takes 128 bytes: 72 for the value and 56 for its type. Each step
+moves such values. The copy of a tuple type allocates memory, and the copy of a
+constructor value changes up to four reference counts. Smaller values and types
+are the next candidate. The gain is not measured. The local branch
+`smaller-types-wip` starts this change for types, and it does not compile yet.
+
 ## Tried without a useful gain
 
 - Fewer copies in the pattern matcher (about 1%) and of types (0.25%), before
