@@ -139,7 +139,8 @@ impl Operand {
 enum ContextKind {
     Loop,
     If,
-    Switch,
+    /// A case of a `switch` or a `visit`. It catches each `fail`.
+    Case,
 }
 /// A statement that can be the target of a control statement.
 #[derive(Clone)]
@@ -154,6 +155,26 @@ struct Context {
     values: Option<String>,
 }
 
+/// A Rust closure around a part of the function.
+struct Closure {
+    /// The closure contains the cases of a visit.
+    visit: bool,
+    /// The contexts before this position are outside the closure.
+    depth: usize,
+    /// The variable that selects a target outside the closure.
+    exit: String,
+    exits: Vec<Exit>,
+}
+/// A target outside a closure.
+#[derive(Clone, PartialEq)]
+enum Exit {
+    Return,
+    /// The value of an `insert` for the visit around the closure.
+    Insert,
+    /// The code of a jump, and the position of its context. None: the complete function.
+    Jump(String, Option<usize>),
+}
+
 type Solution<'s, 'a> = dyn FnMut(&mut Emitter<'a>) -> Res<()> + 's;
 
 struct Emitter<'a> {
@@ -163,12 +184,15 @@ struct Emitter<'a> {
     next: usize,
     scopes: Vec<BTreeMap<Ident, Variable>>,
     contexts: Vec<Context>,
+    closures: Vec<Closure>,
     names: Vec<Ident>,
     /// The position of each syntax node.
     positions: HashMap<*const (), usize>,
     nodes: Vec<usize>,
     /// The names that some part of the function assigns.
     assigned: BTreeSet<Ident>,
+    /// The names that a part of an expression assigns.
+    changing: BTreeSet<Ident>,
     /// The evaluator can keep these names in a scope where compiled code does not have them.
     leaked: BTreeSet<Ident>,
     no_variable: BTreeSet<Ident>,
@@ -206,10 +230,12 @@ pub(crate) fn function(source: &Source, job: &Job, name: &str) -> Res<Compiled> 
             next: 0,
             scopes: vec![BTreeMap::new()],
             contexts: Vec::new(),
+            closures: Vec::new(),
             names: Vec::new(),
             positions: HashMap::new(),
             nodes: Vec::new(),
             assigned: BTreeSet::new(),
+            changing: BTreeSet::new(),
             leaked: BTreeSet::new(),
             no_variable: BTreeSet::new(),
             no_name: BTreeSet::new(),
@@ -379,7 +405,7 @@ impl<'a> Emitter<'a> {
     fn attempt<T>(&mut self, write: impl FnOnce(&mut Self) -> Res<T>) -> Res<T> {
         let length = self.out.len();
         let scopes = self.scopes.clone();
-        let contexts = self.contexts.len();
+        let (contexts, closures) = (self.contexts.len(), self.closures.len());
         let (names, nodes, parts) = (self.names.len(), self.nodes.len(), self.parts.len());
         let assumptions = (
             self.no_variable.clone(),
@@ -392,6 +418,7 @@ impl<'a> Emitter<'a> {
             self.out.truncate(length);
             self.scopes = scopes;
             self.contexts.truncate(contexts);
+            self.closures.truncate(closures);
             self.names.truncate(names);
             self.nodes.truncate(nodes);
             self.parts.truncate(parts);
@@ -412,9 +439,15 @@ impl<'a> Emitter<'a> {
     fn function(&mut self) -> Res<()> {
         let mut positions = HashMap::new();
         let mut at = 0;
+        let mut changing = BTreeSet::new();
         let mut count = |node: Node| {
             positions.insert(node_address(node), at);
             at += 1;
+            if let Node::Expr(e) = node {
+                if let ExprKind::Visit { .. } | ExprKind::Statement(_) = e.kind {
+                    changing.extend(Uses::of(node).assigned);
+                }
+            }
         };
         fn all<'n>(node: Node<'n>, count: &mut dyn FnMut(Node<'n>)) {
             count(node);
@@ -436,6 +469,7 @@ impl<'a> Emitter<'a> {
         all(body, &mut count);
         uses.add(body);
         self.positions = positions;
+        self.changing = changing;
         self.assigned = uses.assigned;
         self.line(format!("e.check({})?;", span_code(self.job.body.span())));
         let job = self.job;
@@ -551,7 +585,7 @@ impl<'a> Emitter<'a> {
     fn body(&mut self) -> Res<()> {
         match self.job.body {
             Body::Expr(expression) => {
-                if let ExprKind::Visit { .. } | ExprKind::Lambda { .. } = expression.kind {
+                if let ExprKind::Lambda { .. } = expression.kind {
                     return no("the whole body is one interpreted part");
                 }
                 let value = self.expr(expression)?;
@@ -584,10 +618,85 @@ impl<'a> Emitter<'a> {
         Ok(())
     }
     fn result(&mut self, value: &Operand) {
-        if value.kind != Kind::Any && value.kind == Kind::of(self.job.result) {
+        if !self.closures.is_empty() {
+            self.leave_closure(Exit::Return, Some(value.any()));
+        } else if value.kind != Kind::Any && value.kind == Kind::of(self.job.result) {
             self.line(format!("return Ok(Some({}));", value.any()));
         } else {
             self.line(format!("return e.finish(f, {});", value.any()));
+        }
+    }
+
+    // Closures
+    /// Write a Rust closure that is an argument of `call`. A jump to a target outside the
+    /// closure becomes a special error. The code after the call continues the jump. The
+    /// result is the variable with the result of the call.
+    fn closure(
+        &mut self,
+        visit: bool,
+        call: &str,
+        write: impl FnOnce(&mut Self) -> Res<()>,
+    ) -> Res<String> {
+        let (result, exit) = (self.fresh("w"), self.fresh("exit"));
+        let start = self.out.len();
+        self.line(format!("let {result} = {call} {{"));
+        self.closures.push(Closure {
+            visit,
+            depth: self.contexts.len(),
+            exit: exit.clone(),
+            exits: Vec::new(),
+        });
+        write(self)?;
+        self.line("});");
+        let exits = self.closures.pop().unwrap().exits;
+        if exits.is_empty() {
+            return Ok(result);
+        }
+        let variables =
+            format!("let (mut {exit}, mut {exit}_value) = (0usize, None::<TypedValue>);\n");
+        self.out.insert_str(start, &variables);
+        self.line(format!("if is_leaving(&{result}) {{\nmatch {exit} {{"));
+        let value = format!("{exit}_value.take().unwrap()");
+        for (at, target) in exits.into_iter().enumerate() {
+            self.line(format!("{at} => {{"));
+            match target {
+                Exit::Return => self.result(&Operand::new(value.clone(), Kind::Any)),
+                Exit::Insert => self.insert(value.clone()),
+                Exit::Jump(code, target) => self.jump(code, target),
+            }
+            self.line("}");
+        }
+        self.line("_ => unreachable!(),\n}\n}");
+        Ok(result)
+    }
+    fn leave_closure(&mut self, target: Exit, value: Option<String>) {
+        let closure = self.closures.last_mut().unwrap();
+        let known = closure.exits.iter().position(|exit| *exit == target);
+        let at = known.unwrap_or_else(|| {
+            closure.exits.push(target);
+            closure.exits.len() - 1
+        });
+        let exit = closure.exit.clone();
+        if let Some(value) = value {
+            self.line(format!("{exit}_value = Some({value});"));
+        }
+        self.line(format!("{exit} = {at};\nreturn Err(leaving());"));
+    }
+    /// Write a jump to the context at `target`. None: the target is the complete function.
+    fn jump(&mut self, code: String, target: Option<usize>) {
+        let outside = |closure: &Closure| target.is_none_or(|target| target < closure.depth);
+        if self.closures.last().is_some_and(outside) {
+            self.leave_closure(Exit::Jump(code, target), None);
+        } else {
+            self.line(code);
+        }
+    }
+    /// Write the end of a visit case that replaces the value.
+    fn insert(&mut self, value: String) {
+        if self.closures.last().unwrap().visit {
+            self.line(format!("return Ok(Rule::Insert({value}));"));
+        } else {
+            self.leave_closure(Exit::Insert, Some(value));
         }
     }
 
@@ -650,7 +759,7 @@ impl<'a> Emitter<'a> {
                         let value = self.expr(value)?;
                         self.result(&value);
                     }
-                    None => self.line("return e.finish(f, void());"),
+                    None => self.result(&Operand::new("void()", Kind::Any)),
                 }
                 self.line("}");
             }
@@ -720,11 +829,12 @@ impl<'a> Emitter<'a> {
                 ));
             }
             StmtKind::Break(target) | StmtKind::Continue(target) => {
-                let Some(context) = self.contexts.iter().rev().find(|c| {
+                let Some(at) = self.contexts.iter().rposition(|c| {
                     c.kind == ContextKind::Loop && (target.is_none() || c.label == *target)
                 }) else {
                     return no("loop control without a loop");
                 };
+                let context = &self.contexts[at];
                 if context.label != *target {
                     return no("unlabeled control in a labeled loop");
                 }
@@ -733,28 +843,28 @@ impl<'a> Emitter<'a> {
                 } else {
                     &context.next
                 };
-                self.line(code.clone());
+                self.jump(code.clone(), Some(at));
             }
             StmtKind::Fail(target) => {
-                let context = self.contexts.iter().rev().find(|c| {
-                    c.kind == ContextKind::Switch
+                let at = self.contexts.iter().rposition(|c| {
+                    c.kind == ContextKind::Case
                         || c.kind != ContextKind::Loop && target.is_none()
                         || c.kind == ContextKind::Loop && (target.is_none() || c.label == *target)
                         || target.is_some() && c.label == *target
                 });
-                match context {
+                match at.map(|at| &self.contexts[at]) {
                     Some(context) => match context.fail.clone() {
                         Some(code)
                             if target.is_some()
                                 || context.kind != ContextKind::Loop
                                 || context.label.is_none() =>
                         {
-                            self.line(code)
+                            self.jump(code, at)
                         }
                         _ => return no("fail in this loop"),
                     },
                     None if target.is_none() || *target == self.job.name => {
-                        self.line(self.fail_function.clone());
+                        self.jump(self.fail_function.clone(), None);
                     }
                     None => return no("fail with an unknown label"),
                 }
@@ -771,7 +881,19 @@ impl<'a> Emitter<'a> {
             StmtKind::Function { .. } => return no("nested function"),
             StmtKind::Try { .. } => return no("try"),
             StmtKind::Solve(..) => return no("solve"),
-            StmtKind::Insert(..) => return no("insert"),
+            StmtKind::Insert(_, inner) => {
+                let StmtKind::Expr(value) = &inner.kind else {
+                    return no("insert of a statement");
+                };
+                if !self.closures.iter().any(|closure| closure.visit) {
+                    return no("insert outside a visit");
+                }
+                self.line("{");
+                let value = self.expr(value)?;
+                let value = format!("e.inserted({}, {})?", value.any(), span_code(inner.span));
+                self.insert(value);
+                self.line("}");
+            }
             StmtKind::Assert(..) => return no("assert"),
             StmtKind::LocalJavaDeclaration => return no("Java declaration"),
         }
@@ -1058,7 +1180,9 @@ impl<'a> Emitter<'a> {
             e.line("{");
             e.interpreted(&uses, &format!("e.run_statement({node})"), "returned")?;
             if uses.returns {
-                e.line("if let Some(value) = returned { return e.finish(f, value); }");
+                e.line("if let Some(value) = returned {");
+                e.result(&Operand::new("value", Kind::Any));
+                e.line("}");
             }
             e.line("}");
             e.parts.push((statement.span.start, reason));
@@ -1151,7 +1275,7 @@ impl<'a> Emitter<'a> {
                 e.clauses(&case.guard, once, &mut |e| {
                     let next = e.fresh("'case");
                     e.contexts.push(Context {
-                        kind: ContextKind::Switch,
+                        kind: ContextKind::Case,
                         label: None,
                         leave: String::new(),
                         next: String::new(),
@@ -1181,6 +1305,106 @@ impl<'a> Emitter<'a> {
         }
         self.line("}");
         Ok(())
+    }
+
+    fn visit(
+        &mut self,
+        expression: &'a Expr,
+        subject: &'a Expr,
+        cases: &'a [VisitCase],
+    ) -> Res<Operand> {
+        let interpolated = |case: &VisitCase| {
+            let pattern = case.pattern.as_ref();
+            pattern.is_some_and(crate::session::has_interpolated_string)
+        };
+        if cases.iter().any(interpolated) {
+            return no("interpolated pattern in a visit");
+        }
+        let node = self.node(Node::Expr(expression));
+        let subject = self.expr(subject)?;
+        let visited = self.fresh("visited");
+        let call = format!(
+            "e.run_visit({node}, {}, &mut |e: &mut Evaluator, {visited}: &mut Visited| \
+             -> Result<Rule, ExecutionError>",
+            subject.any()
+        );
+        let loose = self.loose;
+        let leaked = self.leaked.clone();
+        let result = self.closure(true, &call, |e| {
+            for (at, case) in cases.iter().enumerate() {
+                e.visit_case(at, case, &visited)?;
+                e.leaked = leaked.clone();
+            }
+            e.line("Ok(Rule::Skip)");
+            Ok(())
+        })?;
+        self.loose = loose;
+        Ok(self.keep(format!("{result}?"), Kind::Any))
+    }
+    fn visit_case(&mut self, at: usize, case: &'a VisitCase, visited: &str) -> Res<()> {
+        let once = match &case.body {
+            VisitCaseBody::Rewrite(value) => !Uses::of(Node::Expr(value)).transfers,
+            VisitCaseBody::Action(body) => !body.iter().any(|s| Uses::of(Node::Stmt(s)).transfers),
+        };
+        let repeats =
+            !once && (!case.guard.is_empty() || case.pattern.as_ref().is_some_and(can_repeat));
+        let found = self.fresh("m");
+        if let Some(pattern) = &case.pattern {
+            self.pattern_names(pattern, false)?;
+        }
+        self.line(format!(
+            "if let Some(mut {found}) = e.visit_case({visited}, {at})? {{"
+        ));
+        let mut run = |e: &mut Self| {
+            e.clauses(&case.guard, once, &mut |e| {
+                let next = e.fresh("'case");
+                e.contexts.push(Context {
+                    kind: ContextKind::Case,
+                    label: None,
+                    leave: String::new(),
+                    next: String::new(),
+                    fail: Some(format!("break {next};")),
+                    values: None,
+                });
+                e.line(format!("{next}: {{\n{visited}.enter({found}.range());"));
+                match &case.body {
+                    VisitCaseBody::Rewrite(value) => {
+                        let value = e.expr(value)?;
+                        e.insert(value.any());
+                    }
+                    VisitCaseBody::Action(body) => {
+                        // The evaluator keeps the scope of the case for the next solution.
+                        if repeats && body.iter().any(|s| e.introduces(s)) {
+                            return no("a new variable in a case with more solutions");
+                        }
+                        e.block(body)?;
+                        e.line("return Ok(Rule::Keep);");
+                    }
+                }
+                e.line(format!("}}\n{visited}.active = false;"));
+                e.contexts.pop();
+                Ok(())
+            })
+        };
+        match &case.pattern {
+            Some(pattern) => self.solutions(&found, pattern, &mut run)?,
+            None => self.scoped(run)?,
+        }
+        self.line("}");
+        Ok(())
+    }
+    /// The statement adds a variable to the current scope.
+    fn introduces(&self, statement: &Stmt) -> bool {
+        match &statement.kind {
+            StmtKind::Declare(..) => true,
+            StmtKind::Assign(target, ..) => {
+                let assigned = Uses::of(Node::Target(target)).assigned;
+                assigned
+                    .iter()
+                    .any(|name| self.find(*name).is_none() && !self.job.outer.contains(name))
+            }
+            _ => false,
+        }
     }
 
     // Conditions
@@ -1605,11 +1829,16 @@ impl<'a> Emitter<'a> {
                             name.as_str()
                         ));
                     }
-                    Operand {
+                    let operand = Operand {
                         code: variable.code,
                         kind: variable.kind,
                         variable: true,
+                    };
+                    // Another part of the expression can change the variable before the use.
+                    if self.changing.contains(name) {
+                        return Ok(self.keep(operand.owned(), operand.kind));
                     }
+                    operand
                 }
                 None if self.leaked.contains(name) => {
                     return no(format!("the name {name} from another part of the scope"));
@@ -1918,7 +2147,7 @@ impl<'a> Emitter<'a> {
             }
             ExprKind::Location(_) => return no("a location literal"),
             ExprKind::Lambda { .. } => return no("a closure"),
-            ExprKind::Visit { .. } => return no("visit"),
+            ExprKind::Visit { subject, cases, .. } => self.visit(expression, subject, cases)?,
             ExprKind::Reify(_) => return no("a reified type"),
             ExprKind::Concrete(..) => return no("concrete syntax"),
             ExprKind::InlineParse(..) => return no("inline parse"),

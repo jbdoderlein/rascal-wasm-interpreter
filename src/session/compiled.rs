@@ -10,10 +10,12 @@ use super::patterns::{
     dynamic_matches, literal_matches, pin_matches, MatchBindings, MatchError, Matcher,
 };
 use super::patterns::{ResolvedPattern, ResolvedPatternKind as R};
+use super::traversal::VisitResult;
 use super::*;
-use crate::command::{Assignable, Pattern};
+use crate::command::{Assignable, Pattern, VisitCase};
 use crate::compiler::walk::{self, Node};
 use crate::entries::{Elements, Entries};
+use std::ops::Range;
 use std::sync::OnceLock;
 
 pub(super) type CompiledResult = Result<Option<TypedValue>, ExecutionError>;
@@ -238,6 +240,14 @@ enum Match {
     /// The pattern has at most one solution.
     Single(Option<Bound>),
     Search(Box<Matcher>),
+    /// A regular expression in a visit of a string.
+    Regex(Box<RegexMatch>),
+}
+struct RegexMatch {
+    cursor: super::regex::Cursor,
+    span: Span,
+    /// The part of the string that the last solution matches.
+    range: Option<Range<usize>>,
 }
 enum Bound {
     Values(Vec<(Ident, TypedValue)>),
@@ -264,6 +274,20 @@ impl Match {
         match self {
             Self::Single(bound) => Ok(bound.take()),
             Self::Search(matcher) => Ok(e.matcher_next(matcher)?.map(Bound::Shared)),
+            Self::Regex(found) => {
+                let next = found.cursor.next_with_range(e.interrupt, found.span);
+                let next = next.map_err(|m| e.error(m.span, m.kind, m.message))?;
+                Ok(next.map(|(bindings, range)| {
+                    found.range = Some(range);
+                    Bound::Shared(bindings)
+                }))
+            }
+        }
+    }
+    fn range(&self) -> Option<Range<usize>> {
+        match self {
+            Self::Regex(found) => found.range.clone(),
+            _ => None,
         }
     }
 }
@@ -288,6 +312,40 @@ pub(super) fn is_single(pattern: &ResolvedPattern, names: &mut Vec<Ident>) -> bo
         R::Becomes(capture, child) => is_single(child, names) && is_single(capture, names),
         _ => false,
     }
+}
+
+/// The result of the compiled cases of a visit for one value.
+enum Rule {
+    /// No case accepts the value.
+    Skip,
+    Keep,
+    Insert(TypedValue),
+}
+/// The value that a visit reaches, and the case that the compiled code tries.
+struct Visited<'a> {
+    value: &'a Value,
+    /// The value is a suffix of a string that the visit rewrites.
+    string: bool,
+    cases: &'a [VisitCase],
+    case: usize,
+    pattern: Option<Arc<super::matching::Resolved>>,
+    range: Option<Range<usize>>,
+    /// The body of the case runs. A called function can then give its replacement.
+    active: bool,
+}
+impl Visited<'_> {
+    fn enter(&mut self, range: Option<Range<usize>>) {
+        self.range = range;
+        self.active = true;
+    }
+}
+/// The error that leaves a closure for a target outside it. The closure sets a variable
+/// that selects the target.
+fn leaving() -> ExecutionError {
+    ExecutionError::Transfer(Box::new(Flow::Break(None)))
+}
+fn is_leaving<T>(result: &Result<T, ExecutionError>) -> bool {
+    matches!(result, Err(ExecutionError::Transfer(flow)) if matches!(**flow, Flow::Break(None)))
 }
 
 /// The scope of a syntax node that the evaluator interprets.
@@ -785,18 +843,28 @@ impl Evaluator<'_> {
         subject: TypedValue,
     ) -> Result<Match, ExecutionError> {
         if single {
-            let mut values = Vec::new();
-            let matched = self
-                .match_single(pattern, &subject.value, Some(&subject.ty), &mut values)
-                .map_err(|e| self.error(e.span, e.kind, e.message))?;
-            if let Some(matched) = matched {
-                return Ok(Match::Single(matched.then_some(Bound::Values(values))));
+            let found = self.match_once(pattern, &subject.value, Some(&subject.ty))?;
+            if let Some(found) = found {
+                return Ok(found);
             }
         }
         Ok(Match::Search(Box::new(Matcher::new(
             pattern.clone(),
             subject,
         ))))
+    }
+    /// Match a pattern for which `is_single` is true. None: this value needs the matcher.
+    fn match_once(
+        &self,
+        pattern: &ResolvedPattern,
+        value: &Value,
+        ty: Option<&Type>,
+    ) -> Result<Option<Match>, ExecutionError> {
+        let mut values = Vec::new();
+        let matched = self
+            .match_single(pattern, value, ty, &mut values)
+            .map_err(|e| self.error(e.span, e.kind, e.message))?;
+        Ok(matched.map(|matched| Match::Single(matched.then_some(Bound::Values(values)))))
     }
     /// Match a pattern for which `is_single` is true. The order of the checks is the order
     /// of `Matcher`. None: this value needs the matcher.
@@ -919,6 +987,45 @@ impl Evaluator<'_> {
         }
         Ok(found)
     }
+    /// Select a case of a visit. None: the visit never tries the case for this value.
+    fn visit_case(
+        &mut self,
+        visited: &mut Visited,
+        index: usize,
+    ) -> Result<Option<Match>, ExecutionError> {
+        let case = &visited.cases[index];
+        self.check(case.span)?;
+        self.current_span = case.span;
+        visited.case = index;
+        let Some(pattern) = &case.pattern else {
+            return Ok(Some(Match::Single(None)));
+        };
+        if super::functions::skips_case(pattern, visited.value) {
+            return Ok(None);
+        }
+        let resolved = self.resolved_pattern(pattern)?;
+        let resolved = &*visited.pattern.insert(resolved);
+        if let (true, R::Regex(program), Value::String(text)) =
+            (visited.string, &*resolved.pattern.kind, visited.value)
+        {
+            let cursor = program
+                .cursor(text.clone(), case.span)
+                .map_err(|m| self.error(m.span, m.kind, m.message))?;
+            return Ok(Some(Match::Regex(Box::new(RegexMatch {
+                cursor,
+                span: case.span,
+                range: None,
+            }))));
+        }
+        if resolved.single {
+            let found = self.match_once(&resolved.pattern, visited.value, None)?;
+            if found.is_some() {
+                return Ok(found);
+            }
+        }
+        let subject = TypedValue::plain(visited.value.clone());
+        self.matching(&resolved.pattern, false, subject).map(Some)
+    }
     fn match_element(
         &mut self,
         pattern: &ResolvedPattern,
@@ -1032,6 +1139,81 @@ impl Evaluator<'_> {
             return Err(self.error(span, "NonVoidTypeRequired", "Append requires a value."));
         }
         Ok(value.value)
+    }
+    /// The value of an `insert` statement.
+    fn inserted(&self, value: TypedValue, span: Span) -> Result<TypedValue, ExecutionError> {
+        if matches!(value.ty.unlabel(), Type::Void) {
+            return Err(self.error(span, "NonVoidTypeRequired", "Insert requires a value."));
+        }
+        Ok(value)
+    }
+    /// Visit a value with compiled cases. `node` is the visit expression.
+    fn run_visit(
+        &mut self,
+        node: &Expr,
+        subject: TypedValue,
+        rules: &mut dyn FnMut(&mut Evaluator, &mut Visited) -> Result<Rule, ExecutionError>,
+    ) -> Result<TypedValue, ExecutionError> {
+        let ExprKind::Visit {
+            label,
+            strategy,
+            cases,
+            ..
+        } = &node.kind
+        else {
+            unreachable!()
+        };
+        let mut run = |e: &mut Evaluator, value: Value, string: bool| {
+            let saved_span = e.current_span;
+            let mut visited = Visited {
+                value: &value,
+                string,
+                cases,
+                case: 0,
+                pattern: None,
+                range: None,
+                active: false,
+            };
+            let rule = match rules(e, &mut visited) {
+                Err(ExecutionError::Transfer(flow)) if visited.active => match *flow {
+                    Flow::Insert(value) => Ok(Rule::Insert(value)),
+                    other => Err(ExecutionError::Transfer(Box::new(other))),
+                },
+                other => other,
+            };
+            let Visited {
+                case,
+                pattern,
+                range,
+                ..
+            } = visited;
+            let result = match rule {
+                Ok(Rule::Skip) => Ok((VisitResult::unchanged(value), None)),
+                Ok(Rule::Keep) => Ok((
+                    VisitResult {
+                        value,
+                        matched: true,
+                        changed: false,
+                    },
+                    None,
+                )),
+                Ok(Rule::Insert(new)) => {
+                    let expected = pattern.as_ref().map_or(&Type::Value, |p| &p.ty);
+                    e.visit_replacement(&cases[case], expected, string, range, new, node.span)
+                }
+                Err(error) => Err(error),
+            };
+            e.current_span = saved_span;
+            result
+        };
+        self.visit_value(
+            label.as_deref(),
+            *strategy,
+            subject,
+            cases,
+            node.span,
+            &mut run,
+        )
     }
     fn finish(&self, f: &Function, value: TypedValue) -> CompiledResult {
         self.check_function_result(f, value).map(Some)
