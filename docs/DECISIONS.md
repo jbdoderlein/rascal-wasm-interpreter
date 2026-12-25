@@ -1672,7 +1672,8 @@ experiment first, and a complete implementation if the results were good.
 ## D70. Standalone compiled programs
 
 Status: the rule for untranslated constructs is confirmed by the user on
-2026-12-25 ("ok i agree with the rule"). The other parts of the design are open.
+2026-12-25 ("ok i agree with the rule"). The shared variables and the order of work
+are confirmed on the same day ("ok"). Not implemented. The default optimization is open.
 
 - The compiler gets a second mode. It makes one executable from a module with a
   `main` function. The linked mode of D69 does not change.
@@ -1682,3 +1683,8 @@ Status: the rule for untranslated constructs is confirmed by the user on
   its location. It does not include the evaluator.
 - A program that uses its own syntax definitions contains the grammar parser.
 - The standalone mode rejects a program that evaluates Rascal code from text.
+- Both modes: a variable that a closure shares with its function lives in a runtime
+  scope. All other local variables stay in Rust.
+- The order of work is: shared variables; an error for each untranslated construct;
+  module variables, defaults, and the call of `main`; static tables in place of module
+  loading; direct calls of library functions.

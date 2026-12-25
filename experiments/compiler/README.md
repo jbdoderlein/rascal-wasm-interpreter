@@ -34,7 +34,7 @@ module is identical. The tool reports the modules that the parser rejects.
 
 The input is the 479 `.rsc` files in `stdlib/`, which include the upstream test
 modules. The parser rejects 38 of them, as it does in the interpreter. The other
-modules give 8,875 compiled functions, 560 with interpreted parts, and 633
+modules give 9,232 compiled functions, 245 with interpreted parts, and 591
 interpreted functions. The same suites then run on a binary with and without
 this code:
 
@@ -47,13 +47,13 @@ RASCAL_COMPILED=/tmp/stdlib.rs cargo test --locked --release --no-fail-fast
 Results on 2026-12-25:
 
 - Upstream tests: 6,512 cases in five groups. The only different records are
-  cases in `basic/Locations`: 22 to 25, because the tests use random values. They reach the work budget in the interpreter and
+  cases in `basic/Locations`: 22 to 26, because the tests use random values. They reach the work budget in the interpreter and
   pass in compiled code.
 - Native tests: 895 of 895 pass with the compiled library.
 - Rascal checker: the output is identical for `Rich.rsc` and `Graph.rsc`.
 
 The upstream suites do not show all errors. `differential/run.py` compares the
-interpreter with compiled code on 38 small modules with 1,470 commands. The
+interpreter with compiled code on 40 small modules with 1,527 commands. The
 comparison includes the output and the location of each error:
 
 ```sh

@@ -1264,7 +1264,7 @@ impl<'a> Emitter<'a> {
         self.line("}");
         Ok(())
     }
-    /// Write an evaluator call that needs the local variables in a scope.
+    /// Write a call that reads the local variables from a scope.
     /// The call has type `Result<_, _>`.
     fn interpreted(&mut self, uses: &Uses, call: &str, result: &str) -> Res<()> {
         let mut names: BTreeSet<_> = uses.read.union(&uses.assigned).copied().collect();
@@ -2488,7 +2488,15 @@ impl<'a> Emitter<'a> {
                 let code = format!("e.reified_type(Evaluator::type_operand({node}), {span})?");
                 self.keep(code, Kind::Any)
             }
-            ExprKind::Concrete(..) => return no("concrete syntax"),
+            ExprKind::Concrete(..) => {
+                let node = self.node(Node::Expr(expression));
+                let result = self.fresh("t");
+                self.line(format!("let {result} = {{"));
+                let uses = Uses::of(Node::Expr(expression));
+                self.interpreted(&uses, &format!("e.concrete({node})"), "value")?;
+                self.line("value\n};");
+                Operand::new(result, Kind::Any)
+            }
             ExprKind::InlineParse(ty, input) => {
                 if has_parameter(ty) {
                     return no("inline parse with type parameters");

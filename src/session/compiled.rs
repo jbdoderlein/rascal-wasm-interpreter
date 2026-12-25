@@ -689,6 +689,13 @@ impl Evaluator<'_> {
         };
         self.resolve_type(ty, statement.span)
     }
+    /// Fill the holes of a concrete syntax tree with the variables in the scope.
+    fn concrete(&mut self, expression: &Expr) -> Result<TypedValue, ExecutionError> {
+        let ExprKind::Concrete(ty, parts, start) = &expression.kind else {
+            unreachable!()
+        };
+        self.concrete_expression(ty, parts, *start, expression.span)
+    }
     /// The type of `#T` and of `[T] input`.
     fn type_operand(expression: &Expr) -> &Type {
         match &expression.kind {
