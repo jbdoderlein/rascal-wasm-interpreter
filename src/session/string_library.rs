@@ -91,7 +91,7 @@ impl Evaluator<'_> {
         &self,
         name: &str,
         arguments: &[TypedValue],
-        keywords: &BTreeMap<String, TypedValue>,
+        keywords: &crate::VecMap<TypedValue>,
         span: Span,
     ) -> Option<Result<TypedValue, ExecutionError>> {
         if !matches!(name, "indent" | "String::indent") || !self.session.imports.contains("String") {
@@ -434,7 +434,7 @@ impl Evaluator<'_> {
         &self,
         name: &str,
         args: &[TypedValue],
-        keywords: &BTreeMap<String, TypedValue>,
+        keywords: &crate::VecMap<TypedValue>,
         span: Span,
     ) -> Option<Result<TypedValue, ExecutionError>> {
         let (qualification, member) = name

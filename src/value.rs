@@ -108,12 +108,10 @@ impl Value {
             | (Self::Integer(_), Type::Int | Type::Num)
             | (Self::Boolean(_), Type::Bool)
             | (Self::String(_), Type::Str) => true,
-            (Self::List(xs), Type::List(t)) | (Self::Set(xs), Type::Set(t)) => {
-                xs.iter().all(|v| v.matches(t))
+            (Self::List(xs), ty @ Type::List(_)) | (Self::Set(xs), ty @ Type::Set(_)) => {
+                xs.matches(ty)
             }
-            (Self::Map(xs), Type::Map(k, v)) => xs
-                .iter()
-                .all(|(key, value)| key.matches(k) && value.matches(v)),
+            (Self::Map(xs), ty @ Type::Map(..)) => xs.matches(ty),
             (Self::Tuple(xs), Type::Tuple(ts)) => {
                 xs.len() == ts.len() && xs.iter().zip(ts).all(|(x, t)| x.matches(t))
             }
@@ -993,8 +991,8 @@ mod tests {
             guard: vec![],
             is_default: false,
             name: None,
-            type_bindings: BTreeMap::new(),
-            dynamic_type_bindings: BTreeMap::new(),
+            type_bindings: crate::VecMap::new(),
+            dynamic_type_bindings: crate::VecMap::new(),
             body: FunctionBody::Expression(Expr {
                 kind: ExprKind::Integer("1".into()),
                 span: crate::Span { start: 0, end: 1 },

@@ -6,8 +6,8 @@ use std::borrow::Cow;
 
 struct PreparedCall<'a> {
     arguments: Cow<'a, [TypedValue]>,
-    bindings: BTreeMap<String, Type>,
-    restore_parameters: BTreeMap<String, Type>,
+    bindings: crate::VecMap<Type>,
+    restore_parameters: crate::VecMap<Type>,
 }
 
 impl Evaluator<'_> {
@@ -57,7 +57,7 @@ impl Evaluator<'_> {
         &mut self,
         function: Arc<ComposedFunction>,
         args: Vec<TypedValue>,
-        keywords: BTreeMap<String, TypedValue>,
+        keywords: crate::VecMap<TypedValue>,
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
         if self.depth >= FUNCTION_CALL_LIMIT {
@@ -213,6 +213,7 @@ impl Evaluator<'_> {
                 pattern: Pattern {
                     kind: PatternKind::Typed(argument, format!("argument{index}")),
                     span,
+                    resolution: Default::default(),
                 },
                 varargs: false,
                 span,
@@ -228,8 +229,8 @@ impl Evaluator<'_> {
             guard: vec![],
             is_default: false,
             name: Some(name.into()),
-            type_bindings: BTreeMap::new(),
-            dynamic_type_bindings: BTreeMap::new(),
+            type_bindings: crate::VecMap::new(),
+            dynamic_type_bindings: crate::VecMap::new(),
             body: FunctionBody::Native { binding, span },
             signature,
             source: Source::new(format!("stdlib:///{module}.rsc"), "").into(),
@@ -252,6 +253,7 @@ impl Evaluator<'_> {
                 pattern: Pattern {
                     kind: PatternKind::Typed(ty.clone(), format!("argument{i}")),
                     span,
+                    resolution: Default::default(),
                 },
                 varargs: false,
                 span,
@@ -278,8 +280,8 @@ impl Evaluator<'_> {
             // ConstructorFunction is a default candidate. Box.rsc `Box NULL() = U([])` runs first.
             is_default: true,
             name: Some(constructor.name.into()),
-            type_bindings: BTreeMap::new(),
-            dynamic_type_bindings: BTreeMap::new(),
+            type_bindings: crate::VecMap::new(),
+            dynamic_type_bindings: crate::VecMap::new(),
             body: FunctionBody::Constructor(constructor.clone()),
             signature: callable_type.name(),
             source: constructor.source.clone(),
@@ -549,14 +551,14 @@ impl Evaluator<'_> {
         args: Vec<TypedValue>,
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
-        self.call_with_keywords(callee, args, BTreeMap::new(), None, span)
+        self.call_with_keywords(callee, args, crate::VecMap::new(), None, span)
     }
     /// `qualified` is the callee name when the call expression uses a module qualifier.
     pub(super) fn call_with_keywords(
         &mut self,
         callee: TypedValue,
         args: Vec<TypedValue>,
-        keywords: BTreeMap<String, TypedValue>,
+        keywords: crate::VecMap<TypedValue>,
         qualified: Option<&str>,
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
@@ -660,7 +662,7 @@ impl Evaluator<'_> {
                         _ => true,
                     })
                     .collect();
-                if candidates.len() > 1 {
+                if !candidates.is_sorted_by_key(|f| priority(f)) {
                     candidates.sort_by_cached_key(|f| priority(f));
                 }
                 for f in candidates {
@@ -693,7 +695,7 @@ impl Evaluator<'_> {
                     }
                     if let FunctionBody::Constructor(constructor) = &f.body {
                         // ConstructorFunction.call dispatches on dynamic argument types.
-                        let mut bindings = BTreeMap::new();
+                        let mut bindings = crate::VecMap::new();
                         if !constructor.fields.iter().zip(&*prepared.arguments).all(
                             |((ty, _), actual)| {
                                 crate::generics::match_type(ty, &actual.value.ty(), &mut bindings)
@@ -795,7 +797,7 @@ impl Evaluator<'_> {
                 if let Some(name) = library_name(self.session) {
                     // The reified type constructor reports its own static type errors.
                     if name == "type" {
-                        return self.call_builtin(name, args, BTreeMap::new(), span);
+                        return self.call_builtin(name, args, crate::VecMap::new(), span);
                     }
                     match self.call_builtin(name, args.clone(), keywords, span) {
                         Err(ExecutionError::Diagnostic(d))
@@ -829,7 +831,7 @@ impl Evaluator<'_> {
     #[inline(never)]
     fn restore_call_result(
         mut value: TypedValue,
-        parameters: &BTreeMap<String, Type>,
+        parameters: &crate::VecMap<Type>,
     ) -> Result<TypedValue, ExecutionError> {
         if !parameters.is_empty() {
             value.ty = crate::generics::substitute(&value.ty, parameters);
@@ -884,8 +886,8 @@ impl Evaluator<'_> {
         for argument in arguments.iter() {
             caller_parameters.extend(crate::generics::parameters(&argument.ty));
         }
-        let mut renamed = BTreeMap::new();
-        let mut restore_parameters = BTreeMap::new();
+        let mut renamed = crate::VecMap::new();
+        let mut restore_parameters = crate::VecMap::new();
         // AbstractFunction.bindTypeParameters renames open caller parameters before matching.
         for (name, bound) in caller_parameters {
             let fresh = format!(
@@ -912,7 +914,7 @@ impl Evaluator<'_> {
             }
         }
         let mut bindings = f.type_bindings.clone();
-        let mut inferred = BTreeMap::new();
+        let mut inferred = crate::VecMap::new();
         // Preserve TupleType.match: subtype precheck, then reverse field order.
         let matched = arguments.len() == f.parameter_types.len()
             && arguments
@@ -944,7 +946,7 @@ impl Evaluator<'_> {
         &mut self,
         name: String,
         args: Vec<TypedValue>,
-        keywords: BTreeMap<String, TypedValue>,
+        keywords: crate::VecMap<TypedValue>,
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
         if let Some(name) = name.strip_prefix("type-schema::") {
@@ -1064,8 +1066,8 @@ impl Evaluator<'_> {
         &mut self,
         f: &FunctionCandidate,
         args: &[TypedValue],
-        keywords: &BTreeMap<String, TypedValue>,
-        bindings: BTreeMap<String, Type>,
+        keywords: &crate::VecMap<TypedValue>,
+        bindings: crate::VecMap<Type>,
         span: Span,
     ) -> Result<Option<TypedValue>, ExecutionError> {
         let mark = self.session.scopes.captures.get();
@@ -1129,7 +1131,7 @@ impl Evaluator<'_> {
         f: &FunctionCandidate,
         args: &[TypedValue],
         index: usize,
-        keywords: &BTreeMap<String, TypedValue>,
+        keywords: &crate::VecMap<TypedValue>,
         call_source: &Source,
         span: Span,
     ) -> Result<Option<TypedValue>, ExecutionError> {
@@ -1137,7 +1139,7 @@ impl Evaluator<'_> {
             return self.execute_bound_body(f, keywords, call_source, span);
         }
         let pattern = &f.parameters[index].pattern;
-        let (resolved, _) = self.resolved_pattern(pattern)?;
+        let resolved = self.resolved_pattern(pattern)?.pattern.clone();
         let mut matcher = Matcher::new(resolved, args[index].clone());
         matcher.bind_formal_types(self.dynamic_type_bindings.clone());
         let scope = self.scope;
@@ -1210,7 +1212,7 @@ impl Evaluator<'_> {
     fn execute_bound_body(
         &mut self,
         f: &FunctionCandidate,
-        keywords: &BTreeMap<String, TypedValue>,
+        keywords: &crate::VecMap<TypedValue>,
         call_source: &Source,
         span: Span,
     ) -> Result<Option<TypedValue>, ExecutionError> {
@@ -1315,7 +1317,7 @@ impl Evaluator<'_> {
     pub(super) fn bind_keywords(
         &mut self,
         parameters: &[KeywordParameter],
-        provided: &BTreeMap<String, TypedValue>,
+        provided: &crate::VecMap<TypedValue>,
         call_source: &Source,
         span: Span,
     ) -> Result<(), ExecutionError> {
@@ -1401,7 +1403,7 @@ impl Evaluator<'_> {
                 let scope = self.session.scopes.allocate(parent);
                 self.scope = scope;
                 let pattern = if let Some(p) = &case.pattern {
-                    Some(self.resolved_pattern(p)?.0)
+                    Some(self.resolved_pattern(p)?.pattern.clone())
                 } else {
                     None
                 };
@@ -1506,20 +1508,15 @@ pub(super) fn skips_case(pattern: &Pattern, subject: &Value) -> bool {
 }
 
 fn different_constructor(pattern: &Pattern, value: &Value) -> bool {
-    match (&pattern.kind, value) {
+    match value {
         // An abstract pattern also matches a concrete tree by its production label.
-        (_, Value::Data { datatype, .. }) if datatype == "Tree" => false,
-        (PatternKind::Becomes(_, _, inner), value) => different_constructor(inner, value),
-        (
-            PatternKind::Constructor(expected, ..),
-            Value::Data {
-                constructor: actual,
-                ..
-            },
-        ) => expected.rsplit("::").next() != Some(actual.as_str()),
-        (PatternKind::Constructor(expected, ..), Value::Node { name: actual, .. }) => {
-            expected.rsplit("::").next() != Some(actual.as_str())
-        }
+        Value::Data { datatype, .. } if datatype == "Tree" => false,
+        Value::Data { constructor, .. } => pattern
+            .constructor()
+            .is_some_and(|expected| expected != *constructor),
+        Value::Node { name, .. } => pattern
+            .constructor()
+            .is_some_and(|expected| expected != name.as_str()),
         _ => false,
     }
 }

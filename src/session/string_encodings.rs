@@ -103,7 +103,7 @@ impl Evaluator<'_> {
         &self,
         name: &str,
         args: &[TypedValue],
-        keywords: &BTreeMap<String, TypedValue>,
+        keywords: &crate::VecMap<TypedValue>,
         span: Span,
     ) -> Option<Result<TypedValue, ExecutionError>> {
         let (qualification, member) = name

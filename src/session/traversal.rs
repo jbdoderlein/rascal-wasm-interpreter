@@ -252,8 +252,9 @@ impl Evaluator<'_> {
                 let mark = self.session.scopes.captures.get();
                 self.scope = self.session.scopes.allocate(parent);
                 let (mut matcher, expected) = if let Some(pattern) = &case.pattern {
-                    let (resolved, expected) = self.resolved_pattern(pattern)?;
-                    let matcher = match (string, &resolved.kind, &value) {
+                    let resolved = self.resolved_pattern(pattern)?;
+                    let (expected, resolved) = (resolved.ty.clone(), resolved.pattern.clone());
+                    let matcher = match (string, &*resolved.kind, &value) {
                         (true, ResolvedPatternKind::Regex(program), Value::String(text)) => {
                             let cursor =
                                 program.cursor(text.clone(), case.span).map_err(|error| {
@@ -620,7 +621,7 @@ impl Evaluator<'_> {
                             .construct(
                                 c.clone(),
                                 fields.into_iter().map(TypedValue::plain).collect(),
-                                BTreeMap::new(),
+                                crate::VecMap::new(),
                                 span,
                             )
                             .map_err(|error| match error {

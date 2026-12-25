@@ -222,7 +222,7 @@ impl Evaluator<'_> {
                 self.extra_bool_callback(&args[1], &[element.clone(), element.clone()], span)?;
                 // JavaMethod binds the comparator first, then the collection element type.
                 let parameter = Type::Parameter("sort:element".into(), Shared::from(Type::Value));
-                let mut bindings = BTreeMap::new();
+                let mut bindings = crate::VecMap::new();
                 if !parameters
                     .iter()
                     .rev()
@@ -678,7 +678,7 @@ impl Evaluator<'_> {
         &mut self,
         name: &str,
         args: &[TypedValue],
-        keywords: &BTreeMap<String, TypedValue>,
+        keywords: &crate::VecMap<TypedValue>,
         span: Span,
     ) -> Option<Result<TypedValue, ExecutionError>> {
         let (qualification, name) = name

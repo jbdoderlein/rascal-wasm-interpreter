@@ -283,7 +283,7 @@ impl Decoder<'_> {
             return crate::reification::from_parts(symbol, definitions).map_err(Error::Format);
         }
         let mut arguments = declaration.type_parameters.clone();
-        let mut inferred = BTreeMap::new();
+        let mut inferred = crate::VecMap::new();
         if !arguments.is_empty() {
             for ((ty, _), value) in declaration.fields.iter().zip(&children).rev() {
                 crate::generics::match_type(ty, &value.ty(), &mut inferred);

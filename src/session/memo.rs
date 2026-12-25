@@ -1,6 +1,7 @@
 //! The session owns cache entries. Reachable function owners make their entries GC roots.
 use super::*;
-use std::{collections::VecDeque, sync::Weak};
+use crate::hash::FastMap;
+use std::sync::Weak;
 
 #[derive(Clone, Debug)]
 pub(crate) struct MemoConfig {
@@ -77,7 +78,11 @@ struct Entry {
 struct Cache {
     _owner: Weak<Function>,
     config: MemoConfig,
-    entries: VecDeque<Entry>,
+    /// The entries by last access. The first entry is the oldest.
+    entries: BTreeMap<u64, Entry>,
+    /// The positions of the entries with one hash, in the order of `entries`.
+    positions: FastMap<u64, Vec<u64>>,
+    next: u64,
 }
 #[derive(Debug, Default)]
 pub(crate) struct MemoStore {
@@ -102,7 +107,7 @@ impl MemoStore {
         &mut self,
         owner: &Arc<Function>,
         arguments: &[TypedValue],
-        keywords: &BTreeMap<String, TypedValue>,
+        keywords: &crate::VecMap<TypedValue>,
         now: i128,
         interrupt: &dyn Fn() -> bool,
     ) -> Result<Option<TypedValue>, &'static str> {
@@ -115,14 +120,15 @@ impl MemoStore {
         }
         let hash = arguments_hash(arguments);
         let mut found = None;
-        for (index, entry) in cache.entries.iter().enumerate() {
+        if interrupt() {
+            return Err("Interrupted");
+        }
+        for position in cache.positions.get(&hash).into_iter().flatten() {
             if interrupt() {
                 return Err("Interrupted");
             }
-            if entry.hash != hash
-                || entry.arguments.len() != arguments.len()
-                || entry.keywords.len() != keywords.len()
-            {
+            let entry = &cache.entries[position];
+            if entry.arguments.len() != arguments.len() || entry.keywords.len() != keywords.len() {
                 continue;
             }
             let mut same = true;
@@ -146,22 +152,24 @@ impl MemoStore {
                 }
             }
             if same {
-                found = Some(index);
+                found = Some(*position);
                 break;
             }
         }
-        let Some(index) = found else { return Ok(None) };
-        let mut entry = cache.entries.remove(index).unwrap();
+        let Some(position) = found else {
+            return Ok(None);
+        };
+        let mut entry = cache.remove(position);
         entry.accessed = now;
         let result = entry.result.clone();
-        cache.entries.push_back(entry);
+        cache.push(entry);
         Ok(Some(result))
     }
     pub(super) fn store(
         &mut self,
         owner: &Arc<Function>,
         arguments: &[TypedValue],
-        keywords: &BTreeMap<String, TypedValue>,
+        keywords: &crate::VecMap<TypedValue>,
         result: TypedValue,
         now: i128,
     ) {
@@ -174,15 +182,18 @@ impl MemoStore {
                     .memo
                     .clone()
                     .expect("Memo owners have a configuration."),
-                entries: VecDeque::new(),
+                entries: BTreeMap::new(),
+                positions: FastMap::default(),
+                next: 0,
             });
         cache.expire(now);
         if let Some(maximum) = cache.config.maximum {
             while cache.entries.len() >= maximum {
-                cache.entries.pop_front();
+                let oldest = *cache.entries.keys().next().unwrap();
+                cache.remove(oldest);
             }
         }
-        cache.entries.push_back(Entry {
+        cache.push(Entry {
             hash: arguments_hash(arguments),
             arguments: arguments.iter().map(|v| v.value.clone()).collect(),
             keywords: keywords
@@ -206,7 +217,7 @@ impl MemoStore {
     pub(crate) fn roots(&self, owner: &Arc<Function>) -> Vec<&Value> {
         let mut values = Vec::new();
         if let Some(cache) = self.caches.get(&Self::identity(owner)) {
-            for entry in &cache.entries {
+            for entry in cache.entries.values() {
                 values.extend(&entry.arguments);
                 values.extend(entry.keywords.values());
                 values.push(&entry.result.value);
@@ -219,10 +230,33 @@ impl MemoStore {
     }
 }
 impl Cache {
+    fn push(&mut self, entry: Entry) {
+        self.positions
+            .entry(entry.hash)
+            .or_default()
+            .push(self.next);
+        self.entries.insert(self.next, entry);
+        self.next += 1;
+    }
+    fn remove(&mut self, position: u64) -> Entry {
+        let entry = self.entries.remove(&position).unwrap();
+        let same = self.positions.get_mut(&entry.hash).unwrap();
+        same.retain(|other| *other != position);
+        if same.is_empty() {
+            self.positions.remove(&entry.hash);
+        }
+        entry
+    }
     fn expire(&mut self, now: i128) {
-        if let Some(timeout) = self.config.timeout {
-            self.entries
-                .retain(|entry| now.saturating_sub(entry.accessed) < timeout);
+        let Some(timeout) = self.config.timeout else {
+            return;
+        };
+        while let Some((position, entry)) = self.entries.first_key_value() {
+            if now.saturating_sub(entry.accessed) < timeout {
+                break;
+            }
+            let position = *position;
+            self.remove(position);
         }
     }
 }
@@ -286,7 +320,7 @@ mod tests {
     fn expiration_refreshes_on_access() {
         let (mut session, owner) = owner("=expireAfter(seconds=3)");
         let args = [TypedValue::plain(Value::Integer(1.into()))];
-        let kws = BTreeMap::new();
+        let kws = crate::VecMap::new();
         let store = &mut session.scopes.memo;
         store.store(&owner, &args, &kws, args[0].clone(), 10);
         assert!(store
@@ -307,7 +341,7 @@ mod tests {
         let (mut session, owner) = owner("=maximumSize(1)");
         let a = [TypedValue::plain(Value::Integer(1.into()))];
         let b = [TypedValue::plain(Value::Integer(2.into()))];
-        let kws = BTreeMap::new();
+        let kws = crate::VecMap::new();
         let store = &mut session.scopes.memo;
         store.store(&owner, &a, &kws, a[0].clone(), 0);
         store.store(&owner, &b, &kws, b[0].clone(), 0);
@@ -385,7 +419,7 @@ mod tests {
         assert!(result.diagnostic.is_none(), "{result:?}");
         assert_eq!(result.value.as_deref(), Some("7"));
         let cache = session.scopes.memo.caches.values().next().unwrap();
-        let Value::Function(functions) = &cache.entries[0].arguments[0] else {
+        let Value::Function(functions) = &cache.entries[&0].arguments[0] else {
             panic!()
         };
         let environment = functions[0].environment;

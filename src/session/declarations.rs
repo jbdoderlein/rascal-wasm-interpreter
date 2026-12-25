@@ -350,7 +350,7 @@ impl Evaluator<'_> {
                         "The number of type arguments does not match the declaration.",
                     ));
                 }
-                let mut binding = BTreeMap::new();
+                let mut binding = crate::VecMap::new();
                 for (p, a) in parameters.iter().zip(&args) {
                     if !crate::generics::match_type(p, a, &mut binding) {
                         return Err(self.error(
@@ -656,7 +656,7 @@ impl Evaluator<'_> {
         &mut self,
         c: Arc<Constructor>,
         args: Vec<TypedValue>,
-        keywords: BTreeMap<String, TypedValue>,
+        keywords: crate::VecMap<TypedValue>,
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
         if args.len() != c.fields.len() {
@@ -671,7 +671,7 @@ impl Evaluator<'_> {
                 ),
             ));
         }
-        let mut bindings = BTreeMap::new();
+        let mut bindings = crate::VecMap::new();
         for ((ty, _), value) in c.fields.iter().zip(&args) {
             if !crate::generics::match_type(ty, &value.value.ty(), &mut bindings) {
                 return Err(self.error(
@@ -891,7 +891,7 @@ impl Evaluator<'_> {
         let old_scope = self.scope;
         self.scope = self.session.scopes.allocate(c.environment);
         let old_source = std::mem::replace(&mut self.source, c.source.clone());
-        let mut bindings = BTreeMap::new();
+        let mut bindings = crate::VecMap::new();
         for (p, a) in c.type_parameters.iter().zip(arguments.iter()) {
             if let Type::Parameter(n, _) = p {
                 bindings.insert(n.clone(), a.clone());
@@ -1145,7 +1145,7 @@ impl Evaluator<'_> {
         &mut self,
         scope: usize,
         defaults: &[crate::scopes::ScopedKeyword],
-        bindings: BTreeMap<String, Type>,
+        bindings: crate::VecMap<Type>,
         keywords: &crate::VecMap<Value>,
         name: &str,
         span: Span,

@@ -218,7 +218,7 @@ struct Schema {
     parameters: Vec<Type>,
     name: String,
     fields: Vec<Type>,
-    keywords: BTreeMap<String, Type>,
+    keywords: crate::VecMap<Type>,
 }
 
 pub(crate) fn read(
@@ -369,7 +369,7 @@ impl Reader<'_> {
                     .map(field_type)
                     .collect::<std::result::Result<Vec<_>, _>>()
                     .map_err(ReadError::Unsupported)?;
-                let mut kw = BTreeMap::new();
+                let mut kw = crate::VecMap::new();
                 for keyword in keywords {
                     let Some([Value::String(name), ty]) = data(keyword, "Symbol", "label") else {
                         return Err(ReadError::Unsupported("A keyword type must have a label."));
@@ -551,7 +551,7 @@ impl Reader<'_> {
             return crate::reification::from_parts(symbol, definitions).map_err(ReadError::Unsupported);
         }
         let mut selected = None;
-        let mut bindings = BTreeMap::new();
+        let mut bindings = crate::VecMap::new();
         let datatype = match expected {
             Some(Type::Named(n)) | Some(Type::Applied(n, _)) => Some(n),
             _ => None,
@@ -653,7 +653,7 @@ impl Reader<'_> {
                     }
                 }
             }
-            let mut inferred = BTreeMap::new();
+            let mut inferred = crate::VecMap::new();
             for (ty, value) in schema.fields.iter().zip(&fields) {
                 crate::generics::match_type(ty, &value.ty(), &mut inferred);
             }

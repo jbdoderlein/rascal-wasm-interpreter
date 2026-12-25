@@ -1,20 +1,20 @@
 //! Pure type parameter binding and substitution.
 
 use crate::shared::Shared;
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 
 use crate::command::Type;
 use crate::types::overload_type;
 
 /// Substitute known parameters. Preserve unknown parameters and their bounds.
 /// Callers must supply bound bindings when they need bound substitution.
-pub(crate) fn substitute(ty: &Type, bindings: &BTreeMap<String, Type>) -> Type {
+pub(crate) fn substitute(ty: &Type, bindings: &crate::VecMap<Type>) -> Type {
     substitute_inner(ty, bindings, &mut BTreeSet::new())
 }
 
 fn substitute_inner(
     ty: &Type,
-    bindings: &BTreeMap<String, Type>,
+    bindings: &crate::VecMap<Type>,
     active: &mut BTreeSet<String>,
 ) -> Type {
     use Type::*;
@@ -103,7 +103,7 @@ pub(crate) fn has_parameters(ty: &Type) -> bool {
 pub(crate) fn match_dynamic_type(
     formal: &Type,
     value: &crate::value::Value,
-    bindings: &mut BTreeMap<String, Type>,
+    bindings: &mut crate::VecMap<Type>,
 ) -> bool {
     if !has_parameters(formal) {
         return true;
@@ -117,7 +117,7 @@ pub(crate) fn match_dynamic_type(
         for bound in bindings.values() {
             used.extend(parameters(bound).into_keys());
         }
-        let mut renamings = BTreeMap::new();
+        let mut renamings = crate::VecMap::new();
         for (name, bound) in open {
             let mut fresh = format!("{name}:dynamic");
             while !used.insert(fresh.clone()) {
@@ -136,13 +136,13 @@ pub(crate) fn match_dynamic_type(
 }
 
 /// Collect parameter names and their declared bounds, including nested bounds.
-pub(crate) fn parameters(ty: &Type) -> BTreeMap<String, Type> {
-    let mut result = BTreeMap::new();
+pub(crate) fn parameters(ty: &Type) -> crate::VecMap<Type> {
+    let mut result = crate::VecMap::new();
     collect_parameters(ty, &mut result);
     result
 }
 
-fn collect_parameters(ty: &Type, result: &mut BTreeMap<String, Type>) {
+fn collect_parameters(ty: &Type, result: &mut crate::VecMap<Type>) {
     use Type::*;
     match ty {
         Parameter(name, bound) => {
@@ -178,11 +178,7 @@ fn collect_parameters(ty: &Type, result: &mut BTreeMap<String, Type>) {
 /// Return false for a type mismatch. Failed matches can retain partial bindings.
 /// Resolve aliases before this call. Applied types identify ADT instances here.
 /// Source: vallang 1.1.1 Type.match and the structural type overrides.
-pub(crate) fn match_type(
-    formal: &Type,
-    actual: &Type,
-    bindings: &mut BTreeMap<String, Type>,
-) -> bool {
+pub(crate) fn match_type(formal: &Type, actual: &Type, bindings: &mut crate::VecMap<Type>) -> bool {
     use Type::*;
     let formal = formal.unlabel();
     let actual = actual.unlabel();
@@ -247,7 +243,7 @@ pub(crate) fn match_type(
     }
 }
 
-fn match_fields(formals: &[Type], actuals: &[Type], bindings: &mut BTreeMap<String, Type>) -> bool {
+fn match_fields(formals: &[Type], actuals: &[Type], bindings: &mut crate::VecMap<Type>) -> bool {
     formals.len() == actuals.len()
         && formals
             .iter()
@@ -256,7 +252,7 @@ fn match_fields(formals: &[Type], actuals: &[Type], bindings: &mut BTreeMap<Stri
             .all(|(f, a)| match_type(f, a, bindings))
 }
 
-fn match_fields_void(formals: &[Type], bindings: &mut BTreeMap<String, Type>) -> bool {
+fn match_fields_void(formals: &[Type], bindings: &mut crate::VecMap<Type>) -> bool {
     formals
         .iter()
         .rev()
@@ -269,7 +265,7 @@ fn match_function_arguments(
     actual_result: &Type,
     actual_args: &[Type],
     actual_function: &Type,
-    bindings: &mut BTreeMap<String, Type>,
+    bindings: &mut crate::VecMap<Type>,
 ) -> bool {
     let Some((arg, rest)) = args.split_last() else {
         return match_type(result, actual_result, bindings);
@@ -328,11 +324,11 @@ mod tests {
             Shared::from(Str),
             Shared::from(Tuple(vec![label(list(Int), "actual")])),
         );
-        let mut bindings = BTreeMap::new();
+        let mut bindings = crate::VecMap::new();
         assert!(match_type(&formal, &actual, &mut bindings));
         assert_eq!(
             bindings,
-            BTreeMap::from([("K".into(), Str), ("T".into(), list(Int))])
+            crate::VecMap::from([("K".into(), Str), ("T".into(), list(Int))])
         );
         assert_eq!(
             substitute(&formal, &bindings),
@@ -345,14 +341,14 @@ mod tests {
 
     #[test]
     fn repeated_parameter_uses_lub_in_nested_collections() {
-        let mut bindings = BTreeMap::new();
+        let mut bindings = crate::VecMap::new();
         assert!(match_type(
             &Tuple(vec![parameter("T"), list(parameter("T"))]),
             &Tuple(vec![Int, list(Str)]),
             &mut bindings
         ));
         assert_eq!(bindings["T"], Value);
-        let mut bindings = BTreeMap::new();
+        let mut bindings = crate::VecMap::new();
         assert!(match_type(&parameter("T"), &list(Int), &mut bindings));
         assert!(match_type(&parameter("T"), &list(Str), &mut bindings));
         assert_eq!(bindings["T"], list(Value));
@@ -361,7 +357,7 @@ mod tests {
     #[test]
     fn bounded_mismatch_returns_false_without_replacing_binding() {
         let n = Parameter("N".into(), Shared::from(Num));
-        let mut bindings = BTreeMap::new();
+        let mut bindings = crate::VecMap::new();
         assert!(!match_type(&n, &Str, &mut bindings));
         assert!(bindings.is_empty());
         assert!(match_type(&n, &Int, &mut bindings));
@@ -379,7 +375,7 @@ mod tests {
         // Parameter LUB can exceed the bound although both inputs fit it.
         let t = Parameter("T".into(), Shared::from(Num));
         let first = Parameter("U".into(), Shared::from(Int));
-        let mut bindings = BTreeMap::new();
+        let mut bindings = crate::VecMap::new();
         assert!(match_type(&t, &first, &mut bindings));
         assert!(!match_type(&t, &Int, &mut bindings));
         assert_eq!(bindings["T"], first);
@@ -397,7 +393,7 @@ mod tests {
             )]
             .into(),
         );
-        let bindings = BTreeMap::from([("R".into(), Bool), ("T".into(), Int)]);
+        let bindings = crate::VecMap::from([("R".into(), Bool), ("T".into(), Int)]);
         let expected = Overloaded(
             vec![function(
                 Bool,
@@ -408,15 +404,15 @@ mod tests {
         assert_eq!(substitute(&ty, &bindings), expected);
         assert_eq!(
             parameters(&ty),
-            BTreeMap::from([("R".into(), Value), ("T".into(), Value)])
+            crate::VecMap::from([("R".into(), Value), ("T".into(), Value)])
         );
     }
 
     #[test]
     fn unknown_parameters_remain_open_and_explicit_bounds_close_them() {
         let ty = Parameter("T".into(), Shared::from(list(parameter("E"))));
-        assert_eq!(substitute(&ty, &BTreeMap::new()), ty);
-        let bindings = BTreeMap::from([("E".into(), Int)]);
+        assert_eq!(substitute(&ty, &crate::VecMap::new()), ty);
+        let bindings = crate::VecMap::from([("E".into(), Int)]);
         assert_eq!(
             substitute(&ty, &bindings),
             Parameter("T".into(), Shared::from(list(Int)))
@@ -424,7 +420,7 @@ mod tests {
         assert_eq!(substitute(&ty, &parameters(&ty)), list(Value));
         let t = parameter("T");
         assert_eq!(
-            substitute(&t, &BTreeMap::from([("T".into(), t.clone())])),
+            substitute(&t, &crate::VecMap::from([("T".into(), t.clone())])),
             t
         );
     }
@@ -432,7 +428,7 @@ mod tests {
     #[test]
     fn applied_adt_binding_checks_identity_and_arity() {
         let formal = Applied("Maybe".into(), vec![parameter("T")]);
-        let mut bindings = BTreeMap::new();
+        let mut bindings = crate::VecMap::new();
         assert!(match_type(
             &formal,
             &Applied("Maybe".into(), vec![list(Int)]),
@@ -457,7 +453,7 @@ mod tests {
 
     #[test]
     fn empty_collections_bind_parameters_to_void() {
-        let mut bindings = BTreeMap::new();
+        let mut bindings = crate::VecMap::new();
         let ty = Map(
             Shared::from(parameter("K")),
             Shared::from(list(parameter("V"))),
@@ -471,7 +467,7 @@ mod tests {
 
     #[test]
     fn function_matching_follows_reference_fallback() {
-        let mut bindings = BTreeMap::new();
+        let mut bindings = crate::VecMap::new();
         assert!(match_type(
             &function(parameter("T"), vec![list(parameter("T"))]),
             &function(Int, vec![list(Str)]),
@@ -481,31 +477,31 @@ mod tests {
         assert!(match_type(
             &function(Int, vec![Value]),
             &function(Int, vec![Int]),
-            &mut BTreeMap::new()
+            &mut crate::VecMap::new()
         ));
         assert!(match_type(
             &function(Int, vec![Int]),
             &function(Int, vec![Value]),
-            &mut BTreeMap::new()
+            &mut crate::VecMap::new()
         ));
         // Function subtyping uses overlap. Function matching is more restrictive.
         assert!(function(Int, vec![list(Int)]).is_subtype_of(&function(Int, vec![list(Bool)])));
         assert!(!match_type(
             &function(Int, vec![list(Int)]),
             &function(Int, vec![list(Bool)]),
-            &mut BTreeMap::new()
+            &mut crate::VecMap::new()
         ));
         assert!(!match_type(
             &function(Int, vec![Int]),
             &function(Int, vec![]),
-            &mut BTreeMap::new()
+            &mut crate::VecMap::new()
         ));
     }
 
     #[test]
     fn overload_matching_uses_the_exposed_join() {
         let actual = Overloaded(vec![function(Int, vec![Int]), function(Str, vec![Int])].into());
-        let mut bindings = BTreeMap::new();
+        let mut bindings = crate::VecMap::new();
         assert!(match_type(
             &function(parameter("T"), vec![Int]),
             &actual,
@@ -515,14 +511,14 @@ mod tests {
         assert!(!match_type(
             &function(Int, vec![Int]),
             &actual,
-            &mut BTreeMap::new()
+            &mut crate::VecMap::new()
         ));
     }
 
     #[test]
     fn function_fallback_keeps_later_bindings_local() {
         // JVM probe: &T(int).match(int(value), bindings) returns true and {}.
-        let mut bindings = BTreeMap::new();
+        let mut bindings = crate::VecMap::new();
         assert!(match_type(
             &function(parameter("T"), vec![Int]),
             &function(Int, vec![Value]),
@@ -533,7 +529,7 @@ mod tests {
 
     #[test]
     fn parameter_inference_uses_the_supplied_static_type() {
-        let mut bindings = BTreeMap::new();
+        let mut bindings = crate::VecMap::new();
         assert!(match_type(&parameter("T"), &Value, &mut bindings));
         assert_eq!(bindings["T"], Value);
         assert!(!match_type(&Int, &Value, &mut bindings));
@@ -541,7 +537,7 @@ mod tests {
 
     #[test]
     fn open_actual_can_refine_a_previous_parameter_binding() {
-        let mut bindings = BTreeMap::from([("T".into(), list(Int))]);
+        let mut bindings = crate::VecMap::from([("T".into(), list(Int))]);
         assert!(match_type(
             &parameter("T"),
             &list(parameter("U")),

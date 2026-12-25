@@ -93,6 +93,9 @@ pub(crate) struct Expr {
 pub(crate) struct Pattern {
     pub kind: PatternKind,
     pub span: Span,
+    /// The evaluator keeps the resolved form of this pattern here.
+    #[serde(skip)]
+    pub resolution: crate::session::PatternResolution,
 }
 
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
@@ -4248,6 +4251,7 @@ impl Reader<'_> {
                             span: self.span(c[0]),
                         })),
                         span: self.span(c[0]),
+                        resolution: Default::default(),
                     };
                     PatternKind::Node(Box::new(name), positional, keywords)
                 } else if self.label(node) == "named_node" {
@@ -4258,6 +4262,7 @@ impl Reader<'_> {
                                 start: self.span(c[0]).start,
                                 end: self.span(c[1]).end,
                             },
+                            resolution: Default::default(),
                         }),
                         positional,
                         keywords,
@@ -4276,10 +4281,15 @@ impl Reader<'_> {
             "suffix_splice" => PatternKind::Splice(Box::new(Pattern {
                 kind: name_kind(self.pattern_name(c[0])),
                 span: self.span(c[0]),
+                resolution: Default::default(),
             })),
             _ => unreachable!(),
         };
-        Ok(Pattern { kind, span })
+        Ok(Pattern {
+            kind,
+            span,
+            resolution: Default::default(),
+        })
     }
     fn location_parts(&self, node: NodeId) -> Result<Vec<LocationPart>, Diagnostic> {
         let c = self.children(node);

@@ -146,10 +146,11 @@ impl Session {
             output: String::new(),
             depth: 0,
             loops: 0,
-            type_bindings: BTreeMap::new(),
-            dynamic_type_bindings: BTreeMap::new(),
+            type_bindings: crate::VecMap::new(),
+            dynamic_type_bindings: crate::VecMap::new(),
             function_name: None,
             current_span: Span { start: 0, end: 0 },
+            literal_span: None,
             accumulators: Vec::new(),
             control_labels: Vec::new(),
             visits: Vec::new(),
@@ -171,7 +172,7 @@ impl Session {
                 "Request",
                 "get",
                 vec![TypedValue::plain(Value::String(path.into()))],
-                BTreeMap::from([(
+                crate::VecMap::from([(
                     "parameters".into(),
                     TypedValue::plain(Value::Map(
                         parameters

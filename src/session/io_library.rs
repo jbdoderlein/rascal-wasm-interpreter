@@ -150,7 +150,7 @@ impl Evaluator<'_> {
         &mut self,
         name: &str,
         args: &[TypedValue],
-        keywords: &BTreeMap<String, TypedValue>,
+        keywords: &crate::VecMap<TypedValue>,
         span: Span,
     ) -> Option<Result<TypedValue, ExecutionError>> {
         let (qualification, member) = name
@@ -168,7 +168,7 @@ impl Evaluator<'_> {
         &mut self,
         member: &str,
         args: &[TypedValue],
-        keywords: &BTreeMap<String, TypedValue>,
+        keywords: &crate::VecMap<TypedValue>,
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
         if let Some(name) = keywords

@@ -195,6 +195,7 @@ fn formatter() -> Expr {
             pattern: crate::command::Pattern {
                 kind: crate::command::PatternKind::Typed(Type::Value, "_".into()),
                 span: ZERO,
+                resolution: Default::default(),
             },
             varargs: false,
             span: ZERO,
@@ -483,7 +484,7 @@ impl Evaluator<'_> {
         datatype: &str,
         name: &str,
         args: Vec<TypedValue>,
-        keywords: BTreeMap<String, TypedValue>,
+        keywords: crate::VecMap<TypedValue>,
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
         let fields = self
@@ -524,7 +525,7 @@ impl Evaluator<'_> {
         &mut self,
         callee: &str,
         args: &[TypedValue],
-        keywords: &BTreeMap<String, TypedValue>,
+        keywords: &crate::VecMap<TypedValue>,
         span: Span,
     ) -> Option<Result<TypedValue, ExecutionError>> {
         let (qualification, name) = callee
@@ -563,7 +564,7 @@ impl Evaluator<'_> {
         &mut self,
         name: &str,
         args: &[TypedValue],
-        keywords: &BTreeMap<String, TypedValue>,
+        keywords: &crate::VecMap<TypedValue>,
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
         let fail = |s: &Self| {
@@ -627,7 +628,7 @@ impl Evaluator<'_> {
                 if !args[0].matches(&Type::Loc) {
                     return Err(fail(self));
                 }
-                self.content_operation("response", args, &BTreeMap::new(), span)?
+                self.content_operation("response", args, &crate::VecMap::new(), span)?
             } else {
                 if !args[0].matches(&Type::Str) {
                     return Err(fail(self));
@@ -649,14 +650,20 @@ impl Evaluator<'_> {
                         empty(),
                         args[0].clone(),
                     ],
-                    BTreeMap::new(),
+                    crate::VecMap::new(),
                     span,
                 )?
             };
             return if name == "plain" {
                 Ok(response)
             } else {
-                self.content_construct("Content", "content", vec![response], BTreeMap::new(), span)
+                self.content_construct(
+                    "Content",
+                    "content",
+                    vec![response],
+                    crate::VecMap::new(),
+                    span,
+                )
             };
         }
         if name != "response" {
@@ -697,7 +704,7 @@ impl Evaluator<'_> {
                     header,
                     text.clone(),
                 ],
-                BTreeMap::new(),
+                crate::VecMap::new(),
                 span,
             ),
             [s, text] if s.matches(&named("Status")) && text.matches(&Type::Str) => self
@@ -710,7 +717,7 @@ impl Evaluator<'_> {
                         header,
                         text.clone(),
                     ],
-                    BTreeMap::new(),
+                    crate::VecMap::new(),
                     span,
                 ),
             [file] if file.matches(&Type::Loc) => {
@@ -728,14 +735,14 @@ impl Evaluator<'_> {
                     "Response",
                     "fileResponse",
                     vec![file.clone(), typed(mime), header],
-                    BTreeMap::new(),
+                    crate::VecMap::new(),
                     span,
                 )
             }
             [value, format]
                 if format.matches(&Type::Function(Shared::from(Type::Str), vec![Type::Value])) =>
             {
-                let mut options = BTreeMap::new();
+                let mut options = crate::VecMap::new();
                 options.insert("formatter".into(), format.clone());
                 self.content_construct(
                     "Response",
@@ -749,7 +756,7 @@ impl Evaluator<'_> {
                 "Response",
                 "jsonResponse",
                 vec![status, header, value.clone()],
-                BTreeMap::new(),
+                crate::VecMap::new(),
                 span,
             ),
             _ => Err(self.semantic("This Content response signature is not implemented.", span)),

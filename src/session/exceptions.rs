@@ -69,7 +69,7 @@ impl Evaluator<'_> {
             let Some(pattern) = &handler.pattern else {
                 return self.control_stmt(&handler.body).map(Some);
             };
-            let (resolved, _) = self.resolved_pattern(pattern)?;
+            let resolved = self.resolved_pattern(pattern)?.pattern.clone();
             let mut matcher =
                 super::patterns::Matcher::new(resolved, TypedValue::plain(value.clone()));
             while let Some(bindings) = self.matcher_next(&mut matcher)? {

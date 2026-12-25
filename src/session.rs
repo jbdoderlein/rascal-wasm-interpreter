@@ -7,6 +7,7 @@ mod content;
 mod interactive_content;
 mod io_library;
 pub(crate) use content::callable_type as content_callable_type;
+pub(crate) use matching::PatternResolution;
 pub use interactive_content::{ContentPreview, ContentResponse, ContentResult};
 mod datetime_library;
 mod declarations;
@@ -150,8 +151,8 @@ pub(crate) struct FunctionCode {
     pub guard: Vec<Clause>,
     pub is_default: bool,
     pub name: Option<String>,
-    pub type_bindings: BTreeMap<String, Type>,
-    pub dynamic_type_bindings: BTreeMap<String, Type>,
+    pub type_bindings: crate::VecMap<Type>,
+    pub dynamic_type_bindings: crate::VecMap<Type>,
     pub body: FunctionBody,
     pub source: Arc<Source>,
     pub signature: String,
@@ -355,10 +356,11 @@ impl Session {
             visits: Vec::new(),
             traversal_depth: 0,
             active_tries: 0,
-            type_bindings: BTreeMap::new(),
-            dynamic_type_bindings: BTreeMap::new(),
+            type_bindings: crate::VecMap::new(),
+            dynamic_type_bindings: crate::VecMap::new(),
             function_name: None,
             current_span: Span { start: 0, end: 0 },
+            literal_span: None,
         };
         let result = e.command(command);
         let response = match result {
@@ -501,10 +503,12 @@ struct Evaluator<'a> {
     output: String,
     depth: usize,
     loops: usize,
-    type_bindings: BTreeMap<String, Type>,
-    dynamic_type_bindings: BTreeMap<String, Type>,
+    type_bindings: crate::VecMap<Type>,
+    dynamic_type_bindings: crate::VecMap<Type>,
     function_name: Option<String>,
     current_span: Span,
+    /// The current span after the last literal of a pattern.
+    literal_span: Option<Span>,
     accumulators: Vec<AccumulationFrame>,
     control_labels: Vec<String>,
     visits: Vec<Option<String>>,
@@ -1699,9 +1703,9 @@ impl Evaluator<'_> {
     fn evaluate_call_arguments(
         &mut self,
         arguments: &[CallArgument],
-    ) -> Result<(Vec<TypedValue>, BTreeMap<String, TypedValue>), ExecutionError> {
+    ) -> Result<(Vec<TypedValue>, crate::VecMap<TypedValue>), ExecutionError> {
         let mut args = Vec::new();
-        let mut keywords = BTreeMap::new();
+        let mut keywords = crate::VecMap::new();
         for argument in arguments {
             match argument {
                 CallArgument::Positional(e) => {
@@ -2804,6 +2808,9 @@ impl Evaluator<'_> {
         }
     }
     fn trim_span(&self, span: Span) -> Span {
+        if self.source.ends_with_text(span) {
+            return span;
+        }
         let text = self
             .source
             .slice(span)

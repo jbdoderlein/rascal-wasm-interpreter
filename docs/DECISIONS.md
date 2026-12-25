@@ -1609,3 +1609,21 @@ Status: confirmed by the user on 2026-12-24 ("yes if you want").
 - Names of untyped nodes are ordinary strings, because a program can compute them.
 - Names of type parameters are ordinary strings, because each call generates new
   ones.
+
+## D67. Resolved patterns in the syntax tree
+
+Status: implemented for the performance goal of 2026-12-25. The user must still
+confirm the design.
+
+- A pattern in the syntax tree keeps its resolved form. A match does not resolve
+  type names, constructors, and literals again.
+- An entry belongs to one module scope. A module that extends another module uses
+  the same syntax tree with other declarations.
+- An entry is valid only for the type tables and the module declarations that it
+  was resolved with.
+- An entry is not valid if a local scope binds a name of the pattern. The evaluator
+  then resolves the pattern at each match, as before.
+- A pattern with string interpolation or with a variable in a regular expression
+  has no entry.
+- A collection with 8 or more items remembers one type that all items match. A
+  change removes the type, except for an added item that also matches.

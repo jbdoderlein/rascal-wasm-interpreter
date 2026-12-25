@@ -227,14 +227,14 @@ struct CompiledGrammars {
 }
 /// The tables that decide what a type name means. Equal addresses are the same
 /// tables: a weak reference keeps the address, and a writer moves the payload.
-struct TypeTables {
+pub(super) struct TypeTables {
     grammar: std::sync::Weak<super::runtime_grammar::GrammarEnvironment>,
     datatypes: std::sync::Weak<crate::fields::Datatypes>,
     aliases: std::sync::Weak<BTreeMap<crate::name::Name, Shared<super::Alias>>>,
     visible: Option<std::sync::Weak<std::collections::BTreeSet<String>>>,
 }
 impl TypeTables {
-    fn of(session: &Session) -> Self {
+    pub(super) fn of(session: &Session) -> Self {
         Self {
             grammar: session.grammar_environment.downgrade(),
             datatypes: session.datatypes.downgrade(),
@@ -242,7 +242,7 @@ impl TypeTables {
             visible: session.visible_types.as_ref().map(Shared::downgrade),
         }
     }
-    fn are_current(&self, session: &Session) -> bool {
+    pub(super) fn are_current(&self, session: &Session) -> bool {
         session.grammar_environment.is(&self.grammar)
             && session.datatypes.is(&self.datatypes)
             && session.aliases.is(&self.aliases)
@@ -1109,10 +1109,12 @@ impl Evaluator<'_> {
             return Ok(known);
         }
         let ty = self.concrete_type(ty, span)?;
+        let mut same = None;
         {
             let cache = self.session.concrete_patterns.borrow();
             let site = cache.entries.get(&PatternCache::key(&self.source, span));
-            for entry in site.into_iter().flatten().rev().filter(|entry| {
+            let entries = site.map_or(&[][..], Vec::as_slice);
+            for (index, entry) in entries.iter().enumerate().rev().filter(|(_, entry)| {
                 Arc::ptr_eq(&entry.source, &self.source)
                     && entry.span == span
                     && entry.grammar.ptr_eq(&environment)
@@ -1143,7 +1145,8 @@ impl Evaluator<'_> {
                 match matches {
                     Ok(true) => {
                         self.check(span)?;
-                        return Ok((entry.pattern.clone(), ty));
+                        same = Some((index, entry.pattern.clone()));
+                        break;
                     }
                     Ok(false) => {}
                     Err(error) => {
@@ -1156,6 +1159,15 @@ impl Evaluator<'_> {
                     }
                 }
             }
+        }
+        if let Some((index, pattern)) = same {
+            // The next match finds the entry without the comparison.
+            let mut cache = self.session.concrete_patterns.borrow_mut();
+            let site = cache
+                .entries
+                .get_mut(&PatternCache::key(&self.source, span));
+            site.unwrap()[index].tables = TypeTables::of(self.session);
+            return Ok((pattern, ty));
         }
         let resolved_fragments: Result<Vec<_>, ExecutionError> = fragments
             .iter()
@@ -1236,7 +1248,8 @@ impl Evaluator<'_> {
                             kind: R::ConcreteListBind {
                                 name: (hole.name != "_").then(|| hole.name.clone()),
                                 symbol: hole.syntax().clone(),
-                            },
+                            }
+                            .into(),
                         });
                     } else {
                         children.push(self.resolve_concrete_tree(arg, holes, span, depth + 1)?);
@@ -1255,6 +1268,9 @@ impl Evaluator<'_> {
         } else {
             R::Pin(TypedValue::plain(tree.clone()))
         };
-        Ok(ResolvedPattern { kind, span })
+        Ok(ResolvedPattern {
+            kind: kind.into(),
+            span,
+        })
     }
 }

@@ -14,6 +14,9 @@ impl<V> VecMap<V> {
     pub fn values_mut(&mut self) -> impl DoubleEndedIterator<Item = &mut V> {
         self.0.iter_mut().map(|(_, v)| v)
     }
+    pub fn into_keys(self) -> impl DoubleEndedIterator<Item = String> {
+        self.0.into_iter().map(|(n, _)| n)
+    }
     pub fn into_values(self) -> impl DoubleEndedIterator<Item = V> {
         self.0.into_iter().map(|(_, v)| v)
     }

@@ -1,6 +1,6 @@
 //! Set elements and map entries in insertion order, with a hash index of the keys.
 use crate::hash::FastHasher;
-use crate::{shared::Shared, value::Value};
+use crate::{command::Type, shared::Shared, value::Value};
 use std::collections::HashMap;
 use std::hash::{BuildHasherDefault, Hash, Hasher};
 use std::sync::OnceLock;
@@ -8,15 +8,29 @@ use std::sync::OnceLock;
 /// An item that a set or a map finds by its key.
 pub(crate) trait Keyed {
     fn key(&self) -> &Value;
+    /// Find out if this item can be in a collection of the type.
+    fn matches_in(&self, collection: &Type) -> bool;
 }
 impl Keyed for Value {
     fn key(&self) -> &Value {
         self
     }
+    fn matches_in(&self, collection: &Type) -> bool {
+        match collection {
+            Type::List(element) | Type::Set(element) => self.matches(element),
+            _ => false,
+        }
+    }
 }
 impl Keyed for (Value, Value) {
     fn key(&self) -> &Value {
         &self.0
+    }
+    fn matches_in(&self, collection: &Type) -> bool {
+        match collection {
+            Type::Map(key, value) => self.0.matches(key) && self.1.matches(value),
+            _ => false,
+        }
     }
 }
 
@@ -56,8 +70,17 @@ const INDEXED: usize = 32;
 #[derive(Clone, Debug)]
 pub(crate) struct Indexed<T> {
     items: Vec<T>,
-    index: OnceLock<Box<Index>>,
+    facts: OnceLock<Box<Facts>>,
 }
+/// Results that a change to the items can make invalid.
+#[derive(Clone, Debug, Default)]
+struct Facts {
+    index: OnceLock<Index>,
+    /// A type of the collection that all items match. A function call checks it.
+    checked: OnceLock<Type>,
+}
+/// Smaller collections check each item again.
+const CHECKED: usize = 8;
 pub(crate) type Entries = Indexed<(Value, Value)>;
 pub(crate) type Elements = Indexed<Value>;
 
@@ -70,7 +93,7 @@ impl<T> From<Vec<T>> for Indexed<T> {
     fn from(items: Vec<T>) -> Self {
         Self {
             items,
-            index: OnceLock::new(),
+            facts: OnceLock::new(),
         }
     }
 }
@@ -93,7 +116,7 @@ impl<T> std::ops::Deref for Indexed<T> {
 impl<T> std::ops::DerefMut for Indexed<T> {
     // A direct change can move or change keys.
     fn deref_mut(&mut self) -> &mut Vec<T> {
-        self.index.take();
+        self.facts.take();
         &mut self.items
     }
 }
@@ -121,13 +144,17 @@ impl<T: Keyed> Indexed<T> {
             }
             return Ok(None);
         }
-        let index = self.index.get_or_init(|| {
-            let mut index = Box::<Index>::default();
-            index.heads.reserve(self.items.len());
-            index.previous.reserve(self.items.len());
-            self.items.iter().for_each(|item| index.add(item.key()));
-            index
-        });
+        let index = self
+            .facts
+            .get_or_init(Default::default)
+            .index
+            .get_or_init(|| {
+                let mut index = Index::default();
+                index.heads.reserve(self.items.len());
+                index.previous.reserve(self.items.len());
+                self.items.iter().for_each(|item| index.add(item.key()));
+                index
+            });
         let mut at = index.heads.get(&hash_of(key)).copied().unwrap_or(END);
         while at != END {
             if self.items[at as usize].key().equal(key)? {
@@ -142,19 +169,49 @@ impl<T: Keyed> Indexed<T> {
     }
     /// Add an item whose key the collection does not hold.
     pub fn push_new(&mut self, item: T) {
-        if let Some(index) = self.index.get_mut() {
-            index.add(item.key());
+        if let Some(facts) = self.facts.get_mut() {
+            if let Some(index) = facts.index.get_mut() {
+                index.add(item.key());
+            }
+            if facts.checked.get().is_some_and(|ty| !item.matches_in(ty)) {
+                facts.checked.take();
+            }
         }
         self.items.push(item);
     }
+    fn forget_type(&mut self) {
+        if let Some(facts) = self.facts.get_mut() {
+            facts.checked.take();
+        }
+    }
+    /// Find out if each item can be in a collection of the type.
+    pub fn matches(&self, collection: &Type) -> bool {
+        if self.items.len() < CHECKED {
+            return self.items.iter().all(|item| item.matches_in(collection));
+        }
+        if let Some(checked) = self.facts.get().and_then(|facts| facts.checked.get()) {
+            if checked == collection {
+                return true;
+            }
+        }
+        let matches = self.items.iter().all(|item| item.matches_in(collection));
+        if matches {
+            // The first type stays. A value rarely has more than one.
+            let facts = self.facts.get_or_init(Default::default);
+            let _ = facts.checked.set(collection.clone());
+        }
+        matches
+    }
     /// Replace an item with an item that has an equal key.
     pub fn replace(&mut self, at: usize, item: T) {
+        self.forget_type();
         self.items[at] = item;
     }
 }
 impl Entries {
     /// The value of an entry. A change to it does not affect the index.
     pub fn value_mut(&mut self, at: usize) -> &mut Value {
+        self.forget_type();
         &mut self.items[at].1
     }
 }

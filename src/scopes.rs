@@ -206,19 +206,31 @@ pub(crate) type LookupKey = (ScopeId, bool, bool);
 /// The overloaded function of an import lookup, or none for another kind of name.
 pub(crate) type Lookup = Option<crate::session::TypedValue>;
 
+/// The imports of a scope that export one name.
+#[derive(Debug)]
+pub(crate) struct Exporters {
+    pub scopes: Box<[ScopeId]>,
+    /// The bindings do not collide, with and without the check of keyword defaults.
+    pub compatible: [std::cell::Cell<bool>; 2],
+}
+
 #[derive(Debug)]
 pub(crate) struct Scopes {
     pub(crate) memo: crate::session::memo::MemoStore,
     /// Imported function lookups from module scopes. A change to a module scope clears them.
     pub(crate) lookups: RefCell<FastMap<LookupKey, FastMap<String, Lookup>>>,
     /// The imports of a scope that export a name. A change to a module scope clears all entries.
-    exporters: RefCell<FastMap<ScopeId, FastMap<String, Arc<[ScopeId]>>>>,
+    exporters: RefCell<FastMap<ScopeId, FastMap<String, Arc<Exporters>>>>,
     /// An empty slot costs one pointer.
     slots: Vec<Option<Box<Scope>>>,
     free: Vec<ScopeId>,
+    /// Empty scopes for the next allocations. Most scopes live for one block.
+    spare: Vec<Box<Scope>>,
     /// Counts the values that keep a scope alive after its block ends.
     pub(crate) captures: std::cell::Cell<u64>,
     content_root: Option<ScopeId>,
+    /// Counts the changes that can change the declarations of a module.
+    declarations: u64,
 }
 /// Split a qualified name into its module and its member. Most names have no
 /// colon, and the search for one character is much cheaper than for two.
@@ -230,6 +242,7 @@ pub(crate) fn split_qualified(name: &str) -> Option<(&str, &str)> {
     }
 }
 
+const SPARE_SCOPES: usize = 64;
 impl Scopes {
     pub fn new() -> Self {
         Self {
@@ -238,8 +251,10 @@ impl Scopes {
             exporters: Default::default(),
             slots: vec![Some(Box::new(Scope::new(None)))],
             free: Vec::new(),
+            spare: Vec::new(),
             captures: Default::default(),
             content_root: None,
+            declarations: 0,
         }
     }
     pub fn get(&self, id: ScopeId) -> &Scope {
@@ -247,6 +262,9 @@ impl Scopes {
     }
     pub fn get_mut(&mut self, id: ScopeId) -> &mut Scope {
         let scope = self.slots[id].as_mut().expect("A retained scope is live.");
+        if id == 0 || scope.module_name.is_some() {
+            self.declarations += 1;
+        }
         if scope.module_name.is_some() {
             if !self.lookups.get_mut().is_empty() {
                 self.lookups.get_mut().clear();
@@ -259,6 +277,9 @@ impl Scopes {
         }
         scope
     }
+    pub fn declarations(&self) -> u64 {
+        self.declarations
+    }
     pub fn allocate(&mut self, parent: ScopeId) -> ScopeId {
         self.allocate_with_parent(Some(parent))
     }
@@ -266,7 +287,14 @@ impl Scopes {
         self.allocate_with_parent(None)
     }
     fn allocate_with_parent(&mut self, parent: Option<ScopeId>) -> ScopeId {
-        let scope = Some(Box::new(Scope::new(parent)));
+        let scope = match self.spare.pop() {
+            Some(mut scope) => {
+                scope.parent = parent;
+                scope
+            }
+            None => Box::new(Scope::new(parent)),
+        };
+        let scope = Some(scope);
         if let Some(id) = self.free.pop() {
             self.slots[id] = scope;
             id
@@ -283,26 +311,35 @@ impl Scopes {
         if self.captures.get() != mark {
             return;
         }
-        if let Some(scope) = self.slots[id].take() {
+        if let Some(mut scope) = self.slots[id].take() {
             // The slot can hold a scope with other imports later.
             if !scope.imports.is_empty() {
                 self.exporters.get_mut().remove(&id);
             }
             self.free.push(id);
+            if self.spare.len() < SPARE_SCOPES {
+                scope.bindings.clear();
+                scope.extras = None;
+                self.spare.push(scope);
+            }
         }
     }
     /// The imports of this scope that export `name`, in the order of `Scope::imports`.
-    pub fn exporters(&self, id: ScopeId, name: &str) -> Arc<[ScopeId]> {
+    pub fn exporters(&self, id: ScopeId, name: &str) -> Arc<Exporters> {
         if let Some(found) = self.exporters.borrow().get(&id).and_then(|names| names.get(name)) {
             return found.clone();
         }
-        let found: Arc<[ScopeId]> = self
+        let scopes = self
             .get(id)
             .imports
             .values()
             .copied()
             .filter(|imported| self.get(*imported).exported_binding(name).is_some())
             .collect();
+        let found = Arc::new(Exporters {
+            scopes,
+            compatible: Default::default(),
+        });
         self.exporters
             .borrow_mut()
             .entry(id)
@@ -375,7 +412,7 @@ impl Scopes {
                 return None;
             }
             if !scope.imports.is_empty() {
-                for imported in self.exporters(id, name).iter() {
+                for imported in self.exporters(id, name).scopes.iter() {
                     if visible(self.get(*imported).exported_binding(name)) {
                         return Some((*imported, true));
                     }
@@ -390,6 +427,7 @@ impl Scopes {
     }
     pub fn collect(&mut self) {
         self.memo.expire();
+        self.declarations += 1;
         // A freed slot can hold a different module later.
         self.lookups.get_mut().clear();
         self.exporters.get_mut().clear();
@@ -546,8 +584,8 @@ mod tests {
                 guard: vec![],
                 is_default: false,
                 name: None,
-                type_bindings: BTreeMap::new(),
-                dynamic_type_bindings: BTreeMap::new(),
+                type_bindings: crate::VecMap::new(),
+                dynamic_type_bindings: crate::VecMap::new(),
                 body: FunctionBody::Expression(Expr {
                     kind: ExprKind::Integer("1".into()),
                     span: Span { start: 0, end: 1 },

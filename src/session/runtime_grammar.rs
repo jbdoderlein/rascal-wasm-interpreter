@@ -253,7 +253,7 @@ impl Evaluator<'_> {
         &mut self,
         name: &str,
         args: &[TypedValue],
-        keywords: &BTreeMap<String, TypedValue>,
+        keywords: &crate::VecMap<TypedValue>,
         span: Span,
     ) -> Option<Result<TypedValue, ExecutionError>> {
         let member = name.strip_prefix("ParseTree::").unwrap_or(name);
@@ -346,7 +346,7 @@ impl Evaluator<'_> {
     /// Read the keyword parameters shared by `ParseTree::parse` and `ParseTree::parser`.
     fn parse_options(
         &self,
-        keywords: &BTreeMap<String, TypedValue>,
+        keywords: &crate::VecMap<TypedValue>,
         span: Span,
     ) -> Result<crate::grammar_values::ParseOptions, ExecutionError> {
         let mut options = crate::grammar_values::ParseOptions::default();

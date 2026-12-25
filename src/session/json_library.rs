@@ -41,7 +41,7 @@ impl Evaluator<'_> {
         &mut self,
         name: &str,
         args: &[TypedValue],
-        keywords: &BTreeMap<String, TypedValue>,
+        keywords: &crate::VecMap<TypedValue>,
         span: Span,
     ) -> Option<Result<TypedValue, ExecutionError>> {
         let (qualification, name) = name
@@ -177,7 +177,7 @@ impl Evaluator<'_> {
         &self,
         name: &str,
         source: &Value,
-        keywords: &BTreeMap<String, TypedValue>,
+        keywords: &crate::VecMap<TypedValue>,
         span: Span,
     ) -> Result<ReadOptions, ExecutionError> {
         let root = match (name, source) {
@@ -241,7 +241,7 @@ impl Evaluator<'_> {
 
     fn json_write_options(
         &self,
-        keywords: &BTreeMap<String, TypedValue>,
+        keywords: &crate::VecMap<TypedValue>,
         span: Span,
     ) -> Result<WriteOptions, ExecutionError> {
         let mut options = WriteOptions::default();

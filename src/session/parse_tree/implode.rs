@@ -461,7 +461,7 @@ impl Imploder<'_, '_> {
         } else {
             self.arguments(children, types.iter(), depth)?
         };
-        let mut bindings = BTreeMap::new();
+        let mut bindings = crate::VecMap::new();
         for (ty, field) in types.iter().zip(&fields) {
             if !crate::generics::match_type(ty, &field.ty(), &mut bindings) {
                 return Err(self.illegal(

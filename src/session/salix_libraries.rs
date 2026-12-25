@@ -406,7 +406,7 @@ impl Evaluator<'_> {
         if datatype != "type" || arguments.len() != 1 {
             return Err(fail(self));
         }
-        let mut named = BTreeMap::new();
+        let mut named = crate::VecMap::new();
         if let Some(keywords) = keywords {
             let Value::Map(entries) = &keywords.value else {
                 return Err(fail(self));

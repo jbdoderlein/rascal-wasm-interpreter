@@ -33,6 +33,18 @@ pub(crate) struct ModuleEnvironment {
     grammar: Shared<super::runtime_grammar::GrammarEnvironment>,
 }
 
+// Each function call swaps the environment. The swap must not allocate.
+fn no_extensions() -> Shared<BTreeMap<String, usize>> {
+    static NONE: std::sync::LazyLock<Shared<BTreeMap<String, usize>>> =
+        std::sync::LazyLock::new(Shared::default);
+    NONE.clone()
+}
+fn no_types() -> Shared<BTreeSet<String>> {
+    static NONE: std::sync::LazyLock<Shared<BTreeSet<String>>> =
+        std::sync::LazyLock::new(Shared::default);
+    NONE.clone()
+}
+
 pub(super) struct ActiveModule {
     pub(super) source: String,
     name: String,
@@ -436,13 +448,13 @@ fn empty_evaluation() -> Evaluation {
 impl Session {
     pub(super) fn current_environment(&self) -> ModuleEnvironment {
         ModuleEnvironment {
-            extensions: Shared::default(),
+            extensions: no_extensions(),
             imports: self.imports.clone(),
             datatypes: self.datatypes.clone(),
             aliases: self.aliases.clone(),
             grammar: self.grammar_environment.clone(),
             visible_types: self.visible_types.clone(),
-            local_types: Shared::default(),
+            local_types: no_types(),
         }
     }
     pub(super) fn replace_environment(
@@ -450,13 +462,13 @@ impl Session {
         environment: ModuleEnvironment,
     ) -> ModuleEnvironment {
         ModuleEnvironment {
-            extensions: Shared::default(),
+            extensions: no_extensions(),
             imports: std::mem::replace(&mut self.imports, environment.imports),
             datatypes: std::mem::replace(&mut self.datatypes, environment.datatypes),
             aliases: std::mem::replace(&mut self.aliases, environment.aliases),
             grammar: std::mem::replace(&mut self.grammar_environment, environment.grammar),
             visible_types: std::mem::replace(&mut self.visible_types, environment.visible_types),
-            local_types: Shared::default(),
+            local_types: no_types(),
         }
     }
 
@@ -1068,10 +1080,11 @@ impl Session {
             visits: Vec::new(),
             traversal_depth: 0,
             active_tries: 0,
-            type_bindings: BTreeMap::new(),
-            dynamic_type_bindings: BTreeMap::new(),
+            type_bindings: crate::VecMap::new(),
+            dynamic_type_bindings: crate::VecMap::new(),
             function_name: None,
             current_span: Span { start: 0, end: 0 },
+            literal_span: None,
         }
     }
 
@@ -1787,10 +1800,20 @@ impl Evaluator<'_> {
                 cursor = scope.parent;
                 continue;
             }
-            let bindings: Vec<_> = self
-                .session
+            let exporters = self.session.scopes.exporters(id, name);
+            let compatible = &exporters.compatible[usize::from(ignore_keyword_defaults)];
+            if compatible.get() {
+                return Ok(());
+            }
+            if exporters.scopes.is_empty() {
+                if id == 0 {
+                    return Ok(());
+                }
+                cursor = scope.parent;
+                continue;
+            }
+            let bindings: Vec<_> = exporters
                 .scopes
-                .exporters(id, name)
                 .iter()
                 .filter_map(|target| self.session.scopes.get(*target).exported_binding(name))
                 .collect();
@@ -1839,10 +1862,8 @@ impl Evaluator<'_> {
                     ));
                 }
             }
-            if !bindings.is_empty() || id == 0 {
-                return Ok(());
-            }
-            cursor = scope.parent;
+            compatible.set(true);
+            return Ok(());
         }
         Ok(())
     }
@@ -1924,7 +1945,7 @@ impl Evaluator<'_> {
             };
             let exporters = (!scope.imports.is_empty())
                 .then(|| self.session.scopes.exporters(id, name));
-            let exporters = exporters.as_deref().unwrap_or_default();
+            let exporters = exporters.as_deref().map_or(&[][..], |found| &found.scopes);
             let mut add_bucket = |modules: &mut dyn Iterator<Item = &String>| {
                 let first = alternatives.len();
                 // The providers that add primary and default alternatives to this bucket.

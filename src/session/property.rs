@@ -410,7 +410,7 @@ impl Evaluator<'_> {
         let expected = property.expected.clone();
         let mut random = Random::new(seed);
         for attempt in 0..tries {
-            let mut bindings = BTreeMap::new();
+            let mut bindings = crate::VecMap::new();
             let mut args = Vec::new();
             for formal in &formals {
                 args.push(self.random_value(
@@ -477,7 +477,7 @@ impl Evaluator<'_> {
         &mut self,
         random: &mut Random,
         ty: &Type,
-        bindings: &mut BTreeMap<String, Type>,
+        bindings: &mut crate::VecMap<Type>,
         depth: i64,
         width: i64,
         span: Span,
@@ -694,7 +694,7 @@ impl Evaluator<'_> {
         &mut self,
         random: &mut Random,
         ty: &Type,
-        bindings: &mut BTreeMap<String, Type>,
+        bindings: &mut crate::VecMap<Type>,
         depth: i64,
         width: i64,
         span: Span,
@@ -706,7 +706,7 @@ impl Evaluator<'_> {
         };
         let datatype = self.session.datatypes[name.as_str()].clone();
         // `uninstantiatedADT.match(type, bindings)` binds the data type parameters.
-        let mut data_bindings = BTreeMap::new();
+        let mut data_bindings = crate::VecMap::new();
         for (parameter, argument) in datatype.parameters.iter().zip(&arguments) {
             if let Type::Parameter(parameter, _) = parameter {
                 data_bindings.insert(parameter.clone(), argument.clone());
@@ -767,7 +767,7 @@ impl Evaluator<'_> {
                 span,
             )?));
         }
-        let mut keywords = BTreeMap::new();
+        let mut keywords = crate::VecMap::new();
         if !keyword_types.is_empty() && random.below(3) == 0 && depth > 0 {
             for (keyword, ty) in &keyword_types {
                 if random.boolean() {
