@@ -10,7 +10,7 @@
     "category": "design",
     "module": "basic/Functions",
     "tests": ["stackoverflow"],
-    "message": "The evaluator permits at most 96 nested function calls.",
+    "message": "The evaluation exceeded the stack limit.",
     "reason": "The approved evaluator guard replaces the JVM stack overflow."
   },
   {

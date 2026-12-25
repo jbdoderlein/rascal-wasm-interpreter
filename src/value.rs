@@ -499,6 +499,7 @@ impl Value {
             (Self::Set(a), Self::Set(b)) => {
                 a.ptr_eq(b)
                     || a.len() == b.len()
+                        && !a.differs(b)
                         && a.iter()
                             .map(|v| b.holds(v))
                             .collect::<Result<Vec<_>, _>>()?
@@ -508,7 +509,7 @@ impl Value {
             (Self::Map(a), Self::Map(b)) => {
                 if a.ptr_eq(b) {
                     true
-                } else if a.len() != b.len() {
+                } else if a.len() != b.len() || a.differs(b) {
                     false
                 } else {
                     let mut same = true;
@@ -574,7 +575,7 @@ fn equal_values(a: &Shared<crate::entries::Elements>, b: &Shared<crate::entries:
     if a.ptr_eq(b) {
         return Ok(true);
     }
-    if a.len() != b.len() {
+    if a.len() != b.len() || a.differs(b) {
         return Ok(false);
     }
     for (a, b) in a.iter().zip(b) {
@@ -594,11 +595,9 @@ fn equal_keywords(
     if a.len() != b.len() {
         return Ok(false);
     }
-    for (name, value) in a {
-        let Some(other) = b.get(name) else {
-            return Ok(false);
-        };
-        if !value.equal(other)? {
+    // Both maps are sorted by name.
+    for ((name, value), (other_name, other)) in a.iter().zip(b.iter()) {
+        if name != other_name || !value.equal(other)? {
             return Ok(false);
         }
     }

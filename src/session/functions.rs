@@ -652,6 +652,11 @@ impl Evaluator<'_> {
                     candidates.sort_by_cached_key(|f| priority(f));
                 }
                 for f in candidates {
+                    if !f.unresolved_import_order
+                        && self.different_production(f, args.first())
+                    {
+                        continue;
+                    }
                     let Some(prepared) = self.prepare_function_arguments(f, &args, span) else {
                         continue;
                     };
@@ -826,6 +831,25 @@ impl Evaluator<'_> {
     }
     // Argument packing and type inference finish before the function body starts.
     #[inline(never)]
+    /// Tell if the first pattern has another production than the argument. An
+    /// unknown production gives `false`, and the matcher then decides.
+    /// Source: ConcretePatternDispatchedFunction.call.
+    fn different_production(&self, f: &Function, argument: Option<&TypedValue>) -> bool {
+        let (Some(formal), Some(argument)) = (f.parameters.first(), argument) else {
+            return false;
+        };
+        if formal.varargs || !matches!(case_pattern(&formal.pattern).kind, PatternKind::Concrete(..))
+        {
+            return false;
+        }
+        let Some((actual, _)) = super::concrete::tree_application(&argument.value) else {
+            return false;
+        };
+        self.known_production(&formal.pattern, f.environment)
+            .is_some_and(|expected| {
+                crate::entries::hash_of(&expected) != crate::entries::hash_of(actual)
+            })
+    }
     fn prepare_function_arguments<'a>(
         &self,
         f: &Function,
@@ -1470,20 +1494,9 @@ fn pattern_checks_type(pattern: &Pattern) -> bool {
 /// Source: Cases.NodeCaseBlock and Cases.ConcreteBlock. They select by the
 /// constructor name and by the production, before they build a matcher.
 pub(super) fn skips_case(pattern: &Pattern, subject: &Value) -> bool {
-    let pattern = match &pattern.kind {
-        PatternKind::Becomes(_, _, inner) => inner,
-        _ => pattern,
-    };
+    let pattern = case_pattern(pattern);
     match (&pattern.kind, subject) {
-        // Cases.IUPTR_NAMES: these cases are always tried.
-        (PatternKind::Constructor(name, ..), _)
-            if matches!(
-                name.strip_prefix("Tree::").unwrap_or(name),
-                "appl" | "amb" | "char" | "cycle"
-            ) =>
-        {
-            false
-        }
+        (PatternKind::Constructor(name, ..), _) if is_tree_constructor(name) => false,
         (PatternKind::Constructor(..), Value::Node { .. } | Value::Data { .. }) => {
             different_constructor(pattern, subject)
         }
@@ -1491,6 +1504,31 @@ pub(super) fn skips_case(pattern: &Pattern, subject: &Value) -> bool {
         (PatternKind::Concrete(..), _) => super::concrete::tree_application(subject).is_none(),
         _ => false,
     }
+}
+
+/// The constructor name if `skips_case` skips each value without that name.
+/// The exception is a value of the datatype `Tree`.
+pub(super) fn selected_constructor(pattern: &Pattern) -> Option<crate::name::Name> {
+    let pattern = case_pattern(pattern);
+    match &pattern.kind {
+        PatternKind::Constructor(name, ..) if !is_tree_constructor(name) => pattern.constructor(),
+        _ => None,
+    }
+}
+
+fn case_pattern(pattern: &Pattern) -> &Pattern {
+    match &pattern.kind {
+        PatternKind::Becomes(_, _, inner) => inner,
+        _ => pattern,
+    }
+}
+
+/// Source: Cases.IUPTR_NAMES. These cases are always tried.
+fn is_tree_constructor(name: &str) -> bool {
+    matches!(
+        name.strip_prefix("Tree::").unwrap_or(name),
+        "appl" | "amb" | "char" | "cycle"
+    )
 }
 
 fn different_constructor(pattern: &Pattern, value: &Value) -> bool {
@@ -1503,6 +1541,14 @@ fn different_constructor(pattern: &Pattern, value: &Value) -> bool {
         Value::Node { name, .. } => pattern
             .constructor()
             .is_some_and(|expected| expected != name.as_str()),
+        Value::Integer(_)
+        | Value::Boolean(_)
+        | Value::String(_)
+        | Value::Location(_)
+        | Value::List(_)
+        | Value::Set(_)
+        | Value::Map(_)
+        | Value::Tuple(_) => pattern.constructor().is_some(),
         _ => false,
     }
 }

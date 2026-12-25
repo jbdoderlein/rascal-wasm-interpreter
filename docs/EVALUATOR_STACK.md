@@ -96,9 +96,8 @@ Neither stack has a fixed limit of 32 Rascal calls. That number was an interpret
 - Finish argument packing and type inference before a function body starts.
 - Check return types after body evaluation, in a separate function.
 - Separate while and do-while execution storage without changing their control rules.
-- Keep the function call guard and lazy keyword guard consistent through `FUNCTION_CALL_LIMIT`.
+- Use `check_stack` for function calls and lazy keyword defaults.
 
-The selected limit is 64 active call/default levels.
 The existing interruption checks, error locations, scope restoration, and retained writes remain in effect.
 The new helpers preserve evaluation order. They do not cache or replay evaluation.
 `inline(never)` keeps the separated work out of recursive dispatch frames in optimized builds.

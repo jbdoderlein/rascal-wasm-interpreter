@@ -118,6 +118,76 @@ fn fixed_names(pattern: &Pattern, names: &mut Vec<Ident>) -> bool {
             .all(|child| fixed_names(child, names)),
     }
 }
+/// A variable, or a tuple of variables and wildcards. It matches a value at most
+/// once, so it needs no matcher.
+struct DirectPattern<'a> {
+    /// The number of fields, if the pattern is a tuple.
+    arity: Option<usize>,
+    parts: Vec<(Option<Ident>, &'a Option<Type>, Span)>,
+}
+impl<'a> DirectPattern<'a> {
+    fn of(pattern: &'a ResolvedPattern) -> Option<Self> {
+        let part = |pattern: &'a ResolvedPattern| match &*pattern.kind {
+            R::Bind { name, ty } if !ty.as_ref().is_some_and(crate::generics::has_parameters) => {
+                Some((*name, ty, pattern.span))
+            }
+            _ => None,
+        };
+        if let R::Tuple(fields) = &*pattern.kind {
+            let parts: Vec<_> = fields.iter().map(part).collect::<Option<_>>()?;
+            // The second use of a name compares the values.
+            let repeated = parts.iter().enumerate().any(|(at, (name, ..))| {
+                name.is_some() && parts[..at].iter().any(|(other, ..)| other == name)
+            });
+            return (!repeated).then_some(Self {
+                arity: Some(fields.len()),
+                parts,
+            });
+        }
+        Some(Self {
+            arity: None,
+            parts: vec![part(pattern)?],
+        })
+    }
+    /// Collect the variables. False: the value does not match.
+    fn bind(
+        &self,
+        value: &Value,
+        element: &Type,
+        interrupt: &dyn Fn() -> bool,
+        bindings: &mut Vec<(Ident, Binding)>,
+    ) -> Result<bool, super::patterns::MatchError> {
+        let fields = match (self.arity, value) {
+            (None, value) => std::slice::from_ref(value),
+            (Some(arity), Value::Tuple(fields)) if fields.len() == arity => &fields[..],
+            _ => return Ok(false),
+        };
+        for ((name, ty, span), value) in self.parts.iter().zip(fields) {
+            if let Some(ty) = ty {
+                if !dynamic_matches(value, ty, interrupt, *span)? {
+                    return Ok(false);
+                }
+            }
+            if let Some(name) = name {
+                let ty = match (ty, self.arity) {
+                    (Some(ty), _) => ty.clone(),
+                    (None, None) => element.clone(),
+                    // TuplePattern uses the dynamic type of each field.
+                    (None, Some(_)) => value.ty(),
+                };
+                let binding = Binding {
+                    value: value.clone(),
+                    ty,
+                    inferred: true,
+                    callable_declaration: false,
+                };
+                bindings.push((*name, binding));
+            }
+        }
+        Ok(true)
+    }
+}
+
 impl<'e> Evaluator<'e> {
     pub(super) fn resolved_pattern(
         &mut self,
@@ -164,6 +234,33 @@ impl<'e> Evaluator<'e> {
             }
         }
         Ok(resolved)
+    }
+    /// The production of a concrete pattern, if a call in this module already
+    /// resolved the pattern with the current declarations.
+    pub(super) fn known_production(&self, pattern: &Pattern, module: usize) -> Option<Value> {
+        if self.session.scopes.get(module).root != Some(module) || module == 0 {
+            return None;
+        }
+        let known = pattern.resolution.known.lock().unwrap();
+        let (context, resolved) = known.iter().find(|(context, _)| context.root == module)?;
+        let current = context.declarations == self.session.scopes.declarations()
+            && if self.module_scope() == Some(module) && !self.repl_scope() {
+                context.tables.are_current(self.session)
+            } else {
+                let scope = self.session.scopes.get(module);
+                scope
+                    .environment
+                    .as_ref()
+                    .is_some_and(|environment| context.tables.belong_to(environment))
+            };
+        let mut kind = &resolved.pattern.kind;
+        while let R::Becomes(_, inner) = &**kind {
+            kind = &inner.kind;
+        }
+        match &**kind {
+            R::Concrete { production, .. } if current => Some(production.clone()),
+            _ => None,
+        }
     }
     /// The module or REPL scope that encloses the current scope. No local scope
     /// can declare one of the names or have imports.
@@ -949,58 +1046,59 @@ impl<'e> Evaluator<'e> {
             let mut outcome = WalkResult::default();
             let mut last_accepted = false;
             let mut trailing_failure = false;
-            // A variable matches at most once, so it needs no matcher.
-            let variable = match &*resolved.kind {
-                R::Bind { name, ty }
-                    if !ty.as_ref().is_some_and(crate::generics::has_parameters) =>
-                {
-                    Some((name, ty))
-                }
-                _ => None,
+            let direct = DirectPattern::of(&resolved);
+            // After the visit, only these scopes can still read the variables.
+            let retained = !fresh || mode == ClauseMode::Any;
+            let mut bindings = Vec::new();
+            let subject_type = if resolved.kind.reads_type() {
+                element.clone()
+            } else {
+                Type::Value
             };
-            for value in values {
+            // The loop can stop early. Copy only the values that it reads.
+            for value in values.iter() {
                 self.check(span)?;
-                if let Some((name, ty)) = variable {
+                if let Some(direct) = &direct {
                     self.scope = shared;
-                    last_accepted = match ty {
-                        Some(ty) => dynamic_matches(&value, ty, self.interrupt, resolved.span)
-                            .map_err(|e| self.error(e.span, e.kind, e.message))?,
-                        None => true,
-                    };
+                    bindings.clear();
+                    last_accepted = direct
+                        .bind(value, &element, self.interrupt, &mut bindings)
+                        .map_err(|e| self.error(e.span, e.kind, e.message))?;
                     trailing_failure = !last_accepted;
-                    if !last_accepted {
-                        continue;
+                    if last_accepted {
+                        if fresh {
+                            self.scope = self.session.scopes.allocate(parent);
+                        }
+                        if retained {
+                            for (name, binding) in &bindings {
+                                self.insert(*name, binding.clone());
+                            }
+                        } else {
+                            for (name, binding) in bindings.drain(..) {
+                                self.insert(name, binding);
+                            }
+                        }
+                        outcome.matched = true;
+                        if visit(self)? {
+                            outcome.stopped = true;
+                            return Ok(outcome);
+                        }
+                        self.scope = shared;
                     }
-                    let binding = Binding {
-                        value,
-                        ty: ty.as_ref().unwrap_or(&element).clone(),
-                        inferred: true,
-                        callable_declaration: false,
-                    };
-                    // After the visit, only these scopes can still read the variable.
-                    let restore = (!fresh || mode == ClauseMode::Any).then(|| binding.clone());
-                    if fresh {
-                        self.scope = self.session.scopes.allocate(parent);
-                    }
-                    if let Some(name) = name {
-                        self.insert(*name, binding);
-                    }
-                    outcome.matched = true;
-                    if visit(self)? {
-                        outcome.stopped = true;
-                        return Ok(outcome);
-                    }
-                    self.scope = shared;
-                    if let (Some(name), Some(binding)) = (name, restore) {
-                        self.insert(*name, binding);
+                    // A failed match keeps the variables before the failure.
+                    if retained {
+                        for (name, binding) in bindings.drain(..) {
+                            self.insert(name, binding);
+                        }
                     }
                     continue;
                 }
+                let value = value.clone();
                 let mut matcher = Matcher::new(
                     resolved.clone(),
                     TypedValue {
                         value,
-                        ty: element.clone(),
+                        ty: subject_type.clone(),
                     },
                 );
                 last_accepted = false;

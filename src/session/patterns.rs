@@ -54,6 +54,15 @@ pub(crate) enum ResolvedPatternKind {
 }
 
 impl ResolvedPatternKind {
+    /// Tell if a match reads the static type of the subject. That type can cost a
+    /// visit of the whole value.
+    pub(super) fn reads_type(&self) -> bool {
+        match self {
+            Self::Bind { name, ty } => name.is_some() && ty.is_none(),
+            Self::Pin(_) | Self::Literal(_) | Self::Tuple(_) | Self::Constructor { .. } => false,
+            _ => true,
+        }
+    }
     fn list_splice_minimum(&self) -> Option<usize> {
         use crate::grammar_values::SyntaxType;
         match self {
@@ -640,7 +649,15 @@ impl Matcher {
                         };
                         check_set_patterns(patterns)?;
                         let patterns = set_patterns(patterns, interrupt, pattern.span)?;
-                        let ty = Value::Set(values.clone()).ty();
+                        // Only a splice reads the type of the whole set.
+                        let ty = if patterns
+                            .iter()
+                            .any(|p| matches!(&*p.kind, ResolvedPatternKind::Splice(_)))
+                        {
+                            Value::Set(values.clone()).ty()
+                        } else {
+                            Type::Void
+                        };
                         let remaining = (0..values.len()).collect();
                         self.pending.push(Task::Set {
                             patterns: Arc::new(patterns),
@@ -768,10 +785,20 @@ impl Matcher {
             return Ok(false);
         }
         // TuplePattern:70 and NodePattern:139 use each child's dynamic type.
-        for (pattern, value) in patterns.iter().zip(values).rev() {
+        for (pattern, value) in patterns.iter().zip(values.iter()).rev() {
             check_interrupt(interrupt, span)?;
+            // A wildcard matches each value.
+            if matches!(&*pattern.kind, ResolvedPatternKind::Bind { name: None, ty: None }) {
+                continue;
+            }
+            let ty = if pattern.kind.reads_type() {
+                value.ty()
+            } else {
+                Type::Value
+            };
+            let value = value.clone();
             self.pending
-                .push(Task::matching(pattern.clone(), TypedValue::plain(value)));
+                .push(Task::matching(pattern.clone(), TypedValue { value, ty }));
         }
         Ok(true)
     }

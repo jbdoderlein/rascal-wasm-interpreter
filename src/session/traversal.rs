@@ -2,6 +2,7 @@
 use super::patterns::{Matcher, ResolvedPatternKind};
 use super::*;
 use crate::command::{Pattern, PatternKind, VisitCase, VisitCaseBody, VisitStrategy};
+use crate::entries::Names;
 use std::ops::Range;
 
 #[derive(Clone)]
@@ -11,6 +12,16 @@ struct VisitResult {
     changed: bool,
 }
 type AmbiguityMemo = Vec<(Value, VisitResult)>;
+
+/// The parts of a visit that are equal for each visited value.
+struct Visit<'a> {
+    strategy: VisitStrategy,
+    cases: &'a [VisitCase],
+    span: Span,
+    concrete: bool,
+    /// The constructor names that the cases select.
+    names: Names,
+}
 
 enum VisitMatcher {
     Default,
@@ -52,14 +63,14 @@ impl Evaluator<'_> {
                 .all(|case| case.pattern.as_ref().is_some_and(is_concrete_pattern));
             self.visits.push(label.map(str::to_owned));
             let result = (|| {
-                let result = self.visit_node(
-                    subject.value,
+                let visit = Visit {
                     strategy,
                     cases,
                     span,
                     concrete,
-                    &mut Vec::new(),
-                )?;
+                    names: selected_names(cases),
+                };
+                let result = self.visit_node(subject.value, &visit, &mut Vec::new())?;
                 let ty = if matches!(strategy, VisitStrategy::Default) {
                     if !result.value.matches(&subject.ty) {
                         return Err(self.error(
@@ -87,26 +98,29 @@ impl Evaluator<'_> {
     fn visit_node(
         &mut self,
         value: Value,
-        strategy: VisitStrategy,
-        cases: &[VisitCase],
-        span: Span,
-        concrete: bool,
+        visit: &Visit,
         memo: &mut AmbiguityMemo,
     ) -> Result<VisitResult, ExecutionError> {
-        self.check(span)?;
-        self.check_stack(span)?;
-        self.visit_node_inner(value, strategy, cases, span, concrete, memo)
+        self.check(visit.span)?;
+        self.check_stack(visit.span)?;
+        if !Names::of(&value).intersect(visit.names) {
+            return Ok(VisitResult::unchanged(value));
+        }
+        self.visit_node_inner(value, visit, memo)
     }
 
     fn visit_node_inner(
         &mut self,
         value: Value,
-        strategy: VisitStrategy,
-        cases: &[VisitCase],
-        span: Span,
-        concrete: bool,
+        visit: &Visit,
         memo: &mut AmbiguityMemo,
     ) -> Result<VisitResult, ExecutionError> {
+        let Visit {
+            strategy,
+            cases,
+            span,
+            ..
+        } = *visit;
         // TraversalEvaluator treats strings separately for every strategy.
         if let Value::String(text) = value {
             return self.visit_string(text, cases, span);
@@ -169,13 +183,12 @@ impl Evaluator<'_> {
                 cached
             } else {
                 let key = result.value.clone();
-                let children =
-                    self.visit_children(result.value, strategy, cases, span, concrete, memo)?;
+                let children = self.visit_children(result.value, visit, memo)?;
                 memo.push((key, children.clone()));
                 children
             }
         } else {
-            self.visit_children(result.value, strategy, cases, span, concrete, memo)?
+            self.visit_children(result.value, visit, memo)?
         };
         if top_down {
             children.matched |= result.matched;
@@ -430,110 +443,111 @@ impl Evaluator<'_> {
         })
     }
 
+    /// Visit the items in order. The result is `None` if no item changed.
+    fn visit_items(
+        &mut self,
+        items: &[Value],
+        visit: &Visit,
+        memo: &mut AmbiguityMemo,
+        matched: &mut bool,
+    ) -> Result<Option<Vec<Value>>, ExecutionError> {
+        let mut changed: Option<Vec<Value>> = None;
+        for (index, item) in items.iter().enumerate() {
+            let result = self.visit_node(item.clone(), visit, memo)?;
+            *matched |= result.matched;
+            if result.changed && changed.is_none() {
+                let mut copied = Vec::with_capacity(items.len());
+                copied.extend_from_slice(&items[..index]);
+                changed = Some(copied);
+            }
+            if let Some(changed) = &mut changed {
+                changed.push(result.value);
+            }
+        }
+        Ok(changed)
+    }
+
+    /// The result shares the original value if no child changed.
     fn visit_children(
         &mut self,
         value: Value,
-        strategy: VisitStrategy,
-        cases: &[VisitCase],
-        span: Span,
-        concrete: bool,
+        visit: &Visit,
         memo: &mut AmbiguityMemo,
     ) -> Result<VisitResult, ExecutionError> {
-        if concrete {
+        let span = visit.span;
+        if visit.concrete {
             if let Some(Value::Data { constructor, .. }) = super::concrete::tree_symbol(&value) {
                 if matches!(constructor.as_str(), "lex" | "lit") {
                     return Ok(VisitResult::unchanged(value));
                 }
                 let is_top = constructor == "start";
-                return self.visit_tree_arguments(value, strategy, cases, span, is_top, memo);
+                return self.visit_tree_arguments(value, visit, is_top, memo);
             }
             if super::concrete::parts(&value, "Tree", "char").is_some() {
                 return Ok(VisitResult::unchanged(value));
             }
         }
         let mut matched = false;
-        let mut changed = false;
-        let mut child = |e: &mut Self, value| {
-            let result = e.visit_node(value, strategy, cases, span, concrete, memo)?;
-            matched |= result.matched;
-            changed |= result.changed;
-            Ok::<_, ExecutionError>(result.value)
-        };
-        let value = match value {
-            Value::List(values) => Value::List(
-                values
-                    .into_iter()
-                    .map(|v| child(self, v))
-                    .collect::<Result<_, _>>()?,
-            ),
-            Value::Tuple(values) => Value::Tuple(
-                values
-                    .into_iter()
-                    .map(|v| child(self, v))
-                    .collect::<Result<_, _>>()?,
-            ),
+        let changed = match &value {
+            Value::List(values) => self
+                .visit_items(values, visit, memo, &mut matched)?
+                .map(|values| Value::List(values.into())),
+            Value::Tuple(values) => self
+                .visit_items(values, visit, memo, &mut matched)?
+                .map(|values| Value::Tuple(values.into())),
             Value::Set(values) => {
-                let values: Vec<_> = values
-                    .into_iter()
-                    .map(|v| child(self, v))
-                    .collect::<Result<_, _>>()?;
-                if !changed {
-                    return Ok(VisitResult {
-                        value: Value::Set(values.into()),
-                        matched,
-                        changed,
-                    });
-                }
-                let mut result = crate::entries::Elements::default();
-                for value in values {
-                    if !result.holds(&value).map_err(|m| self.semantic(m, span))? {
-                        result.push_new(value);
+                match self.visit_items(values, visit, memo, &mut matched)? {
+                    Some(values) => {
+                        let mut result = crate::entries::Elements::default();
+                        for value in values {
+                            if !result.holds(&value).map_err(|m| self.semantic(m, span))? {
+                                result.push_new(value);
+                            }
+                        }
+                        Some(Value::Set(result.into()))
                     }
+                    None => None,
                 }
-                Value::Set(result.into())
             }
-            Value::Map(values) => {
-                let values: Vec<_> = values
-                    .into_iter()
-                    .map(|(k, v)| Ok((child(self, k)?, child(self, v)?)))
-                    .collect::<Result<_, ExecutionError>>()?;
-                if !changed {
-                    return Ok(VisitResult {
-                        value: Value::Map(values.into()),
-                        matched,
-                        changed,
-                    });
+            Value::Map(entries) => {
+                let mut visited = Vec::new();
+                let mut changed = false;
+                for (key, value) in entries.iter() {
+                    let key = self.visit_node(key.clone(), visit, memo)?;
+                    let value = self.visit_node(value.clone(), visit, memo)?;
+                    matched |= key.matched | value.matched;
+                    changed |= key.changed | value.changed;
+                    visited.push((key.value, value.value));
                 }
-                let mut result = crate::entries::Entries::default();
-                for (key, value) in values {
-                    if let Some(index) =
-                        result.find(&key).map_err(|m| self.semantic(m, span))?
-                    {
-                        result.replace(index, (key, value));
-                    } else {
-                        result.push_new((key, value));
+                if changed {
+                    let mut result = crate::entries::Entries::default();
+                    for (key, value) in visited {
+                        if let Some(index) =
+                            result.find(&key).map_err(|m| self.semantic(m, span))?
+                        {
+                            result.replace(index, (key, value));
+                        } else {
+                            result.push_new((key, value));
+                        }
                     }
+                    Some(Value::Map(result.into()))
+                } else {
+                    None
                 }
-                Value::Map(result.into())
             }
             Value::Node {
                 name,
                 children,
                 keywords,
             } => {
-                let children = children
-                    .into_iter()
-                    .map(|v| child(self, v))
-                    .collect::<Result<_, _>>()?;
-                let keywords = keywords
-                    .into_iter()
-                    .map(|(name, value)| Ok((name, child(self, value)?)))
-                    .collect::<Result<_, ExecutionError>>()?;
-                Value::Node {
-                    name,
-                    children,
-                    keywords,
-                }
+                let new_children =
+                    self.visit_items(children, visit, memo, &mut matched)?;
+                let new_keywords = self.visit_keywords(keywords, visit, memo, &mut matched)?;
+                (new_children.is_some() || new_keywords.is_some()).then(|| Value::Node {
+                    name: name.clone(),
+                    children: new_children.map_or_else(|| children.clone(), Into::into),
+                    keywords: new_keywords.map_or_else(|| keywords.clone(), Into::into),
+                })
             }
             Value::Data {
                 datatype,
@@ -543,15 +557,13 @@ impl Evaluator<'_> {
                 keywords,
                 declaration,
             } => {
-                let fields: Vec<_> = fields
-                    .into_iter()
-                    .map(|v| child(self, v))
-                    .collect::<Result<_, _>>()?;
-                let keywords: BTreeMap<_, _> = keywords
-                    .into_iter()
-                    .map(|(n, v)| Ok((n, child(self, v)?)))
-                    .collect::<Result<_, ExecutionError>>()?;
-                if changed {
+                let new_fields = self.visit_items(fields, visit, memo, &mut matched)?;
+                let new_keywords = self.visit_keywords(keywords, visit, memo, &mut matched)?;
+                if new_fields.is_none() && new_keywords.is_none() {
+                    None
+                } else {
+                    let fields = new_fields.unwrap_or_else(|| fields.to_vec());
+                    let keywords = new_keywords.map_or_else(|| keywords.clone(), Into::into);
                     if datatype == "type" && constructor == "type" {
                         let [symbol, definitions] = fields.as_slice() else {
                             return Err(self.error(
@@ -570,22 +582,17 @@ impl Evaluator<'_> {
                             ..
                         } = &mut value
                         {
-                            *stored = declaration;
+                            *stored = declaration.clone();
                             // The pinned traversal retains the original type
                             // arguments even when the represented symbol changes.
-                            *stored_arguments = arguments;
-                            **stored_keywords = keywords.into();
+                            *stored_arguments = arguments.clone();
+                            *stored_keywords = keywords;
                         }
-                        return Ok(VisitResult {
-                            value,
-                            matched,
-                            changed,
-                        });
-                    }
-                    // Positional children determine generic type arguments.
-                    // Explicit keywords retain their values without changing
-                    // those arguments in the pinned constructor reconstruction.
-                    if let Some(c) = &declaration {
+                        Some(value)
+                    } else if let Some(c) = declaration {
+                        // Positional children determine generic type arguments.
+                        // Explicit keywords retain their values without changing
+                        // those arguments in the pinned constructor reconstruction.
                         for parameter in &c.keywords {
                             if let Some(value) = keywords.get(parameter.name.as_str()) {
                                 if !value.matches(&parameter.ty) {
@@ -619,31 +626,45 @@ impl Evaluator<'_> {
                             keywords: stored, ..
                         } = &mut value
                         {
-                            **stored = keywords.into();
+                            *stored = keywords;
                         }
-                        return Ok(VisitResult {
-                            value,
-                            matched,
-                            changed,
-                        });
+                        Some(value)
+                    } else {
+                        Some(Value::Data {
+                            datatype: *datatype,
+                            constructor: *constructor,
+                            fields: fields.into(),
+                            arguments: arguments.clone(),
+                            keywords,
+                            declaration: None,
+                        })
                     }
                 }
-                Value::Data {
-                    datatype,
-                    constructor,
-                    fields: fields.into(),
-                    arguments,
-                    keywords: keywords.into(),
-                    declaration,
-                }
             }
-            value => value,
+            _ => None,
         };
         Ok(VisitResult {
-            value,
             matched,
-            changed,
+            changed: changed.is_some(),
+            value: changed.unwrap_or(value),
         })
+    }
+
+    fn visit_keywords(
+        &mut self,
+        keywords: &crate::keywords::Keywords,
+        visit: &Visit,
+        memo: &mut AmbiguityMemo,
+        matched: &mut bool,
+    ) -> Result<Option<BTreeMap<String, Value>>, ExecutionError> {
+        if keywords.is_empty() {
+            return Ok(None);
+        }
+        let values: Vec<_> = keywords.values().cloned().collect();
+        let Some(values) = self.visit_items(&values, visit, memo, matched)? else {
+            return Ok(None);
+        };
+        Ok(Some(keywords.keys().cloned().zip(values).collect()))
     }
 
     // TraversalEvaluator.visitADTOnce traverses the concrete arguments directly
@@ -651,9 +672,7 @@ impl Evaluator<'_> {
     fn visit_tree_arguments(
         &mut self,
         mut value: Value,
-        strategy: VisitStrategy,
-        cases: &[VisitCase],
-        span: Span,
+        visit: &Visit,
         is_top: bool,
         memo: &mut AmbiguityMemo,
     ) -> Result<VisitResult, ExecutionError> {
@@ -665,7 +684,7 @@ impl Evaluator<'_> {
             if !concrete_argument {
                 continue;
             }
-            let child = self.visit_node(arg.clone(), strategy, cases, span, true, memo)?;
+            let child = self.visit_node(arg.clone(), visit, memo)?;
             matched |= child.matched;
             if child.changed {
                 replacements.push((index, child.value));
@@ -694,6 +713,18 @@ impl Evaluator<'_> {
             changed,
         })
     }
+}
+
+/// The names that the cases select, if each case selects a constructor.
+fn selected_names(cases: &[VisitCase]) -> Names {
+    let mut names = Names::default();
+    for case in cases {
+        match case.pattern.as_ref().and_then(super::functions::selected_constructor) {
+            Some(name) => names.add(&name),
+            None => return Names::ALL,
+        }
+    }
+    names
 }
 
 fn is_concrete_pattern(pattern: &Pattern) -> bool {

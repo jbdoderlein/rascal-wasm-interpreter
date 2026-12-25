@@ -243,10 +243,28 @@ impl TypeTables {
         }
     }
     pub(super) fn are_current(&self, session: &Session) -> bool {
-        session.grammar_environment.is(&self.grammar)
-            && session.datatypes.is(&self.datatypes)
-            && session.aliases.is(&self.aliases)
-            && match (&session.visible_types, &self.visible) {
+        self.are(
+            &session.grammar_environment,
+            &session.datatypes,
+            &session.aliases,
+            &session.visible_types,
+        )
+    }
+    pub(super) fn belong_to(&self, environment: &super::modules::ModuleEnvironment) -> bool {
+        let (grammar, datatypes, aliases, visible) = environment.type_tables();
+        self.are(grammar, datatypes, aliases, visible)
+    }
+    fn are(
+        &self,
+        grammar: &Shared<super::runtime_grammar::GrammarEnvironment>,
+        datatypes: &Shared<crate::fields::Datatypes>,
+        aliases: &Shared<BTreeMap<crate::name::Name, Shared<super::Alias>>>,
+        visible: &Option<Shared<std::collections::BTreeSet<crate::name::Name>>>,
+    ) -> bool {
+        grammar.is(&self.grammar)
+            && datatypes.is(&self.datatypes)
+            && aliases.is(&self.aliases)
+            && match (visible, &self.visible) {
                 (Some(names), Some(known)) => names.is(known),
                 (None, None) => true,
                 _ => false,

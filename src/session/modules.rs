@@ -33,6 +33,21 @@ pub(crate) struct ModuleEnvironment {
     grammar: Shared<super::runtime_grammar::GrammarEnvironment>,
 }
 
+impl ModuleEnvironment {
+    /// The tables that decide what a type name means.
+    #[allow(clippy::type_complexity)]
+    pub(super) fn type_tables(
+        &self,
+    ) -> (
+        &Shared<super::runtime_grammar::GrammarEnvironment>,
+        &Shared<crate::fields::Datatypes>,
+        &Shared<BTreeMap<Name, Shared<Alias>>>,
+        &Option<Shared<BTreeSet<Name>>>,
+    ) {
+        (&self.grammar, &self.datatypes, &self.aliases, &self.visible_types)
+    }
+}
+
 // Each function call swaps the environment. The swap must not allocate.
 fn no_extensions() -> Shared<BTreeMap<String, usize>> {
     static NONE: std::sync::LazyLock<Shared<BTreeMap<String, usize>>> =
