@@ -201,13 +201,11 @@ impl Evaluator<'_> {
                 ));
             }
             let (less, equal) = a.less_equal(b);
-            Ok(TypedValue::plain(Value::Boolean(
-                if inclusive {
-                    less || equal
-                } else {
-                    less && !equal
-                },
-            )))
+            Ok(TypedValue::plain(Value::Boolean(if inclusive {
+                less || equal
+            } else {
+                less && !equal
+            })))
         })())
     }
 }

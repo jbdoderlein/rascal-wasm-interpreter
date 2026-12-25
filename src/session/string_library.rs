@@ -94,7 +94,8 @@ impl Evaluator<'_> {
         keywords: &crate::VecMap<TypedValue>,
         span: Span,
     ) -> Option<Result<TypedValue, ExecutionError>> {
-        if !matches!(name, "indent" | "String::indent") || !self.session.imports.contains("String") {
+        if !matches!(name, "indent" | "String::indent") || !self.session.imports.contains("String")
+        {
             return None;
         }
         Some((|| {
@@ -174,7 +175,7 @@ impl Evaluator<'_> {
             );
         }
         let first = args.first()?;
-        let boolean =self.session.imports.contains("Boolean")
+        let boolean = self.session.imports.contains("Boolean")
             && exports("Boolean", name)
             && qualification.is_none_or(|q| q == "Boolean")
             && (name == "fromString" || matches!(first.value, Value::Boolean(_)));
@@ -635,7 +636,8 @@ impl Evaluator<'_> {
                 let mut distinct = crate::entries::Elements::default();
                 for value in values.iter() {
                     self.check(span)?;
-                    if !distinct.holds(value)
+                    if !distinct
+                        .holds(value)
                         .map_err(|message| self.semantic(message, span))?
                     {
                         distinct.push_new(value.clone());
@@ -663,7 +665,8 @@ impl Evaluator<'_> {
                     let mut distinct = crate::entries::Entries::default();
                     for (key, value) in pairs.into_iter().chain(rewritten) {
                         self.check(span)?;
-                        if let Some(index) = distinct.find(&key)
+                        if let Some(index) = distinct
+                            .find(&key)
                             .map_err(|message| self.semantic(message, span))?
                         {
                             distinct.replace(index, (key, value));
@@ -1053,7 +1056,8 @@ impl Evaluator<'_> {
                 let mut result = String::new();
                 for &c in &scalar {
                     self.check(span)?;
-                    if let Some(i) = mapping.find(&Value::String(c.to_string()))
+                    if let Some(i) = mapping
+                        .find(&Value::String(c.to_string()))
                         .map_err(|m| self.semantic(m, span))?
                     {
                         let Value::String(sub) = &mapping[i].1 else {

@@ -240,7 +240,11 @@ impl Evaluator<'_> {
             for case in cases {
                 self.check(case.span)?;
                 self.current_span = case.span;
-                if case.pattern.as_ref().is_some_and(|p| super::functions::skips_case(p, &value)) {
+                if case
+                    .pattern
+                    .as_ref()
+                    .is_some_and(|p| super::functions::skips_case(p, &value))
+                {
                     continue;
                 }
                 let mark = self.session.scopes.captures.get();
@@ -379,10 +383,15 @@ impl Evaluator<'_> {
             if !cases.iter().all(|case| {
                 case.guard.is_empty()
                     && matches!(case.body, crate::command::VisitCaseBody::Rewrite(_))
-                    && case.pattern.as_ref().is_some_and(|pattern| match &pattern.kind {
-                        PatternKind::Regex(raw) => super::regex::supplementary_visit_pattern(raw),
-                        _ => false,
-                    })
+                    && case
+                        .pattern
+                        .as_ref()
+                        .is_some_and(|pattern| match &pattern.kind {
+                            PatternKind::Regex(raw) => {
+                                super::regex::supplementary_visit_pattern(raw)
+                            }
+                            _ => false,
+                        })
             }) {
                 return Err(self.error(
                     span,
@@ -495,20 +504,18 @@ impl Evaluator<'_> {
             Value::Tuple(values) => self
                 .visit_items(values, visit, memo, &mut matched)?
                 .map(|values| Value::Tuple(values.into())),
-            Value::Set(values) => {
-                match self.visit_items(values, visit, memo, &mut matched)? {
-                    Some(values) => {
-                        let mut result = crate::entries::Elements::default();
-                        for value in values {
-                            if !result.holds(&value).map_err(|m| self.semantic(m, span))? {
-                                result.push_new(value);
-                            }
+            Value::Set(values) => match self.visit_items(values, visit, memo, &mut matched)? {
+                Some(values) => {
+                    let mut result = crate::entries::Elements::default();
+                    for value in values {
+                        if !result.holds(&value).map_err(|m| self.semantic(m, span))? {
+                            result.push_new(value);
                         }
-                        Some(Value::Set(result.into()))
                     }
-                    None => None,
+                    Some(Value::Set(result.into()))
                 }
-            }
+                None => None,
+            },
             Value::Map(entries) => {
                 let mut visited = Vec::new();
                 let mut changed = false;
@@ -540,8 +547,7 @@ impl Evaluator<'_> {
                 children,
                 keywords,
             } => {
-                let new_children =
-                    self.visit_items(children, visit, memo, &mut matched)?;
+                let new_children = self.visit_items(children, visit, memo, &mut matched)?;
                 let new_keywords = self.visit_keywords(keywords, visit, memo, &mut matched)?;
                 (new_children.is_some() || new_keywords.is_some()).then(|| Value::Node {
                     name: name.clone(),
@@ -719,7 +725,11 @@ impl Evaluator<'_> {
 fn selected_names(cases: &[VisitCase]) -> Names {
     let mut names = Names::default();
     for case in cases {
-        match case.pattern.as_ref().and_then(super::functions::selected_constructor) {
+        match case
+            .pattern
+            .as_ref()
+            .and_then(super::functions::selected_constructor)
+        {
             Some(name) => names.add(&name),
             None => return Names::ALL,
         }

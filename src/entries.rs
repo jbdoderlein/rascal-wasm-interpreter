@@ -307,7 +307,11 @@ impl<T: Keyed> Indexed<T> {
         let known = self.summary.names.load(Relaxed);
         if known & KNOWN != 0 {
             // `ALL` contains the high bit. Other sets do not use it.
-            return Names(if known == u64::MAX { known } else { known & !KNOWN });
+            return Names(if known == u64::MAX {
+                known
+            } else {
+                known & !KNOWN
+            });
         }
         let names = self
             .items

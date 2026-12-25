@@ -135,12 +135,17 @@ impl Evaluator<'_> {
                 false,
             ));
         }
-        let names = self.session.files.children(location)
+        let names = self
+            .session
+            .files
+            .children(location)
             .map_err(|error| self.io_failure(location, error, span))?;
-        let (Value::Location(top), _) = location.read("top").expect("A location has a top URI.") else {
+        let (Value::Location(top), _) = location.read("top").expect("A location has a top URI.")
+        else {
             unreachable!();
         };
-        let values = names.into_iter()
+        let values = names
+            .into_iter()
             .map(|name| Value::Location(child(&top, &name).into()))
             .collect::<Vec<_>>();
         Ok(TypedValue::plain(Value::List(values.into())))
@@ -458,12 +463,14 @@ impl Evaluator<'_> {
                         }
                     })
                     .map_err(|error| self.resource_failure(file, error, span, false))?
-                    .ok_or_else(|| self.resource_failure(
-                        file,
-                        ResourceError::Io(format!("The file does not provide {member}.")),
-                        span,
-                        false,
-                    ))?;
+                    .ok_or_else(|| {
+                        self.resource_failure(
+                            file,
+                            ResourceError::Io(format!("The file does not provide {member}.")),
+                            span,
+                            false,
+                        )
+                    })?;
                 let date = DateTimeValue::from_epoch_millis(stamp).map_err(|error| {
                     self.io_failure(file, ResourceError::Io(error.message), span)
                 })?;
@@ -522,7 +529,9 @@ impl Evaluator<'_> {
                 #[cfg(not(target_arch = "wasm32"))]
                 if self.session.files.is_native(file) {
                     self.check(span)?;
-                    self.session.files.remove_native(file, recursive)
+                    self.session
+                        .files
+                        .remove_native(file, recursive)
                         .map_err(|error| self.io_failure(file, error, span))?;
                     return void();
                 }
@@ -735,7 +744,11 @@ impl Evaluator<'_> {
             return Err(self.unsupported_scheme("writeFile", location, span));
         }
         if append && super::compressed_stream::backing_location(location).is_some() {
-            return Err(self.error(span, "UnsupportedOperation", "Appending a compressed member is not supported."));
+            return Err(self.error(
+                span,
+                "UnsupportedOperation",
+                "Appending a compressed member is not supported.",
+            ));
         }
         let mut bytes = Vec::new();
         let mut charset = charset.unwrap_or(Charset::Utf8);
@@ -753,7 +766,12 @@ impl Evaluator<'_> {
             let existing = self.resource_decoded(location, span, false, Some(charset))?;
             let offset = usize::try_from(offset).unwrap_or(0);
             let end = offset.saturating_add(usize::try_from(length).unwrap_or(0));
-            let at = |n: usize| existing.char_indices().nth(n).map_or(existing.len(), |(i, _)| i);
+            let at = |n: usize| {
+                existing
+                    .char_indices()
+                    .nth(n)
+                    .map_or(existing.len(), |(i, _)| i)
+            };
             let prefix = &existing[..at(if append { end } else { offset })];
             let combined = [prefix, text, &existing[at(end)..]].concat();
             bytes.clear();
@@ -774,13 +792,15 @@ impl Evaluator<'_> {
         self.check(span)?;
         let directory = self
             .session
-            .files.memory
+            .files
+            .memory
             .get(location)
             .is_ok_and(|entry| entry.bytes.is_none());
         if directory && recursive {
             let names = self
                 .session
-                .files.memory
+                .files
+                .memory
                 .children(location)
                 .map_err(|error| self.io_failure(location, error, span))?;
             for name in names {
@@ -788,7 +808,8 @@ impl Evaluator<'_> {
             }
         }
         self.session
-            .files.memory
+            .files
+            .memory
             .remove_entry(location)
             .map_err(|error| self.io_failure(location, error, span))
     }
@@ -849,26 +870,30 @@ impl Evaluator<'_> {
                     self.remove_file(target, false, span)?;
                 }
                 self.session
-                    .files.memory
+                    .files
+                    .memory
                     .store(target, None)
                     .map_err(|error| self.io_failure(target, error, span))?;
                 let names = self
                     .session
-                    .files.memory
+                    .files
+                    .memory
                     .children(source)
                     .map_err(|error| self.io_failure(source, error, span))?;
                 for name in names {
                     let (from, to) = (child(source, &name), child(target, &name));
                     let file = self
                         .session
-                        .files.memory
+                        .files
+                        .memory
                         .get(&from)
                         .is_ok_and(|entry| entry.bytes.is_some());
                     if file || recursive {
                         self.copy_file(&from, &to, recursive, overwrite, span)?;
                     } else {
                         self.session
-                            .files.memory
+                            .files
+                            .memory
                             .store(&to, None)
                             .map_err(|error| self.io_failure(&to, error, span))?;
                     }

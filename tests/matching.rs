@@ -332,7 +332,9 @@ fn equivalence_restarts_the_right_operand_and_isolates_bindings() {
         success(&mut session, source, code);
     }
     assert_eq!(
-        success(&mut session, source, "<loops,checks,both,n?,m?>;").value.as_deref(),
+        success(&mut session, source, "<loops,checks,both,n?,m?>;")
+            .value
+            .as_deref(),
         Some("<3,4,3,false,false>")
     );
 }
@@ -364,6 +366,9 @@ fn map_patterns_parse_but_do_not_match_as_in_the_jvm() {
     ] {
         let diagnostic = session.evaluate(source, code).diagnostic.expect(code);
         assert_eq!(diagnostic.kind, "ImplementationError", "{code}");
-        assert_eq!(diagnostic.message, "Map in pattern not yet implemented", "{code}");
+        assert_eq!(
+            diagnostic.message, "Map in pattern not yet implemented",
+            "{code}"
+        );
     }
 }

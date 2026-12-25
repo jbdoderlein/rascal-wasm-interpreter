@@ -38,7 +38,10 @@ impl Evaluator<'_> {
                         fields: fields.positional.clone(),
                         keywords: fields.keywords.clone(),
                         common_keywords: fields.common_keywords,
-                        environment: { self.session.scopes.capture(); self.scope },
+                        environment: {
+                            self.session.scopes.capture();
+                            self.scope
+                        },
                         source: self.source.clone(),
                     }));
             }
@@ -195,7 +198,13 @@ impl Evaluator<'_> {
             Type::Parameter(name, bound) => {
                 Type::Parameter(name.clone(), Shared::from(self.resolve_type(bound, span)?))
             }
-            Type::Named(name) if self.session.grammar_environment.types.contains_key(name.as_str()) => {
+            Type::Named(name)
+                if self
+                    .session
+                    .grammar_environment
+                    .types
+                    .contains_key(name.as_str()) =>
+            {
                 self.check_type_visibility(name, span)?;
                 Type::Syntax(crate::grammar_values::SyntaxType::Sort(name.to_string()))
             }
@@ -224,7 +233,8 @@ impl Evaluator<'_> {
                 if ["$syntax*", "$syntax+", "$syntax?"].contains(&name.as_str())
                     && args.len() == 1 =>
             {
-                let Some(inner) = regular_syntax_symbol(self.resolve_symbol(&args[0], span)?) else {
+                let Some(inner) = regular_syntax_symbol(self.resolve_symbol(&args[0], span)?)
+                else {
                     return Err(self.error(
                         span,
                         "UnexpectedType",
@@ -406,7 +416,9 @@ impl Evaluator<'_> {
         ty: Type,
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
-        if self.session.aliases.contains_key(name.as_str()) || self.session.datatypes.contains_key(&name) {
+        if self.session.aliases.contains_key(name.as_str())
+            || self.session.datatypes.contains_key(&name)
+        {
             return Err(self.error(
                 span,
                 "RedeclaredType",
@@ -421,7 +433,9 @@ impl Evaluator<'_> {
         if let Some(visible) = &mut self.session.visible_types {
             visible.insert((&name).into());
         }
-        self.session.aliases.insert(name.into(), Alias { parameters, ty }.into());
+        self.session
+            .aliases
+            .insert(name.into(), Alias { parameters, ty }.into());
         Ok(TypedValue::plain(Value::Void))
     }
     pub(super) fn declare_data(
@@ -454,15 +468,18 @@ impl Evaluator<'_> {
             .session
             .datatypes
             .entry(name.clone())
-            .or_insert_with(|| Datatype {
-                native_origin: None,
-                order: Vec::new(),
-                overloads: BTreeMap::new(),
-                common_keywords: Vec::new(),
-                reification_incomplete: false,
-                parameters: parameters.clone(),
-                constructors: BTreeMap::new(),
-            }.into());
+            .or_insert_with(|| {
+                Datatype {
+                    native_origin: None,
+                    order: Vec::new(),
+                    overloads: BTreeMap::new(),
+                    common_keywords: Vec::new(),
+                    reification_incomplete: false,
+                    parameters: parameters.clone(),
+                    constructors: BTreeMap::new(),
+                }
+                .into()
+            });
         if data.parameters != parameters {
             return Err(self.error(
                 span,
@@ -572,7 +589,9 @@ impl Evaluator<'_> {
                 .get(constructor.as_str().into())
                 .is_some_and(|binding| !binding.callable_declaration);
             let old = if shadowed {
-                scope.shadowed_constructors.get(&constructor.as_str().into())
+                scope
+                    .shadowed_constructors
+                    .get(&constructor.as_str().into())
             } else {
                 scope.bindings.get(constructor.as_str().into())
             };
@@ -607,7 +626,10 @@ impl Evaluator<'_> {
                 fields: positional.clone(),
                 keywords: keywords.clone(),
                 common_keywords: common_keyword_count,
-                environment: { self.session.scopes.capture(); self.scope },
+                environment: {
+                    self.session.scopes.capture();
+                    self.scope
+                },
                 source: self.source.clone(),
             });
             let data = self.session.datatypes.get_mut(&name).unwrap();
@@ -615,7 +637,8 @@ impl Evaluator<'_> {
                 common_keywords: common_keyword_count,
                 positional,
                 keywords,
-            }.into();
+            }
+            .into();
             match data.constructors.entry(constructor.clone()) {
                 std::collections::btree_map::Entry::Vacant(entry) => {
                     entry.insert(fields);

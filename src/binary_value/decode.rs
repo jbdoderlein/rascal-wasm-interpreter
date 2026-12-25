@@ -212,7 +212,8 @@ impl Decoder<'_> {
                     *part = value.into();
                 }
                 Value::Rational(Box::new(
-                    crate::rational::Rational::new(numerator, denominator).map_err(Error::Format)?,
+                    crate::rational::Rational::new(numerator, denominator)
+                        .map_err(Error::Format)?,
                 ))
             }
             _ => return Err(Error::Unsupported("Unsupported Vallang value kind.")),

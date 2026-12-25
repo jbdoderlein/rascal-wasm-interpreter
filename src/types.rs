@@ -1,7 +1,7 @@
 //! Type operations for the supported Rascal types.
 
-use crate::shared::Shared;
 use crate::command::Type;
+use crate::shared::Shared;
 
 impl Type {
     pub(crate) fn unlabel(&self) -> &Type {
@@ -140,7 +140,10 @@ impl Type {
                 }
                 // MapType.lubWithMap joins the field tuples in reverse order.
                 let fields = join_fields(&[bk.as_ref(), bv.as_ref()], &[ak.as_ref(), av.as_ref()]);
-                Self::Map(Shared::from(fields[0].clone()), Shared::from(fields[1].clone()))
+                Self::Map(
+                    Shared::from(fields[0].clone()),
+                    Shared::from(fields[1].clone()),
+                )
             }
             (Self::Tuple(a), Self::Tuple(b)) if a.len() == b.len() => Self::Tuple(join_fields(
                 &a.iter().collect::<Vec<_>>(),
@@ -203,17 +206,18 @@ impl Type {
                     _ => Self::Map(Shared::from(Self::Void), Shared::from(Self::Void)),
                 }
             }
-            (Self::Tuple(x), Self::Tuple(y)) if x.len() == y.len() => glb_fields(
-                &x.iter().collect::<Vec<_>>(),
-                &y.iter().collect::<Vec<_>>(),
-            ),
+            (Self::Tuple(x), Self::Tuple(y)) if x.len() == y.len() => {
+                glb_fields(&x.iter().collect::<Vec<_>>(), &y.iter().collect::<Vec<_>>())
+            }
             (Self::Node, data @ (Self::Named(_) | Self::Applied(_, _)))
             | (data @ (Self::Named(_) | Self::Applied(_, _)), Self::Node) => data.clone(),
             // AbstractDataType.glbWithAbstractData builds the type from the parameter tuple
             // glb. A void parameter makes that tuple void, and the ADT loses its parameters.
             (Self::Applied(x, xp), Self::Applied(y, yp)) if x == y && xp.len() == yp.len() => {
-                match glb_fields(&xp.iter().collect::<Vec<_>>(), &yp.iter().collect::<Vec<_>>())
-                {
+                match glb_fields(
+                    &xp.iter().collect::<Vec<_>>(),
+                    &yp.iter().collect::<Vec<_>>(),
+                ) {
                     Self::Tuple(fields) => Self::Applied(*x, fields),
                     _ => Self::Named(*x),
                 }
@@ -567,7 +571,8 @@ mod tests {
 
     #[test]
     fn overload_type_operations_use_candidate_join() {
-        let overloaded = Overloaded(vec![function(Int, vec![Int]), function(Str, vec![Int])].into());
+        let overloaded =
+            Overloaded(vec![function(Int, vec![Int]), function(Str, vec![Int])].into());
         let exposed = function(Value, vec![Int]);
         assert!(overloaded.is_subtype_of(&exposed));
         assert!(exposed.is_subtype_of(&overloaded));

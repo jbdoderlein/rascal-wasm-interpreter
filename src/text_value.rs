@@ -2,10 +2,7 @@
 //! Reference: Prelude.readTextValueString and vallang StandardTextReader.
 use crate::shared::Shared;
 use crate::value::Constructor;
-use crate::{
-    command::Type,
-    value::Value,
-};
+use crate::{command::Type, value::Value};
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
@@ -530,7 +527,8 @@ impl Reader<'_> {
         // type `type`, with the constructor type(Symbol symbol, map[Symbol,Production] definitions).
         // The type store has that constructor only when the definitions declare Symbol and
         // Production, as for a model with a type[Tree] field (salix::util::SaveLoad).
-        let declared = |reader: &Self, datatype: &str| reader.schemas.iter().any(|s| s.datatype == datatype);
+        let declared =
+            |reader: &Self, datatype: &str| reader.schemas.iter().any(|s| s.datatype == datatype);
         if name == "type"
             && matches!(expected, Some(Type::Applied(n, args)) if n == "type" && args.len() == 1)
             && declared(self, "Symbol")
@@ -548,7 +546,8 @@ impl Reader<'_> {
                 depth + 1,
             )?;
             self.expect(')')?;
-            return crate::reification::from_parts(symbol, definitions).map_err(ReadError::Unsupported);
+            return crate::reification::from_parts(symbol, definitions)
+                .map_err(ReadError::Unsupported);
         }
         let mut selected = None;
         let mut bindings = crate::VecMap::new();

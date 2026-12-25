@@ -142,9 +142,9 @@ pub(crate) fn less_equal(
             _ => unreachable!(),
         },
         (Kind::DateTime, Kind::DateTime) => match (a, b) {
-            (Value::DateTime(a), Value::DateTime(b)) => Ok(flags(
-                a.compare(b).map_err(|_| OrderError::Unsupported)?,
-            )),
+            (Value::DateTime(a), Value::DateTime(b)) => {
+                Ok(flags(a.compare(b).map_err(|_| OrderError::Unsupported)?))
+            }
             _ => unreachable!(),
         },
         (Kind::Location, Kind::Location) => match (a, b) {

@@ -326,7 +326,12 @@ fn native_files_use_the_host_when_the_session_enables_access() {
         std::process::id()
     )));
     fs::create_dir(&directory.0).unwrap();
-    let path = directory.0.to_str().unwrap().replace('\\', "/").replace(' ', "%20");
+    let path = directory
+        .0
+        .to_str()
+        .unwrap()
+        .replace('\\', "/")
+        .replace(' ', "%20");
     let slash = if path.starts_with('/') { "" } else { "/" };
     let root = format!("file://{slash}{path}");
     let file = format!("|{root}/sub/some%20file.txt|");
@@ -357,7 +362,10 @@ fn native_files_use_the_host_when_the_session_enables_access() {
     );
 
     for code in ["import ValueIO;", "import lang::json::IO;"] {
-        assert!(session.evaluate("test:///native-files", code).diagnostic.is_none());
+        assert!(session
+            .evaluate("test:///native-files", code)
+            .diagnostic
+            .is_none());
     }
     value(
         &mut session,
@@ -366,7 +374,9 @@ fn native_files_use_the_host_when_the_session_enables_access() {
     );
     value(
         &mut session,
-        &format!("{{ loc f = |{root}/value.json|; writeJSON(f, [1,2,3]); readJSON(#list[int], f); }}"),
+        &format!(
+            "{{ loc f = |{root}/value.json|; writeJSON(f, [1,2,3]); readJSON(#list[int], f); }}"
+        ),
         "[1,2,3]",
     );
 
@@ -383,7 +393,10 @@ fn native_files_use_the_host_when_the_session_enables_access() {
     assert_eq!(missing.diagnostic.unwrap().kind, "PathNotFound");
 
     session.set_native_file_access(false);
-    let disabled = session.evaluate("test:///native-files", &format!("writeFile({file}, \"denied\");"));
+    let disabled = session.evaluate(
+        "test:///native-files",
+        &format!("writeFile({file}, \"denied\");"),
+    );
     assert_eq!(disabled.diagnostic.unwrap().kind, "UnsupportedOperation");
     assert!(!directory.0.join("sub").exists());
 }

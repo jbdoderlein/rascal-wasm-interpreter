@@ -49,9 +49,11 @@ impl Evaluator<'_> {
         self.check(span)?;
         let fail = |error| self.resource_failure(location, error, span, parsing);
         let bytes = match location.scheme() {
-            _ if self.session.files.supports_stream(location) => {
-                self.session.files.read(location, self.interrupt).map_err(fail)?
-            }
+            _ if self.session.files.supports_stream(location) => self
+                .session
+                .files
+                .read(location, self.interrupt)
+                .map_err(fail)?,
             "stdlib" => {
                 let uri = location.uri();
                 let source = uri

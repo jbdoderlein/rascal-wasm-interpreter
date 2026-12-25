@@ -799,7 +799,11 @@ impl CommandParser {
 
 /// The blank class of the `newline` concrete part in Rascal.rsc.
 fn is_margin_blank(c: char) -> bool {
-    matches!(c, ' ' | '\t' | '\u{A0}' | '\u{1680}' | '\u{2000}'..='\u{200A}' | '\u{202F}' | '\u{205F}' | '\u{3000}')
+    matches!(
+        c,
+        ' ' | '\t' | '\u{A0}' | '\u{1680}' | '\u{2000}'
+            ..='\u{200A}' | '\u{202F}' | '\u{205F}' | '\u{3000}'
+    )
 }
 
 fn command_grammar(start: &str) -> Grammar {
@@ -2318,7 +2322,11 @@ fn command_grammar(start: &str) -> Grammar {
         vec![l("("), n("W"), n("PatternMappings"), l(")"), n("W")],
     );
     b.production(nt["PatternMappings"], "empty", vec![]);
-    b.production(nt["PatternMappings"], "mappings", vec![n("PatternMappingList")]);
+    b.production(
+        nt["PatternMappings"],
+        "mappings",
+        vec![n("PatternMappingList")],
+    );
     b.production(nt["PatternMappingList"], "one", vec![n("PatternMapping")]);
     b.production(
         nt["PatternMappingList"],
@@ -3156,7 +3164,11 @@ fn command_grammar(start: &str) -> Grammar {
         l(";"),
         n("W"),
     ];
-    let native = b.production(nt["ModuleDeclaration"], "module_native", native_signature.clone());
+    let native = b.production(
+        nt["ModuleDeclaration"],
+        "module_native",
+        native_signature.clone(),
+    );
     b.condition(native, 0, Condition::NotFollow(name_chars.clone()));
     let mut local_signature = vec![n("Tags")];
     local_signature.extend(native_signature);
@@ -3893,7 +3905,9 @@ impl Reader<'_> {
                         let ty = self.ty(f);
                         let type_node = self.children(f)[0];
                         match ty {
-                            Type::Label(ty, name) => (ty.into_owned(), name.into(), None, type_node),
+                            Type::Label(ty, name) => {
+                                (ty.into_owned(), name.into(), None, type_node)
+                            }
                             ty => (ty, String::new(), None, type_node),
                         }
                     };
@@ -4273,7 +4287,9 @@ impl Reader<'_> {
                     PatternKind::Constructor(self.pattern_name(c[0]), positional, keywords)
                 }
             }
-            "becomes" => PatternKind::Becomes(None, self.name(c[0]).into(), Box::new(self.pattern(c[3])?)),
+            "becomes" => {
+                PatternKind::Becomes(None, self.name(c[0]).into(), Box::new(self.pattern(c[3])?))
+            }
             "typed_becomes" => PatternKind::Becomes(
                 Some(self.ty(c[0])),
                 self.name(c[1]).into(),
@@ -4376,7 +4392,10 @@ impl Reader<'_> {
         items
     }
     fn statements(&self, node: NodeId) -> Result<Vec<Stmt>, Diagnostic> {
-        self.items(node).into_iter().map(|node| self.stmt(node)).collect()
+        self.items(node)
+            .into_iter()
+            .map(|node| self.stmt(node))
+            .collect()
     }
     fn template_body(&self, node: NodeId) -> Result<TemplateBody, Diagnostic> {
         let c = self.children(node);
@@ -4565,7 +4584,9 @@ impl Reader<'_> {
             "call" => {
                 let arguments = self.arguments(c[3])?;
                 let reified = arguments.len() == 2
-                    && arguments.iter().all(|a| matches!(a, CallArgument::Positional(_)));
+                    && arguments
+                        .iter()
+                        .all(|a| matches!(a, CallArgument::Positional(_)));
                 self.check_type_keyword(c[0], reified)?;
                 ExprKind::Call(Box::new(self.expr(c[0])?), arguments)
             }
@@ -5401,15 +5422,13 @@ mod tests {
                 "{code}"
             );
         }
-        assert!(
-            parser
-                .parse_module(
-                    "test:///Wrong.rsc",
-                    "module Actual\n int broken = ;",
-                    &|| false
-                )
-                .is_err()
-        );
+        assert!(parser
+            .parse_module(
+                "test:///Wrong.rsc",
+                "module Actual\n int broken = ;",
+                &|| false
+            )
+            .is_err());
     }
 
     #[test]
@@ -5482,7 +5501,10 @@ mod tests {
                     vec![Type::Applied("Box".into(), vec![Type::Int])],
                 ),
             ),
-            ("#&T", Type::Parameter("T".into(), Shared::from(Type::Value))),
+            (
+                "#&T",
+                Type::Parameter("T".into(), Shared::from(Type::Value)),
+            ),
         ] {
             let expr = expression(&parser, text);
             assert!(
@@ -5535,11 +5557,9 @@ mod tests {
         assert!(matches!(expression(&parser, "(#Box)[0]").kind,
             ExprKind::Index(base, _) if matches!(base.kind, ExprKind::Reify(Type::Named(_)))));
         // Rascal.rsc: reifyType forbids a following unconsumed '['.
-        assert!(
-            parser
-                .parse("test:///reification", "#Box[0]", &|| false)
-                .is_err()
-        );
+        assert!(parser
+            .parse("test:///reification", "#Box[0]", &|| false)
+            .is_err());
     }
 
     #[test]
@@ -5693,7 +5713,10 @@ mod tests {
         else {
             panic!("Expected a generic closure.");
         };
-        assert_eq!(result, Type::Parameter("T".into(), Shared::from(Type::Value)));
+        assert_eq!(
+            result,
+            Type::Parameter("T".into(), Shared::from(Type::Value))
+        );
         assert!(
             matches!(&parameters[0].pattern.kind, PatternKind::Typed(Type::Parameter(name, _), v) if name == "V" && v == "v")
         );
@@ -5896,11 +5919,9 @@ mod tests {
             matches!(&cases[1].pattern, Some(Pattern { kind: PatternKind::Becomes(_, name, _), .. }) if name == "n")
         );
         assert!(cases[2].pattern.is_none());
-        assert!(
-            cases
-                .iter()
-                .all(|case| case.guard.is_empty() && case.body.len() == 1)
-        );
+        assert!(cases
+            .iter()
+            .all(|case| case.guard.is_empty() && case.body.len() == 1));
         assert_eq!(cases[0].span.start, 13);
         assert!(matches!(
             statement(&parser, "fail;").kind,
@@ -6110,11 +6131,9 @@ mod tests {
             panic!("Expected the outer if without else.");
         };
         assert!(matches!(body.kind, StmtKind::For { .. }));
-        assert!(
-            parser
-                .parse("test:///invalid", "for();", &|| false)
-                .is_err()
-        );
+        assert!(parser
+            .parse("test:///invalid", "for();", &|| false)
+            .is_err());
     }
 
     #[test]
@@ -6190,11 +6209,9 @@ mod tests {
     fn regex_lexical_rules_and_expression_restriction() {
         let parser = CommandParser::new();
         let grammar = command_grammar("RegExpLiteral");
-        assert!(
-            grammar
-                .parse_with_interrupt("test:///regex", "/abc/", &|| false)
-                .is_ok()
-        );
+        assert!(grammar
+            .parse_with_interrupt("test:///regex", "/abc/", &|| false)
+            .is_ok());
         let error = parser
             .parse("test:///regex", "  /é😀/im", &|| false)
             .unwrap_err();
@@ -6557,11 +6574,9 @@ mod tests {
         assert!(
             matches!(&parts[4], StringPart::Text {value, kind: StringTextKind::Post, ..} if value.is_empty())
         );
-        assert!(
-            parser
-                .parse("test:///invalid", r#""<>""#, &|| false)
-                .is_err()
-        );
+        assert!(parser
+            .parse("test:///invalid", r#""<>""#, &|| false)
+            .is_err());
     }
 
     #[test]
@@ -6666,16 +6681,12 @@ mod tests {
         assert!(
             matches!(&parts[0], StringPart::Text {value, indent, ..} if value == "\n  'x" && indent.is_empty())
         );
-        assert!(
-            parser
-                .parse("test:///invalid", r#""literal>""#, &|| false)
-                .is_err()
-        );
-        assert!(
-            parser
-                .parse("test:///invalid", r#""literal'""#, &|| false)
-                .is_err()
-        );
+        assert!(parser
+            .parse("test:///invalid", r#""literal>""#, &|| false)
+            .is_err());
+        assert!(parser
+            .parse("test:///invalid", r#""literal'""#, &|| false)
+            .is_err());
     }
 
     #[test]
@@ -6792,15 +6803,13 @@ mod tests {
         let parser = CommandParser::new();
         for keyword in ["return", "append", "insert"] {
             parse(&parser, &format!("{{ {keyword} N + D; }}"));
-            assert!(
-                parser
-                    .parse(
-                        "test:///invalid",
-                        &format!("{{ {keyword} int n = 1; }}"),
-                        &|| false,
-                    )
-                    .is_err()
-            );
+            assert!(parser
+                .parse(
+                    "test:///invalid",
+                    &format!("{{ {keyword} int n = 1; }}"),
+                    &|| false,
+                )
+                .is_err());
             parse(&parser, &format!("{{ {keyword} {{ int n = 1; n; }} }}"));
         }
     }
@@ -7292,7 +7301,10 @@ mod tests {
                 "int(int,str) xs;",
                 Type::Function(Shared::from(Type::Int), vec![Type::Int, Type::Str]),
             ),
-            ("void() xs;", Type::Function(Shared::from(Type::Void), vec![])),
+            (
+                "void() xs;",
+                Type::Function(Shared::from(Type::Void), vec![]),
+            ),
             ("value xs;", Type::Value),
             ("Nat xs;", Type::Named("Nat".into())),
         ] {
@@ -7598,11 +7610,9 @@ mod tests {
                 }
             );
         }
-        assert!(
-            parser
-                .parse("test:///data", "data T = ;", &|| false)
-                .is_err()
-        );
+        assert!(parser
+            .parse("test:///data", "data T = ;", &|| false)
+            .is_err());
     }
 
     #[test]
@@ -7980,7 +7990,10 @@ mod tests {
                 "tuple[int first,list[str] second] m;",
                 Type::Tuple(vec![
                     Type::Label(Shared::from(Type::Int), "first".into()),
-                    Type::Label(Shared::from(Type::List(Shared::from(Type::Str))), "second".into()),
+                    Type::Label(
+                        Shared::from(Type::List(Shared::from(Type::Str))),
+                        "second".into(),
+                    ),
                 ]),
             ),
         ] {
@@ -8430,11 +8443,9 @@ mod tests {
         assert!(matches!(expression(&parser, "(a ? b : c | true)").kind,
             ExprKind::Comprehension { results, .. }
             if matches!(results[0].kind, ExprKind::Otherwise(_, _))));
-        assert!(
-            parser
-                .parse("test:///mapping", "(a ? b: c, d: e)", &|| false)
-                .is_err()
-        );
+        assert!(parser
+            .parse("test:///mapping", "(a ? b: c, d: e)", &|| false)
+            .is_err());
 
         let fixture = include_str!(
             "../experiments/language-exercise/modules/lang/rascal/tests/functionality/LanguageExercise.rsc"

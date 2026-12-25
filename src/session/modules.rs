@@ -4,10 +4,10 @@
 //! Declaration.Variable makes default globals private. FunctionDeclaration makes default functions public.
 
 use super::*;
-use crate::name::Name;
 use crate::command::{Module, ModuleVisibility};
-use std::collections::{HashMap, hash_map::Entry};
+use crate::name::Name;
 use std::cell::RefCell;
+use std::collections::{hash_map::Entry, HashMap};
 
 #[derive(Clone, Debug, Serialize)]
 pub struct WorkspaceEvaluation {
@@ -44,7 +44,12 @@ impl ModuleEnvironment {
         &Shared<BTreeMap<Name, Shared<Alias>>>,
         &Option<Shared<BTreeSet<Name>>>,
     ) {
-        (&self.grammar, &self.datatypes, &self.aliases, &self.visible_types)
+        (
+            &self.grammar,
+            &self.datatypes,
+            &self.aliases,
+            &self.visible_types,
+        )
     }
 }
 
@@ -332,7 +337,10 @@ fn graph_environment(
         }
     }
     for (local, identity) in isolated {
-        if let Some(alias) = identity.as_ref().and_then(|identity| qualified.get(identity.as_str())) {
+        if let Some(alias) = identity
+            .as_ref()
+            .and_then(|identity| qualified.get(identity.as_str()))
+        {
             aliases.insert(local.into(), alias.clone());
         } else {
             visible.remove(local.as_str());
@@ -359,21 +367,21 @@ fn builtin_datatype(provider: &str, name: &str) -> bool {
 
 fn imports_builtin_datatype(module: &str, graph: &PreparedModules, name: &str) -> bool {
     extension_ancestors(module, graph).iter().any(|owner| {
-        graph.modules[owner].1.declarations.iter().any(|(command, _)| match command {
-            Command::Import(provider, _) | Command::Extend(provider, _) => {
-                builtin_datatype(provider, name)
-            }
-            Command::Grammar { .. } => builtin_datatype("ParseTree", name),
-            _ => false,
-        })
+        graph.modules[owner]
+            .1
+            .declarations
+            .iter()
+            .any(|(command, _)| match command {
+                Command::Import(provider, _) | Command::Extend(provider, _) => {
+                    builtin_datatype(provider, name)
+                }
+                Command::Grammar { .. } => builtin_datatype("ParseTree", name),
+                _ => false,
+            })
     })
 }
 
-fn datatype_identity(
-    skeletons: &crate::fields::Datatypes,
-    module: &str,
-    name: &str,
-) -> String {
+fn datatype_identity(skeletons: &crate::fields::Datatypes, module: &str, name: &str) -> String {
     let qualified = format!("{module}::{name}");
     if skeletons.contains_key(&qualified) {
         qualified
@@ -513,7 +521,12 @@ impl Session {
         let imported_aliases: BTreeSet<String> = native_import
             .as_ref()
             .filter(|m| super::content::module(m))
-            .map(|m| super::content::aliases(m).into_keys().map(Into::into).collect())
+            .map(|m| {
+                super::content::aliases(m)
+                    .into_keys()
+                    .map(Into::into)
+                    .collect()
+            })
             .unwrap_or_default();
         let declared_data = match &command {
             Ok(Command::Data { name, .. }) => Some(name.clone()),
@@ -1187,9 +1200,8 @@ impl Session {
                     } else {
                         name.clone()
                     };
-                    types
-                        .entry(identity)
-                        .or_insert_with(|| crate::fields::Datatype {
+                    types.entry(identity).or_insert_with(|| {
+                        crate::fields::Datatype {
                             native_origin: None,
                             order: Vec::new(),
                             overloads: BTreeMap::new(),
@@ -1197,7 +1209,9 @@ impl Session {
                             reification_incomplete: false,
                             parameters: parameters.clone(),
                             constructors: BTreeMap::new(),
-                        }.into());
+                        }
+                        .into()
+                    });
                 }
             }
         }
@@ -1255,7 +1269,8 @@ impl Session {
                                 } else {
                                     Type::Applied(name.into(), schema.parameters)
                                 },
-                            }.into(),
+                            }
+                            .into(),
                         );
                     }
                     if matches!(dependency.as_str(), "Type" | "ParseTree" | "Prelude") {
@@ -1267,9 +1282,13 @@ impl Session {
                                     ty: if schema.parameters.is_empty() {
                                         Type::Named(name.clone().into())
                                     } else {
-                                        Type::Applied(name.clone().into(), schema.parameters.clone())
+                                        Type::Applied(
+                                            name.clone().into(),
+                                            schema.parameters.clone(),
+                                        )
                                     },
-                                }.into(),
+                                }
+                                .into(),
                             );
                         }
                     }
@@ -1292,7 +1311,8 @@ impl Session {
                             } else {
                                 Type::Applied(identity.into(), parameters.clone())
                             },
-                        }.into(),
+                        }
+                        .into(),
                     );
                 }
             }
@@ -1380,7 +1400,8 @@ impl Session {
             // Modules.fuse composes the module with Grammar.dependencies: its extends, its
             // direct imports, and the extends of those imports. Syntax that a module only
             // reaches through the imports of an import is not visible.
-            let visible: BTreeSet<String> = grammar_dependencies(name, &graph).into_iter().collect();
+            let visible: BTreeSet<String> =
+                grammar_dependencies(name, &graph).into_iter().collect();
             // These modules determine the grammar, because a load does not change a module.
             let contributors: Vec<&String> = graph
                 .order
@@ -1440,9 +1461,11 @@ impl Session {
                                         definitions,
                                     });
                                 entry.insert(grammar.clone());
-                                self.concrete_patterns
-                                    .get_mut()
-                                    .loaded_module(name, &input.code, &grammar);
+                                self.concrete_patterns.get_mut().loaded_module(
+                                    name,
+                                    &input.code,
+                                    &grammar,
+                                );
                                 environment.grammar = grammar;
                             }
                             Ok(_) => unreachable!(),
@@ -1577,7 +1600,8 @@ impl Session {
                             ty: Type::Syntax(crate::grammar_values::SyntaxType::Sort(
                                 local.to_string(),
                             )),
-                        }.into(),
+                        }
+                        .into(),
                     );
                 } else if let Some(schema) = self.datatypes.get(local.as_str()) {
                     aliases.insert(
@@ -1589,7 +1613,8 @@ impl Session {
                             } else {
                                 Type::Applied(*local, schema.parameters.clone())
                             },
-                        }.into(),
+                        }
+                        .into(),
                     );
                 }
             }
@@ -1963,7 +1988,8 @@ impl Evaluator<'_> {
                         && local.source.name() == candidate.source.name()
                 })
             };
-            let exporters = scope.has_imports()
+            let exporters = scope
+                .has_imports()
                 .then(|| self.session.scopes.exporters(id, name));
             let exporters = exporters.as_deref().map_or(&[][..], |found| &found.scopes);
             let mut add_bucket = |modules: &mut dyn Iterator<Item = &String>| {
@@ -2293,15 +2319,18 @@ impl Evaluator<'_> {
                 self.session
                     .datatypes
                     .entry(name.clone())
-                    .or_insert_with(|| crate::fields::Datatype {
-                        native_origin: None,
-                        order: Vec::new(),
-                        overloads: BTreeMap::new(),
-                        common_keywords: Vec::new(),
-                        reification_incomplete: false,
-                        parameters: parameters.clone(),
-                        constructors: BTreeMap::new(),
-                    }.into());
+                    .or_insert_with(|| {
+                        crate::fields::Datatype {
+                            native_origin: None,
+                            order: Vec::new(),
+                            overloads: BTreeMap::new(),
+                            common_keywords: Vec::new(),
+                            reification_incomplete: false,
+                            parameters: parameters.clone(),
+                            constructors: BTreeMap::new(),
+                        }
+                        .into()
+                    });
             }
         }
         self.initialize_aliases(aliases, false)?;

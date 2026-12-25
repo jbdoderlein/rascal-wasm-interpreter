@@ -40,19 +40,15 @@ impl Evaluator<'_> {
         debug_assert_eq!(popped.scope, frame.scope);
         let written = matches!(&self.session.scopes.get(frame.scope).bindings[*VALUES].value,Value::List(values) if !values.is_empty());
         if written {
-            self.session
-                .scopes
-                .get_mut(frame.scope)
-                .bindings
-                .insert(
-                    CLOSED.into(),
-                    Binding {
-                        ty: Type::Bool,
-                        value: Value::Boolean(true),
-                        inferred: false,
-                        callable_declaration: false,
-                    },
-                );
+            self.session.scopes.get_mut(frame.scope).bindings.insert(
+                CLOSED.into(),
+                Binding {
+                    ty: Type::Bool,
+                    value: Value::Boolean(true),
+                    inferred: false,
+                    callable_declaration: false,
+                },
+            );
         }
         let result = match result {
             Ok(Flow::Value(_)) => Ok(Flow::Value(TypedValue::plain(
@@ -106,7 +102,11 @@ impl Evaluator<'_> {
                 ));
             }
             if matches!(value.value, Value::Void | Value::Uninitialized) {
-                return Err(self.error(body.span, "NonVoidTypeRequired", "Append requires a value."));
+                return Err(self.error(
+                    body.span,
+                    "NonVoidTypeRequired",
+                    "Append requires a value.",
+                ));
             }
             let binding = self
                 .session
