@@ -3341,41 +3341,42 @@ impl Reader<'_> {
             } else {
                 name == "memo"
             };
-            if (self.label(tag) == "expression" && !expression_allowed)
-                || ![
-                    "doc",
-                    "license",
-                    "contributor",
-                    "synopsis",
-                    "description",
-                    "benefits",
-                    "pitfalls",
-                    "exercise",
-                    "examples",
-                    "example",
-                    "deprecated",
-                    "experimental",
-                    "memo",
-                    // The test runner uses these tags. Direct calls still run the body.
-                    "expected",
-                    "issue",
-                    "ignore",
-                    "Ignore",
-                    "ignoreInterpreter",
-                    "IgnoreInterpreter",
-                    "ignoreCompiler",
-                    "IgnoreCompiler",
-                    "expect",
-                    "ignoreAnnotations",
-                    "tries",
-                    "maxDepth",
-                    "maxWidth",
-                ]
-                .contains(&name.as_str())
-                    && !(native && name == "javaClass" && self.label(tag) == "contents")
-                    && !(native && name == "function" && self.label(tag) == "contents")
-                    && !(header && name == "bootstrapParser")
-            {
+            let native_tag = native
+                && (name == "javaClass" || name == "function")
+                && self.label(tag) == "contents";
+            let known = [
+                "doc",
+                "license",
+                "contributor",
+                "synopsis",
+                "description",
+                "benefits",
+                "pitfalls",
+                "exercise",
+                "examples",
+                "example",
+                "deprecated",
+                "experimental",
+                "memo",
+                // The test runner uses these tags. Direct calls still run the body.
+                "expected",
+                "issue",
+                "ignore",
+                "Ignore",
+                "ignoreInterpreter",
+                "IgnoreInterpreter",
+                "ignoreCompiler",
+                "IgnoreCompiler",
+                "expect",
+                "ignoreAnnotations",
+                "tries",
+                "maxDepth",
+                "maxWidth",
+            ]
+            .contains(&name.as_str())
+                || native_tag
+                || (header && name == "bootstrapParser");
+            if (self.label(tag) == "expression" && !expression_allowed) || !known {
                 return Err(Diagnostic::at(
                     self.forest.source(),
                     self.span(tag),
@@ -3479,7 +3480,7 @@ impl Reader<'_> {
                 )
             })?;
         let mut names = std::collections::BTreeSet::new();
-        if !binding.accepts_keywords(&keywords) || parameters.iter().any(|p|p.varargs || !matches!(&p.pattern.kind,PatternKind::Typed(_,name) if name!="_" && names.insert(name.clone()))) {
+        if !binding.accepts_keywords(&keywords) || parameters.iter().any(|p|p.varargs || !matches!(&p.pattern.kind,PatternKind::Typed(_,name) if name!="_" && names.insert(*name))) {
             return Err(Diagnostic::at(self.forest.source(),self.span(node),"UnsupportedOperation","This native binding requires fixed positional parameters and its registered keyword signature."));
         }
         Ok(Command::Function {
@@ -4964,7 +4965,7 @@ impl Reader<'_> {
                     end: body.span.end,
                 };
                 return Ok(Stmt {
-                    kind: StmtKind::Labeled(label.into(), Box::new(body)),
+                    kind: StmtKind::Labeled(label, Box::new(body)),
                     span: self.span(node),
                 });
             }

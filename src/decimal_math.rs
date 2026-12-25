@@ -322,7 +322,7 @@ fn exp_taylor(
         power = power.multiply(x)?.rescale(scale)?;
         let term = power.divide_at_scale(&Decimal::integer(&factorial)?, scale)?;
         if term.coefficient.is_zero() {
-            return Ok(sum.add(&term, false)?);
+            return sum.add(&term, false);
         }
         sum = sum.add(&term, false)?;
     }

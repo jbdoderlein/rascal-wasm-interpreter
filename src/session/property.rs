@@ -736,7 +736,7 @@ impl Evaluator<'_> {
             let mut keywords = Vec::new();
             for keyword in &fields.keywords {
                 let field = crate::generics::substitute(&keyword.ty, &data_bindings);
-                keywords.push((keyword.name.clone(), self.resolve_type(&field, span)?));
+                keywords.push((keyword.name, self.resolve_type(&field, span)?));
             }
             resolved.push((constructor, types, keywords));
         }

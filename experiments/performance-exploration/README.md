@@ -1,6 +1,6 @@
 # Speed and memory exploration
 
-Date: 2026-12-24. All numbers come from one Linux machine. Timings vary by
+Date: 2026-12-25. All numbers come from one Linux machine. Timings vary by
 about 10% between runs. Outputs are compared byte by byte.
 
 The checker workloads run `checkSavedModule` with prepared modules on a small
@@ -11,7 +11,8 @@ program are not stored here.
 
 ## Results
 
-"Start" is the source tree before this work. "First step" has the small changes
+"Start" is the source tree before this work. "Now" is release 0.1.21. The section
+"After release 0.1.21" has the later changes. "First step" has the small changes
 only. "Now" also has the changes that the user approved (D63 to D66) and the
 later changes below.
 
@@ -47,6 +48,66 @@ After these changes, 898 native tests, 2,985 Wasm smoke checks, and the browser
 checks `test:package` and `test:loading` passed. The checker output is the same
 for four modules. `tests/runtime_storage.rs` also
 passes on the source tree of the first step, so it records unchanged behavior.
+
+## After release 0.1.21
+
+These changes are in the release after 0.1.21:
+
+- A pattern keeps its resolved form (D67).
+- Names of variables, functions, and labels are interned (D66). A scope finds a
+  name by its address and knows its module scope.
+- Locations in one file share the URI part. The environments of the modules
+  share the datatypes.
+
+### Comparison with the JVM
+
+The JVM ran the packaged checker sources at the pinned Rascal revision, with a
+heap limit of 2 GiB. Each engine checked four modules of 3 to 12 lines in three
+new processes for each module. Each process did 12 checks. The text changed
+before each check. The ranges give the medians of the four modules.
+
+| | JVM | Native | Wasm | Wasm 0.1.21 |
+| --- | ---: | ---: | ---: | ---: |
+| Load and first check | 12.4 to 12.9 s | 0.6 to 0.8 s | 1.0 to 1.2 s | 1.3 to 1.7 s |
+| Second check | 411 to 658 ms | 207 to 387 ms | 277 to 482 ms | 476 to 859 ms |
+| Checks 8 to 12 | 297 to 482 ms | 211 to 401 ms | 268 to 479 ms | 473 to 852 ms |
+| Peak process memory | 1.54 to 1.60 GB | 0.19 to 0.23 GB | 0.26 to 0.28 GB | 0.25 to 0.27 GB |
+
+After 80 checks, one JVM process takes 454 ms for `rich` and 263 ms for
+`impString`. Native takes 394 ms and 208 ms. The JVM loads the checker from
+source. The Rust runtime loads prepared modules (D58). Wasm ran in Node, not in
+a browser. Large modules were not measured.
+
+The diagnostics and definitions are equal for the four modules. In `rich`, 7 of
+145 type texts differ. Five have the alternatives in a different order. Two show
+the conditions of a lexical in different groups. Release 0.1.21 has the same
+difference. The cause is not known.
+
+### Small programs
+
+These are the cases of `experiments/upstream-benchmarks`, with the inputs of
+2026-11-18. Times are milliseconds for one operation, on one processor core.
+
+| Case | Native | Wasm | JVM |
+| --- | ---: | ---: | ---: |
+| factorial-20 | 0.014 | 0.022 | 0.047 |
+| fibonacci-15 | 1.4 | 4.6 | 4.5 |
+| fibonacci-20 | 15.8 | 50.4 | 21.3 |
+| reverse-32 | 0.09 | 0.42 | 0.45 |
+| reverse-48 | 0.15 | 0.40 | 0.37 |
+| visit-count-127-nodes | 0.10 | 1.0 | 0.65 |
+| visit-rewrite-and-count-511-nodes | 0.97 | 2.7 | 5.6 |
+| visit-two-swaps-511-nodes | 0.92 | 1.4 | 6.0 |
+| sort-descending-1000 | 0.33 | 0.55 | 69 |
+| sort-descending-4000 | 0.99 | 1.5 | 103 |
+| sort-ordered-4000 | 0.26 | 0.47 | 95 |
+| sort-duplicates-4000 | 1.3 | 1.9 | 99 |
+| shortest-chain-100 | 0.20 | 0.42 | 0.81 |
+| shortest-chain-500 | 1.2 | 2.8 | 1.5 |
+| shortest-chain-2000 | 15.1 | 39.1 | 5.2 |
+
+The sort without a comparison function is native in Rust. On the JVM, it calls a
+Rascal function for each comparison.
 
 ## First step
 

@@ -411,14 +411,14 @@ impl Evaluator<'_> {
             }
             if let PatternKind::Typed(_, n) = &p.pattern.kind {
                 if n != "_" {
-                    names.insert(n.clone());
+                    names.insert(*n);
                 }
             }
             types.push(ty);
         }
         let mut resolved_keywords = Vec::new();
         for mut p in keywords {
-            if !names.insert(p.name.clone()) {
+            if !names.insert(p.name) {
                 return Err(self.error(
                     p.span,
                     "RedeclaredVariable",
@@ -628,7 +628,7 @@ impl Evaluator<'_> {
                 let library_name = |session: &Session| {
                     alternatives
                     .first()
-                    .and_then(|f| f.name.clone())
+                    .and_then(|f| f.name)
                     .filter(|name| {
                         (keywords.is_empty() || name == "indent")
                             && alternatives.iter().all(|f| f.name.as_ref() == Some(name))
@@ -1084,7 +1084,7 @@ impl Evaluator<'_> {
         let old_loops = std::mem::replace(&mut self.loops, 0);
         let old_accumulators = std::mem::replace(&mut self.accumulators, f.accumulators.clone());
         let old_labels = std::mem::take(&mut self.control_labels);
-        let old_function = std::mem::replace(&mut self.function_name, f.name.clone());
+        let old_function = std::mem::replace(&mut self.function_name, f.name);
         self.depth += 1;
         let result = if f.parameters.iter().all(|p| {
             matches!(
@@ -1167,7 +1167,7 @@ impl Evaluator<'_> {
         self.scope = scope;
         if failed {
             Err(ExecutionError::Transfer(Box::new(Flow::Fail(
-                f.name.clone(),
+                f.name,
             ))))
         } else {
             Ok(None)
@@ -1234,7 +1234,7 @@ impl Evaluator<'_> {
         })?;
         if result.is_none() && failed {
             Err(ExecutionError::Transfer(Box::new(Flow::Fail(
-                f.name.clone(),
+                f.name,
             ))))
         } else {
             Ok(result)

@@ -74,7 +74,7 @@ fn fixed_names(pattern: &Pattern, names: &mut Vec<Ident>) -> bool {
     use crate::command::ConcretePart;
     let mut add = |name: &Ident| {
         if name != "_" && !names.contains(name) {
-            names.push(name.clone());
+            names.push(*name);
         }
     };
     match &pattern.kind {
@@ -408,7 +408,7 @@ impl<'e> Evaluator<'e> {
                 if introduced.contains(name) {
                     (
                         R::Bind {
-                            name: Some(name.clone()),
+                            name: Some(*name),
                             ty: None,
                         },
                         Type::Value,
@@ -418,7 +418,7 @@ impl<'e> Evaluator<'e> {
                         introduced.insert(*name);
                         (
                             R::Bind {
-                                name: Some(name.clone()),
+                                name: Some(*name),
                                 ty: None,
                             },
                             binding.ty,
@@ -427,7 +427,7 @@ impl<'e> Evaluator<'e> {
                         let ty = binding.ty.clone();
                         (
                             R::LivePin {
-                                name: name.clone(),
+                                name: *name,
                                 initial: TypedValue {
                                     value: binding.value,
                                     ty: binding.ty,
@@ -440,7 +440,7 @@ impl<'e> Evaluator<'e> {
                     introduced.insert(*name);
                     (
                         R::Bind {
-                            name: Some(name.clone()),
+                            name: Some(*name),
                             ty: None,
                         },
                         Type::Value,
@@ -460,7 +460,7 @@ impl<'e> Evaluator<'e> {
                     None
                 } else {
                     introduced.insert(*name);
-                    Some(name.clone())
+                    Some(*name)
                 };
                 (
                     R::Bind {
@@ -595,9 +595,9 @@ impl<'e> Evaluator<'e> {
                 let (child, expected) = self.resolve_pattern_inner(child, introduced, container)?;
                 let capture = Pattern {
                     kind: match ty {
-                        Some(ty) => PatternKind::Typed(ty.clone(), name.clone()),
+                        Some(ty) => PatternKind::Typed(ty.clone(), *name),
                         None if name == "_" => PatternKind::Wildcard,
-                        None => PatternKind::Name(name.clone()),
+                        None => PatternKind::Name(*name),
                     },
                     span: pattern.span,
                     resolution: Default::default(),
@@ -1471,7 +1471,7 @@ impl<'e> Evaluator<'e> {
             let s = self.session.scopes.get(scope);
             for (name, value) in &s.bindings {
                 bindings
-                    .entry(name.clone())
+                    .entry(name)
                     .or_insert_with(|| value.clone());
             }
             let Some(next) = s.parent else {

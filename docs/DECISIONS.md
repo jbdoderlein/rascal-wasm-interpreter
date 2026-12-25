@@ -1599,21 +1599,23 @@ Status: confirmed by the user on 2026-12-24 ("good for me").
 
 ## D66. Interned datatype and constructor names
 
-Status: confirmed by the user on 2026-12-24 ("yes if you want").
+Status: confirmed by the user on 2026-12-24 ("yes if you want"). The user
+confirmed the extension to variable names on 2026-12-25 ("Ok i confirm both").
 
 - Datatype and constructor names in values refer to one table in the process. A
   copy of a value does not copy its names.
 - The table is never emptied. It grows with the number of different names, not
   with the number of values.
 - Names of declared types, aliases, and tuple fields in types use the same table.
+- Names of variables, functions, and labels in the syntax tree and in scopes use
+  the same table. A scope compares the address of a name, not its text.
 - Names of untyped nodes are ordinary strings, because a program can compute them.
 - Names of type parameters are ordinary strings, because each call generates new
   ones.
 
 ## D67. Resolved patterns in the syntax tree
 
-Status: implemented for the performance goal of 2026-12-25. The user must still
-confirm the design.
+Status: confirmed by the user on 2026-12-25 ("Ok i confirm both").
 
 - A pattern in the syntax tree keeps its resolved form. A match does not resolve
   type names, constructors, and literals again.

@@ -527,7 +527,7 @@ impl Evaluator<'_> {
                 let mut names = BTreeSet::new();
                 for k in group {
                     k.ty = self.resolve_type(&k.ty, k.span)?;
-                    if !names.insert(k.name.clone()) {
+                    if !names.insert(k.name) {
                         return Err(self.error(
                             k.span,
                             "RedeclaredField",

@@ -1176,7 +1176,7 @@ impl Evaluator<'_> {
                 Ok(match part {
                     ConcretePart::Text(text) => ConcretePart::Text(text.clone()),
                     ConcretePart::Hole(ty, name, hole_span) => {
-                        ConcretePart::Hole(self.concrete_type(ty, span)?, name.clone(), *hole_span)
+                        ConcretePart::Hole(self.concrete_type(ty, span)?, *name, *hole_span)
                     }
                 })
             })
@@ -1220,7 +1220,7 @@ impl Evaluator<'_> {
     ) -> Result<ResolvedPattern, ExecutionError> {
         self.concrete_check(depth, span)?;
         let kind = if let Some(hole) = self.concrete_hole(tree, holes, span)? {
-            let name = (hole.name != "_").then(|| hole.name.clone());
+            let name = (hole.name != "_").then_some(hole.name);
             if hole.is_list() {
                 R::ConcreteListBind {
                     name,
@@ -1246,7 +1246,7 @@ impl Evaluator<'_> {
                         children.push(ResolvedPattern {
                             span,
                             kind: R::ConcreteListBind {
-                                name: (hole.name != "_").then(|| hole.name.clone()),
+                                name: (hole.name != "_").then_some(hole.name),
                                 symbol: hole.syntax().clone(),
                             }
                             .into(),

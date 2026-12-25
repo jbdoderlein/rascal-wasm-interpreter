@@ -334,7 +334,7 @@ impl Matcher {
                         };
                         if let Some(name) = name {
                             self.bindings.insert(
-                                name.clone(),
+                                *name,
                                 TypedValue {
                                     value,
                                     ty: Type::Syntax(symbol.clone()),
@@ -397,7 +397,7 @@ impl Matcher {
                                 }
                             }
                             self.bindings.insert(
-                                name.clone(),
+                                *name,
                                 TypedValue {
                                     value: subject.value,
                                     ty: ty.clone().unwrap_or(subject.ty),

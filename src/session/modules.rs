@@ -181,7 +181,7 @@ fn module_exports(module: &Module) -> BTreeSet<String> {
                 kind: StmtKind::Declare(_, variables),
                 ..
             }) if matches!(visibility, ModuleVisibility::Public) => {
-                exports.extend(variables.iter().map(|(n, _)| n.clone().into()))
+                exports.extend(variables.iter().map(|(n, _)| (*n).into()))
             }
             _ => {}
         }
@@ -1122,7 +1122,7 @@ impl Session {
                 {
                     scope
                         .public_variables
-                        .extend(variables.iter().map(|(name, _)| name.clone().into()));
+                        .extend(variables.iter().map(|(name, _)| (*name).into()));
                 }
             }
             scopes.insert(name.clone(), id);
@@ -1765,7 +1765,7 @@ impl Evaluator<'_> {
             // extender, but does not replace a declaration already there.
             let scope = self.session.scopes.get(self.scope);
             if !exports.contains(name.as_str())
-                && scope.bindings.contains_key(name.into())
+                && scope.bindings.contains_key(name)
                 && matches!(&binding.value, Value::Constructor(constructor)
                     if crate::reification::schemas()
                         .get(constructor.datatype.as_str())
@@ -1774,7 +1774,7 @@ impl Evaluator<'_> {
             {
                 continue;
             }
-            if let Some(existing) = scope.bindings.get(name.into()) {
+            if let Some(existing) = scope.bindings.get(name) {
                 if let Some(joined) = self.join_callables(existing, &binding) {
                     binding.value = joined;
                     binding.ty = binding.value.ty();
@@ -2203,7 +2203,7 @@ impl Evaluator<'_> {
                     ..
                 }) => {
                     if matches!(visibility, ModuleVisibility::Public) {
-                        exports.extend(variables.iter().map(|(name, _)| name.clone().into()));
+                        exports.extend(variables.iter().map(|(name, _)| (*name).into()));
                     }
                     globals.push(command);
                 }

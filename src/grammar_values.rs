@@ -465,7 +465,7 @@ pub(crate) fn definition_values(
                 {
                     vec![]
                 } else {
-                    reify_atoms(&rule.atoms, &module, &types, syntax, &layout, interrupt)
+                    reify_atoms(&rule.atoms, module, &types, syntax, &layout, interrupt)
                         .map_err(fail)?
                 };
                 let head = if rule.label.is_empty() {
@@ -2652,6 +2652,210 @@ fn print_class(ranges: &[Value]) -> String {
     }
 }
 
+fn condition_value(condition: &crate::Condition) -> Value {
+    use crate::Condition::*;
+    let insensitive = |text: &String| Some(sym("cilit", vec![Value::String(text.clone())]));
+    let (name, symbol) = match condition {
+        Follow(ranges) => ("follow", Some(class_symbol(ranges))),
+        NotFollow(ranges) => ("not-follow", Some(class_symbol(ranges))),
+        Precede(ranges) => ("precede", Some(class_symbol(ranges))),
+        NotPrecede(ranges) => ("not-precede", Some(class_symbol(ranges))),
+        Except(label) => ("except", Some(Value::String(label.clone()))),
+        ExcludeKeywords { name, .. } => (
+            "delete",
+            Some(sym("keywords", vec![Value::String(name.clone())])),
+        ),
+        ExcludeClass(ranges) => ("delete", Some(class_symbol(ranges))),
+        Exclude(text) => (
+            "delete",
+            Some(sym("lit", vec![Value::String(text.clone())])),
+        ),
+        FollowText(text) => (
+            "follow",
+            Some(sym("lit", vec![Value::String(text.clone())])),
+        ),
+        NotFollowText(text) => (
+            "not-follow",
+            Some(sym("lit", vec![Value::String(text.clone())])),
+        ),
+        PrecedeText(text) => (
+            "precede",
+            Some(sym("lit", vec![Value::String(text.clone())])),
+        ),
+        NotPrecedeText(text) => (
+            "not-precede",
+            Some(sym("lit", vec![Value::String(text.clone())])),
+        ),
+        FollowInsensitive(text) => ("follow", insensitive(text)),
+        NotFollowInsensitive(text) => ("not-follow", insensitive(text)),
+        PrecedeInsensitive(text) => ("precede", insensitive(text)),
+        NotPrecedeInsensitive(text) => ("not-precede", insensitive(text)),
+        ExcludeInsensitive(text) => ("delete", insensitive(text)),
+        BeginLine => ("begin-of-line", None),
+        EndLine => ("end-of-line", None),
+        AtColumn(column) => ("at-column", Some(Value::Integer((*column).into()))),
+    };
+    data("Condition", name, symbol.into_iter().collect())
+}
+// Keywords.rsc expands only keyword aliases with one-symbol alternatives.
+// ParserGenerator.rsc emits deletion filters for literal and class operands.
+fn keyword_exclusions(
+    initial: &Value,
+    definitions: &[(Value, Value)],
+    interrupt: &dyn Fn() -> bool,
+) -> Result<Vec<crate::Condition>, String> {
+    let mut todo = vec![initial.clone()];
+    let mut seen = BTreeSet::new();
+    let mut checks = Vec::new();
+    let mut remaining = MAX_TREE_NODES;
+    while let Some(symbol) = todo.pop() {
+        checkpoint(interrupt)?;
+        match parts(&symbol, "Symbol")? {
+            ("keywords", [Value::String(name)]) => {
+                if !seen.insert(name.clone()) {
+                    continue;
+                }
+                if seen.len() > MAX_DEFINITIONS {
+                    return Err("The grammar has too many keyword definitions.".into());
+                }
+                let (_, definition) = definitions
+                    .iter()
+                    .find(|(key, _)| same(key, &symbol))
+                    .ok_or("The excluded keyword symbol has no definition.")?;
+                let ("choice", [_, Value::Set(alternatives)]) = parts(definition, "Production")?
+                else {
+                    return Err("A keyword definition must be a choice production.".into());
+                };
+                for alternative in alternatives {
+                    checkpoint(interrupt)?;
+                    if remaining == 0 {
+                        return Err("The keyword expansion limit was exceeded.".into());
+                    }
+                    remaining -= 1;
+                    if let ("prod", [_, Value::List(body), Value::Set(_)]) =
+                        parts(alternative, "Production")?
+                    {
+                        if let [child] = body.as_slice() {
+                            todo.push(child.clone());
+                        }
+                    }
+                }
+            }
+            ("lit", [Value::String(text)]) => checks.push(crate::Condition::Exclude(text.clone())),
+            ("cilit", [Value::String(text)]) => {
+                checks.push(crate::Condition::ExcludeInsensitive(text.clone()))
+            }
+            ("char-class", [Value::List(ranges)]) => checks.push(crate::Condition::ExcludeClass(
+                ranges
+                    .iter()
+                    .map(character_range)
+                    .collect::<Result<_, _>>()?,
+            )),
+            // The pinned generator emits no filter for sort, lex, or regular operands.
+            _ => {}
+        }
+    }
+    checks.sort();
+    checks.dedup();
+    Ok(checks)
+}
+
+fn conditional_parts<'a>(
+    value: &'a Value,
+    definitions: &[(Value, Value)],
+    interrupt: &dyn Fn() -> bool,
+) -> Result<(&'a Value, Vec<crate::Condition>), String> {
+    let (kind, fields) = parts(value, "Symbol")?;
+    if let ("label", [_, inner]) = (kind, fields) {
+        return conditional_parts(inner, definitions, interrupt);
+    }
+    if let ("conditional", [inner, Value::Set(conditions)]) = (kind, fields) {
+        let mut checks = Vec::new();
+        for condition in conditions {
+            let (name, fields) = parts(condition, "Condition")?;
+            if fields.is_empty() && matches!(name, "begin-of-line" | "end-of-line") {
+                checks.push(if name == "begin-of-line" {
+                    crate::Condition::BeginLine
+                } else {
+                    crate::Condition::EndLine
+                });
+                continue;
+            }
+            let [operand] = fields else {
+                return Err("Invalid grammar condition.".into());
+            };
+            if let ("except", Value::String(label)) = (name, operand) {
+                checks.push(crate::Condition::Except(label.clone()));
+                continue;
+            }
+            if let ("at-column", Value::Integer(column)) = (name, operand) {
+                use num_traits::ToPrimitive;
+                checks.push(crate::Condition::AtColumn(
+                    column.to_usize().ok_or("Invalid column.")?,
+                ));
+                continue;
+            }
+            let (kind, fields) = parts(operand, "Symbol")?;
+            let check = match (kind, fields) {
+                ("keywords", [Value::String(_)]) if name == "delete" => {
+                    checks.extend(keyword_exclusions(operand, definitions, interrupt)?);
+                    continue;
+                }
+                ("lit", [Value::String(text)]) => match name {
+                    "follow" => crate::Condition::FollowText(text.clone()),
+                    "not-follow" => crate::Condition::NotFollowText(text.clone()),
+                    "delete" => crate::Condition::Exclude(text.clone()),
+                    "precede" => crate::Condition::PrecedeText(text.clone()),
+                    "not-precede" => crate::Condition::NotPrecedeText(text.clone()),
+                    _ => return Err("This literal condition is not supported.".into()),
+                },
+                ("cilit", [Value::String(text)]) => match name {
+                    "follow" => crate::Condition::FollowInsensitive(text.clone()),
+                    "not-follow" => crate::Condition::NotFollowInsensitive(text.clone()),
+                    "delete" => crate::Condition::ExcludeInsensitive(text.clone()),
+                    "precede" => crate::Condition::PrecedeInsensitive(text.clone()),
+                    "not-precede" => crate::Condition::NotPrecedeInsensitive(text.clone()),
+                    _ => return Err("This literal condition is not supported.".into()),
+                },
+                ("char-class", [Value::List(ranges)]) => {
+                    use num_traits::ToPrimitive;
+                    let mut result = Vec::new();
+                    for range in ranges {
+                        let ("range", [Value::Integer(a), Value::Integer(b)]) =
+                            parts(range, "CharRange")?
+                        else {
+                            return Err("Invalid condition range.".into());
+                        };
+                        result.push((
+                            a.to_u32()
+                                .and_then(char::from_u32)
+                                .ok_or("Invalid range.")?,
+                            b.to_u32()
+                                .and_then(char::from_u32)
+                                .ok_or("Invalid range.")?,
+                        ));
+                    }
+                    match name {
+                        "follow" => crate::Condition::Follow(result),
+                        "not-follow" => crate::Condition::NotFollow(result),
+                        "precede" => crate::Condition::Precede(result),
+                        "not-precede" => crate::Condition::NotPrecede(result),
+                        "delete" => crate::Condition::ExcludeClass(result),
+                        _ => return Err("This class condition is not supported.".into()),
+                    }
+                }
+                _ => return Err("This condition operand is not supported.".into()),
+            };
+            checks.push(check);
+        }
+        let (inner, mut more) = conditional_parts(inner, definitions, interrupt)?;
+        checks.append(&mut more);
+        Ok((inner, checks))
+    } else {
+        Ok((value, Vec::new()))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -3247,209 +3451,5 @@ mod tests {
     fn repeated_declarations_merge_without_duplicate_ambiguity() {
         let tree = parse("module M syntax A=\"a\"; syntax A=\"a\" | \"b\";", "A", "a");
         assert_eq!(yield_text(&tree), "a");
-    }
-}
-
-fn condition_value(condition: &crate::Condition) -> Value {
-    use crate::Condition::*;
-    let insensitive = |text: &String| Some(sym("cilit", vec![Value::String(text.clone())]));
-    let (name, symbol) = match condition {
-        Follow(ranges) => ("follow", Some(class_symbol(ranges))),
-        NotFollow(ranges) => ("not-follow", Some(class_symbol(ranges))),
-        Precede(ranges) => ("precede", Some(class_symbol(ranges))),
-        NotPrecede(ranges) => ("not-precede", Some(class_symbol(ranges))),
-        Except(label) => ("except", Some(Value::String(label.clone()))),
-        ExcludeKeywords { name, .. } => (
-            "delete",
-            Some(sym("keywords", vec![Value::String(name.clone())])),
-        ),
-        ExcludeClass(ranges) => ("delete", Some(class_symbol(ranges))),
-        Exclude(text) => (
-            "delete",
-            Some(sym("lit", vec![Value::String(text.clone())])),
-        ),
-        FollowText(text) => (
-            "follow",
-            Some(sym("lit", vec![Value::String(text.clone())])),
-        ),
-        NotFollowText(text) => (
-            "not-follow",
-            Some(sym("lit", vec![Value::String(text.clone())])),
-        ),
-        PrecedeText(text) => (
-            "precede",
-            Some(sym("lit", vec![Value::String(text.clone())])),
-        ),
-        NotPrecedeText(text) => (
-            "not-precede",
-            Some(sym("lit", vec![Value::String(text.clone())])),
-        ),
-        FollowInsensitive(text) => ("follow", insensitive(text)),
-        NotFollowInsensitive(text) => ("not-follow", insensitive(text)),
-        PrecedeInsensitive(text) => ("precede", insensitive(text)),
-        NotPrecedeInsensitive(text) => ("not-precede", insensitive(text)),
-        ExcludeInsensitive(text) => ("delete", insensitive(text)),
-        BeginLine => ("begin-of-line", None),
-        EndLine => ("end-of-line", None),
-        AtColumn(column) => ("at-column", Some(Value::Integer((*column).into()))),
-    };
-    data("Condition", name, symbol.into_iter().collect())
-}
-// Keywords.rsc expands only keyword aliases with one-symbol alternatives.
-// ParserGenerator.rsc emits deletion filters for literal and class operands.
-fn keyword_exclusions(
-    initial: &Value,
-    definitions: &[(Value, Value)],
-    interrupt: &dyn Fn() -> bool,
-) -> Result<Vec<crate::Condition>, String> {
-    let mut todo = vec![initial.clone()];
-    let mut seen = BTreeSet::new();
-    let mut checks = Vec::new();
-    let mut remaining = MAX_TREE_NODES;
-    while let Some(symbol) = todo.pop() {
-        checkpoint(interrupt)?;
-        match parts(&symbol, "Symbol")? {
-            ("keywords", [Value::String(name)]) => {
-                if !seen.insert(name.clone()) {
-                    continue;
-                }
-                if seen.len() > MAX_DEFINITIONS {
-                    return Err("The grammar has too many keyword definitions.".into());
-                }
-                let (_, definition) = definitions
-                    .iter()
-                    .find(|(key, _)| same(key, &symbol))
-                    .ok_or("The excluded keyword symbol has no definition.")?;
-                let ("choice", [_, Value::Set(alternatives)]) = parts(definition, "Production")?
-                else {
-                    return Err("A keyword definition must be a choice production.".into());
-                };
-                for alternative in alternatives {
-                    checkpoint(interrupt)?;
-                    if remaining == 0 {
-                        return Err("The keyword expansion limit was exceeded.".into());
-                    }
-                    remaining -= 1;
-                    if let ("prod", [_, Value::List(body), Value::Set(_)]) =
-                        parts(alternative, "Production")?
-                    {
-                        if let [child] = body.as_slice() {
-                            todo.push(child.clone());
-                        }
-                    }
-                }
-            }
-            ("lit", [Value::String(text)]) => checks.push(crate::Condition::Exclude(text.clone())),
-            ("cilit", [Value::String(text)]) => {
-                checks.push(crate::Condition::ExcludeInsensitive(text.clone()))
-            }
-            ("char-class", [Value::List(ranges)]) => checks.push(crate::Condition::ExcludeClass(
-                ranges
-                    .iter()
-                    .map(character_range)
-                    .collect::<Result<_, _>>()?,
-            )),
-            // The pinned generator emits no filter for sort, lex, or regular operands.
-            _ => {}
-        }
-    }
-    checks.sort();
-    checks.dedup();
-    Ok(checks)
-}
-
-fn conditional_parts<'a>(
-    value: &'a Value,
-    definitions: &[(Value, Value)],
-    interrupt: &dyn Fn() -> bool,
-) -> Result<(&'a Value, Vec<crate::Condition>), String> {
-    let (kind, fields) = parts(value, "Symbol")?;
-    if let ("label", [_, inner]) = (kind, fields) {
-        return conditional_parts(inner, definitions, interrupt);
-    }
-    if let ("conditional", [inner, Value::Set(conditions)]) = (kind, fields) {
-        let mut checks = Vec::new();
-        for condition in conditions {
-            let (name, fields) = parts(condition, "Condition")?;
-            if fields.is_empty() && matches!(name, "begin-of-line" | "end-of-line") {
-                checks.push(if name == "begin-of-line" {
-                    crate::Condition::BeginLine
-                } else {
-                    crate::Condition::EndLine
-                });
-                continue;
-            }
-            let [operand] = fields else {
-                return Err("Invalid grammar condition.".into());
-            };
-            if let ("except", Value::String(label)) = (name, operand) {
-                checks.push(crate::Condition::Except(label.clone()));
-                continue;
-            }
-            if let ("at-column", Value::Integer(column)) = (name, operand) {
-                use num_traits::ToPrimitive;
-                checks.push(crate::Condition::AtColumn(
-                    column.to_usize().ok_or("Invalid column.")?,
-                ));
-                continue;
-            }
-            let (kind, fields) = parts(operand, "Symbol")?;
-            let check = match (kind, fields) {
-                ("keywords", [Value::String(_)]) if name == "delete" => {
-                    checks.extend(keyword_exclusions(operand, definitions, interrupt)?);
-                    continue;
-                }
-                ("lit", [Value::String(text)]) => match name {
-                    "follow" => crate::Condition::FollowText(text.clone()),
-                    "not-follow" => crate::Condition::NotFollowText(text.clone()),
-                    "delete" => crate::Condition::Exclude(text.clone()),
-                    "precede" => crate::Condition::PrecedeText(text.clone()),
-                    "not-precede" => crate::Condition::NotPrecedeText(text.clone()),
-                    _ => return Err("This literal condition is not supported.".into()),
-                },
-                ("cilit", [Value::String(text)]) => match name {
-                    "follow" => crate::Condition::FollowInsensitive(text.clone()),
-                    "not-follow" => crate::Condition::NotFollowInsensitive(text.clone()),
-                    "delete" => crate::Condition::ExcludeInsensitive(text.clone()),
-                    "precede" => crate::Condition::PrecedeInsensitive(text.clone()),
-                    "not-precede" => crate::Condition::NotPrecedeInsensitive(text.clone()),
-                    _ => return Err("This literal condition is not supported.".into()),
-                },
-                ("char-class", [Value::List(ranges)]) => {
-                    use num_traits::ToPrimitive;
-                    let mut result = Vec::new();
-                    for range in ranges {
-                        let ("range", [Value::Integer(a), Value::Integer(b)]) =
-                            parts(range, "CharRange")?
-                        else {
-                            return Err("Invalid condition range.".into());
-                        };
-                        result.push((
-                            a.to_u32()
-                                .and_then(char::from_u32)
-                                .ok_or("Invalid range.")?,
-                            b.to_u32()
-                                .and_then(char::from_u32)
-                                .ok_or("Invalid range.")?,
-                        ));
-                    }
-                    match name {
-                        "follow" => crate::Condition::Follow(result),
-                        "not-follow" => crate::Condition::NotFollow(result),
-                        "precede" => crate::Condition::Precede(result),
-                        "not-precede" => crate::Condition::NotPrecede(result),
-                        "delete" => crate::Condition::ExcludeClass(result),
-                        _ => return Err("This class condition is not supported.".into()),
-                    }
-                }
-                _ => return Err("This condition operand is not supported.".into()),
-            };
-            checks.push(check);
-        }
-        let (inner, mut more) = conditional_parts(inner, definitions, interrupt)?;
-        checks.append(&mut more);
-        Ok((inner, checks))
-    } else {
-        Ok((value, Vec::new()))
     }
 }

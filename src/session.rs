@@ -2311,11 +2311,9 @@ impl Evaluator<'_> {
         // give false. A number lub compares as numbers.
         if matches!(op, "<" | "<=" | ">" | ">=")
             && (matches!(left.ty.unlabel(), Type::Value) || matches!(right.ty.unlabel(), Type::Value))
-        {
-            if !crate::ordering::comparable(&left.value, &right.value) {
+            && !crate::ordering::comparable(&left.value, &right.value) {
                 return Ok(TypedValue::plain(Value::Boolean(false)));
             }
-        }
         if let Some(result) = self.location_binary(op, &left, &right, span) {
             return result;
         }
@@ -3682,7 +3680,7 @@ impl Evaluator<'_> {
             }
 
             StmtKind::Labeled(name, body) => {
-                self.control_labels.push(name.clone());
+                self.control_labels.push(*name);
                 let result = self.stmt_with_label(body, Some(name));
                 self.control_labels.pop();
                 result?
@@ -3720,9 +3718,9 @@ impl Evaluator<'_> {
                     ));
                 }
                 if matches!(s.kind, StmtKind::Break(_)) {
-                    Flow::Break(target.clone())
+                    Flow::Break(*target)
                 } else {
-                    Flow::Continue(target.clone())
+                    Flow::Continue(*target)
                 }
             }
 
@@ -3747,7 +3745,7 @@ impl Evaluator<'_> {
                         "The fail label has no enclosing target.",
                     ));
                 }
-                Flow::Fail(label.clone())
+                Flow::Fail(*label)
             }
             StmtKind::Function { .. } => self.function_statement(s)?,
         })

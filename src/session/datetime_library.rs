@@ -55,10 +55,10 @@ impl Evaluator<'_> {
                         _ => unreachable!("Datetime components have type int."),
                     })
                     .collect::<Result<Vec<_>, _>>()?;
-                let (date, time) = match parts.as_slice() {
-                    &[y, m, d] => (Some([y, m, d]), None),
-                    &[h, m, s, ms, oh, om] => (None, Some([h, m, s, ms, oh, om])),
-                    &[y, mo, d, h, mi, s, ms, oh, om] => {
+                let (date, time) = match *parts.as_slice() {
+                    [y, m, d] => (Some([y, m, d]), None),
+                    [h, m, s, ms, oh, om] => (None, Some([h, m, s, ms, oh, om])),
+                    [y, mo, d, h, mi, s, ms, oh, om] => {
                         (Some([y, mo, d]), Some([h, mi, s, ms, oh, om]))
                     }
                     _ => unreachable!("The native declaration has a checked arity."),

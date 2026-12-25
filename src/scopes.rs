@@ -5,7 +5,7 @@ use crate::{session::Binding, value::Value};
 use std::cell::RefCell;
 use crate::hash::FastMap;
 use std::collections::{BTreeMap, BTreeSet};
-use std::sync::Arc;
+use std::rc::Rc;
 
 pub(crate) type ScopeId = usize;
 
@@ -232,11 +232,13 @@ pub(crate) struct Scopes {
     /// Imported function lookups from module scopes. A change to a module scope clears them.
     pub(crate) lookups: RefCell<FastMap<LookupKey, FastMap<Ident, Lookup>>>,
     /// The imports of a scope that export a name. A change to a module scope clears all entries.
-    exporters: RefCell<FastMap<ScopeId, FastMap<Ident, Arc<Exporters>>>>,
+    exporters: RefCell<FastMap<ScopeId, FastMap<Ident, Rc<Exporters>>>>,
     /// An empty slot costs one pointer.
     slots: Vec<Option<Box<Scope>>>,
     free: Vec<ScopeId>,
     /// Empty scopes for the next allocations. Most scopes live for one block.
+    /// A slot takes the box, so a reused scope does not move.
+    #[allow(clippy::vec_box)]
     spare: Vec<Box<Scope>>,
     /// Counts the values that keep a scope alive after its block ends.
     pub(crate) captures: std::cell::Cell<u64>,
@@ -342,7 +344,7 @@ impl Scopes {
         }
     }
     /// The imports of this scope that export `name`, in the order of `Scope::imports`.
-    pub fn exporters(&self, id: ScopeId, name: Ident) -> Arc<Exporters> {
+    pub fn exporters(&self, id: ScopeId, name: Ident) -> Rc<Exporters> {
         if let Some(found) = self.exporters.borrow().get(&id).and_then(|names| names.get(&name)) {
             return found.clone();
         }
@@ -353,7 +355,7 @@ impl Scopes {
             .copied()
             .filter(|imported| self.get(*imported).exported_binding(name).is_some())
             .collect();
-        let found = Arc::new(Exporters {
+        let found = Rc::new(Exporters {
             scopes,
             compatible: Default::default(),
         });
@@ -542,6 +544,7 @@ impl Scopes {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::sync::Arc;
     use crate::{
         Source, Span,
         command::{Expr, ExprKind, FunctionBody, Type},
