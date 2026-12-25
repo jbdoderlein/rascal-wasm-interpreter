@@ -774,7 +774,7 @@ impl Evaluator<'_> {
                     continue;
                 }
                 let value = self.random_value(random, ty, bindings, depth - 1, width, span)?;
-                keywords.insert(keyword.clone(), TypedValue::plain(value));
+                keywords.insert(keyword.to_string(), TypedValue::plain(value));
             }
         }
         let Some(callee) = self.qualified_constructor(&name, &constructor, span)? else {

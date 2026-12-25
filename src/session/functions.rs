@@ -211,7 +211,7 @@ impl Evaluator<'_> {
             .enumerate()
             .map(|(index, argument)| Parameter {
                 pattern: Pattern {
-                    kind: PatternKind::Typed(argument, format!("argument{index}")),
+                    kind: PatternKind::Typed(argument, format!("argument{index}").into()),
                     span,
                     resolution: Default::default(),
                 },
@@ -251,7 +251,7 @@ impl Evaluator<'_> {
             .enumerate()
             .map(|(i, (ty, _))| Parameter {
                 pattern: Pattern {
-                    kind: PatternKind::Typed(ty.clone(), format!("argument{i}")),
+                    kind: PatternKind::Typed(ty.clone(), format!("argument{i}").into()),
                     span,
                     resolution: Default::default(),
                 },
@@ -466,7 +466,7 @@ impl Evaluator<'_> {
                 keywords: resolved_keywords,
                 guard,
                 is_default,
-                name: name.map(str::to_string),
+                name: name.map(Into::into),
                 type_bindings: self.type_bindings.clone(),
                 dynamic_type_bindings: self.dynamic_type_bindings.clone(),
                 body,
@@ -514,7 +514,7 @@ impl Evaluator<'_> {
         // The declaration result is the declared function. The binding joins it with the
         // earlier alternatives of the same name.
         let declared = Value::Function(alternatives.clone());
-        if let Some(binding) = self.session.scopes.get(self.scope).bindings.get(&name) {
+        if let Some(binding) = self.session.scopes.get(self.scope).bindings.get(name.as_str().into()) {
             match &binding.value {
                 Value::Function(old) => {
                     let mut joined = old.clone();
@@ -635,7 +635,7 @@ impl Evaluator<'_> {
                     })
                     .map(|name| match qualified {
                         Some(q) if q.ends_with(&format!("::{name}")) => q.to_string(),
-                        _ => name,
+                        _ => name.to_string(),
                     })
                     .filter(|name| {
                         name == "type" || super::library::available(name, &session.imports)
@@ -1196,7 +1196,7 @@ impl Evaluator<'_> {
                 }
                 if name != "_" {
                     self.insert(
-                        name.clone(),
+                        *name,
                         Binding {
                             ty: ty.clone(),
                             value: actual.value.clone(),
@@ -1339,7 +1339,7 @@ impl Evaluator<'_> {
                 v.clone()
             } else {
                 self.insert(
-                    p.name.clone(),
+                    p.name,
                     Binding {
                         ty: expected.clone(),
                         value: Value::Uninitialized,
@@ -1364,7 +1364,7 @@ impl Evaluator<'_> {
                 .into());
             }
             self.insert(
-                p.name.clone(),
+                p.name,
                 Binding {
                     ty: expected,
                     value: value.value,

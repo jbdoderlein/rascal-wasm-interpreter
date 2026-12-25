@@ -18,7 +18,7 @@ impl Evaluator<'_> {
             let PatternKind::Typed(_, name) = &parameter.pattern.kind else {
                 unreachable!("Native declarations have named typed parameters.")
             };
-            let value = self.lookup(name).ok_or_else(|| {
+            let value = self.lookup(*name).ok_or_else(|| {
                 self.error(
                     span,
                     "UndeclaredVariable",

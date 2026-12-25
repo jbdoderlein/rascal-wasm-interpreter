@@ -606,7 +606,7 @@ impl Evaluator<'_> {
                     // those arguments in the pinned constructor reconstruction.
                     if let Some(c) = &declaration {
                         for parameter in &c.keywords {
-                            if let Some(value) = keywords.get(&parameter.name) {
+                            if let Some(value) = keywords.get(parameter.name.as_str()) {
                                 if !value.matches(&parameter.ty) {
                                     return Err(self.error(
                                         span,

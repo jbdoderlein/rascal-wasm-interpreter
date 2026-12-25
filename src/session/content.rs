@@ -387,7 +387,7 @@ impl Evaluator<'_> {
             self.check(span)?;
             let value = Value::Builtin(format!("Content::{name}"));
             self.insert(
-                (*name).into(),
+                *name,
                 Binding {
                     ty: value.ty(),
                     value,

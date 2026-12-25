@@ -1,7 +1,9 @@
 //! Collect loop results in scopes owned by the existing session store.
 use super::*;
 
-const VALUES: &str = "$accumulator";
+static VALUES: std::sync::LazyLock<crate::name::Ident> =
+    std::sync::LazyLock::new(|| "$accumulator".into());
+// This binding exists after the loop if the loop has values.
 const CLOSED: &str = "$closed";
 
 impl Evaluator<'_> {
@@ -10,7 +12,7 @@ impl Evaluator<'_> {
         let mark = self.session.scopes.captures.get();
         let scope = self.session.scopes.allocate_detached();
         self.session.scopes.get_mut(scope).bindings.insert(
-            VALUES.into(),
+            *VALUES,
             Binding {
                 ty: Type::List(Shared::from(Type::Void)),
                 value: Value::List(Vec::new().into()),
@@ -21,17 +23,8 @@ impl Evaluator<'_> {
         let frame = AccumulationFrame {
             scope,
             mark,
-            label: label.map(str::to_owned),
+            label: label.map(Into::into),
         };
-        self.session.scopes.get_mut(scope).bindings.insert(
-            CLOSED.into(),
-            Binding {
-                ty: Type::Bool,
-                value: Value::Boolean(false),
-                inferred: false,
-                callable_declaration: false,
-            },
-        );
         self.accumulators.push(frame.clone());
         frame
     }
@@ -45,19 +38,25 @@ impl Evaluator<'_> {
             .pop()
             .expect("An active loop has an accumulation frame.");
         debug_assert_eq!(popped.scope, frame.scope);
-        let written = matches!(&self.session.scopes.get(frame.scope).bindings[VALUES].value,Value::List(values) if !values.is_empty());
+        let written = matches!(&self.session.scopes.get(frame.scope).bindings[*VALUES].value,Value::List(values) if !values.is_empty());
         if written {
             self.session
                 .scopes
                 .get_mut(frame.scope)
                 .bindings
-                .get_mut(CLOSED)
-                .unwrap()
-                .value = Value::Boolean(true);
+                .insert(
+                    CLOSED.into(),
+                    Binding {
+                        ty: Type::Bool,
+                        value: Value::Boolean(true),
+                        inferred: false,
+                        callable_declaration: false,
+                    },
+                );
         }
         let result = match result {
             Ok(Flow::Value(_)) => Ok(Flow::Value(TypedValue::plain(
-                self.session.scopes.get(frame.scope).bindings[VALUES]
+                self.session.scopes.get(frame.scope).bindings[*VALUES]
                     .value
                     .clone(),
             ))),
@@ -98,10 +97,8 @@ impl Evaluator<'_> {
             })?;
         let result = self.control_stmt(body)?;
         if let Flow::Value(value) = &result {
-            if matches!(
-                self.session.scopes.get(frame.scope).bindings[CLOSED].value,
-                Value::Boolean(true)
-            ) {
+            let bindings = &self.session.scopes.get(frame.scope).bindings;
+            if bindings.contains_key(CLOSED.into()) {
                 return Err(self.error(
                     span,
                     "UnsupportedOperation",
@@ -116,7 +113,7 @@ impl Evaluator<'_> {
                 .scopes
                 .get_mut(frame.scope)
                 .bindings
-                .get_mut(VALUES)
+                .get_mut(*VALUES)
                 .unwrap();
             let Type::List(element) = &binding.ty else {
                 unreachable!()

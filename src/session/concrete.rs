@@ -287,7 +287,7 @@ impl PatternCache {
 
 struct Hole {
     ty: Type,
-    name: String,
+    name: crate::name::Ident,
     production: Value,
 }
 impl Hole {
@@ -718,7 +718,7 @@ impl Evaluator<'_> {
                     });
                     holes.push(Hole {
                         ty: hole_type,
-                        name: name.clone(),
+                        name: name.to_string().into(),
                         production,
                     });
                 }
@@ -991,7 +991,7 @@ impl Evaluator<'_> {
         Ok(tree)
     }
     fn concrete_binding(&self, hole: &Hole, span: Span) -> Result<Value, ExecutionError> {
-        let binding = self.lookup(&hole.name).ok_or_else(|| {
+        let binding = self.lookup(hole.name).ok_or_else(|| {
             self.error(
                 span,
                 "UndeclaredVariable",

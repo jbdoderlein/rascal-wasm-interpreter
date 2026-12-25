@@ -12,16 +12,16 @@ pub(crate) struct ResolvedPattern {
 #[derive(Clone, Debug)]
 pub(crate) enum ResolvedPatternKind {
     Bind {
-        name: Option<String>,
+        name: Option<crate::name::Ident>,
         ty: Option<Type>,
     },
     ConcreteListBind {
-        name: Option<String>,
+        name: Option<crate::name::Ident>,
         symbol: crate::grammar_values::SyntaxType,
     },
     Pin(TypedValue),
     LivePin {
-        name: String,
+        name: crate::name::Ident,
         initial: TypedValue,
     },
     Literal(Value),
@@ -67,7 +67,7 @@ impl ResolvedPatternKind {
     }
 }
 
-pub(super) type MatchBindings = crate::shared::Shared<crate::vecmap::VecMap<TypedValue>>;
+pub(super) type MatchBindings = crate::shared::Shared<crate::name_map::NameMap<TypedValue>>;
 
 #[derive(Clone, Debug)]
 pub(super) struct MatchError {
@@ -387,7 +387,7 @@ impl Matcher {
                         }
                         if let Some(name) = name {
                             if ty.is_none() {
-                                if let Some(bound) = self.bindings.get(name) {
+                                if let Some(bound) = self.bindings.get(*name) {
                                     return pin_matches(
                                         &subject.value,
                                         &bound.value,
@@ -431,7 +431,7 @@ impl Matcher {
                         };
                         for name in &program.names {
                             self.bindings.insert(
-                                name.clone(),
+                                name.clone().into(),
                                 TypedValue::plain(Value::String(String::new())),
                             );
                         }
@@ -1575,7 +1575,7 @@ mod tests {
     }
     fn typed(name: Option<&str>, ty: Type) -> ResolvedPattern {
         p(ResolvedPatternKind::Bind {
-            name: name.map(str::to_owned),
+            name: name.map(Into::into),
             ty: Some(ty),
         })
     }

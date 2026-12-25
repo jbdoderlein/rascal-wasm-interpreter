@@ -763,7 +763,7 @@ impl Cursor {
                 self.previous[i] = self.subject[start..end].to_owned();
             }
             bindings.insert(
-                name.clone(),
+                name.clone().into(),
                 TypedValue::plain(Value::String(self.previous[i].clone())),
             );
         }

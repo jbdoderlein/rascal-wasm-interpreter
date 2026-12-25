@@ -67,14 +67,14 @@ impl Evaluator<'_> {
                 Value::List(self.collect_parse_errors(tree, false, span)?.into())
             }
             ParseErrorRecovery::Disambiguate => {
-                let argument = self.lookup_variable("allowAmbiguity").unwrap();
+                let argument = self.lookup_variable("allowAmbiguity".into()).unwrap();
                 let Value::Boolean(allow_ambiguity) = argument.value else {
                     unreachable!("The keyword parameter has type bool.");
                 };
                 self.rewrite_error_tree(tree, Rewrite::Disambiguate { allow_ambiguity }, span)?
             }
             ParseErrorRecovery::Prune => {
-                let argument = self.lookup_variable("maxDepth").unwrap();
+                let argument = self.lookup_variable("maxDepth".into()).unwrap();
                 let Value::Integer(depth) = &argument.value else {
                     unreachable!("The keyword parameter has type int.");
                 };

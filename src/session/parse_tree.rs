@@ -120,7 +120,7 @@ impl Evaluator<'_> {
         }
         for &name in FUNCTIONS {
             self.insert(
-                name.into(),
+                name,
                 Binding {
                     value: Value::Builtin(format!("ParseTree::{name}")),
                     ty: Type::Value,

@@ -170,7 +170,7 @@ impl Evaluator<'_> {
         }
         for (constructor, fields) in &schema.constructors {
             for key in [constructor.clone(), format!("{module}::{constructor}")] {
-                if let Some(binding) = self.session.scopes.get(self.scope).bindings.get(&key) {
+                if let Some(binding) = self.session.scopes.get(self.scope).bindings.get(key.as_str().into()) {
                     let same = matches!(&binding.value,Value::Constructor(c) if c.datatype==name && c.declaration_only==(module=="ParseTree") && c.name==*constructor && c.type_parameters==schema.parameters && c.fields==fields.positional && c.keywords.iter().map(|k|(&k.name,&k.ty)).collect::<Vec<_>>()==fields.keywords.iter().map(|k|(&k.name,&k.ty)).collect::<Vec<_>>());
                     if !same {
                         return Err(self.error(
@@ -288,7 +288,7 @@ impl Evaluator<'_> {
                     Value::Data {
                         datatype: "Symbol".into(),
                         constructor: "label".into(),
-                        fields: vec![Value::String(p.name.clone()), symbol].into(),
+                        fields: vec![Value::String(p.name.to_string()), symbol].into(),
                         arguments: Default::default(),
                         keywords: BTreeMap::new().into(),
                         declaration: None,

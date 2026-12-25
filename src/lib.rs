@@ -50,6 +50,7 @@ mod entries;
 mod hash;
 mod keywords;
 mod name;
+mod name_map;
 mod value;
 mod vecmap;
 pub(crate) use vecmap::VecMap;

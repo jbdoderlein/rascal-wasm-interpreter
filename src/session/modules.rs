@@ -181,7 +181,7 @@ fn module_exports(module: &Module) -> BTreeSet<String> {
                 kind: StmtKind::Declare(_, variables),
                 ..
             }) if matches!(visibility, ModuleVisibility::Public) => {
-                exports.extend(variables.iter().map(|(n, _)| n.clone()))
+                exports.extend(variables.iter().map(|(n, _)| n.clone().into()))
             }
             _ => {}
         }
@@ -729,7 +729,7 @@ impl Session {
         let binding = self
             .module
             .as_ref()
-            .and_then(|module| self.scopes.get(module.scope).exported_binding(name));
+            .and_then(|module| self.scopes.get(module.scope).exported_binding(name.into()));
         matches!(
             binding.map(|binding| &binding.value),
             Some(Value::Function(alternatives))
@@ -1101,6 +1101,7 @@ impl Session {
             let id = self.scopes.allocate_detached();
             let scope = self.scopes.get_mut(id);
             scope.module_name = Some(name.clone());
+            scope.root = Some(id);
             // ModuleEnvironment.extend inherits this flag. Imports do not.
             scope.bootstrap_parser = extension_ancestors(name, &graph)
                 .iter()
@@ -1117,7 +1118,7 @@ impl Session {
                 {
                     scope
                         .public_variables
-                        .extend(variables.iter().map(|(name, _)| name.clone()));
+                        .extend(variables.iter().map(|(name, _)| name.clone().into()));
                 }
             }
             scopes.insert(name.clone(), id);
@@ -1758,17 +1759,17 @@ impl Evaluator<'_> {
             // A native schema imported by the base is available in the
             // extender, but does not replace a declaration already there.
             let scope = self.session.scopes.get(self.scope);
-            if !exports.contains(&name)
-                && scope.bindings.contains_key(&name)
+            if !exports.contains(name.as_str())
+                && scope.bindings.contains_key(name.into())
                 && matches!(&binding.value, Value::Constructor(constructor)
                     if crate::reification::schemas()
                         .get(constructor.datatype.as_str())
-                        .and_then(|schema| schema.constructors.get(&name))
+                        .and_then(|schema| schema.constructors.get(name.as_str()))
                         .is_some_and(|fields| fields.positional == constructor.fields))
             {
                 continue;
             }
-            if let Some(existing) = scope.bindings.get(&name) {
+            if let Some(existing) = scope.bindings.get(name.into()) {
                 if let Some(joined) = self.join_callables(existing, &binding) {
                     binding.value = joined;
                     binding.ty = binding.value.ty();
@@ -1786,17 +1787,17 @@ impl Evaluator<'_> {
 
     pub(super) fn check_import_collision(
         &self,
-        name: &str,
+        name: Ident,
         span: Span,
         ignore_keyword_defaults: bool,
     ) -> Result<(), ExecutionError> {
         let mut cursor = Some(self.scope);
         while let Some(id) = cursor {
             let scope = self.session.scopes.get(id);
-            if scope.bindings.contains_key(name) {
+            if scope.bindings.get(name).is_some() {
                 return Ok(());
             }
-            if scope.imports.is_empty() {
+            if !scope.has_imports() {
                 cursor = scope.parent;
                 continue;
             }
@@ -1867,16 +1868,16 @@ impl Evaluator<'_> {
         }
         Ok(())
     }
-    pub(super) fn imported_function(&self, name: &str) -> Option<TypedValue> {
+    pub(super) fn imported_function(&self, name: Ident) -> Option<TypedValue> {
         let mut cursor = Some(self.scope);
         let mut alternatives = Vec::new();
         let mut external = false;
         let type_of = name == "typeOf"
             && super::library::module_available("Type", None, &self.session.imports);
         let native_overloads = matches!(
-            name,
+            name.as_str(),
             "isEmpty" | "delete" | "domain" | "range" | "invert" | "index" | "split"
-        ) || matches!(name, "min" | "max")
+        ) || matches!(name.as_str(), "min" | "max")
             && self.session.imports.contains("util::Math");
         while let Some(id) = cursor {
             let scope = self.session.scopes.get(id);
@@ -1884,7 +1885,7 @@ impl Evaluator<'_> {
                 if scope
                     .exports
                     .as_ref()
-                    .is_some_and(|names| names.contains(name))
+                    .is_some_and(|names| names.contains(name.as_str()))
                 {
                     if let Some(Binding {
                         value: Value::Function(functions),
@@ -1902,7 +1903,7 @@ impl Evaluator<'_> {
                 .then_some((id, type_of, native_overloads));
             if let Some(found) = key.and_then(|key| {
                 let lookups = self.session.scopes.lookups.borrow();
-                lookups.get(&key)?.get(name).cloned()
+                lookups.get(&key)?.get(&name).cloned()
             }) {
                 return found;
             }
@@ -1919,7 +1920,7 @@ impl Evaluator<'_> {
                     Value::Constructor(c)
                         if crate::reification::schemas()
                             .get(c.datatype.as_str())
-                            .and_then(|s| s.constructors.get(name))
+                            .and_then(|s| s.constructors.get(name.as_str()))
                             .is_some_and(|fields| fields.positional == c.fields) =>
                     {
                         schema_constructor = Some(c.clone())
@@ -1943,7 +1944,7 @@ impl Evaluator<'_> {
                         && local.source.name() == candidate.source.name()
                 })
             };
-            let exporters = (!scope.imports.is_empty())
+            let exporters = scope.has_imports()
                 .then(|| self.session.scopes.exporters(id, name));
             let exporters = exporters.as_deref().map_or(&[][..], |found| &found.scopes);
             let mut add_bucket = |modules: &mut dyn Iterator<Item = &String>| {
@@ -2045,7 +2046,7 @@ impl Evaluator<'_> {
                 add_bucket(&mut scope.imports.keys());
             }
             if native_overloads && (!alternatives.is_empty() || !constructors.is_empty()) {
-                alternatives.extend(self.collection_functions(name));
+                alternatives.extend(self.collection_functions(&name));
             }
             let overloaded_constructors = constructors.first().is_some_and(|(_, first)| {
                 constructors[1..].iter().any(|(_, candidate)| {
@@ -2094,46 +2095,30 @@ impl Evaluator<'_> {
         None
     }
     pub(super) fn module_scope(&self) -> Option<usize> {
-        let mut id = self.scope;
-        loop {
-            let scope = self.session.scopes.get(id);
-            if scope.module_name.is_some() {
-                return Some(id);
-            }
-            id = scope.parent?;
+        let scopes = &self.session.scopes;
+        match scopes.get(self.scope).root? {
+            // The active module encloses the REPL scope.
+            0 => scopes.get(scopes.get(0).parent?).root,
+            module => Some(module),
         }
     }
     pub(super) fn repl_scope(&self) -> bool {
-        let mut id = self.scope;
-        loop {
-            if id == 0 {
-                return true;
-            }
-            let Some(parent) = self.session.scopes.get(id).parent else {
-                return false;
-            };
-            id = parent;
-        }
+        self.session.scopes.get(self.scope).root == Some(0)
     }
-    pub(super) fn environment_for_scope(&self, mut id: usize) -> Option<ModuleEnvironment> {
-        loop {
-            if id == 0 {
-                // Refresh this snapshot when a REPL closure is called from the REPL.
-                return if self.repl_scope() {
-                    None
-                } else {
-                    self.session.repl_environment.clone()
-                };
-            }
-            let scope = self.session.scopes.get(id);
-            if scope.module_name.is_some() {
-                if self.module_scope() == Some(id) && !self.repl_scope() {
-                    return None;
-                }
-                return scope.environment.clone();
-            }
-            id = scope.parent?;
+    pub(super) fn environment_for_scope(&self, id: usize) -> Option<ModuleEnvironment> {
+        let root = self.session.scopes.get(id).root?;
+        if root == 0 {
+            // Refresh this snapshot when a REPL closure is called from the REPL.
+            return if self.repl_scope() {
+                None
+            } else {
+                self.session.repl_environment.clone()
+            };
         }
+        if self.module_scope() == Some(root) && !self.repl_scope() {
+            return None;
+        }
+        self.session.scopes.get(root).environment.clone()
     }
     pub(super) fn binding_value(
         &self,
@@ -2213,7 +2198,7 @@ impl Evaluator<'_> {
                     ..
                 }) => {
                     if matches!(visibility, ModuleVisibility::Public) {
-                        exports.extend(variables.iter().map(|(name, _)| name.clone()));
+                        exports.extend(variables.iter().map(|(name, _)| name.clone().into()));
                     }
                     globals.push(command);
                 }

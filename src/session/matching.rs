@@ -1,4 +1,5 @@
 //! Match evaluation through the existing AST evaluator and session scopes.
+use crate::name::Ident;
 use super::patterns::{dynamic_matches, MatchBindings, Matcher, ResolvedPattern, ResolvedPatternKind as R};
 use super::*;
 use crate::command::{Pattern, PatternKind};
@@ -21,7 +22,7 @@ const RESOLUTIONS_PER_PATTERN: usize = 16;
 #[derive(Default)]
 pub(crate) struct PatternResolution {
     /// The names that a local variable can change. None: resolve at each match.
-    names: std::sync::OnceLock<Option<Box<[String]>>>,
+    names: std::sync::OnceLock<Option<Box<[Ident]>>>,
     constructor: std::sync::OnceLock<Option<crate::name::Name>>,
     /// One entry for each module that extends the module of the pattern.
     known: std::sync::Mutex<Vec<(Context, Arc<Resolved>)>>,
@@ -69,9 +70,9 @@ impl Context {
     }
 }
 /// Collect the names of a pattern. False: the pattern reads a variable at each match.
-fn fixed_names(pattern: &Pattern, names: &mut Vec<String>) -> bool {
+fn fixed_names(pattern: &Pattern, names: &mut Vec<Ident>) -> bool {
     use crate::command::ConcretePart;
-    let mut add = |name: &String| {
+    let mut add = |name: &Ident| {
         if name != "_" && !names.contains(name) {
             names.push(name.clone());
         }
@@ -105,7 +106,7 @@ fn fixed_names(pattern: &Pattern, names: &mut Vec<String>) -> bool {
             children.iter().all(|child| fixed_names(child, names))
         }
         PatternKind::Constructor(name, children, keywords) => {
-            add(name);
+            add(&name.into());
             children
                 .iter()
                 .chain(keywords.iter().map(|(_, child)| child))
@@ -153,7 +154,7 @@ impl<'e> Evaluator<'e> {
             literal_span: self.literal_span,
         });
         if let (Some(root), Some(names)) = (root, names) {
-            if names.iter().all(|name| self.lookup_variable(name).is_none()) {
+            if names.iter().all(|name| self.lookup_variable(*name).is_none()) {
                 let mut known = pattern.resolution.known.lock().unwrap();
                 known.retain(|(context, _)| context.root != root);
                 if known.len() == RESOLUTIONS_PER_PATTERN {
@@ -166,16 +167,16 @@ impl<'e> Evaluator<'e> {
     }
     /// The module or REPL scope that encloses the current scope. No local scope
     /// can declare one of the names or have imports.
-    fn scope_root(&self, names: &[String]) -> Option<usize> {
+    fn scope_root(&self, names: &[Ident]) -> Option<usize> {
         let mut id = self.scope;
         loop {
             let scope = self.session.scopes.get(id);
-            if id == 0 || scope.module_name.is_some() {
+            if scope.root == Some(id) {
                 return Some(id);
             }
-            if !scope.imports.is_empty()
+            if scope.has_imports()
                 || !scope.bindings.is_empty()
-                    && names.iter().any(|name| scope.bindings.contains_key(name))
+                    && names.iter().any(|name| scope.bindings.get(*name).is_some())
             {
                 return None;
             }
@@ -188,7 +189,7 @@ impl<'e> Evaluator<'e> {
         let (datatype, member) = if let Some((datatype, member)) = qualified {
             (Some(datatype), member)
         } else {
-            let datatype = self.lookup(name).and_then(|binding| match &binding.value {
+            let datatype = self.lookup(name.into()).and_then(|binding| match &binding.value {
                 Value::Constructor(constructor) => Some(constructor.datatype.as_str()),
                 _ => None,
             });
@@ -225,7 +226,7 @@ impl<'e> Evaluator<'e> {
             || children.is_empty()
             || !children.iter().all(|child| match &child.kind {
                 PatternKind::Wildcard => true,
-                PatternKind::Name(name) => self.lookup_variable(name).is_none(),
+                PatternKind::Name(name) => self.lookup_variable(*name).is_none(),
                 _ => false,
             })
         {
@@ -272,7 +273,7 @@ impl<'e> Evaluator<'e> {
         name: &Pattern,
         children: &[Pattern],
         keywords: &[(String, Pattern)],
-        introduced: &mut BTreeSet<String>,
+        introduced: &mut BTreeSet<Ident>,
         raw_tree: bool,
     ) -> Result<(R, Type), ExecutionError> {
         let name = self.resolve_pattern_inner(name, introduced, None)?.0;
@@ -320,12 +321,12 @@ impl<'e> Evaluator<'e> {
     fn resolve_pattern_inner(
         &mut self,
         pattern: &Pattern,
-        introduced: &mut BTreeSet<String>,
+        introduced: &mut BTreeSet<Ident>,
         container: Option<bool>,
     ) -> Result<(ResolvedPattern, Type), ExecutionError> {
         self.check(pattern.span)?;
         if let PatternKind::Name(name) = &pattern.kind {
-            self.check_import_collision(name, pattern.span, false)?;
+            self.check_import_collision(*name, pattern.span, false)?;
         }
         let (kind, ty) = match &pattern.kind {
             // Expression.Map.buildMatcher in the pinned interpreter.
@@ -361,7 +362,7 @@ impl<'e> Evaluator<'e> {
                 for part in parts {
                     if let crate::command::ConcretePart::Hole(_, name, _) = part {
                         if name != "_" {
-                            introduced.insert(name.clone());
+                            introduced.insert(*name);
                         }
                     }
                 }
@@ -371,7 +372,7 @@ impl<'e> Evaluator<'e> {
                 let program = super::regex::Program::compile(
                     raw,
                     &|name| {
-                        self.lookup_variable(name).map(|b| TypedValue {
+                        self.lookup_variable(name.into()).map(|b| TypedValue {
                             value: b.value.clone(),
                             ty: b.ty.clone(),
                         })
@@ -393,7 +394,7 @@ impl<'e> Evaluator<'e> {
                     };
                     self.error(span, e.kind, e.message)
                 })?;
-                introduced.extend(program.names.iter().cloned());
+                introduced.extend(program.names.iter().map(Ident::from));
                 (R::Regex(Arc::new(program)), Type::Str)
             }
             PatternKind::Wildcard => (
@@ -412,9 +413,9 @@ impl<'e> Evaluator<'e> {
                         },
                         Type::Value,
                     )
-                } else if let Some(binding) = self.lookup_variable(name).cloned() {
+                } else if let Some(binding) = self.lookup_variable(*name).cloned() {
                     if matches!(binding.value, Value::Uninitialized) {
-                        introduced.insert(name.clone());
+                        introduced.insert(*name);
                         (
                             R::Bind {
                                 name: Some(name.clone()),
@@ -436,7 +437,7 @@ impl<'e> Evaluator<'e> {
                         )
                     }
                 } else {
-                    introduced.insert(name.clone());
+                    introduced.insert(*name);
                     (
                         R::Bind {
                             name: Some(name.clone()),
@@ -458,7 +459,7 @@ impl<'e> Evaluator<'e> {
                 let name = if name == "_" {
                     None
                 } else {
-                    introduced.insert(name.clone());
+                    introduced.insert(*name);
                     Some(name.clone())
                 };
                 (
@@ -611,7 +612,7 @@ impl<'e> Evaluator<'e> {
                 let types = if self.untyped_overloaded_node_pattern(name, children) {
                     Vec::new()
                 } else {
-                    self.check_import_collision(name, pattern.span, keywords.is_empty())?;
+                    self.check_import_collision(name.into(), pattern.span, keywords.is_empty())?;
                     self.constructor_pattern_types(name, children.len())
                 };
                 if types.is_empty() {
@@ -723,7 +724,7 @@ impl<'e> Evaluator<'e> {
     pub(super) fn install_matches(&mut self, bindings: &MatchBindings) {
         for (name, value) in bindings {
             self.insert(
-                name.clone(),
+                name,
                 Binding {
                     ty: value.ty.clone(),
                     value: value.value.clone(),
@@ -747,7 +748,7 @@ impl<'e> Evaluator<'e> {
             &|name| {
                 evaluator
                     .borrow()
-                    .lookup_variable(name)
+                    .lookup_variable(name.into())
                     .map(|b| TypedValue {
                         value: b.value.clone(),
                         ty: b.ty.clone(),
@@ -982,7 +983,7 @@ impl<'e> Evaluator<'e> {
                         self.scope = self.session.scopes.allocate(parent);
                     }
                     if let Some(name) = name {
-                        self.insert(name.clone(), binding);
+                        self.insert(*name, binding);
                     }
                     outcome.matched = true;
                     if visit(self)? {
@@ -991,7 +992,7 @@ impl<'e> Evaluator<'e> {
                     }
                     self.scope = shared;
                     if let (Some(name), Some(binding)) = (name, restore) {
-                        self.insert(name.clone(), binding);
+                        self.insert(*name, binding);
                     }
                     continue;
                 }

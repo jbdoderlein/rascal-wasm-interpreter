@@ -180,7 +180,7 @@ fn official_module_corpus_matches_complete_jvm_trees() {
         } else if let Some(d) = result.diagnostic {
             error = Some(format!("unexpected diagnostic {d:?}"));
         } else {
-            let value = &session.scopes.get(0).bindings[&format!("actual{index}")].value;
+            let value = &session.scopes.get(0).bindings[format!("actual{index}").as_str()].value;
             if value.ty().name() != reference["type"].as_str().unwrap() {
                 error = Some(format!("syntax type: {}", value.ty().name()));
             }

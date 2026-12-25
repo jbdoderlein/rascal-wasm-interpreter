@@ -1,5 +1,6 @@
 //! Own variable scopes and remove unreachable scopes between commands.
 
+use crate::name::Ident;
 use crate::{session::Binding, value::Value};
 use std::cell::RefCell;
 use crate::hash::FastMap;
@@ -8,7 +9,7 @@ use std::sync::Arc;
 
 pub(crate) type ScopeId = usize;
 
-pub(crate) type Bindings = crate::vecmap::VecMap<Binding>;
+pub(crate) type Bindings = crate::name_map::NameMap<Binding>;
 
 #[derive(Clone, Debug)]
 pub(crate) struct ScopedKeyword {
@@ -107,7 +108,7 @@ impl ImportOrder {
 /// The parts of a scope that only modules and declarations of constructors use.
 #[derive(Debug)]
 pub(crate) struct ScopeExtras {
-    pub shadowed_constructors: BTreeMap<String, Binding>,
+    pub shadowed_constructors: BTreeMap<Ident, Binding>,
     pub datatype_defaults: BTreeMap<String, Vec<ScopedKeyword>>,
     pub public_variables: BTreeSet<String>,
     pub environment: Option<crate::session::modules::ModuleEnvironment>,
@@ -139,6 +140,8 @@ impl Default for ScopeExtras {
 #[derive(Debug)]
 pub(crate) struct Scope {
     pub parent: Option<ScopeId>,
+    /// The first enclosing module scope or REPL scope. It can be this scope.
+    pub root: Option<ScopeId>,
     pub bindings: Bindings,
     // A change of one of these fields allocates them.
     extras: Option<Box<ScopeExtras>>,
@@ -147,9 +150,18 @@ impl Scope {
     fn new(parent: Option<ScopeId>) -> Self {
         Self {
             parent,
+            root: None,
             bindings: Bindings::new(),
             extras: None,
         }
+    }
+}
+impl Scope {
+    #[inline]
+    pub fn has_imports(&self) -> bool {
+        self.extras
+            .as_ref()
+            .is_some_and(|extras| !extras.imports.is_empty())
     }
 }
 impl std::ops::Deref for Scope {
@@ -182,20 +194,20 @@ impl Scope {
         }
     }
 
-    fn exports_constructor_over_variable(&self, name: &str) -> bool {
-        !self.public_variables.contains(name) && self.shadowed_constructors.contains_key(name)
+    fn exports_constructor_over_variable(&self, name: Ident) -> bool {
+        !self.public_variables.contains(name.as_str()) && self.shadowed_constructors.contains_key(&name)
     }
 
-    pub fn exported_binding(&self, name: &str) -> Option<&Binding> {
+    pub fn exported_binding(&self, name: Ident) -> Option<&Binding> {
         if !self
             .exports
             .as_ref()
-            .is_some_and(|names| names.contains(name))
+            .is_some_and(|names| names.contains(name.as_str()))
         {
             return None;
         }
         if self.exports_constructor_over_variable(name) {
-            self.shadowed_constructors.get(name)
+            self.shadowed_constructors.get(&name)
         } else {
             self.bindings.get(name)
         }
@@ -218,9 +230,9 @@ pub(crate) struct Exporters {
 pub(crate) struct Scopes {
     pub(crate) memo: crate::session::memo::MemoStore,
     /// Imported function lookups from module scopes. A change to a module scope clears them.
-    pub(crate) lookups: RefCell<FastMap<LookupKey, FastMap<String, Lookup>>>,
+    pub(crate) lookups: RefCell<FastMap<LookupKey, FastMap<Ident, Lookup>>>,
     /// The imports of a scope that export a name. A change to a module scope clears all entries.
-    exporters: RefCell<FastMap<ScopeId, FastMap<String, Arc<Exporters>>>>,
+    exporters: RefCell<FastMap<ScopeId, FastMap<Ident, Arc<Exporters>>>>,
     /// An empty slot costs one pointer.
     slots: Vec<Option<Box<Scope>>>,
     free: Vec<ScopeId>,
@@ -249,7 +261,10 @@ impl Scopes {
             memo: Default::default(),
             lookups: Default::default(),
             exporters: Default::default(),
-            slots: vec![Some(Box::new(Scope::new(None)))],
+            slots: vec![Some(Box::new(Scope {
+                root: Some(0),
+                ..Scope::new(None)
+            }))],
             free: Vec::new(),
             spare: Vec::new(),
             captures: Default::default(),
@@ -262,17 +277,17 @@ impl Scopes {
     }
     pub fn get_mut(&mut self, id: ScopeId) -> &mut Scope {
         let scope = self.slots[id].as_mut().expect("A retained scope is live.");
-        if id == 0 || scope.module_name.is_some() {
+        if scope.root == Some(id) {
             self.declarations += 1;
         }
-        if scope.module_name.is_some() {
+        if id != 0 && scope.root == Some(id) {
             if !self.lookups.get_mut().is_empty() {
                 self.lookups.get_mut().clear();
             }
             if !self.exporters.get_mut().is_empty() {
                 self.exporters.get_mut().clear();
             }
-        } else if !scope.imports.is_empty() {
+        } else if scope.has_imports() {
             self.exporters.get_mut().remove(&id);
         }
         scope
@@ -287,13 +302,15 @@ impl Scopes {
         self.allocate_with_parent(None)
     }
     fn allocate_with_parent(&mut self, parent: Option<ScopeId>) -> ScopeId {
-        let scope = match self.spare.pop() {
+        let root = parent.and_then(|parent| self.get(parent).root);
+        let mut scope = match self.spare.pop() {
             Some(mut scope) => {
                 scope.parent = parent;
                 scope
             }
             None => Box::new(Scope::new(parent)),
         };
+        scope.root = root;
         let scope = Some(scope);
         if let Some(id) = self.free.pop() {
             self.slots[id] = scope;
@@ -313,7 +330,7 @@ impl Scopes {
         }
         if let Some(mut scope) = self.slots[id].take() {
             // The slot can hold a scope with other imports later.
-            if !scope.imports.is_empty() {
+            if scope.has_imports() {
                 self.exporters.get_mut().remove(&id);
             }
             self.free.push(id);
@@ -325,8 +342,8 @@ impl Scopes {
         }
     }
     /// The imports of this scope that export `name`, in the order of `Scope::imports`.
-    pub fn exporters(&self, id: ScopeId, name: &str) -> Arc<Exporters> {
-        if let Some(found) = self.exporters.borrow().get(&id).and_then(|names| names.get(name)) {
+    pub fn exporters(&self, id: ScopeId, name: Ident) -> Arc<Exporters> {
+        if let Some(found) = self.exporters.borrow().get(&id).and_then(|names| names.get(&name)) {
             return found.clone();
         }
         let scopes = self
@@ -344,26 +361,26 @@ impl Scopes {
             .borrow_mut()
             .entry(id)
             .or_default()
-            .insert(name.to_owned(), found.clone());
+            .insert(name, found.clone());
         found
     }
-    pub fn find(&self, id: ScopeId, name: &str) -> Option<ScopeId> {
+    pub fn find(&self, id: ScopeId, name: Ident) -> Option<ScopeId> {
         self.find_kind(id, name, false).map(|(scope, _)| scope)
     }
     // Stop before imports or the REPL's external parent can affect lookup.
-    pub fn lexical_binding(&self, mut id: ScopeId, name: &str) -> Option<&Binding> {
+    pub fn lexical_binding(&self, mut id: ScopeId, name: Ident) -> Option<&Binding> {
         loop {
             let scope = self.get(id);
             if let Some(binding) = scope.bindings.get(name) {
                 return Some(binding);
             }
-            if id == 0 || !scope.imports.is_empty() {
+            if id == 0 || scope.has_imports() {
                 return None;
             }
             id = scope.parent?;
         }
     }
-    pub fn lookup(&self, id: ScopeId, name: &str, variables_only: bool) -> Option<&Binding> {
+    pub fn lookup(&self, id: ScopeId, name: Ident, variables_only: bool) -> Option<&Binding> {
         let (scope, external) = self.find_kind(id, name, variables_only)?;
         if external {
             self.get(scope).exported_binding(name)
@@ -371,10 +388,10 @@ impl Scopes {
             self.get(scope).bindings.get(name)
         }
     }
-    pub fn lookup_mut(&mut self, id: ScopeId, name: &str) -> Option<&mut Binding> {
+    pub fn lookup_mut(&mut self, id: ScopeId, name: Ident) -> Option<&mut Binding> {
         let (scope, external) = self.find_kind(id, name, false)?;
         if external && self.get(scope).exports_constructor_over_variable(name) {
-            return self.get_mut(scope).shadowed_constructors.get_mut(name);
+            return self.get_mut(scope).shadowed_constructors.get_mut(&name);
         }
         // The lookup caches depend on the names and the declared functions of a
         // scope. The value of a variable does not change them.
@@ -387,7 +404,7 @@ impl Scopes {
     fn find_kind(
         &self,
         mut id: ScopeId,
-        name: &str,
+        name: Ident,
         variables_only: bool,
     ) -> Option<(ScopeId, bool)> {
         let visible = |binding: Option<&Binding>| {
@@ -407,11 +424,11 @@ impl Scopes {
                 && scope
                     .exports
                     .as_ref()
-                    .is_some_and(|names| !names.contains(name))
+                    .is_some_and(|names| !names.contains(name.as_str()))
             {
                 return None;
             }
-            if !scope.imports.is_empty() {
+            if scope.has_imports() {
                 for imported in self.exporters(id, name).scopes.iter() {
                     if visible(self.get(*imported).exported_binding(name)) {
                         return Some((*imported, true));
@@ -662,7 +679,7 @@ mod tests {
             .insert("saved".into(), binding(closure));
         scopes.collect();
         assert_eq!(scopes.live(), 2);
-        scopes.get_mut(0).bindings.remove("saved");
+        scopes.get_mut(0).bindings.remove("saved".into());
         scopes.collect();
         assert_eq!(scopes.live(), 1);
     }
@@ -725,7 +742,7 @@ mod tests {
         );
         scopes.collect();
         assert_eq!(scopes.live(), 3);
-        scopes.get_mut(0).bindings.remove("ctor");
+        scopes.get_mut(0).bindings.remove("ctor".into());
         scopes.collect();
         assert_eq!(scopes.live(), 2);
         assert_eq!(scopes.get(declared).parent, None);

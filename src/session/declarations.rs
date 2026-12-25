@@ -504,7 +504,7 @@ impl Evaluator<'_> {
                 if let Some(default) = f.default {
                     keywords.push(KeywordParameter {
                         ty,
-                        name: f.name,
+                        name: f.name.into(),
                         default,
                         span: f.span,
                     });
@@ -569,12 +569,12 @@ impl Evaluator<'_> {
             let scope = self.session.scopes.get(self.scope);
             let shadowed = scope
                 .bindings
-                .get(&constructor)
+                .get(constructor.as_str().into())
                 .is_some_and(|binding| !binding.callable_declaration);
             let old = if shadowed {
-                scope.shadowed_constructors.get(&constructor)
+                scope.shadowed_constructors.get(&constructor.as_str().into())
             } else {
-                scope.bindings.get(&constructor)
+                scope.bindings.get(constructor.as_str().into())
             };
             let mut alternatives = match old {
                 Some(binding) if binding.callable_declaration => match &binding.value {
@@ -645,7 +645,7 @@ impl Evaluator<'_> {
                     .scopes
                     .get_mut(self.scope)
                     .shadowed_constructors
-                    .insert(constructor, binding);
+                    .insert(constructor.into(), binding);
             } else {
                 self.insert(constructor, binding);
             }
@@ -934,7 +934,7 @@ impl Evaluator<'_> {
                     return Ok(TypedValue { value: v.value, ty });
                 }
                 self.insert(
-                    p.name.clone(),
+                    p.name,
                     Binding {
                         ty,
                         value: v.value,
@@ -1067,7 +1067,7 @@ impl Evaluator<'_> {
 
     fn constant_constructor(&self, scope: usize, name: &str) -> Option<&crate::value::Constructor> {
         let scope = self.session.scopes.get(scope);
-        let Value::Constructor(constructor) = &scope.bindings.get(name)?.value else {
+        let Value::Constructor(constructor) = &scope.bindings.get(name.into())?.value else {
             return None;
         };
         let constant = |candidate: &crate::value::Constructor| {
@@ -1079,7 +1079,7 @@ impl Evaluator<'_> {
         };
         if !constant(constructor)
             || scope.imports.values().any(|id| {
-                self.session.scopes.get(*id).exported_binding(name).is_some_and(|binding| {
+                self.session.scopes.get(*id).exported_binding(name.into()).is_some_and(|binding| {
                     !matches!(&binding.value, Value::Constructor(other) if constant(other))
                 })
             })
@@ -1092,11 +1092,11 @@ impl Evaluator<'_> {
     // A nullary accessor can read a global without changing it.
     fn default_accessor_value(&self, id: usize, name: &str) -> Option<&Value> {
         let scope = self.session.scopes.get(id);
-        let candidates = scope.bindings.get(name).into_iter().chain(
+        let candidates = scope.bindings.get(name.into()).into_iter().chain(
             scope
                 .imports
                 .values()
-                .filter_map(|id| self.session.scopes.get(*id).exported_binding(name)),
+                .filter_map(|id| self.session.scopes.get(*id).exported_binding(name.into())),
         );
         let mut constant: Option<&Value> = None;
         for binding in candidates {
@@ -1126,7 +1126,7 @@ impl Evaluator<'_> {
                 let value = &self
                     .session
                     .scopes
-                    .lookup(function.environment, variable, true)?
+                    .lookup(function.environment, *variable, true)?
                     .value;
                 if !matches!(
                     value,
@@ -1186,7 +1186,7 @@ impl Evaluator<'_> {
                     return Ok(TypedValue { value, ty });
                 }
                 self.insert(
-                    p.name.clone(),
+                    p.name,
                     Binding {
                         ty,
                         value,

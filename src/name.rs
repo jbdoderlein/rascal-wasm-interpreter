@@ -114,3 +114,107 @@ impl<'de> serde::Deserialize<'de> for Name {
         std::borrow::Cow::<str>::deserialize(deserializer).map(|text| (&*text).into())
     }
 }
+
+/// The name of a variable, a function, or a label. Each identifier is in the table of
+/// names, so equal identifiers have equal addresses.
+#[derive(Clone, Copy, PartialOrd, Ord, serde::Serialize)]
+pub(crate) struct Ident(&'static str);
+
+impl Ident {
+    #[inline]
+    pub fn address(self) -> usize {
+        self.0.as_ptr() as usize
+    }
+    pub const fn as_str(&self) -> &'static str {
+        self.0
+    }
+}
+impl From<Name> for Ident {
+    fn from(name: Name) -> Self {
+        // A fixed name is not in the table.
+        name.0.into()
+    }
+}
+impl From<Ident> for Name {
+    fn from(ident: Ident) -> Self {
+        Self(ident.0)
+    }
+}
+impl From<&str> for Ident {
+    fn from(text: &str) -> Self {
+        Self(Name::from(text).0)
+    }
+}
+impl From<&String> for Ident {
+    fn from(text: &String) -> Self {
+        text.as_str().into()
+    }
+}
+impl From<String> for Ident {
+    fn from(text: String) -> Self {
+        text.as_str().into()
+    }
+}
+impl From<Ident> for String {
+    fn from(ident: Ident) -> Self {
+        ident.0.into()
+    }
+}
+impl std::ops::Deref for Ident {
+    type Target = str;
+    fn deref(&self) -> &str {
+        self.0
+    }
+}
+impl PartialEq for Ident {
+    fn eq(&self, other: &Self) -> bool {
+        self.address() == other.address()
+    }
+}
+impl Eq for Ident {}
+impl PartialEq<str> for Ident {
+    fn eq(&self, other: &str) -> bool {
+        self.0 == other
+    }
+}
+impl PartialEq<&str> for Ident {
+    fn eq(&self, other: &&str) -> bool {
+        self.0 == *other
+    }
+}
+impl PartialEq<String> for Ident {
+    fn eq(&self, other: &String) -> bool {
+        self.0 == other
+    }
+}
+impl PartialEq<Ident> for String {
+    fn eq(&self, other: &Ident) -> bool {
+        self == other.0
+    }
+}
+impl std::hash::Hash for Ident {
+    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+        // Equal identifiers have equal addresses.
+        state.write_usize(self.address());
+    }
+}
+impl AsRef<str> for Ident {
+    fn as_ref(&self) -> &str {
+        self.0
+    }
+}
+impl std::fmt::Display for Ident {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.0)
+    }
+}
+impl std::fmt::Debug for Ident {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        std::fmt::Debug::fmt(self.0, f)
+    }
+}
+impl<'de> serde::Deserialize<'de> for Ident {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        std::borrow::Cow::<str>::deserialize(deserializer).map(|text| (&*text).into())
+    }
+}

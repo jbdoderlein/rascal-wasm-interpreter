@@ -282,7 +282,7 @@ mod tests {
             )
             .result;
         assert!(result.diagnostic.is_none(), "{result:?}");
-        let scope = session.scopes.find(0, "f").unwrap();
+        let scope = session.scopes.find(0, "f".into()).unwrap();
         let Value::Function(functions) = &session.scopes.get(scope).bindings["f"].value else {
             panic!()
         };

@@ -108,7 +108,7 @@ impl Evaluator<'_> {
         let Some(Binding {
             value: Value::Location(root),
             ..
-        }) = self.lookup("projectRoot")
+        }) = self.lookup("projectRoot".into())
         else {
             return Err(self.error(
                 span,

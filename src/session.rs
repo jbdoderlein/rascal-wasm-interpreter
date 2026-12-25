@@ -46,6 +46,7 @@ mod string_encodings;
 mod string_library;
 mod value_io;
 
+use crate::name::Ident;
 use crate::integer::Integer;
 use crate::name::Name;
 use crate::shared::Shared;
@@ -124,7 +125,7 @@ pub(crate) struct AccumulationFrame {
     pub scope: usize,
     /// The number of captures when the scope was made.
     pub mark: u64,
-    pub label: Option<String>,
+    pub label: Option<Ident>,
 }
 
 /// A function in one environment. A module that extends another module shares the code.
@@ -150,7 +151,7 @@ pub(crate) struct FunctionCode {
     pub keywords: Vec<KeywordParameter>,
     pub guard: Vec<Clause>,
     pub is_default: bool,
-    pub name: Option<String>,
+    pub name: Option<Ident>,
     pub type_bindings: crate::VecMap<Type>,
     pub dynamic_type_bindings: crate::VecMap<Type>,
     pub body: FunctionBody,
@@ -421,9 +422,9 @@ impl Session {
 enum Flow {
     Value(TypedValue),
     Return(TypedValue),
-    Break(Option<String>),
-    Continue(Option<String>),
-    Fail(Option<String>),
+    Break(Option<crate::name::Ident>),
+    Continue(Option<crate::name::Ident>),
+    Fail(Option<crate::name::Ident>),
     Insert(TypedValue),
     RejectCall,
 }
@@ -505,12 +506,12 @@ struct Evaluator<'a> {
     loops: usize,
     type_bindings: crate::VecMap<Type>,
     dynamic_type_bindings: crate::VecMap<Type>,
-    function_name: Option<String>,
+    function_name: Option<Ident>,
     current_span: Span,
     /// The current span after the last literal of a pattern.
     literal_span: Option<Span>,
     accumulators: Vec<AccumulationFrame>,
-    control_labels: Vec<String>,
+    control_labels: Vec<Ident>,
     visits: Vec<Option<String>>,
     traversal_depth: usize,
     active_tries: usize,
@@ -532,29 +533,29 @@ impl Evaluator<'_> {
     fn semantic(&self, message: &'static str, span: Span) -> ExecutionError {
         self.error(span, "UnsupportedOperation", message)
     }
-    fn lookup(&self, name: &str) -> Option<&Binding> {
+    fn lookup(&self, name: Ident) -> Option<&Binding> {
         self.session.scopes.lookup(self.scope, name, false)
     }
     // QualifiedNamePattern uses getSimpleVariable, which excludes named functions.
-    fn lookup_variable(&self, name: &str) -> Option<&Binding> {
+    fn lookup_variable(&self, name: Ident) -> Option<&Binding> {
         self.session.scopes.lookup(self.scope, name, true)
     }
-    fn lookup_mut(&mut self, name: &str) -> Option<&mut Binding> {
+    fn lookup_mut(&mut self, name: Ident) -> Option<&mut Binding> {
         self.session.scopes.lookup_mut(self.scope, name)
     }
-    fn insert(&mut self, name: String, binding: Binding) {
+    fn insert(&mut self, name: impl Into<Ident>, binding: Binding) {
         self.session
             .scopes
             .get_mut(self.scope)
             .bindings
-            .insert(name, binding);
+            .insert(name.into(), binding);
     }
     fn exists_here(&self, name: &str) -> bool {
         self.session
             .scopes
             .get(self.scope)
             .bindings
-            .contains_key(name)
+            .contains_key(name.into())
     }
     fn validate_type(&self, ty: &Type, span: Span) -> Result<(), ExecutionError> {
         self.resolve_type(ty, span).map(|_| ())
@@ -764,10 +765,10 @@ impl Evaluator<'_> {
                     .as_ref()
                     .is_some_and(|names| names.contains(member))
             {
-                if let Some(binding) = scope.bindings.get(member) {
+                if let Some(binding) = scope.bindings.get(member.into()) {
                     consider(binding);
                 }
-                if let Some(binding) = scope.shadowed_constructors.get(member) {
+                if let Some(binding) = scope.shadowed_constructors.get(&member.into()) {
                     consider(binding);
                 }
             }
@@ -779,10 +780,10 @@ impl Evaluator<'_> {
                         .as_ref()
                         .is_some_and(|names| names.contains(member))
                     {
-                        if let Some(binding) = imported.exported_binding(member) {
+                        if let Some(binding) = imported.exported_binding(member.into()) {
                             consider(binding);
                         }
-                        if let Some(binding) = imported.shadowed_constructors.get(member) {
+                        if let Some(binding) = imported.shadowed_constructors.get(&member.into()) {
                             consider(binding);
                         }
                     }
@@ -844,9 +845,9 @@ impl Evaluator<'_> {
                 )
             })
     }
-    fn resolve_name(&self, name: &str, span: Span) -> Result<TypedValue, ExecutionError> {
+    fn resolve_name(&self, name: Ident, span: Span) -> Result<TypedValue, ExecutionError> {
         let span = self.trim_span(span);
-        if let Some((module, member)) = crate::scopes::split_qualified(name) {
+        if let Some((module, member)) = crate::scopes::split_qualified(&name) {
             if let Some(constructor) = self.qualified_constructor(module, member, span)? {
                 return Ok(constructor);
             }
@@ -861,11 +862,11 @@ impl Evaluator<'_> {
                 };
                 if let Some(target) = target {
                     let target_scope = self.session.scopes.get(target);
-                    let binding = if !own && target_scope.shadowed_constructors.contains_key(member)
+                    let binding = if !own && target_scope.shadowed_constructors.contains_key(&member.into())
                     {
-                        target_scope.exported_binding(member)
+                        target_scope.exported_binding(member.into())
                     } else {
-                        target_scope.bindings.get(member)
+                        target_scope.bindings.get(member.into())
                     };
                     if let Some(binding) = binding {
                         return self.binding_value(binding, span);
@@ -889,12 +890,12 @@ impl Evaluator<'_> {
         }
         if let Some(b) = self.lookup(name) {
             if let Value::Constructor(constructor) = &b.value {
-                if crate::scopes::split_qualified(name).is_none()
+                if crate::scopes::split_qualified(&name).is_none()
                     && crate::reification::schemas()
                         .get(constructor.datatype.as_str())
-                        .and_then(|s| s.constructors.get(name))
+                        .and_then(|s| s.constructors.get(name.as_str()))
                         .is_some_and(|fields| fields.positional == constructor.fields)
-                    && library::available(name, &self.session.imports)
+                    && library::available(&name, &self.session.imports)
                 {
                     return Ok(TypedValue::plain(Value::Builtin(format!(
                         "type-schema::{name}"
@@ -903,7 +904,7 @@ impl Evaluator<'_> {
             }
             return self.read_name_binding(name, b, span);
         }
-        if let Some((module, _)) = crate::scopes::split_qualified(name) {
+        if let Some((module, _)) = crate::scopes::split_qualified(&name) {
             if !self.session.imports.contains(module) {
                 return Err(self.error(
                     span,
@@ -912,9 +913,9 @@ impl Evaluator<'_> {
                 ));
             }
         }
-        let builtin = name == "type" || library::available(name, &self.session.imports);
+        let builtin = name == "type" || library::available(&name, &self.session.imports);
         if builtin {
-            if crate::scopes::split_qualified(name).is_some_and(|(module, member)| {
+            if crate::scopes::split_qualified(&name).is_some_and(|(module, member)| {
                 content::module(module) && content::constructor_only(member)
             }) {
                 return Err(self.error(
@@ -924,7 +925,7 @@ impl Evaluator<'_> {
                 ));
             }
             let name =
-                content::builtin_name(name, &self.session.imports).unwrap_or_else(|| name.into());
+                content::builtin_name(&name, &self.session.imports).unwrap_or_else(|| name.into());
             return Ok(TypedValue::plain(Value::Builtin(name)));
         }
         Err(self.error(
@@ -939,7 +940,7 @@ impl Evaluator<'_> {
     }
     fn read_name_binding(
         &self,
-        name: &str,
+        name: Ident,
         binding: &Binding,
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
@@ -1050,7 +1051,7 @@ impl Evaluator<'_> {
         let parent = self.scope;
         self.scope = self.session.scopes.allocate(parent);
         let evaluation = self.walk_clauses(clauses, 0, ClauseMode::Fresh, &mut |e| {
-            let scope = e.session.scopes.find(e.scope, "it").unwrap_or(e.scope);
+            let scope = e.session.scopes.find(e.scope, "it".into()).unwrap_or(e.scope);
             e.session.scopes.get_mut(scope).bindings.insert(
                 "it".into(),
                 Binding {
@@ -1244,11 +1245,11 @@ impl Evaluator<'_> {
         match &expression.kind {
             ExprKind::Name(name) => {
                 if let Some(Binding { value: Value::Boolean(present), .. }) =
-                    self.lookup_variable(&Self::keyword_presence_name(name))
+                    self.lookup_variable(Self::keyword_presence_name(name).into())
                 {
                     return Ok(*present);
                 }
-                match self.resolve_name(name, expression.span) {
+                match self.resolve_name(*name, expression.span) {
                     Ok(_) => Ok(true),
                     Err(ExecutionError::Diagnostic(d))
                         if matches!(
@@ -1433,7 +1434,7 @@ impl Evaluator<'_> {
             ExprKind::DateTime(text) => crate::datetime::DateTimeValue::parse(text, true)
                 .map(|v| TypedValue::plain(Value::DateTime(Box::new(v))))
                 .map_err(|error| self.error(e.span, error.kind, error.message)),
-            ExprKind::Name(name) => self.resolve_name(name, e.span),
+            ExprKind::Name(name) => self.resolve_name(*name, e.span),
             ExprKind::Call(callee, arguments) => self.call_expr(callee, arguments, e.span),
             ExprKind::Binary(op, _, _) if matches!(op.as_str(), "<<" | ">>") => Err(self.error(
                 e.span,
@@ -2827,7 +2828,7 @@ impl Evaluator<'_> {
     fn assignable_value(&mut self, target: &Assignable) -> Result<TypedValue, ExecutionError> {
         self.check(target.span)?;
         match &target.kind {
-            AssignableKind::Name(name) => self.resolve_name(name, target.span),
+            AssignableKind::Name(name) => self.resolve_name(*name, target.span),
             AssignableKind::Index(receiver, index) => {
                 let value = self.assignable_value(receiver)?;
                 let key = self.expr(index)?;
@@ -2895,7 +2896,7 @@ impl Evaluator<'_> {
         self.check(target.span)?;
         match &target.kind {
             AssignableKind::Name(name) => {
-                if self.lookup(name).is_none() {
+                if self.lookup(*name).is_none() {
                     return Err(self.error(
                         self.assignment_location(target),
                         "UndeclaredVariable",
@@ -2922,7 +2923,7 @@ impl Evaluator<'_> {
         }
     }
     fn target_inferred(&self, target: &Assignable) -> bool {
-        matches!(&target.kind,AssignableKind::Name(name) if self.lookup(name).is_some_and(|b|b.inferred))
+        matches!(&target.kind,AssignableKind::Name(name) if self.lookup(*name).is_some_and(|b|b.inferred))
     }
     /// Release the reference of a plain variable to a collection, so that an
     /// element assignment changes the collection without a copy (D59).
@@ -2945,8 +2946,8 @@ impl Evaluator<'_> {
             return Ok(None);
         }
         self.check(target.span)?;
-        self.check_import_collision(name, target.span, false)?;
-        let Some(binding) = self.lookup_mut(name) else {
+        self.check_import_collision(*name, target.span, false)?;
+        let Some(binding) = self.lookup_mut(*name) else {
             return Ok(None);
         };
         if !held(&binding.value) {
@@ -2964,7 +2965,7 @@ impl Evaluator<'_> {
     }
     fn store_released(&mut self, name: &str, value: Value, ty: Type) -> TypedValue {
         let binding = self
-            .lookup_mut(name)
+            .lookup_mut(name.into())
             .expect("The released variable stays bound.");
         binding.value = value.clone();
         binding.ty = ty.clone();
@@ -2986,7 +2987,7 @@ impl Evaluator<'_> {
         if op != "+=" || matches!(rhs.value, Value::Void | Value::Uninitialized) {
             return Ok(None);
         }
-        let Some((held, ty)) = self.lookup(name).and_then(|b| match (&b.value, b.ty.unlabel()) {
+        let Some((held, ty)) = self.lookup(*name).and_then(|b| match (&b.value, b.ty.unlabel()) {
             (Value::List(values), Type::List(_)) | (Value::Set(values), Type::Set(_)) => {
                 Some((values.clone(), b.ty.clone()))
             }
@@ -3057,14 +3058,14 @@ impl Evaluator<'_> {
         self.check(target.span)?;
         match &target.kind {
             AssignableKind::Name(name) => {
-                self.check_import_collision(name, target.span, false)?;
+                self.check_import_collision(*name, target.span, false)?;
                 let native_mime =
                     name == "mimeTypes" && self.session.imports.iter().any(|m| content::module(m));
                 if native_mime
                     && self
                         .session
                         .scopes
-                        .find(self.scope, name)
+                        .find(self.scope, *name)
                         .is_some_and(|id| {
                             id == 0 || self.session.scopes.get(id).module_name.is_some()
                         })
@@ -3077,7 +3078,7 @@ impl Evaluator<'_> {
                 if let Some(next) = self.append_in_place(target, op, &rhs, span)? {
                     return Ok(next);
                 }
-                let binding = self.lookup(name);
+                let binding = self.lookup(*name);
                 let old = binding.map(|b| (b.inferred, b.ty.clone()));
                 let previous = binding.map(|b| TypedValue {
                     value: b.value.clone(),
@@ -3106,12 +3107,12 @@ impl Evaluator<'_> {
                         }
                         next.ty = ty;
                     }
-                    let binding = self.lookup_mut(name).unwrap();
+                    let binding = self.lookup_mut(*name).unwrap();
                     binding.value = next.value.clone();
                     binding.ty = next.ty.clone();
                 } else {
                     self.insert(
-                        name.clone(),
+                        *name,
                         Binding {
                             value: next.value.clone(),
                             ty: next.ty.clone(),
@@ -3768,14 +3769,14 @@ impl Evaluator<'_> {
     #[inline(never)]
     fn solve_statement(
         &mut self,
-        names: &[(String, Span)],
+        names: &[(crate::name::Ident, Span)],
         bound: Option<&Expr>,
         body: &Stmt,
         span: Span,
     ) -> Result<Flow, ExecutionError> {
         let mut previous = names
             .iter()
-            .map(|(name, location)| self.resolve_name(name, *location).map(|v| v.value))
+            .map(|(name, location)| self.resolve_name(*name, *location).map(|v| v.value))
             .collect::<Result<Vec<_>, _>>()?;
         let parent = self.scope;
         self.scope = self.session.scopes.allocate(parent);
@@ -3824,7 +3825,7 @@ impl Evaluator<'_> {
                 }
                 let mut changed = false;
                 for ((name, location), previous) in names.iter().zip(&mut previous) {
-                    let current = self.resolve_name(name, *location)?.value;
+                    let current = self.resolve_name(*name, *location)?.value;
                     changed |= !current
                         .equal(previous)
                         .map_err(|message| self.semantic(message, span))?;
@@ -3896,7 +3897,7 @@ impl Evaluator<'_> {
         Ok(Flow::Value(self.declare_function(
             *syntax,
             result.clone(),
-            name.clone(),
+            name.to_string(),
             parameters.clone(),
             keywords.clone(),
             guard.clone(),
@@ -3938,7 +3939,7 @@ impl Evaluator<'_> {
             Value::Uninitialized
         };
         self.insert(
-            name.into(),
+            name,
             Binding {
                 ty: ty.clone(),
                 value: value.clone(),

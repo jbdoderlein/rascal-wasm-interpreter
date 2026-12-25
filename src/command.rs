@@ -1,5 +1,6 @@
 //! Parse the supported command syntax with the shared generalized engine.
 
+use crate::name::Ident;
 use std::cell::RefCell;
 use std::collections::{BTreeMap, VecDeque};
 
@@ -101,8 +102,8 @@ pub(crate) struct Pattern {
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) enum PatternKind {
     Wildcard,
-    Name(String),
-    Typed(Type, String),
+    Name(Ident),
+    Typed(Type, Ident),
     Guarded(Type, Box<Pattern>),
     Literal(Box<Expr>),
     Regex(String),
@@ -114,7 +115,7 @@ pub(crate) enum PatternKind {
     Splice(Box<Pattern>),
     Constructor(String, Vec<Pattern>, Vec<(String, Pattern)>),
     Node(Box<Pattern>, Vec<Pattern>, Vec<(String, Pattern)>),
-    Becomes(Option<Type>, String, Box<Pattern>),
+    Becomes(Option<Type>, Ident, Box<Pattern>),
     Concrete(Type, Vec<ConcretePart>),
     Descendant(Box<Pattern>),
     Anti(Box<Pattern>),
@@ -123,7 +124,7 @@ pub(crate) enum PatternKind {
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub(crate) enum ConcretePart {
     Text(String),
-    Hole(Type, String, Span),
+    Hole(Type, Ident, Span),
 }
 
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
@@ -152,12 +153,12 @@ pub(crate) enum ExprKind {
         clauses: Vec<Clause>,
     },
     Visit {
-        label: Option<String>,
+        label: Option<Ident>,
         strategy: VisitStrategy,
         subject: Box<Expr>,
         cases: Vec<VisitCase>,
     },
-    Name(String),
+    Name(Ident),
     Reify(Type),
     InlineParse(Type, Box<Expr>),
     Concrete(Type, Vec<ConcretePart>, usize),
@@ -210,7 +211,7 @@ pub(crate) struct Parameter {
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) struct KeywordParameter {
     pub ty: Type,
-    pub name: String,
+    pub name: Ident,
     pub default: Expr,
     pub span: Span,
 }
@@ -378,7 +379,7 @@ pub(crate) struct Assignable {
 
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) enum AssignableKind {
-    Name(String),
+    Name(Ident),
     Index(Box<Assignable>, Expr),
     Field(Box<Assignable>, String),
     Tuple(Vec<Assignable>),
@@ -401,11 +402,11 @@ pub(crate) struct Stmt {
 pub(crate) enum StmtKind {
     Empty,
     Expr(Expr),
-    Declare(Type, Vec<(String, Option<Expr>)>),
+    Declare(Type, Vec<(Ident, Option<Expr>)>),
     Assign(Assignable, String, Expr),
     Block(Vec<Stmt>),
     While(Vec<Clause>, Box<Stmt>),
-    Solve(Vec<(String, Span)>, Option<Expr>, Box<Stmt>),
+    Solve(Vec<(Ident, Span)>, Option<Expr>, Box<Stmt>),
     DoWhile(Box<Stmt>, Expr),
     If(Vec<Clause>, Box<Stmt>, Option<Box<Stmt>>),
     For {
@@ -420,18 +421,18 @@ pub(crate) enum StmtKind {
         finally: Option<Box<Stmt>>,
     },
     Assert(Expr, Option<Expr>),
-    Labeled(String, Box<Stmt>),
-    Append(Option<String>, Box<Stmt>),
-    Insert(Option<String>, Box<Stmt>),
-    Break(Option<String>),
-    Continue(Option<String>),
+    Labeled(Ident, Box<Stmt>),
+    Append(Option<Ident>, Box<Stmt>),
+    Insert(Option<Ident>, Box<Stmt>),
+    Break(Option<Ident>),
+    Continue(Option<Ident>),
     Switch(Expr, Vec<SwitchCase>),
-    Fail(Option<String>),
+    Fail(Option<Ident>),
     LocalJavaDeclaration,
     Function {
         syntax: SyntaxHash,
         result: Type,
-        name: String,
+        name: Ident,
         parameters: Vec<Parameter>,
         keywords: Vec<KeywordParameter>,
         guard: Vec<Clause>,
@@ -3680,7 +3681,7 @@ impl Reader<'_> {
                 let ty = self.binding_type(children[2])?;
                 parts.push(ConcretePart::Hole(
                     ty,
-                    self.name(children[3]),
+                    self.name(children[3]).into(),
                     self.span(node),
                 ));
             } else {
@@ -3751,7 +3752,7 @@ impl Reader<'_> {
                     } => Command::Function {
                         syntax,
                         result,
-                        name,
+                        name: name.to_string(),
                         parameters,
                         keywords,
                         guard,
@@ -3848,7 +3849,7 @@ impl Reader<'_> {
                 let c = self.children(node);
                 Ok(KeywordParameter {
                     ty: self.ty(c[0]),
-                    name: self.name(c[1]),
+                    name: self.name(c[1]).into(),
                     default: self.expr(c[4])?,
                     span: self.span(node),
                 })
@@ -4142,7 +4143,7 @@ impl Reader<'_> {
             if name == "_" {
                 PatternKind::Wildcard
             } else {
-                PatternKind::Name(name)
+                PatternKind::Name(name.into())
             }
         };
         let kind = match self.label(node) {
@@ -4153,7 +4154,7 @@ impl Reader<'_> {
             "anti" => PatternKind::Anti(Box::new(self.pattern(c[2])?)),
             "name" => name_kind(self.pattern_name(c[0])),
             "regex" => PatternKind::Regex(self.text(c[0]).into()),
-            "typed" => PatternKind::Typed(self.binding_type(c[0])?, self.name(c[1])),
+            "typed" => PatternKind::Typed(self.binding_type(c[0])?, self.name(c[1]).into()),
             "guarded" => PatternKind::Guarded(self.ty(c[2]), Box::new(self.pattern(c[5])?)),
             "integer" => PatternKind::Literal(Box::new(Expr {
                 kind: ExprKind::Integer(self.integer(c[0])),
@@ -4257,7 +4258,7 @@ impl Reader<'_> {
                 } else if self.label(node) == "named_node" {
                     PatternKind::Node(
                         Box::new(Pattern {
-                            kind: PatternKind::Typed(self.ty(c[0]), self.name(c[1])),
+                            kind: PatternKind::Typed(self.ty(c[0]), self.name(c[1]).into()),
                             span: Span {
                                 start: self.span(c[0]).start,
                                 end: self.span(c[1]).end,
@@ -4271,10 +4272,10 @@ impl Reader<'_> {
                     PatternKind::Constructor(self.pattern_name(c[0]), positional, keywords)
                 }
             }
-            "becomes" => PatternKind::Becomes(None, self.name(c[0]), Box::new(self.pattern(c[3])?)),
+            "becomes" => PatternKind::Becomes(None, self.name(c[0]).into(), Box::new(self.pattern(c[3])?)),
             "typed_becomes" => PatternKind::Becomes(
                 Some(self.ty(c[0])),
-                self.name(c[1]),
+                self.name(c[1]).into(),
                 Box::new(self.pattern(c[4])?),
             ),
             "splice" => PatternKind::Splice(Box::new(self.pattern(c[2])?)),
@@ -4412,8 +4413,8 @@ impl Reader<'_> {
             _ => unreachable!(),
         })
     }
-    fn target(&self, node: NodeId) -> Option<String> {
-        (self.label(node) != "empty").then(|| self.name(self.children(node)[0]))
+    fn target(&self, node: NodeId) -> Option<Ident> {
+        (self.label(node) != "empty").then(|| self.name(self.children(node)[0]).into())
     }
 
     fn visit(&self, node: NodeId) -> Result<ExprKind, Diagnostic> {
@@ -4526,9 +4527,9 @@ impl Reader<'_> {
                 result: Box::new(self.expr(c[5])?),
                 clauses: self.clauses(c[8])?,
             },
-            "name" => ExprKind::Name(self.name(c[0])),
+            "name" => ExprKind::Name(self.name(c[0]).into()),
             "qualified_name" => {
-                ExprKind::Name(format!("{}::{}", self.module_name(c[0]), self.name(c[3])))
+                ExprKind::Name(format!("{}::{}", self.module_name(c[0]), self.name(c[3])).into())
             }
             "true" => ExprKind::Boolean(true),
             "false" => ExprKind::Boolean(false),
@@ -4654,7 +4655,7 @@ impl Reader<'_> {
         self.check_interrupt(node)?;
         let c = self.children(node);
         let kind = match self.label(node) {
-            "name" => AssignableKind::Name(self.name(c[0])),
+            "name" => AssignableKind::Name(self.name(c[0]).into()),
             "index" => AssignableKind::Index(Box::new(self.assignable(c[0])?), self.expr(c[3])?),
             "field" => AssignableKind::Field(Box::new(self.assignable(c[0])?), self.name(c[3])),
             "tuple" => AssignableKind::Tuple(self.assignables(c[2])?),
@@ -4717,7 +4718,7 @@ impl Reader<'_> {
         result.reverse();
         Ok(result)
     }
-    fn variables(&self, node: NodeId) -> Result<Vec<(String, Option<Expr>)>, Diagnostic> {
+    fn variables(&self, node: NodeId) -> Result<Vec<(Ident, Option<Expr>)>, Diagnostic> {
         let mut result = Vec::new();
         let mut cursor = node;
         loop {
@@ -4731,7 +4732,7 @@ impl Reader<'_> {
             } else {
                 None
             };
-            result.push((self.name(v[0]), initial));
+            result.push((self.name(v[0]).into(), initial));
             if !more {
                 break;
             }
@@ -4781,7 +4782,7 @@ impl Reader<'_> {
             children
         };
         let kind = match self.label(node) {
-            "labeled" => StmtKind::Labeled(self.name(c[0]), Box::new(self.stmt(c[3])?)),
+            "labeled" => StmtKind::Labeled(self.name(c[0]).into(), Box::new(self.stmt(c[3])?)),
             "visit" => StmtKind::Expr(self.expr(node)?),
             "append" => StmtKind::Append(self.target(c[2]), Box::new(self.stmt(c[3])?)),
             "insert" => StmtKind::Insert(self.target(c[2]), Box::new(self.stmt(c[3])?)),
@@ -4815,7 +4816,7 @@ impl Reader<'_> {
                 StmtKind::Function {
                     syntax: self.callable_syntax(function_node)?,
                     result: self.ty(c[0]),
-                    name: self.name(c[1]),
+                    name: self.name(c[1]).into(),
                     parameters: self.parameters(c[4])?,
                     keywords: self.parameter_keywords(c[4])?,
                     guard: if self.label(body) == "expression" {
@@ -4848,7 +4849,7 @@ impl Reader<'_> {
                 StmtKind::Switch(self.expr(c[4])?, cases)
             }
             "fail" => StmtKind::Fail(None),
-            "fail_label" => StmtKind::Fail(Some(self.name(c[2]))),
+            "fail_label" => StmtKind::Fail(Some(self.name(c[2]).into())),
             "return" => {
                 let operand = Box::new(self.stmt(c[2])?);
                 StmtKind::Return(match operand.kind {
@@ -4908,7 +4909,7 @@ impl Reader<'_> {
                     let nodes = self.children(cursor);
                     let more = self.label(cursor) == "more";
                     let name = if more { nodes[3] } else { nodes[0] };
-                    names.push((self.module_name(name), self.span(name)));
+                    names.push((self.module_name(name).into(), self.span(name)));
                     if !more {
                         break;
                     }
@@ -4963,7 +4964,7 @@ impl Reader<'_> {
                     end: body.span.end,
                 };
                 return Ok(Stmt {
-                    kind: StmtKind::Labeled(label, Box::new(body)),
+                    kind: StmtKind::Labeled(label.into(), Box::new(body)),
                     span: self.span(node),
                 });
             }
