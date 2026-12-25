@@ -175,6 +175,15 @@ enum Exit {
     Jump(String, Option<usize>),
 }
 
+/// The target `name[key]` or `name[key] ? default`.
+struct Element<'a> {
+    target: Span,
+    name: Ident,
+    receiver: Span,
+    key: &'a Expr,
+    default: Option<&'a Expr>,
+}
+
 type Solution<'s, 'a> = dyn FnMut(&mut Emitter<'a>) -> Res<()> + 's;
 
 struct Emitter<'a> {
@@ -1019,9 +1028,100 @@ impl<'a> Emitter<'a> {
             {
                 self.tuple_assignment(target, targets, value)?;
             }
-            _ => self.assign_node(target, op, value)?,
+            _ => match self.element(target) {
+                Some(element) => self.assign_element(element, op, value)?,
+                None => self.assign_node(target, op, value)?,
+            },
         }
         Ok(())
+    }
+    /// The target is an element of a Rust variable, and the code can own the collection.
+    fn element(&self, target: &'a Assignable) -> Option<Element<'a>> {
+        let (target, default) = match &target.kind {
+            AssignableKind::Default(target, default) => (&**target, Some(default)),
+            _ => (target, None),
+        };
+        let AssignableKind::Index(receiver, key) = &target.kind else {
+            return None;
+        };
+        let AssignableKind::Name(name) = receiver.kind else {
+            return None;
+        };
+        let changes = |e: &Expr| Uses::of(Node::Expr(e)).assigned.contains(&name);
+        // A handler can read the variable after an error.
+        if self.find(name)?.kind != Kind::Any
+            || self.keeps_variables()
+            || is_wildcard(key)
+            || changes(key)
+            || default.is_some_and(changes)
+        {
+            return None;
+        }
+        Some(Element {
+            target: target.span,
+            name,
+            receiver: receiver.span,
+            key,
+            default,
+        })
+    }
+    fn assign_element(&mut self, element: Element<'a>, op: &str, value: &'a Expr) -> Res<()> {
+        let variable = self.find(element.name).unwrap().clone();
+        let slot = &variable.code;
+        let check = if variable.unset {
+            let (name, span) = (element.name, span_code(element.receiver));
+            format!("e.initialized(&{slot}, {:?}, {span})?;\n", name.as_str())
+        } else {
+            String::new()
+        };
+        let index = span_code(element.key.span);
+        let assign = |key: &str, op: &str, value: &str| {
+            format!(
+                "e.assign_local_element(&mut {slot}, {}, {key}, {op:?}, {value}, ({}, {index}, span))?;",
+                variable.inferred,
+                span_code(element.target)
+            )
+        };
+        self.line("{");
+        let operand = self.expr(value)?;
+        self.line(format!(
+            "let rhs = {};\nlet span = e.current_span;",
+            operand.any()
+        ));
+        let Some(default) = element.default else {
+            self.line(check);
+            let key = self.expr(element.key)?.any();
+            self.line(assign(&key, op, "rhs"));
+            self.line("}");
+            return Ok(());
+        };
+        let key = self.expr(element.key)?.any();
+        self.line(format!(
+            "let key = {key};\n{check}if e.key_defined(&{slot}, &key, {index})? {{"
+        ));
+        // The evaluator computes the key again for each access.
+        let again = |e: &mut Self| {
+            if is_repeatable(element.key) {
+                Ok("key".into())
+            } else {
+                e.expr(element.key).map(|key| key.any())
+            }
+        };
+        let key = again(self)?;
+        self.line(assign(&key, op, "rhs"));
+        self.line("} else {");
+        let initial = self.expr(default)?.any();
+        self.line(format!(
+            "let next = e.assignment_value(Some({initial}), {op:?}, rhs, span)?;"
+        ));
+        let key = again(self)?;
+        self.line(assign(&key, "=", "next"));
+        self.line("}\n}");
+        Ok(())
+    }
+    /// The code is in a `try` statement, so an error does not always leave the function.
+    fn keeps_variables(&self) -> bool {
+        self.closures.iter().any(|closure| !closure.visit)
     }
     fn introduced_kind(&self, key: usize, kind: Kind) -> Kind {
         if self.general.contains(&key) {
@@ -1051,7 +1151,7 @@ impl<'a> Emitter<'a> {
             (Kind::Any, _) => self.line(format!(
                 "e.assign_local(&mut {code}, ({}, {}), {op:?}, {}, {})?;",
                 variable.inferred,
-                self.closures.iter().any(|closure| !closure.visit),
+                self.keeps_variables(),
                 operand.any(),
                 span_code(target)
             )),
@@ -2626,6 +2726,15 @@ fn span_code(span: Span) -> String {
     let mut code = String::new();
     let _ = write!(code, "s({}, {})", span.start, span.end);
     code
+}
+/// A second evaluation gives the same value and has no effect.
+fn is_repeatable(expression: &Expr) -> bool {
+    match &expression.kind {
+        ExprKind::Binary(op, a, b) if !matches!(op.as_str(), "&&" | "||" | "==>" | "<==>") => {
+            is_repeatable(a) && is_repeatable(b)
+        }
+        _ => is_simple(expression),
+    }
 }
 /// The evaluation has no effect and does not fail for an initialized variable.
 fn is_simple(expression: &Expr) -> bool {

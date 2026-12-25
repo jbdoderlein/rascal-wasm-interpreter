@@ -730,6 +730,45 @@ impl Evaluator<'_> {
         *slot = next;
         Ok(())
     }
+    /// Assign to an element of a Rust variable. This is `assign` for an index of a name.
+    fn assign_local_element(
+        &mut self,
+        slot: &mut TypedValue,
+        inferred: bool,
+        key: TypedValue,
+        op: &str,
+        rhs: TypedValue,
+        spans: (Span, Span, Span),
+    ) -> Result<(), ExecutionError> {
+        let old = std::mem::replace(slot, void());
+        let ty = old.ty.clone();
+        let mut fits = inferred;
+        let mut next = self.assign_element(
+            (old, inferred),
+            key,
+            op,
+            rhs,
+            spans,
+            &mut |_, _, _, test| {
+                fits = fits || test(&ty);
+                Ok(())
+            },
+        )?;
+        if inferred {
+            next.ty = ty.lub(&next.ty);
+        } else {
+            if !fits && !next.value.matches(&ty) {
+                return Err(self.error(
+                    spans.2,
+                    "UnexpectedType",
+                    format!("The assignment must have type {}.", ty.name()),
+                ));
+            }
+            next.ty = ty;
+        }
+        *slot = next;
+        Ok(())
+    }
     /// `append_in_place` for a Rust variable. False: the variable did not change.
     fn append_local(
         &self,
