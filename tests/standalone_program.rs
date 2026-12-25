@@ -1,0 +1,89 @@
+//! The removal of functions keeps the behavior of a program.
+use rascal_wasm_interpreter::{compile_program, ModuleSource, Program, Session};
+
+fn module(name: &str, code: &str) -> ModuleSource {
+    ModuleSource {
+        source: format!("test:///{name}.rsc"),
+        code: code.into(),
+    }
+}
+/// Run `main` with all functions and with the remaining functions.
+fn compare(entry: ModuleSource, others: &[ModuleSource]) -> (Program, String) {
+    let run = |sources: &[ModuleSource], artifact: Option<&[u8]>| {
+        let mut session = Session::new();
+        if let Some(artifact) = artifact {
+            session.load_prepared_modules(artifact).unwrap();
+        }
+        let entry = &sources[0].source;
+        let result = session
+            .evaluate_workspace_with_interrupt("cli:///run", "main();", entry, sources, &|| false)
+            .result;
+        format!("{}{:?}{:?}", result.output, result.value, result.diagnostic)
+    };
+    let program = compile_program(entry.clone(), others).unwrap();
+    let mut all = vec![entry];
+    all.extend_from_slice(others);
+    let expected = run(&all, None);
+    assert_eq!(run(&program.sources, Some(&program.prepared)), expected);
+    (program, expected)
+}
+
+#[test]
+fn keeps_functions_that_a_program_reaches_indirectly() {
+    let (program, output) = compare(
+        module(
+            "Overloads",
+            include_str!("../experiments/compiler/standalone/inputs/Overloads.rsc"),
+        ),
+        &[module(
+            "Base",
+            include_str!("../experiments/compiler/standalone/inputs/Base.rsc"),
+        )],
+    );
+    assert!(output.starts_with("[12,9,0]\n[42,210]\n"), "{output}");
+    assert!(program.kept < program.total / 2);
+    let (program, output) = compare(
+        module(
+            "Calculator",
+            &include_str!("../experiments/compiler/standalone/inputs/Calculator.rsc")
+                .replace("list[str] arguments", "list[str] arguments..."),
+        ),
+        &[],
+    );
+    assert!(output.contains("(a + 2) * b   = 42"), "{output}");
+    assert_eq!((program.kept, program.total), (8, 10));
+}
+
+#[test]
+fn removes_the_text_of_an_empty_module_and_keeps_its_import() {
+    let (program, _) = compare(
+        module("Main", "module Main\nimport Unused;\nint main() = 1;"),
+        &[module(
+            "Unused",
+            "module Unused\nint f() = 1;\nint g() = f();",
+        )],
+    );
+    assert_eq!((program.kept, program.total), (1, 3));
+    assert_eq!(program.sources[1].code, "module Unused\n");
+}
+
+#[test]
+fn reports_an_error_in_a_removed_declaration() {
+    let code = "module Main\nint main() = 1;\nint f(Missing x) = 1;";
+    let interpreted = Session::new()
+        .evaluate_workspace_with_interrupt(
+            "cli:///run",
+            "main();",
+            "test:///Main.rsc",
+            &[module("Main", code)],
+            &|| false,
+        )
+        .result
+        .diagnostic;
+    assert!(interpreted.is_some());
+    let compiled = compile_program(module("Main", code), &[]).err();
+    assert_eq!(
+        compiled.map(|error| *error).map(|d| (d.kind, d.location)),
+        interpreted.map(|d| (d.kind, d.location))
+    );
+}

@@ -45,8 +45,8 @@ fn main() {
     let mut paths = Vec::new();
     collect(Path::new(&root), &mut paths);
     paths.sort();
-    let (mut programs, mut calls, mut kept, mut total, mut different, mut rejected) =
-        (0, 0, 0, 0, 0, 0);
+    let (mut programs, mut calls, mut kept, mut total, mut different, mut rejected, mut complete) =
+        (0, 0, 0, 0, 0, 0, 0);
     for path in paths {
         let name = path.strip_prefix(&root).unwrap().with_extension("");
         let parts: Vec<_> = name
@@ -91,6 +91,8 @@ fn main() {
         calls += tests.len();
         kept += program.kept;
         total += program.total;
+        let mut functions = program.functions.iter().filter(|f| f.module != "Main");
+        complete += usize::from(functions.all(|f| f.interpreted.is_none() && f.parts.is_empty()));
         if expected != actual {
             different += 1;
             println!("different {name}: {} of {}", program.kept, program.total);
@@ -106,6 +108,6 @@ fn main() {
         }
     }
     println!(
-        "programs: {programs}, calls: {calls}, declarations: {kept} of {total} stay, different: {different}, rejected: {rejected}"
+        "programs: {programs}, calls: {calls}, declarations: {kept} of {total} stay, different: {different}, rejected: {rejected}, without interpreted parts: {complete}"
     );
 }

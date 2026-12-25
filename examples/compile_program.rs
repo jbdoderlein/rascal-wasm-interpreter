@@ -67,6 +67,19 @@ fn main() {
         program.functions.len(),
         interpreted.count()
     );
+    // A mode without the evaluator must reject these constructs.
+    for function in &program.functions {
+        let at = format!("{} {}", function.module, function.name);
+        if let Some(reason) = &function.interpreted {
+            println!(
+                "needs the evaluator: {at} at offset {}: {reason}",
+                function.offset
+            );
+        }
+        for part in &function.parts {
+            println!("needs the evaluator: {at} at offset {part}");
+        }
+    }
     let sources: Vec<_> = program
         .sources
         .iter()
@@ -78,8 +91,8 @@ fn main() {
     fs::write(output.join("modules.gz"), program.prepared).unwrap();
     fs::write(output.join("library.txt"), program.library.join("\n")).unwrap();
     fs::write(
-        output.join("sources.json"),
-        serde_json::to_string(&sources).unwrap(),
+        output.join("program.json"),
+        serde_json::json!({ "nullary_main": program.nullary_main, "sources": sources }).to_string(),
     )
     .unwrap();
 }

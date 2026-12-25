@@ -23,6 +23,8 @@ pub struct Program {
     pub sources: Vec<ModuleSource>,
     /// The syntax trees for `Session::load_prepared_modules`.
     pub prepared: Vec<u8>,
+    /// `main` has an alternative without parameters.
+    pub nullary_main: bool,
     /// The library modules that the program can read as text.
     pub library: Vec<String>,
     /// The number of function declarations before and after the removal.
@@ -60,10 +62,9 @@ pub fn compile_program(
         }
     }
     // A removed declaration must not hide an error that the interpreter reports.
-    if let Some(error) = load(&full) {
-        if load(&declarations(&modules)).is_none() {
-            return Err(Box::new(error));
-        }
+    let (error, nullary_main) = load(&declarations(&modules));
+    if let (Some(hidden), None) = (load(&full).0, error) {
+        return Err(Box::new(hidden));
     }
     let kept = count(&modules);
     let (code, functions) = generate(&modules);
@@ -82,6 +83,7 @@ pub fn compile_program(
         functions,
         prepared: artifact(&modules),
         sources,
+        nullary_main,
         library,
         total,
         kept,
@@ -235,13 +237,14 @@ fn declarations(modules: &[(ModuleSource, Module)]) -> (Vec<ModuleSource>, Vec<u
     let artifact = artifact(&modules);
     (modules.into_iter().map(|(s, _)| s).collect(), artifact)
 }
-fn load((sources, artifact): &(Vec<ModuleSource>, Vec<u8>)) -> Option<Diagnostic> {
+fn load((sources, artifact): &(Vec<ModuleSource>, Vec<u8>)) -> (Option<Diagnostic>, bool) {
     let mut session = Session::new();
     session.load_prepared_modules(artifact).unwrap();
     let entry = &sources[0].source;
     let result =
         session.evaluate_workspace_with_interrupt("compile:///load", "", entry, sources, &|| false);
-    result.result.diagnostic
+    let nullary_main = session.workspace_exports_nullary_function("main");
+    (result.result.diagnostic, nullary_main)
 }
 
 /// Write the format that `PreparedSources::read` reads.

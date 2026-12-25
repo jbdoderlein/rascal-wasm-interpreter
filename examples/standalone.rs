@@ -2,12 +2,19 @@
 //! builds this file. The output and the exit status are those of `rascal FILE.rsc`.
 use rascal_wasm_interpreter::{Diagnostic, Evaluation, ModuleSource, Session};
 
-const SOURCES: &str = include_str!(concat!(env!("RASCAL_STANDALONE"), "/sources.json"));
+const PROGRAM: &str = include_str!(concat!(env!("RASCAL_STANDALONE"), "/program.json"));
 const MODULES: &[u8] = include_bytes!(concat!(env!("RASCAL_STANDALONE"), "/modules.gz"));
 const COMMAND_SOURCE: &str = "cli:///run";
 
+/// The build makes this record.
+#[derive(serde::Deserialize)]
+struct Embedded {
+    nullary_main: bool,
+    sources: Vec<ModuleSource>,
+}
 struct Program {
     session: Session,
+    nullary_main: bool,
     sources: Vec<ModuleSource>,
 }
 impl Program {
@@ -18,9 +25,14 @@ impl Program {
         session
             .load_prepared_modules(MODULES)
             .expect("The build made the modules.");
+        let Embedded {
+            nullary_main,
+            sources,
+        } = serde_json::from_str(PROGRAM).expect("The build made the program.");
         Self {
             session,
-            sources: serde_json::from_str(SOURCES).expect("The build made the sources."),
+            nullary_main,
+            sources,
         }
     }
     fn evaluate(&mut self, code: &str) -> (Evaluation, Option<String>) {
@@ -91,11 +103,7 @@ fn run(arguments: &[String], write: &mut dyn FnMut(&str)) -> Result<u8, String> 
         return Err(message(error));
     }
     let module = module.ok_or("The entry module did not load.")?;
-    #[cfg(not(target_arch = "wasm32"))]
-    let nullary =
-        arguments.is_empty() && program.session.workspace_exports_nullary_function("main");
-    #[cfg(target_arch = "wasm32")]
-    let nullary = arguments.is_empty();
+    let nullary = arguments.is_empty() && program.nullary_main;
     let (result, _) = program.evaluate(&call(&module, (!nullary).then_some(arguments)));
     write(&result.output);
     if let Some(error) = &result.diagnostic {
