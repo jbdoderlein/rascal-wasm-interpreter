@@ -25,6 +25,8 @@ mod output {
         /// The file for the build variable `RASCAL_COMPILED`.
         pub code: String,
         pub functions: Vec<FunctionReport>,
+        /// The modules that the parser rejects. They stay interpreted.
+        pub rejected: Vec<Diagnostic>,
     }
     #[derive(Debug, serde::Serialize)]
     pub struct FunctionReport {
@@ -38,13 +40,20 @@ mod output {
     }
 
     /// Compile the functions of these modules. The code applies only to these texts.
-    pub fn compile_modules(sources: &[ModuleSource]) -> Result<CompiledCode, Diagnostic> {
+    pub fn compile_modules(sources: &[ModuleSource]) -> CompiledCode {
         let parser = CommandParser::new();
         let mut code = String::new();
         let mut table = String::from("pub(crate) static MODULES: &[CompiledModule] = &[\n");
         let mut functions = Vec::new();
+        let mut rejected = Vec::new();
         for (index, input) in sources.iter().enumerate() {
-            let module = parser.parse_module(&input.source, &input.code, &|| false)?;
+            let module = match parser.parse_module(&input.source, &input.code, &|| false) {
+                Ok(module) => module,
+                Err(diagnostic) => {
+                    rejected.push(diagnostic);
+                    continue;
+                }
+            };
             let source = crate::Source::new(&input.source, &input.code);
             let mut entries = Vec::new();
             for (at, job) in jobs(&module).into_iter().enumerate() {
@@ -89,10 +98,11 @@ mod output {
             );
         }
         table.push_str("];\n");
-        Ok(CompiledCode {
+        CompiledCode {
             code: code + &table,
             functions,
-        })
+            rejected,
+        }
     }
 
     /// Each function with a body in a module, also the nested functions.

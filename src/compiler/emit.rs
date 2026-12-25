@@ -1261,6 +1261,9 @@ impl<'a> Emitter<'a> {
                 self.line("}\n}");
                 Ok(())
             }
+            ExprKind::Binary(op, _, right) if op == "==>" && !once && searches(right) => {
+                no("an implication with a pattern")
+            }
             _ => {
                 let value = self.boolean(condition)?;
                 self.line(format!("if {value} {{"));
@@ -1277,14 +1280,18 @@ impl<'a> Emitter<'a> {
             ExprKind::Binary(op, ..) if op == "&&" => {}
             ExprKind::Binary(op, left, right) if matches!(op.as_str(), "||" | "==>") => {
                 let value = self.fresh("b");
-                let left = self.isolated(left)?;
+                let before = self.leaked.clone();
+                let left = self.boolean(left)?;
+                let left_names = std::mem::replace(&mut self.leaked, before);
                 self.line(format!("let {value} = if {left} {{"));
+                // The right operand does not see the variables of the left operand.
                 if op == "||" {
                     self.line("true\n} else {");
-                    let right = self.isolated(right)?;
+                    let right = self.boolean(right)?;
                     self.line(format!("{right}\n}};"));
+                    self.leaked.extend(left_names);
                 } else {
-                    let right = self.isolated(right)?;
+                    let right = self.boolean(right)?;
                     self.line(format!("{right}\n}} else {{ true }};"));
                 }
                 return Ok(value);

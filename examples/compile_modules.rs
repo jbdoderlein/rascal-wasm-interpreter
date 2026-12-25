@@ -25,8 +25,10 @@ fn main() {
             });
         }
     }
-    let compiled =
-        compile_modules(&sources).unwrap_or_else(|d| panic!("{}: {}", d.kind, d.message));
+    let compiled = compile_modules(&sources);
+    for diagnostic in &compiled.rejected {
+        println!("rejected: {}: {}", diagnostic.kind, diagnostic.message);
+    }
     fs::write(output, compiled.code).unwrap();
     let mut reasons = BTreeMap::new();
     let (mut whole, mut parts, mut interpreted) = (0, 0, 0);

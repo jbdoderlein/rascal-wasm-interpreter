@@ -80,6 +80,7 @@ Status: AST evaluation is approved. The session scope store and tracing collecto
 Start with an AST evaluator rather than a bytecode VM.
 The user authorized the proposed direction after the Rust and AST evaluator recommendation.
 Do not add a compiler or optimizer without a demonstrated need and user confirmation.
+D69 adds a compiler to Rust source. The evaluator stays the reference for the meaning of a program.
 
 Preserve immutable values and the required behavior of variable bindings.
 Closures can retain environments, and environments can retain functions.
@@ -1646,3 +1647,24 @@ the limit of 96 calls.
 - The limit depends on the code of the evaluator. A later version can permit a
   different number of calls.
 - [Measurements](EVALUATOR_STACK.md#stack-guard)
+
+## D69. Compiler from Rascal modules to Rust source
+
+Status: confirmed by the user on 2026-12-25 ("I agree"). The user approved an
+experiment first, and a complete implementation if the results were good.
+
+- The compiler reads Rascal modules and writes Rust source. A build with the
+  variable `RASCAL_COMPILED` links this source with the interpreter.
+- A linked module replaces the interpreted functions of a module only if the text
+  of the module is identical. An edited module is interpreted.
+- Compiled and interpreted functions call each other through the same function
+  values. An overload set can contain both.
+- Compiled code calls the operations of the evaluator. The compiler does not
+  implement the semantics a second time.
+- A construct without a direct translation runs in the evaluator. If that is not
+  possible, the complete function is interpreted. The compiler reports the reason.
+- Compiled code depends on names that `extend` or an import can add. The runtime
+  tests these assumptions at each call. If one is false, it interprets the call.
+- The browser cannot compile a module, because a build needs the Rust compiler.
+  Each set of compiled modules is a different binary.
+- [Method, tests, and measurements](../experiments/compiler/README.md)
