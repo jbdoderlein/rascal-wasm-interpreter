@@ -882,7 +882,9 @@ impl<'a> Emitter<'a> {
                 handlers,
                 finally,
             } => self.try_statement(body, handlers, finally.as_deref())?,
-            StmtKind::Solve(..) => return no("solve"),
+            StmtKind::Solve(names, bound, body) => {
+                self.solve(names, bound.as_ref(), body, statement.span)?
+            }
             StmtKind::Insert(_, inner) => {
                 let StmtKind::Expr(value) = &inner.kind else {
                     return no("insert of a statement");
@@ -896,7 +898,33 @@ impl<'a> Emitter<'a> {
                 self.insert(value);
                 self.line("}");
             }
-            StmtKind::Assert(..) => return no("assert"),
+            StmtKind::Assert(condition, message) => {
+                if retries_inside(condition) {
+                    return no("a condition that can need another solution");
+                }
+                self.line("{");
+                let passed = self.expr(condition)?;
+                let passed = match passed.kind {
+                    Kind::Bool => passed.code,
+                    _ => format!(
+                        "e.asserted({}, {})?",
+                        passed.any(),
+                        span_code(statement.span)
+                    ),
+                };
+                self.line(format!("if !{passed} {{"));
+                let (value, span) = match message {
+                    Some(message) => {
+                        let value = self.expr(message)?.any();
+                        (format!("Some({value})"), message.span)
+                    }
+                    None => ("None".into(), statement.span),
+                };
+                let span = span_code(span);
+                self.line(format!(
+                    "return Err(e.failed_assertion({value}, {span}));\n}}\n}}"
+                ));
+            }
             StmtKind::LocalJavaDeclaration => return no("Java declaration"),
         }
         Ok(())
@@ -1449,6 +1477,51 @@ impl<'a> Emitter<'a> {
         self.line(format!("{result}?;\n}}"));
         Ok(())
     }
+    fn solve(
+        &mut self,
+        names: &[(Ident, Span)],
+        bound: Option<&'a Expr>,
+        body: &'a Stmt,
+        span: Span,
+    ) -> Res<()> {
+        if self.introduces(body) {
+            return no("a new variable in the direct body of a solve");
+        }
+        let (previous, limit, rounds) = (
+            self.fresh("previous"),
+            self.fresh("limit"),
+            self.fresh("rounds"),
+        );
+        self.line("{");
+        let values = self.solve_values(names)?;
+        self.line(format!("let mut {previous} = {values};\nlet {limit} = {{"));
+        match bound {
+            Some(bound) => {
+                let bound = self.expr(bound)?;
+                self.line(format!("Some(e.solve_limit({})?)", bound.any()));
+            }
+            None => self.line("None"),
+        }
+        let span = span_code(span);
+        self.line(format!(
+            "}};\nlet mut {rounds} = 0usize;\nloop {{\ne.check({span})?;"
+        ));
+        self.nested(body, true)?;
+        let values = self.solve_values(names)?;
+        self.line(format!(
+            "{rounds} += 1;\nif !e.solve_changed(&mut {previous}, {values}, {span})? \
+             || {limit} == Some({rounds}) {{ break; }}\n}}\n}}"
+        ));
+        Ok(())
+    }
+    /// The values of the variables of a `solve` statement.
+    fn solve_values(&mut self, names: &[(Ident, Span)]) -> Res<String> {
+        let mut values = Vec::new();
+        for (name, span) in names {
+            values.push(format!("{}.value", self.read(*name, *span)?.any()));
+        }
+        Ok(format!("vec![{}]", values.join(", ")))
+    }
     /// Start a case that catches each `fail`. The result is the label of its block.
     fn case(&mut self) -> String {
         let next = self.fresh("'case");
@@ -1900,34 +1973,7 @@ impl<'a> Emitter<'a> {
             },
             ExprKind::Boolean(value) => Operand::new(value.to_string(), Kind::Bool),
             ExprKind::String(value) => self.keep(format!("String::from({value:?})"), Kind::Str),
-            ExprKind::Name(name) => match self.find(*name).cloned() {
-                Some(variable) => {
-                    if variable.unset {
-                        self.line(format!(
-                            "e.initialized(&{}, {:?}, {span})?;",
-                            variable.code,
-                            name.as_str()
-                        ));
-                    }
-                    let operand = Operand {
-                        code: variable.code,
-                        kind: variable.kind,
-                        variable: true,
-                    };
-                    // Another part of the expression can change the variable before the use.
-                    if self.changing.contains(name) {
-                        return Ok(self.keep(operand.owned(), operand.kind));
-                    }
-                    operand
-                }
-                None if self.leaked.contains(name) => {
-                    return no(format!("the name {name} from another part of the scope"));
-                }
-                None => {
-                    let key = self.name(*name);
-                    self.keep(format!("e.global({key}, {span})?"), Kind::Any)
-                }
-            },
+            ExprKind::Name(name) => self.read(*name, expression.span)?,
             ExprKind::Interpolated(parts) => self.interpolated(parts)?,
             ExprKind::Call(callee, arguments) => self.call(callee, arguments, expression.span)?,
             ExprKind::Binary(op, ..) if matches!(op.as_str(), "&&" | "||" | "==>" | "<==>") => {
@@ -2225,13 +2271,67 @@ impl<'a> Emitter<'a> {
             ExprKind::Real(_) | ExprKind::Rational(_) | ExprKind::DateTime(_) => {
                 return no("a literal")
             }
-            ExprKind::Location(_) => return no("a location literal"),
+            ExprKind::Location(parts) => {
+                let uri = self.fresh("uri");
+                self.line(format!("let mut {uri} = String::new();"));
+                for part in parts {
+                    match part {
+                        LocationPart::Text(text) => {
+                            self.line(format!("{uri}.push_str({text:?});"));
+                        }
+                        LocationPart::Expression(value) => {
+                            let operand = self.expr(value)?;
+                            self.line(format!(
+                                "e.location_part(&mut {uri}, {}, {})?;",
+                                operand.any(),
+                                span_code(value.span)
+                            ));
+                        }
+                    }
+                }
+                self.keep(
+                    format!("e.location_literal(&[LocationPart::Text({uri})], {span})?"),
+                    Kind::Any,
+                )
+            }
             ExprKind::Lambda { .. } => return no("a closure"),
             ExprKind::Visit { subject, cases, .. } => self.visit(expression, subject, cases)?,
             ExprKind::Reify(_) => return no("a reified type"),
             ExprKind::Concrete(..) => return no("concrete syntax"),
             ExprKind::InlineParse(..) => return no("inline parse"),
             ExprKind::Splice(_) => return no("a splice"),
+        })
+    }
+    /// The value of a name.
+    fn read(&mut self, name: Ident, span: Span) -> Res<Operand> {
+        let span = span_code(span);
+        Ok(match self.find(name).cloned() {
+            Some(variable) => {
+                if variable.unset {
+                    self.line(format!(
+                        "e.initialized(&{}, {:?}, {span})?;",
+                        variable.code,
+                        name.as_str()
+                    ));
+                }
+                let operand = Operand {
+                    code: variable.code,
+                    kind: variable.kind,
+                    variable: true,
+                };
+                // Another part of the expression can change the variable before the use.
+                if self.changing.contains(&name) {
+                    return Ok(self.keep(operand.owned(), operand.kind));
+                }
+                operand
+            }
+            None if self.leaked.contains(&name) => {
+                return no(format!("the name {name} from another part of the scope"));
+            }
+            None => {
+                let key = self.name(name);
+                self.keep(format!("e.global({key}, {span})?"), Kind::Any)
+            }
         })
     }
     /// The keys of a subscript. A wildcard is `None`.

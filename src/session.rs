@@ -3858,33 +3858,11 @@ impl Evaluator<'_> {
     fn other_statement(&mut self, s: &Stmt) -> Result<Flow, ExecutionError> {
         Ok(match &s.kind {
             StmtKind::Assert(condition, message) => {
-                let Value::Boolean(passed) = self.expr(condition)?.value else {
-                    return Err(self.error(
-                        s.span,
-                        "UnexpectedType",
-                        "An assertion requires a Boolean expression.",
-                    ));
-                };
-                if !passed {
-                    let (span, text) = if let Some(e) = message {
-                        let value = self.expr(e)?.value;
-                        let Value::String(text) = value else {
-                            return Err(self.error(
-                                e.span,
-                                "UnexpectedType",
-                                "An assertion message must have type str.",
-                            ));
-                        };
-                        (e.span, text)
-                    } else {
-                        (s.span, "Assertion failed.".into())
-                    };
-                    let fields = if message.is_some() {
-                        vec![Value::String(text.clone())]
-                    } else {
-                        vec![]
-                    };
-                    return Err(self.runtime_error(span, "AssertionFailed", text, fields));
+                let value = self.expr(condition)?;
+                if !self.asserted(value, s.span)? {
+                    let span = message.as_ref().map_or(s.span, |e| e.span);
+                    let message = message.as_ref().map(|e| self.expr(e)).transpose()?;
+                    return Err(self.failed_assertion(message, span));
                 }
                 Flow::Value(TypedValue::plain(Value::Boolean(true)))
             }
@@ -4005,6 +3983,74 @@ impl Evaluator<'_> {
             Flow::Value(result?)
         })
     }
+    /// The test of an `assert` statement.
+    fn asserted(&self, value: TypedValue, span: Span) -> Result<bool, ExecutionError> {
+        match value.value {
+            Value::Boolean(passed) => Ok(passed),
+            _ => Err(self.error(
+                span,
+                "UnexpectedType",
+                "An assertion requires a Boolean expression.",
+            )),
+        }
+    }
+    /// The error of an `assert` statement. `span` is the message, or the statement.
+    fn failed_assertion(&self, message: Option<TypedValue>, span: Span) -> ExecutionError {
+        let (text, fields) = match message.map(|message| message.value) {
+            None => ("Assertion failed.".into(), vec![]),
+            Some(Value::String(text)) => (text.clone(), vec![Value::String(text)]),
+            Some(_) => {
+                return self.error(
+                    span,
+                    "UnexpectedType",
+                    "An assertion message must have type str.",
+                )
+            }
+        };
+        self.runtime_error(span, "AssertionFailed", text, fields)
+    }
+    /// The largest number of iterations of a `solve` statement.
+    fn solve_limit(&self, bound: TypedValue) -> Result<usize, ExecutionError> {
+        let span = self.current_span;
+        let (Type::Int, Value::Integer(number)) = (&bound.ty, &bound.value) else {
+            return Err(self.error(
+                span,
+                "UnexpectedType",
+                "The solve bound must have type int.",
+            ));
+        };
+        if number <= &0.into() {
+            return Err(self.runtime_error(
+                span,
+                "IndexOutOfBounds",
+                "The solve bound must be positive.",
+                vec![bound.value],
+            ));
+        }
+        let limit = number.to_i32().and_then(|n| usize::try_from(n).ok());
+        limit.ok_or_else(|| {
+            self.error(
+                span,
+                "ResourceLimit",
+                "The solve bound exceeds the supported iteration limit.",
+            )
+        })
+    }
+    /// True: an iteration of a `solve` statement changed a variable.
+    fn solve_changed(
+        &self,
+        previous: &mut [Value],
+        current: Vec<Value>,
+        span: Span,
+    ) -> Result<bool, ExecutionError> {
+        let mut changed = false;
+        for (previous, current) in previous.iter_mut().zip(current) {
+            let equal = current.equal(previous);
+            changed |= !equal.map_err(|m| self.semantic(m, span))?;
+            *previous = current;
+        }
+        Ok(changed)
+    }
     // Statement.Solve compares values after each body execution, in one enclosing scope.
     #[inline(never)]
     fn solve_statement(
@@ -4023,36 +4069,7 @@ impl Evaluator<'_> {
         let result = (|| {
             let limit = if let Some(bound) = bound {
                 let value = self.expr(bound)?;
-                if value.ty != Type::Int {
-                    return Err(self.error(
-                        self.current_span,
-                        "UnexpectedType",
-                        "The solve bound must have type int.",
-                    ));
-                }
-                let Value::Integer(number) = &value.value else {
-                    unreachable!()
-                };
-                if number <= &0.into() {
-                    return Err(self.runtime_error(
-                        self.current_span,
-                        "IndexOutOfBounds",
-                        "The solve bound must be positive.",
-                        vec![value.value],
-                    ));
-                }
-                Some(
-                    number
-                        .to_i32()
-                        .and_then(|number| usize::try_from(number).ok())
-                        .ok_or_else(|| {
-                            self.error(
-                                self.current_span,
-                                "ResourceLimit",
-                                "The solve bound exceeds the supported iteration limit.",
-                            )
-                        })?,
-                )
+                Some(self.solve_limit(value)?)
             } else {
                 None
             };
@@ -4063,14 +4080,11 @@ impl Evaluator<'_> {
                 if !matches!(result, Flow::Value(_)) {
                     return Ok(result);
                 }
-                let mut changed = false;
-                for ((name, location), previous) in names.iter().zip(&mut previous) {
-                    let current = self.resolve_name(*name, *location)?.value;
-                    changed |= !current
-                        .equal(previous)
-                        .map_err(|message| self.semantic(message, span))?;
-                    *previous = current;
-                }
+                let current = names
+                    .iter()
+                    .map(|(name, location)| self.resolve_name(*name, *location).map(|v| v.value))
+                    .collect::<Result<Vec<_>, _>>()?;
+                let changed = self.solve_changed(&mut previous, current, span)?;
                 iterations += 1;
                 if !changed || limit.is_some_and(|limit| iterations >= limit) {
                     return Ok(result);

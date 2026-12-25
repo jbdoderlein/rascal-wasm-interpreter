@@ -1205,6 +1205,19 @@ impl Evaluator<'_> {
             &mut run,
         )
     }
+    /// Add a computed part to the text of a location.
+    fn location_part(
+        &self,
+        uri: &mut String,
+        value: TypedValue,
+        span: Span,
+    ) -> Result<(), ExecutionError> {
+        match self.required_value(value, span)?.value {
+            Value::String(text) => uri.push_str(&text),
+            other => uri.push_str(&other.display()),
+        }
+        Ok(())
+    }
     fn finish(&self, f: &Function, value: TypedValue) -> CompiledResult {
         self.check_function_result(f, value).map(Some)
     }
@@ -1268,5 +1281,6 @@ mod generated {
     use super::super::exceptions::stops;
     use super::super::functions::skips_case;
     use super::*;
+    use crate::command::LocationPart;
     include!(concat!(env!("OUT_DIR"), "/compiled.rs"));
 }
