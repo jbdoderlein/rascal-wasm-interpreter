@@ -4,8 +4,6 @@ use super::*;
 use crate::command::{Pattern, PatternKind, VisitCase, VisitCaseBody, VisitStrategy};
 use std::ops::Range;
 
-pub(super) const VISIT_DEPTH_LIMIT: usize = 32;
-
 #[derive(Clone)]
 struct VisitResult {
     value: Value,
@@ -48,14 +46,6 @@ impl Evaluator<'_> {
                 .find(|p| super::matching::has_interpolated_string(p))
             {
                 return Err(self.error(pattern.span,"UnsupportedOperation","Interpolated patterns in switch and visit require persistent matcher state and are not supported."));
-            }
-
-            if self.visits.len() >= VISIT_DEPTH_LIMIT {
-                return Err(self.error(
-                    span,
-                    "ResourceLimit",
-                    "Visit nesting exceeded the depth limit of 32.",
-                ));
             }
             let concrete = cases
                 .iter()
@@ -104,17 +94,8 @@ impl Evaluator<'_> {
         memo: &mut AmbiguityMemo,
     ) -> Result<VisitResult, ExecutionError> {
         self.check(span)?;
-        if self.traversal_depth >= VISIT_DEPTH_LIMIT {
-            return Err(self.error(
-                span,
-                "ResourceLimit",
-                "Visit traversal exceeded the depth limit of 32.",
-            ));
-        }
-        self.traversal_depth += 1;
-        let result = self.visit_node_inner(value, strategy, cases, span, concrete, memo);
-        self.traversal_depth -= 1;
-        result
+        self.check_stack(span)?;
+        self.visit_node_inner(value, strategy, cases, span, concrete, memo)
     }
 
     fn visit_node_inner(

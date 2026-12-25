@@ -258,7 +258,7 @@ fn equal_insert_fixed_point_stops_on_interrupt_and_session_recovers() {
 }
 
 #[test]
-fn traversal_depth_limit_returns_an_error_and_preserves_the_session() {
+fn a_deep_traversal_returns_an_error_and_preserves_the_session() {
     let mut session = Session::new();
     value(
         &mut session,
@@ -266,11 +266,18 @@ fn traversal_depth_limit_returns_an_error_and_preserves_the_session() {
         "void",
     );
     value(&mut session, "Tree tree=leaf(0);", "leaf(0)");
-    // Build the input across commands to avoid parser and call depth limits.
-    for _ in 0..40 {
-        let result = session.evaluate("test:///build", "tree=branch(tree);");
-        assert!(result.diagnostic.is_none(), "{result:?}");
-    }
+    let build = "for (_ <- [0..100]) tree=branch(tree);";
+    assert!(session
+        .evaluate("test:///build", build)
+        .diagnostic
+        .is_none());
+    let result = session.evaluate("test:///visit", "visit (tree) { case int n => n+1 }");
+    assert!(result.diagnostic.is_none(), "{result:?}");
+    let build = "for (_ <- [0..3000]) tree=branch(tree);";
+    assert!(session
+        .evaluate("test:///build", build)
+        .diagnostic
+        .is_none());
     let result = session.evaluate("test:///visit", "visit (tree) { case int n => n+1 }");
     let diagnostic = result.diagnostic.unwrap();
     assert_eq!(diagnostic.kind, "ResourceLimit");
@@ -510,7 +517,7 @@ fn string_relevant_supplementary_visits_remain_explicitly_unsupported() {
 }
 
 #[test]
-fn nested_visits_share_the_traversal_depth_limit() {
+fn nested_visits_share_the_stack_limit() {
     let mut session = Session::new();
     value(&mut session,"int recurse(int n)=visit([[[[[[[[n]]]]]]]]){case int m=>recurse(m+1)}[0][0][0][0][0][0][0][0];","int recurse(int);");
     let result = session.evaluate("test:///nested-visit-limit", "recurse(0);");

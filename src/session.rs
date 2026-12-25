@@ -351,12 +351,11 @@ impl Session {
             scope: 0,
             output: String::new(),
             depth: 0,
+            stack_base: stack_address(),
             loops: 0,
             accumulators: Vec::new(),
             control_labels: Vec::new(),
             visits: Vec::new(),
-            traversal_depth: 0,
-            active_tries: 0,
             type_bindings: crate::VecMap::new(),
             dynamic_type_bindings: crate::VecMap::new(),
             function_name: None,
@@ -494,7 +493,23 @@ struct RenderedString {
 }
 
 // Keep this bound consistent for calls and lazy keyword defaults.
-const FUNCTION_CALL_LIMIT: usize = 96;
+/// The stack bytes that one evaluation can use before a resource diagnostic.
+/// The remaining bytes are for the work between two checks. A Wasm build has a
+/// linear stack of 2 MiB (`build.rs`). V8 also keeps a machine stack, which the
+/// guard cannot read. That stack overflows after 1.4 MiB of linear stack or more.
+const STACK_LIMIT: usize = if cfg!(target_arch = "wasm32") {
+    1024 * 1024
+} else {
+    // A Rust thread has 2 MiB by default.
+    1536 * 1024
+};
+
+/// The address of a local variable. The stack grows to lower addresses.
+#[inline(never)]
+fn stack_address() -> usize {
+    let marker = 0_u8;
+    std::hint::black_box(&marker) as *const u8 as usize
+}
 
 struct Evaluator<'a> {
     session: &'a mut Session,
@@ -503,6 +518,8 @@ struct Evaluator<'a> {
     scope: usize,
     output: String,
     depth: usize,
+    /// The stack address at the start of the evaluation.
+    stack_base: usize,
     loops: usize,
     type_bindings: crate::VecMap<Type>,
     dynamic_type_bindings: crate::VecMap<Type>,
@@ -513,8 +530,6 @@ struct Evaluator<'a> {
     accumulators: Vec<AccumulationFrame>,
     control_labels: Vec<Ident>,
     visits: Vec<Option<String>>,
-    traversal_depth: usize,
-    active_tries: usize,
 }
 impl Evaluator<'_> {
     fn error(&self, span: Span, kind: &str, message: impl Into<String>) -> ExecutionError {
@@ -529,6 +544,17 @@ impl Evaluator<'_> {
         } else {
             Ok(())
         }
+    }
+    /// Each recursive step of the evaluator calls this guard.
+    fn check_stack(&self, span: Span) -> Result<(), ExecutionError> {
+        if self.stack_base.saturating_sub(stack_address()) > STACK_LIMIT {
+            return Err(self.error(
+                span,
+                "ResourceLimit",
+                "The evaluation exceeded the stack limit.",
+            ));
+        }
+        Ok(())
     }
     fn semantic(&self, message: &'static str, span: Span) -> ExecutionError {
         self.error(span, "UnsupportedOperation", message)

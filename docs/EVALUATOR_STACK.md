@@ -1,6 +1,48 @@
 # Evaluator stack use
 
-Current limit, 2026-11-20: 96 active call/default levels, approved for Meta Logo.
+Current guard, 2026-12-25: one stack guard replaces the counters for calls, `try` statements, and visits.
+See decision D68. The sections after "Stack guard" describe the earlier counters. They retain their original limits.
+
+## Stack guard
+
+`Evaluator::check_stack` compares the address of a local variable with the address at the start of the evaluation.
+Each function call, keyword default, `try` statement, and visited value calls it.
+An evaluation can use 1.5 MiB in a native build and 1 MiB of the linear stack in a Wasm build.
+After that limit, the evaluator returns a `ResourceLimit` diagnostic. The session stays usable.
+`build.rs` gives a Wasm build a linear stack of 2 MiB.
+
+The counters did not measure the stack.
+SDK 0.1.22 permitted 96 calls, but 93 nested calls through a comprehension used the complete linear stack.
+The resulting trap made the runtime unusable. Each subsequent command also failed.
+The counters also rejected usual library modules. The checker uses 44 active `try` statements for `Set` and 46 visit levels for `ParserGenerator`.
+
+V8 also keeps a machine stack, which a Wasm module cannot read.
+A build with a linear stack of 8 MiB showed when the machine stack overflows, in Node 24.11.1:
+
+| Recursion | Native bytes for each level | Greatest Wasm level | Linear stack at that level |
+| --- | ---: | ---: | ---: |
+| Function call | 9,168 | 485 | 2,491 KiB |
+| Loop and block | 12,208 | 225 | 1,791 KiB |
+| `try` | 9,152 | 345 | 2,118 KiB |
+| Visit | 15,088 | 225 | 2,114 KiB |
+| Comprehension | 19,424 | 193 | 2,122 KiB |
+| Closure | 14,976 | 241 | 2,234 KiB |
+| Visit, loop, `try`, switch, and comprehension | 44,592 | 65 | 1,662 KiB |
+| Visit of a nested value | 2,688 | 1,221 | 1,422 KiB |
+
+The smallest value is 1,422 KiB. The limit of 1 MiB thus stops each measured recursion before V8 does.
+Firefox and Safari were not measured.
+
+`tests/deep_recursion.rs` and `tests/wasm/deep-recursion.cjs` check 14 recursion forms.
+Each form gives a diagnostic, and the next command succeeds.
+
+A release build passes on the default thread stack of 2 MiB. A debug build requires 4 MiB.
+
+The guard does not cover the release of a value. A Wasm runtime traps when it releases a value of 3,000 nested levels at the end of a deep visit.
+
+## Earlier counters
+
+Limit of 2026-11-20: 96 active call/default levels, approved for Meta Logo.
 The selected 162-observation suite passes in release Rust on 2 MiB and in Wasm with the existing allocation.
 Debug Rust requires a 4 MiB thread stack for this suite. The native regression uses that allocation.
 A 2 MiB debug run aborts in nested collection, loop-block, and closure recursion.

@@ -14,6 +14,10 @@ fn collect(directory: &Path, files: &mut Vec<PathBuf>) {
     }
 }
 fn main() {
+    if env::var("CARGO_CFG_TARGET_ARCH").as_deref() == Ok("wasm32") {
+        // `STACK_LIMIT` permits the evaluator to use the first half.
+        println!("cargo:rustc-link-arg-cdylib=-zstack-size=2097152");
+    }
     let root = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap()).join("stdlib");
     println!("cargo:rerun-if-changed={}", root.display());
     let mut files = Vec::new();

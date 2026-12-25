@@ -126,10 +126,10 @@ fn resource_limits_are_not_catchable() {
         )
         .diagnostic
         .is_none());
-    let within_limit = session.evaluate("test:///limits", "recurse(15);");
+    let within_limit = session.evaluate("test:///limits", "recurse(48);");
     assert!(within_limit.diagnostic.is_none(), "{within_limit:?}");
     assert_eq!(within_limit.value.as_deref(), Some("2"));
-    let result = session.evaluate("test:///limits", "recurse(16);");
+    let result = session.evaluate("test:///limits", "recurse(3000);");
     assert_eq!(result.diagnostic.unwrap().kind, "ResourceLimit");
     assert_eq!(
         session.evaluate("test:///limits", "2+3;").value.as_deref(),

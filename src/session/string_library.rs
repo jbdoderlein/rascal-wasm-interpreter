@@ -569,7 +569,7 @@ impl Evaluator<'_> {
             return Ok(original.clone());
         }
         let mut result = original.clone();
-        self.unset_keyword_tree(&mut result.value, names.as_ref(), span, 0)?;
+        self.unset_keyword_tree(&mut result.value, names.as_ref(), span)?;
         Ok(result)
     }
 
@@ -578,17 +578,10 @@ impl Evaluator<'_> {
         value: &mut Value,
         names: Option<&BTreeSet<&str>>,
         span: Span,
-        depth: usize,
     ) -> Result<bool, ExecutionError> {
         self.check(span)?;
-        if depth >= super::traversal::VISIT_DEPTH_LIMIT {
-            return Err(self.error(
-                span,
-                "ResourceLimit",
-                "Keyword removal exceeded the visit depth limit.",
-            ));
-        }
-        let child = |value: &mut Value| self.unset_keyword_tree(value, names, span, depth + 1);
+        self.check_stack(span)?;
+        let child = |value: &mut Value| self.unset_keyword_tree(value, names, span);
         let children = |values: &mut Shared<crate::entries::Elements>| {
             let mut changed = false;
             for index in 0..values.len() {

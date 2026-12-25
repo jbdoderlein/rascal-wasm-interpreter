@@ -145,6 +145,7 @@ impl Session {
             scope,
             output: String::new(),
             depth: 0,
+            stack_base: stack_address(),
             loops: 0,
             type_bindings: crate::VecMap::new(),
             dynamic_type_bindings: crate::VecMap::new(),
@@ -154,8 +155,6 @@ impl Session {
             accumulators: Vec::new(),
             control_labels: Vec::new(),
             visits: Vec::new(),
-            traversal_depth: 0,
-            active_tries: 0,
         };
         let span = Span { start: 0, end: 0 };
         let result = (|| {

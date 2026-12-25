@@ -56,9 +56,8 @@ An attempted catch of such a failure reports `UnsupportedOperation`. It does not
 
 Interruption and resource limits remain host diagnostics. Catch handlers cannot consume them.
 A `finally` return cannot replace these diagnostics. This follows the approved cooperative interruption contract.
-The evaluator permits at most 16 active try statements.
+Active `try` statements share the [stack guard](EVALUATOR_STACK.md#stack-guard).
 This bound prevents recursive try statements from exhausting the native stack.
-The existing function recursion bound remains unchanged.
 Completed writes remain in session state after interruption.
 
 ## Checks

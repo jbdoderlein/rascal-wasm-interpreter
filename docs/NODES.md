@@ -65,7 +65,7 @@ Salix uses this form to inspect event records:
 All existing visit strategies traverse positional children and explicit keyword values.
 They do not visit the node name as a string child.
 Reconstruction retains the name and unchanged keywords.
-The shared visit depth limit and interruption behavior remain in effect.
+The shared stack guard and interruption behavior remain in effect.
 
 ```rascal
 visit("pair"(1,k=2)) { case int n => n+1 }

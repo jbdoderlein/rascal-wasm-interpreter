@@ -1095,7 +1095,7 @@ Follow the native results before selecting an SDK artifact.
 
 ## D39. Active try limit for the checker
 
-Status: confirmed by the user. Browser and stack checks passed.
+Status: superseded by D68. Confirmed by the user. Browser and stack checks passed.
 
 Raise the limit from eight to 16 active `try` statements after verification.
 The wrong-argument checker case reaches the current limit in TypePal.
@@ -1629,3 +1629,20 @@ Status: confirmed by the user on 2026-12-25 ("Ok i confirm both").
   has no entry.
 - A collection with 8 or more items remembers one type that all items match. A
   change removes the type, except for an added item that also matches.
+
+## D68. One stack guard for recursion
+
+Status: implemented on branch `performance-3`. The user must still confirm the
+design. It replaces D39 and the limit of 96 calls.
+
+- The evaluator measures the stack that an evaluation uses. It does not count
+  calls, `try` statements, or visits.
+- After 1.5 MiB in a native build or 1 MiB in a Wasm build, it returns a
+  `ResourceLimit` diagnostic. The session stays usable.
+- A Wasm build has a linear stack of 2 MiB. It was 1 MiB.
+- The counters rejected nine of nine library modules in the checker. SDK 0.1.22
+  also permitted recursion that used the complete Wasm stack. The trap stopped
+  the runtime.
+- The limit depends on the code of the evaluator. A later version can permit a
+  different number of calls.
+- [Measurements](EVALUATOR_STACK.md#stack-guard)

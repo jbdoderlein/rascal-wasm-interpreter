@@ -117,7 +117,7 @@ String traversal does not repeat as a fixed-point strategy.
 
 ## Bounds and explicit unsupported cases
 
-Active traversal node frames share a depth limit of 32, including nested visits invoked from rules.
+Active traversal node frames, including nested visits invoked from rules, share the [stack guard](EVALUATOR_STACK.md#stack-guard).
 A deeper traversal reports `ResourceLimit`. Interruption and depth errors leave the session available for another command.
 The guard does not extend the general parser or expression evaluator's recursion guarantees.
 

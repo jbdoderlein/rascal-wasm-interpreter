@@ -97,44 +97,33 @@ impl Evaluator<'_> {
         handlers: &[CatchHandler],
         finally: Option<&Stmt>,
     ) -> Result<Flow, ExecutionError> {
-        if self.active_tries >= 16 {
-            return Err(self.error(
-                body.span,
-                "ResourceLimit",
-                "The evaluator permits at most sixteen active try statements.",
-            ));
-        }
-        self.active_tries += 1;
-        let result = (|| {
-            let outcome = match self.control_stmt(body) {
-                Err(ExecutionError::Thrown(exception)) => {
-                    match self.catch_value(exception.value.clone(), handlers) {
-                        Ok(Some(flow)) => Ok(flow),
-                        Ok(None) => Err(ExecutionError::Thrown(exception)),
-                        Err(error) => Err(error),
-                    }
-                }
-                Err(error) if Self::runtime_failure(&error) => Err(self.error(
-                    body.span,
-                    "UnsupportedOperation",
-                    "Catching this native runtime failure is not supported yet.",
-                )),
-                other => other,
-            };
-            let stop = matches!(&outcome,Err(ExecutionError::Diagnostic(d)) if matches!(d.kind.as_str(),"Interrupted"|"ResourceLimit"));
-            if let Some(finally) = finally {
-                let cleanup = self.control_stmt(finally);
-                if stop {
-                    return outcome;
-                }
-                if !matches!(cleanup, Ok(Flow::Value(_))) {
-                    return cleanup;
+        self.check_stack(body.span)?;
+        let outcome = match self.control_stmt(body) {
+            Err(ExecutionError::Thrown(exception)) => {
+                match self.catch_value(exception.value.clone(), handlers) {
+                    Ok(Some(flow)) => Ok(flow),
+                    Ok(None) => Err(ExecutionError::Thrown(exception)),
+                    Err(error) => Err(error),
                 }
             }
-            outcome
-        })();
-        self.active_tries -= 1;
-        result
+            Err(error) if Self::runtime_failure(&error) => Err(self.error(
+                body.span,
+                "UnsupportedOperation",
+                "Catching this native runtime failure is not supported yet.",
+            )),
+            other => other,
+        };
+        let stop = matches!(&outcome,Err(ExecutionError::Diagnostic(d)) if matches!(d.kind.as_str(),"Interrupted"|"ResourceLimit"));
+        if let Some(finally) = finally {
+            let cleanup = self.control_stmt(finally);
+            if stop {
+                return outcome;
+            }
+            if !matches!(cleanup, Ok(Flow::Value(_))) {
+                return cleanup;
+            }
+        }
+        outcome
     }
 }
 

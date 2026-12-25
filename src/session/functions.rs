@@ -60,15 +60,7 @@ impl Evaluator<'_> {
         keywords: crate::VecMap<TypedValue>,
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
-        if self.depth >= FUNCTION_CALL_LIMIT {
-            return Err(self.error(
-                span,
-                "ResourceLimit",
-                format!(
-                    "The evaluator permits at most {FUNCTION_CALL_LIMIT} nested function calls."
-                ),
-            ));
-        }
+        self.check_stack(span)?;
         self.depth += 1;
         // ComposedFunctionResult.call passes keyword arguments to the left function.
         let result = if function.choice {
@@ -612,13 +604,7 @@ impl Evaluator<'_> {
             Value::Builtin(name) => self.call_builtin(name, args, keywords, span),
             Value::Constructor(declaration) => self.construct(declaration, args, keywords, span),
             Value::Function(alternatives) => {
-                if self.depth >= FUNCTION_CALL_LIMIT {
-                    return Err(self.error(
-                        span,
-                        "ResourceLimit",
-                        format!("The evaluator permits at most {FUNCTION_CALL_LIMIT} nested function calls."),
-                    ));
-                }
+                self.check_stack(span)?;
                 // OverloadedFunction joins the imported source declarations with the library
                 // declarations of the same name, and the reified type constructor `type`.
                 // Those are not Function values here. When no source alternative accepts the

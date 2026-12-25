@@ -878,13 +878,7 @@ impl Evaluator<'_> {
             },
         };
         let c = &c;
-        if self.depth >= FUNCTION_CALL_LIMIT {
-            return Err(self.error(
-                span,
-                "ResourceLimit",
-                "Keyword default evaluation exceeded the call limit.",
-            ));
-        }
+        self.check_stack(span)?;
         let c = c.clone();
         let environment = self.environment_for_scope(c.environment);
         let saved_environment = environment.map(|x| self.session.replace_environment(x));
@@ -1150,13 +1144,7 @@ impl Evaluator<'_> {
         name: &str,
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
-        if self.depth >= FUNCTION_CALL_LIMIT {
-            return Err(self.error(
-                span,
-                "ResourceLimit",
-                "Keyword default evaluation exceeded the call limit.",
-            ));
-        }
+        self.check_stack(span)?;
         let environment = self.environment_for_scope(scope);
         let saved_environment = environment.map(|x| self.session.replace_environment(x));
         let old_scope = self.scope;
