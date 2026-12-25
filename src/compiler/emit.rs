@@ -139,7 +139,7 @@ impl Operand {
 enum ContextKind {
     Loop,
     If,
-    /// A case of a `switch` or a `visit`. It catches each `fail`.
+    /// A case of a `switch` or a `visit`, or a handler of a `try`. It catches each `fail`.
     Case,
 }
 /// A statement that can be the target of a control statement.
@@ -628,18 +628,17 @@ impl<'a> Emitter<'a> {
     }
 
     // Closures
-    /// Write a Rust closure that is an argument of `call`. A jump to a target outside the
-    /// closure becomes a special error. The code after the call continues the jump. The
-    /// result is the variable with the result of the call.
+    /// `write` gives Rust closures, and sets the variable `result`. A jump from a closure to
+    /// a target outside it becomes a special error in `result`. The code here continues
+    /// the jump.
     fn closure(
         &mut self,
         visit: bool,
-        call: &str,
+        result: &str,
         write: impl FnOnce(&mut Self) -> Res<()>,
-    ) -> Res<String> {
-        let (result, exit) = (self.fresh("w"), self.fresh("exit"));
+    ) -> Res<()> {
+        let exit = self.fresh("exit");
         let start = self.out.len();
-        self.line(format!("let {result} = {call} {{"));
         self.closures.push(Closure {
             visit,
             depth: self.contexts.len(),
@@ -647,10 +646,9 @@ impl<'a> Emitter<'a> {
             exits: Vec::new(),
         });
         write(self)?;
-        self.line("});");
         let exits = self.closures.pop().unwrap().exits;
         if exits.is_empty() {
-            return Ok(result);
+            return Ok(());
         }
         let variables =
             format!("let (mut {exit}, mut {exit}_value) = (0usize, None::<TypedValue>);\n");
@@ -667,7 +665,7 @@ impl<'a> Emitter<'a> {
             self.line("}");
         }
         self.line("_ => unreachable!(),\n}\n}");
-        Ok(result)
+        Ok(())
     }
     fn leave_closure(&mut self, target: Exit, value: Option<String>) {
         let closure = self.closures.last_mut().unwrap();
@@ -879,7 +877,11 @@ impl<'a> Emitter<'a> {
                 ));
             }
             StmtKind::Function { .. } => return no("nested function"),
-            StmtKind::Try { .. } => return no("try"),
+            StmtKind::Try {
+                body,
+                handlers,
+                finally,
+            } => self.try_statement(body, handlers, finally.as_deref())?,
             StmtKind::Solve(..) => return no("solve"),
             StmtKind::Insert(_, inner) => {
                 let StmtKind::Expr(value) = &inner.kind else {
@@ -1019,8 +1021,9 @@ impl<'a> Emitter<'a> {
         let same = operand.kind == variable.kind;
         match (variable.kind, op) {
             (Kind::Any, _) => self.line(format!(
-                "e.assign_local(&mut {code}, {}, {op:?}, {}, {})?;",
+                "e.assign_local(&mut {code}, ({}, {}), {op:?}, {}, {})?;",
                 variable.inferred,
+                self.closures.iter().any(|closure| !closure.visit),
                 operand.any(),
                 span_code(target)
             )),
@@ -1033,7 +1036,7 @@ impl<'a> Emitter<'a> {
             (kind, _) => {
                 let old = kind.to_any(&format!("{code}.clone()"));
                 self.line(format!(
-                    "let mut v = {old};\ne.assign_local(&mut v, false, {op:?}, {}, {})?;\n{code} = {};",
+                    "let mut v = {old};\ne.assign_local(&mut v, (false, false), {op:?}, {}, {})?;\n{code} = {};",
                     operand.any(),
                     span_code(target),
                     kind.unwrap_any("v")
@@ -1172,7 +1175,8 @@ impl<'a> Emitter<'a> {
             return Err(reason);
         }
         let uses = Uses::of(Node::Stmt(statement));
-        if uses.transfers {
+        // A temporary scope cannot keep a new variable for the next statements.
+        if uses.transfers || self.introduces(statement) {
             return Err(reason);
         }
         self.attempt(|e| {
@@ -1273,15 +1277,7 @@ impl<'a> Emitter<'a> {
             let once = !case.body.iter().any(|s| Uses::of(Node::Stmt(s)).transfers);
             let mut run = |e: &mut Self| {
                 e.clauses(&case.guard, once, &mut |e| {
-                    let next = e.fresh("'case");
-                    e.contexts.push(Context {
-                        kind: ContextKind::Case,
-                        label: None,
-                        leave: String::new(),
-                        next: String::new(),
-                        fail: Some(format!("break {next};")),
-                        values: None,
-                    });
+                    let next = e.case();
                     e.line(format!("{next}: {{"));
                     e.scoped(|e| e.block(&case.body))?;
                     e.line(format!("break {done};\n}}"));
@@ -1322,20 +1318,21 @@ impl<'a> Emitter<'a> {
         }
         let node = self.node(Node::Expr(expression));
         let subject = self.expr(subject)?;
-        let visited = self.fresh("visited");
-        let call = format!(
-            "e.run_visit({node}, {}, &mut |e: &mut Evaluator, {visited}: &mut Visited| \
-             -> Result<Rule, ExecutionError>",
-            subject.any()
-        );
+        let (result, visited) = (self.fresh("w"), self.fresh("visited"));
         let loose = self.loose;
         let leaked = self.leaked.clone();
-        let result = self.closure(true, &call, |e| {
+        self.closure(true, &result, |e| {
+            e.line(format!(
+                "let {result} = e.run_visit({node}, {}, \
+                 &mut |e: &mut Evaluator, {visited}: &mut Visited| \
+                 -> Result<Rule, ExecutionError> {{",
+                subject.any()
+            ));
             for (at, case) in cases.iter().enumerate() {
                 e.visit_case(at, case, &visited)?;
                 e.leaked = leaked.clone();
             }
-            e.line("Ok(Rule::Skip)");
+            e.line("Ok(Rule::Skip)\n});");
             Ok(())
         })?;
         self.loose = loose;
@@ -1346,6 +1343,9 @@ impl<'a> Emitter<'a> {
             VisitCaseBody::Rewrite(value) => !Uses::of(Node::Expr(value)).transfers,
             VisitCaseBody::Action(body) => !body.iter().any(|s| Uses::of(Node::Stmt(s)).transfers),
         };
+        if retries(&case.guard, once) {
+            return no("a guard that can need another solution");
+        }
         let repeats =
             !once && (!case.guard.is_empty() || case.pattern.as_ref().is_some_and(can_repeat));
         let found = self.fresh("m");
@@ -1357,15 +1357,7 @@ impl<'a> Emitter<'a> {
         ));
         let mut run = |e: &mut Self| {
             e.clauses(&case.guard, once, &mut |e| {
-                let next = e.fresh("'case");
-                e.contexts.push(Context {
-                    kind: ContextKind::Case,
-                    label: None,
-                    leave: String::new(),
-                    next: String::new(),
-                    fail: Some(format!("break {next};")),
-                    values: None,
-                });
+                let next = e.case();
                 e.line(format!("{next}: {{\n{visited}.enter({found}.range());"));
                 match &case.body {
                     VisitCaseBody::Rewrite(value) => {
@@ -1393,6 +1385,83 @@ impl<'a> Emitter<'a> {
         self.line("}");
         Ok(())
     }
+    fn try_statement(
+        &mut self,
+        body: &'a Stmt,
+        handlers: &'a [CatchHandler],
+        finally: Option<&'a Stmt>,
+    ) -> Res<()> {
+        let default = handlers.iter().filter(|h| h.pattern.is_none());
+        let mut parts = default.map(|h| &h.body).chain(finally).chain([body]);
+        if parts.any(|part| self.introduces(part)) {
+            return no("a new variable in the direct body of a try");
+        }
+        const CALL: &str = "(|e: &mut Evaluator| -> Result<_, ExecutionError> {";
+        const END: &str = "})(&mut *e);";
+        let (result, thrown) = (self.fresh("w"), self.fresh("thrown"));
+        let span = span_code(body.span);
+        self.line("{");
+        self.closure(false, &result, |e| {
+            e.line(format!(
+                "e.check_stack({span})?;\nlet mut {result} = {CALL}"
+            ));
+            e.nested(body, false)?;
+            e.line(format!(
+                "Ok(())\n{END}\nif let Some({thrown}) = e.caught(&mut {result}, {span}) {{\n\
+                 let handled = {CALL}"
+            ));
+            for handler in handlers {
+                e.line(format!("e.check({})?;", span_code(handler.body.span)));
+                let Some(pattern) = &handler.pattern else {
+                    e.nested(&handler.body, false)?;
+                    e.line("return Ok(true);");
+                    continue;
+                };
+                e.pattern_names(pattern, false)?;
+                let node = e.node(Node::Pattern(pattern));
+                let found = e.fresh("m");
+                e.line(format!(
+                    "let mut {found} = e.match_case({node}, &{thrown})?;"
+                ));
+                e.solutions(&found, pattern, &mut |e| {
+                    let next = e.case();
+                    e.line(format!("{next}: {{"));
+                    e.nested(&handler.body, false)?;
+                    e.line("return Ok(true);\n}");
+                    e.contexts.pop();
+                    Ok(())
+                })?;
+            }
+            e.line(format!(
+                "Ok(false)\n{END}\nmatch handled {{\nOk(true) => {result} = Ok(()),\n\
+                 Ok(false) => {{}}\nErr(error) => {result} = Err(error),\n}}\n}}"
+            ));
+            if let Some(finally) = finally {
+                e.line(format!("let cleanup = {CALL}"));
+                e.nested(finally, false)?;
+                e.line(format!(
+                    "Ok(())\n{END}\n\
+                     if cleanup.is_err() && !stops(&{result}) {{ {result} = cleanup; }}"
+                ));
+            }
+            Ok(())
+        })?;
+        self.line(format!("{result}?;\n}}"));
+        Ok(())
+    }
+    /// Start a case that catches each `fail`. The result is the label of its block.
+    fn case(&mut self) -> String {
+        let next = self.fresh("'case");
+        self.contexts.push(Context {
+            kind: ContextKind::Case,
+            label: None,
+            leave: String::new(),
+            next: String::new(),
+            fail: Some(format!("break {next};")),
+            values: None,
+        });
+        next
+    }
     /// The statement adds a variable to the current scope.
     fn introduces(&self, statement: &Stmt) -> bool {
         match &statement.kind {
@@ -1402,6 +1471,17 @@ impl<'a> Emitter<'a> {
                 assigned
                     .iter()
                     .any(|name| self.find(*name).is_none() && !self.job.outer.contains(name))
+            }
+            StmtKind::Assert(condition, _) => searches(condition),
+            StmtKind::Labeled(_, inner) => self.introduces(inner),
+            StmtKind::Try {
+                body,
+                handlers,
+                finally,
+            } => {
+                self.introduces(body)
+                    || handlers.iter().any(|h| self.introduces(&h.body))
+                    || finally.as_deref().is_some_and(|s| self.introduces(s))
             }
             _ => false,
         }
@@ -2471,6 +2551,32 @@ fn searches(expression: &Expr) -> bool {
             found
         }
     }
+}
+/// A logical operator gives one solution for each true operand.
+fn has_alternatives(expression: &Expr) -> bool {
+    match &expression.kind {
+        ExprKind::Binary(op, a, b) if op == "&&" => has_alternatives(a) || has_alternatives(b),
+        ExprKind::Binary(op, ..) => matches!(op.as_str(), "||" | "==>" | "<==>"),
+        _ => false,
+    }
+}
+/// A test can fail after a disjunction. Then the evaluator tries the next true operand.
+fn retries_inside(expression: &Expr) -> bool {
+    match &expression.kind {
+        ExprKind::Binary(op, a, b) => {
+            op == "&&" && has_alternatives(a) || retries_inside(a) || retries_inside(b)
+        }
+        ExprKind::Unary(_, operand) => retries_inside(operand),
+        _ => false,
+    }
+}
+fn retries(guard: &[Clause], once: bool) -> bool {
+    guard.iter().enumerate().any(|(at, clause)| match clause {
+        Clause::Filter(test) => {
+            retries_inside(test) || has_alternatives(test) && (!once || at + 1 < guard.len())
+        }
+        Clause::Bind { .. } => false,
+    })
 }
 /// A match of the pattern can give more than one solution.
 fn can_repeat(pattern: &Pattern) -> bool {

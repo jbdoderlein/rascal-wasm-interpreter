@@ -683,26 +683,28 @@ impl Evaluator<'_> {
         };
         self.resolve_type(ty, statement.span)
     }
-    /// Assign to a Rust variable. This is `assign` for a name, without the scope.
+    /// Assign to a Rust variable. This is `assign` for a name, without the scope. After an
+    /// error, the variable has its value only if `keep` is true.
     fn assign_local(
         &mut self,
         slot: &mut TypedValue,
-        inferred: bool,
+        (inferred, keep): (bool, bool),
         op: &str,
         rhs: TypedValue,
         target: Span,
     ) -> Result<(), ExecutionError> {
         let span = self.current_span;
-        let mut old = std::mem::replace(slot, void());
-        if op == "+=" && !matches!(rhs.value, Value::Void | Value::Uninitialized) {
-            match self.append_local(old, inferred, &rhs, span)? {
-                Ok(next) => {
-                    *slot = next;
-                    return Ok(());
-                }
-                Err(unchanged) => old = unchanged,
-            }
+        if op == "+="
+            && !matches!(rhs.value, Value::Void | Value::Uninitialized)
+            && self.append_local(slot, inferred, &rhs, span)?
+        {
+            return Ok(());
         }
+        let old = if keep {
+            slot.clone()
+        } else {
+            std::mem::replace(slot, void())
+        };
         let operation = if matches!(old.value, Value::Uninitialized) {
             self.trim_span(target)
         } else {
@@ -728,65 +730,53 @@ impl Evaluator<'_> {
         *slot = next;
         Ok(())
     }
-    /// `append_in_place` for a Rust variable. `Err` gives the variable back unchanged.
+    /// `append_in_place` for a Rust variable. False: the variable did not change.
     fn append_local(
         &self,
-        held: TypedValue,
+        held: &mut TypedValue,
         inferred: bool,
         rhs: &TypedValue,
         span: Span,
-    ) -> Result<Result<TypedValue, TypedValue>, ExecutionError> {
-        let is_set = match (&held.value, held.ty.unlabel()) {
-            (Value::List(_), Type::List(_)) => false,
-            (Value::Set(_), Type::Set(_)) => true,
-            _ => return Ok(Err(held)),
-        };
+    ) -> Result<bool, ExecutionError> {
         let empty = Vec::new().into();
-        let added = self.binary_typed(
-            "+",
-            TypedValue {
-                value: if is_set {
-                    Value::Set(empty)
-                } else {
-                    Value::List(empty)
-                },
-                ty: held.ty.clone(),
-            },
-            rhs.clone(),
-            span,
-        )?;
+        let empty = match (&held.value, held.ty.unlabel()) {
+            (Value::List(_), Type::List(_)) => Value::List(empty),
+            (Value::Set(_), Type::Set(_)) => Value::Set(empty),
+            _ => return Ok(false),
+        };
+        let left = TypedValue {
+            value: empty,
+            ty: held.ty.clone(),
+        };
+        let added = self.binary_typed("+", left, rhs.clone(), span)?;
         let (Value::List(tail) | Value::Set(tail)) = added.value else {
-            return Ok(Err(held));
+            return Ok(false);
         };
         if !inferred {
             let (Type::List(element) | Type::Set(element)) = held.ty.unlabel() else {
                 unreachable!()
             };
             if !tail.iter().all(|value| value.matches(element)) {
-                return Ok(Err(held));
+                return Ok(false);
             }
         }
-        let ty = if inferred {
-            held.ty.lub(&added.ty)
-        } else {
-            held.ty
-        };
-        let value = match held.value {
-            Value::List(mut items) => {
-                items.extend(tail);
-                Value::List(items)
-            }
-            Value::Set(mut items) => {
+        match &mut held.value {
+            Value::List(items) => items.extend(tail),
+            Value::Set(items) => {
+                let mut fresh = Vec::new();
                 for value in tail {
                     if !items.holds(&value).map_err(|m| self.semantic(m, span))? {
-                        items.push_new(value);
+                        fresh.push(value);
                     }
                 }
-                Value::Set(items)
+                fresh.into_iter().for_each(|value| items.push_new(value));
             }
             _ => unreachable!(),
-        };
-        Ok(Ok(TypedValue { value, ty }))
+        }
+        if inferred {
+            held.ty = held.ty.lub(&added.ty);
+        }
+        Ok(true)
     }
     /// The first value of a new variable.
     fn introduced(&self, value: TypedValue, target: Span) -> Result<TypedValue, ExecutionError> {
@@ -1275,6 +1265,7 @@ impl Evaluator<'_> {
 
 #[allow(warnings, clippy::all)]
 mod generated {
+    use super::super::exceptions::stops;
     use super::super::functions::skips_case;
     use super::*;
     include!(concat!(env!("OUT_DIR"), "/compiled.rs"));
