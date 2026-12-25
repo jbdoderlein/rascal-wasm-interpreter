@@ -10,10 +10,12 @@ use super::patterns::{
     dynamic_matches, literal_matches, pin_matches, MatchBindings, MatchError, Matcher,
 };
 use super::patterns::{ResolvedPattern, ResolvedPatternKind as R};
+use super::traversal::VisitResult;
 use super::*;
-use crate::command::{Assignable, Pattern};
+use crate::command::{Assignable, Pattern, VisitCase};
 use crate::compiler::walk::{self, Node};
 use crate::entries::{Elements, Entries};
+use std::ops::Range;
 use std::sync::OnceLock;
 
 pub(super) type CompiledResult = Result<Option<TypedValue>, ExecutionError>;
@@ -238,6 +240,14 @@ enum Match {
     /// The pattern has at most one solution.
     Single(Option<Bound>),
     Search(Box<Matcher>),
+    /// A regular expression in a visit of a string.
+    Regex(Box<RegexMatch>),
+}
+struct RegexMatch {
+    cursor: super::regex::Cursor,
+    span: Span,
+    /// The part of the string that the last solution matches.
+    range: Option<Range<usize>>,
 }
 enum Bound {
     Values(Vec<(Ident, TypedValue)>),
@@ -264,6 +274,20 @@ impl Match {
         match self {
             Self::Single(bound) => Ok(bound.take()),
             Self::Search(matcher) => Ok(e.matcher_next(matcher)?.map(Bound::Shared)),
+            Self::Regex(found) => {
+                let next = found.cursor.next_with_range(e.interrupt, found.span);
+                let next = next.map_err(|m| e.error(m.span, m.kind, m.message))?;
+                Ok(next.map(|(bindings, range)| {
+                    found.range = Some(range);
+                    Bound::Shared(bindings)
+                }))
+            }
+        }
+    }
+    fn range(&self) -> Option<Range<usize>> {
+        match self {
+            Self::Regex(found) => found.range.clone(),
+            _ => None,
         }
     }
 }
@@ -288,6 +312,40 @@ pub(super) fn is_single(pattern: &ResolvedPattern, names: &mut Vec<Ident>) -> bo
         R::Becomes(capture, child) => is_single(child, names) && is_single(capture, names),
         _ => false,
     }
+}
+
+/// The result of the compiled cases of a visit for one value.
+enum Rule {
+    /// No case accepts the value.
+    Skip,
+    Keep,
+    Insert(TypedValue),
+}
+/// The value that a visit reaches, and the case that the compiled code tries.
+struct Visited<'a> {
+    value: &'a Value,
+    /// The value is a suffix of a string that the visit rewrites.
+    string: bool,
+    cases: &'a [VisitCase],
+    case: usize,
+    pattern: Option<Arc<super::matching::Resolved>>,
+    range: Option<Range<usize>>,
+    /// The body of the case runs. A called function can then give its replacement.
+    active: bool,
+}
+impl Visited<'_> {
+    fn enter(&mut self, range: Option<Range<usize>>) {
+        self.range = range;
+        self.active = true;
+    }
+}
+/// The error that leaves a closure for a target outside it. The closure sets a variable
+/// that selects the target.
+fn leaving() -> ExecutionError {
+    ExecutionError::Transfer(Box::new(Flow::Break(None)))
+}
+fn is_leaving<T>(result: &Result<T, ExecutionError>) -> bool {
+    matches!(result, Err(ExecutionError::Transfer(flow)) if matches!(**flow, Flow::Break(None)))
 }
 
 /// The scope of a syntax node that the evaluator interprets.
@@ -625,26 +683,28 @@ impl Evaluator<'_> {
         };
         self.resolve_type(ty, statement.span)
     }
-    /// Assign to a Rust variable. This is `assign` for a name, without the scope.
+    /// Assign to a Rust variable. This is `assign` for a name, without the scope. After an
+    /// error, the variable has its value only if `keep` is true.
     fn assign_local(
         &mut self,
         slot: &mut TypedValue,
-        inferred: bool,
+        (inferred, keep): (bool, bool),
         op: &str,
         rhs: TypedValue,
         target: Span,
     ) -> Result<(), ExecutionError> {
         let span = self.current_span;
-        let mut old = std::mem::replace(slot, void());
-        if op == "+=" && !matches!(rhs.value, Value::Void | Value::Uninitialized) {
-            match self.append_local(old, inferred, &rhs, span)? {
-                Ok(next) => {
-                    *slot = next;
-                    return Ok(());
-                }
-                Err(unchanged) => old = unchanged,
-            }
+        if op == "+="
+            && !matches!(rhs.value, Value::Void | Value::Uninitialized)
+            && self.append_local(slot, inferred, &rhs, span)?
+        {
+            return Ok(());
         }
+        let old = if keep {
+            slot.clone()
+        } else {
+            std::mem::replace(slot, void())
+        };
         let operation = if matches!(old.value, Value::Uninitialized) {
             self.trim_span(target)
         } else {
@@ -670,65 +730,92 @@ impl Evaluator<'_> {
         *slot = next;
         Ok(())
     }
-    /// `append_in_place` for a Rust variable. `Err` gives the variable back unchanged.
+    /// Assign to an element of a Rust variable. This is `assign` for an index of a name.
+    fn assign_local_element(
+        &mut self,
+        slot: &mut TypedValue,
+        inferred: bool,
+        key: TypedValue,
+        op: &str,
+        rhs: TypedValue,
+        spans: (Span, Span, Span),
+    ) -> Result<(), ExecutionError> {
+        let old = std::mem::replace(slot, void());
+        let ty = old.ty.clone();
+        let mut fits = inferred;
+        let mut next = self.assign_element(
+            (old, inferred),
+            key,
+            op,
+            rhs,
+            spans,
+            &mut |_, _, _, test| {
+                fits = fits || test(&ty);
+                Ok(())
+            },
+        )?;
+        if inferred {
+            next.ty = ty.lub(&next.ty);
+        } else {
+            if !fits && !next.value.matches(&ty) {
+                return Err(self.error(
+                    spans.2,
+                    "UnexpectedType",
+                    format!("The assignment must have type {}.", ty.name()),
+                ));
+            }
+            next.ty = ty;
+        }
+        *slot = next;
+        Ok(())
+    }
+    /// `append_in_place` for a Rust variable. False: the variable did not change.
     fn append_local(
         &self,
-        held: TypedValue,
+        held: &mut TypedValue,
         inferred: bool,
         rhs: &TypedValue,
         span: Span,
-    ) -> Result<Result<TypedValue, TypedValue>, ExecutionError> {
-        let is_set = match (&held.value, held.ty.unlabel()) {
-            (Value::List(_), Type::List(_)) => false,
-            (Value::Set(_), Type::Set(_)) => true,
-            _ => return Ok(Err(held)),
-        };
+    ) -> Result<bool, ExecutionError> {
         let empty = Vec::new().into();
-        let added = self.binary_typed(
-            "+",
-            TypedValue {
-                value: if is_set {
-                    Value::Set(empty)
-                } else {
-                    Value::List(empty)
-                },
-                ty: held.ty.clone(),
-            },
-            rhs.clone(),
-            span,
-        )?;
+        let empty = match (&held.value, held.ty.unlabel()) {
+            (Value::List(_), Type::List(_)) => Value::List(empty),
+            (Value::Set(_), Type::Set(_)) => Value::Set(empty),
+            _ => return Ok(false),
+        };
+        let left = TypedValue {
+            value: empty,
+            ty: held.ty.clone(),
+        };
+        let added = self.binary_typed("+", left, rhs.clone(), span)?;
         let (Value::List(tail) | Value::Set(tail)) = added.value else {
-            return Ok(Err(held));
+            return Ok(false);
         };
         if !inferred {
             let (Type::List(element) | Type::Set(element)) = held.ty.unlabel() else {
                 unreachable!()
             };
             if !tail.iter().all(|value| value.matches(element)) {
-                return Ok(Err(held));
+                return Ok(false);
             }
         }
-        let ty = if inferred {
-            held.ty.lub(&added.ty)
-        } else {
-            held.ty
-        };
-        let value = match held.value {
-            Value::List(mut items) => {
-                items.extend(tail);
-                Value::List(items)
-            }
-            Value::Set(mut items) => {
+        match &mut held.value {
+            Value::List(items) => items.extend(tail),
+            Value::Set(items) => {
+                let mut fresh = Vec::new();
                 for value in tail {
                     if !items.holds(&value).map_err(|m| self.semantic(m, span))? {
-                        items.push_new(value);
+                        fresh.push(value);
                     }
                 }
-                Value::Set(items)
+                fresh.into_iter().for_each(|value| items.push_new(value));
             }
             _ => unreachable!(),
-        };
-        Ok(Ok(TypedValue { value, ty }))
+        }
+        if inferred {
+            held.ty = held.ty.lub(&added.ty);
+        }
+        Ok(true)
     }
     /// The first value of a new variable.
     fn introduced(&self, value: TypedValue, target: Span) -> Result<TypedValue, ExecutionError> {
@@ -785,18 +872,28 @@ impl Evaluator<'_> {
         subject: TypedValue,
     ) -> Result<Match, ExecutionError> {
         if single {
-            let mut values = Vec::new();
-            let matched = self
-                .match_single(pattern, &subject.value, Some(&subject.ty), &mut values)
-                .map_err(|e| self.error(e.span, e.kind, e.message))?;
-            if let Some(matched) = matched {
-                return Ok(Match::Single(matched.then_some(Bound::Values(values))));
+            let found = self.match_once(pattern, &subject.value, Some(&subject.ty))?;
+            if let Some(found) = found {
+                return Ok(found);
             }
         }
         Ok(Match::Search(Box::new(Matcher::new(
             pattern.clone(),
             subject,
         ))))
+    }
+    /// Match a pattern for which `is_single` is true. None: this value needs the matcher.
+    fn match_once(
+        &self,
+        pattern: &ResolvedPattern,
+        value: &Value,
+        ty: Option<&Type>,
+    ) -> Result<Option<Match>, ExecutionError> {
+        let mut values = Vec::new();
+        let matched = self
+            .match_single(pattern, value, ty, &mut values)
+            .map_err(|e| self.error(e.span, e.kind, e.message))?;
+        Ok(matched.map(|matched| Match::Single(matched.then_some(Bound::Values(values)))))
     }
     /// Match a pattern for which `is_single` is true. The order of the checks is the order
     /// of `Matcher`. None: this value needs the matcher.
@@ -919,6 +1016,45 @@ impl Evaluator<'_> {
         }
         Ok(found)
     }
+    /// Select a case of a visit. None: the visit never tries the case for this value.
+    fn visit_case(
+        &mut self,
+        visited: &mut Visited,
+        index: usize,
+    ) -> Result<Option<Match>, ExecutionError> {
+        let case = &visited.cases[index];
+        self.check(case.span)?;
+        self.current_span = case.span;
+        visited.case = index;
+        let Some(pattern) = &case.pattern else {
+            return Ok(Some(Match::Single(None)));
+        };
+        if super::functions::skips_case(pattern, visited.value) {
+            return Ok(None);
+        }
+        let resolved = self.resolved_pattern(pattern)?;
+        let resolved = &*visited.pattern.insert(resolved);
+        if let (true, R::Regex(program), Value::String(text)) =
+            (visited.string, &*resolved.pattern.kind, visited.value)
+        {
+            let cursor = program
+                .cursor(text.clone(), case.span)
+                .map_err(|m| self.error(m.span, m.kind, m.message))?;
+            return Ok(Some(Match::Regex(Box::new(RegexMatch {
+                cursor,
+                span: case.span,
+                range: None,
+            }))));
+        }
+        if resolved.single {
+            let found = self.match_once(&resolved.pattern, visited.value, None)?;
+            if found.is_some() {
+                return Ok(found);
+            }
+        }
+        let subject = TypedValue::plain(visited.value.clone());
+        self.matching(&resolved.pattern, false, subject).map(Some)
+    }
     fn match_element(
         &mut self,
         pattern: &ResolvedPattern,
@@ -1033,6 +1169,94 @@ impl Evaluator<'_> {
         }
         Ok(value.value)
     }
+    /// The value of an `insert` statement.
+    fn inserted(&self, value: TypedValue, span: Span) -> Result<TypedValue, ExecutionError> {
+        if matches!(value.ty.unlabel(), Type::Void) {
+            return Err(self.error(span, "NonVoidTypeRequired", "Insert requires a value."));
+        }
+        Ok(value)
+    }
+    /// Visit a value with compiled cases. `node` is the visit expression.
+    fn run_visit(
+        &mut self,
+        node: &Expr,
+        subject: TypedValue,
+        rules: &mut dyn FnMut(&mut Evaluator, &mut Visited) -> Result<Rule, ExecutionError>,
+    ) -> Result<TypedValue, ExecutionError> {
+        let ExprKind::Visit {
+            label,
+            strategy,
+            cases,
+            ..
+        } = &node.kind
+        else {
+            unreachable!()
+        };
+        let mut run = |e: &mut Evaluator, value: Value, string: bool| {
+            let saved_span = e.current_span;
+            let mut visited = Visited {
+                value: &value,
+                string,
+                cases,
+                case: 0,
+                pattern: None,
+                range: None,
+                active: false,
+            };
+            let rule = match rules(e, &mut visited) {
+                Err(ExecutionError::Transfer(flow)) if visited.active => match *flow {
+                    Flow::Insert(value) => Ok(Rule::Insert(value)),
+                    other => Err(ExecutionError::Transfer(Box::new(other))),
+                },
+                other => other,
+            };
+            let Visited {
+                case,
+                pattern,
+                range,
+                ..
+            } = visited;
+            let result = match rule {
+                Ok(Rule::Skip) => Ok((VisitResult::unchanged(value), None)),
+                Ok(Rule::Keep) => Ok((
+                    VisitResult {
+                        value,
+                        matched: true,
+                        changed: false,
+                    },
+                    None,
+                )),
+                Ok(Rule::Insert(new)) => {
+                    let expected = pattern.as_ref().map_or(&Type::Value, |p| &p.ty);
+                    e.visit_replacement(&cases[case], expected, string, range, new, node.span)
+                }
+                Err(error) => Err(error),
+            };
+            e.current_span = saved_span;
+            result
+        };
+        self.visit_value(
+            label.as_deref(),
+            *strategy,
+            subject,
+            cases,
+            node.span,
+            &mut run,
+        )
+    }
+    /// Add a computed part to the text of a location.
+    fn location_part(
+        &self,
+        uri: &mut String,
+        value: TypedValue,
+        span: Span,
+    ) -> Result<(), ExecutionError> {
+        match self.required_value(value, span)?.value {
+            Value::String(text) => uri.push_str(&text),
+            other => uri.push_str(&other.display()),
+        }
+        Ok(())
+    }
     fn finish(&self, f: &Function, value: TypedValue) -> CompiledResult {
         self.check_function_result(f, value).map(Some)
     }
@@ -1093,7 +1317,9 @@ impl Evaluator<'_> {
 
 #[allow(warnings, clippy::all)]
 mod generated {
+    use super::super::exceptions::stops;
     use super::super::functions::skips_case;
     use super::*;
+    use crate::command::LocationPart;
     include!(concat!(env!("OUT_DIR"), "/compiled.rs"));
 }

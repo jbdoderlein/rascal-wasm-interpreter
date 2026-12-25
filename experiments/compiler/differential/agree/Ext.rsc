@@ -1,0 +1,30 @@
+module Ext
+// The extending module adds alternatives and variables with names that Base uses.
+extend Base;
+int f(int x) = x * 100 when x > 15;
+int f(str s) = 7;
+int elem = 3;
+int fresh = 1000;
+int hidden = 2000;
+int late(int x) = x + 40;
+data T = u(int m);
+int depth(u(int m)) = m * 2;
+int own() = callF(16) + callF(12);
+// > callF(16);
+// > callF(12);
+// > callF(1);
+// > f("a");
+// > useFree(1);
+// > fresh;
+// > usePattern(3);
+// > usePattern(4);
+// > useState();
+// > state;
+// > local();
+// > hidden;
+// > callLate();
+// > reduce([1,2]);
+// > viaVar();
+// > own();
+// > depth(u(4));
+// > depth(t(4));

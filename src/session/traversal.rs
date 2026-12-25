@@ -6,17 +6,22 @@ use crate::entries::Names;
 use std::ops::Range;
 
 #[derive(Clone)]
-struct VisitResult {
-    value: Value,
-    matched: bool,
-    changed: bool,
+pub(super) struct VisitResult {
+    pub value: Value,
+    pub matched: bool,
+    pub changed: bool,
 }
+/// The result of the cases for one value. The range is the replaced part of a string.
+pub(super) type RuleResult = Result<(VisitResult, Option<Range<usize>>), ExecutionError>;
+/// Try the cases for one value. The last argument is true for a suffix of a string.
+pub(super) type Rules<'r> = dyn FnMut(&mut Evaluator, Value, bool) -> RuleResult + 'r;
 type AmbiguityMemo = Vec<(Value, VisitResult)>;
 
 /// The parts of a visit that are equal for each visited value.
 struct Visit<'a> {
     strategy: VisitStrategy,
     cases: &'a [VisitCase],
+    rules: &'a mut Rules<'a>,
     span: Span,
     concrete: bool,
     /// The constructor names that the cases select.
@@ -29,7 +34,7 @@ enum VisitMatcher {
     Regex(Box<super::regex::Cursor>),
 }
 impl VisitResult {
-    fn unchanged(value: Value) -> Self {
+    pub fn unchanged(value: Value) -> Self {
         Self {
             value,
             matched: false,
@@ -58,47 +63,61 @@ impl Evaluator<'_> {
             {
                 return Err(self.error(pattern.span,"UnsupportedOperation","Interpolated patterns in switch and visit require persistent matcher state and are not supported."));
             }
-            let concrete = cases
-                .iter()
-                .all(|case| case.pattern.as_ref().is_some_and(is_concrete_pattern));
-            self.visits.push(label.map(str::to_owned));
-            let result = (|| {
-                let visit = Visit {
-                    strategy,
-                    cases,
-                    span,
-                    concrete,
-                    names: selected_names(cases),
-                };
-                let result = self.visit_node(subject.value, &visit, &mut Vec::new())?;
-                let ty = if matches!(strategy, VisitStrategy::Default) {
-                    if !result.value.matches(&subject.ty) {
-                        return Err(self.error(
-                            span,
-                            "UnexpectedType",
-                            "The visit result does not match the subject type.",
-                        ));
-                    }
-                    subject.ty
-                } else {
-                    result.value.ty()
-                };
-                Ok(TypedValue {
-                    value: result.value,
-                    ty,
-                })
-            })();
-            self.visits.pop();
-            result
+            self.visit_value(
+                label,
+                strategy,
+                subject,
+                cases,
+                span,
+                &mut |e, value, string| e.visit_rules(value, cases, span, string),
+            )
         })();
         self.scope = parent;
         result
+    }
+    /// Traverse a value. `rules` executes the cases, in the evaluator or in compiled code.
+    pub(super) fn visit_value(
+        &mut self,
+        label: Option<&str>,
+        strategy: VisitStrategy,
+        subject: TypedValue,
+        cases: &[VisitCase],
+        span: Span,
+        rules: &mut Rules,
+    ) -> Result<TypedValue, ExecutionError> {
+        self.visits.push(label.map(str::to_owned));
+        let mut visit = Visit {
+            strategy,
+            cases,
+            rules,
+            span,
+            concrete: cases
+                .iter()
+                .all(|case| case.pattern.as_ref().is_some_and(is_concrete_pattern)),
+            names: selected_names(cases),
+        };
+        let result = self.visit_node(subject.value, &mut visit, &mut Vec::new());
+        self.visits.pop();
+        let value = result?.value;
+        let ty = if matches!(strategy, VisitStrategy::Default) {
+            if !value.matches(&subject.ty) {
+                return Err(self.error(
+                    span,
+                    "UnexpectedType",
+                    "The visit result does not match the subject type.",
+                ));
+            }
+            subject.ty
+        } else {
+            value.ty()
+        };
+        Ok(TypedValue { value, ty })
     }
 
     fn visit_node(
         &mut self,
         value: Value,
-        visit: &Visit,
+        visit: &mut Visit,
         memo: &mut AmbiguityMemo,
     ) -> Result<VisitResult, ExecutionError> {
         self.check(visit.span)?;
@@ -112,18 +131,13 @@ impl Evaluator<'_> {
     fn visit_node_inner(
         &mut self,
         value: Value,
-        visit: &Visit,
+        visit: &mut Visit,
         memo: &mut AmbiguityMemo,
     ) -> Result<VisitResult, ExecutionError> {
-        let Visit {
-            strategy,
-            cases,
-            span,
-            ..
-        } = *visit;
+        let (strategy, span) = (visit.strategy, visit.span);
         // TraversalEvaluator treats strings separately for every strategy.
         if let Value::String(text) = value {
-            return self.visit_string(text, cases, span);
+            return self.visit_string(text, visit);
         }
         let top_down = matches!(
             strategy,
@@ -150,7 +164,7 @@ impl Evaluator<'_> {
         );
         let mut result = VisitResult::unchanged(value);
         if top_down {
-            result = self.visit_rules_fixed(result.value, cases, span, fixed)?;
+            result = self.visit_rules_fixed(result.value, visit, fixed)?;
             if breaking && result.matched {
                 return Ok(result);
             }
@@ -198,7 +212,7 @@ impl Evaluator<'_> {
         if breaking && children.matched {
             return Ok(children);
         }
-        let mut top = self.visit_rules_fixed(children.value, cases, span, fixed)?;
+        let mut top = self.visit_rules_fixed(children.value, visit, fixed)?;
         top.matched |= children.matched;
         top.changed |= children.changed;
         Ok(top)
@@ -207,15 +221,14 @@ impl Evaluator<'_> {
     fn visit_rules_fixed(
         &mut self,
         value: Value,
-        cases: &[VisitCase],
-        span: Span,
+        visit: &mut Visit,
         fixed: bool,
     ) -> Result<VisitResult, ExecutionError> {
-        let (mut result, _) = self.visit_rules(value, cases, span, false)?;
+        let (mut result, _) = (visit.rules)(self, value, false)?;
         if fixed && result.changed {
             loop {
-                self.check(span)?;
-                let (next, _) = self.visit_rules(result.value, cases, span, false)?;
+                self.check(visit.span)?;
+                let (next, _) = (visit.rules)(self, result.value, false)?;
                 result.value = next.value;
                 result.matched |= next.matched;
                 // An insert counts as a change, including an equal replacement.
@@ -233,7 +246,7 @@ impl Evaluator<'_> {
         cases: &[VisitCase],
         span: Span,
         string: bool,
-    ) -> Result<(VisitResult, Option<Range<usize>>), ExecutionError> {
+    ) -> RuleResult {
         let parent = self.scope;
         let saved_span = self.current_span;
         let result = (|| {
@@ -293,16 +306,16 @@ impl Evaluator<'_> {
                     };
                     let mut applied = None;
                     self.walk_condition_clauses(&case.guard, 0, ClauseMode::Shared, &mut |e| {
-                        let execution = (|| {
-                            match &case.body {
-                                VisitCaseBody::Rewrite(expr) => Ok(Flow::Insert(e.expr(expr)?)),
-                                VisitCaseBody::Action(statements) => {
-                                    for statement in statements {
-                                        let flow = e.control_stmt(statement)?;
-                                        if !matches!(flow, Flow::Value(_)) { return Ok(flow); }
+                        let execution = (|| match &case.body {
+                            VisitCaseBody::Rewrite(expr) => Ok(Flow::Insert(e.expr(expr)?)),
+                            VisitCaseBody::Action(statements) => {
+                                for statement in statements {
+                                    let flow = e.control_stmt(statement)?;
+                                    if !matches!(flow, Flow::Value(_)) {
+                                        return Ok(flow);
                                     }
-                                    Ok(Flow::Value(TypedValue::plain(Value::Void)))
                                 }
+                                Ok(Flow::Value(TypedValue::plain(Value::Void)))
                             }
                         })();
                         // Expression evaluation can carry the same transfers as
@@ -316,24 +329,25 @@ impl Evaluator<'_> {
                             // Cases.matchAndEval catches every named Failure.
                             Flow::Fail(_) => Ok(false),
                             Flow::Insert(replacement) => {
-                                if case.pattern.is_none() {
-                                    return Err(e.error(case.span, "UnsupportedOperation", "Insert from a default visit case is not supported."));
-                                }
-                                if string {
-                                    if range.is_none() && !matches!(case.pattern.as_ref().map(|p| &p.kind), Some(PatternKind::Literal(_) | PatternKind::Typed(_, _))) {
-                                        return Err(e.error(case.span, "UnsupportedOperation", "String replacement requires a literal, typed, or regex pattern."));
-                                    }
-                                    if !matches!(replacement.value, Value::String(_)) {
-                                        return Err(e.error(span, "UnexpectedType", "A string visit requires a string replacement."));
-                                    }
-                                } else if !replacement.ty.is_subtype_of(&expected) {
-                                    return Err(e.error(span, "UnexpectedType", "The replacement type does not match the pattern type."));
-                                }
-                                applied = Some((VisitResult { value: replacement.value, matched: true, changed: true }, range.clone()));
+                                applied = Some(e.visit_replacement(
+                                    case,
+                                    &expected,
+                                    string,
+                                    range.clone(),
+                                    replacement,
+                                    span,
+                                )?);
                                 Ok(true)
                             }
                             Flow::Value(_) => {
-                                applied = Some((VisitResult { value: value.clone(), matched: true, changed: false }, None));
+                                applied = Some((
+                                    VisitResult {
+                                        value: value.clone(),
+                                        matched: true,
+                                        changed: false,
+                                    },
+                                    None,
+                                ));
                                 Ok(true)
                             }
                             flow => Err(ExecutionError::Transfer(Box::new(flow))),
@@ -356,12 +370,64 @@ impl Evaluator<'_> {
         result
     }
 
+    /// The result of a case that gives another value. `expected` is the pattern type.
+    pub(super) fn visit_replacement(
+        &self,
+        case: &VisitCase,
+        expected: &Type,
+        string: bool,
+        range: Option<Range<usize>>,
+        replacement: TypedValue,
+        span: Span,
+    ) -> RuleResult {
+        let Some(pattern) = &case.pattern else {
+            return Err(self.error(
+                case.span,
+                "UnsupportedOperation",
+                "Insert from a default visit case is not supported.",
+            ));
+        };
+        if string {
+            if range.is_none()
+                && !matches!(
+                    pattern.kind,
+                    PatternKind::Literal(_) | PatternKind::Typed(_, _)
+                )
+            {
+                return Err(self.error(
+                    case.span,
+                    "UnsupportedOperation",
+                    "String replacement requires a literal, typed, or regex pattern.",
+                ));
+            }
+            if !matches!(replacement.value, Value::String(_)) {
+                return Err(self.error(
+                    span,
+                    "UnexpectedType",
+                    "A string visit requires a string replacement.",
+                ));
+            }
+        } else if !replacement.ty.is_subtype_of(expected) {
+            return Err(self.error(
+                span,
+                "UnexpectedType",
+                "The replacement type does not match the pattern type.",
+            ));
+        }
+        let result = VisitResult {
+            value: replacement.value,
+            matched: true,
+            changed: true,
+        };
+        Ok((result, range))
+    }
+
     fn visit_string(
         &mut self,
         text: String,
-        cases: &[VisitCase],
-        span: Span,
+        visit: &mut Visit,
     ) -> Result<VisitResult, ExecutionError> {
+        let (cases, span) = (visit.cases, visit.span);
         // The pinned implementation advances Java UTF-16 positions. Rust
         // strings cannot represent the isolated surrogates of those suffixes.
         if text.chars().any(|c| c.len_utf16() != 1) {
@@ -401,9 +467,7 @@ impl Evaluator<'_> {
             }
         }
         if text.is_empty() {
-            return self
-                .visit_rules(Value::String(text), cases, span, true)
-                .map(|(result, _)| result);
+            return (visit.rules)(self, Value::String(text), true).map(|(result, _)| result);
         }
         let mut matched = false;
         let mut offset = 0;
@@ -412,7 +476,7 @@ impl Evaluator<'_> {
         while offset < text.len() {
             self.check(span)?;
             let (result, range) =
-                self.visit_rules(Value::String(text[offset..].to_owned()), cases, span, true)?;
+                (visit.rules)(self, Value::String(text[offset..].to_owned()), true)?;
             matched |= result.matched;
             if !result.changed {
                 offset += text[offset..].chars().next().unwrap().len_utf8();
@@ -456,7 +520,7 @@ impl Evaluator<'_> {
     fn visit_items(
         &mut self,
         items: &[Value],
-        visit: &Visit,
+        visit: &mut Visit,
         memo: &mut AmbiguityMemo,
         matched: &mut bool,
     ) -> Result<Option<Vec<Value>>, ExecutionError> {
@@ -480,7 +544,7 @@ impl Evaluator<'_> {
     fn visit_children(
         &mut self,
         value: Value,
-        visit: &Visit,
+        visit: &mut Visit,
         memo: &mut AmbiguityMemo,
     ) -> Result<VisitResult, ExecutionError> {
         let span = visit.span;
@@ -659,7 +723,7 @@ impl Evaluator<'_> {
     fn visit_keywords(
         &mut self,
         keywords: &crate::keywords::Keywords,
-        visit: &Visit,
+        visit: &mut Visit,
         memo: &mut AmbiguityMemo,
         matched: &mut bool,
     ) -> Result<Option<BTreeMap<String, Value>>, ExecutionError> {
@@ -678,7 +742,7 @@ impl Evaluator<'_> {
     fn visit_tree_arguments(
         &mut self,
         mut value: Value,
-        visit: &Visit,
+        visit: &mut Visit,
         is_top: bool,
         memo: &mut AmbiguityMemo,
     ) -> Result<VisitResult, ExecutionError> {
