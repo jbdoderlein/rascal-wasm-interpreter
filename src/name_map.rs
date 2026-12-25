@@ -46,6 +46,9 @@ impl<V> NameMap<V> {
     pub fn contains_key(&self, name: Ident) -> bool {
         self.find(name).is_ok()
     }
+    pub fn reserve(&mut self, names: usize) {
+        self.0.reserve_exact(names);
+    }
     pub fn insert(&mut self, name: Ident, value: V) {
         match self.find(name) {
             Ok(index) => self.0[index].1 = value,

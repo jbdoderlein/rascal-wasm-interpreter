@@ -97,15 +97,29 @@ impl LocationNative {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct SourceLocationValue {
     // Equality compares the fields in this order. Locations of one file differ
     // only in the region, so it comes first.
     region: Option<Region>,
     uri: crate::shared::Shared<Uri>,
 }
+impl std::hash::Hash for SourceLocationValue {
+    // A collection search hashes many locations. The region and the length of the
+    // path separate almost all of them. Equality compares the other parts.
+    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+        let path = self.uri.path.as_deref().unwrap_or_default();
+        match &self.region {
+            Some(region) => {
+                (region.offset, region.length).hash(state);
+                path.len().hash(state);
+            }
+            None => (path, &self.uri.authority).hash(state),
+        }
+    }
+}
 /// The locations in one file share this part.
-#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Uri {
     scheme: String,
     authority: Option<String>,
@@ -113,7 +127,7 @@ pub(crate) struct Uri {
     query: Option<String>,
     fragment: Option<String>,
 }
-#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 struct Region {
     offset: i32,
     length: i32,

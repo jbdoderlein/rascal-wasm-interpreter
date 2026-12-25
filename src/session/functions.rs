@@ -651,9 +651,13 @@ impl Evaluator<'_> {
                 if !candidates.is_sorted_by_key(|f| priority(f)) {
                     candidates.sort_by_cached_key(|f| priority(f));
                 }
+                let production = args
+                    .first()
+                    .and_then(|argument| super::concrete::tree_application(&argument.value))
+                    .map(|(production, _)| crate::entries::hash_of(production));
                 for f in candidates {
                     if !f.unresolved_import_order
-                        && self.different_production(f, args.first())
+                        && production.is_some_and(|actual| self.different_production(f, actual))
                     {
                         continue;
                     }
@@ -830,26 +834,19 @@ impl Evaluator<'_> {
         Ok(value)
     }
     // Argument packing and type inference finish before the function body starts.
-    #[inline(never)]
     /// Tell if the first pattern has another production than the argument. An
     /// unknown production gives `false`, and the matcher then decides.
     /// Source: ConcretePatternDispatchedFunction.call.
-    fn different_production(&self, f: &Function, argument: Option<&TypedValue>) -> bool {
-        let (Some(formal), Some(argument)) = (f.parameters.first(), argument) else {
-            return false;
-        };
-        if formal.varargs || !matches!(case_pattern(&formal.pattern).kind, PatternKind::Concrete(..))
-        {
-            return false;
-        }
-        let Some((actual, _)) = super::concrete::tree_application(&argument.value) else {
-            return false;
-        };
-        self.known_production(&formal.pattern, f.environment)
-            .is_some_and(|expected| {
-                crate::entries::hash_of(&expected) != crate::entries::hash_of(actual)
-            })
+    fn different_production(&self, f: &Function, actual: u64) -> bool {
+        f.parameters.first().is_some_and(|formal| {
+            !formal.varargs
+                && matches!(case_pattern(&formal.pattern).kind, PatternKind::Concrete(..))
+                && self
+                    .known_production(&formal.pattern, f.environment)
+                    .is_some_and(|expected| expected != actual)
+        })
     }
+    #[inline(never)]
     fn prepare_function_arguments<'a>(
         &self,
         f: &Function,
@@ -1429,6 +1426,7 @@ impl Evaluator<'_> {
                     self.walk_condition_clauses(&case.guard, 0, ClauseMode::Shared, &mut |e| {
                         let mut flow = Flow::Value(TypedValue::plain(Value::Void));
                         for s in &case.body {
+                            drop(flow);
                             flow = e.control_stmt(s)?;
                             if !matches!(flow, Flow::Value(_)) {
                                 break;

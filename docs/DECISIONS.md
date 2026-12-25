@@ -1632,8 +1632,8 @@ Status: confirmed by the user on 2026-12-25 ("Ok i confirm both").
 
 ## D68. One stack guard for recursion
 
-Status: implemented on branch `performance-3`. The user must still confirm the
-design. It replaces D39 and the limit of 96 calls.
+Status: confirmed by the user on 2026-12-25 and implemented. It replaces D39 and
+the limit of 96 calls.
 
 - The evaluator measures the stack that an evaluation uses. It does not count
   calls, `try` statements, or visits.

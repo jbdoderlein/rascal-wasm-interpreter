@@ -235,9 +235,9 @@ impl<'e> Evaluator<'e> {
         }
         Ok(resolved)
     }
-    /// The production of a concrete pattern, if a call in this module already
+    /// The hash of the production of a concrete pattern, if a call in this module already
     /// resolved the pattern with the current declarations.
-    pub(super) fn known_production(&self, pattern: &Pattern, module: usize) -> Option<Value> {
+    pub(super) fn known_production(&self, pattern: &Pattern, module: usize) -> Option<u64> {
         if self.session.scopes.get(module).root != Some(module) || module == 0 {
             return None;
         }
@@ -258,7 +258,7 @@ impl<'e> Evaluator<'e> {
             kind = &inner.kind;
         }
         match &**kind {
-            R::Concrete { production, .. } if current => Some(production.clone()),
+            R::Concrete { production, .. } if current => Some(crate::entries::hash_of(production)),
             _ => None,
         }
     }
@@ -1068,6 +1068,8 @@ impl<'e> Evaluator<'e> {
                     if last_accepted {
                         if fresh {
                             self.scope = self.session.scopes.allocate(parent);
+                            let scope = self.session.scopes.get_mut(self.scope);
+                            scope.bindings.reserve(bindings.len());
                         }
                         if retained {
                             for (name, binding) in &bindings {

@@ -3892,6 +3892,9 @@ impl Evaluator<'_> {
     fn block_statements(&mut self, ss: &[Stmt]) -> Result<Flow, ExecutionError> {
         let mut result = Flow::Value(TypedValue::plain(Value::Void));
         for statement in ss {
+            // An assignment gives its value. If the block keeps the value here, the
+            // next assignment to a part of the collection must copy all of it.
+            drop(result);
             result = self.control_stmt(statement)?;
             if !matches!(result, Flow::Value(_)) {
                 return Ok(result);

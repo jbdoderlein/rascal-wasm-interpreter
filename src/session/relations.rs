@@ -500,20 +500,27 @@ impl Evaluator<'_> {
         };
         let projected_element = crate::fields::projection_type(fields, indices)
             .map_err(|e| self.error(span, e.kind, e.message))?;
-        let mut result = crate::entries::Elements::default();
-        for item in items {
-            self.check(span)?;
-            let (value, _) = crate::fields::project(item, element, indices)
-                .map_err(|e| self.error(span, e.kind, e.message))?;
-            if !is_set || !result.holds(&value).map_err(|e| self.semantic(e, span))? {
-                result.push_new(value);
+        let result = if let Some(known) = items.projected(indices) {
+            known.clone()
+        } else {
+            let mut result = crate::entries::Elements::default();
+            for item in items {
+                self.check(span)?;
+                let (value, _) = crate::fields::project(item, element, indices)
+                    .map_err(|e| self.error(span, e.kind, e.message))?;
+                if !is_set || !result.holds(&value).map_err(|e| self.semantic(e, span))? {
+                    result.push_new(value);
+                }
             }
-        }
+            let result = Shared::from(result);
+            items.keep_projected(indices, &result);
+            result
+        };
         Ok(TypedValue {
             value: if is_set {
-                Value::Set(result.into())
+                Value::Set(result)
             } else {
-                Value::List(result.into())
+                Value::List(result)
             },
             ty: if is_set {
                 Type::Set(Shared::from(projected_element))

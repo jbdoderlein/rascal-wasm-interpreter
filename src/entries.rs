@@ -200,12 +200,27 @@ struct Facts {
     index: OnceLock<Index>,
     /// A type of the collection that all items match. A function call checks it.
     checked: OnceLock<Type>,
+    /// The first projection of a relation, for example `overloads<2>`.
+    projected: OnceLock<(Vec<usize>, Shared<Elements>)>,
 }
 /// Smaller collections check each item again.
 const CHECKED: usize = 8;
 pub(crate) type Entries = Indexed<(Value, Value)>;
 pub(crate) type Elements = Indexed<Value>;
 
+impl Elements {
+    /// The known projection of these items.
+    pub fn projected(&self, indices: &[usize]) -> Option<&Shared<Elements>> {
+        let (known, result) = self.facts.get()?.projected.get()?;
+        (known == indices).then_some(result)
+    }
+    pub fn keep_projected(&self, indices: &[usize], result: &Shared<Elements>) {
+        if self.items.len() >= INDEXED {
+            let facts = self.facts.get_or_init(Default::default);
+            let _ = facts.projected.set((indices.to_vec(), result.clone()));
+        }
+    }
+}
 impl<T> Default for Indexed<T> {
     fn default() -> Self {
         Vec::new().into()
@@ -331,6 +346,7 @@ impl<T: Keyed> Indexed<T> {
             if let Some(index) = facts.index.get_mut() {
                 index.add(item.key());
             }
+            facts.projected.take();
             if facts.checked.get().is_some_and(|ty| !item.matches_in(ty)) {
                 facts.checked.take();
             }
@@ -346,6 +362,7 @@ impl<T: Keyed> Indexed<T> {
         self.summary = Summary::default();
         if let Some(facts) = self.facts.get_mut() {
             facts.checked.take();
+            facts.projected.take();
         }
     }
     /// Find out if each item can be in a collection of the type.
