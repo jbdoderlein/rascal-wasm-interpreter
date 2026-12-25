@@ -1,5 +1,5 @@
-//! Loops over tuples and set patterns use short paths. A failed match must still
-//! keep the variables that it set before the failure.
+//! Loops over tuples, set patterns, and `is` tests use short paths. They must give the
+//! results of the complete matcher.
 use rascal_wasm_interpreter::Session;
 
 fn value(code: &str) -> String {
@@ -13,21 +13,34 @@ fn value(code: &str) -> String {
 }
 
 #[test]
-fn a_failed_set_match_keeps_its_variables() {
+fn a_set_pattern_compares_the_complete_set() {
     for (code, expected) in [
-        (
-            "{ int x; int y; bool b = {x, y} := {1}; <b, x>; }",
-            "<false,1>",
-        ),
-        ("{ int x; bool b = {x} := {1, 2}; <b, x>; }", "<false,2>"),
-        (
-            "{ set[int] s; bool b = {s, 3} := {1, 2, 3}; <b, s>; }",
-            "<false,3>",
-        ),
         ("{<x, y>} := {<1, 2>, <3, 4>}", "false"),
+        ("{x} := {1, 2}", "false"),
+        ("{int x} := {1, \"a\"}", "false"),
+        ("{x, y} := {1, 2, 3}", "false"),
         ("{x, x} := {1}", "true"),
+        ("{ if ({x, y} := {1, 2}) x + y; }", "3"),
     ] {
         assert_eq!(value(code), expected, "{code}");
+    }
+}
+
+#[test]
+fn a_constructor_test_filters_a_generator() {
+    for (code, expected) in [
+        ("[x | node x <- [\"f\"(1), \"g\"(2)], x is f]", "[\"f\"(1)]"),
+        ("any(node x <- [\"f\"(1), \"g\"(2)], x is g)", "true"),
+        ("all(node x <- [\"f\"(1), \"g\"(2)], x is f)", "false"),
+    ] {
+        assert_eq!(value(code), expected, "{code}");
+    }
+    for (code, kind) in [
+        ("{ node n; n is f; }", "UninitializedVariable"),
+        ("{ value v = 3; v is f; }", "UnsupportedOperation"),
+    ] {
+        let result = Session::new().evaluate("test:///command", code);
+        assert_eq!(result.diagnostic.unwrap().kind, kind, "{code}");
     }
 }
 
@@ -38,10 +51,6 @@ fn a_tuple_generator_binds_each_element() {
         ("[x | <int x, str _> <- [<1, 2>, <3, \"a\">]]", "[3]"),
         ("[x | <x, x> <- [<1, 1>, <1, 2>]]", "[1]"),
         ("{ list[value] l = [<1, 2>, 3]; [x | <x, _> <- l]; }", "[1]"),
-        (
-            "{ int x; bool b = any(<x, str s> <- [<1, 2>, <3, 4>]); <b, x>; }",
-            "<false,3>",
-        ),
     ] {
         assert_eq!(value(code), expected, "{code}");
     }

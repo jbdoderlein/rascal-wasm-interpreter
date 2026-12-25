@@ -1047,8 +1047,6 @@ impl<'e> Evaluator<'e> {
             let mut last_accepted = false;
             let mut trailing_failure = false;
             let direct = DirectPattern::of(&resolved);
-            // After the visit, only these scopes can still read the variables.
-            let retained = !fresh || mode == ClauseMode::Any;
             let mut bindings = Vec::new();
             let subject_type = if resolved.kind.reads_type() {
                 element.clone()
@@ -1071,14 +1069,8 @@ impl<'e> Evaluator<'e> {
                             let scope = self.session.scopes.get_mut(self.scope);
                             scope.bindings.reserve(bindings.len());
                         }
-                        if retained {
-                            for (name, binding) in &bindings {
-                                self.insert(*name, binding.clone());
-                            }
-                        } else {
-                            for (name, binding) in bindings.drain(..) {
-                                self.insert(name, binding);
-                            }
+                        for (name, binding) in bindings.drain(..) {
+                            self.insert(name, binding);
                         }
                         outcome.matched = true;
                         if visit(self)? {
@@ -1087,11 +1079,10 @@ impl<'e> Evaluator<'e> {
                         }
                         self.scope = shared;
                     }
-                    // A failed match keeps the variables before the failure.
-                    if retained {
-                        for (name, binding) in bindings.drain(..) {
-                            self.insert(name, binding);
-                        }
+                    // A failed match keeps the variables before the failure. A match does
+                    // not set them again: QualifiedNamePattern.next clears `hasNext`.
+                    for (name, binding) in bindings.drain(..) {
+                        self.insert(name, binding);
                     }
                     continue;
                 }
@@ -1501,6 +1492,19 @@ impl<'e> Evaluator<'e> {
         }
         match &clauses[index] {
             Clause::Filter(expression) => {
+                // This test cannot set a variable. If it fails, it needs no scope.
+                let tested = matches!(&expression.kind, ExprKind::Is(value, _) | ExprKind::Has(value, _)
+                    if matches!(value.kind, ExprKind::Name(_)));
+                if tested {
+                    self.check(expression.span)?;
+                    if !self.boolean_result(expression)? {
+                        return Ok(WalkResult {
+                            matched: false,
+                            rejected: true,
+                            stopped: mode == ClauseMode::Universal,
+                        });
+                    }
+                }
                 let parent = self.scope;
                 let mark = self.session.scopes.captures.get();
                 if mode != ClauseMode::Any {
@@ -1508,7 +1512,7 @@ impl<'e> Evaluator<'e> {
                 }
                 let scope = self.scope;
                 let mut aggregate = WalkResult::default();
-                let result = self.walk_boolean(expression, &mut |e| {
+                let mut accept = |e: &mut Self| {
                     let previous = e.scope;
                     if matches!(mode, ClauseMode::Fresh | ClauseMode::Universal)
                         && index + 1 == clauses.len()
@@ -1522,7 +1526,16 @@ impl<'e> Evaluator<'e> {
                     aggregate.rejected |= result.rejected;
                     aggregate.stopped |= result.stopped;
                     Ok(result.stopped)
-                });
+                };
+                let result = if tested {
+                    accept(self).map(|stopped| WalkResult {
+                        matched: true,
+                        rejected: false,
+                        stopped,
+                    })
+                } else {
+                    self.walk_boolean(expression, &mut accept)
+                };
                 self.scope = parent;
                 if mode != ClauseMode::Any {
                     self.session.scopes.release(scope, mark);

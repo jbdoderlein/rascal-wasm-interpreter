@@ -91,3 +91,15 @@ BROWSER_CONTENT_EXPECTED=1 node scripts/repl-wasm-smoke.cjs
 BROWSER_CONTENT_EXPECTED=1 node experiments/browser-checks/run.cjs
 ./scripts/build-repl.sh
 ```
+
+## Known difference: variables after a match
+
+A match in an expression can set a variable that was declared without a value. The
+pinned JVM discards that write when the expression ends. This runtime keeps it.
+
+| Command | JVM | This runtime |
+| --- | --- | --- |
+| `{ int x; bool b; b = x := 3; <b, x>; }` | `UninitializedVariable` | `<true,3>` |
+| `{ int x; bool b; b = {x} := {1, 2}; <b, x>; }` | `UninitializedVariable` | `<false,2>` |
+
+A program that is valid on the JVM does not read such a variable.

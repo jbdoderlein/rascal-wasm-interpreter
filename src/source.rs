@@ -114,15 +114,27 @@ impl Source {
             .get(self.byte_offset(span.start)?..self.byte_offset(span.end)?)
     }
 
-    /// Find out cheaply if a span ends with a visible ASCII character.
-    pub(crate) fn ends_with_text(&self, span: Span) -> bool {
-        span.start < span.end
-            && self.byte_offset(span.end).is_some_and(|end| {
-                self.text
-                    .as_bytes()
-                    .get(end - 1)
-                    .is_some_and(u8::is_ascii_graphic)
-            })
+    /// The span without the white space at its end. The evaluator needs this for each
+    /// expression, so ASCII text has a fast path.
+    pub(crate) fn trim_end(&self, span: Span) -> Span {
+        let Span { start, mut end } = span;
+        let mut byte = self.byte_offset(end).expect("The span belongs to its source.");
+        while start < end {
+            match self.text.as_bytes()[byte - 1] {
+                b' ' | b'\t'..=b'\r' => {
+                    byte -= 1;
+                    end -= 1;
+                }
+                0..=0x7f => break,
+                _ => {
+                    let text = self.slice(Span { start, end });
+                    let text = text.expect("The span belongs to its source.");
+                    end -= text[text.trim_end().len()..].chars().count();
+                    break;
+                }
+            }
+        }
+        Span { start, end }
     }
 
     pub fn location(&self, span: Span) -> Option<Location> {

@@ -763,8 +763,13 @@ impl Matcher {
                         done: false,
                     }
                 } else {
+                    // A last variable cannot match a set with more elements. The failure
+                    // shows only the state of the last attempt, so make only that one.
+                    let fails = pattern + 1 == patterns.len()
+                        && remaining.len() > 1
+                        && matches!(*patterns[pattern].kind, ResolvedPatternKind::Bind { .. });
                     Cursor::Element {
-                        next: 0,
+                        next: if fails { remaining.len() - 1 } else { 0 },
                         end: remaining.len(),
                     }
                 };

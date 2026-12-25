@@ -531,6 +531,21 @@ struct Evaluator<'a> {
     control_labels: Vec<Ident>,
     visits: Vec<Option<String>>,
 }
+/// The result of `value is name`. `None`: the value is not a node.
+fn has_constructor(value: &Value, ty: &Type, name: &str) -> Option<bool> {
+    match (value, ty.unlabel()) {
+        (tree, ty) if crate::fields::is_concrete_tree(tree, ty) => Some(
+            !concrete::tree_application(tree).is_some_and(|(production, _)| {
+                concrete::parts(production, "Production", "error").is_some()
+            }) && concrete::constructor_name(tree) == Some(name),
+        ),
+        (Value::Data { constructor, .. }, Type::Named(_) | Type::Applied(..) | Type::Node) => {
+            Some(constructor == name)
+        }
+        (Value::Node { name: actual, .. }, Type::Node) => Some(actual == name),
+        _ => None,
+    }
+}
 impl Evaluator<'_> {
     fn error(&self, span: Span, kind: &str, message: impl Into<String>) -> ExecutionError {
         if matches!(kind, "EmptyList" | "EmptySet" | "UnavailableInformation") {
@@ -871,9 +886,23 @@ impl Evaluator<'_> {
                 )
             })
     }
+    /// A variable that a local scope or the module declares under this name.
+    fn variable(&self, name: Ident) -> Option<&Binding> {
+        if crate::scopes::split_qualified(&name).is_some() {
+            return None;
+        }
+        self.session
+            .scopes
+            .lexical_binding(self.scope, name)
+            .filter(|b| !b.callable_declaration && !matches!(b.value, Value::Constructor(_)))
+    }
     fn resolve_name(&self, name: Ident, span: Span) -> Result<TypedValue, ExecutionError> {
+        if let Some(binding) = self.variable(name) {
+            return self.read_name_binding(name, binding, span);
+        }
+        let qualified = crate::scopes::split_qualified(&name);
         let span = self.trim_span(span);
-        if let Some((module, member)) = crate::scopes::split_qualified(&name) {
+        if let Some((module, member)) = qualified {
             if let Some(constructor) = self.qualified_constructor(module, member, span)? {
                 return Ok(constructor);
             }
@@ -904,10 +933,6 @@ impl Evaluator<'_> {
                     ));
                 }
                 cursor = scope.parent;
-            }
-        } else if let Some(binding) = self.session.scopes.lexical_binding(self.scope, name) {
-            if !binding.callable_declaration && !matches!(binding.value, Value::Constructor(_)) {
-                return self.read_name_binding(name, binding, span);
             }
         }
         self.check_import_collision(name, span, false)?;
@@ -972,7 +997,7 @@ impl Evaluator<'_> {
     ) -> Result<TypedValue, ExecutionError> {
         if matches!(binding.value, Value::Uninitialized) {
             return Err(self.error(
-                span,
+                self.trim_span(span),
                 "UninitializedVariable",
                 format!("Variable {name:?} is not initialized."),
             ));
@@ -1770,28 +1795,25 @@ impl Evaluator<'_> {
                 )
             }
             ExprKind::Is(receiver, name) => {
-                let value = self.expr(receiver)?;
-                match (&value.value, value.ty.unlabel()) {
-                    (tree, ty) if crate::fields::is_concrete_tree(tree, ty) => Value::Boolean(
-                        !concrete::tree_application(tree).is_some_and(|(production, _)| {
-                            concrete::parts(production, "Production", "error").is_some()
-                        }) && concrete::constructor_name(tree) == Some(name.as_str()),
-                    ),
-                    (
-                        Value::Data { constructor, .. },
-                        Type::Named(_) | Type::Applied(..) | Type::Node,
-                    ) => Value::Boolean(constructor == name),
-                    (Value::Node { name: actual, .. }, Type::Node) => {
-                        Value::Boolean(actual == name)
-                    }
-                    _ => {
-                        return Err(self.error(
-                            self.trim_span(receiver.span),
-                            "UnsupportedOperation",
-                            "The is operator requires a node or constructor value.",
-                        ));
-                    }
-                }
+                let known = match &receiver.kind {
+                    ExprKind::Name(variable) => self
+                        .variable(*variable)
+                        .filter(|binding| !matches!(binding.value, Value::Uninitialized)),
+                    _ => None,
+                };
+                let result = if let Some(binding) = known {
+                    has_constructor(&binding.value, &binding.ty, name)
+                } else {
+                    let value = self.expr(receiver)?;
+                    has_constructor(&value.value, &value.ty, name)
+                };
+                Value::Boolean(result.ok_or_else(|| {
+                    self.error(
+                        self.trim_span(receiver.span),
+                        "UnsupportedOperation",
+                        "The is operator requires a node or constructor value.",
+                    )
+                })?)
             }
             ExprKind::FieldUpdate(receiver, name, replacement) => {
                 let receiver = self.expr(receiver)?;
@@ -2833,18 +2855,7 @@ impl Evaluator<'_> {
         }
     }
     fn trim_span(&self, span: Span) -> Span {
-        if self.source.ends_with_text(span) {
-            return span;
-        }
-        let text = self
-            .source
-            .slice(span)
-            .expect("The span belongs to its source.");
-        // Count only the removed characters. The expression text can be long.
-        Span {
-            start: span.start,
-            end: span.end - text[text.trim_end().len()..].chars().count(),
-        }
+        self.source.trim_end(span)
     }
     fn assignment_location(&self, target: &Assignable) -> Span {
         self.trim_span(target.span)
