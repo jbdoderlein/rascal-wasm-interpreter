@@ -211,6 +211,23 @@ Each evaluation step called the host to read the interrupt flag. An early
 measurement showed 1.5%. After the other changes, the cost was 5% to 6% of the
 checker time in Wasm. The runtime now sends one request for 32 steps.
 
+## Prototype: fixed positions for names, not implemented
+
+Each use of a name kept the position of its variable, or the function that the
+name gave. The prototype trusted the position without a check for a new inner
+declaration. It is not correct in general: one of seven compared outputs had the
+same entries in a different order. The times show the possible gain of this method.
+
+| Checker time, best of three | Current | Prototype |
+| --- | ---: | ---: |
+| `fmt80`, native | 17.8 s | 16.7 s |
+| `fmt40`, native | 6.6 s | 6.2 s |
+| `fmt80`, Wasm | 22.7 s | 21.3 s |
+| `fmt40`, Wasm | 8.4 s | 8.0 s |
+
+In the Wasm profile of the complete `lang::rascal::format::Rascal`, name lookup
+takes 10.7%. The creation, filling, and release of scopes take 3.1%.
+
 ## Tried without a useful gain
 
 - Fewer copies in the pattern matcher (about 1%) and of types (0.25%), before
