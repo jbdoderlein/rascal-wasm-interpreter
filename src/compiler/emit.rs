@@ -2677,6 +2677,13 @@ impl<'a> Emitter<'a> {
     fn interpolated(&mut self, parts: &'a [StringPart]) -> Res<Operand> {
         let text = self.fresh("text");
         self.line(format!("let mut {text} = RenderedString::default();"));
+        let leaked = self.leaked.clone();
+        self.scoped(|e| e.string_parts(parts, &text))?;
+        self.leaked = leaked;
+        Ok(Operand::new(format!("{text}.text"), Kind::Str))
+    }
+    /// Append the parts of a string to the variable `text`.
+    fn string_parts(&mut self, parts: &'a [StringPart], text: &str) -> Res<()> {
         for part in parts {
             match part {
                 StringPart::Text {
@@ -2692,19 +2699,88 @@ impl<'a> Emitter<'a> {
                     self.line(format!("{text}.push({value:?}, {indent:?});"));
                 }
                 StringPart::Expression(value) => {
-                    let leaked = self.leaked.clone();
                     let operand = self.expr(value)?;
-                    self.leaked = leaked;
                     self.line(format!(
                         "e.insert_text({}, &mut {text}, {})?;",
                         operand.any(),
                         span_code(value.span)
                     ));
                 }
-                StringPart::Template(_) => return no("a string template"),
+                StringPart::Template(template) => {
+                    let leaked = self.leaked.clone();
+                    self.scoped(|e| e.template(template, text))?;
+                    self.leaked = leaked;
+                }
             }
         }
-        Ok(Operand::new(format!("{text}.text"), Kind::Str))
+        Ok(())
+    }
+    fn template(&mut self, template: &'a StringTemplate, text: &str) -> Res<()> {
+        let leave = self.fresh("'text");
+        self.line(format!("{leave}: {{"));
+        match template {
+            StringTemplate::If {
+                clauses,
+                then_body,
+                else_body,
+            } => {
+                self.clauses(clauses, true, &mut |e| {
+                    e.template_body(then_body, text)?;
+                    e.line(format!("break {leave};"));
+                    Ok(())
+                })?;
+                if let Some(body) = else_body {
+                    self.template_body(body, text)?;
+                }
+            }
+            StringTemplate::For { clauses, body } => {
+                self.clauses(clauses, false, &mut |e| e.template_body(body, text))?;
+            }
+            StringTemplate::While { condition, body } => {
+                let round = self.fresh("'round");
+                self.line(format!(
+                    "loop {{\ne.check({})?;\n{round}: {{",
+                    span_code(body.span)
+                ));
+                self.repeated(true, |e| {
+                    e.condition(condition, true, false, &mut |e| {
+                        e.template_body(body, text)?;
+                        e.line(format!("break {round};"));
+                        Ok(())
+                    })
+                })?;
+                self.line(format!("break {leave};\n}}\n}}"));
+            }
+            StringTemplate::DoWhile { condition, body } => {
+                self.line(format!("loop {{\ne.check({})?;", span_code(body.span)));
+                self.template_body(body, text)?;
+                let condition = self.boolean(condition)?;
+                self.line(format!("if !{condition} {{ break; }}\n}}"));
+            }
+        }
+        self.line("}");
+        Ok(())
+    }
+    fn template_body(&mut self, body: &'a TemplateBody, text: &str) -> Res<()> {
+        for statement in body.before.iter().chain(&body.after) {
+            let uses = Uses::of(Node::Stmt(statement));
+            if uses.transfers || uses.returns {
+                return no("a jump out of a string template");
+            }
+        }
+        let repeating = std::mem::replace(&mut self.repeating, false);
+        self.line("{");
+        self.scoped(|e| {
+            let loose = e.loose;
+            e.block(&body.before)?;
+            e.string_parts(&body.parts, text)?;
+            e.block(&body.after)?;
+            e.loose = loose;
+            Ok(())
+        })?;
+        self.line("}");
+        self.repeating = repeating;
+        Ok(())
     }
     fn collection(
         &mut self,

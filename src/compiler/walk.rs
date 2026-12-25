@@ -396,22 +396,6 @@ impl Uses {
                 ExprKind::Visit { label, .. } => {
                     encloser = Some((Encloser::Visit, label.as_ref().map(|l| l.as_str().into())));
                 }
-                // The parts of a template accumulate, and can be loops.
-                ExprKind::Interpolated(parts) => {
-                    let template = |p: &StringPart| matches!(p, StringPart::Template(_));
-                    let statement = |p: &StringPart| match p {
-                        StringPart::Template(
-                            StringTemplate::For { body, .. }
-                            | StringTemplate::While { body, .. }
-                            | StringTemplate::DoWhile { body, .. }
-                            | StringTemplate::If {
-                                then_body: body, ..
-                            },
-                        ) => !body.before.is_empty() || !body.after.is_empty(),
-                        _ => false,
-                    };
-                    self.transfers |= parts.iter().any(|p| template(p) && statement(p));
-                }
                 _ => {}
             },
             Node::Pattern(p) => match &p.kind {

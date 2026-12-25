@@ -60,6 +60,8 @@ def main():
     ).stdout
     (TARGET / "differential.txt").write_text(report)
     print("\n".join(l for l in report.splitlines() if not l.startswith("{")))
+    if "rejected: " in report:
+        sys.exit("The parser rejects a module.")
     plain = cargo("differential_probe", TARGET)
     compiled = cargo("differential_probe", TARGET / "compiled", RASCAL_COMPILED=str(CODE))
     with ThreadPoolExecutor() as pool:
