@@ -28,11 +28,22 @@ fn link_compiled() {
     let output = PathBuf::from(env::var_os("OUT_DIR").unwrap());
     fs::write(output.join("compiled.rs"), code).unwrap();
 }
+/// The library modules that a standalone program can read. `examples/compile_program.rs` wrote
+/// their names in the directory `RASCAL_STANDALONE`. `None` keeps the complete library.
+fn standalone_library() -> Option<Vec<String>> {
+    println!("cargo:rerun-if-env-changed=RASCAL_STANDALONE");
+    let path = env::var("RASCAL_STANDALONE").ok()? + "/library.txt";
+    println!("cargo:rerun-if-changed={path}");
+    let names = fs::read_to_string(path).expect("Read the library names of the program.");
+    Some(names.lines().map(Into::into).collect())
+}
 fn main() {
     link_compiled();
+    let library = standalone_library();
     if env::var("CARGO_CFG_TARGET_ARCH").as_deref() == Ok("wasm32") {
         // `STACK_LIMIT` permits the evaluator to use the first half.
         println!("cargo:rustc-link-arg-cdylib=-zstack-size=2097152");
+        println!("cargo:rustc-link-arg-examples=-zstack-size=2097152");
     }
     let root = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap()).join("stdlib");
     println!("cargo:rerun-if-changed={}", root.display());
@@ -48,6 +59,13 @@ fn main() {
             .map(|s| s.to_str().unwrap())
             .collect::<Vec<_>>()
             .join("::");
+        if library.as_ref().is_some_and(|names| !names.contains(&name)) {
+            // A missing text must not look like a missing file.
+            code.push_str(&format!(
+                "{name:?}=>panic!(\"This executable does not contain the text of library module {name}.\"),\n"
+            ));
+            continue;
+        }
         code.push_str(&format!(
             "{name:?}=>Some(include_str!({:?})),\n",
             path.to_str().unwrap()

@@ -13,10 +13,16 @@ crate-type = ["rlib", "cdylib"]
 name = "parser_probe"
 crate-type = ["cdylib"]
 
+[[example]]
+name = "standalone"
+required-features = ["standalone"]
+
 [features]
 default = []
 browser-content = []
 browser-salix = []
+# Only scripts/compile-standalone.sh sets this feature.
+standalone = []
 
 [dependencies]
 num-bigint = "0.4"

@@ -5,10 +5,14 @@
 //! translation. A function that the compiler cannot translate stays interpreted.
 #[cfg(not(target_arch = "wasm32"))]
 mod emit;
+#[cfg(not(target_arch = "wasm32"))]
+mod reach;
 pub(crate) mod walk;
 
 #[cfg(not(target_arch = "wasm32"))]
 pub use output::{compile_modules, CompiledCode, FunctionReport};
+#[cfg(not(target_arch = "wasm32"))]
+pub use reach::{compile_program, Program};
 
 #[cfg(not(target_arch = "wasm32"))]
 mod output {
@@ -42,21 +46,30 @@ mod output {
     /// Compile the functions of these modules. The code applies only to these texts.
     pub fn compile_modules(sources: &[ModuleSource]) -> CompiledCode {
         let parser = CommandParser::new();
+        let mut modules = Vec::new();
+        let mut rejected = Vec::new();
+        for input in sources {
+            match parser.parse_module(&input.source, &input.code, &|| false) {
+                Ok(module) => modules.push((input.clone(), module)),
+                Err(diagnostic) => rejected.push(diagnostic),
+            }
+        }
+        let (code, functions) = generate(&modules);
+        CompiledCode {
+            code,
+            functions,
+            rejected,
+        }
+    }
+
+    pub(super) fn generate(modules: &[(ModuleSource, Module)]) -> (String, Vec<FunctionReport>) {
         let mut code = String::new();
         let mut table = String::from("pub(crate) static MODULES: &[CompiledModule] = &[\n");
         let mut functions = Vec::new();
-        let mut rejected = Vec::new();
-        for (index, input) in sources.iter().enumerate() {
-            let module = match parser.parse_module(&input.source, &input.code, &|| false) {
-                Ok(module) => module,
-                Err(diagnostic) => {
-                    rejected.push(diagnostic);
-                    continue;
-                }
-            };
+        for (index, (input, module)) in modules.iter().enumerate() {
             let source = crate::Source::new(&input.source, &input.code);
             let mut entries = Vec::new();
-            for (at, job) in jobs(&module).into_iter().enumerate() {
+            for (at, job) in jobs(module).into_iter().enumerate() {
                 let mut report = FunctionReport {
                     module: module.name.clone(),
                     name: job.name.map_or("<closure>".into(), |name| name.to_string()),
@@ -98,11 +111,7 @@ mod output {
             );
         }
         table.push_str("];\n");
-        CompiledCode {
-            code: code + &table,
-            functions,
-            rejected,
-        }
+        (code + &table, functions)
     }
 
     /// Each function with a body in a module, also the nested functions.

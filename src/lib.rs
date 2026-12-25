@@ -55,12 +55,12 @@ mod unicode;
 mod value;
 mod vecmap;
 pub(crate) use vecmap::VecMap;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", not(feature = "standalone")))]
 mod wasm;
 
 pub use binary_value::relocate_library_model;
 #[cfg(not(target_arch = "wasm32"))]
-pub use compiler::{compile_modules, CompiledCode, FunctionReport};
+pub use compiler::{compile_modules, compile_program, CompiledCode, FunctionReport, Program};
 pub use forest::{Alternative, ForestNode, NodeId, NodeKind, ParseForest};
 pub use grammar::{
     Grammar, GrammarBuilder, GrammarError, Nonterminal, Production, ProductionId, Symbol,

@@ -1,0 +1,268 @@
+//! Make a program that contains only the functions that its `main` function can use.
+//!
+//! The evaluator finds a function only by a name in the syntax tree (`Scopes::lookup`).
+//! It has no operation that makes a name from a string value. Thus a function is not
+//! necessary if its name does not occur in a retained declaration. The analysis does not
+//! resolve names: one occurrence keeps each function with that name in each module. This
+//! includes overloads, `extend`, function values, defaults, and interpreted parts.
+//!
+//! Data, alias, syntax, and variable declarations always stay. They change types, grammars,
+//! and the state of the program without a use of their name.
+use super::output::{generate, FunctionReport};
+use crate::command::{Command, CommandParser, Module};
+use crate::{Diagnostic, ModuleSource, Session};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+
+/// The input for the build of one executable.
+pub struct Program {
+    /// The file for the build variable `RASCAL_COMPILED`.
+    pub code: String,
+    /// The compiled and interpreted functions that stay.
+    pub functions: Vec<FunctionReport>,
+    /// The module texts. The first text is the entry module.
+    pub sources: Vec<ModuleSource>,
+    /// The syntax trees for `Session::load_prepared_modules`.
+    pub prepared: Vec<u8>,
+    /// The library modules that the program can read as text.
+    pub library: Vec<String>,
+    /// The number of function declarations before and after the removal.
+    pub total: usize,
+    pub kept: usize,
+}
+
+const RASCAL_GRAMMAR: &str = "lang::rascal::syntax::Rascal";
+
+/// Compile the entry module and the modules that it imports. `others` supplies the modules
+/// that are not in the standard library.
+pub fn compile_program(
+    entry: ModuleSource,
+    others: &[ModuleSource],
+) -> Result<Program, Box<Diagnostic>> {
+    let parser = CommandParser::new();
+    let mut modules = closure(&parser, entry, others)?;
+    let main = modules[0].1.name.clone();
+    let total = count(&modules);
+    let words = reach(&modules);
+    let full = declarations(&modules);
+    for (source, module) in &mut modules {
+        module.declarations.retain(|(command, _)| match command {
+            Command::Function { name, .. } => words.contains(name),
+            _ => true,
+        });
+        // An import must keep its module name, because the import order selects between
+        // overloads. Only a module without declarations can lose its text.
+        let empty = module
+            .declarations
+            .iter()
+            .all(|(c, _)| matches!(c, Command::Import(..) | Command::Extend(..)));
+        if empty && module.name != main {
+            source.code = format!("module {}\n", module.name);
+        }
+    }
+    // A removed declaration must not hide an error that the interpreter reports.
+    if let Some(error) = load(&full) {
+        if load(&declarations(&modules)).is_none() {
+            return Err(Box::new(error));
+        }
+    }
+    let kept = count(&modules);
+    let (code, functions) = generate(&modules);
+    let sources = modules.iter().map(|(source, _)| source.clone()).collect();
+    let mut library = Vec::new();
+    if modules.iter().any(|(_, m)| m.bootstrap_parser) || words.contains("ParseModule") {
+        library.push(RASCAL_GRAMMAR.into());
+        if !modules.iter().any(|(_, m)| m.name == RASCAL_GRAMMAR) {
+            let source = library_source(RASCAL_GRAMMAR).expect("The library has this module.");
+            let module = parser.parse_module(&source.source, &source.code, &|| false)?;
+            modules.push((source, module));
+        }
+    }
+    Ok(Program {
+        code,
+        functions,
+        prepared: artifact(&modules),
+        sources,
+        library,
+        total,
+        kept,
+    })
+}
+
+fn count(modules: &[(ModuleSource, Module)]) -> usize {
+    let commands = modules.iter().flat_map(|(_, module)| &module.declarations);
+    commands
+        .filter(|(command, _)| matches!(command, Command::Function { .. }))
+        .count()
+}
+
+fn library_source(name: &str) -> Option<ModuleSource> {
+    Some(ModuleSource {
+        source: format!("stdlib:///{}.rsc", name.replace("::", "/")),
+        code: crate::standard_library::source(name)?.into(),
+    })
+}
+
+/// Parse the entry module and the modules that it needs.
+fn closure(
+    parser: &CommandParser,
+    entry: ModuleSource,
+    others: &[ModuleSource],
+) -> Result<Vec<(ModuleSource, Module)>, Box<Diagnostic>> {
+    let supplied: HashMap<_, _> = others
+        .iter()
+        .filter_map(|s| Some((parser.module_header(&s.source, &s.code, &|| false)?, s)))
+        .collect();
+    let module = parser.parse_module(&entry.source, &entry.code, &|| false)?;
+    let mut seen = BTreeSet::from([module.name.clone()]);
+    let mut modules = vec![(entry, module)];
+    let mut at = 0;
+    while at < modules.len() {
+        let (origin, module) = &modules[at];
+        let origin = crate::Source::new(&origin.source, &origin.code);
+        let mut found = Vec::new();
+        for (command, _) in &module.declarations {
+            let (Command::Import(name, span) | Command::Extend(name, span)) = command else {
+                continue;
+            };
+            if !seen.insert(name.clone()) || built_in(name) {
+                continue;
+            }
+            let source = supplied
+                .get(name)
+                .map(|source| (*source).clone())
+                .or_else(|| library_source(name))
+                .ok_or_else(|| {
+                    Diagnostic::at(
+                        &origin,
+                        *span,
+                        "ModuleImport",
+                        format!("Module {name:?} has no supplied source."),
+                    )
+                })?;
+            let module = parser.parse_module(&source.source, &source.code, &|| false)?;
+            found.push((source, module));
+        }
+        modules.extend(found);
+        at += 1;
+    }
+    Ok(modules)
+}
+
+/// The runtime implements some modules in Rust. It does not parse a source for them.
+fn built_in(name: &str) -> bool {
+    let input = |source: &str, code: String| ModuleSource {
+        source: source.into(),
+        code,
+    };
+    let sources = [
+        input("probe:///a", format!("module Probe\nimport {name};\n")),
+        input("probe:///b", format!("module {name}\n?")),
+    ];
+    let result = Session::new().prepare_workspace_with_interrupt(
+        "probe:///c",
+        "",
+        "probe:///a",
+        &sources,
+        &BTreeMap::new(),
+        &|| false,
+    );
+    result.diagnostic.is_none()
+}
+
+/// The names that the retained declarations contain.
+fn reach(modules: &[(ModuleSource, Module)]) -> BTreeSet<String> {
+    let mut functions: HashMap<&str, Vec<&Command>> = HashMap::new();
+    let mut reached = BTreeSet::new();
+    // The runtime calls `main`.
+    let mut pending = BTreeSet::from(["main".to_string()]);
+    for schema in crate::reification::schemas().values() {
+        pending.extend(schema.constructors.keys().cloned());
+    }
+    for (command, _) in modules.iter().flat_map(|(_, m)| &m.declarations) {
+        match command {
+            Command::Function { name, .. } => functions.entry(name).or_default().push(command),
+            // A value that a parser or a reader makes can call a function with the name of
+            // its constructor. The words of a data or syntax declaration contain that name.
+            command => words(command, &mut pending),
+        }
+    }
+    while let Some(word) = pending.pop_first() {
+        for function in functions.remove(word.as_str()).unwrap_or_default() {
+            words(function, &mut pending);
+        }
+        reached.insert(word);
+        pending.retain(|word| !reached.contains(word));
+    }
+    reached
+}
+
+/// Collect each word in the strings of a syntax tree, but not in the text of a literal.
+fn words(command: &Command, found: &mut BTreeSet<String>) {
+    fn walk(value: &serde_json::Value, found: &mut BTreeSet<String>) {
+        use serde_json::Value::*;
+        match value {
+            String(text) => {
+                let word = |c: char| c.is_alphanumeric() || c == '_';
+                for part in text.split(|c| !word(c) && c != '-') {
+                    found.insert(part.into());
+                    found.extend(part.split('-').map(Into::into));
+                }
+            }
+            Array(items) => items.iter().for_each(|item| walk(item, found)),
+            Object(fields) => fields
+                .iter()
+                .filter(|(key, _)| !matches!(key.as_str(), "String" | "Text"))
+                .for_each(|(_, item)| walk(item, found)),
+            Null | Bool(_) | Number(_) => {}
+        }
+    }
+    let text = serde_json::to_string(command).expect("A syntax tree can be encoded as JSON.");
+    walk(&serde_json::from_str(&text).unwrap(), found);
+}
+
+/// The modules without the statements that initialize variables.
+fn declarations(modules: &[(ModuleSource, Module)]) -> (Vec<ModuleSource>, Vec<u8>) {
+    let modules: Vec<_> = modules
+        .iter()
+        .cloned()
+        .map(|(source, mut module)| {
+            module
+                .declarations
+                .retain(|(c, _)| !matches!(c, Command::Statement(_) | Command::Expression(_)));
+            (source, module)
+        })
+        .collect();
+    let artifact = artifact(&modules);
+    (modules.into_iter().map(|(s, _)| s).collect(), artifact)
+}
+fn load((sources, artifact): &(Vec<ModuleSource>, Vec<u8>)) -> Option<Diagnostic> {
+    let mut session = Session::new();
+    session.load_prepared_modules(artifact).unwrap();
+    let entry = &sources[0].source;
+    let result =
+        session.evaluate_workspace_with_interrupt("compile:///load", "", entry, sources, &|| false);
+    result.result.diagnostic
+}
+
+/// Write the format that `PreparedSources::read` reads.
+fn artifact(modules: &[(ModuleSource, Module)]) -> Vec<u8> {
+    use flate2::{write::GzEncoder, Compression};
+    use md5::{Digest, Md5};
+    use std::io::Write;
+    #[derive(serde::Serialize)]
+    struct Record<'a> {
+        hash: [u8; 16],
+        module: &'a Module,
+    }
+    let records: BTreeMap<_, _> = modules
+        .iter()
+        .map(|(source, module)| {
+            let hash = Md5::digest(&source.code).into();
+            (&source.source, Record { hash, module })
+        })
+        .collect();
+    let mut output = GzEncoder::new(Vec::new(), Compression::best());
+    writeln!(output, env!("CARGO_PKG_VERSION")).unwrap();
+    serde_json::to_writer(&mut output, &records).unwrap();
+    output.finish().unwrap()
+}
