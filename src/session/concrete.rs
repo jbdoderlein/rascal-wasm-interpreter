@@ -315,6 +315,15 @@ struct Template {
     holes: Vec<Hole>,
 }
 
+/// Tree.MetaVariable takes the list element symbol from the grammar. A type
+/// annotation contains `sort` for each syntax name.
+fn declared_symbol(symbol: SyntaxType, types: &BTreeMap<String, SyntaxType>) -> SyntaxType {
+    match &symbol {
+        SyntaxType::Sort(name) => types.get(name).cloned().unwrap_or(symbol),
+        _ => symbol,
+    }
+}
+
 // SymbolFactory spells hole symbols without lexical names or implicit layout.
 fn hole_marker_symbol(ty: &SyntaxType) -> SyntaxType {
     use SyntaxType::*;
@@ -451,6 +460,8 @@ impl Evaluator<'_> {
                     .find(|ty| matches!(ty, SyntaxType::Layouts(_)))
                     .cloned()
                     .unwrap_or(SyntaxType::Layouts("$default$".into()));
+                let inner = declared_symbol(inner, &environment.types);
+                let separator = declared_symbol(separator, &environment.types);
                 return Ok(Type::Syntax(SyntaxType::Separated(
                     Box::new(inner),
                     vec![layout.clone(), separator, layout],
@@ -464,19 +475,15 @@ impl Evaluator<'_> {
                     };
                     return Ok(Type::Syntax(match suffix {
                         "*" | "+" => {
-                            if matches!(&inner,SyntaxType::Sort(name) if matches!(self.session.grammar_environment.types.get(name),Some(SyntaxType::Sort(_))))
-                            {
-                                let layout = if self.uses_bootstrap_grammar() {
-                                    SyntaxType::Layouts("LAYOUTLIST".into())
-                                } else {
-                                    self.session
-                                        .grammar_environment
-                                        .types
-                                        .values()
-                                        .find(|s| matches!(s, SyntaxType::Layouts(_)))
-                                        .cloned()
-                                        .unwrap_or(SyntaxType::Layouts("$default$".into()))
-                                };
+                            let environment = self.concrete_grammar(span)?;
+                            let inner = declared_symbol(inner, &environment.types);
+                            if matches!(inner, SyntaxType::Sort(_)) {
+                                let layout = environment
+                                    .types
+                                    .values()
+                                    .find(|s| matches!(s, SyntaxType::Layouts(_)))
+                                    .cloned()
+                                    .unwrap_or(SyntaxType::Layouts("$default$".into()));
                                 SyntaxType::Separated(Box::new(inner), vec![layout], suffix == "+")
                             } else {
                                 SyntaxType::Iter(Box::new(inner), suffix == "+")

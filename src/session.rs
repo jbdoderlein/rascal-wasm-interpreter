@@ -3077,7 +3077,7 @@ impl Evaluator<'_> {
                     return Ok(next);
                 }
                 let binding = self.lookup(*name);
-                let old = binding.map(|b| (b.inferred, b.ty.clone()));
+                let old = binding.map(|b| (b.inferred, b.callable_declaration, b.ty.clone()));
                 let previous = binding.map(|b| TypedValue {
                     value: b.value.clone(),
                     ty: b.ty.clone(),
@@ -3091,7 +3091,16 @@ impl Evaluator<'_> {
                     span
                 };
                 let mut next = self.assignment_value(previous, op, rhs, operation_span)?;
-                if let Some((inferred, ty)) = old {
+                let is_variable = matches!(old, Some((_, false, _)));
+                if let Some((inferred, _, ty)) = old {
+                    // The static type of an overloaded function is the join of the
+                    // alternatives. It is `value` if the numbers of parameters differ.
+                    let ty = match ty {
+                        Type::Overloaded(types) if op != "?=" => {
+                            crate::types::overload_type(&types)
+                        }
+                        ty => ty,
+                    };
                     if inferred {
                         next.ty = ty.lub(&next.ty);
                     } else {
@@ -3105,6 +3114,10 @@ impl Evaluator<'_> {
                         }
                         next.ty = ty;
                     }
+                }
+                // Environment.storeVariable does not replace a function. It adds a
+                // variable to the current scope.
+                if is_variable {
                     let binding = self.lookup_mut(*name).unwrap();
                     binding.value = next.value.clone();
                     binding.ty = next.ty.clone();
