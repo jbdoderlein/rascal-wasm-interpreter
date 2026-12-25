@@ -34,7 +34,7 @@ module is identical. The tool reports the modules that the parser rejects.
 
 The input is the 479 `.rsc` files in `stdlib/`, which include the upstream test
 modules. The parser rejects 38 of them, as it does in the interpreter. The other
-modules give 6,841 compiled functions, 2,126 with interpreted parts, and 1,101
+modules give 7,303 compiled functions, 1,689 with interpreted parts, and 1,076
 interpreted functions. The same suites then run on a binary with and without
 this code:
 
@@ -52,9 +52,16 @@ Results on 2026-12-25:
 - Native tests: 895 of 895 pass with the compiled library.
 - Rascal checker: the output is identical for `Rich.rsc` and `Graph.rsc`.
 
-These suites found eight errors in the compiler during development: seven for
-patterns in `||` and `==>`, and one for a variable that holds a function.
-`inputs/Variables.rsc` contains the imported form of the last error.
+The upstream suites do not show all errors. `differential/run.py` compares the
+interpreter with compiled code on 35 small modules with 1,326 commands. The
+comparison includes the output and the location of each error:
+
+```sh
+python3 experiments/compiler/differential/run.py
+```
+
+These modules found 12 causes of wrong results after the other suites passed. All
+are corrected. Add a module to `differential/agree` for each new construct.
 
 ## Native time
 
@@ -63,27 +70,28 @@ milliseconds.
 
 | Expression | Interpreted | Compiled | Ratio |
 | --- | ---: | ---: | ---: |
-| `loops()` | 41.9 | 6.2 | 6.8 |
-| `calls()` | 84.9 | 24.9 | 3.4 |
-| `sieve()` | 6.2 | 1.8 | 3.4 |
-| `comprehension()` | 8.3 | 2.5 | 3.3 |
-| `evaluator()` | 21.7 | 9.7 | 2.2 |
-| `build(15)` | 76.7 | 39.4 | 1.9 |
-| `sorting()` | 22.6 | 16.3 | 1.4 |
-| `textual()` | 88.7 | 64.5 | 1.4 |
-| `rewrite()` | 19.1 | 15.5 | 1.2 |
-| `visits()` | 32.5 | 26.2 | 1.2 |
-| `frequencies()` | 15.3 | 14.9 | 1.0 |
+| `loops()` | 35.6 | 4.3 | 8.3 |
+| `calls()` | 79.7 | 21.6 | 3.7 |
+| `sieve()` | 5.4 | 1.5 | 3.6 |
+| `comprehension()` | 6.6 | 1.9 | 3.5 |
+| `frequencies()` | 13.7 | 3.9 | 3.5 |
+| `visits()` | 33.1 | 10.0 | 3.3 |
+| `evaluator()` | 20.7 | 8.2 | 2.5 |
+| `rewrite()` | 17.9 | 8.3 | 2.2 |
+| `build(15)` | 68.8 | 38.7 | 1.8 |
+| `textual()` | 93.5 | 63.8 | 1.5 |
+| `sorting()` | 18.8 | 15.1 | 1.2 |
 
-`visit`, regular expressions, and an update with `?` in the target run in the
-evaluator. They gain little.
+Regular expressions, closures, and library functions run in the runtime. They
+gain little.
 
-The checker needs about 333 ms in place of 392 ms for `Rich.rsc`, and 597 ms in
-place of 688 ms for `Graph.rsc`.
+The checker needs about 308 ms in place of 375 ms for `Rich.rsc`, and 530 ms in
+place of 655 ms for `Graph.rsc`.
 
 ## Wasm size and time
 
-This measurement is older than the direct call path in `Evaluator::invoke`.
+This measurement is older than the direct call path in `Evaluator::invoke` and the
+translation of `visit` and `try`.
 
 | Runtime | File | gzip | First check | Second check |
 | --- | ---: | ---: | ---: | ---: |
@@ -98,3 +106,6 @@ The compiled checker is not in the SDK, because the gain is small for its size.
 - An edited module loses its compiled code until the next build.
 - Functions with type parameters, native functions, and functions that `extend`
   changes in a way that the compiler did not assume run in the evaluator.
+- A function stays in the evaluator if a closure uses a variable that changes, a
+  loop variable, or a variable with a later declaration. The evaluator has one
+  variable for all iterations.

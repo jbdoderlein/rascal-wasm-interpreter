@@ -1,4 +1,4 @@
-module ValuesDiffer
+module Values2
 import IO;
 import List;
 import Set;

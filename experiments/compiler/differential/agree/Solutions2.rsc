@@ -1,4 +1,4 @@
-module SolutionsDiffer
+module Solutions2
 // The number of solutions of a condition, and the effects of each test.
 import IO;
 bool p(str s, bool r) { print(s); return r; }

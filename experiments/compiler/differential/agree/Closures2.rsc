@@ -1,4 +1,4 @@
-module ClosuresDiffer
+module Closures2
 import IO;
 int selfCall() { int(int) fac = int(int k) { return k == 0 ? 1 : k * fac(k - 1); }; return fac(5); }
 int selfGlobal() { shadowed2 = int(int k) { return k == 0 ? 1 : k * shadowed2(k - 1); }; return shadowed2(5); }

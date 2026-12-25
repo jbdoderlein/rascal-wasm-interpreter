@@ -1,4 +1,4 @@
-module SpansDiffer
+module Spans2
 // The location of an error after each form of expression.
 import IO;
 import List;

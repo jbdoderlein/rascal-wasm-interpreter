@@ -1,4 +1,4 @@
-module LeaksDiffer
+module Leaks2
 // Variables that an interpreted part creates in the scope of the function.
 import IO;
 int doAssign() { do { a1 = 1; } while (false); return a1; }
@@ -77,4 +77,4 @@ int finallyBind() { try d4 = 1; catch: ; finally d5 = 2; return 0; }
 // > d3;
 // > finallyBind();
 // > d5;
-// > LeaksDiffer::a9;
+// > Leaks2::a9;

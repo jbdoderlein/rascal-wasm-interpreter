@@ -1,4 +1,4 @@
-module ScopesDiffer
+module Scopes2
 import IO;
 import List;
 int elseAssign() { if (false) ; else x = 1; return x; }

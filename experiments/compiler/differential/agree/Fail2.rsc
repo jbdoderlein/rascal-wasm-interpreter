@@ -1,4 +1,4 @@
-module FailDiffer
+module Fail2
 import IO;
 int doFailIf() { if (_ <- [1,2,3]) { do { fail; } while (false); } else return 5; return 6; }
 default int doFailIf() = 7;

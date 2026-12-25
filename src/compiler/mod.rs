@@ -163,6 +163,8 @@ mod output {
         }
         for keyword in job.keywords {
             uses.own.insert(keyword.name);
+            let presence = crate::session::keyword_presence_name(&keyword.name);
+            uses.own.insert(presence.into());
             roots.push(Node::Expr(&keyword.default));
         }
         walk::clauses(job.guard, &mut |node| roots.push(node));

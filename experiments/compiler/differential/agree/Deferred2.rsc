@@ -1,4 +1,4 @@
-module DeferredDiffer
+module Deferred2
 // An operand must keep its value if a later operand assigns the variable.
 import IO;
 int tupleInt() { int x = 1; t = <x, visit([1,2]) { case int n: x += n; }, x>; println(t); return x; }

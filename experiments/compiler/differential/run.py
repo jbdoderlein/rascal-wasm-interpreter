@@ -8,10 +8,7 @@ module share one session. The line `// edit NAME` changes the text of the module
 so the evaluator interprets it. The comparison includes the value, the output, and the
 kind, message, and location of an error.
 
-- `agree`: both binaries must give the same results.
-- `differ`: at least one command of each module gives different results. When the compiler
-  is correct for a module, move the module to `agree`.
-- `build`: rustc rejects the generated code. The default run does not include it.
+The modules in `agree` must give the same results with both binaries.
 
 The position of a `ResourceLimit` or `Interrupted` error can differ, because compiled code
 uses less stack and fewer steps. The modules do not compare such a position.
@@ -51,7 +48,7 @@ def run(binary, module):
 
 
 def main():
-    groups = [Path(p).resolve() for p in sys.argv[1:]] or [HERE / "agree", HERE / "differ"]
+    groups = [Path(p).resolve() for p in sys.argv[1:]] or [HERE / "agree"]
     modules = [path for group in groups for path in sorted(group.glob("*.rsc"))]
     compiler = cargo("compile_modules", TARGET)
     report = subprocess.run(
@@ -82,9 +79,8 @@ def main():
                 print(f"\n{module.parent.name}/{module.name}: {a['command']}")
                 print("  interpreted:", json.dumps(a["result"]))
                 print("  compiled:   ", json.dumps(b["result"]))
-        # `differ` keeps the confirmed differences.
-        failures += (count == 0) == (module.parent.name == "differ")
-    print(f"\n{len(modules)} modules, {commands} commands, {failures} unexpected modules")
+        failures += count > 0
+    print(f"\n{len(modules)} modules, {commands} commands, {failures} modules with differences")
     sys.exit(failures > 0)
 
 
