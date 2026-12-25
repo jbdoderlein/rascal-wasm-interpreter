@@ -527,6 +527,15 @@ fn stack_address() -> usize {
     std::hint::black_box(&marker) as *const u8 as usize
 }
 
+/// See `Evaluator::assign_element`.
+type ReleaseCollection<'r> = dyn FnMut(
+        &mut Evaluator,
+        &Type,
+        &dyn Fn(&Value) -> bool,
+        &dyn Fn(&Type) -> bool,
+    ) -> Result<(), ExecutionError>
+    + 'r;
+
 struct Evaluator<'a> {
     session: &'a mut Session,
     source: Arc<Source>,
@@ -3519,198 +3528,24 @@ impl Evaluator<'_> {
             AssignableKind::Index(receiver, index) => {
                 let value = self.assignable_value(receiver)?;
                 let key = self.expr(index)?;
-                if let Type::Map(expected, _) = value.ty.unlabel() {
-                    if !self.target_inferred(receiver) && !key.ty.is_subtype_of(expected) {
-                        return Err(self.error(
-                            index.span,
-                            "UnexpectedType",
-                            "The key type does not match the map key type.",
-                        ));
-                    }
-                } else if !matches!(key.ty.unlabel(), Type::Int) {
-                    return Err(self.error(
-                        target.span,
-                        "UnsupportedSubscript",
-                        "This assignment requires an integer index.",
-                    ));
+                let inferred = self.target_inferred(receiver);
+                let spans = (target.span, index.span, span);
+                let mut released = None;
+                let updated = self.assign_element(
+                    (value, inferred),
+                    key,
+                    op,
+                    rhs,
+                    spans,
+                    &mut |e, ty, held, fits| {
+                        released = e.release_collection(receiver, ty, held, fits)?;
+                        Ok(())
+                    },
+                )?;
+                if let Some((name, ty)) = released {
+                    return Ok(self.store_released(name, updated.value, ty));
                 }
-                let mut ty = value.ty.clone();
-                let updated = match value.value {
-                    Value::List(mut values) => {
-                        if !matches!(key.value, Value::Integer(_)) {
-                            return Err(self.error(
-                                target.span,
-                                "UnsupportedSubscript",
-                                "A list assignment requires an integer index.",
-                            ));
-                        }
-                        let i = self.integer_index(&key.value, values.len(), index.span)?;
-                        let element = match value.ty.unlabel() {
-                            Type::List(t) => (**t).clone(),
-                            _ => {
-                                return Err(self.error(
-                                    target.span,
-                                    "UnsupportedOperation",
-                                    "The declared type does not support list assignment.",
-                                ))
-                            }
-                        };
-                        let next = self.assignment_value(
-                            Some(TypedValue {
-                                value: values[i].clone(),
-                                ty: element.clone(),
-                            }),
-                            op,
-                            rhs,
-                            span,
-                        )?;
-                        if self.target_inferred(receiver) {
-                            ty = Type::List(Shared::from(element.lub(&next.ty)));
-                        }
-                        let released = self.release_collection(
-                            receiver,
-                            &ty,
-                            |held| matches!(held, Value::List(other) if other.ptr_eq(&values)),
-                            |declared| match declared.unlabel() {
-                                Type::Value => next.value.matches(declared),
-                                Type::List(element) => next.value.matches(element),
-                                _ => false,
-                            },
-                        )?;
-                        values[i] = next.value;
-                        if let Some((name, ty)) = released {
-                            return Ok(self.store_released(name, Value::List(values), ty));
-                        }
-                        Value::List(values)
-                    }
-                    Value::Map(mut values) => {
-                        let (key_type, element) = match value.ty.unlabel() {
-                            Type::Map(k, v) => ((**k).clone(), (**v).clone()),
-                            _ => {
-                                return Err(self.error(
-                                    target.span,
-                                    "UnsupportedOperation",
-                                    "The declared type does not support map assignment.",
-                                ))
-                            }
-                        };
-                        let i = values
-                            .find(&key.value)
-                            .map_err(|m| self.semantic(m, index.span))?;
-                        let next = self.assignment_value(
-                            i.map(|i| TypedValue {
-                                value: values[i].1.clone(),
-                                ty: element.clone(),
-                            }),
-                            op,
-                            rhs,
-                            span,
-                        )?;
-                        if self.target_inferred(receiver) {
-                            ty = Type::Map(
-                                Shared::from(key_type.lub(&key.ty)),
-                                Shared::from(element.lub(&next.ty)),
-                            );
-                        }
-                        let released = self.release_collection(
-                            receiver,
-                            &ty,
-                            |held| matches!(held, Value::Map(other) if other.ptr_eq(&values)),
-                            |declared| match declared.unlabel() {
-                                Type::Value => next.value.matches(declared),
-                                Type::Map(keys, elements) => {
-                                    key.value.matches(keys) && next.value.matches(elements)
-                                }
-                                _ => false,
-                            },
-                        )?;
-                        if let Some(i) = i {
-                            *values.value_mut(i) = next.value;
-                        } else {
-                            values.push_new((key.value, next.value));
-                        }
-                        if let Some((name, ty)) = released {
-                            return Ok(self.store_released(name, Value::Map(values), ty));
-                        }
-                        Value::Map(values)
-                    }
-                    Value::Tuple(mut values) => {
-                        let i = self.integer_index(&key.value, values.len(), index.span)?;
-                        let Type::Tuple(types) = value.ty.unlabel() else {
-                            return Err(self.error(
-                                target.span,
-                                "UnsupportedOperation",
-                                "The declared type does not support tuple assignment.",
-                            ));
-                        };
-                        let next = self.assignment_value(
-                            Some(TypedValue {
-                                value: values[i].clone(),
-                                ty: types[i].unlabel().clone(),
-                            }),
-                            op,
-                            rhs,
-                            span,
-                        )?;
-                        values[i] = next.value;
-                        Value::Tuple(values)
-                    }
-                    Value::Data {
-                        datatype,
-                        constructor,
-                        arguments,
-                        keywords,
-                        declaration,
-                        mut fields,
-                    } => {
-                        let i = self.integer_index(&key.value, fields.len(), index.span)?;
-                        let field_type = self.constructor_fields(
-                            &datatype, &constructor, declaration.as_deref(), fields.len(), target.span,
-                        )?[i].0.clone();
-                        let field_type = self.data_field_type(&datatype, &arguments, &field_type);
-                        let next = self.assignment_value(
-                            Some(TypedValue {
-                                value: fields[i].clone(),
-                                ty: field_type.clone(),
-                            }),
-                            op,
-                            rhs,
-                            span,
-                        )?;
-                        if !next.value.matches(&field_type) {
-                            return Err(self.error(
-                                target.span,
-                                "UnexpectedType",
-                                "The replacement type does not match the constructor field.",
-                            ));
-                        }
-                        fields[i] = next.value;
-                        Value::Data {
-                            datatype,
-                            constructor,
-                            arguments,
-                            keywords,
-                            declaration,
-                            fields,
-                        }
-                    }
-                    Value::Node {..} => return Err(self.error(target.span,"UnsupportedOperation","The pinned interpreter does not support indexed assignment on a general node.")),
-                    Value::String(_) | Value::Integer(_) | Value::Boolean(_) => {
-                        return Err(self.error(
-                            target.span,
-                            "UnsupportedSubscript",
-                            "This value does not support indexed assignment.",
-                        ))
-                    }
-                    _ => {
-                        return Err(self.error(
-                            target.span,
-                            "UnsupportedOperation",
-                            "This value does not support indexed assignment.",
-                        ))
-                    }
-                };
-                self.assign(receiver, "=", TypedValue { value: updated, ty }, span)
+                self.assign(receiver, "=", updated, span)
             }
             AssignableKind::Slice {
                 target: receiver,
@@ -3761,6 +3596,217 @@ impl Evaluator<'_> {
                 )
             }
         }
+    }
+    /// Replace one element of `value` for an assignment. The spans are the target, the
+    /// index, and the statement. `release` runs after the checks of a list or a map. It
+    /// gets the new type, a test for the old collection, and a test for the declared type.
+    /// If it drops the last other reference, the update does not copy the collection.
+    fn assign_element(
+        &mut self,
+        (value, inferred): (TypedValue, bool),
+        key: TypedValue,
+        op: &str,
+        rhs: TypedValue,
+        (target, index, span): (Span, Span, Span),
+        release: &mut ReleaseCollection,
+    ) -> Result<TypedValue, ExecutionError> {
+        if let Type::Map(expected, _) = value.ty.unlabel() {
+            if !inferred && !key.ty.is_subtype_of(expected) {
+                return Err(self.error(
+                    index,
+                    "UnexpectedType",
+                    "The key type does not match the map key type.",
+                ));
+            }
+        } else if !matches!(key.ty.unlabel(), Type::Int) {
+            return Err(self.error(
+                target,
+                "UnsupportedSubscript",
+                "This assignment requires an integer index.",
+            ));
+        }
+        let mut ty = value.ty.clone();
+        let updated =
+            match value.value {
+                Value::List(mut values) => {
+                    if !matches!(key.value, Value::Integer(_)) {
+                        return Err(self.error(
+                            target,
+                            "UnsupportedSubscript",
+                            "A list assignment requires an integer index.",
+                        ));
+                    }
+                    let i = self.integer_index(&key.value, values.len(), index)?;
+                    let element = match value.ty.unlabel() {
+                        Type::List(t) => (**t).clone(),
+                        _ => {
+                            return Err(self.error(
+                                target,
+                                "UnsupportedOperation",
+                                "The declared type does not support list assignment.",
+                            ))
+                        }
+                    };
+                    let next = self.assignment_value(
+                        Some(TypedValue {
+                            value: values[i].clone(),
+                            ty: element.clone(),
+                        }),
+                        op,
+                        rhs,
+                        span,
+                    )?;
+                    if inferred {
+                        ty = Type::List(Shared::from(element.lub(&next.ty)));
+                    }
+                    release(
+                        self,
+                        &ty,
+                        &|held| matches!(held, Value::List(other) if other.ptr_eq(&values)),
+                        &|declared| match declared.unlabel() {
+                            Type::Value => next.value.matches(declared),
+                            Type::List(element) => next.value.matches(element),
+                            _ => false,
+                        },
+                    )?;
+                    values[i] = next.value;
+                    Value::List(values)
+                }
+                Value::Map(mut values) => {
+                    let (key_type, element) = match value.ty.unlabel() {
+                        Type::Map(k, v) => ((**k).clone(), (**v).clone()),
+                        _ => {
+                            return Err(self.error(
+                                target,
+                                "UnsupportedOperation",
+                                "The declared type does not support map assignment.",
+                            ))
+                        }
+                    };
+                    let i = values
+                        .find(&key.value)
+                        .map_err(|m| self.semantic(m, index))?;
+                    let next = self.assignment_value(
+                        i.map(|i| TypedValue {
+                            value: values[i].1.clone(),
+                            ty: element.clone(),
+                        }),
+                        op,
+                        rhs,
+                        span,
+                    )?;
+                    if inferred {
+                        ty = Type::Map(
+                            Shared::from(key_type.lub(&key.ty)),
+                            Shared::from(element.lub(&next.ty)),
+                        );
+                    }
+                    release(
+                        self,
+                        &ty,
+                        &|held| matches!(held, Value::Map(other) if other.ptr_eq(&values)),
+                        &|declared| match declared.unlabel() {
+                            Type::Value => next.value.matches(declared),
+                            Type::Map(keys, elements) => {
+                                key.value.matches(keys) && next.value.matches(elements)
+                            }
+                            _ => false,
+                        },
+                    )?;
+                    if let Some(i) = i {
+                        *values.value_mut(i) = next.value;
+                    } else {
+                        values.push_new((key.value, next.value));
+                    }
+                    Value::Map(values)
+                }
+                Value::Tuple(mut values) => {
+                    let i = self.integer_index(&key.value, values.len(), index)?;
+                    let Type::Tuple(types) = value.ty.unlabel() else {
+                        return Err(self.error(
+                            target,
+                            "UnsupportedOperation",
+                            "The declared type does not support tuple assignment.",
+                        ));
+                    };
+                    let next = self.assignment_value(
+                        Some(TypedValue {
+                            value: values[i].clone(),
+                            ty: types[i].unlabel().clone(),
+                        }),
+                        op,
+                        rhs,
+                        span,
+                    )?;
+                    values[i] = next.value;
+                    Value::Tuple(values)
+                }
+                Value::Data {
+                    datatype,
+                    constructor,
+                    arguments,
+                    keywords,
+                    declaration,
+                    mut fields,
+                } => {
+                    let i = self.integer_index(&key.value, fields.len(), index)?;
+                    let field_type = self.constructor_fields(
+                        &datatype,
+                        &constructor,
+                        declaration.as_deref(),
+                        fields.len(),
+                        target,
+                    )?[i]
+                        .0
+                        .clone();
+                    let field_type = self.data_field_type(&datatype, &arguments, &field_type);
+                    let next = self.assignment_value(
+                        Some(TypedValue {
+                            value: fields[i].clone(),
+                            ty: field_type.clone(),
+                        }),
+                        op,
+                        rhs,
+                        span,
+                    )?;
+                    if !next.value.matches(&field_type) {
+                        return Err(self.error(
+                            target,
+                            "UnexpectedType",
+                            "The replacement type does not match the constructor field.",
+                        ));
+                    }
+                    fields[i] = next.value;
+                    Value::Data {
+                        datatype,
+                        constructor,
+                        arguments,
+                        keywords,
+                        declaration,
+                        fields,
+                    }
+                }
+                Value::Node { .. } => return Err(self.error(
+                    target,
+                    "UnsupportedOperation",
+                    "The pinned interpreter does not support indexed assignment on a general node.",
+                )),
+                Value::String(_) | Value::Integer(_) | Value::Boolean(_) => {
+                    return Err(self.error(
+                        target,
+                        "UnsupportedSubscript",
+                        "This value does not support indexed assignment.",
+                    ))
+                }
+                _ => {
+                    return Err(self.error(
+                        target,
+                        "UnsupportedOperation",
+                        "This value does not support indexed assignment.",
+                    ))
+                }
+            };
+        Ok(TypedValue { value: updated, ty })
     }
     fn control_stmt(&mut self, s: &Stmt) -> Result<Flow, ExecutionError> {
         match self.stmt(s) {
