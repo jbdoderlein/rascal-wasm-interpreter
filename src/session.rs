@@ -1555,10 +1555,12 @@ impl Evaluator<'_> {
         self.check(e.span)?;
         self.current_span = self.trim_span(e.span);
         match &e.kind {
-            ExprKind::InlineParse(ty, input) => self.inline_parse(ty, input, e.span),
-            ExprKind::DateTime(text) => crate::datetime::DateTimeValue::parse(text, true)
-                .map(|v| TypedValue::plain(Value::DateTime(Box::new(v))))
-                .map_err(|error| self.error(e.span, error.kind, error.message)),
+            ExprKind::InlineParse(ty, input) => {
+                // Expression.AsType evaluates the operand before resolving the target type.
+                let input = self.expr(input)?;
+                self.inline_parse(ty, input, e.span)
+            }
+            ExprKind::DateTime(text) => self.datetime_literal(text, e.span),
             ExprKind::Name(name) => self.resolve_name(*name, e.span),
             ExprKind::Call(callee, arguments) => self.call_expr(callee, arguments, e.span),
             ExprKind::Binary(op, _, _) if matches!(op.as_str(), "<<" | ">>") => Err(self.error(
@@ -1590,34 +1592,10 @@ impl Evaluator<'_> {
             ExprKind::Concrete(ty, parts, start) => {
                 self.concrete_expression(ty, parts, *start, e.span)
             }
-            ExprKind::Reify(ty) => {
-                let ty = self.resolve_type(ty, e.span)?;
-                let value = self.reify_with_grammar(&ty).map_err(|message| {
-                    if message == "Execution was interrupted." {
-                        self.error(e.span, "Interrupted", message)
-                    } else {
-                        self.semantic(message, e.span)
-                    }
-                })?;
-                Ok(TypedValue::plain(value))
-            }
-            ExprKind::Real(raw) => {
-                let raw = raw.strip_suffix(['d', 'D']).unwrap_or(raw);
-                let value = crate::decimal::Decimal::parse(raw).map_err(|m| {
-                    if m.contains("limit") || m.contains("range") {
-                        self.decimal_error(m, e.span)
-                    } else {
-                        self.error(e.span, "NumberFormatException", m)
-                    }
-                })?;
-                Ok(TypedValue::plain(Value::Real(Box::new(value))))
-            }
+            ExprKind::Reify(ty) => self.reified_type(ty, e.span),
+            ExprKind::Real(raw) => self.real_literal(raw, e.span),
             ExprKind::Integer(raw) => Ok(TypedValue::plain(Value::Integer(parse_integer(raw)))),
-            ExprKind::Rational(raw) => {
-                let value = crate::rational::Rational::parse(raw)
-                    .map_err(|message| self.error(e.span, "ArithmeticException", message))?;
-                Ok(TypedValue::plain(Value::Rational(Box::new(value))))
-            }
+            ExprKind::Rational(raw) => self.rational_literal(raw, e.span),
             ExprKind::Boolean(value) => Ok(TypedValue::plain(Value::Boolean(*value))),
             ExprKind::String(value) => Ok(TypedValue::plain(Value::String(value.clone()))),
 
@@ -1701,6 +1679,38 @@ impl Evaluator<'_> {
                 "Splicing requires a list or set literal.",
             )),
         }
+    }
+    fn reified_type(&mut self, ty: &Type, span: Span) -> Result<TypedValue, ExecutionError> {
+        let ty = self.resolve_type(ty, span)?;
+        let value = self.reify_with_grammar(&ty).map_err(|message| {
+            if message == "Execution was interrupted." {
+                self.error(span, "Interrupted", message)
+            } else {
+                self.semantic(message, span)
+            }
+        })?;
+        Ok(TypedValue::plain(value))
+    }
+    fn real_literal(&self, raw: &str, span: Span) -> Result<TypedValue, ExecutionError> {
+        let raw = raw.strip_suffix(['d', 'D']).unwrap_or(raw);
+        let value = crate::decimal::Decimal::parse(raw).map_err(|m| {
+            if m.contains("limit") || m.contains("range") {
+                self.decimal_error(m, span)
+            } else {
+                self.error(span, "NumberFormatException", m)
+            }
+        })?;
+        Ok(TypedValue::plain(Value::Real(Box::new(value))))
+    }
+    fn rational_literal(&self, raw: &str, span: Span) -> Result<TypedValue, ExecutionError> {
+        let value = crate::rational::Rational::parse(raw)
+            .map_err(|message| self.error(span, "ArithmeticException", message))?;
+        Ok(TypedValue::plain(Value::Rational(Box::new(value))))
+    }
+    fn datetime_literal(&self, text: &str, span: Span) -> Result<TypedValue, ExecutionError> {
+        crate::datetime::DateTimeValue::parse(text, true)
+            .map(|v| TypedValue::plain(Value::DateTime(Box::new(v))))
+            .map_err(|error| self.error(span, error.kind, error.message))
     }
     // Closure construction does not need storage in every expression frame.
     #[inline(never)]

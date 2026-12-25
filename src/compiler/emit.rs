@@ -223,18 +223,8 @@ struct Emitter<'a> {
 }
 
 pub(crate) fn function(source: &Source, job: &Job, name: &str) -> Res<Compiled> {
-    if job
-        .keywords
-        .iter()
-        .any(|keyword| has_parameter(&keyword.ty))
-    {
-        return no("type parameters");
-    }
     if matches!(job.body, Body::Other(_)) {
         return no("native body");
-    }
-    if has_parameter(job.result) {
-        return no("type parameters");
     }
     let mut general = BTreeSet::new();
     loop {
@@ -273,14 +263,28 @@ pub(crate) fn function(source: &Source, job: &Job, name: &str) -> Res<Compiled> 
     }
 }
 fn has_parameter(ty: &Type) -> bool {
-    matches!(ty, Type::Syntax(_)) || crate::generics::has_parameters(ty)
+    crate::generics::has_parameters(ty)
+}
+/// The pattern can bind a type parameter of the function.
+fn binds_type_parameters(pattern: &Pattern) -> bool {
+    if let PatternKind::Typed(ty, _) | PatternKind::Becomes(Some(ty), ..) = &pattern.kind {
+        if has_parameter(ty) {
+            return true;
+        }
+    }
+    let mut found = false;
+    walk::children(Node::Pattern(pattern), &mut |child| {
+        found |= matches!(child, Node::Pattern(p) if binds_type_parameters(p));
+    });
+    found
 }
 /// The evaluator can match the pattern without a search.
 fn is_direct(pattern: &Pattern) -> bool {
-    matches!(
-        pattern.kind,
-        PatternKind::Wildcard | PatternKind::Name(_) | PatternKind::Typed(..)
-    )
+    match &pattern.kind {
+        PatternKind::Wildcard | PatternKind::Name(_) => true,
+        PatternKind::Typed(ty, _) => !has_parameter(ty),
+        _ => false,
+    }
 }
 fn node_address(node: Node) -> *const () {
     match node {
@@ -509,12 +513,14 @@ impl<'a> Emitter<'a> {
                 let PatternKind::Typed(ty, name) = &parameter.pattern.kind else {
                     continue;
                 };
-                if has_parameter(ty) {
-                    return no("type parameters");
-                }
                 self.line(format!(
                     "if !args[{at}].value.matches(&f.parameter_types[{at}]) {{ return Ok(None); }}"
                 ));
+                if has_parameter(ty) {
+                    self.line(format!(
+                        "if !e.bind_type_parameters(&f.parameter_types[{at}], &args[{at}]) {{ return Ok(None); }}"
+                    ));
+                }
                 if name == "_" {
                     continue;
                 }
@@ -555,7 +561,14 @@ impl<'a> Emitter<'a> {
         self.line(format!(
             "let mut {found} = e.match_formal({pattern}, &args[{at}])?;"
         ));
-        self.solutions(&found, &parameter.pattern, &mut |e| e.formals(at + 1))
+        // The bindings of type parameters belong to one solution.
+        let generic = binds_type_parameters(&parameter.pattern);
+        self.solutions(&found, &parameter.pattern, &mut |e| {
+            if generic {
+                e.line(format!("{found}.bind_type_parameters(e);"));
+            }
+            e.formals(at + 1)
+        })
     }
     /// The evaluator computes the defaults of the keyword parameters.
     fn keywords(&mut self) -> Res<()> {
@@ -769,9 +782,6 @@ impl<'a> Emitter<'a> {
                 self.line("}");
             }
             StmtKind::Declare(ty, declarations) => {
-                if has_parameter(ty) {
-                    return no("a declaration with type parameters");
-                }
                 for (name, value) in declarations {
                     self.declaration(statement, ty, *name, value.as_ref())?;
                 }
@@ -2436,8 +2446,14 @@ impl<'a> Emitter<'a> {
                 self.line("accumulator\n};");
                 Operand::new(value, Kind::Any)
             }
-            ExprKind::Real(_) | ExprKind::Rational(_) | ExprKind::DateTime(_) => {
-                return no("a literal")
+            ExprKind::Real(raw) => {
+                self.keep(format!("e.real_literal({raw:?}, {span})?"), Kind::Any)
+            }
+            ExprKind::Rational(raw) => {
+                self.keep(format!("e.rational_literal({raw:?}, {span})?"), Kind::Any)
+            }
+            ExprKind::DateTime(raw) => {
+                self.keep(format!("e.datetime_literal({raw:?}, {span})?"), Kind::Any)
             }
             ExprKind::Location(parts) => {
                 let uri = self.fresh("uri");
@@ -2464,9 +2480,25 @@ impl<'a> Emitter<'a> {
             }
             ExprKind::Lambda { .. } => return no("a closure"),
             ExprKind::Visit { subject, cases, .. } => self.visit(expression, subject, cases)?,
-            ExprKind::Reify(_) => return no("a reified type"),
+            ExprKind::Reify(ty) => {
+                if has_parameter(ty) {
+                    return no("a reified type with type parameters");
+                }
+                let node = self.node(Node::Expr(expression));
+                let code = format!("e.reified_type(Evaluator::type_operand({node}), {span})?");
+                self.keep(code, Kind::Any)
+            }
             ExprKind::Concrete(..) => return no("concrete syntax"),
-            ExprKind::InlineParse(..) => return no("inline parse"),
+            ExprKind::InlineParse(ty, input) => {
+                if has_parameter(ty) {
+                    return no("inline parse with type parameters");
+                }
+                let node = self.node(Node::Expr(expression));
+                let input = self.expr(input)?;
+                let ty = format!("Evaluator::type_operand({node})");
+                let code = format!("e.inline_parse({ty}, {}, {span})?", input.any());
+                self.keep(code, Kind::Any)
+            }
             ExprKind::Splice(_) => return no("a splice"),
         })
     }
@@ -2873,9 +2905,6 @@ fn collect_names(pattern: &Pattern, names: &mut Vec<(Ident, Kind)>) -> Res<()> {
         PatternKind::Wildcard | PatternKind::Literal(_) => {}
         PatternKind::Name(name) => add(*name, Kind::Any),
         PatternKind::Typed(ty, name) => {
-            if has_parameter(ty) && !matches!(ty, Type::Syntax(_)) {
-                return no("a pattern with type parameters");
-            }
             add(*name, Kind::of(ty));
         }
         PatternKind::Becomes(ty, name, inner) => {

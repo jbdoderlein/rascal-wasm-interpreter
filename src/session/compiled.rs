@@ -284,6 +284,12 @@ impl Match {
             }
         }
     }
+    /// Use the type parameters that the last solution of a formal parameter binds.
+    fn bind_type_parameters(&self, e: &mut Evaluator) {
+        if let Self::Search(matcher) = self {
+            e.dynamic_type_bindings.clone_from(matcher.dynamic_types());
+        }
+    }
     fn range(&self) -> Option<Range<usize>> {
         match self {
             Self::Regex(found) => found.range.clone(),
@@ -683,6 +689,13 @@ impl Evaluator<'_> {
         };
         self.resolve_type(ty, statement.span)
     }
+    /// The type of `#T` and of `[T] input`.
+    fn type_operand(expression: &Expr) -> &Type {
+        match &expression.kind {
+            ExprKind::Reify(ty) | ExprKind::InlineParse(ty, _) => ty,
+            _ => unreachable!(),
+        }
+    }
     /// Assign to a Rust variable. This is `assign` for a name, without the scope. After an
     /// error, the variable has its value only if `keep` is true.
     fn assign_local(
@@ -1012,7 +1025,7 @@ impl Evaluator<'_> {
         let resolved = self.resolved_pattern(pattern)?;
         let mut found = self.matching(&resolved.pattern, resolved.single, actual.clone())?;
         if let Match::Search(matcher) = &mut found {
-            matcher.bind_formal_types(crate::VecMap::new());
+            matcher.bind_formal_types(self.dynamic_type_bindings.clone());
         }
         Ok(found)
     }

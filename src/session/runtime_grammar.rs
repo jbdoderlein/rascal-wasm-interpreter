@@ -91,11 +91,9 @@ impl Evaluator<'_> {
     pub(super) fn inline_parse(
         &mut self,
         ty: &Type,
-        expression: &Expr,
+        input: TypedValue,
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
-        // Expression.AsType evaluates the operand before resolving the target type.
-        let input = self.expr(expression)?;
         let expected = self.resolve_type(ty, span)?;
         let Type::Syntax(symbol) = &expected else {
             return Err(self.error(

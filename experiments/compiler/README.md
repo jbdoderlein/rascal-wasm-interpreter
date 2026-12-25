@@ -34,7 +34,7 @@ module is identical. The tool reports the modules that the parser rejects.
 
 The input is the 479 `.rsc` files in `stdlib/`, which include the upstream test
 modules. The parser rejects 38 of them, as it does in the interpreter. The other
-modules give 7,303 compiled functions, 1,689 with interpreted parts, and 1,076
+modules give 8,875 compiled functions, 560 with interpreted parts, and 633
 interpreted functions. The same suites then run on a binary with and without
 this code:
 
@@ -46,14 +46,14 @@ RASCAL_COMPILED=/tmp/stdlib.rs cargo test --locked --release --no-fail-fast
 
 Results on 2026-12-25:
 
-- Upstream tests: 6,512 cases in five groups. The only different records are 22
-  cases in `basic/Locations`. They reach the work budget in the interpreter and
+- Upstream tests: 6,512 cases in five groups. The only different records are
+  cases in `basic/Locations`: 22 to 25, because the tests use random values. They reach the work budget in the interpreter and
   pass in compiled code.
 - Native tests: 895 of 895 pass with the compiled library.
 - Rascal checker: the output is identical for `Rich.rsc` and `Graph.rsc`.
 
 The upstream suites do not show all errors. `differential/run.py` compares the
-interpreter with compiled code on 35 small modules with 1,326 commands. The
+interpreter with compiled code on 38 small modules with 1,470 commands. The
 comparison includes the output and the location of each error:
 
 ```sh
@@ -104,7 +104,7 @@ The compiled checker is not in the SDK, because the gain is small for its size.
 
 - The browser cannot compile a module. A build needs the Rust compiler.
 - An edited module loses its compiled code until the next build.
-- Functions with type parameters, native functions, and functions that `extend`
+- Native functions, and functions that `extend`
   changes in a way that the compiler did not assume run in the evaluator.
 - A function stays in the evaluator if a closure uses a variable that changes, a
   loop variable, or a variable with a later declaration. The evaluator has one
