@@ -28,8 +28,8 @@ pub(crate) struct ModuleEnvironment {
     pub(crate) extensions: Shared<BTreeMap<String, usize>>,
     datatypes: Shared<crate::fields::Datatypes>,
     aliases: Shared<BTreeMap<Name, Shared<Alias>>>,
-    visible_types: Option<Shared<BTreeSet<String>>>,
-    local_types: Shared<BTreeSet<String>>,
+    visible_types: Option<Shared<BTreeSet<Name>>>,
+    local_types: Shared<BTreeSet<Name>>,
     grammar: Shared<super::runtime_grammar::GrammarEnvironment>,
 }
 
@@ -39,8 +39,8 @@ fn no_extensions() -> Shared<BTreeMap<String, usize>> {
         std::sync::LazyLock::new(Shared::default);
     NONE.clone()
 }
-fn no_types() -> Shared<BTreeSet<String>> {
-    static NONE: std::sync::LazyLock<Shared<BTreeSet<String>>> =
+fn no_types() -> Shared<BTreeSet<Name>> {
+    static NONE: std::sync::LazyLock<Shared<BTreeSet<Name>>> =
         std::sync::LazyLock::new(Shared::default);
     NONE.clone()
 }
@@ -197,12 +197,12 @@ fn graph_environment(
     stores: &BTreeMap<String, ModuleEnvironment>,
     skeletons: &crate::fields::Datatypes,
     qualified: &BTreeMap<Name, Shared<Alias>>,
-    local_types: &BTreeMap<String, BTreeSet<String>>,
+    local_types: &BTreeMap<String, BTreeSet<Name>>,
     before_imports: bool,
 ) -> ModuleEnvironment {
     let mut visible = local_types[name].clone();
     let mut native_aliases = BTreeMap::new();
-    visible.extend(crate::reification::schemas().keys().cloned());
+    visible.extend(crate::reification::schemas().keys().map(Name::from));
     let mut imports = BTreeSet::new();
     let extensions = extension_ancestors(name, graph);
     let mut visible_modules = BTreeSet::clone(&extensions);
@@ -261,7 +261,7 @@ fn graph_environment(
     aliases.retain(|name, alias| {
         !matches!(&alias.ty, Type::Named(target) | Type::Applied(target, _) if target == name)
     });
-    visible.extend(native_aliases.keys().map(ToString::to_string));
+    visible.extend(native_aliases.keys());
     aliases.extend(native_aliases);
     for module in &graph.order {
         if !reachable.contains(module) {
@@ -273,6 +273,10 @@ fn graph_environment(
                 let target = datatypes
                     .entry(name.clone())
                     .or_insert_with(|| schema.clone());
+                if target.is_undeclared() {
+                    *target = schema.clone();
+                    continue;
+                }
                 target.parameters = schema.parameters.clone();
                 target.native_origin = schema.native_origin;
                 target.merge_variants(schema);
@@ -316,7 +320,7 @@ fn graph_environment(
         if let Some(alias) = identity.as_ref().and_then(|identity| qualified.get(identity.as_str())) {
             aliases.insert(local.into(), alias.clone());
         } else {
-            visible.remove(&local);
+            visible.remove(local.as_str());
         }
     }
     ModuleEnvironment {
@@ -509,9 +513,9 @@ impl Session {
         // An import belongs to its module. Imported library functions are not re-exported.
         visible.imports = own.imports.clone();
         let mut names = visible.local_types.clone();
-        names.extend(own.datatypes.keys().cloned());
-        names.extend(own.aliases.keys().map(ToString::to_string));
-        names.extend(own.grammar.types.keys().cloned());
+        names.extend(own.datatypes.keys().map(Name::from));
+        names.extend(own.aliases.keys());
+        names.extend(own.grammar.types.keys().map(Name::from));
         for scope in self.scopes.get(0).imports.values() {
             if let Some(environment) = &self.scopes.get(*scope).environment {
                 names.extend(environment.local_types.iter().cloned());
@@ -1151,7 +1155,7 @@ impl Session {
             for (command, _) in &module.declarations {
                 if let Command::Import(dependency, _) | Command::Extend(dependency, _) = command {
                     for (name, schema) in super::salix_libraries::native_type_schemas(dependency) {
-                        types.entry(name.into()).or_insert(schema);
+                        types.entry(name.into()).or_insert_with(|| schema.into());
                     }
                 }
             }
@@ -1179,11 +1183,11 @@ impl Session {
                             reification_incomplete: false,
                             parameters: parameters.clone(),
                             constructors: BTreeMap::new(),
-                        });
+                        }.into());
                 }
             }
         }
-        let mut local_types: BTreeMap<String, BTreeSet<String>> = graph
+        let mut local_types: BTreeMap<String, BTreeSet<Name>> = graph
             .modules
             .iter()
             .map(|(n, (_, m))| {
@@ -1193,7 +1197,7 @@ impl Session {
                     .filter_map(|(c, _)| match c {
                         Command::Data { name, .. }
                         | Command::Alias { name, .. }
-                        | Command::Grammar { name, .. } => Some(name.clone()),
+                        | Command::Grammar { name, .. } => Some(name.into()),
                         _ => None,
                     })
                     .collect();
@@ -1203,14 +1207,14 @@ impl Session {
                     names.extend(
                         super::salix_libraries::native_type_schemas("Content")
                             .into_iter()
-                            .map(|(name, _)| name.into()),
+                            .map(|(name, _)| Name::from(name)),
                     );
-                    names.extend(["Body".into(), "ViewColumn".into()]);
+                    names.extend(["Body", "ViewColumn"].map(Name::from));
                 }
                 if m.declarations.iter().any(
                     |(command, _)| matches!(command, Command::Extend(name, _) if name == "ParseTree"),
                 ) {
-                    names.extend(crate::reification::schemas().keys().cloned());
+                    names.extend(crate::reification::schemas().keys().map(Name::from));
                     names.insert("Tree".into());
                 }
                 (n.clone(), names)
@@ -1219,7 +1223,7 @@ impl Session {
         for name in &graph.order {
             let inherited: BTreeSet<_> = extension_ancestors(name, &graph)
                 .iter()
-                .flat_map(|n| local_types[n].iter().cloned())
+                .flat_map(|n| local_types[n].iter().copied())
                 .collect();
             local_types.get_mut(name).unwrap().extend(inherited);
         }
@@ -1504,7 +1508,7 @@ impl Session {
                 visible_types: self.visible_types.clone(),
                 local_types: local_types[name].clone().into(),
             });
-            let mut local_data = BTreeMap::new();
+            let mut local_data = crate::fields::Datatypes::new();
             let mut local_aliases = BTreeMap::new();
             for (command, _) in &module.declarations {
                 match command {
@@ -1535,6 +1539,7 @@ impl Session {
                                 parameters: schema.parameters.clone(),
                                 constructors: BTreeMap::new(),
                             }
+                            .into()
                         });
                         target.merge_variants(&schema);
                     }
@@ -1550,25 +1555,25 @@ impl Session {
             for local in &local_types[name] {
                 if let Some(alias) = self.aliases.get(local.as_str()) {
                     aliases.insert(format!("{name}::{local}").into(), alias.clone());
-                } else if self.grammar_environment.types.contains_key(local) {
+                } else if self.grammar_environment.types.contains_key(local.as_str()) {
                     aliases.insert(
                         format!("{name}::{local}").into(),
                         Alias {
                             parameters: vec![],
                             ty: Type::Syntax(crate::grammar_values::SyntaxType::Sort(
-                                local.clone(),
+                                local.to_string(),
                             )),
                         }.into(),
                     );
-                } else if let Some(schema) = self.datatypes.get(local) {
+                } else if let Some(schema) = self.datatypes.get(local.as_str()) {
                     aliases.insert(
                         format!("{name}::{local}").into(),
                         Alias {
                             parameters: schema.parameters.clone(),
                             ty: if schema.parameters.is_empty() {
-                                Type::Named(local.clone().into())
+                                Type::Named(*local)
                             } else {
-                                Type::Applied(local.clone().into(), schema.parameters.clone())
+                                Type::Applied(*local, schema.parameters.clone())
                             },
                         }.into(),
                     );
@@ -2282,7 +2287,7 @@ impl Evaluator<'_> {
                         reification_incomplete: false,
                         parameters: parameters.clone(),
                         constructors: BTreeMap::new(),
-                    });
+                    }.into());
             }
         }
         self.initialize_aliases(aliases, false)?;

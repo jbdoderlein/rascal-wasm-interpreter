@@ -247,7 +247,7 @@ impl<'e> Evaluator<'e> {
                 .session
                 .visible_types
                 .as_ref()
-                .is_some_and(|names| !names.contains(datatype))
+                .is_some_and(|names| !names.contains(datatype.as_str()))
             {
                 continue;
             }

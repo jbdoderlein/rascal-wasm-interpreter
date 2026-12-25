@@ -187,7 +187,7 @@ impl Evaluator<'_> {
             .session
             .datatypes
             .entry(name.into())
-            .or_insert_with(|| schema.clone());
+            .or_insert_with(|| schema.clone().into());
         target.reification_incomplete |= schema.reification_incomplete;
         target.constructors.extend(schema.constructors.clone());
         target.overloads.extend(schema.overloads.clone());

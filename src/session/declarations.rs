@@ -419,7 +419,7 @@ impl Evaluator<'_> {
             .collect::<Result<Vec<_>, _>>()?;
         let ty = self.resolve_type(&ty, span)?;
         if let Some(visible) = &mut self.session.visible_types {
-            visible.insert(name.clone());
+            visible.insert((&name).into());
         }
         self.session.aliases.insert(name.into(), Alias { parameters, ty }.into());
         Ok(TypedValue::plain(Value::Void))
@@ -433,7 +433,7 @@ impl Evaluator<'_> {
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
         if let Some(visible) = &mut self.session.visible_types {
-            visible.insert(name.clone());
+            visible.insert((&name).into());
         }
         if self.session.aliases.contains_key(name.as_str()) {
             return Err(self.error(span, "RedeclaredType", "An alias already has this name."));
@@ -462,7 +462,7 @@ impl Evaluator<'_> {
                 reification_incomplete: false,
                 parameters: parameters.clone(),
                 constructors: BTreeMap::new(),
-            });
+            }.into());
         if data.parameters != parameters {
             return Err(self.error(
                 span,

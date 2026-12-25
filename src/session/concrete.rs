@@ -231,7 +231,7 @@ pub(super) struct TypeTables {
     grammar: std::sync::Weak<super::runtime_grammar::GrammarEnvironment>,
     datatypes: std::sync::Weak<crate::fields::Datatypes>,
     aliases: std::sync::Weak<BTreeMap<crate::name::Name, Shared<super::Alias>>>,
-    visible: Option<std::sync::Weak<std::collections::BTreeSet<String>>>,
+    visible: Option<std::sync::Weak<std::collections::BTreeSet<crate::name::Name>>>,
 }
 impl TypeTables {
     pub(super) fn of(session: &Session) -> Self {

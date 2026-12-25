@@ -1062,7 +1062,7 @@ mod tests {
                         }.into(),
                     ),
                 ]),
-            },
+            }.into(),
         )])
     }
     #[test]
@@ -1192,7 +1192,7 @@ mod tests {
                             keywords: vec![],
                         }.into(),
                     )]),
-                },
+                }.into(),
             );
         }
         let value = reify(&Type::Named("A".into()), &declarations).unwrap();
@@ -1200,7 +1200,7 @@ mod tests {
             panic!()
         };
         assert_eq!(entries.len(), 2);
-        declarations.insert("Empty".into(), Datatype::default());
+        declarations.insert("Empty".into(), Datatype::default().into());
         assert_eq!(
             reify(&Type::Named("Empty".into()), &declarations)
                 .unwrap()

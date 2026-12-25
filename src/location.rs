@@ -102,6 +102,11 @@ pub(crate) struct SourceLocationValue {
     // Equality compares the fields in this order. Locations of one file differ
     // only in the region, so it comes first.
     region: Option<Region>,
+    uri: crate::shared::Shared<Uri>,
+}
+/// The locations in one file share this part.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub(crate) struct Uri {
     scheme: String,
     authority: Option<String>,
     path: Option<String>,
@@ -266,6 +271,12 @@ fn pair_type() -> Type {
         Type::Label(Shared::from(Type::Int), "column".into()),
     ])
 }
+impl std::ops::Deref for SourceLocationValue {
+    type Target = Uri;
+    fn deref(&self) -> &Uri {
+        &self.uri
+    }
+}
 impl SourceLocationValue {
     pub(crate) fn from_binary_parts(
         scheme: &str,
@@ -407,12 +418,15 @@ impl SourceLocationValue {
             normalized.clear();
         }
         Ok(Self {
-            scheme: scheme.to_ascii_lowercase(),
-            authority: nonempty(authority),
-            path: nonempty(normalized),
-            query: query.and_then(nonempty),
-            fragment: fragment.and_then(nonempty),
             region: None,
+            uri: Uri {
+                scheme: scheme.to_ascii_lowercase(),
+                authority: nonempty(authority),
+                path: nonempty(normalized),
+                query: query.and_then(nonempty),
+                fragment: fragment.and_then(nonempty),
+            }
+            .into(),
         })
     }
     // Prelude compares resource locations without regions or fragments.
@@ -428,7 +442,7 @@ impl SourceLocationValue {
             let mut result = location.clone();
             // URIUtil.changePath discards a region when it removes the trailing slash.
             if let Some(path) = location.path.as_deref().unwrap_or("/").strip_suffix('/') {
-                result.path = nonempty(path.into());
+                result.uri.path = nonempty(path.into());
                 result.region = None;
             }
             result
@@ -453,12 +467,15 @@ impl SourceLocationValue {
             Some(suffix.to_owned())
         };
         Self {
-            scheme: "relative".into(),
-            authority: None,
-            path: relative_path,
-            query: None,
-            fragment: None,
             region: None,
+            uri: Uri {
+                scheme: "relative".into(),
+                authority: None,
+                path: relative_path,
+                query: None,
+                fragment: None,
+            }
+            .into(),
         }
     }
 
@@ -467,10 +484,13 @@ impl SourceLocationValue {
             return self.clone();
         };
         Self {
-            scheme: format!("jar+{}", self.scheme),
-            path: Some(format!("{path}!/")),
             region: None,
-            ..self.clone()
+            uri: Uri {
+                scheme: format!("jar+{}", self.scheme),
+                path: Some(format!("{path}!/")),
+                ..Uri::clone(&self.uri)
+            }
+            .into(),
         }
     }
 
@@ -527,6 +547,30 @@ impl SourceLocationValue {
             }
         }
         Ok(())
+    }
+    /// Return the location of a source region in this file.
+    pub fn region(&self, region: &crate::source::Location) -> Result<Self, LocationError> {
+        let int = |value: usize| {
+            i32::try_from(value).map_err(|_| {
+                error(
+                    "NumberFormatException",
+                    "The integer exceeds the signed 32-bit range.",
+                )
+            })
+        };
+        let result = Self {
+            region: Some(Region {
+                offset: int(region.offset)?,
+                length: int(region.length)?,
+                lines: Some((
+                    (int(region.begin.line)?, int(region.begin.column)?),
+                    (int(region.end.line)?, int(region.end.column)?),
+                )),
+            }),
+            uri: self.uri.clone(),
+        };
+        result.validate_region()?;
+        Ok(result)
     }
     pub fn call(&self, args: &[Value]) -> Result<Self, LocationError> {
         if args.len() != 2 && args.len() != 4 {
@@ -778,23 +822,23 @@ impl SourceLocationValue {
                 };
                 let path = self.path.as_deref().unwrap_or("/");
                 match name {
-                    "scheme" => result.scheme = s.clone(),
-                    "authority" => result.authority = Some(s.clone()),
-                    "path" => result.path = Some(s.clone()),
-                    "query" => result.query = Some(s.clone()),
-                    "fragment" => result.fragment = Some(s.clone()),
+                    "scheme" => result.uri.scheme = s.clone(),
+                    "authority" => result.uri.authority = Some(s.clone()),
+                    "path" => result.uri.path = Some(s.clone()),
+                    "query" => result.uri.query = Some(s.clone()),
+                    "fragment" => result.uri.fragment = Some(s.clone()),
                     "file" => {
                         let trailing = path.ends_with('/');
                         let base = path
                             .trim_end_matches('/')
                             .rsplit_once('/')
                             .map_or("", |(p, _)| p);
-                        result.path =
+                        result.uri.path =
                             Some(format!("{base}/{s}{}", if trailing { "/" } else { "" }));
                     }
                     "parent" => {
                         let file = path.rsplit_once('/').map_or("", |(_, f)| f);
-                        result.path = Some(format!("{s}/{file}"));
+                        result.uri.path = Some(format!("{s}/{file}"));
                     }
                     "extension" => {
                         let name_path = path.trim_end_matches('/');
@@ -807,19 +851,20 @@ impl SourceLocationValue {
                                 "."
                             };
                             let trailing = &path[name_path.len()..];
-                            result.path =
+                            result.uri.path =
                                 Some(format!("{}{stem}{dot}{s}{trailing}", &path[..=slash]));
                         }
                     }
                     _ => unreachable!(),
                 }
                 let region = result.region.take();
+                let uri = result.uri.into_owned();
                 result = Self::parts(
-                    result.scheme,
-                    result.authority.unwrap_or_default(),
-                    result.path.unwrap_or_default(),
-                    result.query,
-                    result.fragment,
+                    uri.scheme,
+                    uri.authority.unwrap_or_default(),
+                    uri.path.unwrap_or_default(),
+                    uri.query,
+                    uri.fragment,
                 )?;
                 result.region = region;
             }

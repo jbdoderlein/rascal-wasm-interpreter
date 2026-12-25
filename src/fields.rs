@@ -47,6 +47,14 @@ impl Datatype {
         }
         Some(result)
     }
+    /// No declaration changed the name that the module graph supplied.
+    pub fn is_undeclared(&self) -> bool {
+        self.order.is_empty()
+            && self.constructors.is_empty()
+            && self.overloads.is_empty()
+            && self.common_keywords.is_empty()
+            && !self.reification_incomplete
+    }
     pub fn merge_variants(&mut self, other: &Self) {
         for name in &other.order {
             if !self.order.contains(name) {
@@ -119,7 +127,8 @@ impl Datatype {
             .map(|fields| &**fields)
     }
 }
-pub(crate) type Datatypes = BTreeMap<String, Datatype>;
+/// The environments of the modules share the datatypes.
+pub(crate) type Datatypes = BTreeMap<String, Shared<Datatype>>;
 
 /// The datatypes that declare each constructor name, for each live `Datatypes` payload.
 #[derive(Default)]
@@ -874,7 +883,7 @@ mod tests {
                         }.into(),
                     ),
                 ]),
-            },
+            }.into(),
         )]);
         let empty = Value::Data {
             datatype: "Term".into(),
@@ -953,7 +962,7 @@ mod tests {
                         keywords: vec![keyword],
                     }.into(),
                 )]),
-            },
+            }.into(),
         )]);
         (
             Value::Data {

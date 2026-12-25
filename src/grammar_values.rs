@@ -1806,7 +1806,8 @@ impl PreparedGrammar {
             active: vec![None; forest.nodes().len()],
             cycle_count: 0,
             count: 0,
-            converted: BTreeMap::new(),
+            converted: Default::default(),
+            file: None,
         };
         converter.convert(forest.root(), options.max_amb_depth, 0)
     }
@@ -1840,7 +1841,8 @@ struct Converter<'a> {
     active: Vec<Option<usize>>,
     cycle_count: usize,
     count: usize,
-    converted: BTreeMap<(crate::NodeId, i64), Value>,
+    converted: crate::hash::FastMap<(crate::NodeId, i64), Value>,
+    file: Option<crate::location::SourceLocationValue>,
 }
 fn literal_tree(production: Value, text: &str) -> Value {
     let children = text
@@ -1854,22 +1856,19 @@ impl Converter<'_> {
     fn error(&self, span: Span, kind: &str, message: &str) -> ParseFailure {
         Diagnostic::at(self.forest.source(), span, kind, message).into()
     }
-    fn location(&self, span: Span) -> Result<Value, ParseFailure> {
-        let location = self.forest.source().location(span).unwrap();
-        let base = crate::location::SourceLocationValue::parse(self.forest.source().name())
-            .map_err(|e| self.error(span, e.kind, &e.message))?;
-        let int = |n: usize| Value::Integer(n.into());
-        let value = base
-            .call(&[
-                int(location.offset),
-                int(location.length),
-                Value::Tuple(vec![int(location.begin.line), int(location.begin.column)].into()),
-                Value::Tuple(vec![int(location.end.line), int(location.end.column)].into()),
-            ])
-            .map_err(|e| self.error(span, e.kind, &e.message))?;
-        Ok(Value::Location(value.into()))
+    fn location(&mut self, span: Span) -> Result<Value, ParseFailure> {
+        let source = self.forest.source();
+        let location = source.location(span).unwrap();
+        let file = match &mut self.file {
+            Some(file) => Ok(&*file),
+            file => crate::location::SourceLocationValue::parse(source.name())
+                .map(|parsed| &*file.insert(parsed)),
+        };
+        file.and_then(|file| file.region(&location))
+            .map(|value| Value::Location(value.into()))
+            .map_err(|e| self.error(span, e.kind, &e.message))
     }
-    fn located(&self, mut value: Value, span: Span) -> Result<Value, ParseFailure> {
+    fn located(&mut self, mut value: Value, span: Span) -> Result<Value, ParseFailure> {
         let location = self.location(span)?;
         if let Value::Data { keywords, .. } = &mut value {
             keywords.insert("src".into(), location);
@@ -2064,7 +2063,7 @@ impl Converter<'_> {
     /// Build an `amb` cluster, or throw its reference exception without `allowAmbiguity`.
     /// A cluster with a span gets `src`. `alternatives_located` states whether the alternatives carry `src`.
     fn cluster(
-        &self,
+        &mut self,
         mut values: Vec<Value>,
         span: Option<Span>,
         alternatives_located: bool,

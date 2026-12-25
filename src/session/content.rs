@@ -446,7 +446,11 @@ impl Evaluator<'_> {
                 }
             }
             self.check(span)?;
-            self.session.datatypes.extend(schemas.clone());
+            self.session.datatypes.extend(
+                schemas
+                    .iter()
+                    .map(|(name, schema)| (name.clone(), schema.clone().into())),
+            );
         }
         for name in schemas.keys() {
             self.session.aliases.insert(
@@ -458,12 +462,12 @@ impl Evaluator<'_> {
                 .into(),
             );
             if let Some(visible) = &mut self.session.visible_types {
-                visible.insert(name.clone());
+                visible.insert(name.into());
             }
         }
         let aliases = aliases(module);
         if let Some(visible) = &mut self.session.visible_types {
-            visible.extend(aliases.keys().map(ToString::to_string));
+            visible.extend(aliases.keys());
         }
         self.session.aliases.extend(aliases);
         for key in ["mimeTypes".to_owned(), format!("{module}::mimeTypes")] {

@@ -201,7 +201,7 @@ pub struct Session {
     datatypes: Shared<crate::fields::Datatypes>,
     constructor_index: crate::fields::ConstructorIndex,
     aliases: Shared<BTreeMap<Name, Shared<Alias>>>,
-    visible_types: Option<Shared<BTreeSet<String>>>,
+    visible_types: Option<Shared<BTreeSet<Name>>>,
     module: Option<modules::ActiveModule>,
     repl_environment: Option<modules::ModuleEnvironment>,
     capture_content: bool,
