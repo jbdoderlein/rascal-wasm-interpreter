@@ -99,6 +99,19 @@ pub(crate) fn has_parameters(ty: &Type) -> bool {
     }
 }
 
+/// The type has no type parameter and no overloaded function type. Then a call does not
+/// change it, and a match of it does not bind a type parameter.
+pub(crate) fn is_plain(ty: &Type) -> bool {
+    match ty {
+        Type::Parameter(..) | Type::Overloaded(_) => false,
+        Type::Label(inner, _) | Type::List(inner) | Type::Set(inner) => is_plain(inner),
+        Type::Map(key, value) => is_plain(key) && is_plain(value),
+        Type::Tuple(fields) | Type::Applied(_, fields) => fields.iter().all(is_plain),
+        Type::Function(result, args) => is_plain(result) && args.iter().all(is_plain),
+        _ => true,
+    }
+}
+
 /// Infer a formal parameter's bindings from the value type.
 pub(crate) fn match_dynamic_type(
     formal: &Type,

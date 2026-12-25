@@ -245,6 +245,7 @@ impl Evaluator<'_> {
                 accumulators: vec![],
                 property: Default::default(),
                 compiled: None,
+                plain: false,
             }),
         })
         .into()
@@ -300,6 +301,7 @@ impl Evaluator<'_> {
                 accumulators: Vec::new(),
                 property: Default::default(),
                 compiled: None,
+                plain: false,
             }),
         })
         .into()
@@ -455,6 +457,8 @@ impl Evaluator<'_> {
             }
         }
         let compiled = compiled::find(&self.source, body.span());
+        let plain =
+            crate::generics::is_plain(&result) && types.iter().all(crate::generics::is_plain);
         // NamedFunction.toString appends each keyword parameter as `type name= ...`.
         let signature = format!(
             "{} {}({});",
@@ -494,6 +498,7 @@ impl Evaluator<'_> {
                     signature,
                     accumulators: self.accumulators.clone(),
                     property: Default::default(),
+                    plain,
                     compiled,
                 }),
             })
@@ -642,28 +647,6 @@ impl Evaluator<'_> {
             Value::Constructor(declaration) => self.construct(declaration, args, keywords, span),
             Value::Function(alternatives) => {
                 self.check_stack(span)?;
-                // OverloadedFunction joins the imported source declarations with the library
-                // declarations of the same name, and the reified type constructor `type`.
-                // Those are not Function values here. When no source alternative accepts the
-                // arguments, they are the only JVM candidates left, so call them.
-                // A qualified call keeps its qualifier: ModuleEnvironment.getVariable selects
-                // only the declarations of that module.
-                let library_name = |session: &Session| {
-                    alternatives
-                        .first()
-                        .and_then(|f| f.name)
-                        .filter(|name| {
-                            (keywords.is_empty() || name == "indent")
-                                && alternatives.iter().all(|f| f.name.as_ref() == Some(name))
-                        })
-                        .map(|name| match qualified {
-                            Some(q) if q.ends_with(&format!("::{name}")) => q.to_string(),
-                            _ => name.to_string(),
-                        })
-                        .filter(|name| {
-                            name == "type" || super::library::available(name, &session.imports)
-                        })
-                };
                 // Constructor-dispatched alternatives precede other primary alternatives.
                 let priority = |f: &FunctionCandidate| {
                     (
@@ -682,23 +665,29 @@ impl Evaluator<'_> {
                 // name of the first argument. ConcretePatternDispatchedFunction selects by
                 // its production. Select before the sort: a large overload set then
                 // sorts only a few alternatives.
-                let mut candidates: Vec<_> = alternatives
-                    .iter()
-                    .filter(|f| match (f.parameters.first(), args.first()) {
+                let selected = |f: &&FunctionCandidate| {
+                    let constructor = match (f.parameters.first(), args.first()) {
                         (Some(formal), Some(actual)) => {
                             formal.varargs || !different_constructor(&formal.pattern, &actual.value)
                         }
                         _ => true,
-                    })
-                    .filter(|f| {
-                        f.unresolved_import_order
+                    };
+                    constructor
+                        && (f.unresolved_import_order
                             || !production
-                                .is_some_and(|actual| self.different_production(f, actual))
-                    })
-                    .collect();
-                if !candidates.is_sorted_by_key(|f| priority(f)) {
-                    candidates.sort_by_cached_key(|f| priority(f));
-                }
+                                .is_some_and(|actual| self.different_production(f, actual)))
+                };
+                let (mut several, single);
+                let candidates: &[&FunctionCandidate] = if let [f] = &alternatives[..] {
+                    single = [f];
+                    &single[..usize::from(selected(&f))]
+                } else {
+                    several = alternatives.iter().filter(selected).collect::<Vec<_>>();
+                    if !several.is_sorted_by_key(|f| priority(f)) {
+                        several.sort_by_cached_key(|f| priority(f));
+                    }
+                    &several
+                };
                 for f in candidates {
                     let Some(prepared) = self.prepare_function_arguments(f, &args, span) else {
                         continue;
@@ -828,32 +817,7 @@ impl Evaluator<'_> {
                         Err(e) => return Err(e),
                     }
                 }
-                if let Some(name) = library_name(self.session) {
-                    // The reified type constructor reports its own static type errors.
-                    if name == "type" {
-                        return self.call_builtin(name, args, crate::VecMap::new(), span);
-                    }
-                    match self.call_builtin(name, args.clone(), keywords, span) {
-                        Err(ExecutionError::Diagnostic(d))
-                            if matches!(
-                                d.kind.as_str(),
-                                "CallFailed" | "ArgumentsMismatch" | "UnexpectedType"
-                            ) => {}
-                        result => return result,
-                    }
-                }
-                let mut error = self.runtime_error(
-                    span,
-                    "CallFailed",
-                    "The arguments do not match a function alternative.",
-                    vec![Value::List(
-                        args.iter().map(|arg| arg.value.clone()).collect(),
-                    )],
-                );
-                if let ExecutionError::Thrown(thrown) = &mut error {
-                    thrown.dispatch_mismatch = true;
-                }
-                Err(error)
+                self.no_alternative(&alternatives, args, keywords, qualified, span)
             }
             _ => Err(self.error(
                 span,
@@ -861,6 +825,63 @@ impl Evaluator<'_> {
                 "The selected value is not a function.",
             )),
         }
+    }
+    /// The result of a call if no source alternative accepts the arguments.
+    #[inline(never)]
+    pub(super) fn no_alternative(
+        &mut self,
+        alternatives: &[FunctionCandidate],
+        args: Vec<TypedValue>,
+        keywords: crate::VecMap<TypedValue>,
+        qualified: Option<&str>,
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        // OverloadedFunction joins the imported source declarations with the library
+        // declarations of the same name, and the reified type constructor `type`.
+        // Those are not Function values here. When no source alternative accepts the
+        // arguments, they are the only JVM candidates left, so call them.
+        // A qualified call keeps its qualifier: ModuleEnvironment.getVariable selects
+        // only the declarations of that module.
+        let library_name = |session: &Session| {
+            alternatives
+                .first()
+                .and_then(|f| f.name)
+                .filter(|name| {
+                    (keywords.is_empty() || name == "indent")
+                        && alternatives.iter().all(|f| f.name.as_ref() == Some(name))
+                })
+                .map(|name| match qualified {
+                    Some(q) if q.ends_with(&format!("::{name}")) => q.to_string(),
+                    _ => name.to_string(),
+                })
+                .filter(|name| name == "type" || super::library::available(name, &session.imports))
+        };
+        if let Some(name) = library_name(self.session) {
+            // The reified type constructor reports its own static type errors.
+            if name == "type" {
+                return self.call_builtin(name, args, crate::VecMap::new(), span);
+            }
+            match self.call_builtin(name, args.clone(), keywords, span) {
+                Err(ExecutionError::Diagnostic(d))
+                    if matches!(
+                        d.kind.as_str(),
+                        "CallFailed" | "ArgumentsMismatch" | "UnexpectedType"
+                    ) => {}
+                result => return result,
+            }
+        }
+        let mut error = self.runtime_error(
+            span,
+            "CallFailed",
+            "The arguments do not match a function alternative.",
+            vec![Value::List(
+                args.iter().map(|arg| arg.value.clone()).collect(),
+            )],
+        );
+        if let ExecutionError::Thrown(thrown) = &mut error {
+            thrown.dispatch_mismatch = true;
+        }
+        Err(error)
     }
     #[inline(never)]
     fn restore_call_result(
@@ -919,6 +940,16 @@ impl Evaluator<'_> {
             }
             Cow::Borrowed(args)
         };
+        if f.plain
+            && !matches!(f.body, FunctionBody::Native { .. })
+            && arguments.iter().all(|a| crate::generics::is_plain(&a.ty))
+        {
+            return Some(PreparedCall {
+                arguments,
+                bindings: f.type_bindings.clone(),
+                restore_parameters: crate::VecMap::new(),
+            });
+        }
         // A type parameter can supply a callable argument. Use its binding for
         // function matching without changing the variable's declared type.
         for (index, formal) in f.parameter_types.iter().enumerate() {
@@ -1114,7 +1145,7 @@ impl Evaluator<'_> {
         }
         self.library_call(&name, args, span)
     }
-    fn call_alternative(
+    pub(super) fn call_alternative(
         &mut self,
         f: &FunctionCandidate,
         args: &[TypedValue],
@@ -1363,10 +1394,10 @@ impl Evaluator<'_> {
                 format!("The result must have type {}.", f.result.name()),
             ));
         }
-        let mut bindings = crate::generics::parameters(&f.result);
-        let expected = if bindings.is_empty() && !crate::generics::has_overloads(&f.result) {
+        let expected = if crate::generics::is_plain(&f.result) {
             Cow::Borrowed(&f.result)
         } else {
+            let mut bindings = crate::generics::parameters(&f.result);
             if !bindings.is_empty() {
                 bindings.extend(self.type_bindings.clone());
             }

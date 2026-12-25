@@ -7,18 +7,19 @@ fn main() {
     let path = args
         .next()
         .expect("Usage: kernel_probe MODULE_FILE EXPRESSION...");
-    let code = fs::read_to_string(&path).unwrap();
-    let name = path
-        .rsplit('/')
-        .next()
-        .unwrap()
-        .trim_end_matches(".rsc")
-        .to_string();
+    let path = std::path::Path::new(&path);
+    let name = path.file_stem().unwrap().to_str().unwrap();
     let source = format!("test:///{name}.rsc");
-    let modules = [ModuleSource {
-        source: source.clone(),
-        code,
-    }];
+    // The module can import the other modules in its directory.
+    let modules: Vec<_> = fs::read_dir(path.parent().unwrap())
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .filter(|path| path.extension().is_some_and(|e| e == "rsc"))
+        .map(|path| ModuleSource {
+            source: format!("test:///{}", path.file_name().unwrap().to_str().unwrap()),
+            code: fs::read_to_string(&path).unwrap(),
+        })
+        .collect();
     let mut session = Session::new();
     for (step, code) in [format!("import {name};")]
         .into_iter()

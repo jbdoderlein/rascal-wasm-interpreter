@@ -76,7 +76,7 @@ impl Kind {
         }
     }
     /// Convert the code of a `TypedValue` to this kind.
-    fn from_any(self, code: &str) -> String {
+    fn unwrap_any(self, code: &str) -> String {
         match self {
             Self::Int => format!("to_int({code})"),
             Self::Bool => format!("to_bool({code})"),
@@ -464,7 +464,7 @@ impl<'a> Emitter<'a> {
                     Kind::of(ty)
                 };
                 let code = self.declare(*name, kind, false, false, parameter.span.start);
-                let value = kind.from_any(&format!(
+                let value = kind.unwrap_any(&format!(
                     "TypedValue {{ value: args[{at}].value.clone(), ty: f.parameter_types[{at}].clone() }}"
                 ));
                 self.line(format!("let mut {code} = {value};"));
@@ -526,7 +526,7 @@ impl<'a> Emitter<'a> {
             ] {
                 let key = self.name(name);
                 let code = self.declare(name, kind, false, false, keyword.span.start);
-                let value = kind.from_any(&format!("e.take(&frame, {key})"));
+                let value = kind.unwrap_any(&format!("e.take(&frame, {key})"));
                 self.line(format!("let mut {code} = {value};"));
             }
         }
@@ -816,7 +816,7 @@ impl<'a> Emitter<'a> {
                 operand.any(),
                 span_code(value.span)
             );
-            self.line(kind.from_any(&code));
+            self.line(kind.unwrap_any(&code));
         }
         self.line("};");
         let code = self.declare(name, kind, false, false, key);
@@ -914,7 +914,7 @@ impl<'a> Emitter<'a> {
                     "let mut v = {old};\ne.assign_local(&mut v, false, {op:?}, {}, {})?;\n{code} = {};",
                     operand.any(),
                     span_code(target),
-                    kind.from_any("v")
+                    kind.unwrap_any("v")
                 ));
             }
         }
@@ -1025,7 +1025,7 @@ impl<'a> Emitter<'a> {
         }
         self.line(format!("let result = {call};"));
         for (variable, key) in changed {
-            let value = variable.kind.from_any(&format!("e.take(&frame, {key})"));
+            let value = variable.kind.unwrap_any(&format!("e.take(&frame, {key})"));
             self.line(format!("{} = {value};", variable.code));
         }
         self.line(format!("e.leave(frame);\nlet {result} = result?;"));
@@ -1166,7 +1166,7 @@ impl<'a> Emitter<'a> {
                 })
             };
             let Some(pattern) = &case.pattern else {
-                self.scoped(&mut run)?;
+                self.scoped(run)?;
                 continue;
             };
             self.pattern_names(pattern, false)?;
@@ -1385,7 +1385,7 @@ impl<'a> Emitter<'a> {
                 let kind = e.find(name).unwrap().kind;
                 e.line(format!(
                     "let mut {code} = {};",
-                    kind.from_any(&format!("bound.take({key})"))
+                    kind.unwrap_any(&format!("bound.take({key})"))
                 ));
             }
             solution(e)
@@ -1512,7 +1512,7 @@ impl<'a> Emitter<'a> {
                     let code = e.declare(name, kind, true, false, key);
                     e.variable_kind(name, key, kind);
                     let kind = e.find(name).unwrap().kind;
-                    e.line(format!("let mut {code} = {};", kind.from_any(part)));
+                    e.line(format!("let mut {code} = {};", kind.unwrap_any(part)));
                 }
             }
             solution(e)
@@ -1616,7 +1616,7 @@ impl<'a> Emitter<'a> {
                 }
                 None => {
                     let key = self.name(*name);
-                    self.keep(format!("e.resolve_name({key}, {span})?"), Kind::Any)
+                    self.keep(format!("e.global({key}, {span})?"), Kind::Any)
                 }
             },
             ExprKind::Interpolated(parts) => self.interpolated(parts)?,
@@ -2002,12 +2002,23 @@ impl<'a> Emitter<'a> {
         arguments: &'a [CallArgument],
         span: Span,
     ) -> Res<Operand> {
-        let function = self.expr(callee)?;
-        let function = self.keep(function.any(), Kind::Any).code;
-        self.line(format!(
-            "e.check_callee(&{function}, {})?;",
-            span_code(callee.span)
-        ));
+        let place = span_code(callee.span);
+        let function = self.fresh("f");
+        match &callee.kind {
+            ExprKind::Name(name) if self.find(*name).is_none() && !self.leaked.contains(name) => {
+                self.at(callee.span);
+                let key = self.name(*name);
+                self.line(format!("let {function} = e.callee({key}, {place})?;"));
+            }
+            _ => {
+                let value = self.expr(callee)?;
+                self.line(format!(
+                    "let {function} = {};\ne.check_callee(&{function}, {place})?;\n\
+                     let {function} = Callee::from(&{function});",
+                    value.any()
+                ));
+            }
+        }
         let mut positional = Vec::new();
         let mut keywords = Vec::new();
         for argument in arguments {
@@ -2047,9 +2058,10 @@ impl<'a> Emitter<'a> {
             _ => "None".into(),
         };
         let code = format!(
-            "e.finish_call({function}, vec![{}], {keywords}, {qualified}, {})?",
+            "e.invoke({function}, vec![{}], {keywords}, {qualified}, {}, {})?",
             positional.join(", "),
-            span_code(span)
+            span_code(span),
+            self.source.trim_end(span).end
         );
         Ok(self.keep(code, Kind::Any))
     }
@@ -2174,11 +2186,10 @@ impl<'a> Emitter<'a> {
         // `any` keeps its variables in the scope of the expression.
         let shared: Vec<_> = clauses
             .iter()
-            .filter_map(|clause| match clause {
-                Clause::Bind { pattern, .. } => Some(Uses::of(Node::Pattern(pattern)).bound),
-                Clause::Filter(e) => Some(Uses::of(Node::Expr(e)).bound),
+            .flat_map(|clause| match clause {
+                Clause::Bind { pattern, .. } => Uses::of(Node::Pattern(pattern)).bound,
+                Clause::Filter(e) => Uses::of(Node::Expr(e)).bound,
             })
-            .flatten()
             .collect();
         if shared.iter().any(|name| self.find(*name).is_some()) {
             return no("a pattern variable that hides a variable in one scope");

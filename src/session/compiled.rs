@@ -32,6 +32,22 @@ pub(crate) struct CompiledFunction {
     pub assumptions: Assumptions,
     run: for<'a, 'b> fn(&'a mut Evaluator<'b>, &Function, &[TypedValue], &Call) -> CompiledResult,
 }
+/// A resolved callee. A call of functions does not need a copy of their type.
+enum Callee {
+    Functions(Shared<Vec<FunctionCandidate>>),
+    Value(TypedValue),
+}
+impl From<&TypedValue> for Callee {
+    fn from(value: &TypedValue) -> Self {
+        match &value.value {
+            // `call_with_keywords` rejects a function in a variable of type `value`.
+            Value::Function(functions) if !matches!(value.ty.unlabel(), Type::Value) => {
+                Self::Functions(functions.clone())
+            }
+            _ => Self::Value(value.clone()),
+        }
+    }
+}
 /// The parts of a call that only a function with keyword parameters reads.
 pub(super) struct Call<'a> {
     pub keywords: &'a crate::VecMap<TypedValue>,
@@ -92,6 +108,7 @@ pub(crate) struct Ready {
     names: Vec<Ident>,
     nodes: Vec<Owned>,
 }
+#[allow(clippy::large_enum_variant)] // Each node lives in the static table of a function.
 enum Owned {
     Expr(Expr),
     Stmt(Stmt),
@@ -413,15 +430,137 @@ impl Evaluator<'_> {
                 .map(|names| names.iter().map(|name| (*name).into()).collect())
         });
         let scopes = &self.session.scopes;
+        if f.unresolved_import_order
+            || !f.type_bindings.is_empty()
+            || !f.dynamic_type_bindings.is_empty()
+        {
+            return false;
+        }
+        if no_variable.is_empty() && no_name.is_empty() && variable.is_empty() {
+            return true;
+        }
+        let key = (scopes.get(f.environment).root == Some(f.environment))
+            .then_some((f.environment, std::ptr::from_ref(c).addr()));
+        if let Some(key) = key {
+            let mut resolved = scopes.resolved.borrow_mut();
+            if let Some(accepted) = resolved.current(scopes.declarations()).accepted.get(&key) {
+                return *accepted;
+            }
+        }
         let find = |name: &Ident, variables| scopes.lookup(f.environment, *name, variables);
-        !f.unresolved_import_order
-            && f.type_bindings.is_empty()
-            && f.dynamic_type_bindings.is_empty()
-            && no_variable.iter().all(|name| find(name, true).is_none())
+        let accepted = no_variable.iter().all(|name| find(name, true).is_none())
             && no_name.iter().all(|name| find(name, false).is_none())
             && variable
                 .iter()
-                .all(|name| find(name, false).is_some_and(|b| !b.callable_declaration))
+                .all(|name| find(name, false).is_some_and(|b| !b.callable_declaration));
+        if let Some(key) = key {
+            scopes.resolved.borrow_mut().accepted.insert(key, accepted);
+        }
+        accepted
+    }
+    /// The value of a name that is not a local variable.
+    fn global(&self, name: Ident, span: Span) -> Result<TypedValue, ExecutionError> {
+        self.resolved(name, span, |value| value.clone())
+    }
+    fn resolved<T>(
+        &self,
+        name: Ident,
+        span: Span,
+        read: impl FnOnce(&TypedValue) -> T,
+    ) -> Result<T, ExecutionError> {
+        let scopes = &self.session.scopes;
+        let key = (self.scope, name);
+        if let Some(value) = scopes
+            .resolved
+            .borrow_mut()
+            .current(scopes.declarations())
+            .names
+            .get(&key)
+        {
+            return Ok(read(value));
+        }
+        let value = self.resolve_name(name, span)?;
+        let result = read(&value);
+        // An assignment to a variable does not change `declarations`.
+        if scopes.get(self.scope).root == Some(self.scope)
+            && crate::scopes::split_qualified(&name).is_none()
+            && self.lookup(name).is_some_and(|b| b.callable_declaration)
+        {
+            scopes.resolved.borrow_mut().names.insert(key, value);
+        }
+        Ok(result)
+    }
+    /// The callee for a name that is not a local variable.
+    fn callee(&self, name: Ident, span: Span) -> Result<Callee, ExecutionError> {
+        let callee = self.resolved(name, span, |value| Callee::from(value))?;
+        if let Callee::Value(value) = &callee {
+            self.check_callee(value, span)?;
+        }
+        Ok(callee)
+    }
+    /// Call a value. `end` is the end of `span` without the white space.
+    fn invoke(
+        &mut self,
+        callee: Callee,
+        args: Vec<TypedValue>,
+        keywords: crate::VecMap<TypedValue>,
+        qualified: Option<&str>,
+        span: Span,
+        end: usize,
+    ) -> Result<TypedValue, ExecutionError> {
+        self.at(span.start, end);
+        let mut result = match callee {
+            Callee::Functions(alternatives) => match &alternatives[..] {
+                [f] if self.is_direct(f, &args) => {
+                    self.call_direct(&alternatives, args, keywords, qualified, span)
+                }
+                _ => {
+                    let callee = TypedValue {
+                        value: Value::Function(alternatives),
+                        // The call reads the type only to reject `value`.
+                        ty: Type::Void,
+                    };
+                    self.call_with_keywords(callee, args, keywords, qualified, span)
+                }
+            },
+            Callee::Value(callee) => {
+                self.call_with_keywords(callee, args, keywords, qualified, span)
+            }
+        };
+        if let Err(ExecutionError::Thrown(error)) = &mut result {
+            error.dispatch_mismatch = false;
+        }
+        self.at(span.start, end);
+        result
+    }
+    /// The general dispatch does nothing for this call except `call_alternative`.
+    fn is_direct(&self, f: &FunctionCandidate, args: &[TypedValue]) -> bool {
+        f.plain
+            && f.compiled.is_some()
+            && f.memo.is_none()
+            && !f.unresolved_import_order
+            && f.parameters.len() == args.len()
+            && !f.parameters.last().is_some_and(|p| p.varargs)
+            && args.iter().all(|a| crate::generics::is_plain(&a.ty))
+    }
+    fn call_direct(
+        &mut self,
+        alternatives: &[FunctionCandidate],
+        args: Vec<TypedValue>,
+        keywords: crate::VecMap<TypedValue>,
+        qualified: Option<&str>,
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        self.check_stack(span)?;
+        let f = &alternatives[0];
+        match self.call_alternative(f, &args, &keywords, f.type_bindings.clone(), span) {
+            Ok(Some(value)) => return Ok(value),
+            Ok(None) => {}
+            Err(ExecutionError::Transfer(flow)) if matches!(&*flow, Flow::Fail(n) if n.is_none() || *n == f.name) =>
+                {}
+            Err(error) => return Err(error),
+        }
+        self.no_alternative(alternatives, args, keywords, qualified, span)
     }
     pub(super) fn run_compiled(
         &mut self,

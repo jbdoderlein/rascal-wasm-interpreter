@@ -1020,6 +1020,7 @@ mod tests {
                 accumulators: vec![],
                 property: Default::default(),
                 compiled: None,
+                plain: false,
             }),
         });
         let mut second = (*first).clone();

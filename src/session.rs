@@ -149,6 +149,8 @@ pub(crate) struct FunctionCode {
     pub result: Type,
     pub parameters: Vec<Parameter>,
     pub parameter_types: Vec<Type>,
+    /// `is_plain` is true for the result type and for each parameter type.
+    pub plain: bool,
     pub keywords: Vec<KeywordParameter>,
     pub guard: Vec<Clause>,
     pub is_default: bool,

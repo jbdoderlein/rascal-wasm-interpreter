@@ -232,6 +232,7 @@ pub(crate) struct Scopes {
     pub(crate) memo: crate::session::memo::MemoStore,
     /// Imported function lookups from module scopes. A change to a module scope clears them.
     pub(crate) lookups: RefCell<FastMap<LookupKey, FastMap<Ident, Lookup>>>,
+    pub(crate) resolved: RefCell<Resolutions>,
     /// The imports of a scope that export a name. A change to a module scope clears all entries.
     exporters: RefCell<FastMap<ScopeId, FastMap<Ident, Rc<Exporters>>>>,
     /// An empty slot costs one pointer.
@@ -246,6 +247,27 @@ pub(crate) struct Scopes {
     content_root: Option<ScopeId>,
     /// Counts the changes that can change the declarations of a module.
     declarations: u64,
+}
+/// The results that compiled code reads from a module scope. They are valid for one
+/// value of `Scopes::declarations`.
+#[derive(Debug, Default)]
+pub(crate) struct Resolutions {
+    declarations: u64,
+    /// The functions and constructors that a name gives in a scope.
+    pub names: FastMap<(ScopeId, Ident), crate::session::TypedValue>,
+    /// The assumptions of a compiled function, identified by its address.
+    pub accepted: FastMap<(ScopeId, usize), bool>,
+}
+impl Resolutions {
+    /// Remove the results of other declarations.
+    pub fn current(&mut self, declarations: u64) -> &mut Self {
+        if self.declarations != declarations {
+            self.declarations = declarations;
+            self.names.clear();
+            self.accepted.clear();
+        }
+        self
+    }
 }
 /// Split a qualified name into its module and its member. Most names have no
 /// colon, and the search for one character is much cheaper than for two.
@@ -263,6 +285,7 @@ impl Scopes {
         Self {
             memo: Default::default(),
             lookups: Default::default(),
+            resolved: Default::default(),
             exporters: Default::default(),
             slots: vec![Some(Box::new(Scope {
                 root: Some(0),
@@ -455,6 +478,7 @@ impl Scopes {
     pub fn collect(&mut self) {
         self.memo.expire();
         self.declarations += 1;
+        *self.resolved.get_mut() = Resolutions::default();
         // A freed slot can hold a different module later.
         self.lookups.get_mut().clear();
         self.exporters.get_mut().clear();
@@ -628,6 +652,7 @@ mod tests {
                     accumulators: vec![],
                     property: Default::default(),
                     compiled: None,
+                    plain: false,
                 }),
             })
             .into()]
