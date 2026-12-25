@@ -364,7 +364,8 @@ impl Matcher {
                         } else {
                             subject
                         };
-                        self.pending.push(Task::matching((**inner).clone(), subject));
+                        self.pending
+                            .push(Task::matching((**inner).clone(), subject));
                         Ok(true)
                     }
                     ResolvedPatternKind::Bind { name, ty } => {
@@ -452,40 +453,7 @@ impl Matcher {
                         Ok(false)
                     }
                     ResolvedPatternKind::Literal(value) => {
-                        if !matches!(
-                            value,
-                            Value::Integer(_)
-                                | Value::Rational(_)
-                                | Value::Real(_)
-                                | Value::Location(_)
-                                | Value::Boolean(_)
-                                | Value::String(_)
-                        ) {
-                            return Err(MatchError {
-                                span: pattern.span,
-                                kind: "UnsupportedOperation",
-                                message: "This literal pattern is not supported.".into(),
-                            });
-                        }
-                        if let (Value::Rational(a), Value::Rational(b)) = (value, &subject.value) {
-                            return a.compare(b).map(|order| order.is_eq()).map_err(|message| {
-                                MatchError {
-                                    span: pattern.span,
-                                    kind: "ArithmeticException",
-                                    message: message.into(),
-                                }
-                            });
-                        }
-                        if let (Value::Real(a), Value::Real(b)) = (value, &subject.value) {
-                            return a.cmp(b).map(|o| o == std::cmp::Ordering::Equal).map_err(
-                                |message| MatchError {
-                                    span: pattern.span,
-                                    kind: "ResourceLimit",
-                                    message: message.into(),
-                                },
-                            );
-                        }
-                        equal(value, &subject.value, interrupt, pattern.span)
+                        literal_matches(value, &subject.value, interrupt, pattern.span)
                     }
                     ResolvedPatternKind::Tuple(patterns) => {
                         let Value::Tuple(values) = subject.value else {
@@ -495,8 +463,10 @@ impl Matcher {
                     }
                     ResolvedPatternKind::Becomes(capture, child) => {
                         // VariableBecomesPattern.next matches the child before the capture.
-                        self.pending.push(Task::matching((**capture).clone(), subject.clone()));
-                        self.pending.push(Task::matching((**child).clone(), subject));
+                        self.pending
+                            .push(Task::matching((**capture).clone(), subject.clone()));
+                        self.pending
+                            .push(Task::matching((**child).clone(), subject));
                         Ok(true)
                     }
                     ResolvedPatternKind::Node {
@@ -793,7 +763,13 @@ impl Matcher {
         for (pattern, value) in patterns.iter().zip(values.iter()).rev() {
             check_interrupt(interrupt, span)?;
             // A wildcard matches each value.
-            if matches!(&*pattern.kind, ResolvedPatternKind::Bind { name: None, ty: None }) {
+            if matches!(
+                &*pattern.kind,
+                ResolvedPatternKind::Bind {
+                    name: None,
+                    ty: None
+                }
+            ) {
                 continue;
             }
             let ty = if pattern.kind.reads_type() {
@@ -1115,8 +1091,52 @@ pub(super) fn dynamic_matches(
     }
 }
 
+pub(super) fn literal_matches(
+    value: &Value,
+    subject: &Value,
+    interrupt: &dyn Fn() -> bool,
+    span: Span,
+) -> Result<bool, MatchError> {
+    if !matches!(
+        value,
+        Value::Integer(_)
+            | Value::Rational(_)
+            | Value::Real(_)
+            | Value::Location(_)
+            | Value::Boolean(_)
+            | Value::String(_)
+    ) {
+        return Err(MatchError {
+            span,
+            kind: "UnsupportedOperation",
+            message: "This literal pattern is not supported.".into(),
+        });
+    }
+    if let (Value::Rational(a), Value::Rational(b)) = (value, subject) {
+        return a
+            .compare(b)
+            .map(|order| order.is_eq())
+            .map_err(|message| MatchError {
+                span,
+                kind: "ArithmeticException",
+                message: message.into(),
+            });
+    }
+    if let (Value::Real(a), Value::Real(b)) = (value, subject) {
+        return a
+            .cmp(b)
+            .map(|o| o == std::cmp::Ordering::Equal)
+            .map_err(|message| MatchError {
+                span,
+                kind: "ResourceLimit",
+                message: message.into(),
+            });
+    }
+    equal(value, subject, interrupt, span)
+}
+
 // QualifiedNamePattern.next checks the dynamic subtype before IValue.match.
-fn pin_matches(
+pub(super) fn pin_matches(
     subject: &Value,
     pin: &Value,
     interrupt: &dyn Fn() -> bool,
@@ -1629,12 +1649,10 @@ mod tests {
             result.push(bindings);
             assert!(result.len() < 1000, "The cursor did not terminate.");
         }
-        assert!(
-            matcher
-                .next(&|| false, &no_lookup, &mut no_field)
-                .unwrap()
-                .is_none()
-        );
+        assert!(matcher
+            .next(&|| false, &no_lookup, &mut no_field)
+            .unwrap()
+            .is_none());
         result
     }
     fn assert_value(binding: &TypedValue, expected: Value) {
@@ -1645,7 +1663,10 @@ mod tests {
     fn list_splices_enumerate_one_two_and_three_splits() {
         for length in [1, 2, 3] {
             let results = all(matcher(
-                p(ResolvedPatternKind::List(Arc::new(vec![splice("a"), splice("b")]))),
+                p(ResolvedPatternKind::List(Arc::new(vec![
+                    splice("a"),
+                    splice("b"),
+                ]))),
                 Value::List((1..=length).map(int).collect()),
             ));
             assert_eq!(results.len(), length as usize + 1);
@@ -1677,7 +1698,12 @@ mod tests {
         assert_eq!(results.len(), 1);
         assert_value(&results[0]["a"], Value::List(vec![int(1)].into()));
         assert_value(&results[0]["b"], Value::List(vec![int(3)].into()));
-        let inner = || p(ResolvedPatternKind::List(Arc::new(vec![splice("a"), splice("b")])));
+        let inner = || {
+            p(ResolvedPatternKind::List(Arc::new(vec![
+                splice("a"),
+                splice("b"),
+            ])))
+        };
         let results = all(matcher(
             p(ResolvedPatternKind::Tuple(vec![inner(), inner()])),
             Value::Tuple(
@@ -1763,12 +1789,10 @@ mod tests {
             1
         );
         let mut failed = matcher(tuple(), Value::Tuple(vec![int(1), int(2)].into()));
-        assert!(
-            failed
-                .next(&|| false, &no_lookup, &mut no_field)
-                .unwrap()
-                .is_none()
-        );
+        assert!(failed
+            .next(&|| false, &no_lookup, &mut no_field)
+            .unwrap()
+            .is_none());
         assert_value(&failed.last_bindings()["x"], int(1));
         assert_eq!(
             all(matcher(
@@ -1819,18 +1843,14 @@ mod tests {
             .unwrap()
             .unwrap();
         assert_eq!(bindings["x"].ty, Type::Value);
-        assert!(
-            Matcher::new(typed(None, Type::Bool), subject.clone())
-                .next(&|| false, &no_lookup, &mut no_field)
-                .unwrap()
-                .is_none()
-        );
-        assert!(
-            Matcher::new(typed(None, Type::Int), subject)
-                .next(&|| false, &no_lookup, &mut no_field)
-                .unwrap()
-                .is_some()
-        );
+        assert!(Matcher::new(typed(None, Type::Bool), subject.clone())
+            .next(&|| false, &no_lookup, &mut no_field)
+            .unwrap()
+            .is_none());
+        assert!(Matcher::new(typed(None, Type::Int), subject)
+            .next(&|| false, &no_lookup, &mut no_field)
+            .unwrap()
+            .is_some());
         let pattern = p(ResolvedPatternKind::Tuple(vec![
             bind("x"),
             typed(Some("x"), Type::Bool),
@@ -1912,19 +1932,25 @@ mod tests {
             value: Value::List(vec![value.clone()].into()),
             ty: Type::List(Shared::from(labelled)),
         };
-        let result = Matcher::new(p(ResolvedPatternKind::List(Arc::new(vec![bind("x")]))), subject)
-            .next(&|| false, &no_lookup, &mut no_field)
-            .unwrap()
-            .unwrap();
+        let result = Matcher::new(
+            p(ResolvedPatternKind::List(Arc::new(vec![bind("x")]))),
+            subject,
+        )
+        .next(&|| false, &no_lookup, &mut no_field)
+        .unwrap()
+        .unwrap();
         assert_eq!(result["x"].ty, value.ty());
         let subject = TypedValue {
             value: Value::List(vec![int(1)].into()),
             ty: Type::List(Shared::from(Type::Value)),
         };
-        let result = Matcher::new(p(ResolvedPatternKind::List(Arc::new(vec![splice("x")]))), subject)
-            .next(&|| false, &no_lookup, &mut no_field)
-            .unwrap()
-            .unwrap();
+        let result = Matcher::new(
+            p(ResolvedPatternKind::List(Arc::new(vec![splice("x")]))),
+            subject,
+        )
+        .next(&|| false, &no_lookup, &mut no_field)
+        .unwrap()
+        .unwrap();
         assert_eq!(result["x"].ty, Type::List(Shared::from(Type::Int)));
     }
 
@@ -1944,7 +1970,10 @@ mod tests {
                 Value::Set(vec![].into()),
             ),
             (
-                p(ResolvedPatternKind::List(Arc::new(vec![splice("a"), splice("b")]))),
+                p(ResolvedPatternKind::List(Arc::new(vec![
+                    splice("a"),
+                    splice("b"),
+                ]))),
                 Value::List(vec![].into()),
             ),
             (
@@ -1977,12 +2006,10 @@ mod tests {
             p(ResolvedPatternKind::Tuple(vec![bind("x"), literal(2)])),
             Value::Tuple(vec![int(1), int(3)].into()),
         );
-        assert!(
-            cursor
-                .next(&|| false, &no_lookup, &mut no_field)
-                .unwrap()
-                .is_none()
-        );
+        assert!(cursor
+            .next(&|| false, &no_lookup, &mut no_field)
+            .unwrap()
+            .is_none());
         assert_value(&cursor.last_bindings()["x"], int(1));
         let mut cursor = matcher(
             p(ResolvedPatternKind::Pin(TypedValue::plain(Value::Builtin(
@@ -2043,12 +2070,10 @@ mod tests {
             .unwrap();
         assert_value(&second["a"], Value::List(vec![int(1)].into()));
         assert_value(&second["b"], Value::List(vec![].into()));
-        assert!(
-            cursor
-                .next(&|| false, &lookup, &mut no_field)
-                .unwrap()
-                .is_none()
-        );
+        assert!(cursor
+            .next(&|| false, &lookup, &mut no_field)
+            .unwrap()
+            .is_none());
     }
 
     #[test]
@@ -2088,12 +2113,10 @@ mod tests {
             Value::Set((0..100).map(int).collect()),
         );
         // A first result must not require enumeration of all subsets.
-        assert!(
-            cursor
-                .next(&|| false, &no_lookup, &mut no_field)
-                .unwrap()
-                .is_some()
-        );
+        assert!(cursor
+            .next(&|| false, &no_lookup, &mut no_field)
+            .unwrap()
+            .is_some());
         assert!(cursor.choices.len() <= 2);
         assert_eq!(
             cursor

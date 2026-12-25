@@ -1,0 +1,540 @@
+//! Visit the syntax tree of a function, and collect the names that a part of it uses.
+use crate::command::*;
+use crate::name::Ident;
+use std::collections::BTreeSet;
+
+#[derive(Clone, Copy)]
+pub(crate) enum Node<'a> {
+    Expr(&'a Expr),
+    Stmt(&'a Stmt),
+    Pattern(&'a Pattern),
+    Target(&'a Assignable),
+}
+
+pub(crate) fn clauses<'a>(clauses: &'a [Clause], visit: &mut dyn FnMut(Node<'a>)) {
+    for clause in clauses {
+        match clause {
+            Clause::Bind {
+                pattern, iterable, ..
+            } => {
+                visit(Node::Expr(iterable));
+                visit(Node::Pattern(pattern));
+            }
+            Clause::Filter(e) => visit(Node::Expr(e)),
+        }
+    }
+}
+fn parts<'a>(parts: &'a [StringPart], visit: &mut dyn FnMut(Node<'a>)) {
+    let body = |b: &'a TemplateBody, visit: &mut dyn FnMut(Node<'a>)| {
+        b.before.iter().for_each(|s| visit(Node::Stmt(s)));
+        self::parts(&b.parts, visit);
+        b.after.iter().for_each(|s| visit(Node::Stmt(s)));
+    };
+    for part in parts {
+        match part {
+            StringPart::Text { .. } => {}
+            StringPart::Expression(e) => visit(Node::Expr(e)),
+            StringPart::Template(StringTemplate::If {
+                clauses,
+                then_body,
+                else_body,
+            }) => {
+                self::clauses(clauses, visit);
+                body(then_body, visit);
+                if let Some(b) = else_body {
+                    body(b, visit);
+                }
+            }
+            StringPart::Template(StringTemplate::For { clauses, body: b }) => {
+                self::clauses(clauses, visit);
+                body(b, visit);
+            }
+            StringPart::Template(
+                StringTemplate::While { condition, body: b }
+                | StringTemplate::DoWhile { body: b, condition },
+            ) => {
+                visit(Node::Expr(condition));
+                body(b, visit);
+            }
+        }
+    }
+}
+fn function<'a>(
+    parameters: &'a [Parameter],
+    keywords: &'a [KeywordParameter],
+    guard: &'a [Clause],
+    visit: &mut dyn FnMut(Node<'a>),
+) {
+    parameters
+        .iter()
+        .for_each(|p| visit(Node::Pattern(&p.pattern)));
+    keywords.iter().for_each(|k| visit(Node::Expr(&k.default)));
+    clauses(guard, visit);
+}
+pub(crate) fn body<'a>(body: &'a FunctionBody, visit: &mut dyn FnMut(Node<'a>)) {
+    match body {
+        FunctionBody::Memoized {
+            configuration,
+            body: b,
+        } => {
+            if let Some(e) = configuration {
+                visit(Node::Expr(e));
+            }
+            body_(b, visit);
+        }
+        FunctionBody::Expression(e) => visit(Node::Expr(e)),
+        FunctionBody::Block(s) => visit(Node::Stmt(s)),
+        FunctionBody::Constructor(_) | FunctionBody::Native { .. } => {}
+    }
+}
+use body as body_;
+
+/// Visit the direct parts of a node in evaluation order.
+pub(crate) fn children<'a>(node: Node<'a>, visit: &mut dyn FnMut(Node<'a>)) {
+    match node {
+        Node::Expr(e) => expr(e, visit),
+        Node::Stmt(s) => stmt(s, visit),
+        Node::Pattern(p) => pattern(p, visit),
+        Node::Target(t) => match &t.kind {
+            AssignableKind::Name(_) => {}
+            AssignableKind::Index(t, e) | AssignableKind::Default(t, e) => {
+                visit(Node::Target(t));
+                visit(Node::Expr(e));
+            }
+            AssignableKind::Field(t, _) => visit(Node::Target(t)),
+            AssignableKind::Tuple(ts) | AssignableKind::Constructor(_, ts) => {
+                ts.iter().for_each(|t| visit(Node::Target(t)));
+            }
+            AssignableKind::Slice {
+                target,
+                start,
+                second,
+                end,
+            } => {
+                visit(Node::Target(target));
+                [start, second, end]
+                    .into_iter()
+                    .flatten()
+                    .for_each(|e| visit(Node::Expr(e)));
+            }
+        },
+    }
+}
+fn pattern<'a>(p: &'a Pattern, visit: &mut dyn FnMut(Node<'a>)) {
+    match &p.kind {
+        PatternKind::Wildcard
+        | PatternKind::Name(_)
+        | PatternKind::Typed(..)
+        | PatternKind::Regex(_)
+        | PatternKind::Concrete(..) => {}
+        PatternKind::Literal(e) => visit(Node::Expr(e)),
+        PatternKind::Tuple(ps) | PatternKind::List(ps) | PatternKind::Set(ps) => {
+            ps.iter().for_each(|p| visit(Node::Pattern(p)));
+        }
+        PatternKind::Map(ps) => ps.iter().for_each(|(k, v)| {
+            visit(Node::Pattern(k));
+            visit(Node::Pattern(v));
+        }),
+        PatternKind::Splice(p)
+        | PatternKind::Guarded(_, p)
+        | PatternKind::Becomes(_, _, p)
+        | PatternKind::Descendant(p)
+        | PatternKind::Anti(p) => visit(Node::Pattern(p)),
+        PatternKind::Constructor(_, ps, ks) => {
+            ps.iter().for_each(|p| visit(Node::Pattern(p)));
+            ks.iter().for_each(|(_, p)| visit(Node::Pattern(p)));
+        }
+        PatternKind::Node(n, ps, ks) => {
+            visit(Node::Pattern(n));
+            ps.iter().for_each(|p| visit(Node::Pattern(p)));
+            ks.iter().for_each(|(_, p)| visit(Node::Pattern(p)));
+        }
+    }
+}
+fn expr<'a>(e: &'a Expr, visit: &mut dyn FnMut(Node<'a>)) {
+    use ExprKind::*;
+    match &e.kind {
+        DateTime(_) | Integer(_) | Real(_) | Rational(_) | Boolean(_) | String(_) | Name(_)
+        | Reify(_) | Concrete(..) => {}
+        Interpolated(ps) => parts(ps, visit),
+        Location(ps) => ps.iter().for_each(|p| {
+            if let LocationPart::Expression(e) = p {
+                visit(Node::Expr(e));
+            }
+        }),
+        Comprehension {
+            results,
+            map_value,
+            clauses: cs,
+            ..
+        } => {
+            clauses(cs, visit);
+            results.iter().for_each(|e| visit(Node::Expr(e)));
+            if let Some(e) = map_value {
+                visit(Node::Expr(e));
+            }
+        }
+        Quantifier { clauses: cs, .. } => clauses(cs, visit),
+        Reducer {
+            initial,
+            result,
+            clauses: cs,
+        } => {
+            visit(Node::Expr(initial));
+            clauses(cs, visit);
+            visit(Node::Expr(result));
+        }
+        Visit { subject, cases, .. } => {
+            visit(Node::Expr(subject));
+            for case in cases {
+                case.pattern.iter().for_each(|p| visit(Node::Pattern(p)));
+                clauses(&case.guard, visit);
+                match &case.body {
+                    VisitCaseBody::Rewrite(e) => visit(Node::Expr(e)),
+                    VisitCaseBody::Action(ss) => ss.iter().for_each(|s| visit(Node::Stmt(s))),
+                }
+            }
+        }
+        InlineParse(_, e)
+        | Unary(_, e)
+        | Defined(e)
+        | Field(e, _)
+        | Has(e, _)
+        | Is(e, _)
+        | Project(e, _)
+        | Splice(e) => visit(Node::Expr(e)),
+        Binary(_, a, b) | Otherwise(a, b) | FieldUpdate(a, _, b) | Range(a, b) => {
+            visit(Node::Expr(a));
+            visit(Node::Expr(b));
+        }
+        Conditional(a, b, c) | RangeStep(a, b, c) => {
+            [a, b, c].into_iter().for_each(|e| visit(Node::Expr(e)));
+        }
+        Call(f, args) => {
+            visit(Node::Expr(f));
+            for arg in args {
+                match arg {
+                    CallArgument::Positional(e) | CallArgument::Keyword(_, e) => {
+                        visit(Node::Expr(e))
+                    }
+                }
+            }
+        }
+        List(es) | Set(es) | Tuple(es) => es.iter().for_each(|e| visit(Node::Expr(e))),
+        Map(es) => es.iter().for_each(|(k, v)| {
+            visit(Node::Expr(k));
+            visit(Node::Expr(v));
+        }),
+        Index(e, es) => {
+            visit(Node::Expr(e));
+            es.iter().for_each(|e| visit(Node::Expr(e)));
+        }
+        Slice {
+            value,
+            start,
+            second,
+            end,
+        } => {
+            visit(Node::Expr(value));
+            [start, second, end]
+                .into_iter()
+                .flatten()
+                .for_each(|e| visit(Node::Expr(e)));
+        }
+        Statement(s) => visit(Node::Stmt(s)),
+        Match(p, e, _) | Enumerate(p, e) => {
+            visit(Node::Expr(e));
+            visit(Node::Pattern(p));
+        }
+        Lambda {
+            parameters,
+            keywords,
+            guard,
+            body,
+            ..
+        } => {
+            function(parameters, keywords, guard, visit);
+            visit(Node::Stmt(body));
+        }
+    }
+}
+fn stmt<'a>(s: &'a Stmt, visit: &mut dyn FnMut(Node<'a>)) {
+    use StmtKind::*;
+    match &s.kind {
+        Empty | LocalJavaDeclaration | Break(_) | Continue(_) | Fail(_) => {}
+        Expr(e) | Throw(e) => visit(Node::Expr(e)),
+        Declare(_, ds) => ds
+            .iter()
+            .filter_map(|(_, e)| e.as_ref())
+            .for_each(|e| visit(Node::Expr(e))),
+        Assign(t, _, e) => {
+            visit(Node::Expr(e));
+            visit(Node::Target(t));
+        }
+        Block(ss) => ss.iter().for_each(|s| visit(Node::Stmt(s))),
+        While(cs, b) => {
+            clauses(cs, visit);
+            visit(Node::Stmt(b));
+        }
+        Solve(_, bound, b) => {
+            bound.iter().for_each(|e| visit(Node::Expr(e)));
+            visit(Node::Stmt(b));
+        }
+        DoWhile(b, e) => {
+            visit(Node::Stmt(b));
+            visit(Node::Expr(e));
+        }
+        If(cs, yes, no) => {
+            clauses(cs, visit);
+            visit(Node::Stmt(yes));
+            no.iter().for_each(|s| visit(Node::Stmt(s)));
+        }
+        For { clauses: cs, body } => {
+            clauses(cs, visit);
+            visit(Node::Stmt(body));
+        }
+        Return(e) => e.iter().for_each(|e| visit(Node::Expr(e))),
+        Try {
+            body,
+            handlers,
+            finally,
+        } => {
+            visit(Node::Stmt(body));
+            for h in handlers {
+                h.pattern.iter().for_each(|p| visit(Node::Pattern(p)));
+                visit(Node::Stmt(&h.body));
+            }
+            finally.iter().for_each(|s| visit(Node::Stmt(s)));
+        }
+        Assert(e, m) => {
+            visit(Node::Expr(e));
+            m.iter().for_each(|e| visit(Node::Expr(e)));
+        }
+        Labeled(_, s) | Append(_, s) | Insert(_, s) => visit(Node::Stmt(s)),
+        Switch(e, cases) => {
+            visit(Node::Expr(e));
+            for case in cases {
+                case.pattern.iter().for_each(|p| visit(Node::Pattern(p)));
+                clauses(&case.guard, visit);
+                case.body.iter().for_each(|s| visit(Node::Stmt(s)));
+            }
+        }
+        Function {
+            parameters,
+            keywords,
+            guard,
+            body,
+            ..
+        } => {
+            function(parameters, keywords, guard, visit);
+            body_(body, visit);
+        }
+    }
+}
+
+/// Visit all nodes of a function. A node comes before its parts.
+pub(crate) fn function_nodes<'a>(
+    guard: &'a [Clause],
+    body: &'a FunctionBody,
+    visit: &mut dyn FnMut(Node<'a>),
+) {
+    fn all<'a>(node: Node<'a>, visit: &mut dyn FnMut(Node<'a>)) {
+        visit(node);
+        children(node, &mut |child| all(child, visit));
+    }
+    clauses(guard, &mut |node| all(node, visit));
+    self::body(body, &mut |node| all(node, visit));
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum Encloser {
+    Loop,
+    If,
+    Switch,
+    Visit,
+}
+/// The names in a part of a function. A nested function counts as part of its parent.
+#[derive(Default)]
+pub(crate) struct Uses {
+    pub read: BTreeSet<Ident>,
+    /// Assignment targets.
+    pub assigned: BTreeSet<Ident>,
+    /// Declarations and pattern variables.
+    pub bound: BTreeSet<Ident>,
+    /// The names that the part itself binds or assigns, without its nested functions.
+    pub own: BTreeSet<Ident>,
+    /// The names in nested functions.
+    pub captured: BTreeSet<Ident>,
+    pub returns: bool,
+    /// A `break`, `continue`, `fail`, `append`, or `insert` leaves the part.
+    pub transfers: bool,
+    enclosers: Vec<(Encloser, Option<Ident>)>,
+    label: Option<Ident>,
+    closures: usize,
+}
+impl Uses {
+    pub fn of(node: Node) -> Self {
+        let mut uses = Self::default();
+        uses.add(node);
+        uses
+    }
+    pub fn add(&mut self, node: Node) {
+        let label = self.label.take();
+        let mut encloser = None;
+        let mut nested = false;
+        match node {
+            Node::Expr(e) => match &e.kind {
+                ExprKind::Name(n) => self.name(*n),
+                ExprKind::Concrete(_, parts, _) => self.holes(parts, false),
+                ExprKind::Lambda { keywords, .. } => {
+                    nested = true;
+                    self.bound.extend(keywords.iter().map(|k| k.name));
+                }
+                ExprKind::Visit { label, .. } => {
+                    encloser = Some((Encloser::Visit, label.as_ref().map(|l| l.as_str().into())));
+                }
+                // The parts of a template accumulate, and can be loops.
+                ExprKind::Interpolated(parts) => {
+                    let template = |p: &StringPart| matches!(p, StringPart::Template(_));
+                    let statement = |p: &StringPart| match p {
+                        StringPart::Template(
+                            StringTemplate::For { body, .. }
+                            | StringTemplate::While { body, .. }
+                            | StringTemplate::DoWhile { body, .. }
+                            | StringTemplate::If {
+                                then_body: body, ..
+                            },
+                        ) => !body.before.is_empty() || !body.after.is_empty(),
+                        _ => false,
+                    };
+                    self.transfers |= parts.iter().any(|p| template(p) && statement(p));
+                }
+                _ => {}
+            },
+            Node::Pattern(p) => match &p.kind {
+                PatternKind::Name(n) => {
+                    self.name(*n);
+                    self.bind(*n);
+                }
+                PatternKind::Typed(_, n) => {
+                    self.bind(*n);
+                }
+                PatternKind::Becomes(ty, n, _) => {
+                    if ty.is_none() {
+                        self.name(*n);
+                    }
+                    self.bind(*n);
+                }
+                PatternKind::Regex(raw) => {
+                    for part in raw.split('<').skip(1) {
+                        let name: Ident = part
+                            .split([':', '>'])
+                            .next()
+                            .unwrap_or_default()
+                            .trim()
+                            .into();
+                        self.name(name);
+                        self.bind(name);
+                    }
+                }
+                PatternKind::Concrete(_, parts) => self.holes(parts, true),
+                _ => {}
+            },
+            Node::Target(t) => {
+                if let AssignableKind::Name(n) = &t.kind {
+                    self.name(*n);
+                    self.assigned.insert(*n);
+                    if self.closures == 0 {
+                        self.own.insert(*n);
+                    }
+                }
+                // An assignment to a part changes the variable.
+                let mut inner = t;
+                while let AssignableKind::Index(t, _)
+                | AssignableKind::Field(t, _)
+                | AssignableKind::Default(t, _)
+                | AssignableKind::Slice { target: t, .. } = &inner.kind
+                {
+                    inner = t;
+                }
+                if let AssignableKind::Name(n) = &inner.kind {
+                    self.assigned.insert(*n);
+                }
+            }
+            Node::Stmt(s) => match &s.kind {
+                StmtKind::Declare(_, ds) => ds.iter().for_each(|(n, _)| self.bind(*n)),
+                StmtKind::Solve(ns, ..) => ns.iter().for_each(|(n, _)| self.name(*n)),
+                StmtKind::Function { name, keywords, .. } => {
+                    self.bind(*name);
+                    self.bound.extend(keywords.iter().map(|k| k.name));
+                    nested = true;
+                }
+                StmtKind::Labeled(label, _) => self.label = Some(*label),
+                StmtKind::For { .. } | StmtKind::While(..) | StmtKind::DoWhile(..) => {
+                    encloser = Some((Encloser::Loop, label));
+                }
+                StmtKind::If(..) => encloser = Some((Encloser::If, label)),
+                StmtKind::Switch(..) => encloser = Some((Encloser::Switch, None)),
+                StmtKind::Return(_) => self.returns |= self.closures == 0,
+                StmtKind::Break(target) | StmtKind::Continue(target) => {
+                    self.transfers |= !self.enclosed(&[Encloser::Loop], *target);
+                }
+                StmtKind::Append(target, _) => {
+                    self.transfers |= !self.enclosed(&[Encloser::Loop], *target);
+                }
+                StmtKind::Insert(..) => {
+                    self.transfers |= !self.enclosed(&[Encloser::Visit], None);
+                }
+                StmtKind::Fail(target) => {
+                    use Encloser::*;
+                    self.transfers |= self.closures == 0
+                        && !self.enclosed(&[Loop, If, Switch, Visit], *target)
+                        && !self.enclosed(&[Switch], None);
+                }
+                _ => {}
+            },
+        }
+        let outside = if nested {
+            self.closures += 1;
+            std::mem::take(&mut self.enclosers)
+        } else {
+            Vec::new()
+        };
+        self.enclosers.extend(encloser);
+        children(node, &mut |child| self.add(child));
+        if encloser.is_some() {
+            self.enclosers.pop();
+        }
+        if nested {
+            self.closures -= 1;
+            self.enclosers = outside;
+        }
+    }
+    fn enclosed(&self, kinds: &[Encloser], target: Option<Ident>) -> bool {
+        self.enclosers
+            .iter()
+            .any(|(kind, label)| kinds.contains(kind) && (target.is_none() || *label == target))
+    }
+    fn bind(&mut self, name: Ident) {
+        self.bound.insert(name);
+        if self.closures == 0 {
+            self.own.insert(name);
+        }
+    }
+    fn name(&mut self, name: Ident) {
+        self.read.insert(name);
+        if self.closures > 0 {
+            self.captured.insert(name);
+        }
+    }
+    fn holes(&mut self, parts: &[ConcretePart], bind: bool) {
+        for part in parts {
+            if let ConcretePart::Hole(_, n, _) = part {
+                self.name(*n);
+                if bind {
+                    self.bind(*n);
+                }
+            }
+        }
+    }
+}

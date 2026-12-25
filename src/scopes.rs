@@ -1,9 +1,9 @@
 //! Own variable scopes and remove unreachable scopes between commands.
 
+use crate::hash::FastMap;
 use crate::name::Ident;
 use crate::{session::Binding, value::Value};
 use std::cell::RefCell;
-use crate::hash::FastMap;
 use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
 
@@ -195,7 +195,8 @@ impl Scope {
     }
 
     fn exports_constructor_over_variable(&self, name: Ident) -> bool {
-        !self.public_variables.contains(name.as_str()) && self.shadowed_constructors.contains_key(&name)
+        !self.public_variables.contains(name.as_str())
+            && self.shadowed_constructors.contains_key(&name)
     }
 
     pub fn exported_binding(&self, name: Ident) -> Option<&Binding> {
@@ -345,7 +346,12 @@ impl Scopes {
     }
     /// The imports of this scope that export `name`, in the order of `Scope::imports`.
     pub fn exporters(&self, id: ScopeId, name: Ident) -> Rc<Exporters> {
-        if let Some(found) = self.exporters.borrow().get(&id).and_then(|names| names.get(&name)) {
+        if let Some(found) = self
+            .exporters
+            .borrow()
+            .get(&id)
+            .and_then(|names| names.get(&name))
+        {
             return found.clone();
         }
         let scopes = self
@@ -400,7 +406,9 @@ impl Scopes {
         if self.get(scope).bindings.get(name)?.callable_declaration {
             return self.get_mut(scope).bindings.get_mut(name);
         }
-        let scope = self.slots[scope].as_mut().expect("A retained scope is live.");
+        let scope = self.slots[scope]
+            .as_mut()
+            .expect("A retained scope is live.");
         scope.bindings.get_mut(name)
     }
     fn find_kind(
@@ -544,12 +552,12 @@ impl Scopes {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::sync::Arc;
     use crate::{
-        Source, Span,
         command::{Expr, ExprKind, FunctionBody, Type},
         session::Function,
+        Source, Span,
     };
+    use std::sync::Arc;
     #[test]
     fn content_root_keeps_its_callback_until_disposal() {
         let mut scopes = Scopes::new();
@@ -593,30 +601,38 @@ mod tests {
     }
 
     fn function(environment: usize) -> Value {
-        Value::Function(vec![
-            Arc::new(Function { environment, code: Arc::new(crate::session::FunctionCode {
-                memo: None,
-                syntax: "test-function".into(),
-                result: Type::Int,
-                parameters: vec![],
-                parameter_types: vec![],
-                keywords: vec![],
-                guard: vec![],
-                is_default: false,
-                name: None,
-                type_bindings: crate::VecMap::new(),
-                dynamic_type_bindings: crate::VecMap::new(),
-                body: FunctionBody::Expression(Expr {
-                    kind: ExprKind::Integer("1".into()),
-                    span: Span { start: 0, end: 1 },
-                }.into()),
-                source: Arc::new(Source::new("test:///gc", "1")),
-                signature: "int ();".into(),
-                accumulators: vec![],
-                property: Default::default(),
-}) })
+        Value::Function(
+            vec![Arc::new(Function {
+                environment,
+                code: Arc::new(crate::session::FunctionCode {
+                    memo: None,
+                    syntax: "test-function".into(),
+                    result: Type::Int,
+                    parameters: vec![],
+                    parameter_types: vec![],
+                    keywords: vec![],
+                    guard: vec![],
+                    is_default: false,
+                    name: None,
+                    type_bindings: crate::VecMap::new(),
+                    dynamic_type_bindings: crate::VecMap::new(),
+                    body: FunctionBody::Expression(
+                        Expr {
+                            kind: ExprKind::Integer("1".into()),
+                            span: Span { start: 0, end: 1 },
+                        }
+                        .into(),
+                    ),
+                    source: Arc::new(Source::new("test:///gc", "1")),
+                    signature: "int ();".into(),
+                    accumulators: vec![],
+                    property: Default::default(),
+                    compiled: None,
+                }),
+            })
+            .into()]
             .into(),
-        ].into())
+        )
     }
     fn binding(value: Value) -> Binding {
         Binding {

@@ -13,7 +13,23 @@ fn collect(directory: &Path, files: &mut Vec<PathBuf>) {
         }
     }
 }
+/// Link the code that `examples/compile_modules.rs` wrote. `RASCAL_COMPILED` names the file.
+fn link_compiled() {
+    println!("cargo:rerun-if-env-changed=RASCAL_COMPILED");
+    println!("cargo:rustc-check-cfg=cfg(compiled_modules)");
+    let code = match env::var("RASCAL_COMPILED") {
+        Ok(path) => {
+            println!("cargo:rerun-if-changed={path}");
+            println!("cargo:rustc-cfg=compiled_modules");
+            fs::read_to_string(path).expect("Read the file of RASCAL_COMPILED.")
+        }
+        Err(_) => "pub(crate) static MODULES: &[CompiledModule] = &[];\n".into(),
+    };
+    let output = PathBuf::from(env::var_os("OUT_DIR").unwrap());
+    fs::write(output.join("compiled.rs"), code).unwrap();
+}
 fn main() {
+    link_compiled();
     if env::var("CARGO_CFG_TARGET_ARCH").as_deref() == Ok("wasm32") {
         // `STACK_LIMIT` permits the evaluator to use the first half.
         println!("cargo:rustc-link-arg-cdylib=-zstack-size=2097152");

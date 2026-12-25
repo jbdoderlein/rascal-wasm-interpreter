@@ -1,8 +1,10 @@
 //! Match evaluation through the existing AST evaluator and session scopes.
-use crate::name::Ident;
-use super::patterns::{dynamic_matches, MatchBindings, Matcher, ResolvedPattern, ResolvedPatternKind as R};
+use super::patterns::{
+    dynamic_matches, MatchBindings, Matcher, ResolvedPattern, ResolvedPatternKind as R,
+};
 use super::*;
 use crate::command::{Pattern, PatternKind};
+use crate::name::Ident;
 
 type BooleanVisitor<'a, 'e> = dyn FnMut(&mut Evaluator<'e>) -> Result<bool, ExecutionError> + 'a;
 // Equivalence must pause each operand independently, including on failure.
@@ -16,6 +18,17 @@ pub(crate) struct Resolved {
     pub ty: Type,
     /// The evaluation of a literal changes the current span.
     literal_span: Option<Span>,
+    /// The pattern has at most one solution, and compiled code can match it directly.
+    pub single: bool,
+    /// The hash of the production of a concrete pattern.
+    production: Option<u64>,
+}
+fn production_hash(pattern: &ResolvedPattern) -> Option<u64> {
+    match &*pattern.kind {
+        R::Becomes(_, inner) => production_hash(inner),
+        R::Concrete { production, .. } => Some(crate::entries::hash_of(production)),
+        _ => None,
+    }
 }
 const RESOLUTIONS_PER_PATTERN: usize = 16;
 /// A resolved pattern and the declarations that it depends on.
@@ -30,15 +43,18 @@ pub(crate) struct PatternResolution {
 impl Pattern {
     /// The constructor that a data value must have to match this pattern.
     pub(super) fn constructor(&self) -> Option<crate::name::Name> {
-        *self.resolution.constructor.get_or_init(|| match &self.kind {
-            PatternKind::Becomes(_, _, inner) => inner.constructor(),
-            PatternKind::Constructor(name, ..) => Some(
-                crate::scopes::split_qualified(name)
-                    .map_or(name.as_str(), |(_, member)| member)
-                    .into(),
-            ),
-            _ => None,
-        })
+        *self
+            .resolution
+            .constructor
+            .get_or_init(|| match &self.kind {
+                PatternKind::Becomes(_, _, inner) => inner.constructor(),
+                PatternKind::Constructor(name, ..) => Some(
+                    crate::scopes::split_qualified(name)
+                        .map_or(name.as_str(), |(_, member)| member)
+                        .into(),
+                ),
+                _ => None,
+            })
     }
 }
 impl Clone for PatternResolution {
@@ -65,8 +81,7 @@ impl Context {
         }
     }
     fn is_current(&self, session: &Session) -> bool {
-        self.declarations == session.scopes.declarations()
-            && self.tables.are_current(session)
+        self.declarations == session.scopes.declarations() && self.tables.are_current(session)
     }
 }
 /// Collect the names of a pattern. False: the pattern reads a variable at each match.
@@ -219,12 +234,17 @@ impl<'e> Evaluator<'e> {
         self.literal_span = None;
         let (resolved, ty) = self.resolve_pattern_inner(pattern, &mut BTreeSet::new(), None)?;
         let resolved = Arc::new(Resolved {
+            single: super::compiled::is_single(&resolved, &mut Vec::new()),
+            production: production_hash(&resolved),
             pattern: resolved,
             ty,
             literal_span: self.literal_span,
         });
         if let (Some(root), Some(names)) = (root, names) {
-            if names.iter().all(|name| self.lookup_variable(*name).is_none()) {
+            if names
+                .iter()
+                .all(|name| self.lookup_variable(*name).is_none())
+            {
                 let mut known = pattern.resolution.known.lock().unwrap();
                 known.retain(|(context, _)| context.root != root);
                 if known.len() == RESOLUTIONS_PER_PATTERN {
@@ -253,14 +273,7 @@ impl<'e> Evaluator<'e> {
                     .as_ref()
                     .is_some_and(|environment| context.tables.belong_to(environment))
             };
-        let mut kind = &resolved.pattern.kind;
-        while let R::Becomes(_, inner) = &**kind {
-            kind = &inner.kind;
-        }
-        match &**kind {
-            R::Concrete { production, .. } if current => Some(crate::entries::hash_of(production)),
-            _ => None,
-        }
+        resolved.production.filter(|_| current)
     }
     /// The module or REPL scope that encloses the current scope. No local scope
     /// can declare one of the names or have imports.
@@ -286,10 +299,12 @@ impl<'e> Evaluator<'e> {
         let (datatype, member) = if let Some((datatype, member)) = qualified {
             (Some(datatype), member)
         } else {
-            let datatype = self.lookup(name.into()).and_then(|binding| match &binding.value {
-                Value::Constructor(constructor) => Some(constructor.datatype.as_str()),
-                _ => None,
-            });
+            let datatype = self
+                .lookup(name.into())
+                .and_then(|binding| match &binding.value {
+                    Value::Constructor(constructor) => Some(constructor.datatype.as_str()),
+                    _ => None,
+                });
             (datatype, name)
         };
         let declaring = self
@@ -794,6 +809,16 @@ impl<'e> Evaluator<'e> {
         subject: TypedValue,
         span: Span,
     ) -> Result<Matcher, ExecutionError> {
+        let (resolved, subject) = self.prepare_subject(pattern, subject, span)?;
+        Ok(Matcher::new(resolved.pattern.clone(), subject))
+    }
+    /// Resolve the pattern, and check that it can match the type of the subject.
+    pub(super) fn prepare_subject(
+        &mut self,
+        pattern: &Pattern,
+        subject: TypedValue,
+        span: Span,
+    ) -> Result<(Arc<Resolved>, TypedValue), ExecutionError> {
         let saved = self.current_span;
         let resolved = self.resolved_pattern(pattern)?;
         let error_span = if has_interpolated_string(pattern) {
@@ -816,7 +841,7 @@ impl<'e> Evaluator<'e> {
                 ),
             ));
         }
-        Ok(Matcher::new(resolved.pattern.clone(), subject))
+        Ok((resolved, subject))
     }
     pub(super) fn install_matches(&mut self, bindings: &MatchBindings) {
         for (name, value) in bindings {
@@ -930,15 +955,38 @@ impl<'e> Evaluator<'e> {
         pattern: &Pattern,
         iterable: &Expr,
         span: Span,
-    ) -> Result<(crate::shared::Shared<crate::entries::Elements>, Type, ResolvedPattern), ExecutionError> {
+    ) -> Result<
+        (
+            crate::shared::Shared<crate::entries::Elements>,
+            Type,
+            ResolvedPattern,
+        ),
+        ExecutionError,
+    > {
         self.check(span)?;
         let subject = self.expr(iterable)?;
+        self.enumeration(pattern, subject, iterable.span, span)
+    }
+    pub(super) fn enumeration(
+        &mut self,
+        pattern: &Pattern,
+        subject: TypedValue,
+        iterable: Span,
+        span: Span,
+    ) -> Result<
+        (
+            crate::shared::Shared<crate::entries::Elements>,
+            Type,
+            ResolvedPattern,
+        ),
+        ExecutionError,
+    > {
         let error_span = self.current_span;
         let syntax_elements = if matches!(subject.ty.unlabel(), Type::Syntax(_)) {
             Some(
                 super::concrete::list_elements(&subject.value).ok_or_else(|| {
                     self.error(
-                        iterable.span,
+                        iterable,
                         "NotEnumerable",
                         "This syntax tree cannot be enumerated.",
                     )
@@ -964,14 +1012,14 @@ impl<'e> Evaluator<'e> {
             Type::Tuple(_) | Type::Node | Type::Named(_) | Type::Applied(_, _) => Type::Value,
             Type::Value => {
                 return Err(self.error(
-                    iterable.span,
+                    iterable,
                     "NotEnumerable",
                     "The declared value type cannot be enumerated.",
                 ));
             }
             _ => {
                 return Err(self.error(
-                    iterable.span,
+                    iterable,
                     "NotEnumerable",
                     "This generator requires a list, set, or map.",
                 ));
@@ -1015,7 +1063,7 @@ impl<'e> Evaluator<'e> {
                 Value::Data { fields, .. } => fields,
                 _ => {
                     return Err(self.error(
-                        iterable.span,
+                        iterable,
                         "NotEnumerable",
                         "This generator requires a list, set, or map.",
                     ));
@@ -1282,7 +1330,9 @@ impl<'e> Evaluator<'e> {
                     }
                 }))
             }
-            ExprKind::Binary(op, left, right) if op == "<==>" => self.equivalence_steps(left, right),
+            ExprKind::Binary(op, left, right) if op == "<==>" => {
+                self.equivalence_steps(left, right)
+            }
             ExprKind::Binary(op, left, right) if op == "&&" => {
                 let mut left = self.boolean_steps(left)?;
                 let mut previous_right: Option<BooleanStep<'a, 'e>> = None;
@@ -1346,7 +1396,10 @@ impl<'e> Evaluator<'e> {
             _ => {
                 let mut pending = Some(expression);
                 Ok(Box::new(move |e: &mut Self| {
-                    pending.take().map(|expression| e.boolean_result(expression)).transpose()
+                    pending
+                        .take()
+                        .map(|expression| e.boolean_result(expression))
+                        .transpose()
                 }))
             }
         }
@@ -1354,13 +1407,12 @@ impl<'e> Evaluator<'e> {
 
     fn boolean_result(&mut self, expression: &Expr) -> Result<bool, ExecutionError> {
         let value = self.expr(expression)?;
+        self.truth(&value, expression.span)
+    }
+    pub(super) fn truth(&self, value: &TypedValue, span: Span) -> Result<bool, ExecutionError> {
         match (&value.value, value.ty.unlabel()) {
             (Value::Boolean(value), Type::Bool) => Ok(*value),
-            _ => Err(self.error(
-                expression.span,
-                "UnexpectedType",
-                "The condition must have type bool.",
-            )),
+            _ => Err(self.error(span, "UnexpectedType", "The condition must have type bool.")),
         }
     }
     fn walk_boolean(
@@ -1583,9 +1635,7 @@ impl<'e> Evaluator<'e> {
         while scope != parent {
             let s = self.session.scopes.get(scope);
             for (name, value) in &s.bindings {
-                bindings
-                    .entry(name)
-                    .or_insert_with(|| value.clone());
+                bindings.entry(name).or_insert_with(|| value.clone());
             }
             let Some(next) = s.parent else {
                 break;
@@ -1659,7 +1709,7 @@ fn pattern_has_list(pattern: &Pattern) -> bool {
     }
 }
 
-pub(super) fn has_interpolated_string(pattern: &Pattern) -> bool {
+pub(crate) fn has_interpolated_string(pattern: &Pattern) -> bool {
     let mut pending = vec![pattern];
     while let Some(pattern) = pending.pop() {
         match &pattern.kind {

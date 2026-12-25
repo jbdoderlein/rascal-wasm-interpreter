@@ -65,7 +65,11 @@ impl Evaluator<'_> {
         // ComposedFunctionResult.call passes keyword arguments to the left function.
         let result = if function.choice {
             let right = self.call_with_keywords(
-                function.right.clone(), args.clone(), keywords.clone(), None, span,
+                function.right.clone(),
+                args.clone(),
+                keywords.clone(),
+                None,
+                span,
             );
             match right {
                 Err(ExecutionError::Thrown(error)) if error.dispatch_mismatch => {
@@ -74,9 +78,16 @@ impl Evaluator<'_> {
                 other => other,
             }
         } else {
-            self.call(function.right.clone(), args, span).and_then(|right| {
-                self.call_with_keywords(function.left.clone(), vec![right], keywords, None, span)
-            })
+            self.call(function.right.clone(), args, span)
+                .and_then(|right| {
+                    self.call_with_keywords(
+                        function.left.clone(),
+                        vec![right],
+                        keywords,
+                        None,
+                        span,
+                    )
+                })
         };
         self.depth -= 1;
         result
@@ -211,24 +222,31 @@ impl Evaluator<'_> {
                 span,
             })
             .collect();
-        Arc::new(Function { environment: { self.session.scopes.capture(); self.scope }, code: Arc::new(FunctionCode {
-            memo: None,
-            syntax: format!("native:{module}::{name}").into(),
-            result,
-            parameter_types: arguments,
-            parameters,
-            keywords: vec![],
-            guard: vec![],
-            is_default: false,
-            name: Some(name.into()),
-            type_bindings: crate::VecMap::new(),
-            dynamic_type_bindings: crate::VecMap::new(),
-            body: FunctionBody::Native { binding, span },
-            signature,
-            source: Source::new(format!("stdlib:///{module}.rsc"), "").into(),
-            accumulators: vec![],
-            property: Default::default(),
-}) })
+        Arc::new(Function {
+            environment: {
+                self.session.scopes.capture();
+                self.scope
+            },
+            code: Arc::new(FunctionCode {
+                memo: None,
+                syntax: format!("native:{module}::{name}").into(),
+                result,
+                parameter_types: arguments,
+                parameters,
+                keywords: vec![],
+                guard: vec![],
+                is_default: false,
+                name: Some(name.into()),
+                type_bindings: crate::VecMap::new(),
+                dynamic_type_bindings: crate::VecMap::new(),
+                body: FunctionBody::Native { binding, span },
+                signature,
+                source: Source::new(format!("stdlib:///{module}.rsc"), "").into(),
+                accumulators: vec![],
+                property: Default::default(),
+                compiled: None,
+            }),
+        })
         .into()
     }
 
@@ -255,31 +273,35 @@ impl Evaluator<'_> {
         let Type::Function(result, _) = &callable_type else {
             unreachable!("A constructor has a function type.");
         };
-        Arc::new(Function { environment: constructor.environment, code: Arc::new(FunctionCode {
-            memo: None,
-            syntax: format!(
-                "constructor:{}::{}:{}",
-                constructor.datatype,
-                constructor.name,
-                callable_type.name()
-            )
-            .into(),
-            result: (**result).clone(),
-            parameter_types: constructor.fields.iter().map(|(t, _)| t.clone()).collect(),
-            parameters,
-            keywords: constructor.keywords.clone(),
-            guard: Vec::new(),
-            // ConstructorFunction is a default candidate. Box.rsc `Box NULL() = U([])` runs first.
-            is_default: true,
-            name: Some(constructor.name.into()),
-            type_bindings: crate::VecMap::new(),
-            dynamic_type_bindings: crate::VecMap::new(),
-            body: FunctionBody::Constructor(constructor.clone()),
-            signature: callable_type.name(),
-            source: constructor.source.clone(),
-            accumulators: Vec::new(),
-            property: Default::default(),
-}) })
+        Arc::new(Function {
+            environment: constructor.environment,
+            code: Arc::new(FunctionCode {
+                memo: None,
+                syntax: format!(
+                    "constructor:{}::{}:{}",
+                    constructor.datatype,
+                    constructor.name,
+                    callable_type.name()
+                )
+                .into(),
+                result: (**result).clone(),
+                parameter_types: constructor.fields.iter().map(|(t, _)| t.clone()).collect(),
+                parameters,
+                keywords: constructor.keywords.clone(),
+                guard: Vec::new(),
+                // ConstructorFunction is a default candidate. Box.rsc `Box NULL() = U([])` runs first.
+                is_default: true,
+                name: Some(constructor.name.into()),
+                type_bindings: crate::VecMap::new(),
+                dynamic_type_bindings: crate::VecMap::new(),
+                body: FunctionBody::Constructor(constructor.clone()),
+                signature: callable_type.name(),
+                source: constructor.source.clone(),
+                accumulators: Vec::new(),
+                property: Default::default(),
+                compiled: None,
+            }),
+        })
         .into()
     }
     /// The type of a pattern inside a formal. AntiPattern.getType is the type of its inner
@@ -432,6 +454,7 @@ impl Evaluator<'_> {
                 ));
             }
         }
+        let compiled = compiled::find(&self.source, body.span());
         // NamedFunction.toString appends each keyword parameter as `type name= ...`.
         let signature = format!(
             "{} {}({});",
@@ -440,35 +463,43 @@ impl Evaluator<'_> {
             types
                 .iter()
                 .map(display_type)
-                .chain(
-                    resolved_keywords
-                        .iter()
-                        .map(|k| format!("{} {}= ...", display_type(&k.ty), k.name))
-                )
+                .chain(resolved_keywords.iter().map(|k| format!(
+                    "{} {}= ...",
+                    display_type(&k.ty),
+                    k.name
+                )))
                 .collect::<Vec<_>>()
                 .join(", ")
         );
-        Ok(Value::Function(vec![
-            Arc::new(Function { environment: { self.session.scopes.capture(); self.scope }, code: Arc::new(FunctionCode {
-                memo,
-                syntax,
-                result,
-                parameter_types: types,
-                parameters,
-                keywords: resolved_keywords,
-                guard,
-                is_default,
-                name: name.map(Into::into),
-                type_bindings: self.type_bindings.clone(),
-                dynamic_type_bindings: self.dynamic_type_bindings.clone(),
-                body,
-                source: self.source.clone(),
-                signature,
-                accumulators: self.accumulators.clone(),
-                property: Default::default(),
-}) })
+        Ok(Value::Function(
+            vec![Arc::new(Function {
+                environment: {
+                    self.session.scopes.capture();
+                    self.scope
+                },
+                code: Arc::new(FunctionCode {
+                    memo,
+                    syntax,
+                    result,
+                    parameter_types: types,
+                    parameters,
+                    keywords: resolved_keywords,
+                    guard,
+                    is_default,
+                    name: name.map(Into::into),
+                    type_bindings: self.type_bindings.clone(),
+                    dynamic_type_bindings: self.dynamic_type_bindings.clone(),
+                    body,
+                    source: self.source.clone(),
+                    signature,
+                    accumulators: self.accumulators.clone(),
+                    property: Default::default(),
+                    compiled,
+                }),
+            })
+            .into()]
             .into(),
-        ].into()))
+        ))
     }
     #[allow(clippy::too_many_arguments)] // These fields mirror the function AST.
     pub(super) fn declare_function(
@@ -506,7 +537,13 @@ impl Evaluator<'_> {
         // The declaration result is the declared function. The binding joins it with the
         // earlier alternatives of the same name.
         let declared = Value::Function(alternatives.clone());
-        if let Some(binding) = self.session.scopes.get(self.scope).bindings.get(name.as_str().into()) {
+        if let Some(binding) = self
+            .session
+            .scopes
+            .get(self.scope)
+            .bindings
+            .get(name.as_str().into())
+        {
             match &binding.value {
                 Value::Function(old) => {
                     let mut joined = old.clone();
@@ -613,19 +650,19 @@ impl Evaluator<'_> {
                 // only the declarations of that module.
                 let library_name = |session: &Session| {
                     alternatives
-                    .first()
-                    .and_then(|f| f.name)
-                    .filter(|name| {
-                        (keywords.is_empty() || name == "indent")
-                            && alternatives.iter().all(|f| f.name.as_ref() == Some(name))
-                    })
-                    .map(|name| match qualified {
-                        Some(q) if q.ends_with(&format!("::{name}")) => q.to_string(),
-                        _ => name.to_string(),
-                    })
-                    .filter(|name| {
-                        name == "type" || super::library::available(name, &session.imports)
-                    })
+                        .first()
+                        .and_then(|f| f.name)
+                        .filter(|name| {
+                            (keywords.is_empty() || name == "indent")
+                                && alternatives.iter().all(|f| f.name.as_ref() == Some(name))
+                        })
+                        .map(|name| match qualified {
+                            Some(q) if q.ends_with(&format!("::{name}")) => q.to_string(),
+                            _ => name.to_string(),
+                        })
+                        .filter(|name| {
+                            name == "type" || super::library::available(name, &session.imports)
+                        })
                 };
                 // Constructor-dispatched alternatives precede other primary alternatives.
                 let priority = |f: &FunctionCandidate| {
@@ -637,8 +674,14 @@ impl Evaluator<'_> {
                             .unwrap_or(usize::MAX),
                     )
                 };
+                let production = args
+                    .first()
+                    .and_then(|argument| super::concrete::tree_application(&argument.value))
+                    .map(|(production, _)| crate::entries::hash_of(production));
                 // AbstractPatternDispatchedFunction selects by the constructor
-                // name of the first argument.
+                // name of the first argument. ConcretePatternDispatchedFunction selects by
+                // its production. Select before the sort: a large overload set then
+                // sorts only a few alternatives.
                 let mut candidates: Vec<_> = alternatives
                     .iter()
                     .filter(|f| match (f.parameters.first(), args.first()) {
@@ -647,20 +690,16 @@ impl Evaluator<'_> {
                         }
                         _ => true,
                     })
+                    .filter(|f| {
+                        f.unresolved_import_order
+                            || !production
+                                .is_some_and(|actual| self.different_production(f, actual))
+                    })
                     .collect();
                 if !candidates.is_sorted_by_key(|f| priority(f)) {
                     candidates.sort_by_cached_key(|f| priority(f));
                 }
-                let production = args
-                    .first()
-                    .and_then(|argument| super::concrete::tree_application(&argument.value))
-                    .map(|(production, _)| crate::entries::hash_of(production));
                 for f in candidates {
-                    if !f.unresolved_import_order
-                        && production.is_some_and(|actual| self.different_production(f, actual))
-                    {
-                        continue;
-                    }
                     let Some(prepared) = self.prepare_function_arguments(f, &args, span) else {
                         continue;
                     };
@@ -840,7 +879,10 @@ impl Evaluator<'_> {
     fn different_production(&self, f: &Function, actual: u64) -> bool {
         f.parameters.first().is_some_and(|formal| {
             !formal.varargs
-                && matches!(case_pattern(&formal.pattern).kind, PatternKind::Concrete(..))
+                && matches!(
+                    case_pattern(&formal.pattern).kind,
+                    PatternKind::Concrete(..)
+                )
                 && self
                     .known_production(&formal.pattern, f.environment)
                     .is_some_and(|expected| expected != actual)
@@ -974,7 +1016,10 @@ impl Evaluator<'_> {
                             fields: fields.positional.clone(),
                             keywords: vec![],
                             common_keywords: 0,
-                            environment: { self.session.scopes.capture(); self.scope },
+                            environment: {
+                                self.session.scopes.capture();
+                                self.scope
+                            },
                             source: self.source.clone(),
                         });
                         return self.construct(declaration, args, keywords, span);
@@ -1078,7 +1123,15 @@ impl Evaluator<'_> {
         span: Span,
     ) -> Result<Option<TypedValue>, ExecutionError> {
         let mark = self.session.scopes.captures.get();
-        let call_scope = self.session.scopes.allocate(f.environment);
+        let compiled = f
+            .compiled
+            .filter(|compiled| self.accepts_compiled(f, compiled));
+        // Compiled code keeps its variables in Rust. It reads other names from the environment.
+        let call_scope = if compiled.is_some() {
+            f.environment
+        } else {
+            self.session.scopes.allocate(f.environment)
+        };
         let environment = self.environment_for_scope(f.environment);
         let saved_environment = environment.map(|x| self.session.replace_environment(x));
         let old_scope = std::mem::replace(&mut self.scope, call_scope);
@@ -1093,7 +1146,18 @@ impl Evaluator<'_> {
         let old_labels = std::mem::take(&mut self.control_labels);
         let old_function = std::mem::replace(&mut self.function_name, f.name);
         self.depth += 1;
-        let result = if f.parameters.iter().all(|p| {
+        let result = if let Some(compiled) = compiled {
+            self.run_compiled(
+                compiled,
+                f,
+                args,
+                &compiled::Call {
+                    keywords,
+                    source: &old_source,
+                    span,
+                },
+            )
+        } else if f.parameters.iter().all(|p| {
             matches!(
                 p.pattern.kind,
                 PatternKind::Typed(..) | PatternKind::Wildcard
@@ -1120,7 +1184,9 @@ impl Evaluator<'_> {
         };
         self.depth -= 1;
         self.scope = old_scope;
-        self.session.scopes.release(call_scope, mark);
+        if compiled.is_none() {
+            self.session.scopes.release(call_scope, mark);
+        }
         self.source = old_source;
         self.type_bindings = old_types;
         self.dynamic_type_bindings = old_dynamic_types;
@@ -1173,9 +1239,7 @@ impl Evaluator<'_> {
         }
         self.scope = scope;
         if failed {
-            Err(ExecutionError::Transfer(Box::new(Flow::Fail(
-                f.name,
-            ))))
+            Err(ExecutionError::Transfer(Box::new(Flow::Fail(f.name))))
         } else {
             Ok(None)
         }
@@ -1240,9 +1304,7 @@ impl Evaluator<'_> {
             }
         })?;
         if result.is_none() && failed {
-            Err(ExecutionError::Transfer(Box::new(Flow::Fail(
-                f.name,
-            ))))
+            Err(ExecutionError::Transfer(Box::new(Flow::Fail(f.name))))
         } else {
             Ok(result)
         }
@@ -1276,7 +1338,7 @@ impl Evaluator<'_> {
         self.check_function_result(f, value)
     }
     #[inline(never)]
-    fn check_function_result(
+    pub(super) fn check_function_result(
         &self,
         f: &Function,
         value: TypedValue,
@@ -1292,7 +1354,8 @@ impl Evaluator<'_> {
         }
         // RascalFunction.computeReturn checks the declared result before instantiation.
         if !value.ty.is_subtype_of(&f.result)
-            || (matches!(value.ty.unlabel(), Type::Void) && !matches!(f.result.unlabel(), Type::Void))
+            || (matches!(value.ty.unlabel(), Type::Void)
+                && !matches!(f.result.unlabel(), Type::Void))
         {
             return Err(self.error(
                 f.body.span(),
@@ -1334,7 +1397,7 @@ impl Evaluator<'_> {
             // The pinned interpreter records presence separately from the value.
             // Assignment to the keyword does not change this flag.
             self.insert(
-                Self::keyword_presence_name(&p.name),
+                keyword_presence_name(&p.name),
                 Binding {
                     ty: Type::Bool,
                     value: Value::Boolean(actual.is_some()),
@@ -1382,9 +1445,6 @@ impl Evaluator<'_> {
         }
         Ok(())
     }
-    pub(super) fn keyword_presence_name(name: &str) -> String {
-        format!("${name}isSet")
-    }
     pub(super) fn switch_statement(
         &mut self,
         subject: &Expr,
@@ -1403,7 +1463,11 @@ impl Evaluator<'_> {
         let result = (|| {
             for case in cases {
                 self.check(case.span)?;
-                if case.pattern.as_ref().is_some_and(|p| skips_case(p, &value.value)) {
+                if case
+                    .pattern
+                    .as_ref()
+                    .is_some_and(|p| skips_case(p, &value.value))
+                {
                     continue;
                 }
                 let mark = self.session.scopes.captures.get();

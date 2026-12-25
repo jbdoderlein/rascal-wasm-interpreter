@@ -1,0 +1,960 @@
+//! Compiled functions, and the operations that only compiled code needs.
+//!
+//! `src/compiler` writes Rust code for Rascal functions. The build links that code
+//! (see `build.rs`). A module uses it if the module text is the text that was compiled.
+//! Compiled code keeps local variables in Rust variables, and calls the evaluator for the
+//! semantics of each operation. A construct without a direct translation runs in the
+//! evaluator as a syntax node, with copies of the local variables in a temporary scope.
+#![cfg_attr(not(compiled_modules), allow(dead_code))] // Only compiled code uses the operations.
+use super::patterns::{
+    dynamic_matches, literal_matches, pin_matches, MatchBindings, MatchError, Matcher,
+};
+use super::patterns::{ResolvedPattern, ResolvedPatternKind as R};
+use super::*;
+use crate::command::{Assignable, Pattern};
+use crate::compiler::walk::{self, Node};
+use crate::entries::{Elements, Entries};
+use std::sync::OnceLock;
+
+pub(super) type CompiledResult = Result<Option<TypedValue>, ExecutionError>;
+
+/// The compiled functions of one module text.
+pub(crate) struct CompiledModule {
+    pub length: usize,
+    /// The MD5 hash of the module text.
+    pub hash: u128,
+    pub functions: &'static [CompiledFunction],
+}
+/// `None` from `run` rejects the call. Then the next alternative gets the arguments.
+pub(crate) struct CompiledFunction {
+    pub start: usize,
+    pub end: usize,
+    pub assumptions: Assumptions,
+    run: for<'a, 'b> fn(&'a mut Evaluator<'b>, &Function, &[TypedValue], &Call) -> CompiledResult,
+}
+/// The parts of a call that only a function with keyword parameters reads.
+pub(super) struct Call<'a> {
+    pub keywords: &'a crate::VecMap<TypedValue>,
+    pub source: &'a Source,
+    pub span: Span,
+}
+/// A module that extends the compiled module can add names to the environment. The
+/// compiled code is correct only if these conditions are true. If one is false, the
+/// evaluator interprets the function.
+pub(crate) struct Assumptions {
+    /// The environment has no variable with one of these names.
+    pub no_variable: &'static [&'static str],
+    /// The environment has no variable or function with one of these names.
+    pub no_name: &'static [&'static str],
+    /// The environment has a variable with each of these names.
+    pub variable: &'static [&'static str],
+    pub names: OnceLock<[Vec<Ident>; 3]>,
+}
+impl std::fmt::Debug for CompiledFunction {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "compiled {}..{}", self.start, self.end)
+    }
+}
+impl std::fmt::Debug for CompiledModule {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "compiled {:032x}", self.hash)
+    }
+}
+
+pub(super) fn find(source: &Source, span: Span) -> Option<&'static CompiledFunction> {
+    let module = (*source.compiled.get_or_init(|| {
+        let text = source.text();
+        let mut modules = generated::MODULES.iter().filter(|m| m.length == text.len());
+        let first = modules.next()?;
+        let hash = text_hash(text);
+        std::iter::once(first)
+            .chain(modules)
+            .find(|m| m.hash == hash)
+    }))?;
+    let at = module
+        .functions
+        .binary_search_by_key(&(span.start, span.end), |f| (f.start, f.end));
+    at.ok().map(|at| &module.functions[at])
+}
+pub(crate) fn text_hash(text: &str) -> u128 {
+    use md5::{Digest, Md5};
+    u128::from_be_bytes(Md5::digest(text).into())
+}
+
+/// The names and the syntax nodes that the compiled code of one function uses.
+pub(crate) struct Constants {
+    names: &'static [&'static str],
+    /// Positions in the order of `walk::function_nodes`.
+    nodes: &'static [usize],
+    ready: OnceLock<Ready>,
+}
+pub(crate) struct Ready {
+    names: Vec<Ident>,
+    nodes: Vec<Owned>,
+}
+enum Owned {
+    Expr(Expr),
+    Stmt(Stmt),
+    Pattern(Pattern),
+    Target(Assignable),
+}
+impl Constants {
+    const fn new(names: &'static [&'static str], nodes: &'static [usize]) -> Self {
+        Self {
+            names,
+            nodes,
+            ready: OnceLock::new(),
+        }
+    }
+    fn of(&self, f: &Function) -> &Ready {
+        self.ready.get_or_init(|| {
+            let mut nodes = Vec::new();
+            let mut at = 0;
+            walk::function_nodes(&f.guard, &f.body, &mut |node| {
+                if self.nodes.get(nodes.len()) == Some(&at) {
+                    nodes.push(match node {
+                        Node::Expr(e) => Owned::Expr(e.clone()),
+                        Node::Stmt(s) => Owned::Stmt(s.clone()),
+                        Node::Pattern(p) => Owned::Pattern(p.clone()),
+                        Node::Target(t) => Owned::Target(t.clone()),
+                    });
+                }
+                at += 1;
+            });
+            assert_eq!(
+                nodes.len(),
+                self.nodes.len(),
+                "The text and the code agree."
+            );
+            Ready {
+                names: self.names.iter().map(|name| (*name).into()).collect(),
+                nodes,
+            }
+        })
+    }
+}
+impl Ready {
+    fn name(&self, at: usize) -> Ident {
+        self.names[at]
+    }
+    fn expr(&self, at: usize) -> &Expr {
+        let Owned::Expr(e) = &self.nodes[at] else {
+            unreachable!()
+        };
+        e
+    }
+    fn stmt(&self, at: usize) -> &Stmt {
+        let Owned::Stmt(s) = &self.nodes[at] else {
+            unreachable!()
+        };
+        s
+    }
+    fn pattern(&self, at: usize) -> &Pattern {
+        let Owned::Pattern(p) = &self.nodes[at] else {
+            unreachable!()
+        };
+        p
+    }
+    fn target(&self, at: usize) -> &Assignable {
+        let Owned::Target(t) = &self.nodes[at] else {
+            unreachable!()
+        };
+        t
+    }
+}
+
+const fn s(start: usize, end: usize) -> Span {
+    Span { start, end }
+}
+fn int(value: Integer) -> TypedValue {
+    TypedValue {
+        value: Value::Integer(value),
+        ty: Type::Int,
+    }
+}
+fn boolean(value: bool) -> TypedValue {
+    TypedValue {
+        value: Value::Boolean(value),
+        ty: Type::Bool,
+    }
+}
+fn string(value: String) -> TypedValue {
+    TypedValue {
+        value: Value::String(value),
+        ty: Type::Str,
+    }
+}
+fn void() -> TypedValue {
+    TypedValue {
+        value: Value::Void,
+        ty: Type::Void,
+    }
+}
+fn unset(ty: Type) -> TypedValue {
+    TypedValue {
+        value: Value::Uninitialized,
+        ty,
+    }
+}
+// The static type of these values is known. Another value is an error in the compiler.
+fn to_int(value: TypedValue) -> Integer {
+    match value.value {
+        Value::Integer(value) => value,
+        other => panic!("Compiled code expected an integer, not {other:?}."),
+    }
+}
+fn to_bool(value: TypedValue) -> bool {
+    match value.value {
+        Value::Boolean(value) => value,
+        other => panic!("Compiled code expected a Boolean, not {other:?}."),
+    }
+}
+fn to_str(value: TypedValue) -> String {
+    match value.value {
+        Value::String(value) => value,
+        other => panic!("Compiled code expected a string, not {other:?}."),
+    }
+}
+
+/// The solutions of one pattern for one value.
+enum Match {
+    /// The pattern has at most one solution.
+    Single(Option<Bound>),
+    Search(Box<Matcher>),
+}
+enum Bound {
+    Values(Vec<(Ident, TypedValue)>),
+    Shared(MatchBindings),
+}
+impl Bound {
+    fn take(&mut self, name: Ident) -> TypedValue {
+        match self {
+            Self::Values(values) => {
+                let at = values.iter().position(|(n, _)| *n == name);
+                values
+                    .swap_remove(at.expect("The pattern sets this variable."))
+                    .1
+            }
+            Self::Shared(values) => values
+                .get(name)
+                .expect("The pattern sets this variable.")
+                .clone(),
+        }
+    }
+}
+impl Match {
+    fn next(&mut self, e: &mut Evaluator) -> Result<Option<Bound>, ExecutionError> {
+        match self {
+            Self::Single(bound) => Ok(bound.take()),
+            Self::Search(matcher) => Ok(e.matcher_next(matcher)?.map(Bound::Shared)),
+        }
+    }
+}
+/// False: the pattern can have more than one solution, or needs the matcher.
+pub(super) fn is_single(pattern: &ResolvedPattern, names: &mut Vec<Ident>) -> bool {
+    let mut add = |name: &Option<Ident>| {
+        name.is_none_or(|name| {
+            let fresh = !names.contains(&name);
+            names.push(name);
+            fresh
+        })
+    };
+    match &*pattern.kind {
+        R::Bind { name, ty } => {
+            !ty.as_ref().is_some_and(crate::generics::has_parameters) && add(name)
+        }
+        R::Literal(_) | R::LivePin { .. } => true,
+        R::Tuple(fields) => fields.iter().all(|field| is_single(field, names)),
+        R::Constructor {
+            fields, keywords, ..
+        } => keywords.is_empty() && fields.iter().all(|field| is_single(field, names)),
+        R::Becomes(capture, child) => is_single(child, names) && is_single(capture, names),
+        _ => false,
+    }
+}
+
+/// The scope of a syntax node that the evaluator interprets.
+struct Frame {
+    scope: usize,
+    parent: usize,
+    mark: u64,
+}
+
+/// The elements of a list, a set, or a comprehension.
+struct Collector {
+    set: bool,
+    items: Elements,
+    ty: Type,
+}
+impl Collector {
+    fn new(set: bool) -> Self {
+        Self {
+            set,
+            items: Elements::default(),
+            ty: Type::Void,
+        }
+    }
+    fn add(&mut self, e: &Evaluator, value: TypedValue, span: Span) -> Result<(), ExecutionError> {
+        let value = e.required_value(value, span)?;
+        self.widen(&value.ty);
+        self.push(e, value.value, span)
+    }
+    fn widen(&mut self, ty: &Type) {
+        if self.ty != *ty {
+            self.ty = self.ty.lub(ty);
+        }
+    }
+    fn push(&mut self, e: &Evaluator, value: Value, span: Span) -> Result<(), ExecutionError> {
+        if !self.set || !self.items.holds(&value).map_err(|m| e.semantic(m, span))? {
+            self.items.push_new(value);
+        }
+        Ok(())
+    }
+    /// Add the elements of `*value`.
+    fn splice(
+        &mut self,
+        e: &Evaluator,
+        value: TypedValue,
+        span: Span,
+    ) -> Result<(), ExecutionError> {
+        let (Type::List(element) | Type::Set(element)) = value.ty.unlabel() else {
+            if matches!(value.value, Value::Void | Value::Uninitialized) {
+                return Err(e.error(
+                    span,
+                    "NonVoidTypeRequired",
+                    "A splice must produce a value.",
+                ));
+            }
+            self.widen(&value.ty);
+            return self.push(e, value.value, span);
+        };
+        self.widen(element);
+        let (Value::List(items) | Value::Set(items)) = value.value else {
+            return Err(e.error(
+                span,
+                "UnexpectedType",
+                "The splice value does not match its declared collection type.",
+            ));
+        };
+        for item in items {
+            self.push(e, item, span)?;
+        }
+        Ok(())
+    }
+    fn finish(self) -> TypedValue {
+        let ty = Shared::from(self.ty);
+        if self.set {
+            TypedValue {
+                value: Value::Set(self.items.into()),
+                ty: Type::Set(ty),
+            }
+        } else {
+            TypedValue {
+                value: Value::List(self.items.into()),
+                ty: Type::List(ty),
+            }
+        }
+    }
+}
+struct MapCollector {
+    entries: Entries,
+    key: Type,
+    value: Type,
+}
+impl MapCollector {
+    fn new() -> Self {
+        Self {
+            entries: Entries::default(),
+            key: Type::Void,
+            value: Type::Void,
+        }
+    }
+    /// `unique` selects the rule of a map literal: a second equal key is an error.
+    fn add(
+        &mut self,
+        e: &Evaluator,
+        (key, key_span): (TypedValue, Span),
+        value: TypedValue,
+        span: Span,
+        unique: bool,
+    ) -> Result<(), ExecutionError> {
+        self.key = self.key.lub(&key.ty);
+        self.value = self.value.lub(&value.ty);
+        let at = self
+            .entries
+            .find(&key.value)
+            .map_err(|m| e.semantic(m, span))?;
+        match at {
+            Some(_) if unique => {
+                return Err(e.error(
+                    key_span,
+                    "MultipleKey",
+                    "A map literal contains the same key more than once.",
+                ))
+            }
+            Some(at) => *self.entries.value_mut(at) = value.value,
+            None => self.entries.push_new((key.value, value.value)),
+        }
+        Ok(())
+    }
+    fn finish(self) -> TypedValue {
+        TypedValue {
+            value: Value::Map(self.entries.into()),
+            ty: Type::Map(Shared::from(self.key), Shared::from(self.value)),
+        }
+    }
+}
+
+impl Evaluator<'_> {
+    pub(super) fn accepts_compiled(&self, f: &FunctionCandidate, c: &CompiledFunction) -> bool {
+        let a = &c.assumptions;
+        let [no_variable, no_name, variable] = a.names.get_or_init(|| {
+            [a.no_variable, a.no_name, a.variable]
+                .map(|names| names.iter().map(|name| (*name).into()).collect())
+        });
+        let scopes = &self.session.scopes;
+        let find = |name: &Ident, variables| scopes.lookup(f.environment, *name, variables);
+        !f.unresolved_import_order
+            && f.type_bindings.is_empty()
+            && f.dynamic_type_bindings.is_empty()
+            && no_variable.iter().all(|name| find(name, true).is_none())
+            && no_name.iter().all(|name| find(name, false).is_none())
+            && variable
+                .iter()
+                .all(|name| find(name, false).is_some_and(|b| !b.callable_declaration))
+    }
+    pub(super) fn run_compiled(
+        &mut self,
+        compiled: &CompiledFunction,
+        f: &Function,
+        args: &[TypedValue],
+        call: &Call,
+    ) -> CompiledResult {
+        (compiled.run)(self, f, args, call)
+    }
+    #[inline(always)]
+    fn at(&mut self, start: usize, end: usize) {
+        self.current_span = s(start, end);
+    }
+    fn initialized(
+        &self,
+        value: &TypedValue,
+        name: &str,
+        span: Span,
+    ) -> Result<(), ExecutionError> {
+        if matches!(value.value, Value::Uninitialized) {
+            return Err(self.error(
+                self.trim_span(span),
+                "UninitializedVariable",
+                format!("Variable {name:?} is not initialized."),
+            ));
+        }
+        Ok(())
+    }
+    fn argument(&self, value: TypedValue, span: Span) -> Result<TypedValue, ExecutionError> {
+        if matches!(value.ty.unlabel(), Type::Void) {
+            return Err(self.error(
+                span,
+                "UninitializedPatternMatch",
+                "A positional argument has type void.",
+            ));
+        }
+        Ok(value)
+    }
+    /// The value of a declaration with an initializer.
+    fn declared(
+        &self,
+        value: TypedValue,
+        ty: Type,
+        span: Span,
+    ) -> Result<TypedValue, ExecutionError> {
+        if matches!(value.ty.unlabel(), Type::Void) || !value.matches(&ty) {
+            return Err(self.error(
+                span,
+                "UnexpectedType",
+                format!("The initializer must have type {}.", ty.name()),
+            ));
+        }
+        Ok(TypedValue {
+            value: value.value,
+            ty,
+        })
+    }
+    fn declared_type(&mut self, statement: &Stmt) -> Result<Type, ExecutionError> {
+        let StmtKind::Declare(ty, _) = &statement.kind else {
+            unreachable!()
+        };
+        self.resolve_type(ty, statement.span)
+    }
+    /// Assign to a Rust variable. This is `assign` for a name, without the scope.
+    fn assign_local(
+        &mut self,
+        slot: &mut TypedValue,
+        inferred: bool,
+        op: &str,
+        rhs: TypedValue,
+        target: Span,
+    ) -> Result<(), ExecutionError> {
+        let span = self.current_span;
+        let mut old = std::mem::replace(slot, void());
+        if op == "+=" && !matches!(rhs.value, Value::Void | Value::Uninitialized) {
+            match self.append_local(old, inferred, &rhs, span)? {
+                Ok(next) => {
+                    *slot = next;
+                    return Ok(());
+                }
+                Err(unchanged) => old = unchanged,
+            }
+        }
+        let operation = if matches!(old.value, Value::Uninitialized) {
+            self.trim_span(target)
+        } else {
+            span
+        };
+        let ty = match &old.ty {
+            Type::Overloaded(types) if op != "?=" => crate::types::overload_type(types),
+            ty => ty.clone(),
+        };
+        let mut next = self.assignment_value(Some(old), op, rhs, operation)?;
+        if inferred {
+            next.ty = ty.lub(&next.ty);
+        } else {
+            if !next.value.matches(&ty) {
+                return Err(self.error(
+                    span,
+                    "UnexpectedType",
+                    format!("The assignment must have type {}.", ty.name()),
+                ));
+            }
+            next.ty = ty;
+        }
+        *slot = next;
+        Ok(())
+    }
+    /// `append_in_place` for a Rust variable. `Err` gives the variable back unchanged.
+    fn append_local(
+        &self,
+        held: TypedValue,
+        inferred: bool,
+        rhs: &TypedValue,
+        span: Span,
+    ) -> Result<Result<TypedValue, TypedValue>, ExecutionError> {
+        let is_set = match (&held.value, held.ty.unlabel()) {
+            (Value::List(_), Type::List(_)) => false,
+            (Value::Set(_), Type::Set(_)) => true,
+            _ => return Ok(Err(held)),
+        };
+        let empty = Vec::new().into();
+        let added = self.binary_typed(
+            "+",
+            TypedValue {
+                value: if is_set {
+                    Value::Set(empty)
+                } else {
+                    Value::List(empty)
+                },
+                ty: held.ty.clone(),
+            },
+            rhs.clone(),
+            span,
+        )?;
+        let (Value::List(tail) | Value::Set(tail)) = added.value else {
+            return Ok(Err(held));
+        };
+        if !inferred {
+            let (Type::List(element) | Type::Set(element)) = held.ty.unlabel() else {
+                unreachable!()
+            };
+            if !tail.iter().all(|value| value.matches(element)) {
+                return Ok(Err(held));
+            }
+        }
+        let ty = if inferred {
+            held.ty.lub(&added.ty)
+        } else {
+            held.ty
+        };
+        let value = match held.value {
+            Value::List(mut items) => {
+                items.extend(tail);
+                Value::List(items)
+            }
+            Value::Set(mut items) => {
+                for value in tail {
+                    if !items.holds(&value).map_err(|m| self.semantic(m, span))? {
+                        items.push_new(value);
+                    }
+                }
+                Value::Set(items)
+            }
+            _ => unreachable!(),
+        };
+        Ok(Ok(TypedValue { value, ty }))
+    }
+    /// The first value of a new variable.
+    fn introduced(&self, value: TypedValue, target: Span) -> Result<TypedValue, ExecutionError> {
+        if matches!(value.value, Value::Void | Value::Uninitialized) {
+            return Err(self.error(
+                self.trim_span(target),
+                "NonVoidTypeRequired",
+                "The assignment requires a value.",
+            ));
+        }
+        Ok(value)
+    }
+    /// The parts of a tuple for the assignment `<a, b> = value`.
+    fn tuple_parts<const N: usize>(
+        &self,
+        value: TypedValue,
+        target: Span,
+    ) -> Result<[TypedValue; N], ExecutionError> {
+        let message = |kind, text: &str| self.error(target, kind, text);
+        let Type::Tuple(types) = value.ty.unlabel() else {
+            return Err(message(
+                if matches!(value.ty, Type::Value) {
+                    "UnsupportedOperation"
+                } else {
+                    "UnexpectedType"
+                },
+                "Tuple assignment requires a tuple type.",
+            ));
+        };
+        let Value::Tuple(values) = value.value else {
+            return Err(message(
+                "UnexpectedType",
+                "Tuple assignment requires a tuple value.",
+            ));
+        };
+        if values.len() != N {
+            return Err(message(
+                "UnexpectedType",
+                "The tuple assignment arities do not match.",
+            ));
+        }
+        let mut parts = values.into_iter().zip(types).map(|(value, ty)| TypedValue {
+            value,
+            ty: ty.unlabel().clone(),
+        });
+        Ok(std::array::from_fn(|_| parts.next().unwrap()))
+    }
+
+    // Patterns
+    fn matching(
+        &mut self,
+        pattern: &ResolvedPattern,
+        single: bool,
+        subject: TypedValue,
+    ) -> Result<Match, ExecutionError> {
+        if single {
+            let mut values = Vec::new();
+            let matched = self
+                .match_single(pattern, &subject.value, Some(&subject.ty), &mut values)
+                .map_err(|e| self.error(e.span, e.kind, e.message))?;
+            if let Some(matched) = matched {
+                return Ok(Match::Single(matched.then_some(Bound::Values(values))));
+            }
+        }
+        Ok(Match::Search(Box::new(Matcher::new(
+            pattern.clone(),
+            subject,
+        ))))
+    }
+    /// Match a pattern for which `is_single` is true. The order of the checks is the order
+    /// of `Matcher`. None: this value needs the matcher.
+    fn match_single(
+        &self,
+        pattern: &ResolvedPattern,
+        value: &Value,
+        ty: Option<&Type>,
+        values: &mut Vec<(Ident, TypedValue)>,
+    ) -> Result<Option<bool>, MatchError> {
+        let children = |fields: &[ResolvedPattern], items: &[Value], values: &mut Vec<_>| {
+            if fields.len() != items.len() {
+                return Ok(Some(false));
+            }
+            for (field, item) in fields.iter().zip(items) {
+                match self.match_single(field, item, None, values)? {
+                    Some(true) => {}
+                    other => return Ok(other),
+                }
+            }
+            Ok(Some(true))
+        };
+        match &*pattern.kind {
+            R::Bind { name, ty: expected } => {
+                if let Some(expected) = expected {
+                    if !dynamic_matches(value, expected, self.interrupt, pattern.span)? {
+                        return Ok(Some(false));
+                    }
+                }
+                if let Some(name) = name {
+                    let ty = expected
+                        .as_ref()
+                        .or(ty)
+                        .cloned()
+                        .unwrap_or_else(|| value.ty());
+                    let value = value.clone();
+                    values.push((*name, TypedValue { value, ty }));
+                }
+                Ok(Some(true))
+            }
+            R::Literal(literal) => {
+                literal_matches(literal, value, self.interrupt, pattern.span).map(Some)
+            }
+            R::LivePin { name, .. } => {
+                let pin = self.lookup_variable(*name);
+                match pin.filter(|pin| !matches!(pin.value, Value::Uninitialized)) {
+                    Some(pin) => {
+                        pin_matches(value, &pin.value, self.interrupt, pattern.span).map(Some)
+                    }
+                    None => Ok(None),
+                }
+            }
+            R::Tuple(fields) => match value {
+                Value::Tuple(items) => children(fields, items, values),
+                _ => Ok(Some(false)),
+            },
+            R::Constructor {
+                datatypes,
+                name,
+                fields,
+                ..
+            } => {
+                let (constructor, items) = match value {
+                    // The matcher reads a concrete tree as its production label.
+                    Value::Data { datatype, .. } if datatype == "Tree" => return Ok(None),
+                    Value::Data {
+                        datatype,
+                        constructor,
+                        fields,
+                        ..
+                    } => {
+                        if !datatypes.iter().any(|name| datatype == name) {
+                            return Ok(Some(false));
+                        }
+                        (constructor.as_str(), fields)
+                    }
+                    Value::Node { name, children, .. } => (name.as_str(), children),
+                    _ => return Ok(Some(false)),
+                };
+                if datatypes.as_slice() == ["type"] || name != constructor {
+                    return Ok(Some(false));
+                }
+                children(fields, items, values)
+            }
+            R::Becomes(capture, child) => match self.match_single(child, value, ty, values)? {
+                Some(true) => self.match_single(capture, value, ty, values),
+                other => Ok(other),
+            },
+            _ => Ok(None),
+        }
+    }
+    /// `pattern := subject`
+    fn match_value(
+        &mut self,
+        pattern: &Pattern,
+        subject: TypedValue,
+    ) -> Result<Match, ExecutionError> {
+        let (resolved, subject) = self.prepare_subject(pattern, subject, self.current_span)?;
+        self.matching(&resolved.pattern, resolved.single, subject)
+    }
+    /// A `switch` case.
+    fn match_case(
+        &mut self,
+        pattern: &Pattern,
+        subject: &TypedValue,
+    ) -> Result<Match, ExecutionError> {
+        let resolved = self.resolved_pattern(pattern)?;
+        self.matching(&resolved.pattern, resolved.single, subject.clone())
+    }
+    /// A formal parameter that is a pattern.
+    fn match_formal(
+        &mut self,
+        pattern: &Pattern,
+        actual: &TypedValue,
+    ) -> Result<Match, ExecutionError> {
+        let resolved = self.resolved_pattern(pattern)?;
+        let mut found = self.matching(&resolved.pattern, resolved.single, actual.clone())?;
+        if let Match::Search(matcher) = &mut found {
+            matcher.bind_formal_types(crate::VecMap::new());
+        }
+        Ok(found)
+    }
+    fn match_element(
+        &mut self,
+        pattern: &ResolvedPattern,
+        single: bool,
+        value: &Value,
+        ty: &Type,
+    ) -> Result<Match, ExecutionError> {
+        let subject = TypedValue {
+            value: value.clone(),
+            ty: ty.clone(),
+        };
+        self.matching(pattern, single, subject)
+    }
+    /// Match an element with a variable, or with a tuple of variables and wildcards.
+    fn element<const N: usize>(
+        &self,
+        pattern: &ResolvedPattern,
+        value: &Value,
+        ty: &Type,
+    ) -> Result<Option<[TypedValue; N]>, ExecutionError> {
+        let fail = |e: MatchError| self.error(e.span, e.kind, e.message);
+        let mut parts = [const { None::<TypedValue> }; N];
+        let mut part = |pattern: &ResolvedPattern, value: &Value, ty: Option<&Type>, at: usize| {
+            let R::Bind { name, ty: expected } = &*pattern.kind else {
+                unreachable!("The compiler selects this operation only for variables.")
+            };
+            if let Some(expected) = expected {
+                if !dynamic_matches(value, expected, self.interrupt, pattern.span)? {
+                    return Ok(false);
+                }
+            }
+            parts[at] = Some(if name.is_none() {
+                void()
+            } else {
+                TypedValue {
+                    ty: match expected.as_ref().or(ty) {
+                        Some(ty) => ty.clone(),
+                        None => value.ty(),
+                    },
+                    value: value.clone(),
+                }
+            });
+            Ok(true)
+        };
+        if let R::Tuple(fields) = &*pattern.kind {
+            let Value::Tuple(items) = value else {
+                return Ok(None);
+            };
+            if items.len() != N {
+                return Ok(None);
+            }
+            for (at, (field, item)) in fields.iter().zip(items.iter()).enumerate() {
+                if !part(field, item, None, at).map_err(fail)? {
+                    return Ok(None);
+                }
+            }
+        } else if !part(pattern, value, Some(ty), 0).map_err(fail)? {
+            return Ok(None);
+        }
+        Ok(Some(parts.map(|part| part.unwrap())))
+    }
+
+    // Operations
+    /// `value ? otherwise` for a value that `defined` tests and `read` computes. None
+    /// selects the other value.
+    fn optional(
+        &mut self,
+        defined: Result<bool, ExecutionError>,
+        read: impl FnOnce(&mut Self) -> Result<TypedValue, ExecutionError>,
+    ) -> CompiledResult {
+        if !defined? {
+            return Ok(None);
+        }
+        match read(self) {
+            Ok(value) => Ok(Some(value)),
+            Err(error) if Self::runtime_failure(&error) => Ok(None),
+            Err(error) => Err(error),
+        }
+    }
+    fn has_field(
+        &self,
+        value: &TypedValue,
+        name: &str,
+        span: Span,
+    ) -> Result<bool, ExecutionError> {
+        crate::fields::has(&value.value, &value.ty, name, &self.session.datatypes)
+            .map_err(|error| self.error(self.trim_span(span), error.kind, error.message))
+    }
+    fn is_constructor(
+        &self,
+        value: &TypedValue,
+        name: &str,
+        span: Span,
+    ) -> Result<bool, ExecutionError> {
+        has_constructor(&value.value, &value.ty, name).ok_or_else(|| {
+            self.error(
+                self.trim_span(span),
+                "UnsupportedOperation",
+                "The is operator requires a node or constructor value.",
+            )
+        })
+    }
+    fn project(&self, value: &TypedValue, node: &Expr) -> Result<TypedValue, ExecutionError> {
+        let ExprKind::Project(receiver, selectors) = &node.kind else {
+            unreachable!()
+        };
+        self.project_fields(value, receiver.span, selectors, node.span)
+    }
+    fn appended(&self, value: TypedValue, span: Span) -> Result<Value, ExecutionError> {
+        if matches!(value.value, Value::Void | Value::Uninitialized) {
+            return Err(self.error(span, "NonVoidTypeRequired", "Append requires a value."));
+        }
+        Ok(value.value)
+    }
+    fn finish(&self, f: &Function, value: TypedValue) -> CompiledResult {
+        self.check_function_result(f, value).map(Some)
+    }
+    fn missing_return(&self, f: &Function) -> CompiledResult {
+        Err(self.error(
+            f.body.span(),
+            "MissingReturn",
+            "The function requires a return value.",
+        ))
+    }
+
+    // Syntax nodes that the evaluator interprets
+    fn enter(&mut self) -> Frame {
+        let parent = self.scope;
+        let mark = self.session.scopes.captures.get();
+        self.scope = self.session.scopes.allocate(parent);
+        Frame {
+            scope: self.scope,
+            parent,
+            mark,
+        }
+    }
+    fn give(&mut self, name: Ident, value: TypedValue, inferred: bool) {
+        self.insert(
+            name,
+            Binding {
+                ty: value.ty,
+                value: value.value,
+                inferred,
+                callable_declaration: false,
+            },
+        );
+    }
+    fn take(&mut self, frame: &Frame, name: Ident) -> TypedValue {
+        let scope = self.session.scopes.get_mut(frame.scope);
+        let binding = scope
+            .bindings
+            .get_mut(name)
+            .expect("The code gave this variable.");
+        TypedValue {
+            value: std::mem::replace(&mut binding.value, Value::Uninitialized),
+            ty: binding.ty.clone(),
+        }
+    }
+    fn leave(&mut self, frame: Frame) {
+        self.scope = frame.parent;
+        self.session.scopes.release(frame.scope, frame.mark);
+    }
+    /// Interpret a statement. Give the value of a `return` statement in it.
+    fn run_statement(&mut self, statement: &Stmt) -> CompiledResult {
+        match self.control_stmt(statement)? {
+            Flow::Value(_) => Ok(None),
+            Flow::Return(value) => Ok(Some(value)),
+            other => Err(ExecutionError::Transfer(Box::new(other))),
+        }
+    }
+}
+
+#[allow(warnings, clippy::all)]
+mod generated {
+    use super::super::functions::skips_case;
+    use super::*;
+    include!(concat!(env!("OUT_DIR"), "/compiled.rs"));
+}

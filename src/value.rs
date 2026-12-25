@@ -1,6 +1,5 @@
 use std::sync::Arc;
 
-
 use crate::command::{KeywordParameter, Type};
 use crate::grammar_values::SyntaxType;
 use crate::session::{ComposedFunction, Function, FunctionCandidate};
@@ -255,11 +254,16 @@ impl Value {
             } => datatype_type(*datatype, arguments),
             Self::Function(alternatives) => {
                 if let [f] = alternatives.as_slice() {
-                    return Type::Function(Shared::from(f.result.clone()), f.parameter_types.clone());
+                    return Type::Function(
+                        Shared::from(f.result.clone()),
+                        f.parameter_types.clone(),
+                    );
                 }
                 let types: Vec<_> = alternatives
                     .iter()
-                    .map(|f| Type::Function(Shared::from(f.result.clone()), f.parameter_types.clone()))
+                    .map(|f| {
+                        Type::Function(Shared::from(f.result.clone()), f.parameter_types.clone())
+                    })
                     .collect();
                 Type::Overloaded(types.into())
             }
@@ -571,7 +575,10 @@ impl Value {
 pub(crate) fn callable_equal(a: &Function, b: &Function) -> bool {
     a.environment == b.environment && a.syntax == b.syntax
 }
-fn equal_values(a: &Shared<crate::entries::Elements>, b: &Shared<crate::entries::Elements>) -> Result<bool, &'static str> {
+fn equal_values(
+    a: &Shared<crate::entries::Elements>,
+    b: &Shared<crate::entries::Elements>,
+) -> Result<bool, &'static str> {
     if a.ptr_eq(b) {
         return Ok(true);
     }
@@ -635,7 +642,9 @@ impl Value {
 /// Both are external types, which do not indent.
 fn indents(value: &Value) -> bool {
     match value {
-        Value::List(_) | Value::Set(_) | Value::Map(_) | Value::Tuple(_) | Value::Location(_) => true,
+        Value::List(_) | Value::Set(_) | Value::Map(_) | Value::Tuple(_) | Value::Location(_) => {
+            true
+        }
         Value::Node { .. } => true,
         Value::Data { datatype, .. } => datatype != "Tree" && datatype != "type",
         _ => false,
@@ -888,8 +897,10 @@ mod tests {
             Type::Map(Shared::from(Type::Void), Shared::from(Type::Void))
         );
         assert!(Value::List(vec![].into()).matches(&Type::List(Shared::from(Type::Int))));
-        assert!(Value::Map(vec![].into())
-            .matches(&Type::Map(Shared::from(Type::Str), Shared::from(Type::Bool))));
+        assert!(Value::Map(vec![].into()).matches(&Type::Map(
+            Shared::from(Type::Str),
+            Shared::from(Type::Bool)
+        )));
     }
 
     #[test]
@@ -937,7 +948,10 @@ mod tests {
         )));
         assert!(!constructor.matches(&Type::Function(Shared::from(Type::Value), vec![])));
         let narrow = constructor_value(Type::Int);
-        assert!(narrow.matches(&Type::Function(Shared::from(Type::Value), vec![Type::Value])));
+        assert!(narrow.matches(&Type::Function(
+            Shared::from(Type::Value),
+            vec![Type::Value]
+        )));
         assert!(!narrow.matches(&Type::Function(Shared::from(Type::Value), vec![Type::Bool])));
     }
     fn data(keywords: crate::VecMap<Value>) -> Value {
@@ -980,44 +994,57 @@ mod tests {
     #[test]
     fn function_types_use_parameter_types_for_every_alternative() {
         use crate::command::{Expr, ExprKind, FunctionBody};
-        let first = Arc::new(Function { environment: 0, code: Arc::new(crate::session::FunctionCode {
-            memo: None,
-            syntax: "test-function".into(),
-            result: Type::Int,
-            parameters: vec![],
-            parameter_types: vec![Type::Str],
-            keywords: vec![],
-            guard: vec![],
-            is_default: false,
-            name: None,
-            type_bindings: crate::VecMap::new(),
-            dynamic_type_bindings: crate::VecMap::new(),
-            body: FunctionBody::Expression(Expr {
-                kind: ExprKind::Integer("1".into()),
-                span: crate::Span { start: 0, end: 1 },
-            }.into()),
-            source: Arc::new(Source::new("test:///value", "1")),
-            signature: "int (str);".into(),
-            accumulators: vec![],
-            property: Default::default(),
-}) });
+        let first = Arc::new(Function {
+            environment: 0,
+            code: Arc::new(crate::session::FunctionCode {
+                memo: None,
+                syntax: "test-function".into(),
+                result: Type::Int,
+                parameters: vec![],
+                parameter_types: vec![Type::Str],
+                keywords: vec![],
+                guard: vec![],
+                is_default: false,
+                name: None,
+                type_bindings: crate::VecMap::new(),
+                dynamic_type_bindings: crate::VecMap::new(),
+                body: FunctionBody::Expression(
+                    Expr {
+                        kind: ExprKind::Integer("1".into()),
+                        span: crate::Span { start: 0, end: 1 },
+                    }
+                    .into(),
+                ),
+                source: Arc::new(Source::new("test:///value", "1")),
+                signature: "int (str);".into(),
+                accumulators: vec![],
+                property: Default::default(),
+                compiled: None,
+            }),
+        });
         let mut second = (*first).clone();
         let code = Arc::make_mut(&mut second.code);
         code.result = Type::Bool;
         code.parameter_types = vec![Type::Int];
         code.signature = "bool (int);".into();
         let first_type = Type::Function(Shared::from(Type::Int), vec![Type::Str]);
-        assert_eq!(Value::Function(vec![first.clone().into()].into()).ty(), first_type);
+        assert_eq!(
+            Value::Function(vec![first.clone().into()].into()).ty(),
+            first_type
+        );
         assert_eq!(
             Value::Function(vec![first.clone().into()].into()).display(),
             "int (str);"
         );
         assert_eq!(
             Value::Function(vec![first.into(), Arc::new(second).into()].into()).ty(),
-            Type::Overloaded(vec![
-                first_type,
-                Type::Function(Shared::from(Type::Bool), vec![Type::Int]),
-            ].into())
+            Type::Overloaded(
+                vec![
+                    first_type,
+                    Type::Function(Shared::from(Type::Bool), vec![Type::Int]),
+                ]
+                .into()
+            )
         );
     }
 

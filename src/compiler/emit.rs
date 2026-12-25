@@ -1,0 +1,2320 @@
+//! Write the Rust code of one function.
+//!
+//! The code follows the evaluation order of the evaluator. Each intermediate value gets a
+//! Rust variable. A condition writes its own code around the code for a solution, so a
+//! pattern with more solutions becomes a loop.
+use super::walk::{self, Node, Uses};
+use crate::command::*;
+use crate::name::Ident;
+use crate::{Source, Span};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::fmt::Write;
+
+#[derive(Clone, Copy)]
+pub(crate) enum Body<'a> {
+    Expr(&'a Expr),
+    Block(&'a Stmt),
+    Other(Span),
+}
+impl<'a> From<&'a FunctionBody> for Body<'a> {
+    fn from(body: &'a FunctionBody) -> Self {
+        match body {
+            FunctionBody::Memoized { body, .. } => (&**body).into(),
+            FunctionBody::Expression(e) => Self::Expr(e),
+            FunctionBody::Block(s) => Self::Block(s),
+            other => Self::Other(other.span()),
+        }
+    }
+}
+impl Body<'_> {
+    pub fn span(&self) -> Span {
+        match self {
+            Self::Expr(e) => e.span,
+            Self::Block(s) => s.span,
+            Self::Other(span) => *span,
+        }
+    }
+}
+pub(crate) struct Job<'a> {
+    pub name: Option<Ident>,
+    pub result: &'a Type,
+    pub parameters: &'a [Parameter],
+    pub keywords: &'a [KeywordParameter],
+    pub guard: &'a [Clause],
+    pub body: Body<'a>,
+    /// The variables of the enclosing functions and of the module.
+    pub outer: BTreeSet<Ident>,
+}
+pub(crate) struct Compiled {
+    pub code: String,
+    /// The table entry.
+    pub entry: String,
+    pub parts: Vec<String>,
+}
+
+/// The reason why a part has no direct translation.
+type Res<T> = Result<T, String>;
+fn no<T>(reason: impl Into<String>) -> Res<T> {
+    Err(reason.into())
+}
+
+/// The Rust type of a value. The first three also fix the Rascal type.
+#[derive(Clone, Copy, PartialEq, Debug)]
+enum Kind {
+    Int,
+    Bool,
+    Str,
+    Any,
+}
+impl Kind {
+    fn of(ty: &Type) -> Self {
+        match ty {
+            Type::Int => Self::Int,
+            Type::Bool => Self::Bool,
+            Type::Str => Self::Str,
+            _ => Self::Any,
+        }
+    }
+    /// Convert the code of a `TypedValue` to this kind.
+    fn from_any(self, code: &str) -> String {
+        match self {
+            Self::Int => format!("to_int({code})"),
+            Self::Bool => format!("to_bool({code})"),
+            Self::Str => format!("to_str({code})"),
+            Self::Any => code.into(),
+        }
+    }
+    fn to_any(self, code: &str) -> String {
+        match self {
+            Self::Int => format!("int({code})"),
+            Self::Bool => format!("boolean({code})"),
+            Self::Str => format!("string({code})"),
+            Self::Any => code.into(),
+        }
+    }
+}
+#[derive(Clone)]
+struct Variable {
+    code: String,
+    kind: Kind,
+    /// The type follows the assigned values.
+    inferred: bool,
+    /// The declaration has no initializer.
+    unset: bool,
+    /// The declaration in the source.
+    key: usize,
+}
+struct Operand {
+    code: String,
+    kind: Kind,
+    /// The code names a Rascal variable, so a use of the value copies it.
+    variable: bool,
+}
+impl Operand {
+    fn new(code: impl Into<String>, kind: Kind) -> Self {
+        Self {
+            code: code.into(),
+            kind,
+            variable: false,
+        }
+    }
+    fn owned(&self) -> String {
+        if self.variable && self.kind != Kind::Bool {
+            format!("{}.clone()", self.code)
+        } else {
+            self.code.clone()
+        }
+    }
+    fn any(&self) -> String {
+        self.kind.to_any(&self.owned())
+    }
+    fn any_ref(&self) -> String {
+        match self.kind {
+            Kind::Any => format!("&{}", self.code),
+            _ => format!("&{}", self.any()),
+        }
+    }
+}
+#[derive(Clone, Copy, PartialEq)]
+enum ContextKind {
+    Loop,
+    If,
+    Switch,
+}
+/// A statement that can be the target of a control statement.
+#[derive(Clone)]
+struct Context {
+    kind: ContextKind,
+    label: Option<Ident>,
+    leave: String,
+    next: String,
+    /// Code that selects the next solution. None: `fail` is not supported here.
+    fail: Option<String>,
+    /// The variable for the values of `append`.
+    values: Option<String>,
+}
+
+type Solution<'s, 'a> = dyn FnMut(&mut Emitter<'a>) -> Res<()> + 's;
+
+struct Emitter<'a> {
+    source: &'a Source,
+    job: &'a Job<'a>,
+    out: String,
+    next: usize,
+    scopes: Vec<BTreeMap<Ident, Variable>>,
+    contexts: Vec<Context>,
+    names: Vec<Ident>,
+    /// The position of each syntax node.
+    positions: HashMap<*const (), usize>,
+    nodes: Vec<usize>,
+    /// The names that some part of the function assigns.
+    assigned: BTreeSet<Ident>,
+    /// The evaluator can keep these names in a scope where compiled code does not have them.
+    leaked: BTreeSet<Ident>,
+    no_variable: BTreeSet<Ident>,
+    no_name: BTreeSet<Ident>,
+    variable: BTreeSet<Ident>,
+    /// The declarations of variables that get values of different types.
+    general: BTreeSet<usize>,
+    restart: bool,
+    /// The current statement is the direct body of a loop.
+    loose: bool,
+    fail_function: String,
+    parts: Vec<(usize, String)>,
+}
+
+pub(crate) fn function(source: &Source, job: &Job, name: &str) -> Res<Compiled> {
+    if job
+        .keywords
+        .iter()
+        .any(|keyword| has_parameter(&keyword.ty))
+    {
+        return no("type parameters");
+    }
+    if matches!(job.body, Body::Other(_)) {
+        return no("native body");
+    }
+    if has_parameter(job.result) {
+        return no("type parameters");
+    }
+    let mut general = BTreeSet::new();
+    loop {
+        let mut e = Emitter {
+            source,
+            job,
+            out: String::new(),
+            next: 0,
+            scopes: vec![BTreeMap::new()],
+            contexts: Vec::new(),
+            names: Vec::new(),
+            positions: HashMap::new(),
+            nodes: Vec::new(),
+            assigned: BTreeSet::new(),
+            leaked: BTreeSet::new(),
+            no_variable: BTreeSet::new(),
+            no_name: BTreeSet::new(),
+            variable: BTreeSet::new(),
+            general: std::mem::take(&mut general),
+            restart: false,
+            loose: false,
+            fail_function: "return Ok(None);".into(),
+            parts: Vec::new(),
+        };
+        let result = e.function();
+        if e.restart {
+            general = e.general;
+            continue;
+        }
+        result?;
+        return Ok(e.finish(name));
+    }
+}
+fn has_parameter(ty: &Type) -> bool {
+    matches!(ty, Type::Syntax(_)) || crate::generics::has_parameters(ty)
+}
+/// The evaluator can match the pattern without a search.
+fn is_direct(pattern: &Pattern) -> bool {
+    matches!(
+        pattern.kind,
+        PatternKind::Wildcard | PatternKind::Name(_) | PatternKind::Typed(..)
+    )
+}
+fn node_address(node: Node) -> *const () {
+    match node {
+        Node::Expr(e) => e as *const Expr as *const (),
+        Node::Stmt(s) => &s.kind as *const StmtKind as *const (),
+        Node::Pattern(p) => &p.kind as *const PatternKind as *const (),
+        Node::Target(t) => &t.kind as *const AssignableKind as *const (),
+    }
+}
+
+impl<'a> Emitter<'a> {
+    fn finish(mut self, name: &str) -> Compiled {
+        self.parts.sort();
+        let list = |names: Vec<&Ident>| {
+            let names: Vec<_> = names.iter().map(|n| format!("{:?}", n.as_str())).collect();
+            format!("&[{}]", names.join(", "))
+        };
+        // `Constants::of` visits the nodes in order.
+        let mut order: Vec<_> = (0..self.nodes.len()).collect();
+        order.sort_by_key(|at| self.nodes[*at]);
+        let mut code = self.out;
+        for (sorted, at) in order.iter().enumerate() {
+            code = code.replace(&format!("(NODE{at})"), &format!("({sorted})"));
+        }
+        let nodes: Vec<_> = order.iter().map(|at| self.nodes[*at].to_string()).collect();
+        let span = self.job.body.span();
+        Compiled {
+            code: format!(
+                "static K{name}: Constants = Constants::new({}, &[{}]);\n\
+                 fn {name}(e: &mut Evaluator, f: &Function, args: &[TypedValue], call: &Call) -> CompiledResult {{\n\
+                 let k = K{name}.of(f);\n{code}}}\n",
+                list(self.names.iter().collect()),
+                nodes.join(", "),
+            ),
+            entry: format!(
+                "CompiledFunction {{ start: {}, end: {}, assumptions: Assumptions {{ \
+                 no_variable: {}, no_name: {}, variable: {}, names: OnceLock::new() }}, run: {name} }},\n",
+                span.start,
+                span.end,
+                list(self.no_variable.difference(&self.no_name).collect()),
+                list(self.no_name.iter().collect()),
+                list(self.variable.iter().collect()),
+            ),
+            parts: self
+                .parts
+                .into_iter()
+                .map(|(offset, reason)| format!("{offset}: {reason}"))
+                .collect(),
+        }
+    }
+
+    // Output
+    fn line(&mut self, code: impl AsRef<str>) {
+        self.out.push_str(code.as_ref());
+        self.out.push('\n');
+    }
+    fn fresh(&mut self, prefix: &str) -> String {
+        self.next += 1;
+        format!("{prefix}{}", self.next)
+    }
+    /// Keep a value in a new Rust variable.
+    fn keep(&mut self, code: impl AsRef<str>, kind: Kind) -> Operand {
+        let name = self.fresh("t");
+        self.line(format!("let {name} = {};", code.as_ref()));
+        Operand::new(name, kind)
+    }
+    fn at(&mut self, span: Span) {
+        let span = self.source.trim_end(span);
+        self.line(format!("e.at({}, {});", span.start, span.end));
+    }
+    fn name(&mut self, name: Ident) -> String {
+        let at = self
+            .names
+            .iter()
+            .position(|n| *n == name)
+            .unwrap_or_else(|| {
+                self.names.push(name);
+                self.names.len() - 1
+            });
+        format!("k.name({at})")
+    }
+    fn node(&mut self, node: Node) -> String {
+        let position = self.positions[&node_address(node)];
+        let at = self
+            .nodes
+            .iter()
+            .position(|n| *n == position)
+            .unwrap_or_else(|| {
+                self.nodes.push(position);
+                self.nodes.len() - 1
+            });
+        let kind = match node {
+            Node::Expr(_) => "expr",
+            Node::Stmt(_) => "stmt",
+            Node::Pattern(_) => "pattern",
+            Node::Target(_) => "target",
+        };
+        format!("k.{kind}(NODE{at})")
+    }
+
+    // Variables
+    fn find(&self, name: Ident) -> Option<&Variable> {
+        self.scopes.iter().rev().find_map(|scope| scope.get(&name))
+    }
+    fn locals<'n>(&self, names: impl IntoIterator<Item = &'n Ident>) -> Vec<Ident> {
+        let known = names.into_iter().filter(|name| self.find(**name).is_some());
+        known.copied().collect()
+    }
+    fn declare(
+        &mut self,
+        name: Ident,
+        kind: Kind,
+        inferred: bool,
+        unset: bool,
+        key: usize,
+    ) -> String {
+        let text: String = name
+            .chars()
+            .map(|c| if c.is_ascii_alphanumeric() { c } else { '_' })
+            .collect();
+        let code = self.fresh(&format!("v_{text}_"));
+        let variable = Variable {
+            code: code.clone(),
+            kind,
+            inferred,
+            unset,
+            key,
+        };
+        self.scopes.last_mut().unwrap().insert(name, variable);
+        code
+    }
+    /// The variable needs a general Rust type. Write the function again with that type.
+    fn generalize<T>(&mut self, key: usize) -> Res<T> {
+        self.general.insert(key);
+        self.restart = true;
+        no("restart")
+    }
+    /// Run `write`, and undo its output if there is no translation.
+    fn attempt<T>(&mut self, write: impl FnOnce(&mut Self) -> Res<T>) -> Res<T> {
+        let length = self.out.len();
+        let scopes = self.scopes.clone();
+        let contexts = self.contexts.len();
+        let (names, nodes, parts) = (self.names.len(), self.nodes.len(), self.parts.len());
+        let assumptions = (
+            self.no_variable.clone(),
+            self.no_name.clone(),
+            self.variable.clone(),
+        );
+        let loose = self.loose;
+        let result = write(self);
+        if result.is_err() {
+            self.out.truncate(length);
+            self.scopes = scopes;
+            self.contexts.truncate(contexts);
+            self.names.truncate(names);
+            self.nodes.truncate(nodes);
+            self.parts.truncate(parts);
+            (self.no_variable, self.no_name, self.variable) = assumptions;
+            self.loose = loose;
+        }
+        result
+    }
+    /// Write code in a new Rascal scope.
+    fn scoped<T>(&mut self, write: impl FnOnce(&mut Self) -> Res<T>) -> Res<T> {
+        self.scopes.push(BTreeMap::new());
+        let result = write(self);
+        self.scopes.pop();
+        result
+    }
+
+    // Function
+    fn function(&mut self) -> Res<()> {
+        let mut positions = HashMap::new();
+        let mut at = 0;
+        let mut count = |node: Node| {
+            positions.insert(node_address(node), at);
+            at += 1;
+        };
+        fn all<'n>(node: Node<'n>, count: &mut dyn FnMut(Node<'n>)) {
+            count(node);
+            walk::children(node, &mut |child| all(child, count));
+        }
+        let mut uses = Uses::default();
+        for keyword in self.job.keywords {
+            uses.add(Node::Expr(&keyword.default));
+        }
+        walk::clauses(self.job.guard, &mut |node| {
+            all(node, &mut count);
+            uses.add(node);
+        });
+        let body = match self.job.body {
+            Body::Expr(e) => Node::Expr(e),
+            Body::Block(s) => Node::Stmt(s),
+            Body::Other(_) => unreachable!(),
+        };
+        all(body, &mut count);
+        uses.add(body);
+        self.positions = positions;
+        self.assigned = uses.assigned;
+        self.line(format!("e.check({})?;", span_code(self.job.body.span())));
+        let job = self.job;
+        if job.parameters.iter().all(|p| {
+            matches!(
+                p.pattern.kind,
+                PatternKind::Typed(..) | PatternKind::Wildcard
+            )
+        }) {
+            for (at, parameter) in job.parameters.iter().enumerate() {
+                let PatternKind::Typed(ty, name) = &parameter.pattern.kind else {
+                    continue;
+                };
+                if has_parameter(ty) {
+                    return no("type parameters");
+                }
+                self.line(format!(
+                    "if !args[{at}].value.matches(&f.parameter_types[{at}]) {{ return Ok(None); }}"
+                ));
+                if name == "_" {
+                    continue;
+                }
+                let kind = if parameter.varargs {
+                    Kind::Any
+                } else {
+                    Kind::of(ty)
+                };
+                let code = self.declare(*name, kind, false, false, parameter.span.start);
+                let value = kind.from_any(&format!(
+                    "TypedValue {{ value: args[{at}].value.clone(), ty: f.parameter_types[{at}].clone() }}"
+                ));
+                self.line(format!("let mut {code} = {value};"));
+            }
+            if job.guard.is_empty() {
+                self.keywords()?;
+                return self.body();
+            }
+            self.guarded()?;
+        } else {
+            self.formals(0)?;
+        }
+        self.line("Ok(None)");
+        Ok(())
+    }
+    /// Match the parameters from left to right. Each solution runs the body.
+    fn formals(&mut self, at: usize) -> Res<()> {
+        let job = self.job;
+        let Some(parameter) = job.parameters.get(at) else {
+            return self.guarded();
+        };
+        if parameter.varargs {
+            return no("a variable number of arguments with a pattern");
+        }
+        let pattern = format!("&f.parameters[{at}].pattern");
+        let found = self.fresh("m");
+        self.pattern_names(&parameter.pattern, false)?;
+        self.line(format!(
+            "let mut {found} = e.match_formal({pattern}, &args[{at}])?;"
+        ));
+        self.solutions(&found, &parameter.pattern, &mut |e| e.formals(at + 1))
+    }
+    /// The evaluator computes the defaults of the keyword parameters.
+    fn keywords(&mut self) -> Res<()> {
+        let job = self.job;
+        if job.keywords.is_empty() {
+            return Ok(());
+        }
+        let mut uses = Uses::default();
+        for keyword in job.keywords {
+            uses.add(Node::Expr(&keyword.default));
+        }
+        if !uses.assigned.is_empty() || !uses.captured.is_empty() {
+            return no("a keyword default with an effect");
+        }
+        self.line("let frame = e.enter();");
+        for name in self.locals(&uses.read) {
+            let variable = self.find(name).unwrap().clone();
+            let key = self.name(name);
+            let value = variable.kind.to_any(&format!("{}.clone()", variable.code));
+            self.line(format!("e.give({key}, {value}, false);"));
+        }
+        self.line("e.bind_keywords(&f.keywords, call.keywords, call.source, call.span)?;");
+        for keyword in job.keywords {
+            let presence = crate::session::keyword_presence_name(&keyword.name).into();
+            for (name, kind) in [
+                (keyword.name, Kind::of(&keyword.ty)),
+                (presence, Kind::Bool),
+            ] {
+                let key = self.name(name);
+                let code = self.declare(name, kind, false, false, keyword.span.start);
+                let value = kind.from_any(&format!("e.take(&frame, {key})"));
+                self.line(format!("let mut {code} = {value};"));
+            }
+        }
+        self.line("e.leave(frame);");
+        Ok(())
+    }
+    fn guarded(&mut self) -> Res<()> {
+        self.keywords()?;
+        let job = self.job;
+        let once = !matches!(job.body, Body::Block(s) if Uses::of(Node::Stmt(s)).transfers);
+        self.clauses(job.guard, once, &mut |e| {
+            let label = e.fresh("'body");
+            let fail = format!("break {label};");
+            let outer = std::mem::replace(&mut e.fail_function, fail);
+            e.line(format!("{label}: {{"));
+            e.body()?;
+            e.line("}");
+            e.fail_function = outer;
+            Ok(())
+        })
+    }
+    fn body(&mut self) -> Res<()> {
+        match self.job.body {
+            Body::Expr(expression) => {
+                if let ExprKind::Visit { .. } | ExprKind::Lambda { .. } = expression.kind {
+                    return no("the whole body is one interpreted part");
+                }
+                let value = self.expr(expression)?;
+                if self
+                    .parts
+                    .iter()
+                    .any(|(at, _)| *at == expression.span.start)
+                    && self
+                        .nodes
+                        .contains(&self.positions[&node_address(Node::Expr(expression))])
+                    && !matches!(expression.kind, ExprKind::Project(..))
+                {
+                    return no("the whole body is one interpreted part");
+                }
+                self.result(&value);
+            }
+            Body::Block(statement) => {
+                let StmtKind::Block(statements) = &statement.kind else {
+                    return no("a body without a block");
+                };
+                self.scoped(|e| e.block(statements))?;
+                if *self.job.result == Type::Void {
+                    self.line("return Ok(Some(void()));");
+                } else {
+                    self.line("return e.missing_return(f);");
+                }
+            }
+            Body::Other(_) => unreachable!(),
+        }
+        Ok(())
+    }
+    fn result(&mut self, value: &Operand) {
+        if value.kind != Kind::Any && value.kind == Kind::of(self.job.result) {
+            self.line(format!("return Ok(Some({}));", value.any()));
+        } else {
+            self.line(format!("return e.finish(f, {});", value.any()));
+        }
+    }
+
+    // Statements
+    fn block(&mut self, statements: &'a [Stmt]) -> Res<()> {
+        self.loose = false;
+        for statement in statements {
+            self.stmt(statement, None)?;
+        }
+        Ok(())
+    }
+    /// The body of a loop or a condition.
+    fn nested(&mut self, statement: &'a Stmt, in_loop: bool) -> Res<()> {
+        self.line("{");
+        let loose = std::mem::replace(&mut self.loose, in_loop);
+        self.scoped(|e| e.stmt(statement, None))?;
+        self.loose = loose;
+        self.line("}");
+        Ok(())
+    }
+    fn stmt(&mut self, statement: &'a Stmt, label: Option<Ident>) -> Res<()> {
+        match self.attempt(|e| e.direct_stmt(statement, label)) {
+            Err(reason) if !self.restart => self.interpreted_stmt(statement, reason),
+            result => result,
+        }
+    }
+    fn direct_stmt(&mut self, statement: &'a Stmt, label: Option<Ident>) -> Res<()> {
+        match &statement.kind {
+            StmtKind::Empty => {}
+            StmtKind::Block(statements) => {
+                self.line("{");
+                let loose = self.loose;
+                self.scoped(|e| e.block(statements))?;
+                self.loose = loose;
+                self.line("}");
+            }
+            StmtKind::Expr(expression) => {
+                self.line("{");
+                self.scoped(|e| {
+                    let leaked = e.leaked.clone();
+                    e.expr(expression)?;
+                    e.leaked = leaked;
+                    Ok(())
+                })?;
+                self.line("}");
+            }
+            StmtKind::Declare(ty, declarations) => {
+                if has_parameter(ty) {
+                    return no("a declaration with type parameters");
+                }
+                for (name, value) in declarations {
+                    self.declaration(statement, ty, *name, value.as_ref())?;
+                }
+            }
+            StmtKind::Assign(target, op, value) => self.assignment(target, op, value)?,
+            StmtKind::Return(value) => {
+                self.line("{");
+                match value {
+                    Some(value) => {
+                        let value = self.expr(value)?;
+                        self.result(&value);
+                    }
+                    None => self.line("return e.finish(f, void());"),
+                }
+                self.line("}");
+            }
+            StmtKind::If(clauses, yes, no) => {
+                let done = self.fresh("'if");
+                self.line(format!("{done}: {{"));
+                let once = !Uses::of(Node::Stmt(yes)).transfers;
+                self.scoped(|e| {
+                    e.clauses(clauses, once, &mut |e| {
+                        let next = e.fresh("'then");
+                        e.contexts.push(Context {
+                            kind: ContextKind::If,
+                            label,
+                            leave: String::new(),
+                            next: String::new(),
+                            fail: Some(format!("break {next};")),
+                            values: None,
+                        });
+                        e.line(format!("{next}: {{"));
+                        e.nested(yes, false)?;
+                        e.line(format!("break {done};\n}}"));
+                        e.contexts.pop();
+                        Ok(())
+                    })
+                })?;
+                if let Some(no) = no {
+                    self.nested(no, false)?;
+                }
+                self.line("}");
+            }
+            StmtKind::For { .. } | StmtKind::While(..) | StmtKind::DoWhile(..) => {
+                self.line("{");
+                self.looping(statement, label)?;
+                self.line("}");
+            }
+            StmtKind::Switch(subject, cases) => self.switch(subject, cases)?,
+            StmtKind::Labeled(label, inner) => {
+                if !matches!(
+                    inner.kind,
+                    StmtKind::If(..)
+                        | StmtKind::For { .. }
+                        | StmtKind::While(..)
+                        | StmtKind::DoWhile(..)
+                ) {
+                    return no("a label on this statement");
+                }
+                self.direct_stmt(inner, Some(*label))?;
+            }
+            StmtKind::Append(target, inner) => {
+                let StmtKind::Expr(value) = &inner.kind else {
+                    return no("append of a statement");
+                };
+                let context = self
+                    .contexts
+                    .iter()
+                    .rev()
+                    .find(|c| c.values.is_some() && (target.is_none() || c.label == *target));
+                let Some(values) = context.and_then(|c| c.values.clone()) else {
+                    return no("append to an outer target");
+                };
+                self.line("{");
+                let value = self.expr(value)?;
+                self.line(format!(
+                    "{values}.push(e.appended({}, {})?);\n}}",
+                    value.any(),
+                    span_code(inner.span)
+                ));
+            }
+            StmtKind::Break(target) | StmtKind::Continue(target) => {
+                let Some(context) = self.contexts.iter().rev().find(|c| {
+                    c.kind == ContextKind::Loop && (target.is_none() || c.label == *target)
+                }) else {
+                    return no("loop control without a loop");
+                };
+                if context.label != *target {
+                    return no("unlabeled control in a labeled loop");
+                }
+                let code = if matches!(statement.kind, StmtKind::Break(_)) {
+                    &context.leave
+                } else {
+                    &context.next
+                };
+                self.line(code.clone());
+            }
+            StmtKind::Fail(target) => {
+                let context = self.contexts.iter().rev().find(|c| {
+                    c.kind == ContextKind::Switch
+                        || c.kind != ContextKind::Loop && target.is_none()
+                        || c.kind == ContextKind::Loop && (target.is_none() || c.label == *target)
+                        || target.is_some() && c.label == *target
+                });
+                match context {
+                    Some(context) => match context.fail.clone() {
+                        Some(code)
+                            if target.is_some()
+                                || context.kind != ContextKind::Loop
+                                || context.label.is_none() =>
+                        {
+                            self.line(code)
+                        }
+                        _ => return no("fail in this loop"),
+                    },
+                    None if target.is_none() || *target == self.job.name => {
+                        self.line(self.fail_function.clone());
+                    }
+                    None => return no("fail with an unknown label"),
+                }
+            }
+            StmtKind::Throw(value) => {
+                self.line("{");
+                let operand = self.expr(value)?;
+                let span = span_code(value.span);
+                self.line(format!(
+                    "let v = e.required_value({}, {span})?;\nreturn Err(e.thrown(v.value, {span}));\n}}",
+                    operand.any()
+                ));
+            }
+            StmtKind::Function { .. } => return no("nested function"),
+            StmtKind::Try { .. } => return no("try"),
+            StmtKind::Solve(..) => return no("solve"),
+            StmtKind::Insert(..) => return no("insert"),
+            StmtKind::Assert(..) => return no("assert"),
+            StmtKind::LocalJavaDeclaration => return no("Java declaration"),
+        }
+        Ok(())
+    }
+    fn declaration(
+        &mut self,
+        statement: &'a Stmt,
+        ty: &Type,
+        name: Ident,
+        value: Option<&'a Expr>,
+    ) -> Res<()> {
+        if self.scopes.last().unwrap().contains_key(&name) || self.leaked.contains(&name) {
+            return no("second declaration in one scope");
+        }
+        let key = value.map_or(statement.span.start, |v| v.span.start);
+        let Some(value) = value else {
+            let node = self.node(Node::Stmt(statement));
+            let code = self.declare(name, Kind::Any, false, true, key);
+            self.line(format!("let mut {code} = unset(e.declared_type({node})?);"));
+            return Ok(());
+        };
+        let kind = Kind::of(ty);
+        let result = self.fresh("d");
+        self.line(format!("let {result} = {{"));
+        if kind == Kind::Any {
+            let node = self.node(Node::Stmt(statement));
+            self.line(format!("let ty = e.declared_type({node})?;"));
+        }
+        let operand = self.expr(value)?;
+        if kind != Kind::Any && operand.kind == kind {
+            self.line(operand.owned());
+        } else {
+            let ty = match kind {
+                Kind::Int => "Type::Int",
+                Kind::Bool => "Type::Bool",
+                Kind::Str => "Type::Str",
+                Kind::Any => "ty",
+            };
+            let code = format!(
+                "e.declared({}, {ty}, {})?",
+                operand.any(),
+                span_code(value.span)
+            );
+            self.line(kind.from_any(&code));
+        }
+        self.line("};");
+        let code = self.declare(name, kind, false, false, key);
+        self.line(format!("let mut {code} = {result};"));
+        Ok(())
+    }
+    fn assignment(&mut self, target: &'a Assignable, op: &str, value: &'a Expr) -> Res<()> {
+        match &target.kind {
+            AssignableKind::Name(name) if self.find(*name).is_some() => {
+                self.line("{");
+                let operand = self.expr(value)?;
+                self.assign_local(*name, target.span, op, &operand)?;
+                self.line("}");
+            }
+            AssignableKind::Name(name) if self.job.outer.contains(name) => {
+                self.captured(*name)?;
+                self.assign_node(target, op, value)?;
+            }
+            AssignableKind::Name(name) => {
+                if op != "=" && op != "?=" {
+                    return no("an operation on a variable without a declaration");
+                }
+                let result = self.fresh("d");
+                self.line(format!("let {result} = {{"));
+                let operand = self.expr(value)?;
+                let kind = self.introduced_kind(target.span.start, operand.kind);
+                if operand.kind == Kind::Any {
+                    self.line(format!(
+                        "e.introduced({}, {})?",
+                        operand.owned(),
+                        span_code(target.span)
+                    ));
+                } else {
+                    self.line(if kind == Kind::Any {
+                        operand.any()
+                    } else {
+                        operand.owned()
+                    });
+                }
+                self.line("};");
+                self.introduce(*name, target.span, kind, &result)?;
+            }
+            AssignableKind::Tuple(targets)
+                if op == "="
+                    && targets
+                        .iter()
+                        .all(|t| matches!(t.kind, AssignableKind::Name(_))) =>
+            {
+                self.tuple_assignment(target, targets, value)?;
+            }
+            _ => self.assign_node(target, op, value)?,
+        }
+        Ok(())
+    }
+    fn introduced_kind(&self, key: usize, kind: Kind) -> Kind {
+        if self.general.contains(&key) {
+            Kind::Any
+        } else {
+            kind
+        }
+    }
+    fn introduce(&mut self, name: Ident, target: Span, kind: Kind, value: &str) -> Res<()> {
+        if self.loose {
+            return no("a new variable in the direct body of a loop");
+        }
+        if self.leaked.contains(&name) {
+            return no("a name that another part of the scope sets");
+        }
+        self.no_name.insert(name);
+        let code = self.declare(name, kind, true, false, target.start);
+        self.line(format!("let mut {code} = {value};"));
+        Ok(())
+    }
+    /// Assign an operand to a Rust variable.
+    fn assign_local(&mut self, name: Ident, target: Span, op: &str, operand: &Operand) -> Res<()> {
+        let variable = self.find(name).unwrap().clone();
+        let code = &variable.code;
+        let same = operand.kind == variable.kind;
+        match (variable.kind, op) {
+            (Kind::Any, _) => self.line(format!(
+                "e.assign_local(&mut {code}, {}, {op:?}, {}, {})?;",
+                variable.inferred,
+                operand.any(),
+                span_code(target)
+            )),
+            (_, "=") if same => self.line(format!("{code} = {};", operand.owned())),
+            (_, "?=") if same => {}
+            (Kind::Int, "+=" | "-=" | "*=") if same => {
+                self.line(format!("{code} = &{code} {} &{};", &op[..1], operand.code))
+            }
+            _ if variable.inferred => return self.generalize(variable.key),
+            (kind, _) => {
+                let old = kind.to_any(&format!("{code}.clone()"));
+                self.line(format!(
+                    "let mut v = {old};\ne.assign_local(&mut v, false, {op:?}, {}, {})?;\n{code} = {};",
+                    operand.any(),
+                    span_code(target),
+                    kind.from_any("v")
+                ));
+            }
+        }
+        Ok(())
+    }
+    fn tuple_assignment(
+        &mut self,
+        target: &Assignable,
+        targets: &'a [Assignable],
+        value: &'a Expr,
+    ) -> Res<()> {
+        let parts: Vec<_> = targets.iter().map(|_| self.fresh("p")).collect();
+        self.line(format!("let [{}] = {{", parts.join(", ")));
+        let operand = self.expr(value)?;
+        self.line(format!(
+            "e.tuple_parts::<{}>({}, {})?\n}};",
+            parts.len(),
+            operand.any(),
+            span_code(target.span)
+        ));
+        for (target, part) in targets.iter().zip(parts) {
+            let AssignableKind::Name(name) = &target.kind else {
+                unreachable!()
+            };
+            if self.find(*name).is_some() {
+                self.assign_local(*name, target.span, "=", &Operand::new(part, Kind::Any))?;
+            } else if self.job.outer.contains(name) {
+                self.captured(*name)?;
+                let node = self.node(Node::Target(target));
+                self.line(format!("e.assign({node}, \"=\", {part}, e.current_span)?;"));
+            } else {
+                let code = format!("e.introduced({part}, {})?", span_code(target.span));
+                self.introduce(*name, target.span, Kind::Any, &code)?;
+            }
+        }
+        Ok(())
+    }
+    fn captured(&mut self, name: Ident) -> Res<()> {
+        if self.leaked.contains(&name) {
+            return no("a name that another part of the scope sets");
+        }
+        self.variable.insert(name);
+        Ok(())
+    }
+    /// Compute the value here, and let the evaluator assign it.
+    fn assign_node(&mut self, target: &'a Assignable, op: &str, value: &'a Expr) -> Res<()> {
+        let uses = Uses::of(Node::Target(target));
+        for name in &uses.assigned {
+            if self.find(*name).is_none() {
+                if !self.job.outer.contains(name) {
+                    return no("a variable without a declaration in a target");
+                }
+                self.captured(*name)?;
+            }
+        }
+        let node = self.node(Node::Target(target));
+        self.line("{");
+        let operand = self.expr(value)?;
+        self.line(format!("let rhs = {};", operand.any()));
+        let call = format!("e.assign({node}, {op:?}, rhs, span).map(|_| ())");
+        self.line("let span = e.current_span;");
+        self.interpreted(&uses, &call, "()")?;
+        self.line("}");
+        Ok(())
+    }
+    /// Write an evaluator call that needs the local variables in a scope.
+    /// The call has type `Result<_, _>`.
+    fn interpreted(&mut self, uses: &Uses, call: &str, result: &str) -> Res<()> {
+        let mut names: BTreeSet<_> = uses.read.union(&uses.assigned).copied().collect();
+        // `name?` reads the presence of a keyword parameter.
+        for name in &uses.read {
+            names.insert(crate::session::keyword_presence_name(name).into());
+        }
+        let locals = self.locals(&names);
+        if uses
+            .captured
+            .iter()
+            .any(|name| self.find(*name).is_some() && self.assigned.contains(name))
+        {
+            return no("a closure over a variable that changes");
+        }
+        let unknown = |name: &&Ident| self.find(**name).is_none() && self.leaked.contains(*name);
+        if let Some(name) = names.iter().find(unknown) {
+            return no(format!("the name {name} from another part of the scope"));
+        }
+        if locals.is_empty() {
+            self.line(format!("let {result} = {call}?;"));
+            return Ok(());
+        }
+        self.line("let frame = e.enter();");
+        let mut changed = Vec::new();
+        for name in &locals {
+            let variable = self.find(*name).unwrap().clone();
+            let key = self.name(*name);
+            let value = if uses.assigned.contains(name) {
+                if variable.inferred && variable.kind != Kind::Any {
+                    return self.generalize(variable.key);
+                }
+                changed.push((variable.clone(), key.clone()));
+                match variable.kind {
+                    Kind::Any => format!("std::mem::replace(&mut {}, void())", variable.code),
+                    kind => kind.to_any(&format!("{}.clone()", variable.code)),
+                }
+            } else {
+                variable.kind.to_any(&format!("{}.clone()", variable.code))
+            };
+            self.line(format!("e.give({key}, {value}, {});", variable.inferred));
+        }
+        self.line(format!("let result = {call};"));
+        for (variable, key) in changed {
+            let value = variable.kind.from_any(&format!("e.take(&frame, {key})"));
+            self.line(format!("{} = {value};", variable.code));
+        }
+        self.line(format!("e.leave(frame);\nlet {result} = result?;"));
+        Ok(())
+    }
+    fn interpreted_stmt(&mut self, statement: &'a Stmt, reason: String) -> Res<()> {
+        if !matches!(
+            statement.kind,
+            StmtKind::Block(_)
+                | StmtKind::Expr(_)
+                | StmtKind::If(..)
+                | StmtKind::For { .. }
+                | StmtKind::While(..)
+                | StmtKind::DoWhile(..)
+                | StmtKind::Switch(..)
+                | StmtKind::Try { .. }
+                | StmtKind::Assert(..)
+                | StmtKind::Throw(_)
+                | StmtKind::Solve(..)
+                | StmtKind::Labeled(..)
+        ) {
+            return Err(reason);
+        }
+        let uses = Uses::of(Node::Stmt(statement));
+        if uses.transfers {
+            return Err(reason);
+        }
+        self.attempt(|e| {
+            let node = e.node(Node::Stmt(statement));
+            e.line("{");
+            e.interpreted(&uses, &format!("e.run_statement({node})"), "returned")?;
+            if uses.returns {
+                e.line("if let Some(value) = returned { return e.finish(f, value); }");
+            }
+            e.line("}");
+            e.parts.push((statement.span.start, reason));
+            Ok(())
+        })
+    }
+    fn labels(&mut self) -> (String, String) {
+        (self.fresh("'loop"), self.fresh("'step"))
+    }
+    /// Write a loop. The result is the variable with the values of `append`.
+    fn looping(&mut self, statement: &'a Stmt, label: Option<Ident>) -> Res<String> {
+        let values = self.fresh("values");
+        self.line(format!("let mut {values} = Elements::default();"));
+        let (leave, step) = self.labels();
+        let context = |next: String, fail: Option<String>| Context {
+            kind: ContextKind::Loop,
+            label,
+            leave: format!("break {leave};"),
+            next,
+            fail,
+            values: Some(values.clone()),
+        };
+        self.line(format!("{leave}: {{"));
+        match &statement.kind {
+            StmtKind::For { clauses, body } => {
+                let next = format!("break {step};");
+                self.contexts.push(context(next.clone(), Some(next)));
+                self.scoped(|e| {
+                    e.clauses(clauses, false, &mut |e| {
+                        e.line(format!("{step}: {{"));
+                        e.nested(body, true)?;
+                        e.line("}");
+                        Ok(())
+                    })
+                })?;
+            }
+            StmtKind::While(clauses, body) => {
+                let ran = self.fresh("ran");
+                let round = self.fresh("'round");
+                let done = format!("{ran} = true; break {round};");
+                self.contexts
+                    .push(context(done.clone(), Some(format!("break {step};"))));
+                self.line(format!("loop {{\nlet mut {ran} = false;\n{round}: {{"));
+                self.scoped(|e| {
+                    e.clauses(clauses, false, &mut |e| {
+                        e.line(format!(
+                            "e.check({})?;\n{step}: {{",
+                            span_code(statement.span)
+                        ));
+                        e.nested(body, true)?;
+                        e.line(format!("{done}\n}}"));
+                        Ok(())
+                    })
+                })?;
+                self.line(format!("}}\nif !{ran} {{ break; }}\n}}"));
+            }
+            StmtKind::DoWhile(body, condition) => {
+                self.contexts.push(context(format!("break {step};"), None));
+                self.line(format!(
+                    "loop {{\ne.check({})?;\n{step}: {{",
+                    span_code(statement.span)
+                ));
+                self.nested(body, true)?;
+                self.line("}");
+                let condition = self.boolean(condition)?;
+                self.line(format!("if !{condition} {{ break; }}\n}}"));
+            }
+            _ => unreachable!(),
+        }
+        self.contexts.pop();
+        self.line("}");
+        Ok(values)
+    }
+    fn switch(&mut self, subject: &'a Expr, cases: &'a [SwitchCase]) -> Res<()> {
+        let interpolated = |case: &SwitchCase| {
+            case.pattern
+                .as_ref()
+                .is_some_and(crate::session::has_interpolated_string)
+        };
+        if cases.iter().any(interpolated) {
+            return no("interpolated pattern in a switch");
+        }
+        let done = self.fresh("'switch");
+        self.line(format!("{done}: {{"));
+        let value = self.expr(subject)?;
+        let value = self.keep(value.any(), Kind::Any).code;
+        for case in cases {
+            let once = !case.body.iter().any(|s| Uses::of(Node::Stmt(s)).transfers);
+            let mut run = |e: &mut Self| {
+                e.clauses(&case.guard, once, &mut |e| {
+                    let next = e.fresh("'case");
+                    e.contexts.push(Context {
+                        kind: ContextKind::Switch,
+                        label: None,
+                        leave: String::new(),
+                        next: String::new(),
+                        fail: Some(format!("break {next};")),
+                        values: None,
+                    });
+                    e.line(format!("{next}: {{"));
+                    e.scoped(|e| e.block(&case.body))?;
+                    e.line(format!("break {done};\n}}"));
+                    e.contexts.pop();
+                    Ok(())
+                })
+            };
+            let Some(pattern) = &case.pattern else {
+                self.scoped(&mut run)?;
+                continue;
+            };
+            self.pattern_names(pattern, false)?;
+            let node = self.node(Node::Pattern(pattern));
+            self.line(format!("if !skips_case({node}, &{value}.value) {{"));
+            let found = self.fresh("m");
+            self.line(format!(
+                "let mut {found} = e.match_case({node}, &{value})?;"
+            ));
+            self.solutions(&found, pattern, &mut run)?;
+            self.line("}");
+        }
+        self.line("}");
+        Ok(())
+    }
+
+    // Conditions
+    /// Write the code for each solution of the clauses. `once`: the solution always leaves
+    /// the condition, so the code for another solution is not necessary.
+    fn clauses(
+        &mut self,
+        clauses: &'a [Clause],
+        once: bool,
+        solution: &mut Solution<'_, 'a>,
+    ) -> Res<()> {
+        let Some((first, rest)) = clauses.split_first() else {
+            return solution(self);
+        };
+        self.scoped(|e| match first {
+            Clause::Filter(condition) => e.condition(condition, once, false, &mut |e| {
+                e.clauses(rest, once, solution)
+            }),
+            Clause::Bind {
+                pattern,
+                iterable,
+                span,
+            } => e.enumerate(pattern, iterable, *span, &mut |e| {
+                e.clauses(rest, once, solution)
+            }),
+        })
+    }
+    /// `shared`: the evaluator keeps the pattern variables in the scope of the expression.
+    fn condition(
+        &mut self,
+        condition: &'a Expr,
+        once: bool,
+        shared: bool,
+        solution: &mut Solution<'_, 'a>,
+    ) -> Res<()> {
+        match &condition.kind {
+            ExprKind::Match(pattern, subject, negative) => {
+                let names = self.pattern_names(pattern, shared)?;
+                let node = self.node(Node::Pattern(pattern));
+                let found = self.fresh("m");
+                self.line(format!("let mut {found} = {{"));
+                let subject = self.expr(subject)?;
+                self.line(format!("e.match_value({node}, {})?\n}};", subject.any()));
+                if *negative {
+                    self.leaked.extend(names.into_iter().map(|(name, ..)| name));
+                    self.line(format!("if {found}.next(e)?.is_none() {{"));
+                    solution(self)?;
+                    self.line("}");
+                    return Ok(());
+                }
+                self.solutions(&found, pattern, solution)
+            }
+            ExprKind::Enumerate(pattern, iterable) => {
+                if shared {
+                    return no("a generator in a shared scope");
+                }
+                self.enumerate(pattern, iterable, condition.span, solution)
+            }
+            ExprKind::Binary(op, left, right) if op == "&&" => {
+                self.condition(left, once, shared, &mut |e| {
+                    e.condition(right, once, shared, solution)
+                })
+            }
+            ExprKind::Binary(op, left, right) if op == "||" && !once => {
+                if searches(left) || searches(right) {
+                    return no("a disjunction with a pattern");
+                }
+                // Each operand that is true is a solution.
+                let side = self.fresh("side");
+                self.line(format!(
+                    "for {side} in 0..2 {{\nlet accepted = if {side} == 0 {{"
+                ));
+                let left = self.boolean(left)?;
+                self.line(format!("{left}\n}} else {{"));
+                let right = self.boolean(right)?;
+                self.line(format!("{right}\n}};\nif accepted {{"));
+                solution(self)?;
+                self.line("}\n}");
+                Ok(())
+            }
+            _ => {
+                let value = self.boolean(condition)?;
+                self.line(format!("if {value} {{"));
+                solution(self)?;
+                self.line("}");
+                Ok(())
+            }
+        }
+    }
+    /// The first result of a condition, as a Rust Boolean.
+    fn boolean(&mut self, condition: &'a Expr) -> Res<String> {
+        match &condition.kind {
+            ExprKind::Match(..) | ExprKind::Enumerate(..) => {}
+            ExprKind::Binary(op, ..) if op == "&&" => {}
+            ExprKind::Binary(op, left, right) if matches!(op.as_str(), "||" | "==>") => {
+                let value = self.fresh("b");
+                let left = self.isolated(left)?;
+                self.line(format!("let {value} = if {left} {{"));
+                if op == "||" {
+                    self.line("true\n} else {");
+                    let right = self.isolated(right)?;
+                    self.line(format!("{right}\n}};"));
+                } else {
+                    let right = self.isolated(right)?;
+                    self.line(format!("{right}\n}} else {{ true }};"));
+                }
+                return Ok(value);
+            }
+            ExprKind::Binary(op, left, right) if op == "<==>" => {
+                if searches(left) || searches(right) {
+                    return no("an equivalence with a pattern");
+                }
+                let left = self.boolean(left)?;
+                let right = self.boolean(right)?;
+                return Ok(self.keep(format!("{left} == {right}"), Kind::Bool).code);
+            }
+            ExprKind::Unary(op, operand) if op == "!" => {
+                let operand = self.isolated(operand)?;
+                return Ok(self.keep(format!("!{operand}"), Kind::Bool).code);
+            }
+            _ => {
+                let value = self.expr(condition)?;
+                if value.kind == Kind::Bool {
+                    return Ok(value.code);
+                }
+                let code = format!(
+                    "e.truth({}, {})?",
+                    value.any_ref(),
+                    span_code(condition.span)
+                );
+                return Ok(self.keep(code, Kind::Bool).code);
+            }
+        }
+        let value = self.fresh("b");
+        let done = self.fresh("'test");
+        self.line(format!("let mut {value} = false;\n{done}: {{"));
+        let shared = !matches!(condition.kind, ExprKind::Enumerate(..));
+        self.scoped(|e| {
+            e.condition(condition, true, shared, &mut |e| {
+                e.line(format!("{value} = true;\nbreak {done};"));
+                Ok(())
+            })
+        })?;
+        self.line("}");
+        Ok(value)
+    }
+    /// A condition whose variables are not visible in another part.
+    fn isolated(&mut self, condition: &'a Expr) -> Res<String> {
+        let leaked = self.leaked.clone();
+        let value = self.boolean(condition);
+        self.leaked = leaked;
+        value
+    }
+    /// Check the names of a pattern, and give the variables that it sets.
+    fn pattern_names(&mut self, pattern: &Pattern, shared: bool) -> Res<Vec<(Ident, Kind)>> {
+        let uses = Uses::of(Node::Pattern(pattern));
+        if let Some(name) = uses.read.iter().find(|name| self.find(**name).is_some()) {
+            return no(format!("a pattern that reads the variable {name}"));
+        }
+        if let Some(name) = uses.read.iter().find(|name| self.leaked.contains(*name)) {
+            return no(format!("the name {name} from another part of the scope"));
+        }
+        let mut names = Vec::new();
+        collect_names(pattern, &mut names)?;
+        for (name, _) in &names {
+            if shared && self.find(*name).is_some() {
+                return no("a pattern variable that hides a variable in one scope");
+            }
+        }
+        if shared {
+            self.leaked.extend(names.iter().map(|(name, _)| *name));
+        }
+        self.no_variable
+            .extend(uses.read.intersection(&uses.bound).copied());
+        Ok(names)
+    }
+    /// Write the code for each solution of a `Match`.
+    fn solutions(
+        &mut self,
+        found: &str,
+        pattern: &Pattern,
+        solution: &mut Solution<'_, 'a>,
+    ) -> Res<()> {
+        let mut names = Vec::new();
+        collect_names(pattern, &mut names)?;
+        let test = if can_repeat(pattern) { "while" } else { "if" };
+        self.line(format!("{test} let Some(mut bound) = {found}.next(e)? {{"));
+        self.scoped(|e| {
+            for (name, kind) in names {
+                let key = e.name(name);
+                let leaked = e.leaked.contains(&name);
+                let code = e.declare(name, kind, true, false, pattern.span.start);
+                debug_assert!(!leaked || e.find(name).is_some());
+                e.variable_kind(name, pattern.span.start, kind);
+                let kind = e.find(name).unwrap().kind;
+                e.line(format!(
+                    "let mut {code} = {};",
+                    kind.from_any(&format!("bound.take({key})"))
+                ));
+            }
+            solution(e)
+        })?;
+        self.line("}");
+        Ok(())
+    }
+    /// A pattern variable with a general type keeps the general Rust type.
+    fn variable_kind(&mut self, name: Ident, key: usize, kind: Kind) {
+        if self.general.contains(&key) {
+            let scope = self.scopes.last_mut().unwrap();
+            scope.get_mut(&name).unwrap().kind = Kind::Any;
+        } else {
+            debug_assert_eq!(self.find(name).unwrap().kind, kind);
+        }
+    }
+    fn enumerate(
+        &mut self,
+        pattern: &'a Pattern,
+        iterable: &'a Expr,
+        span: Span,
+        solution: &mut Solution<'_, 'a>,
+    ) -> Res<()> {
+        let check = format!("e.check({})?;", span_code(span));
+        self.line(&check);
+        if let (ExprKind::Range(first, last), true) = (&iterable.kind, is_direct(pattern)) {
+            let ranged = self.attempt(|e| {
+                e.at(iterable.span);
+                let first = e.expr(first)?;
+                let last = e.expr(last)?;
+                let int = match &pattern.kind {
+                    PatternKind::Typed(ty, _) => *ty == Type::Int,
+                    _ => true,
+                };
+                if first.kind != Kind::Int || last.kind != Kind::Int || !int {
+                    return no("a range of other values");
+                }
+                Ok((first.owned(), last.owned()))
+            });
+            match ranged {
+                Ok((first, last)) => {
+                    let (at, end, step) = (self.fresh("at"), self.fresh("end"), self.fresh("step"));
+                    self.line(format!(
+                        "let mut {at} = {first};\nlet {end} = {last};\n\
+                         let {step} = Integer::Small(if {at} <= {end} {{ 1 }} else {{ -1 }});\n\
+                         while {at} != {end} {{\n{check}"
+                    ));
+                    let names = self.pattern_names(pattern, false)?;
+                    let value = self.fresh("i");
+                    self.line(format!(
+                        "let {value} = {at}.clone();\n{at} = &{at} + &{step};"
+                    ));
+                    self.scoped(|e| {
+                        for (name, _) in names {
+                            let key = pattern.span.start;
+                            let code = e.declare(name, Kind::Int, true, false, key);
+                            e.variable_kind(name, key, Kind::Int);
+                            let kind = e.find(name).unwrap().kind;
+                            let value = if kind == Kind::Any {
+                                Kind::Int.to_any(&value)
+                            } else {
+                                value.clone()
+                            };
+                            e.line(format!("let mut {code} = {value};"));
+                        }
+                        solution(e)
+                    })?;
+                    self.line("}");
+                    return Ok(());
+                }
+                Err(_) if !self.restart => {}
+                Err(reason) => return Err(reason),
+            }
+        }
+        let subject = self.expr(iterable)?;
+        self.pattern_names(pattern, false)?;
+        let node = self.node(Node::Pattern(pattern));
+        let (items, ty, resolved, item) = (
+            self.fresh("items"),
+            self.fresh("ty"),
+            self.fresh("p"),
+            self.fresh("x"),
+        );
+        self.line(format!(
+            "let ({items}, {ty}, {resolved}) = e.enumeration({node}, {}, {}, {})?;",
+            subject.any(),
+            span_code(iterable.span),
+            span_code(span)
+        ));
+        let fields = match &pattern.kind {
+            PatternKind::Tuple(fields) if !fields.is_empty() && fields.iter().all(is_direct) => {
+                Some(&fields[..])
+            }
+            _ if is_direct(pattern) => Some(std::slice::from_ref(pattern)),
+            _ => None,
+        };
+        let mut names = Vec::new();
+        collect_names(pattern, &mut names)?;
+        let distinct: BTreeSet<_> = names.iter().map(|(name, _)| *name).collect();
+        let Some(fields) = fields.filter(|_| distinct.len() == names.len()) else {
+            let (single, found) = (self.fresh("single"), self.fresh("m"));
+            self.line(format!(
+                "let {single} = is_single(&{resolved}, &mut Vec::new());\n\
+                 for {item} in {items}.iter() {{\n{check}\n\
+                 let mut {found} = e.match_element(&{resolved}, {single}, {item}, &{ty})?;"
+            ));
+            self.solutions(&found, pattern, solution)?;
+            self.line("}");
+            return Ok(());
+        };
+        let parts: Vec<_> = fields.iter().map(|_| self.fresh("q")).collect();
+        self.line(format!(
+            "for {item} in {items}.iter() {{\n{check}\n\
+             let Some([{}]) = e.element::<{}>(&{resolved}, {item}, &{ty})? else {{ continue }};",
+            parts.join(", "),
+            parts.len()
+        ));
+        self.scoped(|e| {
+            for (field, part) in fields.iter().zip(&parts) {
+                let mut names = Vec::new();
+                collect_names(field, &mut names)?;
+                for (name, kind) in names {
+                    let key = field.span.start;
+                    let code = e.declare(name, kind, true, false, key);
+                    e.variable_kind(name, key, kind);
+                    let kind = e.find(name).unwrap().kind;
+                    e.line(format!("let mut {code} = {};", kind.from_any(part)));
+                }
+            }
+            solution(e)
+        })?;
+        self.line("}");
+        Ok(())
+    }
+
+    // Expressions
+    fn expr(&mut self, expression: &'a Expr) -> Res<Operand> {
+        match self.attempt(|e| e.block_expr(expression)) {
+            Err(reason) if !self.restart => self.interpreted_expr(expression, reason),
+            result => result,
+        }
+    }
+    /// An expression in its own Rust block. The temporary values end with the expression.
+    /// A later assignment then owns its collection and does not copy it.
+    fn block_expr(&mut self, expression: &'a Expr) -> Res<Operand> {
+        if let ExprKind::Name(_)
+        | ExprKind::Boolean(_)
+        | ExprKind::Integer(_)
+        | ExprKind::String(_) = expression.kind
+        {
+            return self.direct_expr(expression);
+        }
+        let start = self.out.len();
+        let operand = self.direct_expr(expression)?;
+        if operand.variable {
+            return Ok(operand);
+        }
+        let result = self.fresh("r");
+        self.out.insert_str(start, &format!("let {result} = {{\n"));
+        self.line(format!("{}\n}};", operand.code));
+        Ok(Operand::new(result, operand.kind))
+    }
+    fn interpreted_expr(&mut self, expression: &'a Expr, reason: String) -> Res<Operand> {
+        let uses = Uses::of(Node::Expr(expression));
+        if uses.transfers || uses.returns {
+            return Err(reason);
+        }
+        if matches!(expression.kind, ExprKind::Splice(_)) {
+            return Err(reason);
+        }
+        let hidden = uses.bound.iter().any(|name| self.find(*name).is_some());
+        if searches(expression) && hidden {
+            return no("a pattern variable that hides a variable in one scope");
+        }
+        // The evaluator can create these names in the enclosing scope.
+        for name in &uses.assigned {
+            if self.find(*name).is_none() && !uses.bound.contains(name) {
+                if !self.job.outer.contains(name) {
+                    self.leaked.insert(*name);
+                } else {
+                    self.captured(*name)?;
+                }
+            }
+        }
+        let result = self.attempt(|e| {
+            let node = e.node(Node::Expr(expression));
+            let result = e.fresh("t");
+            e.line(format!("let {result} = {{"));
+            e.interpreted(&uses, &format!("e.expr({node})"), "value")?;
+            e.line("value\n};");
+            e.parts.push((expression.span.start, reason));
+            Ok(Operand::new(result, Kind::Any))
+        })?;
+        if searches(expression) {
+            self.leaked.extend(uses.bound);
+        }
+        Ok(result)
+    }
+    fn direct_expr(&mut self, expression: &'a Expr) -> Res<Operand> {
+        let span = span_code(expression.span);
+        self.at(expression.span);
+        Ok(match &expression.kind {
+            ExprKind::Integer(raw) => match crate::session::parse_integer(raw) {
+                crate::integer::Integer::Small(n) => {
+                    self.keep(format!("Integer::Small({n})"), Kind::Int)
+                }
+                _ => return no("a large integer"),
+            },
+            ExprKind::Boolean(value) => Operand::new(value.to_string(), Kind::Bool),
+            ExprKind::String(value) => self.keep(format!("String::from({value:?})"), Kind::Str),
+            ExprKind::Name(name) => match self.find(*name).cloned() {
+                Some(variable) => {
+                    if variable.unset {
+                        self.line(format!(
+                            "e.initialized(&{}, {:?}, {span})?;",
+                            variable.code,
+                            name.as_str()
+                        ));
+                    }
+                    Operand {
+                        code: variable.code,
+                        kind: variable.kind,
+                        variable: true,
+                    }
+                }
+                None if self.leaked.contains(name) => {
+                    return no(format!("the name {name} from another part of the scope"));
+                }
+                None => {
+                    let key = self.name(*name);
+                    self.keep(format!("e.resolve_name({key}, {span})?"), Kind::Any)
+                }
+            },
+            ExprKind::Interpolated(parts) => self.interpolated(parts)?,
+            ExprKind::Call(callee, arguments) => self.call(callee, arguments, expression.span)?,
+            ExprKind::Binary(op, ..) if matches!(op.as_str(), "&&" | "||" | "==>" | "<==>") => {
+                Operand::new(self.boolean(expression)?, Kind::Bool)
+            }
+            ExprKind::Unary(op, _) if op == "!" => {
+                Operand::new(self.boolean(expression)?, Kind::Bool)
+            }
+            ExprKind::Match(..) | ExprKind::Enumerate(..) => {
+                Operand::new(self.boolean(expression)?, Kind::Bool)
+            }
+            ExprKind::Binary(op, ..) if matches!(op.as_str(), "<<" | ">>") => {
+                return no("an unsupported operator")
+            }
+            ExprKind::Binary(op, left, right) => {
+                let a = self.expr(left)?;
+                let b = self.expr(right)?;
+                self.binary(op, &a, &b, right.span)
+            }
+            ExprKind::Unary(op, operand) => {
+                let operand = self.expr(operand)?;
+                if op == "-" && operand.kind == Kind::Int {
+                    return Ok(self.keep(format!("-&{}", operand.code), Kind::Int));
+                }
+                self.keep(
+                    format!("e.unary_value({op:?}, {}, {span})?", operand.any()),
+                    Kind::Any,
+                )
+            }
+            ExprKind::Conditional(condition, yes, no) => {
+                let condition = self.boolean(condition)?;
+                self.choice(&format!("if {condition}"), yes, "else", no)?
+            }
+            ExprKind::Otherwise(value, otherwise) => {
+                let found = self.fresh("o");
+                match &value.kind {
+                    ExprKind::Index(receiver, keys) if keys.len() == 1 => {
+                        let key = &keys[0];
+                        if !is_simple(receiver) || !is_simple(key) || is_wildcard(key) {
+                            return no("a computed value with a default");
+                        }
+                        let receiver = self.expr(receiver)?;
+                        let index = self.expr(key)?;
+                        let span = span_code(key.span);
+                        self.line(format!(
+                            "let value = {};\nlet keys = [Some({})];\n\
+                             let defined = e.subscript_defined(value, &keys, {span});\n\
+                             let {found} = e.optional(defined, |e| e.subscript(value, &keys, {span}))?;",
+                            receiver.any_ref(),
+                            index.any(),
+                        ));
+                    }
+                    ExprKind::Field(receiver, name) if is_simple(receiver) => {
+                        let span = span_code(receiver.span);
+                        let receiver = self.expr(receiver)?;
+                        self.line(format!(
+                            "let value = {};\n\
+                             let defined = e.field_defined(value, {name:?}, {span});\n\
+                             let {found} = e.optional(defined, |e| e.field_result(value, {name:?}, {span}))?;",
+                            receiver.any_ref(),
+                        ));
+                    }
+                    _ => return no("this value with a default"),
+                }
+                let result = self.fresh("t");
+                self.line(format!(
+                    "let {result} = if let Some(value) = {found} {{ value }} else {{"
+                ));
+                let other = self.expr(otherwise)?;
+                self.line(format!("{}\n}};", other.any()));
+                Operand::new(result, Kind::Any)
+            }
+            ExprKind::Defined(value) => match &value.kind {
+                ExprKind::Name(name) => {
+                    let presence = crate::session::keyword_presence_name(name).into();
+                    match (self.find(presence), self.find(*name)) {
+                        (Some(presence), _) => Operand::new(presence.code.clone(), Kind::Bool),
+                        (None, Some(variable)) if !variable.unset => {
+                            Operand::new("true", Kind::Bool)
+                        }
+                        _ => return no("a definedness test"),
+                    }
+                }
+                ExprKind::Index(receiver, keys) => {
+                    self.at(value.span);
+                    let receiver = self.expr(receiver)?;
+                    let keys_code = self.keys(keys)?;
+                    let code = format!(
+                        "e.subscript_defined({}, &[{keys_code}], {})?",
+                        receiver.any_ref(),
+                        span_code(keys[0].span)
+                    );
+                    self.keep(code, Kind::Bool)
+                }
+                ExprKind::Field(receiver, name) => {
+                    let span = span_code(receiver.span);
+                    let receiver = self.expr(receiver)?;
+                    let code =
+                        format!("e.field_defined({}, {name:?}, {span})?", receiver.any_ref());
+                    self.keep(code, Kind::Bool)
+                }
+                _ => return no("a definedness test"),
+            },
+            ExprKind::Statement(statement) => match &statement.kind {
+                StmtKind::Expr(inner) => self.expr(inner)?,
+                StmtKind::For { .. } | StmtKind::While(..) | StmtKind::DoWhile(..) => {
+                    let result = self.fresh("t");
+                    self.line(format!("let {result} = {{"));
+                    let values = self.looping(statement, None)?;
+                    self.line(format!(
+                        "TypedValue::plain(Value::List({values}.into()))\n}};"
+                    ));
+                    Operand::new(result, Kind::Any)
+                }
+                _ => return no("a statement as an expression"),
+            },
+            ExprKind::Index(receiver, keys) => {
+                let receiver = self.expr(receiver)?;
+                let codes = self.keys(keys)?;
+                let code = format!(
+                    "e.subscript({}, &[{codes}], {})?",
+                    receiver.any_ref(),
+                    span_code(keys[0].span)
+                );
+                self.keep(code, Kind::Any)
+            }
+            ExprKind::Field(receiver, name) => {
+                let value = self.expr(receiver)?;
+                let code = format!(
+                    "e.field_result({}, {name:?}, {})?",
+                    value.any_ref(),
+                    span_code(receiver.span)
+                );
+                self.keep(code, Kind::Any)
+            }
+            ExprKind::Has(receiver, name) => {
+                let value = self.expr(receiver)?;
+                let span = span_code(receiver.span);
+                self.keep(
+                    format!("e.has_field({}, {name:?}, {span})?", value.any_ref()),
+                    Kind::Bool,
+                )
+            }
+            ExprKind::Is(receiver, name) => {
+                let value = self.expr(receiver)?;
+                let code = format!(
+                    "e.is_constructor({}, {name:?}, {})?",
+                    value.any_ref(),
+                    span_code(receiver.span)
+                );
+                self.keep(code, Kind::Bool)
+            }
+            ExprKind::FieldUpdate(receiver, name, value) => {
+                let receiver = self.expr(receiver)?;
+                let update = self.expr(value)?;
+                let code = format!(
+                    "e.field_update({}, {name:?}, {}, {})?",
+                    receiver.any(),
+                    update.any(),
+                    span_code(value.span)
+                );
+                self.keep(code, Kind::Any)
+            }
+            ExprKind::Project(receiver, _) => {
+                let node = self.node(Node::Expr(expression));
+                let value = self.expr(receiver)?;
+                self.keep(
+                    format!("e.project({}, {node})?", value.any_ref()),
+                    Kind::Any,
+                )
+            }
+            ExprKind::Range(first, last) => {
+                let first = self.expr(first)?;
+                let last = self.expr(last)?;
+                let code = format!(
+                    "e.numeric_range({}, None, {}, {span})?",
+                    first.any(),
+                    last.any()
+                );
+                self.keep(code, Kind::Any)
+            }
+            ExprKind::RangeStep(first, second, last) => {
+                let first = self.expr(first)?;
+                let last = self.expr(last)?;
+                let second = self.expr(second)?;
+                let code = format!(
+                    "e.numeric_range({}, Some({}), {}, {span})?",
+                    first.any(),
+                    second.any(),
+                    last.any()
+                );
+                self.keep(code, Kind::Any)
+            }
+            ExprKind::Slice {
+                value,
+                start,
+                second,
+                end,
+            } => {
+                let receiver = self.expr(value)?;
+                let mut bounds = Vec::new();
+                for bound in [start, second, end] {
+                    bounds.push(match bound {
+                        Some(bound) => format!("Some({})", self.expr(bound)?.any()),
+                        None => "None".into(),
+                    });
+                }
+                let last = end.as_ref().or(second.as_ref()).or(start.as_ref());
+                let code = format!(
+                    "e.slice_value({}, [{}], {}, {span})?",
+                    receiver.any(),
+                    bounds.join(", "),
+                    span_code(last.map_or(expression.span, |bound| bound.span))
+                );
+                self.keep(code, Kind::Any)
+            }
+            ExprKind::Tuple(items) => {
+                let mut codes = Vec::new();
+                for item in items {
+                    codes.push(self.required(item)?);
+                }
+                self.keep(
+                    format!("TypedValue::tuple(vec![{}])", codes.join(", ")),
+                    Kind::Any,
+                )
+            }
+            ExprKind::List(items) | ExprKind::Set(items) => {
+                let set = matches!(expression.kind, ExprKind::Set(_));
+                self.collection(set, |e, collector| {
+                    e.elements(items, collector, expression.span)
+                })?
+            }
+            ExprKind::Map(items) => self.mapping(|e, collector| {
+                for (key, value) in items {
+                    e.entry(key, value, collector, expression.span, true)?;
+                }
+                Ok(())
+            })?,
+            ExprKind::Comprehension {
+                kind,
+                results,
+                map_value,
+                clauses,
+            } => {
+                let span = expression.span;
+                match (kind, map_value) {
+                    (CollectionKind::Map, Some(value)) => self.mapping(|e, collector| {
+                        e.clauses(clauses, false, &mut |e| {
+                            e.entry(&results[0], value, collector, span, false)
+                        })
+                    })?,
+                    (CollectionKind::List | CollectionKind::Set, None) => {
+                        let set = matches!(kind, CollectionKind::Set);
+                        self.collection(set, |e, collector| {
+                            e.clauses(clauses, false, &mut |e| {
+                                e.elements(results, collector, span)
+                            })
+                        })?
+                    }
+                    _ => return no("this comprehension"),
+                }
+            }
+            ExprKind::Quantifier { all, clauses } => self.quantifier(*all, clauses)?,
+            ExprKind::Reducer {
+                initial,
+                result,
+                clauses,
+            } => {
+                let it: Ident = "it".into();
+                if self.find(it).is_some() || self.job.outer.contains(&it) {
+                    return no("a reducer in a reducer");
+                }
+                let first = self.required(initial)?;
+                let value = self.fresh("t");
+                self.line(format!("let {value} = {{\nlet mut accumulator = {first};"));
+                self.no_name.insert(it);
+                self.scoped(|e| {
+                    let variable = Variable {
+                        code: "accumulator".into(),
+                        kind: Kind::Any,
+                        inferred: true,
+                        unset: false,
+                        key: expression.span.start,
+                    };
+                    e.scopes.last_mut().unwrap().insert(it, variable);
+                    e.clauses(clauses, false, &mut |e| {
+                        let next = e.required(result)?;
+                        e.line(format!("accumulator = {next};"));
+                        Ok(())
+                    })
+                })?;
+                self.line("accumulator\n};");
+                Operand::new(value, Kind::Any)
+            }
+            ExprKind::Real(_) | ExprKind::Rational(_) | ExprKind::DateTime(_) => {
+                return no("a literal")
+            }
+            ExprKind::Location(_) => return no("a location literal"),
+            ExprKind::Lambda { .. } => return no("a closure"),
+            ExprKind::Visit { .. } => return no("visit"),
+            ExprKind::Reify(_) => return no("a reified type"),
+            ExprKind::Concrete(..) => return no("concrete syntax"),
+            ExprKind::InlineParse(..) => return no("inline parse"),
+            ExprKind::Splice(_) => return no("a splice"),
+        })
+    }
+    /// The keys of a subscript. A wildcard is `None`.
+    fn keys(&mut self, keys: &'a [Expr]) -> Res<String> {
+        let mut codes = Vec::new();
+        for key in keys {
+            codes.push(if is_wildcard(key) {
+                "None".into()
+            } else {
+                format!("Some({})", self.expr(key)?.any())
+            });
+        }
+        Ok(codes.join(", "))
+    }
+    fn choice(&mut self, test: &str, yes: &'a Expr, other: &str, no: &'a Expr) -> Res<Operand> {
+        let result = self.fresh("t");
+        let start = self.out.len();
+        self.line(format!("let {result} = {test} {{"));
+        let a = self.expr(yes)?;
+        let middle = self.out.len();
+        self.line(format!("}} {other} {{"));
+        let b = self.expr(no)?;
+        let kind = if a.kind == b.kind { a.kind } else { Kind::Any };
+        let code = |operand: &Operand| {
+            if kind == Kind::Any {
+                operand.any()
+            } else {
+                operand.owned()
+            }
+        };
+        self.line(format!("{}\n}};", code(&b)));
+        self.out.insert_str(middle, &format!("{}\n", code(&a)));
+        debug_assert!(start < middle);
+        Ok(Operand::new(result, kind))
+    }
+    /// The code of a value that is not void.
+    fn required(&mut self, expression: &'a Expr) -> Res<String> {
+        let value = self.expr(expression)?;
+        if value.kind != Kind::Any {
+            return Ok(value.any());
+        }
+        let code = format!(
+            "e.required_value({}, {})?",
+            value.owned(),
+            span_code(expression.span)
+        );
+        Ok(self.keep(code, Kind::Any).code)
+    }
+    fn binary(&mut self, op: &str, a: &Operand, b: &Operand, span: Span) -> Operand {
+        let same = a.kind == b.kind;
+        match (a.kind, op) {
+            (Kind::Int, "+" | "-" | "*") if same => {
+                return self.keep(format!("&{} {op} &{}", a.code, b.code), Kind::Int);
+            }
+            (Kind::Int, "<" | "<=" | ">" | ">=")
+            | (Kind::Int | Kind::Str | Kind::Bool, "==" | "!=")
+                if same =>
+            {
+                return self.keep(format!("{} {op} {}", a.code, b.code), Kind::Bool);
+            }
+            _ => {}
+        }
+        let code = format!(
+            "e.binary_typed({op:?}, {}, {}, {})?",
+            a.any(),
+            b.any(),
+            span_code(span)
+        );
+        if matches!(op, "==" | "!=" | "<" | "<=" | ">" | ">=" | "in" | "notin") {
+            return self.keep(format!("to_bool({code})"), Kind::Bool);
+        }
+        self.keep(code, Kind::Any)
+    }
+    fn call(
+        &mut self,
+        callee: &'a Expr,
+        arguments: &'a [CallArgument],
+        span: Span,
+    ) -> Res<Operand> {
+        let function = self.expr(callee)?;
+        let function = self.keep(function.any(), Kind::Any).code;
+        self.line(format!(
+            "e.check_callee(&{function}, {})?;",
+            span_code(callee.span)
+        ));
+        let mut positional = Vec::new();
+        let mut keywords = Vec::new();
+        for argument in arguments {
+            match argument {
+                CallArgument::Positional(value) => {
+                    let operand = self.expr(value)?;
+                    positional.push(if operand.kind == Kind::Any {
+                        let code = format!(
+                            "e.argument({}, {})?",
+                            operand.owned(),
+                            span_code(value.span)
+                        );
+                        self.keep(code, Kind::Any).code
+                    } else {
+                        operand.any()
+                    });
+                }
+                CallArgument::Keyword(name, value) => {
+                    let operand = self.expr(value)?;
+                    let value = self.keep(operand.any(), Kind::Any).code;
+                    keywords.push(format!("w.insert({name:?}.into(), {value});"));
+                }
+            }
+        }
+        let keywords = if keywords.is_empty() {
+            "crate::VecMap::new()".into()
+        } else {
+            format!(
+                "{{ let mut w = crate::VecMap::new(); {} w }}",
+                keywords.join(" ")
+            )
+        };
+        let qualified = match &callee.kind {
+            ExprKind::Name(name) if crate::scopes::split_qualified(name).is_some() => {
+                format!("Some({:?})", name.as_str())
+            }
+            _ => "None".into(),
+        };
+        let code = format!(
+            "e.finish_call({function}, vec![{}], {keywords}, {qualified}, {})?",
+            positional.join(", "),
+            span_code(span)
+        );
+        Ok(self.keep(code, Kind::Any))
+    }
+    fn interpolated(&mut self, parts: &'a [StringPart]) -> Res<Operand> {
+        let text = self.fresh("text");
+        self.line(format!("let mut {text} = RenderedString::default();"));
+        for part in parts {
+            match part {
+                StringPart::Text {
+                    value,
+                    indent,
+                    kind,
+                    ..
+                } => {
+                    let indent = match kind {
+                        StringTextKind::Pre | StringTextKind::Middle => indent,
+                        StringTextKind::Post => "",
+                    };
+                    self.line(format!("{text}.push({value:?}, {indent:?});"));
+                }
+                StringPart::Expression(value) => {
+                    let leaked = self.leaked.clone();
+                    let operand = self.expr(value)?;
+                    self.leaked = leaked;
+                    self.line(format!(
+                        "e.insert_text({}, &mut {text}, {})?;",
+                        operand.any(),
+                        span_code(value.span)
+                    ));
+                }
+                StringPart::Template(_) => return no("a string template"),
+            }
+        }
+        Ok(Operand::new(format!("{text}.text"), Kind::Str))
+    }
+    fn collection(
+        &mut self,
+        set: bool,
+        write: impl FnOnce(&mut Self, &str) -> Res<()>,
+    ) -> Res<Operand> {
+        let collector = self.fresh("c");
+        self.line(format!("let mut {collector} = Collector::new({set});"));
+        write(self, &collector)?;
+        Ok(self.keep(format!("{collector}.finish()"), Kind::Any))
+    }
+    fn mapping(&mut self, write: impl FnOnce(&mut Self, &str) -> Res<()>) -> Res<Operand> {
+        let collector = self.fresh("c");
+        self.line(format!("let mut {collector} = MapCollector::new();"));
+        write(self, &collector)?;
+        Ok(self.keep(format!("{collector}.finish()"), Kind::Any))
+    }
+    fn elements(&mut self, items: &'a [Expr], collector: &str, _span: Span) -> Res<()> {
+        for item in items {
+            let span = span_code(item.span);
+            self.line("{");
+            if let ExprKind::Splice(inner) = &item.kind {
+                let value = self.expr(inner)?;
+                self.line(format!("{collector}.splice(e, {}, {span})?;", value.any()));
+            } else {
+                let value = self.expr(item)?;
+                self.line(format!("{collector}.add(e, {}, {span})?;", value.any()));
+            }
+            self.line("}");
+        }
+        Ok(())
+    }
+    fn entry(
+        &mut self,
+        key: &'a Expr,
+        value: &'a Expr,
+        collector: &str,
+        span: Span,
+        unique: bool,
+    ) -> Res<()> {
+        self.line("{");
+        let first = self.required(key)?;
+        let second = self.required(value)?;
+        self.line(format!(
+            "{collector}.add(e, ({first}, {}), {second}, {}, {unique})?;\n}}",
+            span_code(key.span),
+            span_code(span)
+        ));
+        Ok(())
+    }
+    fn quantifier(&mut self, all: bool, clauses: &'a [Clause]) -> Res<Operand> {
+        if all {
+            // Only a generator with one following test has a simple meaning. The
+            // evaluator also looks at the last failure of each generator.
+            let [Clause::Bind { pattern, .. }, tests @ ..] = clauses else {
+                return no("this form of all");
+            };
+            let simple = |clause: &Clause| matches!(clause, Clause::Filter(e) if !searches(e));
+            if !is_direct(pattern) || !tests.iter().all(simple) || tests.len() != 1 {
+                return no("this form of all");
+            }
+            if matches!(pattern.kind, PatternKind::Typed(..)) {
+                return no("all with a typed pattern");
+            }
+            let (matched, rejected) = (self.fresh("matched"), self.fresh("rejected"));
+            let done = self.fresh("'all");
+            self.line(format!(
+                "let mut {matched} = false;\nlet mut {rejected} = false;\n{done}: {{"
+            ));
+            let Clause::Filter(test) = &tests[0] else {
+                unreachable!()
+            };
+            self.clauses(&clauses[..1], false, &mut |e| {
+                let value = e.isolated(test)?;
+                e.line(format!(
+                    "if {value} {{ {matched} = true; }} else {{ {rejected} = true; break {done}; }}"
+                ));
+                Ok(())
+            })?;
+            self.line("}");
+            return Ok(self.keep(format!("{matched} && !{rejected}"), Kind::Bool));
+        }
+        for clause in clauses {
+            if let Clause::Bind { pattern, .. } = clause {
+                self.pattern_names(pattern, true)?;
+            }
+        }
+        // `any` keeps its variables in the scope of the expression.
+        let shared: Vec<_> = clauses
+            .iter()
+            .filter_map(|clause| match clause {
+                Clause::Bind { pattern, .. } => Some(Uses::of(Node::Pattern(pattern)).bound),
+                Clause::Filter(e) => Some(Uses::of(Node::Expr(e)).bound),
+            })
+            .flatten()
+            .collect();
+        if shared.iter().any(|name| self.find(*name).is_some()) {
+            return no("a pattern variable that hides a variable in one scope");
+        }
+        for name in &shared {
+            self.leaked.remove(name);
+        }
+        let value = self.fresh("b");
+        let done = self.fresh("'any");
+        self.line(format!("let mut {value} = false;\n{done}: {{"));
+        self.clauses(clauses, true, &mut |e| {
+            e.line(format!("{value} = true;\nbreak {done};"));
+            Ok(())
+        })?;
+        self.line("}");
+        self.leaked.extend(shared);
+        Ok(Operand::new(value, Kind::Bool))
+    }
+}
+
+fn is_wildcard(expression: &Expr) -> bool {
+    matches!(&expression.kind, ExprKind::Name(name) if name == "_")
+}
+fn span_code(span: Span) -> String {
+    let mut code = String::new();
+    let _ = write!(code, "s({}, {})", span.start, span.end);
+    code
+}
+/// The evaluation has no effect and does not fail for an initialized variable.
+fn is_simple(expression: &Expr) -> bool {
+    matches!(
+        expression.kind,
+        ExprKind::Name(_) | ExprKind::Integer(_) | ExprKind::String(_) | ExprKind::Boolean(_)
+    )
+}
+/// The expression can have more solutions, or sets variables in the current scope.
+fn searches(expression: &Expr) -> bool {
+    match &expression.kind {
+        ExprKind::Match(..) | ExprKind::Enumerate(..) => true,
+        ExprKind::Quantifier { all, .. } => !all,
+        ExprKind::Comprehension { .. }
+        | ExprKind::Lambda { .. }
+        | ExprKind::Visit { .. }
+        | ExprKind::Reducer { .. } => false,
+        _ => {
+            let mut found = false;
+            walk::children(Node::Expr(expression), &mut |child| {
+                found |= matches!(child, Node::Expr(e) if searches(e));
+            });
+            found
+        }
+    }
+}
+/// A match of the pattern can give more than one solution.
+fn can_repeat(pattern: &Pattern) -> bool {
+    match &pattern.kind {
+        PatternKind::Wildcard
+        | PatternKind::Name(_)
+        | PatternKind::Typed(..)
+        | PatternKind::Literal(_) => false,
+        PatternKind::Tuple(fields) => fields.iter().any(can_repeat),
+        PatternKind::Constructor(_, fields, keywords) => {
+            fields.iter().any(can_repeat) || keywords.iter().any(|(_, p)| can_repeat(p))
+        }
+        PatternKind::Becomes(_, _, inner) => can_repeat(inner),
+        _ => true,
+    }
+}
+/// The variables that a pattern sets, in the order of the pattern.
+fn collect_names(pattern: &Pattern, names: &mut Vec<(Ident, Kind)>) -> Res<()> {
+    let mut add = |name: Ident, kind| {
+        if name != "_" && !names.iter().any(|(known, _)| *known == name) {
+            names.push((name, kind));
+        }
+    };
+    let mut kinds = Ok(());
+    match &pattern.kind {
+        PatternKind::Wildcard | PatternKind::Literal(_) => {}
+        PatternKind::Name(name) => add(*name, Kind::Any),
+        PatternKind::Typed(ty, name) => {
+            if has_parameter(ty) && !matches!(ty, Type::Syntax(_)) {
+                return no("a pattern with type parameters");
+            }
+            add(*name, Kind::of(ty));
+        }
+        PatternKind::Becomes(ty, name, inner) => {
+            collect_names(inner, names)?;
+            let mut add = |name: Ident, kind| {
+                if name != "_" && !names.iter().any(|(known, _)| *known == name) {
+                    names.push((name, kind));
+                }
+            };
+            add(*name, ty.as_ref().map_or(Kind::Any, Kind::of));
+        }
+        PatternKind::Tuple(fields) | PatternKind::List(fields) | PatternKind::Set(fields) => {
+            kinds = fields
+                .iter()
+                .try_for_each(|field| collect_names(field, names));
+        }
+        PatternKind::Constructor(_, fields, keywords) => {
+            fields
+                .iter()
+                .try_for_each(|field| collect_names(field, names))?;
+            kinds = keywords
+                .iter()
+                .try_for_each(|(_, field)| collect_names(field, names));
+        }
+        // The type of a variable in a splice is the type of the collection.
+        PatternKind::Splice(inner) => {
+            let mut inside = Vec::new();
+            collect_names(inner, &mut inside)?;
+            inside
+                .into_iter()
+                .for_each(|(name, _)| add(name, Kind::Any));
+        }
+        PatternKind::Descendant(inner) | PatternKind::Guarded(_, inner) => {
+            kinds = collect_names(inner, names);
+        }
+        PatternKind::Anti(inner) => {
+            let mut inside = Vec::new();
+            collect_names(inner, &mut inside)?;
+            if !inside.is_empty() {
+                return no("a negative pattern with variables");
+            }
+        }
+        PatternKind::Node(name, fields, keywords) => {
+            collect_names(name, names)?;
+            fields
+                .iter()
+                .try_for_each(|field| collect_names(field, names))?;
+            kinds = keywords
+                .iter()
+                .try_for_each(|(_, field)| collect_names(field, names));
+        }
+        PatternKind::Concrete(_, parts) => {
+            for part in parts {
+                if let ConcretePart::Hole(_, name, _) = part {
+                    add(*name, Kind::Any);
+                }
+            }
+        }
+        PatternKind::Regex(raw) if !raw.contains('<') => {}
+        PatternKind::Map(_) | PatternKind::Regex(_) => return no("this kind of pattern"),
+    }
+    kinds
+}

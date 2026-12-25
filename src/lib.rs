@@ -4,16 +4,19 @@
 //! It evaluates basic values, closures, collections, data constructors, and statements in persistent sessions.
 
 mod benchmark;
+mod binary_value;
 #[path = "session/case_tables.rs"]
 mod case_tables;
 mod collections;
 mod command;
+mod compiler;
 mod datetime;
 mod datetime_format;
 mod datetime_native;
 mod decimal;
 mod decimal_math;
 mod diagnostic;
+mod entries;
 mod entropy;
 mod fields;
 mod forest;
@@ -21,12 +24,16 @@ mod generics;
 mod grammar;
 mod grammar_module;
 mod grammar_values;
+mod hash;
 mod ide_services;
 mod integer;
 mod json_cursor;
+mod keywords;
 mod location;
 mod manifest;
 mod monitor;
+mod name;
+mod name_map;
 mod ordering;
 mod parser;
 mod prepared;
@@ -42,15 +49,9 @@ mod shared;
 mod source;
 mod standard_library;
 mod standard_native;
-mod binary_value;
 mod text_value;
 mod types;
 mod unicode;
-mod entries;
-mod hash;
-mod keywords;
-mod name;
-mod name_map;
 mod value;
 mod vecmap;
 pub(crate) use vecmap::VecMap;
@@ -58,6 +59,8 @@ pub(crate) use vecmap::VecMap;
 mod wasm;
 
 pub use binary_value::relocate_library_model;
+#[cfg(not(target_arch = "wasm32"))]
+pub use compiler::{compile_modules, CompiledCode, FunctionReport};
 pub use forest::{Alternative, ForestNode, NodeId, NodeKind, ParseForest};
 pub use grammar::{
     Grammar, GrammarBuilder, GrammarError, Nonterminal, Production, ProductionId, Symbol,
