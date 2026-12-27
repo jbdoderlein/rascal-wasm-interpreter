@@ -181,9 +181,24 @@ fn io_charsets_match_the_jvm() {
     check(&mut session, "import IO;", Ok("ok"));
     for (charset, written, inferred, appended) in [
         ("UTF-8", "[97,195,169]", "\"aé\"", "[97,195,169,122]"),
-        ("UTF-16", "[255,254,97,0,233,0]", "\"aé\"", "[255,254,97,0,233,0,122,0]"),
-        ("UTF-16BE", "[254,255,0,97,0,233]", "\"aé\"", "[254,255,0,97,0,233,0,122]"),
-        ("UTF-16LE", "[255,254,97,0,233,0]", "\"aé\"", "[255,254,97,0,233,0,122,0]"),
+        (
+            "UTF-16",
+            "[255,254,97,0,233,0]",
+            "\"aé\"",
+            "[255,254,97,0,233,0,122,0]",
+        ),
+        (
+            "UTF-16BE",
+            "[254,255,0,97,0,233]",
+            "\"aé\"",
+            "[254,255,0,97,0,233,0,122]",
+        ),
+        (
+            "UTF-16LE",
+            "[255,254,97,0,233,0]",
+            "\"aé\"",
+            "[255,254,97,0,233,0,122,0]",
+        ),
         (
             "UTF-32",
             "[0,0,254,255,0,0,0,97,0,0,0,233]",
@@ -201,33 +216,84 @@ fn io_charsets_match_the_jvm() {
         ("latin1", "[97,233]", "\"a\\ufffd\"", "[97,233,122]"),
     ] {
         let file = format!("|memory://c/{charset}|");
-        check(&mut session, &format!("writeFileEnc({file}, \"{charset}\", \"aé\");"), Ok("ok"));
-        check(&mut session, &format!("readFileBytes({file});"), Ok(written));
+        check(
+            &mut session,
+            &format!("writeFileEnc({file}, \"{charset}\", \"aé\");"),
+            Ok("ok"),
+        );
+        check(
+            &mut session,
+            &format!("readFileBytes({file});"),
+            Ok(written),
+        );
         check(&mut session, &format!("readFile({file});"), Ok(inferred));
-        let decoded = if charset == "US-ASCII" { "\"a?\"" } else { "\"aé\"" };
-        check(&mut session, &format!("readFileEnc({file}, \"{charset}\");"), Ok(decoded));
-        check(&mut session, &format!("appendToFileEnc({file}, \"{charset}\", \"z\");"), Ok("ok"));
-        check(&mut session, &format!("readFileBytes({file});"), Ok(appended));
+        let decoded = if charset == "US-ASCII" {
+            "\"a?\""
+        } else {
+            "\"aé\""
+        };
+        check(
+            &mut session,
+            &format!("readFileEnc({file}, \"{charset}\");"),
+            Ok(decoded),
+        );
+        check(
+            &mut session,
+            &format!("appendToFileEnc({file}, \"{charset}\", \"z\");"),
+            Ok("ok"),
+        );
+        check(
+            &mut session,
+            &format!("readFileBytes({file});"),
+            Ok(appended),
+        );
     }
     for (command, expected) in [
         ("writeFileEnc(|memory://c/e|, \"UTF-16\", \"\");", Ok("ok")),
         ("readFileBytes(|memory://c/e|);", Ok("[255,254]")),
         ("readFileEnc(|memory://c/UTF-16LE|, \"UTF-8\");", Err("IO")),
-        ("readFileEnc(|memory://c/UTF-16LE|, \"UTF-16\");", Ok("\"aéz\"")),
+        (
+            "readFileEnc(|memory://c/UTF-16LE|, \"UTF-16\");",
+            Ok("\"aéz\""),
+        ),
         (
             "readFileEnc(|memory://c/UTF-32LE|, \"UTF-16LE\");",
             Ok("\"\\a00a\\a00é\\a00z\\a00\""),
         ),
-        ("readFileEnc(|memory://c/UTF-8|, \"UTF-16\");", Ok("\"懃ꥺ\"")),
+        (
+            "readFileEnc(|memory://c/UTF-8|, \"UTF-16\");",
+            Ok("\"懃ꥺ\""),
+        ),
         // appendToFile infers the charset of the existing file.
         ("appendToFile(|memory://c/UTF-16BE|, \"q\");", Ok("ok")),
-        ("readFileBytes(|memory://c/UTF-16BE|);", Ok("[254,255,0,97,0,233,0,122,0,113]")),
-        ("appendToFile(|memory://c/new|, \"q\");", Err("PathNotFound")),
-        ("writeFile(|memory://c/v|, 1, [1,\"a\"], \"s\", <1,2>);", Ok("ok")),
-        ("readFile(|memory://c/v|);", Ok("\"1[1,\\\"a\\\"]s\\<1,2\\>\"")),
-        ("readFileLines(|memory://c/v|);", Ok("[\"1[1,\\\"a\\\"]s\\<1,2\\>\"]")),
-        ("writeFile(|memory://c/l|, \"a\\nb\\r\\nc\\rd\\n\");", Ok("ok")),
-        ("readFileLines(|memory://c/l|);", Ok("[\"a\",\"b\",\"c\",\"d\"]")),
+        (
+            "readFileBytes(|memory://c/UTF-16BE|);",
+            Ok("[254,255,0,97,0,233,0,122,0,113]"),
+        ),
+        (
+            "appendToFile(|memory://c/new|, \"q\");",
+            Err("PathNotFound"),
+        ),
+        (
+            "writeFile(|memory://c/v|, 1, [1,\"a\"], \"s\", <1,2>);",
+            Ok("ok"),
+        ),
+        (
+            "readFile(|memory://c/v|);",
+            Ok("\"1[1,\\\"a\\\"]s\\<1,2\\>\""),
+        ),
+        (
+            "readFileLines(|memory://c/v|);",
+            Ok("[\"1[1,\\\"a\\\"]s\\<1,2\\>\"]"),
+        ),
+        (
+            "writeFile(|memory://c/l|, \"a\\nb\\r\\nc\\rd\\n\");",
+            Ok("ok"),
+        ),
+        (
+            "readFileLines(|memory://c/l|);",
+            Ok("[\"a\",\"b\",\"c\",\"d\"]"),
+        ),
         ("readFile(|memory://c/|);", Err("IO")),
     ] {
         check(&mut session, command, expected);
@@ -244,12 +310,21 @@ fn io_file_operations_match_the_jvm() {
         ("writeFile(|memory://t/long|, \"123456789\");", Ok("ok")),
         ("writeFile(|memory://t/short|, \"321\");", Ok("ok")),
         // MemoryResolver.copyFile replaces the file and then throws.
-        ("copy(|memory://t/short|, |memory://t/long|, overwrite=true);", Err("IO")),
+        (
+            "copy(|memory://t/short|, |memory://t/long|, overwrite=true);",
+            Err("IO"),
+        ),
         ("readFile(|memory://t/long|);", Ok("\"321\"")),
-        ("copy(|memory://t/short|, |memory://t/long|, overwrite=false);", Err("IO")),
+        (
+            "copy(|memory://t/short|, |memory://t/long|, overwrite=false);",
+            Err("IO"),
+        ),
         ("copy(|memory://t/short|, |memory://t/new|);", Ok("ok")),
         ("readFile(|memory://t/new|);", Ok("\"321\"")),
-        ("sort(listEntries(|memory://t/|));", Ok("[\"long\",\"new\",\"short\"]")),
+        (
+            "sort(listEntries(|memory://t/|));",
+            Ok("[\"long\",\"new\",\"short\"]"),
+        ),
         ("remove(|memory://t/nothere/x|);", Ok("ok")),
         ("rename(|memory://t/short|, |memory://u/moved|);", Ok("ok")),
         ("readFile(|memory://u/moved|);", Ok("\"321\"")),
@@ -257,11 +332,23 @@ fn io_file_operations_match_the_jvm() {
         ("isReadable(|memory://u/moved|);", Ok("true")),
         ("isReadable(|memory://u/|);", Err("IO")),
         ("isWritable(|memory://u/nothere|);", Err("IO")),
-        ("resolveLocation(|memory://u/moved|);", Ok("|memory://u/moved|")),
-        ("created(|memory://u/moved|) <= lastModified(|memory://u/moved|);", Ok("true")),
-        ("md5HashFile(|memory://u/moved|);", Ok("\"caf1a3dfb505ffed0d024130f58c5cfa\"")),
+        (
+            "resolveLocation(|memory://u/moved|);",
+            Ok("|memory://u/moved|"),
+        ),
+        (
+            "created(|memory://u/moved|) <= lastModified(|memory://u/moved|);",
+            Ok("true"),
+        ),
+        (
+            "md5HashFile(|memory://u/moved|);",
+            Ok("\"caf1a3dfb505ffed0d024130f58c5cfa\""),
+        ),
         ("readBase32(|memory://u/moved|);", Ok("\"GMZDC===\"")),
-        ("readBase32(|memory://u/moved|, includePadding=false);", Ok("\"GMZDC\"")),
+        (
+            "readBase32(|memory://u/moved|, includePadding=false);",
+            Ok("\"GMZDC\""),
+        ),
         ("readBase64(|memory://u/moved|);", Ok("\"MzIx\"")),
         ("writeBase32(|memory://t/b32|, \"GMZDC\");", Ok("ok")),
         ("readFile(|memory://t/b32|);", Ok("\"321\"")),
@@ -271,7 +358,10 @@ fn io_file_operations_match_the_jvm() {
         ("readFile(|memory://t/b64|);", Ok("\"321\"")),
         ("listEntries(|memory://u/moved|);", Err("PathNotFound")),
         ("listEntries(|memory://zz/|);", Ok("[]")),
-        ("writeFileBytes(|memory://t/bytes|, [256 + 65, -1]);", Ok("ok")),
+        (
+            "writeFileBytes(|memory://t/bytes|, [256 + 65, -1]);",
+            Ok("ok"),
+        ),
         ("readFileBytes(|memory://t/bytes|);", Ok("[65,255]")),
         ("mkDirectory(|memory://d/a/b|);", Ok("ok")),
         ("writeFile(|memory://d/a/f|, \"1\");", Ok("ok")),
@@ -284,12 +374,27 @@ fn io_file_operations_match_the_jvm() {
         ("readFile(|tmp:///t.txt|);", Ok("\"\"")),
         ("isFile(|tmp:///t.txt|);", Ok("true")),
         ("exists(|memory:///t.txt|);", Ok("false")),
-        ("setLastModified(|tmp:///t.txt|, $2020-01-02T03:04:05.006+00:00$);", Ok("ok")),
-        ("lastModified(|tmp:///t.txt|);", Ok("$2020-01-02T03:04:05.006+00:00$")),
-        ("find(\"t.txt\", [|memory:///|, |tmp:///|]);", Ok("|tmp:///t.txt|")),
+        (
+            "setLastModified(|tmp:///t.txt|, $2020-01-02T03:04:05.006+00:00$);",
+            Ok("ok"),
+        ),
+        (
+            "lastModified(|tmp:///t.txt|);",
+            Ok("$2020-01-02T03:04:05.006+00:00$"),
+        ),
+        (
+            "find(\"t.txt\", [|memory:///|, |tmp:///|]);",
+            Ok("|tmp:///t.txt|"),
+        ),
         ("find(\"x.txt\", [|tmp:///|]);", Err("PathNotFound")),
-        ("writeFile(|file:///tmp/x|, \"\");", Err("UnsupportedOperation")),
-        ("registerLocations(\"a\", \"b\", ());", Err("UnsupportedOperation")),
+        (
+            "writeFile(|file:///tmp/x|, \"\");",
+            Err("UnsupportedOperation"),
+        ),
+        (
+            "registerLocations(\"a\", \"b\", ());",
+            Err("UnsupportedOperation"),
+        ),
     ] {
         check(&mut session, command, expected);
     }
@@ -367,11 +472,15 @@ fn json_writer_matches_the_jvm() {
         ),
         (
             "asJSON(|memory://m/a|(1,2,<1,0>,<1,2>), unpackedLocations=true);",
-            Ok(r#""{\"scheme\":\"memory\",\"authority\":\"m\",\"path\":\"/a\",\"offset\":1,\"length\":2,\"begin\":[1,0],\"end\":[1,2]}""#),
+            Ok(
+                r#""{\"scheme\":\"memory\",\"authority\":\"m\",\"path\":\"/a\",\"offset\":1,\"length\":2,\"begin\":[1,0],\"end\":[1,2]}""#,
+            ),
         ),
         (
             "asJSON(|http://x.org/p?q=1#f|, unpackedLocations=true);",
-            Ok(r#""{\"scheme\":\"http\",\"authority\":\"x.org\",\"path\":\"/p\",\"fragment\":\"f\",\"query\":\"q=1\"}""#),
+            Ok(
+                r#""{\"scheme\":\"http\",\"authority\":\"x.org\",\"path\":\"/p\",\"fragment\":\"f\",\"query\":\"q=1\"}""#,
+            ),
         ),
         (
             "asJSON($2020-01-02T03:04:05.006+01:00$);",
@@ -390,16 +499,25 @@ fn json_writer_matches_the_jvm() {
             "asJSON((|file:///a|: 1), unpackedLocations=true);",
             Ok(r#""[[{\"scheme\":\"file\",\"authority\":\"\",\"path\":\"/a\"},1]]""#),
         ),
-        ("asJSON([1r2, 0.5], indent=2);", Ok(r#""[\n  [\n    1,\n    2\n  ],\n  0.5\n]""#)),
+        (
+            "asJSON([1r2, 0.5], indent=2);",
+            Ok(r#""[\n  [\n    1,\n    2\n  ],\n  0.5\n]""#),
+        ),
         ("data Prop = T() | F() | and(Prop a, Prop b);", Ok("ok")),
         ("str fmt(T()) = \"t\";", Ok("ok")),
         (
             "asJSON([T(), F(), and(T(), F())], formatter=fmt);",
             Ok(r#""[\"t\",\"F\",{\"a\":\"t\",\"b\":\"F\"}]""#),
         ),
-        ("writeJSON(|memory://j/x.json|, (\"a\": [1, 2.5]));", Ok("ok")),
+        (
+            "writeJSON(|memory://j/x.json|, (\"a\": [1, 2.5]));",
+            Ok("ok"),
+        ),
         ("readFile(|memory://j/x.json|);", Ok(r#""{\"a\":[1,2.5]}""#)),
-        ("readJSON(#map[str,list[num]], |memory://j/x.json|);", Ok(r#"("a":[1,2.5])"#)),
+        (
+            "readJSON(#map[str,list[num]], |memory://j/x.json|);",
+            Ok(r#"("a":[1,2.5])"#),
+        ),
         ("writeJSON(|memory://j/y.json|, [1], indent=3);", Ok("ok")),
         ("readFile(|memory://j/y.json|);", Ok(r#""[\n   1\n]""#)),
     ] {

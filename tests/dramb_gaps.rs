@@ -48,7 +48,11 @@ fn modules() -> Vec<ModuleSource> {
 
 /// Case-name prefixes of the gaps that this runtime implements. Other cases are open work.
 /// See experiments/dramb-gaps/README.md.
-const IMPLEMENTED: &[&str] = &["tag-", "unset-", "rand-", "lub-", "hide-", "take-", "amb-", "enum-", "kwtype-", "setmap-", "anti-", "order-", "ptx-", "dt-", "kwarg-", "fmt-", "esc-", "vis-", "fmtg-", "pretty-", "clist-", "fmtr-", "iprint-", "rtype-", "kwname-", "rdefs-"];
+const IMPLEMENTED: &[&str] = &[
+    "tag-", "unset-", "rand-", "lub-", "hide-", "take-", "amb-", "enum-", "kwtype-", "setmap-",
+    "anti-", "order-", "ptx-", "dt-", "kwarg-", "fmt-", "esc-", "vis-", "fmtg-", "pretty-",
+    "clist-", "fmtr-", "iprint-", "rtype-", "kwname-", "rdefs-",
+];
 
 /// Each case either has the JVM `expected` value or a `nativeError` diagnostic kind.
 /// A `nativeError` case requires a JVM error in the reference results too.
@@ -90,10 +94,16 @@ fn dramb_gaps_match_the_pinned_jvm() {
         };
         let known_difference = case["unsupported"].as_str().is_some();
         if case["nativeError"].is_string() {
-            assert!(observed["error"].is_string(), "{name}: nativeError needs a JVM error");
+            assert!(
+                observed["error"].is_string(),
+                "{name}: nativeError needs a JVM error"
+            );
         }
         if known_difference {
-            assert!(observed["error"].is_null(), "{name}: unsupported needs a JVM value");
+            assert!(
+                observed["error"].is_null(),
+                "{name}: unsupported needs a JVM value"
+            );
         }
         let ok = match case["nativeError"].as_str() {
             Some(kind) => result.diagnostic.as_ref().is_some_and(|d| d.kind == kind),
@@ -101,7 +111,9 @@ fn dramb_gaps_match_the_pinned_jvm() {
                 .diagnostic
                 .as_ref()
                 .is_some_and(|d| d.kind == "UnsupportedOperation"),
-            None => result.diagnostic.is_none() && Some(actual.as_str()) == case["expected"].as_str(),
+            None => {
+                result.diagnostic.is_none() && Some(actual.as_str()) == case["expected"].as_str()
+            }
         };
         if dump {
             let label = match (ok, known_difference) {

@@ -7,18 +7,18 @@ mod content;
 mod interactive_content;
 mod io_library;
 pub(crate) use content::callable_type as content_callable_type;
-pub(crate) use matching::PatternResolution;
 pub use interactive_content::{ContentPreview, ContentResponse, ContentResult};
+pub(crate) use matching::PatternResolution;
 mod datetime_library;
 mod declarations;
 mod exceptions;
+mod files;
 mod functions;
 mod library;
 mod manifest;
 mod matching;
 mod math_library;
 pub(crate) mod memo;
-mod files;
 mod memory_fs;
 pub(crate) mod modules;
 mod patterns;
@@ -46,18 +46,18 @@ mod string_encodings;
 mod string_library;
 mod value_io;
 
-use crate::name::Ident;
 use crate::integer::Integer;
+use crate::name::Ident;
 use crate::name::Name;
 use crate::shared::Shared;
 use crate::value::{contains, Value};
 use crate::{
-    Diagnostic, Source, Span,
     command::{
         Assignable, AssignableKind, CallArgument, Clause, CollectionKind, Command, CommandParser,
         Expr, ExprKind, FunctionBody, KeywordParameter, Parameter, Stmt, StmtKind, StringPart,
         StringTemplate, StringTextKind, TemplateBody, Type,
     },
+    Diagnostic, Source, Span,
 };
 use num_bigint::BigInt;
 use num_traits::{ToPrimitive, Zero};
@@ -310,19 +310,25 @@ impl Session {
         interrupt: &dyn Fn() -> bool,
     ) -> Evaluation {
         let code = format!("{test};");
-        let command = self.parser.parse(source, &code, interrupt).and_then(|command| match command {
-            Command::Expression(e)
-            | Command::Statement(Stmt {
-                kind: StmtKind::Expr(e),
-                ..
-            }) => Ok(Command::PropertyTest(e, seed)),
-            _ => Err(Diagnostic::at(
-                &Source::new(source, &code),
-                Span { start: 0, end: test.chars().count() },
-                "UnsupportedOperation",
-                "A property test requires an expression that names the test function.",
-            )),
-        });
+        let command =
+            self.parser
+                .parse(source, &code, interrupt)
+                .and_then(|command| match command {
+                    Command::Expression(e)
+                    | Command::Statement(Stmt {
+                        kind: StmtKind::Expr(e),
+                        ..
+                    }) => Ok(Command::PropertyTest(e, seed)),
+                    _ => Err(Diagnostic::at(
+                        &Source::new(source, &code),
+                        Span {
+                            start: 0,
+                            end: test.chars().count(),
+                        },
+                        "UnsupportedOperation",
+                        "A property test requires an expression that names the test function.",
+                    )),
+                });
         self.evaluate_repl(source, &code, command, interrupt)
     }
     fn evaluate_current_with_interrupt(
@@ -710,8 +716,7 @@ impl Evaluator<'_> {
                 property,
                 span,
             } => self.declare_function(
-                syntax, result, name, parameters, keywords, guard, is_default, body, property,
-                span,
+                syntax, result, name, parameters, keywords, guard, is_default, body, property, span,
             ),
             Command::PropertyTest(test, seed) => self.property_test(&test, seed),
             Command::Data {
@@ -732,13 +737,20 @@ impl Evaluator<'_> {
     ) -> Result<Option<TypedValue>, ExecutionError> {
         let identity = match self.session.aliases.get(datatype).map(|alias| &alias.ty) {
             Some(Type::Named(name) | Type::Applied(name, _))
-                if crate::scopes::split_qualified(name).is_some_and(|(_, local)| local == datatype) => name,
+                if crate::scopes::split_qualified(name)
+                    .is_some_and(|(_, local)| local == datatype) =>
+            {
+                name
+            }
             _ => datatype,
         };
         let Some(schema) = self.session.datatypes.get(identity) else {
             return Ok(None);
         };
-        if self.resolve_type(&Type::Named(datatype.into()), span).is_err() {
+        if self
+            .resolve_type(&Type::Named(datatype.into()), span)
+            .is_err()
+        {
             return Ok(None);
         }
         let missing = || {
@@ -917,7 +929,10 @@ impl Evaluator<'_> {
                 };
                 if let Some(target) = target {
                     let target_scope = self.session.scopes.get(target);
-                    let binding = if !own && target_scope.shadowed_constructors.contains_key(&member.into())
+                    let binding = if !own
+                        && target_scope
+                            .shadowed_constructors
+                            .contains_key(&member.into())
                     {
                         target_scope.exported_binding(member.into())
                     } else {
@@ -1048,7 +1063,9 @@ impl Evaluator<'_> {
             } else {
                 for value in e.elements(heads, &mut element_type)? {
                     if matches!(kind, CollectionKind::List)
-                        || !elements.holds(&value.value).map_err(|m| e.semantic(m, span))?
+                        || !elements
+                            .holds(&value.value)
+                            .map_err(|m| e.semantic(m, span))?
                     {
                         elements.push_new(value.value);
                     }
@@ -1102,7 +1119,11 @@ impl Evaluator<'_> {
         let parent = self.scope;
         self.scope = self.session.scopes.allocate(parent);
         let evaluation = self.walk_clauses(clauses, 0, ClauseMode::Fresh, &mut |e| {
-            let scope = e.session.scopes.find(e.scope, "it".into()).unwrap_or(e.scope);
+            let scope = e
+                .session
+                .scopes
+                .find(e.scope, "it".into())
+                .unwrap_or(e.scope);
             e.session.scopes.get_mut(scope).bindings.insert(
                 "it".into(),
                 Binding {
@@ -1295,8 +1316,10 @@ impl Evaluator<'_> {
         self.check(expression.span)?;
         match &expression.kind {
             ExprKind::Name(name) => {
-                if let Some(Binding { value: Value::Boolean(present), .. }) =
-                    self.lookup_variable(Self::keyword_presence_name(name).into())
+                if let Some(Binding {
+                    value: Value::Boolean(present),
+                    ..
+                }) = self.lookup_variable(Self::keyword_presence_name(name).into())
                 {
                     return Ok(*present);
                 }
@@ -1306,7 +1329,10 @@ impl Evaluator<'_> {
                         if matches!(
                             d.kind.as_str(),
                             "UndeclaredVariable" | "UninitializedVariable"
-                        ) => Ok(false),
+                        ) =>
+                    {
+                        Ok(false)
+                    }
                     Err(error) => Err(error),
                 }
             }
@@ -1332,8 +1358,12 @@ impl Evaluator<'_> {
                     if self.session.files.supports(location) {
                         return match self.session.files.metadata(location) {
                             Ok(info) => Ok(info.is_directory),
-                            Err(crate::ResourceError::NotFound | crate::ResourceError::Io(_)) => Ok(false),
-                            Err(error) => Err(self.resource_failure(location, error, receiver.span, false)),
+                            Err(crate::ResourceError::NotFound | crate::ResourceError::Io(_)) => {
+                                Ok(false)
+                            }
+                            Err(error) => {
+                                Err(self.resource_failure(location, error, receiver.span, false))
+                            }
                         };
                     }
                     if location.scheme() == "project" && self.session.resource_reader.is_none() {
@@ -1393,7 +1423,8 @@ impl Evaluator<'_> {
             return Err(self.error(span, "UnexpectedType", "The index must have type int."));
         }
         match (&value.value, value.ty.unlabel()) {
-            (Value::Map(entries), Type::Map(_, _)) => Ok(entries.find(&key.value)
+            (Value::Map(entries), Type::Map(_, _)) => Ok(entries
+                .find(&key.value)
                 .map_err(|m| self.semantic(m, span))?
                 .is_some()),
             (Value::List(items), Type::List(_)) | (Value::Tuple(items), Type::Tuple(_)) => {
@@ -1436,7 +1467,9 @@ impl Evaluator<'_> {
         name: &str,
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
-        if let (Value::Location(location), Type::Loc, "ls") = (&value.value, value.ty.unlabel(), name) {
+        if let (Value::Location(location), Type::Loc, "ls") =
+            (&value.value, value.ty.unlabel(), name)
+        {
             if self.session.files.supports(location) {
                 return self.directory_children(location, span);
             }
@@ -1740,7 +1773,9 @@ impl Evaluator<'_> {
         let (args, keywords) = self.evaluate_call_arguments(arguments)?;
         self.current_span = self.trim_span(span);
         let qualified = match &callee.kind {
-            ExprKind::Name(name) if crate::scopes::split_qualified(name).is_some() => Some(name.as_str()),
+            ExprKind::Name(name) if crate::scopes::split_qualified(name).is_some() => {
+                Some(name.as_str())
+            }
             _ => None,
         };
         let mut result = self.call_with_keywords(value, args, keywords, qualified, span);
@@ -1915,7 +1950,10 @@ impl Evaluator<'_> {
                     let index = match selector {
                         crate::command::FieldSelector::Name(name) => {
                             if matches!(projection_type, Type::Void)
-                                && matches!(receiver_value.ty.unlabel(), Type::List(_) | Type::Set(_))
+                                && matches!(
+                                    receiver_value.ty.unlabel(),
+                                    Type::List(_) | Type::Set(_)
+                                )
                             {
                                 return Err(self.error(
                                     self.trim_span(receiver.span),
@@ -1964,7 +2002,10 @@ impl Evaluator<'_> {
                 let mut ty = Type::Void;
                 for value in self.elements(elements, &mut ty)? {
                     self.check(e.span)?;
-                    if !values.holds(&value.value).map_err(|m| self.semantic(m, e.span))? {
+                    if !values
+                        .holds(&value.value)
+                        .map_err(|m| self.semantic(m, e.span))?
+                    {
                         values.push_new(value.value);
                     }
                 }
@@ -1982,7 +2023,8 @@ impl Evaluator<'_> {
                     let value = self.collection_value(value)?;
                     key_type = key_type.lub(&key_value.ty);
                     value_type = value_type.lub(&value.ty);
-                    if values.find(&key_value.value)
+                    if values
+                        .find(&key_value.value)
                         .map_err(|m| self.semantic(m, e.span))?
                         .is_some()
                     {
@@ -2125,8 +2167,10 @@ impl Evaluator<'_> {
             })));
         }
         if op == "+" {
-            if (matches!(left.value, Value::Composed(_)) || matches!(right.value, Value::Composed(_)))
-                && Self::function_operand(&left) && Self::function_operand(&right)
+            if (matches!(left.value, Value::Composed(_))
+                || matches!(right.value, Value::Composed(_)))
+                && Self::function_operand(&left)
+                && Self::function_operand(&right)
             {
                 return Ok(Self::function_choice(left, right));
             }
@@ -2358,10 +2402,12 @@ impl Evaluator<'_> {
         // ValueResult.lessThanOrEqual compares runtime types that are comparable. Other pairs
         // give false. A number lub compares as numbers.
         if matches!(op, "<" | "<=" | ">" | ">=")
-            && (matches!(left.ty.unlabel(), Type::Value) || matches!(right.ty.unlabel(), Type::Value))
-            && !crate::ordering::comparable(&left.value, &right.value) {
-                return Ok(TypedValue::plain(Value::Boolean(false)));
-            }
+            && (matches!(left.ty.unlabel(), Type::Value)
+                || matches!(right.ty.unlabel(), Type::Value))
+            && !crate::ordering::comparable(&left.value, &right.value)
+        {
+            return Ok(TypedValue::plain(Value::Boolean(false)));
+        }
         if let Some(result) = self.location_binary(op, &left, &right, span) {
             return result;
         }
@@ -2582,9 +2628,7 @@ impl Evaluator<'_> {
                 Value::List(xs) | Value::Set(xs) => {
                     xs.holds(&a).map_err(|m| self.semantic(m, span))?
                 }
-                Value::Map(xs) => xs.find(&a)
-                    .map_err(|m| self.semantic(m, span))?
-                    .is_some(),
+                Value::Map(xs) => xs.find(&a).map_err(|m| self.semantic(m, span))?.is_some(),
                 _ => {
                     return Err(self.error(
                         span,
@@ -2599,7 +2643,9 @@ impl Evaluator<'_> {
         if matches!(op, "<" | "<=" | ">" | ">=")
             && matches!((&a, &b), (Value::List(_), Value::List(_)))
         {
-            return self.ordered_comparison(op, &a, &b, span).map(Value::Boolean);
+            return self
+                .ordered_comparison(op, &a, &b, span)
+                .map(Value::Boolean);
         }
         if matches!(
             (&a, &b),
@@ -2620,7 +2666,9 @@ impl Evaluator<'_> {
                         | (Kind::Tuple, Kind::Tuple)
                 )
             {
-                return self.ordered_comparison(op, &a, &b, span).map(Value::Boolean);
+                return self
+                    .ordered_comparison(op, &a, &b, span)
+                    .map(Value::Boolean);
             }
         }
         match (a, b) {
@@ -2723,7 +2771,8 @@ impl Evaluator<'_> {
                     chars[self.integer_index(key, chars.len(), span)?].to_string(),
                 ))
             }
-            Value::Map(xs) => xs.find(key)
+            Value::Map(xs) => xs
+                .find(key)
                 .map_err(|m| self.semantic(m, span))?
                 .map(|i| xs[i].1.clone())
                 .ok_or_else(|| {
@@ -2840,7 +2889,11 @@ impl Evaluator<'_> {
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
         if matches!(rhs.value, Value::Void | Value::Uninitialized) {
-            return Err(self.error(span, "NonVoidTypeRequired", "The assignment requires a value."));
+            return Err(self.error(
+                span,
+                "NonVoidTypeRequired",
+                "The assignment requires a value.",
+            ));
         }
         let previous = previous.filter(|v| !matches!(v.value, Value::Uninitialized));
         match (op, previous) {
@@ -3022,12 +3075,15 @@ impl Evaluator<'_> {
         if op != "+=" || matches!(rhs.value, Value::Void | Value::Uninitialized) {
             return Ok(None);
         }
-        let Some((held, ty)) = self.lookup(*name).and_then(|b| match (&b.value, b.ty.unlabel()) {
-            (Value::List(values), Type::List(_)) | (Value::Set(values), Type::Set(_)) => {
-                Some((values.clone(), b.ty.clone()))
-            }
-            _ => None,
-        }) else {
+        let Some((held, ty)) = self
+            .lookup(*name)
+            .and_then(|b| match (&b.value, b.ty.unlabel()) {
+                (Value::List(values), Type::List(_)) | (Value::Set(values), Type::Set(_)) => {
+                    Some((values.clone(), b.ty.clone()))
+                }
+                _ => None,
+            })
+        else {
             return Ok(None);
         };
         // An empty collection of the same type gives the added elements and the
@@ -3037,7 +3093,11 @@ impl Evaluator<'_> {
         let added = self.binary_typed(
             "+",
             TypedValue {
-                value: if is_set { Value::Set(empty) } else { Value::List(empty) },
+                value: if is_set {
+                    Value::Set(empty)
+                } else {
+                    Value::List(empty)
+                },
                 ty,
             },
             TypedValue {

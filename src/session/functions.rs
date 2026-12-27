@@ -65,7 +65,11 @@ impl Evaluator<'_> {
         // ComposedFunctionResult.call passes keyword arguments to the left function.
         let result = if function.choice {
             let right = self.call_with_keywords(
-                function.right.clone(), args.clone(), keywords.clone(), None, span,
+                function.right.clone(),
+                args.clone(),
+                keywords.clone(),
+                None,
+                span,
             );
             match right {
                 Err(ExecutionError::Thrown(error)) if error.dispatch_mismatch => {
@@ -74,9 +78,16 @@ impl Evaluator<'_> {
                 other => other,
             }
         } else {
-            self.call(function.right.clone(), args, span).and_then(|right| {
-                self.call_with_keywords(function.left.clone(), vec![right], keywords, None, span)
-            })
+            self.call(function.right.clone(), args, span)
+                .and_then(|right| {
+                    self.call_with_keywords(
+                        function.left.clone(),
+                        vec![right],
+                        keywords,
+                        None,
+                        span,
+                    )
+                })
         };
         self.depth -= 1;
         result
@@ -211,24 +222,30 @@ impl Evaluator<'_> {
                 span,
             })
             .collect();
-        Arc::new(Function { environment: { self.session.scopes.capture(); self.scope }, code: Arc::new(FunctionCode {
-            memo: None,
-            syntax: format!("native:{module}::{name}").into(),
-            result,
-            parameter_types: arguments,
-            parameters,
-            keywords: vec![],
-            guard: vec![],
-            is_default: false,
-            name: Some(name.into()),
-            type_bindings: crate::VecMap::new(),
-            dynamic_type_bindings: crate::VecMap::new(),
-            body: FunctionBody::Native { binding, span },
-            signature,
-            source: Source::new(format!("stdlib:///{module}.rsc"), "").into(),
-            accumulators: vec![],
-            property: Default::default(),
-}) })
+        Arc::new(Function {
+            environment: {
+                self.session.scopes.capture();
+                self.scope
+            },
+            code: Arc::new(FunctionCode {
+                memo: None,
+                syntax: format!("native:{module}::{name}").into(),
+                result,
+                parameter_types: arguments,
+                parameters,
+                keywords: vec![],
+                guard: vec![],
+                is_default: false,
+                name: Some(name.into()),
+                type_bindings: crate::VecMap::new(),
+                dynamic_type_bindings: crate::VecMap::new(),
+                body: FunctionBody::Native { binding, span },
+                signature,
+                source: Source::new(format!("stdlib:///{module}.rsc"), "").into(),
+                accumulators: vec![],
+                property: Default::default(),
+            }),
+        })
         .into()
     }
 
@@ -255,31 +272,34 @@ impl Evaluator<'_> {
         let Type::Function(result, _) = &callable_type else {
             unreachable!("A constructor has a function type.");
         };
-        Arc::new(Function { environment: constructor.environment, code: Arc::new(FunctionCode {
-            memo: None,
-            syntax: format!(
-                "constructor:{}::{}:{}",
-                constructor.datatype,
-                constructor.name,
-                callable_type.name()
-            )
-            .into(),
-            result: (**result).clone(),
-            parameter_types: constructor.fields.iter().map(|(t, _)| t.clone()).collect(),
-            parameters,
-            keywords: constructor.keywords.clone(),
-            guard: Vec::new(),
-            // ConstructorFunction is a default candidate. Box.rsc `Box NULL() = U([])` runs first.
-            is_default: true,
-            name: Some(constructor.name.into()),
-            type_bindings: crate::VecMap::new(),
-            dynamic_type_bindings: crate::VecMap::new(),
-            body: FunctionBody::Constructor(constructor.clone()),
-            signature: callable_type.name(),
-            source: constructor.source.clone(),
-            accumulators: Vec::new(),
-            property: Default::default(),
-}) })
+        Arc::new(Function {
+            environment: constructor.environment,
+            code: Arc::new(FunctionCode {
+                memo: None,
+                syntax: format!(
+                    "constructor:{}::{}:{}",
+                    constructor.datatype,
+                    constructor.name,
+                    callable_type.name()
+                )
+                .into(),
+                result: (**result).clone(),
+                parameter_types: constructor.fields.iter().map(|(t, _)| t.clone()).collect(),
+                parameters,
+                keywords: constructor.keywords.clone(),
+                guard: Vec::new(),
+                // ConstructorFunction is a default candidate. Box.rsc `Box NULL() = U([])` runs first.
+                is_default: true,
+                name: Some(constructor.name.into()),
+                type_bindings: crate::VecMap::new(),
+                dynamic_type_bindings: crate::VecMap::new(),
+                body: FunctionBody::Constructor(constructor.clone()),
+                signature: callable_type.name(),
+                source: constructor.source.clone(),
+                accumulators: Vec::new(),
+                property: Default::default(),
+            }),
+        })
         .into()
     }
     /// The type of a pattern inside a formal. AntiPattern.getType is the type of its inner
@@ -440,35 +460,42 @@ impl Evaluator<'_> {
             types
                 .iter()
                 .map(display_type)
-                .chain(
-                    resolved_keywords
-                        .iter()
-                        .map(|k| format!("{} {}= ...", display_type(&k.ty), k.name))
-                )
+                .chain(resolved_keywords.iter().map(|k| format!(
+                    "{} {}= ...",
+                    display_type(&k.ty),
+                    k.name
+                )))
                 .collect::<Vec<_>>()
                 .join(", ")
         );
-        Ok(Value::Function(vec![
-            Arc::new(Function { environment: { self.session.scopes.capture(); self.scope }, code: Arc::new(FunctionCode {
-                memo,
-                syntax,
-                result,
-                parameter_types: types,
-                parameters,
-                keywords: resolved_keywords,
-                guard,
-                is_default,
-                name: name.map(Into::into),
-                type_bindings: self.type_bindings.clone(),
-                dynamic_type_bindings: self.dynamic_type_bindings.clone(),
-                body,
-                source: self.source.clone(),
-                signature,
-                accumulators: self.accumulators.clone(),
-                property: Default::default(),
-}) })
+        Ok(Value::Function(
+            vec![Arc::new(Function {
+                environment: {
+                    self.session.scopes.capture();
+                    self.scope
+                },
+                code: Arc::new(FunctionCode {
+                    memo,
+                    syntax,
+                    result,
+                    parameter_types: types,
+                    parameters,
+                    keywords: resolved_keywords,
+                    guard,
+                    is_default,
+                    name: name.map(Into::into),
+                    type_bindings: self.type_bindings.clone(),
+                    dynamic_type_bindings: self.dynamic_type_bindings.clone(),
+                    body,
+                    source: self.source.clone(),
+                    signature,
+                    accumulators: self.accumulators.clone(),
+                    property: Default::default(),
+                }),
+            })
+            .into()]
             .into(),
-        ].into()))
+        ))
     }
     #[allow(clippy::too_many_arguments)] // These fields mirror the function AST.
     pub(super) fn declare_function(
@@ -506,7 +533,13 @@ impl Evaluator<'_> {
         // The declaration result is the declared function. The binding joins it with the
         // earlier alternatives of the same name.
         let declared = Value::Function(alternatives.clone());
-        if let Some(binding) = self.session.scopes.get(self.scope).bindings.get(name.as_str().into()) {
+        if let Some(binding) = self
+            .session
+            .scopes
+            .get(self.scope)
+            .bindings
+            .get(name.as_str().into())
+        {
             match &binding.value {
                 Value::Function(old) => {
                     let mut joined = old.clone();
@@ -613,19 +646,19 @@ impl Evaluator<'_> {
                 // only the declarations of that module.
                 let library_name = |session: &Session| {
                     alternatives
-                    .first()
-                    .and_then(|f| f.name)
-                    .filter(|name| {
-                        (keywords.is_empty() || name == "indent")
-                            && alternatives.iter().all(|f| f.name.as_ref() == Some(name))
-                    })
-                    .map(|name| match qualified {
-                        Some(q) if q.ends_with(&format!("::{name}")) => q.to_string(),
-                        _ => name.to_string(),
-                    })
-                    .filter(|name| {
-                        name == "type" || super::library::available(name, &session.imports)
-                    })
+                        .first()
+                        .and_then(|f| f.name)
+                        .filter(|name| {
+                            (keywords.is_empty() || name == "indent")
+                                && alternatives.iter().all(|f| f.name.as_ref() == Some(name))
+                        })
+                        .map(|name| match qualified {
+                            Some(q) if q.ends_with(&format!("::{name}")) => q.to_string(),
+                            _ => name.to_string(),
+                        })
+                        .filter(|name| {
+                            name == "type" || super::library::available(name, &session.imports)
+                        })
                 };
                 // Constructor-dispatched alternatives precede other primary alternatives.
                 let priority = |f: &FunctionCandidate| {
@@ -840,7 +873,10 @@ impl Evaluator<'_> {
     fn different_production(&self, f: &Function, actual: u64) -> bool {
         f.parameters.first().is_some_and(|formal| {
             !formal.varargs
-                && matches!(case_pattern(&formal.pattern).kind, PatternKind::Concrete(..))
+                && matches!(
+                    case_pattern(&formal.pattern).kind,
+                    PatternKind::Concrete(..)
+                )
                 && self
                     .known_production(&formal.pattern, f.environment)
                     .is_some_and(|expected| expected != actual)
@@ -974,7 +1010,10 @@ impl Evaluator<'_> {
                             fields: fields.positional.clone(),
                             keywords: vec![],
                             common_keywords: 0,
-                            environment: { self.session.scopes.capture(); self.scope },
+                            environment: {
+                                self.session.scopes.capture();
+                                self.scope
+                            },
                             source: self.source.clone(),
                         });
                         return self.construct(declaration, args, keywords, span);
@@ -1173,9 +1212,7 @@ impl Evaluator<'_> {
         }
         self.scope = scope;
         if failed {
-            Err(ExecutionError::Transfer(Box::new(Flow::Fail(
-                f.name,
-            ))))
+            Err(ExecutionError::Transfer(Box::new(Flow::Fail(f.name))))
         } else {
             Ok(None)
         }
@@ -1240,9 +1277,7 @@ impl Evaluator<'_> {
             }
         })?;
         if result.is_none() && failed {
-            Err(ExecutionError::Transfer(Box::new(Flow::Fail(
-                f.name,
-            ))))
+            Err(ExecutionError::Transfer(Box::new(Flow::Fail(f.name))))
         } else {
             Ok(result)
         }
@@ -1292,7 +1327,8 @@ impl Evaluator<'_> {
         }
         // RascalFunction.computeReturn checks the declared result before instantiation.
         if !value.ty.is_subtype_of(&f.result)
-            || (matches!(value.ty.unlabel(), Type::Void) && !matches!(f.result.unlabel(), Type::Void))
+            || (matches!(value.ty.unlabel(), Type::Void)
+                && !matches!(f.result.unlabel(), Type::Void))
         {
             return Err(self.error(
                 f.body.span(),
@@ -1403,7 +1439,11 @@ impl Evaluator<'_> {
         let result = (|| {
             for case in cases {
                 self.check(case.span)?;
-                if case.pattern.as_ref().is_some_and(|p| skips_case(p, &value.value)) {
+                if case
+                    .pattern
+                    .as_ref()
+                    .is_some_and(|p| skips_case(p, &value.value))
+                {
                     continue;
                 }
                 let mark = self.session.scopes.captures.get();

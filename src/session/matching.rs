@@ -1,8 +1,10 @@
 //! Match evaluation through the existing AST evaluator and session scopes.
-use crate::name::Ident;
-use super::patterns::{dynamic_matches, MatchBindings, Matcher, ResolvedPattern, ResolvedPatternKind as R};
+use super::patterns::{
+    dynamic_matches, MatchBindings, Matcher, ResolvedPattern, ResolvedPatternKind as R,
+};
 use super::*;
 use crate::command::{Pattern, PatternKind};
+use crate::name::Ident;
 
 type BooleanVisitor<'a, 'e> = dyn FnMut(&mut Evaluator<'e>) -> Result<bool, ExecutionError> + 'a;
 // Equivalence must pause each operand independently, including on failure.
@@ -30,15 +32,18 @@ pub(crate) struct PatternResolution {
 impl Pattern {
     /// The constructor that a data value must have to match this pattern.
     pub(super) fn constructor(&self) -> Option<crate::name::Name> {
-        *self.resolution.constructor.get_or_init(|| match &self.kind {
-            PatternKind::Becomes(_, _, inner) => inner.constructor(),
-            PatternKind::Constructor(name, ..) => Some(
-                crate::scopes::split_qualified(name)
-                    .map_or(name.as_str(), |(_, member)| member)
-                    .into(),
-            ),
-            _ => None,
-        })
+        *self
+            .resolution
+            .constructor
+            .get_or_init(|| match &self.kind {
+                PatternKind::Becomes(_, _, inner) => inner.constructor(),
+                PatternKind::Constructor(name, ..) => Some(
+                    crate::scopes::split_qualified(name)
+                        .map_or(name.as_str(), |(_, member)| member)
+                        .into(),
+                ),
+                _ => None,
+            })
     }
 }
 impl Clone for PatternResolution {
@@ -65,8 +70,7 @@ impl Context {
         }
     }
     fn is_current(&self, session: &Session) -> bool {
-        self.declarations == session.scopes.declarations()
-            && self.tables.are_current(session)
+        self.declarations == session.scopes.declarations() && self.tables.are_current(session)
     }
 }
 /// Collect the names of a pattern. False: the pattern reads a variable at each match.
@@ -224,7 +228,10 @@ impl<'e> Evaluator<'e> {
             literal_span: self.literal_span,
         });
         if let (Some(root), Some(names)) = (root, names) {
-            if names.iter().all(|name| self.lookup_variable(*name).is_none()) {
+            if names
+                .iter()
+                .all(|name| self.lookup_variable(*name).is_none())
+            {
                 let mut known = pattern.resolution.known.lock().unwrap();
                 known.retain(|(context, _)| context.root != root);
                 if known.len() == RESOLUTIONS_PER_PATTERN {
@@ -286,10 +293,12 @@ impl<'e> Evaluator<'e> {
         let (datatype, member) = if let Some((datatype, member)) = qualified {
             (Some(datatype), member)
         } else {
-            let datatype = self.lookup(name.into()).and_then(|binding| match &binding.value {
-                Value::Constructor(constructor) => Some(constructor.datatype.as_str()),
-                _ => None,
-            });
+            let datatype = self
+                .lookup(name.into())
+                .and_then(|binding| match &binding.value {
+                    Value::Constructor(constructor) => Some(constructor.datatype.as_str()),
+                    _ => None,
+                });
             (datatype, name)
         };
         let declaring = self
@@ -930,7 +939,14 @@ impl<'e> Evaluator<'e> {
         pattern: &Pattern,
         iterable: &Expr,
         span: Span,
-    ) -> Result<(crate::shared::Shared<crate::entries::Elements>, Type, ResolvedPattern), ExecutionError> {
+    ) -> Result<
+        (
+            crate::shared::Shared<crate::entries::Elements>,
+            Type,
+            ResolvedPattern,
+        ),
+        ExecutionError,
+    > {
         self.check(span)?;
         let subject = self.expr(iterable)?;
         let error_span = self.current_span;
@@ -1282,7 +1298,9 @@ impl<'e> Evaluator<'e> {
                     }
                 }))
             }
-            ExprKind::Binary(op, left, right) if op == "<==>" => self.equivalence_steps(left, right),
+            ExprKind::Binary(op, left, right) if op == "<==>" => {
+                self.equivalence_steps(left, right)
+            }
             ExprKind::Binary(op, left, right) if op == "&&" => {
                 let mut left = self.boolean_steps(left)?;
                 let mut previous_right: Option<BooleanStep<'a, 'e>> = None;
@@ -1346,7 +1364,10 @@ impl<'e> Evaluator<'e> {
             _ => {
                 let mut pending = Some(expression);
                 Ok(Box::new(move |e: &mut Self| {
-                    pending.take().map(|expression| e.boolean_result(expression)).transpose()
+                    pending
+                        .take()
+                        .map(|expression| e.boolean_result(expression))
+                        .transpose()
                 }))
             }
         }
@@ -1583,9 +1604,7 @@ impl<'e> Evaluator<'e> {
         while scope != parent {
             let s = self.session.scopes.get(scope);
             for (name, value) in &s.bindings {
-                bindings
-                    .entry(name)
-                    .or_insert_with(|| value.clone());
+                bindings.entry(name).or_insert_with(|| value.clone());
             }
             let Some(next) = s.parent else {
                 break;

@@ -110,10 +110,9 @@ impl Builder<'_> {
             Set(t) => symbol("set", vec![self.symbol(t)?]),
             // BasicType.Map uses mapTypeFromTuple: a void field makes the field tuple
             // void, and the map type becomes map[void,void].
-            Map(k, v) if matches!(k.unlabel(), Void) || matches!(v.unlabel(), Void) => symbol(
-                "map",
-                vec![symbol("void", vec![]), symbol("void", vec![])],
-            ),
+            Map(k, v) if matches!(k.unlabel(), Void) || matches!(v.unlabel(), Void) => {
+                symbol("map", vec![symbol("void", vec![]), symbol("void", vec![])])
+            }
             Map(k, v) => {
                 let (key, value) = match (k.as_ref(), v.as_ref()) {
                     (Label(key, key_name), Label(value, value_name)) => (
@@ -453,7 +452,10 @@ pub(crate) fn symbol_type(value: &Value) -> Result<Type, &'static str> {
                         let [Value::String(name), inner] = fields.as_slice() else {
                             return Err(INVALID);
                         };
-                        return Ok(Type::Label(Shared::from(symbol_type(inner)?), name.clone().into()));
+                        return Ok(Type::Label(
+                            Shared::from(symbol_type(inner)?),
+                            name.clone().into(),
+                        ));
                     }
                 }
                 symbol_type(value)
@@ -553,7 +555,8 @@ fn build_schemas() -> Datatypes {
                         .map(|(ty, name)| (ty, name.into()))
                         .collect(),
                     keywords: vec![],
-                }.into(),
+                }
+                .into(),
             );
     };
     add(
@@ -1045,7 +1048,8 @@ mod tests {
                             common_keywords: 0,
                             positional: vec![(parameter(), "item".into())],
                             keywords: vec![],
-                        }.into(),
+                        }
+                        .into(),
                     ),
                     (
                         "branch".into(),
@@ -1059,10 +1063,12 @@ mod tests {
                                 "children".into(),
                             )],
                             keywords: vec![],
-                        }.into(),
+                        }
+                        .into(),
                     ),
                 ]),
-            }.into(),
+            }
+            .into(),
         )])
     }
     #[test]
@@ -1190,9 +1196,11 @@ mod tests {
                             common_keywords: 0,
                             positional: vec![(Type::Named(other.into()), "child".into())],
                             keywords: vec![],
-                        }.into(),
+                        }
+                        .into(),
                     )]),
-                }.into(),
+                }
+                .into(),
             );
         }
         let value = reify(&Type::Named("A".into()), &declarations).unwrap();

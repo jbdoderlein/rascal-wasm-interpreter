@@ -90,7 +90,13 @@ fn repeated_updates_keep_order_and_types() {
 #[test]
 fn an_append_in_place_is_not_visible_through_other_values() {
     assert_eq!(
-        run(&["xs = [1];", "old = xs;", "xs += [2];", "xs += 3;", "<old, xs>;"]),
+        run(&[
+            "xs = [1];",
+            "old = xs;",
+            "xs += [2];",
+            "xs += 3;",
+            "<old, xs>;"
+        ]),
         "<[1],[1,2,3]>"
     );
     assert_eq!(run(&["xs = [1, 2];", "xs += xs;", "xs;"]), "[1,2,1,2]");

@@ -1,7 +1,9 @@
 use std::sync::OnceLock;
 
 /// Offsets count Unicode scalar values, not UTF-8 bytes or UTF-16 code units.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, serde::Serialize, serde::Deserialize)]
+#[derive(
+    Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, serde::Serialize, serde::Deserialize,
+)]
 pub struct Span {
     pub start: usize,
     pub end: usize,
@@ -76,8 +78,7 @@ impl Source {
     }
 
     pub(crate) fn characters(&self) -> &[char] {
-        self.characters
-            .get_or_init(|| self.text.chars().collect())
+        self.characters.get_or_init(|| self.text.chars().collect())
     }
 
     pub fn len(&self) -> usize {
@@ -118,7 +119,9 @@ impl Source {
     /// expression, so ASCII text has a fast path.
     pub(crate) fn trim_end(&self, span: Span) -> Span {
         let Span { start, mut end } = span;
-        let mut byte = self.byte_offset(end).expect("The span belongs to its source.");
+        let mut byte = self
+            .byte_offset(end)
+            .expect("The span belongs to its source.");
         while start < end {
             match self.text.as_bytes()[byte - 1] {
                 b' ' | b'\t'..=b'\r' => {

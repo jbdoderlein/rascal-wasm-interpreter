@@ -62,7 +62,8 @@ impl ReadOptions {
             (
                 Type::Loc,
                 NullValue::Value(Value::Location(
-                    SourceLocationValue::parse("unknown:///").unwrap().into())),
+                    SourceLocationValue::parse("unknown:///").unwrap().into(),
+                )),
             ),
             (Type::Bool, NullValue::Value(Value::Boolean(false))),
         ]
@@ -154,7 +155,9 @@ impl Evaluator<'_> {
         let root = &r.options.root;
         Value::Location(
             root.call(&[int(offset), int(length), pair(begin), pair(end)])
-                .unwrap_or_else(|_| root.clone()).into())
+                .unwrap_or_else(|_| root.clone())
+                .into(),
+        )
     }
 
     /// The origin of an object from `{` to `}`.
@@ -179,7 +182,12 @@ impl Evaluator<'_> {
 
     /// JsonValueReader.inferNullValue: the value of the most specific supertype in the
     /// `nulls` map, if that value has the expected type.
-    fn json_null(&mut self, r: &Reader, expected: &Type, span: Span) -> Result<Option<Value>, ExecutionError> {
+    fn json_null(
+        &mut self,
+        r: &Reader,
+        expected: &Type,
+        span: Span,
+    ) -> Result<Option<Value>, ExecutionError> {
         let best = r
             .options
             .nulls
@@ -189,10 +197,12 @@ impl Evaluator<'_> {
         let value = match best {
             None => return Ok(None),
             Some((_, NullValue::Value(value))) => value.clone(),
-            Some((_, NullValue::Nothing)) => match self.json_constructor("Maybe", "nothing", vec![], Default::default(), span)? {
-                Some(value) => value,
-                None => return Ok(None),
-            },
+            Some((_, NullValue::Nothing)) => {
+                match self.json_constructor("Maybe", "nothing", vec![], Default::default(), span)? {
+                    Some(value) => value,
+                    None => return Ok(None),
+                }
+            }
         };
         Ok(value.ty().is_subtype_of(expected).then_some(value))
     }
@@ -240,7 +250,9 @@ impl Evaluator<'_> {
         span: Span,
     ) -> Result<Option<Value>, ExecutionError> {
         let ty = self.resolve_type(expected, span)?.unlabel().clone();
-        let fail = |this: &Self, r: &Reader, message: String| Err(this.json_parse_error(r, &message, span));
+        let fail = |this: &Self, r: &Reader, message: String| {
+            Err(this.json_parse_error(r, &message, span))
+        };
         match &ty {
             Type::Int | Type::Real => {
                 let what = if ty == Type::Int { "integer" } else { "real" };
@@ -250,7 +262,13 @@ impl Evaluator<'_> {
                         if ty == Type::Int {
                             match BigInt::parse_bytes(text.as_bytes(), 10) {
                                 Some(n) => Ok(Some(Value::Integer(n.into()))),
-                                None => fail(self, r, format!("Expected integer but got For input string: \"{text}\"")),
+                                None => fail(
+                                    self,
+                                    r,
+                                    format!(
+                                        "Expected integer but got For input string: \"{text}\""
+                                    ),
+                                ),
                             }
                         } else {
                             match crate::decimal::Decimal::parse(&text) {
@@ -273,13 +291,23 @@ impl Evaluator<'_> {
                 if self.json_is_null(r, span)? {
                     return self.json_null(r, &ty, span);
                 }
-                Ok(Some(Value::String(json!(self, r, span, r.cursor.next_string()))))
+                Ok(Some(Value::String(json!(
+                    self,
+                    r,
+                    span,
+                    r.cursor.next_string()
+                ))))
             }
             Type::Bool => {
                 if self.json_is_null(r, span)? {
                     return self.json_null(r, &ty, span);
                 }
-                Ok(Some(Value::Boolean(json!(self, r, span, r.cursor.next_boolean()))))
+                Ok(Some(Value::Boolean(json!(
+                    self,
+                    r,
+                    span,
+                    r.cursor.next_boolean()
+                ))))
             }
             Type::Tuple(types) => {
                 if self.json_is_null(r, span)? {
@@ -310,8 +338,7 @@ impl Evaluator<'_> {
                     };
                     if let Some(value) = value {
                         if !matches!(ty, Type::Set(_))
-                            || !values.holds(&value)
-                                .map_err(|m| self.semantic(m, span))?
+                            || !values.holds(&value).map_err(|m| self.semantic(m, span))?
                         {
                             values.push_new(value);
                         }
@@ -359,7 +386,14 @@ impl Evaluator<'_> {
                         json!(self, r, span, r.cursor.end_array());
                     }
                     _ => {
-                        return fail(self, r, format!("Expected a map encoded as an object or an nested array to match {}", ty.name()))
+                        return fail(
+                            self,
+                            r,
+                            format!(
+                            "Expected a map encoded as an object or an nested array to match {}",
+                            ty.name()
+                        ),
+                        )
                     }
                 }
                 Ok(Some(Value::Map(pairs.into())))
@@ -367,15 +401,29 @@ impl Evaluator<'_> {
             Type::Value => match json!(self, r, span, r.cursor.peek()) {
                 Token::Number => self.json_read(r, &Type::Num, span),
                 Token::String => self.json_read(r, &Type::Str, span),
-                Token::BeginArray => self.json_read(r, &Type::List(Shared::from(Type::Value)), span),
+                Token::BeginArray => {
+                    self.json_read(r, &Type::List(Shared::from(Type::Value)), span)
+                }
                 Token::BeginObject => self.json_read(r, &Type::Node, span),
                 Token::Boolean => self.json_read(r, &Type::Bool, span),
-                Token::Name => Ok(Some(Value::String(json!(self, r, span, r.cursor.next_name())))),
+                Token::Name => Ok(Some(Value::String(json!(
+                    self,
+                    r,
+                    span,
+                    r.cursor.next_name()
+                )))),
                 Token::Null => {
                     json!(self, r, span, r.cursor.next_null());
                     self.json_null(r, &ty, span)
                 }
-                _ => fail(self, r, format!("Did not expect end of Json value here, while looking for value + at {}", r.cursor.path())),
+                _ => fail(
+                    self,
+                    r,
+                    format!(
+                        "Did not expect end of Json value here, while looking for value + at {}",
+                        r.cursor.path()
+                    ),
+                ),
             },
             Type::Num => {
                 if self.json_is_null(r, span)? {
@@ -412,8 +460,14 @@ impl Evaluator<'_> {
                         let numerator = self.json_read(r, &Type::Int, span)?;
                         let denominator = self.json_read(r, &Type::Int, span)?;
                         json!(self, r, span, r.cursor.end_array());
-                        let (Some(Value::Integer(n)), Some(Value::Integer(d))) = (numerator, denominator) else {
-                            return fail(self, r, "Unexpected internal NullPointerException".into());
+                        let (Some(Value::Integer(n)), Some(Value::Integer(d))) =
+                            (numerator, denominator)
+                        else {
+                            return fail(
+                                self,
+                                r,
+                                "Unexpected internal NullPointerException".into(),
+                            );
                         };
                         match crate::rational::Rational::new(n.into(), d.into()) {
                             Ok(q) => Ok(Some(Value::Rational(Box::new(q)))),
@@ -424,7 +478,11 @@ impl Evaluator<'_> {
                         let text = json!(self, r, span, r.cursor.next_string());
                         self.json_rational(r, &text, span)
                     }
-                    token => fail(self, r, format!("Expected rational but got {}", token.name())),
+                    token => fail(
+                        self,
+                        r,
+                        format!("Expected rational but got {}", token.name()),
+                    ),
                 }
             }
             Type::Loc => {
@@ -437,7 +495,14 @@ impl Evaluator<'_> {
                         self.json_location_string(r, text.trim(), span).map(Some)
                     }
                     Token::BeginObject => self.json_location_object(r, span).map(Some),
-                    _ => fail(self, r, format!("Could not find string or source location object here: {}", r.cursor.path())),
+                    _ => fail(
+                        self,
+                        r,
+                        format!(
+                            "Could not find string or source location object here: {}",
+                            r.cursor.path()
+                        ),
+                    ),
                 }
             }
             Type::DateTime => match json!(self, r, span, r.cursor.peek()) {
@@ -450,51 +515,113 @@ impl Evaluator<'_> {
                                 "UnsupportedOperation",
                                 format!("JSON datetime parsing: {what} are not supported."),
                             ),
-                            crate::datetime_format::ParseFailure::Mismatch => self.json_parse_error(r, &format!("Could not parse date: {}", r.cursor.path()), span),
+                            crate::datetime_format::ParseFailure::Mismatch => self
+                                .json_parse_error(
+                                    r,
+                                    &format!("Could not parse date: {}", r.cursor.path()),
+                                    span,
+                                ),
                         })?;
-                    let date = crate::datetime::DateTimeValue::from_parts(Some(parsed.0), Some(parsed.1))
-                        .and_then(|date| crate::datetime::DateTimeValue::from_epoch_millis(i128::from(date.instant())))
-                        .map_err(|_| self.json_parse_error(r, &format!("Could not parse date: {}", r.cursor.path()), span))?;
+                    let date =
+                        crate::datetime::DateTimeValue::from_parts(Some(parsed.0), Some(parsed.1))
+                            .and_then(|date| {
+                                crate::datetime::DateTimeValue::from_epoch_millis(i128::from(
+                                    date.instant(),
+                                ))
+                            })
+                            .map_err(|_| {
+                                self.json_parse_error(
+                                    r,
+                                    &format!("Could not parse date: {}", r.cursor.path()),
+                                    span,
+                                )
+                            })?;
                     Ok(Some(Value::DateTime(Box::new(date))))
                 }
                 Token::Number => {
                     let millis = json!(self, r, span, r.cursor.next_long());
-                    let date = crate::datetime::DateTimeValue::from_epoch_millis(i128::from(millis))
-                        .map_err(|error| self.error(span, error.kind, error.message))?;
+                    let date =
+                        crate::datetime::DateTimeValue::from_epoch_millis(i128::from(millis))
+                            .map_err(|error| self.error(span, error.kind, error.message))?;
                     Ok(Some(Value::DateTime(Box::new(date))))
                 }
-                _ => fail(self, r, format!("Expected a datetime instant {}", r.cursor.path())),
+                _ => fail(
+                    self,
+                    r,
+                    format!("Expected a datetime instant {}", r.cursor.path()),
+                ),
             },
             Type::Node => self.json_read_node(r, span),
             Type::Parameter(_, bound) => self.json_read(r, bound, span),
-            Type::Named(name) | Type::Applied(name, _) if self.session.datatypes.contains_key(name.as_str()) => {
+            Type::Named(name) | Type::Applied(name, _)
+                if self.session.datatypes.contains_key(name.as_str()) =>
+            {
                 self.json_read_data(r, &ty, name, span)
             }
-            Type::Void => fail(self, r, format!("Can not read json values of type void: {}", r.cursor.path())),
-            Type::Function(..) | Type::Overloaded(_) => fail(self, r, format!("Can not read json values of function types: {}", r.cursor.path())),
-            _ => fail(self, r, format!("External type {}is not implemented yet by the json reader:{}", ty.name(), r.cursor.path())),
+            Type::Void => fail(
+                self,
+                r,
+                format!("Can not read json values of type void: {}", r.cursor.path()),
+            ),
+            Type::Function(..) | Type::Overloaded(_) => fail(
+                self,
+                r,
+                format!(
+                    "Can not read json values of function types: {}",
+                    r.cursor.path()
+                ),
+            ),
+            _ => fail(
+                self,
+                r,
+                format!(
+                    "External type {}is not implemented yet by the json reader:{}",
+                    ty.name(),
+                    r.cursor.path()
+                ),
+            ),
         }
     }
 
-    fn json_rational(&self, r: &Reader, text: &str, span: Span) -> Result<Option<Value>, ExecutionError> {
+    fn json_rational(
+        &self,
+        r: &Reader,
+        text: &str,
+        span: Span,
+    ) -> Result<Option<Value>, ExecutionError> {
         crate::rational::Rational::parse(text)
             .map(|q| Some(Value::Rational(Box::new(q))))
             .map_err(|m| self.json_parse_error(r, m, span))
     }
 
     /// JsonValueReader.sourceLocationString.
-    fn json_location_string(&self, r: &Reader, text: &str, span: Span) -> Result<Value, ExecutionError> {
+    fn json_location_string(
+        &self,
+        r: &Reader,
+        text: &str,
+        span: Span,
+    ) -> Result<Value, ExecutionError> {
         let parsed = if text.starts_with('|') && (text.ends_with('|') || text.ends_with(')')) {
             let no_constructor = |_: &str, _: &str| None;
-            crate::text_value::read(text, &Type::Loc, &Value::Map(vec![].into()), self.interrupt, &no_constructor)
-                .map_err(|_| format!("Could not parse location {text}"))
+            crate::text_value::read(
+                text,
+                &Type::Loc,
+                &Value::Map(vec![].into()),
+                self.interrupt,
+                &no_constructor,
+            )
+            .map_err(|_| format!("Could not parse location {text}"))
         } else if text.contains("://") {
             SourceLocationValue::parse(text)
                 .map(|l| Value::Location(l.into()))
                 .map_err(|e| e.message)
         } else {
             // URIUtil.createFileLocation.
-            let path = if text.starts_with('/') { text.to_string() } else { format!("/{text}") };
+            let path = if text.starts_with('/') {
+                text.to_string()
+            } else {
+                format!("/{text}")
+            };
             SourceLocationValue::parse(&format!("file://{path}"))
                 .map(|l| Value::Location(l.into()))
                 .map_err(|e| e.message)
@@ -531,7 +658,11 @@ impl Evaluator<'_> {
                     }
                 }
                 _ => {
-                    return Err(self.json_parse_error(r, &format!("unexpected property name {name} :{}", r.cursor.path()), span))
+                    return Err(self.json_parse_error(
+                        r,
+                        &format!("unexpected property name {name} :{}", r.cursor.path()),
+                        span,
+                    ))
                 }
             }
         }
@@ -541,14 +672,26 @@ impl Evaluator<'_> {
             (Some(scheme), path) => (format!("{scheme}:///"), path),
             // URIUtil.createFileLocation.
             (None, Some(path)) => {
-                let path = if path.starts_with('/') { path } else { format!("/{path}") };
+                let path = if path.starts_with('/') {
+                    path
+                } else {
+                    format!("/{path}")
+                };
                 ("file:///".to_string(), Some(path))
             }
             (None, None) => {
-                return Err(self.json_parse_error(r, &format!("Could not parse complete source location: {}", r.cursor.path()), span))
+                return Err(self.json_parse_error(
+                    r,
+                    &format!(
+                        "Could not parse complete source location: {}",
+                        r.cursor.path()
+                    ),
+                    span,
+                ))
             }
         };
-        let mut root = SourceLocationValue::parse(&base).map_err(|e| self.json_parse_error(r, &e.message, span))?;
+        let mut root = SourceLocationValue::parse(&base)
+            .map_err(|e| self.json_parse_error(r, &e.message, span))?;
         for (field, text) in [
             ("authority", authority.unwrap_or_default()),
             ("path", path.unwrap_or_default()),
@@ -571,13 +714,18 @@ impl Evaluator<'_> {
         let location = if args.is_empty() {
             root
         } else {
-            root.call(&args).map_err(|e| self.json_parse_error(r, &e.message, span))?
+            root.call(&args)
+                .map_err(|e| self.json_parse_error(r, &e.message, span))?
         };
         Ok(Value::Location(location.into()))
     }
 
     /// JsonValueReader.visitNode.
-    fn json_read_node(&mut self, r: &mut Reader, span: Span) -> Result<Option<Value>, ExecutionError> {
+    fn json_read_node(
+        &mut self,
+        r: &mut Reader,
+        span: Span,
+    ) -> Result<Option<Value>, ExecutionError> {
         if self.json_is_null(r, span)? {
             return self.json_null(r, &Type::Node, span);
         }
@@ -610,7 +758,11 @@ impl Evaluator<'_> {
         let end = r.cursor.token_start();
         json!(self, r, span, r.cursor.end_object());
         if r.options.track_origins {
-            let key = if keywords.contains_key("src") { "rascal-src" } else { "src" };
+            let key = if keywords.contains_key("src") {
+                "rascal-src"
+            } else {
+                "src"
+            };
             keywords.insert(key.into(), self.json_origin(r, start, end));
         }
         Ok(Some(Value::Node {
@@ -638,7 +790,11 @@ impl Evaluator<'_> {
                 _ => Type::Value,
             };
             let Some(value) = self.json_read(r, &inner, span)? else {
-                return Err(self.json_parse_error(r, "Unexpected internal NullPointerException", span));
+                return Err(self.json_parse_error(
+                    r,
+                    "Unexpected internal NullPointerException",
+                    span,
+                ));
             };
             return self.json_constructor("Maybe", "just", vec![value], Default::default(), span);
         }
@@ -647,12 +803,22 @@ impl Evaluator<'_> {
             Token::Null => self.json_null(r, ty, span),
             Token::String => self.json_read_enum(r, ty, datatype, span).map(Some),
             Token::BeginObject => self.json_read_object(r, datatype, span).map(Some),
-            token => Err(self.json_parse_error(r, &format!("Expected ADT:{}, but found {}", ty.name(), token.name()), span)),
+            token => Err(self.json_parse_error(
+                r,
+                &format!("Expected ADT:{}, but found {}", ty.name(), token.name()),
+                span,
+            )),
         }
     }
 
     /// JsonValueReader.visitStringAsAbstractData: the parser, then a nullary constructor.
-    fn json_read_enum(&mut self, r: &mut Reader, ty: &Type, datatype: &str, span: Span) -> Result<Value, ExecutionError> {
+    fn json_read_enum(
+        &mut self,
+        r: &mut Reader,
+        ty: &Type,
+        datatype: &str,
+        span: Span,
+    ) -> Result<Value, ExecutionError> {
         let text = json!(self, r, span, r.cursor.next_string());
         if let Some(parser) = r.options.parser.clone() {
             let reified = self
@@ -667,9 +833,7 @@ impl Evaluator<'_> {
             ];
             match self.call(parser, args, span) {
                 Ok(result) => return Ok(result.value),
-                Err(ExecutionError::Thrown(thrown))
-                    if matches!(&thrown.value, Value::Data { constructor, .. } if constructor == "ParseError") =>
-                {
+                Err(ExecutionError::Thrown(thrown)) if matches!(&thrown.value, Value::Data { constructor, .. } if constructor == "ParseError") => {
                     return Err(ExecutionError::Thrown(thrown))
                 }
                 Err(error) if Self::runtime_failure(&error) => (),
@@ -683,7 +847,9 @@ impl Evaluator<'_> {
                 .then_some(())
         });
         if nullary.is_some() {
-            if let Some(value) = self.json_constructor(datatype, &text, vec![], Default::default(), span)? {
+            if let Some(value) =
+                self.json_constructor(datatype, &text, vec![], Default::default(), span)?
+            {
                 return Ok(value);
             }
         }
@@ -697,81 +863,113 @@ impl Evaluator<'_> {
 
     /// JsonValueReader.visitObjectAsAbstractData. Of several candidate constructors, the
     /// first declared one is used (D53); the JVM uses an arbitrary one.
-    fn json_read_object(&mut self, r: &mut Reader, datatype: &str, span: Span) -> Result<Value, ExecutionError> {
+    fn json_read_object(
+        &mut self,
+        r: &mut Reader,
+        datatype: &str,
+        span: Span,
+    ) -> Result<Value, ExecutionError> {
         let start = r.cursor.token_start();
         json!(self, r, span, r.cursor.begin_object());
         let (explicit_constructor, explicit_type) = (r.options.constructors, r.options.datatypes);
-        let candidates: Vec<(String, String, crate::fields::ConstructorFields)> = if explicit_constructor || explicit_type {
-            let mut constructor_name = None;
-            let mut type_name = None;
-            let label = json!(self, r, span, r.cursor.next_name());
-            if explicit_constructor && label == "_constructor" {
-                constructor_name = Some(json!(self, r, span, r.cursor.next_string()));
-            } else if explicit_type && label == "_type" {
-                type_name = Some(json!(self, r, span, r.cursor.next_string()));
-            }
-            if explicit_type && type_name.is_none() {
+        let candidates: Vec<(String, String, crate::fields::ConstructorFields)> =
+            if explicit_constructor || explicit_type {
+                let mut constructor_name = None;
+                let mut type_name = None;
                 let label = json!(self, r, span, r.cursor.next_name());
-                if label == "_type" {
+                if explicit_constructor && label == "_constructor" {
+                    constructor_name = Some(json!(self, r, span, r.cursor.next_string()));
+                } else if explicit_type && label == "_type" {
                     type_name = Some(json!(self, r, span, r.cursor.next_string()));
                 }
-            } else if explicit_type && constructor_name.is_none() {
-                let label = json!(self, r, span, r.cursor.next_name());
-                if label == "_constructor" {
-                    constructor_name = Some(json!(self, r, span, r.cursor.next_string()));
+                if explicit_type && type_name.is_none() {
+                    let label = json!(self, r, span, r.cursor.next_name());
+                    if label == "_type" {
+                        type_name = Some(json!(self, r, span, r.cursor.next_string()));
+                    }
+                } else if explicit_type && constructor_name.is_none() {
+                    let label = json!(self, r, span, r.cursor.next_name());
+                    if label == "_constructor" {
+                        constructor_name = Some(json!(self, r, span, r.cursor.next_string()));
+                    }
                 }
-            }
-            if explicit_type && type_name.is_none() {
-                return Err(self.json_parse_error(r, &format!("Missing a _type field: {}", r.cursor.path()), span));
-            }
-            if explicit_constructor && constructor_name.is_none() {
-                return Err(self.json_parse_error(r, &format!("Missing a _constructor field: {}", r.cursor.path()), span));
-            }
-            let constructor_name = constructor_name.unwrap_or_default();
-            let datatypes = &self.session.datatypes;
-            let names: Vec<&String> = match &type_name {
-                Some(name) => datatypes.get_key_value(name).map(|(k, _)| k).into_iter().collect(),
-                None => datatypes
-                    .get_key_value(datatype)
-                    .map(|(k, _)| k)
-                    .into_iter()
-                    .chain(datatypes.keys().filter(|name| name.as_str() != datatype))
-                    .collect(),
-            };
-            names
-                .into_iter()
-                .flat_map(|name| {
-                    datatypes[name]
-                        .variants(&constructor_name)
-                        .map(|fields| (name.clone(), constructor_name.clone(), fields.clone()))
-                })
-                .take(1)
-                .collect()
-        } else {
-            self.session
-                .datatypes
-                .get(datatype)
-                .map(|schema| {
-                    schema
-                        .alternatives()
+                if explicit_type && type_name.is_none() {
+                    return Err(self.json_parse_error(
+                        r,
+                        &format!("Missing a _type field: {}", r.cursor.path()),
+                        span,
+                    ));
+                }
+                if explicit_constructor && constructor_name.is_none() {
+                    return Err(self.json_parse_error(
+                        r,
+                        &format!("Missing a _constructor field: {}", r.cursor.path()),
+                        span,
+                    ));
+                }
+                let constructor_name = constructor_name.unwrap_or_default();
+                let datatypes = &self.session.datatypes;
+                let names: Vec<&String> = match &type_name {
+                    Some(name) => datatypes
+                        .get_key_value(name)
+                        .map(|(k, _)| k)
                         .into_iter()
-                        .map(|(name, fields)| (datatype.to_string(), name.to_string(), fields.clone()))
-                        .collect()
-                })
-                .unwrap_or_default()
-        };
+                        .collect(),
+                    None => datatypes
+                        .get_key_value(datatype)
+                        .map(|(k, _)| k)
+                        .into_iter()
+                        .chain(datatypes.keys().filter(|name| name.as_str() != datatype))
+                        .collect(),
+                };
+                names
+                    .into_iter()
+                    .flat_map(|name| {
+                        datatypes[name]
+                            .variants(&constructor_name)
+                            .map(|fields| (name.clone(), constructor_name.clone(), fields.clone()))
+                    })
+                    .take(1)
+                    .collect()
+            } else {
+                self.session
+                    .datatypes
+                    .get(datatype)
+                    .map(|schema| {
+                        schema
+                            .alternatives()
+                            .into_iter()
+                            .map(|(name, fields)| {
+                                (datatype.to_string(), name.to_string(), fields.clone())
+                            })
+                            .collect()
+                    })
+                    .unwrap_or_default()
+            };
         let Some((owner, constructor, fields)) = candidates.into_iter().next() else {
-            return Err(self.json_parse_error(r, &format!("No fitting constructor found for {}", r.cursor.path()), span));
+            return Err(self.json_parse_error(
+                r,
+                &format!("No fitting constructor found for {}", r.cursor.path()),
+                span,
+            ));
         };
         let mut args: Vec<Option<Value>> = vec![None; fields.positional.len()];
         let mut keywords = BTreeMap::new();
         while json!(self, r, span, r.cursor.has_next()) {
             let label = json!(self, r, span, r.cursor.next_name());
-            if let Some(index) = fields.positional.iter().position(|(_, name)| *name == label) {
+            if let Some(index) = fields
+                .positional
+                .iter()
+                .position(|(_, name)| *name == label)
+            {
                 match self.json_read(r, &fields.positional[index].0, span)? {
                     Some(value) => args[index] = Some(value),
                     None => {
-                        return Err(self.json_parse_error(r, &format!("Could not parse argument {label}:{}", r.cursor.path()), span))
+                        return Err(self.json_parse_error(
+                            r,
+                            &format!("Could not parse argument {label}:{}", r.cursor.path()),
+                            span,
+                        ))
                     }
                 }
             } else if let Some(keyword) = fields.keywords.iter().find(|k| k.name == label) {
@@ -779,13 +977,21 @@ impl Evaluator<'_> {
                     if let Some(value) = self.json_read(r, &keyword.ty, span)? {
                         keywords.insert(label, value);
                     }
-                } else if let Some(value) = self.json_null(r, &Type::Named(owner.clone().into()), span)? {
+                } else if let Some(value) =
+                    self.json_null(r, &Type::Named(owner.clone().into()), span)?
+                {
                     keywords.insert(label, value);
                 }
-            } else if !explicit_constructor && label == "_constructor" || !explicit_type && label == "_type" {
+            } else if !explicit_constructor && label == "_constructor"
+                || !explicit_type && label == "_type"
+            {
                 json!(self, r, span, r.cursor.next_string());
             } else {
-                return Err(self.json_parse_error(r, &format!("Unknown field {label}:{}", r.cursor.path()), span));
+                return Err(self.json_parse_error(
+                    r,
+                    &format!("Unknown field {label}:{}", r.cursor.path()),
+                    span,
+                ));
             }
         }
         let end = r.cursor.token_start();
@@ -812,11 +1018,21 @@ impl Evaluator<'_> {
             }
         }
         let origin = r.options.track_origins.then(|| {
-            let key = if keywords.contains_key("src") { "rascal-src" } else { "src" };
+            let key = if keywords.contains_key("src") {
+                "rascal-src"
+            } else {
+                "src"
+            };
             (key, self.json_origin(r, start, end))
         });
-        let Some(mut value) = self.json_constructor(&owner, &constructor, values, keywords.into(), span)? else {
-            return Err(self.json_parse_error(r, &format!("No fitting constructor found for {}", r.cursor.path()), span));
+        let Some(mut value) =
+            self.json_constructor(&owner, &constructor, values, keywords.into(), span)?
+        else {
+            return Err(self.json_parse_error(
+                r,
+                &format!("No fitting constructor found for {}", r.cursor.path()),
+                span,
+            ));
         };
         if let (Some((key, origin)), Value::Data { keywords, .. }) = (origin, &mut value) {
             keywords.insert(key.into(), origin);

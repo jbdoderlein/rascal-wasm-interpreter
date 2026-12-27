@@ -186,7 +186,8 @@ impl Evaluator<'_> {
         )
         .map_err(|diagnostic| self.error(span, &diagnostic.kind, diagnostic.message))?;
         for name in types.keys() {
-            if self.session.datatypes.contains_key(name) || self.session.aliases.contains_key(name.as_str())
+            if self.session.datatypes.contains_key(name)
+                || self.session.aliases.contains_key(name.as_str())
             {
                 return Err(self.error(
                     span,
@@ -374,7 +375,10 @@ impl Evaluator<'_> {
                 "maxAmbDepth" | "maxRecoveryAttempts" | "maxRecoveryTokens" => Type::Int,
                 "filters" => {
                     let tree = Type::Named("Tree".into());
-                    Type::Set(Shared::from(Type::Function(Shared::from(tree.clone()), vec![tree])))
+                    Type::Set(Shared::from(Type::Function(
+                        Shared::from(tree.clone()),
+                        vec![tree],
+                    )))
                 }
                 // AbstractFunction.bindKeywordArgs uses only declared keywords.
                 _ => continue,
@@ -512,7 +516,7 @@ impl Evaluator<'_> {
                 },
             };
             return ExecutionError::Thrown(Box::new(ThrownValue {
-            dispatch_mismatch: false,
+                dispatch_mismatch: false,
                 value: Value::Data {
                     datatype: "RuntimeException".into(),
                     constructor: "Ambiguity".into(),
@@ -547,7 +551,7 @@ impl Evaluator<'_> {
                 })
             {
                 return ExecutionError::Thrown(Box::new(ThrownValue {
-            dispatch_mismatch: false,
+                    dispatch_mismatch: false,
                     value: Value::Data {
                         datatype: "RuntimeException".into(),
                         constructor: "ParseError".into(),
@@ -582,9 +586,25 @@ impl Evaluator<'_> {
 
 /// The constructors of syntax symbols. A Rascal type symbol such as adt(...) or list(...) is not one.
 const SYNTAX_SYMBOLS: &[&str] = &[
-    "sort", "lex", "keywords", "layouts", "parameterized-sort", "parameterized-lex", "lit",
-    "cilit", "char-class", "empty", "opt", "iter", "iter-star", "iter-seps", "iter-star-seps",
-    "alt", "seq", "start", "conditional",
+    "sort",
+    "lex",
+    "keywords",
+    "layouts",
+    "parameterized-sort",
+    "parameterized-lex",
+    "lit",
+    "cilit",
+    "char-class",
+    "empty",
+    "opt",
+    "iter",
+    "iter-star",
+    "iter-seps",
+    "iter-star-seps",
+    "alt",
+    "seq",
+    "start",
+    "conditional",
 ];
 
 /// The symbols of the nonterminal types in a reified type value: the outermost syntax symbols.
@@ -621,27 +641,41 @@ fn add_rules_for_sort(
     if done.iter().any(|d| d.equal(sort).unwrap_or(false)) {
         return;
     }
-    let Some((_, choice)) = grammar.iter().find(|(key, _)| key.equal(sort).unwrap_or(false)) else {
+    let Some((_, choice)) = grammar
+        .iter()
+        .find(|(key, _)| key.equal(sort).unwrap_or(false))
+    else {
         return;
     };
-    let Some([_, Value::Set(alternatives)]) = super::concrete::parts(choice, "Production", "choice") else {
+    let Some([_, Value::Set(alternatives)]) =
+        super::concrete::parts(choice, "Production", "choice")
+    else {
         return;
     };
     for rule in alternatives.iter() {
-        let index = match rules.iter().position(|(key, _)| key.equal(sort).unwrap_or(false)) {
+        let index = match rules
+            .iter()
+            .position(|(key, _)| key.equal(sort).unwrap_or(false))
+        {
             Some(index) => index,
             None => {
                 rules.push((sort.clone(), Vec::new()));
                 rules.len() - 1
             }
         };
-        if !rules[index].1.iter().any(|r| r.equal(rule).unwrap_or(false)) {
+        if !rules[index]
+            .1
+            .iter()
+            .any(|r| r.equal(rule).unwrap_or(false))
+        {
             rules[index].1.push(rule.clone());
         }
         if !done.iter().any(|d| d.equal(sort).unwrap_or(false)) {
             done.push(sort.clone());
         }
-        if let Some([_, Value::List(symbols), _]) = super::concrete::parts(rule, "Production", "prod") {
+        if let Some([_, Value::List(symbols), _]) =
+            super::concrete::parts(rule, "Production", "prod")
+        {
             for symbol in symbols.iter() {
                 add_rules_for_symbol(symbol, grammar, rules, done);
             }
@@ -656,7 +690,13 @@ fn add_rules_for_symbol(
     rules: &mut Vec<(Value, Vec<Value>)>,
     done: &mut Vec<Value>,
 ) {
-    let Value::Data { datatype, constructor, fields, .. } = symbol else {
+    let Value::Data {
+        datatype,
+        constructor,
+        fields,
+        ..
+    } = symbol
+    else {
         return;
     };
     // SymbolAdapter.isSort removes labels; isLex and isKeyword do not. A labeled sort, such as
@@ -684,7 +724,9 @@ fn visit_symbols(
     done: &mut Vec<Value>,
 ) {
     match value {
-        Value::Data { datatype, fields, .. } => {
+        Value::Data {
+            datatype, fields, ..
+        } => {
             for field in fields.iter() {
                 visit_symbols(field, grammar, rules, done);
             }
@@ -692,9 +734,9 @@ fn visit_symbols(
                 add_rules_for_sort(value, grammar, rules, done);
             }
         }
-        Value::List(xs) | Value::Set(xs) | Value::Tuple(xs) => {
-            xs.iter().for_each(|x| visit_symbols(x, grammar, rules, done))
-        }
+        Value::List(xs) | Value::Set(xs) | Value::Tuple(xs) => xs
+            .iter()
+            .for_each(|x| visit_symbols(x, grammar, rules, done)),
         _ => {}
     }
 }

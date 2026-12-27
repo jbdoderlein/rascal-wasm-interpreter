@@ -1555,23 +1555,13 @@ impl Reader<'_> {
                     }
                 }
                 "!>>text" => Condition::NotFollowText(
-                    self.decode(operand)?
-                        .into_iter()
-                        .map(|(c, _)| c)
-                        .collect(),
+                    self.decode(operand)?.into_iter().map(|(c, _)| c).collect(),
                 ),
                 ">>text" => Condition::FollowText(
-                    self.decode(operand)?
-                        .into_iter()
-                        .map(|(c, _)| c)
-                        .collect(),
+                    self.decode(operand)?.into_iter().map(|(c, _)| c).collect(),
                 ),
                 ">>insensitive" | "!>>insensitive" | "exclude-insensitive" => {
-                    let text = self
-                        .decode(operand)?
-                        .into_iter()
-                        .map(|(c, _)| c)
-                        .collect();
+                    let text = self.decode(operand)?.into_iter().map(|(c, _)| c).collect();
                     match self.label(condition) {
                         ">>insensitive" => Condition::FollowInsensitive(text),
                         "!>>insensitive" => Condition::NotFollowInsensitive(text),
@@ -1675,7 +1665,9 @@ fn decode_token<E>(
         check()?;
         if character != '\\' {
             if !class && matches!(character, '\'' | '"' | '<' | '>') {
-                return Err(error("Escape the quote or angle bracket in the string.".into()));
+                return Err(error(
+                    "Escape the quote or angle bracket in the string.".into(),
+                ));
             }
             if !class || !character.is_whitespace() {
                 result.push((character, false));
@@ -1714,9 +1706,8 @@ fn decode_token<E>(
                 if escape == 'a' && value > 127 {
                     return Err(error("ASCII escape exceeds 127.".into()));
                 }
-                char::from_u32(value).ok_or_else(|| {
-                    error("The escape is not a Unicode scalar value.".into())
-                })?
+                char::from_u32(value)
+                    .ok_or_else(|| error("The escape is not a Unicode scalar value.".into()))?
             }
             _ => return Err(error(format!("Unsupported escape \\{escape}."))),
         };
@@ -1741,7 +1732,9 @@ pub(crate) fn class_ranges<E>(
         check()?;
         let check = |value: (char, bool)| {
             if !value.1 && matches!(value.0, '-' | '"' | '\'' | '<' | '>') {
-                Err(error("Escape the special character in the character class.".into()))
+                Err(error(
+                    "Escape the special character in the character class.".into(),
+                ))
             } else {
                 Ok(())
             }

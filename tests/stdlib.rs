@@ -12,7 +12,10 @@ fn run(session: &mut Session, code: &str, expected: &str) {
 }
 fn error(session: &mut Session, code: &str, expected: &str) {
     let result = session.evaluate("test:///stdlib", code);
-    let diagnostic = result.diagnostic.clone().unwrap_or_else(|| panic!("{code}: {result:?}"));
+    let diagnostic = result
+        .diagnostic
+        .clone()
+        .unwrap_or_else(|| panic!("{code}: {result:?}"));
     assert_eq!(diagnostic.kind, expected, "{code}");
     assert_eq!(diagnostic.location.source, "test:///stdlib");
     assert!(diagnostic.location.offset + diagnostic.location.length <= code.chars().count());
@@ -26,7 +29,10 @@ fn collection_conversions_and_exception_payloads_match_the_pinned_jvm() {
         ("import Set;", "void"),
         ("import Map;", "void"),
         ("import Exception;", "void"),
-        ("permutations([2,1,2]) == {[2,1,2],[2,2,1],[1,2,2]};", "true"),
+        (
+            "permutations([2,1,2]) == {[2,1,2],[2,2,1],[1,2,2]};",
+            "true",
+        ),
         ("List::toRel([1,2,1,2]) == {<1,2>,<2,1>};", "true"),
         ("Map::toRel((1: [2,2], 3: [])) == {<1,2>};", "true"),
         ("Set::toMap({<1,2>,<1,3>}) == (1: {2,3});", "true"),

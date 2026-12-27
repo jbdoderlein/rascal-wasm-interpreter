@@ -19,7 +19,8 @@ fn maybe_schema() -> Datatype {
                     common_keywords: 0,
                     positional: vec![],
                     keywords: vec![],
-                }.into(),
+                }
+                .into(),
             ),
             (
                 "just".into(),
@@ -27,7 +28,8 @@ fn maybe_schema() -> Datatype {
                     common_keywords: 0,
                     positional: vec![(parameter, "val".into())],
                     keywords: vec![],
-                }.into(),
+                }
+                .into(),
             ),
         ]),
     }
@@ -79,7 +81,8 @@ pub(super) fn native_type_schemas(module: &str) -> Vec<(&'static str, Datatype)>
                             (Type::Applied("type".into(), vec![Type::Value]), "to".into()),
                         ],
                         keywords: vec![],
-                    }.into(),
+                    }
+                    .into(),
                 )]),
             },
         )],
@@ -170,7 +173,13 @@ impl Evaluator<'_> {
         }
         for (constructor, fields) in &schema.constructors {
             for key in [constructor.clone(), format!("{module}::{constructor}")] {
-                if let Some(binding) = self.session.scopes.get(self.scope).bindings.get(key.as_str().into()) {
+                if let Some(binding) = self
+                    .session
+                    .scopes
+                    .get(self.scope)
+                    .bindings
+                    .get(key.as_str().into())
+                {
                     let same = matches!(&binding.value,Value::Constructor(c) if c.datatype==name && c.declaration_only==(module=="ParseTree") && c.name==*constructor && c.type_parameters==schema.parameters && c.fields==fields.positional && c.keywords.iter().map(|k|(&k.name,&k.ty)).collect::<Vec<_>>()==fields.keywords.iter().map(|k|(&k.name,&k.ty)).collect::<Vec<_>>());
                     if !same {
                         return Err(self.error(
@@ -204,7 +213,8 @@ impl Evaluator<'_> {
             Alias {
                 parameters: schema.parameters.clone(),
                 ty,
-            }.into(),
+            }
+            .into(),
         );
         for (constructor, fields) in schema.constructors {
             let value = Value::Constructor(Arc::new(Constructor {
@@ -215,7 +225,10 @@ impl Evaluator<'_> {
                 fields: fields.positional.clone(),
                 common_keywords: fields.keywords.len(),
                 keywords: fields.keywords.clone(),
-                environment: { self.session.scopes.capture(); self.scope },
+                environment: {
+                    self.session.scopes.capture();
+                    self.scope
+                },
                 source: self.source.clone(),
             }));
             let binding = Binding {
@@ -317,7 +330,10 @@ impl Evaluator<'_> {
                 return Err(self.error(span, "CallFailed", "eq requires two values."));
             };
             // Type.eq uses IValue.equals: no coercion between numbers of different types.
-            let same = x.value.equal(&y.value).map_err(|m| self.semantic(m, span))?;
+            let same = x
+                .value
+                .equal(&y.value)
+                .map_err(|m| self.semantic(m, span))?;
             return Ok(TypedValue::plain(Value::Boolean(same)));
         }
         if name == "make" {
@@ -327,11 +343,11 @@ impl Evaluator<'_> {
         let operand = |value: &Value| -> Option<(Value, bool)> {
             match value {
                 Value::Data {
-                    datatype,
-                    fields,
-                    ..
+                    datatype, fields, ..
                 } if datatype == "type" && fields.len() == 2 => Some((fields[0].clone(), true)),
-                Value::Data { datatype, .. } if datatype == "Symbol" => Some((value.clone(), false)),
+                Value::Data { datatype, .. } if datatype == "Symbol" => {
+                    Some((value.clone(), false))
+                }
                 _ => None,
             }
         };
@@ -360,7 +376,11 @@ impl Evaluator<'_> {
             "equivalent" => left.is_subtype_of(&right) && right.is_subtype_of(&left),
             "intersects" => left.intersects(&right),
             _ => {
-                let ty = if name == "lub" { left.lub(&right) } else { left.glb(&right) };
+                let ty = if name == "lub" {
+                    left.lub(&right)
+                } else {
+                    left.glb(&right)
+                };
                 let symbol = crate::reification::type_symbol(&ty, self.interrupt)
                     .map_err(|m| unsupported(self, m))?;
                 if !left_type {
@@ -385,7 +405,13 @@ impl Evaluator<'_> {
     /// The JVM looks up the constructor by name and argument types, and throws
     /// `IllegalArgument(typ)` when there is no such constructor.
     fn type_make(&mut self, args: &[TypedValue], span: Span) -> Result<TypedValue, ExecutionError> {
-        let fail = |e: &Self| e.error(span, "CallFailed", "make requires a reified type, a name, a list, and an optional map.");
+        let fail = |e: &Self| {
+            e.error(
+                span,
+                "CallFailed",
+                "make requires a reified type, a name, a list, and an optional map.",
+            )
+        };
         let (reified, name, children, keywords) = match args {
             [t, n, c] => (t, n, c, None),
             [t, n, c, k] => (t, n, c, Some(k)),
@@ -440,7 +466,12 @@ impl Evaluator<'_> {
         };
         let children = children.iter().cloned().map(TypedValue::plain).collect();
         match self.call_with_keywords(callee, children, named, None, span) {
-            Err(error) if matches!(error.kind(), Some("CallFailed" | "ArgumentsMismatch" | "UndeclaredKeywordParameter")) => {
+            Err(error)
+                if matches!(
+                    error.kind(),
+                    Some("CallFailed" | "ArgumentsMismatch" | "UndeclaredKeywordParameter")
+                ) =>
+            {
                 Err(illegal(self))
             }
             result => result,
@@ -465,38 +496,32 @@ impl Evaluator<'_> {
         Some((|| {
             if name == "subtype" {
                 let symbols = match args {
-                    [
-                        TypedValue {
-                            value:
-                                Value::Data {
-                                    datatype: a,
-                                    fields: left,
-                                    ..
-                                },
-                            ..
-                        },
-                        TypedValue {
-                            value:
-                                Value::Data {
-                                    datatype: b,
-                                    fields: right,
-                                    ..
-                                },
-                            ..
-                        },
-                    ] if a == "type" && b == "type" && left.len() == 2 && right.len() == 2 => {
+                    [TypedValue {
+                        value:
+                            Value::Data {
+                                datatype: a,
+                                fields: left,
+                                ..
+                            },
+                        ..
+                    }, TypedValue {
+                        value:
+                            Value::Data {
+                                datatype: b,
+                                fields: right,
+                                ..
+                            },
+                        ..
+                    }] if a == "type" && b == "type" && left.len() == 2 && right.len() == 2 => {
                         (&left[0], &right[0])
                     }
-                    [
-                        TypedValue {
-                            value: left @ Value::Data { datatype: a, .. },
-                            ..
-                        },
-                        TypedValue {
-                            value: right @ Value::Data { datatype: b, .. },
-                            ..
-                        },
-                    ] if a == "Symbol" && b == "Symbol" => (left, right),
+                    [TypedValue {
+                        value: left @ Value::Data { datatype: a, .. },
+                        ..
+                    }, TypedValue {
+                        value: right @ Value::Data { datatype: b, .. },
+                        ..
+                    }] if a == "Symbol" && b == "Symbol" => (left, right),
                     _ => {
                         return Err(self.error(
                             span,

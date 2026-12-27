@@ -1,6 +1,6 @@
 //! File operations shared by the Rascal IO and resource readers.
-use super::memory_fs::{stored_scheme, MemoryFiles};
 use super::compressed_stream;
+use super::memory_fs::{stored_scheme, MemoryFiles};
 use crate::{location::SourceLocationValue, ResourceError};
 
 #[derive(Default)]

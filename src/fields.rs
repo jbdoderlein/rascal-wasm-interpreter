@@ -212,7 +212,11 @@ fn constructor_fields<'a>(
     else {
         return None;
     };
-    let visible = || definitions.get(datatype.as_str())?.fields(constructor, fields.len());
+    let visible = || {
+        definitions
+            .get(datatype.as_str())?
+            .fields(constructor, fields.len())
+    };
     if let Some(declaration) = declaration {
         // A binary file reader that does not see a datatype gives its values a
         // declaration without keyword fields. The datatype that is visible here
@@ -306,16 +310,12 @@ pub(crate) fn error_production(production: &Value) -> Option<(&[Value], &crate::
     if datatype != "Production" || constructor != "error" {
         return None;
     }
-    let [
-        _,
-        Value::Data {
-            datatype,
-            constructor,
-            fields,
-            ..
-        },
-        Value::Integer(dot),
-    ] = fields.as_slice()
+    let [_, Value::Data {
+        datatype,
+        constructor,
+        fields,
+        ..
+    }, Value::Integer(dot)] = fields.as_slice()
     else {
         return None;
     };
@@ -345,15 +345,12 @@ fn tree_label<'a>(
     if datatype != "Tree" || constructor != "appl" {
         return Ok(None);
     }
-    let [
-        prod @ Value::Data {
-            datatype,
-            constructor,
-            fields: production,
-            ..
-        },
-        Value::List(args),
-    ] = fields.as_slice()
+    let [prod @ Value::Data {
+        datatype,
+        constructor,
+        fields: production,
+        ..
+    }, Value::List(args)] = fields.as_slice()
     else {
         return Ok(None);
     };
@@ -368,14 +365,12 @@ fn tree_label<'a>(
         },
         (
             "regular",
-            [
-                Value::Data {
-                    datatype,
-                    constructor,
-                    fields,
-                    ..
-                },
-            ],
+            [Value::Data {
+                datatype,
+                constructor,
+                fields,
+                ..
+            }],
         ) if datatype == "Symbol" && constructor == "seq" => {
             let [Value::List(symbols)] = fields.as_slice() else {
                 return Ok(None);
@@ -872,7 +867,8 @@ mod tests {
                             common_keywords: 0,
                             positional: vec![(Type::Int, "number".into())],
                             keywords: vec![],
-                        }.into(),
+                        }
+                        .into(),
                     ),
                     (
                         "empty".into(),
@@ -880,10 +876,12 @@ mod tests {
                             common_keywords: 0,
                             positional: vec![],
                             keywords: vec![],
-                        }.into(),
+                        }
+                        .into(),
                     ),
                 ]),
-            }.into(),
+            }
+            .into(),
         )]);
         let empty = Value::Data {
             datatype: "Term".into(),
@@ -960,9 +958,11 @@ mod tests {
                         common_keywords: 0,
                         positional: vec![(parameter, "item".into())],
                         keywords: vec![keyword],
-                    }.into(),
+                    }
+                    .into(),
                 )]),
-            }.into(),
+            }
+            .into(),
         )]);
         (
             Value::Data {

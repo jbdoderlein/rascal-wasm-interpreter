@@ -369,7 +369,8 @@ impl Evaluator<'_> {
             // List.rsc zip2(a, b) and zip2(a, defA, b, defB).
             "zip2" if args.len() == 2 || args.len() == 4 => {
                 let other = &args[args.len() / 2];
-                let (Value::List(ys), Type::List(other_element)) = (&other.value, other.ty.unlabel())
+                let (Value::List(ys), Type::List(other_element)) =
+                    (&other.value, other.ty.unlabel())
                 else {
                     return Err(self.extra_signature(span));
                 };
@@ -490,7 +491,10 @@ impl Evaluator<'_> {
                     groups.push(Value::List(xs[start..end].to_vec().into()));
                     start = end;
                 }
-                Ok(extra_list(groups, &Type::List(Shared::from(element.clone()))))
+                Ok(extra_list(
+                    groups,
+                    &Type::List(Shared::from(element.clone())),
+                ))
             }
             "group" if args.len() == 2 => {
                 self.extra_bool_callback(&args[1], &[element.clone(), element.clone()], span)?;
@@ -637,7 +641,12 @@ impl Evaluator<'_> {
                             .collect::<Vec<_>>()
                             .into(),
                     ),
-                    Type::Tuple(fields.into_iter().map(|t| Type::List(Shared::from(t))).collect()),
+                    Type::Tuple(
+                        fields
+                            .into_iter()
+                            .map(|t| Type::List(Shared::from(t)))
+                            .collect(),
+                    ),
                 ))
             }
             _ => Err(self.extra_signature(span)),
@@ -664,7 +673,10 @@ impl Evaluator<'_> {
             );
             let out_of_order = match less {
                 Some(less) => self.extra_predicate(less, vec![b, a], span)?,
-                None => matches!(self.binary_typed("<", b, a, span)?.value, Value::Boolean(true)),
+                None => matches!(
+                    self.binary_typed("<", b, a, span)?.value,
+                    Value::Boolean(true)
+                ),
             };
             if out_of_order {
                 return Ok(TypedValue::plain(Value::Boolean(false)));
@@ -768,7 +780,10 @@ impl Evaluator<'_> {
                     "A sorting comparator must not compare a value as less than itself.",
                     vec![
                         callback.value.clone(),
-                        Value::String("A sorting comparator must not compare a value as less than itself.".into()),
+                        Value::String(
+                            "A sorting comparator must not compare a value as less than itself."
+                                .into(),
+                        ),
                     ],
                 ));
             }

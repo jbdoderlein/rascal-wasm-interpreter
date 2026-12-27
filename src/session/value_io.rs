@@ -115,7 +115,12 @@ impl Evaluator<'_> {
                     (text, &file_location)
                 }
                 (Value::Location(location), "readTextValueFile") => {
-                    file_text = self.resource_text(location, span, true, Some(crate::unicode::Charset::Utf8))?;
+                    file_text = self.resource_text(
+                        location,
+                        span,
+                        true,
+                        Some(crate::unicode::Charset::Utf8),
+                    )?;
                     (&file_text, location.as_ref())
                 }
                 _ => return Err(fail()),
@@ -285,7 +290,9 @@ impl Evaluator<'_> {
                 "Text value writes require a memory location or enabled native file access.",
             ));
         }
-        let bytes = self.format_text_value(&value.value, false, span)?.into_bytes();
+        let bytes = self
+            .format_text_value(&value.value, false, span)?
+            .into_bytes();
         self.store_file(location, bytes, span)?;
         Ok(TypedValue::plain(Value::Void))
     }

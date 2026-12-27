@@ -22,8 +22,8 @@ fn subtype_matches_selected_jvm_types_and_rejects_unsupported_symbols() {
                 .diagnostic
                 .as_ref()
                 .is_some_and(|d| d.kind.starts_with("Unsupported"));
-            let supported = result.diagnostic.is_none()
-                && result.value.as_deref() == case["expected"].as_str();
+            let supported =
+                result.diagnostic.is_none() && result.value.as_deref() == case["expected"].as_str();
             assert!(unsupported || supported, "{case}: {result:?}");
         } else if case.get("expectedError").is_some() {
             let error = result.diagnostic.unwrap();

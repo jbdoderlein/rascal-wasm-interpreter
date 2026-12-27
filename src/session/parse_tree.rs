@@ -4,7 +4,13 @@ use crate::fields::{ConstructorFields, Datatype};
 
 mod implode;
 
-pub(super) const FUNCTIONS: &[&str] = &["parse", "parser", "firstAmbiguity", "printSymbol", "implode"];
+pub(super) const FUNCTIONS: &[&str] = &[
+    "parse",
+    "parser",
+    "firstAmbiguity",
+    "printSymbol",
+    "implode",
+];
 
 pub(super) fn schema() -> Datatype {
     let span = Span { start: 0, end: 0 };
@@ -84,7 +90,8 @@ pub(super) fn schema() -> Datatype {
                             .map(|(ty, name)| (ty, name.into()))
                             .collect(),
                         keywords: keywords.clone(),
-                    }.into(),
+                    }
+                    .into(),
                 )
             })
             .collect(),
@@ -101,7 +108,8 @@ pub(super) fn recovery_error_schema() -> Datatype {
                     (Type::Loc, "src".into()),
                 ],
                 keywords: vec![],
-            }.into(),
+            }
+            .into(),
         )]),
         reification_incomplete: true,
         ..Datatype::default()

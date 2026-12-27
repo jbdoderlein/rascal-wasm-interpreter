@@ -1,6 +1,6 @@
 //! String JSON operations. Reference: lang/json/IO.rsc and JsonValueReader/Writer.java.
-use super::*;
 use super::json_reader::{NullValue, ReadOptions};
+use super::*;
 
 const MODULE: &str = "lang::json::IO";
 const MAX_DEPTH: usize = 64;
@@ -99,10 +99,18 @@ impl Evaluator<'_> {
                 ..
             } = &args[0].value
             else {
-                return Err(self.error(span, "CallFailed", format!("{name} requires a reified type.")));
+                return Err(self.error(
+                    span,
+                    "CallFailed",
+                    format!("{name} requires a reified type."),
+                ));
             };
             if datatype != "type" || constructor != "type" || arguments.len() != 1 {
-                return Err(self.error(span, "CallFailed", format!("{name} requires a reified type.")));
+                return Err(self.error(
+                    span,
+                    "CallFailed",
+                    format!("{name} requires a reified type."),
+                ));
             }
             let file_text;
             let text = match (name, &args[1].value) {
@@ -215,7 +223,11 @@ impl Evaluator<'_> {
                 "parser" => options.parser = Some(value.clone()),
                 "nulls" => {
                     let Value::Map(pairs) = &value.value else {
-                        return Err(self.error(span, "UnexpectedType", "The JSON nulls must be a map."));
+                        return Err(self.error(
+                            span,
+                            "UnexpectedType",
+                            "The JSON nulls must be a map.",
+                        ));
                     };
                     options.nulls = pairs
                         .iter()
@@ -348,7 +360,9 @@ impl Evaluator<'_> {
                 let fields = xs
                     .iter()
                     .map(|(k, v)| {
-                        let Value::Location(k) = k else { unreachable!() };
+                        let Value::Location(k) = k else {
+                            unreachable!()
+                        };
                         (json_location(k, true), v)
                     })
                     .collect();
@@ -474,7 +488,9 @@ impl Evaluator<'_> {
                 object.extend(keywords.iter().map(|(name, v)| (name.clone(), v)));
                 self.write_json_object(object, options, out, depth, span)?;
             }
-            Value::Rational(r) if options.rationals_as_string => out.push_str(&json_string(&r.repr())),
+            Value::Rational(r) if options.rationals_as_string => {
+                out.push_str(&json_string(&r.repr()))
+            }
             Value::Rational(r) => {
                 let (numerator, denominator) = r.parts();
                 out.push('[');
@@ -507,7 +523,10 @@ impl Evaluator<'_> {
                     fields.push(("begin".into(), text("begin")));
                     fields.push(("end".into(), text("end")));
                 }
-                let fields = fields.iter().map(|(name, value)| (name.clone(), value)).collect();
+                let fields = fields
+                    .iter()
+                    .map(|(name, value)| (name.clone(), value))
+                    .collect();
                 self.write_json_object(fields, options, out, depth, span)?;
             }
             Value::Location(location) => out.push_str(&json_string(&json_location(
@@ -534,20 +553,26 @@ impl Evaluator<'_> {
                         vec![Value::String(message)],
                     ));
                 }
-                let text = format(&options.date_format, &Fields { date: date_part, time })
-                    .map_err(|error| {
-                        let detail = match error {
-                            FormatError::Unsupported(what) => format!("{what} is not supported"),
-                            FormatError::Missing(part) => {
-                                format!("a value without {part} fields is not supported")
-                            }
-                        };
-                        self.error(
-                            span,
-                            "UnsupportedOperation",
-                            format!("JSON datetime formatting: {detail}."),
-                        )
-                    })?;
+                let text = format(
+                    &options.date_format,
+                    &Fields {
+                        date: date_part,
+                        time,
+                    },
+                )
+                .map_err(|error| {
+                    let detail = match error {
+                        FormatError::Unsupported(what) => format!("{what} is not supported"),
+                        FormatError::Missing(part) => {
+                            format!("a value without {part} fields is not supported")
+                        }
+                    };
+                    self.error(
+                        span,
+                        "UnsupportedOperation",
+                        format!("JSON datetime formatting: {detail}."),
+                    )
+                })?;
                 out.push_str(&json_string(&text));
             }
             _ => {

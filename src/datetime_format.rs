@@ -15,11 +15,27 @@ pub(crate) enum FormatError {
 }
 
 const MONTHS: [&str; 12] = [
-    "January", "February", "March", "April", "May", "June", "July", "August", "September",
-    "October", "November", "December",
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
 ];
 const DAYS: [&str; 7] = [
-    "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
+    "Sunday",
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
 ];
 
 /// The fields of a datetime value. `time` is hour, minute, second, millisecond, and the
@@ -41,7 +57,11 @@ fn padded(value: i64, width: usize) -> String {
 
 /// Day of the week in the proleptic Gregorian calendar, 0 for Sunday.
 fn weekday(year: i32, month: i32, day: i32) -> usize {
-    let (y, m) = if month < 3 { (year - 1, month + 12) } else { (year, month) };
+    let (y, m) = if month < 3 {
+        (year - 1, month + 12)
+    } else {
+        (year, month)
+    };
     let k = y.rem_euclid(100);
     let j = y.div_euclid(100);
     // Zeller's congruence: 0 is Saturday.
@@ -126,9 +146,7 @@ fn field(letter: char, count: usize, fields: &Fields) -> Result<String, FormatEr
                 _ => return Err(FormatError::Unsupported(format!("{count} E letters"))),
             }
         }
-        'a' => {
-            if time()?[0] < 12 { "AM" } else { "PM" }.into()
-        }
+        'a' => if time()?[0] < 12 { "AM" } else { "PM" }.into(),
         'H' => padded(time()?[0] as i64, count),
         'k' => {
             let hour = time()?[0];
@@ -305,7 +323,11 @@ pub(crate) fn parse(pattern: &str, text: &str) -> Result<([i32; 3], [i32; 6]), P
                 };
                 i += 1;
                 let digits = |i: &mut usize, n: usize| -> Result<i32, ParseFailure> {
-                    let part: String = chars.get(*i..*i + n).ok_or(ParseFailure::Mismatch)?.iter().collect();
+                    let part: String = chars
+                        .get(*i..*i + n)
+                        .ok_or(ParseFailure::Mismatch)?
+                        .iter()
+                        .collect();
                     let value = part.parse().map_err(|_| ParseFailure::Mismatch)?;
                     *i += n;
                     Ok(value)
