@@ -107,7 +107,8 @@ impl Evaluator<'_> {
         keywords: &crate::VecMap<TypedValue>,
         span: Span,
     ) -> Option<Result<TypedValue, ExecutionError>> {
-        let (qualification, member) = crate::scopes::split_qualified(name)
+        let (qualification, member) = name
+            .rsplit_once("::")
             .map_or((None, name), |(module, member)| (Some(module), member));
         let (encoding, base32) = match member {
             "toBase32" => (true, true),
