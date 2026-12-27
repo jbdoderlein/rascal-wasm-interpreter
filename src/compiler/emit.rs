@@ -103,8 +103,42 @@ struct Variable {
     unset: bool,
     /// The declaration in the source.
     key: usize,
-    /// The evaluator can assign the next solution to the same variable.
-    repeated: bool,
+    /// The variable lives in a runtime scope, because a nested function can use it.
+    /// `code` is then not used.
+    shared: bool,
+}
+/// A block of the function. A runtime scope exists only if the block needs one.
+#[derive(Clone)]
+struct Scope {
+    variables: BTreeMap<Ident, Variable>,
+    /// The evaluator has a scope for the block. If not, the variables belong to the
+    /// scope around it.
+    real: bool,
+    /// The block has a runtime scope.
+    frame: bool,
+    id: usize,
+}
+/// The scopes that the evaluator makes for the clauses of a condition.
+#[derive(Clone, Copy, PartialEq)]
+enum Mode {
+    /// One scope for each clause.
+    Shared,
+    /// A reducer: also a new scope for each solution of the last clause.
+    Fresh,
+    /// `any`: no scopes.
+    Any,
+}
+/// The place of the variables of a pattern.
+#[derive(Clone, Copy, PartialEq)]
+enum Place {
+    /// The current scope.
+    Current,
+    /// The current scope. After the last solution, the evaluator sets them again.
+    Last,
+    /// A new scope for each solution.
+    Fresh,
+    /// The scope of the call. A new solution removes the variables of the last one.
+    Formal,
 }
 struct Operand {
     code: String,
@@ -151,7 +185,8 @@ struct Context {
     label: Option<Ident>,
     leave: String,
     next: String,
-    /// Code that selects the next solution. None: `fail` is not supported here.
+    /// Each of these is code that ends with `break` and a label, or with `return`.
+    /// `fail` selects the next solution. None: `fail` is not supported here.
     fail: Option<String>,
     /// The variable for the values of `append`.
     values: Option<String>,
@@ -163,6 +198,8 @@ struct Closure {
     visit: bool,
     /// The contexts before this position are outside the closure.
     depth: usize,
+    /// The scopes before this position are outside the closure.
+    scopes: usize,
     /// The variable that selects a target outside the closure.
     exit: String,
     exits: Vec<Exit>,
@@ -193,17 +230,25 @@ struct Emitter<'a> {
     job: &'a Job<'a>,
     out: String,
     next: usize,
-    scopes: Vec<BTreeMap<Ident, Variable>>,
+    /// The number of scopes that the code opened.
+    blocks: usize,
+    scopes: Vec<Scope>,
+    /// The number of scopes around the block of each label.
+    labels: HashMap<String, usize>,
     contexts: Vec<Context>,
     closures: Vec<Closure>,
     names: Vec<Ident>,
     /// The position of each syntax node.
     positions: HashMap<*const (), usize>,
     nodes: Vec<usize>,
-    /// The names that some part of the function assigns.
-    assigned: BTreeSet<Ident>,
-    /// The names that the function itself binds or assigns.
-    own: BTreeSet<Ident>,
+    /// The names that live in runtime scopes.
+    shared: BTreeSet<Ident>,
+    /// The names that the evaluator compares in a second match in the same scope.
+    compared: BTreeSet<Ident>,
+    /// The nested functions.
+    functions: BTreeSet<Ident>,
+    /// The function can have runtime scopes.
+    framing: bool,
     /// The names that a part of an expression assigns.
     changing: BTreeSet<Ident>,
     /// The evaluator can keep these names in a scope where compiled code does not have them.
@@ -216,7 +261,7 @@ struct Emitter<'a> {
     restart: bool,
     /// The current statement is the direct body of a loop.
     loose: bool,
-    /// The code runs again in the same Rascal scope.
+    /// The code can run again in the same scope of the evaluator.
     repeating: bool,
     fail_function: String,
     parts: Vec<(usize, String)>,
@@ -226,21 +271,25 @@ pub(crate) fn function(source: &Source, job: &Job, name: &str) -> Res<Compiled> 
     if matches!(job.body, Body::Other(_)) {
         return no("native body");
     }
-    let mut general = BTreeSet::new();
+    let (mut general, mut compared) = (BTreeSet::new(), BTreeSet::new());
     loop {
         let mut e = Emitter {
             source,
             job,
             out: String::new(),
             next: 0,
-            scopes: vec![BTreeMap::new()],
+            blocks: 0,
+            scopes: Vec::new(),
+            labels: HashMap::new(),
             contexts: Vec::new(),
             closures: Vec::new(),
             names: Vec::new(),
             positions: HashMap::new(),
             nodes: Vec::new(),
-            assigned: BTreeSet::new(),
-            own: BTreeSet::new(),
+            shared: BTreeSet::new(),
+            compared: std::mem::take(&mut compared),
+            functions: BTreeSet::new(),
+            framing: false,
             changing: BTreeSet::new(),
             leaked: BTreeSet::new(),
             no_variable: BTreeSet::new(),
@@ -255,12 +304,16 @@ pub(crate) fn function(source: &Source, job: &Job, name: &str) -> Res<Compiled> 
         };
         let result = e.function();
         if e.restart {
-            general = e.general;
+            (general, compared) = (e.general, e.compared);
             continue;
         }
         result?;
         return Ok(e.finish(name));
     }
+}
+/// The place where a jump can leave the runtime scope of a block.
+fn leave_mark(id: usize) -> String {
+    format!("LEAVE{id};\n")
 }
 fn has_parameter(ty: &Type) -> bool {
     crate::generics::has_parameters(ty)
@@ -387,10 +440,14 @@ impl<'a> Emitter<'a> {
 
     // Variables
     fn find(&self, name: Ident) -> Option<&Variable> {
-        self.scopes.iter().rev().find_map(|scope| scope.get(&name))
+        let mut scopes = self.scopes.iter().rev();
+        scopes.find_map(|scope| scope.variables.get(&name))
     }
+    /// The names that are Rust variables.
     fn locals<'n>(&self, names: impl IntoIterator<Item = &'n Ident>) -> Vec<Ident> {
-        let known = names.into_iter().filter(|name| self.find(**name).is_some());
+        let known = names
+            .into_iter()
+            .filter(|name| self.find(**name).is_some_and(|variable| !variable.shared));
         known.copied().collect()
     }
     fn declare(
@@ -412,14 +469,53 @@ impl<'a> Emitter<'a> {
             inferred,
             unset,
             key,
-            repeated: false,
+            shared: false,
         };
-        self.scopes.last_mut().unwrap().insert(name, variable);
+        self.add(name, variable);
         code
+    }
+    fn add(&mut self, name: Ident, variable: Variable) {
+        let scope = self.scopes.last_mut().unwrap();
+        scope.variables.insert(name, variable);
+    }
+    /// Declare a variable that lives in the runtime scope of the current block.
+    fn share(&mut self, name: Ident, kind: Kind) {
+        self.need_frame();
+        let variable = Variable {
+            code: String::new(),
+            kind,
+            inferred: false,
+            unset: false,
+            key: 0,
+            shared: true,
+        };
+        self.add(name, variable);
+    }
+    /// The current block needs a runtime scope.
+    fn need_frame(&mut self) {
+        let scope = self.scopes.iter_mut().rev().find(|scope| scope.real);
+        scope.expect("A function has a scope.").frame = true;
+    }
+    /// The scope of the evaluator has a declaration of this name.
+    fn declared_here(&self, name: Ident) -> bool {
+        let real = self.scopes.iter().rposition(|scope| scope.real).unwrap();
+        let mut scopes = self.scopes[real..].iter();
+        scopes.any(|scope| scope.variables.contains_key(&name))
+    }
+    fn is_shared(&self, pattern: &Pattern) -> bool {
+        let names = Uses::of(Node::Pattern(pattern)).bound;
+        !names.is_disjoint(&self.shared)
     }
     /// The variable needs a general Rust type. Write the function again with that type.
     fn generalize<T>(&mut self, key: usize) -> Res<T> {
         self.general.insert(key);
+        self.restart = true;
+        no("restart")
+    }
+    /// The evaluator compares this name in a second match. Write the function again with
+    /// the name in a runtime scope.
+    fn compare<T>(&mut self, name: Ident) -> Res<T> {
+        self.compared.insert(name);
         self.restart = true;
         no("restart")
     }
@@ -449,19 +545,76 @@ impl<'a> Emitter<'a> {
         }
         result
     }
-    /// Write code in a new Rascal scope.
+    /// Write code in a new scope of the evaluator.
     fn scoped<T>(&mut self, write: impl FnOnce(&mut Self) -> Res<T>) -> Res<T> {
-        self.scopes.push(BTreeMap::new());
-        let result = write(self);
-        self.scopes.pop();
-        result
+        self.scope(true, false, write)
     }
-    /// Write the code for the solutions of a pattern in a new scope.
-    fn repeated<T>(&mut self, repeated: bool, write: impl FnOnce(&mut Self) -> Res<T>) -> Res<T> {
-        let before = std::mem::replace(&mut self.repeating, repeated);
-        let result = self.scoped(write);
+    /// Write a block. `real`: the evaluator has a scope for it. `repeats`: the block can run
+    /// more than one time in the scope around it.
+    fn scope<T>(
+        &mut self,
+        real: bool,
+        repeats: bool,
+        write: impl FnOnce(&mut Self) -> Res<T>,
+    ) -> Res<T> {
+        let start = self.out.len();
+        let repeating = !real && (repeats || self.repeating);
+        let before = std::mem::replace(&mut self.repeating, repeating);
+        self.open_scope(real);
+        let result = write(self);
+        self.close_scope(start);
         self.repeating = before;
         result
+    }
+    fn open_scope(&mut self, real: bool) {
+        self.blocks += 1;
+        self.scopes.push(Scope {
+            variables: BTreeMap::new(),
+            real,
+            frame: false,
+            id: self.blocks,
+        });
+    }
+    /// End the block that starts at `start`. The code knows only now if the block needs a
+    /// runtime scope.
+    fn close_scope(&mut self, start: usize) {
+        let scope = self.scopes.pop().unwrap();
+        if !self.framing || !scope.real {
+            return;
+        }
+        let id = scope.id;
+        let (mark, leave) = (leave_mark(id), format!("e.leave(frame{id});\n"));
+        let code = self.out.split_off(start.min(self.out.len()));
+        if scope.frame {
+            self.line(format!("let frame{id} = e.enter();"));
+            self.out.push_str(&code.replace(&mark, &leave));
+            self.out.push_str(&leave);
+        } else {
+            self.out.push_str(&code.replace(&mark, ""));
+        }
+    }
+    /// Write the end of the runtime scopes from the position `outside`, before a jump.
+    fn leave_scopes(&mut self, outside: usize) {
+        if self.framing {
+            let scopes = self.scopes[outside..].iter().rev();
+            let marks: String = scopes
+                .filter(|scope| scope.real)
+                .map(|scope| leave_mark(scope.id))
+                .collect();
+            self.out.push_str(&marks);
+        }
+    }
+    /// Write the start of a block with a label.
+    fn open(&mut self, label: &str) {
+        self.labels.insert(label.into(), self.scopes.len());
+        self.line(format!("{label}: {{"));
+    }
+    /// Write code that ends with `break` and a label, or with `return`.
+    fn go(&mut self, code: &str) {
+        let label = code.rsplit_once("break ").map(|(_, label)| label);
+        let outside = label.map_or(0, |label| self.labels[label.trim_end_matches(';')]);
+        self.leave_scopes(outside);
+        self.line(code);
     }
 
     // Function
@@ -486,6 +639,7 @@ impl<'a> Emitter<'a> {
         for keyword in self.job.keywords {
             uses.add(Node::Expr(&keyword.default));
         }
+        let defaults = self.effects(&uses);
         walk::clauses(self.job.guard, &mut |node| {
             all(node, &mut count);
             uses.add(node);
@@ -499,9 +653,19 @@ impl<'a> Emitter<'a> {
         uses.add(body);
         self.positions = positions;
         self.changing = changing;
-        self.assigned = uses.assigned;
-        self.own = uses.own;
+        self.framing = uses.nests || !defaults.is_empty() || !self.compared.is_empty();
+        self.shared = uses.captured;
+        self.shared.extend(defaults);
+        self.shared.extend(self.compared.iter().copied());
+        for keyword in self.job.keywords {
+            if self.shared.contains(&keyword.name) {
+                let presence = crate::session::keyword_presence_name(&keyword.name);
+                self.shared.insert(presence.into());
+            }
+        }
         self.line(format!("e.check({})?;", span_code(self.job.body.span())));
+        self.open_scope(true);
+        let mut start = self.out.len();
         let job = self.job;
         if job.parameters.iter().all(|p| {
             matches!(
@@ -509,6 +673,7 @@ impl<'a> Emitter<'a> {
                 PatternKind::Typed(..) | PatternKind::Wildcard
             )
         }) {
+            let mut shared = Vec::new();
             for (at, parameter) in job.parameters.iter().enumerate() {
                 let PatternKind::Typed(ty, name) = &parameter.pattern.kind else {
                     continue;
@@ -529,22 +694,55 @@ impl<'a> Emitter<'a> {
                 } else {
                     Kind::of(ty)
                 };
-                let code = self.declare(*name, kind, false, false, parameter.span.start);
-                let value = kind.unwrap_any(&format!(
+                let value = format!(
                     "TypedValue {{ value: args[{at}].value.clone(), ty: f.parameter_types[{at}].clone() }}"
-                ));
+                );
+                if self.shared.contains(name) {
+                    shared.push((*name, kind, value));
+                    continue;
+                }
+                let code = self.declare(*name, kind, false, false, parameter.span.start);
+                let value = kind.unwrap_any(&value);
                 self.line(format!("let mut {code} = {value};"));
+            }
+            // A rejected call makes no runtime scope.
+            start = self.out.len();
+            for (name, kind, value) in shared {
+                self.give(name, kind, &value, false);
             }
             if job.guard.is_empty() {
                 self.keywords()?;
-                return self.body();
+                self.body()?;
+                self.close_scope(start);
+                return Ok(());
             }
             self.guarded()?;
         } else {
             self.formals(0)?;
         }
+        self.close_scope(start);
         self.line("Ok(None)");
         Ok(())
+    }
+    /// The names that must live in the scope of the call, because a keyword default
+    /// contains a nested function, or changes or sets a variable.
+    fn effects(&self, uses: &Uses) -> BTreeSet<Ident> {
+        let job = self.job;
+        if !uses.nests
+            && uses.assigned.is_empty()
+            && !job.keywords.iter().any(|k| searches(&k.default))
+        {
+            return BTreeSet::new();
+        }
+        let names = [&uses.read, &uses.assigned, &uses.bound];
+        let names = names.into_iter().flatten().copied();
+        names.chain(job.keywords.iter().map(|k| k.name)).collect()
+    }
+    /// Declare a variable in the runtime scope, with the value of `code`.
+    fn give(&mut self, name: Ident, kind: Kind, code: &str, inferred: bool) {
+        self.share(name, if inferred { Kind::Any } else { kind });
+        let key = self.name(name);
+        self.line(format!("e.give({key}, {code}, {inferred});"));
     }
     /// Match the parameters from left to right. Each solution runs the body.
     fn formals(&mut self, at: usize) -> Res<()> {
@@ -563,7 +761,19 @@ impl<'a> Emitter<'a> {
         ));
         // The bindings of type parameters belong to one solution.
         let generic = binds_type_parameters(&parameter.pattern);
-        self.solutions(&found, &parameter.pattern, &mut |e| {
+        // The evaluator removes the variables of the last solution.
+        let mut later = Uses::default();
+        for parameter in &job.parameters[at..] {
+            later.add(Node::Pattern(&parameter.pattern));
+        }
+        later.bound.extend(job.keywords.iter().map(|k| k.name));
+        let restores = can_repeat(&parameter.pattern) && !later.bound.is_disjoint(&self.shared);
+        let place = if restores {
+            Place::Formal
+        } else {
+            Place::Current
+        };
+        self.solutions(&found, &parameter.pattern, place, &mut |e| {
             if generic {
                 e.line(format!("{found}.bind_type_parameters(e);"));
             }
@@ -580,8 +790,18 @@ impl<'a> Emitter<'a> {
         for keyword in job.keywords {
             uses.add(Node::Expr(&keyword.default));
         }
-        if !uses.assigned.is_empty() || !uses.captured.is_empty() {
-            return no("a keyword default with an effect");
+        const BIND: &str = "e.bind_keywords(&f.keywords, call.keywords, call.source, call.span)?;";
+        if !self.effects(&uses).is_empty() {
+            for keyword in job.keywords {
+                let presence = crate::session::keyword_presence_name(&keyword.name);
+                self.share(keyword.name, Kind::of(&keyword.ty));
+                self.share(presence.into(), Kind::Bool);
+            }
+            self.line(BIND);
+            let unknown = uses.own.iter().filter(|name| self.find(**name).is_none());
+            let unknown: Vec<_> = unknown.copied().collect();
+            self.leaked.extend(unknown);
+            return Ok(());
         }
         self.line("let frame = e.enter();");
         for name in self.locals(&uses.read) {
@@ -590,7 +810,8 @@ impl<'a> Emitter<'a> {
             let value = variable.kind.to_any(&format!("{}.clone()", variable.code));
             self.line(format!("e.give({key}, {value}, false);"));
         }
-        self.line("e.bind_keywords(&f.keywords, call.keywords, call.source, call.span)?;");
+        self.line(BIND);
+        let mut shared = Vec::new();
         for keyword in job.keywords {
             let presence = crate::session::keyword_presence_name(&keyword.name).into();
             for (name, kind) in [
@@ -598,23 +819,32 @@ impl<'a> Emitter<'a> {
                 (presence, Kind::Bool),
             ] {
                 let key = self.name(name);
+                if self.shared.contains(&name) {
+                    let value = self.fresh("g");
+                    self.line(format!("let {value} = e.take(&frame, {key});"));
+                    shared.push((name, kind, value));
+                    continue;
+                }
                 let code = self.declare(name, kind, false, false, keyword.span.start);
                 let value = kind.unwrap_any(&format!("e.take(&frame, {key})"));
                 self.line(format!("let mut {code} = {value};"));
             }
         }
         self.line("e.leave(frame);");
+        for (name, kind, value) in shared {
+            self.give(name, kind, &value, false);
+        }
         Ok(())
     }
     fn guarded(&mut self) -> Res<()> {
         self.keywords()?;
         let job = self.job;
         let once = !matches!(job.body, Body::Block(s) if Uses::of(Node::Stmt(s)).transfers);
-        self.clauses(job.guard, once, &mut |e| {
+        self.clauses(job.guard, once, Mode::Shared, &mut |e| {
             let label = e.fresh("'body");
             let fail = format!("break {label};");
             let outer = std::mem::replace(&mut e.fail_function, fail);
-            e.line(format!("{label}: {{"));
+            e.open(&label);
             e.body()?;
             e.line("}");
             e.fail_function = outer;
@@ -624,9 +854,6 @@ impl<'a> Emitter<'a> {
     fn body(&mut self) -> Res<()> {
         match self.job.body {
             Body::Expr(expression) => {
-                if let ExprKind::Lambda { .. } = expression.kind {
-                    return no("the whole body is one interpreted part");
-                }
                 let value = self.expr(expression)?;
                 if self
                     .parts
@@ -647,6 +874,7 @@ impl<'a> Emitter<'a> {
                 };
                 self.scoped(|e| e.block(statements))?;
                 if *self.job.result == Type::Void {
+                    self.leave_scopes(0);
                     self.line("return Ok(Some(void()));");
                 } else {
                     self.line("return e.missing_return(f);");
@@ -659,7 +887,10 @@ impl<'a> Emitter<'a> {
     fn result(&mut self, value: &Operand) {
         if !self.closures.is_empty() {
             self.leave_closure(Exit::Return, Some(value.any()));
-        } else if value.kind != Kind::Any && value.kind == Kind::of(self.job.result) {
+            return;
+        }
+        self.leave_scopes(0);
+        if value.kind != Kind::Any && value.kind == Kind::of(self.job.result) {
             self.line(format!("return Ok(Some({}));", value.any()));
         } else {
             self.line(format!("return e.finish(f, {});", value.any()));
@@ -681,6 +912,7 @@ impl<'a> Emitter<'a> {
         self.closures.push(Closure {
             visit,
             depth: self.contexts.len(),
+            scopes: self.scopes.len(),
             exit: exit.clone(),
             exits: Vec::new(),
         });
@@ -717,7 +949,13 @@ impl<'a> Emitter<'a> {
         if let Some(value) = value {
             self.line(format!("{exit}_value = Some({value});"));
         }
-        self.line(format!("{exit} = {at};\nreturn Err(leaving());"));
+        self.line(format!("{exit} = {at};"));
+        self.end_closure("return Err(leaving());");
+    }
+    /// Write a `return` from the closure.
+    fn end_closure(&mut self, code: &str) {
+        self.leave_scopes(self.closures.last().unwrap().scopes);
+        self.line(code);
     }
     /// Write a jump to the context at `target`. None: the target is the complete function.
     fn jump(&mut self, code: String, target: Option<usize>) {
@@ -725,13 +963,13 @@ impl<'a> Emitter<'a> {
         if self.closures.last().is_some_and(outside) {
             self.leave_closure(Exit::Jump(code, target), None);
         } else {
-            self.line(code);
+            self.go(&code);
         }
     }
     /// Write the end of a visit case that replaces the value.
     fn insert(&mut self, value: String) {
         if self.closures.last().unwrap().visit {
-            self.line(format!("return Ok(Rule::Insert({value}));"));
+            self.end_closure(&format!("return Ok(Rule::Insert({value}));"));
         } else {
             self.leave_closure(Exit::Insert, Some(value));
         }
@@ -749,9 +987,8 @@ impl<'a> Emitter<'a> {
     fn nested(&mut self, statement: &'a Stmt, loose: bool) -> Res<()> {
         self.line("{");
         let loose = std::mem::replace(&mut self.loose, loose);
-        let repeating = std::mem::replace(&mut self.repeating, false);
-        self.scoped(|e| e.stmt(statement, None))?;
-        (self.loose, self.repeating) = (loose, repeating);
+        self.scope(false, false, |e| e.stmt(statement, None))?;
+        self.loose = loose;
         self.line("}");
         Ok(())
     }
@@ -800,10 +1037,10 @@ impl<'a> Emitter<'a> {
             }
             StmtKind::If(clauses, yes, no) => {
                 let done = self.fresh("'if");
-                self.line(format!("{done}: {{"));
+                self.open(&done);
                 let once = !Uses::of(Node::Stmt(yes)).transfers;
                 self.scoped(|e| {
-                    e.clauses(clauses, once, &mut |e| {
+                    e.clauses(clauses, once, Mode::Shared, &mut |e| {
                         let next = e.fresh("'then");
                         e.contexts.push(Context {
                             kind: ContextKind::If,
@@ -813,9 +1050,10 @@ impl<'a> Emitter<'a> {
                             fail: Some(format!("break {next};")),
                             values: None,
                         });
-                        e.line(format!("{next}: {{"));
+                        e.open(&next);
                         e.nested(yes, false)?;
-                        e.line(format!("break {done};\n}}"));
+                        e.go(&format!("break {done};"));
+                        e.line("}");
                         e.contexts.pop();
                         Ok(())
                     })
@@ -856,12 +1094,16 @@ impl<'a> Emitter<'a> {
                     return no("append to an outer target");
                 };
                 self.line("{");
-                let value = self.expr(value)?;
-                self.line(format!(
-                    "{values}.push(e.appended({}, {})?);\n}}",
-                    value.any(),
-                    span_code(inner.span)
-                ));
+                self.scoped(|e| {
+                    let value = e.expr(value)?;
+                    e.line(format!(
+                        "{values}.push(e.appended({}, {})?);",
+                        value.any(),
+                        span_code(inner.span)
+                    ));
+                    Ok(())
+                })?;
+                self.line("}");
             }
             StmtKind::Break(target) | StmtKind::Continue(target) => {
                 let Some(at) = self.contexts.iter().rposition(|c| {
@@ -915,7 +1157,13 @@ impl<'a> Emitter<'a> {
                     operand.any()
                 ));
             }
-            StmtKind::Function { .. } => return no("nested function"),
+            StmtKind::Function { name, .. } => {
+                self.nested_function(&Uses::of(Node::Stmt(statement)))?;
+                let node = self.node(Node::Stmt(statement));
+                self.line(format!("e.nested_function({node})?;"));
+                self.share(*name, Kind::Any);
+                self.functions.insert(*name);
+            }
             StmtKind::Try {
                 body,
                 handlers,
@@ -932,9 +1180,12 @@ impl<'a> Emitter<'a> {
                     return no("insert outside a visit");
                 }
                 self.line("{");
-                let value = self.expr(value)?;
-                let value = format!("e.inserted({}, {})?", value.any(), span_code(inner.span));
-                self.insert(value);
+                self.scoped(|e| {
+                    let value = e.expr(value)?;
+                    let span = span_code(inner.span);
+                    e.insert(format!("e.inserted({}, {span})?", value.any()));
+                    Ok(())
+                })?;
                 self.line("}");
             }
             StmtKind::Assert(condition, message) => {
@@ -975,12 +1226,18 @@ impl<'a> Emitter<'a> {
         if self.loose {
             return no("a new variable in the direct body of a loop");
         }
-        if self.scopes.last().unwrap().contains_key(&name) || self.leaked.contains(&name) {
+        if self.declared_here(name) || self.leaked.contains(&name) {
             return no("second declaration in one scope");
         }
         let key = value.map_or(statement.span.start, |v| v.span.start);
         let Some(value) = value else {
             let node = self.node(Node::Stmt(statement));
+            if self.shared.contains(&name) {
+                let value = self.fresh("d");
+                self.line(format!("let {value} = unset(e.declared_type({node})?);"));
+                self.give(name, Kind::of(ty), &value, false);
+                return Ok(());
+            }
             let code = self.declare(name, Kind::Any, false, true, key);
             self.line(format!("let mut {code} = unset(e.declared_type({node})?);"));
             return Ok(());
@@ -1010,12 +1267,22 @@ impl<'a> Emitter<'a> {
             self.line(kind.unwrap_any(&code));
         }
         self.line("};");
+        if self.shared.contains(&name) {
+            self.give(name, kind, &kind.to_any(&result), false);
+            return Ok(());
+        }
         let code = self.declare(name, kind, false, false, key);
         self.line(format!("let mut {code} = {result};"));
         Ok(())
     }
     fn assignment(&mut self, target: &'a Assignable, op: &str, value: &'a Expr) -> Res<()> {
         match &target.kind {
+            AssignableKind::Name(name) if self.functions.contains(name) => {
+                return no("an assignment to the name of a nested function");
+            }
+            AssignableKind::Name(name) if self.find(*name).is_some_and(|v| v.shared) => {
+                self.assign_node(target, op, value)?;
+            }
             AssignableKind::Name(name) if self.find(*name).is_some() => {
                 self.line("{");
                 let operand = self.expr(value)?;
@@ -1079,7 +1346,9 @@ impl<'a> Emitter<'a> {
         };
         let changes = |e: &Expr| Uses::of(Node::Expr(e)).assigned.contains(&name);
         // A handler can read the variable after an error.
-        if self.find(name)?.kind != Kind::Any
+        let variable = self.find(name)?;
+        if variable.shared
+            || variable.kind != Kind::Any
             || self.keeps_variables()
             || is_wildcard(key)
             || changes(key)
@@ -1168,6 +1437,12 @@ impl<'a> Emitter<'a> {
             return no("a name that another part of the scope sets");
         }
         self.no_name.insert(name);
+        if self.shared.contains(&name) {
+            let given = self.fresh("g");
+            self.line(format!("let {given} = {};", kind.to_any(value)));
+            self.give(name, Kind::Any, &given, true);
+            return Ok(());
+        }
         let code = self.declare(name, kind, true, false, target.start);
         self.line(format!("let mut {code} = {value};"));
         Ok(())
@@ -1223,10 +1498,15 @@ impl<'a> Emitter<'a> {
             let AssignableKind::Name(name) = &target.kind else {
                 unreachable!()
             };
-            if self.find(*name).is_some() {
+            let shared = self.find(*name).map(|variable| variable.shared);
+            if self.functions.contains(name) {
+                return no("an assignment to the name of a nested function");
+            } else if shared == Some(false) {
                 self.assign_local(*name, target.span, "=", &Operand::new(part, Kind::Any))?;
-            } else if self.job.outer.contains(name) {
-                self.captured(*name)?;
+            } else if shared.is_some() || self.job.outer.contains(name) {
+                if shared.is_none() {
+                    self.captured(*name)?;
+                }
                 let node = self.node(Node::Target(target));
                 self.line(format!("e.assign({node}, \"=\", {part}, e.current_span)?;"));
             } else {
@@ -1273,26 +1553,17 @@ impl<'a> Emitter<'a> {
             names.insert(crate::session::keyword_presence_name(name).into());
         }
         let locals = self.locals(&names);
-        if uses
-            .captured
-            .iter()
-            .filter_map(|name| Some((name, self.find(*name)?)))
-            .any(|(name, variable)| variable.repeated || self.assigned.contains(name))
-        {
-            return no("a closure over a variable that changes");
-        }
-        // The closure can also use a variable that the function declares later.
-        let later = |name: &&Ident| {
-            self.find(**name).is_none() && !uses.own.contains(*name) && self.own.contains(*name)
+        let unknown = |name: &&Ident| {
+            self.find(**name).is_none()
+                && self.leaked.contains(*name)
+                && !self.shared.contains(*name)
         };
-        if let Some(name) = uses.captured.iter().find(later) {
-            return no(format!("a closure over the later variable {name}"));
-        }
-        let unknown = |name: &&Ident| self.find(**name).is_none() && self.leaked.contains(*name);
         if let Some(name) = names.iter().find(unknown) {
             return no(format!("the name {name} from another part of the scope"));
         }
-        if locals.is_empty() && uses.own.is_empty() {
+        // The runtime scopes have these variables, so the call does not set a new one.
+        let known = |name: &Ident| self.find(*name).is_some() || self.variable.contains(name);
+        if locals.is_empty() && uses.own.iter().all(known) {
             self.line(format!("let {result} = {call}?;"));
             return Ok(());
         }
@@ -1376,14 +1647,14 @@ impl<'a> Emitter<'a> {
             fail,
             values: Some(values.clone()),
         };
-        self.line(format!("{leave}: {{"));
+        self.open(&leave);
         match &statement.kind {
             StmtKind::For { clauses, body } => {
                 let next = format!("break {step};");
                 self.contexts.push(context(next.clone(), Some(next)));
                 self.scoped(|e| {
-                    e.clauses(clauses, false, &mut |e| {
-                        e.line(format!("{step}: {{"));
+                    e.clauses(clauses, false, Mode::Shared, &mut |e| {
+                        e.open(&step);
                         e.nested(body, true)?;
                         e.line("}");
                         Ok(())
@@ -1396,29 +1667,27 @@ impl<'a> Emitter<'a> {
                 let done = format!("{ran} = true; break {round};");
                 self.contexts
                     .push(context(done.clone(), Some(format!("break {step};"))));
-                self.line(format!("loop {{\nlet mut {ran} = false;\n{round}: {{"));
-                self.repeated(true, |e| {
-                    e.clauses(clauses, false, &mut |e| {
-                        e.line(format!(
-                            "e.check({})?;\n{step}: {{",
-                            span_code(statement.span)
-                        ));
-                        e.nested(body, true)?;
-                        e.line(format!("{done}\n}}"));
-                        Ok(())
-                    })
+                self.line(format!("loop {{\nlet mut {ran} = false;"));
+                self.open(&round);
+                self.clauses(clauses, false, Mode::Shared, &mut |e| {
+                    e.line(format!("e.check({})?;", span_code(statement.span)));
+                    e.open(&step);
+                    e.nested(body, true)?;
+                    e.go(&done);
+                    e.line("}");
+                    Ok(())
                 })?;
                 self.line(format!("}}\nif !{ran} {{ break; }}\n}}"));
             }
             StmtKind::DoWhile(body, condition) => {
                 self.contexts.push(context(format!("break {step};"), None));
-                self.line(format!(
-                    "loop {{\ne.check({})?;\n{step}: {{",
-                    span_code(statement.span)
-                ));
-                self.nested(body, true)?;
-                self.line("}");
-                let condition = self.boolean(condition)?;
+                self.line(format!("loop {{\ne.check({})?;", span_code(statement.span)));
+                let condition = self.scope(false, true, |e| {
+                    e.open(&step);
+                    e.nested(body, true)?;
+                    e.line("}");
+                    e.boolean(condition)
+                })?;
                 self.line(format!("if !{condition} {{ break; }}\n}}"));
             }
             _ => unreachable!(),
@@ -1437,17 +1706,26 @@ impl<'a> Emitter<'a> {
             return no("interpolated pattern in a switch");
         }
         let done = self.fresh("'switch");
-        self.line(format!("{done}: {{"));
+        self.open(&done);
         let value = self.expr(subject)?;
         let value = self.keep(value.any(), Kind::Any).code;
         for case in cases {
             let once = !case.body.iter().any(|s| Uses::of(Node::Stmt(s)).transfers);
+            let pattern = case.pattern.as_ref();
+            // The evaluator keeps the scope of the case for the next solution.
+            if !once
+                && (!case.guard.is_empty() || pattern.is_some_and(can_repeat))
+                && case.body.iter().any(|s| self.introduces(s))
+            {
+                return no("a new variable in a case with more solutions");
+            }
             let mut run = |e: &mut Self| {
-                e.clauses(&case.guard, once, &mut |e| {
+                e.clauses(&case.guard, once, Mode::Shared, &mut |e| {
                     let next = e.case();
-                    e.line(format!("{next}: {{"));
-                    e.scoped(|e| e.block(&case.body))?;
-                    e.line(format!("break {done};\n}}"));
+                    e.open(&next);
+                    e.scope(false, false, |e| e.block(&case.body))?;
+                    e.go(&format!("break {done};"));
+                    e.line("}");
                     e.contexts.pop();
                     Ok(())
                 })
@@ -1460,10 +1738,12 @@ impl<'a> Emitter<'a> {
             let node = self.node(Node::Pattern(pattern));
             self.line(format!("if !skips_case({node}, &{value}.value) {{"));
             let found = self.fresh("m");
-            self.line(format!(
-                "let mut {found} = e.match_case({node}, &{value})?;"
-            ));
-            self.solutions(&found, pattern, &mut run)?;
+            self.scoped(|e| {
+                e.line(format!(
+                    "let mut {found} = e.match_case({node}, &{value})?;"
+                ));
+                e.solutions(&found, pattern, Place::Current, &mut run)
+            })?;
             self.line("}");
         }
         self.line("}");
@@ -1520,9 +1800,10 @@ impl<'a> Emitter<'a> {
             "if let Some(mut {found}) = e.visit_case({visited}, {at})? {{"
         ));
         let mut run = |e: &mut Self| {
-            e.clauses(&case.guard, once, &mut |e| {
+            e.clauses(&case.guard, once, Mode::Shared, &mut |e| {
                 let next = e.case();
-                e.line(format!("{next}: {{\n{visited}.enter({found}.range());"));
+                e.open(&next);
+                e.line(format!("{visited}.enter({found}.range());"));
                 match &case.body {
                     VisitCaseBody::Rewrite(value) => {
                         let value = e.expr(value)?;
@@ -1534,7 +1815,7 @@ impl<'a> Emitter<'a> {
                             return no("a new variable in a case with more solutions");
                         }
                         e.block(body)?;
-                        e.line("return Ok(Rule::Keep);");
+                        e.end_closure("return Ok(Rule::Keep);");
                     }
                 }
                 e.line(format!("}}\n{visited}.active = false;"));
@@ -1542,10 +1823,10 @@ impl<'a> Emitter<'a> {
                 Ok(())
             })
         };
-        match &case.pattern {
-            Some(pattern) => self.solutions(&found, pattern, &mut run)?,
-            None => self.scoped(run)?,
-        }
+        self.scoped(|e| match &case.pattern {
+            Some(pattern) => e.solutions(&found, pattern, Place::Current, &mut run),
+            None => run(e),
+        })?;
         self.line("}");
         Ok(())
     }
@@ -1565,20 +1846,28 @@ impl<'a> Emitter<'a> {
         let (result, thrown) = (self.fresh("w"), self.fresh("thrown"));
         let span = span_code(body.span);
         self.line("{");
+        // An error leaves the runtime scopes of the body open.
+        let restore = if self.framing {
+            let scope = self.fresh("scope");
+            self.line(format!("let {scope} = e.scope;"));
+            format!("e.scope = {scope};\n")
+        } else {
+            String::new()
+        };
         self.closure(false, &result, |e| {
             e.line(format!(
                 "e.check_stack({span})?;\nlet mut {result} = {CALL}"
             ));
             e.nested(body, false)?;
             e.line(format!(
-                "Ok(())\n{END}\nif let Some({thrown}) = e.caught(&mut {result}, {span}) {{\n\
+                "Ok(())\n{END}\n{restore}if let Some({thrown}) = e.caught(&mut {result}, {span}) {{\n\
                  let handled = {CALL}"
             ));
             for handler in handlers {
                 e.line(format!("e.check({})?;", span_code(handler.body.span)));
                 let Some(pattern) = &handler.pattern else {
                     e.nested(&handler.body, false)?;
-                    e.line("return Ok(true);");
+                    e.end_closure("return Ok(true);");
                     continue;
                 };
                 e.pattern_names(pattern, false)?;
@@ -1587,24 +1876,25 @@ impl<'a> Emitter<'a> {
                 e.line(format!(
                     "let mut {found} = e.match_case({node}, &{thrown})?;"
                 ));
-                e.solutions(&found, pattern, &mut |e| {
+                e.solutions(&found, pattern, Place::Fresh, &mut |e| {
                     let next = e.case();
-                    e.line(format!("{next}: {{"));
+                    e.open(&next);
                     e.nested(&handler.body, false)?;
-                    e.line("return Ok(true);\n}");
+                    e.end_closure("return Ok(true);");
+                    e.line("}");
                     e.contexts.pop();
                     Ok(())
                 })?;
             }
             e.line(format!(
-                "Ok(false)\n{END}\nmatch handled {{\nOk(true) => {result} = Ok(()),\n\
+                "Ok(false)\n{END}\n{restore}match handled {{\nOk(true) => {result} = Ok(()),\n\
                  Ok(false) => {{}}\nErr(error) => {result} = Err(error),\n}}\n}}"
             ));
             if let Some(finally) = finally {
                 e.line(format!("let cleanup = {CALL}"));
                 e.nested(finally, false)?;
                 e.line(format!(
-                    "Ok(())\n{END}\n\
+                    "Ok(())\n{END}\n{restore}\
                      if cleanup.is_err() && !stops(&{result}) {{ {result} = cleanup; }}"
                 ));
             }
@@ -1630,24 +1920,31 @@ impl<'a> Emitter<'a> {
         );
         self.line("{");
         let values = self.solve_values(names)?;
-        self.line(format!("let mut {previous} = {values};\nlet {limit} = {{"));
-        match bound {
-            Some(bound) => {
-                let bound = self.expr(bound)?;
-                self.line(format!("Some(e.solve_limit({})?)", bound.any()));
+        self.line(format!("let mut {previous} = {values};"));
+        self.scoped(|e| {
+            e.line(format!("let {limit} = {{"));
+            match bound {
+                Some(bound) => {
+                    let bound = e.expr(bound)?;
+                    e.line(format!("Some(e.solve_limit({})?)", bound.any()));
+                }
+                None => e.line("None"),
             }
-            None => self.line("None"),
-        }
-        let span = span_code(span);
-        self.line(format!(
-            "}};\nlet mut {rounds} = 0usize;\nloop {{\ne.check({span})?;"
-        ));
-        self.nested(body, true)?;
-        let values = self.solve_values(names)?;
-        self.line(format!(
-            "{rounds} += 1;\nif !e.solve_changed(&mut {previous}, {values}, {span})? \
-             || {limit} == Some({rounds}) {{ break; }}\n}}\n}}"
-        ));
+            let span = span_code(span);
+            e.line(format!(
+                "}};\nlet mut {rounds} = 0usize;\nloop {{\ne.check({span})?;"
+            ));
+            let values = e.scope(false, true, |e| {
+                e.nested(body, true)?;
+                e.solve_values(names)
+            })?;
+            e.line(format!(
+                "{rounds} += 1;\nif !e.solve_changed(&mut {previous}, {values}, {span})? \
+                 || {limit} == Some({rounds}) {{ break; }}\n}}"
+            ));
+            Ok(())
+        })?;
+        self.line("}");
         Ok(())
     }
     /// The values of the variables of a `solve` statement.
@@ -1674,7 +1971,7 @@ impl<'a> Emitter<'a> {
     /// The statement adds a variable to the current scope.
     fn introduces(&self, statement: &Stmt) -> bool {
         match &statement.kind {
-            StmtKind::Declare(..) => true,
+            StmtKind::Declare(..) | StmtKind::Function { .. } => true,
             StmtKind::Assign(target, ..) => {
                 let assigned = Uses::of(Node::Target(target)).assigned;
                 assigned
@@ -1705,25 +2002,45 @@ impl<'a> Emitter<'a> {
         &mut self,
         clauses: &'a [Clause],
         once: bool,
+        mode: Mode,
         solution: &mut Solution<'_, 'a>,
     ) -> Res<()> {
         let Some((first, rest)) = clauses.split_first() else {
             return solution(self);
         };
-        self.scoped(|e| match first {
+        let fresh = mode == Mode::Fresh && rest.is_empty();
+        self.scope(mode != Mode::Any, false, |e| match first {
             // A later test can need the next solution of this one.
             Clause::Filter(condition) => {
+                // The new scope has copies of the variables of the test.
+                let copies = searches(condition)
+                    && !Uses::of(Node::Expr(condition)).own.is_disjoint(&e.shared);
                 e.condition(condition, once && rest.is_empty(), false, &mut |e| {
-                    e.clauses(rest, once, solution)
+                    if !fresh {
+                        return e.clauses(rest, once, mode, solution);
+                    }
+                    if copies {
+                        e.need_frame();
+                    }
+                    e.scoped(|e| {
+                        if copies {
+                            e.need_frame();
+                            e.line("e.copy_bindings();");
+                        }
+                        solution(e)
+                    })
                 })
             }
             Clause::Bind {
                 pattern,
                 iterable,
                 span,
-            } => e.enumerate(pattern, iterable, *span, &mut |e| {
-                e.clauses(rest, once, solution)
-            }),
+            } => {
+                let place = if fresh { Place::Fresh } else { Place::Last };
+                e.enumerate(pattern, iterable, *span, place, &mut |e| {
+                    e.clauses(rest, once, mode, solution)
+                })
+            }
         })
     }
     /// `shared`: the evaluator keeps the pattern variables in the scope of the expression.
@@ -1741,21 +2058,44 @@ impl<'a> Emitter<'a> {
                 let found = self.fresh("m");
                 self.line(format!("let mut {found} = {{"));
                 let subject = self.expr(subject)?;
-                self.line(format!("e.match_value({node}, {})?\n}};", subject.any()));
+                let shares = self.is_shared(pattern);
+                let operation = if shares {
+                    "match_shared"
+                } else {
+                    "match_value"
+                };
+                self.line(format!("e.{operation}({node}, {})?\n}};", subject.any()));
                 if *negative {
+                    let keys = self.shared_keys(&names);
                     self.leaked.extend(names.into_iter().map(|(name, ..)| name));
+                    if shares {
+                        // The evaluator also sets the variables of a pattern that fails.
+                        self.need_frame();
+                        let (bound, refuted) = (self.fresh("bound"), self.fresh("refuted"));
+                        self.line(format!(
+                            "let {bound} = {found}.next(e)?;\nlet {refuted} = {bound}.is_none();\n\
+                             if let Some(mut bound) = {bound}.or_else(|| {found}.last()) {{"
+                        ));
+                        for key in keys {
+                            self.line(format!("e.bind(&mut bound, {key});"));
+                        }
+                        self.line(format!("}}\nif {refuted} {{"));
+                        solution(self)?;
+                        self.line("}");
+                        return Ok(());
+                    }
                     self.line(format!("if {found}.next(e)?.is_none() {{"));
                     solution(self)?;
                     self.line("}");
                     return Ok(());
                 }
-                self.solutions(&found, pattern, solution)
+                self.solutions(&found, pattern, Place::Last, solution)
             }
             ExprKind::Enumerate(pattern, iterable) => {
                 if shared {
                     return no("a generator in a shared scope");
                 }
-                self.enumerate(pattern, iterable, condition.span, solution)
+                self.enumerate(pattern, iterable, condition.span, Place::Last, solution)
             }
             ExprKind::Binary(op, left, right) if op == "&&" => {
                 self.condition(left, false, shared, &mut |e| {
@@ -1781,11 +2121,11 @@ impl<'a> Emitter<'a> {
                         at.to_string()
                     };
                     self.line(format!("{at} => {{"));
-                    let value = self.boolean(operand)?;
+                    let value = self.isolated(operand)?;
                     self.line(format!("{value}\n}}"));
                 }
                 self.line("};\nif accepted {");
-                solution(self)?;
+                self.scope(false, true, solution)?;
                 self.line("}\n}");
                 Ok(())
             }
@@ -1816,7 +2156,7 @@ impl<'a> Emitter<'a> {
             ExprKind::Binary(op, left, right) if matches!(op.as_str(), "||" | "==>") => {
                 let value = self.fresh("b");
                 let before = self.leaked.clone();
-                let left = self.boolean(left)?;
+                let left = self.scoped(|e| e.boolean(left))?;
                 let left_names = std::mem::replace(&mut self.leaked, before);
                 self.line(format!("let {value} = if {left} {{"));
                 // The right operand does not see the variables of the left operand.
@@ -1835,8 +2175,8 @@ impl<'a> Emitter<'a> {
                 if searches(left) || searches(right) {
                     return no("an equivalence with a pattern");
                 }
-                let left = self.boolean(left)?;
-                let right = self.boolean(right)?;
+                let left = self.isolated(left)?;
+                let right = self.isolated(right)?;
                 return Ok(self.keep(format!("{left} == {right}"), Kind::Bool).code);
             }
             ExprKind::Unary(op, operand) if op == "!" => {
@@ -1858,11 +2198,13 @@ impl<'a> Emitter<'a> {
         }
         let value = self.fresh("b");
         let done = self.fresh("'test");
-        self.line(format!("let mut {value} = false;\n{done}: {{"));
+        self.line(format!("let mut {value} = false;"));
+        self.open(&done);
         let shared = !matches!(condition.kind, ExprKind::Enumerate(..));
-        self.scoped(|e| {
+        self.scope(!shared, false, |e| {
             e.condition(condition, true, shared, &mut |e| {
-                e.line(format!("{value} = true;\nbreak {done};"));
+                e.line(format!("{value} = true;"));
+                e.go(&format!("break {done};"));
                 Ok(())
             })
         })?;
@@ -1872,7 +2214,7 @@ impl<'a> Emitter<'a> {
     /// A condition whose variables are not visible in another part.
     fn isolated(&mut self, condition: &'a Expr) -> Res<String> {
         let leaked = self.leaked.clone();
-        let value = self.boolean(condition);
+        let value = self.scoped(|e| e.boolean(condition));
         self.leaked = leaked;
         value
     }
@@ -1892,6 +2234,12 @@ impl<'a> Emitter<'a> {
                 return no("a pattern variable that hides a variable in one scope");
             }
         }
+        if self.repeating {
+            let mut compared = uses.read.intersection(&uses.bound);
+            if let Some(name) = compared.find(|name| !self.shared.contains(*name)) {
+                return self.compare(*name);
+            }
+        }
         if shared {
             self.leaked.extend(names.iter().map(|(name, _)| *name));
         }
@@ -1904,15 +2252,39 @@ impl<'a> Emitter<'a> {
         &mut self,
         found: &str,
         pattern: &Pattern,
+        place: Place,
         solution: &mut Solution<'_, 'a>,
     ) -> Res<()> {
         let mut names = Vec::new();
         collect_names(pattern, &mut names)?;
-        let test = if can_repeat(pattern) { "while" } else { "if" };
+        let last = if place == Place::Last {
+            self.shared_keys(&names)
+        } else {
+            Vec::new()
+        };
+        let before = (place == Place::Formal).then(|| self.fresh("before"));
+        if let Some(before) = &before {
+            self.need_frame();
+            self.line(format!("let {before} = e.bindings();"));
+        }
+        let repeats = can_repeat(pattern);
+        let test = if repeats || !last.is_empty() {
+            "while"
+        } else {
+            "if"
+        };
         self.line(format!("{test} let Some(mut bound) = {found}.next(e)? {{"));
-        self.repeated(self.repeating || can_repeat(pattern), |e| {
+        self.scope(place == Place::Fresh, repeats, |e| {
+            if let Some(before) = before {
+                e.line(format!("e.restore(&{before});"));
+            }
             for (name, kind) in names {
                 let key = e.name(name);
+                if e.shared.contains(&name) {
+                    e.share(name, Kind::Any);
+                    e.line(format!("e.bind(&mut bound, {key});"));
+                    continue;
+                }
                 let leaked = e.leaked.contains(&name);
                 let code = e.declare(name, kind, true, false, pattern.span.start);
                 debug_assert!(!leaked || e.find(name).is_some());
@@ -1926,16 +2298,22 @@ impl<'a> Emitter<'a> {
             solution(e)
         })?;
         self.line("}");
+        if !last.is_empty() {
+            self.line(format!("e.bind_last({found}, &[{}]);", last.join(", ")));
+        }
         Ok(())
+    }
+    /// The code for the names that live in runtime scopes.
+    fn shared_keys(&mut self, names: &[(Ident, Kind)]) -> Vec<String> {
+        let names = names.iter().map(|(name, _)| *name);
+        let shared: Vec<_> = names.filter(|name| self.shared.contains(name)).collect();
+        shared.into_iter().map(|name| self.name(name)).collect()
     }
     /// A pattern variable with a general type keeps the general Rust type.
     fn pattern_variable(&mut self, name: Ident, key: usize, kind: Kind) {
-        let repeated = self.repeating;
-        let scope = self.scopes.last_mut().unwrap();
-        scope.get_mut(&name).unwrap().repeated = repeated;
         if self.general.contains(&key) {
-            let scope = self.scopes.last_mut().unwrap();
-            scope.get_mut(&name).unwrap().kind = Kind::Any;
+            let variables = &mut self.scopes.last_mut().unwrap().variables;
+            variables.get_mut(&name).unwrap().kind = Kind::Any;
         } else {
             debug_assert_eq!(self.find(name).unwrap().kind, kind);
         }
@@ -1945,11 +2323,16 @@ impl<'a> Emitter<'a> {
         pattern: &'a Pattern,
         iterable: &'a Expr,
         span: Span,
+        place: Place,
         solution: &mut Solution<'_, 'a>,
     ) -> Res<()> {
+        let fresh = place == Place::Fresh;
+        let shares = self.is_shared(pattern);
         let check = format!("e.check({})?;", span_code(span));
         self.line(&check);
-        if let (ExprKind::Range(first, last), true) = (&iterable.kind, is_direct(pattern)) {
+        if let (ExprKind::Range(first, last), true) =
+            (&iterable.kind, is_direct(pattern) && !shares)
+        {
             let ranged = self.attempt(|e| {
                 e.at(iterable.span);
                 let first = e.expr(first)?;
@@ -1976,7 +2359,7 @@ impl<'a> Emitter<'a> {
                     self.line(format!(
                         "let {value} = {at}.clone();\n{at} = &{at} + &{step};"
                     ));
-                    self.repeated(true, |e| {
+                    self.scope(fresh, true, |e| {
                         for (name, _) in names {
                             let key = pattern.span.start;
                             let code = e.declare(name, Kind::Int, true, false, key);
@@ -2028,14 +2411,22 @@ impl<'a> Emitter<'a> {
             }
             _ => false,
         };
-        let Some(fields) = fields.filter(|fields| !fields.iter().any(&mut repeats)) else {
+        let Some(fields) = fields.filter(|fields| !shares && !fields.iter().any(&mut repeats))
+        else {
             let (single, found) = (self.fresh("single"), self.fresh("m"));
+            let operation = if shares {
+                "match_shared_element"
+            } else {
+                "match_element"
+            };
             self.line(format!(
                 "let {single} = is_single(&{resolved}, &mut Vec::new());\n\
                  for {item} in {items}.iter() {{\n{check}\n\
-                 let mut {found} = e.match_element(&{resolved}, {single}, {item}, &{ty})?;"
+                 let mut {found} = e.{operation}(&{resolved}, {single}, {item}, &{ty})?;"
             ));
-            self.repeated(true, |e| e.solutions(&found, pattern, solution))?;
+            self.scope(false, true, |e| {
+                e.solutions(&found, pattern, place, solution)
+            })?;
             self.line("}");
             return Ok(());
         };
@@ -2046,7 +2437,7 @@ impl<'a> Emitter<'a> {
             parts.join(", "),
             parts.len()
         ));
-        self.repeated(true, |e| {
+        self.scope(fresh, true, |e| {
             for (field, part) in fields.iter().zip(&parts) {
                 let mut names = Vec::new();
                 collect_names(field, &mut names)?;
@@ -2103,9 +2494,16 @@ impl<'a> Emitter<'a> {
         if searches(expression) && hidden {
             return no("a pattern variable that hides a variable in one scope");
         }
+        // A temporary scope cannot set the variables of a runtime scope.
+        if searches(expression) && !uses.bound.is_disjoint(&self.shared) {
+            return Err(reason);
+        }
         // The evaluator can create these names in the enclosing scope.
         for name in &uses.assigned {
             if self.find(*name).is_none() && !uses.bound.contains(name) {
+                if self.shared.contains(name) && !self.job.outer.contains(name) {
+                    return Err(reason);
+                }
                 if !self.job.outer.contains(name) {
                     self.leaked.insert(*name);
                 } else {
@@ -2215,15 +2613,32 @@ impl<'a> Emitter<'a> {
             ExprKind::Defined(value) => match &value.kind {
                 ExprKind::Name(name) => {
                     let presence = crate::session::keyword_presence_name(name).into();
-                    if self.find(presence).is_none() && self.job.outer.contains(&presence) {
-                        return no("a keyword parameter of an outer function");
-                    }
-                    match (self.find(presence), self.find(*name)) {
+                    let variable = self.find(*name).filter(|variable| !variable.shared);
+                    match (self.find(presence).filter(|p| !p.shared), variable) {
                         (Some(presence), _) => Operand::new(presence.code.clone(), Kind::Bool),
-                        (None, Some(variable)) if !variable.unset => {
-                            Operand::new("true", Kind::Bool)
+                        (None, Some(variable)) if variable.unset => {
+                            return no("a definedness test")
                         }
-                        _ => return no("a definedness test"),
+                        (None, Some(_)) => {
+                            let outer = self.shared.contains(&presence)
+                                || self.job.outer.contains(&presence);
+                            if !outer {
+                                return Ok(Operand::new("true", Kind::Bool));
+                            }
+                            // An enclosing function can have a keyword parameter with this name.
+                            let key = self.name(presence);
+                            self.keep(format!("e.local_defined({key})"), Kind::Bool)
+                        }
+                        (None, None)
+                            if self.leaked.contains(name) && !self.shared.contains(name) =>
+                        {
+                            return no("a definedness test")
+                        }
+                        (None, None) => {
+                            let key = self.name(*name);
+                            let span = span_code(value.span);
+                            self.keep(format!("e.name_defined({key}, {span})?"), Kind::Bool)
+                        }
                     }
                 }
                 ExprKind::Index(receiver, keys) => {
@@ -2247,7 +2662,7 @@ impl<'a> Emitter<'a> {
                 _ => return no("a definedness test"),
             },
             ExprKind::Statement(statement) => match &statement.kind {
-                StmtKind::Expr(inner) => self.expr(inner)?,
+                StmtKind::Expr(inner) => self.scoped(|e| e.expr(inner))?,
                 StmtKind::For { .. } | StmtKind::While(..) | StmtKind::DoWhile(..) => {
                     let result = self.fresh("t");
                     self.line(format!("let {result} = {{"));
@@ -2393,14 +2808,14 @@ impl<'a> Emitter<'a> {
                 let span = expression.span;
                 match (kind, map_value) {
                     (CollectionKind::Map, Some(value)) => self.mapping(|e, collector| {
-                        e.clauses(clauses, false, &mut |e| {
+                        e.clauses(clauses, false, Mode::Shared, &mut |e| {
                             e.entry(&results[0], value, collector, span, false)
                         })
                     })?,
                     (CollectionKind::List | CollectionKind::Set, None) => {
                         let set = matches!(kind, CollectionKind::Set);
                         self.collection(set, |e, collector| {
-                            e.clauses(clauses, false, &mut |e| {
+                            e.clauses(clauses, false, Mode::Shared, &mut |e| {
                                 e.elements(results, collector, span)
                             })
                         })?
@@ -2428,16 +2843,22 @@ impl<'a> Emitter<'a> {
                 self.line(format!("let {value} = {{\nlet mut accumulator = {first};"));
                 self.no_name.insert(it);
                 self.scoped(|e| {
-                    let variable = Variable {
-                        code: "accumulator".into(),
-                        kind: Kind::Any,
-                        inferred: true,
-                        unset: false,
-                        key: expression.span.start,
-                        repeated: true,
-                    };
-                    e.scopes.last_mut().unwrap().insert(it, variable);
-                    e.clauses(clauses, false, &mut |e| {
+                    let shared = e.shared.contains(&it);
+                    if !shared {
+                        let variable = Variable {
+                            code: "accumulator".into(),
+                            kind: Kind::Any,
+                            inferred: true,
+                            unset: false,
+                            key: expression.span.start,
+                            shared: false,
+                        };
+                        e.add(it, variable);
+                    }
+                    e.clauses(clauses, false, Mode::Fresh, &mut |e| {
+                        if shared {
+                            e.give(it, Kind::Any, "accumulator.clone()", true);
+                        }
                         let next = e.required(result)?;
                         e.line(format!("accumulator = {next};"));
                         Ok(())
@@ -2478,7 +2899,11 @@ impl<'a> Emitter<'a> {
                     Kind::Any,
                 )
             }
-            ExprKind::Lambda { .. } => return no("a closure"),
+            ExprKind::Lambda { .. } => {
+                self.nested_function(&Uses::of(Node::Expr(expression)))?;
+                let node = self.node(Node::Expr(expression));
+                self.keep(format!("e.closure({node})?"), Kind::Any)
+            }
             ExprKind::Visit { subject, cases, .. } => self.visit(expression, subject, cases)?,
             ExprKind::Reify(ty) => {
                 if has_parameter(ty) {
@@ -2510,10 +2935,25 @@ impl<'a> Emitter<'a> {
             ExprKind::Splice(_) => return no("a splice"),
         })
     }
+    /// The code makes a nested function in the current scope.
+    fn nested_function(&mut self, uses: &Uses) -> Res<()> {
+        if uses.appends {
+            return no("an append in a nested function to a loop outside it");
+        }
+        self.need_frame();
+        Ok(())
+    }
     /// The value of a name.
     fn read(&mut self, name: Ident, span: Span) -> Res<Operand> {
         let span = span_code(span);
         Ok(match self.find(name).cloned() {
+            Some(variable) if variable.shared => {
+                let key = self.name(name);
+                let value = variable
+                    .kind
+                    .unwrap_any(&format!("e.global({key}, {span})?"));
+                self.keep(value, variable.kind)
+            }
             Some(variable) => {
                 if variable.unset {
                     self.line(format!(
@@ -2533,7 +2973,7 @@ impl<'a> Emitter<'a> {
                 }
                 operand
             }
-            None if self.leaked.contains(&name) => {
+            None if self.leaked.contains(&name) && !self.shared.contains(&name) => {
                 return no(format!("the name {name} from another part of the scope"));
             }
             None => {
@@ -2622,7 +3062,10 @@ impl<'a> Emitter<'a> {
         let place = span_code(callee.span);
         let function = self.fresh("f");
         match &callee.kind {
-            ExprKind::Name(name) if self.find(*name).is_none() && !self.leaked.contains(name) => {
+            ExprKind::Name(name)
+                if self.shared.contains(name)
+                    || self.find(*name).is_none() && !self.leaked.contains(name) =>
+            {
                 self.at(callee.span);
                 let key = self.name(*name);
                 self.line(format!("let {function} = e.callee({key}, {place})?;"));
@@ -2725,16 +3168,16 @@ impl<'a> Emitter<'a> {
     }
     fn template(&mut self, template: &'a StringTemplate, text: &str) -> Res<()> {
         let leave = self.fresh("'text");
-        self.line(format!("{leave}: {{"));
+        self.open(&leave);
         match template {
             StringTemplate::If {
                 clauses,
                 then_body,
                 else_body,
             } => {
-                self.clauses(clauses, true, &mut |e| {
+                self.clauses(clauses, true, Mode::Shared, &mut |e| {
                     e.template_body(then_body, text)?;
-                    e.line(format!("break {leave};"));
+                    e.go(&format!("break {leave};"));
                     Ok(())
                 })?;
                 if let Some(body) = else_body {
@@ -2742,18 +3185,18 @@ impl<'a> Emitter<'a> {
                 }
             }
             StringTemplate::For { clauses, body } => {
-                self.clauses(clauses, false, &mut |e| e.template_body(body, text))?;
+                self.clauses(clauses, false, Mode::Shared, &mut |e| {
+                    e.template_body(body, text)
+                })?;
             }
             StringTemplate::While { condition, body } => {
                 let round = self.fresh("'round");
-                self.line(format!(
-                    "loop {{\ne.check({})?;\n{round}: {{",
-                    span_code(body.span)
-                ));
-                self.repeated(true, |e| {
+                self.line(format!("loop {{\ne.check({})?;", span_code(body.span)));
+                self.open(&round);
+                self.scoped(|e| {
                     e.condition(condition, true, false, &mut |e| {
                         e.template_body(body, text)?;
-                        e.line(format!("break {round};"));
+                        e.go(&format!("break {round};"));
                         Ok(())
                     })
                 })?;
@@ -2762,7 +3205,7 @@ impl<'a> Emitter<'a> {
             StringTemplate::DoWhile { condition, body } => {
                 self.line(format!("loop {{\ne.check({})?;", span_code(body.span)));
                 self.template_body(body, text)?;
-                let condition = self.boolean(condition)?;
+                let condition = self.scope(false, true, |e| e.boolean(condition))?;
                 self.line(format!("if !{condition} {{ break; }}\n}}"));
             }
         }
@@ -2776,7 +3219,6 @@ impl<'a> Emitter<'a> {
                 return no("a jump out of a string template");
             }
         }
-        let repeating = std::mem::replace(&mut self.repeating, false);
         self.line("{");
         self.scoped(|e| {
             let loose = e.loose;
@@ -2787,7 +3229,6 @@ impl<'a> Emitter<'a> {
             Ok(())
         })?;
         self.line("}");
-        self.repeating = repeating;
         Ok(())
     }
     fn collection(
@@ -2856,16 +3297,19 @@ impl<'a> Emitter<'a> {
             let (matched, rejected) = (self.fresh("matched"), self.fresh("rejected"));
             let done = self.fresh("'all");
             self.line(format!(
-                "let mut {matched} = false;\nlet mut {rejected} = false;\n{done}: {{"
+                "let mut {matched} = false;\nlet mut {rejected} = false;"
             ));
+            self.open(&done);
             let Clause::Filter(test) = &tests[0] else {
                 unreachable!()
             };
-            self.clauses(&clauses[..1], false, &mut |e| {
+            self.clauses(&clauses[..1], false, Mode::Shared, &mut |e| {
                 let value = e.isolated(test)?;
                 e.line(format!(
-                    "if {value} {{ {matched} = true; }} else {{ {rejected} = true; break {done}; }}"
+                    "if {value} {{ {matched} = true; }} else {{ {rejected} = true;"
                 ));
+                e.go(&format!("break {done};"));
+                e.line("}");
                 Ok(())
             })?;
             self.line("}");
@@ -2892,9 +3336,11 @@ impl<'a> Emitter<'a> {
         }
         let value = self.fresh("b");
         let done = self.fresh("'any");
-        self.line(format!("let mut {value} = false;\n{done}: {{"));
-        self.clauses(clauses, true, &mut |e| {
-            e.line(format!("{value} = true;\nbreak {done};"));
+        self.line(format!("let mut {value} = false;"));
+        self.open(&done);
+        self.clauses(clauses, true, Mode::Any, &mut |e| {
+            e.line(format!("{value} = true;"));
+            e.go(&format!("break {done};"));
             Ok(())
         })?;
         self.line("}");
