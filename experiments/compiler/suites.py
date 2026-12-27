@@ -6,9 +6,9 @@ Use: suites.py [CHECKER_DIRECTORY]
 CHECKER_DIRECTORY is `dist/runtime/checker` of an SDK build. Without it, the script does
 not test the checker. The output files are in `target/suites`.
 
-1. Upstream tests, interpreted and with the compiled library.
-2. Native tests, interpreted and with the compiled library.
-3. The Rascal checker, interpreted and compiled.
+1. The Rascal checker, interpreted and compiled.
+2. Upstream tests, interpreted and with the compiled library.
+3. Native tests, interpreted and with the compiled library.
 4. The format and lint checks.
 
 A difference in a case with the status `resource_limit` in the interpreter is not a
@@ -17,6 +17,7 @@ failure if the case passes in compiled code. Compiled code needs fewer steps.
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -74,7 +75,12 @@ def native(compiled):
         failures.append(name)
 
 
-def checker(directory):
+def checker(source):
+    # The prepared modules must have the version of this runtime.
+    directory = OUT / "checker"
+    shutil.copytree(source, directory, dirs_exist_ok=True)
+    call(["cargo", "run", *CARGO, "--example", "prepare_modules", "--",
+          directory / "workspace.json", directory / "modules.prepared"], "prepare")
     translate("checker", [directory / "workspace.json"])
     for module in ("experiments/compiler/inputs/Rich.rsc", "stdlib/analysis/graphs/Graph.rsc"):
         outputs = []
@@ -83,7 +89,7 @@ def checker(directory):
             target = ROOT / "target" / ("compiled-checker" if compiled else "")
             result = call([target / "release/examples/compiler_probe", directory, module, 5],
                           "probe-run", compiled)
-            steps = re.findall(r"step \d+: ([\d.]+) ms", result.stderr)[2:]
+            steps = re.findall(r"^step \d+: ([\d.]+) ms", result.stderr, re.M)[2:]
             print(Path(module).name, compiled or "interpreted", min(map(float, steps)), "ms", flush=True)
             outputs.append(result.stdout)
         if outputs[0] != outputs[1]:
@@ -93,6 +99,8 @@ def checker(directory):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     modules = sorted((ROOT / "stdlib").rglob("*.rsc"))
+    if sys.argv[1:]:
+        checker(Path(sys.argv[1]).resolve())
     translate("stdlib", modules)
     left, right = upstream(None), upstream("stdlib")
     different = [key for key in left.keys() | right.keys() if left.get(key) != right.get(key)]
@@ -107,8 +115,6 @@ def main():
     print(f"upstream tests: {len(left)} records, {len(different)} different, {limits} of them only by budget", flush=True)
     native(None)
     native("stdlib")
-    if sys.argv[1:]:
-        checker(Path(sys.argv[1]).resolve())
     if call(["./scripts/check.sh"], "check", check=False).returncode:
         failures.append("check.sh")
     print("failures:", failures or "none")
