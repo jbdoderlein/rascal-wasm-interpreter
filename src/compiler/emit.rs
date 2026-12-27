@@ -357,17 +357,18 @@ struct Emitter<'a> {
 }
 
 /// `strict`: a part without a direct translation is an error, and `Compiled::parts` lists it.
-/// Then the code is not usable.
+/// Then the code is not usable. `searched`: the names that the function finds at run time.
 pub(crate) fn function<'a>(
     source: &'a Source,
     job: &'a Job<'a>,
     name: &str,
     strict: bool,
+    searched: BTreeSet<Ident>,
 ) -> Res<Compiled<'a>> {
     if matches!(job.body, Body::Other(_)) {
         return no("native body");
     }
-    let (mut general, mut dynamic) = (BTreeSet::new(), BTreeSet::new());
+    let (mut general, mut dynamic) = (BTreeSet::new(), searched);
     if job.part {
         // The function around the part can also use its variables.
         job.nodes(&mut |node| dynamic.extend(Uses::of(node).own));

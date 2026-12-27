@@ -8,7 +8,7 @@
 //!
 //! Data, alias, syntax, and variable declarations always stay. They change types, grammars,
 //! and the state of the program without a use of their name.
-use super::output::{generate, FunctionReport};
+use super::output::{generate, FunctionReport, Searched};
 use super::walk::{self, Node};
 use crate::application;
 use crate::command::{Command, CommandParser, ExprKind, Module, Stmt, StmtKind};
@@ -174,7 +174,22 @@ fn compile(
         application.then(|| session.check_application(&modules[0]))?
     });
     let kept = count(&modules);
-    let (mut code, functions, constants) = generate(&modules, true);
+    // A module that extends another module can declare a name that a function of the other
+    // module uses for a local variable. The function then finds this name at run time.
+    let mut searched = Searched::new();
+    let (mut code, functions, constants) = loop {
+        let generated = generate(&modules, true, &searched);
+        let mut complete = true;
+        for function in generated.1.iter().filter(|_| error.is_none()) {
+            for (_, name) in session.name_conflicts(&function.module, &function.absent) {
+                let key = (function.module.clone(), function.offset);
+                complete &= !searched.entry(key).or_default().insert(name);
+            }
+        }
+        if complete {
+            break generated;
+        }
+    };
     let errors = match error {
         Some(error) => vec![error],
         None => untranslated(&modules, &functions, &session),
@@ -231,8 +246,8 @@ fn untranslated(
         // The runtime implements a function without a body.
         let whole = function.interpreted.iter().filter(|r| *r != "native body");
         let whole = whole.map(|reason| (function.offset, reason.clone()));
-        let conflict = session.name_conflict(&function.module, &function.absent);
-        let conflict = conflict.map(|(module, name)| {
+        let conflict = session.name_conflicts(&function.module, &function.absent);
+        let conflict = conflict.into_iter().map(|(module, name)| {
             let reason = format!("the name {name} also has a declaration in module {module}");
             (function.offset, reason)
         });
