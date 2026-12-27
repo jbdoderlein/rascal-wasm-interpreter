@@ -32,6 +32,8 @@ import org.apache.maven.project.MavenProject;
 @Mojo(name = "package", defaultPhase = LifecyclePhase.PACKAGE,
       requiresDependencyResolution = ResolutionScope.COMPILE_PLUS_RUNTIME, threadSafe = true)
 public class PackageMojo extends AbstractMojo {
+  private static final String COMPILE_SCRIPT = "scripts/compile-standalone.sh";
+
   @Parameter(defaultValue = "${project}", readonly = true, required = true)
   private MavenProject project;
 
@@ -58,6 +60,14 @@ public class PackageMojo extends AbstractMojo {
   @Parameter(property = "rascal-wasm.strict", defaultValue = "false")
   private boolean strict;
 
+  /** Compile the application to one Wasm file. The build does not use the interpreter. */
+  @Parameter(property = "rascal-wasm.compiled", defaultValue = "false")
+  private boolean compiled;
+
+  /** A checkout of the rascal-wasm repository at the revision of the plugin. Required if {@code compiled} is true. */
+  @Parameter(property = "rascal-wasm.runtimeCheckout")
+  private File runtimeCheckout;
+
   @Parameter(property = "rascal-wasm.skip", defaultValue = "false")
   private boolean skip;
 
@@ -82,6 +92,9 @@ public class PackageMojo extends AbstractMojo {
   }
 
   private void run() throws IOException, URISyntaxException, InterruptedException, MojoExecutionException, MojoFailureException {
+    if (compiled) {
+      checkCheckout();
+    }
     delete(work);
     delete(outputDirectory.toPath());
     copyFromPlugin("rascal-wasm-check", work.resolve("rascal-wasm-check"));
@@ -126,6 +139,9 @@ public class PackageMojo extends AbstractMojo {
       getLog().warn("The web application was not created. Problems that prevent startup: " + blocking);
       return;
     }
+    if (compiled) {
+      compile(report);
+    }
     export(manifest, projectRoots, libraryRoots, report);
     getLog().info("Web application: " + base.relativize(outputDirectory.toPath().toAbsolutePath()));
   }
@@ -151,6 +167,72 @@ public class PackageMojo extends AbstractMojo {
         .map(line -> line.split("\t", 4)).collect(Collectors.toList());
   }
 
+  private void checkCheckout() throws MojoExecutionException {
+    if (runtimeCheckout == null) {
+      throw new MojoExecutionException("The compiled mode requires runtimeCheckout. "
+          + "Give the directory of a checkout of the rascal-wasm repository.");
+    }
+    for (String name : List.of("Cargo.toml", "src/compiler", COMPILE_SCRIPT)) {
+      if (!Files.exists(runtimeCheckout.toPath().resolve(name))) {
+        throw new MojoExecutionException("runtimeCheckout is not a checkout of the rascal-wasm repository with the compiler: "
+            + runtimeCheckout + " does not contain " + name + ".");
+      }
+    }
+  }
+
+  /** Compile the used modules to {@code application.wasm} in the work directory. */
+  private void compile(List<String[]> report) throws IOException, InterruptedException, MojoFailureException {
+    Path modules = work.resolve("modules");
+    copyModules(report, modules);
+    Path log = work.resolve("compile.log");
+    List<String> command = List.of(runtimeCheckout.toPath().resolve(COMPILE_SCRIPT).toString(),
+        "--application", expression(), "-Os", work.resolve("application.wasm").toString(),
+        modulePath(modules, mainModule).toString(), modules.toString());
+    getLog().info("Compiling the web application. The first build can take several minutes.");
+    int status;
+    // Builds in one checkout use the same intermediate files.
+    synchronized (PackageMojo.class) {
+      Process process = new ProcessBuilder(command).redirectOutput(ProcessBuilder.Redirect.DISCARD)
+          .redirectError(log.toFile()).start();
+      process.getOutputStream().close();
+      status = process.waitFor();
+    }
+    if (status != 0) {
+      for (String line : Files.readAllLines(log)) {
+        getLog().error(originalPlaces(line, report, modules));
+      }
+      throw new MojoFailureException("The compiler did not make the web application. Exit status: " + status);
+    }
+  }
+
+  /** Replace the location of each copied module with the path of its source file. */
+  private String originalPlaces(String line, List<String[]> report, Path modules) {
+    for (String[] row : report) {
+      if (row[0].equals("module")) {
+        line = line.replace(modulePath(modules, row[1]).toUri().toString(), display(Path.of(row[2])));
+      }
+    }
+    return line;
+  }
+
+  private static void copyModules(List<String[]> report, Path target) throws IOException {
+    for (String[] row : report) {
+      if (row[0].equals("module")) {
+        copyFile(Path.of(row[2]), modulePath(target, row[1]));
+      }
+    }
+  }
+
+  private static Path modulePath(Path root, String module) {
+    return root.resolve(module.replace("::", "/") + ".rsc");
+  }
+
+  /** The text that the page evaluates. The compiled file accepts only the text that it was compiled with. */
+  private String expression() {
+    String text = expression.trim();
+    return compiled || text.endsWith(";") ? text : text + ";";
+  }
+
   private void export(Manifest manifest, List<Path> projectRoots, List<Path> libraryRoots, List<String[]> report)
       throws IOException, URISyntaxException {
     Path output = outputDirectory.toPath();
@@ -158,10 +240,10 @@ public class PackageMojo extends AbstractMojo {
     for (String name : List.of("isolation.js", "isolation-worker.js")) {
       copyFromPlugin("web/" + name, output.resolve(name));
     }
-    for (String[] row : report) {
-      if (row[0].equals("module")) {
-        copyFile(Path.of(row[2]), output.resolve("src").resolve(row[1].replace("::", "/") + ".rsc"));
-      }
+    if (compiled) {
+      copyFile(work.resolve("application.wasm"), output.resolve("runtime/rascal_wasm_interpreter.wasm"));
+    } else {
+      copyModules(report, output.resolve("src"));
     }
     Path assets = output.resolve("assets");
     Files.createDirectories(assets);
@@ -182,8 +264,9 @@ public class PackageMojo extends AbstractMojo {
         .replace("@LOADER@", read("runtime/logo-loader.html"))
         .replace("@TITLE@", escapeHtml(project.getName()))
         .replace("@PROJECT@", quote(name == null ? project.getArtifactId() : name.trim()))
-        .replace("@MODULE@", quote(mainModule))
-        .replace("@EXPRESSION@", quote(expression.trim().endsWith(";") ? expression.trim() : expression.trim() + ";"));
+        .replace("@MODULES@", compiled ? ""
+            : "    entryModule: " + quote(mainModule) + ",\n    moduleRoots: ['./src/'],\n")
+        .replace("@EXPRESSION@", quote(expression()));
     Files.writeString(output.resolve("index.html"), page);
   }
 

@@ -17,9 +17,7 @@ try {
   globalThis.application = await launchSalix({
     target: document.body,
     wasmURL,
-    entryModule: @MODULE@,
-    moduleRoots: ['./src/'],
-    projectRoots: { @PROJECT@: './project/' },
+@MODULES@    projectRoots: { @PROJECT@: './project/' },
     assetBaseURL: assets,
     assetRoots: { '/': './', [assets.pathname]: './' },
     expression: @EXPRESSION@,
