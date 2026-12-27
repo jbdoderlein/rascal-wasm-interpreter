@@ -26,9 +26,38 @@ module is identical. The tool reports the modules that the parser rejects.
 | `src/compiler/emit.rs` | Translation of a function to Rust |
 | `src/compiler/mod.rs` | Module tables and reports |
 | `src/session/compiled.rs` | Operations that the compiled code calls |
-| `build.rs` | Link of the file in `RASCAL_COMPILED` |
+| `build.rs` | Link of the files in `RASCAL_COMPILED` and `RASCAL_LIBRARY` |
 
 `handwritten.rs` is the experiment that came before the compiler. It is not built.
+
+## Only the library functions in use
+
+`RASCAL_LIBRARY` names a file with one `Module::function` on each line. The build then
+contains only these library functions. Without the variable, all functions stay, and the
+code is the same as before.
+
+```sh
+cargo run --release --example library_functions -- Module.rsc > /tmp/functions.txt
+RASCAL_LIBRARY=/tmp/functions.txt cargo build --release
+```
+
+- The module is the one that declares the function, for example `List::size` or
+  `util::Math::max`. The functions of `util::Webserver` have the module `Content`.
+- `runtime::parser`, `runtime::regex`, `runtime::compression`, and `runtime::tests` are
+  parts of the runtime that are not library functions. `ParseTree::parse`,
+  `ParseTree::parser`, `ParseTree::firstAmbiguity`, `util::Reflective::parseModule`, and
+  concrete syntax need `runtime::parser`.
+- A call of another function gives the error `NotLinked`, which contains the name. A
+  Rascal program cannot catch this error.
+- `Session::library_functions` makes the names from the modules of a program. It selects
+  each function of an imported module if its name occurs in the program. It never selects
+  `runtime::tests`. It selects `runtime::compression` only if a text contains `compressed+`.
+- `build.rs` writes the names as a constant. The macro `require!` tests this constant at
+  the start of each group of functions, so the Rust compiler removes the group. The
+  large groups also have a test for some functions.
+
+`library/run.py` tests a build with the functions of the differential modules, and a
+build with five functions.
 
 ## Differential tests
 
