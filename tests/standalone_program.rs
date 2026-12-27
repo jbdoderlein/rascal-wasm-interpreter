@@ -105,14 +105,18 @@ fn reports_each_construct_without_a_translation() {
 }
 
 #[test]
-fn reports_a_local_name_that_an_extending_module_declares() {
+fn searches_a_local_name_that_an_extending_module_declares() {
     let base = "module Base\nint f(int n) { local = n; return local; }";
     let entry = "module Main\nextend Base;\nint local = 1;\nint main() = f(2);";
-    let program = compile_program(module("Main", entry), &[module("Base", base)]).unwrap();
-    let errors: Vec<_> = program.errors.iter().map(|error| &error.message).collect();
-    let expected =
-        "The compiler cannot translate f: the name local also has a declaration in module Main.";
-    assert!(errors.iter().any(|error| *error == expected), "{errors:?}");
+    // Only a function that finds a name at run time opens a scope here.
+    for (entry, searches) in [
+        (entry.to_string(), true),
+        (entry.replace("local", "other"), false),
+    ] {
+        let program = compile_program(module("Main", &entry), &[module("Base", base)]).unwrap();
+        assert!(program.errors.is_empty(), "{:?}", program.errors);
+        assert_eq!(program.code.contains("e.enter()"), searches, "{entry}");
+    }
 }
 
 #[test]

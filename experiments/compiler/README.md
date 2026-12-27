@@ -72,7 +72,7 @@ build with five functions.
 The input is the 479 `.rsc` files in `stdlib/`, which include the upstream test
 modules. The parser rejects 38 of them, as it does in the interpreter. The other
 modules give 9,954 compiled functions. The only interpreted functions are the 114
-functions with a native body. The checker has 2,834 compiled functions and 111 native
+functions with a native body. The checker has 2,848 compiled functions and 111 native
 functions. The same suites then run on a binary with and without
 this code:
 
@@ -82,13 +82,13 @@ RASCAL_COMPILED=/tmp/stdlib.rs python3 experiments/upstream-tests/run.py \
 RASCAL_COMPILED=/tmp/stdlib.rs cargo test --locked --release --no-fail-fast
 ```
 
-Results on 2026-12-27. The checker result is from 2026-12-25, before the last constructs:
+Results on 2026-12-27:
 
 - Upstream tests: 6,512 cases in five groups. The only different records are
-  cases in `basic/Locations`: 22 to 26, because the tests use random values. They reach
+  cases in `basic/Locations`: 20 to 26, because the tests use random values. They reach
   the work budget in the interpreter and pass in compiled code.
-- Native tests: 895 of 895 pass with the compiled library.
-- Rascal checker: the output is identical for `Rich.rsc` and `Graph.rsc`.
+- Native tests: 901 of 901 pass with the compiled library.
+- Rascal checker: 1,038 checks of 918 cases have no difference (`checker/README.md`).
 
 The upstream suites do not show all errors. `differential/run.py` compares the
 interpreter with compiled code on 62 small modules with 2,418 commands. The
@@ -133,20 +133,21 @@ milliseconds.
 
 Regular expressions and library functions run in the runtime. They gain little.
 
-The checker needs about 308 ms in place of 375 ms for `Rich.rsc`, and 530 ms in
-place of 655 ms for `Graph.rsc`.
+The checker needs 324 ms in place of 427 ms for a repeated check of `Rich.rsc`, and 564 ms in
+place of 742 ms for `Graph.rsc`.
 
 ## Wasm size and time
 
-This measurement is older than the direct call path in `Evaluator::invoke` and the
-translation of `visit` and `try`.
+These are results for the checker and `Rich.rsc` in Node.js 24. [The checker experiment](checker/README.md)
+has the other results. The standalone program has no evaluator:
 
-| Runtime | File | gzip | First check | Second check |
-| --- | ---: | ---: | ---: | ---: |
-| Interpreter | 9.2 MB | 2.5 MB | 183 ms | 68 ms |
-| With the compiled checker | 29.0 MB | 6.6 MB | 264 ms | 65 ms |
+| Runtime | File | gzip | Start | First check | Next check |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Interpreter | 9.2 MB | 2.5 MB | 913 ms | 1,259 ms | 616 ms |
+| With the compiled checker | 35.7 MB | 8.4 MB | 936 ms | 1,210 ms | 478 ms |
+| Standalone checker, `-Os` | 29.6 MB | 7.7 MB | 333 ms | 1,550 ms | 489 ms |
 
-The compiled checker is not in the SDK, because the gain is small for its size.
+The compiled checker is not in the SDK.
 
 ## Limits
 

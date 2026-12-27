@@ -50,13 +50,16 @@ after the removal.
 
 - A program that evaluates Rascal code from text (`util::Eval`) is an error.
 - If a program reads the text of a library module at run time, it stops with a message.
+  The build variable `RASCAL_TEXTS` can keep selected texts for an
+  [experiment](../checker/README.md).
 - If a function assigns a module variable before the initialization of that variable, the
   program stops with an internal error. The interpreter makes a local variable.
+- If an extending module declares the name of a local variable, the function finds this name
+  at run time. The function is then slower.
 - These constructs have no translation:
   - a jump out of an operand of `<==>`, if an operand contains a pattern;
   - a jump out of the target of an assignment or out of an expression in a string pattern;
-  - a `return` or a `fail` in an initial value outside a function;
-  - a name of a local variable that an extending module declares.
+  - a `return` or a `fail` in an initial value outside a function.
 
 ## Salix applications
 

@@ -804,16 +804,19 @@ impl Session {
         )
     }
 
-    /// A module that uses the functions of `module`, and a name in it that these functions
+    /// Each module that uses the functions of `module`, and a name in it that these functions
     /// must not find: a variable with a name of `absent[0]`, or any value with a name of
     /// `absent[1]`. The module itself and each module that extends it use the functions.
     #[cfg(not(target_arch = "wasm32"))]
-    pub(crate) fn name_conflict(
+    pub(crate) fn name_conflicts(
         &self,
         module: &str,
         absent: &[Vec<Ident>; 2],
-    ) -> Option<(String, Ident)> {
-        let modules = &self.module.as_ref()?.modules;
+    ) -> Vec<(String, Ident)> {
+        let Some(loaded) = &self.module else {
+            return Vec::new();
+        };
+        let modules = &loaded.modules;
         let extends = |mut pending: Vec<usize>| {
             let mut seen = BTreeSet::new();
             while let Some(id) = pending.pop() {
@@ -830,14 +833,17 @@ impl Session {
         modules
             .iter()
             .filter(|(_, id)| extends(vec![**id]))
-            .find_map(|(owner, id)| {
+            .flat_map(|(owner, id)| {
                 let find = |names: &[Ident], variables| {
-                    let mut names = names.iter().copied();
-                    names.find(|name| self.scopes.lookup(*id, *name, variables).is_some())
+                    let names = names.iter().copied();
+                    names
+                        .filter(|name| self.scopes.lookup(*id, *name, variables).is_some())
+                        .collect::<Vec<_>>()
                 };
-                let name = find(&absent[0], true).or_else(|| find(&absent[1], false))?;
-                Some((owner.clone(), name))
+                let names = [find(&absent[0], true), find(&absent[1], false)].concat();
+                names.into_iter().map(|name| (owner.clone(), name))
             })
+            .collect()
     }
 
     pub fn evaluate_workspace_with_interrupt(
