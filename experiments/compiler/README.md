@@ -1,5 +1,7 @@
 # Compiler from Rascal modules to Rust
 
+See `CONTINUE.md` for the state of the work and the next steps.
+
 The compiler (D69) reads Rascal modules and writes Rust source. A build links
 this source with the interpreter. The compiler is optional. A build without
 `RASCAL_COMPILED` contains only the interpreter.
