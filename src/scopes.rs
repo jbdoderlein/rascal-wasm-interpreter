@@ -280,14 +280,19 @@ pub(crate) struct Scopes {
     content_root: Option<ScopeId>,
     /// Counts the changes that can change the declarations of a module.
     declarations: u64,
+    /// The number of scopes that starts the next search for unreachable ones after a request.
+    next_collection: usize,
 }
+/// The address of the imports of the session. See `Shared::is`.
+pub(crate) type Imports = std::sync::Weak<BTreeSet<String>>;
 /// The results that compiled code reads from a module scope. They are valid for one
 /// value of `Scopes::declarations`.
 #[derive(Debug, Default)]
 pub(crate) struct Resolutions {
     declarations: u64,
-    /// The functions and constructors that a name gives in a scope.
-    pub names: FastMap<(ScopeId, Ident), crate::session::TypedValue>,
+    /// The functions and constructors that a name gives in a scope. A library function also
+    /// depends on the imports of the session.
+    pub names: FastMap<(ScopeId, Ident), (Option<Imports>, crate::session::TypedValue)>,
     /// The assumptions of a compiled function, identified by its address.
     pub accepted: FastMap<(ScopeId, usize), bool>,
 }
@@ -313,6 +318,8 @@ pub(crate) fn split_qualified(name: &str) -> Option<(&str, &str)> {
 }
 
 const SPARE_SCOPES: usize = 64;
+/// The smallest number of new scopes before a request searches for unreachable ones.
+const NEW_SCOPES: usize = 1024;
 impl Scopes {
     pub fn new() -> Self {
         Self {
@@ -329,6 +336,7 @@ impl Scopes {
             captures: Default::default(),
             content_root: None,
             declarations: 0,
+            next_collection: 0,
         }
     }
     pub fn get(&self, id: ScopeId) -> &Scope {
@@ -524,13 +532,29 @@ impl Scopes {
     pub fn set_content_root(&mut self, scope: Option<ScopeId>) {
         self.content_root = scope;
     }
+    /// Remove the unreachable scopes after a command. The command can change the imports and
+    /// the types of the session, so the lookup caches start again.
     pub fn collect(&mut self) {
-        self.memo.expire();
+        self.forget_lookups();
+        self.remove_unreachable();
+    }
+    fn forget_lookups(&mut self) {
         self.declarations += 1;
         *self.resolved.get_mut() = Resolutions::default();
-        // A freed slot can hold a different module later.
         self.lookups.get_mut().clear();
         self.exporters.get_mut().clear();
+    }
+    /// Remove the unreachable scopes after a call that declares nothing. Do it only if the
+    /// number of scopes became much larger, because the search reads all values.
+    pub fn collect_after_request(&mut self) {
+        if self.slots.len() - self.free.len() < self.next_collection {
+            self.memo.expire();
+        } else {
+            self.remove_unreachable();
+        }
+    }
+    fn remove_unreachable(&mut self) {
+        self.memo.expire();
         let mut functions = BTreeSet::new();
         let mut compositions = BTreeSet::new();
         let mut marked = vec![false; self.slots.len()];
@@ -610,10 +634,19 @@ impl Scopes {
             }
         }
         self.memo.retain(&functions);
+        let mut known = false;
         for (id, slot) in self.slots.iter_mut().enumerate() {
-            if !marked[id] && slot.take().is_some() {
-                self.free.push(id);
+            if !marked[id] {
+                if let Some(scope) = slot.take() {
+                    known |= scope.root == Some(id) || scope.has_imports();
+                    self.free.push(id);
+                }
             }
+        }
+        self.next_collection = 2 * (self.slots.len() - self.free.len()) + NEW_SCOPES;
+        // The freed slot can hold a different module later.
+        if known {
+            self.forget_lookups();
         }
     }
     #[cfg(test)]

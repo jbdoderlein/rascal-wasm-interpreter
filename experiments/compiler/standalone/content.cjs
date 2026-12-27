@@ -3,10 +3,12 @@
 // Usage: node content.cjs build LEVEL DIRECTORY [CASE]...
 //        node content.cjs compare INTERPRETER.wasm DIRECTORY [CASE]...
 //        node content.cjs measure INTERPRETER.wasm DIRECTORY... [-- CASE...]
+//        node content.cjs record DIRECTORY OUTPUT CASE...
 // build: LEVEL is -Os or -O3. Write DIRECTORY/CASE.wasm.
 // compare: each request goes to the two programs, and the JSON answers must be equal.
 // measure: each directory contains one variant. Print the best of 5 processes for each number.
 // `event` is the median and `max` the maximum of 200 events. The variants run in turn.
+// record: write the requests of `measure` and their answers to OUTPUT/CASE.json. See ../speed.
 // INTERPRETER.wasm is the runtime with the feature `browser-salix`.
 'use strict';
 const assert = require('node:assert/strict');
@@ -259,7 +261,7 @@ function compare(name, files) {
 
 const median = values => values.toSorted((a, b) => a - b)[values.length >> 1];
 /** The times of one new instance in this process, in milliseconds. */
-function measureOnce(file, name, interpreter) {
+function measureOnce(file, name, interpreter, requests = []) {
   const row = { event: [] };
   const timed = (what, call) => {
     const start = performance.now();
@@ -276,8 +278,11 @@ function measureOnce(file, name, interpreter) {
   const module = timed('compile', () => new WebAssembly.Module(bytes));
   const runtime = open(name, { [interpreter ? 'interpreter' : name]: module }, interpreter);
   const { handle, applicationId: id } = timed('start', () => runtime.start()).preview;
-  const send = (what, url, parameters = {}) =>
-    timed(what, () => runtime.content({ op: 'request', handle, path: url, parameters }));
+  const send = (what, url, parameters = {}) => {
+    const answer = timed(what, () => runtime.content({ op: 'request', handle, path: url, parameters }));
+    requests.push({ handle, path: url, parameters, answer });
+    return answer;
+  };
   send('document', '/');
   // `measured`: the decoder of the events that never give an error.
   const known = handlers(JSON.parse(send('init', `/${id}/init`).response.body))
@@ -347,9 +352,19 @@ if (mode === 'build') {
     ['interpreter', () => interpreter, true],
     ...directories.map(directory => [path.basename(directory), name => path.join(directory, `${name}.wasm`)]),
   ]);
+} else if (mode === 'record') {
+  const [directory, output, ...names] = args;
+  fs.mkdirSync(output, { recursive: true });
+  for (const name of names) {
+    const { expression, projects } = CASES[name];
+    const requests = [];
+    measureOnce(path.join(directory, `${name}.wasm`), name, false, requests);
+    fs.writeFileSync(path.join(output, `${name}.json`),
+      JSON.stringify({ source, expression, ...modules(CASES[name]), projects, requests }));
+  }
 } else if (mode === 'once') {
   const [file, name, interpreter] = args;
   console.log(JSON.stringify(measureOnce(file, name, Boolean(interpreter))));
 } else {
-  throw new Error('Expected build, compare, or measure.');
+  throw new Error('Expected build, compare, measure, or record.');
 }

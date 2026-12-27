@@ -46,12 +46,8 @@ mod salix_libraries;
 #[cfg(any(feature = "standalone", not(target_arch = "wasm32")))]
 mod standalone;
 mod string_encodings;
-#[cfg(all(
-    target_arch = "wasm32",
-    feature = "standalone",
-    feature = "browser-salix"
-))]
-pub(crate) use standalone::Application;
+#[cfg(all(feature = "standalone", feature = "browser-salix"))]
+pub use standalone::Application;
 #[cfg(feature = "standalone")]
 pub use standalone::{Program, Run};
 mod string_library;
@@ -265,6 +261,8 @@ pub struct Session {
     files: files::Files,
     parser: CommandParser,
     concrete_patterns: std::cell::RefCell<concrete::PatternCache>,
+    regexes: std::cell::RefCell<regex::Cache>,
+    type_names: std::cell::RefCell<declarations::TypeNames>,
     grammar_environment: Shared<runtime_grammar::GrammarEnvironment>,
     scopes: crate::scopes::Scopes,
     imports: Shared<BTreeSet<String>>,
@@ -291,6 +289,8 @@ impl Session {
             files: files::Files::default(),
             parser: CommandParser::new(),
             concrete_patterns: std::cell::RefCell::default(),
+            regexes: std::cell::RefCell::default(),
+            type_names: std::cell::RefCell::default(),
             grammar_environment: Shared::default(),
             scopes: crate::scopes::Scopes::new(),
             imports: Shared::default(),

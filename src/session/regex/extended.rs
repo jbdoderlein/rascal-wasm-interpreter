@@ -1,7 +1,7 @@
 //! Execute bounded regex searches with capture-dependent transitions.
 use super::*;
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
 pub(super) enum ExtensionKind {
     Backref(usize),
     Ahead(bool),

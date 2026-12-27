@@ -808,22 +808,31 @@ impl Evaluator<'_> {
             return self.resolve_name(name, span).map(|value| read(&value));
         };
         let key = (root, name);
-        if let Some(value) = scopes
+        let imports = &self.session.imports;
+        if let Some((known, value)) = scopes
             .resolved
             .borrow_mut()
             .current(scopes.declarations())
             .names
             .get(&key)
         {
-            return Ok(read(value));
+            if known.as_ref().is_none_or(|known| imports.is(known)) {
+                return Ok(read(value));
+            }
         }
         let value = self.resolve_name(name, span)?;
         let result = read(&value);
-        // An assignment to a variable does not change `declarations`.
-        if crate::scopes::split_qualified(&name).is_none()
-            && self.lookup(name).is_some_and(|b| b.callable_declaration)
-        {
-            scopes.resolved.borrow_mut().names.insert(key, value);
+        if crate::scopes::split_qualified(&name).is_none() {
+            let imports = match self.lookup(name) {
+                None => Some(Some(imports.downgrade())),
+                Some(declared) if declared.callable_declaration => Some(None),
+                // An assignment to a variable does not change `declarations`.
+                Some(_) => None,
+            };
+            if let Some(imports) = imports {
+                let mut resolved = scopes.resolved.borrow_mut();
+                resolved.names.insert(key, (imports, value));
+            }
         }
         Ok(result)
     }

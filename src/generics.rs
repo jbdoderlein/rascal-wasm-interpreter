@@ -9,6 +9,9 @@ use crate::types::overload_type;
 /// Substitute known parameters. Preserve unknown parameters and their bounds.
 /// Callers must supply bound bindings when they need bound substitution.
 pub(crate) fn substitute(ty: &Type, bindings: &crate::VecMap<Type>) -> Type {
+    if is_plain(ty) {
+        return ty.clone();
+    }
     substitute_inner(ty, bindings, &mut BTreeSet::new())
 }
 

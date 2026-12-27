@@ -494,6 +494,7 @@ impl<'e> Evaluator<'e> {
                         start: pattern.span.start,
                         end: pattern.span.start + raw.chars().count(),
                     },
+                    &self.session.regexes,
                 )
                 .map_err(|e| {
                     let span = if matches!(
@@ -507,7 +508,7 @@ impl<'e> Evaluator<'e> {
                     self.error(span, e.kind, e.message)
                 })?;
                 introduced.extend(program.names.iter().map(Ident::from));
-                (R::Regex(Arc::new(program)), Type::Str)
+                (R::Regex(program), Type::Str)
             }
             PatternKind::Wildcard => (
                 R::Bind {

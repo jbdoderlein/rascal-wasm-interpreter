@@ -7,6 +7,7 @@ use regex_automata::{
     PatternID,
 };
 use regex_syntax::hir::{Hir, HirKind};
+use std::cell::RefCell;
 use std::collections::HashSet;
 
 mod extended;
@@ -51,7 +52,10 @@ fn poll(interrupt: &dyn Fn() -> bool, span: Span) -> Result<(), MatchError> {
     }
 }
 
-#[derive(Clone, Debug, Default)]
+/// The memory of the programs in a cache.
+const CACHE_LIMIT: usize = 1024 * 1024;
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
 struct Flags {
     insensitive: bool,
     multiline: bool,
@@ -66,6 +70,33 @@ pub(super) struct Program {
     ascii_subject: bool,
     capture_slots: Vec<(usize, usize)>,
     extensions: BTreeMap<usize, Extension>,
+}
+
+/// The input of the regex compiler after the expansion of names. Equal inputs have equal programs.
+#[derive(PartialEq, Eq, Hash)]
+struct Key {
+    text: String,
+    names: Vec<String>,
+    flags: Flags,
+    ascii_subject: bool,
+    extensions: Vec<ExtensionKind>,
+}
+/// The compiled programs of a session. A full cache starts again.
+#[derive(Default)]
+pub(super) struct Cache {
+    programs: crate::hash::FastMap<Key, Arc<Program>>,
+    memory: usize,
+}
+impl Cache {
+    fn insert(&mut self, key: Key, program: Arc<Program>) {
+        let extensions = program.extensions.values().map(Extension::memory_usage);
+        let memory = key.text.len() + program.nfa.memory_usage() + extensions.sum::<usize>();
+        if self.memory + memory > CACHE_LIMIT {
+            *self = Self::default();
+        }
+        self.memory += memory;
+        self.programs.insert(key, program);
+    }
 }
 
 struct Expansion<'a> {
@@ -456,7 +487,8 @@ impl Program {
         lookup: &dyn Fn(&str) -> Option<TypedValue>,
         interrupt: &dyn Fn() -> bool,
         span: Span,
-    ) -> Result<Self, MatchError> {
+        cache: &RefCell<Cache>,
+    ) -> Result<Arc<Self>, MatchError> {
         if const { !crate::standard_library::linked("runtime", &["regex"]) } {
             return Err(error(
                 span,
@@ -505,13 +537,33 @@ impl Program {
             extensions: Vec::new(),
         };
         expansion.expand(body, true)?;
-        if flags.insensitive && !expansion.text.is_ascii() {
+        let key = Key {
+            text: expansion.text,
+            names: expansion.names,
+            flags,
+            ascii_subject: expansion.ascii_subject,
+            extensions: expansion.extensions,
+        };
+        if let Some(program) = cache.borrow().programs.get(&key) {
+            poll(interrupt, span)?;
+            return Ok(program.clone());
+        }
+        let program = Arc::new(Self::new(&key, span)?);
+        poll(interrupt, span)?;
+        cache.borrow_mut().insert(key, program.clone());
+        Ok(program)
+    }
+    fn new(key: &Key, span: Span) -> Result<Self, MatchError> {
+        let Key {
+            text, names, flags, ..
+        } = key;
+        if flags.insensitive && !text.is_ascii() {
             return Err(unsupported(
                 span,
                 "Unicode regex case matching is not supported.",
             ));
         }
-        if expansion.names.len() > 32 {
+        if names.len() > 32 {
             return Err(error(
                 span,
                 "ResourceLimit",
@@ -519,7 +571,7 @@ impl Program {
             ));
         }
         let mut seen = BTreeSet::new();
-        if expansion.names.iter().any(|name| !seen.insert(name)) {
+        if names.iter().any(|name| !seen.insert(name)) {
             return Err(unsupported(
                 span,
                 "Colliding generated regex capture names are not supported.",
@@ -531,13 +583,13 @@ impl Program {
             .dot_matches_new_line(true)
             .nest_limit(64)
             .build()
-            .parse(&expansion.text)
+            .parse(text)
             .map_err(|e| error(span, "SyntaxError", e.to_string()))?;
         let mut extensions = BTreeMap::new();
-        let hir = if expansion.extensions.is_empty() {
+        let hir = if key.extensions.is_empty() {
             hir
         } else {
-            extended::extract(hir, &expansion.extensions, &mut extensions, span)?
+            extended::extract(hir, &key.extensions, &mut extensions, span)?
         };
         let nfa = compile_nfa(&hir, span)?;
         if !extensions.is_empty()
@@ -558,18 +610,17 @@ impl Program {
             .filter(|index| !extensions.contains_key(index))
             .filter_map(|index| nfa.group_info().slots(PatternID::ZERO, index))
             .collect();
-        if expansion.names.len() > capture_slots.len() || capture_slots.len() > 32 {
+        if names.len() > capture_slots.len() || capture_slots.len() > 32 {
             return Err(unsupported(
                 span,
                 "The regex captures cannot be represented.",
             ));
         }
-        poll(interrupt, span)?;
         Ok(Self {
             nfa,
-            names: expansion.names,
-            flags,
-            ascii_subject: expansion.ascii_subject,
+            names: names.clone(),
+            flags: flags.clone(),
+            ascii_subject: key.ascii_subject,
             capture_slots,
             extensions,
         })

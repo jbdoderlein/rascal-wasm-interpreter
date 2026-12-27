@@ -222,12 +222,8 @@ mod store {
     }
 }
 
-#[cfg(all(
-    target_arch = "wasm32",
-    feature = "standalone",
-    feature = "browser-salix"
-))]
-pub(crate) use run::Application;
+#[cfg(all(feature = "standalone", feature = "browser-salix"))]
+pub use run::Application;
 #[cfg(feature = "standalone")]
 pub use run::{Program, Run};
 #[cfg(feature = "standalone")]
@@ -324,8 +320,8 @@ mod run {
     }
 
     /// A compiled Salix application. The session keeps its `Content` value.
-    #[cfg(all(target_arch = "wasm32", feature = "browser-salix"))]
-    pub(crate) struct Application {
+    #[cfg(feature = "browser-salix")]
+    pub struct Application {
         image: &'static [u8],
         /// The entry module: `application::text`.
         text: &'static str,
@@ -333,7 +329,7 @@ mod run {
         /// An initialization failed. The interpreter loads the modules again after this.
         failed: bool,
     }
-    #[cfg(all(target_arch = "wasm32", feature = "browser-salix"))]
+    #[cfg(feature = "browser-salix")]
     impl Application {
         pub fn new(image: &'static [u8], text: &'static str) -> Self {
             Self {
