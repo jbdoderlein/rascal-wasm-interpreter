@@ -37,6 +37,10 @@ fi
 output=$1
 shift
 build=${CARGO_TARGET_DIR:-$root/target}/standalone
+# Two builds use the same files. Without a lock, a program can get the code of another one.
+mkdir -p "$build"
+exec 9>"$build/lock"
+flock 9
 runtime=$build/runtime
 lto=fat
 units=1
