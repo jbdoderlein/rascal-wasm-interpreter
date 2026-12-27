@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>@TITLE@</title>
+<link rel="stylesheet" href="./runtime/logo-loader.css">
+<style>html,body{margin:0;width:100%;height:100%;overflow:hidden}pre{white-space:pre-wrap;padding:1rem}</style>
+<script src="./isolation.js"></script>
+<body>
+@LOADER@
+<script type="module">
+import { launchSalix, wasmURL } from './runtime/index.js';
+try {
+  await window.rascalIsolation;
+  // An application can use absolute and relative asset URLs. Both refer to the assets directory.
+  const assets = new URL('./assets/', document.baseURI);
+  globalThis.application = await launchSalix({
+    target: document.body,
+    wasmURL,
+    entryModule: @MODULE@,
+    moduleRoots: ['./src/'],
+    projectRoots: { @PROJECT@: './project/' },
+    assetBaseURL: assets,
+    assetRoots: { '/': './', [assets.pathname]: './' },
+    expression: @EXPRESSION@,
+  });
+} catch (error) {
+  for (const loader of document.querySelectorAll('.logo-loader')) loader.remove();
+  const message = document.createElement('pre');
+  message.setAttribute('role', 'alert');
+  message.textContent = `Cannot start the application: ${error.message}`;
+  document.body.append(message);
+}
+</script>
+</body>
+</html>
