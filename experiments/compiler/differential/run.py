@@ -54,6 +54,13 @@ def run(binary, module):
     return records
 
 
+def differs(left, right):
+    """Compiled code needs fewer steps, so the step limit stops the interpreter first."""
+    result = left["result"]
+    stopped = isinstance(result, dict) and (result["diagnostic"] or {}).get("kind") == "Interrupted"
+    return left != right and not stopped
+
+
 def main():
     groups = [Path(p).resolve() for p in sys.argv[1:]] or [HERE / "agree"]
     modules = [path for group in groups for path in sorted(group.glob("*.rsc"))]
@@ -86,9 +93,9 @@ def main():
         left += [missing] * (length - len(left))
         right += [missing] * (length - len(right))
         commands += length - 1
-        count = sum(a != b for a, b in zip(left, right))
+        count = sum(differs(a, b) for a, b in zip(left, right))
         for a, b in zip(left, right):
-            if a != b:
+            if differs(a, b):
                 print(f"\n{module.parent.name}/{module.name}: {a['command']}")
                 print("  interpreted:", json.dumps(a["result"]))
                 print("  compiled:   ", json.dumps(b["result"]))
