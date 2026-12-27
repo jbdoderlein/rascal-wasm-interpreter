@@ -4,6 +4,7 @@
 use super::memory_fs::stored_scheme;
 use super::string_encodings::{decode_base32, decode_base64, encode_base};
 use super::*;
+use crate::standard_library::require;
 use crate::{
     datetime::DateTimeValue,
     location::SourceLocationValue,
@@ -176,6 +177,7 @@ impl Evaluator<'_> {
         keywords: &crate::VecMap<TypedValue>,
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
+        require!(self, "IO", member in FUNCTIONS, span);
         if let Some(name) = keywords
             .keys()
             .find(|name| !declared_keywords(member).contains(&name.as_str()))

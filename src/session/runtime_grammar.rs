@@ -1,6 +1,7 @@
 //! Runtime grammar declarations and retained ParseTree callables.
 use super::*;
 use crate::grammar_values::{RecoveryOptions, SyntaxType};
+use crate::standard_library::require;
 use crate::value::ParserValue;
 
 #[derive(Clone, Debug, Default)]
@@ -109,6 +110,7 @@ impl Evaluator<'_> {
         input: TypedValue,
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
+        require!(self, "runtime", "parser", span);
         let expected = self.resolve_type(ty, span)?;
         let Type::Syntax(symbol) = &expected else {
             return Err(self.error(
@@ -277,6 +279,7 @@ impl Evaluator<'_> {
             return None;
         }
         Some((|| {
+            require!(self, "ParseTree", member, span);
             let first_ambiguity = member == "firstAmbiguity";
             let options = if first_ambiguity {
                 if !keywords.is_empty() {
@@ -332,6 +335,7 @@ impl Evaluator<'_> {
                 ));
             }
             if member == "parser" {
+                require!(self, "runtime", "parser", span);
                 if args.len() != 1 {
                     return Err(self.error(
                         span,
@@ -458,6 +462,7 @@ impl Evaluator<'_> {
         first_ambiguity: bool,
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
+        require!(self, "runtime", "parser", span);
         let Value::Data { fields, .. } = reified else {
             unreachable!()
         };

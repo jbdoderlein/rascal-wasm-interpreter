@@ -1,6 +1,7 @@
 //! String JSON operations. Reference: lang/json/IO.rsc and JsonValueReader/Writer.java.
 use super::json_reader::{NullValue, ReadOptions};
 use super::*;
+use crate::standard_library::require;
 
 const MODULE: &str = "lang::json::IO";
 const MAX_DEPTH: usize = 64;
@@ -55,6 +56,7 @@ impl Evaluator<'_> {
         }
         let span = self.trim_span(span);
         Some((|| {
+            require!(self, "lang::json::IO", name, span);
             if matches!(name, "asJSON" | "writeJSON") {
                 let (target, value) = match (name, args) {
                     ("asJSON", [value]) => (None, value),

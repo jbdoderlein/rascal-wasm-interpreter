@@ -84,4 +84,35 @@ fn main() {
         code,
     )
     .unwrap();
+    link_library();
+}
+/// Write the library functions that the executable contains. `RASCAL_LIBRARY` names a file with
+/// one `Module::function` on each line. Without this variable, all functions stay.
+fn link_library() {
+    println!("cargo:rerun-if-env-changed=RASCAL_LIBRARY");
+    let code = match env::var("RASCAL_LIBRARY") {
+        Ok(path) => {
+            println!("cargo:rerun-if-changed={path}");
+            let text = fs::read_to_string(path).expect("Read the file of RASCAL_LIBRARY.");
+            let names: Vec<_> = text
+                .lines()
+                .map(|line| {
+                    line.rsplit_once("::")
+                        .unwrap_or_else(|| panic!("Expected Module::function, but got {line:?}."))
+                })
+                .collect();
+            let arms: String = names.iter().map(|n| format!("{n:?} => true,\n")).collect();
+            format!(
+                "const LINKED: Option<&[(&str, &str)]> = Some(&{names:?});
+                pub(crate) fn contains(module: &str, name: &str) -> bool {{
+                    match (module, name) {{ {arms} _ => false }}
+                }}"
+            )
+        }
+        Err(_) => "const LINKED: Option<&[(&str, &str)]> = None;
+            pub(crate) fn contains(_: &str, _: &str) -> bool { true }"
+            .into(),
+    };
+    let output = PathBuf::from(env::var_os("OUT_DIR").unwrap());
+    fs::write(output.join("linked.rs"), code).unwrap();
 }

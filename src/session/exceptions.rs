@@ -140,7 +140,7 @@ impl Evaluator<'_> {
 /// this error.
 pub(super) fn stops<T>(outcome: &Result<T, ExecutionError>) -> bool {
     matches!(outcome, Err(ExecutionError::Diagnostic(d))
-        if matches!(d.kind.as_str(), "Interrupted" | "ResourceLimit"))
+        if matches!(d.kind.as_str(), "Interrupted" | "ResourceLimit" | "NotLinked"))
 }
 
 pub(super) fn runtime_schema() -> crate::fields::Datatype {

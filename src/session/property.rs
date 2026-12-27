@@ -11,6 +11,7 @@ use std::collections::BTreeMap;
 use num_bigint::BigInt;
 
 use super::*;
+use crate::standard_library::require;
 
 const DEFAULT_TRIES: i64 = 500;
 const DEFAULT_MAX_DEPTH: i64 = 5;
@@ -338,6 +339,7 @@ impl Evaluator<'_> {
         seed: u64,
     ) -> Result<TypedValue, ExecutionError> {
         let span = test.span;
+        require!(self, "runtime", "tests", span);
         let parent = self.scope;
         self.scope = self.session.scopes.allocate(parent);
         let result = self.property_test_in_scope(test, seed, span);

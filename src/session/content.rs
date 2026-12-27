@@ -2,6 +2,7 @@
 use super::*;
 use crate::fields::{ConstructorFields, Datatype};
 use crate::name::Name;
+use crate::standard_library::require;
 use crate::value::Constructor;
 
 const STATUSES: &[&str] = &[
@@ -562,7 +563,10 @@ impl Evaluator<'_> {
         {
             return None;
         }
-        Some(self.content_operation(name, args, keywords, span))
+        Some((|| {
+            require!(self, "Content", name, span);
+            self.content_operation(name, args, keywords, span)
+        })())
     }
     fn content_operation(
         &mut self,

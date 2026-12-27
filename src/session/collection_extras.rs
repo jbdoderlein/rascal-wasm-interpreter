@@ -1,38 +1,40 @@
 //! Portable collection operations from List.rsc, Set.rsc, and Prelude.java.
 
 use super::*;
+use crate::standard_library::{contains, linked, require};
+
+const LIST: &[&str] = &[
+    "sort",
+    "takeWhile",
+    "merge",
+    "mix",
+    "upTill",
+    "toMap",
+    "toMapUnique",
+    "zip2",
+    "isSorted",
+    "shuffle",
+    "group",
+    "unzip2",
+    "unzip3",
+    "top",
+];
+const SET: &[&str] = &[
+    "sort",
+    "power",
+    "power1",
+    "toMap",
+    "toMapUnique",
+    "getSingleFrom",
+    "group",
+    "classify",
+    "index",
+];
 
 pub(super) fn exports(module: &str, name: &str) -> bool {
     match module {
-        "List" => matches!(
-            name,
-            "sort"
-                | "takeWhile"
-                | "merge"
-                | "mix"
-                | "upTill"
-                | "toMap"
-                | "toMapUnique"
-                | "zip2"
-                | "isSorted"
-                | "shuffle"
-                | "group"
-                | "unzip2"
-                | "unzip3"
-                | "top"
-        ),
-        "Set" => matches!(
-            name,
-            "sort"
-                | "power"
-                | "power1"
-                | "toMap"
-                | "toMapUnique"
-                | "getSingleFrom"
-                | "group"
-                | "classify"
-                | "index"
-        ),
+        "List" => LIST.contains(&name),
+        "Set" => SET.contains(&name),
         _ => false,
     }
 }
@@ -176,6 +178,9 @@ impl Evaluator<'_> {
         args: &[TypedValue],
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
+        if const { !linked("List", LIST) && !linked("Set", SET) } || !contains(module, name) {
+            return Err(self.not_linked(module, name, span));
+        }
         self.check(span)?;
         if name == "upTill" {
             if args.len() != 1 {
@@ -703,6 +708,7 @@ impl Evaluator<'_> {
             return None;
         }
         Some((|| {
+            require!(self, "List", "isSorted", span);
             let [TypedValue {
                 value: Value::List(xs),
                 ty,
