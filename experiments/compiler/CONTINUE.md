@@ -24,8 +24,7 @@ worktree and its own files. Review the work of an agent before the merge.
 | Branch | Content | State |
 | --- | --- | --- |
 | `main` | Interpreter, and the first compiler version | Released state, not changed by this work |
-| `compiler` | All constructs, library selection, random tests, suites | All suites except the checker passed at the last merge (`caf8c28`) |
-| `compiler-standalone` | Standalone programs without the evaluator | Not reviewed, not merged |
+| `compiler` | All constructs, library selection, random tests, suites, standalone programs | `compiler-closures` and `compiler-standalone` are reviewed and merged |
 
 ## Next steps
 
@@ -36,24 +35,12 @@ review found eleven errors in it. All are corrected, or are in the limits in `RE
 checker comparison of `suites.py` did not run after this, because its files were not on the
 machine.
 
-### 2. Finish and merge `compiler-standalone`
+### 2. Standalone programs
 
-- Merge `compiler` into it. Its agent resolved the first conflicts in `emit.rs`.
-- The defaults of the built-in `Content` constructors (`title` and the formatter) had no
-  compiled code, and a program that read one stopped. Commit `c3dcda7` corrects this. Review
-  it.
-- Run `check.py` and `bulk.py` (see `standalone/README.md` on that branch), the native tests,
-  and `suites.py`. Make sure that the normal `rascal` binary keeps its size and speed.
-- Review and merge.
-
-Sizes in MB, from `standalone/README.md` on that branch:
-
-| Program | Native `-O3` | Native `-Os` | Wasm `-O3` | Wasm `-Os` |
-| --- | ---: | ---: | ---: | ---: |
-| Hello | 1.40 | 1.14 | 1.16 | 0.82 |
-| Shapes | 1.93 | 1.52 | 1.69 | 1.18 |
-| Calculator, with its own syntax | 2.62 | 2.05 | 2.38 | 1.68 |
-| Kernels | 2.93 | 2.37 | 2.55 | 1.85 |
+`compiler-standalone` is reviewed and merged. `standalone/README.md` has the checks, the sizes,
+and the limits. The review also ran eight modules of `random_programs.py` (seeds 7501 and 7502)
+as standalone programs: 1,917 calls, 0 differences. A standalone program cannot read
+`project://` files yet. Step 3 adds this for Wasm.
 
 ### 3. Compile a Salix application
 
@@ -82,8 +69,7 @@ The example is `state-studio`: 923 lines, entry `statestudio::App` with the expr
 ```sh
 git clone https://github.com/jbdoderlein/rascal-wasm-interpreter.git
 cd rascal-wasm-interpreter
-git worktree add ../rascal-wasm-compiler compiler
-git worktree add ../rascal-wasm-compiler-standalone compiler-standalone
+git switch compiler
 rustup target add wasm32-unknown-unknown
 ```
 
