@@ -63,6 +63,16 @@ python3 experiments/compiler/differential/run.py
 These modules found 12 causes of wrong results after the other suites passed. All
 are corrected. Add a module to `differential/agree` for each new construct.
 
+`random_programs.py` writes modules with random functions for the same comparison. Use
+another seed for each run:
+
+```sh
+python3 experiments/compiler/differential/random_programs.py target/random 1 20
+python3 experiments/compiler/differential/run.py target/random
+```
+
+`suites.py` runs all other suites of this section, with and without compiled code.
+
 ## Native time
 
 `examples/kernel_probe.rs` gives the best of five runs. The times are in
