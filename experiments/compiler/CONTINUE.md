@@ -104,8 +104,10 @@ These inputs are not in the repository:
   Rascal in `references/rascal`. An older version is sufficient, because `suites.py` prepares
   the modules again.
 - **`state-studio`**: it is not a Git repository. Copy the directory.
-- **The Maven plugin**: another agent wrote it on the local branch `maven-plugin`. That
-  worktree has uncommitted changes.
+
+The Maven plugin is on branch `maven-plugin`. It is not merged. Its entry D69 in
+`docs/DECISIONS.md` has the same number as the compiler decision. Give it a new number in the
+merge.
 
 ## Memory
 
