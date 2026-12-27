@@ -496,6 +496,8 @@ enum Flow {
     Fail(Option<crate::name::Ident>),
     Insert(TypedValue),
     RejectCall,
+    /// Compiled code leaves a Rust closure for a target outside it.
+    Leave,
 }
 #[derive(Debug)]
 enum ExecutionError {

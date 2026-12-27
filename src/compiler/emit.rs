@@ -419,6 +419,10 @@ fn error_code(span: Span, kind: &str, message: &str) -> String {
     )
 }
 /// The place where a jump can leave the runtime scope of a block.
+/// The place of a node number. A string literal in the code cannot contain this character.
+fn node_mark(at: usize) -> String {
+    format!("\u{1}{at}\u{1}")
+}
 fn leave_mark(id: usize) -> String {
     format!("LEAVE{id};\n")
 }
@@ -467,7 +471,7 @@ impl<'a> Emitter<'a> {
         order.sort_by_key(|at| self.nodes[*at]);
         let mut code = self.out;
         for (sorted, at) in order.iter().enumerate() {
-            code = code.replace(&format!("(NODE{at})"), &format!("({sorted})"));
+            code = code.replace(&node_mark(*at), &sorted.to_string());
         }
         let nodes = order.iter().map(|at| self.nodes[*at]).collect();
         let span = self.job.body.span();
@@ -549,7 +553,7 @@ impl<'a> Emitter<'a> {
             Node::Pattern(_) => "pattern",
             Node::Target(_) => "target",
         };
-        format!("k.{kind}(NODE{at})")
+        format!("k.{kind}({})", node_mark(at))
     }
 
     // Variables
@@ -771,7 +775,9 @@ impl<'a> Emitter<'a> {
             positions.insert(node_address(node), at);
             at += 1;
             if let Node::Expr(e) = node {
-                if let ExprKind::Visit { .. } | ExprKind::Statement(_) = e.kind {
+                if let ExprKind::Visit { .. } | ExprKind::Statement(_) | ExprKind::Interpolated(_) =
+                    e.kind
+                {
                     changing.extend(Uses::of(node).assigned);
                 }
             }
@@ -1695,13 +1701,13 @@ impl<'a> Emitter<'a> {
         }
     }
     fn introduce(&mut self, name: Ident, target: Span, kind: Kind, value: &str) -> Res<()> {
+        self.no_name.insert(name);
         if self.shared.contains(&name) {
             let given = self.fresh("g");
             self.line(format!("let {given} = {};", kind.to_any(value)));
             self.give(name, Kind::Any, &given, true);
             return Ok(());
         }
-        self.no_name.insert(name);
         let code = self.declare(name, kind, true, false, target.start);
         self.line(format!("let mut {code} = {value};"));
         Ok(())
@@ -1796,8 +1802,12 @@ impl<'a> Emitter<'a> {
             values(Node::Target(target), &mut self.values);
         }
         let uses = Uses::of(Node::Target(target));
+        if uses.transfers || uses.returns {
+            return no("a jump in the target of an assignment");
+        }
         let mut adds = false;
-        for name in &uses.assigned {
+        // An index can also set a variable, for example with `:=`.
+        for name in uses.assigned.union(&uses.bound) {
             let unknown = self.known(*name)?.is_none() || self.functions.contains(name);
             if unknown || self.dynamic.contains(name) {
                 self.search(*name)?;
@@ -2271,9 +2281,10 @@ impl<'a> Emitter<'a> {
             return Ok(());
         };
         let fresh = mode == Mode::Fresh && rest.is_empty();
-        self.scope(mode != Mode::Any, false, |e| match first {
+        let real = mode != Mode::Any;
+        match first {
             // A later test can need the next solution of this one.
-            Clause::Filter(condition) => {
+            Clause::Filter(condition) => self.scope(real, false, |e| {
                 // The new scope has copies of the variables of the test.
                 let copies = searches(condition)
                     && !Uses::of(Node::Expr(condition)).own.is_disjoint(&e.shared);
@@ -2292,7 +2303,7 @@ impl<'a> Emitter<'a> {
                         solution(e)
                     })
                 })
-            }
+            }),
             Clause::Bind {
                 pattern,
                 iterable,
@@ -2300,11 +2311,16 @@ impl<'a> Emitter<'a> {
             } => {
                 let place = if fresh { Place::Fresh } else { Place::Last };
                 let once = once && rest.is_empty();
-                e.enumerate(pattern, iterable, *span, place, once, &mut |e| {
-                    e.clauses(rest, once, mode, solution)
-                })
+                self.enumerate(
+                    pattern,
+                    (iterable, *span),
+                    place,
+                    once,
+                    Some(real),
+                    &mut |e| e.clauses(rest, once, mode, solution),
+                )
             }
-        })
+        }
     }
     /// Write the code for each solution of a condition. The variables stay in the current
     /// scope.
@@ -2328,10 +2344,10 @@ impl<'a> Emitter<'a> {
             }
             ExprKind::Enumerate(pattern, iterable) => self.enumerate(
                 pattern,
-                iterable,
-                condition.span,
+                (iterable, condition.span),
                 Place::Last,
                 once,
+                None,
                 solution,
             ),
             ExprKind::Binary(op, left, right) if op == "&&" => {
@@ -2663,14 +2679,14 @@ impl<'a> Emitter<'a> {
             e.line(format!("{all}.add({inner});"));
             Ok(format!("{inner}.stopped"))
         };
-        let walk = self.scoped(|e| match first {
-            Clause::Filter(condition) => e.walk(condition, &mut next),
+        let walk = match first {
+            Clause::Filter(condition) => self.scoped(|e| e.walk(condition, &mut next)),
             Clause::Bind {
                 pattern,
                 iterable,
                 span,
-            } => e.walk_generator(pattern, iterable, *span, &mut next),
-        })?;
+            } => self.walk_generator(pattern, iterable, *span, true, &mut next),
+        }?;
         let running = match first {
             Clause::Filter(_) => String::new(),
             Clause::Bind { .. } => format!("!{walk}.stopped && "),
@@ -2700,7 +2716,7 @@ impl<'a> Emitter<'a> {
                 ));
             }
             ExprKind::Enumerate(pattern, iterable) => {
-                return self.walk_generator(pattern, iterable, condition.span, visit);
+                return self.walk_generator(pattern, iterable, condition.span, false, visit);
             }
             ExprKind::Binary(op, left, right) if op == "&&" => {
                 self.line(format!("let mut {walk} = Walk::default();"));
@@ -2792,61 +2808,67 @@ impl<'a> Emitter<'a> {
         pattern: &'a Pattern,
         iterable: &'a Expr,
         span: Span,
+        scoped: bool,
         visit: &mut Visitor<'_, 'a>,
     ) -> Res<String> {
         let walk = self.fresh("w");
         let check = format!("e.check({})?;", span_code(span));
         self.line(&check);
         let subject = self.expr(iterable)?;
-        self.pattern_names(pattern)?;
         let node = self.node(Node::Pattern(pattern));
         let [items, ty, resolved, item] = ["items", "ty", "p", "x"].map(|name| self.fresh(name));
         let (accepted, failed) = (self.fresh("accepted"), self.fresh("failed"));
         self.line(format!(
-            "let ({items}, {ty}, {resolved}) = e.enumeration({node}, {}, {}, {})?;\n\
-             let mut {walk} = Walk::default();\n\
-             let (mut {accepted}, mut {failed}) = (false, false);\n\
-             for {item} in {items}.iter() {{\n{check}",
+            "let ({items}, {ty}, {resolved}) = e.enumeration({node}, {}, {}, {})?;",
             subject.any(),
             span_code(iterable.span),
             span_code(span)
         ));
-        let shares = self.is_shared(pattern);
+        self.item_scope(scoped.then_some(true), |e| {
+        e.pattern_names(pattern)?;
+        e.line(format!(
+            "let mut {walk} = Walk::default();\n\
+             let (mut {accepted}, mut {failed}) = (false, false);\n\
+             for {item} in {items}.iter() {{\n{check}"
+        ));
+        let shares = e.is_shared(pattern);
         if let Some(fields) = variables(pattern).filter(|_| !shares) {
-            let parts: Vec<_> = fields.iter().map(|_| self.fresh("q")).collect();
-            self.line(format!(
+            let parts: Vec<_> = fields.iter().map(|_| e.fresh("q")).collect();
+            e.line(format!(
                 "{accepted} = false;\n\
                  let Some([{}]) = e.element::<{}>(&{resolved}, {item}, &{ty})? else {{ continue }};\n\
                  {accepted} = true;\n{walk}.matched = true;",
                 parts.join(", "),
                 parts.len()
             ));
-            let stopped = self.scope(false, true, |e| {
+            let stopped = e.scope(false, true, |e| {
                 e.bind_parts(fields, &parts);
                 visit(e)
             })?;
-            self.line(format!("if {stopped} {{ {walk}.stopped = true; break; }}"));
+            e.line(format!("if {stopped} {{ {walk}.stopped = true; break; }}"));
         } else {
-            let found = self.fresh("m");
+            let found = e.fresh("m");
             let operation = if shares {
                 format!("match_shared_element(&{resolved}, is_single(&{resolved}, &mut Vec::new())")
             } else {
                 format!("match_element(&{resolved}, false")
             };
-            self.line(format!(
+            e.line(format!(
                 "let mut {found} = e.{operation}, {item}, &{ty})?;\n\
                  let before = {walk}.matched;\n{walk}.matched = false;\n\
                  let mut trailing = false;\nloop {{"
             ));
-            self.walk_step(&walk, &found, pattern, visit)?;
-            self.line(format!(
+            e.walk_step(&walk, &found, pattern, visit)?;
+            e.line(format!(
                 "}}\n{accepted} = {walk}.matched;\n{failed} = trailing;\n\
                  {walk}.matched |= before;\nif {walk}.stopped {{ break; }}"
             ));
         }
-        self.line(format!(
+        e.line(format!(
             "}}\n{walk}.rejected = !{walk}.stopped && (!{accepted} || {failed});"
         ));
+        Ok(())
+        })?;
         Ok(walk)
     }
 
@@ -2957,13 +2979,25 @@ impl<'a> Emitter<'a> {
         let shared: Vec<_> = names.filter(|name| self.shared.contains(name)).collect();
         shared.into_iter().map(|name| self.name(name)).collect()
     }
+    /// Write the code for the items of a generator. The evaluator computes the collection
+    /// before it opens the scope of the clause. `scope`: see `scope`. None: the current scope.
+    fn item_scope(
+        &mut self,
+        scope: Option<bool>,
+        write: impl FnOnce(&mut Self) -> Res<()>,
+    ) -> Res<()> {
+        match scope {
+            Some(real) => self.scope(real, false, write),
+            None => write(self),
+        }
+    }
     fn enumerate(
         &mut self,
         pattern: &'a Pattern,
-        iterable: &'a Expr,
-        span: Span,
+        (iterable, span): (&'a Expr, Span),
         place: Place,
         once: bool,
+        scope: Option<bool>,
         solution: &mut Solution<'_, 'a>,
     ) -> Res<()> {
         let fresh = place == Place::Fresh;
@@ -2989,41 +3023,42 @@ impl<'a> Emitter<'a> {
             match ranged {
                 Ok((first, last)) => {
                     let (at, end, step) = (self.fresh("at"), self.fresh("end"), self.fresh("step"));
-                    self.line(format!(
-                        "let mut {at} = {first};\nlet {end} = {last};\n\
+                    return self.item_scope(scope, |e| {
+                        e.line(format!(
+                            "let mut {at} = {first};\nlet {end} = {last};\n\
                          let {step} = Integer::Small(if {at} <= {end} {{ 1 }} else {{ -1 }});\n\
                          while {at} != {end} {{\n{check}"
-                    ));
-                    self.pattern_names(pattern)?;
-                    let value = self.fresh("i");
-                    self.line(format!(
-                        "let {value} = {at}.clone();\n{at} = &{at} + &{step};"
-                    ));
-                    self.scope(fresh, !once, |e| {
-                        let mut names = Vec::new();
-                        collect_names(pattern, &mut names);
-                        for (name, _) in names {
-                            let key = pattern.span.start;
-                            let kind = e.introduced_kind(key, Kind::Int);
-                            let code = e.declare(name, kind, true, false, key);
-                            let value = if kind == Kind::Any {
-                                Kind::Int.to_any(&value)
-                            } else {
-                                value.clone()
-                            };
-                            e.line(format!("let mut {code} = {value};"));
-                        }
-                        solution(e)
-                    })?;
-                    self.line("}");
-                    return Ok(());
+                        ));
+                        e.pattern_names(pattern)?;
+                        let value = e.fresh("i");
+                        e.line(format!(
+                            "let {value} = {at}.clone();\n{at} = &{at} + &{step};"
+                        ));
+                        e.scope(fresh, !once, |e| {
+                            let mut names = Vec::new();
+                            collect_names(pattern, &mut names);
+                            for (name, _) in names {
+                                let key = pattern.span.start;
+                                let kind = e.introduced_kind(key, Kind::Int);
+                                let code = e.declare(name, kind, true, false, key);
+                                let value = if kind == Kind::Any {
+                                    Kind::Int.to_any(&value)
+                                } else {
+                                    value.clone()
+                                };
+                                e.line(format!("let mut {code} = {value};"));
+                            }
+                            solution(e)
+                        })?;
+                        e.line("}");
+                        Ok(())
+                    });
                 }
                 Err(_) if !self.restart => {}
                 Err(reason) => return Err(reason),
             }
         }
         let subject = self.expr(iterable)?;
-        self.pattern_names(pattern)?;
         let node = self.node(Node::Pattern(pattern));
         let (items, ty, resolved, item) = (
             self.fresh("items"),
@@ -3037,38 +3072,41 @@ impl<'a> Emitter<'a> {
             span_code(iterable.span),
             span_code(span)
         ));
-        let fields = variables(pattern);
-        let Some(fields) = fields.filter(|_| !shares) else {
-            let (single, found) = (self.fresh("single"), self.fresh("m"));
-            let operation = if shares {
-                "match_shared_element"
-            } else {
-                "match_element"
-            };
-            self.line(format!(
-                "let {single} = is_single(&{resolved}, &mut Vec::new());\n\
+        self.item_scope(scope, |e| {
+            e.pattern_names(pattern)?;
+            let fields = variables(pattern);
+            let Some(fields) = fields.filter(|_| !shares) else {
+                let (single, found) = (e.fresh("single"), e.fresh("m"));
+                let operation = if shares {
+                    "match_shared_element"
+                } else {
+                    "match_element"
+                };
+                e.line(format!(
+                    "let {single} = is_single(&{resolved}, &mut Vec::new());\n\
                  for {item} in {items}.iter() {{\n{check}\n\
                  let mut {found} = e.{operation}(&{resolved}, {single}, {item}, &{ty})?;"
-            ));
-            self.scope(false, !once, |e| {
-                e.solutions(&found, pattern, place, once, solution)
-            })?;
-            self.line("}");
-            return Ok(());
-        };
-        let parts: Vec<_> = fields.iter().map(|_| self.fresh("q")).collect();
-        self.line(format!(
-            "for {item} in {items}.iter() {{\n{check}\n\
+                ));
+                e.scope(false, !once, |e| {
+                    e.solutions(&found, pattern, place, once, solution)
+                })?;
+                e.line("}");
+                return Ok(());
+            };
+            let parts: Vec<_> = fields.iter().map(|_| e.fresh("q")).collect();
+            e.line(format!(
+                "for {item} in {items}.iter() {{\n{check}\n\
              let Some([{}]) = e.element::<{}>(&{resolved}, {item}, &{ty})? else {{ continue }};",
-            parts.join(", "),
-            parts.len()
-        ));
-        self.scope(fresh, !once, |e| {
-            e.bind_parts(fields, &parts);
-            solution(e)
-        })?;
-        self.line("}");
-        Ok(())
+                parts.join(", "),
+                parts.len()
+            ));
+            e.scope(fresh, !once, |e| {
+                e.bind_parts(fields, &parts);
+                solution(e)
+            })?;
+            e.line("}");
+            Ok(())
+        })
     }
     /// Declare the variables of a pattern for which `variables` gives the parts.
     fn bind_parts(&mut self, fields: &[Pattern], parts: &[String]) {
@@ -3335,8 +3373,10 @@ impl<'a> Emitter<'a> {
                 ));
                 self.scoped(|e| {
                     let shared = e.shared.contains(&it);
-                    if !shared {
+                    if !dynamic {
                         e.no_name.insert(it);
+                    }
+                    if !shared {
                         let variable = Variable {
                             code: accumulator.clone(),
                             kind: Kind::Any,
