@@ -58,7 +58,7 @@ pub fn compile_application(
 ) -> Result<Program, Box<Diagnostic>> {
     let parser = CommandParser::new();
     let expression = application::normalize(expression);
-    let command = parser.parse(application::SOURCE, &format!("{expression}\n;"), &|| false)?;
+    let command = parser.parse(application::SOURCE, &format!("{expression};"), &|| false)?;
     let Command::Statement(Stmt {
         kind: StmtKind::Expr(call),
         ..

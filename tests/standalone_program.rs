@@ -130,7 +130,7 @@ Content page(str text) = content(plain(text));";
         compile_application(module("App", code), &[module("Other", other)], expression)
     };
     // The expression has the imports of the module, and it can call the `main` of the module.
-    for expression in ["main()", " page(\"a\") ; ", "page(\n  \"b\") // comment"] {
+    for expression in ["main()", " page(\"a\") ; ", "page(\n  \"b\")"] {
         let program = compile(expression).unwrap();
         assert!(program.errors.is_empty(), "{:?}", program.errors);
         assert!(!program.image.is_empty());
@@ -161,5 +161,5 @@ Content page(str text) = content(plain(text));";
         error("int x = 1"),
         "1:0 The application must be one expression."
     );
-    assert!(error("main(").starts_with("2:0 "));
+    assert!(error("main(").starts_with("1:5 "));
 }

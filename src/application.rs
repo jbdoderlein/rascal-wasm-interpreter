@@ -10,7 +10,7 @@ pub(crate) const SOURCE: &str = "application:///expression";
 /// expression can call a function `main` of the application.
 pub(crate) const FUNCTION: &str = "rascalApplication";
 const START: &str = "Content rascalApplication() =\n";
-const END: &str = "\n;\n";
+const END: &str = ";\n";
 
 /// The expression without the white space around it and without the semicolon.
 pub(crate) fn normalize(expression: &str) -> &str {
