@@ -26,6 +26,7 @@ CASES = [
     ("Closures", []),
     ("Contents", []),
     ("Targets", []),
+    ("Leaves", []),
 ]
 
 

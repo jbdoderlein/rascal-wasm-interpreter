@@ -230,6 +230,16 @@ mod run {
                     value: Value::Void, ..
                 }) => {}
                 Ok(value) => run.value = Some(value.value.display()),
+                // `rascal` runs the call as a statement.
+                Err(ExecutionError::Transfer(_)) => {
+                    let end = e.source.characters().len();
+                    run.diagnostic = Some(Diagnostic::at(
+                        &e.source,
+                        Span { start: 0, end },
+                        "UnexpectedControlFlow",
+                        "This control statement requires an enclosing function or loop.",
+                    ));
+                }
                 Err(error) => run.diagnostic = Some(error.into_diagnostic(&e.source)),
             }
             run
