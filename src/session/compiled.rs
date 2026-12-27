@@ -117,6 +117,8 @@ pub(crate) fn text_hash(text: &str) -> u128 {
     u128::from_be_bytes(Md5::digest(text).into())
 }
 
+/// Visit the syntax nodes of a function in a fixed order.
+type Walk<'a> = &'a dyn Fn(&mut dyn FnMut(Node));
 /// The names and the syntax nodes that the compiled code of one function uses.
 pub(crate) struct Constants {
     names: &'static [&'static str],
@@ -163,7 +165,7 @@ impl Constants {
         &CONSTANTS.get().expect("The image is loaded.")[self.nodes[0]]
     }
     #[cfg(not(feature = "standalone"))]
-    fn collect(&self, walk: &dyn Fn(&mut dyn FnMut(Node))) -> &Ready {
+    fn collect(&self, walk: Walk) -> &Ready {
         self.ready.get_or_init(|| {
             let names = self.names.iter().map(|name| (*name).into()).collect();
             Ready::new(names, self.nodes, walk)
@@ -174,11 +176,7 @@ crate::image::record!(Ready { names, nodes });
 crate::image::variants!(Owned { 0 Expr(a), 1 Stmt(a), 2 Pattern(a), 3 Target(a) });
 impl Ready {
     /// `positions`: the necessary nodes, in the order of `walk`.
-    pub(crate) fn new(
-        names: Vec<Ident>,
-        positions: &[usize],
-        walk: &dyn Fn(&mut dyn FnMut(Node)),
-    ) -> Self {
+    pub(crate) fn new(names: Vec<Ident>, positions: &[usize], walk: Walk) -> Self {
         let mut nodes = Vec::new();
         let mut at = 0;
         walk(&mut |node| {

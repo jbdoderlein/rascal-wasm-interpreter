@@ -94,5 +94,4 @@ pub use session::{
     ModulePreparation, ModuleSource, ModuleStatus, Session, WorkspaceEvaluation,
 };
 #[cfg(feature = "standalone")]
-#[cfg(feature = "standalone")]
 pub use session::{Program as CompiledProgram, Run};

@@ -47,7 +47,6 @@ mod salix_libraries;
 mod standalone;
 mod string_encodings;
 #[cfg(feature = "standalone")]
-#[cfg(feature = "standalone")]
 pub use standalone::{Program, Run};
 mod string_library;
 mod value_io;

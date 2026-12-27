@@ -576,8 +576,8 @@ impl CommandParser {
         text: &str,
         interrupt: &dyn Fn() -> bool,
     ) -> Result<Command, Diagnostic> {
-        let grammar = self.grammar.get();
-        let forest = grammar
+        let forest = self
+            .grammar
             .parse_with_interrupt(source, text, interrupt)
             .map_err(|error| Diagnostic {
                 kind: if error.kind == crate::ParseErrorKind::Interrupted {
@@ -597,7 +597,7 @@ impl CommandParser {
                 location: error.location,
             })?;
         let reader = Reader {
-            grammar,
+            grammar: &self.grammar,
             forest: &forest,
             interrupt,
         };
@@ -654,7 +654,7 @@ impl CommandParser {
         if let Some(name) = cached {
             return if interrupt() { None } else { Some(name) };
         }
-        let grammar = self.header_grammar.get();
+        let grammar = &*self.header_grammar;
         let forest = grammar.parse_prefix(source, code, interrupt).ok()?;
         let reader = Reader {
             grammar,
@@ -704,7 +704,7 @@ impl CommandParser {
             check_interrupt()?;
             return Ok(module);
         }
-        let grammar = self.module_grammar.get();
+        let grammar = &*self.module_grammar;
         let forest = grammar
             .parse_with_interrupt(source, text, interrupt)
             .map_err(|e| Diagnostic {
@@ -812,7 +812,10 @@ impl RascalGrammar {
     fn new(start: &str) -> Self {
         Self((!crate::STANDALONE).then(|| command_grammar(start)))
     }
-    fn get(&self) -> &Grammar {
+}
+impl std::ops::Deref for RascalGrammar {
+    type Target = Grammar;
+    fn deref(&self) -> &Grammar {
         match &self.0 {
             Some(grammar) if !crate::STANDALONE => grammar,
             _ => crate::no_evaluator(),
