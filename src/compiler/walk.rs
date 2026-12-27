@@ -24,12 +24,12 @@ pub(crate) fn clauses<'a>(clauses: &'a [Clause], visit: &mut dyn FnMut(Node<'a>)
         }
     }
 }
-fn parts<'a>(parts: &'a [StringPart], visit: &mut dyn FnMut(Node<'a>)) {
-    let body = |b: &'a TemplateBody, visit: &mut dyn FnMut(Node<'a>)| {
-        b.before.iter().for_each(|s| visit(Node::Stmt(s)));
-        self::parts(&b.parts, visit);
-        b.after.iter().for_each(|s| visit(Node::Stmt(s)));
-    };
+pub(crate) fn template_body<'a>(body: &'a TemplateBody, visit: &mut dyn FnMut(Node<'a>)) {
+    body.before.iter().for_each(|s| visit(Node::Stmt(s)));
+    parts(&body.parts, visit);
+    body.after.iter().for_each(|s| visit(Node::Stmt(s)));
+}
+pub(crate) fn parts<'a>(parts: &'a [StringPart], visit: &mut dyn FnMut(Node<'a>)) {
     for part in parts {
         match part {
             StringPart::Text { .. } => {}
@@ -40,21 +40,21 @@ fn parts<'a>(parts: &'a [StringPart], visit: &mut dyn FnMut(Node<'a>)) {
                 else_body,
             }) => {
                 self::clauses(clauses, visit);
-                body(then_body, visit);
+                template_body(then_body, visit);
                 if let Some(b) = else_body {
-                    body(b, visit);
+                    template_body(b, visit);
                 }
             }
             StringPart::Template(StringTemplate::For { clauses, body: b }) => {
                 self::clauses(clauses, visit);
-                body(b, visit);
+                template_body(b, visit);
             }
             StringPart::Template(
                 StringTemplate::While { condition, body: b }
                 | StringTemplate::DoWhile { body: b, condition },
             ) => {
                 visit(Node::Expr(condition));
-                body(b, visit);
+                template_body(b, visit);
             }
         }
     }
@@ -346,6 +346,31 @@ pub(crate) fn function_nodes<'a>(
     self::body(body, &mut |node| all(node, visit));
 }
 
+/// The names in a regular expression. True: the pattern sets the variable. The rules are
+/// the rules of `regex::Expansion`.
+pub(crate) fn regex_names(raw: &str) -> Vec<(Ident, bool)> {
+    let mut names = Vec::new();
+    let mut rest = raw;
+    while let Some(at) = rest.find(['\\', '<']) {
+        let special = rest[..at].ends_with("(?");
+        let text = &rest[at + 1..];
+        if rest.as_bytes()[at] == b'\\' {
+            rest = text
+                .get(text.chars().next().map_or(0, char::len_utf8)..)
+                .unwrap_or("");
+            continue;
+        }
+        rest = text;
+        let end = text.find(|c: char| !c.is_ascii_alphanumeric());
+        let end = end.unwrap_or(text.len());
+        let binds = text[end..].starts_with(':');
+        if !special && end > 0 && (binds || text[end..].starts_with('>')) {
+            names.push((text[..end].into(), binds));
+        }
+    }
+    names
+}
+
 #[derive(Clone, Copy, PartialEq)]
 enum Encloser {
     For,
@@ -356,6 +381,18 @@ enum Encloser {
     Visit,
 }
 const LOOPS: &[Encloser] = &[Encloser::For, Encloser::While, Encloser::DoWhile];
+/// The statement or the visit catches a jump in this child.
+fn catches(node: Node, child: Node) -> bool {
+    match (node, child) {
+        (Node::Stmt(s), Node::Stmt(child)) => match &s.kind {
+            StmtKind::If(_, yes, _) => std::ptr::eq(&**yes, child),
+            _ => true,
+        },
+        // The actions of a visit.
+        (Node::Expr(_), Node::Stmt(_)) => true,
+        _ => false,
+    }
+}
 /// The names in a part of a function. A nested function counts as part of its parent.
 #[derive(Default)]
 pub(crate) struct Uses {
@@ -375,7 +412,8 @@ pub(crate) struct Uses {
     pub returns: bool,
     /// A `break`, `continue`, `fail`, `append`, or `insert` leaves the part.
     pub transfers: bool,
-    enclosers: Vec<(Encloser, Option<Ident>)>,
+    /// The statements around the current node. True: the node is in a part that catches jumps.
+    enclosers: Vec<(Encloser, Option<Ident>, bool)>,
     label: Option<Ident>,
     closures: usize,
 }
@@ -417,15 +455,12 @@ impl Uses {
                     self.bind(*n);
                 }
                 PatternKind::Regex(raw) => {
-                    for part in raw.split('<').skip(1) {
-                        let name: Ident = part
-                            .split([':', '>'])
-                            .next()
-                            .unwrap_or_default()
-                            .trim()
-                            .into();
-                        self.name(name);
-                        self.bind(name);
+                    for (name, binds) in regex_names(raw) {
+                        if binds {
+                            self.bind(name);
+                        } else {
+                            self.name(name);
+                        }
                     }
                 }
                 PatternKind::Concrete(_, parts) => self.holes(parts, true),
@@ -472,7 +507,10 @@ impl Uses {
                     self.transfers |= !self.enclosed(LOOPS, *target);
                 }
                 StmtKind::Append(target, _) => {
-                    let outside = !self.enclosed(LOOPS, *target);
+                    // The condition of a loop also gives values to the loop.
+                    let outside = !self.enclosers.iter().any(|(kind, label, _)| {
+                        LOOPS.contains(kind) && (target.is_none() || label == target)
+                    });
                     self.transfers |= outside;
                     self.appends |= outside && self.closures > 0;
                 }
@@ -484,7 +522,7 @@ impl Uses {
                     // A do-while loop does not catch a `fail`. A while loop catches it only
                     // if the labels are equal.
                     self.transfers |= self.closures == 0
-                        && !self.enclosers.contains(&(While, *target))
+                        && !self.enclosers.contains(&(While, *target, true))
                         && !self.enclosed(&[For, If, Switch, Visit], *target)
                         && !self.enclosed(&[Switch], None);
                 }
@@ -498,20 +536,23 @@ impl Uses {
         } else {
             Vec::new()
         };
-        self.enclosers.extend(encloser);
-        children(node, &mut |child| self.add(child));
-        if encloser.is_some() {
-            self.enclosers.pop();
-        }
+        children(node, &mut |child| {
+            let entered = catches(node, child);
+            let before = self.enclosers.len();
+            self.enclosers
+                .extend(encloser.map(|(kind, label)| (kind, label, entered)));
+            self.add(child);
+            self.enclosers.truncate(before);
+        });
         if nested {
             self.closures -= 1;
             self.enclosers = outside;
         }
     }
     fn enclosed(&self, kinds: &[Encloser], target: Option<Ident>) -> bool {
-        self.enclosers
-            .iter()
-            .any(|(kind, label)| kinds.contains(kind) && (target.is_none() || *label == target))
+        self.enclosers.iter().any(|(kind, label, entered)| {
+            *entered && kinds.contains(kind) && (target.is_none() || *label == target)
+        })
     }
     fn bind(&mut self, name: Ident) {
         self.bound.insert(name);
