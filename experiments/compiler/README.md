@@ -30,6 +30,11 @@ module is identical. The tool reports the modules that the parser rejects.
 
 `handwritten.rs` is the experiment that came before the compiler. It is not built.
 
+## One executable from a program
+
+[`standalone`](standalone/README.md) makes one executable from a module with `main`. The
+executable has no evaluator, no Rascal parser, and no module loader.
+
 ## Only the library functions in use
 
 `RASCAL_LIBRARY` names a file with one `Module::function` on each line. The build then
