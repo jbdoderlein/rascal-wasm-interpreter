@@ -243,6 +243,25 @@ impl TypeTables {
             visible: session.visible_types.as_ref().map(Shared::downgrade),
         }
     }
+    /// The addresses of the current tables. They identify the tables as long as a
+    /// `TypeTables` value for them exists.
+    pub(super) fn addresses(session: &Session) -> [usize; 4] {
+        fn address<T>(table: &Shared<T>) -> usize {
+            std::ptr::from_ref::<T>(table).addr()
+        }
+        [
+            address(&session.grammar_environment),
+            address(&session.datatypes),
+            address(&session.aliases),
+            session.visible_types.as_ref().map_or(0, address),
+        ]
+    }
+    pub(super) fn are_live(&self) -> bool {
+        self.grammar.strong_count() > 0
+            && self.datatypes.strong_count() > 0
+            && self.aliases.strong_count() > 0
+            && self.visible.as_ref().is_none_or(|v| v.strong_count() > 0)
+    }
     pub(super) fn are_current(&self, session: &Session) -> bool {
         self.are(
             &session.grammar_environment,

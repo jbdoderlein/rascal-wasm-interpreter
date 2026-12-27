@@ -1,8 +1,10 @@
 //! Generic declarations and constructor keyword defaults.
+use super::concrete::TypeTables;
 use super::*;
 use crate::command::ConstructorField;
 use crate::fields::{ConstructorFields, Datatype};
 use crate::grammar_values::SyntaxType;
+use crate::hash::FastMap;
 use crate::value::Constructor;
 
 fn regular_syntax_symbol(ty: Type) -> Option<SyntaxType> {
@@ -14,6 +16,31 @@ fn regular_syntax_symbol(ty: Type) -> Option<SyntaxType> {
     }
 }
 
+/// The meaning of the type names for each set of type tables. The address and the length
+/// of a name identify it.
+#[derive(Default)]
+pub(super) struct TypeNames(FastMap<[usize; 4], (TypeTables, FastMap<(usize, usize), Type>)>);
+impl TypeNames {
+    fn key(name: Name) -> (usize, usize) {
+        let text = name.as_str();
+        (text.as_ptr() as usize, text.len())
+    }
+    fn get(&self, session: &Session, name: Name) -> Option<&Type> {
+        let (_, names) = self.0.get(&TypeTables::addresses(session))?;
+        names.get(&Self::key(name))
+    }
+    fn insert(&mut self, session: &Session, name: Name, ty: Type) {
+        let tables = TypeTables::addresses(session);
+        if !self.0.contains_key(&tables) {
+            // Tables that were removed keep their addresses until this point.
+            self.0.retain(|_, (tables, _)| tables.are_live());
+            let entry = (TypeTables::of(session), FastMap::default());
+            self.0.insert(tables, entry);
+        }
+        let (_, names) = self.0.get_mut(&tables).unwrap();
+        names.insert(Self::key(name), ty);
+    }
+}
 impl Evaluator<'_> {
     pub(super) fn import_reification(&mut self, span: Span) -> Result<(), ExecutionError> {
         let schemas = crate::reification::schemas();
@@ -171,6 +198,63 @@ impl Evaluator<'_> {
             lexical,
         )))
     }
+    /// The meaning of a name depends only on the type tables. The session keeps it.
+    fn resolve_type_name(&self, name: Name, span: Span) -> Result<Type, ExecutionError> {
+        if let Some(ty) = self.session.type_names.borrow().get(self.session, name) {
+            return Ok(ty.clone());
+        }
+        let ty = self.search_type_name(&name, span)?;
+        let mut names = self.session.type_names.borrow_mut();
+        names.insert(self.session, name, ty.clone());
+        Ok(ty)
+    }
+    fn search_type_name(&self, name: &Name, span: Span) -> Result<Type, ExecutionError> {
+        self.check_type_visibility(name, span)?;
+        let syntax = &self.session.grammar_environment.types;
+        if syntax.contains_key(name.as_str()) {
+            return Ok(Type::Syntax(SyntaxType::Sort(name.to_string())));
+        }
+        Ok(
+            if let Some(alias) = self.session.aliases.get(name.as_str()) {
+                let defaults = alias
+                    .parameters
+                    .iter()
+                    .filter_map(|p| {
+                        if let Type::Parameter(n, b) = p {
+                            Some((n.clone(), (**b).clone()))
+                        } else {
+                            None
+                        }
+                    })
+                    .collect();
+                crate::generics::substitute(&alias.ty, &defaults)
+            } else if let Some(data) = self.session.datatypes.get(name.as_str()) {
+                if data.parameters.is_empty() {
+                    Type::Named(*name)
+                } else {
+                    Type::Applied(
+                        *name,
+                        data.parameters
+                            .iter()
+                            .map(|p| {
+                                if let Type::Parameter(_, b) = p {
+                                    (**b).clone()
+                                } else {
+                                    p.clone()
+                                }
+                            })
+                            .collect(),
+                    )
+                }
+            } else {
+                return Err(self.error(
+                    self.type_name_span(name, span),
+                    "UndeclaredType",
+                    format!("Type {name:?} is not declared."),
+                ));
+            },
+        )
+    }
     pub(super) fn resolve_type(&self, ty: &Type, span: Span) -> Result<Type, ExecutionError> {
         Ok(match ty {
             Type::Applied(name, args)
@@ -198,16 +282,7 @@ impl Evaluator<'_> {
             Type::Parameter(name, bound) => {
                 Type::Parameter(name.clone(), Shared::from(self.resolve_type(bound, span)?))
             }
-            Type::Named(name)
-                if self
-                    .session
-                    .grammar_environment
-                    .types
-                    .contains_key(name.as_str()) =>
-            {
-                self.check_type_visibility(name, span)?;
-                Type::Syntax(crate::grammar_values::SyntaxType::Sort(name.to_string()))
-            }
+            Type::Named(name) => self.resolve_type_name(*name, span)?,
             Type::Applied(name, args) if name == "$syntax-alt" => {
                 let mut alternatives = Vec::new();
                 for arg in args {
@@ -284,47 +359,6 @@ impl Evaluator<'_> {
                     ));
                 };
                 Type::Syntax(crate::grammar_values::SyntaxType::Start(Box::new(symbol)))
-            }
-            Type::Named(name) => {
-                self.check_type_visibility(name, span)?;
-                if let Some(alias) = self.session.aliases.get(name.as_str()) {
-                    let defaults = alias
-                        .parameters
-                        .iter()
-                        .filter_map(|p| {
-                            if let Type::Parameter(n, b) = p {
-                                Some((n.clone(), (**b).clone()))
-                            } else {
-                                None
-                            }
-                        })
-                        .collect();
-                    crate::generics::substitute(&alias.ty, &defaults)
-                } else if let Some(data) = self.session.datatypes.get(name.as_str()) {
-                    if data.parameters.is_empty() {
-                        ty.clone()
-                    } else {
-                        Type::Applied(
-                            *name,
-                            data.parameters
-                                .iter()
-                                .map(|p| {
-                                    if let Type::Parameter(_, b) = p {
-                                        (**b).clone()
-                                    } else {
-                                        p.clone()
-                                    }
-                                })
-                                .collect(),
-                        )
-                    }
-                } else {
-                    return Err(self.error(
-                        self.type_name_span(name, span),
-                        "UndeclaredType",
-                        format!("Type {name:?} is not declared."),
-                    ));
-                }
             }
             Type::Applied(name, args) if name == "type" => {
                 if args.len() != 1 {
