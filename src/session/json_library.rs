@@ -45,9 +45,8 @@ impl Evaluator<'_> {
         keywords: &crate::VecMap<TypedValue>,
         span: Span,
     ) -> Option<Result<TypedValue, ExecutionError>> {
-        let (qualification, name) = name
-            .rsplit_once("::")
-            .map_or((None, name), |(q, n)| (Some(q), n));
+        let (qualification, name) =
+            crate::scopes::split_qualified(name).map_or((None, name), |(q, n)| (Some(q), n));
         if !self.session.imports.contains(MODULE)
             || qualification.is_some_and(|q| q != MODULE)
             || !matches!(name, "parseJSON" | "asJSON" | "writeJSON" | "readJSON")

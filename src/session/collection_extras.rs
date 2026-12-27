@@ -698,8 +698,7 @@ impl Evaluator<'_> {
         keywords: &crate::VecMap<TypedValue>,
         span: Span,
     ) -> Option<Result<TypedValue, ExecutionError>> {
-        let (qualification, name) = name
-            .rsplit_once("::")
+        let (qualification, name) = crate::scopes::split_qualified(name)
             .map_or((None, name), |(module, function)| (Some(module), function));
         if name != "isSorted"
             || keywords.is_empty()

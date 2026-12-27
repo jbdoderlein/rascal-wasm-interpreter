@@ -77,7 +77,7 @@ pub(super) fn builtin_name(name: &str, imports: &BTreeSet<String>) -> Option<Str
 }
 
 pub(crate) fn callable_type(name: &str) -> Option<Type> {
-    let (origin, name) = name.rsplit_once("::")?;
+    let (origin, name) = crate::scopes::split_qualified(name)?;
     if !module(origin) || !exports(name) {
         return None;
     }
@@ -535,9 +535,8 @@ impl Evaluator<'_> {
         keywords: &crate::VecMap<TypedValue>,
         span: Span,
     ) -> Option<Result<TypedValue, ExecutionError>> {
-        let (qualification, name) = callee
-            .rsplit_once("::")
-            .map_or((None, callee), |(m, n)| (Some(m), n));
+        let (qualification, name) =
+            crate::scopes::split_qualified(callee).map_or((None, callee), |(m, n)| (Some(m), n));
         // Resolved native bindings carry their origin when a module re-exports them.
         let available = match qualification {
             Some(origin) => module(origin),

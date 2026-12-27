@@ -443,8 +443,7 @@ impl Evaluator<'_> {
         keywords: &crate::VecMap<TypedValue>,
         span: Span,
     ) -> Option<Result<TypedValue, ExecutionError>> {
-        let (qualification, member) = name
-            .rsplit_once("::")
+        let (qualification, member) = crate::scopes::split_qualified(name)
             .map_or((None, name), |(module, member)| (Some(module), member));
         if member != "makeNode"
             || !super::library::module_available("Node", qualification, &self.session.imports)
