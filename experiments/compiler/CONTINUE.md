@@ -3,7 +3,7 @@
 State on 2026-12-27. Read this file first in a new session or on a new machine. Update it
 when the state changes, and delete it when the work is complete.
 
-Read also `AGENTS.md`, decisions D69 and D70 in `docs/DECISIONS.md`, and `README.md` in this
+Read also `AGENTS.md`, decisions D69, D70, and D71 in `docs/DECISIONS.md`, and `README.md` in this
 directory. They contain the approved design and the rules.
 
 ## What the user wants
@@ -24,7 +24,7 @@ worktree and its own files. Review the work of an agent before the merge.
 | Branch | Content | State |
 | --- | --- | --- |
 | `main` | Interpreter, and the first compiler version | Released state, not changed by this work |
-| `compiler` | All constructs, library selection, random tests, suites, standalone programs | `compiler-closures` and `compiler-standalone` are reviewed and merged |
+| `compiler` | All constructs, library selection, random tests, suites, standalone programs, compiled Salix applications, Maven plugin | All work branches are reviewed and merged |
 
 ## Next steps
 
@@ -39,25 +39,37 @@ machine.
 
 `compiler-standalone` is reviewed and merged. `standalone/README.md` has the checks, the sizes,
 and the limits. The review also ran eight modules of `random_programs.py` (seeds 7501 and 7502)
-as standalone programs: 1,917 calls, 0 differences. A standalone program cannot read
-`project://` files yet. Step 3 adds this for Wasm.
+as standalone programs: 1,917 calls, 0 differences. Only a compiled Salix application can read
+`project://` files.
 
-### 3. Compile a Salix application
+### 3. Compiled Salix applications
 
-The example is `state-studio`: 923 lines, entry `statestudio::App` with the expression
-`studioWebApp()`. With `compiler` at `a8e4817`, 127 of its 128 functions compile, and 738 of
-741 functions of `libraries/salix`. The constructs of step 1 should cover the others.
+D71 is implemented: `compile-standalone.sh --application`, the browser host, and the option
+`compiled` of the Maven plugin (`docs/MAVEN_PLUGIN.md`). `standalone/README.md` has the checks,
+the numbers, and the differences from the interpreter.
 
-- The program has no `main`. The browser calls the entry once, keeps the `Content` value with
-  its callback, and then sends requests. See `content_request` in `src/wasm.rs` and `browser/`.
-- The user confirmed the design on 2026-12-27. See D71 in `docs/DECISIONS.md`.
-- Without `state-studio`, use `examples/plain-ql/modules/plainql/App.rsc`. It has reference
-  answers in `experiments/plain-ql`.
-- Project files (`readFile` of a `project://` location) and the CSS must stay available.
-- The application has its own syntax. It thus contains the grammar parser.
-- Measure the file size, the load time, and the time of one event, interpreted and compiled.
-  The interpreter file in the current package is 8.8 MB.
-- Catch: the build needs the Rust compiler. The Maven plugin must call it.
+After the last merge, all 901 native tests passed. The Maven plugin built its example and
+`state-studio` in compiled mode. The example passed `tests/maven-plugin.cjs` in Chromium. A
+temporary script did the same 13 actions in `state-studio` with the interpreter and with the
+compiled file. The 14 DOM states, one CSS colour, and the page errors (none) were equal. It
+used a local server without delay:
+
+| `state-studio` in Chromium, median | Interpreter | Compiled, `-Os` |
+| --- | ---: | ---: |
+| Wasm file after gzip, MB | 2.48 | 1.55 |
+| Page load, ms | 1,996 | 948 |
+| Text change until the last DOM change, ms | 59 | 45 |
+| Other events, ms | 52 | 35 |
+
+Open points:
+
+- **Scope of the expression.** The entry module imports the application module. An expression
+  that uses a private function is thus an error, and an import can compete with a function of
+  the module. An entry function in a copy of the application module is exact and simpler. It
+  changes D71, so the user must confirm it.
+- **Time of one event.** The compiled Rascal code is only about 6 % of the time. Each request
+  compiles the regular expressions of `webApp` again (8 to 20 %). A cache is the first step.
+- Errors of a published application show the `file://` paths of the build machine.
 
 ### 4. Later
 
@@ -81,7 +93,7 @@ These inputs are not in the repository:
   machine. `python3 scripts/package.py --checker` can also make them, but it needs a build of
   Rascal in `references/rascal`. An older version is sufficient, because `suites.py` prepares
   the modules again.
-- **`state-studio`**: it is not a Git repository. Copy the directory.
+- **`state-studio`**: it is a separate repository.
 
 The Maven plugin is in `maven-plugin/`. Its decision is D72 in `docs/DECISIONS.md`.
 

@@ -1696,7 +1696,7 @@ are confirmed on the same day ("ok"). The optimization options are confirmed on
 
 ## D71. Compiled Salix application as one Wasm file
 
-Status: confirmed by the user on 2026-12-27 ("yes for 1 2 and 3"). The three points are: the
+Status: confirmed by the user on 2026-12-27 ("yes for 1 2 and 3") and implemented. The three points are: the
 replacement of only the Wasm file, the checkout as the source of the runtime for the Maven
 plugin, and a build that stops at a rejected construct.
 
