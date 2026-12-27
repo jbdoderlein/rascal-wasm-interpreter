@@ -74,23 +74,23 @@ RASCAL_COMPILED=/tmp/stdlib.rs python3 experiments/upstream-tests/run.py \
 RASCAL_COMPILED=/tmp/stdlib.rs cargo test --locked --release --no-fail-fast
 ```
 
-Results on 2026-12-25:
+Results on 2026-12-27. The checker result is from 2026-12-25, before the last constructs:
 
 - Upstream tests: 6,512 cases in five groups. The only different records are
-  cases in `basic/Locations`: 22 to 26, because the tests use random values. They reach the work budget in the interpreter and
-  pass in compiled code.
+  cases in `basic/Locations`: 22 to 26, because the tests use random values. They reach
+  the work budget in the interpreter and pass in compiled code.
 - Native tests: 895 of 895 pass with the compiled library.
 - Rascal checker: the output is identical for `Rich.rsc` and `Graph.rsc`.
 
 The upstream suites do not show all errors. `differential/run.py` compares the
-interpreter with compiled code on 45 small modules with 1,792 commands. The
+interpreter with compiled code on 59 small modules with 2,387 commands. The
 comparison includes the output and the location of each error:
 
 ```sh
 python3 experiments/compiler/differential/run.py
 ```
 
-These modules found 15 causes of wrong results after the other suites passed. All
+These modules and the random programs found 18 causes of wrong results after the other suites passed. All
 are corrected. Add a module to `differential/agree` for each new construct.
 
 `random_programs.py` writes modules with random functions for the same comparison. Use
