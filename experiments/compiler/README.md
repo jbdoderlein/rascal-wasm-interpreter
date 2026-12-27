@@ -63,7 +63,7 @@ build with five functions.
 
 The input is the 479 `.rsc` files in `stdlib/`, which include the upstream test
 modules. The parser rejects 38 of them, as it does in the interpreter. The other
-modules give 9,232 compiled functions, 245 with interpreted parts, and 591
+modules give 9,513 compiled functions, 193 with interpreted parts, and 362
 interpreted functions. The same suites then run on a binary with and without
 this code:
 
@@ -82,14 +82,14 @@ Results on 2026-12-25:
 - Rascal checker: the output is identical for `Rich.rsc` and `Graph.rsc`.
 
 The upstream suites do not show all errors. `differential/run.py` compares the
-interpreter with compiled code on 40 small modules with 1,527 commands. The
+interpreter with compiled code on 45 small modules with 1,792 commands. The
 comparison includes the output and the location of each error:
 
 ```sh
 python3 experiments/compiler/differential/run.py
 ```
 
-These modules found 12 causes of wrong results after the other suites passed. All
+These modules found 15 causes of wrong results after the other suites passed. All
 are corrected. Add a module to `differential/agree` for each new construct.
 
 `random_programs.py` writes modules with random functions for the same comparison. Use
@@ -121,8 +121,7 @@ milliseconds.
 | `textual()` | 93.5 | 63.8 | 1.5 |
 | `sorting()` | 18.8 | 15.1 | 1.2 |
 
-Regular expressions, closures, and library functions run in the runtime. They
-gain little.
+Regular expressions and library functions run in the runtime. They gain little.
 
 The checker needs about 308 ms in place of 375 ms for `Rich.rsc`, and 530 ms in
 place of 655 ms for `Graph.rsc`.
@@ -145,6 +144,7 @@ The compiled checker is not in the SDK, because the gain is small for its size.
 - An edited module loses its compiled code until the next build.
 - Native functions, and functions that `extend`
   changes in a way that the compiler did not assume run in the evaluator.
-- A function stays in the evaluator if a closure uses a variable that changes, a
-  loop variable, or a variable with a later declaration. The evaluator has one
-  variable for all iterations.
+- A variable that a closure or a nested function uses lives in a runtime scope,
+  because the evaluator has one variable for all iterations. Such a variable is
+  slower than a Rust variable. These cases stay in the evaluator: `append` in a
+  closure to a loop outside it, and an assignment to the name of a nested function.

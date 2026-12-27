@@ -23,6 +23,7 @@ CASES = [
     ("Variables", []),
     ("Language", []),
     ("Position", []),
+    ("Closures", []),
 ]
 
 

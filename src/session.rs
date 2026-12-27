@@ -1405,30 +1405,32 @@ impl Evaluator<'_> {
             || matches!(error, ExecutionError::Diagnostic(d) if matches!(d.kind.as_str(),
             "UnavailableInformation" | "NoParent" | "InvalidUseOfLocation" | "MalFormedURI" | "ArithmeticException" | "AssertionFailed" | "IndexOutOfBounds" | "NoSuchKey" | "MultipleKey" | "NoSuchField" | "NameMismatch" | "ArityMismatch" | "EmptyList" | "EmptySet" | "CallFailed" | "IllegalArgument" | "ParseError" | "IO"))
     }
+    /// The value of `name?`.
+    fn name_defined(&self, name: Ident, span: Span) -> Result<bool, ExecutionError> {
+        if let Some(Binding {
+            value: Value::Boolean(present),
+            ..
+        }) = self.lookup_variable(keyword_presence_name(&name).into())
+        {
+            return Ok(*present);
+        }
+        match self.resolve_name(name, span) {
+            Ok(_) => Ok(true),
+            Err(ExecutionError::Diagnostic(d))
+                if matches!(
+                    d.kind.as_str(),
+                    "UndeclaredVariable" | "UninitializedVariable"
+                ) =>
+            {
+                Ok(false)
+            }
+            Err(error) => Err(error),
+        }
+    }
     fn expression_defined(&mut self, expression: &Expr) -> Result<bool, ExecutionError> {
         self.check(expression.span)?;
         match &expression.kind {
-            ExprKind::Name(name) => {
-                if let Some(Binding {
-                    value: Value::Boolean(present),
-                    ..
-                }) = self.lookup_variable(keyword_presence_name(name).into())
-                {
-                    return Ok(*present);
-                }
-                match self.resolve_name(*name, expression.span) {
-                    Ok(_) => Ok(true),
-                    Err(ExecutionError::Diagnostic(d))
-                        if matches!(
-                            d.kind.as_str(),
-                            "UndeclaredVariable" | "UninitializedVariable"
-                        ) =>
-                    {
-                        Ok(false)
-                    }
-                    Err(error) => Err(error),
-                }
-            }
+            ExprKind::Name(name) => self.name_defined(*name, expression.span),
             ExprKind::Index(receiver, indices) => {
                 let value = self.expr(receiver)?;
                 let keys = self.subscript_keys(indices)?;

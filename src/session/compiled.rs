@@ -282,6 +282,8 @@ fn to_str(value: TypedValue) -> String {
 enum Match {
     /// The pattern has at most one solution.
     Single(Option<Bound>),
+    /// The pattern does not match. These are the variables before the failure.
+    Failed(Bound),
     Search(Box<Matcher>),
     /// A regular expression in a visit of a string.
     Regex(Box<RegexMatch>),
@@ -298,17 +300,15 @@ enum Bound {
 }
 impl Bound {
     fn take(&mut self, name: Ident) -> TypedValue {
+        self.find(name).expect("The pattern sets this variable.")
+    }
+    fn find(&mut self, name: Ident) -> Option<TypedValue> {
         match self {
             Self::Values(values) => {
-                let at = values.iter().position(|(n, _)| *n == name);
-                values
-                    .swap_remove(at.expect("The pattern sets this variable."))
-                    .1
+                let at = values.iter().position(|(n, _)| *n == name)?;
+                Some(values.swap_remove(at).1)
             }
-            Self::Shared(values) => values
-                .get(name)
-                .expect("The pattern sets this variable.")
-                .clone(),
+            Self::Shared(values) => values.get(name).cloned(),
         }
     }
 }
@@ -316,6 +316,7 @@ impl Match {
     fn next(&mut self, e: &mut Evaluator) -> Result<Option<Bound>, ExecutionError> {
         match self {
             Self::Single(bound) => Ok(bound.take()),
+            Self::Failed(_) => Ok(None),
             Self::Search(matcher) => Ok(e.matcher_next(matcher)?.map(Bound::Shared)),
             Self::Regex(found) => {
                 let next = found.cursor.next_with_range(e.interrupt, found.span);
@@ -325,6 +326,14 @@ impl Match {
                     Bound::Shared(bindings)
                 }))
             }
+        }
+    }
+    /// The variables that the evaluator keeps after the last solution.
+    fn last(self) -> Option<Bound> {
+        match self {
+            Self::Failed(bound) => Some(bound),
+            Self::Search(matcher) => Some(Bound::Shared(matcher.last_bindings().clone())),
+            Self::Single(_) | Self::Regex(_) => None,
         }
     }
     /// Use the type parameters that the last solution of a formal parameter binds.
@@ -397,7 +406,9 @@ fn is_leaving<T>(result: &Result<T, ExecutionError>) -> bool {
     matches!(result, Err(ExecutionError::Transfer(flow)) if matches!(**flow, Flow::Break(None)))
 }
 
-/// The scope of a syntax node that the evaluator interprets.
+/// The runtime scope of a syntax node that the evaluator interprets, or of the variables
+/// that a nested function can use.
+#[derive(Clone, Copy)]
 struct Frame {
     scope: usize,
     parent: usize,
@@ -537,17 +548,19 @@ impl Evaluator<'_> {
                 .map(|names| names.iter().map(|name| (*name).into()).collect())
         });
         let scopes = &self.session.scopes;
-        if f.unresolved_import_order
-            || !f.type_bindings.is_empty()
-            || !f.dynamic_type_bindings.is_empty()
-        {
+        if f.unresolved_import_order {
             return false;
         }
         if no_variable.is_empty() && no_name.is_empty() && variable.is_empty() {
             return true;
         }
-        let key = (scopes.get(f.environment).root == Some(f.environment))
-            .then_some((f.environment, std::ptr::from_ref(c).addr()));
+        // A nested function that uses no name of its scopes gives the result of the module.
+        let key = [no_variable, no_name, variable]
+            .iter()
+            .try_fold(f.environment, |_, names| {
+                scopes.root_without(f.environment, names)
+            })
+            .map(|root| (root, std::ptr::from_ref(c).addr()));
         if let Some(key) = key {
             let mut resolved = scopes.resolved.borrow_mut();
             if let Some(accepted) = resolved.current(scopes.declarations()).accepted.get(&key) {
@@ -576,7 +589,10 @@ impl Evaluator<'_> {
         read: impl FnOnce(&TypedValue) -> T,
     ) -> Result<T, ExecutionError> {
         let scopes = &self.session.scopes;
-        let key = (self.scope, name);
+        let Some(root) = scopes.root_without(self.scope, &[name]) else {
+            return self.resolve_name(name, span).map(|value| read(&value));
+        };
+        let key = (root, name);
         if let Some(value) = scopes
             .resolved
             .borrow_mut()
@@ -589,8 +605,7 @@ impl Evaluator<'_> {
         let value = self.resolve_name(name, span)?;
         let result = read(&value);
         // An assignment to a variable does not change `declarations`.
-        if scopes.get(self.scope).root == Some(self.scope)
-            && crate::scopes::split_qualified(&name).is_none()
+        if crate::scopes::split_qualified(&name).is_none()
             && self.lookup(name).is_some_and(|b| b.callable_declaration)
         {
             scopes.resolved.borrow_mut().names.insert(key, value);
@@ -956,7 +971,14 @@ impl Evaluator<'_> {
         let matched = self
             .match_single(pattern, value, ty, &mut values)
             .map_err(|e| self.error(e.span, e.kind, e.message))?;
-        Ok(matched.map(|matched| Match::Single(matched.then_some(Bound::Values(values)))))
+        Ok(matched.map(|matched| {
+            let bound = Bound::Values(values);
+            if matched {
+                Match::Single(Some(bound))
+            } else {
+                Match::Failed(bound)
+            }
+        }))
     }
     /// Match a pattern for which `is_single` is true. The order of the checks is the order
     /// of `Matcher`. None: this value needs the matcher.
@@ -1057,6 +1079,15 @@ impl Evaluator<'_> {
         let (resolved, subject) = self.prepare_subject(pattern, subject, self.current_span)?;
         self.matching(&resolved.pattern, resolved.single, subject)
     }
+    /// `pattern := subject` for a pattern that sets a variable in a runtime scope.
+    fn match_shared(
+        &mut self,
+        pattern: &Pattern,
+        subject: TypedValue,
+    ) -> Result<Match, ExecutionError> {
+        let (resolved, subject) = self.prepare_subject(pattern, subject, self.current_span)?;
+        self.matching(&resolved.pattern, false, subject)
+    }
     /// A `switch` case.
     fn match_case(
         &mut self,
@@ -1130,6 +1161,23 @@ impl Evaluator<'_> {
             ty: ty.clone(),
         };
         self.matching(pattern, single, subject)
+    }
+    /// `match_element` for a pattern that sets a variable in a runtime scope. After a
+    /// match, the evaluator sets the variables again only if it uses a matcher.
+    fn match_shared_element(
+        &mut self,
+        pattern: &ResolvedPattern,
+        single: bool,
+        value: &Value,
+        ty: &Type,
+    ) -> Result<Match, ExecutionError> {
+        let is_variable = |p: &ResolvedPattern| matches!(&*p.kind, R::Bind { .. });
+        let direct = single
+            && match &*pattern.kind {
+                R::Tuple(fields) => fields.iter().all(is_variable),
+                _ => is_variable(pattern),
+            };
+        self.match_element(pattern, direct, value, ty)
     }
     /// Match an element with a variable, or with a tuple of variables and wildcards.
     fn element<const N: usize>(
@@ -1256,7 +1304,7 @@ impl Evaluator<'_> {
             unreachable!()
         };
         let mut run = |e: &mut Evaluator, value: Value, string: bool| {
-            let saved_span = e.current_span;
+            let (saved_span, saved_scope) = (e.current_span, e.scope);
             let mut visited = Visited {
                 value: &value,
                 string,
@@ -1266,7 +1314,9 @@ impl Evaluator<'_> {
                 range: None,
                 active: false,
             };
-            let rule = match rules(e, &mut visited) {
+            let rule = rules(e, &mut visited);
+            e.scope = saved_scope;
+            let rule = match rule {
                 Err(ExecutionError::Transfer(flow)) if visited.active => match *flow {
                     Flow::Insert(value) => Ok(Rule::Insert(value)),
                     other => Err(ExecutionError::Transfer(Box::new(other))),
@@ -1399,7 +1449,7 @@ impl Evaluator<'_> {
         ))
     }
 
-    // Syntax nodes that the evaluator interprets
+    // Runtime scopes
     fn enter(&mut self) -> Frame {
         let parent = self.scope;
         let mark = self.session.scopes.captures.get();
@@ -1435,6 +1485,54 @@ impl Evaluator<'_> {
     fn leave(&mut self, frame: Frame) {
         self.scope = frame.parent;
         self.session.scopes.release(frame.scope, frame.mark);
+    }
+    /// The variables of the current scope.
+    fn bindings(&self) -> crate::scopes::Bindings {
+        self.session.scopes.get(self.scope).bindings.clone()
+    }
+    /// Remove the variables of the last solution for the formal parameters.
+    fn restore(&mut self, bindings: &crate::scopes::Bindings) {
+        let scope = self.session.scopes.get_mut(self.scope);
+        scope.bindings.clone_from(bindings);
+    }
+    /// Set a variable of a pattern in the current scope. If the scope had the variable
+    /// before the match, the pattern compared the values and did not set it.
+    fn bind(&mut self, bound: &mut Bound, name: Ident) {
+        if let Some(value) = bound.find(name) {
+            self.give(name, value, true);
+        }
+    }
+    /// Set the variables that the evaluator keeps after the last solution.
+    fn bind_last(&mut self, found: Match, names: &[Ident]) {
+        if let Some(mut bound) = found.last() {
+            names.iter().for_each(|name| self.bind(&mut bound, *name));
+        }
+    }
+    /// Copy the variables of the enclosing scope, for one solution of a reducer.
+    fn copy_bindings(&mut self) {
+        let scopes = &mut self.session.scopes;
+        let parent = scopes.get(self.scope).parent.expect("A block is open.");
+        let bindings = scopes.get(parent).bindings.clone();
+        scopes.get_mut(self.scope).bindings = bindings;
+    }
+    /// The function value of a closure in the current scope.
+    fn closure(&mut self, node: &Expr) -> Result<TypedValue, ExecutionError> {
+        self.lambda_expression(node)
+    }
+    /// Declare a nested function in the current scope.
+    fn nested_function(&mut self, node: &Stmt) -> Result<(), ExecutionError> {
+        self.function_statement(node).map(|_| ())
+    }
+    /// The value of `name?` for a Rust variable. A keyword parameter of an enclosing
+    /// function with the same name decides it.
+    fn local_defined(&self, presence: Ident) -> bool {
+        match self.lookup_variable(presence) {
+            Some(Binding {
+                value: Value::Boolean(present),
+                ..
+            }) => *present,
+            _ => true,
+        }
     }
     /// Interpret a statement. Give the value of a `return` statement in it.
     fn run_statement(&mut self, statement: &Stmt) -> CompiledResult {

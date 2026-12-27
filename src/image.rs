@@ -486,6 +486,20 @@ impl Stored for ExprKind {
                 };
                 put!(20 last)
             }
+            Self::Lambda {
+                syntax,
+                result,
+                parameters,
+                keywords,
+                guard,
+                is_default,
+                body,
+            } => {
+                put!(21 syntax, result, parameters, keywords);
+                write_guard(guard, w);
+                is_default.write(w);
+                body.span.write(w);
+            }
             _ => w.number(0),
         }
     }
@@ -535,6 +549,15 @@ impl Stored for ExprKind {
                 });
                 Self::Interpolated(last.into_iter().collect())
             }
+            21 => Self::Lambda {
+                syntax: Stored::read(r),
+                result: Stored::read(r),
+                parameters: Stored::read(r),
+                keywords: Stored::read(r),
+                guard: read_guard(r),
+                is_default: Stored::read(r),
+                body: compiled_statement(Stored::read(r)).into(),
+            },
             _ => unreachable!("The image is valid."),
         }
     }
@@ -600,7 +623,15 @@ record!(PropertyTags {
 impl Stored for FunctionBody {
     fn write(&self, w: &mut Writer) {
         match self {
-            Self::Memoized { .. } => unreachable!("A declared function has no memo tag."),
+            // Only a nested function still has its memo tag.
+            Self::Memoized {
+                configuration,
+                body,
+            } => {
+                w.number(4);
+                configuration.write(w);
+                body.write(w);
+            }
             Self::Expression(value) => {
                 w.number(0);
                 value.write(w);
@@ -625,26 +656,70 @@ impl Stored for FunctionBody {
             0 => Self::Expression(Stored::read(r)),
             1 => Self::Block(compiled_statement(Stored::read(r)).into()),
             2 => Self::Constructor(Stored::read(r)),
-            _ => Self::Native {
+            3 => Self::Native {
                 binding: Stored::read(r),
                 span: Stored::read(r),
+            },
+            _ => Self::Memoized {
+                configuration: Stored::read(r),
+                body: Stored::read(r),
             },
         }
     }
 }
-/// The declaration of a variable. Its initial value is compiled code.
+/// The runtime executes only declarations. The initial value of a variable and the body of
+/// a function are compiled code.
 impl Stored for Stmt {
     fn write(&self, w: &mut Writer) {
-        let StmtKind::Declare(ty, variables) = &self.kind else {
-            unreachable!("A program contains only declarations of variables.")
-        };
-        ty.write(w);
-        variables.write(w);
+        match &self.kind {
+            StmtKind::Declare(ty, variables) => {
+                w.number(0);
+                ty.write(w);
+                variables.write(w);
+            }
+            StmtKind::Function {
+                syntax,
+                result,
+                name,
+                parameters,
+                keywords,
+                guard,
+                is_default,
+                body,
+                is_test,
+            } => {
+                w.number(1);
+                syntax.write(w);
+                result.write(w);
+                name.write(w);
+                parameters.write(w);
+                keywords.write(w);
+                write_guard(guard, w);
+                is_default.write(w);
+                body.write(w);
+                is_test.write(w);
+            }
+            other => panic!("A program cannot store {other:?}."),
+        }
         self.span.write(w);
     }
     fn read(r: &mut Reader) -> Self {
+        let kind = match r.number() {
+            0 => StmtKind::Declare(Stored::read(r), Stored::read(r)),
+            _ => StmtKind::Function {
+                syntax: Stored::read(r),
+                result: Stored::read(r),
+                name: Stored::read(r),
+                parameters: Stored::read(r),
+                keywords: Stored::read(r),
+                guard: read_guard(r),
+                is_default: Stored::read(r),
+                body: Stored::read(r),
+                is_test: Stored::read(r),
+            },
+        };
         Self {
-            kind: StmtKind::Declare(Stored::read(r), Stored::read(r)),
+            kind,
             span: Stored::read(r),
         }
     }

@@ -367,8 +367,12 @@ pub(crate) struct Uses {
     pub bound: BTreeSet<Ident>,
     /// The names that the part itself binds or assigns, without its nested functions.
     pub own: BTreeSet<Ident>,
-    /// The names in nested functions.
+    /// The names in nested functions, and the names of the nested functions.
     pub captured: BTreeSet<Ident>,
+    /// The part contains a nested function.
+    pub nests: bool,
+    /// A nested function gives a value to a loop outside it.
+    pub appends: bool,
     pub returns: bool,
     /// A `break`, `continue`, `fail`, `append`, or `insert` leaves the part.
     pub transfers: bool,
@@ -454,6 +458,7 @@ impl Uses {
                 StmtKind::Solve(ns, ..) => ns.iter().for_each(|(n, _)| self.name(*n)),
                 StmtKind::Function { name, keywords, .. } => {
                     self.bind(*name);
+                    self.captured.insert(*name);
                     self.bound.extend(keywords.iter().map(|k| k.name));
                     nested = true;
                 }
@@ -468,7 +473,9 @@ impl Uses {
                     self.transfers |= !self.enclosed(LOOPS, *target);
                 }
                 StmtKind::Append(target, _) => {
-                    self.transfers |= !self.enclosed(LOOPS, *target);
+                    let outside = !self.enclosed(LOOPS, *target);
+                    self.transfers |= outside;
+                    self.appends |= outside && self.closures > 0;
                 }
                 StmtKind::Insert(..) => {
                     self.transfers |= !self.enclosed(&[Encloser::Visit], None);
@@ -486,6 +493,7 @@ impl Uses {
             },
         }
         let outside = if nested {
+            self.nests = true;
             self.closures += 1;
             std::mem::take(&mut self.enclosers)
         } else {

@@ -4,7 +4,8 @@
 Use: random_programs.py DIRECTORY SEED [MODULES]
 
 Each function uses statements and expressions that change local variables, print, fail,
-throw, or have more than one solution. Closures and nested functions share variables. The same seed gives the same modules.
+throw, or have more than one solution. Closures and nested functions share variables.
+Some closures run after the call that makes them. The same seed gives the same modules.
 """
 import random
 import sys
@@ -20,6 +21,10 @@ bool yes(bool b) {{ print(b ? "y" : "n"); return b; }}
 int pick(0) = 10;
 int pick(int n) {{ if (n > 3) fail; return n; }}
 default int pick(int n) = -n;
+list[int()] kept = [];
+void keep(int() f) {{ kept += [f]; }}
+list[value] flush() {{ fs = kept; kept = []; return [run(f) | f <- fs]; }}
+value run(int() f) {{ try return f(); catch value v: return "error"; }}
 int size0(list[value] l) = (0 | it + 1 | _ <- l);
 public T t0 = pair(leaf(1), pair(named("a"), leaf(2)));
 """
@@ -107,6 +112,10 @@ class Function:
             lambda: (f"pair(T {a}, _) := {e('T')}", {a: "T"}),
             lambda: (f"/int {a} := {e('T')}", {a: "int"}),
             lambda: (f"<int {a}, bool {b}> := <{e('int')}, {e('bool')}>", {a: "int", b: "bool"}),
+            lambda: (f"{a} <- {e('list[int]')}", {a: "int"}),
+            lambda: (f"{a} := {e('int')}", {a: "int"}),
+            lambda: (f"<{a}, {b}> <- [<{e('int')}, {e('int')}>, <{e('int')}, 2>]", {a: "int", b: "int"}),
+            lambda: (f"{a} <- {e('list[int]')} && {b} <- {e('list[int]')}", {a: "int", b: "int"}),
             lambda: (e("bool"), {}),
         ])()
 
@@ -133,8 +142,8 @@ class Function:
         ty = r.choice(TYPES)
         kind = r.choice(["declare", "declare", "infer", "assign", "assign", "print"]
                         + (["if", "if", "for", "while", "switch", "try", "visit", "do"] if depth > 0 else [])
-                        + ["fail", "return", "throw", "element", "assert"]
-                        + (["function", "closure", "closures"] if depth > 0 else []) + (["break", "continue", "append"] if loop else []))
+                        + ["swap", "fail", "return", "throw", "element", "assert"]
+                        + (["function", "closure", "closures", "keep", "recursive", "keyword", "later"] if depth > 0 else []) + (["break", "continue", "append"] if loop else []))
         if kind in ("fail", "return", "throw", "break", "continue") and r.random() < 0.6:
             kind = "print"
         if kind in ("declare", "infer"):
@@ -166,6 +175,41 @@ class Function:
             self.put(n, f"{name} = [int() {{ return {self.expression('int', inner, 1)}; }} | {item} <- {e('list[int]')}];")
             self.assignment(scope, n)
             self.put(n, f'println("<[{call}() | {call} <- {name}]>");')
+        elif kind == "keep":
+            self.put(n, "keep(int() {")
+            self.block(scope, n + 1, depth - 1, False, 2)
+            self.put(n + 1, f"return {e('int', 1)};")
+            self.put(n, "});")
+        elif kind == "recursive":
+            name, argument = self.name(), self.name()
+            inner = scope | {argument: "int"}
+            self.put(n, f"int {name}(int {argument}) {{")
+            self.put(n + 1, f"if ({argument} <= 0 || {argument} > 4) return {self.expression('int', inner, 1)};")
+            # The body does not change the argument, so the recursion ends.
+            self.block(scope, n + 1, depth - 1, False, 2)
+            self.put(n + 1, f"return {name}({argument} - 1) + {self.expression('int', inner, 1)};")
+            self.put(n, "}")
+            self.put(n, f'println("<{name}(3)>");')
+        elif kind == "keyword":
+            name, argument, option = self.name(), self.name(), self.name()
+            self.put(n, f"int {name}(int {argument}, int {option} = {self.expression('int', scope | {argument: 'int'}, 1)}) {{")
+            inner = scope | {argument: "int", option: "int"}
+            self.block(inner, n + 1, depth - 1, False, 2)
+            self.put(n + 1, f"keep(int() {{ {option} += 1; return {option}? ? {option} : {argument}; }});")
+            self.put(n + 1, f"return {self.expression('int', inner, 1)};")
+            self.put(n, "}")
+            self.put(n, f'println("<{name}({e("int", 1)})>,<{name}({e("int", 1)}, {option} = {e("int", 1)})>");')
+            scope[name] = "function"
+        elif kind == "later":
+            # The function uses a variable with a later declaration.
+            name, variable = self.name(), self.name()
+            self.put(n, f"int {name}(int {self.name()}) {{ {variable} += 1; return {variable}; }}")
+            self.put(n, f"int {variable} = {e('int', 1)};")
+            scope[name], scope[variable] = "function", "int"
+        elif kind == "swap":
+            a, b = self.variable("int", scope), self.variable("int", scope)
+            if a and b and a != b:
+                self.put(n, f"<{a}, {b}> = <{e('int', 1)}, {a}>;")
         elif kind == "print":
             self.put(n, f'println("<{e(ty)}>");')
         elif kind == "assert":
@@ -246,7 +290,7 @@ def main():
             body = "\n".join(function.lines)
             text += f'value f{f}(int p, list[int] q, T u) {{\n{body}\n  return {result};\n}}\ndefault value f{f}(int p, list[int] q, T u) = "failed";\n'
             for arguments in ("0, [], leaf(0)", "2, [3,1,2], t0", "5, [4,4], pair(leaf(5), leaf(6))"):
-                calls += f"// > f{f}({arguments});\n"
+                calls += f"// > f{f}({arguments});\n// > flush();\n"
         (directory / f"{name}.rsc").write_text(text + calls)
 
 
