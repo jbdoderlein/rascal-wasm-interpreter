@@ -1718,3 +1718,21 @@ plugin, and a build that stops at a rejected construct.
   the plugin. The machine of the developer needs Rust and the target `wasm32-unknown-unknown`.
 - If the compiler rejects a construct, the Maven build stops and shows the locations. It does
   not use the interpreter in its place.
+
+## D72. Maven plugin for web applications
+
+Status: confirmed by the user on 2026-12-25 and implemented.
+
+- The plugin adds a web application to the build of a JVM Rascal project. The JVM project configuration stays.
+- A Rascal script on the JVM reads the application modules and reports the differences from rascal-wasm.
+  The user selected JVM Rascal for this step. Rascal can parse its own source, and new rules are Rascal functions.
+- The build does not execute the application.
+- Problems are Maven warnings. A problem that prevents startup also prevents the application output.
+  The `strict` option stops the build.
+- The interpreter supplies the list of supported library modules and functions. A comparison of source files is not
+  sufficient, because Rust modules replace some library modules.
+- The plugin is installed locally. A public repository is a pending choice.
+- The `serve` goal supplies the packaged site with the required headers. Automatic rebuild is a later increment.
+
+Alternatives not selected: the Wasm runtime on the JVM (Chicory), and the native `rascal` program.
+See [the plugin documentation](MAVEN_PLUGIN.md).

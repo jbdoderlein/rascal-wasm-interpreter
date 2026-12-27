@@ -83,9 +83,7 @@ These inputs are not in the repository:
   the modules again.
 - **`state-studio`**: it is not a Git repository. Copy the directory.
 
-The Maven plugin is on branch `maven-plugin`. It is not merged. Its entry D69 in
-`docs/DECISIONS.md` has the same number as the compiler decision. Give it a new number in the
-merge.
+The Maven plugin is in `maven-plugin/`. Its decision is D72 in `docs/DECISIONS.md`.
 
 ## Memory
 

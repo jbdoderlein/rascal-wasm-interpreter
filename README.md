@@ -81,6 +81,7 @@ General Java interoperability and the complete Rascal packaging system remain ou
 - [Module dependencies and reification](docs/MODULES_REIFICATION.md): editor imports, shared ADTs, reloads, and type values.
 - [Salix language prerequisites](docs/SALIX_PREREQUISITES.md): the four completed prerequisites and their limits.
 - [Core matching](docs/MATCHING.md): supported patterns, reference behavior, and executed checks.
+- [Maven plugin](docs/MAVEN_PLUGIN.md): package a Salix application of a JVM Rascal project.
 - [Project plan](docs/PLAN.md): stages and completion criteria.
 - [Architecture decisions](docs/DECISIONS.md): confirmed direction and pending choices.
 - [Parser feasibility](docs/PARSER_FEASIBILITY.md): executed results and the approved parser direction.
