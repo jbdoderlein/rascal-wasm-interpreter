@@ -1736,3 +1736,19 @@ Status: confirmed by the user on 2026-12-25 and implemented.
 
 Alternatives not selected: the Wasm runtime on the JVM (Chicory), and the native `rascal` program.
 See [the plugin documentation](MAVEN_PLUGIN.md).
+
+## D73. Standalone checker
+
+Status: pending. The user must confirm each choice. Only an experiment exists.
+
+The pinned checker compiles without the evaluator. See
+[the experiment](../experiments/compiler/checker/README.md). The open choices are:
+
+- **Use in the SDK.** Recommendation: not now. The file is about 5 MB larger after gzip, and the
+  first check in Wasm is slower.
+- **Texts of library modules.** The checker parses the text of some library modules.
+  Recommendation: the program contains selected texts, as in the experiment (`RASCAL_TEXTS`).
+- **Type models of a native program.** The experiment reads them from the working directory.
+  Recommendation: a command option for the location.
+- **Wasm interface.** The experiment uses a `Content` request. Recommendation: no dedicated
+  export before the checker is a part of the SDK.

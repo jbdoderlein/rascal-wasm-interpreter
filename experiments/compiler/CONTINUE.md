@@ -28,12 +28,19 @@ worktree and its own files. Review the work of an agent before the merge.
 
 ## Next steps
 
-### 1. Compare the checker again
+### 1. The compiled checker
 
-`compiler-closures` is reviewed and merged. The random programs, the upstream tests, and a
-review found eleven errors in it. All are corrected, or are in the limits in `README.md`. The
-checker comparison of `suites.py` did not run after this, because its files were not on the
-machine.
+The pinned Rascal checker compiles as a standalone program, native and Wasm. The comparison has
+918 cases and 1,038 checks. Linked and standalone programs had no difference from the
+interpreter. A check of the merged source with `-O1` and 160 of these cases also had none.
+`checker/README.md` has the commands, the numbers, and the profile.
+
+- Repeated checks of large modules need 21 to 32 % less time. The start is faster.
+- The Wasm file is three times larger after gzip, and the first check in Wasm is slower.
+- The runtime uses most of the time, mainly to copy and remove values. The generated code uses
+  only 5 %.
+
+The checker is not a part of the SDK. The user must decide D73 first. It did not run in a browser.
 
 ### 2. Standalone programs
 
@@ -74,7 +81,6 @@ Open points:
 ### 4. Later
 
 - Browser tests before the next SDK release. They did not run in this work.
-- Measure the Wasm size and time of the compiled checker again.
 
 ## Prepare a machine
 
