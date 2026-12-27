@@ -37,7 +37,7 @@ fn class(layout: &Layout) -> Option<usize> {
 
 // SAFETY: a block goes to the list of its own size, and only a new layout with that size takes it.
 unsafe impl GlobalAlloc for SmallBlocks {
-    #[inline]
+    #[inline(never)]
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
         let Some(class) = class(&layout) else {
             return System.alloc(layout);
@@ -50,7 +50,7 @@ unsafe impl GlobalAlloc for SmallBlocks {
         lists.free[class] = *block.cast::<*mut u8>();
         block
     }
-    #[inline]
+    #[inline(never)]
     unsafe fn dealloc(&self, block: *mut u8, layout: Layout) {
         let Some(class) = class(&layout) else {
             return System.dealloc(block, layout);
