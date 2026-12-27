@@ -12,7 +12,7 @@ pub(crate) mod walk;
 #[cfg(not(target_arch = "wasm32"))]
 pub use output::{compile_modules, CompiledCode, FunctionReport};
 #[cfg(not(target_arch = "wasm32"))]
-pub use reach::{compile_program, Program};
+pub use reach::{compile_application, compile_program, Program};
 
 #[cfg(not(target_arch = "wasm32"))]
 mod output {

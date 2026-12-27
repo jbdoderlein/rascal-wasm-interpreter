@@ -3,6 +3,11 @@
 //! This increment prepares a restricted grammar-module syntax and retains shared parse forests.
 //! It evaluates basic values, closures, collections, data constructors, and statements in persistent sessions.
 
+#[cfg(any(
+    not(target_arch = "wasm32"),
+    all(feature = "standalone", feature = "browser-salix")
+))]
+mod application;
 mod benchmark;
 mod binary_value;
 #[path = "session/case_tables.rs"]
@@ -64,12 +69,18 @@ fn no_evaluator() -> ! {
     panic!("Internal error: the compiled program needs the evaluator.")
 }
 
-#[cfg(all(target_arch = "wasm32", not(feature = "standalone")))]
+// A standalone program has these exports only if it is a Salix application.
+#[cfg(all(
+    target_arch = "wasm32",
+    any(not(feature = "standalone"), feature = "browser-salix")
+))]
 mod wasm;
 
 pub use binary_value::relocate_library_model;
 #[cfg(not(target_arch = "wasm32"))]
-pub use compiler::{compile_modules, compile_program, CompiledCode, FunctionReport, Program};
+pub use compiler::{
+    compile_application, compile_modules, compile_program, CompiledCode, FunctionReport, Program,
+};
 pub use forest::{Alternative, ForestNode, NodeId, NodeKind, ParseForest};
 pub use grammar::{
     Grammar, GrammarBuilder, GrammarError, Nonterminal, Production, ProductionId, Symbol,

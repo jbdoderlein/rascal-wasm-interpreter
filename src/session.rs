@@ -46,6 +46,12 @@ mod salix_libraries;
 #[cfg(any(feature = "standalone", not(target_arch = "wasm32")))]
 mod standalone;
 mod string_encodings;
+#[cfg(all(
+    target_arch = "wasm32",
+    feature = "standalone",
+    feature = "browser-salix"
+))]
+pub(crate) use standalone::Application;
 #[cfg(feature = "standalone")]
 pub use standalone::{Program, Run};
 mod string_library;
@@ -405,13 +411,7 @@ impl Session {
         let command = match command {
             Ok(c) => c,
             Err(d) => {
-                return Evaluation {
-                    preview: None,
-                    display: None,
-                    value: None,
-                    output: String::new(),
-                    diagnostic: Some(d),
-                };
+                return Evaluation::error(d);
             }
         };
         let mut e = Evaluator {
@@ -433,6 +433,23 @@ impl Session {
             literal_span: None,
         };
         let result = e.command(command);
+        e.evaluation(result)
+    }
+}
+impl Evaluation {
+    pub(crate) fn error(diagnostic: Diagnostic) -> Self {
+        Self {
+            preview: None,
+            display: None,
+            value: None,
+            output: String::new(),
+            diagnostic: Some(diagnostic),
+        }
+    }
+}
+impl Evaluator<'_> {
+    /// The answer to the host for the result of a command.
+    fn evaluation(&mut self, result: Result<TypedValue, ExecutionError>) -> Evaluation {
         let response = match result {
             Ok(TypedValue {
                 value: Value::Void, ..
@@ -440,25 +457,25 @@ impl Session {
                 preview: None,
                 display: None,
                 value: None,
-                output: e.output,
+                output: std::mem::take(&mut self.output),
                 diagnostic: None,
             },
             Ok(v) => {
-                let preview = e.capture_content_value(&v);
+                let preview = self.capture_content_value(&v);
                 match preview {
                     Ok(preview) => Evaluation {
                         preview,
                         display: content::display(&v.value),
                         value: Some(v.value.display()),
-                        output: e.output,
+                        output: std::mem::take(&mut self.output),
                         diagnostic: None,
                     },
                     Err(error) => Evaluation {
                         preview: None,
                         display: None,
                         value: Some(v.value.display()),
-                        output: e.output,
-                        diagnostic: Some(error.into_diagnostic(&e.source)),
+                        output: std::mem::take(&mut self.output),
+                        diagnostic: Some(error.into_diagnostic(&self.source)),
                     },
                 }
             }
@@ -467,7 +484,7 @@ impl Session {
                     ExecutionError::Diagnostic(d) => *d,
                     ExecutionError::Thrown(exception) => exception.diagnostic,
                     ExecutionError::Transfer(_) => Diagnostic::at(
-                        &e.source,
+                        &self.source,
                         Span { start: 0, end: 0 },
                         "UnexpectedControlFlow",
                         "Control flow has no enclosing target.",
@@ -477,12 +494,12 @@ impl Session {
                     preview: None,
                     display: None,
                     value: None,
-                    output: e.output,
+                    output: std::mem::take(&mut self.output),
                     diagnostic: Some(diagnostic),
                 }
             }
         };
-        e.session.scopes.collect();
+        self.session.scopes.collect();
         response
     }
 }
