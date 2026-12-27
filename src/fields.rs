@@ -221,12 +221,10 @@ fn constructor_fields<'a>(
         // A binary file reader that does not see a datatype gives its values a
         // declaration without keyword fields. The datatype that is visible here
         // declares them, such as `Tree.src`.
-        let keywords = match visible() {
-            Some(seen) if declaration.declaration_only && declaration.keywords.is_empty() => {
-                &seen.keywords
-            }
-            _ => &declaration.keywords,
-        };
+        let seen = (declaration.declaration_only && declaration.keywords.is_empty())
+            .then(visible)
+            .flatten();
+        let keywords = seen.map_or(&declaration.keywords, |seen| &seen.keywords);
         return Some((&declaration.fields, keywords));
     }
     visible().map(|fields| (&fields.positional[..], &fields.keywords[..]))
@@ -272,8 +270,10 @@ fn field_type(value: &Value, ty: &Type, definitions: &Datatypes) -> Type {
     else {
         return ty.clone();
     };
-    let bindings = definitions
-        .get(datatype.as_str())
+    // Most datatypes have no type parameters. Then the search is not necessary.
+    let schema = (!arguments.is_empty()).then(|| definitions.get(datatype.as_str()));
+    let bindings = schema
+        .flatten()
         .into_iter()
         .flat_map(|d| &d.parameters)
         .zip(arguments.iter())
