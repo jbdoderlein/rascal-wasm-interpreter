@@ -1535,6 +1535,9 @@ impl<'e> Evaluator<'e> {
         mode: ClauseMode,
         visit: &mut dyn FnMut(&mut Self) -> Result<bool, ExecutionError>,
     ) -> Result<WalkResult, ExecutionError> {
+        if STANDALONE {
+            no_evaluator()
+        }
         if index == clauses.len() {
             return Ok(WalkResult {
                 matched: true,

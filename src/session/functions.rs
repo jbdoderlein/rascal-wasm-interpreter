@@ -1239,6 +1239,9 @@ impl Evaluator<'_> {
         call_source: &Source,
         span: Span,
     ) -> Result<Option<TypedValue>, ExecutionError> {
+        if STANDALONE {
+            no_evaluator()
+        }
         if index == args.len() {
             return self.execute_bound_body(f, keywords, call_source, span);
         }
