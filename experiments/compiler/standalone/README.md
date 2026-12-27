@@ -220,6 +220,9 @@ the interpreter needs.
   cause is that the interpreter already executed the same functions of the runtime.
 - One event is 1.1 to 1.5 times faster with `-Os`, and `-O3` is not always faster than `-Os`.
 
+The table and the profile below are older than the changes in [`../speed`](../speed/README.md),
+which make one event 1.4 to 1.8 times faster.
+
 A profile of the 200 events with `-Os` shows why the gain for one event is small. The
 compiler removes only the walk over syntax trees. The operations of the runtime stay:
 

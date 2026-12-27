@@ -13,7 +13,7 @@ from collections import defaultdict
 OPERATIONS = [
     ("compilation of regular expressions", r"regex::(Program::compile|compile_nfa|Expansion)|regex_syntax|thompson::(compiler|builder|map|range_trie|nfa|literal)|SpecFromElem"),
     ("search with regular expressions", r"session::regex|regex_automata"),
-    ("scope collection", r"Scopes::collect"),
+    ("scope collection", r"Scopes::(collect|remove_unreachable)"),
     ("compiled Rascal code", r"compiled::generated::"),
     ("resolution of patterns", r"resolved_pattern|resolve_pattern|is_single|fixed_names|scope_root"),
     ("pattern match", r"match_|matching|Matcher|patterns::|enumeration|dynamic_matches|Bound|compiled::Match"),
