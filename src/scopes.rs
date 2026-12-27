@@ -214,6 +214,39 @@ impl Scope {
         }
     }
 }
+crate::image::record!(ScopedKeyword { parameter, source });
+crate::image::record!(ImportOrder { buckets, size });
+crate::image::record!(ScopeExtras {
+    shadowed_constructors,
+    datatype_defaults,
+    public_variables,
+    environment,
+    exports,
+    module_name,
+    bootstrap_parser,
+    imports,
+    import_order,
+    import_capacity_known
+});
+crate::image::record!(Scope {
+    parent,
+    root,
+    bindings,
+    extras
+});
+impl crate::image::Stored for Scopes {
+    fn write(&self, w: &mut crate::image::Writer) {
+        self.slots.write(w);
+        self.free.write(w);
+    }
+    fn read(r: &mut crate::image::Reader) -> Self {
+        Self {
+            slots: Vec::read(r),
+            free: Vec::read(r),
+            ..Self::new()
+        }
+    }
+}
 /// The scope, the name, and the session imports that add native alternatives.
 pub(crate) type LookupKey = (ScopeId, bool, bool);
 /// The overloaded function of an import lookup, or none for another kind of name.

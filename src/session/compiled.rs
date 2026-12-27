@@ -13,7 +13,9 @@ use super::patterns::{ResolvedPattern, ResolvedPatternKind as R};
 use super::traversal::VisitResult;
 use super::*;
 use crate::command::{Assignable, Pattern, VisitCase};
-use crate::compiler::walk::{self, Node};
+#[cfg(not(feature = "standalone"))]
+use crate::compiler::walk;
+use crate::compiler::walk::Node;
 use crate::entries::{Elements, Entries};
 use std::ops::Range;
 use std::sync::OnceLock;
@@ -26,6 +28,15 @@ pub(crate) struct CompiledModule {
     /// The MD5 hash of the module text.
     pub hash: u128,
     pub functions: &'static [CompiledFunction],
+    /// The initial values. Only a standalone program has them.
+    pub values: &'static [CompiledValue],
+}
+/// An expression that the evaluator runs in the interpreter: the initial value of a module
+/// variable or a keyword, or a part of an assignment target or a pattern.
+pub(crate) struct CompiledValue {
+    pub start: usize,
+    pub end: usize,
+    run: for<'a, 'b> fn(&'a mut Evaluator<'b>, &Expr) -> CompiledResult,
 }
 /// `None` from `run` rejects the call. Then the next alternative gets the arguments.
 pub(crate) struct CompiledFunction {
@@ -77,8 +88,27 @@ impl std::fmt::Debug for CompiledModule {
     }
 }
 
+/// The code of the default `formatter` in `Content`. Its body is `fail`, so it rejects each call.
+pub(super) static FORMATTER: CompiledFunction = CompiledFunction {
+    start: 0,
+    end: 0,
+    assumptions: Assumptions {
+        no_variable: &[],
+        no_name: &[],
+        names: OnceLock::new(),
+    },
+    run: |_, _, _, _| Ok(None),
+};
+
 pub(super) fn find(source: &Source, span: Span) -> Option<&'static CompiledFunction> {
-    let module = (*source.compiled.get_or_init(|| {
+    let module = find_module(source)?;
+    let at = module
+        .functions
+        .binary_search_by_key(&(span.start, span.end), |f| (f.start, f.end));
+    at.ok().map(|at| &module.functions[at])
+}
+fn find_module(source: &Source) -> Option<&'static CompiledModule> {
+    *source.compiled.get_or_init(|| {
         let text = source.text();
         let mut modules = generated::MODULES.iter().filter(|m| m.length == text.len());
         let first = modules.next()?;
@@ -86,17 +116,19 @@ pub(super) fn find(source: &Source, span: Span) -> Option<&'static CompiledFunct
         std::iter::once(first)
             .chain(modules)
             .find(|m| m.hash == hash)
-    }))?;
-    let at = module
-        .functions
-        .binary_search_by_key(&(span.start, span.end), |f| (f.start, f.end));
-    at.ok().map(|at| &module.functions[at])
+    })
+}
+/// The compiled module at a position in the generated table.
+pub(crate) fn module(at: usize) -> &'static CompiledModule {
+    &generated::MODULES[at]
 }
 pub(crate) fn text_hash(text: &str) -> u128 {
     use md5::{Digest, Md5};
     u128::from_be_bytes(Md5::digest(text).into())
 }
 
+/// Visit the syntax nodes of a function in a fixed order.
+type NodeWalk<'a> = &'a dyn Fn(&mut dyn FnMut(Node));
 /// The names and the syntax nodes that the compiled code of one function uses.
 pub(crate) struct Constants {
     names: &'static [&'static str],
@@ -104,10 +136,20 @@ pub(crate) struct Constants {
     nodes: &'static [usize],
     ready: OnceLock<Ready>,
 }
+#[derive(Debug)]
 pub(crate) struct Ready {
     names: Vec<Ident>,
     nodes: Vec<Owned>,
 }
+/// The constants of a standalone program.
+#[cfg(feature = "standalone")]
+static CONSTANTS: OnceLock<Vec<Ready>> = OnceLock::new();
+#[cfg(feature = "standalone")]
+pub(super) fn set_constants(constants: Vec<Ready>) {
+    let set = CONSTANTS.set(constants);
+    set.expect("An executable has one program.");
+}
+#[derive(Debug)]
 #[allow(clippy::large_enum_variant)] // Each node lives in the static table of a function.
 enum Owned {
     Expr(Expr),
@@ -123,34 +165,45 @@ impl Constants {
             ready: OnceLock::new(),
         }
     }
+    #[cfg(not(feature = "standalone"))]
     fn of(&self, f: &Function) -> &Ready {
+        self.collect(&|visit| walk::function_nodes(&f.guard, &f.body, visit))
+    }
+    /// The image of a standalone program contains the constants. `nodes` has their position.
+    #[cfg(feature = "standalone")]
+    fn of<T>(&self, _: &T) -> &Ready {
+        &CONSTANTS.get().expect("The image is loaded.")[self.nodes[0]]
+    }
+    #[cfg(not(feature = "standalone"))]
+    fn collect(&self, walk: NodeWalk) -> &Ready {
         self.ready.get_or_init(|| {
-            let mut nodes = Vec::new();
-            let mut at = 0;
-            walk::function_nodes(&f.guard, &f.body, &mut |node| {
-                if self.nodes.get(nodes.len()) == Some(&at) {
-                    nodes.push(match node {
-                        Node::Expr(e) => Owned::Expr(e.clone()),
-                        Node::Stmt(s) => Owned::Stmt(s.clone()),
-                        Node::Pattern(p) => Owned::Pattern(p.clone()),
-                        Node::Target(t) => Owned::Target(t.clone()),
-                    });
-                }
-                at += 1;
-            });
-            assert_eq!(
-                nodes.len(),
-                self.nodes.len(),
-                "The text and the code agree."
-            );
-            Ready {
-                names: self.names.iter().map(|name| (*name).into()).collect(),
-                nodes,
-            }
+            let names = self.names.iter().map(|name| (*name).into()).collect();
+            Ready::new(names, self.nodes, walk)
         })
     }
 }
+crate::image::record!(Ready { names, nodes });
+crate::image::variants!(Owned { 0 Expr(a), 1 Stmt(a), 2 Pattern(a), 3 Target(a) });
 impl Ready {
+    /// `positions`: the necessary nodes, in the order of `walk`.
+    pub(crate) fn new(names: Vec<Ident>, positions: &[usize], walk: NodeWalk) -> Self {
+        let mut nodes = Vec::new();
+        let mut at = 0;
+        walk(&mut |node| {
+            if positions.get(nodes.len()) == Some(&at) {
+                nodes.push(match node {
+                    Node::Expr(e) => Owned::Expr(e.clone()),
+                    Node::Stmt(s) => Owned::Stmt(s.clone()),
+                    Node::Pattern(p) => Owned::Pattern(p.clone()),
+                    Node::Target(t) => Owned::Target(t.clone()),
+                });
+            }
+            at += 1;
+        });
+        let found = nodes.len();
+        assert_eq!(found, positions.len(), "The text and the code agree.");
+        Self { names, nodes }
+    }
     fn name(&self, at: usize) -> Ident {
         self.names[at]
     }
@@ -1594,6 +1647,81 @@ impl Evaluator<'_> {
         }
         Ok(())
     }
+    /// Call the function `main` of the program.
+    #[cfg(feature = "standalone")]
+    pub(super) fn call_main(
+        &mut self,
+        name: &str,
+        arguments: Option<&[String]>,
+    ) -> Result<TypedValue, ExecutionError> {
+        let text = self.source.characters();
+        // The command is `NAME(ARGUMENTS);`.
+        let open = text.iter().position(|c| *c == '(').unwrap();
+        let end = text.len() - 1;
+        self.at(0, open);
+        let callee = self.callee(name.into(), s(0, open))?;
+        let arguments = arguments.map(|texts| {
+            let values = texts.iter().map(|text| Value::String(text.clone()));
+            let ty = if texts.is_empty() {
+                Type::Void
+            } else {
+                Type::Str
+            };
+            TypedValue {
+                value: Value::List(values.collect::<Elements>().into()),
+                ty: Type::List(ty.into()),
+            }
+        });
+        let keywords = crate::VecMap::new();
+        self.invoke(
+            callee,
+            arguments.into_iter().collect(),
+            keywords,
+            Some(name),
+            s(0, end),
+            end,
+        )
+    }
+    /// The value of an expression in a standalone program. The program has no evaluator.
+    /// The expression is compiled, or it is a constant in a pattern or in a built-in type.
+    pub(super) fn compiled_value(&mut self, e: &Expr) -> Result<TypedValue, ExecutionError> {
+        self.check(e.span)?;
+        self.current_span = self.trim_span(e.span);
+        let value = find_module(&self.source).and_then(|module| {
+            let at = module
+                .values
+                .binary_search_by_key(&(e.span.start, e.span.end), |v| (v.start, v.end));
+            at.ok().map(|at| &module.values[at])
+        });
+        if let Some(value) = value {
+            return Ok((value.run)(self, e)?.unwrap_or_else(|| no_evaluator()));
+        }
+        Ok(match &e.kind {
+            ExprKind::Boolean(value) => boolean(*value),
+            ExprKind::Integer(raw) => int(parse_integer(raw)),
+            ExprKind::String(value) => string(value.clone()),
+            ExprKind::Real(raw) => self.real_literal(raw, e.span)?,
+            ExprKind::Rational(raw) => self.rational_literal(raw, e.span)?,
+            ExprKind::DateTime(raw) => self.datetime_literal(raw, e.span)?,
+            ExprKind::Location(parts) => self.location_literal(parts, e.span)?,
+            ExprKind::Unary(op, operand) => {
+                let operand = self.compiled_value(operand)?;
+                self.unary_value(op, operand, e.span)?
+            }
+            ExprKind::List(..) | ExprKind::Tuple(..) | ExprKind::Set(..) | ExprKind::Map(..) => {
+                self.collection_expr(e)?
+            }
+            ExprKind::Call(callee, arguments) => self.call_expr(callee, arguments, e.span)?,
+            // Only the default values of `Content` contain a name and a function.
+            ExprKind::Name(name) => self.resolve_name(*name, e.span)?,
+            ExprKind::Lambda { .. }
+                if const { crate::standard_library::linked("runtime", &["content"]) } =>
+            {
+                self.lambda_expression(e)?
+            }
+            _ => no_evaluator(),
+        })
+    }
     fn finish(&self, f: &Function, value: TypedValue) -> CompiledResult {
         self.check_function_result(f, value).map(Some)
     }
@@ -1722,10 +1850,24 @@ impl Evaluator<'_> {
 }
 
 #[allow(warnings, clippy::all)]
-mod generated {
+pub(super) mod generated {
     use super::super::exceptions::stops;
     use super::super::functions::skips_case;
     use super::*;
     use crate::command::LocationPart;
+    use crate::standard_native::NativeBinding;
+    /// The operations of the bindings have the names of the bindings.
+    mod native {
+        pub(crate) use crate::{
+            benchmark::Benchmark,
+            datetime_native::DateTimeNative as DateTime,
+            ide_services::IdeService,
+            location::LocationNative as Location,
+            monitor::Monitor,
+            reflective::Reflective,
+            semver::SemVerNative as SemVer,
+            standard_native::{HtmlIo, ParseErrorRecovery},
+        };
+    }
     include!(concat!(env!("OUT_DIR"), "/compiled.rs"));
 }

@@ -338,12 +338,13 @@ pub(crate) fn function_nodes<'a>(
     body: &'a FunctionBody,
     visit: &mut dyn FnMut(Node<'a>),
 ) {
-    fn all<'a>(node: Node<'a>, visit: &mut dyn FnMut(Node<'a>)) {
-        visit(node);
-        children(node, &mut |child| all(child, visit));
-    }
-    clauses(guard, &mut |node| all(node, visit));
-    self::body(body, &mut |node| all(node, visit));
+    clauses(guard, &mut |node| nodes(node, visit));
+    self::body(body, &mut |node| nodes(node, visit));
+}
+/// Visit a node and all its parts.
+pub(crate) fn nodes<'a>(node: Node<'a>, visit: &mut dyn FnMut(Node<'a>)) {
+    visit(node);
+    children(node, &mut |child| nodes(child, visit));
 }
 
 /// The names in a regular expression. True: the pattern sets the variable. The rules are

@@ -6,6 +6,7 @@
 use super::walk::{self, Node, Uses};
 use crate::command::*;
 use crate::name::Ident;
+use crate::session::compiled::Ready;
 use crate::{Source, Span};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fmt::Write;
@@ -44,12 +45,51 @@ pub(crate) struct Job<'a> {
     pub body: Body<'a>,
     /// The variables of the enclosing functions and of the module.
     pub outer: BTreeSet<Ident>,
+    /// The body is the initial value of a variable or of a keyword, not a function.
+    pub initial: bool,
+    /// The initial value is a part of an assignment target or of a string pattern. It runs in
+    /// the current scope of the function around it.
+    pub part: bool,
 }
-pub(crate) struct Compiled {
+pub(crate) struct Compiled<'a> {
     pub code: String,
     /// The table entry.
     pub entry: String,
-    pub parts: Vec<String>,
+    /// The offset and the reason for each part that the evaluator interprets.
+    pub parts: Vec<(usize, String)>,
+    /// The names that the environment must not have as a variable, and must not have at all.
+    pub absent: [Vec<Ident>; 2],
+    /// The expressions in assignment targets. Each one needs the code of an initial value.
+    pub values: Vec<&'a Expr>,
+    /// The names and the syntax nodes that the code uses.
+    pub names: Vec<Ident>,
+    pub nodes: Vec<usize>,
+}
+
+impl<'a> Job<'a> {
+    /// Visit the parameters, the conditions, and the body.
+    pub fn nodes(&self, visit: &mut dyn FnMut(Node<'a>)) {
+        for parameter in self.parameters {
+            visit(Node::Pattern(&parameter.pattern));
+        }
+        walk::clauses(self.guard, visit);
+        match self.body {
+            Body::Expr(e) => visit(Node::Expr(e)),
+            Body::Block(s) => visit(Node::Stmt(s)),
+            Body::Other(_) => {}
+        }
+    }
+    /// Copy the syntax nodes that the code uses.
+    pub fn constants(&self, names: Vec<Ident>, positions: &[usize]) -> Ready {
+        Ready::new(names, positions, &|visit| {
+            walk::clauses(self.guard, &mut |node| walk::nodes(node, visit));
+            match self.body {
+                Body::Expr(e) => walk::nodes(Node::Expr(e), visit),
+                Body::Block(s) => walk::nodes(Node::Stmt(s), visit),
+                Body::Other(_) => {}
+            }
+        })
+    }
 }
 
 /// The reason why a part has no direct translation.
@@ -312,13 +352,26 @@ struct Emitter<'a> {
     accumulates: bool,
     fail_function: String,
     parts: Vec<(usize, String)>,
+    strict: bool,
+    values: Vec<&'a Expr>,
 }
 
-pub(crate) fn function(source: &Source, job: &Job, name: &str) -> Res<Compiled> {
+/// `strict`: a part without a direct translation is an error, and `Compiled::parts` lists it.
+/// Then the code is not usable.
+pub(crate) fn function<'a>(
+    source: &'a Source,
+    job: &'a Job<'a>,
+    name: &str,
+    strict: bool,
+) -> Res<Compiled<'a>> {
     if matches!(job.body, Body::Other(_)) {
         return no("native body");
     }
     let (mut general, mut dynamic) = (BTreeSet::new(), BTreeSet::new());
+    if job.part {
+        // The function around the part can also use its variables.
+        job.nodes(&mut |node| dynamic.extend(Uses::of(node).own));
+    }
     let mut appending = false;
     loop {
         let mut e = Emitter {
@@ -350,6 +403,8 @@ pub(crate) fn function(source: &Source, job: &Job, name: &str) -> Res<Compiled> 
             accumulates: false,
             fail_function: "return Ok(None);".into(),
             parts: Vec::new(),
+            strict,
+            values: Vec::new(),
         };
         let result = e.function();
         if e.restart {
@@ -370,11 +425,11 @@ fn error_code(span: Span, kind: &str, message: &str) -> String {
         span_code(span)
     )
 }
-/// The place where a jump can leave the runtime scope of a block.
 /// The place of a node number. A string literal in the code cannot contain this character.
 fn node_mark(at: usize) -> String {
     format!("\u{1}{at}\u{1}")
 }
+/// The place where a jump can leave the runtime scope of a block.
 fn leave_mark(id: usize) -> String {
     format!("LEAVE{id};\n")
 }
@@ -412,7 +467,7 @@ fn node_address(node: Node) -> *const () {
 }
 
 impl<'a> Emitter<'a> {
-    fn finish(mut self, name: &str) -> Compiled {
+    fn finish(mut self, name: &str) -> Compiled<'a> {
         self.parts.sort();
         let list = |names: Vec<&Ident>| {
             let names: Vec<_> = names.iter().map(|n| format!("{:?}", n.as_str())).collect();
@@ -425,29 +480,37 @@ impl<'a> Emitter<'a> {
         for (sorted, at) in order.iter().enumerate() {
             code = code.replace(&node_mark(*at), &sorted.to_string());
         }
-        let nodes: Vec<_> = order.iter().map(|at| self.nodes[*at].to_string()).collect();
+        let nodes = order.iter().map(|at| self.nodes[*at]).collect();
         let span = self.job.body.span();
+        let head = if self.job.initial {
+            format!(
+                "{name}(e: &mut Evaluator, x: &Expr) -> CompiledResult {{\nlet k = K{name}.of(x);"
+            )
+        } else {
+            format!("{name}(e: &mut Evaluator, f: &Function, args: &[TypedValue], call: &Call) -> CompiledResult {{\nlet k = K{name}.of(f);")
+        };
         Compiled {
-            code: format!(
-                "static K{name}: Constants = Constants::new({}, &[{}]);\n\
-                 fn {name}(e: &mut Evaluator, f: &Function, args: &[TypedValue], call: &Call) -> CompiledResult {{\n\
-                 let k = K{name}.of(f);\n{code}}}\n",
-                list(self.names.iter().collect()),
-                nodes.join(", "),
-            ),
-            entry: format!(
-                "CompiledFunction {{ start: {}, end: {}, assumptions: Assumptions {{ \
+            code: format!("fn {head}\n{code}}}\n"),
+            entry: if self.job.initial {
+                format!(
+                    "CompiledValue {{ start: {}, end: {}, run: {name} }},\n",
+                    span.start, span.end
+                )
+            } else {
+                format!(
+                    "CompiledFunction {{ start: {}, end: {}, assumptions: Assumptions {{ \
                  no_variable: {}, no_name: {}, names: OnceLock::new() }}, run: {name} }},\n",
-                span.start,
-                span.end,
-                list(self.no_variable.difference(&self.no_name).collect()),
-                list(self.no_name.iter().collect()),
-            ),
-            parts: self
-                .parts
-                .into_iter()
-                .map(|(offset, reason)| format!("{offset}: {reason}"))
-                .collect(),
+                    span.start,
+                    span.end,
+                    list(self.no_variable.difference(&self.no_name).collect()),
+                    list(self.no_name.iter().collect()),
+                )
+            },
+            values: self.values,
+            absent: [&self.no_variable, &self.no_name].map(|n| n.iter().copied().collect()),
+            parts: self.parts,
+            names: self.names,
+            nodes,
         }
     }
 
@@ -673,7 +736,8 @@ impl<'a> Emitter<'a> {
         let id = scope.id;
         let (mark, leave) = (leave_mark(id), format!("e.leave(frame{id});\n"));
         let code = self.out.split_off(start.min(self.out.len()));
-        if scope.frame {
+        let part = self.job.part && self.scopes.is_empty();
+        if scope.frame && !part {
             self.line(format!("let frame{id} = e.enter();"));
             self.out.push_str(&code.replace(&mark, &leave));
             self.out.push_str(&leave);
@@ -746,6 +810,10 @@ impl<'a> Emitter<'a> {
         };
         all(body, &mut count);
         uses.add(body);
+        if self.job.part && (uses.transfers || uses.returns) {
+            let reason = "a jump in the target of an assignment or in a string pattern";
+            return self.refuse(self.job.body.span(), reason);
+        }
         self.positions = positions;
         self.changing = changing;
         self.framing =
@@ -981,7 +1049,8 @@ impl<'a> Emitter<'a> {
             return;
         }
         self.leave_scopes(0, false);
-        if value.kind != Kind::Any && value.kind == Kind::of(self.job.result) {
+        let checked = value.kind != Kind::Any && value.kind == Kind::of(self.job.result);
+        if self.job.initial || checked {
             self.line(format!("return Ok(Some({}));", value.any()));
         } else {
             self.line(format!("return e.finish(f, {});", value.any()));
@@ -1085,6 +1154,15 @@ impl<'a> Emitter<'a> {
         self.line("}");
         Ok(())
     }
+    /// Report a construct without a translation at its position. In linked mode, the evaluator
+    /// interprets the complete function.
+    fn refuse(&mut self, at: Span, reason: &str) -> Res<()> {
+        if !self.strict {
+            return no(reason);
+        }
+        self.parts.push((at.start, reason.into()));
+        Ok(())
+    }
     /// Set the variable for the value of the current statement.
     fn deliver(&mut self, sink: &Option<String>, value: impl FnOnce() -> String) {
         if let Some(sink) = sink {
@@ -1128,6 +1206,9 @@ impl<'a> Emitter<'a> {
                 }
             }
             StmtKind::Assign(target, op, value) => self.assignment(target, op, value, &sink)?,
+            StmtKind::Return(_) if self.job.initial => {
+                self.refuse(statement.span, "a return outside a function")?;
+            }
             StmtKind::Return(value) => {
                 self.line("{");
                 match value {
@@ -1179,7 +1260,7 @@ impl<'a> Emitter<'a> {
             StmtKind::Break(target) | StmtKind::Continue(target) => {
                 self.loop_control(statement, *target);
             }
-            StmtKind::Fail(target) => self.failing(statement.span, *target),
+            StmtKind::Fail(target) => self.failing(statement.span, *target)?,
             StmtKind::Throw(value) => {
                 self.line("{");
                 let operand = self.expr(value)?;
@@ -1356,7 +1437,7 @@ impl<'a> Emitter<'a> {
         };
         self.jump(code, Some(at));
     }
-    fn failing(&mut self, span: Span, target: Option<Ident>) {
+    fn failing(&mut self, span: Span, target: Option<Ident>) -> Res<()> {
         // The evaluator tests the label before it looks for the target.
         let labeled = target.is_some_and(|t| target != self.job.name && !self.targets.contains(&t));
         if labeled && !self.contexts.iter().any(|c| c.kind.is_loop()) {
@@ -1376,13 +1457,19 @@ impl<'a> Emitter<'a> {
             ContextKind::DoWhile | ContextKind::Text => false,
         });
         if let Some(at) = at {
-            return self.jump(self.contexts[at].fail.clone(), Some(at));
+            self.jump(self.contexts[at].fail.clone(), Some(at));
+            return Ok(());
+        }
+        if self.job.initial {
+            return self.refuse(span, "a fail outside a function");
         }
         let Some(target) = target.filter(|_| target != self.job.name) else {
-            return self.jump(self.fail_function.clone(), None);
+            self.jump(self.fail_function.clone(), None);
+            return Ok(());
         };
         let target = self.name(target);
         self.line(leave_code(&format!("Flow::Fail(Some({target}))")));
+        Ok(())
     }
     fn declaration(
         &mut self,
@@ -1717,8 +1804,18 @@ impl<'a> Emitter<'a> {
         value: &'a Expr,
         sink: &Option<String>,
     ) -> Res<()> {
+        if self.strict {
+            fn values<'a>(node: Node<'a>, found: &mut Vec<&'a Expr>) {
+                match node {
+                    Node::Expr(e) => found.push(e),
+                    node => walk::children(node, &mut |child| values(child, found)),
+                }
+            }
+            values(Node::Target(target), &mut self.values);
+        }
         let uses = Uses::of(Node::Target(target));
-        if uses.transfers || uses.returns {
+        // `function` reports a jump in a standalone program.
+        if !self.strict && (uses.transfers || uses.returns) {
             return no("a jump in the target of an assignment");
         }
         let mut adds = false;
@@ -2812,7 +2909,7 @@ impl<'a> Emitter<'a> {
         self.closure(false, &result, |e| {
             let start = e.scope(false, true, |e| e.start(condition))?;
             if !e.closures.last().unwrap().exits.is_empty() {
-                return no("a jump in an equivalence with a pattern");
+                e.refuse(condition.span, "a jump in an equivalence with a pattern")?;
             }
             e.line(format!("let mut {step} = {start}(e)?;"));
             Ok(())

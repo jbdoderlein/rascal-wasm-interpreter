@@ -335,7 +335,7 @@ pub(crate) enum StringTemplate {
 /// The identity of the syntax of a function, without layout. The evaluator only
 /// compares it, so the MD5 hash replaces a text that is longer than the source.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-pub(crate) struct SyntaxHash(u128);
+pub(crate) struct SyntaxHash(pub u128);
 
 impl<T: AsRef<str>> From<T> for SyntaxHash {
     fn from(syntax: T) -> Self {
@@ -509,9 +509,9 @@ pub(crate) struct PropertyTags {
 }
 
 pub(crate) struct CommandParser {
-    grammar: Grammar,
-    module_grammar: Grammar,
-    header_grammar: Grammar,
+    grammar: RascalGrammar,
+    module_grammar: RascalGrammar,
+    header_grammar: RascalGrammar,
     module_cache: RefCell<ModuleParseCache>,
     pub(crate) prepared: RefCell<crate::prepared::PreparedSources>,
 }
@@ -563,9 +563,9 @@ impl ModuleParseCache {
 impl CommandParser {
     pub fn new() -> Self {
         Self {
-            grammar: command_grammar("Command"),
-            module_grammar: command_grammar("Module"),
-            header_grammar: command_grammar("ModuleHeader"),
+            grammar: RascalGrammar::new("Command"),
+            module_grammar: RascalGrammar::new("Module"),
+            header_grammar: RascalGrammar::new("ModuleHeader"),
             module_cache: RefCell::default(),
             prepared: RefCell::default(),
         }
@@ -654,7 +654,7 @@ impl CommandParser {
         if let Some(name) = cached {
             return if interrupt() { None } else { Some(name) };
         }
-        let grammar = &self.header_grammar;
+        let grammar = &*self.header_grammar;
         let forest = grammar.parse_prefix(source, code, interrupt).ok()?;
         let reader = Reader {
             grammar,
@@ -704,7 +704,7 @@ impl CommandParser {
             check_interrupt()?;
             return Ok(module);
         }
-        let grammar = &self.module_grammar;
+        let grammar = &*self.module_grammar;
         let forest = grammar
             .parse_with_interrupt(source, text, interrupt)
             .map_err(|e| Diagnostic {
@@ -806,6 +806,22 @@ fn is_margin_blank(c: char) -> bool {
     )
 }
 
+/// `None` in a standalone program.
+struct RascalGrammar(Option<Grammar>);
+impl RascalGrammar {
+    fn new(start: &str) -> Self {
+        Self((!crate::STANDALONE).then(|| command_grammar(start)))
+    }
+}
+impl std::ops::Deref for RascalGrammar {
+    type Target = Grammar;
+    fn deref(&self) -> &Grammar {
+        match &self.0 {
+            Some(grammar) if !crate::STANDALONE => grammar,
+            _ => crate::no_evaluator(),
+        }
+    }
+}
 fn command_grammar(start: &str) -> Grammar {
     let mut b = GrammarBuilder::new();
     let names = [

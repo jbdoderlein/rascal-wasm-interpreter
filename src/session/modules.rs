@@ -32,6 +32,41 @@ pub(crate) struct ModuleEnvironment {
     local_types: Shared<BTreeSet<Name>>,
     grammar: Shared<super::runtime_grammar::GrammarEnvironment>,
 }
+/// Make the value of a binding in a base module belong to the scope that extends it.
+pub(super) fn inherit(name: Ident, value: &mut Value, scope: usize) {
+    match value {
+        Value::Function(functions) => {
+            for function in functions {
+                if function.name == Some(name) {
+                    let mut inherited = (*function.function).clone();
+                    inherited.environment = scope;
+                    if let FunctionBody::Constructor(constructor) = &inherited.body {
+                        let mut constructor = (**constructor).clone();
+                        constructor.environment = scope;
+                        Arc::make_mut(&mut inherited.code).body =
+                            FunctionBody::Constructor(Arc::new(constructor));
+                    }
+                    function.function = Arc::new(inherited);
+                }
+            }
+        }
+        Value::Constructor(constructor) => {
+            let mut inherited = (**constructor).clone();
+            inherited.environment = scope;
+            *constructor = Arc::new(inherited);
+        }
+        _ => {}
+    }
+}
+crate::image::record!(ModuleEnvironment {
+    imports,
+    extensions,
+    datatypes,
+    aliases,
+    visible_types,
+    local_types,
+    grammar
+});
 
 impl ModuleEnvironment {
     /// The tables that decide what a type name means.
@@ -769,6 +804,42 @@ impl Session {
         )
     }
 
+    /// A module that uses the functions of `module`, and a name in it that these functions
+    /// must not find: a variable with a name of `absent[0]`, or any value with a name of
+    /// `absent[1]`. The module itself and each module that extends it use the functions.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) fn name_conflict(
+        &self,
+        module: &str,
+        absent: &[Vec<Ident>; 2],
+    ) -> Option<(String, Ident)> {
+        let modules = &self.module.as_ref()?.modules;
+        let extends = |mut pending: Vec<usize>| {
+            let mut seen = BTreeSet::new();
+            while let Some(id) = pending.pop() {
+                if modules.get(module) == Some(&id) {
+                    return true;
+                }
+                if seen.insert(id) {
+                    let environment = self.scopes.get(id).environment.as_ref();
+                    pending.extend(environment.iter().flat_map(|e| e.extensions.values()));
+                }
+            }
+            false
+        };
+        modules
+            .iter()
+            .filter(|(_, id)| extends(vec![**id]))
+            .find_map(|(owner, id)| {
+                let find = |names: &[Ident], variables| {
+                    let mut names = names.iter().copied();
+                    names.find(|name| self.scopes.lookup(*id, *name, variables).is_some())
+                };
+                let name = find(&absent[0], true).or_else(|| find(&absent[1], false))?;
+                Some((owner.clone(), name))
+            })
+    }
+
     pub fn evaluate_workspace_with_interrupt(
         &mut self,
         source: &str,
@@ -1092,16 +1163,29 @@ impl Session {
             ancestors: RefCell::default(),
         })
     }
-
-    fn module_evaluator<'s>(
+    /// The modules in the order of their initialization, with their scopes.
+    pub(super) fn module_order(
+        &self,
+        sources: &[ModuleSource],
+    ) -> Result<Vec<(String, usize)>, Diagnostic> {
+        let active = &sources[0].source;
+        let graph = self.prepare_modules(active, sources, None, &|| false, &mut Vec::new())?;
+        let module = self.module.as_ref().expect("The program is loaded.");
+        let scoped = graph.order.into_iter().map(|name| {
+            let scope = module.modules[&name];
+            (name, scope)
+        });
+        Ok(scoped.collect())
+    }
+    pub(super) fn module_evaluator<'s>(
         &'s mut self,
-        input: &ModuleSource,
+        source: Source,
         scope: usize,
         interrupt: &'s dyn Fn() -> bool,
     ) -> Evaluator<'s> {
         Evaluator {
             session: self,
-            source: Arc::new(Source::new(&input.source, &input.code)),
+            source: Arc::new(source),
             interrupt,
             scope,
             output: String::new(),
@@ -1364,6 +1448,7 @@ impl Session {
                 );
                 let inherited = early.aliases.clone();
                 self.replace_environment(early);
+                let source = Source::new(&source.source, &source.code);
                 let mut evaluator = self.module_evaluator(source, scopes[dependency], interrupt);
                 if let Err(error) = evaluator.initialize_aliases(pending, true) {
                     result.diagnostic = Some(match error {
@@ -1507,7 +1592,8 @@ impl Session {
                 .collect();
             self.scopes.get_mut(scopes[name]).environment = Some(environment.clone());
             self.replace_environment(environment);
-            let mut evaluator = self.module_evaluator(input, scopes[name], interrupt);
+            let source = Source::new(&input.source, &input.code);
+            let mut evaluator = self.module_evaluator(source, scopes[name], interrupt);
             let mut declarations = module.declarations.clone();
             for (command, _) in &mut declarations {
                 if let Command::Data { name: local, .. } = command {
@@ -1764,29 +1850,7 @@ impl Evaluator<'_> {
         let exports = base.exports.clone().unwrap_or_default();
         let environment = base.environment.clone().unwrap_or_default();
         for (name, binding) in bindings.iter_mut().chain(&mut shadowed_constructors) {
-            match &mut binding.value {
-                Value::Function(functions) => {
-                    for function in functions {
-                        if function.name.as_deref() == Some(name) {
-                            let mut inherited = (*function.function).clone();
-                            inherited.environment = self.scope;
-                            if let FunctionBody::Constructor(constructor) = &inherited.body {
-                                let mut constructor = (**constructor).clone();
-                                constructor.environment = self.scope;
-                                Arc::make_mut(&mut inherited.code).body =
-                                    FunctionBody::Constructor(Arc::new(constructor));
-                            }
-                            function.function = Arc::new(inherited);
-                        }
-                    }
-                }
-                Value::Constructor(constructor) => {
-                    let mut inherited = (**constructor).clone();
-                    inherited.environment = self.scope;
-                    *constructor = Arc::new(inherited);
-                }
-                _ => {}
-            }
+            inherit(*name, &mut binding.value, self.scope);
         }
         let scope = self.session.scopes.get_mut(self.scope);
         scope.imports.extend(imports);

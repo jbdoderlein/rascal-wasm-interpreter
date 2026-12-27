@@ -456,7 +456,11 @@ impl Evaluator<'_> {
                 ));
             }
         }
-        let compiled = compiled::find(&self.source, body.span());
+        let compiled = if STANDALONE && body.span() == content::ZERO {
+            Some(&compiled::FORMATTER)
+        } else {
+            compiled::find(&self.source, body.span())
+        };
         let plain =
             crate::generics::is_plain(&result) && types.iter().all(crate::generics::is_plain);
         // NamedFunction.toString appends each keyword parameter as `type name= ...`.
@@ -1239,6 +1243,9 @@ impl Evaluator<'_> {
         call_source: &Source,
         span: Span,
     ) -> Result<Option<TypedValue>, ExecutionError> {
+        if STANDALONE {
+            no_evaluator()
+        }
         if index == args.len() {
             return self.execute_bound_body(f, keywords, call_source, span);
         }

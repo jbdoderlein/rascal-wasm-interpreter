@@ -32,6 +32,11 @@ module is identical. The tool reports the modules that the parser rejects.
 
 `handwritten.rs` is the experiment that came before the compiler. It is not built.
 
+## One executable from a program
+
+[`standalone`](standalone/README.md) makes one executable from a module with `main`. The
+executable has no evaluator, no Rascal parser, and no module loader.
+
 ## Only the library functions in use
 
 `RASCAL_LIBRARY` names a file with one `Module::function` on each line. The build then
@@ -45,8 +50,9 @@ RASCAL_LIBRARY=/tmp/functions.txt cargo build --release
 
 - The module is the one that declares the function, for example `List::size` or
   `util::Math::max`. The functions of `util::Webserver` have the module `Content`.
-- `runtime::parser`, `runtime::regex`, `runtime::compression`, and `runtime::tests` are
-  parts of the runtime that are not library functions. `ParseTree::parse`,
+- `runtime::parser`, `runtime::regex`, `runtime::compression`, `runtime::content`, and
+  `runtime::tests` are parts of the runtime that are not library functions. A standalone
+  program with `Content` values needs `runtime::content`. `ParseTree::parse`,
   `ParseTree::parser`, `ParseTree::firstAmbiguity`, `util::Reflective::parseModule`, and
   concrete syntax need `runtime::parser`.
 - A call of another function gives the error `NotLinked`, which contains the name. A

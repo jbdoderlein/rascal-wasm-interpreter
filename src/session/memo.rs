@@ -8,6 +8,7 @@ pub(crate) struct MemoConfig {
     timeout: Option<i128>,
     maximum: Option<usize>,
 }
+crate::image::record!(MemoConfig { timeout, maximum });
 impl MemoConfig {
     pub(super) fn parse(value: Option<&Value>) -> Result<Self, &'static str> {
         let mut seconds = 3600i32;

@@ -26,6 +26,7 @@ mod grammar_module;
 mod grammar_values;
 mod hash;
 mod ide_services;
+mod image;
 mod integer;
 mod json_cursor;
 mod keywords;
@@ -55,12 +56,20 @@ mod unicode;
 mod value;
 mod vecmap;
 pub(crate) use vecmap::VecMap;
-#[cfg(target_arch = "wasm32")]
+
+/// The build of one compiled program. It has no parser for Rascal code, and it does not
+/// evaluate syntax trees. The compiler rejects a program that needs them.
+const STANDALONE: bool = cfg!(feature = "standalone");
+fn no_evaluator() -> ! {
+    panic!("Internal error: the compiled program needs the evaluator.")
+}
+
+#[cfg(all(target_arch = "wasm32", not(feature = "standalone")))]
 mod wasm;
 
 pub use binary_value::relocate_library_model;
 #[cfg(not(target_arch = "wasm32"))]
-pub use compiler::{compile_modules, CompiledCode, FunctionReport};
+pub use compiler::{compile_modules, compile_program, CompiledCode, FunctionReport, Program};
 pub use forest::{Alternative, ForestNode, NodeId, NodeKind, ParseForest};
 pub use grammar::{
     Grammar, GrammarBuilder, GrammarError, Nonterminal, Production, ProductionId, Symbol,
@@ -84,3 +93,5 @@ pub use session::{
     ContentPreview, ContentResponse, ContentResult, Display, Evaluation, MissingModule,
     ModulePreparation, ModuleSource, ModuleStatus, Session, WorkspaceEvaluation,
 };
+#[cfg(feature = "standalone")]
+pub use session::{Program as CompiledProgram, Run};

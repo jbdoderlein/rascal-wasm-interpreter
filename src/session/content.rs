@@ -38,7 +38,8 @@ const FUNCTIONS: &[&str] = &[
     "besideViewColumn",
     "normalViewColumn",
 ];
-const ZERO: Span = Span { start: 0, end: 0 };
+/// The position of a built-in default value. No program text has it.
+pub(super) const ZERO: Span = Span { start: 0, end: 0 };
 pub(super) fn module(name: &str) -> bool {
     matches!(name, "Content" | "util::Webserver")
 }
@@ -188,6 +189,7 @@ fn schema(constructors: Vec<(&str, Shared<ConstructorFields>)>) -> Datatype {
         ..Datatype::default()
     }
 }
+/// `compiled::FORMATTER` is the compiled code of this function.
 fn formatter() -> Expr {
     expr(ExprKind::Lambda {
         syntax: "str(value _){fail;}".into(),

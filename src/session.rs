@@ -43,10 +43,15 @@ mod parse_tree;
 mod relations;
 mod runtime_grammar;
 mod salix_libraries;
+#[cfg(any(feature = "standalone", not(target_arch = "wasm32")))]
+mod standalone;
 mod string_encodings;
+#[cfg(feature = "standalone")]
+pub use standalone::{Program, Run};
 mod string_library;
 mod value_io;
 
+use crate::image::Stored;
 use crate::integer::Integer;
 use crate::name::Ident;
 use crate::name::Name;
@@ -58,7 +63,7 @@ use crate::{
         Expr, ExprKind, FunctionBody, KeywordParameter, Parameter, Stmt, StmtKind, StringPart,
         StringTemplate, StringTextKind, TemplateBody, Type,
     },
-    Diagnostic, Source, Span,
+    no_evaluator, Diagnostic, Source, Span, STANDALONE,
 };
 use num_bigint::BigInt;
 use num_traits::{ToPrimitive, Zero};
@@ -192,6 +197,61 @@ impl std::ops::Deref for FunctionCandidate {
 pub(crate) struct Alias {
     parameters: Vec<Type>,
     ty: Type,
+}
+crate::image::record!(Alias { parameters, ty });
+crate::image::record!(Binding {
+    ty,
+    value,
+    inferred,
+    callable_declaration
+});
+crate::image::record!(Function { environment, code });
+crate::image::record!(FunctionCandidate {
+    function,
+    unresolved_import_order
+});
+impl crate::image::Stored for FunctionCode {
+    /// The declared functions of modules have no type bindings and no accumulators.
+    fn write(&self, w: &mut crate::image::Writer) {
+        self.syntax.write(w);
+        self.memo.write(w);
+        self.result.write(w);
+        self.parameters.write(w);
+        self.parameter_types.write(w);
+        self.plain.write(w);
+        self.keywords.write(w);
+        crate::image::write_guard(&self.guard, w);
+        self.is_default.write(w);
+        self.name.write(w);
+        self.body.write(w);
+        self.source.write(w);
+        self.signature.write(w);
+        self.property.write(w);
+    }
+    fn read(r: &mut crate::image::Reader) -> Self {
+        let mut code = Self {
+            syntax: Stored::read(r),
+            memo: Stored::read(r),
+            result: Stored::read(r),
+            parameters: Stored::read(r),
+            parameter_types: Stored::read(r),
+            plain: Stored::read(r),
+            keywords: Stored::read(r),
+            guard: crate::image::read_guard(r),
+            is_default: Stored::read(r),
+            name: Stored::read(r),
+            type_bindings: crate::VecMap::new(),
+            dynamic_type_bindings: crate::VecMap::new(),
+            body: Stored::read(r),
+            source: Stored::read(r),
+            signature: Stored::read(r),
+            accumulators: Vec::new(),
+            property: Stored::read(r),
+            compiled: None,
+        };
+        code.compiled = compiled::find(&code.source, code.body.span());
+        code
+    }
 }
 
 pub struct Session {
@@ -633,6 +693,7 @@ impl Evaluator<'_> {
         match command {
             Command::Extend(name, span) => self.extend_module(&name, span),
             Command::Grammar { code, span, .. } => self.declare_grammar(&code, span),
+            Command::Expression(_) | Command::PropertyTest(..) if STANDALONE => no_evaluator(),
             Command::Expression(e) => {
                 let parent = self.scope;
                 self.scope = self.session.scopes.allocate(parent);
@@ -1556,6 +1617,9 @@ impl Evaluator<'_> {
         }
     }
     fn expr(&mut self, e: &Expr) -> Result<TypedValue, ExecutionError> {
+        if STANDALONE {
+            return self.compiled_value(e);
+        }
         self.check(e.span)?;
         self.current_span = self.trim_span(e.span);
         match &e.kind {
@@ -3839,6 +3903,13 @@ impl Evaluator<'_> {
     }
     fn stmt_with_label(&mut self, s: &Stmt, label: Option<&str>) -> Result<Flow, ExecutionError> {
         self.check(s.span)?;
+        if STANDALONE {
+            // The declarations of a module contain only this statement.
+            let StmtKind::Declare(ty, declarations) = &s.kind else {
+                no_evaluator()
+            };
+            return self.declare_variables(ty, declarations, s.span);
+        }
         match &s.kind {
             StmtKind::Expr(e) => self.expression_statement(e),
             StmtKind::Block(ss) => self.block_statement(ss),
@@ -3902,11 +3973,7 @@ impl Evaluator<'_> {
                 ));
             }
             StmtKind::Declare(ty, declarations) => {
-                let mut result = Flow::Value(TypedValue::plain(Value::Void));
-                for (name, expression) in declarations {
-                    result = self.declare(ty, name, expression.as_ref(), s.span)?;
-                }
-                result
+                self.declare_variables(ty, declarations, s.span)?
             }
             StmtKind::Assign(target, op, expression) => {
                 let rhs = self.expr(expression)?;
@@ -4180,6 +4247,18 @@ impl Evaluator<'_> {
             },
             s.span,
         )?))
+    }
+    fn declare_variables(
+        &mut self,
+        ty: &Type,
+        declarations: &[(Ident, Option<Expr>)],
+        span: Span,
+    ) -> Result<Flow, ExecutionError> {
+        let mut result = Flow::Value(TypedValue::plain(Value::Void));
+        for (name, expression) in declarations {
+            result = self.declare(ty, name, expression.as_ref(), span)?;
+        }
+        Ok(result)
     }
     fn declare(
         &mut self,
