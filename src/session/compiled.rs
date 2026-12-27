@@ -371,10 +371,10 @@ impl Visited<'_> {
 /// The error that leaves a closure for a target outside it. The closure sets a variable
 /// that selects the target.
 fn leaving() -> ExecutionError {
-    ExecutionError::Transfer(Box::new(Flow::Break(None)))
+    ExecutionError::Transfer(Box::new(Flow::Leave))
 }
 fn is_leaving<T>(result: &Result<T, ExecutionError>) -> bool {
-    matches!(result, Err(ExecutionError::Transfer(flow)) if matches!(**flow, Flow::Break(None)))
+    matches!(result, Err(ExecutionError::Transfer(flow)) if matches!(**flow, Flow::Leave))
 }
 
 /// The runtime scope of a syntax node that the evaluator interprets, or of the variables

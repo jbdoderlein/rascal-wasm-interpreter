@@ -83,15 +83,16 @@ Results on 2026-12-27. The checker result is from 2026-12-25, before the last co
 - Rascal checker: the output is identical for `Rich.rsc` and `Graph.rsc`.
 
 The upstream suites do not show all errors. `differential/run.py` compares the
-interpreter with compiled code on 59 small modules with 2,387 commands. The
+interpreter with compiled code on 62 small modules with 2,418 commands. The
 comparison includes the output and the location of each error:
 
 ```sh
 python3 experiments/compiler/differential/run.py
 ```
 
-These modules and the random programs found 18 causes of wrong results after the other suites passed. All
-are corrected. Add a module to `differential/agree` for each new construct.
+These modules, the random programs, and a review found 25 causes of wrong results after
+the other suites passed. All are corrected. Add a module to `differential/agree` for each
+new construct.
 
 `random_programs.py` writes modules with random functions for the same comparison. Use
 another seed for each run. Half of the functions use one name for more than one variable:
@@ -151,10 +152,16 @@ The compiled checker is not in the SDK, because the gain is small for its size.
 - A name also lives in a runtime scope if the compiler cannot find its declaration
   statically. Examples are a pattern variable that hides another variable, a second
   declaration in one scope, and a variable of a condition that a later statement reads.
-- One construct has no translation: a `break`, `continue`, `fail`, or `return` in an
-  operand of `<==>`, if an operand contains a pattern. The evaluator then interprets the
-  function. No module in `stdlib/` or in the checker has it.
+- Two constructs have no translation. The evaluator then interprets the function. No module
+  in `stdlib/` has them.
+  - A `break`, `continue`, `fail`, or `return` in an operand of `<==>`, if an operand
+    contains a pattern.
+  - A `break`, `continue`, `fail`, `append`, `insert`, or `return` in an index in the target
+    of an assignment.
 - If the interpreter does not support a construct, the compiled code gives the same error.
 - A `break` or `continue` without a target in its own function leaves the function. The
   interpreter lets a loop in the caller catch it. A compiled caller does not catch it, and
-  the call gives the error `UnexpectedControlFlow`.
+  the call gives the error `UnexpectedControlFlow`. A `return` in the default of a keyword
+  parameter also leaves the caller in the interpreter, but not in compiled code.
+- A condition writes the code of its solution again for each operand of `||` that contains a
+  pattern. The size of the code thus doubles for each such `||` in one condition.

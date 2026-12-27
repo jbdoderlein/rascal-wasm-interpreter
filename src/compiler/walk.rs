@@ -381,6 +381,18 @@ enum Encloser {
     Visit,
 }
 const LOOPS: &[Encloser] = &[Encloser::For, Encloser::While, Encloser::DoWhile];
+/// The statement or the visit catches a jump in this child.
+fn catches(node: Node, child: Node) -> bool {
+    match (node, child) {
+        (Node::Stmt(s), Node::Stmt(child)) => match &s.kind {
+            StmtKind::If(_, yes, _) => std::ptr::eq(&**yes, child),
+            _ => true,
+        },
+        // The actions of a visit.
+        (Node::Expr(_), Node::Stmt(_)) => true,
+        _ => false,
+    }
+}
 /// The names in a part of a function. A nested function counts as part of its parent.
 #[derive(Default)]
 pub(crate) struct Uses {
@@ -400,7 +412,8 @@ pub(crate) struct Uses {
     pub returns: bool,
     /// A `break`, `continue`, `fail`, `append`, or `insert` leaves the part.
     pub transfers: bool,
-    enclosers: Vec<(Encloser, Option<Ident>)>,
+    /// The statements around the current node. True: the node is in a part that catches jumps.
+    enclosers: Vec<(Encloser, Option<Ident>, bool)>,
     label: Option<Ident>,
     closures: usize,
 }
@@ -494,7 +507,10 @@ impl Uses {
                     self.transfers |= !self.enclosed(LOOPS, *target);
                 }
                 StmtKind::Append(target, _) => {
-                    let outside = !self.enclosed(LOOPS, *target);
+                    // The condition of a loop also gives values to the loop.
+                    let outside = !self.enclosers.iter().any(|(kind, label, _)| {
+                        LOOPS.contains(kind) && (target.is_none() || label == target)
+                    });
                     self.transfers |= outside;
                     self.appends |= outside && self.closures > 0;
                 }
@@ -506,7 +522,7 @@ impl Uses {
                     // A do-while loop does not catch a `fail`. A while loop catches it only
                     // if the labels are equal.
                     self.transfers |= self.closures == 0
-                        && !self.enclosers.contains(&(While, *target))
+                        && !self.enclosers.contains(&(While, *target, true))
                         && !self.enclosed(&[For, If, Switch, Visit], *target)
                         && !self.enclosed(&[Switch], None);
                 }
@@ -520,20 +536,23 @@ impl Uses {
         } else {
             Vec::new()
         };
-        self.enclosers.extend(encloser);
-        children(node, &mut |child| self.add(child));
-        if encloser.is_some() {
-            self.enclosers.pop();
-        }
+        children(node, &mut |child| {
+            let entered = catches(node, child);
+            let before = self.enclosers.len();
+            self.enclosers
+                .extend(encloser.map(|(kind, label)| (kind, label, entered)));
+            self.add(child);
+            self.enclosers.truncate(before);
+        });
         if nested {
             self.closures -= 1;
             self.enclosers = outside;
         }
     }
     fn enclosed(&self, kinds: &[Encloser], target: Option<Ident>) -> bool {
-        self.enclosers
-            .iter()
-            .any(|(kind, label)| kinds.contains(kind) && (target.is_none() || *label == target))
+        self.enclosers.iter().any(|(kind, label, entered)| {
+            *entered && kinds.contains(kind) && (target.is_none() || *label == target)
+        })
     }
     fn bind(&mut self, name: Ident) {
         self.bound.insert(name);
