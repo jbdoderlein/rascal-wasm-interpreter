@@ -3,7 +3,11 @@
 These ordinary ES modules have no IDE dependency. Use `dist/runtime/`, built with `python3 scripts/package.py`.
 Import the public exports from `index.js`. Optional packs supply their own asset directories.
 Serve the parent page with `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`.
-The Wasm artifact must export `content_request`, including when interactive Content is disabled.
+The Wasm file must export `memory`, `repl_input_resize`, `repl_output_ptr`, `repl_evaluate`, `content_request`, and `resource_result_resize`.
+It must export `content_request` also when interactive Content is disabled.
+The worker requires `module_prepare` only if the page gives `entryModule` or `moduleRoots`.
+It requires `module_load_prepared` only if the page gives `preparedModules`.
+If a necessary export is missing, `ready` rejects with the name of the export.
 
 `runtime-client.js` exports `RascalRuntime`.
 
@@ -24,6 +28,8 @@ The default URL points to `runtime-worker.js` beside the client.
 `onBusyChange(boolean)` and `onFatal(Error)` are optional callback properties.
 The client also emits `busychange`, `dispose`, and `fatal` events through `EventTarget`.
 The host uses these events without replacing the caller's callbacks.
+A fatal stop, such as a Wasm trap, terminates the worker. The client then emits `fatal` with the Error as `event.error`, and calls `onFatal`.
+Pending requests reject with the same Error. A fatal stop does not emit `dispose`.
 
 `evaluate` preserves the native evaluation result, including diagnostics and optional preview metadata.
 `content(request)` preserves the Content protocol result, including callback output and diagnostics.
@@ -56,7 +62,8 @@ Callback and validation failures revoke the attachment and preserve its frozen f
 `closed` is then true. `close` can still remove that frame.
 `onError` receives the Error. Native diagnostics remain available as `error.diagnostic`.
 A native `PreviewPaused` diagnostic freezes the frame until the caller resumes it.
-Runtime disposal removes the frame. Runtime busy events pause callback dispatch.
+A call of `dispose()` on the runtime removes the frame. A fatal stop of the runtime preserves the frozen frame and calls `onError`.
+Runtime busy events pause callback dispatch.
 The interpreter revokes the attachment when a module replacement commits.
 The caller applies D18 frame replacement and pause rules from the evaluation result.
 The client does not inspect workspace sources to select a replacement policy.
@@ -74,10 +81,26 @@ const application = await launchSalix({
 // application contains runtime, preview, controller, and close().
 ```
 
+### Compiled application
+
+A compiled Wasm file contains one application (D71). Use it in place of the interpreter file:
+
+```js
+const application = await launchSalix({
+  target, wasmURL: './application.wasm', expression: 'counterWebApp()',
+});
+```
+
+Do not give `workspace`, `entryModule`, `moduleRoots`, or `preparedModules`. The compiled file has no module loader.
+`expression` must be the compiled expression. The file rejects a different expression.
+Project files and assets stay separate files. Use `projectRoots` and `assetRoots` as with the interpreter.
+
+### Workspace and errors
+
 `workspace` uses the native `{active, modules}` shape. Each module record contains `source` and `code`.
 The launcher rejects a disabled interactive feature before evaluation.
 Its `close` method closes the preview and terminates the owned runtime.
-A callback or validation failure shows a diagnostic above the frozen standalone frame.
+A callback failure, a validation failure, or a Wasm trap shows an error above the frozen standalone frame.
 The packaging task supplies the HTML page, module sources, and Wasm artifact.
 
 The frame executes the complete application document, including its head, CSS, scripts, and inline event handlers.
@@ -112,6 +135,7 @@ A native diagnostic stops the attachment and freezes its frame. The host does no
 A genuine non-success Content response reaches the application client unchanged.
 
 Run the transport checks with `node browser/runtime-client-checks.cjs`.
+Run the checks of the necessary exports and of a Wasm trap with `node tests/compiled-host.cjs`. They use small Wasm stubs.
 Run the document, script, CSS, and fetch checks with `node experiments/application-document/browser.cjs`.
 Run the actual worker transport and resource checks with `node experiments/project-resources/runtime.cjs`.
 These checks use the existing BetterRascal Playwright dependency and `/usr/bin/chromium`.

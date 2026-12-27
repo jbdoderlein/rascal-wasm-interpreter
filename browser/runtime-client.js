@@ -81,16 +81,19 @@ export class RascalRuntime extends EventTarget {
 
   dispose() {
     if (this._disposed) return;
+    this._stop(new Error('The runtime is disposed.'));
+    this.dispatchEvent(new Event('dispose'));
+  }
+
+  _stop(error) {
     this._disposed = true;
     this._resources?.dispose();
     this._worker?.terminate();
-    const error = new Error('The runtime is disposed.');
     this._rejectReady(error);
     this._active?.reject(error);
     this._active = null;
     for (const item of this._queue.splice(0)) item.reject(error);
     this._setBusy(false);
-    this.dispatchEvent(new Event('dispose'));
   }
 
   _enqueue(type, request) {
@@ -138,9 +141,8 @@ export class RascalRuntime extends EventTarget {
 
   _fatal(error) {
     if (this._disposed) return;
-    this._rejectReady(error);
-    this.dispose();
-    this.dispatchEvent(new Event('fatal'));
+    this._stop(error);
+    this.dispatchEvent(Object.assign(new Event('fatal'), { error }));
     this.onFatal?.(error);
   }
 }

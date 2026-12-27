@@ -43,6 +43,7 @@ export async function mountContent({ runtime, preview, target, onError, assetBas
     window.removeEventListener('message', handshake);
     runtime.removeEventListener?.('busychange', busyChange);
     runtime.removeEventListener?.('dispose', runtimeDisposed);
+    runtime.removeEventListener?.('fatal', runtimeStopped);
     port?.close();
   }
   function fail(error) {
@@ -51,6 +52,7 @@ export async function mountContent({ runtime, preview, target, onError, assetBas
     closed = true; detach(); rejectReady(error); revoke(); onError?.(error);
   }
   function runtimeDisposed() { controller.close().catch(() => {}); }
+  function runtimeStopped({error}) { fail(error); }
   function busyChange() { send({type:'pause',value:runtime.busy}); pump(); }
   function response(id, result) {
     const code = statusCodes[result.status];
@@ -118,6 +120,7 @@ export async function mountContent({ runtime, preview, target, onError, assetBas
   };
   runtime.addEventListener?.('busychange',busyChange);
   runtime.addEventListener?.('dispose',runtimeDisposed);
+  runtime.addEventListener?.('fatal',runtimeStopped);
   try {
     const result=await runtime.content({op:'request',handle:preview.handle,path:'/',parameters:{}});
     if (result.diagnostic) throw Object.assign(new Error(result.diagnostic.message),{diagnostic:result.diagnostic,kind:result.diagnostic.kind});
