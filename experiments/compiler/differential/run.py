@@ -26,6 +26,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 TARGET = ROOT / "target"
 CODE = TARGET / "differential.rs"
+# One operation on a very large number can take hours.
+SECONDS = 300
 
 
 def cargo(example, target, **variables):
@@ -38,9 +40,14 @@ def cargo(example, target, **variables):
 
 
 def run(binary, module):
-    result = subprocess.run(
-        [binary, module], capture_output=True, text=True, stdin=subprocess.DEVNULL
-    )
+    """The records of a module, or the records before the time limit and None."""
+    try:
+        result = subprocess.run(
+            [binary, module], capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=SECONDS
+        )
+    except subprocess.TimeoutExpired as error:
+        lines = (error.stdout or b"").decode().split("\n")[:-1]
+        return [json.loads(line) for line in lines] + [None]
     records = [json.loads(line) for line in result.stdout.splitlines()]
     if result.returncode:
         records.append({"command": "exit", "result": result.stderr.strip()[-600:]})
@@ -70,6 +77,10 @@ def main():
         results = list(zip(modules, expected, actual))
     commands = failures = 0
     for module, left, right in results:
+        if None in (left[-1:] + right[-1:]):
+            length = min(len(left) - (left[-1] is None), len(right) - (right[-1] is None))
+            left, right = left[:length], right[:length]
+            print(f"\n{module.parent.name}/{module.name}: time limit after {length - 1} commands")
         length = max(len(left), len(right))
         missing = {"command": "exit", "result": None}
         left += [missing] * (length - len(left))

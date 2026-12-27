@@ -3,12 +3,18 @@ module Constructs
 import IO;
 
 map[str, int] table = ();
+int first = { fail; 3; }; // error
+int second = { return 3; }; // error
 int main() {
   int count = 0;
   table["a"] = 1;
-  if ("<count>b" := "ab") println("yes"); // error
-  for (/<word:[a-z]+>/ := "a b") println(word); // error
-  if (int n := 3 || str n := 3) println(n); // error
+  if ("<count>b" := "ab") println("yes");
+  for (/<word:[a-z]+>/ := "a b") println(word);
+  for (n <- [1, 2]) {
+    bool same = ([int m, *_] := [n]) <==> ({ if (n == 2) break; true; }); // error
+    println(same);
+  }
+  if (({ if (count == 0) return 1; true; }) <==> (int k := 3)) println("equal"); // error
   return count;
 }
-int unused() { for (/<word:[a-z]+>/ := "a b") println(word); return 0; }
+int unused() = ({ if (true) return 1; true; }) <==> (int k := 3) ? 1 : 2;

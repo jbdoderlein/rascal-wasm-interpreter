@@ -50,6 +50,8 @@ after the removal.
 - The defaults of the built-in `Content` constructors (`title` and the formatter) have no
   compiled code. A program that reads one stops with an internal error. The compiler does
   not report this.
+- These constructs have no translation: a jump out of an operand of `<==>`, if an operand
+  contains a pattern, and a `return` or a `fail` in an initial value outside a function.
 
 ## Checks
 

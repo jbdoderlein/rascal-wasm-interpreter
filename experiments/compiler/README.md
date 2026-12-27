@@ -12,8 +12,8 @@ RASCAL_COMPILED=/tmp/modules.rs cargo build --release
 ```
 
 The input can also be a workspace file in JSON, with the field `modules`. The
-tool prints the number of compiled functions, and the reasons for each
-interpreted function or part. Set `VERBOSE=1` for one record for each function.
+tool prints the number of compiled functions, and the reason for each
+interpreted function. Set `VERBOSE=1` for one record for each function.
 
 A compiled function replaces the interpreted function only if the text of the
 module is identical. The tool reports the modules that the parser rejects.
@@ -68,8 +68,9 @@ build with five functions.
 
 The input is the 479 `.rsc` files in `stdlib/`, which include the upstream test
 modules. The parser rejects 38 of them, as it does in the interpreter. The other
-modules give 9,513 compiled functions, 193 with interpreted parts, and 362
-interpreted functions. The same suites then run on a binary with and without
+modules give 9,954 compiled functions. The only interpreted functions are the 114
+functions with a native body. The checker has 2,834 compiled functions and 111 native
+functions. The same suites then run on a binary with and without
 this code:
 
 ```sh
@@ -98,7 +99,7 @@ These modules found 15 causes of wrong results after the other suites passed. Al
 are corrected. Add a module to `differential/agree` for each new construct.
 
 `random_programs.py` writes modules with random functions for the same comparison. Use
-another seed for each run:
+another seed for each run. Half of the functions use one name for more than one variable:
 
 ```sh
 python3 experiments/compiler/differential/random_programs.py target/random 1 20
@@ -147,9 +148,15 @@ The compiled checker is not in the SDK, because the gain is small for its size.
 
 - The browser cannot compile a module. A build needs the Rust compiler.
 - An edited module loses its compiled code until the next build.
-- Native functions, and functions that `extend`
-  changes in a way that the compiler did not assume run in the evaluator.
+- Native functions, and functions that `extend` changes in a way that the compiler did not
+  assume, run in the evaluator.
 - A variable that a closure or a nested function uses lives in a runtime scope,
   because the evaluator has one variable for all iterations. Such a variable is
-  slower than a Rust variable. These cases stay in the evaluator: `append` in a
-  closure to a loop outside it, and an assignment to the name of a nested function.
+  slower than a Rust variable.
+- A name also lives in a runtime scope if the compiler cannot find its declaration
+  statically. Examples are a pattern variable that hides another variable, a second
+  declaration in one scope, and a variable of a condition that a later statement reads.
+- One construct has no translation: a `break`, `continue`, `fail`, or `return` in an
+  operand of `<==>`, if an operand contains a pattern. The evaluator then interprets the
+  function. No module in `stdlib/` or in the checker has it.
+- If the interpreter does not support a construct, the compiled code gives the same error.

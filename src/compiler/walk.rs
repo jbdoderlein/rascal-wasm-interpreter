@@ -24,12 +24,12 @@ pub(crate) fn clauses<'a>(clauses: &'a [Clause], visit: &mut dyn FnMut(Node<'a>)
         }
     }
 }
-fn parts<'a>(parts: &'a [StringPart], visit: &mut dyn FnMut(Node<'a>)) {
-    let body = |b: &'a TemplateBody, visit: &mut dyn FnMut(Node<'a>)| {
-        b.before.iter().for_each(|s| visit(Node::Stmt(s)));
-        self::parts(&b.parts, visit);
-        b.after.iter().for_each(|s| visit(Node::Stmt(s)));
-    };
+pub(crate) fn template_body<'a>(body: &'a TemplateBody, visit: &mut dyn FnMut(Node<'a>)) {
+    body.before.iter().for_each(|s| visit(Node::Stmt(s)));
+    parts(&body.parts, visit);
+    body.after.iter().for_each(|s| visit(Node::Stmt(s)));
+}
+pub(crate) fn parts<'a>(parts: &'a [StringPart], visit: &mut dyn FnMut(Node<'a>)) {
     for part in parts {
         match part {
             StringPart::Text { .. } => {}
@@ -40,21 +40,21 @@ fn parts<'a>(parts: &'a [StringPart], visit: &mut dyn FnMut(Node<'a>)) {
                 else_body,
             }) => {
                 self::clauses(clauses, visit);
-                body(then_body, visit);
+                template_body(then_body, visit);
                 if let Some(b) = else_body {
-                    body(b, visit);
+                    template_body(b, visit);
                 }
             }
             StringPart::Template(StringTemplate::For { clauses, body: b }) => {
                 self::clauses(clauses, visit);
-                body(b, visit);
+                template_body(b, visit);
             }
             StringPart::Template(
                 StringTemplate::While { condition, body: b }
                 | StringTemplate::DoWhile { body: b, condition },
             ) => {
                 visit(Node::Expr(condition));
-                body(b, visit);
+                template_body(b, visit);
             }
         }
     }
@@ -347,6 +347,31 @@ pub(crate) fn nodes<'a>(node: Node<'a>, visit: &mut dyn FnMut(Node<'a>)) {
     children(node, &mut |child| nodes(child, visit));
 }
 
+/// The names in a regular expression. True: the pattern sets the variable. The rules are
+/// the rules of `regex::Expansion`.
+pub(crate) fn regex_names(raw: &str) -> Vec<(Ident, bool)> {
+    let mut names = Vec::new();
+    let mut rest = raw;
+    while let Some(at) = rest.find(['\\', '<']) {
+        let special = rest[..at].ends_with("(?");
+        let text = &rest[at + 1..];
+        if rest.as_bytes()[at] == b'\\' {
+            rest = text
+                .get(text.chars().next().map_or(0, char::len_utf8)..)
+                .unwrap_or("");
+            continue;
+        }
+        rest = text;
+        let end = text.find(|c: char| !c.is_ascii_alphanumeric());
+        let end = end.unwrap_or(text.len());
+        let binds = text[end..].starts_with(':');
+        if !special && end > 0 && (binds || text[end..].starts_with('>')) {
+            names.push((text[..end].into(), binds));
+        }
+    }
+    names
+}
+
 #[derive(Clone, Copy, PartialEq)]
 enum Encloser {
     For,
@@ -418,15 +443,12 @@ impl Uses {
                     self.bind(*n);
                 }
                 PatternKind::Regex(raw) => {
-                    for part in raw.split('<').skip(1) {
-                        let name: Ident = part
-                            .split([':', '>'])
-                            .next()
-                            .unwrap_or_default()
-                            .trim()
-                            .into();
-                        self.name(name);
-                        self.bind(name);
+                    for (name, binds) in regex_names(raw) {
+                        if binds {
+                            self.bind(name);
+                        } else {
+                            self.name(name);
+                        }
                     }
                 }
                 PatternKind::Concrete(_, parts) => self.holes(parts, true),

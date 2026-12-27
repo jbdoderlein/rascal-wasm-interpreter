@@ -1673,7 +1673,8 @@ experiment first, and a complete implementation if the results were good.
 
 Status: the rule for untranslated constructs is confirmed by the user on
 2026-12-25 ("ok i agree with the rule"). The shared variables and the order of work
-are confirmed on the same day ("ok"). Not implemented. The default optimization is open.
+are confirmed on the same day ("ok"). The optimization options are confirmed on
+2026-12-27 ("ok speed for native, small size for wasm. Or maybe a parameter like gcc").
 
 - The compiler gets a second mode. It makes one executable from a module with a
   `main` function. The linked mode of D69 does not change.
@@ -1688,3 +1689,7 @@ are confirmed on the same day ("ok"). Not implemented. The default optimization 
 - The order of work is: shared variables; an error for each untranslated construct;
   module variables, defaults, and the call of `main`; static tables in place of module
   loading; direct calls of library functions.
+- `-O3` selects speed and `-Os` selects small size. The default is `-O3` for a native
+  program and `-Os` for Wasm.
+- A later target, requested by the user on 2026-12-27, is a Salix application as one small
+  compiled Wasm file. The example is `state-studio` with the Maven plugin.
