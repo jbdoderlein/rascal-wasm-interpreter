@@ -22,6 +22,7 @@ CASES = [
     ("Shapes", []),
     ("Variables", []),
     ("Language", []),
+    ("Position", []),
 ]
 
 
@@ -47,7 +48,7 @@ for pattern in patterns:
     for name, arguments in CASES:
         path = pattern.replace("{}", name)
         wasm = path.endswith(".wasm")
-        if wasm and (arguments or name == "Failure"):
+        if wasm and (arguments or name in ("Failure", "Position")):
             continue  # The Wasm program has no arguments.
         if not pathlib.Path(path).exists():
             failed += 1

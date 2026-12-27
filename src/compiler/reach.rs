@@ -24,6 +24,8 @@ pub struct Program {
     pub errors: Vec<Diagnostic>,
     /// The declarations for `Program::new` of the executable.
     pub image: Vec<u8>,
+    /// The lines of the file for the build variable `RASCAL_LIBRARY`.
+    pub library: BTreeSet<String>,
     /// The remaining module texts and their syntax trees for the interpreter. The tests compare
     /// them with the complete modules. The first text is the entry module.
     pub sources: Vec<ModuleSource>,
@@ -95,6 +97,7 @@ pub fn compile_program(
         functions,
         errors,
         image,
+        library: Session::module_library_functions(modules.iter().map(|(_, m)| m)),
         prepared: artifact(&modules),
         sources: modules.into_iter().map(|(source, _)| source).collect(),
         total,

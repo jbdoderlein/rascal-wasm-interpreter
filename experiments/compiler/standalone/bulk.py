@@ -149,6 +149,7 @@ def main():
     environment = os.environ | {
         "RASCAL_STANDALONE": str(directory / "program"),
         "RASCAL_COMPILED": str(directory / "program/compiled.rs"),
+        "RASCAL_LIBRARY": str(directory / "program/library.txt"),
         "RUSTFLAGS": "-Adead_code",
     }
     target = ROOT / "target/bulk"

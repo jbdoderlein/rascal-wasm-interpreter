@@ -1,10 +1,7 @@
 //! Store a loaded program, and run it without the evaluator of syntax trees.
 use super::compiled::Ready;
-use super::modules::ModuleSource;
 use super::*;
-use crate::command::Module;
-use crate::image::{record, Stored, Writer};
-use crate::standard_native::NativeBinding;
+use crate::image::{record, Stored};
 
 /// The initialization of the variables of one module.
 struct Initialization {
@@ -42,116 +39,125 @@ record!(Image {
     modules
 });
 
-impl Session {
-    /// Store this session. The modules were loaded without initial values, so each variable
-    /// has no value. `modules`: the same modules with their initial values. The result also
-    /// contains the native functions that the image refers to.
-    pub(crate) fn into_image(
-        mut self,
-        modules: &[(ModuleSource, Module)],
-        sources: &[ModuleSource],
-        constants: Vec<Ready>,
-        rascal: bool,
-    ) -> Result<(Vec<u8>, Vec<NativeBinding>), Box<Diagnostic>> {
-        let span = Span { start: 0, end: 0 };
-        let blanks = modules.iter().map(|(input, module)| blank(input, module));
-        let blanks: Vec<_> = blanks.collect();
-        let order = self.module_order(sources)?;
-        let scopes: BTreeMap<_, _> = order.iter().map(|(name, id)| (&**name, *id)).collect();
-        let variables = |scopes: &crate::scopes::Scopes, scope: usize| {
-            let bindings = scopes.get(scope).bindings.iter();
-            let bindings = bindings.filter(|(_, b)| matches!(b.value, Value::Uninitialized));
-            bindings.map(|(name, _)| name).collect::<BTreeSet<_>>()
-        };
-        let mut initializations = Vec::new();
-        for (name, scope) in &order {
-            let at = modules.iter().position(|(_, m)| m.name == *name);
-            let at = at.expect("The program contains this module.");
-            let own = variables(&self.scopes, *scope);
-            let mut inherited = Vec::new();
-            let mut declarations = Vec::new();
-            for (command, _) in &modules[at].1.declarations {
-                match command {
-                    Command::Extend(base, _) => {
-                        if let Some(base) = scopes.get(&**base) {
-                            let names = variables(&self.scopes, *base)
-                                .intersection(&own)
-                                .copied()
-                                .collect();
-                            inherited.push((*base, names));
-                        }
-                    }
-                    Command::Statement(statement) => declarations.push(statement.clone()),
-                    _ => {}
-                }
-            }
-            initializations.push(Initialization {
-                scope: *scope,
-                source: Source::new(&modules[at].0.source, &*blanks[at]),
-                inherited,
-                declarations,
-            });
-        }
-        // A variable does not exist before its module is initialized.
-        for (_, scope) in &order {
-            let scope = self.scopes.get_mut(*scope);
-            let bindings = std::mem::take(&mut scope.bindings);
-            let bindings = bindings.iter().map(|(name, b)| (name, b.clone()));
-            let bindings = bindings.filter(|(_, b)| !matches!(b.value, Value::Uninitialized));
-            scope.bindings = bindings.collect();
-        }
-        let entry = &modules[0].1.name;
-        let scope = scopes[&**entry];
-        let nullary_main = self.workspace_exports_nullary_function("main");
-        let rascal = rascal.then(|| {
-            let e = self.module_evaluator(Source::new("", ""), scope, &|| false);
-            let grammar = e.fixed_rascal_grammar(span);
-            grammar.map_err(|error| Box::new(error.into_diagnostic(&e.source)))
-        });
-        let image = Image {
-            module: entry.clone(),
-            scope,
-            nullary_main,
-            constants,
-            rascal: rascal.transpose()?,
-            scopes: self.scopes,
-            modules: initializations,
-        };
-        let mut writer = Writer::default();
-        for (at, ((input, _), text)) in modules.iter().zip(blanks).enumerate() {
-            writer.sources.insert(input.source.clone(), (at, text));
-        }
-        image.write(&mut writer);
-        Ok((writer.data, writer.natives))
-    }
-}
+#[cfg(not(target_arch = "wasm32"))]
+mod store {
+    use super::super::modules::ModuleSource;
+    use super::*;
+    use crate::command::Module;
+    use crate::image::Writer;
+    use crate::standard_native::NativeBinding;
 
-/// The module text with white space in place of each part that is not in a declaration.
-/// The positions in the declarations do not change.
-fn blank(input: &ModuleSource, module: &Module) -> String {
-    let mut spans: Vec<_> = module
-        .declarations
-        .iter()
-        .filter_map(|(command, _)| match command {
-            Command::Statement(Stmt { span, .. })
-            | Command::Alias { span, .. }
-            | Command::Data { span, .. }
-            | Command::Function { span, .. } => Some(*span),
-            _ => None,
-        })
-        .collect();
-    spans.sort_by_key(|span| span.start);
-    let mut spans = spans.into_iter().peekable();
-    let blank = |(at, c): (usize, char)| {
-        while spans.next_if(|span| span.end <= at).is_some() {}
-        let kept = spans.peek().is_some_and(|span| span.start <= at);
-        if kept || matches!(c, '\r' | '\n') {
-            c
-        } else {
-            ' '
+    impl Session {
+        /// Store this session. The modules were loaded without initial values, so each variable
+        /// has no value. `modules`: the same modules with their initial values. The result also
+        /// contains the native functions that the image refers to.
+        pub(crate) fn into_image(
+            mut self,
+            modules: &[(ModuleSource, Module)],
+            sources: &[ModuleSource],
+            constants: Vec<Ready>,
+            rascal: bool,
+        ) -> Result<(Vec<u8>, Vec<NativeBinding>), Box<Diagnostic>> {
+            let span = Span { start: 0, end: 0 };
+            let blanks = modules.iter().map(|(input, module)| blank(input, module));
+            let blanks: Vec<_> = blanks.collect();
+            let order = self.module_order(sources)?;
+            let scopes: BTreeMap<_, _> = order.iter().map(|(name, id)| (&**name, *id)).collect();
+            let variables = |scopes: &crate::scopes::Scopes, scope: usize| {
+                let bindings = scopes.get(scope).bindings.iter();
+                let bindings = bindings.filter(|(_, b)| matches!(b.value, Value::Uninitialized));
+                bindings.map(|(name, _)| name).collect::<BTreeSet<_>>()
+            };
+            let mut initializations = Vec::new();
+            for (name, scope) in &order {
+                let at = modules.iter().position(|(_, m)| m.name == *name);
+                let at = at.expect("The program contains this module.");
+                let own = variables(&self.scopes, *scope);
+                let mut inherited = Vec::new();
+                let mut declarations = Vec::new();
+                for (command, _) in &modules[at].1.declarations {
+                    match command {
+                        Command::Extend(base, _) => {
+                            if let Some(base) = scopes.get(&**base) {
+                                let names = variables(&self.scopes, *base)
+                                    .intersection(&own)
+                                    .copied()
+                                    .collect();
+                                inherited.push((*base, names));
+                            }
+                        }
+                        Command::Statement(statement) => declarations.push(statement.clone()),
+                        _ => {}
+                    }
+                }
+                initializations.push(Initialization {
+                    scope: *scope,
+                    source: Source::new(&modules[at].0.source, &*blanks[at]),
+                    inherited,
+                    declarations,
+                });
+            }
+            // A variable does not exist before its module is initialized.
+            for (_, scope) in &order {
+                let scope = self.scopes.get_mut(*scope);
+                let bindings = std::mem::take(&mut scope.bindings);
+                let bindings = bindings.iter().map(|(name, b)| (name, b.clone()));
+                let bindings = bindings.filter(|(_, b)| !matches!(b.value, Value::Uninitialized));
+                scope.bindings = bindings.collect();
+            }
+            let entry = &modules[0].1.name;
+            let scope = scopes[&**entry];
+            let nullary_main = self.workspace_exports_nullary_function("main");
+            let rascal = rascal.then(|| {
+                let e = self.module_evaluator(Source::new("", ""), scope, &|| false);
+                let grammar = e.fixed_rascal_grammar(span);
+                grammar.map_err(|error| Box::new(error.into_diagnostic(&e.source)))
+            });
+            let image = Image {
+                module: entry.clone(),
+                scope,
+                nullary_main,
+                constants,
+                rascal: rascal.transpose()?,
+                scopes: self.scopes,
+                modules: initializations,
+            };
+            let mut writer = Writer::default();
+            for (at, ((input, _), text)) in modules.iter().zip(blanks).enumerate() {
+                writer.sources.insert(input.source.clone(), (at, text));
+            }
+            image.write(&mut writer);
+            Ok((writer.data, writer.natives))
         }
-    };
-    input.code.chars().enumerate().map(blank).collect()
+    }
+
+    /// The module text with white space in place of each part that is not in a declaration.
+    /// The positions in the declarations do not change.
+    fn blank(input: &ModuleSource, module: &Module) -> String {
+        let mut spans: Vec<_> = module
+            .declarations
+            .iter()
+            .filter_map(|(command, _)| match command {
+                Command::Statement(Stmt { span, .. })
+                | Command::Alias { span, .. }
+                | Command::Data { span, .. }
+                | Command::Function { span, .. } => Some(*span),
+                _ => None,
+            })
+            .collect();
+        spans.sort_by_key(|span| span.start);
+        let mut spans = spans.into_iter().peekable();
+        let blank = |(at, c): (usize, char)| {
+            while spans.next_if(|span| span.end <= at).is_some() {}
+            let kept = spans.peek().is_some_and(|span| span.start <= at);
+            if kept || matches!(c, '\r' | '\n') {
+                c
+            } else {
+                ' '
+            }
+        };
+        input.code.chars().enumerate().map(blank).collect()
+    }
 }
 
 #[cfg(feature = "standalone")]

@@ -71,5 +71,7 @@ fn main() {
     let output = Path::new(output);
     fs::create_dir_all(output).unwrap();
     fs::write(output.join("compiled.rs"), program.code).unwrap();
+    let library: Vec<_> = program.library.into_iter().collect();
+    fs::write(output.join("library.txt"), library.join("\n")).unwrap();
     fs::write(output.join("image.bin"), program.image).unwrap();
 }

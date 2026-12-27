@@ -452,7 +452,7 @@ impl Stored for ExprKind {
             Self::String(a) => put!(6 a),
             Self::Name(a) => put!(7 a),
             Self::Reify(a) => put!(8 a),
-            Self::InlineParse(a, _) => put!(9 a),
+            Self::InlineParse(a, b) => put!(9 a, b.span),
             Self::Concrete(a, b, c) => put!(10 a, b, c),
             Self::Unary(a, b) => put!(11 a, b),
             Self::Call(a, b) => put!(12 a, b),
@@ -460,13 +460,13 @@ impl Stored for ExprKind {
             Self::Set(a) => put!(14 a),
             Self::Map(a) => put!(15 a),
             Self::Tuple(a) => put!(16 a),
-            Self::Project(_, b) => put!(17 b),
+            Self::Project(a, b) => put!(17 a.span, b),
             Self::Visit {
                 label,
                 strategy,
+                subject,
                 cases,
-                ..
-            } => put!(18 label, strategy, cases),
+            } => put!(18 label, strategy, subject.span, cases),
             // The expressions in a location or in a string are compiled code.
             Self::Location(parts) => {
                 let texts: Vec<_> = parts
@@ -490,13 +490,13 @@ impl Stored for ExprKind {
         }
     }
     fn read(r: &mut Reader) -> Self {
-        let span = Span { start: 0, end: 0 };
-        let part = || {
+        /// Compiled code has the value of this operand. An error can have its position.
+        fn operand(r: &mut Reader) -> Box<Expr> {
             Box::new(Expr {
                 kind: compiled_part(),
-                span,
+                span: Stored::read(r),
             })
-        };
+        }
         match r.number() {
             0 => compiled_part(),
             1 => Self::DateTime(Stored::read(r)),
@@ -507,7 +507,7 @@ impl Stored for ExprKind {
             6 => Self::String(Stored::read(r)),
             7 => Self::Name(Stored::read(r)),
             8 => Self::Reify(Stored::read(r)),
-            9 => Self::InlineParse(Stored::read(r), part()),
+            9 => Self::InlineParse(Stored::read(r), operand(r)),
             10 => Self::Concrete(Stored::read(r), Stored::read(r), Stored::read(r)),
             11 => Self::Unary(Stored::read(r), Stored::read(r)),
             12 => Self::Call(Stored::read(r), Stored::read(r)),
@@ -515,11 +515,11 @@ impl Stored for ExprKind {
             14 => Self::Set(Stored::read(r)),
             15 => Self::Map(Stored::read(r)),
             16 => Self::Tuple(Stored::read(r)),
-            17 => Self::Project(part(), Stored::read(r)),
+            17 => Self::Project(operand(r), Stored::read(r)),
             18 => Self::Visit {
                 label: Stored::read(r),
                 strategy: Stored::read(r),
-                subject: part(),
+                subject: operand(r),
                 cases: Stored::read(r),
             },
             19 => {

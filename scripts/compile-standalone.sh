@@ -20,6 +20,7 @@ cargo run --quiet --locked --release --manifest-path "$root/Cargo.toml" \
 # A program uses only some of the operations for compiled code.
 RUSTFLAGS="${RUSTFLAGS:-} -Adead_code" \
   RASCAL_STANDALONE=$program RASCAL_COMPILED=$program/compiled.rs \
+  RASCAL_LIBRARY=$program/library.txt \
   CARGO_PROFILE_RELEASE_LTO=${CARGO_PROFILE_RELEASE_LTO:-fat} \
   CARGO_PROFILE_RELEASE_CODEGEN_UNITS=${CARGO_PROFILE_RELEASE_CODEGEN_UNITS:-1} \
   CARGO_PROFILE_RELEASE_PANIC=${CARGO_PROFILE_RELEASE_PANIC:-abort} \
