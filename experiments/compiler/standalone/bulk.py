@@ -12,6 +12,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
+# This library test does not end, also in the interpreter.
+ENDLESS = {"labelledWhileContinue"}
 
 
 def body(calls):
@@ -40,6 +42,7 @@ def library():
     stdlib = ROOT / "stdlib"
     for at, path in enumerate(sorted(stdlib.rglob("*.rsc"))):
         tests = re.findall(r"test bool \\?(\w+)\(\)", path.read_text())
+        tests = [test for test in tests if test not in ENDLESS]
         if tests:
             name = "::".join("\\" + part for part in path.relative_to(stdlib).with_suffix("").parts)
             calls = [f"{name}::\\{test}()" for test in dict.fromkeys(tests)]
