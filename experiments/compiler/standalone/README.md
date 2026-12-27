@@ -50,6 +50,8 @@ after the removal.
 
 - A program that evaluates Rascal code from text (`util::Eval`) is an error.
 - If a program reads the text of a library module at run time, it stops with a message.
+  The build variable `RASCAL_TEXTS` can keep selected texts for an
+  [experiment](../checker/README.md).
 - If a function assigns a module variable before the initialization of that variable, the
   program stops with an internal error. The interpreter makes a local variable.
 - If an extending module declares the name of a local variable, the function finds this name
