@@ -24,32 +24,24 @@ worktree and its own files. Review the work of an agent before the merge.
 | Branch | Content | State |
 | --- | --- | --- |
 | `main` | Interpreter, and the first compiler version | Released state, not changed by this work |
-| `compiler` | Closures, library selection, random tests, suites | All suites passed at the last merge (`a8e4817`) |
-| `compiler-closures` | All remaining constructs compile | Not reviewed, not merged |
+| `compiler` | All constructs, library selection, random tests, suites | All suites except the checker passed at the last merge (`caf8c28`) |
 | `compiler-standalone` | Standalone programs without the evaluator | Not reviewed, not merged |
-
-`compiler-closures` contains `compiler` up to `92b142e`. `compiler-standalone` contains
-`compiler` up to `a8e4817`.
 
 ## Next steps
 
-### 1. Finish and merge `compiler-closures`
+### 1. Compare the checker again
 
-- `./scripts/check.sh` passes.
-- The comparison with its 56 modules passed: 2,340 commands, 0 differences. In the reports,
-  only native functions stay interpreted (library: 114, checker: 111).
-- Run `suites.py` to the end. The last run was stopped.
-- Run new seeds of `random_programs.py`.
-- Review the changes in `src/compiler/emit.rs` and `src/session/compiled.rs`, and merge.
-- Update the numbers in `README.md` of this directory.
+`compiler-closures` is reviewed and merged. The random programs, the upstream tests, and a
+review found eleven errors in it. All are corrected, or are in the limits in `README.md`. The
+checker comparison of `suites.py` did not run after this, because its files were not on the
+machine.
 
 ### 2. Finish and merge `compiler-standalone`
 
-- Merge `compiler` into it, after step 1. Expect conflicts in `emit.rs` and `compiled.rs`.
-- Possible error, not confirmed: the defaults of the built-in `Content` constructors (`title`
-  and the formatter) have no compiled code. A program that reads one possibly compiles and
-  then stops with an internal error. This breaks the rule in D70. Build such a program. Then
-  compile these defaults, or report a compile error. A Salix application uses `Content`.
+- Merge `compiler` into it. Its agent resolved the first conflicts in `emit.rs`.
+- The defaults of the built-in `Content` constructors (`title` and the formatter) had no
+  compiled code, and a program that read one stopped. Commit `c3dcda7` corrects this. Review
+  it.
 - Run `check.py` and `bulk.py` (see `standalone/README.md` on that branch), the native tests,
   and `suites.py`. Make sure that the normal `rascal` binary keeps its size and speed.
 - Review and merge.
@@ -71,8 +63,9 @@ The example is `state-studio`: 923 lines, entry `statestudio::App` with the expr
 
 - The program has no `main`. The browser calls the entry once, keeps the `Content` value with
   its callback, and then sends requests. See `content_request` in `src/wasm.rs` and `browser/`.
-- Proposal, not confirmed by the user: keep the JavaScript host, and replace only the Wasm file.
-  Record the design in `docs/DECISIONS.md` and ask the user before the implementation.
+- The user confirmed the design on 2026-12-27. See D71 in `docs/DECISIONS.md`.
+- Without `state-studio`, use `examples/plain-ql/modules/plainql/App.rsc`. It has reference
+  answers in `experiments/plain-ql`.
 - Project files (`readFile` of a `project://` location) and the CSS must stay available.
 - The application has its own syntax. It thus contains the grammar parser.
 - Measure the file size, the load time, and the time of one event, interpreted and compiled.
@@ -90,7 +83,6 @@ The example is `state-studio`: 923 lines, entry `statestudio::App` with the expr
 git clone https://github.com/jbdoderlein/rascal-wasm-interpreter.git
 cd rascal-wasm-interpreter
 git worktree add ../rascal-wasm-compiler compiler
-git worktree add ../rascal-wasm-compiler-closures compiler-closures
 git worktree add ../rascal-wasm-compiler-standalone compiler-standalone
 rustup target add wasm32-unknown-unknown
 ```
@@ -118,7 +110,8 @@ stopped a machine with 32 GB. Start each build and each suite with `heavy.sh`, a
 experiments/compiler/heavy.sh python3 experiments/compiler/suites.py CHECKER_DIRECTORY
 ```
 
-On a larger machine, set `RASCAL_BUILD_MEMORY`, for example to `48G`. Use about 10 modules for
+`heavy.sh` needs a systemd user session. Without one, start the commands directly, and limit
+the number of library builds. On a larger machine, set `RASCAL_BUILD_MEMORY`, for example to `48G`. Use about 10 modules for
 each run of `random_programs.py`. A random program can run for a very long time. `run.py`
 stops it after 300 seconds.
 
