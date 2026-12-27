@@ -2204,37 +2204,6 @@ impl Evaluator<'_> {
                 return Ok(TypedValue::plain(value));
             }
         }
-        match (&left.ty, &right.ty, &left.value, &right.value) {
-            (Type::Str, Type::Str, Value::String(a), Value::String(b)) => {
-                let value = match op {
-                    "==" => Value::Boolean(a == b),
-                    "!=" => Value::Boolean(a != b),
-                    "+" => Value::String([a.as_str(), b].concat()),
-                    _ => return self.general_binary_typed(op, left, right, span),
-                };
-                return Ok(TypedValue::plain(value));
-            }
-            (
-                Type::Int | Type::Real | Type::Num,
-                Type::Int | Type::Real | Type::Num,
-                Value::Integer(_) | Value::Real(_),
-                Value::Integer(_) | Value::Real(_),
-            ) => {
-                if let Some(result) = self.numeric_binary(op, &left, &right, span) {
-                    return result;
-                }
-            }
-            _ => {}
-        }
-        self.general_binary_typed(op, left, right, span)
-    }
-    fn general_binary_typed(
-        &self,
-        op: &str,
-        left: TypedValue,
-        right: TypedValue,
-        span: Span,
-    ) -> Result<TypedValue, ExecutionError> {
         let (left, right) = (self.number_operand(left), self.number_operand(right));
         if op == "o" {
             if Self::function_operand(&left) && Self::function_operand(&right) {
