@@ -1,5 +1,6 @@
 //! ValueIO bindings for text and binary values.
 use super::*;
+use crate::standard_library::require;
 
 pub(super) fn exports(name: &str) -> bool {
     matches!(
@@ -33,6 +34,7 @@ impl Evaluator<'_> {
             return None;
         }
         Some((|| {
+            require!(self, "ValueIO", name, span);
             self.check(span)?;
             if matches!(name, "readBinaryValueFile" | "readValueFile") {
                 return self.read_binary_value(name, args, keywords, span);

@@ -457,6 +457,13 @@ impl Program {
         interrupt: &dyn Fn() -> bool,
         span: Span,
     ) -> Result<Self, MatchError> {
+        if const { !crate::standard_library::linked("runtime", &["regex"]) } {
+            return Err(error(
+                span,
+                "NotLinked",
+                "This executable does not contain runtime::regex.",
+            ));
+        }
         poll(interrupt, span)?;
         if raw.len() > SOURCE_LIMIT {
             return Err(error(

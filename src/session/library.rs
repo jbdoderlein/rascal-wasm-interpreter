@@ -1,6 +1,7 @@
 //! Selected collection library operations. Reference: List.rsc, Set.rsc, Map.rsc, and Prelude.java.
 
 use super::*;
+use crate::standard_library::{contains as is_linked, require};
 
 const LIST: &[&str] = &[
     "size",
@@ -191,6 +192,16 @@ impl Evaluator<'_> {
         })
     }
 
+    /// The build did not select this function (`RASCAL_LIBRARY`).
+    #[cold]
+    pub(super) fn not_linked(&self, module: &str, name: &str, span: Span) -> ExecutionError {
+        self.error(
+            span,
+            "NotLinked",
+            format!("This executable does not contain {module}::{name}."),
+        )
+    }
+
     pub(super) fn library_call(
         &mut self,
         name: &str,
@@ -218,9 +229,11 @@ impl Evaluator<'_> {
             return result;
         }
         if name == "implode" && matches!(qualification, None | Some("ParseTree")) {
+            require!(self, "ParseTree", "implode", span);
             return self.implode(&args, span);
         }
         if name == "printSymbol" && matches!(qualification, None | Some("ParseTree")) {
+            require!(self, "ParseTree", "printSymbol", span);
             let [symbol, layout] = args.as_slice() else {
                 return Err(fail());
             };
@@ -242,6 +255,7 @@ impl Evaluator<'_> {
             return Err(fail());
         };
         if name == "md5Hash" {
+            require!(self, "IO", "md5Hash", span);
             if args.len() != 1 {
                 return Err(fail());
             }
@@ -273,6 +287,7 @@ impl Evaluator<'_> {
         }
         // Prelude.iprintToString writes with `new StandardTextWriter(true, 2)`.
         if name == "iprintToString" {
+            require!(self, "IO", "iprintToString", span);
             if args.len() != 1 || matches!(first.value, Value::Void | Value::Uninitialized) {
                 return Err(fail());
             }
@@ -282,6 +297,7 @@ impl Evaluator<'_> {
             });
         }
         if matches!(name, "print" | "println") {
+            require!(self, "IO", name, span);
             if args.len() != 1 || matches!(first.value, Value::Void | Value::Uninitialized) {
                 return Err(fail());
             }
@@ -323,6 +339,9 @@ impl Evaluator<'_> {
         {
             return Err(fail());
         }
+        if !is_linked(module, name) {
+            return Err(self.not_linked(module, name, span));
+        }
         if let Some(result) = self.collection_extra(module, name, &args, span) {
             return result;
         }
@@ -351,12 +370,15 @@ impl Evaluator<'_> {
         }
         match (&receiver.value, receiver.ty.unlabel()) {
             (Value::List(xs), Type::List(element)) => {
+                require!(self, "List", name, span);
                 self.list_library(name, &args, xs, element.unlabel(), span)
             }
             (Value::Set(xs), Type::Set(element)) => {
+                require!(self, "Set", name, span);
                 self.set_library(name, &args, xs, element.unlabel(), span)
             }
             (Value::Map(xs), Type::Map(k, v)) => {
+                require!(self, "Map", name, span);
                 self.map_library(name, &args, xs, k.unlabel(), v.unlabel(), span)
             }
             _ => Err(fail()),
@@ -1123,5 +1145,127 @@ impl Evaluator<'_> {
             }
         }
         Ok(typed(result, element.clone()))
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+impl Session {
+    /// The lines for the file of `RASCAL_LIBRARY`, for an executable that contains these modules.
+    pub fn library_functions(sources: &[ModuleSource]) -> Result<BTreeSet<String>, Diagnostic> {
+        let parser = crate::command::CommandParser::new();
+        let modules = sources
+            .iter()
+            .map(|source| parser.parse_module(&source.source, &source.code, &|| false))
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok(Self::module_library_functions(&modules))
+    }
+
+    /// A program can use a library function only through its name, or through a native
+    /// declaration. Each name in the modules selects the functions of the imported modules.
+    pub(crate) fn module_library_functions<'a>(
+        modules: impl IntoIterator<Item = &'a crate::command::Module>,
+    ) -> BTreeSet<String> {
+        use crate::command::{Command, FunctionBody};
+        use crate::reflective::Reflective;
+        use crate::standard_native::NativeBinding;
+        fn native(body: &FunctionBody) -> Option<NativeBinding> {
+            match body {
+                FunctionBody::Memoized { body, .. } => native(body),
+                FunctionBody::Native { binding, .. } => Some(*binding),
+                _ => None,
+            }
+        }
+        let mut result = BTreeSet::new();
+        let mut imports = BTreeSet::new();
+        let mut trees = Vec::new();
+        let mut parser = false;
+        for module in modules {
+            parser |= module.bootstrap_parser;
+            for (command, _) in &module.declarations {
+                match command {
+                    Command::Import(name, _) | Command::Extend(name, _) => {
+                        imports.insert(name.clone());
+                    }
+                    Command::Function { name, body, .. } => {
+                        if let Some(binding) = native(body) {
+                            parser |= binding == NativeBinding::Reflective(Reflective::ParseModule);
+                            result.insert(format!("{}::{name}", module.name));
+                        }
+                    }
+                    _ => {}
+                }
+                // `to_value` rejects the 128-bit syntax hash.
+                let text = serde_json::to_string(command).expect("The tree has a JSON form.");
+                trees.push(serde_json::from_str(&text).expect("The text is JSON."));
+            }
+        }
+        let mut words = BTreeSet::new();
+        let mut constructs = BTreeSet::new();
+        for tree in &trees {
+            syntax_words(tree, &mut words, &mut constructs);
+        }
+        if imports.contains("ParseTree") {
+            imports.extend(parse_tree_libraries(true).iter().map(|&name| name.into()));
+        }
+        for module in &imports {
+            // Both modules have the same functions.
+            let origin = match module.as_str() {
+                "util::Webserver" => "Content",
+                module => module,
+            };
+            let names = words.iter().filter(|name| exports(module, name));
+            result.extend(names.map(|name| format!("{origin}::{name}")));
+        }
+        parser |= ["parse", "parser", "firstAmbiguity"]
+            .iter()
+            .any(|name| result.contains(&format!("ParseTree::{name}")));
+        if parser || constructs.contains("Concrete") || constructs.contains("InlineParse") {
+            result.insert("runtime::parser".into());
+        }
+        if constructs.contains("Regex") {
+            result.insert("runtime::regex".into());
+        }
+        // A program can also compute this scheme. It then gets an error at run time.
+        if constructs.contains("compressed+") {
+            result.insert("runtime::compression".into());
+        }
+        result
+    }
+}
+
+/// Collect each word in the names of a syntax tree. A literal text has no names, but it can
+/// contain the scheme of a compressed file. `constructs` gets the constructors of the tree.
+#[cfg(not(target_arch = "wasm32"))]
+fn syntax_words<'a>(
+    tree: &'a serde_json::Value,
+    words: &mut BTreeSet<&'a str>,
+    constructs: &mut BTreeSet<&'a str>,
+) {
+    use serde_json::Value as Json;
+    match tree {
+        Json::String(text) => {
+            words.extend(text.split(|c: char| !c.is_alphanumeric() && c != '_'));
+        }
+        Json::Array(items) => {
+            for item in items {
+                syntax_words(item, words, constructs);
+            }
+        }
+        Json::Object(fields) => {
+            for (key, item) in fields {
+                match item {
+                    Json::String(text) if matches!(key.as_str(), "String" | "Text") => {
+                        if text.contains("compressed+") {
+                            constructs.insert("compressed+");
+                        }
+                    }
+                    _ => {
+                        constructs.insert(key);
+                        syntax_words(item, words, constructs);
+                    }
+                }
+            }
+        }
+        Json::Null | Json::Bool(_) | Json::Number(_) => {}
     }
 }

@@ -1,5 +1,6 @@
 //! Base32 and Base64 string functions from the pinned standard library.
 use super::*;
+use crate::standard_library::require;
 
 const BASE32: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 const BASE64: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
@@ -121,6 +122,7 @@ impl Evaluator<'_> {
             return None;
         }
         Some((|| {
+            require!(self, "String", member, span);
             let [TypedValue {
                 ty,
                 value: Value::String(input),

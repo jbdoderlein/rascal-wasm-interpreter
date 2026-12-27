@@ -1,6 +1,7 @@
 //! Text operations and scalar conversions from the pinned standard library.
 use super::*;
 use crate::case_tables;
+use crate::standard_library::{linked, require};
 
 pub(super) fn exports(module: &str, name: &str) -> bool {
     match module {
@@ -99,6 +100,7 @@ impl Evaluator<'_> {
             return None;
         }
         Some((|| {
+            require!(self, "String", "indent", span);
             let fail = || {
                 self.error(
                     span,
@@ -168,11 +170,12 @@ impl Evaluator<'_> {
             && self.session.imports.contains("Boolean")
             && qualification.is_none_or(|q| q == "Boolean")
         {
-            return Some(
+            return Some((|| {
+                require!(self, "Boolean", "arbBool", span);
                 crate::entropy::random_index(2)
                     .map(|bit| plain(Value::Boolean(bit == 1)))
-                    .map_err(|message| self.error(span, "UnsupportedOperation", message)),
-            );
+                    .map_err(|message| self.error(span, "UnsupportedOperation", message))
+            })());
         }
         let first = args.first()?;
         let boolean = self.session.imports.contains("Boolean")
@@ -280,6 +283,7 @@ impl Evaluator<'_> {
         args: &[TypedValue],
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
+        require!(self, "Boolean", name, span);
         let fail = || {
             self.error(
                 span,
@@ -319,6 +323,7 @@ impl Evaluator<'_> {
         args: &[TypedValue],
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
+        require!(self, "Node", name, span);
         if matches!(name, "setKeywordParameters" | "setAnnotations") {
             return self.set_node_keywords(args, span);
         }
@@ -447,6 +452,7 @@ impl Evaluator<'_> {
             return None;
         }
         Some((|| {
+            require!(self, "Node", "makeNode", span);
             let Some((name, rest)) = args.split_first() else {
                 return Err(self.error(span, "CallFailed", "makeNode requires a string name."));
             };
@@ -531,6 +537,7 @@ impl Evaluator<'_> {
         args: &[TypedValue],
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
+        require!(self, "Node", member, span);
         let fail = || {
             self.error(
                 span,
@@ -688,6 +695,7 @@ impl Evaluator<'_> {
         args: &[TypedValue],
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
+        require!(self, "String", name, span);
         let fail = || {
             self.error(
                 span,
@@ -704,6 +712,7 @@ impl Evaluator<'_> {
             )
         };
         if name == "wrap" {
+            require!(self, "String", "wrap", span);
             let [text, width] = args else {
                 return Err(fail());
             };
@@ -800,9 +809,11 @@ impl Evaluator<'_> {
             return Err(fail());
         }
         if name == "squeeze" {
+            require!(self, "String", "squeeze", span);
             return self.squeeze(text, args, span);
         }
         if name == "toLowerCase" {
+            require!(self, "String", "toLowerCase", span);
             let mut lower = String::with_capacity(text.len());
             for c in text.chars() {
                 self.check(span)?;
@@ -821,6 +832,7 @@ impl Evaluator<'_> {
             return Ok(plain(Value::String(lower)));
         }
         if name == "toUpperCase" {
+            require!(self, "String", "toUpperCase", span);
             let mut upper = String::with_capacity(text.len());
             for c in text.chars() {
                 self.check(span)?;
@@ -833,6 +845,7 @@ impl Evaluator<'_> {
             return Ok(plain(Value::String(upper)));
         }
         if name == "toReal" {
+            require!(self, "String", "toReal", span);
             let normalized;
             let text = if text.is_ascii() {
                 text.as_str()
@@ -1027,7 +1040,9 @@ impl Evaluator<'_> {
                 }
                 Value::String(result)
             }
-            "capitalize" | "uncapitalize" => {
+            "capitalize" | "uncapitalize"
+                if const { linked("String", &["capitalize", "uncapitalize"]) } =>
+            {
                 let mut result = String::new();
                 let mut word_start = true;
                 for &c in &scalar {
