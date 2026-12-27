@@ -72,11 +72,13 @@ async function initialize({ interruptBuffer, wasmURL, preparedModules, entryModu
   });
   runtime = instance.exports;
   if (!(runtime.memory instanceof WebAssembly.Memory)) throw new Error('The Wasm memory export is missing.');
-  for (const name of ['repl_input_resize', 'repl_output_ptr', 'repl_evaluate', 'content_request', 'module_prepare', 'module_load_prepared', 'resource_result_resize']) {
+  const loadsModules = entryModule || moduleRoots.length;
+  for (const name of ['repl_input_resize', 'repl_output_ptr', 'repl_evaluate', 'content_request', 'resource_result_resize',
+    ...(loadsModules ? ['module_prepare'] : []), ...(preparedModules ? ['module_load_prepared'] : [])]) {
     if (typeof runtime[name] !== 'function') throw new Error(`The Wasm export ${name} is missing.`);
   }
   if (preparedModules) await loadPreparedModules(preparedModules);
-  if (entryModule || moduleRoots.length) project=new ProjectModules({entryModule,roots:moduleRoots,exchange,interrupted:()=>Atomics.load(flag,0)!==0});
+  if (loadsModules) project=new ProjectModules({entryModule,roots:moduleRoots,exchange,interrupted:()=>Atomics.load(flag,0)!==0});
   const capabilities = exchange('content_request', { op: 'capabilities' });
   if (typeof capabilities.interactiveContent !== 'boolean') throw new Error('The runtime capabilities are invalid.');
   self.postMessage({ type: 'ready', capabilities });
