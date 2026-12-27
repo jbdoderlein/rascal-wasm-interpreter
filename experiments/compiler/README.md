@@ -155,3 +155,6 @@ The compiled checker is not in the SDK, because the gain is small for its size.
   operand of `<==>`, if an operand contains a pattern. The evaluator then interprets the
   function. No module in `stdlib/` or in the checker has it.
 - If the interpreter does not support a construct, the compiled code gives the same error.
+- A `break` or `continue` without a target in its own function leaves the function. The
+  interpreter lets a loop in the caller catch it. A compiled caller does not catch it, and
+  the call gives the error `UnexpectedControlFlow`.

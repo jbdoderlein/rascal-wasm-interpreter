@@ -202,6 +202,9 @@ impl ContextKind {
 #[derive(Clone)]
 struct Context {
     kind: ContextKind,
+    /// The code is in the body. A jump in the condition of a loop has a target outside the
+    /// loop, but an `append` there belongs to the loop.
+    entered: bool,
     label: Option<Ident>,
     /// Each of these is code that ends with `break` and a label, or with `return`.
     leave: String,
@@ -1258,6 +1261,7 @@ impl<'a> Emitter<'a> {
         let next = self.fresh("'next");
         self.contexts.push(Context {
             kind,
+            entered: true,
             label,
             leave: String::new(),
             next: String::new(),
@@ -1313,15 +1317,20 @@ impl<'a> Emitter<'a> {
         let is_break = matches!(statement.kind, StmtKind::Break(_));
         // A do-while loop does not look at the label.
         let catches = |c: &Context| match c.kind {
-            ContextKind::DoWhile => true,
-            ContextKind::For | ContextKind::While => target.is_none() || c.label == target,
+            ContextKind::DoWhile => c.entered,
+            ContextKind::For | ContextKind::While => {
+                c.entered && (target.is_none() || c.label == target)
+            }
             _ => false,
         };
         let Some(at) = self.contexts.iter().rposition(catches) else {
             if self.contexts.iter().any(|c| c.kind.is_loop()) {
                 let flow = if is_break { "Break" } else { "Continue" };
-                let target = self.name(target.unwrap());
-                self.line(leave_code(&format!("Flow::{flow}(Some({target}))")));
+                let target = match target {
+                    Some(target) => format!("Some({})", self.name(target)),
+                    None => "None".into(),
+                };
+                self.line(leave_code(&format!("Flow::{flow}({target})")));
             } else {
                 self.fail_with(
                     statement.span,
@@ -1342,7 +1351,19 @@ impl<'a> Emitter<'a> {
         self.jump(code, Some(at));
     }
     fn failing(&mut self, span: Span, target: Option<Ident>) {
+        // The evaluator tests the label before it looks for the target.
+        let labeled = target.is_some_and(|t| target != self.job.name && !self.targets.contains(&t));
+        if labeled && !self.contexts.iter().any(|c| c.kind.is_loop()) {
+            self.line("if e.visits.is_empty() {");
+            self.fail_with(
+                span,
+                "UnguardedFail",
+                "The fail label has no enclosing target.",
+            );
+            self.line("}");
+        }
         let at = self.contexts.iter().rposition(|c| match c.kind {
+            _ if !c.entered => false,
             ContextKind::Case => true,
             ContextKind::If | ContextKind::For => target.is_none() || c.label == target,
             ContextKind::While => c.label == target,
@@ -1354,15 +1375,6 @@ impl<'a> Emitter<'a> {
         let Some(target) = target.filter(|_| target != self.job.name) else {
             return self.jump(self.fail_function.clone(), None);
         };
-        if !self.targets.contains(&target) && !self.contexts.iter().any(|c| c.kind.is_loop()) {
-            self.line("if e.visits.is_empty() {");
-            self.fail_with(
-                span,
-                "UnguardedFail",
-                "The fail label has no enclosing target.",
-            );
-            self.line("}");
-        }
         let target = self.name(target);
         self.line(leave_code(&format!("Flow::Fail(Some({target}))")));
     }
@@ -1822,6 +1834,7 @@ impl<'a> Emitter<'a> {
              Use the explicit loop label.";
         self.contexts.push(Context {
             kind,
+            entered: false,
             label: lines.label,
             leave,
             next,
@@ -1829,6 +1842,13 @@ impl<'a> Emitter<'a> {
             unlabeled: error_code(lines.span, "UnsupportedOperation", UNLABELED),
             values: lines.values.clone(),
         });
+    }
+    /// Write the body of the loop with the context at this position.
+    fn loop_body(&mut self, at: usize, body: &mut Solution<'_, 'a>) -> Res<()> {
+        self.contexts[at].entered = true;
+        body(self)?;
+        self.contexts[at].entered = false;
+        Ok(())
     }
     fn for_loop(
         &mut self,
@@ -1839,12 +1859,13 @@ impl<'a> Emitter<'a> {
         let (leave, step) = (self.fresh("'loop"), self.fresh("'step"));
         let next = format!("break {step};");
         let codes = [format!("break {leave};"), next.clone(), next];
+        let at = self.contexts.len();
         self.begin_loop(ContextKind::For, lines, codes);
         self.open(&leave);
         self.scoped(|e| {
             e.clauses(clauses, false, Mode::Shared, &mut |e| {
                 e.open(&step);
-                body(e)?;
+                e.loop_body(at, body)?;
                 e.line("}");
                 Ok(())
             })
@@ -1868,6 +1889,7 @@ impl<'a> Emitter<'a> {
             done.clone(),
             format!("break {step};"),
         ];
+        let at = self.contexts.len();
         self.begin_loop(ContextKind::While, lines, codes);
         self.open(&leave);
         self.line(format!("loop {{\nlet mut {ran} = false;"));
@@ -1875,7 +1897,7 @@ impl<'a> Emitter<'a> {
         test(self, &mut |e| {
             e.line(format!("e.check({})?;", span_code(lines.span)));
             e.open(&step);
-            body(e)?;
+            e.loop_body(at, body)?;
             e.go(&done);
             e.line("}");
             Ok(())
@@ -1896,12 +1918,13 @@ impl<'a> Emitter<'a> {
             format!("break {step};"),
             String::new(),
         ];
+        let at = self.contexts.len();
         self.begin_loop(ContextKind::DoWhile, lines, codes);
         self.open(&leave);
         self.line(format!("loop {{\ne.check({})?;", span_code(lines.span)));
         let condition = self.scope(false, true, |e| {
             e.open(&step);
-            body(e)?;
+            e.loop_body(at, body)?;
             e.line("}");
             e.boolean(condition, true)
         })?;
@@ -3622,6 +3645,7 @@ impl<'a> Emitter<'a> {
             let values = appends(parts).then(|| e.begin_values(None));
             e.contexts.push(Context {
                 kind: ContextKind::Text,
+                entered: true,
                 label: None,
                 leave: String::new(),
                 next: String::new(),
@@ -3947,7 +3971,7 @@ fn collect_names(pattern: &Pattern, names: &mut Vec<(Ident, Kind)>) {
         PatternKind::Typed(ty, name) => add(*name, Kind::of(ty)),
         PatternKind::Becomes(ty, name, inner) => {
             collect_names(inner, names);
-            if !names.iter().any(|(known, _)| known == name) {
+            if name != "_" && !names.iter().any(|(known, _)| known == name) {
                 names.push((*name, ty.as_ref().map_or(Kind::Any, Kind::of)));
             }
         }
