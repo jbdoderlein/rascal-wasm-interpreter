@@ -80,7 +80,12 @@ fn main() {
     fs::write(output.join("library.txt"), program.library.join("\n")).unwrap();
     fs::write(
         output.join("program.json"),
-        serde_json::json!({ "nullary_main": program.nullary_main, "sources": sources }).to_string(),
+        serde_json::json!({
+            "module": program.module,
+            "nullary_main": program.nullary_main,
+            "sources": sources,
+        })
+        .to_string(),
     )
     .unwrap();
 }

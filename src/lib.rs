@@ -55,6 +55,14 @@ mod unicode;
 mod value;
 mod vecmap;
 pub(crate) use vecmap::VecMap;
+
+/// The build of one compiled program. It has no parser for Rascal code, and it does not
+/// evaluate syntax trees. The compiler rejects a program that needs them.
+const STANDALONE: bool = cfg!(feature = "standalone");
+fn no_evaluator() -> ! {
+    panic!("Internal error: the compiled program needs the evaluator.")
+}
+
 #[cfg(all(target_arch = "wasm32", not(feature = "standalone")))]
 mod wasm;
 
@@ -80,6 +88,8 @@ pub use restrictions::{Associativity, Condition};
 pub use source::{Location, Position, Source, Span};
 
 pub use diagnostic::Diagnostic;
+#[cfg(feature = "standalone")]
+pub use session::Run;
 pub use session::{
     ContentPreview, ContentResponse, ContentResult, Display, Evaluation, MissingModule,
     ModulePreparation, ModuleSource, ModuleStatus, Session, WorkspaceEvaluation,

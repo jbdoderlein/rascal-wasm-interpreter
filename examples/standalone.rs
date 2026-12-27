@@ -1,6 +1,6 @@
 //! Run the program in the directory `RASCAL_STANDALONE`. scripts/compile-standalone.sh
 //! builds this file. The output and the exit status are those of `rascal FILE.rsc`.
-use rascal_wasm_interpreter::{Diagnostic, Evaluation, ModuleSource, Session};
+use rascal_wasm_interpreter::{Diagnostic, ModuleSource, Session};
 
 const PROGRAM: &str = include_str!(concat!(env!("RASCAL_STANDALONE"), "/program.json"));
 const MODULES: &[u8] = include_bytes!(concat!(env!("RASCAL_STANDALONE"), "/modules.gz"));
@@ -9,43 +9,10 @@ const COMMAND_SOURCE: &str = "cli:///run";
 /// The build makes this record.
 #[derive(serde::Deserialize)]
 struct Embedded {
+    /// The name of the entry module.
+    module: String,
     nullary_main: bool,
     sources: Vec<ModuleSource>,
-}
-struct Program {
-    session: Session,
-    nullary_main: bool,
-    sources: Vec<ModuleSource>,
-}
-impl Program {
-    fn new() -> Self {
-        let mut session = Session::new();
-        #[cfg(not(target_arch = "wasm32"))]
-        session.set_native_file_access(true);
-        session
-            .load_prepared_modules(MODULES)
-            .expect("The build made the modules.");
-        let Embedded {
-            nullary_main,
-            sources,
-        } = serde_json::from_str(PROGRAM).expect("The build made the program.");
-        Self {
-            session,
-            nullary_main,
-            sources,
-        }
-    }
-    fn evaluate(&mut self, code: &str) -> (Evaluation, Option<String>) {
-        let entry = self.sources[0].source.clone();
-        let result = self.session.evaluate_workspace_with_interrupt(
-            COMMAND_SOURCE,
-            code,
-            &entry,
-            &self.sources,
-            &|| false,
-        );
-        (result.result, result.module.map(|module| module.name))
-    }
 }
 fn message(error: &Diagnostic) -> String {
     let at = &error.location;
@@ -69,6 +36,7 @@ fn status(value: &str) -> Option<u8> {
     });
     Some(if negative { low.wrapping_neg() } else { low })
 }
+/// The command that `rascal` runs. An error in the call has a location in this text.
 fn call(module: &str, arguments: Option<&[String]>) -> String {
     let mut code = String::new();
     for part in module.split("::") {
@@ -96,15 +64,17 @@ fn call(module: &str, arguments: Option<&[String]>) -> String {
 
 /// Run the program. `write` gets the text for the standard output.
 fn run(arguments: &[String], write: &mut dyn FnMut(&str)) -> Result<u8, String> {
-    let mut program = Program::new();
-    let (initialized, module) = program.evaluate("");
-    write(&initialized.output);
-    if let Some(error) = &initialized.diagnostic {
-        return Err(message(error));
-    }
-    let module = module.ok_or("The entry module did not load.")?;
+    let program: Embedded = serde_json::from_str(PROGRAM).expect("The build made the program.");
+    let mut session = Session::new();
+    #[cfg(not(target_arch = "wasm32"))]
+    session.set_native_file_access(true);
+    session
+        .load_prepared_modules(MODULES)
+        .expect("The build made the modules.");
     let nullary = arguments.is_empty() && program.nullary_main;
-    let (result, _) = program.evaluate(&call(&module, (!nullary).then_some(arguments)));
+    let arguments = (!nullary).then_some(arguments);
+    let command = call(&program.module, arguments);
+    let result = session.run_program(&program.sources, (COMMAND_SOURCE, &command), arguments);
     write(&result.output);
     if let Some(error) = &result.diagnostic {
         return Err(message(error));

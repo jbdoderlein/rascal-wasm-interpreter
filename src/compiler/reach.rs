@@ -22,6 +22,8 @@ pub struct Program {
     /// The constructs without a translation. An executable has no evaluator, so a program
     /// with errors has no executable.
     pub errors: Vec<Diagnostic>,
+    /// The name of the entry module.
+    pub module: String,
     /// The module texts. The first text is the entry module.
     pub sources: Vec<ModuleSource>,
     /// The syntax trees for `Session::load_prepared_modules`.
@@ -91,6 +93,7 @@ pub fn compile_program(
         errors,
         prepared: artifact(&modules),
         sources,
+        module: main,
         nullary_main: session.workspace_exports_nullary_function("main"),
         library,
         total,

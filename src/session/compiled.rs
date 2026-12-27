@@ -26,6 +26,15 @@ pub(crate) struct CompiledModule {
     /// The MD5 hash of the module text.
     pub hash: u128,
     pub functions: &'static [CompiledFunction],
+    /// The initial values. Only a standalone program has them.
+    pub values: &'static [CompiledValue],
+}
+/// An expression that the evaluator runs in the interpreter: the initial value of a module
+/// variable or a keyword, or a part of an assignment target or a pattern.
+pub(crate) struct CompiledValue {
+    pub start: usize,
+    pub end: usize,
+    run: for<'a, 'b> fn(&'a mut Evaluator<'b>, &Expr) -> CompiledResult,
 }
 /// `None` from `run` rejects the call. Then the next alternative gets the arguments.
 pub(crate) struct CompiledFunction {
@@ -80,7 +89,14 @@ impl std::fmt::Debug for CompiledModule {
 }
 
 pub(super) fn find(source: &Source, span: Span) -> Option<&'static CompiledFunction> {
-    let module = (*source.compiled.get_or_init(|| {
+    let module = find_module(source)?;
+    let at = module
+        .functions
+        .binary_search_by_key(&(span.start, span.end), |f| (f.start, f.end));
+    at.ok().map(|at| &module.functions[at])
+}
+fn find_module(source: &Source) -> Option<&'static CompiledModule> {
+    *source.compiled.get_or_init(|| {
         let text = source.text();
         let mut modules = generated::MODULES.iter().filter(|m| m.length == text.len());
         let first = modules.next()?;
@@ -88,11 +104,7 @@ pub(super) fn find(source: &Source, span: Span) -> Option<&'static CompiledFunct
         std::iter::once(first)
             .chain(modules)
             .find(|m| m.hash == hash)
-    }))?;
-    let at = module
-        .functions
-        .binary_search_by_key(&(span.start, span.end), |f| (f.start, f.end));
-    at.ok().map(|at| &module.functions[at])
+    })
 }
 pub(crate) fn text_hash(text: &str) -> u128 {
     use md5::{Digest, Md5};
@@ -126,10 +138,16 @@ impl Constants {
         }
     }
     fn of(&self, f: &Function) -> &Ready {
+        self.collect(&|visit| walk::function_nodes(&f.guard, &f.body, visit))
+    }
+    fn of_value(&self, value: &Expr) -> &Ready {
+        self.collect(&|visit| walk::nodes(Node::Expr(value), visit))
+    }
+    fn collect(&self, walk: &dyn Fn(&mut dyn FnMut(Node))) -> &Ready {
         self.ready.get_or_init(|| {
             let mut nodes = Vec::new();
             let mut at = 0;
-            walk::function_nodes(&f.guard, &f.body, &mut |node| {
+            walk(&mut |node| {
                 if self.nodes.get(nodes.len()) == Some(&at) {
                     nodes.push(match node {
                         Node::Expr(e) => Owned::Expr(e.clone()),
@@ -1276,6 +1294,74 @@ impl Evaluator<'_> {
             other => uri.push_str(&other.display()),
         }
         Ok(())
+    }
+    /// Call the function `main` of the program.
+    #[cfg(feature = "standalone")]
+    pub(super) fn call_main(
+        &mut self,
+        name: &str,
+        arguments: Option<&[String]>,
+    ) -> Result<TypedValue, ExecutionError> {
+        let text = self.source.characters();
+        // The command is `NAME(ARGUMENTS);`.
+        let open = text.iter().position(|c| *c == '(').unwrap();
+        let end = text.len() - 1;
+        self.at(0, open);
+        let callee = self.callee(name.into(), s(0, open))?;
+        let arguments = arguments.map(|texts| {
+            let values = texts.iter().map(|text| Value::String(text.clone()));
+            let ty = if texts.is_empty() {
+                Type::Void
+            } else {
+                Type::Str
+            };
+            TypedValue {
+                value: Value::List(values.collect::<Elements>().into()),
+                ty: Type::List(ty.into()),
+            }
+        });
+        let keywords = crate::VecMap::new();
+        self.invoke(
+            callee,
+            arguments.into_iter().collect(),
+            keywords,
+            Some(name),
+            s(0, end),
+            end,
+        )
+    }
+    /// The value of an expression in a standalone program. The program has no evaluator.
+    /// The expression is compiled, or it is a constant in a pattern or in a built-in type.
+    pub(super) fn compiled_value(&mut self, e: &Expr) -> Result<TypedValue, ExecutionError> {
+        self.check(e.span)?;
+        self.current_span = self.trim_span(e.span);
+        let value = find_module(&self.source).and_then(|module| {
+            let at = module
+                .values
+                .binary_search_by_key(&(e.span.start, e.span.end), |v| (v.start, v.end));
+            at.ok().map(|at| &module.values[at])
+        });
+        if let Some(value) = value {
+            return Ok((value.run)(self, e)?.unwrap_or_else(|| no_evaluator()));
+        }
+        Ok(match &e.kind {
+            ExprKind::Boolean(value) => boolean(*value),
+            ExprKind::Integer(raw) => int(parse_integer(raw)),
+            ExprKind::String(value) => string(value.clone()),
+            ExprKind::Real(raw) => self.real_literal(raw, e.span)?,
+            ExprKind::Rational(raw) => self.rational_literal(raw, e.span)?,
+            ExprKind::DateTime(raw) => self.datetime_literal(raw, e.span)?,
+            ExprKind::Location(parts) => self.location_literal(parts, e.span)?,
+            ExprKind::Unary(op, operand) => {
+                let operand = self.compiled_value(operand)?;
+                self.unary_value(op, operand, e.span)?
+            }
+            ExprKind::List(..) | ExprKind::Tuple(..) | ExprKind::Set(..) | ExprKind::Map(..) => {
+                self.collection_expr(e)?
+            }
+            ExprKind::Call(callee, arguments) => self.call_expr(callee, arguments, e.span)?,
+            _ => no_evaluator(),
+        })
     }
     fn finish(&self, f: &Function, value: TypedValue) -> CompiledResult {
         self.check_function_result(f, value).map(Some)

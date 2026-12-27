@@ -1129,7 +1129,24 @@ impl Session {
         })
     }
 
-    fn module_evaluator<'s>(
+    #[cfg(feature = "standalone")]
+    pub(super) fn load_program(&mut self, active: &str, sources: &[ModuleSource]) -> Evaluation {
+        match self.prepare_modules(active, sources, None, &|| false, &mut Vec::new()) {
+            Ok(graph) => self.load_modules(active, graph, &|| false),
+            Err(diagnostic) => Evaluation {
+                diagnostic: Some(diagnostic),
+                ..empty_evaluation()
+            },
+        }
+    }
+    /// The scope and the name of the active module.
+    #[cfg(feature = "standalone")]
+    pub(super) fn program_entry(&self) -> (usize, String) {
+        let module = self.module.as_ref().expect("The program is loaded.");
+        (module.scope, module.name.clone())
+    }
+
+    pub(super) fn module_evaluator<'s>(
         &'s mut self,
         input: &ModuleSource,
         scope: usize,

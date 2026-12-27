@@ -47,7 +47,7 @@ pub(crate) struct Job<'a> {
     /// The body is the initial value of a variable or of a keyword, not a function.
     pub initial: bool,
 }
-pub(crate) struct Compiled {
+pub(crate) struct Compiled<'a> {
     pub code: String,
     /// The table entry.
     pub entry: String,
@@ -55,6 +55,8 @@ pub(crate) struct Compiled {
     pub parts: Vec<(usize, String)>,
     /// The names that the environment must not have as a variable, and must not have at all.
     pub absent: [Vec<Ident>; 2],
+    /// The expressions in assignment targets. Each one needs the code of an initial value.
+    pub values: Vec<&'a Expr>,
 }
 
 impl<'a> Job<'a> {
@@ -241,16 +243,19 @@ struct Emitter<'a> {
     fail_function: String,
     parts: Vec<(usize, String)>,
     strict: bool,
+    values: Vec<&'a Expr>,
 }
 
 /// `strict`: a part without a direct translation is an error, and `Compiled::parts` lists it.
 /// Then the code is not usable.
-pub(crate) fn function(source: &Source, job: &Job, name: &str, strict: bool) -> Res<Compiled> {
+pub(crate) fn function<'a>(
+    source: &'a Source,
+    job: &'a Job<'a>,
+    name: &str,
+    strict: bool,
+) -> Res<Compiled<'a>> {
     if matches!(job.body, Body::Other(_)) {
         return no("native body");
-    }
-    if job.initial {
-        return no("the compiler has no translation for an initial value");
     }
     let mut general = BTreeSet::new();
     loop {
@@ -279,6 +284,7 @@ pub(crate) fn function(source: &Source, job: &Job, name: &str, strict: bool) -> 
             fail_function: "return Ok(None);".into(),
             parts: Vec::new(),
             strict,
+            values: Vec::new(),
         };
         let result = e.function();
         if e.restart {
@@ -323,7 +329,7 @@ fn node_address(node: Node) -> *const () {
 }
 
 impl<'a> Emitter<'a> {
-    fn finish(mut self, name: &str) -> Compiled {
+    fn finish(mut self, name: &str) -> Compiled<'a> {
         self.parts.sort();
         let list = |names: Vec<&Ident>| {
             let names: Vec<_> = names.iter().map(|n| format!("{:?}", n.as_str())).collect();
@@ -338,15 +344,24 @@ impl<'a> Emitter<'a> {
         }
         let nodes: Vec<_> = order.iter().map(|at| self.nodes[*at].to_string()).collect();
         let span = self.job.body.span();
+        let head = if self.job.initial {
+            format!("{name}(e: &mut Evaluator, x: &Expr) -> CompiledResult {{\nlet k = K{name}.of_value(x);")
+        } else {
+            format!("{name}(e: &mut Evaluator, f: &Function, args: &[TypedValue], call: &Call) -> CompiledResult {{\nlet k = K{name}.of(f);")
+        };
         Compiled {
             code: format!(
-                "static K{name}: Constants = Constants::new({}, &[{}]);\n\
-                 fn {name}(e: &mut Evaluator, f: &Function, args: &[TypedValue], call: &Call) -> CompiledResult {{\n\
-                 let k = K{name}.of(f);\n{code}}}\n",
+                "static K{name}: Constants = Constants::new({}, &[{}]);\nfn {head}\n{code}}}\n",
                 list(self.names.iter().collect()),
                 nodes.join(", "),
             ),
-            entry: format!(
+            entry: if self.job.initial {
+                format!(
+                    "CompiledValue {{ start: {}, end: {}, run: {name} }},\n",
+                    span.start, span.end
+                )
+            } else {
+                format!(
                 "CompiledFunction {{ start: {}, end: {}, assumptions: Assumptions {{ \
                  no_variable: {}, no_name: {}, variable: {}, names: OnceLock::new() }}, run: {name} }},\n",
                 span.start,
@@ -354,7 +369,9 @@ impl<'a> Emitter<'a> {
                 list(self.no_variable.difference(&self.no_name).collect()),
                 list(self.no_name.iter().collect()),
                 list(self.variable.iter().collect()),
-            ),
+            )
+            },
+            values: self.values,
             absent: [&self.no_variable, &self.no_name].map(|n| n.iter().copied().collect()),
             parts: self.parts,
         }
@@ -525,8 +542,11 @@ impl<'a> Emitter<'a> {
         self.changing = changing;
         self.assigned = uses.assigned;
         self.own = uses.own;
-        self.line(format!("e.check({})?;", span_code(self.job.body.span())));
         let job = self.job;
+        if job.initial {
+            return self.body();
+        }
+        self.line(format!("e.check({})?;", span_code(job.body.span())));
         if job.parameters.iter().all(|p| {
             matches!(
                 p.pattern.kind,
@@ -648,7 +668,7 @@ impl<'a> Emitter<'a> {
     fn body(&mut self) -> Res<()> {
         match self.job.body {
             Body::Expr(expression) => {
-                if let ExprKind::Lambda { .. } = expression.kind {
+                if matches!(expression.kind, ExprKind::Lambda { .. }) && !self.job.initial {
                     return no("the whole body is one interpreted part");
                 }
                 let value = self.expr(expression)?;
@@ -683,6 +703,8 @@ impl<'a> Emitter<'a> {
     fn result(&mut self, value: &Operand) {
         if !self.closures.is_empty() {
             self.leave_closure(Exit::Return, Some(value.any()));
+        } else if self.job.initial {
+            self.line(format!("return Ok(Some({}));", value.any()));
         } else if value.kind != Kind::Any && value.kind == Kind::of(self.job.result) {
             self.line(format!("return Ok(Some({}));", value.any()));
         } else {
@@ -815,6 +837,7 @@ impl<'a> Emitter<'a> {
                 }
             }
             StmtKind::Assign(target, op, value) => self.assignment(target, op, value)?,
+            StmtKind::Return(_) if self.job.initial => return no("a return outside a function"),
             StmtKind::Return(value) => {
                 self.line("{");
                 match value {
@@ -1273,8 +1296,14 @@ impl<'a> Emitter<'a> {
     }
     /// Compute the value here, and let the evaluator assign it.
     fn assign_node(&mut self, target: &'a Assignable, op: &str, value: &'a Expr) -> Res<()> {
-        if self.strict && !matches!(target.kind, AssignableKind::Name(_)) {
-            return no("this assignment target");
+        if self.strict {
+            fn values<'a>(node: Node<'a>, found: &mut Vec<&'a Expr>) {
+                match node {
+                    Node::Expr(e) => found.push(e),
+                    node => walk::children(node, &mut |child| values(child, found)),
+                }
+            }
+            values(Node::Target(target), &mut self.values);
         }
         let uses = Uses::of(Node::Target(target));
         for name in &uses.assigned {

@@ -21,7 +21,7 @@ mod output {
     use crate::command::*;
     use crate::name::Ident;
     use crate::{Diagnostic, ModuleSource};
-    use std::collections::BTreeSet;
+    use std::collections::{BTreeMap, BTreeSet};
     use std::fmt::Write;
 
     /// The Rust code for a set of modules.
@@ -70,72 +70,104 @@ mod output {
         modules: &[(ModuleSource, Module)],
         standalone: bool,
     ) -> (String, Vec<FunctionReport>) {
-        let mut code = String::new();
         let mut table = String::from("pub(crate) static MODULES: &[CompiledModule] = &[\n");
-        let mut functions = Vec::new();
+        let mut output = Output::default();
         for (index, (input, module)) in modules.iter().enumerate() {
             let source = crate::Source::new(&input.source, &input.code);
-            let mut entries = Vec::new();
-            for (at, job) in jobs(module, standalone).into_iter().enumerate() {
-                let mut report = FunctionReport {
-                    module: module.name.clone(),
-                    name: job.name.map_or("<closure>".into(), |name| name.to_string()),
-                    offset: job.body.span().start,
-                    interpreted: None,
-                    parts: Vec::new(),
-                    absent: Default::default(),
-                };
-                let name = format!("f{index}_{at}");
-                match emit::function(&source, &job, &name, standalone) {
-                    Ok(compiled) => {
-                        let _ = writeln!(
-                            code,
-                            "// {} {}\n{}",
-                            module.name, report.name, compiled.code
-                        );
-                        let span = job.body.span();
-                        entries.push(((span.start, span.end), compiled.entry));
-                        report.parts = compiled.parts;
-                        report.absent = compiled.absent;
-                    }
-                    Err(reason) => report.interpreted = Some(reason),
-                }
-                if standalone {
-                    job.nodes(&mut |node| interpolated(node, &mut report.parts));
-                }
-                functions.push(report);
-            }
-            if entries.is_empty() {
+            output.functions(&source, module, index, jobs(module, standalone));
+            let entries = std::mem::take(&mut output.entries);
+            if entries.iter().all(BTreeMap::is_empty) {
                 continue;
             }
-            entries.sort();
-            let count = entries.len();
-            let entries: String = entries.into_iter().map(|(_, entry)| entry).collect();
-            let _ = writeln!(
-                code,
-                "static M{index}: [CompiledFunction; {count}] = [\n{entries}];"
-            );
+            for (entries, (table, ty)) in entries
+                .iter()
+                .zip([("M", "CompiledFunction"), ("V", "CompiledValue")])
+            {
+                let _ = writeln!(
+                    output.code,
+                    "static {table}{index}: [{ty}; {}] = [\n{}];",
+                    entries.len(),
+                    entries.values().map(|s| &**s).collect::<String>()
+                );
+            }
             let _ = writeln!(
                 table,
-                "CompiledModule {{ length: {}, hash: {:#x}, functions: &M{index} }},",
+                "CompiledModule {{ length: {}, hash: {:#x}, functions: &M{index}, values: &V{index} }},",
                 input.code.len(),
                 crate::session::compiled::text_hash(&input.code),
             );
         }
         table.push_str("];\n");
-        (code + &table, functions)
+        (output.code + &table, output.reports)
+    }
+    #[derive(Default)]
+    struct Output {
+        code: String,
+        reports: Vec<FunctionReport>,
+        /// The table entries of one module by position: the functions and the initial values.
+        entries: [BTreeMap<(usize, usize), String>; 2],
+        count: usize,
+    }
+    impl Output {
+        fn functions(&mut self, source: &crate::Source, module: &Module, index: usize, jobs: Jobs) {
+            let mut inner = Jobs {
+                jobs: Vec::new(),
+                standalone: jobs.standalone,
+            };
+            for job in &jobs.jobs {
+                let span = job.body.span();
+                let entries = usize::from(job.initial);
+                if self.entries[entries].contains_key(&(span.start, span.end)) {
+                    continue;
+                }
+                let mut report = FunctionReport {
+                    module: module.name.clone(),
+                    name: job.name.map_or("<closure>".into(), |name| name.to_string()),
+                    offset: span.start,
+                    interpreted: None,
+                    parts: Vec::new(),
+                    absent: Default::default(),
+                };
+                let mut values = Vec::new();
+                self.count += 1;
+                let name = format!("f{index}_{}", self.count);
+                match emit::function(source, job, &name, jobs.standalone) {
+                    Ok(compiled) => {
+                        let _ = writeln!(
+                            self.code,
+                            "// {} {}\n{}",
+                            module.name, report.name, compiled.code
+                        );
+                        self.entries[entries].insert((span.start, span.end), compiled.entry);
+                        report.parts = compiled.parts;
+                        report.absent = compiled.absent;
+                        values = compiled.values;
+                    }
+                    Err(reason) => report.interpreted = Some(reason),
+                }
+                job.nodes(&mut |node| interpolated(node, &mut values));
+                for value in values {
+                    let name = job.name.unwrap_or("<closure>".into());
+                    inner.initial(name, value, &job.outer);
+                }
+                self.reports.push(report);
+            }
+            if !inner.jobs.is_empty() {
+                self.functions(source, module, index, inner);
+            }
+        }
     }
 
     /// The matcher of the evaluator computes the expressions in a string pattern.
-    fn interpolated(node: Node, parts: &mut Vec<(usize, String)>) {
+    fn interpolated<'a>(node: Node<'a>, found: &mut Vec<&'a Expr>) {
         if let Node::Pattern(pattern) = node {
             if let PatternKind::Literal(e) = &pattern.kind {
                 if let ExprKind::Interpolated(_) = e.kind {
-                    parts.push((pattern.span.start, "an interpolated pattern".into()));
+                    found.push(e);
                 }
             }
         }
-        walk::children(node, &mut |child| interpolated(child, parts));
+        walk::children(node, &mut |child| interpolated(child, found));
     }
     /// The code that the compiler translates in one module.
     struct Jobs<'a> {
@@ -175,7 +207,7 @@ mod output {
         }
     }
     /// Each function with a body in a module, also the nested functions.
-    fn jobs(module: &Module, standalone: bool) -> Vec<Job<'_>> {
+    fn jobs(module: &Module, standalone: bool) -> Jobs<'_> {
         let mut jobs = Jobs {
             jobs: Vec::new(),
             standalone,
@@ -254,7 +286,7 @@ mod output {
                 _ => {}
             }
         }
-        jobs.jobs
+        jobs
     }
     fn add<'a>(job: Job<'a>, jobs: &mut Jobs<'a>) {
         let mut uses = Uses::default();
