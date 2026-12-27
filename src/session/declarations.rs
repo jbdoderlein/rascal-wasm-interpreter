@@ -19,7 +19,8 @@ fn regular_syntax_symbol(ty: Type) -> Option<SyntaxType> {
 /// The meaning of the type names for each set of type tables. The address and the length
 /// of a name identify it.
 #[derive(Default)]
-pub(super) struct TypeNames(FastMap<[usize; 4], (TypeTables, FastMap<(usize, usize), Type>)>);
+pub(super) struct TypeNames(FastMap<[usize; 4], (TypeTables, NameTypes)>);
+type NameTypes = FastMap<(usize, usize), Type>;
 impl TypeNames {
     fn key(name: Name) -> (usize, usize) {
         let text = name.as_str();
