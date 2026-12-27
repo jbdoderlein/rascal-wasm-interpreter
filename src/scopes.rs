@@ -565,6 +565,17 @@ impl Scopes {
                 .chain(scope.shadowed_constructors.values())
                 .map(|b| &b.value)
                 .collect();
+            // Most items of a collection contain no other values.
+            let container = |v: &&Value| {
+                !matches!(
+                    v,
+                    Value::Integer(_)
+                        | Value::Real(_)
+                        | Value::Boolean(_)
+                        | Value::String(_)
+                        | Value::Location(_)
+                )
+            };
             while let Some(v) = values.pop() {
                 match v {
                     Value::Function(fs) => {
@@ -591,17 +602,18 @@ impl Scopes {
                         }
                     }
                     Value::Parser(parser) => values.push(&parser.reified),
-                    Value::List(xs) | Value::Set(xs) | Value::Tuple(xs) => values.extend(xs),
+                    Value::List(xs) | Value::Set(xs) | Value::Tuple(xs) => {
+                        values.extend(xs.iter().filter(container));
+                    }
                     Value::Map(xs) => {
                         for (k, v) in xs {
-                            values.push(k);
-                            values.push(v);
+                            values.extend([k, v].into_iter().filter(container));
                         }
                     }
                     Value::Node {
                         children, keywords, ..
                     } => {
-                        values.extend(children);
+                        values.extend(children.iter().filter(container));
                         values.extend(keywords.values());
                     }
                     Value::Data {
@@ -610,7 +622,7 @@ impl Scopes {
                         declaration,
                         ..
                     } => {
-                        values.extend(fields);
+                        values.extend(fields.iter().filter(container));
                         values.extend(keywords.values());
                         if let Some(c) = declaration {
                             pending.push(c.environment);
