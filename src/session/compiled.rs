@@ -88,6 +88,18 @@ impl std::fmt::Debug for CompiledModule {
     }
 }
 
+/// The code of the default `formatter` in `Content`. Its body is `fail`, so it rejects each call.
+pub(super) static FORMATTER: CompiledFunction = CompiledFunction {
+    start: 0,
+    end: 0,
+    assumptions: Assumptions {
+        no_variable: &[],
+        no_name: &[],
+        names: OnceLock::new(),
+    },
+    run: |_, _, _, _| Ok(None),
+};
+
 pub(super) fn find(source: &Source, span: Span) -> Option<&'static CompiledFunction> {
     let module = find_module(source)?;
     let at = module
@@ -1700,6 +1712,9 @@ impl Evaluator<'_> {
                 self.collection_expr(e)?
             }
             ExprKind::Call(callee, arguments) => self.call_expr(callee, arguments, e.span)?,
+            // Only the default values of `Content` contain a name and a function.
+            ExprKind::Name(name) => self.resolve_name(*name, e.span)?,
+            ExprKind::Lambda { .. } => self.lambda_expression(e)?,
             _ => no_evaluator(),
         })
     }

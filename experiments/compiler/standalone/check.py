@@ -24,6 +24,7 @@ CASES = [
     ("Language", []),
     ("Position", []),
     ("Closures", []),
+    ("Contents", []),
 ]
 
 

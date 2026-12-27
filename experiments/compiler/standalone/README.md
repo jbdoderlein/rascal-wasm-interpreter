@@ -47,9 +47,6 @@ after the removal.
 - If a program reads the text of a library module at run time, it stops with a message.
 - If a function assigns a module variable before the initialization of that variable, the
   program stops with an internal error. The interpreter makes a local variable.
-- The defaults of the built-in `Content` constructors (`title` and the formatter) have no
-  compiled code. A program that reads one stops with an internal error. The compiler does
-  not report this.
 - These constructs have no translation: a jump out of an operand of `<==>`, if an operand
   contains a pattern, and a `return` or a `fail` in an initial value outside a function.
 

@@ -456,7 +456,11 @@ impl Evaluator<'_> {
                 ));
             }
         }
-        let compiled = compiled::find(&self.source, body.span());
+        let compiled = if STANDALONE && body.span() == content::ZERO {
+            Some(&compiled::FORMATTER)
+        } else {
+            compiled::find(&self.source, body.span())
+        };
         let plain =
             crate::generics::is_plain(&result) && types.iter().all(crate::generics::is_plain);
         // NamedFunction.toString appends each keyword parameter as `type name= ...`.
