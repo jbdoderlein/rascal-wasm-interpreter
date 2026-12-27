@@ -1693,3 +1693,28 @@ are confirmed on the same day ("ok"). The optimization options are confirmed on
   program and `-Os` for Wasm.
 - A later target, requested by the user on 2026-12-27, is a Salix application as one small
   compiled Wasm file. The example is `state-studio` with the Maven plugin.
+
+## D71. Compiled Salix application as one Wasm file
+
+Status: confirmed by the user on 2026-12-27 ("yes for 1 2 and 3"). The three points are: the
+replacement of only the Wasm file, the checkout as the source of the runtime for the Maven
+plugin, and a build that stops at a rejected construct.
+
+- Keep the JavaScript host, the application frame, and the asset files. Replace only the Wasm
+  file. The compiled file has the same buffers and the same JSON answers as the interpreter.
+- Project files and CSS stay separate files. The Wasm file contains the runtime, the library,
+  the application, and the grammars.
+- The build makes a small entry module from the module name and the expression. Its `main`
+  returns the `Content` value. The analysis of D70 then needs no new root.
+- `repl_evaluate` starts the application once, and keeps the `Content` value and the session.
+  It rejects an expression that is different from the compiled expression.
+  `content_request` calls the callback, as it does in the interpreter.
+- The compiled file has no module loader. The page gives no entry module and no module roots.
+  The worker requires the two module exports only if the page asks for module loading.
+- The interrupt flag and the stack guard stay. There is no new time limit. After a Rust panic,
+  the application stops and the page shows an error.
+- The Maven plugin gets an optional compiled mode. The interpreter stays the default. The
+  compiled mode uses `-Os`. A parameter names a checkout of this repository at the revision of
+  the plugin. The machine of the developer needs Rust and the target `wasm32-unknown-unknown`.
+- If the compiler rejects a construct, the Maven build stops and shows the locations. It does
+  not use the interpreter in its place.
