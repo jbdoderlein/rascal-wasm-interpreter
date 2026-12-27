@@ -940,24 +940,7 @@ impl Evaluator<'_> {
         let environment = self.environment_for_scope(c.environment);
         let saved_environment = environment.map(|x| self.session.replace_environment(x));
         let old_scope = self.scope;
-        // A literal reads no names. Then the fields do not have to be in a scope.
-        let literals = c.keywords.iter().all(|p| {
-            keywords.contains_key(&p.name)
-                || matches!(
-                    p.default.kind,
-                    ExprKind::Boolean(_)
-                        | ExprKind::Integer(_)
-                        | ExprKind::Real(_)
-                        | ExprKind::String(_)
-                )
-                || matches!(&p.default.kind, ExprKind::List(items) | ExprKind::Set(items) if items.is_empty())
-                || matches!(&p.default.kind, ExprKind::Map(items) if items.is_empty())
-        });
-        self.scope = if literals {
-            c.environment
-        } else {
-            self.session.scopes.allocate(c.environment)
-        };
+        self.scope = self.session.scopes.allocate(c.environment);
         let old_source = std::mem::replace(&mut self.source, c.source.clone());
         let mut bindings = crate::VecMap::new();
         for (p, a) in c.type_parameters.iter().zip(arguments.iter()) {
@@ -971,9 +954,6 @@ impl Evaluator<'_> {
         let result = (|| {
             for ((ty, n), v) in c.fields.iter().zip(fields) {
                 let ty = self.resolve_type(ty, span)?;
-                if literals {
-                    continue;
-                }
                 self.insert(
                     n.clone(),
                     Binding {
@@ -1003,9 +983,6 @@ impl Evaluator<'_> {
                 }
                 if p.name == name {
                     return Ok(TypedValue { value: v.value, ty });
-                }
-                if literals {
-                    continue;
                 }
                 self.insert(
                     p.name,
