@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+"""Run the large suites with and without compiled code, and compare the results.
+
+Use: suites.py [CHECKER_DIRECTORY]
+
+CHECKER_DIRECTORY is `dist/runtime/checker` of an SDK build. Without it, the script does
+not test the checker. The output files are in `target/suites`.
+
+1. Upstream tests, interpreted and with the compiled library.
+2. Native tests, interpreted and with the compiled library.
+3. The Rascal checker, interpreted and compiled.
+4. The format and lint checks.
+
+A difference in a case with the status `resource_limit` in the interpreter is not a
+failure if the case passes in compiled code. Compiled code needs fewer steps.
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / "target/suites"
+GROUPS = ["basic", "concrete", "functionality", "library", "modules"]
+CARGO = ["--locked", "--release", "--manifest-path", str(ROOT / "Cargo.toml")]
+failures = []
+
+
+def call(command, name, compiled=None, check=True):
+    environment = {k: v for k, v in os.environ.items() if k not in ("RASCAL_COMPILED", "CARGO_TARGET_DIR")}
+    if compiled:
+        environment["RASCAL_COMPILED"] = str(OUT / f"{compiled}.rs")
+        environment["CARGO_TARGET_DIR"] = str(ROOT / "target" / f"compiled-{compiled}")
+    result = subprocess.run([str(c) for c in command], cwd=ROOT, env=environment, text=True,
+                            stdin=subprocess.DEVNULL, capture_output=True)
+    (OUT / f"{name}.log").write_text(result.stdout + result.stderr)
+    if check and result.returncode:
+        sys.exit(f"{name} failed. See {OUT / name}.log")
+    return result
+
+
+def translate(name, inputs):
+    call(["cargo", "build", *CARGO, "--example", "compile_modules"], "compiler")
+    report = call([ROOT / "target/release/examples/compile_modules", OUT / f"{name}.rs", *inputs],
+                  f"{name}-report").stdout
+    print(name, "\n".join(report.splitlines()[-40:]), sep=": ", flush=True)
+
+
+def upstream(compiled):
+    kind = "compiled" if compiled else "interpreted"
+    records = {}
+    for group in GROUPS:
+        output = OUT / f"{group}-{kind}.json"
+        call([sys.executable, "experiments/upstream-tests/run.py", "--output", output, "--baseline",
+              f"experiments/upstream-tests/reference-01991b1c25-{group}.json"],
+             f"{group}-{kind}", compiled, check=False)
+        for module in json.loads(output.read_text())["modules"]:
+            records[module["path"], "load"] = module["load"].get("status")
+            for test in module["tests"]:
+                records[module["path"], test["name"], test["line"]] = test
+    return records
+
+
+def native(compiled):
+    kind = "compiled" if compiled else "interpreted"
+    name = f"native-{kind}"
+    result = call(["cargo", "test", *CARGO, "--no-fail-fast"], name, compiled, check=False)
+    counts = re.findall(r"^test result: .*?(\d+) passed; (\d+) failed", result.stdout, re.M)
+    passed, failed = (sum(int(c[at]) for c in counts) for at in (0, 1))
+    print(f"native tests, {kind}: {passed} pass, {failed} fail", flush=True)
+    if failed or result.returncode or not passed:
+        failures.append(name)
+
+
+def checker(directory):
+    translate("checker", [directory / "workspace.json"])
+    for module in ("experiments/compiler/inputs/Rich.rsc", "stdlib/analysis/graphs/Graph.rsc"):
+        outputs = []
+        for compiled in (None, "checker"):
+            call(["cargo", "build", *CARGO, "--example", "compiler_probe"], "probe", compiled)
+            target = ROOT / "target" / ("compiled-checker" if compiled else "")
+            result = call([target / "release/examples/compiler_probe", directory, module, 5],
+                          "probe-run", compiled)
+            steps = re.findall(r"step \d+: ([\d.]+) ms", result.stderr)[2:]
+            print(Path(module).name, compiled or "interpreted", min(map(float, steps)), "ms", flush=True)
+            outputs.append(result.stdout)
+        if outputs[0] != outputs[1]:
+            failures.append(f"checker {module}")
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    modules = sorted((ROOT / "stdlib").rglob("*.rsc"))
+    translate("stdlib", modules)
+    left, right = upstream(None), upstream("stdlib")
+    different = [key for key in left.keys() | right.keys() if left.get(key) != right.get(key)]
+    limits = 0
+    for key in sorted(different, key=str):
+        a, b = left.get(key), right.get(key)
+        if isinstance(a, dict) and isinstance(b, dict) and (a["status"], b["status"]) == ("resource_limit", "passed"):
+            limits += 1
+        else:
+            failures.append(f"upstream {key}")
+            print("DIFFERENT", key, str(a)[:300], str(b)[:300], sep="\n  ")
+    print(f"upstream tests: {len(left)} records, {len(different)} different, {limits} of them only by budget", flush=True)
+    native(None)
+    native("stdlib")
+    if sys.argv[1:]:
+        checker(Path(sys.argv[1]).resolve())
+    if call(["./scripts/check.sh"], "check", check=False).returncode:
+        failures.append("check.sh")
+    print("failures:", failures or "none")
+    sys.exit(bool(failures))
+
+
+if __name__ == "__main__":
+    main()

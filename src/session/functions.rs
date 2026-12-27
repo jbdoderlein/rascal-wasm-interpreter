@@ -1286,14 +1286,7 @@ impl Evaluator<'_> {
                 if !actual.value.matches(ty) {
                     return Ok(false);
                 }
-                // TypedVariablePattern.next repeats static matching in formal order.
-                // Keep open caller parameters after the initial tuple match.
-                crate::generics::match_type(ty, &actual.ty, &mut self.type_bindings);
-                if !crate::generics::match_dynamic_type(
-                    ty,
-                    &actual.value,
-                    &mut self.dynamic_type_bindings,
-                ) {
+                if !self.bind_type_parameters(ty, actual) {
                     return Ok(false);
                 }
                 if name != "_" {
@@ -1310,6 +1303,13 @@ impl Evaluator<'_> {
             }
         }
         Ok(true)
+    }
+    /// Bind the type parameters in the type of one formal parameter.
+    pub(super) fn bind_type_parameters(&mut self, ty: &Type, actual: &TypedValue) -> bool {
+        // TypedVariablePattern.next repeats static matching in formal order.
+        // Keep open caller parameters after the initial tuple match.
+        crate::generics::match_type(ty, &actual.ty, &mut self.type_bindings);
+        crate::generics::match_dynamic_type(ty, &actual.value, &mut self.dynamic_type_bindings)
     }
     fn execute_bound_body(
         &mut self,

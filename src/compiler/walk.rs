@@ -348,11 +348,14 @@ pub(crate) fn function_nodes<'a>(
 
 #[derive(Clone, Copy, PartialEq)]
 enum Encloser {
-    Loop,
+    For,
+    While,
+    DoWhile,
     If,
     Switch,
     Visit,
 }
+const LOOPS: &[Encloser] = &[Encloser::For, Encloser::While, Encloser::DoWhile];
 /// The names in a part of a function. A nested function counts as part of its parent.
 #[derive(Default)]
 pub(crate) struct Uses {
@@ -392,22 +395,6 @@ impl Uses {
                 }
                 ExprKind::Visit { label, .. } => {
                     encloser = Some((Encloser::Visit, label.as_ref().map(|l| l.as_str().into())));
-                }
-                // The parts of a template accumulate, and can be loops.
-                ExprKind::Interpolated(parts) => {
-                    let template = |p: &StringPart| matches!(p, StringPart::Template(_));
-                    let statement = |p: &StringPart| match p {
-                        StringPart::Template(
-                            StringTemplate::For { body, .. }
-                            | StringTemplate::While { body, .. }
-                            | StringTemplate::DoWhile { body, .. }
-                            | StringTemplate::If {
-                                then_body: body, ..
-                            },
-                        ) => !body.before.is_empty() || !body.after.is_empty(),
-                        _ => false,
-                    };
-                    self.transfers |= parts.iter().any(|p| template(p) && statement(p));
                 }
                 _ => {}
             },
@@ -470,25 +457,28 @@ impl Uses {
                     nested = true;
                 }
                 StmtKind::Labeled(label, _) => self.label = Some(*label),
-                StmtKind::For { .. } | StmtKind::While(..) | StmtKind::DoWhile(..) => {
-                    encloser = Some((Encloser::Loop, label));
-                }
+                StmtKind::For { .. } => encloser = Some((Encloser::For, label)),
+                StmtKind::While(..) => encloser = Some((Encloser::While, label)),
+                StmtKind::DoWhile(..) => encloser = Some((Encloser::DoWhile, label)),
                 StmtKind::If(..) => encloser = Some((Encloser::If, label)),
                 StmtKind::Switch(..) => encloser = Some((Encloser::Switch, None)),
                 StmtKind::Return(_) => self.returns |= self.closures == 0,
                 StmtKind::Break(target) | StmtKind::Continue(target) => {
-                    self.transfers |= !self.enclosed(&[Encloser::Loop], *target);
+                    self.transfers |= !self.enclosed(LOOPS, *target);
                 }
                 StmtKind::Append(target, _) => {
-                    self.transfers |= !self.enclosed(&[Encloser::Loop], *target);
+                    self.transfers |= !self.enclosed(LOOPS, *target);
                 }
                 StmtKind::Insert(..) => {
                     self.transfers |= !self.enclosed(&[Encloser::Visit], None);
                 }
                 StmtKind::Fail(target) => {
                     use Encloser::*;
+                    // A do-while loop does not catch a `fail`. A while loop catches it only
+                    // if the labels are equal.
                     self.transfers |= self.closures == 0
-                        && !self.enclosed(&[Loop, If, Switch, Visit], *target)
+                        && !self.enclosers.contains(&(While, *target))
+                        && !self.enclosed(&[For, If, Switch, Visit], *target)
                         && !self.enclosed(&[Switch], None);
                 }
                 _ => {}

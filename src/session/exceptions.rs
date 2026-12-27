@@ -60,7 +60,7 @@ impl Evaluator<'_> {
     }
     fn catch_value(
         &mut self,
-        value: Value,
+        value: TypedValue,
         handlers: &[CatchHandler],
     ) -> Result<Option<Flow>, ExecutionError> {
         let parent = self.scope;
@@ -70,8 +70,7 @@ impl Evaluator<'_> {
                 return self.control_stmt(&handler.body).map(Some);
             };
             let resolved = self.resolved_pattern(pattern)?.pattern.clone();
-            let mut matcher =
-                super::patterns::Matcher::new(resolved, TypedValue::plain(value.clone()));
+            let mut matcher = super::patterns::Matcher::new(resolved, value.clone());
             while let Some(bindings) = self.matcher_next(&mut matcher)? {
                 self.scope = self.session.scopes.allocate(parent);
                 self.install_matches(&bindings);
@@ -98,33 +97,50 @@ impl Evaluator<'_> {
         finally: Option<&Stmt>,
     ) -> Result<Flow, ExecutionError> {
         self.check_stack(body.span)?;
-        let outcome = match self.control_stmt(body) {
-            Err(ExecutionError::Thrown(exception)) => {
-                match self.catch_value(exception.value.clone(), handlers) {
-                    Ok(Some(flow)) => Ok(flow),
-                    Ok(None) => Err(ExecutionError::Thrown(exception)),
-                    Err(error) => Err(error),
-                }
+        let mut outcome = self.control_stmt(body);
+        if let Some(exception) = self.caught(&mut outcome, body.span) {
+            match self.catch_value(exception, handlers) {
+                Ok(Some(flow)) => outcome = Ok(flow),
+                Ok(None) => {}
+                Err(error) => outcome = Err(error),
             }
-            Err(error) if Self::runtime_failure(&error) => Err(self.error(
-                body.span,
-                "UnsupportedOperation",
-                "Catching this native runtime failure is not supported yet.",
-            )),
-            other => other,
-        };
-        let stop = matches!(&outcome,Err(ExecutionError::Diagnostic(d)) if matches!(d.kind.as_str(),"Interrupted"|"ResourceLimit"));
+        }
         if let Some(finally) = finally {
             let cleanup = self.control_stmt(finally);
-            if stop {
-                return outcome;
-            }
-            if !matches!(cleanup, Ok(Flow::Value(_))) {
+            if !matches!(cleanup, Ok(Flow::Value(_))) && !stops(&outcome) {
                 return cleanup;
             }
         }
         outcome
     }
+    /// The value that the handlers of a `try` statement can catch.
+    pub(super) fn caught<T>(
+        &self,
+        outcome: &mut Result<T, ExecutionError>,
+        body: Span,
+    ) -> Option<TypedValue> {
+        match outcome {
+            Err(ExecutionError::Thrown(exception)) => {
+                Some(TypedValue::plain(exception.value.clone()))
+            }
+            Err(error) if Self::runtime_failure(error) => {
+                *outcome = Err(self.error(
+                    body,
+                    "UnsupportedOperation",
+                    "Catching this native runtime failure is not supported yet.",
+                ));
+                None
+            }
+            _ => None,
+        }
+    }
+}
+
+/// The evaluation cannot continue. The result of a `finally` statement does not replace
+/// this error.
+pub(super) fn stops<T>(outcome: &Result<T, ExecutionError>) -> bool {
+    matches!(outcome, Err(ExecutionError::Diagnostic(d))
+        if matches!(d.kind.as_str(), "Interrupted" | "ResourceLimit"))
 }
 
 pub(super) fn runtime_schema() -> crate::fields::Datatype {

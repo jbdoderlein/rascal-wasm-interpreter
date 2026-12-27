@@ -1668,3 +1668,23 @@ experiment first, and a complete implementation if the results were good.
 - The browser cannot compile a module, because a build needs the Rust compiler.
   Each set of compiled modules is a different binary.
 - [Method, tests, and measurements](../experiments/compiler/README.md)
+
+## D70. Standalone compiled programs
+
+Status: the rule for untranslated constructs is confirmed by the user on
+2026-12-25 ("ok i agree with the rule"). The shared variables and the order of work
+are confirmed on the same day ("ok"). Not implemented. The default optimization is open.
+
+- The compiler gets a second mode. It makes one executable from a module with a
+  `main` function. The linked mode of D69 does not change.
+- A standalone program does not contain the AST evaluator. It contains the
+  compiled code and the parts of the runtime library that it uses.
+- If a construct has no translation, the standalone mode reports an error with
+  its location. It does not include the evaluator.
+- A program that uses its own syntax definitions contains the grammar parser.
+- The standalone mode rejects a program that evaluates Rascal code from text.
+- Both modes: a variable that a closure shares with its function lives in a runtime
+  scope. All other local variables stay in Rust.
+- The order of work is: shared variables; an error for each untranslated construct;
+  module variables, defaults, and the call of `main`; static tables in place of module
+  loading; direct calls of library functions.
