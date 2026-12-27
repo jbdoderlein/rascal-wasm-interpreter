@@ -281,13 +281,16 @@ pub(crate) struct Scopes {
     /// Counts the changes that can change the declarations of a module.
     declarations: u64,
 }
+/// The address of the imports of the session. See `Shared::is`.
+pub(crate) type Imports = std::sync::Weak<BTreeSet<String>>;
 /// The results that compiled code reads from a module scope. They are valid for one
 /// value of `Scopes::declarations`.
 #[derive(Debug, Default)]
 pub(crate) struct Resolutions {
     declarations: u64,
-    /// The functions and constructors that a name gives in a scope.
-    pub names: FastMap<(ScopeId, Ident), crate::session::TypedValue>,
+    /// The functions and constructors that a name gives in a scope. A library function also
+    /// depends on the imports of the session.
+    pub names: FastMap<(ScopeId, Ident), (Option<Imports>, crate::session::TypedValue)>,
     /// The assumptions of a compiled function, identified by its address.
     pub accepted: FastMap<(ScopeId, usize), bool>,
 }
@@ -524,13 +527,21 @@ impl Scopes {
     pub fn set_content_root(&mut self, scope: Option<ScopeId>) {
         self.content_root = scope;
     }
+    /// Remove the unreachable scopes after a command. The command can change the imports and
+    /// the types of the session, so the lookup caches start again.
     pub fn collect(&mut self) {
-        self.memo.expire();
+        self.forget_lookups();
+        self.collect_after_request();
+    }
+    fn forget_lookups(&mut self) {
         self.declarations += 1;
         *self.resolved.get_mut() = Resolutions::default();
-        // A freed slot can hold a different module later.
         self.lookups.get_mut().clear();
         self.exporters.get_mut().clear();
+    }
+    /// Remove the unreachable scopes after a call that declares nothing.
+    pub fn collect_after_request(&mut self) {
+        self.memo.expire();
         let mut functions = BTreeSet::new();
         let mut compositions = BTreeSet::new();
         let mut marked = vec![false; self.slots.len()];
@@ -610,10 +621,18 @@ impl Scopes {
             }
         }
         self.memo.retain(&functions);
+        let mut known = false;
         for (id, slot) in self.slots.iter_mut().enumerate() {
-            if !marked[id] && slot.take().is_some() {
-                self.free.push(id);
+            if !marked[id] {
+                if let Some(scope) = slot.take() {
+                    known |= scope.root == Some(id) || scope.has_imports();
+                    self.free.push(id);
+                }
             }
+        }
+        // The freed slot can hold a different module later.
+        if known {
+            self.forget_lookups();
         }
     }
     #[cfg(test)]

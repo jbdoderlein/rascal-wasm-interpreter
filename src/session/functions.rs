@@ -222,11 +222,16 @@ impl Evaluator<'_> {
                 span,
             })
             .collect();
-        Arc::new(Function {
-            environment: {
+        // The lookup caches keep this function, so its environment must live as long as they do.
+        let environment = match self.session.scopes.get(self.scope).root {
+            Some(module) if module != 0 => module,
+            _ => {
                 self.session.scopes.capture();
                 self.scope
-            },
+            }
+        };
+        Arc::new(Function {
+            environment,
             code: Arc::new(FunctionCode {
                 memo: None,
                 syntax: format!("native:{module}::{name}").into(),

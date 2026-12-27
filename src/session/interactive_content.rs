@@ -205,7 +205,7 @@ impl Session {
                 }
             }
         };
-        e.session.scopes.collect();
+        e.session.scopes.collect_after_request();
         response
     }
 }
