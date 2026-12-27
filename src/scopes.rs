@@ -395,6 +395,22 @@ impl Scopes {
             .insert(name, found.clone());
         found
     }
+    /// The module scope or REPL scope that encloses `id`. None: a scope before it has one
+    /// of the names.
+    pub fn root_without(&self, mut id: ScopeId, names: &[Ident]) -> Option<ScopeId> {
+        loop {
+            let scope = self.get(id);
+            if scope.root == Some(id) {
+                return Some(id);
+            }
+            if !scope.bindings.is_empty()
+                && names.iter().any(|name| scope.bindings.contains_key(*name))
+            {
+                return None;
+            }
+            id = scope.parent?;
+        }
+    }
     pub fn find(&self, id: ScopeId, name: Ident) -> Option<ScopeId> {
         self.find_kind(id, name, false).map(|(scope, _)| scope)
     }
