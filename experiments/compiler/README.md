@@ -85,9 +85,9 @@ RASCAL_COMPILED=/tmp/stdlib.rs cargo test --locked --release --no-fail-fast
 Results on 2026-12-27:
 
 - Upstream tests: 6,512 cases in five groups. The only different records are
-  cases in `basic/Locations`: 22 to 26, because the tests use random values. They reach
+  cases in `basic/Locations`: 20 to 26, because the tests use random values. They reach
   the work budget in the interpreter and pass in compiled code.
-- Native tests: 895 of 895 pass with the compiled library.
+- Native tests: 901 of 901 pass with the compiled library.
 - Rascal checker: 1,038 checks of 918 cases have no difference (`checker/README.md`).
 
 The upstream suites do not show all errors. `differential/run.py` compares the
