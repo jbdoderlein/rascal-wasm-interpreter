@@ -141,13 +141,13 @@ pub(crate) struct Ready {
     names: Vec<Ident>,
     nodes: Vec<Owned>,
 }
-/// The constants of a standalone program.
+/// The constants of a standalone program. An executable has one program.
 #[cfg(feature = "standalone")]
 static CONSTANTS: OnceLock<Vec<Ready>> = OnceLock::new();
 #[cfg(feature = "standalone")]
 pub(super) fn set_constants(constants: Vec<Ready>) {
-    let set = CONSTANTS.set(constants);
-    set.expect("An executable has one program.");
+    // An application that starts again after an error has the same constants.
+    let _ = CONSTANTS.set(constants);
 }
 #[derive(Debug)]
 #[allow(clippy::large_enum_variant)] // Each node lives in the static table of a function.

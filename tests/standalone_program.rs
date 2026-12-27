@@ -1,5 +1,7 @@
 //! The removal of functions keeps the behavior of a program.
-use rascal_wasm_interpreter::{compile_program, ModuleSource, Program, Session};
+use rascal_wasm_interpreter::{
+    compile_application, compile_program, ModuleSource, Program, Session,
+};
 use std::collections::BTreeSet;
 
 fn module(name: &str, code: &str) -> ModuleSource {
@@ -111,4 +113,53 @@ fn reports_a_local_name_that_an_extending_module_declares() {
     let expected =
         "The compiler cannot translate f: the name local also has a declaration in module Main.";
     assert!(errors.iter().any(|error| *error == expected), "{errors:?}");
+}
+
+#[test]
+fn makes_the_entry_module_of_an_application() {
+    let code = "module App
+import Other;
+int number() = 1;
+Content main() = page(\"main\");";
+    // `main` of an imported module does not replace `main` of the module.
+    let other = "module Other
+extend Content;
+int main() = 1;
+Content page(str text) = content(plain(text));";
+    let compile = |expression: &str| {
+        compile_application(module("App", code), &[module("Other", other)], expression)
+    };
+    // The expression has the imports of the module, and it can call the `main` of the module.
+    for expression in ["main()", " page(\"a\") ; ", "page(\n  \"b\") // comment"] {
+        let program = compile(expression).unwrap();
+        assert!(program.errors.is_empty(), "{:?}", program.errors);
+        assert!(!program.image.is_empty());
+        let imported = program.application.unwrap().contains("import \\Other;");
+        assert_eq!(imported, expression != "main()");
+    }
+    let error = |expression: &str| {
+        let errors = match compile(expression) {
+            Ok(program) => program.errors,
+            Err(error) => vec![*error],
+        };
+        let [error] = &errors[..] else {
+            panic!("{expression}: {errors:?}")
+        };
+        let at = &error.location;
+        assert_eq!(at.source, "application:///expression");
+        format!("{}:{} {}", at.begin.line, at.begin.column, error.message)
+    };
+    assert_eq!(
+        error("page(\n  text())"),
+        "2:2 Name \"text\" is not declared in this scope."
+    );
+    assert_eq!(
+        error("number()"),
+        "1:0 The application must be a Content value, but number gives int."
+    );
+    assert_eq!(
+        error("int x = 1"),
+        "1:0 The application must be one expression."
+    );
+    assert!(error("main(").starts_with("2:0 "));
 }

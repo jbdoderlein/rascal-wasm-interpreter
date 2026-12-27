@@ -9,7 +9,9 @@
 //! Data, alias, syntax, and variable declarations always stay. They change types, grammars,
 //! and the state of the program without a use of their name.
 use super::output::{generate, FunctionReport};
-use crate::command::{Command, CommandParser, Module, Stmt, StmtKind};
+use super::walk::{self, Node};
+use crate::application;
+use crate::command::{Command, CommandParser, ExprKind, Module, Stmt, StmtKind};
 use crate::{Diagnostic, ModuleSource, Session};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
@@ -24,6 +26,8 @@ pub struct Program {
     pub errors: Vec<Diagnostic>,
     /// The declarations for `Program::new` of the executable.
     pub image: Vec<u8>,
+    /// The entry module of an application. The executable gets it with the image.
+    pub application: Option<String>,
     /// The lines of the file for the build variable `RASCAL_LIBRARY`.
     pub library: BTreeSet<String>,
     /// The remaining module texts and their syntax trees for the interpreter. The tests compare
@@ -41,11 +45,108 @@ pub fn compile_program(
     entry: ModuleSource,
     others: &[ModuleSource],
 ) -> Result<Program, Box<Diagnostic>> {
+    compile(&CommandParser::new(), entry, others, "main")
+}
+
+/// Compile the application that `expression` makes in the context of `module`. The entry
+/// module is `application::text`. An error in the expression has the source
+/// `application::SOURCE` and its position in the expression.
+pub fn compile_application(
+    module: ModuleSource,
+    others: &[ModuleSource],
+    expression: &str,
+) -> Result<Program, Box<Diagnostic>> {
     let parser = CommandParser::new();
-    let mut modules = closure(&parser, entry, others)?;
-    let main = modules[0].1.name.clone();
+    let expression = application::normalize(expression);
+    let command = parser.parse(application::SOURCE, &format!("{expression}\n;"), &|| false)?;
+    let Command::Statement(Stmt {
+        kind: StmtKind::Expr(call),
+        ..
+    }) = &command
+    else {
+        return Err(Box::new(Diagnostic::at(
+            &crate::Source::new(application::SOURCE, expression),
+            crate::Span { start: 0, end: 0 },
+            "InvalidApplication",
+            "The application must be one expression.",
+        )));
+    };
+    let modules = closure(&parser, module.clone(), others)?;
+    let name = parser.module_header(&module.source, &module.code, &|| false);
+    let mut imports = vec![name.expect("The module is correct.")];
+    // The interpreter evaluates the expression in the scope of the module. Thus it also finds
+    // names that the module imports, but a declaration of the module comes first. Only an
+    // expression with a name that the module does not declare needs the same imports.
+    let declared = functions(&modules);
+    let mut complete = true;
+    walk::nodes(Node::Expr(call), &mut |node| {
+        if let Node::Expr(e) = node {
+            complete &=
+                !matches!(e.kind, ExprKind::Name(name) if !declared.contains(name.as_str()));
+        }
+    });
+    if !complete {
+        for (command, _) in &modules[0].1.declarations {
+            if let Command::Import(name, _) | Command::Extend(name, _) = command {
+                if !imports.contains(name) {
+                    imports.push(name.clone());
+                }
+            }
+        }
+    }
+    if !imports.iter().any(|name| name == "Content") {
+        imports.push("Content".into()); // The entry module declares a Content value.
+    }
+    let text = application::text(&imports, expression);
+    let entry = ModuleSource {
+        source: application::SOURCE.into(),
+        code: text.clone(),
+    };
+    let mut others = others.to_vec();
+    others.push(module);
+    let relocate = |mut error: Diagnostic| {
+        application::relocate(&mut error, &text, application::SOURCE);
+        error
+    };
+    let program = compile(&parser, entry, &others, application::FUNCTION);
+    let mut program = program.map_err(|error| Box::new(relocate(*error)))?;
+    program.errors = program.errors.into_iter().map(relocate).collect();
+    program.application = Some(text);
+    Ok(program)
+}
+
+/// The functions of the first module and of the modules that it extends.
+fn functions(modules: &[(ModuleSource, Module)]) -> BTreeSet<&str> {
+    let mut found = BTreeSet::new();
+    let mut extended = vec![&*modules[0].1.name];
+    let mut at = 0;
+    while at < extended.len() {
+        let module = modules.iter().find(|(_, m)| m.name == extended[at]);
+        for (command, _) in module.iter().flat_map(|(_, m)| &m.declarations) {
+            match command {
+                Command::Function { name, .. } => {
+                    found.insert(&**name);
+                }
+                Command::Extend(name, _) if !extended.contains(&&**name) => extended.push(name),
+                _ => {}
+            }
+        }
+        at += 1;
+    }
+    found
+}
+
+/// `main`: the function of the entry module that the program calls.
+fn compile(
+    parser: &CommandParser,
+    entry: ModuleSource,
+    others: &[ModuleSource],
+    main: &str,
+) -> Result<Program, Box<Diagnostic>> {
+    let mut modules = closure(parser, entry, others)?;
+    let entry = modules[0].1.name.clone();
     let total = count(&modules);
-    let words = reach(&modules);
+    let words = reach(&modules, main);
     let full = declarations(&modules);
     for (source, module) in &mut modules {
         module.declarations.retain(|(command, _)| match command {
@@ -58,16 +159,20 @@ pub fn compile_program(
             .declarations
             .iter()
             .all(|(c, _)| matches!(c, Command::Import(..) | Command::Extend(..)));
-        if empty && module.name != main {
+        if empty && module.name != entry {
             source.code = format!("module {}\n", module.name);
         }
     }
     // A removed declaration must not hide an error that the interpreter reports.
     let empty = declarations(&modules);
-    let (error, session) = load(&empty);
+    let (error, mut session) = load(&empty);
     if let (Some(hidden), None) = (load(&full).0, &error) {
         return Err(Box::new(hidden));
     }
+    let error = error.or_else(|| {
+        let application = main == application::FUNCTION;
+        application.then(|| session.check_application(&modules[0]))?
+    });
     let kept = count(&modules);
     let (mut code, functions, constants) = generate(&modules, true);
     let errors = match error {
@@ -97,6 +202,7 @@ pub fn compile_program(
         functions,
         errors,
         image,
+        application: None,
         library: Session::module_library_functions(modules.iter().map(|(_, m)| m)),
         prepared: artifact(&modules),
         sources: modules.into_iter().map(|(source, _)| source).collect(),
@@ -226,12 +332,11 @@ fn built_in(name: &str) -> bool {
     result.diagnostic.is_none()
 }
 
-/// The names that the retained declarations contain.
-fn reach(modules: &[(ModuleSource, Module)]) -> BTreeSet<String> {
+/// The names that the retained declarations contain. The runtime calls `main`.
+fn reach(modules: &[(ModuleSource, Module)], main: &str) -> BTreeSet<String> {
     let mut functions: HashMap<&str, Vec<&Command>> = HashMap::new();
     let mut reached = BTreeSet::new();
-    // The runtime calls `main`.
-    let mut pending = BTreeSet::from(["main".to_string()]);
+    let mut pending = BTreeSet::from([main.to_string()]);
     for schema in crate::reification::schemas().values() {
         pending.extend(schema.constructors.keys().cloned());
     }

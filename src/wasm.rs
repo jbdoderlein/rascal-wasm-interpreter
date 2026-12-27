@@ -1,10 +1,15 @@
-//! One interpreter session and owned transport buffers per worker.
+//! One session and owned transport buffers per worker.
+//!
+//! A compiled Salix application (D71) has the same interface as the interpreter, but it has no
+//! module loader. `scripts/compile-standalone.sh --application` builds it.
 
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 
 use serde::Deserialize;
 
+#[cfg(feature = "standalone")]
+use crate::session::Application;
 use crate::{
     Diagnostic, Evaluation, ModuleSource, ResourceError, ResourceReader, ResourceRequest, Session,
     Source, Span, MAX_RESOURCE_BYTES,
@@ -111,6 +116,7 @@ struct Workspace {
     modules: Vec<ModuleSource>,
 }
 
+#[cfg(not(feature = "standalone"))]
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct PreparationRequest {
@@ -122,10 +128,14 @@ struct PreparationRequest {
 }
 
 struct Host {
+    #[cfg(not(feature = "standalone"))]
     session: Session,
+    #[cfg(feature = "standalone")]
+    application: Application,
     input: Vec<u8>,
     output: Vec<u8>,
 }
+#[cfg(not(feature = "standalone"))]
 impl Host {
     fn new() -> Self {
         let mut session = Session::new();
@@ -135,6 +145,76 @@ impl Host {
             input: Vec::new(),
             output: Vec::new(),
         }
+    }
+    fn session(&mut self) -> &mut Session {
+        &mut self.session
+    }
+    fn evaluate(&mut self, request: Request) -> serde_json::Result<Vec<u8>> {
+        // The host reads its atomic flag. This call does not access Rust memory.
+        let interrupt = interrupt_check();
+        if request.capture_content {
+            serde_json::to_vec(
+                &self.session.evaluate_content_with_interrupt(
+                    &request.source,
+                    &request.code,
+                    request
+                        .workspace
+                        .as_ref()
+                        .map(|w| (w.active.as_str(), w.modules.as_slice())),
+                    &interrupt,
+                ),
+            )
+        } else if let Some(workspace) = request.workspace {
+            serde_json::to_vec(&self.session.evaluate_workspace_with_interrupt(
+                &request.source,
+                &request.code,
+                &workspace.active,
+                &workspace.modules,
+                &interrupt,
+            ))
+        } else {
+            serde_json::to_vec(&self.session.evaluate_with_interrupt(
+                &request.source,
+                &request.code,
+                &interrupt,
+            ))
+        }
+    }
+}
+#[cfg(feature = "standalone")]
+impl Host {
+    fn new() -> Self {
+        let mut application = Application::new(
+            include_bytes!(concat!(env!("RASCAL_STANDALONE"), "/image.bin")),
+            include_str!(concat!(env!("RASCAL_STANDALONE"), "/application.txt")),
+        );
+        application
+            .session()
+            .set_resource_reader(WasmResourceReader);
+        Self {
+            application,
+            input: Vec::new(),
+            output: Vec::new(),
+        }
+    }
+    fn session(&mut self) -> &mut Session {
+        self.application.session()
+    }
+    fn evaluate(&mut self, request: Request) -> serde_json::Result<Vec<u8>> {
+        if request.workspace.is_some() {
+            return serde_json::to_vec(&Evaluation::error(Diagnostic::at(
+                &Source::new(&request.source, &request.code),
+                Span { start: 0, end: 0 },
+                "UnsupportedFeature",
+                "A compiled application contains its modules and cannot load a workspace.",
+            )));
+        }
+        serde_json::to_vec(&self.application.start(
+            &request.source,
+            &request.code,
+            request.capture_content,
+            &interrupt_check(),
+        ))
     }
 }
 thread_local! {static HOST:RefCell<Host> = RefCell::new(Host::new());}
@@ -155,53 +235,15 @@ pub extern "C" fn repl_evaluate() -> usize {
     HOST.with(|host| {
         let mut host = host.borrow_mut();
         let output = match serde_json::from_slice::<Request>(&host.input) {
-            Ok(request) => {
-                // The host reads its atomic flag. This call does not access Rust memory.
-                let interrupt = interrupt_check();
-                if request.capture_content {
-                    serde_json::to_vec(
-                        &host.session.evaluate_content_with_interrupt(
-                            &request.source,
-                            &request.code,
-                            request
-                                .workspace
-                                .as_ref()
-                                .map(|w| (w.active.as_str(), w.modules.as_slice())),
-                            &interrupt,
-                        ),
-                    )
-                } else if let Some(workspace) = request.workspace {
-                    serde_json::to_vec(&host.session.evaluate_workspace_with_interrupt(
-                        &request.source,
-                        &request.code,
-                        &workspace.active,
-                        &workspace.modules,
-                        &interrupt,
-                    ))
-                } else {
-                    serde_json::to_vec(&host.session.evaluate_with_interrupt(
-                        &request.source,
-                        &request.code,
-                        &interrupt,
-                    ))
-                }
-            }
+            Ok(request) => host.evaluate(request),
             Err(error) => {
                 let source = Source::new("repl:///transport", "");
-                serde_json::to_vec(&Evaluation {
-                    preview: None,
-                    display: None,
-                    value: None,
-                    output: String::new(),
-                    diagnostic: Some(Diagnostic::at(
-                        &source,
-                        Span { start: 0, end: 0 },
-                        "InvalidRequest",
-                        format!(
-                            "The request must contain UTF-8 JSON source and code strings: {error}"
-                        ),
-                    )),
-                })
+                serde_json::to_vec(&Evaluation::error(Diagnostic::at(
+                    &source,
+                    Span { start: 0, end: 0 },
+                    "InvalidRequest",
+                    format!("The request must contain UTF-8 JSON source and code strings: {error}"),
+                )))
             }
         };
         host.output = output.expect("The evaluation response can be encoded as JSON.");
@@ -210,6 +252,7 @@ pub extern "C" fn repl_evaluate() -> usize {
 }
 
 /// Load the prepared module artifact from the input buffer.
+#[cfg(not(feature = "standalone"))]
 #[no_mangle]
 pub extern "C" fn module_load_prepared() -> usize {
     HOST.with(|host| {
@@ -223,6 +266,7 @@ pub extern "C" fn module_load_prepared() -> usize {
 }
 
 /// Discover missing source without executing module initialization or commands.
+#[cfg(not(feature = "standalone"))]
 #[no_mangle]
 pub extern "C" fn module_prepare() -> usize {
     HOST.with(|host| {
@@ -268,12 +312,12 @@ pub extern "C" fn content_request() -> usize {
                 let interrupt = interrupt_check();
                 serde_json::to_vec(
                     &host
-                        .session
+                        .session()
                         .content_request_with_interrupt(&handle, &path, parameters, &interrupt),
                 )
             }
             Ok(ContentOperation::Dispose { handle }) => {
-                host.session.dispose_content(&handle);
+                host.session().dispose_content(&handle);
                 serde_json::to_vec(&serde_json::json!({ "disposed": true }))
             }
             Err(error) => serde_json::to_vec(&crate::ContentResult {
@@ -298,6 +342,7 @@ pub extern "C" fn repl_output_ptr() -> *const u8 {
     HOST.with(|host| host.borrow().output.as_ptr())
 }
 
+#[cfg(not(feature = "standalone"))]
 #[no_mangle]
 pub extern "C" fn repl_reset() {
     HOST.with(|host| {

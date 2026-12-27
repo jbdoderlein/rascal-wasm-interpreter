@@ -131,6 +131,68 @@ mod store {
         }
     }
 
+    impl Session {
+        /// Find an error in the expression of an application before the program runs: a
+        /// function that does not exist, or a result that cannot be `Content`. The parent of
+        /// scope 0 is the entry module.
+        pub(crate) fn check_application(
+            &mut self,
+            (input, module): &(ModuleSource, Module),
+        ) -> Option<Diagnostic> {
+            let Some((
+                Command::Function {
+                    body: FunctionBody::Expression(e),
+                    ..
+                },
+                _,
+            )) = module.declarations.last()
+            else {
+                unreachable!("The entry module ends with a function.")
+            };
+            let scope = self.scopes.get(0).parent?;
+            let environment = self.scopes.get(scope).environment.clone()?;
+            let saved = self.replace_environment(environment);
+            let source = Source::new(&input.source, &*input.code);
+            let error = self
+                .module_evaluator(source, scope, &|| false)
+                .check_call(e, true);
+            self.replace_environment(saved);
+            error
+        }
+    }
+    impl Evaluator<'_> {
+        fn check_call(&self, e: &Expr, content: bool) -> Option<Diagnostic> {
+            let ExprKind::Call(callee, arguments) = &e.kind else {
+                return None;
+            };
+            let ExprKind::Name(name) = callee.kind else {
+                return None;
+            };
+            let callee = match self.resolve_name(name, callee.span) {
+                Ok(callee) => callee.value,
+                Err(error) => return Some(error.into_diagnostic(&self.source)),
+            };
+            if let (Value::Function(functions), true) = (callee, content) {
+                let expected = Type::Named("Content".into());
+                if !functions
+                    .iter()
+                    .any(|f| expected.is_subtype_of(&f.result) || f.result.is_subtype_of(&expected))
+                {
+                    let result = functions[0].result.name();
+                    let message = format!(
+                        "The application must be a Content value, but {name} gives {result}."
+                    );
+                    let error = self.error(self.trim_span(e.span), "InvalidApplication", message);
+                    return Some(error.into_diagnostic(&self.source));
+                }
+            }
+            arguments.iter().find_map(|argument| {
+                let (CallArgument::Positional(e) | CallArgument::Keyword(_, e)) = argument;
+                self.check_call(e, false)
+            })
+        }
+    }
+
     /// The module text with white space in place of each part that is not in a declaration.
     /// The positions in the declarations do not change.
     fn blank(input: &ModuleSource, module: &Module) -> String {
@@ -160,6 +222,12 @@ mod store {
     }
 }
 
+#[cfg(all(
+    target_arch = "wasm32",
+    feature = "standalone",
+    feature = "browser-salix"
+))]
+pub(crate) use run::Application;
 #[cfg(feature = "standalone")]
 pub use run::{Program, Run};
 #[cfg(feature = "standalone")]
@@ -182,6 +250,7 @@ mod run {
         scope: usize,
         /// `main` has an alternative without parameters.
         pub nullary_main: bool,
+        /// The modules without initial values.
         modules: Vec<Initialization>,
     }
 
@@ -206,6 +275,16 @@ mod run {
             &mut self.session
         }
 
+        fn initialize(
+            &mut self,
+            output: &mut String,
+            interrupt: &dyn Fn() -> bool,
+        ) -> Result<(), Diagnostic> {
+            std::mem::take(&mut self.modules)
+                .into_iter()
+                .try_for_each(|module| self.session.initialize(module, output, interrupt))
+        }
+
         /// Initialize the modules and call `main`.
         /// `arguments`: the argument of `main(list[str])`. `None` calls `main()`.
         /// The locations of the call are in `command`, the text that `rascal` runs.
@@ -215,14 +294,12 @@ mod run {
                 value: None,
                 diagnostic: None,
             };
-            for module in self.modules {
-                if let Err(diagnostic) = self.session.initialize(module, &mut run.output) {
-                    run.diagnostic = Some(diagnostic);
-                    return run;
-                }
+            if let Err(diagnostic) = self.initialize(&mut run.output, &|| false) {
+                run.diagnostic = Some(diagnostic);
+                return run;
             }
             let command = Source::new(command.0, command.1);
-            let mut e = self.session.enter(command, self.scope);
+            let mut e = self.session.enter(command, self.scope, &|| false);
             let result = e.call_main(&format!("{}::main", self.module), arguments);
             run.output.push_str(&e.output);
             match result {
@@ -246,16 +323,114 @@ mod run {
         }
     }
 
+    /// A compiled Salix application. The session keeps its `Content` value.
+    #[cfg(all(target_arch = "wasm32", feature = "browser-salix"))]
+    pub(crate) struct Application {
+        image: &'static [u8],
+        /// The entry module: `application::text`.
+        text: &'static str,
+        program: Program,
+        /// An initialization failed. The interpreter loads the modules again after this.
+        failed: bool,
+    }
+    #[cfg(all(target_arch = "wasm32", feature = "browser-salix"))]
+    impl Application {
+        pub fn new(image: &'static [u8], text: &'static str) -> Self {
+            Self {
+                image,
+                text,
+                program: Program::new(image),
+                failed: false,
+            }
+        }
+        pub fn session(&mut self) -> &mut Session {
+            &mut self.program.session
+        }
+        /// Make the application, and keep its `Content` value if `capture` is true. The
+        /// modules are initialized at the first call. As in the interpreter, a later call makes
+        /// a new application with the same module variables, and its preview replaces the
+        /// earlier preview. `expression` must be the compiled expression. An error in it has
+        /// the location that the interpreter gives.
+        pub fn start(
+            &mut self,
+            source: &str,
+            expression: &str,
+            capture: bool,
+            interrupt: &dyn Fn() -> bool,
+        ) -> WorkspaceEvaluation {
+            let mut output = String::new();
+            let mut result = self.make(source, expression, capture, interrupt, &mut output);
+            if let Some(error) = &mut result.diagnostic {
+                crate::application::relocate(error, self.text, source);
+            }
+            output.push_str(&result.output);
+            result.output = output;
+            WorkspaceEvaluation {
+                result,
+                module: None,
+            }
+        }
+        fn make(
+            &mut self,
+            source: &str,
+            expression: &str,
+            capture: bool,
+            interrupt: &dyn Fn() -> bool,
+            output: &mut String,
+        ) -> Evaluation {
+            use crate::application::{expression as compiled, normalize, FUNCTION};
+            let compiled = compiled(self.text);
+            if normalize(expression) != compiled {
+                return Evaluation::error(Diagnostic::at(
+                    &Source::new(source, expression),
+                    Span { start: 0, end: 0 },
+                    "UnsupportedOperation",
+                    format!("This program can evaluate only the compiled expression {compiled}."),
+                ));
+            }
+            if self.failed {
+                let reader = self.program.session.resource_reader.take();
+                self.program = Program::new(self.image);
+                self.program.session.resource_reader = reader;
+            }
+            let initialized = self.program.initialize(output, interrupt);
+            self.failed = initialized.is_err();
+            if let Err(error) = initialized {
+                return Evaluation::error(error);
+            }
+            let Program {
+                session,
+                module,
+                scope,
+                ..
+            } = &mut self.program;
+            let name = format!("{module}::{FUNCTION}");
+            let command = Source::new(source, format!("{name}();"));
+            session.capture_content = capture;
+            let mut e = session.enter(command, *scope, interrupt);
+            let result = e.call_main(&name, None);
+            let result = e.evaluation(result);
+            session.capture_content = false;
+            result
+        }
+    }
+
     impl Session {
-        fn enter(&mut self, source: Source, scope: usize) -> Evaluator<'_> {
+        fn enter<'s>(
+            &'s mut self,
+            source: Source,
+            scope: usize,
+            interrupt: &'s dyn Fn() -> bool,
+        ) -> Evaluator<'s> {
             let environment = self.scopes.get(scope).environment.clone();
             self.replace_environment(environment.expect("The module is loaded."));
-            self.module_evaluator(source, scope, &|| false)
+            self.module_evaluator(source, scope, interrupt)
         }
         fn initialize(
             &mut self,
             module: Initialization,
             output: &mut String,
+            interrupt: &dyn Fn() -> bool,
         ) -> Result<(), Diagnostic> {
             for (base, names) in module.inherited {
                 for name in names {
@@ -269,7 +444,7 @@ mod run {
             if module.declarations.is_empty() {
                 return Ok(());
             }
-            let mut e = self.enter(module.source, module.scope);
+            let mut e = self.enter(module.source, module.scope, interrupt);
             let result = module.declarations.iter().try_for_each(|statement| {
                 let StmtKind::Declare(ty, variables) = &statement.kind else {
                     unreachable!("The image contains only declarations of variables.")

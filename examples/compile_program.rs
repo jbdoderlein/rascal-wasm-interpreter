@@ -1,6 +1,7 @@
-//! Prepare the build of one executable from a Rascal file with a `main` function.
+//! Prepare the build of one executable from a Rascal file with a `main` function, or of one
+//! Salix application from a Rascal file and the expression that makes the `Content` value.
 //! See experiments/compiler/standalone/README.md.
-use rascal_wasm_interpreter::{compile_program, Diagnostic, ModuleSource};
+use rascal_wasm_interpreter::{compile_application, compile_program, Diagnostic, ModuleSource};
 use std::path::{Path, PathBuf};
 use std::{env, fs};
 
@@ -44,8 +45,15 @@ fn reject(errors: &[Diagnostic]) -> ! {
 }
 fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
-    let [output, entry, roots @ ..] = &args[..] else {
-        panic!("Usage: compile_program OUTPUT_DIRECTORY MODULE.rsc [SOURCE_DIRECTORY]...")
+    let (expression, args) = match &args[..] {
+        [option, expression, args @ ..] if option == "--application" => (Some(expression), args),
+        args => (None, args),
+    };
+    let [output, entry, roots @ ..] = args else {
+        panic!(
+            "Usage: compile_program [--application EXPRESSION] OUTPUT_DIRECTORY MODULE.rsc \
+             [SOURCE_DIRECTORY]..."
+        )
     };
     let entry = env::current_dir().unwrap().join(entry);
     let mut others = Vec::new();
@@ -57,7 +65,11 @@ fn main() {
         .filter(|path| **path != entry)
         .map(|path| source(path))
         .collect();
-    let program = match compile_program(source(&entry), &others) {
+    let program = match expression {
+        Some(expression) => compile_application(source(&entry), &others, expression),
+        None => compile_program(source(&entry), &others),
+    };
+    let program = match program {
         Ok(program) if program.errors.is_empty() => program,
         Ok(program) => reject(&program.errors),
         Err(error) => reject(&[*error]),
@@ -74,4 +86,7 @@ fn main() {
     let library: Vec<_> = program.library.into_iter().collect();
     fs::write(output.join("library.txt"), library.join("\n")).unwrap();
     fs::write(output.join("image.bin"), program.image).unwrap();
+    if let Some(text) = program.application {
+        fs::write(output.join("application.txt"), text).unwrap();
+    }
 }
