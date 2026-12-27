@@ -739,7 +739,8 @@ impl<'a> Emitter<'a> {
         uses.add(body);
         self.positions = positions;
         self.changing = changing;
-        self.framing = uses.nests || self.appending || !defaults.is_empty() || !self.dynamic.is_empty();
+        self.framing =
+            uses.nests || self.appending || !defaults.is_empty() || !self.dynamic.is_empty();
         self.accumulates = uses.appends || self.appending;
         self.assigned = uses.assigned;
         self.shared = uses.captured;
