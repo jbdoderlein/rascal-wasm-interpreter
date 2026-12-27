@@ -1,19 +1,10 @@
 //! Run the program in the directory `RASCAL_STANDALONE`. scripts/compile-standalone.sh
 //! builds this file. The output and the exit status are those of `rascal FILE.rsc`.
-use rascal_wasm_interpreter::{Diagnostic, ModuleSource, Session};
+use rascal_wasm_interpreter::{CompiledProgram, Diagnostic};
 
-const PROGRAM: &str = include_str!(concat!(env!("RASCAL_STANDALONE"), "/program.json"));
-const MODULES: &[u8] = include_bytes!(concat!(env!("RASCAL_STANDALONE"), "/modules.gz"));
+const IMAGE: &[u8] = include_bytes!(concat!(env!("RASCAL_STANDALONE"), "/image.bin"));
 const COMMAND_SOURCE: &str = "cli:///run";
 
-/// The build makes this record.
-#[derive(serde::Deserialize)]
-struct Embedded {
-    /// The name of the entry module.
-    module: String,
-    nullary_main: bool,
-    sources: Vec<ModuleSource>,
-}
 fn message(error: &Diagnostic) -> String {
     let at = &error.location;
     format!(
@@ -64,17 +55,14 @@ fn call(module: &str, arguments: Option<&[String]>) -> String {
 
 /// Run the program. `write` gets the text for the standard output.
 fn run(arguments: &[String], write: &mut dyn FnMut(&str)) -> Result<u8, String> {
-    let program: Embedded = serde_json::from_str(PROGRAM).expect("The build made the program.");
-    let mut session = Session::new();
+    #[allow(unused_mut)] // A Wasm program has no files.
+    let mut program = CompiledProgram::new(IMAGE);
     #[cfg(not(target_arch = "wasm32"))]
-    session.set_native_file_access(true);
-    session
-        .load_prepared_modules(MODULES)
-        .expect("The build made the modules.");
+    program.session().set_native_file_access(true);
     let nullary = arguments.is_empty() && program.nullary_main;
     let arguments = (!nullary).then_some(arguments);
     let command = call(&program.module, arguments);
-    let result = session.run_program(&program.sources, (COMMAND_SOURCE, &command), arguments);
+    let result = program.run((COMMAND_SOURCE, &command), arguments);
     write(&result.output);
     if let Some(error) = &result.diagnostic {
         return Err(message(error));

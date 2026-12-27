@@ -26,6 +26,7 @@ mod grammar_module;
 mod grammar_values;
 mod hash;
 mod ide_services;
+mod image;
 mod integer;
 mod json_cursor;
 mod keywords;
@@ -88,9 +89,10 @@ pub use restrictions::{Associativity, Condition};
 pub use source::{Location, Position, Source, Span};
 
 pub use diagnostic::Diagnostic;
-#[cfg(feature = "standalone")]
-pub use session::Run;
 pub use session::{
     ContentPreview, ContentResponse, ContentResult, Display, Evaluation, MissingModule,
     ModulePreparation, ModuleSource, ModuleStatus, Session, WorkspaceEvaluation,
 };
+#[cfg(feature = "standalone")]
+#[cfg(feature = "standalone")]
+pub use session::{Program as CompiledProgram, Run};

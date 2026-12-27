@@ -174,7 +174,7 @@ pub(super) struct PatternCache {
     entries: crate::hash::FastMap<(usize, usize), Vec<PatternEntry>>,
     length: usize,
     // Fixed bundled grammar data is separate from visible user grammar data.
-    bootstrap: Option<Shared<super::runtime_grammar::GrammarEnvironment>>,
+    pub(super) bootstrap: Option<Shared<super::runtime_grammar::GrammarEnvironment>>,
     grammars: GrammarCache,
 }
 type Definitions = Shared<crate::entries::Entries>;
@@ -880,6 +880,10 @@ impl Evaluator<'_> {
         if let Some(grammar) = &self.session.concrete_patterns.borrow().bootstrap {
             self.check(span)?;
             return Ok(grammar.clone());
+        }
+        if STANDALONE {
+            // The compiler puts this grammar in each program that can use it.
+            no_evaluator();
         }
         let source = "stdlib:///lang/rascal/syntax/Rascal.rsc";
         let code = crate::standard_library::source(RASCAL_GRAMMAR)

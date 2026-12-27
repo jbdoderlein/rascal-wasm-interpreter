@@ -13,7 +13,9 @@ use super::patterns::{ResolvedPattern, ResolvedPatternKind as R};
 use super::traversal::VisitResult;
 use super::*;
 use crate::command::{Assignable, Pattern, VisitCase};
-use crate::compiler::walk::{self, Node};
+#[cfg(not(feature = "standalone"))]
+use crate::compiler::walk;
+use crate::compiler::walk::Node;
 use crate::entries::{Elements, Entries};
 use std::ops::Range;
 use std::sync::OnceLock;
@@ -106,6 +108,10 @@ fn find_module(source: &Source) -> Option<&'static CompiledModule> {
             .find(|m| m.hash == hash)
     })
 }
+/// The compiled module at a position in the generated table.
+pub(crate) fn module(at: usize) -> &'static CompiledModule {
+    &generated::MODULES[at]
+}
 pub(crate) fn text_hash(text: &str) -> u128 {
     use md5::{Digest, Md5};
     u128::from_be_bytes(Md5::digest(text).into())
@@ -118,10 +124,20 @@ pub(crate) struct Constants {
     nodes: &'static [usize],
     ready: OnceLock<Ready>,
 }
+#[derive(Debug)]
 pub(crate) struct Ready {
     names: Vec<Ident>,
     nodes: Vec<Owned>,
 }
+/// The constants of a standalone program.
+#[cfg(feature = "standalone")]
+static CONSTANTS: OnceLock<Vec<Ready>> = OnceLock::new();
+#[cfg(feature = "standalone")]
+pub(super) fn set_constants(constants: Vec<Ready>) {
+    let set = CONSTANTS.set(constants);
+    set.expect("An executable has one program.");
+}
+#[derive(Debug)]
 #[allow(clippy::large_enum_variant)] // Each node lives in the static table of a function.
 enum Owned {
     Expr(Expr),
@@ -137,40 +153,49 @@ impl Constants {
             ready: OnceLock::new(),
         }
     }
+    #[cfg(not(feature = "standalone"))]
     fn of(&self, f: &Function) -> &Ready {
         self.collect(&|visit| walk::function_nodes(&f.guard, &f.body, visit))
     }
-    fn of_value(&self, value: &Expr) -> &Ready {
-        self.collect(&|visit| walk::nodes(Node::Expr(value), visit))
+    /// The image of a standalone program contains the constants. `nodes` has their position.
+    #[cfg(feature = "standalone")]
+    fn of<T>(&self, _: &T) -> &Ready {
+        &CONSTANTS.get().expect("The image is loaded.")[self.nodes[0]]
     }
+    #[cfg(not(feature = "standalone"))]
     fn collect(&self, walk: &dyn Fn(&mut dyn FnMut(Node))) -> &Ready {
         self.ready.get_or_init(|| {
-            let mut nodes = Vec::new();
-            let mut at = 0;
-            walk(&mut |node| {
-                if self.nodes.get(nodes.len()) == Some(&at) {
-                    nodes.push(match node {
-                        Node::Expr(e) => Owned::Expr(e.clone()),
-                        Node::Stmt(s) => Owned::Stmt(s.clone()),
-                        Node::Pattern(p) => Owned::Pattern(p.clone()),
-                        Node::Target(t) => Owned::Target(t.clone()),
-                    });
-                }
-                at += 1;
-            });
-            assert_eq!(
-                nodes.len(),
-                self.nodes.len(),
-                "The text and the code agree."
-            );
-            Ready {
-                names: self.names.iter().map(|name| (*name).into()).collect(),
-                nodes,
-            }
+            let names = self.names.iter().map(|name| (*name).into()).collect();
+            Ready::new(names, self.nodes, walk)
         })
     }
 }
+crate::image::record!(Ready { names, nodes });
+crate::image::variants!(Owned { 0 Expr(a), 1 Stmt(a), 2 Pattern(a), 3 Target(a) });
 impl Ready {
+    /// `positions`: the necessary nodes, in the order of `walk`.
+    pub(crate) fn new(
+        names: Vec<Ident>,
+        positions: &[usize],
+        walk: &dyn Fn(&mut dyn FnMut(Node)),
+    ) -> Self {
+        let mut nodes = Vec::new();
+        let mut at = 0;
+        walk(&mut |node| {
+            if positions.get(nodes.len()) == Some(&at) {
+                nodes.push(match node {
+                    Node::Expr(e) => Owned::Expr(e.clone()),
+                    Node::Stmt(s) => Owned::Stmt(s.clone()),
+                    Node::Pattern(p) => Owned::Pattern(p.clone()),
+                    Node::Target(t) => Owned::Target(t.clone()),
+                });
+            }
+            at += 1;
+        });
+        let found = nodes.len();
+        assert_eq!(found, positions.len(), "The text and the code agree.");
+        Self { names, nodes }
+    }
     fn name(&self, at: usize) -> Ident {
         self.names[at]
     }
@@ -1422,10 +1447,24 @@ impl Evaluator<'_> {
 }
 
 #[allow(warnings, clippy::all)]
-mod generated {
+pub(super) mod generated {
     use super::super::exceptions::stops;
     use super::super::functions::skips_case;
     use super::*;
     use crate::command::LocationPart;
+    use crate::standard_native::NativeBinding;
+    /// The operations of the bindings have the names of the bindings.
+    mod native {
+        pub(crate) use crate::{
+            benchmark::Benchmark,
+            datetime_native::DateTimeNative as DateTime,
+            ide_services::IdeService,
+            location::LocationNative as Location,
+            monitor::Monitor,
+            reflective::Reflective,
+            semver::SemVerNative as SemVer,
+            standard_native::{HtmlIo, ParseErrorRecovery},
+        };
+    }
     include!(concat!(env!("OUT_DIR"), "/compiled.rs"));
 }

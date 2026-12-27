@@ -10,6 +10,21 @@ pub(super) struct GrammarEnvironment {
     pub definitions: crate::shared::Shared<crate::entries::Entries>,
 }
 
+impl crate::image::Stored for GrammarEnvironment {
+    /// Only a new declaration uses the text of the other declarations.
+    fn write(&self, w: &mut crate::image::Writer) {
+        self.types.write(w);
+        self.definitions.write(w);
+    }
+    fn read(r: &mut crate::image::Reader) -> Self {
+        Self {
+            types: BTreeMap::read(r),
+            declarations: Vec::new(),
+            definitions: Shared::read(r),
+        }
+    }
+}
+
 /// Keep each declaration in its defining module when grammars are combined.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub(super) struct GrammarEntry {

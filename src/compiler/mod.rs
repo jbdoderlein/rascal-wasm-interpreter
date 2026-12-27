@@ -20,6 +20,7 @@ mod output {
     use super::walk::{self, Node, Uses};
     use crate::command::*;
     use crate::name::Ident;
+    use crate::session::compiled::Ready;
     use crate::{Diagnostic, ModuleSource};
     use std::collections::{BTreeMap, BTreeSet};
     use std::fmt::Write;
@@ -56,7 +57,7 @@ mod output {
                 Err(diagnostic) => rejected.push(diagnostic),
             }
         }
-        let (code, functions) = generate(&modules, false);
+        let (code, functions, _) = generate(&modules, false);
         CompiledCode {
             code,
             functions,
@@ -69,14 +70,15 @@ mod output {
     pub(super) fn generate(
         modules: &[(ModuleSource, Module)],
         standalone: bool,
-    ) -> (String, Vec<FunctionReport>) {
+    ) -> (String, Vec<FunctionReport>, Vec<Ready>) {
         let mut table = String::from("pub(crate) static MODULES: &[CompiledModule] = &[\n");
         let mut output = Output::default();
         for (index, (input, module)) in modules.iter().enumerate() {
             let source = crate::Source::new(&input.source, &input.code);
             output.functions(&source, module, index, jobs(module, standalone));
             let entries = std::mem::take(&mut output.entries);
-            if entries.iter().all(BTreeMap::is_empty) {
+            // An image refers to a module by its position.
+            if !standalone && entries.iter().all(BTreeMap::is_empty) {
                 continue;
             }
             for (entries, (table, ty)) in entries
@@ -98,7 +100,7 @@ mod output {
             );
         }
         table.push_str("];\n");
-        (output.code + &table, output.reports)
+        (output.code + &table, output.reports, output.constants)
     }
     #[derive(Default)]
     struct Output {
@@ -107,6 +109,8 @@ mod output {
         /// The table entries of one module by position: the functions and the initial values.
         entries: [BTreeMap<(usize, usize), String>; 2],
         count: usize,
+        /// The constants of each function in a standalone program.
+        constants: Vec<Ready>,
     }
     impl Output {
         fn functions(&mut self, source: &crate::Source, module: &Module, index: usize, jobs: Jobs) {
@@ -133,9 +137,18 @@ mod output {
                 let name = format!("f{index}_{}", self.count);
                 match emit::function(source, job, &name, jobs.standalone) {
                     Ok(compiled) => {
+                        let mut constants: Vec<_> =
+                            compiled.names.iter().map(Ident::as_str).collect();
+                        let mut nodes = compiled.nodes;
+                        if jobs.standalone {
+                            let stored = job.constants(compiled.names.clone(), &nodes);
+                            constants.clear();
+                            nodes = vec![self.constants.len()];
+                            self.constants.push(stored);
+                        }
                         let _ = writeln!(
                             self.code,
-                            "// {} {}\n{}",
+                            "// {} {}\nstatic K{name}: Constants = Constants::new(&{constants:?}, &{nodes:?});\n{}",
                             module.name, report.name, compiled.code
                         );
                         self.entries[entries].insert((span.start, span.end), compiled.entry);

@@ -22,22 +22,16 @@ pub struct Program {
     /// The constructs without a translation. An executable has no evaluator, so a program
     /// with errors has no executable.
     pub errors: Vec<Diagnostic>,
-    /// The name of the entry module.
-    pub module: String,
-    /// The module texts. The first text is the entry module.
+    /// The declarations for `Program::new` of the executable.
+    pub image: Vec<u8>,
+    /// The remaining module texts and their syntax trees for the interpreter. The tests compare
+    /// them with the complete modules. The first text is the entry module.
     pub sources: Vec<ModuleSource>,
-    /// The syntax trees for `Session::load_prepared_modules`.
     pub prepared: Vec<u8>,
-    /// `main` has an alternative without parameters.
-    pub nullary_main: bool,
-    /// The library modules that the program can read as text.
-    pub library: Vec<String>,
     /// The number of function declarations before and after the removal.
     pub total: usize,
     pub kept: usize,
 }
-
-const RASCAL_GRAMMAR: &str = "lang::rascal::syntax::Rascal";
 
 /// Compile the entry module and the modules that it imports. `others` supplies the modules
 /// that are not in the standard library.
@@ -67,35 +61,42 @@ pub fn compile_program(
         }
     }
     // A removed declaration must not hide an error that the interpreter reports.
-    let (error, session) = load(&declarations(&modules));
+    let empty = declarations(&modules);
+    let (error, session) = load(&empty);
     if let (Some(hidden), None) = (load(&full).0, &error) {
         return Err(Box::new(hidden));
     }
     let kept = count(&modules);
-    let (code, functions) = generate(&modules, true);
+    let (mut code, functions, constants) = generate(&modules, true);
     let errors = match error {
         Some(error) => vec![error],
         None => untranslated(&modules, &functions, &session),
     };
-    let sources = modules.iter().map(|(source, _)| source.clone()).collect();
-    let mut library = Vec::new();
-    if modules.iter().any(|(_, m)| m.bootstrap_parser) || words.contains("ParseModule") {
-        library.push(RASCAL_GRAMMAR.into());
-        if !modules.iter().any(|(_, m)| m.name == RASCAL_GRAMMAR) {
-            let source = library_source(RASCAL_GRAMMAR).expect("The library has this module.");
-            let module = parser.parse_module(&source.source, &source.code, &|| false)?;
-            modules.push((source, module));
-        }
+    let mut image = Vec::new();
+    if errors.is_empty() {
+        let rascal =
+            modules.iter().any(|(_, m)| m.bootstrap_parser) || words.contains("ParseModule");
+        let natives;
+        (image, natives) = session.into_image(&modules, &empty.0, constants, rascal)?;
+        let natives: String = natives
+            .iter()
+            .map(|native| match format!("{native:?}").strip_suffix(')') {
+                Some(text) => {
+                    let (group, operation) = text.split_once('(').unwrap();
+                    format!("NativeBinding::{group}(native::{group}::{operation}), ")
+                }
+                None => format!("NativeBinding::{native:?}, "),
+            })
+            .collect();
+        code += &format!("pub(crate) static NATIVES: &[NativeBinding] = &[{natives}];\n");
     }
     Ok(Program {
         code,
         functions,
         errors,
+        image,
         prepared: artifact(&modules),
-        sources,
-        module: main,
-        nullary_main: session.workspace_exports_nullary_function("main"),
-        library,
+        sources: modules.into_iter().map(|(source, _)| source).collect(),
         total,
         kept,
     })

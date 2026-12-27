@@ -68,24 +68,8 @@ fn main() {
         program.kept,
         program.total,
     );
-    let sources: Vec<_> = program
-        .sources
-        .iter()
-        .map(|s| serde_json::json!({ "source": s.source, "code": s.code }))
-        .collect();
     let output = Path::new(output);
     fs::create_dir_all(output).unwrap();
     fs::write(output.join("compiled.rs"), program.code).unwrap();
-    fs::write(output.join("modules.gz"), program.prepared).unwrap();
-    fs::write(output.join("library.txt"), program.library.join("\n")).unwrap();
-    fs::write(
-        output.join("program.json"),
-        serde_json::json!({
-            "module": program.module,
-            "nullary_main": program.nullary_main,
-            "sources": sources,
-        })
-        .to_string(),
-    )
-    .unwrap();
+    fs::write(output.join("image.bin"), program.image).unwrap();
 }

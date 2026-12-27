@@ -6,6 +6,7 @@
 use super::walk::{self, Node, Uses};
 use crate::command::*;
 use crate::name::Ident;
+use crate::session::compiled::Ready;
 use crate::{Source, Span};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fmt::Write;
@@ -57,6 +58,9 @@ pub(crate) struct Compiled<'a> {
     pub absent: [Vec<Ident>; 2],
     /// The expressions in assignment targets. Each one needs the code of an initial value.
     pub values: Vec<&'a Expr>,
+    /// The names and the syntax nodes that the code uses.
+    pub names: Vec<Ident>,
+    pub nodes: Vec<usize>,
 }
 
 impl<'a> Job<'a> {
@@ -71,6 +75,17 @@ impl<'a> Job<'a> {
             Body::Block(s) => visit(Node::Stmt(s)),
             Body::Other(_) => {}
         }
+    }
+    /// Copy the syntax nodes that the code uses.
+    pub fn constants(&self, names: Vec<Ident>, positions: &[usize]) -> Ready {
+        Ready::new(names, positions, &|visit| {
+            walk::clauses(self.guard, &mut |node| walk::nodes(node, visit));
+            match self.body {
+                Body::Expr(e) => walk::nodes(Node::Expr(e), visit),
+                Body::Block(s) => walk::nodes(Node::Stmt(s), visit),
+                Body::Other(_) => {}
+            }
+        })
     }
 }
 
@@ -342,19 +357,17 @@ impl<'a> Emitter<'a> {
         for (sorted, at) in order.iter().enumerate() {
             code = code.replace(&format!("(NODE{at})"), &format!("({sorted})"));
         }
-        let nodes: Vec<_> = order.iter().map(|at| self.nodes[*at].to_string()).collect();
+        let nodes = order.iter().map(|at| self.nodes[*at]).collect();
         let span = self.job.body.span();
         let head = if self.job.initial {
-            format!("{name}(e: &mut Evaluator, x: &Expr) -> CompiledResult {{\nlet k = K{name}.of_value(x);")
+            format!(
+                "{name}(e: &mut Evaluator, x: &Expr) -> CompiledResult {{\nlet k = K{name}.of(x);"
+            )
         } else {
             format!("{name}(e: &mut Evaluator, f: &Function, args: &[TypedValue], call: &Call) -> CompiledResult {{\nlet k = K{name}.of(f);")
         };
         Compiled {
-            code: format!(
-                "static K{name}: Constants = Constants::new({}, &[{}]);\nfn {head}\n{code}}}\n",
-                list(self.names.iter().collect()),
-                nodes.join(", "),
-            ),
+            code: format!("fn {head}\n{code}}}\n"),
             entry: if self.job.initial {
                 format!(
                     "CompiledValue {{ start: {}, end: {}, run: {name} }},\n",
@@ -374,6 +387,8 @@ impl<'a> Emitter<'a> {
             values: self.values,
             absent: [&self.no_variable, &self.no_name].map(|n| n.iter().copied().collect()),
             parts: self.parts,
+            names: self.names,
+            nodes,
         }
     }
 

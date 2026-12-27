@@ -335,7 +335,7 @@ pub(crate) enum StringTemplate {
 /// The identity of the syntax of a function, without layout. The evaluator only
 /// compares it, so the MD5 hash replaces a text that is longer than the source.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-pub(crate) struct SyntaxHash(u128);
+pub(crate) struct SyntaxHash(pub u128);
 
 impl<T: AsRef<str>> From<T> for SyntaxHash {
     fn from(syntax: T) -> Self {
