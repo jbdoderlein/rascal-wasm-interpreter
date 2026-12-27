@@ -1,5 +1,6 @@
 //! Numeric operations from util/Math.rsc and its fixed JVM bindings.
 use super::*;
+use crate::standard_library::{linked, require};
 use crate::{
     decimal::{Decimal, PRECISION},
     decimal_math,
@@ -139,6 +140,7 @@ impl Evaluator<'_> {
         args: &[TypedValue],
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
+        require!(self, "util::Math", name, span);
         self.check(span)?;
         let fail = || {
             self.error(
@@ -336,7 +338,9 @@ impl Evaluator<'_> {
             ("PI", []) => computed(decimal_math::pi())?,
             // BigDecimalCalculations.E rounded to the default scale.
             ("E", []) => computed(Decimal::parse("2.7182818285"))?,
-            ("sin" | "cos" | "sqrt" | "tan" | "exp" | "ln", [arg]) => {
+            ("sin" | "cos" | "sqrt" | "tan" | "exp" | "ln", [arg])
+                if const { linked("util::Math", &["sin", "cos", "sqrt", "tan", "exp", "ln"]) } =>
+            {
                 let n = number(arg)?;
                 let operation = match name {
                     "sin" => decimal_math::sin,
@@ -349,25 +353,31 @@ impl Evaluator<'_> {
                 };
                 computed(operation(&n, self.interrupt))?
             }
-            ("log", [arg, base]) => computed(decimal_math::log(
-                &number(arg)?,
-                &number(base)?,
-                self.interrupt,
-            ))?,
-            ("log2" | "log10", [arg]) => {
+            ("log", [arg, base]) if const { linked("util::Math", &["log"]) } => computed(
+                decimal_math::log(&number(arg)?, &number(base)?, self.interrupt),
+            )?,
+            ("log2" | "log10", [arg]) if const { linked("util::Math", &["log2", "log10"]) } => {
                 let base = Decimal::parse(if name == "log2" { "2.0" } else { "10.0" })
                     .expect("A valid logarithm base.");
                 computed(decimal_math::log(&number(arg)?, &base, self.interrupt))?
             }
-            ("nroot", [arg, index]) => computed(decimal_math::nroot(
-                &number(arg)?,
-                &integer(index)?,
-                self.interrupt,
-            ))?,
-            ("pow", [arg, exponent]) if exponent.ty.unlabel() == &Type::Real => computed(
-                decimal_math::real_power(&number(arg)?, &number(exponent)?, self.interrupt),
+            ("nroot", [arg, index]) if const { linked("util::Math", &["nroot"]) } => computed(
+                decimal_math::nroot(&number(arg)?, &integer(index)?, self.interrupt),
             )?,
-            ("pow", [arg, exponent]) if exponent.ty.unlabel() == &Type::Int => {
+            ("pow", [arg, exponent])
+                if const { linked("util::Math", &["pow"]) }
+                    && exponent.ty.unlabel() == &Type::Real =>
+            {
+                computed(decimal_math::real_power(
+                    &number(arg)?,
+                    &number(exponent)?,
+                    self.interrupt,
+                ))?
+            }
+            ("pow", [arg, exponent])
+                if const { linked("util::Math", &["pow"]) }
+                    && exponent.ty.unlabel() == &Type::Int =>
+            {
                 let base = number(arg)?;
                 let exponent = integer(exponent)?.to_i32().ok_or_else(|| {
                     self.runtime_error(

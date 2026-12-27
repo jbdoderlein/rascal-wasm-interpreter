@@ -1,6 +1,7 @@
 //! Selected collection library operations. Reference: List.rsc, Set.rsc, Map.rsc, and Prelude.java.
 
 use super::*;
+use crate::standard_library::{contains as is_linked, require};
 
 const LIST: &[&str] = &[
     "size",
@@ -191,6 +192,16 @@ impl Evaluator<'_> {
         })
     }
 
+    /// The build did not select this function (`RASCAL_LIBRARY`).
+    #[cold]
+    pub(super) fn not_linked(&self, module: &str, name: &str, span: Span) -> ExecutionError {
+        self.error(
+            span,
+            "NotLinked",
+            format!("This executable does not contain {module}::{name}."),
+        )
+    }
+
     pub(super) fn library_call(
         &mut self,
         name: &str,
@@ -218,9 +229,11 @@ impl Evaluator<'_> {
             return result;
         }
         if name == "implode" && matches!(qualification, None | Some("ParseTree")) {
+            require!(self, "ParseTree", "implode", span);
             return self.implode(&args, span);
         }
         if name == "printSymbol" && matches!(qualification, None | Some("ParseTree")) {
+            require!(self, "ParseTree", "printSymbol", span);
             let [symbol, layout] = args.as_slice() else {
                 return Err(fail());
             };
@@ -242,6 +255,7 @@ impl Evaluator<'_> {
             return Err(fail());
         };
         if name == "md5Hash" {
+            require!(self, "IO", "md5Hash", span);
             if args.len() != 1 {
                 return Err(fail());
             }
@@ -273,6 +287,7 @@ impl Evaluator<'_> {
         }
         // Prelude.iprintToString writes with `new StandardTextWriter(true, 2)`.
         if name == "iprintToString" {
+            require!(self, "IO", "iprintToString", span);
             if args.len() != 1 || matches!(first.value, Value::Void | Value::Uninitialized) {
                 return Err(fail());
             }
@@ -282,6 +297,7 @@ impl Evaluator<'_> {
             });
         }
         if matches!(name, "print" | "println") {
+            require!(self, "IO", name, span);
             if args.len() != 1 || matches!(first.value, Value::Void | Value::Uninitialized) {
                 return Err(fail());
             }
@@ -323,6 +339,9 @@ impl Evaluator<'_> {
         {
             return Err(fail());
         }
+        if !is_linked(module, name) {
+            return Err(self.not_linked(module, name, span));
+        }
         if let Some(result) = self.collection_extra(module, name, &args, span) {
             return result;
         }
@@ -351,12 +370,15 @@ impl Evaluator<'_> {
         }
         match (&receiver.value, receiver.ty.unlabel()) {
             (Value::List(xs), Type::List(element)) => {
+                require!(self, "List", name, span);
                 self.list_library(name, &args, xs, element.unlabel(), span)
             }
             (Value::Set(xs), Type::Set(element)) => {
+                require!(self, "Set", name, span);
                 self.set_library(name, &args, xs, element.unlabel(), span)
             }
             (Value::Map(xs), Type::Map(k, v)) => {
+                require!(self, "Map", name, span);
                 self.map_library(name, &args, xs, k.unlabel(), v.unlabel(), span)
             }
             _ => Err(fail()),

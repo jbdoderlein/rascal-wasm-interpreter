@@ -1,6 +1,7 @@
 //! Selected portable library operations required by Salix.
 use super::*;
 use crate::fields::{ConstructorFields, Datatype};
+use crate::standard_library::require;
 use crate::value::Constructor;
 
 fn maybe_schema() -> Datatype {
@@ -325,6 +326,7 @@ impl Evaluator<'_> {
         args: &[TypedValue],
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
+        require!(self, "Type", name, span);
         if name == "eq" {
             let [x, y] = args else {
                 return Err(self.error(span, "CallFailed", "eq requires two values."));
@@ -494,6 +496,7 @@ impl Evaluator<'_> {
             return Some(self.type_lattice_call(name, args, span));
         }
         Some((|| {
+            require!(self, "Type", name, span);
             if name == "subtype" {
                 let symbols = match args {
                     [TypedValue {

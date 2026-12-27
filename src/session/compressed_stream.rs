@@ -1,4 +1,5 @@
 //! Compression streams over session files. Reference: CompressedStreamResolver.
+use crate::standard_library::linked;
 use crate::{location::SourceLocationValue, ResourceError, MAX_RESOURCE_BYTES};
 use std::io::{self, Read, Write};
 
@@ -75,11 +76,23 @@ fn limit(bytes: usize) -> Result<(), ResourceError> {
     }
 }
 
+/// The build can omit the codecs (`RASCAL_LIBRARY`).
+fn require_codecs() -> Result<(), ResourceError> {
+    if const { linked("runtime", &["compression"]) } {
+        Ok(())
+    } else {
+        Err(ResourceError::Unsupported(
+            "This executable does not contain runtime::compression.".into(),
+        ))
+    }
+}
+
 pub(super) fn decode(
     location: &SourceLocationValue,
     bytes: &[u8],
     interrupt: &dyn Fn() -> bool,
 ) -> Result<Vec<u8>, ResourceError> {
+    require_codecs()?;
     check(interrupt)?;
     limit(bytes.len())?;
     let invalid = || ResourceError::Io("We cannot decompress this file.".into());
@@ -116,6 +129,7 @@ pub(super) fn encode(
     bytes: &[u8],
     interrupt: &dyn Fn() -> bool,
 ) -> Result<Vec<u8>, ResourceError> {
+    require_codecs()?;
     check(interrupt)?;
     limit(bytes.len())?;
     let codec = extension(location)?.ok_or_else(|| {

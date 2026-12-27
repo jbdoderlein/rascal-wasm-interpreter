@@ -3,6 +3,7 @@ use super::*;
 use crate::command::PatternKind;
 use crate::ide_services::IdeService;
 use crate::semver::{SemVerError, SemVerNative};
+use crate::standard_library::{contains, require};
 use crate::standard_native::NativeBinding;
 
 impl Evaluator<'_> {
@@ -30,34 +31,30 @@ impl Evaluator<'_> {
                 ty: value.ty.clone(),
             });
         }
+        let name = function
+            .name
+            .as_deref()
+            .expect("Native functions are named.");
         match binding {
             NativeBinding::ParseErrorRecovery(operation) => {
+                require!(self, "util::ParseErrorRecovery", name, span);
                 self.parse_error_recovery(operation, &arguments[0].value, span)
             }
             NativeBinding::HtmlIo(_) => Err(self.error(
                 span,
                 "UnsupportedOperation",
-                format!(
-                    "lang::html::IO::{} is unavailable in this runtime.",
-                    function
-                        .name
-                        .as_deref()
-                        .expect("Native functions are named.")
-                ),
+                format!("lang::html::IO::{name} is unavailable in this runtime."),
             )),
-            NativeBinding::DateTime(operation) => self.datetime_function(
-                operation,
-                function
-                    .name
-                    .as_deref()
-                    .expect("Native functions are named."),
-                &arguments,
-                span,
-            ),
+            NativeBinding::DateTime(operation) => {
+                require!(self, "DateTime", name, span);
+                self.datetime_function(operation, name, &arguments, span)
+            }
             NativeBinding::IdeService(operation) => {
+                require!(self, "util::IDEServices", name, span);
                 self.ide_service(operation, &arguments[0].value, span)
             }
             NativeBinding::SemVer(SemVerNative::Version) => {
+                require!(self, "util::SemVer", name, span);
                 // VersionInfo.java in the pinned source build provides these constants.
                 Ok(TypedValue::plain(Value::String("0.0.0".into())))
             }
@@ -67,6 +64,7 @@ impl Evaluator<'_> {
                 "The Rust runtime has no Java runtime version.",
             )),
             NativeBinding::SemVer(operation) => {
+                require!(self, "util::SemVer", name, span);
                 let [Value::String(left), Value::String(right)] =
                     [&arguments[0].value, &arguments[1].value]
                 else {
@@ -90,6 +88,7 @@ impl Evaluator<'_> {
                 Ok(TypedValue::plain(Value::Boolean(result)))
             }
             NativeBinding::Location(operation) => {
+                require!(self, "Location", name, span);
                 let locations = arguments
                     .iter()
                     .map(|argument| match &argument.value {
@@ -102,76 +101,91 @@ impl Evaluator<'_> {
                     .map(TypedValue::plain)
                     .map_err(|error| self.error(span, error.kind, error.message))
             }
-            NativeBinding::Reflective(operation) => self.reflective_function(
-                operation,
-                function
-                    .name
-                    .as_deref()
-                    .expect("Native functions are named."),
-                &arguments,
-                span,
-            ),
+            NativeBinding::Reflective(operation) => {
+                require!(self, "util::Reflective", name, span);
+                self.reflective_function(operation, name, &arguments, span)
+            }
             // The headless reference monitor ignores events and returns zero work.
-            NativeBinding::Monitor(operation) => Ok(TypedValue::plain(
-                if operation == crate::monitor::Monitor::End {
-                    Value::Integer(0.into())
-                } else {
-                    Value::Void
-                },
-            )),
-            NativeBinding::Benchmark(operation) => operation
-                .execute()
-                .map(|value| TypedValue::plain(Value::Integer(value.into())))
-                .map_err(|(kind, message)| self.error(span, kind, message)),
-            NativeBinding::TypeOf => Ok(TypedValue {
-                value: self.dynamic_symbol(&arguments[0].value, span)?,
-                ty: Type::Named("Symbol".into()),
-            }),
+            NativeBinding::Monitor(operation) => {
+                require!(self, "util::Monitor", name, span);
+                Ok(TypedValue::plain(
+                    if operation == crate::monitor::Monitor::End {
+                        Value::Integer(0.into())
+                    } else {
+                        Value::Void
+                    },
+                ))
+            }
+            NativeBinding::Benchmark(operation) => {
+                require!(self, "util::Benchmark", name, span);
+                operation
+                    .execute()
+                    .map(|value| TypedValue::plain(Value::Integer(value.into())))
+                    .map_err(|(kind, message)| self.error(span, kind, message))
+            }
+            NativeBinding::TypeOf => {
+                require!(self, "Type", name, span);
+                Ok(TypedValue {
+                    value: self.dynamic_symbol(&arguments[0].value, span)?,
+                    ty: Type::Named("Symbol".into()),
+                })
+            }
             NativeBinding::IsEmpty => {
-                let empty = match &arguments[0].value {
-                    Value::List(items) | Value::Set(items) => items.is_empty(),
-                    Value::Map(items) => items.is_empty(),
-                    Value::String(text) => text.is_empty(),
+                let (module, empty) = match &arguments[0].value {
+                    Value::List(items) => ("List", items.is_empty()),
+                    Value::Set(items) => ("Set", items.is_empty()),
+                    Value::Map(items) => ("Map", items.is_empty()),
+                    Value::String(text) => ("String", text.is_empty()),
                     _ => unreachable!("The isEmpty binding receives a collection or a string."),
                 };
+                if !contains(module, name) {
+                    return Err(self.not_linked(module, name, span));
+                }
                 Ok(TypedValue::plain(Value::Boolean(empty)))
             }
             NativeBinding::CollectionDelete => self.library_call("delete", arguments, span),
             NativeBinding::CollectionSplit => self.library_call("split", arguments, span),
             NativeBinding::MathMinMax => self
-                .math_call(
-                    Some("util::Math"),
-                    function.name.as_deref().expect("Math functions are named."),
-                    &arguments,
-                    span,
-                )
+                .math_call(Some("util::Math"), name, &arguments, span)
                 .expect("The Math import supplies this function."),
             NativeBinding::RelationIndex | NativeBinding::ListRelationIndex => {
+                if binding == NativeBinding::RelationIndex {
+                    require!(self, "Relation", name, span);
+                } else {
+                    require!(self, "ListRelation", name, span);
+                }
                 let (Value::List(rows) | Value::Set(rows)) = &arguments[0].value else {
                     unreachable!("The index binding receives a relation.")
                 };
                 self.relation_index(rows, span).map(TypedValue::plain)
             }
-            NativeBinding::MapProjection => self.library_call(
-                function.name.as_deref().expect("Map functions are named."),
-                arguments,
-                span,
-            ),
+            NativeBinding::MapProjection => self.library_call(name, arguments, span),
             NativeBinding::ListIndex => self.library_call("index", arguments, span),
-            NativeBinding::StructuralEquality => arguments[0]
-                .value
-                .equal(&arguments[1].value)
-                .map(|equal| TypedValue::plain(Value::Boolean(equal)))
-                .map_err(|message| self.semantic(message, span)),
+            NativeBinding::StructuralEquality => {
+                require!(self, "lang::rascalcore::check::AType", name, span);
+                arguments[0]
+                    .value
+                    .equal(&arguments[1].value)
+                    .map(|equal| TypedValue::plain(Value::Boolean(equal)))
+                    .map_err(|message| self.semantic(message, span))
+            }
             NativeBinding::ReadManifest => {
+                require!(self, "lang::manifest::IO", name, span);
                 let Value::Location(location) = &arguments[0].value else {
                     unreachable!("Manifest binding takes a location.");
                 };
                 self.read_manifest(location, span)
             }
-            NativeBinding::MessageWrite => self.message_write(&arguments, span),
-            NativeBinding::GraphShortestPathPair => self.graph_shortest_path(&arguments, span),
+            NativeBinding::MessageWrite => {
+                require!(self, "Message", name, span);
+                self.message_write(&arguments, span)
+            }
+            NativeBinding::GraphShortestPathPair => {
+                require!(self, "analysis::graphs::Graph", name, span);
+                self.graph_shortest_path(&arguments, span)
+            }
             NativeBinding::Uuid | NativeBinding::UuidInteger => {
+                require!(self, "util::UUID", name, span);
                 let bytes = crate::entropy::uuid_bytes().map_err(|message| {
                     self.runtime_error(span, "IO", &message, vec![Value::String(message.clone())])
                 })?;

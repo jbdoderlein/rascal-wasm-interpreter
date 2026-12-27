@@ -4,6 +4,7 @@ use super::patterns::{ResolvedPattern, ResolvedPatternKind as R};
 use super::*;
 use crate::command::ConcretePart;
 use crate::grammar_values::SyntaxType;
+use crate::standard_library::require;
 
 pub(super) fn data(datatype: &'static str, constructor: &'static str, fields: Vec<Value>) -> Value {
     Value::Data {
@@ -568,6 +569,7 @@ impl Evaluator<'_> {
         start: Option<usize>,
         span: Span,
     ) -> Result<Template, ExecutionError> {
+        require!(self, "runtime", "parser", span);
         let ty = self.concrete_type(ty, span)?;
         let Type::Syntax(syntax) = &ty else {
             unreachable!()
@@ -877,6 +879,7 @@ impl Evaluator<'_> {
         &self,
         span: Span,
     ) -> Result<Shared<super::runtime_grammar::GrammarEnvironment>, ExecutionError> {
+        require!(self, "runtime", "parser", span);
         if let Some(grammar) = &self.session.concrete_patterns.borrow().bootstrap {
             self.check(span)?;
             return Ok(grammar.clone());
