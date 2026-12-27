@@ -40,7 +40,9 @@ mod output {
         /// The reason, if the function stays interpreted.
         pub interpreted: Option<String>,
         /// The reasons for the parts that the evaluator interprets.
-        pub parts: Vec<String>,
+        pub parts: Vec<(usize, String)>,
+        #[serde(skip)]
+        pub(super) absent: [Vec<Ident>; 2],
     }
 
     /// Compile the functions of these modules. The code applies only to these texts.
@@ -54,7 +56,7 @@ mod output {
                 Err(diagnostic) => rejected.push(diagnostic),
             }
         }
-        let (code, functions) = generate(&modules);
+        let (code, functions) = generate(&modules, false);
         CompiledCode {
             code,
             functions,
@@ -62,23 +64,29 @@ mod output {
         }
     }
 
-    pub(super) fn generate(modules: &[(ModuleSource, Module)]) -> (String, Vec<FunctionReport>) {
+    /// `standalone`: also report and compile the code outside functions that the evaluator
+    /// runs in the interpreter.
+    pub(super) fn generate(
+        modules: &[(ModuleSource, Module)],
+        standalone: bool,
+    ) -> (String, Vec<FunctionReport>) {
         let mut code = String::new();
         let mut table = String::from("pub(crate) static MODULES: &[CompiledModule] = &[\n");
         let mut functions = Vec::new();
         for (index, (input, module)) in modules.iter().enumerate() {
             let source = crate::Source::new(&input.source, &input.code);
             let mut entries = Vec::new();
-            for (at, job) in jobs(module).into_iter().enumerate() {
+            for (at, job) in jobs(module, standalone).into_iter().enumerate() {
                 let mut report = FunctionReport {
                     module: module.name.clone(),
                     name: job.name.map_or("<closure>".into(), |name| name.to_string()),
                     offset: job.body.span().start,
                     interpreted: None,
                     parts: Vec::new(),
+                    absent: Default::default(),
                 };
                 let name = format!("f{index}_{at}");
-                match emit::function(&source, &job, &name) {
+                match emit::function(&source, &job, &name, standalone) {
                     Ok(compiled) => {
                         let _ = writeln!(
                             code,
@@ -88,8 +96,12 @@ mod output {
                         let span = job.body.span();
                         entries.push(((span.start, span.end), compiled.entry));
                         report.parts = compiled.parts;
+                        report.absent = compiled.absent;
                     }
                     Err(reason) => report.interpreted = Some(reason),
+                }
+                if standalone {
+                    job.nodes(&mut |node| interpolated(node, &mut report.parts));
                 }
                 functions.push(report);
             }
@@ -114,9 +126,60 @@ mod output {
         (code + &table, functions)
     }
 
+    /// The matcher of the evaluator computes the expressions in a string pattern.
+    fn interpolated(node: Node, parts: &mut Vec<(usize, String)>) {
+        if let Node::Pattern(pattern) = node {
+            if let PatternKind::Literal(e) = &pattern.kind {
+                if let ExprKind::Interpolated(_) = e.kind {
+                    parts.push((pattern.span.start, "an interpolated pattern".into()));
+                }
+            }
+        }
+        walk::children(node, &mut |child| interpolated(child, parts));
+    }
+    /// The code that the compiler translates in one module.
+    struct Jobs<'a> {
+        jobs: Vec<Job<'a>>,
+        /// Include the initial values.
+        standalone: bool,
+    }
+    impl<'a> Jobs<'a> {
+        /// Add the code for the initial value of a variable or a keyword parameter.
+        fn initial(&mut self, name: Ident, value: &'a Expr, outer: &BTreeSet<Ident>) {
+            if self.standalone {
+                self.jobs.push(Job {
+                    name: Some(name),
+                    result: &Type::Value,
+                    parameters: &[],
+                    keywords: &[],
+                    guard: &[],
+                    body: emit::Body::Expr(value),
+                    outer: outer.clone(),
+                    initial: true,
+                });
+            }
+        }
+        fn memo_configuration(
+            &mut self,
+            name: Ident,
+            body: &'a FunctionBody,
+            outer: &BTreeSet<Ident>,
+        ) {
+            if let FunctionBody::Memoized {
+                configuration: Some(value),
+                ..
+            } = body
+            {
+                self.initial(name, value, outer);
+            }
+        }
+    }
     /// Each function with a body in a module, also the nested functions.
-    fn jobs(module: &Module) -> Vec<Job<'_>> {
-        let mut jobs = Vec::new();
+    fn jobs(module: &Module, standalone: bool) -> Vec<Job<'_>> {
+        let mut jobs = Jobs {
+            jobs: Vec::new(),
+            standalone,
+        };
         let mut variables = BTreeSet::new();
         for (command, _) in &module.declarations {
             if let Command::Statement(statement) = command {
@@ -145,8 +208,9 @@ mod output {
                     guard,
                     body,
                     ..
-                } => add(
-                    Job {
+                } => {
+                    jobs.memo_configuration(name.into(), body, &variables);
+                    let job = Job {
                         name: Some(name.into()),
                         result,
                         parameters,
@@ -154,17 +218,45 @@ mod output {
                         guard,
                         body: body.into(),
                         outer: variables.clone(),
-                    },
-                    &mut jobs,
-                ),
-                Command::Statement(s) => nested(Node::Stmt(s), &variables, &mut jobs),
+                        initial: false,
+                    };
+                    add(job, &mut jobs);
+                }
+                Command::Statement(s) => {
+                    if let StmtKind::Declare(_, declarations) = &s.kind {
+                        for (name, value) in declarations {
+                            if let Some(value) = value {
+                                jobs.initial(*name, value, &variables);
+                            }
+                        }
+                    }
+                    nested(Node::Stmt(s), &variables, &mut jobs);
+                }
+                Command::Data {
+                    keywords,
+                    constructors,
+                    ..
+                } => {
+                    let mut outer = variables.clone();
+                    outer.extend(keywords.iter().map(|k| k.name));
+                    let fields = constructors.iter().flat_map(|(_, fields)| fields);
+                    outer.extend(fields.map(|field| Ident::from(&field.name)));
+                    let common = keywords.iter().map(|k| (k.name, &k.default));
+                    let fields = constructors.iter().flat_map(|(_, fields)| fields);
+                    let fields =
+                        fields.filter_map(|f| Some(((&f.name).into(), f.default.as_ref()?)));
+                    for (name, value) in common.chain(fields) {
+                        jobs.initial(name, value, &outer);
+                        nested(Node::Expr(value), &outer, &mut jobs);
+                    }
+                }
                 Command::Expression(e) => nested(Node::Expr(e), &variables, &mut jobs),
                 _ => {}
             }
         }
-        jobs
+        jobs.jobs
     }
-    fn add<'a>(job: Job<'a>, jobs: &mut Vec<Job<'a>>) {
+    fn add<'a>(job: Job<'a>, jobs: &mut Jobs<'a>) {
         let mut uses = Uses::default();
         let mut roots = Vec::new();
         for parameter in job.parameters {
@@ -185,12 +277,15 @@ mod output {
         roots.iter().for_each(|node| uses.add(*node));
         let mut outer = job.outer.clone();
         outer.extend(uses.own);
-        jobs.push(job);
+        for keyword in job.keywords {
+            jobs.initial(keyword.name, &keyword.default, &outer);
+        }
+        jobs.jobs.push(job);
         for node in roots {
             nested(node, &outer, jobs);
         }
     }
-    fn nested<'a>(node: Node<'a>, outer: &BTreeSet<Ident>, jobs: &mut Vec<Job<'a>>) {
+    fn nested<'a>(node: Node<'a>, outer: &BTreeSet<Ident>, jobs: &mut Jobs<'a>) {
         match node {
             Node::Expr(Expr {
                 kind:
@@ -212,6 +307,7 @@ mod output {
                     guard,
                     body: emit::Body::Block(body),
                     outer: outer.clone(),
+                    initial: false,
                 },
                 jobs,
             ),
@@ -227,8 +323,9 @@ mod output {
                         ..
                     },
                 ..
-            }) => add(
-                Job {
+            }) => {
+                jobs.memo_configuration(*name, body, outer);
+                let job = Job {
                     name: Some(*name),
                     result,
                     parameters,
@@ -236,9 +333,10 @@ mod output {
                     guard,
                     body: body.into(),
                     outer: outer.clone(),
-                },
-                jobs,
-            ),
+                    initial: false,
+                };
+                add(job, jobs);
+            }
             node => walk::children(node, &mut |child| nested(child, outer, jobs)),
         }
     }

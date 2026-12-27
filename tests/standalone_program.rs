@@ -1,5 +1,6 @@
 //! The removal of functions keeps the behavior of a program.
 use rascal_wasm_interpreter::{compile_program, ModuleSource, Program, Session};
+use std::collections::BTreeSet;
 
 fn module(name: &str, code: &str) -> ModuleSource {
     ModuleSource {
@@ -86,4 +87,28 @@ fn reports_an_error_in_a_removed_declaration() {
         compiled.map(|error| *error).map(|d| (d.kind, d.location)),
         interpreted.map(|d| (d.kind, d.location))
     );
+}
+
+#[test]
+fn reports_each_construct_without_a_translation() {
+    let text = include_str!("../experiments/compiler/standalone/inputs/rejected/Constructs.rsc");
+    let program = compile_program(module("Constructs", text), &[]).unwrap();
+    let lines = program.errors.iter().map(|e| e.location.begin.line);
+    let reported: BTreeSet<_> = lines.collect();
+    let expected: BTreeSet<_> = (1..)
+        .zip(text.lines())
+        .filter_map(|(at, line)| line.ends_with("// error").then_some(at))
+        .collect();
+    assert_eq!(reported, expected, "{:?}", program.errors);
+}
+
+#[test]
+fn reports_a_local_name_that_an_extending_module_declares() {
+    let base = "module Base\nint f(int n) { local = n; return local; }";
+    let entry = "module Main\nextend Base;\nint local = 1;\nint main() = f(2);";
+    let program = compile_program(module("Main", entry), &[module("Base", base)]).unwrap();
+    let errors: Vec<_> = program.errors.iter().map(|error| &error.message).collect();
+    let expected =
+        "The compiler cannot translate f: the name local also has a declaration in module Main.";
+    assert!(errors.iter().any(|error| *error == expected), "{errors:?}");
 }

@@ -44,12 +44,32 @@ pub(crate) struct Job<'a> {
     pub body: Body<'a>,
     /// The variables of the enclosing functions and of the module.
     pub outer: BTreeSet<Ident>,
+    /// The body is the initial value of a variable or of a keyword, not a function.
+    pub initial: bool,
 }
 pub(crate) struct Compiled {
     pub code: String,
     /// The table entry.
     pub entry: String,
-    pub parts: Vec<String>,
+    /// The offset and the reason for each part that the evaluator interprets.
+    pub parts: Vec<(usize, String)>,
+    /// The names that the environment must not have as a variable, and must not have at all.
+    pub absent: [Vec<Ident>; 2],
+}
+
+impl<'a> Job<'a> {
+    /// Visit the parameters, the conditions, and the body.
+    pub fn nodes(&self, visit: &mut dyn FnMut(Node<'a>)) {
+        for parameter in self.parameters {
+            visit(Node::Pattern(&parameter.pattern));
+        }
+        walk::clauses(self.guard, visit);
+        match self.body {
+            Body::Expr(e) => visit(Node::Expr(e)),
+            Body::Block(s) => visit(Node::Stmt(s)),
+            Body::Other(_) => {}
+        }
+    }
 }
 
 /// The reason why a part has no direct translation.
@@ -220,11 +240,17 @@ struct Emitter<'a> {
     repeating: bool,
     fail_function: String,
     parts: Vec<(usize, String)>,
+    strict: bool,
 }
 
-pub(crate) fn function(source: &Source, job: &Job, name: &str) -> Res<Compiled> {
+/// `strict`: a part without a direct translation is an error, and `Compiled::parts` lists it.
+/// Then the code is not usable.
+pub(crate) fn function(source: &Source, job: &Job, name: &str, strict: bool) -> Res<Compiled> {
     if matches!(job.body, Body::Other(_)) {
         return no("native body");
+    }
+    if job.initial {
+        return no("the compiler has no translation for an initial value");
     }
     let mut general = BTreeSet::new();
     loop {
@@ -252,6 +278,7 @@ pub(crate) fn function(source: &Source, job: &Job, name: &str) -> Res<Compiled> 
             repeating: false,
             fail_function: "return Ok(None);".into(),
             parts: Vec::new(),
+            strict,
         };
         let result = e.function();
         if e.restart {
@@ -328,11 +355,8 @@ impl<'a> Emitter<'a> {
                 list(self.no_name.iter().collect()),
                 list(self.variable.iter().collect()),
             ),
-            parts: self
-                .parts
-                .into_iter()
-                .map(|(offset, reason)| format!("{offset}: {reason}"))
-                .collect(),
+            absent: [&self.no_variable, &self.no_name].map(|n| n.iter().copied().collect()),
+            parts: self.parts,
         }
     }
 
@@ -757,6 +781,10 @@ impl<'a> Emitter<'a> {
     }
     fn stmt(&mut self, statement: &'a Stmt, label: Option<Ident>) -> Res<()> {
         match self.attempt(|e| e.direct_stmt(statement, label)) {
+            Err(reason) if self.strict && !self.restart => {
+                self.parts.push((statement.span.start, reason));
+                Ok(())
+            }
             Err(reason) if !self.restart => self.interpreted_stmt(statement, reason),
             result => result,
         }
@@ -1245,6 +1273,9 @@ impl<'a> Emitter<'a> {
     }
     /// Compute the value here, and let the evaluator assign it.
     fn assign_node(&mut self, target: &'a Assignable, op: &str, value: &'a Expr) -> Res<()> {
+        if self.strict && !matches!(target.kind, AssignableKind::Name(_)) {
+            return no("this assignment target");
+        }
         let uses = Uses::of(Node::Target(target));
         for name in &uses.assigned {
             if self.find(*name).is_none() {
@@ -2067,6 +2098,10 @@ impl<'a> Emitter<'a> {
     // Expressions
     fn expr(&mut self, expression: &'a Expr) -> Res<Operand> {
         match self.attempt(|e| e.block_expr(expression)) {
+            Err(reason) if self.strict && !self.restart => {
+                self.parts.push((expression.span.start, reason));
+                Ok(Operand::new("void()", Kind::Any))
+            }
             Err(reason) if !self.restart => self.interpreted_expr(expression, reason),
             result => result,
         }

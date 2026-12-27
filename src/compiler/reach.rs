@@ -9,7 +9,7 @@
 //! Data, alias, syntax, and variable declarations always stay. They change types, grammars,
 //! and the state of the program without a use of their name.
 use super::output::{generate, FunctionReport};
-use crate::command::{Command, CommandParser, Module};
+use crate::command::{Command, CommandParser, Module, Stmt, StmtKind};
 use crate::{Diagnostic, ModuleSource, Session};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
@@ -19,6 +19,9 @@ pub struct Program {
     pub code: String,
     /// The compiled and interpreted functions that stay.
     pub functions: Vec<FunctionReport>,
+    /// The constructs without a translation. An executable has no evaluator, so a program
+    /// with errors has no executable.
+    pub errors: Vec<Diagnostic>,
     /// The module texts. The first text is the entry module.
     pub sources: Vec<ModuleSource>,
     /// The syntax trees for `Session::load_prepared_modules`.
@@ -62,12 +65,16 @@ pub fn compile_program(
         }
     }
     // A removed declaration must not hide an error that the interpreter reports.
-    let (error, nullary_main) = load(&declarations(&modules));
-    if let (Some(hidden), None) = (load(&full).0, error) {
+    let (error, session) = load(&declarations(&modules));
+    if let (Some(hidden), None) = (load(&full).0, &error) {
         return Err(Box::new(hidden));
     }
     let kept = count(&modules);
-    let (code, functions) = generate(&modules);
+    let (code, functions) = generate(&modules, true);
+    let errors = match error {
+        Some(error) => vec![error],
+        None => untranslated(&modules, &functions, &session),
+    };
     let sources = modules.iter().map(|(source, _)| source.clone()).collect();
     let mut library = Vec::new();
     if modules.iter().any(|(_, m)| m.bootstrap_parser) || words.contains("ParseModule") {
@@ -81,13 +88,54 @@ pub fn compile_program(
     Ok(Program {
         code,
         functions,
+        errors,
         prepared: artifact(&modules),
         sources,
-        nullary_main,
+        nullary_main: session.workspace_exports_nullary_function("main"),
         library,
         total,
         kept,
     })
+}
+
+/// Each construct in the retained declarations that only the evaluator can run.
+fn untranslated(
+    modules: &[(ModuleSource, Module)],
+    functions: &[FunctionReport],
+    session: &Session,
+) -> Vec<Diagnostic> {
+    let sources: HashMap<_, _> = modules
+        .iter()
+        .map(|(source, module)| {
+            (
+                &*module.name,
+                crate::Source::new(&source.source, &source.code),
+            )
+        })
+        .collect();
+    let mut found = BTreeSet::new();
+    for function in functions {
+        // The runtime implements a function without a body.
+        let whole = function.interpreted.iter().filter(|r| *r != "native body");
+        let whole = whole.map(|reason| (function.offset, reason.clone()));
+        let conflict = session.name_conflict(&function.module, &function.absent);
+        let conflict = conflict.map(|(module, name)| {
+            let reason = format!("the name {name} also has a declaration in module {module}");
+            (function.offset, reason)
+        });
+        for (offset, reason) in whole.chain(function.parts.iter().cloned()).chain(conflict) {
+            found.insert((&*function.module, offset, &*function.name, reason));
+        }
+    }
+    let at = |(module, offset, name, reason): (&str, _, _, _)| {
+        let span = crate::Span {
+            start: offset,
+            end: offset,
+        };
+        let message = format!("The compiler cannot translate {name}: {reason}.");
+        Diagnostic::at(&sources[module], span, "NotTranslated", message)
+    };
+    found.into_iter().map(at).collect()
 }
 
 fn count(modules: &[(ModuleSource, Module)]) -> usize {
@@ -222,29 +270,34 @@ fn words(command: &Command, found: &mut BTreeSet<String>) {
     walk(&serde_json::from_str(&text).unwrap(), found);
 }
 
-/// The modules without the statements that initialize variables.
+/// The modules without the initial values of variables.
 fn declarations(modules: &[(ModuleSource, Module)]) -> (Vec<ModuleSource>, Vec<u8>) {
     let modules: Vec<_> = modules
         .iter()
         .cloned()
         .map(|(source, mut module)| {
-            module
-                .declarations
-                .retain(|(c, _)| !matches!(c, Command::Statement(_) | Command::Expression(_)));
+            for (command, _) in &mut module.declarations {
+                if let Command::Statement(Stmt {
+                    kind: StmtKind::Declare(_, variables),
+                    ..
+                }) = command
+                {
+                    variables.iter_mut().for_each(|(_, value)| *value = None);
+                }
+            }
             (source, module)
         })
         .collect();
     let artifact = artifact(&modules);
     (modules.into_iter().map(|(s, _)| s).collect(), artifact)
 }
-fn load((sources, artifact): &(Vec<ModuleSource>, Vec<u8>)) -> (Option<Diagnostic>, bool) {
+fn load((sources, artifact): &(Vec<ModuleSource>, Vec<u8>)) -> (Option<Diagnostic>, Session) {
     let mut session = Session::new();
     session.load_prepared_modules(artifact).unwrap();
     let entry = &sources[0].source;
     let result =
         session.evaluate_workspace_with_interrupt("compile:///load", "", entry, sources, &|| false);
-    let nullary_main = session.workspace_exports_nullary_function("main");
-    (result.result.diagnostic, nullary_main)
+    (result.result.diagnostic, session)
 }
 
 /// Write the format that `PreparedSources::read` reads.

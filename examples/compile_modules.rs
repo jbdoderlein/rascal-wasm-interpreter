@@ -41,8 +41,7 @@ fn main() {
             None if function.parts.is_empty() => whole += 1,
             None => parts += 1,
         }
-        for part in &function.parts {
-            let reason = part.split_once(": ").unwrap().1;
+        for (_, reason) in &function.parts {
             *reasons.entry(format!("part: {reason}")).or_insert(0) += 1;
         }
         if env::var_os("VERBOSE").is_some() {
