@@ -3,8 +3,8 @@
 //! `src/compiler` writes Rust code for Rascal functions. The build links that code
 //! (see `build.rs`). A module uses it if the module text is the text that was compiled.
 //! Compiled code keeps local variables in Rust variables, and calls the evaluator for the
-//! semantics of each operation. A construct without a direct translation runs in the
-//! evaluator as a syntax node, with copies of the local variables in a temporary scope.
+//! semantics of each operation. An assignment to a part of a value gives the evaluator the
+//! syntax node of its target, and copies of the local variables in a temporary scope.
 #![cfg_attr(not(compiled_modules), allow(dead_code))] // Only compiled code uses the operations.
 use super::patterns::{
     dynamic_matches, literal_matches, pin_matches, MatchBindings, MatchError, Matcher,
@@ -64,9 +64,7 @@ pub(crate) struct Assumptions {
     pub no_variable: &'static [&'static str],
     /// The environment has no variable or function with one of these names.
     pub no_name: &'static [&'static str],
-    /// The environment has a variable with each of these names.
-    pub variable: &'static [&'static str],
-    pub names: OnceLock<[Vec<Ident>; 3]>,
+    pub names: OnceLock<[Vec<Ident>; 2]>,
 }
 impl std::fmt::Debug for CompiledFunction {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -285,6 +283,15 @@ impl Match {
             }
         }
     }
+    /// Set the variables of the next solution in the current scope. False: there is none.
+    fn set_next(&mut self, e: &mut Evaluator) -> Result<bool, ExecutionError> {
+        let Self::Search(matcher) = self else {
+            unreachable!("The steps of a condition use the matcher.")
+        };
+        let next = e.matcher_next(matcher)?;
+        e.install_matches(next.as_ref().unwrap_or_else(|| matcher.last_bindings()));
+        Ok(next.is_some())
+    }
     /// The variables that the evaluator keeps after the last solution.
     fn last(self) -> Option<Bound> {
         match self {
@@ -297,6 +304,13 @@ impl Match {
     fn bind_type_parameters(&self, e: &mut Evaluator) {
         if let Self::Search(matcher) = self {
             e.dynamic_type_bindings.clone_from(matcher.dynamic_types());
+        }
+    }
+    /// See `Matcher::steps`. Only a search counts its steps.
+    fn steps(&self) -> u64 {
+        match self {
+            Self::Search(matcher) => matcher.steps(),
+            _ => 0,
         }
     }
     fn range(&self) -> Option<Range<usize>> {
@@ -370,6 +384,200 @@ struct Frame {
     scope: usize,
     parent: usize,
     mark: u64,
+}
+
+/// The result of a condition of `all`. See `WalkResult` of the evaluator.
+#[derive(Clone, Copy, Default)]
+struct Walk {
+    matched: bool,
+    rejected: bool,
+    stopped: bool,
+}
+impl Walk {
+    /// A condition with one result.
+    fn of(matched: bool) -> Self {
+        Self {
+            matched,
+            rejected: !matched,
+            stopped: false,
+        }
+    }
+    fn add(&mut self, other: Self) {
+        self.matched |= other.matched;
+        self.rejected |= other.rejected;
+        self.stopped |= other.stopped;
+    }
+    /// Add the result of the right operand of `&&`.
+    fn and(&mut self, right: Self) {
+        self.add(right);
+        self.rejected = right.rejected;
+    }
+    fn reject(&mut self) {
+        self.rejected = true;
+        self.stopped = true;
+    }
+}
+
+/// The next results of an operand of `<==>`. These are the steps of
+/// `Evaluator::boolean_steps`, for compiled operands. None: the operand has no more
+/// results.
+type Steps<'a> = Box<dyn FnMut(&mut Evaluator) -> Result<Option<bool>, ExecutionError> + 'a>;
+type Start<'a> = dyn Fn(&mut Evaluator) -> Result<Steps<'a>, ExecutionError> + 'a;
+type Enumeration = (Shared<Elements>, Type, ResolvedPattern);
+fn value_steps<'a>(value: &'a dyn Fn(&mut Evaluator) -> Result<bool, ExecutionError>) -> Steps<'a> {
+    let mut pending = true;
+    Box::new(move |e| {
+        if !std::mem::take(&mut pending) {
+            return Ok(None);
+        }
+        value(e).map(Some)
+    })
+}
+fn match_steps<'a>(mut found: Match, negative: bool, has_list: bool) -> Steps<'a> {
+    let mut first = true;
+    let mut finished = false;
+    Box::new(move |e| {
+        if finished {
+            return Ok(None);
+        }
+        let before = found.steps();
+        let matched = found.set_next(e)?;
+        let rejected = std::mem::take(&mut first) || has_list || found.steps() != before;
+        if matched {
+            return Ok(Some(!negative));
+        }
+        finished = true;
+        Ok(rejected.then_some(negative))
+    })
+}
+fn generator_steps<'a>(
+    start: &'a dyn Fn(&mut Evaluator) -> Result<Enumeration, ExecutionError>,
+    has_list: bool,
+    span: Span,
+) -> Steps<'a> {
+    let mut enumeration = None;
+    let mut found: Option<Match> = None;
+    let mut pending = true;
+    let mut accepted = false;
+    Box::new(move |e| {
+        if !pending {
+            return Ok(None);
+        }
+        if enumeration.is_none() {
+            let (values, ty, pattern) = start(e)?;
+            enumeration = Some((values.into_iter(), ty, pattern));
+        }
+        let (values, ty, pattern) = enumeration.as_mut().unwrap();
+        loop {
+            let mut trailing = false;
+            if let Some(active) = &mut found {
+                let before = active.steps();
+                if active.set_next(e)? {
+                    accepted = true;
+                    return Ok(Some(true));
+                }
+                trailing = has_list || active.steps() != before;
+            }
+            let Some(value) = values.next() else {
+                pending = false;
+                return Ok((!accepted || trailing).then_some(false));
+            };
+            e.check(span)?;
+            accepted = false;
+            found = Some(e.match_element(pattern, false, &value, ty)?);
+        }
+    })
+}
+fn not_steps(operand: Steps) -> Steps {
+    let mut operand = Some(operand);
+    Box::new(move |e| {
+        let Some(mut step) = operand.take() else {
+            return Ok(None);
+        };
+        Ok(Some(!e.isolated(&mut step)?.unwrap_or(false)))
+    })
+}
+fn and_steps<'a>(mut left: Steps<'a>, right: &'a Start<'a>) -> Steps<'a> {
+    let mut current: Option<Steps> = None;
+    Box::new(move |e| {
+        let mut rejected = false;
+        loop {
+            if let Some(step) = &mut current {
+                match step(e)? {
+                    Some(true) => return Ok(Some(true)),
+                    Some(false) => rejected = true,
+                    None => {}
+                }
+            }
+            match left(e)? {
+                Some(true) => current = Some(right(e)?),
+                Some(false) => {
+                    current = None;
+                    return Ok(Some(false));
+                }
+                None => {
+                    current = None;
+                    return Ok(rejected.then_some(false));
+                }
+            }
+        }
+    })
+}
+/// The steps of `||` and of `==>`.
+fn or_steps<'a>(left: Steps<'a>, right: &'a Start<'a>, implication: bool) -> Steps<'a> {
+    let mut left = Some(left);
+    let mut current: Option<Steps> = None;
+    Box::new(move |e| {
+        if let Some(step) = &mut left {
+            let accepted = if implication {
+                !e.isolated(step)?.unwrap_or(false)
+            } else {
+                step(e)?.unwrap_or(false)
+            };
+            if implication || !accepted {
+                left = None;
+            }
+            if accepted {
+                return Ok(Some(true));
+            }
+        }
+        if current.is_none() {
+            current = Some(right(e)?);
+        }
+        current.as_mut().unwrap()(e)
+    })
+}
+/// `restarts` is false for a generator: only its first result counts after a restart.
+fn equal_steps<'a>(
+    mut left: Steps<'a>,
+    mut current: Steps<'a>,
+    right: &'a Start<'a>,
+    restarts: bool,
+) -> Steps<'a> {
+    let mut last = None;
+    Box::new(move |e| {
+        if last.is_none() {
+            last = e.isolated(&mut left)?;
+        }
+        let Some(value) = last else {
+            return Ok(None);
+        };
+        if let Some(other) = e.isolated(&mut current)? {
+            return Ok(Some(value == other));
+        }
+        last = e.isolated(&mut left)?;
+        let Some(value) = last else {
+            return Ok(None);
+        };
+        let scope = e.scope;
+        current = right(e)?;
+        let other = current(e);
+        if !restarts {
+            current = Box::new(|_| Ok(None));
+        }
+        e.scope = scope;
+        Ok(Some(value == other?.unwrap_or(false)))
+    })
 }
 
 /// The elements of a list, a set, or a comprehension.
@@ -500,19 +708,19 @@ impl MapCollector {
 impl Evaluator<'_> {
     pub(super) fn accepts_compiled(&self, f: &FunctionCandidate, c: &CompiledFunction) -> bool {
         let a = &c.assumptions;
-        let [no_variable, no_name, variable] = a.names.get_or_init(|| {
-            [a.no_variable, a.no_name, a.variable]
+        let [no_variable, no_name] = a.names.get_or_init(|| {
+            [a.no_variable, a.no_name]
                 .map(|names| names.iter().map(|name| (*name).into()).collect())
         });
         let scopes = &self.session.scopes;
         if f.unresolved_import_order {
             return false;
         }
-        if no_variable.is_empty() && no_name.is_empty() && variable.is_empty() {
+        if no_variable.is_empty() && no_name.is_empty() {
             return true;
         }
         // A nested function that uses no name of its scopes gives the result of the module.
-        let key = [no_variable, no_name, variable]
+        let key = [no_variable, no_name]
             .iter()
             .try_fold(f.environment, |_, names| {
                 scopes.root_without(f.environment, names)
@@ -526,10 +734,7 @@ impl Evaluator<'_> {
         }
         let find = |name: &Ident, variables| scopes.lookup(f.environment, *name, variables);
         let accepted = no_variable.iter().all(|name| find(name, true).is_none())
-            && no_name.iter().all(|name| find(name, false).is_none())
-            && variable
-                .iter()
-                .all(|name| find(name, false).is_some_and(|b| !b.callable_declaration));
+            && no_name.iter().all(|name| find(name, false).is_none());
         if let Some(key) = key {
             scopes.resolved.borrow_mut().accepted.insert(key, accepted);
         }
@@ -1196,7 +1401,11 @@ impl Evaluator<'_> {
         if !defined? {
             return Ok(None);
         }
-        match read(self) {
+        Self::if_computed(read(self))
+    }
+    /// None: the evaluation of a value gave a runtime error.
+    fn if_computed(result: Result<TypedValue, ExecutionError>) -> CompiledResult {
+        match result {
             Ok(value) => Ok(Some(value)),
             Err(error) if Self::runtime_failure(&error) => Ok(None),
             Err(error) => Err(error),
@@ -1230,6 +1439,64 @@ impl Evaluator<'_> {
             unreachable!()
         };
         self.project_fields(value, receiver.span, selectors, node.span)
+    }
+    /// The target of an `append` statement that is outside the function, or that a nested
+    /// function also uses.
+    fn accumulator(
+        &self,
+        target: Option<Ident>,
+        statement: Span,
+    ) -> Result<AccumulationFrame, ExecutionError> {
+        let mut frames = self.accumulators.iter().rev();
+        let frame = frames.find(|frame| target.is_none() || frame.label == target);
+        frame.cloned().ok_or_else(|| {
+            self.error(
+                statement,
+                "UnguardedAppend",
+                "Append requires an active accumulation target.",
+            )
+        })
+    }
+    /// The end of `append_statement`. `span` is the statement that gives the value.
+    fn accumulate(
+        &mut self,
+        frame: &AccumulationFrame,
+        value: TypedValue,
+        span: Span,
+        statement: Span,
+    ) -> Result<(), ExecutionError> {
+        let closed = "$closed".into();
+        let scope = self.session.scopes.get(frame.scope);
+        if scope.bindings.contains_key(closed) {
+            return Err(self.error(
+                statement,
+                "UnsupportedOperation",
+                "A finalized nonempty accumulation target cannot receive values.",
+            ));
+        }
+        let value = self.appended(value, span)?;
+        let scope = self.session.scopes.get_mut(frame.scope);
+        let binding = scope.bindings.get_mut("$accumulator".into()).unwrap();
+        let (Type::List(element), Value::List(values)) = (&binding.ty, &mut binding.value) else {
+            unreachable!()
+        };
+        binding.ty = Type::List(Shared::from(element.lub(&value.ty())));
+        values.push(value);
+        Ok(())
+    }
+    /// End a loop whose values are in a runtime scope. The result is the value of the loop.
+    fn end_accumulation(&mut self, frame: &AccumulationFrame) -> TypedValue {
+        let ended = self.finish_accumulation(frame.clone(), Ok(Flow::Value(void())));
+        let Ok(Flow::Value(value)) = ended else {
+            unreachable!("The end of a loop has no error.")
+        };
+        value
+    }
+    /// End the loops that an error left.
+    fn end_accumulations(&mut self, open: usize) {
+        while let Some(frame) = self.accumulators[open..].last().cloned() {
+            self.end_accumulation(&frame);
+        }
     }
     fn appended(&self, value: TypedValue, span: Span) -> Result<Value, ExecutionError> {
         if matches!(value.value, Value::Void | Value::Uninitialized) {
@@ -1409,27 +1676,48 @@ impl Evaluator<'_> {
         self.lambda_expression(node)
     }
     /// Declare a nested function in the current scope.
-    fn nested_function(&mut self, node: &Stmt) -> Result<(), ExecutionError> {
-        self.function_statement(node).map(|_| ())
-    }
-    /// The value of `name?` for a Rust variable. A keyword parameter of an enclosing
-    /// function with the same name decides it.
-    fn local_defined(&self, presence: Ident) -> bool {
-        match self.lookup_variable(presence) {
-            Some(Binding {
-                value: Value::Boolean(present),
-                ..
-            }) => *present,
-            _ => true,
+    fn nested_function(&mut self, node: &Stmt) -> Result<TypedValue, ExecutionError> {
+        match self.function_statement(node)? {
+            Flow::Value(function) => Ok(function),
+            _ => unreachable!("A declaration has no control flow."),
         }
     }
-    /// Interpret a statement. Give the value of a `return` statement in it.
-    fn run_statement(&mut self, statement: &Stmt) -> CompiledResult {
-        match self.control_stmt(statement)? {
-            Flow::Value(_) => Ok(None),
-            Flow::Return(value) => Ok(Some(value)),
-            other => Err(ExecutionError::Transfer(Box::new(other))),
+    /// The value of `name?` for a keyword parameter of an enclosing function.
+    fn is_present(&self, presence: Ident) -> Option<bool> {
+        match self.lookup_variable(presence)?.value {
+            Value::Boolean(present) => Some(present),
+            _ => None,
         }
+    }
+    /// The check of a declaration.
+    fn check_undeclared(&self, name: Ident, span: Span) -> Result<(), ExecutionError> {
+        if self.exists_here(&name) {
+            return Err(self.error(
+                span,
+                "RedeclaredVariable",
+                format!(
+                    "Variable {:?} is already declared in this scope.",
+                    name.as_str()
+                ),
+            ));
+        }
+        Ok(())
+    }
+    /// Set the nearest variable with this name, or a new variable in the current scope. A
+    /// reducer does this for `it`.
+    fn set_nearest(&mut self, name: Ident, value: TypedValue) {
+        let nearest = self.session.scopes.find(self.scope, name);
+        let current = self.scope;
+        self.scope = nearest.unwrap_or(current);
+        self.give(name, value, true);
+        self.scope = current;
+    }
+    /// Take a step of a condition in a new scope.
+    fn isolated(&mut self, step: &mut Steps) -> Result<Option<bool>, ExecutionError> {
+        let frame = self.enter();
+        let result = step(self);
+        self.leave(frame);
+        result
     }
 }
 
