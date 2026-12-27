@@ -1,0 +1,22 @@
+[package]
+name = "speed"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+# The measurement is not part of the runtime package.
+[workspace]
+
+[features]
+standalone = ["rascal-wasm-interpreter/standalone"]
+
+[dependencies]
+rascal-wasm-interpreter = { path = "../../../..", features = ["browser-salix"] }
+serde_json = "1"
+serde = { version = "1", features = ["derive"] }
+
+[profile.release]
+debug = "line-tables-only"
+lto = "fat"
+codegen-units = 1
+panic = "abort"

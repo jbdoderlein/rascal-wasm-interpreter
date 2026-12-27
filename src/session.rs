@@ -46,12 +46,8 @@ mod salix_libraries;
 #[cfg(any(feature = "standalone", not(target_arch = "wasm32")))]
 mod standalone;
 mod string_encodings;
-#[cfg(all(
-    target_arch = "wasm32",
-    feature = "standalone",
-    feature = "browser-salix"
-))]
-pub(crate) use standalone::Application;
+#[cfg(all(feature = "standalone", feature = "browser-salix"))]
+pub use standalone::Application;
 #[cfg(feature = "standalone")]
 pub use standalone::{Program, Run};
 mod string_library;

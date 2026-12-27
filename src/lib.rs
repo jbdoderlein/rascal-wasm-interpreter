@@ -100,6 +100,8 @@ pub use restrictions::{Associativity, Condition};
 pub use source::{Location, Position, Source, Span};
 
 pub use diagnostic::Diagnostic;
+#[cfg(all(feature = "standalone", feature = "browser-salix"))]
+pub use session::Application;
 pub use session::{
     ContentPreview, ContentResponse, ContentResult, Display, Evaluation, MissingModule,
     ModulePreparation, ModuleSource, ModuleStatus, Session, WorkspaceEvaluation,
