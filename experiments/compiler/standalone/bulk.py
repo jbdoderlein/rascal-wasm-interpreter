@@ -160,7 +160,7 @@ def main():
     )
     reference = [rascal, "run", "--module", "Main", "--source", directory / "source", "--"]
     cases = [(name, len(calls)) for name, (_, calls) in modules.items() if calls]
-    with ThreadPoolExecutor(8) as pool:
+    with ThreadPoolExecutor(4) as pool:
         expected = pool.map(lambda case: run(reference, *case), cases)
         actual = pool.map(lambda case: run([target / "release/examples/standalone"], *case), cases)
         results = list(zip(cases, expected, actual))

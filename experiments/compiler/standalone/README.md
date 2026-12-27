@@ -47,6 +47,9 @@ after the removal.
 - If a program reads the text of a library module at run time, it stops with a message.
 - If a function assigns a module variable before the initialization of that variable, the
   program stops with an internal error. The interpreter makes a local variable.
+- The defaults of the built-in `Content` constructors (`title` and the formatter) have no
+  compiled code. A program that reads one stops with an internal error. The compiler does
+  not report this.
 
 ## Checks
 
@@ -93,7 +96,7 @@ needs less than 1 ms in Node.js. Differences of less than 1 ms are not significa
 | Kernels | 227 | 97 | 127 | 165 | 128 | 152 | 217 |
 
 `-Os` is `opt-level=s` of the Rust compiler. The column `z` shows `opt-level=z`. In Wasm, `z`
-is 11 to 15 % smaller after gzip, but `Kernels` needs 43 % more time than with `s`. With `s`,
+is 11 to 14 % smaller after gzip, but `Kernels` needs 43 % more time than with `s`. With `s`,
 it needs 19 % more time than with `-O3`.
 
 ```sh
