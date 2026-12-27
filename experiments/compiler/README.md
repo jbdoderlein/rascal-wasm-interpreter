@@ -48,8 +48,9 @@ RASCAL_LIBRARY=/tmp/functions.txt cargo build --release
 
 - The module is the one that declares the function, for example `List::size` or
   `util::Math::max`. The functions of `util::Webserver` have the module `Content`.
-- `runtime::parser`, `runtime::regex`, `runtime::compression`, and `runtime::tests` are
-  parts of the runtime that are not library functions. `ParseTree::parse`,
+- `runtime::parser`, `runtime::regex`, `runtime::compression`, `runtime::content`, and
+  `runtime::tests` are parts of the runtime that are not library functions. A standalone
+  program with `Content` values needs `runtime::content`. `ParseTree::parse`,
   `ParseTree::parser`, `ParseTree::firstAmbiguity`, `util::Reflective::parseModule`, and
   concrete syntax need `runtime::parser`.
 - A call of another function gives the error `NotLinked`, which contains the name. A

@@ -1714,7 +1714,11 @@ impl Evaluator<'_> {
             ExprKind::Call(callee, arguments) => self.call_expr(callee, arguments, e.span)?,
             // Only the default values of `Content` contain a name and a function.
             ExprKind::Name(name) => self.resolve_name(*name, e.span)?,
-            ExprKind::Lambda { .. } => self.lambda_expression(e)?,
+            ExprKind::Lambda { .. }
+                if const { crate::standard_library::linked("runtime", &["content"]) } =>
+            {
+                self.lambda_expression(e)?
+            }
             _ => no_evaluator(),
         })
     }

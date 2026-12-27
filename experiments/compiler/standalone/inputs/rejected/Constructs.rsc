@@ -15,6 +15,12 @@ int main() {
     println(same);
   }
   if (({ if (count == 0) return 1; true; }) <==> (int k := 3)) println("equal"); // error
+  list[list[int]] rows = [[1, 2]];
+  rows[0][{ return 3; }] = 5; // error
+  while (true) {
+    rows[0][{ if (count == 0) break; 1; }] = 5; // error
+    if ("<{ if (count == 1) break; count; }>b" := "ab") println("yes"); // error
+  }
   return count;
 }
 int unused() = ({ if (true) return 1; true; }) <==> (int k := 3) ? 1 : 2;

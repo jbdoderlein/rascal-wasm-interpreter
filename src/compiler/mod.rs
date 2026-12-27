@@ -159,9 +159,16 @@ mod output {
                     Err(reason) => report.interpreted = Some(reason),
                 }
                 job.nodes(&mut |node| interpolated(node, &mut values));
-                for value in values {
+                if jobs.standalone && !values.is_empty() {
+                    let mut outer = job.outer.clone();
+                    job.nodes(&mut |node| outer.extend(Uses::of(node).own));
+                    outer.extend(job.keywords.iter().map(|k| k.name));
                     let name = job.name.unwrap_or("<closure>".into());
-                    inner.initial(name, value, &job.outer);
+                    let parts = values.into_iter().map(|value| Job {
+                        part: true,
+                        ..initial(name, value, &outer)
+                    });
+                    inner.jobs.extend(parts);
                 }
                 self.reports.push(report);
             }
@@ -182,6 +189,19 @@ mod output {
         }
         walk::children(node, &mut |child| interpolated(child, found));
     }
+    fn initial<'a>(name: Ident, value: &'a Expr, outer: &BTreeSet<Ident>) -> Job<'a> {
+        Job {
+            name: Some(name),
+            result: &Type::Value,
+            parameters: &[],
+            keywords: &[],
+            guard: &[],
+            body: emit::Body::Expr(value),
+            outer: outer.clone(),
+            initial: true,
+            part: false,
+        }
+    }
     /// The code that the compiler translates in one module.
     struct Jobs<'a> {
         jobs: Vec<Job<'a>>,
@@ -192,16 +212,7 @@ mod output {
         /// Add the code for the initial value of a variable or a keyword parameter.
         fn initial(&mut self, name: Ident, value: &'a Expr, outer: &BTreeSet<Ident>) {
             if self.standalone {
-                self.jobs.push(Job {
-                    name: Some(name),
-                    result: &Type::Value,
-                    parameters: &[],
-                    keywords: &[],
-                    guard: &[],
-                    body: emit::Body::Expr(value),
-                    outer: outer.clone(),
-                    initial: true,
-                });
+                self.jobs.push(initial(name, value, outer));
             }
         }
         fn memo_configuration(
@@ -264,6 +275,7 @@ mod output {
                         body: body.into(),
                         outer: variables.clone(),
                         initial: false,
+                        part: false,
                     };
                     add(job, &mut jobs);
                 }
@@ -353,6 +365,7 @@ mod output {
                     body: emit::Body::Block(body),
                     outer: outer.clone(),
                     initial: false,
+                    part: false,
                 },
                 jobs,
             ),
@@ -379,6 +392,7 @@ mod output {
                     body: body.into(),
                     outer: outer.clone(),
                     initial: false,
+                    part: false,
                 };
                 add(job, jobs);
             }

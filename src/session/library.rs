@@ -1225,6 +1225,9 @@ impl Session {
         if constructs.contains("Regex") {
             result.insert("runtime::regex".into());
         }
+        if imports.contains("Content") || imports.contains("util::Webserver") {
+            result.insert("runtime::content".into());
+        }
         // A program can also compute this scheme. It then gets an error at run time.
         if constructs.contains("compressed+") {
             result.insert("runtime::compression".into());

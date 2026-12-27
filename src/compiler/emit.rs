@@ -47,6 +47,9 @@ pub(crate) struct Job<'a> {
     pub outer: BTreeSet<Ident>,
     /// The body is the initial value of a variable or of a keyword, not a function.
     pub initial: bool,
+    /// The initial value is a part of an assignment target or of a string pattern. It runs in
+    /// the current scope of the function around it.
+    pub part: bool,
 }
 pub(crate) struct Compiled<'a> {
     pub code: String,
@@ -365,6 +368,10 @@ pub(crate) fn function<'a>(
         return no("native body");
     }
     let (mut general, mut dynamic) = (BTreeSet::new(), BTreeSet::new());
+    if job.part {
+        // The function around the part can also use its variables.
+        job.nodes(&mut |node| dynamic.extend(Uses::of(node).own));
+    }
     let mut appending = false;
     loop {
         let mut e = Emitter {
@@ -418,11 +425,11 @@ fn error_code(span: Span, kind: &str, message: &str) -> String {
         span_code(span)
     )
 }
-/// The place where a jump can leave the runtime scope of a block.
 /// The place of a node number. A string literal in the code cannot contain this character.
 fn node_mark(at: usize) -> String {
     format!("\u{1}{at}\u{1}")
 }
+/// The place where a jump can leave the runtime scope of a block.
 fn leave_mark(id: usize) -> String {
     format!("LEAVE{id};\n")
 }
@@ -729,7 +736,8 @@ impl<'a> Emitter<'a> {
         let id = scope.id;
         let (mark, leave) = (leave_mark(id), format!("e.leave(frame{id});\n"));
         let code = self.out.split_off(start.min(self.out.len()));
-        if scope.frame {
+        let part = self.job.part && self.scopes.is_empty();
+        if scope.frame && !part {
             self.line(format!("let frame{id} = e.enter();"));
             self.out.push_str(&code.replace(&mark, &leave));
             self.out.push_str(&leave);
@@ -802,6 +810,10 @@ impl<'a> Emitter<'a> {
         };
         all(body, &mut count);
         uses.add(body);
+        if self.job.part && (uses.transfers || uses.returns) {
+            let reason = "a jump in the target of an assignment or in a string pattern";
+            return self.refuse(self.job.body.span(), reason);
+        }
         self.positions = positions;
         self.changing = changing;
         self.framing =
@@ -1802,7 +1814,8 @@ impl<'a> Emitter<'a> {
             values(Node::Target(target), &mut self.values);
         }
         let uses = Uses::of(Node::Target(target));
-        if uses.transfers || uses.returns {
+        // `function` reports a jump in a standalone program.
+        if !self.strict && (uses.transfers || uses.returns) {
             return no("a jump in the target of an assignment");
         }
         let mut adds = false;
