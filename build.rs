@@ -1,4 +1,5 @@
 use std::{
+    collections::BTreeSet,
     env, fs,
     path::{Path, PathBuf},
 };
@@ -33,8 +34,10 @@ fn link_compiled() {
 }
 fn main() {
     link_compiled();
-    // A standalone program contains no library texts.
+    // A standalone program contains only the library texts of the modules that the file
+    // `RASCAL_TEXTS` names: one name on each line.
     println!("cargo:rerun-if-env-changed=RASCAL_STANDALONE");
+    println!("cargo:rerun-if-env-changed=RASCAL_TEXTS");
     let standalone = env::var_os("RASCAL_STANDALONE").is_some();
     if env::var("CARGO_CFG_TARGET_ARCH").as_deref() == Ok("wasm32") {
         // `STACK_LIMIT` permits the evaluator to use the first half.
@@ -48,14 +51,21 @@ fn main() {
     files.sort();
     let mut code =
         String::from("pub(crate) fn source(name:&str)->Option<&'static str>{match name {\n");
-    let texts = if standalone { &[] } else { &files[..] };
-    for path in texts {
+    let texts = env::var("RASCAL_TEXTS").map_or(String::new(), |path| {
+        println!("cargo:rerun-if-changed={path}");
+        fs::read_to_string(path).expect("Read the file of RASCAL_TEXTS.")
+    });
+    let texts: BTreeSet<_> = texts.lines().collect();
+    for path in &files {
         let relative = path.strip_prefix(&root).unwrap().with_extension("");
         let name = relative
             .iter()
             .map(|s| s.to_str().unwrap())
             .collect::<Vec<_>>()
             .join("::");
+        if standalone && !texts.contains(&*name) {
+            continue;
+        }
         code.push_str(&format!(
             "{name:?}=>Some(include_str!({:?})),\n",
             path.to_str().unwrap()

@@ -1,6 +1,7 @@
-//! Time the prepared Rascal checker on one module. See experiments/compiler/README.md.
-use rascal_wasm_interpreter::{ModuleSource, ProjectFileReader, Session};
-use std::{collections::BTreeMap, env, fs, time::Instant};
+//! Run `main(arguments)` of a prepared workspace in one session, for example of the Rascal
+//! checker. See experiments/compiler/checker/README.md.
+use rascal_wasm_interpreter::{ModuleSource, Session};
+use std::{env, fs, time::Instant};
 
 #[derive(serde::Deserialize)]
 struct Workspace {
@@ -9,54 +10,39 @@ struct Workspace {
 }
 
 fn main() {
-    let args: Vec<String> = env::args().collect();
-    let [_, checker, input, count] = &args[..] else {
-        panic!("Usage: compiler_probe CHECKER_DIRECTORY MODULE_FILE COUNT")
-    };
-    let count: usize = count.parse().expect("COUNT is a number.");
-    let text = fs::read_to_string(input).unwrap();
-    let name = text
-        .lines()
-        .find_map(|line| line.strip_prefix("module "))
-        .expect("The input has a module header.")
-        .trim();
-    let workspace: Workspace =
-        serde_json::from_slice(&fs::read(format!("{checker}/workspace.json")).unwrap()).unwrap();
-    let mut session = Session::new();
-    let roots = BTreeMap::from([("checker-models".into(), format!("{checker}/models").into())]);
-    session.set_resource_reader(ProjectFileReader::new(roots).unwrap());
-    session
-        .load_prepared_modules(&fs::read(format!("{checker}/modules.prepared")).unwrap())
-        .unwrap();
+    let mut arguments = env::args().skip(1);
+    let directory = arguments
+        .next()
+        .expect("Usage: compiler_probe DIRECTORY ARGUMENT...");
+    let read = |name| fs::read(format!("{directory}/{name}")).unwrap();
     let start = Instant::now();
-    for step in 0..=count {
-        let code = if step == 0 {
-            "import BrowserChecker;".to_string()
-        } else {
-            let source = serde_json::to_string(&format!("{text}// {step}\n"))
-                .unwrap()
-                .replace('<', "\\<")
-                .replace('>', "\\>")
-                .replace('\'', "\\'");
-            format!("checkSavedModule(\"{name}\", (\"{name}\": {source}));")
-        };
-        let time = Instant::now();
-        let result = session
-            .evaluate_workspace_with_interrupt(
-                &format!("test:///repl{step}"),
-                &code,
-                &workspace.active,
-                &workspace.modules,
-                &|| false,
-            )
-            .result;
-        if let Some(d) = result.diagnostic {
-            panic!("{}: {}", d.kind, d.message);
+    let workspace: Workspace = serde_json::from_slice(&read("workspace.json")).unwrap();
+    let mut session = Session::new();
+    session.set_native_file_access(true);
+    session
+        .load_prepared_modules(&read("modules.prepared"))
+        .unwrap();
+    let mut evaluate = |source: &str, code: &str| {
+        let evaluation = session.evaluate_workspace_with_interrupt(
+            source,
+            code,
+            &workspace.active,
+            &workspace.modules,
+            &|| false,
+        );
+        print!("{}", evaluation.result.output);
+        if let Some(error) = evaluation.result.diagnostic {
+            let at = &error.location;
+            eprintln!(
+                "{} {} at {}:{}:{}",
+                error.kind, error.message, at.source, at.begin.line, at.begin.column
+            );
+            std::process::exit(1);
         }
-        eprintln!("step {step}: {:.1} ms", time.elapsed().as_secs_f64() * 1e3);
-        if step == count {
-            println!("{}", result.output);
-        }
-    }
-    eprintln!("total: {:.1} ms", start.elapsed().as_secs_f64() * 1e3);
+    };
+    evaluate("probe:///start", "");
+    eprintln!("start: {:.1} ms", start.elapsed().as_secs_f64() * 1e3);
+    // The arguments are paths and options without special characters.
+    let arguments: Vec<_> = arguments.map(|text| format!("{text:?}")).collect();
+    evaluate("cli:///run", &format!("main([{}]);", arguments.join(",")));
 }
