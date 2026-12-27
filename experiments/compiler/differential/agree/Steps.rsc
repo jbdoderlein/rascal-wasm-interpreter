@@ -36,6 +36,11 @@ value e29() { int c = 1; bool b = (false || true) && true; int c = 2; return <b,
 value e30(value v) { b = (int x := v || str x := v) && (x == 1 || x == "a"); int x = 5; return <b, x>; }
 value e31(bool a) { int d = 0; r = [ <c, d> | ((c := a && c) || (d := 1)) ]; return <r, d>; }
 value e32(bool a) { int d = 0; int n = 0; for ({ d = d + 1; a; } || { d = d + 10; true; }) { n += 1; } return <n, d>; }
+value e33(list[int] l) { int n = 0; while (([*_, int x, *_] := l) <==> (n < 3)) { n += 1; l += n; } return <n, l>; }
+value e34(list[int] l) { for ((int x <- l) <==> (int y <- l)) { l[0] = 7; l += [3]; } return l; }
+value e35(list[int] l) { r = for (z <- l) { for ((int x <- l) <==> { append z; true; }) { append x: z; append 5; } } return r; }
+value e36(list[int] l) { r = for (z <- l) { for ((int x <- l) <==> { append z; true; }) { z += 1; } } return r; }
+value e37(list[int] l) = all(z <- l, (int x <- l) <==> { l += [z]; true; }, z > 0);
 // > e1(1, 2);
 // > e1(1, "a");
 // > e1("b", "a");
@@ -105,3 +110,8 @@ value e32(bool a) { int d = 0; int n = 0; for ({ d = d + 1; a; } || { d = d + 10
 // > e31(false);
 // > e32(true);
 // > e32(false);
+// > e33([1]);
+// > e34([1,2]);
+// > e35([1,2]);
+// > e36([1,2]);
+// > e37([1,2]);

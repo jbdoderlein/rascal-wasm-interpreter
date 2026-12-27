@@ -292,6 +292,10 @@ struct Emitter<'a> {
     /// The names that a part of an expression assigns.
     changing: BTreeSet<Ident>,
     no_variable: BTreeSet<Ident>,
+    /// The names that the function assigns.
+    assigned: BTreeSet<Ident>,
+    /// An operand of `<==>` contains `append`, so the values are in runtime scopes.
+    appending: bool,
     no_name: BTreeSet<Ident>,
     /// The declarations of variables that get values of different types.
     general: BTreeSet<usize>,
@@ -312,6 +316,7 @@ pub(crate) fn function(source: &Source, job: &Job, name: &str) -> Res<Compiled> 
         return no("native body");
     }
     let (mut general, mut dynamic) = (BTreeSet::new(), BTreeSet::new());
+    let mut appending = false;
     loop {
         let mut e = Emitter {
             source,
@@ -331,6 +336,8 @@ pub(crate) fn function(source: &Source, job: &Job, name: &str) -> Res<Compiled> 
             functions: BTreeSet::new(),
             framing: false,
             changing: BTreeSet::new(),
+            assigned: BTreeSet::new(),
+            appending,
             no_variable: BTreeSet::new(),
             no_name: BTreeSet::new(),
             general: std::mem::take(&mut general),
@@ -343,7 +350,7 @@ pub(crate) fn function(source: &Source, job: &Job, name: &str) -> Res<Compiled> 
         };
         let result = e.function();
         if e.restart {
-            (general, dynamic) = (e.general, e.dynamic);
+            (general, dynamic, appending) = (e.general, e.dynamic, e.appending);
             continue;
         }
         result?;
@@ -732,8 +739,9 @@ impl<'a> Emitter<'a> {
         uses.add(body);
         self.positions = positions;
         self.changing = changing;
-        self.framing = uses.nests || !defaults.is_empty() || !self.dynamic.is_empty();
-        self.accumulates = uses.appends;
+        self.framing = uses.nests || self.appending || !defaults.is_empty() || !self.dynamic.is_empty();
+        self.accumulates = uses.appends || self.appending;
+        self.assigned = uses.assigned;
         self.shared = uses.captured;
         self.shared.extend(defaults);
         self.shared.extend(self.dynamic.iter().copied());
@@ -2742,6 +2750,16 @@ impl<'a> Emitter<'a> {
         for name in uses.bound.union(&uses.assigned) {
             self.search(*name)?;
         }
+        for name in self.locals(&uses.read) {
+            if self.assigned.contains(&name) {
+                self.search(name)?;
+            }
+        }
+        if !self.accumulates && contains_append(Node::Expr(condition)) {
+            self.appending = true;
+            self.restart = true;
+            return no("restart");
+        }
         self.need_frame();
         let step = self.fresh("step");
         let result = self.fresh("w");
@@ -3845,13 +3863,13 @@ fn is_plain_equivalence(left: &Expr, right: &Expr) -> bool {
 }
 /// A string contains an `append` statement.
 fn appends(parts: &[StringPart]) -> bool {
-    fn contains(node: Node) -> bool {
-        let mut found = matches!(node, Node::Stmt(s) if matches!(s.kind, StmtKind::Append(..)));
-        walk::children(node, &mut |child| found = found || contains(child));
-        found
-    }
     let mut found = false;
-    walk::parts(parts, &mut |node| found = found || contains(node));
+    walk::parts(parts, &mut |node| found = found || contains_append(node));
+    found
+}
+fn contains_append(node: Node) -> bool {
+    let mut found = matches!(node, Node::Stmt(s) if matches!(s.kind, StmtKind::Append(..)));
+    walk::children(node, &mut |child| found = found || contains_append(child));
     found
 }
 fn transfers(body: &TemplateBody) -> bool {
