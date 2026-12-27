@@ -5,7 +5,10 @@ D70 in `docs/DECISIONS.md` describes the architecture.
 ```sh
 ./scripts/compile-standalone.sh [-O3 | -Os] OUTPUT MODULE.rsc [SOURCE_DIRECTORY]...
 ./scripts/compile-standalone.sh --wasm [-O3 | -Os] OUTPUT.wasm MODULE.rsc [SOURCE_DIRECTORY]...
+./scripts/compile-standalone.sh --application EXPRESSION [-O3 | -Os] OUTPUT.wasm MODULE.rsc [SOURCE_DIRECTORY]...
 ```
+
+The third form makes a [Salix application](#salix-applications) for the browser host.
 
 The executable has the output and the exit status of `rascal MODULE.rsc`. It contains no
 evaluator of syntax trees, no Rascal parser, and no module loader. A construct without a
@@ -18,6 +21,8 @@ translation is an error of the compiler with its file, line, column, and reason.
 | The stored declarations | `src/image.rs`, `src/session/standalone.rs` |
 | The files of one program | `examples/compile_program.rs` |
 | The executable | `examples/standalone.rs` |
+| The entry module of an application | `src/application.rs` |
+| The exports of an application | `src/wasm.rs` |
 
 `compile_program` writes three files. `compiled.rs` contains the code. `library.txt`
 contains the library functions that the program can call. `image.bin` contains the scopes,
@@ -53,6 +58,61 @@ after the removal.
   - a `return` or a `fail` in an initial value outside a function;
   - a name of a local variable that an extending module declares.
 
+## Salix applications
+
+D71 in `docs/DECISIONS.md` describes the architecture. For example:
+
+```sh
+./scripts/compile-standalone.sh --application 'counterWebApp()' counter.wasm \
+  libraries/salix/src/salix/demo/basic/Counter.rsc libraries/salix/src
+```
+
+`EXPRESSION` makes the `Content` value in the context of `MODULE.rsc`. The file replaces the
+interpreter file of the browser host. It contains the runtime, the library, the application,
+and the grammars. Project files and assets stay separate. The build uses the feature
+`browser-salix`.
+
+**Entry module.** The compiler makes a small module that imports the module and declares a
+function with the expression. If the expression contains a name that the module does not
+declare, the entry module also has the imports of the module. These errors stop the build
+with exit status 1. The source `application:///expression` shows the position in the expression:
+
+- a syntax error, or an input that is not one expression;
+- a call of a function that does not exist, or that is private in the module;
+- a call of a function whose result cannot be `Content`.
+
+Other errors in the expression, for example an incorrect argument, occur at the start.
+
+**Exports.** `memory`, `repl_input_resize`, `repl_output_ptr`, `repl_evaluate`,
+`content_request`, and `resource_result_resize`. The requests, the answers, and the imports
+are those of the interpreter. There is no `module_prepare`, `module_load_prepared`, or
+`repl_reset`.
+
+**Start.** `repl_evaluate` accepts only the compiled expression. White space around it and a
+semicolon after it have no effect. Another expression gives the diagnostic
+`UnsupportedOperation`, and a request with a `workspace` gives `UnsupportedFeature`. The
+current application then continues.
+
+- The first start initializes the module variables. Then it computes the expression.
+- A second start computes the expression again, as in the interpreter. It makes a new
+  application with a new handle. The old handle expires. Module variables keep their values.
+- After an error in an initial value, the next start initializes all modules again.
+- After an error in the expression, module variables keep their values, and an earlier
+  application continues.
+
+**Differences from the interpreter**
+
+- Locations have the `file://` paths of the build machine. The interpreter in a browser gives
+  the URLs of the modules. An error message of a public application thus shows these paths.
+- If the expression gives a value that is not `Content`, and the compiler cannot find this,
+  the start gives a diagnostic. The interpreter gives the value without a preview.
+- The answer to a start has `null` for `module`.
+- An interrupt during the start has the location of the running code. The interpreter can
+  also stop in its parser.
+- If the expression uses names of the module and names of its imports, a function of an
+  import can be an alternative for a function of the module with the same name. In the
+  interpreter, the function of the module comes first.
+
 ## Checks
 
 ```sh
@@ -67,6 +127,29 @@ that is not in `library.txt` gives a different result, and thus fails.
 
 `bulk.py` makes one program from the modules of `differential` or from the nullary tests
 of the `library`. It removes the lines that the compiler rejects, and compares each call.
+
+`content.cjs` compares applications with the interpreter in Node.js. Each request goes to the
+two programs, and the JSON answers must be equal, with the locations and the project files
+that the program reads. The requests are: starts, documents, 60 events with values, messages
+in parts, invalid requests, interrupts, errors, and `dispose`. `Notes.rsc` reads project
+files, exceeds the stack limit, and has an event without an end.
+
+```sh
+cargo build --locked --release --features browser-salix --target wasm32-unknown-unknown --lib
+node experiments/compiler/standalone/content.cjs build -Os DIRECTORY [CASE]...
+node experiments/compiler/standalone/content.cjs compare INTERPRETER.wasm DIRECTORY [CASE]...
+node experiments/compiler/standalone/content.cjs measure INTERPRETER.wasm DIRECTORY... [-- CASE...]
+```
+
+On 2026-12-27, all 19 cases gave equal answers with `-Os`. The cases are Counter, plain QL,
+`Notes.rsc` (four expressions), and 13 more applications from `libraries/salix`. The compiler
+accepted each application in `salix/demo`. `alien/Prototype.rsc` contains no application. With `-O3`,
+Counter, plain QL, and `Notes.rsc` were equal. `STUDIO=DIRECTORY` adds the application
+`state-studio`, which was also equal with the two options.
+
+- `Trees` stops at its first document in the two programs, because it reads a `cwd` folder.
+- `compare` accepts a different location for an interrupt, because it depends on the time.
+- This check does not use a browser.
 
 ## Size and time
 
@@ -107,3 +190,46 @@ python3 experiments/compiler/standalone/times.py RASCAL OUTPUT PROGRAM...
 ```
 
 `PROGRAMS` contains one output directory of `compile_program` for each program.
+
+### Applications
+
+Node.js 24, `content.cjs measure`, on 2026-12-27. Each time is the best of five processes, in
+milliseconds. `event` is the median of 200 events. The slowest event
+is usually the first one. The interpreter has `-O3` and no link-time optimization, as in the
+released package. Its start does not include the HTTP requests for the modules, which only
+the interpreter needs.
+
+| Application | Variant | MB | gzip | Compile | Start | `/` | `init` | Event | Max |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Counter | Interpreter | 9.21 | 2.51 | 16.3 | 405 | 12.8 | 9.9 | 1.8 | 6.4 |
+| Counter | `-Os` | 3.77 | 1.26 | 9.8 | 19.5 | 13.0 | 13.1 | 1.7 | 5.9 |
+| Counter | `-O3` | 4.55 | 1.38 | 11.1 | 24.5 | 16.3 | 14.3 | 2.0 | 6.2 |
+| Plain QL | Interpreter | 9.21 | 2.51 | 18.1 | 459 | 21.7 | 13.9 | 5.8 | 10.8 |
+| Plain QL | `-Os` | 4.14 | 1.33 | 10.3 | 29.2 | 26.0 | 14.0 | 4.3 | 8.4 |
+| Plain QL | `-O3` | 5.02 | 1.47 | 11.9 | 36.3 | 30.6 | 15.6 | 3.5 | 9.4 |
+| `Notes.rsc` | Interpreter | 9.21 | 2.51 | 16.2 | 418 | 14.4 | 12.9 | 3.2 | 9.5 |
+| `Notes.rsc` | `-Os` | 3.87 | 1.28 | 9.1 | 22.0 | 15.4 | 14.8 | 2.5 | 8.7 |
+| `Notes.rsc` | `-O3` | 4.67 | 1.40 | 10.0 | 27.4 | 18.3 | 16.2 | 2.0 | 9.3 |
+| `state-studio` | Interpreter | 9.21 | 2.51 | 16.0 | 748 | 53.5 | 42.3 | 15.6 | 37.7 |
+| `state-studio` | `-Os` | 5.15 | 1.58 | 11.1 | 23.9 | 68.2 | 29.3 | 10.1 | 23.5 |
+| `state-studio` | `-O3` | 6.23 | 1.75 | 14.4 | 28.6 | 77.7 | 30.8 | 8.8 | 23.5 |
+
+- The start is 16 to 31 times faster with `-Os`. V8 compiles each function at its first use.
+  This is probably a large part of the start and of the first requests.
+- The first document of `state-studio` is slower than in the interpreter. The probable
+  cause is that the interpreter already executed the same functions of the runtime.
+- One event is 1.1 to 1.5 times faster with `-Os`, and `-O3` is not always faster than `-Os`.
+
+A profile of the 200 events with `-Os` shows why the gain for one event is small. The
+compiler removes only the walk over syntax trees. The operations of the runtime stay:
+
+| Part of the time | Plain QL | Counter |
+| --- | ---: | ---: |
+| Compiled Rascal functions, without their calls | 6 % | 5 % |
+| Memory: allocate, copy, and release values and types | 19 % | 14 % |
+| Compilation of regular expressions | 8 % | 20 % |
+| Collection of unused scopes after each request | 4 % | 3 % |
+| Resolution of pattern names | 3 % | 4 % |
+| Other operations: calls, names, types, fields, operators | 59 % | 53 % |
+
+Each request compiles regular expressions of `webApp` in `salix::App` again.

@@ -32,6 +32,7 @@ const CASES = {
   ql: { module: `${ql}/plainql/App.rsc`, expression: 'main()', roots: [ql, salix], projects: {} },
   notes: notes('notesWebApp()'),
   // These applications stop at the start.
+  argument: notes('notesWebApp(1)', 'start'),
   missing: notes('missingWebApp()', 'start'),
   endless: notes('loopWebApp()', 'start'),
   clock: demo('basic/Clock', 'clockWebApp()'),
@@ -246,11 +247,13 @@ function compare(name, files) {
   both('request after dispose', request('/'));
   both('invalid request', runtime => runtime.text('content_request', '{"op":"unknown"}'));
   both('invalid evaluation', runtime => runtime.text('repl_evaluate', '{'));
-  both('expression with a semicolon', runtime => runtime.start(`${entry.expression};`));
+  ({ handle } = both('expression with a semicolon', runtime => runtime.start(`${entry.expression};`)).preview);
   // The interpreter accepts each expression.
   const { diagnostic } = runtimes[1].start('1 + 1');
   assert.equal(diagnostic.kind, 'UnsupportedOperation');
   assert.ok(diagnostic.message.includes(entry.expression));
+  // The application continues after that error.
+  both('last request', request('/'));
   return { requests, errors, differences };
 }
 
