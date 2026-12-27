@@ -61,6 +61,10 @@ class Function:
             names = self.named.get(ty, names)
         return self.r.choice(names) if names else None
 
+    def target(self, ty, scope):
+        """A variable for an assignment. `it` is a keyword."""
+        return self.variable(ty, {n: t for n, t in scope.items() if n != "it"})
+
     def expression(self, ty, scope, depth):
         r, e = self.r, lambda t: self.expression(t, scope, depth - 1)
         name = self.variable(ty, scope)
@@ -199,7 +203,7 @@ class Function:
 
     def assignment(self, scope, n):
         ty = self.r.choice(TYPES)
-        name = self.variable(ty, scope)
+        name = self.target(ty, scope)
         if name:
             op = self.r.choice(["=", "+=", "-=", "*="] if ty == "int" else ["=", "+="] if ty in ("str", "list[int]") else ["="])
             self.put(n, f"{name} {op} {self.expression(ty, scope, 2)};")
@@ -232,7 +236,7 @@ class Function:
             self.assignment(scope, n)
         elif kind == "element":
             ty = r.choice(["list[int]", "map[int,int]"])
-            name = self.variable(ty, scope)
+            name = self.target(ty, scope)
             if name:
                 self.put(n, f"{name}[{e('int', 1)}] {r.choice(['=', '+=', '? 0 +=', '?='])} {e('int', 1)};")
                 self.limit(ty, name, n)
@@ -286,7 +290,7 @@ class Function:
             self.put(n, f"int {variable} = {e('int', 1)};")
             scope[name], scope[variable] = "function", "int"
         elif kind == "swap":
-            a, b = self.variable("int", scope), self.variable("int", scope)
+            a, b = self.target("int", scope), self.target("int", scope)
             if a and b and a != b:
                 self.put(n, f"<{a}, {b}> = <{e('int', 1)}, {a}>;")
                 self.limit("int", a, n)
