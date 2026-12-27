@@ -61,3 +61,7 @@ __pycache__/
 /tests/artifacts/
 /references/
 /tools/playground-editor/node_modules/
+
+# Maven plugin output.
+/maven-plugin/target/
+/maven-plugin/example/target/
