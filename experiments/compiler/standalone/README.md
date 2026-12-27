@@ -3,8 +3,8 @@
 D70 in `docs/DECISIONS.md` describes the architecture.
 
 ```sh
-./scripts/compile-standalone.sh OUTPUT MODULE.rsc [SOURCE_DIRECTORY]...
-./scripts/compile-standalone.sh --wasm OUTPUT.wasm MODULE.rsc [SOURCE_DIRECTORY]...
+./scripts/compile-standalone.sh [-O3 | -Os] OUTPUT MODULE.rsc [SOURCE_DIRECTORY]...
+./scripts/compile-standalone.sh --wasm [-O3 | -Os] OUTPUT.wasm MODULE.rsc [SOURCE_DIRECTORY]...
 ```
 
 The executable has the output and the exit status of `rascal MODULE.rsc`. It contains no
@@ -65,31 +65,36 @@ of the `library`. It removes the lines that the compiler rejects, and compares e
 
 ## Size and time
 
-Sizes are in MB, on 2026-12-27. The default of the script is LTO, one codegen unit, `strip`,
-and `panic=abort`. `z` is `CARGO_PROFILE_RELEASE_OPT_LEVEL=z`. `Shapes` uses data types,
-patterns, a loop, and a reducer. `Calculator` has its own syntax, so its executable
-contains the grammar parser.
+`-O3` selects speed and `-Os` selects small size. The default is `-O3` for a native program
+and `-Os` for Wasm. Both use LTO, one codegen unit, `strip`, and `panic=abort`. `Shapes`
+uses data types, patterns, a loop, and a reducer. `Calculator` has its own syntax, so its
+executable contains the grammar parser.
 
-| Program | Native | gzip | Native, `z` | gzip | Wasm | gzip | Wasm, `z` | gzip |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Hello | 1.40 | 0.64 | 1.03 | 0.48 | 1.16 | 0.35 | 0.67 | 0.24 |
-| Shapes | 1.93 | 0.87 | 1.36 | 0.63 | 1.69 | 0.51 | 0.97 | 0.35 |
-| Calculator | 2.62 | 1.17 | 1.83 | 0.84 | 2.38 | 0.74 | 1.39 | 0.51 |
-| Kernels | 2.93 | 1.20 | 2.19 | 0.89 | 2.55 | 0.77 | 1.60 | 0.55 |
+Sizes in MB on 2026-12-27, and in parentheses after gzip:
 
-`Hello` with the evaluator was 6.79 MB native and 6.40 MB in Wasm.
+| Program | Native `-O3` | `-Os` | `z` | Wasm `-O3` | `-Os` | `z` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Hello | 1.40 (0.64) | 1.14 (0.54) | 1.03 (0.48) | 1.16 (0.35) | 0.82 (0.28) | 0.67 (0.24) |
+| Shapes | 1.93 (0.87) | 1.52 (0.72) | 1.36 (0.63) | 1.69 (0.51) | 1.18 (0.41) | 0.97 (0.35) |
+| Calculator | 2.62 (1.17) | 2.05 (0.96) | 1.83 (0.84) | 2.38 (0.74) | 1.68 (0.59) | 1.39 (0.51) |
+| Kernels | 2.93 (1.20) | 2.37 (0.99) | 2.19 (0.89) | 2.55 (0.77) | 1.85 (0.62) | 1.60 (0.55) |
 
-The next table has the time from the start to the end in milliseconds. Each number is the
-best of two series, and the variants ran in turn. The Wasm times are without the compilation
-of the module, which needs less than 1 ms in Node.js. Other programs used the machine, so
-differences of a few milliseconds are not significant.
+`Hello` with the evaluator was 6.79 MB native and 6.40 MB in Wasm, with `-O3`.
 
-| Program | `rascal` | Native | Native, `z` | Wasm | Wasm, `z` |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Hello | 5.2 | 0.8 | 0.9 | 0.3 | 0.4 |
-| Shapes | 9.1 | 0.9 | 0.9 | 0.6 | 0.6 |
-| Calculator | 12.9 | 1.9 | 2.3 | 1.5 | 2.3 |
-| Kernels | 244 | 101 | 175 | 130 | 278 |
+Times in milliseconds from the start to the end. Each number is the best of two series, and
+the variants ran in turn. The Wasm times are without the compilation of the module, which
+needs less than 1 ms in Node.js. Differences of less than 1 ms are not significant.
+
+| Program | `rascal` | Native `-O3` | `-Os` | `z` | Wasm `-O3` | `-Os` | `z` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Hello | 4.6 | 1.0 | 0.9 | 0.8 | 0.2 | 0.2 | 0.3 |
+| Shapes | 9.4 | 1.0 | 1.2 | 0.7 | 0.5 | 0.4 | 0.6 |
+| Calculator | 11.5 | 1.5 | 1.5 | 1.8 | 1.4 | 1.3 | 1.9 |
+| Kernels | 227 | 97 | 127 | 165 | 128 | 152 | 217 |
+
+`-Os` is `opt-level=s` of the Rust compiler. The column `z` shows `opt-level=z`. In Wasm, `z`
+is 11 to 15 % smaller after gzip, but `Kernels` needs 43 % more time than with `s`. With `s`,
+it needs 19 % more time than with `-O3`.
 
 ```sh
 python3 experiments/compiler/standalone/measure.py PROGRAMS OUTPUT

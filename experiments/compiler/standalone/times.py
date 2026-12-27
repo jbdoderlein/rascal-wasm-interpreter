@@ -10,7 +10,8 @@ output, here = pathlib.Path(output), pathlib.Path(__file__).resolve().parent
 for program in programs:
     commands = {
         "rascal": [rascal, here / f"inputs/{program}.rsc"],
-        "native": [output / f"native-default-{program}"],
+        "native O3": [output / f"native-O3-{program}"],
+        "native s": [output / f"native-s-{program}"],
         "native z": [output / f"native-z-{program}"],
     }
     best = dict.fromkeys(commands, float("inf"))
@@ -19,7 +20,7 @@ for program in programs:
             start = time.perf_counter()
             subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True)
             best[name] = min(best[name], (time.perf_counter() - start) * 1000)
-    for variant in ("default", "z"):
+    for variant in ("O3", "s", "z"):
         path = output / f"wasm-{variant}-{program}.wasm"
         result = json.loads(subprocess.check_output(["node", here / "run-wasm.mjs", path, "20"]))
         best[f"wasm {variant}"] = result["run"]

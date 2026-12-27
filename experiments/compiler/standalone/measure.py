@@ -3,7 +3,7 @@
 Usage: measure.py PROGRAMS OUTPUT
 PROGRAMS has one directory from compile_program for each program.
 """
-import concurrent.futures, gzip, json, os, pathlib, shutil, subprocess, sys
+import gzip, json, os, pathlib, shutil, subprocess, sys
 
 programs, output = map(pathlib.Path, sys.argv[1:])
 root = pathlib.Path(__file__).resolve().parents[3]
@@ -11,7 +11,11 @@ output.mkdir(parents=True, exist_ok=True)
 TARGETS = {"native": "x86_64-unknown-linux-gnu", "wasm": "wasm32-unknown-unknown"}
 # scripts/compile-standalone.sh uses the first profile.
 default = {"STRIP": "symbols", "LTO": "fat", "CODEGEN_UNITS": "1", "PANIC": "abort"}
-variants = {"default": default, "z": default | {"OPT_LEVEL": "z"}}
+variants = {
+    "O3": default | {"OPT_LEVEL": "3"},
+    "s": default | {"OPT_LEVEL": "s"},
+    "z": default | {"OPT_LEVEL": "z"},
+}
 
 
 def build(target, variant):
@@ -47,8 +51,7 @@ def sizes(target, variant, program, path):
 
 
 jobs = [(target, variant) for variant in variants for target in TARGETS]
-with concurrent.futures.ThreadPoolExecutor(4) as pool:
-    results = list(pool.map(lambda job: build(*job), jobs))
+results = [build(*job) for job in jobs]  # One build at a time limits the memory.
 records = [sizes(t, v, p, path) for t, v, built in results for p, path in built.items()]
 for r in records:
     print(f"| {r['target']} | {r['variant']} | {r['program']} "
