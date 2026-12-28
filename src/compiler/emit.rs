@@ -115,12 +115,12 @@ impl Kind {
             _ => Self::Any,
         }
     }
-    /// Convert the code of a `TypedValue` to this kind.
+    /// Convert the code of a `TypedValue` to this kind. The code can be a variable.
     fn unwrap_any(self, code: &str) -> String {
         match self {
-            Self::Int => format!("to_int({code})"),
-            Self::Bool => format!("to_bool({code})"),
-            Self::Str => format!("to_str({code})"),
+            Self::Int => format!("to_int(&mut {code})"),
+            Self::Bool => format!("to_bool(&mut {code})"),
+            Self::Str => format!("to_str(&mut {code})"),
             Self::Any => code.into(),
         }
     }
@@ -191,11 +191,14 @@ enum Place {
     /// The scope of the call. A new solution removes the variables of the last one.
     Formal,
 }
+#[derive(Clone)]
 struct Operand {
     code: String,
     kind: Kind,
     /// The code names a Rascal variable, so a use of the value copies it.
     variable: bool,
+    /// The code is a Rust string literal.
+    literal: bool,
 }
 impl Operand {
     fn new(code: impl Into<String>, kind: Kind) -> Self {
@@ -203,10 +206,19 @@ impl Operand {
             code: code.into(),
             kind,
             variable: false,
+            literal: false,
+        }
+    }
+    fn variable(code: impl Into<String>, kind: Kind) -> Self {
+        Self {
+            variable: true,
+            ..Self::new(code, kind)
         }
     }
     fn owned(&self) -> String {
-        if self.variable && self.kind != Kind::Bool {
+        if self.literal {
+            format!("text({})", self.code)
+        } else if self.variable && self.kind != Kind::Bool {
             format!("{}.clone()", self.code)
         } else {
             self.code.clone()
@@ -219,6 +231,14 @@ impl Operand {
         match self.kind {
             Kind::Any => format!("&{}", self.code),
             _ => format!("&{}", self.any()),
+        }
+    }
+    /// The code of an `Arg`.
+    fn arg(&self) -> String {
+        match (self.kind, self.variable) {
+            (Kind::Any, true) => format!("Copy(&{})", self.code),
+            (Kind::Any, false) => format!("Take(&mut {})", self.code),
+            _ => format!("Take(&mut {})", self.any()),
         }
     }
 }
@@ -299,7 +319,11 @@ const INTERPOLATED: &str = "Interpolated patterns in switch and visit require pe
      matcher state and are not supported.";
 
 /// Code that runs in a Rust closure.
-const CALL: &str = "(|e: &mut Evaluator| -> Result<_, ExecutionError> {";
+const CALL: &str = "(|e: &mut Evaluator| -> Result<_, Stop> {";
+/// The place for the result of the function.
+const OUT: &str = "(*out)";
+/// Reject the call.
+const REJECT: &str = "return reject(out);";
 const END: &str = "})(&mut *e);";
 
 type Solution<'s, 'a> = dyn FnMut(&mut Emitter<'a>) -> Res<()> + 's;
@@ -402,7 +426,7 @@ pub(crate) fn function<'a>(
             repeating: false,
             targets: Vec::new(),
             accumulates: false,
-            fail_function: "return Ok(None);".into(),
+            fail_function: REJECT.into(),
             parts: Vec::new(),
             strict,
             values: Vec::new(),
@@ -418,11 +442,11 @@ pub(crate) fn function<'a>(
 }
 /// Leave the function with a control flow that has no target in it.
 fn leave_code(flow: &str) -> String {
-    format!("return Err(ExecutionError::Transfer(Box::new({flow})));")
+    format!("return Err(transfer({flow}).into());")
 }
 fn error_code(span: Span, kind: &str, message: &str) -> String {
     format!(
-        "return Err(e.error({}, {kind:?}, {message:?}));",
+        "return Err(e.error({}, {kind:?}, {message:?}).into());",
         span_code(span)
     )
 }
@@ -485,10 +509,10 @@ impl<'a> Emitter<'a> {
         let span = self.job.body.span();
         let head = if self.job.initial {
             format!(
-                "{name}(e: &mut Evaluator, x: &Expr) -> CompiledResult {{\nlet k = K{name}.of(x);"
+                "{name}(e: &mut Evaluator, x: &Expr, out: &mut TypedValue) -> Done {{\nlet k = K{name}.of(x);"
             )
         } else {
-            format!("{name}(e: &mut Evaluator, f: &Function, args: &[TypedValue], call: &Call) -> CompiledResult {{\nlet k = K{name}.of(f);")
+            format!("{name}(e: &mut Evaluator, f: &Function, args: &[TypedValue], call: &Call, out: &mut TypedValue) -> Done {{\nlet k = K{name}.of(f);")
         };
         Compiled {
             code: format!("fn {head}\n{code}}}\n"),
@@ -534,6 +558,7 @@ impl<'a> Emitter<'a> {
         let span = self.source.trim_end(span);
         self.line(format!("e.at({}, {});", span.start, span.end));
     }
+    /// The arguments for a name: the constants of the function, and the position in them.
     fn name(&mut self, name: Ident) -> String {
         let at = self
             .names
@@ -543,8 +568,13 @@ impl<'a> Emitter<'a> {
                 self.names.push(name);
                 self.names.len() - 1
             });
-        format!("k.name({at})")
+        format!("k, {at}")
     }
+    /// The code of an `Ident`.
+    fn ident(&mut self, name: Ident) -> String {
+        format!("name({})", self.name(name))
+    }
+    /// The arguments for a syntax node: the constants of the function, and the position in them.
     fn node(&mut self, node: Node) -> String {
         let position = self.positions[&node_address(node)];
         let at = self
@@ -555,13 +585,36 @@ impl<'a> Emitter<'a> {
                 self.nodes.push(position);
                 self.nodes.len() - 1
             });
-        let kind = match node {
-            Node::Expr(_) => "expr",
-            Node::Stmt(_) => "stmt",
-            Node::Pattern(_) => "pattern",
-            Node::Target(_) => "target",
-        };
-        format!("k.{kind}({})", node_mark(at))
+        format!("k, {}", node_mark(at))
+    }
+
+    // Values
+    /// A new variable for a value of kind `Any`.
+    fn slot(&mut self) -> String {
+        let name = self.fresh("r");
+        self.line(format!("let mut {name} = void();"));
+        name
+    }
+    /// Write an operation that puts a value in `place`.
+    fn put(&mut self, place: &str, operation: &str, arguments: impl AsRef<str>) -> Operand {
+        let arguments = arguments.as_ref();
+        self.line(format!("e.{operation}(&mut {place}, {arguments})?;"));
+        Operand::new(place, Kind::Any)
+    }
+    /// Put the result of an operation of the evaluator in `place`.
+    fn put_result(&mut self, place: &str, code: impl AsRef<str>) -> Operand {
+        self.line(format!("put(&mut {place}, {})?;", code.as_ref()));
+        Operand::new(place, Kind::Any)
+    }
+    /// Put the value of an operand in `place`.
+    fn store(&mut self, place: &str, operand: &Operand) {
+        if operand.literal {
+            self.line(format!("set_text(&mut {place}, {});", operand.code));
+        } else if operand.kind != Kind::Any {
+            self.line(format!("{place} = {};", operand.any()));
+        } else if operand.code != place {
+            self.line(format!("store(&mut {place}, {});", operand.arg()));
+        }
     }
 
     // Variables
@@ -601,13 +654,30 @@ impl<'a> Emitter<'a> {
         unset: bool,
         key: usize,
     ) -> String {
+        let code = self.variable(name);
+        self.declare_as(name, &code, kind, inferred, unset, key);
+        code
+    }
+    /// The Rust name of a new variable.
+    fn variable(&mut self, name: Ident) -> String {
         let text: String = name
             .chars()
             .map(|c| if c.is_ascii_alphanumeric() { c } else { '_' })
             .collect();
-        let code = self.fresh(&format!("v_{text}_"));
+        self.fresh(&format!("v_{text}_"))
+    }
+    /// The Rust variable `code` has the value of the new variable.
+    fn declare_as(
+        &mut self,
+        name: Ident,
+        code: &str,
+        kind: Kind,
+        inferred: bool,
+        unset: bool,
+        key: usize,
+    ) {
         let variable = Variable {
-            code: code.clone(),
+            code: code.into(),
             kind,
             inferred,
             unset,
@@ -615,7 +685,6 @@ impl<'a> Emitter<'a> {
             shared: false,
         };
         self.add(name, variable);
-        code
     }
     fn add(&mut self, name: Ident, variable: Variable) {
         let scope = self.scopes.last_mut().unwrap();
@@ -830,7 +899,7 @@ impl<'a> Emitter<'a> {
                 self.shared.insert(presence.into());
             }
         }
-        self.line(format!("e.check({})?;", span_code(self.job.body.span())));
+        self.line(format!("e.step({})?;", span_code(self.job.body.span())));
         self.open_scope(true);
         let mut start = self.out.len();
         let job = self.job;
@@ -846,11 +915,11 @@ impl<'a> Emitter<'a> {
                     continue;
                 };
                 self.line(format!(
-                    "if !args[{at}].value.matches(&f.parameter_types[{at}]) {{ return Ok(None); }}"
+                    "if !args[{at}].value.matches(&f.parameter_types[{at}]) {{ {REJECT} }}"
                 ));
                 if has_parameter(ty) {
                     self.line(format!(
-                        "if !e.bind_type_parameters(&f.parameter_types[{at}], &args[{at}]) {{ return Ok(None); }}"
+                        "if !e.bind_type_parameters(&f.parameter_types[{at}], &args[{at}]) {{ {REJECT} }}"
                     ));
                 }
                 if name == "_" {
@@ -861,9 +930,7 @@ impl<'a> Emitter<'a> {
                 } else {
                     Kind::of(ty)
                 };
-                let value = format!(
-                    "TypedValue {{ value: args[{at}].value.clone(), ty: f.parameter_types[{at}].clone() }}"
-                );
+                let value = format!("formal(f, args, {at})");
                 if self.shared.contains(name) {
                     shared.push((*name, kind, value));
                     continue;
@@ -875,7 +942,7 @@ impl<'a> Emitter<'a> {
             // A rejected call makes no runtime scope.
             start = self.out.len();
             for (name, kind, value) in shared {
-                self.give(name, kind, &value, false);
+                self.give(name, kind, &format!("Take(&mut {value})"), false);
             }
             if job.guard.is_empty() {
                 self.keywords()?;
@@ -888,7 +955,7 @@ impl<'a> Emitter<'a> {
             self.formals(0)?;
         }
         self.close_scope(start);
-        self.line("Ok(None)");
+        self.line("reject(out)");
         Ok(())
     }
     /// The names that must live in the scope of the call, because a keyword default
@@ -905,11 +972,11 @@ impl<'a> Emitter<'a> {
         let names = names.into_iter().flatten().copied();
         names.chain(job.keywords.iter().map(|k| k.name)).collect()
     }
-    /// Declare a variable in the runtime scope, with the value of `code`.
-    fn give(&mut self, name: Ident, kind: Kind, code: &str, inferred: bool) {
+    /// Declare a variable in the runtime scope, with the value of the argument `arg`.
+    fn give(&mut self, name: Ident, kind: Kind, arg: &str, inferred: bool) {
         self.share(name, if inferred { Kind::Any } else { kind });
         let key = self.name(name);
-        self.line(format!("e.give({key}, {code}, {inferred});"));
+        self.line(format!("e.give({key}, {arg}, {inferred});"));
     }
     /// Match the parameters from left to right. Each solution runs the body.
     fn formals(&mut self, at: usize) -> Res<()> {
@@ -981,7 +1048,7 @@ impl<'a> Emitter<'a> {
         for name in self.locals(&uses.read) {
             let variable = self.find(name).unwrap().clone();
             let key = self.name(name);
-            let value = variable.kind.to_any(&format!("{}.clone()", variable.code));
+            let value = Operand::variable(&*variable.code, variable.kind).arg();
             self.line(format!("e.give({key}, {value}, false);"));
         }
         self.line(BIND);
@@ -995,7 +1062,7 @@ impl<'a> Emitter<'a> {
                 let key = self.name(name);
                 if self.shared.contains(&name) {
                     let value = self.fresh("g");
-                    self.line(format!("let {value} = e.take(&frame, {key});"));
+                    self.line(format!("let mut {value} = e.take(&frame, {key});"));
                     shared.push((name, kind, value));
                     continue;
                 }
@@ -1006,7 +1073,7 @@ impl<'a> Emitter<'a> {
         }
         self.line("e.leave(frame);");
         for (name, kind, value) in shared {
-            self.give(name, kind, &value, false);
+            self.give(name, kind, &format!("Take(&mut {value})"), false);
         }
         Ok(())
     }
@@ -1027,15 +1094,12 @@ impl<'a> Emitter<'a> {
     }
     fn body(&mut self) -> Res<()> {
         match self.job.body {
-            Body::Expr(expression) => {
-                let value = self.expr(expression)?;
-                self.result(&value);
-            }
+            Body::Expr(expression) => self.return_expr(expression)?,
             Body::Block(statement) => {
                 self.scope(false, false, |e| e.stmt(statement, None, None))?;
                 if *self.job.result == Type::Void {
                     self.leave_scopes(0, false);
-                    self.line("return Ok(Some(void()));");
+                    self.line("*out = void();\nreturn Ok(());");
                 } else {
                     self.line("return e.missing_return(f);");
                 }
@@ -1044,17 +1108,32 @@ impl<'a> Emitter<'a> {
         }
         Ok(())
     }
+    /// Return the value of an expression.
+    fn return_expr(&mut self, expression: &'a Expr) -> Res<()> {
+        let place = self.closures.is_empty().then_some(OUT);
+        let value = self.expr_in(expression, place)?;
+        self.result(&value);
+        Ok(())
+    }
     fn result(&mut self, value: &Operand) {
         if !self.closures.is_empty() {
             self.leave_closure(Exit::Return, Some(value.any()));
             return;
         }
+        // The function does not use a local variable again.
+        self.store(
+            OUT,
+            &Operand {
+                variable: false,
+                ..value.clone()
+            },
+        );
         self.leave_scopes(0, false);
         let checked = value.kind != Kind::Any && value.kind == Kind::of(self.job.result);
         if self.job.initial || checked {
-            self.line(format!("return Ok(Some({}));", value.any()));
+            self.line("return Ok(());");
         } else {
-            self.line(format!("return e.finish(f, {});", value.any()));
+            self.line("return e.finish(f, out);");
         }
     }
 
@@ -1111,7 +1190,7 @@ impl<'a> Emitter<'a> {
             self.line(format!("{exit}_value = Some({value});"));
         }
         self.line(format!("{exit} = {at};"));
-        self.end_closure("return Err(leaving());");
+        self.end_closure("return Err(leaving().into());");
     }
     /// Write a `return` from the closure.
     fn end_closure(&mut self, code: &str) {
@@ -1171,12 +1250,11 @@ impl<'a> Emitter<'a> {
         }
     }
     /// The value of a statement.
-    fn value(&mut self, statement: &'a Stmt) -> Res<Operand> {
+    fn value(&mut self, statement: &'a Stmt, place: Option<&str>) -> Res<Operand> {
         if let StmtKind::Expr(expression) = &statement.kind {
-            return self.scoped(|e| e.expr(expression));
+            return self.scoped(|e| e.expr_in(expression, place));
         }
-        let sink = self.fresh("t");
-        self.line(format!("let mut {sink} = void();"));
+        let sink = self.place(place);
         self.nested(statement, Some(sink.clone()))?;
         Ok(Operand::new(sink, Kind::Any))
     }
@@ -1194,10 +1272,9 @@ impl<'a> Emitter<'a> {
             }
             StmtKind::Expr(expression) => {
                 self.line("{");
-                self.scoped(|e| {
-                    let value = e.expr(expression)?;
-                    e.deliver(&sink, || value.any());
-                    Ok(())
+                self.scoped(|e| match &sink {
+                    Some(sink) => e.expr_to(expression, sink),
+                    None => e.expr(expression).map(|_| ()),
                 })?;
                 self.line("}");
             }
@@ -1213,10 +1290,7 @@ impl<'a> Emitter<'a> {
             StmtKind::Return(value) => {
                 self.line("{");
                 match value {
-                    Some(value) => {
-                        let value = self.expr(value)?;
-                        self.result(&value);
-                    }
+                    Some(value) => self.return_expr(value)?,
                     None => self.result(&Operand::new("void()", Kind::Any)),
                 }
                 self.line("}");
@@ -1267,16 +1341,16 @@ impl<'a> Emitter<'a> {
                 let operand = self.expr(value)?;
                 let span = span_code(value.span);
                 self.line(format!(
-                    "let v = e.required_value({}, {span})?;\nreturn Err(e.thrown(v.value, {span}));\n}}",
-                    operand.any()
+                    "return Err(e.throw({}, {span}).into());\n}}",
+                    operand.arg()
                 ));
             }
             StmtKind::Function { name, .. } => {
                 self.need_frame();
                 let node = self.node(Node::Stmt(statement));
                 self.line("{");
-                self.line(format!("let function = e.nested_function({node})?;"));
-                self.deliver(&sink, || "function".into());
+                let place = sink.as_deref().unwrap_or("void()");
+                self.line(format!("e.nested_function(&mut {place}, {node})?;"));
                 self.line("}");
                 self.share(*name, Kind::Any);
                 self.functions.insert(*name);
@@ -1301,7 +1375,7 @@ impl<'a> Emitter<'a> {
                     );
                     self.line("}");
                 }
-                let value = self.value(inner)?;
+                let value = self.value(inner, None)?;
                 let value = format!("e.inserted({}, {})?", value.any(), span_code(inner.span));
                 if visits {
                     self.insert(value);
@@ -1317,8 +1391,8 @@ impl<'a> Emitter<'a> {
                 let passed = match passed.kind {
                     Kind::Bool => passed.code,
                     _ => format!(
-                        "e.asserted({}, {})?",
-                        passed.any(),
+                        "e.asserts({}, {})?",
+                        passed.arg(),
                         span_code(statement.span)
                     ),
                 };
@@ -1332,7 +1406,7 @@ impl<'a> Emitter<'a> {
                 };
                 let span = span_code(span);
                 self.line(format!(
-                    "return Err(e.failed_assertion({value}, {span}));\n}}\n}}"
+                    "return Err(e.failed_assertion({value}, {span}).into());\n}}\n}}"
                 ));
                 self.deliver(&sink, || "boolean(true)".into());
             }
@@ -1377,15 +1451,19 @@ impl<'a> Emitter<'a> {
         let span = span_code(inner.span);
         self.line("{");
         if let Some(values) = context {
-            let value = self.value(inner)?.any();
-            self.line(format!("let value = {value};"));
-            self.deliver(&sink, || "value.clone()".into());
-            self.line(format!("{values}.push(e.appended(value, {span})?);\n}}"));
+            let value = self.value(inner, None)?;
+            if let Some(sink) = &sink {
+                self.line(format!("{sink} = {}.clone();", value.any()));
+            }
+            self.line(format!(
+                "e.append(&mut {values}, {}, {span})?;\n}}",
+                value.arg()
+            ));
             return Ok(());
         }
         // The target is outside the function, or a nested function also uses it.
         let target = match target {
-            Some(target) => format!("Some({})", self.name(target)),
+            Some(target) => format!("Some({})", self.ident(target)),
             None => "None".into(),
         };
         let statement = span_code(self.source.trim_end(statement));
@@ -1393,11 +1471,13 @@ impl<'a> Emitter<'a> {
         self.line(format!(
             "let {accumulator} = e.accumulator({target}, {statement})?;"
         ));
-        let value = self.value(inner)?.any();
-        self.line(format!("let value = {value};"));
-        self.deliver(&sink, || "value.clone()".into());
+        let value = self.value(inner, None)?;
+        if let Some(sink) = &sink {
+            self.line(format!("{sink} = {}.clone();", value.any()));
+        }
         self.line(format!(
-            "e.accumulate(&{accumulator}, value, {span}, {statement})?;\n}}"
+            "e.accumulate(&{accumulator}, {}, {span}, {statement})?;\n}}",
+            value.arg()
         ));
         Ok(())
     }
@@ -1415,7 +1495,7 @@ impl<'a> Emitter<'a> {
             if self.contexts.iter().any(|c| c.kind.is_loop()) {
                 let flow = if is_break { "Break" } else { "Continue" };
                 let target = match target {
-                    Some(target) => format!("Some({})", self.name(target)),
+                    Some(target) => format!("Some({})", self.ident(target)),
                     None => "None".into(),
                 };
                 self.line(leave_code(&format!("Flow::{flow}({target})")));
@@ -1468,7 +1548,7 @@ impl<'a> Emitter<'a> {
             self.jump(self.fail_function.clone(), None);
             return Ok(());
         };
-        let target = self.name(target);
+        let target = self.ident(target);
         self.line(leave_code(&format!("Flow::Fail(Some({target}))")));
         Ok(())
     }
@@ -1487,11 +1567,14 @@ impl<'a> Emitter<'a> {
         let dynamic = self.dynamic.contains(&name);
         let key = value.map_or(statement.span.start, |v| v.span.start);
         let typed = kind == Kind::Any || value.is_none() || dynamic;
-        let result = self.fresh("d");
-        self.line(format!("let {result} = {{"));
+        let result = self.variable(name);
+        let start = self.out.len();
+        self.line("{");
         if typed {
             let node = self.node(Node::Stmt(statement));
-            self.line(format!("let ty = e.declared_type({node})?;"));
+            self.line(format!(
+                "let mut ty = Type::Void;\ne.declared_type(&mut ty, {node})?;"
+            ));
         }
         if dynamic {
             self.need_frame();
@@ -1500,42 +1583,53 @@ impl<'a> Emitter<'a> {
             self.line(format!("e.check_undeclared({name}, {span})?;"));
         }
         let Some(value) = value else {
-            self.line("unset(ty)\n};");
+            self.line(format!("{result} = unset(ty);\n}}"));
+            self.out
+                .insert_str(start, &format!("let mut {result} = void();\n"));
             self.deliver(sink, || "void()".into());
             if self.shared.contains(&name) {
-                self.give(name, kind, &result, false);
-                return Ok(());
+                self.give(name, kind, &format!("Take(&mut {result})"), false);
+            } else {
+                self.declare_as(name, &result, Kind::Any, false, true, key);
             }
-            let code = self.declare(name, Kind::Any, false, true, key);
-            self.line(format!("let mut {code} = {result};"));
             return Ok(());
         };
-        let operand = self.expr(value)?;
-        if kind != Kind::Any && operand.kind == kind {
-            self.line(operand.owned());
+        let span = span_code(value.span);
+        let operand = self.expr_in(value, (kind == Kind::Any).then_some(&result))?;
+        let head = if kind == Kind::Any {
+            self.store(&result, &operand);
+            self.line(format!("e.declared(&mut {result}, ty, {span})?;\n}}"));
+            "void();\n"
         } else {
-            let ty = match kind {
-                Kind::Int => "Type::Int",
-                Kind::Bool => "Type::Bool",
-                Kind::Str => "Type::Str",
-                Kind::Any => "ty",
-            };
-            let code = format!(
-                "e.declared({}, {ty}, {})?",
-                operand.any(),
-                span_code(value.span)
-            );
-            self.line(kind.unwrap_any(&code));
-        }
-        self.line("};");
-        self.deliver(sink, || kind.to_any(&format!("{result}.clone()")));
+            if operand.kind == kind {
+                self.line(operand.owned());
+            } else {
+                let slot = self.slot();
+                self.store(&slot, &operand);
+                self.line(format!(
+                    "e.declared(&mut {slot}, Type::{kind:?}, {span})?;\n{}",
+                    kind.unwrap_any(&slot)
+                ));
+            }
+            self.line("};");
+            ""
+        };
+        self.out
+            .insert_str(start, &format!("let mut {result} = {head}"));
+        self.copy_to(sink, &result, kind);
         if self.shared.contains(&name) {
-            self.give(name, kind, &kind.to_any(&result), false);
-            return Ok(());
+            let value = Operand::new(result, kind).arg();
+            self.give(name, kind, &value, false);
+        } else {
+            self.declare_as(name, &result, kind, false, false, key);
         }
-        let code = self.declare(name, kind, false, false, key);
-        self.line(format!("let mut {code} = {result};"));
         Ok(())
+    }
+    /// Give the value of a Rust variable to `sink`.
+    fn copy_to(&mut self, sink: &Option<String>, variable: &str, kind: Kind) {
+        if let Some(sink) = sink {
+            self.store(sink, &Operand::variable(variable, kind));
+        }
     }
     fn assignment(
         &mut self,
@@ -1558,33 +1652,30 @@ impl<'a> Emitter<'a> {
                         self.line("{");
                         let operand = self.expr(value)?;
                         self.assign_local(*name, target.span, op, &operand)?;
-                        self.deliver(sink, || {
-                            let code = format!("{}.clone()", variable.code);
-                            variable.kind.to_any(&code)
-                        });
+                        self.copy_to(sink, &variable.code, variable.kind);
                         self.line("}");
                     }
                     None if !self.dynamic.contains(name) => {
-                        let result = self.fresh("d");
-                        self.line(format!("let {result} = {{"));
-                        let operand = self.expr(value)?;
+                        let result = self.variable(*name);
+                        let start = self.out.len();
+                        let operand = self.expr_in(value, Some(&result))?;
+                        let head = format!(
+                            "let mut {result} = void();
+"
+                        );
+                        self.out.insert_str(start, &head);
                         let kind = self.introduced_kind(target.span.start, operand.kind);
-                        if operand.kind == Kind::Any {
-                            self.line(format!(
-                                "e.introduced({}, {})?",
-                                operand.owned(),
-                                span_code(target.span)
-                            ));
+                        if kind == Kind::Any {
+                            self.store(&result, &operand);
                         } else {
-                            self.line(if kind == Kind::Any {
-                                operand.any()
-                            } else {
-                                operand.owned()
-                            });
+                            self.line(format!("let mut {result} = {};", operand.owned()));
                         }
-                        self.line("};");
-                        self.deliver(sink, || kind.to_any(&format!("{result}.clone()")));
-                        self.introduce(*name, target.span, kind, &result)?;
+                        if operand.kind == Kind::Any {
+                            let span = span_code(target.span);
+                            self.line(format!("e.introduced(&{result}, {span})?;"));
+                        }
+                        self.copy_to(sink, &result, kind);
+                        self.introduce(*name, target.span, kind, &result);
                     }
                     _ => self.assign_node(target, op, value, sink)?,
                 }
@@ -1666,39 +1757,46 @@ impl<'a> Emitter<'a> {
             )
         };
         self.line("{");
-        let operand = self.expr(value)?;
-        self.line(format!(
-            "let rhs = {};\nlet span = e.current_span;",
-            operand.any()
-        ));
+        let rhs = self.expr(value)?;
+        let rhs = Operand::new(self.hold(&rhs), Kind::Any);
+        self.line("let span = e.current_span;");
         let Some(default) = element.default else {
             self.line(check);
-            let key = self.expr(element.key)?.any();
-            self.line(assign(&key, op, "rhs"));
+            let key = self.expr(element.key)?;
+            let key = self.arg_beside(&key, slot);
+            self.line(assign(&key, op, &rhs.arg()));
             self.line("}");
             return Ok(());
         };
-        let key = self.expr(element.key)?.any();
+        let key = self.expr(element.key)?;
+        let key = Operand::new(self.hold(&key), Kind::Any);
         self.line(format!(
-            "let key = {key};\n{check}if e.key_defined(&{slot}, &key, {index})? {{"
+            "{check}if e.key_defined(&{slot}, &{}, {index})? {{",
+            key.code
         ));
         // The evaluator computes the key again for each access.
-        let again = |e: &mut Self| {
+        let again = |e: &mut Self| -> Res<String> {
             if is_repeatable(element.key) {
-                Ok("key".into())
+                Ok(key.arg())
             } else {
-                e.expr(element.key).map(|key| key.any())
+                let key = e.expr(element.key)?;
+                Ok(e.arg_beside(&key, slot))
             }
         };
-        let key = again(self)?;
-        self.line(assign(&key, op, "rhs"));
+        let first = again(self)?;
+        self.line(assign(&first, op, &rhs.arg()));
         self.line("} else {");
+        let next = self.slot();
         let initial = self.expr(default)?.any();
-        self.line(format!(
-            "let next = e.assignment_value(Some({initial}), {op:?}, rhs, span)?;"
-        ));
-        let key = again(self)?;
-        self.line(assign(&key, "=", "next"));
+        self.put_result(
+            &next,
+            format!(
+                "e.assignment_value(Some({initial}), {op:?}, {}, span)",
+                rhs.code
+            ),
+        );
+        let second = again(self)?;
+        self.line(assign(&second, "=", &format!("Take(&mut {next})")));
         self.line("}\n}");
         Ok(())
     }
@@ -1713,17 +1811,15 @@ impl<'a> Emitter<'a> {
             kind
         }
     }
-    fn introduce(&mut self, name: Ident, target: Span, kind: Kind, value: &str) -> Res<()> {
+    /// The Rust variable `code` has the first value of a new variable.
+    fn introduce(&mut self, name: Ident, target: Span, kind: Kind, code: &str) {
         self.no_name.insert(name);
         if self.shared.contains(&name) {
-            let given = self.fresh("g");
-            self.line(format!("let {given} = {};", kind.to_any(value)));
-            self.give(name, Kind::Any, &given, true);
-            return Ok(());
+            let value = Operand::new(code, kind).arg();
+            self.give(name, Kind::Any, &value, true);
+        } else {
+            self.declare_as(name, code, kind, true, false, target.start);
         }
-        let code = self.declare(name, kind, true, false, target.start);
-        self.line(format!("let mut {code} = {value};"));
-        Ok(())
     }
     /// Assign an operand to a Rust variable.
     fn assign_local(&mut self, name: Ident, target: Span, op: &str, operand: &Operand) -> Res<()> {
@@ -1732,13 +1828,15 @@ impl<'a> Emitter<'a> {
         let same = operand.kind == variable.kind;
         match (variable.kind, op) {
             // The operand can be a copy of the variable itself.
-            (Kind::Any, _) => self.line(format!(
-                "let value = {};\ne.assign_local(&mut {code}, ({}, {}), {op:?}, value, {})?;",
-                operand.any(),
-                variable.inferred,
-                self.keeps_variables(),
-                span_code(target)
-            )),
+            (Kind::Any, _) => {
+                let value = self.arg_beside(operand, code);
+                self.line(format!(
+                    "e.assign_local(&mut {code}, ({}, {}), {op:?}, {value}, {})?;",
+                    variable.inferred,
+                    self.keeps_variables(),
+                    span_code(target)
+                ));
+            }
             (_, "=") if same => self.line(format!("{code} = {};", operand.owned())),
             (_, "?=") if same => {}
             (Kind::Int, "+=" | "-=" | "*=") if same => {
@@ -1749,7 +1847,7 @@ impl<'a> Emitter<'a> {
                 let old = kind.to_any(&format!("{code}.clone()"));
                 self.line(format!(
                     "let mut v = {old};\ne.assign_local(&mut v, (false, false), {op:?}, {}, {})?;\n{code} = {};",
-                    operand.any(),
+                    operand.arg(),
                     span_code(target),
                     kind.unwrap_any("v")
                 ));
@@ -1764,12 +1862,15 @@ impl<'a> Emitter<'a> {
         value: &'a Expr,
     ) -> Res<()> {
         let parts: Vec<_> = targets.iter().map(|_| self.fresh("p")).collect();
-        self.line(format!("let [{}] = {{", parts.join(", ")));
+        for part in &parts {
+            self.line(format!("let mut {part} = void();"));
+        }
+        self.line("{");
         let operand = self.expr(value)?;
         self.line(format!(
-            "e.tuple_parts::<{}>({}, {})?\n}};",
-            parts.len(),
-            operand.any(),
+            "e.tuple_parts(&mut [&mut {}], {}, {})?;\n}}",
+            parts.join(", &mut "),
+            operand.arg(),
             span_code(target.span)
         ));
         for (target, part) in targets.iter().zip(parts) {
@@ -1782,16 +1883,21 @@ impl<'a> Emitter<'a> {
                 }
                 Some(true) => {
                     let node = self.node(Node::Target(target));
-                    self.line(format!("e.assign({node}, \"=\", {part}, e.current_span)?;"));
+                    self.line(format!(
+                        "e.assign_target(&mut void(), {node}, \"=\", Take(&mut {part}))?;"
+                    ));
                 }
                 None if self.dynamic.contains(name) => {
                     self.need_frame();
                     let node = self.node(Node::Target(target));
-                    self.line(format!("e.assign({node}, \"=\", {part}, e.current_span)?;"));
+                    self.line(format!(
+                        "e.assign_target(&mut void(), {node}, \"=\", Take(&mut {part}))?;"
+                    ));
                 }
                 None => {
-                    let code = format!("e.introduced({part}, {})?", span_code(target.span));
-                    self.introduce(*name, target.span, Kind::Any, &code)?;
+                    let span = span_code(target.span);
+                    self.line(format!("e.introduced(&{part}, {span})?;"));
+                    self.introduce(*name, target.span, Kind::Any, &part);
                 }
             }
         }
@@ -1839,17 +1945,17 @@ impl<'a> Emitter<'a> {
         let node = self.node(Node::Target(target));
         self.line("{");
         let operand = self.expr(value)?;
-        self.line(format!("let rhs = {};", operand.any()));
-        self.line("let span = e.current_span;");
-        let call = format!("e.assign({node}, {op:?}, rhs, span)");
-        self.with_locals(&uses, &call, "assigned")?;
-        self.deliver(sink, || "assigned".into());
+        // The temporary scope takes the values of the variables.
+        let rhs = Operand::new(self.hold(&operand), Kind::Any).arg();
+        let place = sink.as_deref().unwrap_or("void()");
+        let call = format!("e.assign_target(&mut {place}, {node}, {op:?}, {rhs})");
+        self.with_locals(&uses, &call)?;
         self.line("}");
         Ok(())
     }
     /// Write a call that reads the local variables from a temporary scope.
-    /// The call has type `Result<_, _>`.
-    fn with_locals(&mut self, uses: &Uses, call: &str, result: &str) -> Res<()> {
+    /// The call has type `Done`.
+    fn with_locals(&mut self, uses: &Uses, call: &str) -> Res<()> {
         let mut names: BTreeSet<_> = uses.read.union(&uses.assigned).copied().collect();
         // `name?` reads the presence of a keyword parameter.
         for name in &uses.read {
@@ -1860,7 +1966,7 @@ impl<'a> Emitter<'a> {
         }
         let locals = self.locals(&names);
         if locals.is_empty() {
-            self.line(format!("let {result} = {call}?;"));
+            self.line(format!("{call}?;"));
             return Ok(());
         }
         self.line("let frame = e.enter();");
@@ -1868,26 +1974,23 @@ impl<'a> Emitter<'a> {
         for name in &locals {
             let variable = self.find(*name).unwrap().clone();
             let key = self.name(*name);
-            let value = if uses.assigned.contains(name) {
+            let mut value = Operand::variable(&*variable.code, variable.kind);
+            if uses.assigned.contains(name) {
                 if variable.inferred && variable.kind != Kind::Any {
                     return self.generalize(variable.key);
                 }
                 changed.push((variable.clone(), key.clone()));
-                match variable.kind {
-                    Kind::Any => format!("std::mem::replace(&mut {}, void())", variable.code),
-                    kind => kind.to_any(&format!("{}.clone()", variable.code)),
-                }
-            } else {
-                variable.kind.to_any(&format!("{}.clone()", variable.code))
-            };
-            self.line(format!("e.give({key}, {value}, {});", variable.inferred));
+                value.variable = variable.kind != Kind::Any;
+            }
+            let (value, inferred) = (value.arg(), variable.inferred);
+            self.line(format!("e.give({key}, {value}, {inferred});"));
         }
         self.line(format!("let result = {call};"));
         for (variable, key) in changed {
             let value = variable.kind.unwrap_any(&format!("e.take(&frame, {key})"));
             self.line(format!("{} = {value};", variable.code));
         }
-        self.line(format!("e.leave(frame);\nlet {result} = result?;"));
+        self.line("e.leave(frame);\nresult?;");
         Ok(())
     }
     /// Start a target of `append`. The result is the variable with the values.
@@ -2003,7 +2106,7 @@ impl<'a> Emitter<'a> {
         self.line(format!("loop {{\nlet mut {ran} = false;"));
         self.open(&round);
         test(self, &mut |e| {
-            e.line(format!("e.check({})?;", span_code(lines.span)));
+            e.line(format!("e.step({})?;", span_code(lines.span)));
             e.open(&step);
             e.loop_body(at, body)?;
             e.go(&done);
@@ -2029,7 +2132,7 @@ impl<'a> Emitter<'a> {
         let at = self.contexts.len();
         self.begin_loop(ContextKind::DoWhile, lines, codes);
         self.open(&leave);
-        self.line(format!("loop {{\ne.check({})?;", span_code(lines.span)));
+        self.line(format!("loop {{\ne.step({})?;", span_code(lines.span)));
         let condition = self.scope(false, true, |e| {
             e.open(&step);
             e.loop_body(at, body)?;
@@ -2051,7 +2154,7 @@ impl<'a> Emitter<'a> {
             self.line("}");
             return Ok(());
         }
-        let value = self.keep(value.any(), Kind::Any).code;
+        let value = self.hold(&value);
         for case in cases {
             let once = !case.body.iter().any(|s| Uses::of(Node::Stmt(s)).transfers);
             let mut run = |e: &mut Self| {
@@ -2068,7 +2171,7 @@ impl<'a> Emitter<'a> {
                 continue;
             };
             let node = self.node(Node::Pattern(pattern));
-            self.line(format!("if !skips_case({node}, &{value}.value) {{"));
+            self.line(format!("if !skips({node}, &{value}) {{"));
             let found = self.fresh("m");
             self.scoped(|e| {
                 e.pattern_names(pattern)?;
@@ -2088,6 +2191,7 @@ impl<'a> Emitter<'a> {
         expression: &'a Expr,
         subject: &'a Expr,
         cases: &'a [VisitCase],
+        place: &str,
     ) -> Res<Operand> {
         let node = self.node(Node::Expr(expression));
         let subject = self.expr(subject)?;
@@ -2099,10 +2203,10 @@ impl<'a> Emitter<'a> {
         let (result, visited) = (self.fresh("w"), self.fresh("visited"));
         self.closure(true, &result, |e| {
             e.line(format!(
-                "let {result} = e.run_visit({node}, {}, \
+                "let {result} = e.run_visit(&mut {place}, {node}, {}, \
                  &mut |e: &mut Evaluator, {visited}: &mut Visited| \
-                 -> Result<Rule, ExecutionError> {{",
-                subject.any()
+                 -> Result<Rule, Stop> {{",
+                subject.arg()
             ));
             for (at, case) in cases.iter().enumerate() {
                 e.visit_case(at, case, &visited)?;
@@ -2110,7 +2214,8 @@ impl<'a> Emitter<'a> {
             e.line("Ok(Rule::Skip)\n});");
             Ok(())
         })?;
-        Ok(self.keep(format!("{result}?"), Kind::Any))
+        self.line(format!("{result}?;"));
+        Ok(Operand::new(place, Kind::Any))
     }
     fn visit_case(&mut self, at: usize, case: &'a VisitCase, visited: &str) -> Res<()> {
         let once = match &case.body {
@@ -2167,11 +2272,11 @@ impl<'a> Emitter<'a> {
             ));
             e.nested(body, sink.clone())?;
             e.line(format!(
-                "Ok(())\n{END}\n{restore}if let Some({thrown}) = e.caught(&mut {result}, {span}) {{\n\
+                "Ok(())\n{END}\n{restore}if let Some({thrown}) = e.catch(&mut {result}, {span}) {{\n\
                  let handled = {CALL}"
             ));
             for handler in handlers {
-                e.line(format!("e.check({})?;", span_code(handler.body.span)));
+                e.line(format!("e.step({})?;", span_code(handler.body.span)));
                 let Some(pattern) = &handler.pattern else {
                     e.nested(&handler.body, sink.clone())?;
                     e.end_closure("return Ok(true);");
@@ -2201,7 +2306,7 @@ impl<'a> Emitter<'a> {
                 e.nested(finally, None)?;
                 e.line(format!(
                     "Ok(())\n{END}\n{restore}\
-                     if cleanup.is_err() && !stops(&{result}) {{ {result} = cleanup; }}"
+                     if cleanup.is_err() && !ends(&mut {result}) {{ {result} = cleanup; }}"
                 ));
             }
             Ok(())
@@ -2253,7 +2358,7 @@ impl<'a> Emitter<'a> {
             }
             let span = span_code(span);
             e.line(format!(
-                "}};\nlet mut {rounds} = 0usize;\nloop {{\ne.check({span})?;"
+                "}};\nlet mut {rounds} = 0usize;\nloop {{\ne.step({span})?;"
             ));
             let values = e.scope(false, true, |e| {
                 e.nested(body, sink)?;
@@ -2272,7 +2377,7 @@ impl<'a> Emitter<'a> {
     fn solve_values(&mut self, names: &[(Ident, Span)]) -> Res<String> {
         let mut values = Vec::new();
         for (name, span) in names {
-            values.push(format!("{}.value", self.read(*name, *span)?.any()));
+            values.push(format!("{}.value", self.read(*name, *span, None)?.any()));
         }
         Ok(format!("vec![{}]", values.join(", ")))
     }
@@ -2433,7 +2538,7 @@ impl<'a> Emitter<'a> {
                 let step = self.steps(condition)?;
                 let accepted = self.fresh("accepted");
                 self.line(format!(
-                    "while let Some({accepted}) = {step}(e)? {{\ne.check({})?;\n\
+                    "while let Some({accepted}) = {step}(e)? {{\ne.step({})?;\n\
                      if !{accepted} {{ break; }}",
                     span_code(condition.span)
                 ));
@@ -2463,7 +2568,7 @@ impl<'a> Emitter<'a> {
         } else {
             "match_value"
         };
-        self.line(format!("e.{operation}({node}, {})?\n}};", subject.any()));
+        self.line(format!("e.{operation}({node}, {})?\n}};", subject.arg()));
         Ok(found)
     }
     /// The code of a Boolean that tells if a negative match is true.
@@ -2533,7 +2638,7 @@ impl<'a> Emitter<'a> {
                     return Ok(value.code);
                 }
                 let code = format!(
-                    "e.truth({}, {})?",
+                    "e.is_true({}, {})?",
                     value.any_ref(),
                     span_code(condition.span)
                 );
@@ -2666,6 +2771,7 @@ impl<'a> Emitter<'a> {
             let key = self.name(*name);
             if self.shared.contains(name) {
                 self.share(*name, Kind::Any);
+                let key = self.ident(*name);
                 self.line(format!("e.bind(&mut bound, {key});"));
                 continue;
             }
@@ -2765,7 +2871,7 @@ impl<'a> Emitter<'a> {
                 let accepted = self.fresh("accepted");
                 self.line(format!(
                     "let mut {walk} = Walk::default();\n\
-                     while let Some({accepted}) = {step}(e)? {{\ne.check({})?;\n\
+                     while let Some({accepted}) = {step}(e)? {{\ne.step({})?;\n\
                      if !{accepted} {{ {walk}.rejected = true; break; }}\n{walk}.matched = true;",
                     span_code(condition.span)
                 ));
@@ -2826,15 +2932,15 @@ impl<'a> Emitter<'a> {
         visit: &mut Visitor<'_, 'a>,
     ) -> Res<String> {
         let walk = self.fresh("w");
-        let check = format!("e.check({})?;", span_code(span));
+        let check = format!("e.step({})?;", span_code(span));
         self.line(&check);
         let subject = self.expr(iterable)?;
         let node = self.node(Node::Pattern(pattern));
         let [items, ty, resolved, item] = ["items", "ty", "p", "x"].map(|name| self.fresh(name));
         let (accepted, failed) = (self.fresh("accepted"), self.fresh("failed"));
         self.line(format!(
-            "let ({items}, {ty}, {resolved}) = e.enumeration({node}, {}, {}, {})?;",
-            subject.any(),
+            "let ({items}, {ty}, {resolved}) = e.generate({node}, {}, {}, {})?;",
+            subject.arg(),
             span_code(iterable.span),
             span_code(span)
         ));
@@ -2852,7 +2958,7 @@ impl<'a> Emitter<'a> {
                 "{accepted} = false;\n\
                  let Some([{}]) = e.element::<{}>(&{resolved}, {item}, &{ty})? else {{ continue }};\n\
                  {accepted} = true;\n{walk}.matched = true;",
-                parts.join(", "),
+                parts.iter().map(|part| format!("mut {part}")).collect::<Vec<_>>().join(", "),
                 parts.len()
             ));
             let stopped = e.scope(false, true, |e| {
@@ -2924,7 +3030,7 @@ impl<'a> Emitter<'a> {
         let span = span_code(condition.span);
         match &condition.kind {
             ExprKind::Match(pattern, subject, negative) => {
-                self.line(format!("let {start} = {START}\ne.check({span})?;"));
+                self.line(format!("let {start} = {START}\ne.step({span})?;"));
                 let found = self.matcher(pattern, subject, true)?;
                 self.line(format!(
                     "Ok(match_steps({found}, {negative}, {}))\n}};",
@@ -2936,17 +3042,17 @@ impl<'a> Emitter<'a> {
                 self.line(format!(
                     "let {items} = |e: &mut Evaluator| -> Result<Enumeration, ExecutionError> {{"
                 ));
-                self.line(format!("e.check({span})?;"));
+                self.line(format!("e.step({span})?;"));
                 let subject = self.expr(iterable)?;
                 self.pattern_names(pattern)?;
                 let node = self.node(Node::Pattern(pattern));
                 self.line(format!(
-                    "e.enumeration({node}, {}, {}, {span})\n}};",
-                    subject.any(),
+                    "e.generate({node}, {}, {}, {span})\n}};",
+                    subject.arg(),
                     span_code(iterable.span)
                 ));
                 self.line(format!(
-                    "let {start} = {START}\ne.check({span})?;\n\
+                    "let {start} = {START}\ne.step({span})?;\n\
                      Ok(generator_steps(&{items}, {}, {span}))\n}};",
                     has_list(pattern)
                 ));
@@ -2964,13 +3070,13 @@ impl<'a> Emitter<'a> {
                     _ => format!("equal_steps({left}(e)?, {right}(e)?, &{right}, {restarts})"),
                 };
                 self.line(format!(
-                    "let {start} = {START}\ne.check({span})?;\nOk({code})\n}};"
+                    "let {start} = {START}\ne.step({span})?;\nOk({code})\n}};"
                 ));
             }
             ExprKind::Unary(op, operand) if op == "!" => {
                 let operand = self.start(operand)?;
                 self.line(format!(
-                    "let {start} = {START}\ne.check({span})?;\nOk(not_steps({operand}(e)?))\n}};"
+                    "let {start} = {START}\ne.step({span})?;\nOk(not_steps({operand}(e)?))\n}};"
                 ));
             }
             _ => {
@@ -2980,7 +3086,7 @@ impl<'a> Emitter<'a> {
                 ));
                 let code = self.boolean(condition, false)?;
                 self.line(format!(
-                    "Ok({code})\n}};\nlet {start} = {START}\ne.check({span})?;\n\
+                    "Ok({code})\n}};\nlet {start} = {START}\ne.step({span})?;\n\
                      Ok(value_steps(&{value}))\n}};"
                 ));
             }
@@ -2991,7 +3097,7 @@ impl<'a> Emitter<'a> {
     fn shared_keys(&mut self, names: &[(Ident, Kind)]) -> Vec<String> {
         let names = names.iter().map(|(name, _)| *name);
         let shared: Vec<_> = names.filter(|name| self.shared.contains(name)).collect();
-        shared.into_iter().map(|name| self.name(name)).collect()
+        shared.into_iter().map(|name| self.ident(name)).collect()
     }
     /// Write the code for the items of a generator. The evaluator computes the collection
     /// before it opens the scope of the clause. `scope`: see `scope`. None: the current scope.
@@ -3016,7 +3122,7 @@ impl<'a> Emitter<'a> {
     ) -> Res<()> {
         let fresh = place == Place::Fresh;
         let shares = self.is_shared(pattern);
-        let check = format!("e.check({})?;", span_code(span));
+        let check = format!("e.step({})?;", span_code(span));
         self.line(&check);
         if let (ExprKind::Range(first, last), true) =
             (&iterable.kind, is_direct(pattern) && !shares)
@@ -3081,8 +3187,8 @@ impl<'a> Emitter<'a> {
             self.fresh("x"),
         );
         self.line(format!(
-            "let ({items}, {ty}, {resolved}) = e.enumeration({node}, {}, {}, {})?;",
-            subject.any(),
+            "let ({items}, {ty}, {resolved}) = e.generate({node}, {}, {}, {})?;",
+            subject.arg(),
             span_code(iterable.span),
             span_code(span)
         ));
@@ -3111,7 +3217,11 @@ impl<'a> Emitter<'a> {
             e.line(format!(
                 "for {item} in {items}.iter() {{\n{check}\n\
              let Some([{}]) = e.element::<{}>(&{resolved}, {item}, &{ty})? else {{ continue }};",
-                parts.join(", "),
+                parts
+                    .iter()
+                    .map(|part| format!("mut {part}"))
+                    .collect::<Vec<_>>()
+                    .join(", "),
                 parts.len()
             ));
             e.scope(fresh, !once, |e| {
@@ -3140,26 +3250,70 @@ impl<'a> Emitter<'a> {
     /// An expression in its own Rust block. The temporary values end with the expression.
     /// A later assignment then owns its collection and does not copy it.
     fn expr(&mut self, expression: &'a Expr) -> Res<Operand> {
-        if let ExprKind::Name(_)
-        | ExprKind::Boolean(_)
-        | ExprKind::Integer(_)
-        | ExprKind::String(_) = expression.kind
-        {
-            return self.direct_expr(expression);
+        self.expr_in(expression, None)
+    }
+    /// Put the value of an expression in `place`.
+    fn expr_to(&mut self, expression: &'a Expr, place: &str) -> Res<()> {
+        let operand = self.expr_in(expression, Some(place))?;
+        self.store(place, &operand);
+        Ok(())
+    }
+    /// The code puts a new value of kind `Any` in `place`. None: a new variable. The value of a
+    /// Rust variable, or of another kind, stays where it is.
+    fn expr_in(&mut self, expression: &'a Expr, place: Option<&str>) -> Res<Operand> {
+        if is_simple(expression) {
+            return self.direct_expr(expression, place);
         }
         let start = self.out.len();
-        let operand = self.direct_expr(expression)?;
+        let result = self.fresh("r");
+        let operand = self.direct_expr(expression, Some(place.unwrap_or(&result)))?;
         if operand.variable {
+            // The operand is an operand of the last part.
             return Ok(operand);
         }
-        let result = self.fresh("r");
+        if operand.kind == Kind::Any {
+            let head = match place {
+                Some(_) => "{\n".into(),
+                None => format!("let mut {result} = void();\n{{\n"),
+            };
+            self.out.insert_str(start, &head);
+            let place = place.unwrap_or(&result);
+            self.store(place, &operand);
+            self.line("}");
+            return Ok(Operand::new(place, Kind::Any));
+        }
         self.out.insert_str(start, &format!("let {result} = {{\n"));
-        self.line(format!("{}\n}};", operand.code));
+        self.line(format!("{}\n}};", operand.owned()));
         Ok(Operand::new(result, operand.kind))
     }
-    fn direct_expr(&mut self, expression: &'a Expr) -> Res<Operand> {
+    /// The variable for a new value.
+    fn place(&mut self, place: Option<&str>) -> String {
+        match place {
+            Some(place) => place.into(),
+            None => self.slot(),
+        }
+    }
+    /// The Rust variable that owns the value of the operand.
+    fn hold(&mut self, operand: &Operand) -> String {
+        if operand.kind == Kind::Any && !operand.variable {
+            return operand.code.clone();
+        }
+        let slot = self.slot();
+        self.store(&slot, operand);
+        slot
+    }
+    /// The code of an `Arg` for an operation that also changes the variable `changed`.
+    fn arg_beside(&mut self, operand: &Operand, changed: &str) -> String {
+        if operand.variable && operand.code == changed {
+            format!("Take(&mut {})", self.hold(operand))
+        } else {
+            operand.arg()
+        }
+    }
+    fn direct_expr(&mut self, expression: &'a Expr, place: Option<&str>) -> Res<Operand> {
         let span = span_code(expression.span);
         self.at(expression.span);
+        let result = place.unwrap_or_default();
         Ok(match &expression.kind {
             ExprKind::Integer(raw) => match crate::session::parse_integer(raw) {
                 crate::integer::Integer::Small(n) => {
@@ -3168,10 +3322,15 @@ impl<'a> Emitter<'a> {
                 _ => self.keep(format!("crate::session::parse_integer({raw:?})"), Kind::Int),
             },
             ExprKind::Boolean(value) => Operand::new(value.to_string(), Kind::Bool),
-            ExprKind::String(value) => self.keep(format!("String::from({value:?})"), Kind::Str),
-            ExprKind::Name(name) => self.read(*name, expression.span)?,
+            ExprKind::String(value) => Operand {
+                literal: true,
+                ..Operand::new(format!("{value:?}"), Kind::Str)
+            },
+            ExprKind::Name(name) => self.read(*name, expression.span, place)?,
             ExprKind::Interpolated(parts) => self.interpolated(parts)?,
-            ExprKind::Call(callee, arguments) => self.call(callee, arguments, expression.span)?,
+            ExprKind::Call(callee, arguments) => {
+                self.call(callee, arguments, expression.span, result)?
+            }
             ExprKind::Binary(op, ..) if matches!(op.as_str(), "&&" | "||" | "==>" | "<==>") => {
                 Operand::new(self.boolean(expression, true)?, Kind::Bool)
             }
@@ -3189,52 +3348,57 @@ impl<'a> Emitter<'a> {
             ExprKind::Binary(op, left, right) => {
                 let a = self.expr(left)?;
                 let b = self.expr(right)?;
-                self.binary(op, &a, &b, right.span)
+                self.binary(op, &a, &b, right.span, result)
             }
             ExprKind::Unary(op, operand) => {
                 let operand = self.expr(operand)?;
                 if op == "-" && operand.kind == Kind::Int {
                     return Ok(self.keep(format!("-&{}", operand.code), Kind::Int));
                 }
-                self.keep(
-                    format!("e.unary_value({op:?}, {}, {span})?", operand.any()),
-                    Kind::Any,
+                self.put(
+                    result,
+                    "unary",
+                    format!("{op:?}, {}, {span}", operand.arg()),
                 )
             }
             ExprKind::Conditional(condition, yes, no) => {
                 let condition = self.boolean(condition, true)?;
-                self.choice(&format!("if {condition}"), yes, "else", no)?
+                self.choice(&condition, yes, no, result)?
             }
             ExprKind::Otherwise(value, otherwise) => {
-                let found = self.optional(value)?;
-                let result = self.fresh("t");
-                self.line(format!(
-                    "let {result} = if let Some(value) = {found} {{ value }} else {{"
-                ));
-                let other = self.expr(otherwise)?;
-                self.line(format!("{}\n}};", other.any()));
+                let found = self.optional(value, result)?;
+                self.line(format!("if !{found} {{"));
+                self.expr_to(otherwise, result)?;
+                self.line("}");
                 Operand::new(result, Kind::Any)
             }
             ExprKind::Defined(value) => Operand::new(self.defined(value)?, Kind::Bool),
-            ExprKind::Statement(statement) => self.value(statement)?,
+            ExprKind::Statement(statement) => self.value(statement, place)?,
             ExprKind::Index(receiver, keys) => {
                 let receiver = self.expr(receiver)?;
+                let span = span_code(keys[0].span);
+                if let [key] = &keys[..] {
+                    if !is_wildcard(key) {
+                        let key = self.expr(key)?.arg();
+                        let arguments = format!("{}, {key}, {span}", receiver.any_ref());
+                        return Ok(self.put(result, "select", arguments));
+                    }
+                }
                 let codes = self.keys(keys)?;
-                let code = format!(
-                    "e.subscript({}, &[{codes}], {})?",
-                    receiver.any_ref(),
-                    span_code(keys[0].span)
-                );
-                self.keep(code, Kind::Any)
+                let receiver = receiver.any_ref();
+                self.put_result(
+                    result,
+                    format!("e.subscript({receiver}, &[{codes}], {span})"),
+                )
             }
             ExprKind::Field(receiver, name) => {
                 let value = self.expr(receiver)?;
-                let code = format!(
-                    "e.field_result({}, {name:?}, {})?",
-                    value.any_ref(),
-                    span_code(receiver.span)
-                );
-                self.keep(code, Kind::Any)
+                let span = span_code(receiver.span);
+                self.put(
+                    result,
+                    "field",
+                    format!("{}, {name:?}, {span}", value.any_ref()),
+                )
             }
             ExprKind::Has(receiver, name) => {
                 let value = self.expr(receiver)?;
@@ -3260,42 +3424,39 @@ impl<'a> Emitter<'a> {
                 let receiver = self.expr(receiver)?;
                 let update = self.expr(value)?;
                 let code = format!(
-                    "e.field_update({}, {name:?}, {}, {})?",
+                    "e.field_update({}, {name:?}, {}, {})",
                     receiver.any(),
                     update.any(),
                     span_code(value.span)
                 );
-                self.keep(code, Kind::Any)
+                self.put_result(result, code)
             }
             ExprKind::Project(receiver, _) => {
                 let node = self.node(Node::Expr(expression));
                 let value = self.expr(receiver)?;
-                self.keep(
-                    format!("e.project({}, {node})?", value.any_ref()),
-                    Kind::Any,
-                )
+                self.put(result, "project", format!("{}, {node}", value.any_ref()))
             }
             ExprKind::Range(first, last) => {
                 let first = self.expr(first)?;
                 let last = self.expr(last)?;
                 let code = format!(
-                    "e.numeric_range({}, None, {}, {span})?",
+                    "e.numeric_range({}, None, {}, {span})",
                     first.any(),
                     last.any()
                 );
-                self.keep(code, Kind::Any)
+                self.put_result(result, code)
             }
             ExprKind::RangeStep(first, second, last) => {
                 let first = self.expr(first)?;
                 let last = self.expr(last)?;
                 let second = self.expr(second)?;
                 let code = format!(
-                    "e.numeric_range({}, Some({}), {}, {span})?",
+                    "e.numeric_range({}, Some({}), {}, {span})",
                     first.any(),
                     second.any(),
                     last.any()
                 );
-                self.keep(code, Kind::Any)
+                self.put_result(result, code)
             }
             ExprKind::Slice {
                 value,
@@ -3313,30 +3474,29 @@ impl<'a> Emitter<'a> {
                 }
                 let last = end.as_ref().or(second.as_ref()).or(start.as_ref());
                 let code = format!(
-                    "e.slice_value({}, [{}], {}, {span})?",
+                    "e.slice_value({}, [{}], {}, {span})",
                     receiver.any(),
                     bounds.join(", "),
                     span_code(last.map_or(expression.span, |bound| bound.span))
                 );
-                self.keep(code, Kind::Any)
+                self.put_result(result, code)
             }
             ExprKind::Tuple(items) => {
-                let mut codes = Vec::new();
-                for item in items {
-                    codes.push(self.required(item)?);
+                let parts = self.fresh("a");
+                self.line(format!("let mut {parts} = slots::<{}>();", items.len()));
+                for (at, item) in items.iter().enumerate() {
+                    self.required_to(item, &format!("{parts}[{at}]"))?;
                 }
-                self.keep(
-                    format!("TypedValue::tuple(vec![{}])", codes.join(", ")),
-                    Kind::Any,
-                )
+                self.line(format!("tuple(&mut {result}, &mut {parts});"));
+                Operand::new(result, Kind::Any)
             }
             ExprKind::List(items) | ExprKind::Set(items) => {
                 let set = matches!(expression.kind, ExprKind::Set(_));
-                self.collection(set, |e, collector| {
+                self.collection(set, result, |e, collector| {
                     e.elements(items, collector, expression.span)
                 })?
             }
-            ExprKind::Map(items) => self.mapping(|e, collector| {
+            ExprKind::Map(items) => self.mapping(result, |e, collector| {
                 for (key, value) in items {
                     e.entry(key, value, collector, expression.span, true)?;
                 }
@@ -3350,14 +3510,16 @@ impl<'a> Emitter<'a> {
             } => {
                 let span = expression.span;
                 match (kind, map_value) {
-                    (CollectionKind::Map, Some(value)) => self.mapping(|e, collector| {
-                        e.clauses(clauses, false, Mode::Shared, &mut |e| {
-                            e.entry(&results[0], value, collector, span, false)
-                        })
-                    })?,
+                    (CollectionKind::Map, Some(value)) => {
+                        self.mapping(result, |e, collector| {
+                            e.clauses(clauses, false, Mode::Shared, &mut |e| {
+                                e.entry(&results[0], value, collector, span, false)
+                            })
+                        })?
+                    }
                     (CollectionKind::List | CollectionKind::Set, None) => {
                         let set = matches!(kind, CollectionKind::Set);
-                        self.collection(set, |e, collector| {
+                        self.collection(set, result, |e, collector| {
                             e.clauses(clauses, false, Mode::Shared, &mut |e| {
                                 e.elements(results, collector, span)
                             })
@@ -3369,7 +3531,7 @@ impl<'a> Emitter<'a> {
             ExprKind::Quantifier { all, clauses } => self.quantifier(*all, clauses)?,
             ExprKind::Reducer {
                 initial,
-                result,
+                result: value,
                 clauses,
             } => {
                 let it: Ident = "it".into();
@@ -3379,12 +3541,9 @@ impl<'a> Emitter<'a> {
                     self.search(it)?;
                 }
                 let dynamic = self.dynamic.contains(&it);
-                let first = self.required(initial)?;
-                let value = self.fresh("t");
                 let accumulator = self.fresh("accumulator");
-                self.line(format!(
-                    "let {value} = {{\nlet mut {accumulator} = {first};"
-                ));
+                self.line(format!("let mut {accumulator} = void();"));
+                self.required_to(initial, &accumulator)?;
                 self.scoped(|e| {
                     let shared = e.shared.contains(&it);
                     if !dynamic {
@@ -3407,24 +3566,24 @@ impl<'a> Emitter<'a> {
                             let key = e.name(it);
                             e.line(format!("e.set_nearest({key}, {accumulator}.clone());"));
                         } else if shared {
-                            e.give(it, Kind::Any, &format!("{accumulator}.clone()"), true);
+                            e.give(it, Kind::Any, &format!("Copy(&{accumulator})"), true);
                         }
-                        let next = e.required(result)?;
-                        e.line(format!("{accumulator} = {next};"));
+                        let next = e.slot();
+                        e.required_to(value, &next)?;
+                        e.store(&accumulator, &Operand::new(next, Kind::Any));
                         Ok(())
                     })
                 })?;
-                self.line(format!("{accumulator}\n}};"));
-                Operand::new(value, Kind::Any)
+                Operand::new(accumulator, Kind::Any)
             }
             ExprKind::Real(raw) => {
-                self.keep(format!("e.real_literal({raw:?}, {span})?"), Kind::Any)
+                self.put_result(result, format!("e.real_literal({raw:?}, {span})"))
             }
             ExprKind::Rational(raw) => {
-                self.keep(format!("e.rational_literal({raw:?}, {span})?"), Kind::Any)
+                self.put_result(result, format!("e.rational_literal({raw:?}, {span})"))
             }
             ExprKind::DateTime(raw) => {
-                self.keep(format!("e.datetime_literal({raw:?}, {span})?"), Kind::Any)
+                self.put_result(result, format!("e.datetime_literal({raw:?}, {span})"))
             }
             ExprKind::Location(parts) => {
                 let uri = self.fresh("uri");
@@ -3438,43 +3597,42 @@ impl<'a> Emitter<'a> {
                             let operand = self.expr(value)?;
                             self.line(format!(
                                 "e.location_part(&mut {uri}, {}, {})?;",
-                                operand.any(),
+                                operand.arg(),
                                 span_code(value.span)
                             ));
                         }
                     }
                 }
-                self.keep(
-                    format!("e.location_literal(&[LocationPart::Text({uri})], {span})?"),
-                    Kind::Any,
+                self.put_result(
+                    result,
+                    format!("e.location_literal(&[LocationPart::Text({uri})], {span})"),
                 )
             }
             ExprKind::Lambda { .. } => {
                 self.need_frame();
                 let node = self.node(Node::Expr(expression));
-                self.keep(format!("e.closure({node})?"), Kind::Any)
+                self.put(result, "closure", node)
             }
-            ExprKind::Visit { subject, cases, .. } => self.visit(expression, subject, cases)?,
+            ExprKind::Visit { subject, cases, .. } => {
+                self.visit(expression, subject, cases, result)?
+            }
             ExprKind::Reify(_) => {
                 let node = self.node(Node::Expr(expression));
-                let code = format!("e.reified_type(Evaluator::type_operand({node}), {span})?");
-                self.keep(code, Kind::Any)
+                let code = format!("e.reified_type(type_operand({node}), {span})");
+                self.put_result(result, code)
             }
             ExprKind::Concrete(..) => {
                 let node = self.node(Node::Expr(expression));
-                let result = self.fresh("t");
-                self.line(format!("let {result} = {{"));
                 let uses = Uses::of(Node::Expr(expression));
-                self.with_locals(&uses, &format!("e.concrete({node})"), "value")?;
-                self.line("value\n};");
+                self.with_locals(&uses, &format!("e.concrete(&mut {result}, {node})"))?;
                 Operand::new(result, Kind::Any)
             }
             ExprKind::InlineParse(_, input) => {
                 let node = self.node(Node::Expr(expression));
                 let input = self.expr(input)?;
-                let ty = format!("Evaluator::type_operand({node})");
-                let code = format!("e.inline_parse({ty}, {}, {span})?", input.any());
-                self.keep(code, Kind::Any)
+                let ty = format!("type_operand({node})");
+                let code = format!("e.inline_parse({ty}, {}, {span})", input.any());
+                self.put_result(result, code)
             }
             ExprKind::Splice(_) => self.failed(
                 expression.span,
@@ -3487,11 +3645,12 @@ impl<'a> Emitter<'a> {
     fn failed(&mut self, span: Span, kind: &str, message: &str) -> Operand {
         let result = self.fresh("t");
         let code = error_code(span, kind, message);
-        self.line(format!("let {result}: TypedValue = {code}"));
+        self.line(format!("let mut {result}: TypedValue = {code}"));
         Operand::new(result, Kind::Any)
     }
-    /// The variable for the optional value of the left operand of `?`.
-    fn optional(&mut self, value: &'a Expr) -> Res<String> {
+    /// Put the value of the left operand of `?` in `place`. The result is the code of a Boolean
+    /// that is false if there is no value.
+    fn optional(&mut self, value: &'a Expr, place: &str) -> Res<String> {
         let found = self.fresh("o");
         match &value.kind {
             ExprKind::Index(receiver, keys)
@@ -3502,51 +3661,43 @@ impl<'a> Emitter<'a> {
             {
                 let receiver = self.expr(receiver)?;
                 let index = self.expr(&keys[0])?;
-                let span = span_code(keys[0].span);
                 self.line(format!(
-                    "let value = {};\nlet keys = [Some({})];\n\
-                     let defined = e.subscript_defined(value, &keys, {span});\n\
-                     let {found} = e.optional(defined, |e| e.subscript(value, &keys, {span}))?;",
+                    "let {found} = e.optional_element(&mut {place}, {}, {}, {})?;",
                     receiver.any_ref(),
-                    index.any(),
+                    index.arg(),
+                    span_code(keys[0].span)
                 ));
             }
             ExprKind::Field(receiver, name) if is_simple(receiver) => {
                 let span = span_code(receiver.span);
                 let receiver = self.expr(receiver)?;
                 self.line(format!(
-                    "let value = {};\n\
-                     let defined = e.field_defined(value, {name:?}, {span});\n\
-                     let {found} = e.optional(defined, |e| e.field_result(value, {name:?}, {span}))?;",
+                    "let {found} = e.optional_field(&mut {place}, {}, {name:?}, {span})?;",
                     receiver.any_ref(),
                 ));
             }
             _ => {
                 // The evaluator computes the value again after the test.
                 let defined = self.defined(value)?;
-                self.line(format!(
-                    "let mut {found} = None::<TypedValue>;\nif {defined} {{"
-                ));
-                let result = self.catching(value)?;
+                self.line(format!("let mut {found} = false;\nif {defined} {{"));
+                let result = self.catching(value, place)?;
                 self.line(format!("{found} = {result};\n}}"));
             }
         }
         Ok(found)
     }
-    /// Compute a value in a Rust closure. The result is the variable for the optional value.
-    /// None: the evaluation gives a runtime error.
-    fn catching(&mut self, value: &'a Expr) -> Res<String> {
+    /// Compute a value in a Rust closure, and put it in `place`. The result is the code of a
+    /// Boolean. False: the evaluation gives a runtime error.
+    fn catching(&mut self, value: &'a Expr, place: &str) -> Res<String> {
         let result = self.fresh("w");
         let restore = self.restore();
         self.closure(false, &result, |e| {
             e.line(format!("let mut {result} = {CALL}"));
-            let value = e.expr(value)?;
-            e.line(format!("Ok({})\n{END}\n{restore}", value.any()));
+            e.expr_to(value, place)?;
+            e.line(format!("Ok(())\n{END}\n{restore}"));
             Ok(())
         })?;
-        let caught = self.fresh("t");
-        self.line(format!("let {caught} = Evaluator::if_computed({result})?;"));
-        Ok(caught)
+        Ok(self.keep(format!("computed({result})?"), Kind::Bool).code)
     }
     /// The test if an expression has a value, as a Rust Boolean.
     fn defined(&mut self, value: &'a Expr) -> Res<String> {
@@ -3573,7 +3724,7 @@ impl<'a> Emitter<'a> {
                     }
                     (None, None) => {
                         let key = self.name(*name);
-                        format!("e.name_defined({key}, {})?", span_code(value.span))
+                        format!("e.is_defined({key}, {})?", span_code(value.span))
                     }
                 }
             }
@@ -3590,47 +3741,48 @@ impl<'a> Emitter<'a> {
             ExprKind::Field(receiver, name) => {
                 let span = span_code(receiver.span);
                 let receiver = self.expr(receiver)?;
-                format!("e.field_defined({}, {name:?}, {span})?", receiver.any_ref())
+                format!("e.has_value({}, {name:?}, {span})?", receiver.any_ref())
             }
-            _ => format!("{}.is_some()", self.catching(value)?),
+            _ => {
+                let slot = self.slot();
+                return self.catching(value, &slot);
+            }
         };
         Ok(self.keep(code, Kind::Bool).code)
     }
     /// The value of a name.
-    fn read(&mut self, name: Ident, span: Span) -> Res<Operand> {
+    fn read(&mut self, name: Ident, span: Span, place: Option<&str>) -> Res<Operand> {
         let span = span_code(span);
-        Ok(match self.known(name)? {
-            Some(variable) if variable.shared => {
+        let variable = match self.known(name)? {
+            Some(variable) if !variable.shared => variable,
+            variable => {
+                let place = self.place(place);
                 let key = self.name(name);
-                let value = variable
-                    .kind
-                    .unwrap_any(&format!("e.global({key}, {span})?"));
-                self.keep(value, variable.kind)
+                let value = self.put(&place, "load", format!("{key}, {span}"));
+                return Ok(match variable.map_or(Kind::Any, |variable| variable.kind) {
+                    Kind::Any => value,
+                    kind => self.keep(kind.unwrap_any(&place), kind),
+                });
             }
-            Some(variable) => {
-                if variable.unset {
-                    self.line(format!(
-                        "e.initialized(&{}, {:?}, {span})?;",
-                        variable.code,
-                        name.as_str()
-                    ));
-                }
-                let operand = Operand {
-                    code: variable.code,
-                    kind: variable.kind,
-                    variable: true,
-                };
-                // Another part of the expression can change the variable before the use.
-                if self.changing.contains(&name) {
-                    return Ok(self.keep(operand.owned(), operand.kind));
-                }
-                operand
-            }
-            None => {
-                let key = self.name(name);
-                self.keep(format!("e.global({key}, {span})?"), Kind::Any)
-            }
-        })
+        };
+        if variable.unset {
+            self.line(format!(
+                "e.initialized(&{}, {:?}, {span})?;",
+                variable.code,
+                name.as_str()
+            ));
+        }
+        let operand = Operand::variable(variable.code, variable.kind);
+        // Another part of the expression can change the variable before the use.
+        if !self.changing.contains(&name) {
+            return Ok(operand);
+        }
+        if operand.kind != Kind::Any {
+            return Ok(self.keep(operand.owned(), operand.kind));
+        }
+        let place = self.place(place);
+        self.store(&place, &operand);
+        Ok(Operand::new(place, Kind::Any))
     }
     /// The keys of a subscript. A wildcard is `None`.
     fn keys(&mut self, keys: &'a [Expr]) -> Res<String> {
@@ -3644,41 +3796,44 @@ impl<'a> Emitter<'a> {
         }
         Ok(codes.join(", "))
     }
-    fn choice(&mut self, test: &str, yes: &'a Expr, other: &str, no: &'a Expr) -> Res<Operand> {
-        let result = self.fresh("t");
+    fn choice(
+        &mut self,
+        condition: &str,
+        yes: &'a Expr,
+        no: &'a Expr,
+        place: &str,
+    ) -> Res<Operand> {
         let start = self.out.len();
-        self.line(format!("let {result} = {test} {{"));
-        let a = self.expr(yes)?;
-        let middle = self.out.len();
-        self.line(format!("}} {other} {{"));
-        let b = self.expr(no)?;
-        let kind = if a.kind == b.kind { a.kind } else { Kind::Any };
-        let code = |operand: &Operand| {
-            if kind == Kind::Any {
-                operand.any()
-            } else {
-                operand.owned()
-            }
-        };
-        self.line(format!("{}\n}};", code(&b)));
-        self.out.insert_str(middle, &format!("{}\n", code(&a)));
-        debug_assert!(start < middle);
-        Ok(Operand::new(result, kind))
-    }
-    /// The code of a value that is not void.
-    fn required(&mut self, expression: &'a Expr) -> Res<String> {
-        let value = self.expr(expression)?;
-        if value.kind != Kind::Any {
-            return Ok(value.any());
+        let first = self.expr_in(yes, Some(place))?;
+        let first_code = self.out.split_off(start);
+        let second = self.expr_in(no, Some(place))?;
+        let second_code = self.out.split_off(start);
+        if first.kind == second.kind && first.kind != Kind::Any {
+            let code = format!(
+                "if {condition} {{\n{first_code}{}\n}} else {{\n{second_code}{}\n}}",
+                first.owned(),
+                second.owned()
+            );
+            return Ok(self.keep(code, first.kind));
         }
-        let code = format!(
-            "e.required_value({}, {})?",
-            value.owned(),
-            span_code(expression.span)
-        );
-        Ok(self.keep(code, Kind::Any).code)
+        self.line(format!("if {condition} {{\n{first_code}"));
+        self.store(place, &first);
+        self.line(format!("}} else {{\n{second_code}"));
+        self.store(place, &second);
+        self.line("}");
+        Ok(Operand::new(place, Kind::Any))
     }
-    fn binary(&mut self, op: &str, a: &Operand, b: &Operand, span: Span) -> Operand {
+    /// Put a value that is not void in `place`.
+    fn required_to(&mut self, expression: &'a Expr, place: &str) -> Res<()> {
+        let value = self.expr_in(expression, Some(place))?;
+        if value.kind == Kind::Any && !has_value(expression) {
+            let span = span_code(expression.span);
+            self.line(format!("e.required(&{}, {span})?;", value.code));
+        }
+        self.store(place, &value);
+        Ok(())
+    }
+    fn binary(&mut self, op: &str, a: &Operand, b: &Operand, span: Span, place: &str) -> Operand {
         let same = a.kind == b.kind;
         match (a.kind, op) {
             (Kind::Int, "+" | "-" | "*") if same => {
@@ -3692,89 +3847,89 @@ impl<'a> Emitter<'a> {
             }
             _ => {}
         }
-        let code = format!(
-            "e.binary_typed({op:?}, {}, {}, {})?",
-            a.any(),
-            b.any(),
-            span_code(span)
-        );
+        let arguments = format!("{op:?}, {}, {}, {}", a.arg(), b.arg(), span_code(span));
         if matches!(op, "==" | "!=" | "<" | "<=" | ">" | ">=" | "in" | "notin") {
-            return self.keep(format!("to_bool({code})"), Kind::Bool);
+            return self.keep(format!("e.compare({arguments})?"), Kind::Bool);
         }
-        self.keep(code, Kind::Any)
+        self.put(place, "operate", arguments)
     }
     fn call(
         &mut self,
         callee: &'a Expr,
         arguments: &'a [CallArgument],
         span: Span,
+        place: &str,
     ) -> Res<Operand> {
-        let place = span_code(callee.span);
+        let at = span_code(callee.span);
         let function = self.fresh("f");
         let is_global = match &callee.kind {
             ExprKind::Name(name) => self.known(*name)?.is_none_or(|variable| variable.shared),
             _ => false,
         };
+        self.line(format!("let mut {function} = Callee::new();"));
         match &callee.kind {
             ExprKind::Name(name) if is_global => {
                 self.at(callee.span);
                 let key = self.name(*name);
-                self.line(format!("let {function} = e.callee({key}, {place})?;"));
+                self.line(format!("e.callee(&mut {function}, {key}, {at})?;"));
             }
             _ => {
                 let value = self.expr(callee)?;
                 self.line(format!(
-                    "let {function} = {};\ne.check_callee(&{function}, {place})?;\n\
-                     let {function} = Callee::from(&{function});",
-                    value.any()
+                    "e.value_callee(&mut {function}, {}, {at})?;",
+                    value.any_ref()
                 ));
             }
         }
-        let mut positional = Vec::new();
-        let mut keywords = Vec::new();
+        let positional = arguments
+            .iter()
+            .filter(|argument| matches!(argument, CallArgument::Positional(_)))
+            .count();
+        let (values, keywords) = (self.fresh("a"), self.fresh("w"));
+        self.line(format!("let mut {values} = slots::<{positional}>();"));
+        if positional < arguments.len() {
+            self.line(format!("let mut {keywords} = crate::VecMap::new();"));
+        }
+        let mut next = 0;
         for argument in arguments {
             match argument {
                 CallArgument::Positional(value) => {
-                    let operand = self.expr(value)?;
-                    positional.push(if operand.kind == Kind::Any {
-                        let code = format!(
-                            "e.argument({}, {})?",
-                            operand.owned(),
-                            span_code(value.span)
-                        );
-                        self.keep(code, Kind::Any).code
-                    } else {
-                        operand.any()
-                    });
+                    let place = format!("{values}[{next}]");
+                    next += 1;
+                    let operand = self.expr_in(value, Some(&place))?;
+                    if operand.kind == Kind::Any && !has_value(value) {
+                        let span = span_code(value.span);
+                        self.line(format!("e.argument(&{}, {span})?;", operand.code));
+                    }
+                    self.store(&place, &operand);
                 }
                 CallArgument::Keyword(name, value) => {
-                    let operand = self.expr(value)?;
-                    let value = self.keep(operand.any(), Kind::Any).code;
-                    keywords.push(format!("w.insert({name:?}.into(), {value});"));
+                    let value = self.expr(value)?.arg();
+                    self.line(format!("keyword(&mut {keywords}, {name:?}, {value});"));
                 }
             }
         }
-        let keywords = if keywords.is_empty() {
-            "crate::VecMap::new()".into()
-        } else {
-            format!(
-                "{{ let mut w = crate::VecMap::new(); {} w }}",
-                keywords.join(" ")
-            )
-        };
         let qualified = match &callee.kind {
             ExprKind::Name(name) if crate::scopes::split_qualified(name).is_some() => {
-                format!("Some({:?})", name.as_str())
+                Some(name.as_str())
             }
-            _ => "None".into(),
+            _ => None,
         };
-        let code = format!(
-            "e.invoke({function}, vec![{}], {keywords}, {qualified}, {}, {})?",
-            positional.join(", "),
-            span_code(span),
-            self.source.trim_end(span).end
-        );
-        Ok(self.keep(code, Kind::Any))
+        let (end, whole, span) = (self.source.trim_end(span).end, span, span_code(span));
+        let (count, operands) = (arguments.len(), format!("&mut {function}, &mut {values}"));
+        if positional == count && qualified.is_none() && end == whole.end {
+            return Ok(self.put(place, "invoke", format!("{operands}, {span}")));
+        }
+        let keywords = if positional < count {
+            keywords
+        } else {
+            "crate::VecMap::new()".into()
+        };
+        Ok(self.put(
+            place,
+            "invoke_with",
+            format!("{operands}, &mut {keywords}, {qualified:?}, {span}, {end}"),
+        ))
     }
     fn interpolated(&mut self, parts: &'a [StringPart]) -> Res<Operand> {
         let text = self.fresh("text");
@@ -3819,8 +3974,8 @@ impl<'a> Emitter<'a> {
                 StringPart::Expression(value) => {
                     let operand = self.expr(value)?;
                     self.line(format!(
-                        "e.insert_text({}, &mut {text}, {})?;",
-                        operand.any(),
+                        "e.add_text({}, &mut {text}, {})?;",
+                        operand.arg(),
                         span_code(value.span)
                     ));
                 }
@@ -3903,18 +4058,25 @@ impl<'a> Emitter<'a> {
     fn collection(
         &mut self,
         set: bool,
+        place: &str,
         write: impl FnOnce(&mut Self, &str) -> Res<()>,
     ) -> Res<Operand> {
         let collector = self.fresh("c");
         self.line(format!("let mut {collector} = Collector::new({set});"));
         write(self, &collector)?;
-        Ok(self.keep(format!("{collector}.finish()"), Kind::Any))
+        self.line(format!("{collector}.finish(&mut {place});"));
+        Ok(Operand::new(place, Kind::Any))
     }
-    fn mapping(&mut self, write: impl FnOnce(&mut Self, &str) -> Res<()>) -> Res<Operand> {
+    fn mapping(
+        &mut self,
+        place: &str,
+        write: impl FnOnce(&mut Self, &str) -> Res<()>,
+    ) -> Res<Operand> {
         let collector = self.fresh("c");
         self.line(format!("let mut {collector} = MapCollector::new();"));
         write(self, &collector)?;
-        Ok(self.keep(format!("{collector}.finish()"), Kind::Any))
+        self.line(format!("{collector}.finish(&mut {place});"));
+        Ok(Operand::new(place, Kind::Any))
     }
     fn elements(&mut self, items: &'a [Expr], collector: &str, _span: Span) -> Res<()> {
         for item in items {
@@ -3922,10 +4084,10 @@ impl<'a> Emitter<'a> {
             self.line("{");
             if let ExprKind::Splice(inner) = &item.kind {
                 let value = self.expr(inner)?;
-                self.line(format!("{collector}.splice(e, {}, {span})?;", value.any()));
+                self.line(format!("{collector}.splice(e, {}, {span})?;", value.arg()));
             } else {
                 let value = self.expr(item)?;
-                self.line(format!("{collector}.add(e, {}, {span})?;", value.any()));
+                self.line(format!("{collector}.add(e, {}, {span})?;", value.arg()));
             }
             self.line("}");
         }
@@ -3940,10 +4102,11 @@ impl<'a> Emitter<'a> {
         unique: bool,
     ) -> Res<()> {
         self.line("{");
-        let first = self.required(key)?;
-        let second = self.required(value)?;
+        let (first, second) = (self.slot(), self.slot());
+        self.required_to(key, &first)?;
+        self.required_to(value, &second)?;
         self.line(format!(
-            "{collector}.add(e, ({first}, {}), {second}, {}, {unique})?;\n}}",
+            "{collector}.add(e, (&mut {first}, {}), &mut {second}, {}, {unique})?;\n}}",
             span_code(key.span),
             span_code(span)
         ));
@@ -3990,6 +4153,22 @@ fn is_simple(expression: &Expr) -> bool {
     matches!(
         expression.kind,
         ExprKind::Name(_) | ExprKind::Integer(_) | ExprKind::String(_) | ExprKind::Boolean(_)
+    )
+}
+/// The value cannot be void.
+fn has_value(expression: &Expr) -> bool {
+    matches!(
+        expression.kind,
+        ExprKind::Real(_)
+            | ExprKind::Rational(_)
+            | ExprKind::DateTime(_)
+            | ExprKind::Location(_)
+            | ExprKind::Tuple(_)
+            | ExprKind::List(_)
+            | ExprKind::Set(_)
+            | ExprKind::Map(_)
+            | ExprKind::Comprehension { .. }
+            | ExprKind::Lambda { .. }
     )
 }
 /// The expression can have more solutions, or sets variables in the current scope.

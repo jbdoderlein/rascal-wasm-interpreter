@@ -5,6 +5,10 @@
 //! Compiled code keeps local variables in Rust variables, and calls the evaluator for the
 //! semantics of each operation. An assignment to a part of a value gives the evaluator the
 //! syntax node of its target, and copies of the local variables in a temporary scope.
+//!
+//! The size of the compiled code depends on the form of the operations. An operation puts its
+//! value in a variable of the caller, and its result fits in a register: `Done` or `Test`. An
+//! `Arg` tells the operation to copy a variable or to take a value, so the caller has no copy.
 #![cfg_attr(not(compiled_modules), allow(dead_code))] // Only compiled code uses the operations.
 use super::patterns::{
     dynamic_matches, literal_matches, pin_matches, MatchBindings, MatchError, Matcher,
@@ -21,6 +25,31 @@ use std::ops::Range;
 use std::sync::OnceLock;
 
 pub(super) type CompiledResult = Result<Option<TypedValue>, ExecutionError>;
+/// An error in one pointer.
+type Stop = Box<ExecutionError>;
+type Done = Result<(), Stop>;
+type Test = Result<bool, Stop>;
+impl From<Stop> for ExecutionError {
+    #[inline(never)]
+    fn from(stop: Stop) -> Self {
+        *stop
+    }
+}
+/// An argument of an operation.
+enum Arg<'a> {
+    /// The operation takes the value. The variable of the caller is then void.
+    Take(&'a mut TypedValue),
+    Copy(&'a TypedValue),
+}
+use Arg::{Copy, Take};
+impl Arg<'_> {
+    fn get(self) -> TypedValue {
+        match self {
+            Take(value) => std::mem::replace(value, void()),
+            Copy(value) => value.clone(),
+        }
+    }
+}
 
 /// The compiled functions of one module text.
 pub(crate) struct CompiledModule {
@@ -36,19 +65,31 @@ pub(crate) struct CompiledModule {
 pub(crate) struct CompiledValue {
     pub start: usize,
     pub end: usize,
-    run: for<'a, 'b> fn(&'a mut Evaluator<'b>, &Expr) -> CompiledResult,
+    run: for<'a, 'b> fn(&'a mut Evaluator<'b>, &Expr, &mut TypedValue) -> Done,
 }
-/// `None` from `run` rejects the call. Then the next alternative gets the arguments.
+/// `run` puts the result in its last argument. An uninitialized value rejects the call. Then the
+/// next alternative gets the arguments.
 pub(crate) struct CompiledFunction {
     pub start: usize,
     pub end: usize,
     pub assumptions: Assumptions,
-    run: for<'a, 'b> fn(&'a mut Evaluator<'b>, &Function, &[TypedValue], &Call) -> CompiledResult,
+    run: for<'a, 'b> fn(
+        &'a mut Evaluator<'b>,
+        &Function,
+        &[TypedValue],
+        &Call,
+        &mut TypedValue,
+    ) -> Done,
 }
 /// A resolved callee. A call of functions does not need a copy of their type.
 enum Callee {
     Functions(Shared<Vec<FunctionCandidate>>),
     Value(TypedValue),
+}
+impl Callee {
+    fn new() -> Self {
+        Self::Value(void())
+    }
 }
 impl From<&TypedValue> for Callee {
     fn from(value: &TypedValue) -> Self {
@@ -97,7 +138,7 @@ pub(super) static FORMATTER: CompiledFunction = CompiledFunction {
         no_name: &[],
         names: OnceLock::new(),
     },
-    run: |_, _, _, _| Ok(None),
+    run: |_, _, _, _, out| reject(out),
 };
 
 pub(super) fn find(source: &Source, span: Span) -> Option<&'static CompiledFunction> {
@@ -233,6 +274,7 @@ impl Ready {
     }
 }
 
+#[inline(always)]
 const fn s(start: usize, end: usize) -> Span {
     Span { start, end }
 }
@@ -254,7 +296,7 @@ fn string(value: String) -> TypedValue {
         ty: Type::Str,
     }
 }
-fn void() -> TypedValue {
+const fn void() -> TypedValue {
     TypedValue {
         value: Value::Void,
         ty: Type::Void,
@@ -267,23 +309,93 @@ fn unset(ty: Type) -> TypedValue {
     }
 }
 // The static type of these values is known. Another value is an error in the compiler.
-fn to_int(value: TypedValue) -> Integer {
-    match value.value {
+fn to_int(value: &mut TypedValue) -> Integer {
+    match std::mem::replace(&mut value.value, Value::Void) {
         Value::Integer(value) => value,
         other => panic!("Compiled code expected an integer, not {other:?}."),
     }
 }
-fn to_bool(value: TypedValue) -> bool {
+fn to_bool(value: &mut TypedValue) -> bool {
     match value.value {
         Value::Boolean(value) => value,
-        other => panic!("Compiled code expected a Boolean, not {other:?}."),
+        _ => panic!("Compiled code expected a Boolean, not {value:?}."),
     }
 }
-fn to_str(value: TypedValue) -> String {
-    match value.value {
+fn to_str(value: &mut TypedValue) -> String {
+    match std::mem::replace(&mut value.value, Value::Void) {
         Value::String(value) => value,
         other => panic!("Compiled code expected a string, not {other:?}."),
     }
+}
+fn text(value: &str) -> String {
+    value.into()
+}
+fn set_text(place: &mut TypedValue, value: &str) {
+    *place = string(value.into());
+}
+fn store(place: &mut TypedValue, value: Arg) {
+    *place = value.get();
+}
+/// Store the result of an operation of the evaluator.
+fn put(place: &mut TypedValue, result: Result<TypedValue, ExecutionError>) -> Done {
+    *place = result?;
+    Ok(())
+}
+/// The variables for the parts of a tuple or for the arguments of a call.
+fn slots<const N: usize>() -> [TypedValue; N] {
+    [const { void() }; N]
+}
+fn take_all(values: &mut [TypedValue]) -> Vec<TypedValue> {
+    values.iter_mut().map(|value| Take(value).get()).collect()
+}
+fn tuple(place: &mut TypedValue, parts: &mut [TypedValue]) {
+    *place = TypedValue::tuple(take_all(parts));
+}
+fn keyword(keywords: &mut crate::VecMap<TypedValue>, name: &str, value: Arg) {
+    keywords.insert(name.into(), value.get());
+}
+fn name(k: &Ready, at: usize) -> Ident {
+    k.name(at)
+}
+/// The type of `#T` and of `[T] input`.
+fn type_operand(k: &Ready, node: usize) -> &Type {
+    match &k.expr(node).kind {
+        ExprKind::Reify(ty) | ExprKind::InlineParse(ty, _) => ty,
+        _ => unreachable!(),
+    }
+}
+/// The value of a formal parameter.
+fn formal(f: &Function, args: &[TypedValue], at: usize) -> TypedValue {
+    TypedValue {
+        value: args[at].value.clone(),
+        ty: f.parameter_types[at].clone(),
+    }
+}
+/// The end of a function that does not accept the arguments.
+fn reject(out: &mut TypedValue) -> Done {
+    *out = unset(Type::Void);
+    Ok(())
+}
+fn transfer(flow: Flow) -> ExecutionError {
+    ExecutionError::Transfer(Box::new(flow))
+}
+fn skips(k: &Ready, pattern: usize, value: &TypedValue) -> bool {
+    super::functions::skips_case(k.pattern(pattern), &value.value)
+}
+/// False: the evaluation of a value gave a runtime error.
+fn computed(result: Done) -> Test {
+    match result {
+        Ok(()) => Ok(true),
+        Err(error) if Evaluator::runtime_failure(&error) => Ok(false),
+        Err(error) => Err(error),
+    }
+}
+/// See `stops` in `exceptions`.
+fn ends(result: &mut Done) -> bool {
+    let outcome = std::mem::replace(result, Ok(())).map_err(|stop| *stop);
+    let ends = super::exceptions::stops(&outcome);
+    *result = outcome.map_err(Box::new);
+    ends
 }
 
 /// The solutions of one pattern for one value.
@@ -307,8 +419,9 @@ enum Bound {
     Shared(MatchBindings),
 }
 impl Bound {
-    fn take(&mut self, name: Ident) -> TypedValue {
-        self.find(name).expect("The pattern sets this variable.")
+    fn take(&mut self, k: &Ready, name: usize) -> TypedValue {
+        self.find(k.name(name))
+            .expect("The pattern sets this variable.")
     }
     fn find(&mut self, name: Ident) -> Option<TypedValue> {
         match self {
@@ -426,8 +539,9 @@ impl Visited<'_> {
 fn leaving() -> ExecutionError {
     ExecutionError::Transfer(Box::new(Flow::Leave))
 }
-fn is_leaving<T>(result: &Result<T, ExecutionError>) -> bool {
-    matches!(result, Err(ExecutionError::Transfer(flow)) if matches!(**flow, Flow::Leave))
+fn is_leaving(result: &Done) -> bool {
+    matches!(result, Err(stop)
+        if matches!(&**stop, ExecutionError::Transfer(flow) if matches!(**flow, Flow::Leave)))
 }
 
 /// The runtime scope of a syntax node that the evaluator interprets, or of the variables
@@ -647,10 +761,10 @@ impl Collector {
             ty: Type::Void,
         }
     }
-    fn add(&mut self, e: &Evaluator, value: TypedValue, span: Span) -> Result<(), ExecutionError> {
-        let value = e.required_value(value, span)?;
+    fn add(&mut self, e: &Evaluator, value: Arg, span: Span) -> Done {
+        let value = e.required_value(value.get(), span)?;
         self.widen(&value.ty);
-        self.push(e, value.value, span)
+        Ok(self.push(e, value.value, span)?)
     }
     fn widen(&mut self, ty: &Type) {
         if self.ty != *ty {
@@ -664,49 +778,50 @@ impl Collector {
         Ok(())
     }
     /// Add the elements of `*value`.
-    fn splice(
-        &mut self,
-        e: &Evaluator,
-        value: TypedValue,
-        span: Span,
-    ) -> Result<(), ExecutionError> {
+    fn splice(&mut self, e: &Evaluator, value: Arg, span: Span) -> Done {
+        let value = value.get();
         let (Type::List(element) | Type::Set(element)) = value.ty.unlabel() else {
             if matches!(value.value, Value::Void | Value::Uninitialized) {
-                return Err(e.error(
-                    span,
-                    "NonVoidTypeRequired",
-                    "A splice must produce a value.",
-                ));
+                return Err(e
+                    .error(
+                        span,
+                        "NonVoidTypeRequired",
+                        "A splice must produce a value.",
+                    )
+                    .into());
             }
             self.widen(&value.ty);
-            return self.push(e, value.value, span);
+            return Ok(self.push(e, value.value, span)?);
         };
         self.widen(element);
         let (Value::List(items) | Value::Set(items)) = value.value else {
-            return Err(e.error(
-                span,
-                "UnexpectedType",
-                "The splice value does not match its declared collection type.",
-            ));
+            return Err(e
+                .error(
+                    span,
+                    "UnexpectedType",
+                    "The splice value does not match its declared collection type.",
+                )
+                .into());
         };
         for item in items {
             self.push(e, item, span)?;
         }
         Ok(())
     }
-    fn finish(self) -> TypedValue {
-        let ty = Shared::from(self.ty);
-        if self.set {
+    fn finish(&mut self, place: &mut TypedValue) {
+        let ty = Shared::from(std::mem::replace(&mut self.ty, Type::Void));
+        let items = std::mem::take(&mut self.items).into();
+        *place = if self.set {
             TypedValue {
-                value: Value::Set(self.items.into()),
+                value: Value::Set(items),
                 ty: Type::Set(ty),
             }
         } else {
             TypedValue {
-                value: Value::List(self.items.into()),
+                value: Value::List(items),
                 ty: Type::List(ty),
             }
-        }
+        };
     }
 }
 struct MapCollector {
@@ -726,11 +841,12 @@ impl MapCollector {
     fn add(
         &mut self,
         e: &Evaluator,
-        (key, key_span): (TypedValue, Span),
-        value: TypedValue,
+        (key, key_span): (&mut TypedValue, Span),
+        value: &mut TypedValue,
         span: Span,
         unique: bool,
-    ) -> Result<(), ExecutionError> {
+    ) -> Done {
+        let (key, value) = (Take(key).get(), Take(value).get());
         self.key = self.key.lub(&key.ty);
         self.value = self.value.lub(&value.ty);
         let at = self
@@ -739,22 +855,29 @@ impl MapCollector {
             .map_err(|m| e.semantic(m, span))?;
         match at {
             Some(_) if unique => {
-                return Err(e.error(
-                    key_span,
-                    "MultipleKey",
-                    "A map literal contains the same key more than once.",
-                ))
+                return Err(e
+                    .error(
+                        key_span,
+                        "MultipleKey",
+                        "A map literal contains the same key more than once.",
+                    )
+                    .into())
             }
             Some(at) => *self.entries.value_mut(at) = value.value,
             None => self.entries.push_new((key.value, value.value)),
         }
         Ok(())
     }
-    fn finish(self) -> TypedValue {
-        TypedValue {
-            value: Value::Map(self.entries.into()),
-            ty: Type::Map(Shared::from(self.key), Shared::from(self.value)),
-        }
+    fn finish(&mut self, place: &mut TypedValue) {
+        let MapCollector {
+            entries,
+            key,
+            value,
+        } = std::mem::replace(self, Self::new());
+        *place = TypedValue {
+            value: Value::Map(entries.into()),
+            ty: Type::Map(Shared::from(key), Shared::from(value)),
+        };
     }
 }
 
@@ -794,8 +917,9 @@ impl Evaluator<'_> {
         accepted
     }
     /// The value of a name that is not a local variable.
-    fn global(&self, name: Ident, span: Span) -> Result<TypedValue, ExecutionError> {
-        self.resolved(name, span, |value| value.clone())
+    fn load(&self, place: &mut TypedValue, k: &Ready, name: usize, span: Span) -> Done {
+        *place = self.resolved(k.name(name), span, |value| value.clone())?;
+        Ok(())
     }
     fn resolved<T>(
         &self,
@@ -837,15 +961,51 @@ impl Evaluator<'_> {
         Ok(result)
     }
     /// The callee for a name that is not a local variable.
-    fn callee(&self, name: Ident, span: Span) -> Result<Callee, ExecutionError> {
+    fn callee(&self, place: &mut Callee, k: &Ready, name: usize, span: Span) -> Done {
+        *place = self.named_callee(k.name(name), span)?;
+        Ok(())
+    }
+    fn named_callee(&self, name: Ident, span: Span) -> Result<Callee, ExecutionError> {
         let callee = self.resolved(name, span, |value| Callee::from(value))?;
         if let Callee::Value(value) = &callee {
             self.check_callee(value, span)?;
         }
         Ok(callee)
     }
-    /// Call a value. `end` is the end of `span` without the white space.
+    fn value_callee(&self, place: &mut Callee, value: &TypedValue, span: Span) -> Done {
+        self.check_callee(value, span)?;
+        *place = value.into();
+        Ok(())
+    }
+    /// Call a value with only positional arguments.
     fn invoke(
+        &mut self,
+        place: &mut TypedValue,
+        callee: &mut Callee,
+        args: &mut [TypedValue],
+        span: Span,
+    ) -> Done {
+        let mut keywords = crate::VecMap::new();
+        self.invoke_with(place, callee, args, &mut keywords, None, span, span.end)
+    }
+    #[allow(clippy::too_many_arguments)]
+    fn invoke_with(
+        &mut self,
+        place: &mut TypedValue,
+        callee: &mut Callee,
+        args: &mut [TypedValue],
+        keywords: &mut crate::VecMap<TypedValue>,
+        qualified: Option<&str>,
+        span: Span,
+        end: usize,
+    ) -> Done {
+        let callee = std::mem::replace(callee, Callee::new());
+        let keywords = std::mem::replace(keywords, crate::VecMap::new());
+        *place = self.call_callee(callee, take_all(args), keywords, qualified, span, end)?;
+        Ok(())
+    }
+    /// Call a value. `end` is the end of `span` without the white space.
+    fn call_callee(
         &mut self,
         callee: Callee,
         args: Vec<TypedValue>,
@@ -915,75 +1075,86 @@ impl Evaluator<'_> {
         args: &[TypedValue],
         call: &Call,
     ) -> CompiledResult {
-        (compiled.run)(self, f, args, call)
+        let mut out = void();
+        (compiled.run)(self, f, args, call, &mut out)?;
+        Ok((!matches!(out.value, Value::Uninitialized)).then_some(out))
     }
     #[inline(always)]
     fn at(&mut self, start: usize, end: usize) {
         self.current_span = s(start, end);
     }
-    fn initialized(
-        &self,
-        value: &TypedValue,
-        name: &str,
-        span: Span,
-    ) -> Result<(), ExecutionError> {
+    /// `check`, with a small result.
+    fn step(&self, span: Span) -> Done {
+        Ok(self.check(span)?)
+    }
+    fn initialized(&self, value: &TypedValue, name: &str, span: Span) -> Done {
         if matches!(value.value, Value::Uninitialized) {
-            return Err(self.error(
-                self.trim_span(span),
-                "UninitializedVariable",
-                format!("Variable {name:?} is not initialized."),
-            ));
+            return Err(self
+                .error(
+                    self.trim_span(span),
+                    "UninitializedVariable",
+                    format!("Variable {name:?} is not initialized."),
+                )
+                .into());
         }
         Ok(())
     }
-    fn argument(&self, value: TypedValue, span: Span) -> Result<TypedValue, ExecutionError> {
+    fn argument(&self, value: &TypedValue, span: Span) -> Done {
         if matches!(value.ty.unlabel(), Type::Void) {
-            return Err(self.error(
-                span,
-                "UninitializedPatternMatch",
-                "A positional argument has type void.",
-            ));
+            return Err(self
+                .error(
+                    span,
+                    "UninitializedPatternMatch",
+                    "A positional argument has type void.",
+                )
+                .into());
         }
-        Ok(value)
+        Ok(())
+    }
+    /// See `required_value`.
+    fn required(&self, value: &TypedValue, span: Span) -> Done {
+        if matches!(value.value, Value::Void | Value::Uninitialized) {
+            self.required_value(void(), span)?;
+        }
+        Ok(())
     }
     /// The value of a declaration with an initializer.
-    fn declared(
-        &self,
-        value: TypedValue,
-        ty: Type,
-        span: Span,
-    ) -> Result<TypedValue, ExecutionError> {
+    fn declared(&self, value: &mut TypedValue, ty: Type, span: Span) -> Done {
         if matches!(value.ty.unlabel(), Type::Void) || !value.matches(&ty) {
-            return Err(self.error(
-                span,
-                "UnexpectedType",
-                format!("The initializer must have type {}.", ty.name()),
-            ));
+            let message = format!("The initializer must have type {}.", ty.name());
+            return Err(self.error(span, "UnexpectedType", message).into());
         }
-        Ok(TypedValue {
-            value: value.value,
-            ty,
-        })
+        value.ty = ty;
+        Ok(())
     }
-    fn declared_type(&mut self, statement: &Stmt) -> Result<Type, ExecutionError> {
+    fn declared_type(&mut self, place: &mut Type, k: &Ready, node: usize) -> Done {
+        let statement = k.stmt(node);
         let StmtKind::Declare(ty, _) = &statement.kind else {
             unreachable!()
         };
-        self.resolve_type(ty, statement.span)
+        *place = self.resolve_type(ty, statement.span)?;
+        Ok(())
     }
     /// Fill the holes of a concrete syntax tree with the variables in the scope.
-    fn concrete(&mut self, expression: &Expr) -> Result<TypedValue, ExecutionError> {
+    fn concrete(&mut self, place: &mut TypedValue, k: &Ready, node: usize) -> Done {
+        let expression = k.expr(node);
         let ExprKind::Concrete(ty, parts, start) = &expression.kind else {
             unreachable!()
         };
-        self.concrete_expression(ty, parts, *start, expression.span)
+        *place = self.concrete_expression(ty, parts, *start, expression.span)?;
+        Ok(())
     }
-    /// The type of `#T` and of `[T] input`.
-    fn type_operand(expression: &Expr) -> &Type {
-        match &expression.kind {
-            ExprKind::Reify(ty) | ExprKind::InlineParse(ty, _) => ty,
-            _ => unreachable!(),
-        }
+    /// `assign` for a syntax node.
+    fn assign_target(
+        &mut self,
+        place: &mut TypedValue,
+        k: &Ready,
+        node: usize,
+        op: &str,
+        rhs: Arg,
+    ) -> Done {
+        *place = self.assign(k.target(node), op, rhs.get(), self.current_span)?;
+        Ok(())
     }
     /// Assign to a Rust variable. This is `assign` for a name, without the scope. After an
     /// error, the variable has its value only if `keep` is true.
@@ -992,9 +1163,10 @@ impl Evaluator<'_> {
         slot: &mut TypedValue,
         (inferred, keep): (bool, bool),
         op: &str,
-        rhs: TypedValue,
+        rhs: Arg,
         target: Span,
-    ) -> Result<(), ExecutionError> {
+    ) -> Done {
+        let rhs = rhs.get();
         let span = self.current_span;
         if op == "+="
             && !matches!(rhs.value, Value::Void | Value::Uninitialized)
@@ -1021,11 +1193,8 @@ impl Evaluator<'_> {
             next.ty = ty.lub(&next.ty);
         } else {
             if !next.value.matches(&ty) {
-                return Err(self.error(
-                    span,
-                    "UnexpectedType",
-                    format!("The assignment must have type {}.", ty.name()),
-                ));
+                let message = format!("The assignment must have type {}.", ty.name());
+                return Err(self.error(span, "UnexpectedType", message).into());
             }
             next.ty = ty;
         }
@@ -1037,19 +1206,19 @@ impl Evaluator<'_> {
         &mut self,
         slot: &mut TypedValue,
         inferred: bool,
-        key: TypedValue,
+        key: Arg,
         op: &str,
-        rhs: TypedValue,
+        rhs: Arg,
         spans: (Span, Span, Span),
-    ) -> Result<(), ExecutionError> {
+    ) -> Done {
         let old = std::mem::replace(slot, void());
         let ty = old.ty.clone();
         let mut fits = inferred;
         let mut next = self.assign_element(
             (old, inferred),
-            key,
+            key.get(),
             op,
-            rhs,
+            rhs.get(),
             spans,
             &mut |_, _, _, test| {
                 fits = fits || test(&ty);
@@ -1060,11 +1229,8 @@ impl Evaluator<'_> {
             next.ty = ty.lub(&next.ty);
         } else {
             if !fits && !next.value.matches(&ty) {
-                return Err(self.error(
-                    spans.2,
-                    "UnexpectedType",
-                    format!("The assignment must have type {}.", ty.name()),
-                ));
+                let message = format!("The assignment must have type {}.", ty.name());
+                return Err(self.error(spans.2, "UnexpectedType", message).into());
             }
             next.ty = ty;
         }
@@ -1120,23 +1286,22 @@ impl Evaluator<'_> {
         Ok(true)
     }
     /// The first value of a new variable.
-    fn introduced(&self, value: TypedValue, target: Span) -> Result<TypedValue, ExecutionError> {
+    fn introduced(&self, value: &TypedValue, target: Span) -> Done {
         if matches!(value.value, Value::Void | Value::Uninitialized) {
-            return Err(self.error(
-                self.trim_span(target),
-                "NonVoidTypeRequired",
-                "The assignment requires a value.",
-            ));
+            return Err(self
+                .error(
+                    self.trim_span(target),
+                    "NonVoidTypeRequired",
+                    "The assignment requires a value.",
+                )
+                .into());
         }
-        Ok(value)
+        Ok(())
     }
     /// The parts of a tuple for the assignment `<a, b> = value`.
-    fn tuple_parts<const N: usize>(
-        &self,
-        value: TypedValue,
-        target: Span,
-    ) -> Result<[TypedValue; N], ExecutionError> {
-        let message = |kind, text: &str| self.error(target, kind, text);
+    fn tuple_parts(&self, parts: &mut [&mut TypedValue], value: Arg, target: Span) -> Done {
+        let value = value.get();
+        let message = |kind, text: &str| Stop::from(self.error(target, kind, text));
         let Type::Tuple(types) = value.ty.unlabel() else {
             return Err(message(
                 if matches!(value.ty, Type::Value) {
@@ -1153,17 +1318,19 @@ impl Evaluator<'_> {
                 "Tuple assignment requires a tuple value.",
             ));
         };
-        if values.len() != N {
+        if values.len() != parts.len() {
             return Err(message(
                 "UnexpectedType",
                 "The tuple assignment arities do not match.",
             ));
         }
-        let mut parts = values.into_iter().zip(types).map(|(value, ty)| TypedValue {
-            value,
-            ty: ty.unlabel().clone(),
-        });
-        Ok(std::array::from_fn(|_| parts.next().unwrap()))
+        for ((part, value), ty) in parts.iter_mut().zip(values).zip(types) {
+            **part = TypedValue {
+                value,
+                ty: ty.unlabel().clone(),
+            };
+        }
+        Ok(())
     }
 
     // Patterns
@@ -1297,29 +1464,45 @@ impl Evaluator<'_> {
     /// `pattern := subject`
     fn match_value(
         &mut self,
-        pattern: &Pattern,
-        subject: TypedValue,
+        k: &Ready,
+        pattern: usize,
+        subject: Arg,
     ) -> Result<Match, ExecutionError> {
+        let (pattern, subject) = (k.pattern(pattern), subject.get());
         let (resolved, subject) = self.prepare_subject(pattern, subject, self.current_span)?;
         self.matching(&resolved.pattern, resolved.single, subject)
     }
     /// `pattern := subject` for a pattern that sets a variable in a runtime scope.
     fn match_shared(
         &mut self,
-        pattern: &Pattern,
-        subject: TypedValue,
+        k: &Ready,
+        pattern: usize,
+        subject: Arg,
     ) -> Result<Match, ExecutionError> {
+        let (pattern, subject) = (k.pattern(pattern), subject.get());
         let (resolved, subject) = self.prepare_subject(pattern, subject, self.current_span)?;
         self.matching(&resolved.pattern, false, subject)
     }
     /// A `switch` case.
     fn match_case(
         &mut self,
-        pattern: &Pattern,
+        k: &Ready,
+        pattern: usize,
         subject: &TypedValue,
     ) -> Result<Match, ExecutionError> {
-        let resolved = self.resolved_pattern(pattern)?;
+        let resolved = self.resolved_pattern(k.pattern(pattern))?;
         self.matching(&resolved.pattern, resolved.single, subject.clone())
+    }
+    /// `enumeration` for a syntax node.
+    fn generate(
+        &mut self,
+        k: &Ready,
+        pattern: usize,
+        subject: Arg,
+        iterable: Span,
+        span: Span,
+    ) -> Result<Enumeration, ExecutionError> {
+        self.enumeration(k.pattern(pattern), subject.get(), iterable, span)
     }
     /// A formal parameter that is a pattern.
     fn match_formal(
@@ -1453,54 +1636,118 @@ impl Evaluator<'_> {
     }
 
     // Operations
-    /// `value ? otherwise` for a value that `defined` tests and `read` computes. None
-    /// selects the other value.
-    fn optional(
+    /// `receiver[key] ? otherwise`. False selects the other value.
+    fn optional_element(
         &mut self,
-        defined: Result<bool, ExecutionError>,
-        read: impl FnOnce(&mut Self) -> Result<TypedValue, ExecutionError>,
-    ) -> CompiledResult {
-        if !defined? {
-            return Ok(None);
+        place: &mut TypedValue,
+        receiver: &TypedValue,
+        key: Arg,
+        span: Span,
+    ) -> Test {
+        let keys = [Some(key.get())];
+        if !self.subscript_defined(receiver, &keys, span)? {
+            return Ok(false);
         }
-        Self::if_computed(read(self))
+        computed(put(place, self.subscript(receiver, &keys, span)))
     }
-    /// None: the evaluation of a value gave a runtime error.
-    fn if_computed(result: Result<TypedValue, ExecutionError>) -> CompiledResult {
-        match result {
-            Ok(value) => Ok(Some(value)),
-            Err(error) if Self::runtime_failure(&error) => Ok(None),
-            Err(error) => Err(error),
-        }
-    }
-    fn has_field(
-        &self,
-        value: &TypedValue,
+    /// `receiver.name ? otherwise`. False selects the other value.
+    fn optional_field(
+        &mut self,
+        place: &mut TypedValue,
+        receiver: &TypedValue,
         name: &str,
         span: Span,
-    ) -> Result<bool, ExecutionError> {
+    ) -> Test {
+        if !self.field_defined(receiver, name, span)? {
+            return Ok(false);
+        }
+        computed(put(place, self.field_result(receiver, name, span)))
+    }
+    fn has_value(&mut self, value: &TypedValue, name: &str, span: Span) -> Test {
+        Ok(self.field_defined(value, name, span)?)
+    }
+    /// `receiver[key]`
+    fn select(&self, place: &mut TypedValue, receiver: &TypedValue, key: Arg, span: Span) -> Done {
+        *place = self.subscript(receiver, &[Some(key.get())], span)?;
+        Ok(())
+    }
+    fn field(
+        &mut self,
+        place: &mut TypedValue,
+        receiver: &TypedValue,
+        name: &str,
+        span: Span,
+    ) -> Done {
+        *place = self.field_result(receiver, name, span)?;
+        Ok(())
+    }
+    fn operate(&self, place: &mut TypedValue, op: &str, a: Arg, b: Arg, span: Span) -> Done {
+        *place = self.binary_typed(op, a.get(), b.get(), span)?;
+        Ok(())
+    }
+    /// An operator with a Boolean result.
+    fn compare(&self, op: &str, a: Arg, b: Arg, span: Span) -> Test {
+        Ok(to_bool(&mut self.binary_typed(
+            op,
+            a.get(),
+            b.get(),
+            span,
+        )?))
+    }
+    fn unary(&self, place: &mut TypedValue, op: &str, operand: Arg, span: Span) -> Done {
+        *place = self.unary_value(op, operand.get(), span)?;
+        Ok(())
+    }
+    /// See `truth`.
+    fn is_true(&self, value: &TypedValue, span: Span) -> Test {
+        Ok(self.truth(value, span)?)
+    }
+    fn is_defined(&self, k: &Ready, name: usize, span: Span) -> Test {
+        Ok(self.name_defined(k.name(name), span)?)
+    }
+    fn asserts(&self, value: Arg, span: Span) -> Test {
+        Ok(self.asserted(value.get(), span)?)
+    }
+    /// The error of a `throw` statement.
+    fn throw(&self, value: Arg, span: Span) -> ExecutionError {
+        match self.required_value(value.get(), span) {
+            Ok(value) => self.thrown(value.value, span),
+            Err(error) => error,
+        }
+    }
+    /// See `caught`.
+    fn catch(&self, result: &mut Done, body: Span) -> Option<TypedValue> {
+        let mut outcome = std::mem::replace(result, Ok(())).map_err(|stop| *stop);
+        let caught = self.caught(&mut outcome, body);
+        *result = outcome.map_err(Box::new);
+        caught
+    }
+    /// See `insert_text`.
+    fn add_text(&self, value: Arg, text: &mut RenderedString, span: Span) -> Done {
+        Ok(self.insert_text(value.get(), text, span)?)
+    }
+    fn has_field(&self, value: &TypedValue, name: &str, span: Span) -> Test {
         crate::fields::has(&value.value, &value.ty, name, &self.session.datatypes)
             .map_err(|error| self.error(self.trim_span(span), error.kind, error.message))
+            .map_err(Box::new)
     }
-    fn is_constructor(
-        &self,
-        value: &TypedValue,
-        name: &str,
-        span: Span,
-    ) -> Result<bool, ExecutionError> {
+    fn is_constructor(&self, value: &TypedValue, name: &str, span: Span) -> Test {
         has_constructor(&value.value, &value.ty, name).ok_or_else(|| {
             self.error(
                 self.trim_span(span),
                 "UnsupportedOperation",
                 "The is operator requires a node or constructor value.",
             )
+            .into()
         })
     }
-    fn project(&self, value: &TypedValue, node: &Expr) -> Result<TypedValue, ExecutionError> {
+    fn project(&self, place: &mut TypedValue, value: &TypedValue, k: &Ready, node: usize) -> Done {
+        let node = k.expr(node);
         let ExprKind::Project(receiver, selectors) = &node.kind else {
             unreachable!()
         };
-        self.project_fields(value, receiver.span, selectors, node.span)
+        *place = self.project_fields(value, receiver.span, selectors, node.span)?;
+        Ok(())
     }
     /// The target of an `append` statement that is outside the function, or that a nested
     /// function also uses.
@@ -1523,20 +1770,22 @@ impl Evaluator<'_> {
     fn accumulate(
         &mut self,
         frame: &AccumulationFrame,
-        value: TypedValue,
+        value: Arg,
         span: Span,
         statement: Span,
-    ) -> Result<(), ExecutionError> {
+    ) -> Done {
         let closed = "$closed".into();
         let scope = self.session.scopes.get(frame.scope);
         if scope.bindings.contains_key(closed) {
-            return Err(self.error(
-                statement,
-                "UnsupportedOperation",
-                "A finalized nonempty accumulation target cannot receive values.",
-            ));
+            return Err(self
+                .error(
+                    statement,
+                    "UnsupportedOperation",
+                    "A finalized nonempty accumulation target cannot receive values.",
+                )
+                .into());
         }
-        let value = self.appended(value, span)?;
+        let value = self.appended(value.get(), span)?;
         let scope = self.session.scopes.get_mut(frame.scope);
         let binding = scope.bindings.get_mut("$accumulator".into()).unwrap();
         let (Type::List(element), Value::List(values)) = (&binding.ty, &mut binding.value) else {
@@ -1560,6 +1809,10 @@ impl Evaluator<'_> {
             self.end_accumulation(&frame);
         }
     }
+    fn append(&self, values: &mut Elements, value: Arg, span: Span) -> Done {
+        values.push(self.appended(value.get(), span)?);
+        Ok(())
+    }
     fn appended(&self, value: TypedValue, span: Span) -> Result<Value, ExecutionError> {
         if matches!(value.value, Value::Void | Value::Uninitialized) {
             return Err(self.error(span, "NonVoidTypeRequired", "Append requires a value."));
@@ -1576,10 +1829,13 @@ impl Evaluator<'_> {
     /// Visit a value with compiled cases. `node` is the visit expression.
     fn run_visit(
         &mut self,
-        node: &Expr,
-        subject: TypedValue,
-        rules: &mut dyn FnMut(&mut Evaluator, &mut Visited) -> Result<Rule, ExecutionError>,
-    ) -> Result<TypedValue, ExecutionError> {
+        place: &mut TypedValue,
+        k: &Ready,
+        node: usize,
+        subject: Arg,
+        rules: &mut dyn FnMut(&mut Evaluator, &mut Visited) -> Result<Rule, Stop>,
+    ) -> Done {
+        let node = k.expr(node);
         let ExprKind::Visit {
             label,
             strategy,
@@ -1600,7 +1856,7 @@ impl Evaluator<'_> {
                 range: None,
                 active: false,
             };
-            let rule = rules(e, &mut visited);
+            let rule = rules(e, &mut visited).map_err(ExecutionError::from);
             e.scope = saved_scope;
             let rule = match rule {
                 Err(ExecutionError::Transfer(flow)) if visited.active => match *flow {
@@ -1634,23 +1890,13 @@ impl Evaluator<'_> {
             e.current_span = saved_span;
             result
         };
-        self.visit_value(
-            label.as_deref(),
-            *strategy,
-            subject,
-            cases,
-            node.span,
-            &mut run,
-        )
+        let (label, subject) = (label.as_deref(), subject.get());
+        *place = self.visit_value(label, *strategy, subject, cases, node.span, &mut run)?;
+        Ok(())
     }
     /// Add a computed part to the text of a location.
-    fn location_part(
-        &self,
-        uri: &mut String,
-        value: TypedValue,
-        span: Span,
-    ) -> Result<(), ExecutionError> {
-        match self.required_value(value, span)?.value {
+    fn location_part(&self, uri: &mut String, value: Arg, span: Span) -> Done {
+        match self.required_value(value.get(), span)?.value {
             Value::String(text) => uri.push_str(&text),
             other => uri.push_str(&other.display()),
         }
@@ -1668,7 +1914,7 @@ impl Evaluator<'_> {
         let open = text.iter().position(|c| *c == '(').unwrap();
         let end = text.len() - 1;
         self.at(0, open);
-        let callee = self.callee(name.into(), s(0, open))?;
+        let callee = self.named_callee(name.into(), s(0, open))?;
         let arguments = arguments.map(|texts| {
             let values = texts.iter().map(|text| Value::String(text.clone()));
             let ty = if texts.is_empty() {
@@ -1682,7 +1928,7 @@ impl Evaluator<'_> {
             }
         });
         let keywords = crate::VecMap::new();
-        self.invoke(
+        self.call_callee(
             callee,
             arguments.into_iter().collect(),
             keywords,
@@ -1703,7 +1949,12 @@ impl Evaluator<'_> {
             at.ok().map(|at| &module.values[at])
         });
         if let Some(value) = value {
-            return Ok((value.run)(self, e)?.unwrap_or_else(|| no_evaluator()));
+            let mut out = void();
+            (value.run)(self, e, &mut out)?;
+            return match out.value {
+                Value::Uninitialized => no_evaluator(),
+                _ => Ok(out),
+            };
         }
         Ok(match &e.kind {
             ExprKind::Boolean(value) => boolean(*value),
@@ -1731,15 +1982,19 @@ impl Evaluator<'_> {
             _ => no_evaluator(),
         })
     }
-    fn finish(&self, f: &Function, value: TypedValue) -> CompiledResult {
-        self.check_function_result(f, value).map(Some)
+    /// Check the result of the function.
+    fn finish(&self, f: &Function, out: &mut TypedValue) -> Done {
+        *out = self.check_function_result(f, Take(out).get())?;
+        Ok(())
     }
-    fn missing_return(&self, f: &Function) -> CompiledResult {
-        Err(self.error(
-            f.body.span(),
-            "MissingReturn",
-            "The function requires a return value.",
-        ))
+    fn missing_return(&self, f: &Function) -> Done {
+        Err(self
+            .error(
+                f.body.span(),
+                "MissingReturn",
+                "The function requires a return value.",
+            )
+            .into())
     }
 
     // Runtime scopes
@@ -1753,7 +2008,10 @@ impl Evaluator<'_> {
             mark,
         }
     }
-    fn give(&mut self, name: Ident, value: TypedValue, inferred: bool) {
+    fn give(&mut self, k: &Ready, name: usize, value: Arg, inferred: bool) {
+        self.set(k.name(name), value.get(), inferred);
+    }
+    fn set(&mut self, name: Ident, value: TypedValue, inferred: bool) {
         self.insert(
             name,
             Binding {
@@ -1764,11 +2022,11 @@ impl Evaluator<'_> {
             },
         );
     }
-    fn take(&mut self, frame: &Frame, name: Ident) -> TypedValue {
+    fn take(&mut self, frame: &Frame, k: &Ready, name: usize) -> TypedValue {
         let scope = self.session.scopes.get_mut(frame.scope);
         let binding = scope
             .bindings
-            .get_mut(name)
+            .get_mut(k.name(name))
             .expect("The code gave this variable.");
         TypedValue {
             value: std::mem::replace(&mut binding.value, Value::Uninitialized),
@@ -1792,7 +2050,7 @@ impl Evaluator<'_> {
     /// before the match, the pattern compared the values and did not set it.
     fn bind(&mut self, bound: &mut Bound, name: Ident) {
         if let Some(value) = bound.find(name) {
-            self.give(name, value, true);
+            self.set(name, value, true);
         }
     }
     /// Set the variables that the evaluator keeps after the last solution.
@@ -1809,44 +2067,43 @@ impl Evaluator<'_> {
         scopes.get_mut(self.scope).bindings = bindings;
     }
     /// The function value of a closure in the current scope.
-    fn closure(&mut self, node: &Expr) -> Result<TypedValue, ExecutionError> {
-        self.lambda_expression(node)
+    fn closure(&mut self, place: &mut TypedValue, k: &Ready, node: usize) -> Done {
+        *place = self.lambda_expression(k.expr(node))?;
+        Ok(())
     }
     /// Declare a nested function in the current scope.
-    fn nested_function(&mut self, node: &Stmt) -> Result<TypedValue, ExecutionError> {
-        match self.function_statement(node)? {
-            Flow::Value(function) => Ok(function),
-            _ => unreachable!("A declaration has no control flow."),
-        }
+    fn nested_function(&mut self, place: &mut TypedValue, k: &Ready, node: usize) -> Done {
+        let Flow::Value(function) = self.function_statement(k.stmt(node))? else {
+            unreachable!("A declaration has no control flow.")
+        };
+        *place = function;
+        Ok(())
     }
     /// The value of `name?` for a keyword parameter of an enclosing function.
-    fn is_present(&self, presence: Ident) -> Option<bool> {
-        match self.lookup_variable(presence)?.value {
+    fn is_present(&self, k: &Ready, presence: usize) -> Option<bool> {
+        match self.lookup_variable(k.name(presence))?.value {
             Value::Boolean(present) => Some(present),
             _ => None,
         }
     }
     /// The check of a declaration.
-    fn check_undeclared(&self, name: Ident, span: Span) -> Result<(), ExecutionError> {
+    fn check_undeclared(&self, k: &Ready, name: usize, span: Span) -> Done {
+        let name = k.name(name);
         if self.exists_here(&name) {
-            return Err(self.error(
-                span,
-                "RedeclaredVariable",
-                format!(
-                    "Variable {:?} is already declared in this scope.",
-                    name.as_str()
-                ),
-            ));
+            let name = name.as_str();
+            let message = format!("Variable {name:?} is already declared in this scope.");
+            return Err(self.error(span, "RedeclaredVariable", message).into());
         }
         Ok(())
     }
     /// Set the nearest variable with this name, or a new variable in the current scope. A
     /// reducer does this for `it`.
-    fn set_nearest(&mut self, name: Ident, value: TypedValue) {
+    fn set_nearest(&mut self, k: &Ready, name: usize, value: TypedValue) {
+        let name = k.name(name);
         let nearest = self.session.scopes.find(self.scope, name);
         let current = self.scope;
         self.scope = nearest.unwrap_or(current);
-        self.give(name, value, true);
+        self.set(name, value, true);
         self.scope = current;
     }
     /// Take a step of a condition in a new scope.
@@ -1860,8 +2117,6 @@ impl Evaluator<'_> {
 
 #[allow(warnings, clippy::all)]
 pub(super) mod generated {
-    use super::super::exceptions::stops;
-    use super::super::functions::skips_case;
     use super::*;
     use crate::command::LocationPart;
     use crate::standard_native::NativeBinding;
