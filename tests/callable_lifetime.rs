@@ -36,3 +36,26 @@ fn callable_keys_retain_old_module_scopes_after_reload() {
         assert_eq!(actual.value.as_deref(), Some("true"), "{code}");
     }
 }
+#[test]
+fn a_function_in_a_keyword_default_keeps_the_fields_of_its_value() {
+    let mut session = rascal_wasm_interpreter::Session::new();
+    let mut run = |code: &str| {
+        let result = session.evaluate("test:///defaults", code);
+        assert!(result.diagnostic.is_none(), "{code}: {result:?}");
+        result.value
+    };
+    run("data D = d(int n, int m = n * 2, int() own = int() { return n + m; });");
+    run("data D(int k = 7, int() common = int() { return k; });");
+    run("functions = [d(n).own | n <- [1 .. 50]];");
+    run("shared = [d(n).common | n <- [1 .. 50]];");
+    // These defaults use the scopes that the first defaults do not keep.
+    assert_eq!(
+        run("(0 | it + d(n).m | n <- [1 .. 50]);").as_deref(),
+        Some("2450")
+    );
+    assert_eq!(
+        run("[f() | f <- functions] == [3 * n | n <- [1 .. 50]];").as_deref(),
+        Some("true")
+    );
+    assert_eq!(run("{f() | f <- shared};").as_deref(), Some("{7}"));
+}

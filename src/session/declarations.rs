@@ -947,7 +947,9 @@ impl Evaluator<'_> {
         let environment = self.environment_for_scope(c.environment);
         let saved_environment = environment.map(|x| self.session.replace_environment(x));
         let old_scope = self.scope;
-        self.scope = self.session.scopes.allocate(c.environment);
+        let mark = self.session.scopes.captures.get();
+        let default_scope = self.session.scopes.allocate(c.environment);
+        self.scope = default_scope;
         let old_source = std::mem::replace(&mut self.source, c.source.clone());
         let mut bindings = crate::VecMap::new();
         for (p, a) in c.type_parameters.iter().zip(arguments.iter()) {
@@ -1004,6 +1006,7 @@ impl Evaluator<'_> {
             ))
         })();
         self.depth -= 1;
+        self.session.scopes.release(default_scope, mark);
         self.scope = old_scope;
         self.source = old_source;
         self.type_bindings = old_types;
@@ -1212,7 +1215,9 @@ impl Evaluator<'_> {
         let old_source = self.source.clone();
         let old_types = std::mem::replace(&mut self.type_bindings, bindings);
         let old_dynamic_types = std::mem::take(&mut self.dynamic_type_bindings);
-        self.scope = self.session.scopes.allocate(scope);
+        let mark = self.session.scopes.captures.get();
+        let default_scope = self.session.scopes.allocate(scope);
+        self.scope = default_scope;
         self.depth += 1;
         let result = (|| {
             for field in defaults {
@@ -1247,6 +1252,7 @@ impl Evaluator<'_> {
             unreachable!("The selected module declares this default.")
         })();
         self.depth -= 1;
+        self.session.scopes.release(default_scope, mark);
         self.scope = old_scope;
         self.source = old_source;
         self.type_bindings = old_types;
