@@ -93,7 +93,9 @@ long run of up to 1,500 events against the interpreter from before the caches.
 
 ### 5. Later
 
-- Browser tests before the next SDK release. They did not run in this work.
+- Browser tests before the next SDK release. On 2026-12-28, `npm test` (3,027 checks) and all other tests
+  in `tests/*.cjs` passed in Chromium after the merge of the caches, but the Maven test did not run
+  again. Firefox did not run.
 
 ## Prepare a machine
 
