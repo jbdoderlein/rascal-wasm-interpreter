@@ -1150,7 +1150,7 @@ impl Evaluator<'_> {
                 self.call_direct(alternatives, args, keywords, qualified, span)
             }
             _ => {
-                let keywords = std::mem::replace(keywords, crate::VecMap::new());
+                let keywords = std::mem::take(keywords);
                 let callee = Take(callee).get();
                 self.call_with_keywords(callee, take_all(args), keywords, qualified, span)
             }
@@ -1197,7 +1197,7 @@ impl Evaluator<'_> {
                 {}
             Err(error) => return Err(error),
         }
-        let keywords = std::mem::replace(keywords, crate::VecMap::new());
+        let keywords = std::mem::take(keywords);
         self.no_alternative(alternatives, take_all(args), keywords, qualified, span)
     }
     pub(super) fn run_compiled(
