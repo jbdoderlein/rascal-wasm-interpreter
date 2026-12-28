@@ -99,7 +99,8 @@ impl Writer {
         self.addresses.insert(address, at);
     }
     /// The tables of most modules have almost the same entries. Write the differences from the
-    /// most similar earlier table.
+    /// most similar earlier table. A shared payload must not contain a table: the reader does
+    /// not see the table of a removed equal payload.
     pub fn table<K: Stored + Ord + Clone + 'static, V: Stored>(&mut self, table: &BTreeMap<K, V>) {
         type Keys<K> = BTreeMap<K, Vec<u8>>;
         let tables = std::mem::take(&mut self.tables);
