@@ -1744,8 +1744,10 @@ Status: pending. The user must confirm each choice. Only an experiment exists.
 The pinned checker compiles without the evaluator. See
 [the experiment](../experiments/compiler/checker/README.md). The open choices are:
 
-- **Use in the SDK.** Recommendation: not now. The file is about 5 MB larger after gzip, and the
-  first check in Wasm is slower.
+- **Use in the SDK.** In Chromium, the first result comes 10 to 26 % sooner, and the next checks of
+  large modules need 26 to 28 % less time. The download is 4.0 MB larger after gzip, or 1.3 MB
+  with Brotli. A page that also has the REPL needs both files. Recommendation: wait for the
+  study of smaller generated code (`compiler-size`).
 - **Texts of library modules.** The checker parses the text of some library modules.
   Recommendation: the program contains selected texts, as in the experiment (`RASCAL_TEXTS`).
 - **Type models of a native program.** The experiment reads them from the working directory.

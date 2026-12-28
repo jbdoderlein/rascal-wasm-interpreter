@@ -36,11 +36,12 @@ interpreter. A check of the merged source with `-O1` and 160 of these cases also
 `checker/README.md` has the commands, the numbers, and the profile.
 
 - Repeated checks of large modules need 21 to 32 % less time. The start is faster.
-- The Wasm file is three times larger after gzip, and the first check in Wasm is slower.
+- The download is two times larger after gzip. The first check is slower, but the start is faster.
+  Together, the first result comes 10 to 26 % sooner in Chromium (`checker/README.md`).
 - The runtime uses most of the time, mainly to copy and remove values. The generated code uses
   only 5 %.
 
-The checker is not a part of the SDK. The user must decide D73 first. It did not run in a browser.
+The checker is not a part of the SDK. The user must decide D73 first.
 
 ### 2. Standalone programs
 
