@@ -74,6 +74,17 @@ Applications without names, Wasm `-Os`, in MB (gzip):
 | Before | 3.79 (1.24) | 4.15 (1.32) | 5.17 (1.55) |
 | After | 3.41 (1.16) | 3.55 (1.19) | 3.96 (1.30) |
 
+Times in ms, Wasm `-Os`. The first check has much noise, so its value is the median of 14
+processes. The other values are the best ones. State Studio stays 1 to 2 % slower.
+
+| | Before | After |
+| --- | ---: | ---: |
+| Checker, compilation of the Wasm file | 114 | 60 |
+| Checker, first check of `Rich` / `Graph` | 1,653 / 2,050 | 1,505 / 1,960 |
+| Checker, next check of `Rich` / `Graph` | 423 / 764 | 428 / 756 |
+| Event of QL | 2.99 | 3.01 |
+| Event of State Studio | 7.79 | 7.89 |
+
 ## Rejected
 
 - **Forget a variable after an operation took its value.** The code became larger
