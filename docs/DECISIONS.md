@@ -1748,11 +1748,14 @@ program is pending.
 The pinned checker compiles without the evaluator. See
 [the experiment](../experiments/compiler/checker/README.md).
 
-- **Use in the SDK.** `package.py --checker` compiles the checker to `checker/checker.wasm`. This
-  file replaces the checker sources and the prepared modules. The type models stay separate files.
-  There is no interpreted checker in the SDK. In Chromium, the first result comes 28 to 47 %
-  sooner, and the next checks of large modules need 37 to 41 % less time. The download is 9 %
-  smaller after gzip. The checker does not use the interpreter file of the REPL.
+- **Use in the SDK.** `package.py --checker` adds the compiled checker `checker/checker.wasm`. The
+  checker sources and the prepared modules for the interpreter stay in the SDK. The compiler is an
+  addition: it does not remove or replace a capability of the interpreter, and the checker is also
+  a test for the interpreter. The manifest has `checker` for the interpreter and `compiledChecker`
+  for the compiled file.
+- **Use in BetterRascal.** BetterRascal uses the compiled checker. In Chromium, the first result comes
+  28 to 47 % sooner, and the next checks of large modules need 37 to 41 % less time. The download is
+  9 % smaller after gzip.
 - **Interface.** The file is a compiled Salix application (D71). A `Content` request gives the entry
   module as the path and the module texts as the parameters. The last line of the output is the
   JSON report. There is no dedicated export.
