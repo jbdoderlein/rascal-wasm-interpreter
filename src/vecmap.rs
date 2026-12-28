@@ -48,6 +48,11 @@ impl<V> VecMap<V> {
     pub fn remove<Q: AsRef<str> + ?Sized>(&mut self, name: &Q) -> Option<V> {
         self.find(name).ok().map(|i| self.0.remove(i).1)
     }
+    /// Change each value and keep the names.
+    pub fn map<W>(self, mut change: impl FnMut(V) -> W) -> VecMap<W> {
+        let items = self.0.into_iter();
+        VecMap(items.map(|(n, v)| (n, change(v))).collect())
+    }
     pub fn clear(&mut self) {
         self.0.clear()
     }
@@ -77,9 +82,12 @@ impl<V, Q: AsRef<str> + ?Sized> std::ops::Index<&Q> for VecMap<V> {
 }
 impl<'a, V> IntoIterator for &'a VecMap<V> {
     type Item = (&'a String, &'a V);
-    type IntoIter = Box<dyn Iterator<Item = Self::Item> + 'a>;
+    type IntoIter = std::iter::Map<
+        std::slice::Iter<'a, (String, V)>,
+        fn(&'a (String, V)) -> (&'a String, &'a V),
+    >;
     fn into_iter(self) -> Self::IntoIter {
-        Box::new(self.iter())
+        self.0.iter().map(|(n, b)| (n, b))
     }
 }
 impl<V> IntoIterator for VecMap<V> {

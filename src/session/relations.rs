@@ -604,7 +604,7 @@ impl Evaluator<'_> {
     pub(super) fn relation_select(
         &self,
         receiver: &TypedValue,
-        keys: &[Option<TypedValue>],
+        keys: &[Option<&TypedValue>],
         span: Span,
     ) -> Option<Result<TypedValue, ExecutionError>> {
         let (items, element, is_set) = match (&receiver.value, receiver.ty.unlabel()) {

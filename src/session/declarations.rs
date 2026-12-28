@@ -733,6 +733,10 @@ impl Evaluator<'_> {
         }
         let mut bindings = crate::VecMap::new();
         for ((ty, _), value) in c.fields.iter().zip(&args) {
+            // The type of a large value is expensive. The value gives the same answer.
+            if crate::types::is_first_order(ty) && value.value.matches(ty) {
+                continue;
+            }
             if !crate::generics::match_type(ty, &value.value.ty(), &mut bindings) {
                 return Err(self.error(
                     span,
@@ -822,7 +826,7 @@ impl Evaluator<'_> {
             constructor: c.name,
             arguments: arguments.into(),
             fields: args.into_iter().map(|a| a.value).collect(),
-            keywords: keywords.into_iter().map(|(n, v)| (n, v.value)).collect(),
+            keywords: keywords.map(|v| v.value).into(),
             declaration: Some(c),
         };
         Ok(TypedValue {
@@ -969,15 +973,11 @@ impl Evaluator<'_> {
             }
             for p in &c.keywords {
                 let ty = self.resolve_type(&p.ty, p.span)?;
-                let v = if let Some(v) = keywords.get(&p.name) {
-                    TypedValue {
-                        value: v.clone(),
-                        ty: v.ty(),
-                    }
-                } else {
-                    self.expr(&p.default)?
+                let value = match keywords.get(&p.name) {
+                    Some(value) => value.clone(),
+                    None => self.expr(&p.default)?.value,
                 };
-                if !v.value.matches(&ty) {
+                if !value.matches(&ty) {
                     return Err(self.error(
                         p.span,
                         "UnexpectedType",
@@ -985,13 +985,13 @@ impl Evaluator<'_> {
                     ));
                 }
                 if p.name == name {
-                    return Ok(TypedValue { value: v.value, ty });
+                    return Ok(TypedValue { value, ty });
                 }
                 self.insert(
                     p.name,
                     Binding {
                         ty,
-                        value: v.value,
+                        value,
                         inferred: false,
                         callable_declaration: false,
                     },
@@ -1028,16 +1028,17 @@ impl Evaluator<'_> {
             self.module_scope().unwrap_or(self.scope)
         };
         let caller = self.session.scopes.get(scope);
-        let mut scopes = BTreeSet::from([scope]);
-        scopes.extend(caller.imports.values().copied());
-        if repl {
-            scopes.extend(caller.parent);
+        let mut scopes = Vec::new();
+        let visible = std::iter::once(scope).chain(caller.imports.values().copied());
+        for id in visible.chain(caller.parent.filter(|_| repl)) {
+            if let Some(fields) = self.session.scopes.get(id).datatype_defaults.get(datatype) {
+                scopes.push((id, fields));
+            }
         }
+        scopes.sort_by_key(|(id, _)| *id);
+        scopes.dedup_by_key(|(id, _)| *id);
         let mut default: Option<(usize, &[crate::scopes::ScopedKeyword])> = None;
-        for id in scopes {
-            let Some(fields) = self.session.scopes.get(id).datatype_defaults.get(datatype) else {
-                continue;
-            };
+        for (id, fields) in scopes {
             if fields.iter().any(|field| field.parameter.name == name) {
                 if let Some((previous_scope, previous_fields)) = default {
                     if !self.equivalent_datatype_defaults(

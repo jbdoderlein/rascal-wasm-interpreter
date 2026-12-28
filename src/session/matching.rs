@@ -1042,7 +1042,7 @@ impl<'e> Evaluator<'e> {
                 Value::List(xs) => xs,
                 Value::Set(xs) => self.integer_collection_order(xs, span)?,
                 Value::Map(entries) => {
-                    let keys = entries.into_iter().map(|(key, _)| key).collect();
+                    let keys = entries.iter().map(|(key, _)| key.clone()).collect();
                     self.integer_collection_order(keys, span)?
                 }
                 Value::Tuple(xs) => {
@@ -1679,13 +1679,14 @@ impl<'e> Evaluator<'e> {
     }
 }
 fn pattern_may_match(a: &Type, b: &Type) -> bool {
-    if a.is_subtype_of(b) && b.is_subtype_of(a) {
+    let (below, above) = (a.is_subtype_of(b), b.is_subtype_of(a));
+    if below && above {
         return true;
     }
     if matches!(a.unlabel(), Type::Void) || matches!(b.unlabel(), Type::Void) {
         return false;
     }
-    if a.is_subtype_of(b) || b.is_subtype_of(a) {
+    if below || above {
         return true;
     }
     match (a.unlabel(), b.unlabel()) {

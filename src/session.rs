@@ -1889,7 +1889,8 @@ impl Evaluator<'_> {
         } else {
             self.current_span
         };
-        if let Some(result) = self.relation_select(value, keys, span) {
+        let selected: Vec<_> = keys.iter().map(Option::as_ref).collect();
+        if let Some(result) = self.relation_select(value, &selected, span) {
             return result;
         }
         let key = self.single_subscript(keys, span)?;
@@ -3058,7 +3059,7 @@ impl Evaluator<'_> {
                 ty: Type::Named("Tree".into()),
             });
         }
-        if let Some(result) = self.relation_select(value, &[Some(key.clone())], span) {
+        if let Some(result) = self.relation_select(value, &[Some(key)], span) {
             return result;
         }
         self.validate_key_type(&value.ty, key, span)?;

@@ -3,6 +3,17 @@
 use crate::command::Type;
 use crate::shared::Shared;
 
+/// The type has no type parameter and no function type. Then `match_type` is a subtype test.
+pub(crate) fn is_first_order(ty: &Type) -> bool {
+    match ty {
+        Type::Parameter(..) | Type::Overloaded(_) | Type::Function(..) => false,
+        Type::Label(inner, _) | Type::List(inner) | Type::Set(inner) => is_first_order(inner),
+        Type::Map(key, value) => is_first_order(key) && is_first_order(value),
+        Type::Tuple(fields) | Type::Applied(_, fields) => fields.iter().all(is_first_order),
+        _ => true,
+    }
+}
+
 impl Type {
     pub(crate) fn unlabel(&self) -> &Type {
         match self {
