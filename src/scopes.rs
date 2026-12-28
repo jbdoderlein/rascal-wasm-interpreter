@@ -311,9 +311,12 @@ impl Resolutions {
         self
     }
 }
-/// Split a qualified name into its module and its member. The search for one character is
-/// much cheaper than for two.
+/// Split a qualified name into its module and its member. Most names have no
+/// colon, and the search for one character is much cheaper than for two.
 pub(crate) fn split_qualified(name: &str) -> Option<(&str, &str)> {
+    if !name.as_bytes().contains(&b':') {
+        return None;
+    }
     let member = name.bytes().rposition(|byte| byte == b':')? + 1;
     match name[..member].strip_suffix("::") {
         Some(module) => Some((module, &name[member..])),
