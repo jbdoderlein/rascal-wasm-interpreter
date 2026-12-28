@@ -235,7 +235,7 @@ impl<T> From<Vec<T>> for Indexed<T> {
         }
     }
 }
-impl<T> From<Vec<T>> for Shared<Indexed<T>> {
+impl<T: 'static> From<Vec<T>> for Shared<Indexed<T>> {
     fn from(items: Vec<T>) -> Self {
         Indexed::from(items).into()
     }
