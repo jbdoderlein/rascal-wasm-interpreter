@@ -71,6 +71,10 @@ groups = [paths[at::sessions] for at in range(sessions)]
 groups = [group + 2 * group[:5] for group in groups if group]
 with concurrent.futures.ThreadPoolExecutor(sessions) as pool:
     expected, actual = [list(pool.map(lambda group: run(command, group), groups)) for command in commands]
+for command, results in zip(commands, (expected, actual)):
+    if not any(time for group in results for _, time in group):
+        # Two programs that do not start have equal results.
+        sys.exit(f"{command}: no check ended\n{results[0][0][0][-2000:]}")
 kinds = collections.Counter()
 different = orders = 0
 times = [0, 0]
