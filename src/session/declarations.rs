@@ -9,7 +9,7 @@ use crate::value::Constructor;
 
 fn regular_syntax_symbol(ty: Type) -> Option<SyntaxType> {
     match ty {
-        Type::Syntax(symbol) => Some(symbol),
+        Type::Syntax(symbol) => Some(symbol.into_owned()),
         // SymbolFactory assigns the Tree bound to parameters in syntax symbols.
         Type::Parameter(name, bound) if *bound == Type::Value => Some(SyntaxType::Parameter(name)),
         _ => None,
@@ -184,7 +184,7 @@ impl Evaluator<'_> {
         let arguments = args
             .iter()
             .map(|arg| match self.resolve_symbol(arg, span)? {
-                Type::Syntax(symbol) => Ok(symbol),
+                Type::Syntax(symbol) => Ok(symbol.into_owned()),
                 Type::Parameter(parameter, _) => Ok(SyntaxType::Parameter(parameter)),
                 _ => Err(self.error(
                     span,
@@ -193,11 +193,9 @@ impl Evaluator<'_> {
                 )),
             })
             .collect::<Result<Vec<_>, ExecutionError>>()?;
-        Ok(Type::Syntax(SyntaxType::Parameterized(
-            name.to_string(),
-            arguments,
-            lexical,
-        )))
+        Ok(Type::Syntax(
+            SyntaxType::Parameterized(name.to_string(), arguments, lexical).into(),
+        ))
     }
     /// The meaning of a name depends only on the type tables. The session keeps it.
     fn resolve_type_name(&self, name: Name, span: Span) -> Result<Type, ExecutionError> {
@@ -213,7 +211,7 @@ impl Evaluator<'_> {
         self.check_type_visibility(name, span)?;
         let syntax = &self.session.grammar_environment.types;
         if syntax.contains_key(name.as_str()) {
-            return Ok(Type::Syntax(SyntaxType::Sort(name.to_string())));
+            return Ok(Type::Syntax(SyntaxType::Sort(name.to_string()).into()));
         }
         Ok(
             if let Some(alias) = self.session.aliases.get(name.as_str()) {
@@ -270,7 +268,7 @@ impl Evaluator<'_> {
                     || self.check(span),
                     |message| self.error(span, "UnsupportedSyntax", message),
                 )?;
-                Type::Syntax(SyntaxType::CharClass(ranges))
+                Type::Syntax(SyntaxType::CharClass(ranges).into())
             }
             Type::Applied(name, _) if name == "$bag" => {
                 return Err(self.error(
@@ -287,23 +285,21 @@ impl Evaluator<'_> {
             Type::Applied(name, args) if name == "$syntax-alt" => {
                 let mut alternatives = Vec::new();
                 for arg in args {
-                    match self.resolve_type(arg, span)? {
-                        Type::Syntax(SyntaxType::Alternative(nested)) => {
-                            alternatives.extend(nested)
-                        }
-                        Type::Syntax(symbol) => alternatives.push(symbol),
-                        _ => {
-                            return Err(self.error(
-                                span,
-                                "UnexpectedType",
-                                "A syntax alternative requires syntax types.",
-                            ));
-                        }
+                    let Type::Syntax(symbol) = self.resolve_type(arg, span)? else {
+                        return Err(self.error(
+                            span,
+                            "UnexpectedType",
+                            "A syntax alternative requires syntax types.",
+                        ));
+                    };
+                    match symbol.into_owned() {
+                        SyntaxType::Alternative(nested) => alternatives.extend(nested),
+                        symbol => alternatives.push(symbol),
                     }
                 }
                 alternatives.sort();
                 alternatives.dedup();
-                Type::Syntax(SyntaxType::Alternative(alternatives))
+                Type::Syntax(SyntaxType::Alternative(alternatives).into())
             }
             Type::Applied(name, args)
                 if ["$syntax*", "$syntax+", "$syntax?"].contains(&name.as_str())
@@ -318,7 +314,7 @@ impl Evaluator<'_> {
                     ));
                 };
                 Type::Syntax(if name == "$syntax?" {
-                    crate::grammar_values::SyntaxType::Optional(Box::new(inner))
+                    crate::grammar_values::SyntaxType::Optional(Box::new(inner)).into()
                 } else {
                     // Type.Symbol uses a placeholder layout for ordinary type annotations.
                     crate::grammar_values::SyntaxType::Separated(
@@ -328,6 +324,7 @@ impl Evaluator<'_> {
                         )],
                         name == "$syntax+",
                     )
+                    .into()
                 })
             }
             Type::Applied(name, args)
@@ -345,11 +342,14 @@ impl Evaluator<'_> {
                     ));
                 };
                 let layout = SyntaxType::Layouts("LAYOUTNAME".into());
-                Type::Syntax(SyntaxType::Separated(
-                    Box::new(inner),
-                    vec![layout.clone(), separator, layout],
-                    name == "$syntax-seps+",
-                ))
+                Type::Syntax(
+                    SyntaxType::Separated(
+                        Box::new(inner),
+                        vec![layout.clone(), separator, layout],
+                        name == "$syntax-seps+",
+                    )
+                    .into(),
+                )
             }
             Type::Applied(name, args) if name == "start" && args.len() == 1 => {
                 let Type::Syntax(symbol) = self.resolve_type(&args[0], span)? else {
@@ -359,7 +359,9 @@ impl Evaluator<'_> {
                         "A start type requires a syntax type.",
                     ));
                 };
-                Type::Syntax(crate::grammar_values::SyntaxType::Start(Box::new(symbol)))
+                Type::Syntax(
+                    crate::grammar_values::SyntaxType::Start(Box::new(symbol.into_owned())).into(),
+                )
             }
             Type::Applied(name, args) if name == "type" => {
                 if args.len() != 1 {
@@ -369,7 +371,7 @@ impl Evaluator<'_> {
                         "A reified type requires one type argument.",
                     ));
                 }
-                Type::Applied(*name, vec![self.resolve_type(&args[0], span)?])
+                Type::Applied(*name, vec![self.resolve_type(&args[0], span)?].into())
             }
             Type::Applied(name, args) => {
                 self.check_type_visibility(name, span)?;
@@ -408,7 +410,7 @@ impl Evaluator<'_> {
                 if let Some(a) = self.session.aliases.get(name.as_str()) {
                     crate::generics::substitute(&a.ty, &binding)
                 } else {
-                    Type::Applied(*name, args)
+                    Type::Applied(*name, args.into())
                 }
             }
             Type::Label(t, n) => Type::Label(Shared::from(self.resolve_type(t, span)?), *n),
@@ -731,6 +733,10 @@ impl Evaluator<'_> {
         }
         let mut bindings = crate::VecMap::new();
         for ((ty, _), value) in c.fields.iter().zip(&args) {
+            // The type of a large value is expensive. The value gives the same answer.
+            if crate::types::is_first_order(ty) && value.value.matches(ty) {
+                continue;
+            }
             if !crate::generics::match_type(ty, &value.value.ty(), &mut bindings) {
                 return Err(self.error(
                     span,
@@ -812,7 +818,7 @@ impl Evaluator<'_> {
         let ty = if arguments.is_empty() {
             Type::Named(c.datatype)
         } else {
-            Type::Applied(c.datatype, arguments.clone())
+            Type::Applied(c.datatype, arguments.clone().into())
         };
         let char_tree = c.declaration_only && c.name == "char";
         let value = Value::Data {
@@ -820,7 +826,7 @@ impl Evaluator<'_> {
             constructor: c.name,
             arguments: arguments.into(),
             fields: args.into_iter().map(|a| a.value).collect(),
-            keywords: keywords.into_iter().map(|(n, v)| (n, v.value)).collect(),
+            keywords: keywords.map(|v| v.value).into(),
             declaration: Some(c),
         };
         Ok(TypedValue {
@@ -967,15 +973,11 @@ impl Evaluator<'_> {
             }
             for p in &c.keywords {
                 let ty = self.resolve_type(&p.ty, p.span)?;
-                let v = if let Some(v) = keywords.get(&p.name) {
-                    TypedValue {
-                        value: v.clone(),
-                        ty: v.ty(),
-                    }
-                } else {
-                    self.expr(&p.default)?
+                let value = match keywords.get(&p.name) {
+                    Some(value) => value.clone(),
+                    None => self.expr(&p.default)?.value,
                 };
-                if !v.value.matches(&ty) {
+                if !value.matches(&ty) {
                     return Err(self.error(
                         p.span,
                         "UnexpectedType",
@@ -983,13 +985,13 @@ impl Evaluator<'_> {
                     ));
                 }
                 if p.name == name {
-                    return Ok(TypedValue { value: v.value, ty });
+                    return Ok(TypedValue { value, ty });
                 }
                 self.insert(
                     p.name,
                     Binding {
                         ty,
-                        value: v.value,
+                        value,
                         inferred: false,
                         callable_declaration: false,
                     },
@@ -1026,16 +1028,17 @@ impl Evaluator<'_> {
             self.module_scope().unwrap_or(self.scope)
         };
         let caller = self.session.scopes.get(scope);
-        let mut scopes = BTreeSet::from([scope]);
-        scopes.extend(caller.imports.values().copied());
-        if repl {
-            scopes.extend(caller.parent);
+        let mut scopes = Vec::new();
+        let visible = std::iter::once(scope).chain(caller.imports.values().copied());
+        for id in visible.chain(caller.parent.filter(|_| repl)) {
+            if let Some(fields) = self.session.scopes.get(id).datatype_defaults.get(datatype) {
+                scopes.push((id, fields));
+            }
         }
+        scopes.sort_by_key(|(id, _)| *id);
+        scopes.dedup_by_key(|(id, _)| *id);
         let mut default: Option<(usize, &[crate::scopes::ScopedKeyword])> = None;
-        for id in scopes {
-            let Some(fields) = self.session.scopes.get(id).datatype_defaults.get(datatype) else {
-                continue;
-            };
+        for (id, fields) in scopes {
             if fields.iter().any(|field| field.parameter.name == name) {
                 if let Some((previous_scope, previous_fields)) = default {
                     if !self.equivalent_datatype_defaults(

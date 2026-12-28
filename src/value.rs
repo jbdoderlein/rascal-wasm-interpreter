@@ -29,7 +29,7 @@ fn datatype_type(name: crate::name::Name, arguments: &[Type]) -> Type {
     if arguments.is_empty() {
         Type::Named(name)
     } else {
-        Type::Applied(name, arguments.to_vec())
+        Type::Applied(name, arguments.to_vec().into())
     }
 }
 
@@ -190,7 +190,7 @@ impl Value {
                 use num_traits::ToPrimitive;
                 if let [Self::Integer(code)] = fields.as_slice() {
                     if let Some(c) = code.to_u32().and_then(char::from_u32) {
-                        return Type::Syntax(SyntaxType::CharClass(vec![(c, c)]));
+                        return Type::Syntax(SyntaxType::CharClass(vec![(c, c)]).into());
                     }
                 }
                 Type::Named("Tree".into())
@@ -213,7 +213,7 @@ impl Value {
                                 }
                                 _ => {}
                             }
-                            return Type::Syntax(ty);
+                            return Type::Syntax(ty.into());
                         }
                     }
                 }
@@ -227,7 +227,7 @@ impl Value {
             } if datatype == "Tree" && constructor == "cycle" => {
                 if let [symbol, _] = fields.as_slice() {
                     if let Ok(ty) = SyntaxType::from_symbol(symbol) {
-                        return Type::Syntax(ty);
+                        return Type::Syntax(ty.into());
                     }
                 }
                 Type::Named("Tree".into())
@@ -242,7 +242,7 @@ impl Value {
                 if let [Self::Set(alternatives)] = fields.as_slice() {
                     alternatives
                         .first()
-                        .map_or(Type::Syntax(SyntaxType::Empty), Self::ty)
+                        .map_or(Type::Syntax(SyntaxType::Empty.into()), Self::ty)
                 } else {
                     Type::Named("Tree".into())
                 }
@@ -256,13 +256,16 @@ impl Value {
                 if let [f] = alternatives.as_slice() {
                     return Type::Function(
                         Shared::from(f.result.clone()),
-                        f.parameter_types.clone(),
+                        f.parameter_types.clone().into(),
                     );
                 }
                 let types: Vec<_> = alternatives
                     .iter()
                     .map(|f| {
-                        Type::Function(Shared::from(f.result.clone()), f.parameter_types.clone())
+                        Type::Function(
+                            Shared::from(f.result.clone()),
+                            f.parameter_types.clone().into(),
+                        )
                     })
                     .collect();
                 Type::Overloaded(types.into())
@@ -278,7 +281,7 @@ impl Value {
                     "toUpperCase" | "String::toUpperCase" | "toLowerCase" | "String::toLowerCase"
                 ) =>
             {
-                Type::Function(Shared::from(Type::Str), vec![Type::Str])
+                Type::Function(Shared::from(Type::Str), vec![Type::Str].into())
             }
             Self::Builtin(name) if matches!(name.as_str(), "serve" | "util::Webserver::serve") => {
                 Type::Function(
@@ -287,15 +290,16 @@ impl Value {
                         Type::Loc,
                         Type::Function(
                             Shared::from(Type::Named("Response".into())),
-                            vec![Type::Named("Request".into())],
+                            vec![Type::Named("Request".into())].into(),
                         ),
-                    ],
+                    ]
+                    .into(),
                 )
             }
             Self::Builtin(name)
                 if matches!(name.as_str(), "shutdown" | "util::Webserver::shutdown") =>
             {
-                Type::Function(Shared::from(Type::Void), vec![Type::Loc])
+                Type::Function(Shared::from(Type::Void), vec![Type::Loc].into())
             }
             Self::Parser(parser) => {
                 let result = match &parser.reified {
@@ -304,7 +308,7 @@ impl Value {
                     }
                     _ => Type::Value,
                 };
-                Type::Function(Shared::from(result), vec![Type::Value, Type::Loc])
+                Type::Function(Shared::from(result), vec![Type::Value, Type::Loc].into())
             }
             Self::Builtin(name) => {
                 crate::session::content_callable_type(name).unwrap_or(Type::Value)
@@ -859,7 +863,7 @@ mod tests {
             Value::Tuple(vec![integer(1), Value::String("a".into())].into()),
             Value::Tuple(vec![Value::Boolean(true), Value::String("b".into())].into()),
         ];
-        let element = Type::Tuple(vec![Type::Value, Type::Str]);
+        let element = Type::Tuple(vec![Type::Value, Type::Str].into());
         assert_eq!(
             Value::List(values.clone().into()).ty(),
             Type::List(Shared::from(element.clone()))
@@ -879,7 +883,10 @@ mod tests {
             .ty(),
             Type::Map(Shared::from(Type::Int), Shared::from(element))
         );
-        assert_eq!(values[0].ty(), Type::Tuple(vec![Type::Int, Type::Str]));
+        assert_eq!(
+            values[0].ty(),
+            Type::Tuple(vec![Type::Int, Type::Str].into())
+        );
     }
 
     #[test]
@@ -915,13 +922,12 @@ mod tests {
         }
         assert!(!Value::List(vec![Value::Uninitialized].into())
             .matches(&Type::List(Shared::from(Type::Int))));
-        assert!(!Value::Tuple(vec![Value::Void].into()).matches(&Type::Tuple(vec![Type::Value])));
         assert!(
-            Value::Tuple(vec![integer(1)].into()).matches(&Type::Tuple(vec![Type::Label(
-                Shared::from(Type::Int),
-                "x".into()
-            )]))
+            !Value::Tuple(vec![Value::Void].into()).matches(&Type::Tuple(vec![Type::Value].into()))
         );
+        assert!(Value::Tuple(vec![integer(1)].into()).matches(&Type::Tuple(
+            vec![Type::Label(Shared::from(Type::Int), "x".into())].into()
+        )));
     }
 
     fn constructor_value(ty: Type) -> Value {
@@ -941,18 +947,24 @@ mod tests {
     #[test]
     fn constructor_matches_pinned_function_overlap() {
         let constructor = constructor_value(Type::Value);
-        assert!(constructor.matches(&Type::Function(Shared::from(Type::Value), vec![Type::Int])));
+        assert!(constructor.matches(&Type::Function(
+            Shared::from(Type::Value),
+            vec![Type::Int].into()
+        )));
         assert!(!constructor.matches(&Type::Function(
             Shared::from(Type::Named("Other".into())),
-            vec![Type::Int]
+            vec![Type::Int].into()
         )));
-        assert!(!constructor.matches(&Type::Function(Shared::from(Type::Value), vec![])));
+        assert!(!constructor.matches(&Type::Function(Shared::from(Type::Value), vec![].into())));
         let narrow = constructor_value(Type::Int);
         assert!(narrow.matches(&Type::Function(
             Shared::from(Type::Value),
-            vec![Type::Value]
+            vec![Type::Value].into()
         )));
-        assert!(!narrow.matches(&Type::Function(Shared::from(Type::Value), vec![Type::Bool])));
+        assert!(!narrow.matches(&Type::Function(
+            Shared::from(Type::Value),
+            vec![Type::Bool].into()
+        )));
     }
     fn data(keywords: crate::VecMap<Value>) -> Value {
         Value::Data {
@@ -968,11 +980,11 @@ mod tests {
     #[test]
     fn generic_data_keeps_runtime_arguments_and_explicit_keywords() {
         let value = data(BTreeMap::from([("item".into(), integer(2))]).into());
-        let ty = Type::Applied("Box".into(), vec![Type::Int]);
+        let ty = Type::Applied("Box".into(), vec![Type::Int].into());
         assert_eq!(value.ty(), ty);
         assert!(value.matches(&ty));
         assert!(value.matches(&Type::Node));
-        assert!(!value.matches(&Type::Applied("Box".into(), vec![Type::Str])));
+        assert!(!value.matches(&Type::Applied("Box".into(), vec![Type::Str].into())));
         assert_eq!(value.display(), "box(1,item=2)");
         assert!(value.equal(&value.clone()).unwrap());
         assert!(!value
@@ -1028,7 +1040,7 @@ mod tests {
         code.result = Type::Bool;
         code.parameter_types = vec![Type::Int];
         code.signature = "bool (int);".into();
-        let first_type = Type::Function(Shared::from(Type::Int), vec![Type::Str]);
+        let first_type = Type::Function(Shared::from(Type::Int), vec![Type::Str].into());
         assert_eq!(
             Value::Function(vec![first.clone().into()].into()).ty(),
             first_type
@@ -1042,7 +1054,7 @@ mod tests {
             Type::Overloaded(
                 vec![
                     first_type,
-                    Type::Function(Shared::from(Type::Bool), vec![Type::Int]),
+                    Type::Function(Shared::from(Type::Bool), vec![Type::Int].into()),
                 ]
                 .into()
             )
@@ -1060,8 +1072,8 @@ mod tests {
         assert_eq!(
             Value::Constructor(Arc::new(declaration)).ty(),
             Type::Function(
-                Shared::from(Type::Applied("Tree".into(), vec![parameter.clone()])),
-                vec![parameter],
+                Shared::from(Type::Applied("Tree".into(), vec![parameter.clone()].into())),
+                vec![parameter].into(),
             )
         );
     }

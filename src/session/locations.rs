@@ -65,7 +65,7 @@ impl Evaluator<'_> {
             let expected = if i < 2 {
                 Type::Int
             } else {
-                Type::Tuple(vec![Type::Int, Type::Int])
+                Type::Tuple(vec![Type::Int, Type::Int].into())
             };
             if !arg.ty.is_subtype_of(&expected) {
                 return Err(self.error(
@@ -126,7 +126,7 @@ impl Evaluator<'_> {
         }
         let expected = match name {
             "offset" | "length" | "port" => Type::Int,
-            "begin" | "end" => Type::Tuple(vec![Type::Int, Type::Int]),
+            "begin" | "end" => Type::Tuple(vec![Type::Int, Type::Int].into()),
             "top" if matches!(rhs.ty.unlabel(), Type::Loc) => Type::Loc,
             _ => Type::Str,
         };

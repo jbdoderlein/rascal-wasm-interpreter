@@ -159,7 +159,7 @@ impl Evaluator<'_> {
                 ),
                 (
                     "List",
-                    Type::Tuple(vec![list.clone(), list.clone()]),
+                    Type::Tuple(vec![list.clone(), list.clone()].into()),
                     vec![list],
                     NativeBinding::CollectionSplit,
                 ),
@@ -674,30 +674,37 @@ impl Evaluator<'_> {
                 // name of the first argument. ConcretePatternDispatchedFunction selects by
                 // its production. Select before the sort: a large overload set then
                 // sorts only a few alternatives.
+                // Calculate the parts that do not depend on the alternative only one time.
+                let kind = args.first().map(|argument| Subject::of(&argument.value));
+                let module = self.module_scope().filter(|_| !self.repl_scope());
                 let selected = |f: &&FunctionCandidate| {
-                    let constructor = match (f.parameters.first(), args.first()) {
-                        (Some(formal), Some(actual)) => {
-                            formal.varargs || !different_constructor(&formal.pattern, &actual.value)
+                    let constructor = match (f.parameters.first(), &kind) {
+                        (Some(formal), Some(kind)) => {
+                            formal.varargs || !kind.differs(&formal.pattern)
                         }
                         _ => true,
                     };
                     constructor
                         && (f.unresolved_import_order
                             || !production
-                                .is_some_and(|actual| self.different_production(f, actual)))
+                                .is_some_and(|actual| self.different_production(f, actual, module)))
                 };
                 let (mut several, single);
-                let candidates: &[&FunctionCandidate] = if let [f] = &alternatives[..] {
-                    single = [f];
-                    &single[..usize::from(selected(&f))]
-                } else {
-                    several = alternatives.iter().filter(selected).collect::<Vec<_>>();
-                    if !several.is_sorted_by_key(|f| priority(f)) {
-                        several.sort_by_cached_key(|f| priority(f));
-                    }
-                    &several
-                };
-                for f in candidates {
+                let candidates: &[((bool, usize), &FunctionCandidate)] =
+                    if let [f] = &alternatives[..] {
+                        single = [((false, 0), f)];
+                        &single[..usize::from(selected(&f))]
+                    } else {
+                        several = alternatives
+                            .iter()
+                            .filter(selected)
+                            .map(|f| (priority(f), f))
+                            .collect::<Vec<_>>();
+                        // This sort is fast for runs that have the correct order.
+                        several.sort_by_key(|(priority, _)| *priority);
+                        &several
+                    };
+                for (_, f) in candidates {
                     let Some(prepared) = self.prepare_function_arguments(f, &args, span) else {
                         continue;
                     };
@@ -906,7 +913,7 @@ impl Evaluator<'_> {
     /// Tell if the first pattern has another production than the argument. An
     /// unknown production gives `false`, and the matcher then decides.
     /// Source: ConcretePatternDispatchedFunction.call.
-    fn different_production(&self, f: &Function, actual: u64) -> bool {
+    fn different_production(&self, f: &Function, actual: u64, module: Option<usize>) -> bool {
         f.parameters.first().is_some_and(|formal| {
             !formal.varargs
                 && matches!(
@@ -914,7 +921,7 @@ impl Evaluator<'_> {
                     PatternKind::Concrete(..)
                 )
                 && self
-                    .known_production(&formal.pattern, f.environment)
+                    .known_production(&formal.pattern, f.environment, module)
                     .is_some_and(|expected| expected != actual)
         })
     }
@@ -1098,7 +1105,7 @@ impl Evaluator<'_> {
             return crate::reification::from_parts(args[0].value.clone(), args[1].value.clone())
                 .map(|value| TypedValue {
                     value,
-                    ty: Type::Applied("type".into(), vec![Type::Value]),
+                    ty: Type::Applied("type".into(), vec![Type::Value].into()),
                 })
                 .map_err(|message| self.semantic(message, span));
         }
@@ -1637,24 +1644,41 @@ fn is_tree_constructor(name: &str) -> bool {
 }
 
 fn different_constructor(pattern: &Pattern, value: &Value) -> bool {
-    match value {
-        // An abstract pattern also matches a concrete tree by its production label.
-        Value::Data { datatype, .. } if datatype == "Tree" => false,
-        Value::Data { constructor, .. } => pattern
-            .constructor()
-            .is_some_and(|expected| expected != *constructor),
-        Value::Node { name, .. } => pattern
-            .constructor()
-            .is_some_and(|expected| expected != name.as_str()),
-        Value::Integer(_)
-        | Value::Boolean(_)
-        | Value::String(_)
-        | Value::Location(_)
-        | Value::List(_)
-        | Value::Set(_)
-        | Value::Map(_)
-        | Value::Tuple(_) => pattern.constructor().is_some(),
-        _ => false,
+    Subject::of(value).differs(pattern)
+}
+
+/// The part of an argument that a constructor pattern can reject.
+enum Subject<'a> {
+    Unknown,
+    Data(crate::name::Name),
+    Node(&'a str),
+    NoConstructor,
+}
+impl<'a> Subject<'a> {
+    fn of(value: &'a Value) -> Self {
+        match value {
+            // An abstract pattern also matches a concrete tree by its production label.
+            Value::Data { datatype, .. } if datatype == "Tree" => Self::Unknown,
+            Value::Data { constructor, .. } => Self::Data(*constructor),
+            Value::Node { name, .. } => Self::Node(name),
+            Value::Integer(_)
+            | Value::Boolean(_)
+            | Value::String(_)
+            | Value::Location(_)
+            | Value::List(_)
+            | Value::Set(_)
+            | Value::Map(_)
+            | Value::Tuple(_) => Self::NoConstructor,
+            _ => Self::Unknown,
+        }
+    }
+    fn differs(&self, pattern: &Pattern) -> bool {
+        match self {
+            Self::Unknown => false,
+            Self::Data(actual) => pattern.constructor().is_some_and(|name| name != *actual),
+            Self::Node(actual) => pattern.constructor().is_some_and(|name| name != *actual),
+            Self::NoConstructor => pattern.constructor().is_some(),
+        }
     }
 }
 

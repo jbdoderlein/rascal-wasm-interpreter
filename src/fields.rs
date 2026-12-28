@@ -422,7 +422,7 @@ fn tree_label<'a>(
             }
         })?;
         let child = args.get(index).ok_or_else(|| error("NoSuchField", name))?;
-        return Ok(Some((index, child, Type::Syntax(ty))));
+        return Ok(Some((index, child, Type::Syntax(ty.into()))));
     }
     Ok(None)
 }
@@ -802,10 +802,13 @@ mod tests {
     fn tuple() -> (Value, Type) {
         (
             Value::Tuple(vec![Value::Integer(1.into()), Value::Integer(2.into())].into()),
-            Type::Tuple(vec![
-                Type::Label(Shared::from(Type::Int), "left".into()),
-                Type::Label(Shared::from(Type::Int), "right".into()),
-            ]),
+            Type::Tuple(
+                vec![
+                    Type::Label(Shared::from(Type::Int), "left".into()),
+                    Type::Label(Shared::from(Type::Int), "right".into()),
+                ]
+                .into(),
+            ),
         )
     }
     #[test]

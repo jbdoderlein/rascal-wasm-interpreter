@@ -79,7 +79,10 @@ pub(super) fn native_type_schemas(module: &str) -> Vec<(&'static str, Datatype)>
                         common_keywords: 0,
                         positional: vec![
                             (Type::Named("Symbol".into()), "from".into()),
-                            (Type::Applied("type".into(), vec![Type::Value]), "to".into()),
+                            (
+                                Type::Applied("type".into(), vec![Type::Value].into()),
+                                "to".into(),
+                            ),
                         ],
                         keywords: vec![],
                     }
@@ -207,7 +210,7 @@ impl Evaluator<'_> {
         let ty = if schema.parameters.is_empty() {
             Type::Named(name.into())
         } else {
-            Type::Applied(name.into(), schema.parameters.clone())
+            Type::Applied(name.into(), schema.parameters.clone().into())
         };
         self.session.aliases.insert(
             format!("{module}::{name}").into(),
@@ -275,7 +278,7 @@ impl Evaluator<'_> {
                 Shared::from(if c.type_parameters.is_empty() {
                     Type::Named(c.datatype)
                 } else {
-                    Type::Applied(c.datatype, c.type_parameters.clone())
+                    Type::Applied(c.datatype, c.type_parameters.clone().into())
                 }),
                 c.fields
                     .iter()
@@ -396,7 +399,7 @@ impl Evaluator<'_> {
                     .map_err(|m| unsupported(self, m))?;
                 return Ok(TypedValue {
                     value,
-                    ty: Type::Applied("type".into(), vec![Type::Value]),
+                    ty: Type::Applied("type".into(), vec![Type::Value].into()),
                 });
             }
         };

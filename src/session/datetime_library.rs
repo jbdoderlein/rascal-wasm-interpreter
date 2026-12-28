@@ -70,10 +70,13 @@ impl Evaluator<'_> {
                 let (date, time) = dt(0).split().map_err(failure)?;
                 return Ok(TypedValue {
                     value: Value::Tuple(vec![wrap(date), wrap(time)].into()),
-                    ty: Type::Tuple(vec![
-                        Type::Label(Shared::from(Type::DateTime), "date".into()),
-                        Type::Label(Shared::from(Type::DateTime), "time".into()),
-                    ]),
+                    ty: Type::Tuple(
+                        vec![
+                            Type::Label(Shared::from(Type::DateTime), "date".into()),
+                            Type::Label(Shared::from(Type::DateTime), "time".into()),
+                        ]
+                        .into(),
+                    ),
                 });
             }
             DateTimeNative::Print => {

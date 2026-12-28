@@ -32,7 +32,7 @@ impl ReadOptions {
         };
         vec![
             (
-                Type::Applied("Maybe".into(), vec![Type::Value]),
+                Type::Applied("Maybe".into(), vec![Type::Value].into()),
                 NullValue::Nothing,
             ),
             (Type::Node, NullValue::Value(null_node())),
@@ -827,7 +827,7 @@ impl Evaluator<'_> {
             let args = vec![
                 TypedValue {
                     value: reified,
-                    ty: Type::Applied("type".into(), vec![ty.clone()]),
+                    ty: Type::Applied("type".into(), vec![ty.clone()].into()),
                 },
                 TypedValue::plain(Value::String(text.clone())),
             ];
