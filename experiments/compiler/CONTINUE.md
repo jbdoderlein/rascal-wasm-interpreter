@@ -37,7 +37,7 @@ interpreter. A check of the merged source with `-O1` and 160 of these cases also
 
 - Repeated checks of large modules need 21 to 32 % less time. The start is faster.
 - The download is two times larger after gzip. The first check is slower, but the start is faster.
-  Together, the first result comes 10 to 26 % sooner in Chromium (`checker/README.md`).
+  Together, the first result comes 9 to 26 % sooner in Chromium (`checker/README.md`).
 - The runtime uses most of the time, mainly to copy and remove values. The generated code uses
   only 5 %.
 

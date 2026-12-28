@@ -1744,7 +1744,7 @@ Status: pending. The user must confirm each choice. Only an experiment exists.
 The pinned checker compiles without the evaluator. See
 [the experiment](../experiments/compiler/checker/README.md). The open choices are:
 
-- **Use in the SDK.** In Chromium, the first result comes 10 to 26 % sooner, and the next checks of
+- **Use in the SDK.** In Chromium, the first result comes 9 to 26 % sooner, and the next checks of
   large modules need 26 to 28 % less time. The download is 4.0 MB larger after gzip, or 1.3 MB
   with Brotli. A page that also has the REPL needs both files. Recommendation: wait for the
   study of smaller generated code (`compiler-size`).
