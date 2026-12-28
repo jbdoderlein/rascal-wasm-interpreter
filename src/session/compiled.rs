@@ -35,6 +35,66 @@ impl From<Stop> for ExecutionError {
         *stop
     }
 }
+/// A variable of the compiled code. One call removes its value.
+#[repr(transparent)]
+struct Slot(std::mem::ManuallyDrop<TypedValue>);
+impl Slot {
+    #[inline(always)]
+    const fn new() -> Self {
+        Self::of(void())
+    }
+    const fn of(value: TypedValue) -> Self {
+        Self(std::mem::ManuallyDrop::new(value))
+    }
+}
+impl Drop for Slot {
+    #[inline(never)]
+    fn drop(&mut self) {
+        if !is_simple(self) {
+            // SAFETY: Nothing uses the value after `drop`.
+            unsafe { std::mem::ManuallyDrop::drop(&mut self.0) }
+        }
+    }
+}
+impl std::ops::Deref for Slot {
+    type Target = TypedValue;
+    #[inline(always)]
+    fn deref(&self) -> &TypedValue {
+        &self.0
+    }
+}
+impl std::ops::DerefMut for Slot {
+    #[inline(always)]
+    fn deref_mut(&mut self) -> &mut TypedValue {
+        &mut self.0
+    }
+}
+/// Replace the value of a variable. Most old values are void or scalar, and need no removal.
+#[inline(always)]
+fn set(place: &mut TypedValue, value: TypedValue) {
+    if is_simple(place) {
+        std::mem::forget(std::mem::replace(place, value));
+    } else {
+        *place = value;
+    }
+}
+/// The value and its type have no parts, so their removal needs no code.
+#[inline(always)]
+fn is_simple(value: &TypedValue) -> bool {
+    use Type::{Bool, DateTime, Int, Loc, Node, Num, Rat, Real, Str, Void};
+    matches!(
+        value.value,
+        Value::Void | Value::Uninitialized | Value::Boolean(_)
+    ) && matches!(
+        value.ty,
+        Int | Rat | Real | DateTime | Loc | Num | Bool | Str | Void | Type::Value | Node
+    )
+}
+/// The arguments of a call.
+fn contents(slots: &[Slot]) -> &[TypedValue] {
+    // SAFETY: `Slot` and `ManuallyDrop` have the representation of the value.
+    unsafe { &*(std::ptr::from_ref(slots) as *const [TypedValue]) }
+}
 /// An argument of an operation.
 enum Arg<'a> {
     /// The operation takes the value. The variable of the caller is then void.
@@ -43,10 +103,17 @@ enum Arg<'a> {
 }
 use Arg::{Copy, Take};
 impl Arg<'_> {
+    #[inline(always)]
     fn get(self) -> TypedValue {
         match self {
             Take(value) => std::mem::replace(value, void()),
             Copy(value) => value.clone(),
+        }
+    }
+    fn view(&self) -> &TypedValue {
+        match self {
+            Take(value) => value,
+            Copy(value) => value,
         }
     }
 }
@@ -80,27 +147,6 @@ pub(crate) struct CompiledFunction {
         &Call,
         &mut TypedValue,
     ) -> Done,
-}
-/// A resolved callee. A call of functions does not need a copy of their type.
-enum Callee {
-    Functions(Shared<Vec<FunctionCandidate>>),
-    Value(TypedValue),
-}
-impl Callee {
-    fn new() -> Self {
-        Self::Value(void())
-    }
-}
-impl From<&TypedValue> for Callee {
-    fn from(value: &TypedValue) -> Self {
-        match &value.value {
-            // `call_with_keywords` rejects a function in a variable of type `value`.
-            Value::Function(functions) if !matches!(value.ty.unlabel(), Type::Value) => {
-                Self::Functions(functions.clone())
-            }
-            _ => Self::Value(value.clone()),
-        }
-    }
 }
 /// The parts of a call that only a function with keyword parameters reads.
 pub(super) struct Call<'a> {
@@ -331,25 +377,29 @@ fn text(value: &str) -> String {
     value.into()
 }
 fn set_text(place: &mut TypedValue, value: &str) {
-    *place = string(value.into());
+    set(place, string(value.into()));
 }
 fn store(place: &mut TypedValue, value: Arg) {
-    *place = value.get();
+    set(place, value.get());
+}
+fn fill(place: &mut TypedValue, value: TypedValue) {
+    set(place, value);
 }
 /// Store the result of an operation of the evaluator.
 fn put(place: &mut TypedValue, result: Result<TypedValue, ExecutionError>) -> Done {
-    *place = result?;
+    set(place, result?);
     Ok(())
 }
-/// The variables for the parts of a tuple or for the arguments of a call.
-fn slots<const N: usize>() -> [TypedValue; N] {
-    [const { void() }; N]
+/// The variables for the parts of a tuple, or for the function and the arguments of a call.
+#[inline(always)]
+fn slots<const N: usize>() -> [Slot; N] {
+    [const { Slot::new() }; N]
 }
-fn take_all(values: &mut [TypedValue]) -> Vec<TypedValue> {
+fn take_all(values: &mut [Slot]) -> Vec<TypedValue> {
     values.iter_mut().map(|value| Take(value).get()).collect()
 }
-fn tuple(place: &mut TypedValue, parts: &mut [TypedValue]) {
-    *place = TypedValue::tuple(take_all(parts));
+fn tuple(place: &mut TypedValue, parts: &mut [Slot]) {
+    set(place, TypedValue::tuple(take_all(parts)));
 }
 fn keyword(keywords: &mut crate::VecMap<TypedValue>, name: &str, value: Arg) {
     keywords.insert(name.into(), value.get());
@@ -365,15 +415,25 @@ fn type_operand(k: &Ready, node: usize) -> &Type {
     }
 }
 /// The value of a formal parameter.
-fn formal(f: &Function, args: &[TypedValue], at: usize) -> TypedValue {
-    TypedValue {
+fn formal(f: &Function, args: &[TypedValue], at: usize) -> Slot {
+    Slot::of(TypedValue {
         value: args[at].value.clone(),
         ty: f.parameter_types[at].clone(),
+    })
+}
+/// The function of a call. The call reads the type only to reject `value`, or to accept a
+/// location or a string. The other functions thus do not need a copy of their type.
+fn callable(value: &Value, ty: &Type) -> TypedValue {
+    let typed = matches!(value, Value::Location(_) | Value::String(_))
+        || matches!(ty.unlabel(), Type::Value);
+    TypedValue {
+        value: value.clone(),
+        ty: if typed { ty.clone() } else { Type::Void },
     }
 }
 /// The end of a function that does not accept the arguments.
 fn reject(out: &mut TypedValue) -> Done {
-    *out = unset(Type::Void);
+    set(out, unset(Type::Void));
     Ok(())
 }
 fn transfer(flow: Flow) -> ExecutionError {
@@ -419,9 +479,11 @@ enum Bound {
     Shared(MatchBindings),
 }
 impl Bound {
-    fn take(&mut self, k: &Ready, name: usize) -> TypedValue {
-        self.find(k.name(name))
-            .expect("The pattern sets this variable.")
+    fn take(&mut self, k: &Ready, name: usize) -> Slot {
+        Slot::of(
+            self.find(k.name(name))
+                .expect("The pattern sets this variable."),
+        )
     }
     fn find(&mut self, name: Ident) -> Option<TypedValue> {
         match self {
@@ -811,17 +873,12 @@ impl Collector {
     fn finish(&mut self, place: &mut TypedValue) {
         let ty = Shared::from(std::mem::replace(&mut self.ty, Type::Void));
         let items = std::mem::take(&mut self.items).into();
-        *place = if self.set {
-            TypedValue {
-                value: Value::Set(items),
-                ty: Type::Set(ty),
-            }
+        let (value, ty) = if self.set {
+            (Value::Set(items), Type::Set(ty))
         } else {
-            TypedValue {
-                value: Value::List(items),
-                ty: Type::List(ty),
-            }
+            (Value::List(items), Type::List(ty))
         };
+        set(place, TypedValue { value, ty });
     }
 }
 struct MapCollector {
@@ -874,10 +931,11 @@ impl MapCollector {
             key,
             value,
         } = std::mem::replace(self, Self::new());
-        *place = TypedValue {
+        let value = TypedValue {
             value: Value::Map(entries.into()),
             ty: Type::Map(Shared::from(key), Shared::from(value)),
         };
+        set(place, value);
     }
 }
 
@@ -918,18 +976,17 @@ impl Evaluator<'_> {
     }
     /// The value of a name that is not a local variable.
     fn load(&self, place: &mut TypedValue, k: &Ready, name: usize, span: Span) -> Done {
-        *place = self.resolved(k.name(name), span, |value| value.clone())?;
-        Ok(())
+        self.resolved(k.name(name), span, |value, ty| {
+            let (value, ty) = (value.clone(), ty.clone());
+            set(place, TypedValue { value, ty });
+        })
     }
-    fn resolved<T>(
-        &self,
-        name: Ident,
-        span: Span,
-        read: impl FnOnce(&TypedValue) -> T,
-    ) -> Result<T, ExecutionError> {
+    fn resolved(&self, name: Ident, span: Span, read: impl FnOnce(&Value, &Type)) -> Done {
         let scopes = &self.session.scopes;
         let Some(root) = scopes.root_without(self.scope, &[name]) else {
-            return self.resolve_name(name, span).map(|value| read(&value));
+            let value = self.resolve_name(name, span)?;
+            read(&value.value, &value.ty);
+            return Ok(());
         };
         let key = (root, name);
         let imports = &self.session.imports;
@@ -941,16 +998,23 @@ impl Evaluator<'_> {
             .get(&key)
         {
             if known.as_ref().is_none_or(|known| imports.is(known)) {
-                return Ok(read(value));
+                read(&value.value, &value.ty);
+                return Ok(());
+            }
+        }
+        // An assignment to a variable does not change `declarations`.
+        if let Some(binding) = self.variable(name) {
+            if !matches!(binding.value, Value::Uninitialized) {
+                read(&binding.value, &binding.ty);
+                return Ok(());
             }
         }
         let value = self.resolve_name(name, span)?;
-        let result = read(&value);
+        read(&value.value, &value.ty);
         if crate::scopes::split_qualified(&name).is_none() {
             let imports = match self.lookup(name) {
                 None => Some(Some(imports.downgrade())),
                 Some(declared) if declared.callable_declaration => Some(None),
-                // An assignment to a variable does not change `declarations`.
                 Some(_) => None,
             };
             if let Some(imports) = imports {
@@ -958,86 +1022,63 @@ impl Evaluator<'_> {
                 resolved.names.insert(key, (imports, value));
             }
         }
-        Ok(result)
+        Ok(())
     }
     /// The callee for a name that is not a local variable.
-    fn callee(&self, place: &mut Callee, k: &Ready, name: usize, span: Span) -> Done {
-        *place = self.named_callee(k.name(name), span)?;
-        Ok(())
+    fn callee(&self, place: &mut TypedValue, k: &Ready, name: usize, span: Span) -> Done {
+        self.named_callee(place, k.name(name), span)
     }
-    fn named_callee(&self, name: Ident, span: Span) -> Result<Callee, ExecutionError> {
-        let callee = self.resolved(name, span, |value| Callee::from(value))?;
-        if let Callee::Value(value) = &callee {
-            self.check_callee(value, span)?;
-        }
-        Ok(callee)
+    fn named_callee(&self, place: &mut TypedValue, name: Ident, span: Span) -> Done {
+        self.resolved(name, span, |value, ty| set(place, callable(value, ty)))?;
+        Ok(self.check_callee(place, span)?)
     }
-    fn value_callee(&self, place: &mut Callee, value: &TypedValue, span: Span) -> Done {
+    fn value_callee(&self, place: &mut TypedValue, value: &TypedValue, span: Span) -> Done {
         self.check_callee(value, span)?;
-        *place = value.into();
+        set(place, callable(&value.value, &value.ty));
         Ok(())
     }
-    /// Call a value with only positional arguments.
-    fn invoke(
-        &mut self,
-        place: &mut TypedValue,
-        callee: &mut Callee,
-        args: &mut [TypedValue],
-        span: Span,
-    ) -> Done {
+    /// Call the first value with the other values.
+    fn invoke(&mut self, place: &mut TypedValue, values: &mut [Slot], span: Span) -> Done {
         let mut keywords = crate::VecMap::new();
-        self.invoke_with(place, callee, args, &mut keywords, None, span, span.end)
+        self.invoke_with(place, values, &mut keywords, None, span, span.end)
     }
-    #[allow(clippy::too_many_arguments)]
     fn invoke_with(
         &mut self,
         place: &mut TypedValue,
-        callee: &mut Callee,
-        args: &mut [TypedValue],
+        values: &mut [Slot],
         keywords: &mut crate::VecMap<TypedValue>,
         qualified: Option<&str>,
         span: Span,
         end: usize,
     ) -> Done {
-        let callee = std::mem::replace(callee, Callee::new());
-        let keywords = std::mem::replace(keywords, crate::VecMap::new());
-        *place = self.call_callee(callee, take_all(args), keywords, qualified, span, end)?;
-        Ok(())
-    }
-    /// Call a value. `end` is the end of `span` without the white space.
-    fn call_callee(
-        &mut self,
-        callee: Callee,
-        args: Vec<TypedValue>,
-        keywords: crate::VecMap<TypedValue>,
-        qualified: Option<&str>,
-        span: Span,
-        end: usize,
-    ) -> Result<TypedValue, ExecutionError> {
+        let (callee, args) = values.split_first_mut().expect("A call has a function.");
         self.at(span.start, end);
-        let mut result = match callee {
-            Callee::Functions(alternatives) => match &alternatives[..] {
-                [f] if self.is_direct(f, &args) => {
-                    self.call_direct(&alternatives, args, keywords, qualified, span)
-                }
-                _ => {
-                    let callee = TypedValue {
-                        value: Value::Function(alternatives),
-                        // The call reads the type only to reject `value`.
-                        ty: Type::Void,
-                    };
-                    self.call_with_keywords(callee, args, keywords, qualified, span)
-                }
-            },
-            Callee::Value(callee) => {
-                self.call_with_keywords(callee, args, keywords, qualified, span)
+        let result = match &callee.value {
+            Value::Function(alternatives)
+                if matches!(callee.ty, Type::Void)
+                    && matches!(&alternatives[..], [f] if self.is_direct(f, contents(args))) =>
+            {
+                self.call_direct(alternatives, args, keywords, qualified, span)
+            }
+            _ => {
+                let keywords = std::mem::replace(keywords, crate::VecMap::new());
+                let callee = Take(callee).get();
+                self.call_with_keywords(callee, take_all(args), keywords, qualified, span)
             }
         };
-        if let Err(ExecutionError::Thrown(error)) = &mut result {
-            error.dispatch_mismatch = false;
-        }
         self.at(span.start, end);
-        result
+        match result {
+            Ok(value) => {
+                set(place, value);
+                Ok(())
+            }
+            Err(mut error) => {
+                if let ExecutionError::Thrown(error) = &mut error {
+                    error.dispatch_mismatch = false;
+                }
+                Err(error.into())
+            }
+        }
     }
     /// The general dispatch does nothing for this call except `call_alternative`.
     fn is_direct(&self, f: &FunctionCandidate, args: &[TypedValue]) -> bool {
@@ -1049,24 +1090,26 @@ impl Evaluator<'_> {
             && !f.parameters.last().is_some_and(|p| p.varargs)
             && args.iter().all(|a| crate::generics::is_plain(&a.ty))
     }
+    #[inline(always)]
     fn call_direct(
         &mut self,
         alternatives: &[FunctionCandidate],
-        args: Vec<TypedValue>,
-        keywords: crate::VecMap<TypedValue>,
+        args: &mut [Slot],
+        keywords: &mut crate::VecMap<TypedValue>,
         qualified: Option<&str>,
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
         self.check_stack(span)?;
         let f = &alternatives[0];
-        match self.call_alternative(f, &args, &keywords, f.type_bindings.clone(), span) {
+        match self.call_alternative(f, contents(args), keywords, f.type_bindings.clone(), span) {
             Ok(Some(value)) => return Ok(value),
             Ok(None) => {}
             Err(ExecutionError::Transfer(flow)) if matches!(&*flow, Flow::Fail(n) if n.is_none() || *n == f.name) =>
                 {}
             Err(error) => return Err(error),
         }
-        self.no_alternative(alternatives, args, keywords, qualified, span)
+        let keywords = std::mem::replace(keywords, crate::VecMap::new());
+        self.no_alternative(alternatives, take_all(args), keywords, qualified, span)
     }
     pub(super) fn run_compiled(
         &mut self,
@@ -1111,6 +1154,11 @@ impl Evaluator<'_> {
         }
         Ok(())
     }
+    /// Store an argument of a call.
+    fn pass(&self, place: &mut TypedValue, value: Arg, span: Span) -> Done {
+        store(place, value);
+        self.argument(place, span)
+    }
     /// See `required_value`.
     fn required(&self, value: &TypedValue, span: Span) -> Done {
         if matches!(value.value, Value::Void | Value::Uninitialized) {
@@ -1153,7 +1201,10 @@ impl Evaluator<'_> {
         op: &str,
         rhs: Arg,
     ) -> Done {
-        *place = self.assign(k.target(node), op, rhs.get(), self.current_span)?;
+        set(
+            place,
+            self.assign(k.target(node), op, rhs.get(), self.current_span)?,
+        );
         Ok(())
     }
     /// Assign to a Rust variable. This is `assign` for a name, without the scope. After an
@@ -1668,7 +1719,7 @@ impl Evaluator<'_> {
     }
     /// `receiver[key]`
     fn select(&self, place: &mut TypedValue, receiver: &TypedValue, key: Arg, span: Span) -> Done {
-        *place = self.subscript(receiver, &[Some(key.get())], span)?;
+        set(place, self.subscript(receiver, &[Some(key.get())], span)?);
         Ok(())
     }
     fn field(
@@ -1678,15 +1729,21 @@ impl Evaluator<'_> {
         name: &str,
         span: Span,
     ) -> Done {
-        *place = self.field_result(receiver, name, span)?;
+        set(place, self.field_result(receiver, name, span)?);
         Ok(())
     }
     fn operate(&self, place: &mut TypedValue, op: &str, a: Arg, b: Arg, span: Span) -> Done {
-        *place = self.binary_typed(op, a.get(), b.get(), span)?;
+        set(place, self.binary_typed(op, a.get(), b.get(), span)?);
         Ok(())
     }
     /// An operator with a Boolean result.
     fn compare(&self, op: &str, a: Arg, b: Arg, span: Span) -> Test {
+        // Many comparisons have two strings. They need no copies.
+        if let (Value::String(x), Value::String(y)) = (&a.view().value, &b.view().value) {
+            if matches!(op, "==" | "!=") {
+                return Ok((x == y) == (op == "=="));
+            }
+        }
         Ok(to_bool(&mut self.binary_typed(
             op,
             a.get(),
@@ -1695,7 +1752,7 @@ impl Evaluator<'_> {
         )?))
     }
     fn unary(&self, place: &mut TypedValue, op: &str, operand: Arg, span: Span) -> Done {
-        *place = self.unary_value(op, operand.get(), span)?;
+        set(place, self.unary_value(op, operand.get(), span)?);
         Ok(())
     }
     /// See `truth`.
@@ -1914,28 +1971,31 @@ impl Evaluator<'_> {
         let open = text.iter().position(|c| *c == '(').unwrap();
         let end = text.len() - 1;
         self.at(0, open);
-        let callee = self.named_callee(name.into(), s(0, open))?;
-        let arguments = arguments.map(|texts| {
-            let values = texts.iter().map(|text| Value::String(text.clone()));
+        let mut values = slots::<2>();
+        self.named_callee(&mut values[0], name.into(), s(0, open))?;
+        let count = 1 + arguments.iter().len();
+        if let Some(texts) = arguments {
+            let items = texts.iter().map(|text| Value::String(text.clone()));
             let ty = if texts.is_empty() {
                 Type::Void
             } else {
                 Type::Str
             };
-            TypedValue {
-                value: Value::List(values.collect::<Elements>().into()),
+            *values[1] = TypedValue {
+                value: Value::List(items.collect::<Elements>().into()),
                 ty: Type::List(ty.into()),
-            }
-        });
-        let keywords = crate::VecMap::new();
-        self.call_callee(
-            callee,
-            arguments.into_iter().collect(),
-            keywords,
+            };
+        }
+        let mut result = void();
+        self.invoke_with(
+            &mut result,
+            &mut values[..count],
+            &mut crate::VecMap::new(),
             Some(name),
             s(0, end),
             end,
-        )
+        )?;
+        Ok(result)
     }
     /// The value of an expression in a standalone program. The program has no evaluator.
     /// The expression is compiled, or it is a constant in a pattern or in a built-in type.
@@ -1984,7 +2044,17 @@ impl Evaluator<'_> {
     }
     /// Check the result of the function.
     fn finish(&self, f: &Function, out: &mut TypedValue) -> Done {
-        *out = self.check_function_result(f, Take(out).get())?;
+        // `check_function_result` gives this result for a type without type parameters.
+        if crate::generics::is_plain(&f.result)
+            && !matches!(out.ty.unlabel(), Type::Void)
+            && out.ty.is_subtype_of(&f.result)
+            && out.value.matches(&f.result)
+        {
+            out.ty = f.result.clone();
+            return Ok(());
+        }
+        let value = self.check_function_result(f, Take(out).get())?;
+        set(out, value);
         Ok(())
     }
     fn missing_return(&self, f: &Function) -> Done {
@@ -2022,16 +2092,16 @@ impl Evaluator<'_> {
             },
         );
     }
-    fn take(&mut self, frame: &Frame, k: &Ready, name: usize) -> TypedValue {
+    fn take(&mut self, frame: &Frame, k: &Ready, name: usize) -> Slot {
         let scope = self.session.scopes.get_mut(frame.scope);
         let binding = scope
             .bindings
             .get_mut(k.name(name))
             .expect("The code gave this variable.");
-        TypedValue {
+        Slot::of(TypedValue {
             value: std::mem::replace(&mut binding.value, Value::Uninitialized),
             ty: binding.ty.clone(),
-        }
+        })
     }
     fn leave(&mut self, frame: Frame) {
         self.scope = frame.parent;

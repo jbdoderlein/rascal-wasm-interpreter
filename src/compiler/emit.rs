@@ -218,6 +218,8 @@ impl Operand {
     fn owned(&self) -> String {
         if self.literal {
             format!("text({})", self.code)
+        } else if self.kind == Kind::Any && !self.variable {
+            format!("Take(&mut {}).get()", self.code)
         } else if self.variable && self.kind != Kind::Bool {
             format!("{}.clone()", self.code)
         } else {
@@ -592,7 +594,7 @@ impl<'a> Emitter<'a> {
     /// A new variable for a value of kind `Any`.
     fn slot(&mut self) -> String {
         let name = self.fresh("r");
-        self.line(format!("let mut {name} = void();"));
+        self.line(format!("let mut {name} = Slot::new();"));
         name
     }
     /// Write an operation that puts a value in `place`.
@@ -611,7 +613,7 @@ impl<'a> Emitter<'a> {
         if operand.literal {
             self.line(format!("set_text(&mut {place}, {});", operand.code));
         } else if operand.kind != Kind::Any {
-            self.line(format!("{place} = {};", operand.any()));
+            self.line(format!("fill(&mut {place}, {});", operand.any()));
         } else if operand.code != place {
             self.line(format!("store(&mut {place}, {});", operand.arg()));
         }
@@ -1246,7 +1248,7 @@ impl<'a> Emitter<'a> {
     /// Set the variable for the value of the current statement.
     fn deliver(&mut self, sink: &Option<String>, value: impl FnOnce() -> String) {
         if let Some(sink) = sink {
-            self.line(format!("{sink} = {};", value()));
+            self.line(format!("fill(&mut {sink}, {});", value()));
         }
     }
     /// The value of a statement.
@@ -1453,7 +1455,7 @@ impl<'a> Emitter<'a> {
         if let Some(values) = context {
             let value = self.value(inner, None)?;
             if let Some(sink) = &sink {
-                self.line(format!("{sink} = {}.clone();", value.any()));
+                self.copy_to(sink, &value);
             }
             self.line(format!(
                 "e.append(&mut {values}, {}, {span})?;\n}}",
@@ -1473,7 +1475,7 @@ impl<'a> Emitter<'a> {
         ));
         let value = self.value(inner, None)?;
         if let Some(sink) = &sink {
-            self.line(format!("{sink} = {}.clone();", value.any()));
+            self.copy_to(sink, &value);
         }
         self.line(format!(
             "e.accumulate(&{accumulator}, {}, {span}, {statement})?;\n}}",
@@ -1583,9 +1585,9 @@ impl<'a> Emitter<'a> {
             self.line(format!("e.check_undeclared({name}, {span})?;"));
         }
         let Some(value) = value else {
-            self.line(format!("{result} = unset(ty);\n}}"));
+            self.line(format!("fill(&mut {result}, unset(ty));\n}}"));
             self.out
-                .insert_str(start, &format!("let mut {result} = void();\n"));
+                .insert_str(start, &format!("let mut {result} = Slot::new();\n"));
             self.deliver(sink, || "void()".into());
             if self.shared.contains(&name) {
                 self.give(name, kind, &format!("Take(&mut {result})"), false);
@@ -1599,7 +1601,7 @@ impl<'a> Emitter<'a> {
         let head = if kind == Kind::Any {
             self.store(&result, &operand);
             self.line(format!("e.declared(&mut {result}, ty, {span})?;\n}}"));
-            "void();\n"
+            "Slot::new();\n"
         } else {
             if operand.kind == kind {
                 self.line(operand.owned());
@@ -1616,7 +1618,9 @@ impl<'a> Emitter<'a> {
         };
         self.out
             .insert_str(start, &format!("let mut {result} = {head}"));
-        self.copy_to(sink, &result, kind);
+        if let Some(sink) = sink {
+            self.store(sink, &Operand::variable(&*result, kind));
+        }
         if self.shared.contains(&name) {
             let value = Operand::new(result, kind).arg();
             self.give(name, kind, &value, false);
@@ -1625,11 +1629,13 @@ impl<'a> Emitter<'a> {
         }
         Ok(())
     }
-    /// Give the value of a Rust variable to `sink`.
-    fn copy_to(&mut self, sink: &Option<String>, variable: &str, kind: Kind) {
-        if let Some(sink) = sink {
-            self.store(sink, &Operand::variable(variable, kind));
-        }
+    /// Copy the value of an operand to `sink`.
+    fn copy_to(&mut self, sink: &str, operand: &Operand) {
+        let operand = Operand {
+            variable: true,
+            ..operand.clone()
+        };
+        self.store(sink, &operand);
     }
     fn assignment(
         &mut self,
@@ -1652,7 +1658,9 @@ impl<'a> Emitter<'a> {
                         self.line("{");
                         let operand = self.expr(value)?;
                         self.assign_local(*name, target.span, op, &operand)?;
-                        self.copy_to(sink, &variable.code, variable.kind);
+                        if let Some(sink) = sink {
+                            self.store(sink, &Operand::variable(&*variable.code, variable.kind));
+                        }
                         self.line("}");
                     }
                     None if !self.dynamic.contains(name) => {
@@ -1660,7 +1668,7 @@ impl<'a> Emitter<'a> {
                         let start = self.out.len();
                         let operand = self.expr_in(value, Some(&result))?;
                         let head = format!(
-                            "let mut {result} = void();
+                            "let mut {result} = Slot::new();
 "
                         );
                         self.out.insert_str(start, &head);
@@ -1674,7 +1682,9 @@ impl<'a> Emitter<'a> {
                             let span = span_code(target.span);
                             self.line(format!("e.introduced(&{result}, {span})?;"));
                         }
-                        self.copy_to(sink, &result, kind);
+                        if let Some(sink) = sink {
+                            self.store(sink, &Operand::variable(&*result, kind));
+                        }
                         self.introduce(*name, target.span, kind, &result);
                     }
                     _ => self.assign_node(target, op, value, sink)?,
@@ -1792,7 +1802,7 @@ impl<'a> Emitter<'a> {
             &next,
             format!(
                 "e.assignment_value(Some({initial}), {op:?}, {}, span)",
-                rhs.code
+                rhs.any()
             ),
         );
         let second = again(self)?;
@@ -1863,7 +1873,7 @@ impl<'a> Emitter<'a> {
     ) -> Res<()> {
         let parts: Vec<_> = targets.iter().map(|_| self.fresh("p")).collect();
         for part in &parts {
-            self.line(format!("let mut {part} = void();"));
+            self.line(format!("let mut {part} = Slot::new();"));
         }
         self.line("{");
         let operand = self.expr(value)?;
@@ -3274,7 +3284,7 @@ impl<'a> Emitter<'a> {
         if operand.kind == Kind::Any {
             let head = match place {
                 Some(_) => "{\n".into(),
-                None => format!("let mut {result} = void();\n{{\n"),
+                None => format!("let mut {result} = Slot::new();\n{{\n"),
             };
             self.out.insert_str(start, &head);
             let place = place.unwrap_or(&result);
@@ -3542,7 +3552,7 @@ impl<'a> Emitter<'a> {
                 }
                 let dynamic = self.dynamic.contains(&it);
                 let accumulator = self.fresh("accumulator");
-                self.line(format!("let mut {accumulator} = void();"));
+                self.line(format!("let mut {accumulator} = Slot::new();"));
                 self.required_to(initial, &accumulator)?;
                 self.scoped(|e| {
                     let shared = e.shared.contains(&it);
@@ -3861,32 +3871,31 @@ impl<'a> Emitter<'a> {
         place: &str,
     ) -> Res<Operand> {
         let at = span_code(callee.span);
-        let function = self.fresh("f");
         let is_global = match &callee.kind {
             ExprKind::Name(name) => self.known(*name)?.is_none_or(|variable| variable.shared),
             _ => false,
         };
-        self.line(format!("let mut {function} = Callee::new();"));
-        match &callee.kind {
-            ExprKind::Name(name) if is_global => {
-                self.at(callee.span);
-                let key = self.name(*name);
-                self.line(format!("e.callee(&mut {function}, {key}, {at})?;"));
-            }
-            _ => {
-                let value = self.expr(callee)?;
-                self.line(format!(
-                    "e.value_callee(&mut {function}, {}, {at})?;",
-                    value.any_ref()
-                ));
-            }
-        }
         let positional = arguments
             .iter()
             .filter(|argument| matches!(argument, CallArgument::Positional(_)))
             .count();
+        // The function comes before the arguments.
         let (values, keywords) = (self.fresh("a"), self.fresh("w"));
-        self.line(format!("let mut {values} = slots::<{positional}>();"));
+        self.line(format!("let mut {values} = slots::<{}>();", positional + 1));
+        match &callee.kind {
+            ExprKind::Name(name) if is_global => {
+                self.at(callee.span);
+                let key = self.name(*name);
+                self.line(format!("e.callee(&mut {values}[0], {key}, {at})?;"));
+            }
+            _ => {
+                let value = self.expr(callee)?;
+                self.line(format!(
+                    "e.value_callee(&mut {values}[0], {}, {at})?;",
+                    value.any_ref()
+                ));
+            }
+        }
         if positional < arguments.len() {
             self.line(format!("let mut {keywords} = crate::VecMap::new();"));
         }
@@ -3894,12 +3903,17 @@ impl<'a> Emitter<'a> {
         for argument in arguments {
             match argument {
                 CallArgument::Positional(value) => {
-                    let place = format!("{values}[{next}]");
                     next += 1;
+                    let place = format!("{values}[{next}]");
                     let operand = self.expr_in(value, Some(&place))?;
                     if operand.kind == Kind::Any && !has_value(value) {
                         let span = span_code(value.span);
-                        self.line(format!("e.argument(&{}, {span})?;", operand.code));
+                        if operand.code != place {
+                            let value = operand.arg();
+                            self.line(format!("e.pass(&mut {place}, {value}, {span})?;"));
+                            continue;
+                        }
+                        self.line(format!("e.argument(&{place}, {span})?;"));
                     }
                     self.store(&place, &operand);
                 }
@@ -3916,7 +3930,7 @@ impl<'a> Emitter<'a> {
             _ => None,
         };
         let (end, whole, span) = (self.source.trim_end(span).end, span, span_code(span));
-        let (count, operands) = (arguments.len(), format!("&mut {function}, &mut {values}"));
+        let (count, operands) = (arguments.len(), format!("&mut {values}"));
         if positional == count && qualified.is_none() && end == whole.end {
             return Ok(self.put(place, "invoke", format!("{operands}, {span}")));
         }
