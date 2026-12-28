@@ -98,9 +98,9 @@ These studies are open:
 
 ### 5. Later
 
-- Browser tests before the next SDK release. On 2026-12-28, `npm test` (3,027 checks) and all other tests
-  in `tests/*.cjs` passed in Chromium after the merge of the caches, but the Maven test did not run
-  again. Firefox did not run.
+- Browser tests before the next SDK release. On 2026-12-28, `npm test` (3,027 checks) and all browser
+  tests passed in Chromium after the merge of the caches. After the merge of the values study,
+  only the Maven tests ran again, and they passed. Firefox did not run.
 
 ## Prepare a machine
 
