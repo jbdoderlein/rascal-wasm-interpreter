@@ -52,8 +52,8 @@ All sizes are the complete Wasm file in bytes, `gzip -9`. The start is in Node.j
 | Counter | 3,372,993 | 1,148,996 | 3,371,177 | 1,145,441 | 39 | 39 |
 | State studio | 3,930,591 | 1,290,991 | 3,912,151 | 1,277,267 | 47 | 45 |
 
-In Chromium, the start of the checker decreases from 252 ms to 149 ms (the best of 15 browsers).
-Compilation, start, and first check of `Rich` decrease from 1,364 ms to 1,262 ms. With the median
+In Chromium, the start of the checker decreases from 252 ms to 149 ms. Compilation, start, and
+first check of `Rich` decrease from 1,364 ms to 1,262 ms (`browser.cjs`, five rounds). With the median
 of 15 browsers, the second check of `Graph` increases from 621 ms to 681 ms, and the later checks
 are equal. The cause is not known. The Wasm memory after the start decreases from 36.5 MB to
 25.3 MB.
