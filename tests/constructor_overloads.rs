@@ -166,6 +166,40 @@ str asText() = error(|memory://probe/M.rsc|, "missing");"#
 }
 
 #[test]
+fn error_of_message_and_error_of_parse_tree_are_alternatives() {
+    // Rascal 0.43.2 prints these values. `ParseTree` has `error(Symbol, Production, int)`.
+    let active = "workspace:///Errors.rsc";
+    for imports in [
+        "import Message;\nimport ParseTree;",
+        "import ParseTree;\nimport Message;",
+    ] {
+        let modules = [ModuleSource {
+            source: active.into(),
+            code: format!(
+                r#"module Errors
+{imports}
+set[Message] found(bool b) = {{error("bad", |a:///|) | b}};
+value wrong() {{ try {{ return error("bad", 3); }} catch e: return e; }}
+value results() = <found(true), error(str m, _) := error("bad", |a:///|) ? m : "",
+  error(sort("A"), prod(sort("A"), [], {{}}), 1), wrong()>;"#
+            ),
+        }];
+        let result = Session::new()
+            .evaluate_workspace_with_interrupt("test:///", "results();", active, &modules, &|| {
+                false
+            })
+            .result;
+        assert!(result.diagnostic.is_none(), "{result:?}");
+        assert_eq!(
+            result.value.as_deref(),
+            Some(
+                r#"<{error("bad",|a:///|)},"bad",error(sort("A"),prod(sort("A"),[],{}),1),CallFailed(["bad",3])>"#
+            )
+        );
+    }
+}
+
+#[test]
 fn same_arity_constructor_overloads_follow_the_pinned_jvm() {
     let cases: Vec<serde_json::Value> = serde_json::from_str(include_str!(
         "../experiments/constructor-overloads/reference-results.json"

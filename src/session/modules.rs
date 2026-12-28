@@ -2184,11 +2184,16 @@ impl Evaluator<'_> {
             if native_overloads && (!alternatives.is_empty() || !constructors.is_empty()) {
                 alternatives.extend(self.collection_functions(&name));
             }
-            let overloaded_constructors = constructors.first().is_some_and(|(_, first)| {
-                constructors[1..].iter().any(|(_, candidate)| {
-                    candidate.datatype != first.datatype || candidate.fields != first.fields
-                })
-            });
+            // A constructor of `ParseTree` is in the scope of the module itself. A constructor of an
+            // import can overload it: `error` of `Message`.
+            let overloaded_constructors = schema_constructor
+                .as_ref()
+                .or(constructors.first().map(|(_, first)| *first))
+                .is_some_and(|first| {
+                    constructors.iter().any(|(_, candidate)| {
+                        candidate.datatype != first.datatype || candidate.fields != first.fields
+                    })
+                });
             if !alternatives.is_empty() || overloaded_constructors {
                 for (index, (position, constructor)) in constructors.into_iter().enumerate() {
                     alternatives
