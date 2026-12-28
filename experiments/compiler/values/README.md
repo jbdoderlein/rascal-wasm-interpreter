@@ -47,3 +47,18 @@ increases (0.3 % or less) is not known.
 
 The first two steps are two parts of one change. Together they give 2.4 % for QL, 2.5 % for
 Studio, 3.3 % for Counter, and 2.4 % for `Graph.rsc`.
+
+Wasm `-Os` in Node.js 24, in milliseconds. An event has its median time from
+`content.cjs measure`. A check is the best of four processes. The code is the size of the code
+section in MB.
+
+| Program | Time before | After | Code before | After |
+| --- | ---: | ---: | ---: | ---: |
+| Plain QL, event | 2.99 | 2.72 | 3.45 | 3.14 |
+| `state-studio`, event | 7.78 | 7.20 | 4.41 | 3.80 |
+| `Rich.rsc`, check | 429 | 398 | 23.19 | 16.67 |
+| `Graph.rsc`, check | 764 | 711 | | |
+
+A `Type` has 32 bytes in place of 56 bytes, and a `TypedValue` 104 in place of 128. The step that
+does this makes the Wasm code smaller: for Counter, 2.92 MB in place of 3.13 MB. The size of
+native code changes by less than 1 %.
