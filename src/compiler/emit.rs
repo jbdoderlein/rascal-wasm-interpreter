@@ -916,30 +916,43 @@ impl<'a> Emitter<'a> {
                 let PatternKind::Typed(ty, name) = &parameter.pattern.kind else {
                     continue;
                 };
-                self.line(format!(
-                    "if !args[{at}].value.matches(&f.parameter_types[{at}]) {{ {REJECT} }}"
-                ));
-                if has_parameter(ty) {
-                    self.line(format!(
-                        "if !e.bind_type_parameters(&f.parameter_types[{at}], &args[{at}]) {{ {REJECT} }}"
-                    ));
-                }
-                if name == "_" {
-                    continue;
-                }
                 let kind = if parameter.varargs {
                     Kind::Any
                 } else {
                     Kind::of(ty)
                 };
-                let value = format!("formal(f, args, {at})");
-                if self.shared.contains(name) {
+                let reject = format!("{{ {REJECT} }}");
+                if name == "_" {
+                    self.line(format!("if !accepts(f, args, {at}) {reject}"));
+                } else if self.shared.contains(name) {
+                    let value = self.slot();
+                    self.line(format!("if !formal(&mut {value}, f, args, {at}) {reject}"));
                     shared.push((*name, kind, value));
-                    continue;
+                } else {
+                    let code = self.declare(*name, kind, false, false, parameter.span.start);
+                    let read = match kind {
+                        Kind::Any => {
+                            self.line(format!(
+                                "let mut {code} = Slot::new();\n\
+                                 if !formal(&mut {code}, f, args, {at}) {reject}"
+                            ));
+                            ""
+                        }
+                        Kind::Int => "int_formal",
+                        Kind::Bool => "bool_formal",
+                        Kind::Str => "str_formal",
+                    };
+                    if kind != Kind::Any {
+                        self.line(format!(
+                            "let Some(mut {code}) = {read}(args, {at}) else {reject};"
+                        ));
+                    }
                 }
-                let code = self.declare(*name, kind, false, false, parameter.span.start);
-                let value = kind.unwrap_any(&value);
-                self.line(format!("let mut {code} = {value};"));
+                if has_parameter(ty) {
+                    self.line(format!(
+                        "if !e.bind_type_parameters(&f.parameter_types[{at}], &args[{at}]) {reject}"
+                    ));
+                }
             }
             // A rejected call makes no runtime scope.
             start = self.out.len();
@@ -986,11 +999,10 @@ impl<'a> Emitter<'a> {
         let Some(parameter) = job.parameters.get(at) else {
             return self.guarded();
         };
-        let pattern = format!("&f.parameters[{at}].pattern");
         let found = self.fresh("m");
         self.pattern_names(&parameter.pattern)?;
         self.line(format!(
-            "let mut {found} = Match::new();\ne.match_formal(&mut {found}, {pattern}, &args[{at}])?;"
+            "let mut {found} = Match::new();\ne.match_formal(&mut {found}, f, args, {at})?;"
         ));
         // The bindings of type parameters belong to one solution.
         let generic = binds_type_parameters(&parameter.pattern);

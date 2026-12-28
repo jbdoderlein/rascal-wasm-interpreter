@@ -414,12 +414,36 @@ fn type_operand(k: &Ready, node: usize) -> &Type {
         _ => unreachable!(),
     }
 }
-/// The value of a formal parameter.
-fn formal(f: &Function, args: &[TypedValue], at: usize) -> Slot {
-    Slot::of(TypedValue {
-        value: args[at].value.clone(),
-        ty: f.parameter_types[at].clone(),
-    })
+fn accepts(f: &Function, args: &[TypedValue], at: usize) -> bool {
+    args[at].value.matches(&f.parameter_types[at])
+}
+/// Read an argument. False: it does not have the type of the parameter.
+fn formal(place: &mut TypedValue, f: &Function, args: &[TypedValue], at: usize) -> bool {
+    let (value, ty) = (&args[at].value, &f.parameter_types[at]);
+    let accepted = value.matches(ty);
+    if accepted {
+        let (value, ty) = (value.clone(), ty.clone());
+        set(place, TypedValue { value, ty });
+    }
+    accepted
+}
+fn int_formal(args: &[TypedValue], at: usize) -> Option<Integer> {
+    match &args[at].value {
+        Value::Integer(value) => Some(value.clone()),
+        _ => None,
+    }
+}
+fn bool_formal(args: &[TypedValue], at: usize) -> Option<bool> {
+    match args[at].value {
+        Value::Boolean(value) => Some(value),
+        _ => None,
+    }
+}
+fn str_formal(args: &[TypedValue], at: usize) -> Option<String> {
+    match &args[at].value {
+        Value::String(value) => Some(value.clone()),
+        _ => None,
+    }
 }
 /// The function of a call. The call reads the type only to reject `value`, or to accept a
 /// location or a string. The other functions thus do not need a copy of their type.
@@ -1190,6 +1214,7 @@ impl Evaluator<'_> {
         Ok(())
     }
     /// Store an argument of a call.
+    #[inline(never)]
     fn pass(&self, place: &mut TypedValue, value: Arg, span: Span) -> Done {
         store(place, value);
         self.argument(place, span)
@@ -1638,7 +1663,14 @@ impl Evaluator<'_> {
         Ok(true)
     }
     /// A formal parameter that is a pattern.
-    fn match_formal(&mut self, found: &mut Match, pattern: &Pattern, actual: &TypedValue) -> Done {
+    fn match_formal(
+        &mut self,
+        found: &mut Match,
+        f: &Function,
+        args: &[TypedValue],
+        at: usize,
+    ) -> Done {
+        let (pattern, actual) = (&f.parameters[at].pattern, &args[at]);
         let resolved = self.resolved_pattern(pattern)?;
         *found = self.matching(&resolved.pattern, resolved.single, actual.clone())?;
         if let MatchState::Search(matcher) = &mut found.state {
