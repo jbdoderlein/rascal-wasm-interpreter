@@ -40,6 +40,24 @@ longer, because V8 first runs code without optimization.
 In plain QL, the image needs only 2.4 ms with optimized code. The rest of the start is the
 compilation in V8 and the computation of the expression. A smaller image thus gives almost no gain.
 
+## Results
+
+All sizes are the complete Wasm file in bytes, `gzip -9`. The start is in Node.js, the median of
+11 processes, in milliseconds. The time in Node.js has two groups, so the minimum is not useful.
+
+| Program | File before | gzip | File after | gzip | Start before | after |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Checker | 15,398,143 | 4,546,039 | 12,975,821 | 3,410,036 | 331 | 188 |
+| Plain QL | 3,521,508 | 1,184,064 | 3,508,620 | 1,176,295 | 58 | 59 |
+| Counter | 3,372,993 | 1,148,996 | 3,371,177 | 1,145,441 | 39 | 39 |
+| State studio | 3,930,591 | 1,290,991 | 3,912,151 | 1,277,267 | 47 | 45 |
+
+In Chromium, the start of the checker decreases from 252 ms to 149 ms (the best of 15 browsers).
+Compilation, start, and first check of `Rich` decrease from 1,364 ms to 1,262 ms. With the median
+of 15 browsers, the second check of `Graph` increases from 621 ms to 681 ms, and the later checks
+are equal. The cause is not known. The Wasm memory after the start decreases from 36.5 MB to
+25.3 MB.
+
 ## Changes
 
 1. Equal payloads occur once. Before, only one payload at one address occurred once.
