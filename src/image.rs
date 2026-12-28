@@ -69,14 +69,22 @@ impl Writer {
     }
     pub fn text(&mut self, text: &str) {
         if let Some(at) = self.texts.get(text) {
-            return self.number(at + 1);
+            return self.number(at + 2);
+        }
+        let key = self.key.len();
+        if let Some((module, name)) = crate::scopes::split_qualified(text) {
+            put(&mut self.data, 1);
+            self.text(module);
+            self.text(name);
+            self.key.truncate(key);
+        } else {
+            put(&mut self.data, 0);
+            put(&mut self.data, text.len());
+            self.data.extend(text.as_bytes());
         }
         let at = self.texts.len();
         self.texts.insert(text.into(), at);
-        put(&mut self.data, 0);
-        put(&mut self.data, text.len());
-        self.data.extend(text.as_bytes());
-        put(&mut self.key, at + 1);
+        put(&mut self.key, at + 2);
     }
     fn payload<T: Stored + 'static>(&mut self, payload: &T) {
         let address = std::ptr::from_ref(payload).cast();
@@ -184,7 +192,12 @@ impl Reader {
                 self.texts.push((text, None));
                 self.texts.len() - 1
             }
-            at => at - 1,
+            1 => {
+                let text = format!("{}::{}", self.text(), self.text());
+                self.texts.push((text.leak(), None));
+                self.texts.len() - 1
+            }
+            at => at - 2,
         }
     }
     pub fn text(&mut self) -> &'static str {
