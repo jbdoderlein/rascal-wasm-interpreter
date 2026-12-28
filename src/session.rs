@@ -11,7 +11,7 @@ pub(crate) use content::callable_type as content_callable_type;
 pub use interactive_content::{ContentPreview, ContentResponse, ContentResult};
 pub(crate) use matching::{has_interpolated_string, PatternResolution};
 mod datetime_library;
-mod declarations;
+pub(crate) mod declarations;
 pub(crate) mod dispatch;
 mod exceptions;
 mod files;

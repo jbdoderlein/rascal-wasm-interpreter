@@ -42,6 +42,30 @@ impl TypeNames {
         names.insert(Self::key(name), ty);
     }
 }
+/// The defaults start again when they have this number of constructors.
+const CONSTRUCTORS: usize = 256;
+/// The keyword parameters of a constructor with their types, before the first default that is
+/// not a constant. The span is the current span after the evaluation of the default.
+///
+/// The module of the access and the address of the constructor identify them. The weak reference
+/// keeps the address. A change of the declarations removes all entries
+/// (`Resolutions::current`), because a module can declare defaults for the complete datatype.
+/// `tables` finds a change of the types in the module of the constructor.
+#[derive(Debug)]
+pub(crate) struct ConstantDefaults {
+    _constructor: std::sync::Weak<Constructor>,
+    tables: TypeTables,
+    keywords: Arc<[(Type, Value, Span)]>,
+}
+/// The evaluation has no effect except on the current span, and it has no error.
+fn is_constant(expression: &Expr) -> bool {
+    match &expression.kind {
+        ExprKind::Boolean(_) | ExprKind::Integer(_) | ExprKind::String(_) => true,
+        ExprKind::List(items) | ExprKind::Set(items) => items.is_empty(),
+        ExprKind::Map(items) => items.is_empty(),
+        _ => false,
+    }
+}
 impl Evaluator<'_> {
     pub(super) fn import_reification(&mut self, span: Span) -> Result<(), ExecutionError> {
         let schemas = crate::reification::schemas();
@@ -858,6 +882,10 @@ impl Evaluator<'_> {
         name: &str,
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
+        if let Some(value) = self.constant_default(&value.value, name) {
+            self.check_stack(span)?;
+            return Ok(value);
+        }
         if let Value::Data {
             datatype,
             arguments,
@@ -1015,6 +1043,113 @@ impl Evaluator<'_> {
             self.session.replace_environment(x);
         }
         result
+    }
+
+    /// The default value of a keyword parameter, if it and the parameters before it have
+    /// constant defaults. None: `keyword_default` finds the value or the error.
+    fn constant_default(&mut self, value: &Value, name: &str) -> Option<TypedValue> {
+        let Value::Data {
+            keywords,
+            declaration: Some(constructor),
+            ..
+        } = value
+        else {
+            return None;
+        };
+        let caller = self.module_scope().filter(|_| !self.repl_scope())?;
+        let scopes = &self.session.scopes;
+        let module = scopes.get(constructor.environment).root?;
+        let key = (caller, Arc::as_ptr(constructor).addr());
+        let declarations = scopes.declarations();
+        let known = |e: &Self| {
+            let mut resolved = e.session.scopes.resolved.borrow_mut();
+            let defaults = resolved.current(declarations).defaults.get(&key)?;
+            let current = if module == caller {
+                defaults.tables.are_current(e.session)
+            } else {
+                let environment = e.session.scopes.get(module).environment.as_ref();
+                environment.is_some_and(|environment| defaults.tables.belong_to(environment))
+            };
+            current.then(|| defaults.keywords.clone())
+        };
+        let defaults = known(self).or_else(|| {
+            let defaults = self.constant_defaults(constructor, caller);
+            let keywords = defaults.keywords.clone();
+            let known = &mut self.session.scopes.resolved.get_mut().defaults;
+            if known.len() == CONSTRUCTORS {
+                known.clear();
+            }
+            known.insert(key, defaults);
+            Some(keywords)
+        })?;
+        let mut last = None;
+        for (parameter, (ty, default, end)) in constructor.keywords.iter().zip(&*defaults) {
+            let value = keywords.get(&parameter.name);
+            if value.is_some_and(|value| !value.matches(ty)) {
+                return None;
+            }
+            if value.is_none() {
+                last = Some(*end);
+            }
+            if parameter.name == name {
+                // The evaluation of a default also sets the current span.
+                self.current_span = last.unwrap_or(self.current_span);
+                let value = value.unwrap_or(default).clone();
+                return Some(TypedValue {
+                    value,
+                    ty: ty.clone(),
+                });
+            }
+        }
+        None
+    }
+    fn constant_defaults(
+        &mut self,
+        constructor: &Arc<Constructor>,
+        caller: usize,
+    ) -> ConstantDefaults {
+        let environment = self.environment_for_scope(constructor.environment);
+        let scope = self.session.scopes.get(caller);
+        let mut visible = std::iter::once(&caller).chain(scope.imports.values());
+        // A module can also declare defaults for the complete datatype.
+        let shared = visible.any(|id| {
+            let defaults = &self.session.scopes.get(*id).datatype_defaults;
+            defaults.contains_key(constructor.datatype.as_str())
+        });
+        let saved_environment = environment.map(|x| self.session.replace_environment(x));
+        let old_scope = std::mem::replace(&mut self.scope, constructor.environment);
+        let old_source = std::mem::replace(&mut self.source, constructor.source.clone());
+        let old_span = self.current_span;
+        let mut keywords = Vec::new();
+        let typed = |(ty, _): &(Type, String)| self.resolve_type(ty, old_span).is_ok();
+        if !shared && constructor.fields.iter().all(typed) {
+            for parameter in &constructor.keywords {
+                if !is_constant(&parameter.default) {
+                    break;
+                }
+                let Ok(ty) = self.resolve_type(&parameter.ty, parameter.span) else {
+                    break;
+                };
+                match self.expr(&parameter.default) {
+                    Ok(default) if default.value.matches(&ty) => {
+                        keywords.push((ty, default.value, self.current_span));
+                    }
+                    _ => break,
+                }
+            }
+        }
+        let tables = TypeTables::of(self.session);
+        self.current_span = old_span;
+        self.source = old_source;
+        self.scope = old_scope;
+        if let Some(x) = saved_environment {
+            self.session.replace_environment(x);
+        }
+        ConstantDefaults {
+            _constructor: Arc::downgrade(constructor),
+            tables,
+            keywords: keywords.into(),
+        }
     }
 
     fn datatype_default_scope(

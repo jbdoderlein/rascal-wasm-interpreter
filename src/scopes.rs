@@ -298,6 +298,9 @@ pub(crate) struct Resolutions {
     /// The possible alternatives of a function, identified by the address of its
     /// alternatives and by the module of the call.
     pub dispatch: FastMap<(usize, Option<ScopeId>), crate::session::dispatch::Dispatch>,
+    /// The constant keyword defaults of a constructor, identified by the module of the access
+    /// and by the address of the constructor.
+    pub defaults: FastMap<(ScopeId, usize), crate::session::declarations::ConstantDefaults>,
 }
 impl Resolutions {
     /// Remove the results of other declarations.
@@ -307,6 +310,7 @@ impl Resolutions {
             self.names.clear();
             self.accepted.clear();
             self.dispatch.clear();
+            self.defaults.clear();
         }
         self
     }
