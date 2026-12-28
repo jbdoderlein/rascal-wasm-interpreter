@@ -50,10 +50,8 @@ impl Slot {
 impl Drop for Slot {
     #[inline(never)]
     fn drop(&mut self) {
-        if !is_simple(self) {
-            // SAFETY: Nothing uses the value after `drop`.
-            unsafe { std::mem::ManuallyDrop::drop(&mut self.0) }
-        }
+        // SAFETY: Nothing uses the value after `drop`.
+        unsafe { remove(self) }
     }
 }
 impl std::ops::Deref for Slot {
@@ -69,26 +67,55 @@ impl std::ops::DerefMut for Slot {
         &mut self.0
     }
 }
-/// Replace the value of a variable. Most old values are void or scalar, and need no removal.
+/// Replace the value of a variable.
 #[inline(always)]
 fn set(place: &mut TypedValue, value: TypedValue) {
-    if is_simple(place) {
-        std::mem::forget(std::mem::replace(place, value));
-    } else {
-        *place = value;
+    // SAFETY: `write` puts a new value in the place of the removed value.
+    unsafe {
+        remove(place);
+        std::ptr::write(place, value);
     }
 }
-/// The value and its type have no parts, so their removal needs no code.
+/// Drop a value. Most values are void, or have a type without parts, and need less code.
+///
+/// # Safety
+/// The caller does not use the value again.
 #[inline(always)]
-fn is_simple(value: &TypedValue) -> bool {
-    use Type::{Bool, DateTime, Int, Loc, Node, Num, Rat, Real, Str, Void};
-    matches!(
-        value.value,
+unsafe fn remove(old: &mut TypedValue) {
+    if !matches!(
+        old.value,
         Value::Void | Value::Uninitialized | Value::Boolean(_)
-    ) && matches!(
-        value.ty,
-        Int | Rat | Real | DateTime | Loc | Num | Bool | Str | Void | Type::Value | Node
+    ) {
+        std::ptr::drop_in_place(&mut old.value);
+    }
+    if !is_simple(&old.ty) {
+        std::ptr::drop_in_place(&mut old.ty);
+    }
+}
+/// The type owns no memory.
+#[inline(always)]
+fn is_simple(ty: &Type) -> bool {
+    use Type::{Bool, DateTime, Int, Loc, Named, Node, Num, Rat, Real, Str, Value, Void};
+    matches!(
+        ty,
+        Int | Rat | Real | DateTime | Loc | Num | Bool | Str | Void | Value | Node | Named(_)
     )
+}
+#[inline(always)]
+fn copy_type(ty: &Type) -> Type {
+    if is_simple(ty) {
+        // SAFETY: The type owns no memory, so its bytes are a second value.
+        unsafe { std::ptr::read(ty) }
+    } else {
+        ty.clone()
+    }
+}
+#[inline(always)]
+fn copy(value: &TypedValue) -> TypedValue {
+    TypedValue {
+        value: value.value.clone(),
+        ty: copy_type(&value.ty),
+    }
 }
 /// The arguments of a call.
 fn contents(slots: &[Slot]) -> &[TypedValue] {
@@ -107,7 +134,7 @@ impl Arg<'_> {
     fn get(self) -> TypedValue {
         match self {
             Take(value) => std::mem::replace(value, void()),
-            Copy(value) => value.clone(),
+            Copy(value) => copy(value),
         }
     }
     fn view(&self) -> &TypedValue {
@@ -422,7 +449,7 @@ fn formal(place: &mut TypedValue, f: &Function, args: &[TypedValue], at: usize) 
     let (value, ty) = (&args[at].value, &f.parameter_types[at]);
     let accepted = value.matches(ty);
     if accepted {
-        let (value, ty) = (value.clone(), ty.clone());
+        let (value, ty) = (value.clone(), copy_type(ty));
         set(place, TypedValue { value, ty });
     }
     accepted
@@ -450,10 +477,12 @@ fn str_formal(args: &[TypedValue], at: usize) -> Option<String> {
 fn callable(value: &Value, ty: &Type) -> TypedValue {
     let typed = matches!(value, Value::Location(_) | Value::String(_))
         || matches!(ty.unlabel(), Type::Value);
-    TypedValue {
-        value: value.clone(),
-        ty: if typed { ty.clone() } else { Type::Void },
-    }
+    let ty = if typed { copy_type(ty) } else { Type::Void };
+    let value = match value {
+        Value::Function(alternatives) => Value::Function(alternatives.clone()),
+        _ => value.clone(),
+    };
+    TypedValue { value, ty }
 }
 /// The end of a function that does not accept the arguments.
 fn reject(out: &mut TypedValue) -> Done {
@@ -1036,7 +1065,7 @@ impl Evaluator<'_> {
     /// The value of a name that is not a local variable.
     fn load(&self, place: &mut TypedValue, k: &Ready, name: usize, span: Span) -> Done {
         self.resolved(k.name(name), span, |value, ty| {
-            let (value, ty) = (value.clone(), ty.clone());
+            let (value, ty) = (value.clone(), copy_type(ty));
             set(place, TypedValue { value, ty });
         })
     }
@@ -1087,6 +1116,7 @@ impl Evaluator<'_> {
     fn callee(&self, place: &mut TypedValue, k: &Ready, name: usize, span: Span) -> Done {
         self.named_callee(place, k.name(name), span)
     }
+    #[inline(always)]
     fn named_callee(&self, place: &mut TypedValue, name: Ident, span: Span) -> Done {
         self.resolved(name, span, |value, ty| set(place, callable(value, ty)))?;
         Ok(self.check_callee(place, span)?)
@@ -1618,7 +1648,8 @@ impl Evaluator<'_> {
         iterable: Span,
         span: Span,
     ) -> Done {
-        items.source = Some(self.enumerate(k, pattern, subject, iterable, span)?);
+        let (pattern, subject) = (k.pattern(pattern), subject.get());
+        items.source = Some(self.enumeration(pattern, subject, iterable, span)?);
         items.span = span;
         Ok(())
     }
@@ -1766,7 +1797,7 @@ impl Evaluator<'_> {
             }
             if name.is_some() {
                 let ty = match expected.as_ref().or(ty) {
-                    Some(ty) => ty.clone(),
+                    Some(ty) => copy_type(ty),
                     None => value.ty(),
                 };
                 let value = value.clone();
@@ -2155,7 +2186,7 @@ impl Evaluator<'_> {
             && out.ty.is_subtype_of(&f.result)
             && out.value.matches(&f.result)
         {
-            out.ty = f.result.clone();
+            out.ty = copy_type(&f.result);
             return Ok(());
         }
         let value = self.check_function_result(f, Take(out).get())?;
