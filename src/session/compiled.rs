@@ -1349,6 +1349,10 @@ impl Evaluator<'_> {
         rhs: &TypedValue,
         span: Span,
     ) -> Result<bool, ExecutionError> {
+        self.check(span)?;
+        if grow_list(&mut held.value, &held.ty, inferred, rhs) {
+            return Ok(true);
+        }
         let empty = Vec::new().into();
         let empty = match (&held.value, held.ty.unlabel()) {
             (Value::List(_), Type::List(_)) => Value::List(empty),

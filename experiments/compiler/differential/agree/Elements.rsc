@@ -67,6 +67,18 @@ value f11(E e) = <e in [lit(1)], e in {lit(1), lit(2)}, e in (lit(2): 1)>;
 value f12() = [] in [[]] && {} in {{}} && () in [()];
 value f13() { int x; return x in [1]; }
 value f14(int i) { l = [3, 4]; if (l[i] in l && 5 notin l) return l[l[i] - 3]; return "no"; }
+// Slices.
+value s1(list[int] l, int a, int b) = <l[a..b], l[a..], l[..b]>;
+value s2(list[int] l) { list[value] r = []; for (a <- [-5 .. 6], b <- [-5 .. 6]) r += [l[a..b]]; return r; }
+value s3(list[int] l) { list[value] r = []; for (a <- [-5 .. 6]) r += [l[a..], l[..a], l[..]]; return r; }
+value s4(list[int] l, int a, int s, int b) = <l[a,s..b], l[,s..], l[a,s..]>;
+value s5(value v, int a) = v[a..];
+value s6(list[int] l, value a) = l[a..];
+value s7(list[int] l, value a) = l[..a];
+value s8() { r = [1, 2, 3][1..]; return r + ["a"]; }
+value s9() { lrel[int x, str y] r = [<1, "a">, <2, "b">]; return r[1..].y; }
+value s10(str s, int a, int b) = s[a..b];
+value s11(node n, int a, int b) = n[a..b];
 // > for (i <- [0, 2, 1]) println(a1(i));
 // > [a1(0), a1(1), a1(2), a1(-1), a1(-3)]
 // > a1(3)
@@ -149,3 +161,19 @@ value f14(int i) { l = [3, 4]; if (l[i] in l && 5 notin l) return l[l[i] - 3]; r
 // > f12()
 // > f13()
 // > [f14(0), f14(1)]
+// > s1([1, 2, 3], 1, 2)
+// > s1([1, 2, 3], 0, 99999999999999999999)
+// > s2([1, 2, 3])
+// > s2([])
+// > s3([1, 2, 3])
+// > s3([])
+// > s4([1, 2, 3, 4], 0, 2, 4)
+// > s4([1, 2, 3, 4], 3, 1, 0)
+// > s5([1, 2], 1)
+// > s6([1, 2], 1)
+// > s6([1, 2], "a")
+// > s7([1, 2], 1.0)
+// > s8()
+// > s9()
+// > s10("abc", 1, 2)
+// > s11("f"(1, 2, 3), 1, 2)

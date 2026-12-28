@@ -2141,6 +2141,17 @@ impl Evaluator<'_> {
                 "The declared value type does not support slicing.",
             ));
         }
+        // Most slices select a part of a list from the left to the right.
+        if let (Value::List(items), Some((first, last))) =
+            (&receiver.value, plain_bounds(&receiver.value, &bounds))
+        {
+            crate::collections::poll(self.interrupt)
+                .map_err(|error| self.error(whole, error.kind, error.message))?;
+            return Ok(TypedValue {
+                value: Value::List(items[first..last].to_vec().into()),
+                ty: receiver.ty,
+            });
+        }
         let bound = |value: Option<TypedValue>| {
             let value = value.map(|v| self.integer_value(v, span)).transpose()?;
             Ok::<_, ExecutionError>(value.map(BigInt::from))
@@ -3296,6 +3307,18 @@ impl Evaluator<'_> {
         if op != "+=" || matches!(rhs.value, Value::Void | Value::Uninitialized) {
             return Ok(None);
         }
+        self.check(span)?;
+        // A native library global can be immutable. The normal path checks it.
+        if name != "mimeTypes" {
+            if let Some(binding) = self.lookup_mut(*name) {
+                if grow_list(&mut binding.value, &binding.ty, binding.inferred, rhs) {
+                    return Ok(Some(TypedValue {
+                        value: binding.value.clone(),
+                        ty: binding.ty.clone(),
+                    }));
+                }
+            }
+        }
         let Some((held, ty)) = self
             .lookup(*name)
             .and_then(|b| match (&b.value, b.ty.unlabel()) {
@@ -4396,6 +4419,58 @@ fn display_type(t: &Type) -> String {
     }
 }
 
+/// `list += rhs`, if the list keeps its type: `rhs` is an element with the type of the
+/// elements, or a list with the type of the list. False: `+` finds the result or the error.
+fn grow_list(list: &mut Value, ty: &Type, inferred: bool, rhs: &TypedValue) -> bool {
+    let (Value::List(items), Type::List(element)) = (list, ty) else {
+        return false;
+    };
+    match (&rhs.value, &**element) {
+        // The join of types removes a label. An operator reads the bound of a parameter.
+        (_, Type::Label(..) | Type::Parameter(..) | Type::Void) => false,
+        (Value::List(more), _) if rhs.ty == *ty => {
+            let fits = inferred || more.iter().all(|value| value.matches(element));
+            if fits {
+                items.extend(more.iter().cloned());
+            }
+            fits
+        }
+        (
+            Value::List(_)
+            | Value::Function(_)
+            | Value::Composed(_)
+            | Value::Constructor(_)
+            | Value::Builtin(_),
+            _,
+        ) => false,
+        (value, _) => {
+            let fits = rhs.ty == **element && (inferred || value.matches(element));
+            if fits {
+                items.push_new(value.clone());
+            }
+            fits
+        }
+    }
+}
+/// The bounds of `list[first..last]`, if they have this order.
+fn plain_bounds(list: &Value, bounds: &[Option<TypedValue>; 3]) -> Option<(usize, usize)> {
+    let (Value::List(items), [first, None, last]) = (list, bounds) else {
+        return None;
+    };
+    let index = |bound: &Option<TypedValue>, missing| match bound {
+        None => Some(missing),
+        Some(bound) => match (&bound.value, bound.ty.unlabel()) {
+            (Value::Integer(Integer::Small(at)), Type::Int) => {
+                let length = i64::try_from(items.len()).ok()?;
+                let at = if *at < 0 { at + length } else { *at };
+                usize::try_from(at.clamp(0, length)).ok()
+            }
+            _ => None,
+        },
+    };
+    let (first, last) = (index(first, 0)?, index(last, items.len())?);
+    (first <= last).then_some((first, last))
+}
 fn small_integer_operation(op: &str, a: &Integer, b: &Integer) -> Option<Value> {
     let (Integer::Small(a), Integer::Small(b)) = (a, b) else {
         return None;

@@ -25,7 +25,7 @@ pub(crate) struct CollectionError {
     pub message: String,
 }
 
-fn poll(interrupt: &dyn Fn() -> bool) -> Result<(), CollectionError> {
+pub(crate) fn poll(interrupt: &dyn Fn() -> bool) -> Result<(), CollectionError> {
     if interrupt() {
         Err(CollectionError {
             kind: "Interrupted",
