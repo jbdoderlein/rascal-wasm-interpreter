@@ -597,7 +597,7 @@ impl<'a> Emitter<'a> {
     /// A new variable for a value of kind `Any`.
     fn slot(&mut self) -> String {
         let name = self.fresh("r");
-        self.line(format!("let mut {name} = Slot::new();"));
+        self.line(format!("let mut {name} = void();"));
         name
     }
     /// Write an operation that puts a value in `place`.
@@ -936,7 +936,7 @@ impl<'a> Emitter<'a> {
                     let read = match kind {
                         Kind::Any => {
                             self.line(format!(
-                                "let mut {code} = Slot::new();\n\
+                                "let mut {code} = void();\n\
                                  if !formal(&mut {code}, f, args, {at}) {reject}"
                             ));
                             ""
@@ -1602,7 +1602,7 @@ impl<'a> Emitter<'a> {
         let Some(value) = value else {
             self.line(format!("fill(&mut {result}, unset(ty));\n}}"));
             self.out
-                .insert_str(start, &format!("let mut {result} = Slot::new();\n"));
+                .insert_str(start, &format!("let mut {result} = void();\n"));
             self.deliver(sink, || "void()".into());
             if self.shared.contains(&name) {
                 self.give(name, kind, &format!("Take(&mut {result})"), false);
@@ -1616,7 +1616,7 @@ impl<'a> Emitter<'a> {
         let head = if kind == Kind::Any {
             self.store(&result, &operand);
             self.line(format!("e.declared(&mut {result}, ty, {span})?;\n}}"));
-            "Slot::new();\n"
+            "void();\n"
         } else {
             if operand.kind == kind {
                 self.line(operand.owned());
@@ -1683,7 +1683,7 @@ impl<'a> Emitter<'a> {
                         let start = self.out.len();
                         let operand = self.expr_in(value, Some(&result))?;
                         let head = format!(
-                            "let mut {result} = Slot::new();
+                            "let mut {result} = void();
 "
                         );
                         self.out.insert_str(start, &head);
@@ -1888,7 +1888,7 @@ impl<'a> Emitter<'a> {
     ) -> Res<()> {
         let parts: Vec<_> = targets.iter().map(|_| self.fresh("p")).collect();
         for part in &parts {
-            self.line(format!("let mut {part} = Slot::new();"));
+            self.line(format!("let mut {part} = void();"));
         }
         self.line("{");
         let operand = self.expr(value)?;
@@ -3287,7 +3287,7 @@ impl<'a> Emitter<'a> {
         if operand.kind == Kind::Any {
             let head = match place {
                 Some(_) => "{\n".into(),
-                None => format!("let mut {result} = Slot::new();\n{{\n"),
+                None => format!("let mut {result} = void();\n{{\n"),
             };
             self.out.insert_str(start, &head);
             let place = place.unwrap_or(&result);
@@ -3555,7 +3555,7 @@ impl<'a> Emitter<'a> {
                 }
                 let dynamic = self.dynamic.contains(&it);
                 let accumulator = self.fresh("accumulator");
-                self.line(format!("let mut {accumulator} = Slot::new();"));
+                self.line(format!("let mut {accumulator} = void();"));
                 self.required_to(initial, &accumulator)?;
                 self.scoped(|e| {
                     let shared = e.shared.contains(&it);

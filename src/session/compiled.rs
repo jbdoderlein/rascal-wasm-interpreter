@@ -35,92 +35,12 @@ impl From<Stop> for ExecutionError {
         *stop
     }
 }
-/// A variable of the compiled code. One call removes its value.
-#[repr(transparent)]
-struct Slot(std::mem::ManuallyDrop<TypedValue>);
-impl Slot {
-    #[inline(always)]
-    const fn new() -> Self {
-        Self::of(void())
-    }
-    const fn of(value: TypedValue) -> Self {
-        Self(std::mem::ManuallyDrop::new(value))
-    }
-}
-impl Drop for Slot {
-    #[inline(never)]
-    fn drop(&mut self) {
-        // SAFETY: Nothing uses the value after `drop`.
-        unsafe { remove(self) }
-    }
-}
-impl std::ops::Deref for Slot {
-    type Target = TypedValue;
-    #[inline(always)]
-    fn deref(&self) -> &TypedValue {
-        &self.0
-    }
-}
-impl std::ops::DerefMut for Slot {
-    #[inline(always)]
-    fn deref_mut(&mut self) -> &mut TypedValue {
-        &mut self.0
-    }
-}
-/// Replace the value of a variable.
-#[inline(always)]
-fn set(place: &mut TypedValue, value: TypedValue) {
-    // SAFETY: `write` puts a new value in the place of the removed value.
-    unsafe {
-        remove(place);
-        std::ptr::write(place, value);
-    }
-}
-/// Drop a value. Most values are void, or have a type without parts, and need less code.
-///
-/// # Safety
-/// The caller does not use the value again.
-#[inline(always)]
-unsafe fn remove(old: &mut TypedValue) {
-    if !matches!(
-        old.value,
-        Value::Void | Value::Uninitialized | Value::Boolean(_)
-    ) {
-        std::ptr::drop_in_place(&mut old.value);
-    }
-    if !is_simple(&old.ty) {
-        std::ptr::drop_in_place(&mut old.ty);
-    }
-}
-/// The type owns no memory.
-#[inline(always)]
-fn is_simple(ty: &Type) -> bool {
-    use Type::{Bool, DateTime, Int, Loc, Named, Node, Num, Rat, Real, Str, Value, Void};
-    matches!(
-        ty,
-        Int | Rat | Real | DateTime | Loc | Num | Bool | Str | Void | Value | Node | Named(_)
-    )
-}
-#[inline(always)]
-fn copy_type(ty: &Type) -> Type {
-    if is_simple(ty) {
-        // SAFETY: The type owns no memory, so its bytes are a second value.
-        unsafe { std::ptr::read(ty) }
-    } else {
-        ty.clone()
-    }
-}
 #[inline(always)]
 fn copy(value: &TypedValue) -> TypedValue {
     TypedValue {
         value: value.value.clone(),
-        ty: copy_type(&value.ty),
+        ty: value.ty.clone(),
     }
-}
-/// The arguments of a call.
-fn contents(slots: &[Slot]) -> &[TypedValue] {
-    // SAFETY: `Slot` and `ManuallyDrop` have the representation of the value.
-    unsafe { &*(std::ptr::from_ref(slots) as *const [TypedValue]) }
 }
 /// An argument of an operation.
 enum Arg<'a> {
@@ -404,29 +324,29 @@ fn text(value: &str) -> String {
     value.into()
 }
 fn set_text(place: &mut TypedValue, value: &str) {
-    set(place, string(value.into()));
+    *place = string(value.into());
 }
 fn store(place: &mut TypedValue, value: Arg) {
-    set(place, value.get());
+    *place = value.get();
 }
 fn fill(place: &mut TypedValue, value: TypedValue) {
-    set(place, value);
+    *place = value;
 }
 /// Store the result of an operation of the evaluator.
 fn put(place: &mut TypedValue, result: Result<TypedValue, ExecutionError>) -> Done {
-    set(place, result?);
+    *place = result?;
     Ok(())
 }
 /// The variables for the parts of a tuple, or for the function and the arguments of a call.
 #[inline(always)]
-fn slots<const N: usize>() -> [Slot; N] {
-    [const { Slot::new() }; N]
+fn slots<const N: usize>() -> [TypedValue; N] {
+    [const { void() }; N]
 }
-fn take_all(values: &mut [Slot]) -> Vec<TypedValue> {
+fn take_all(values: &mut [TypedValue]) -> Vec<TypedValue> {
     values.iter_mut().map(|value| Take(value).get()).collect()
 }
-fn tuple(place: &mut TypedValue, parts: &mut [Slot]) {
-    set(place, TypedValue::tuple(take_all(parts)));
+fn tuple(place: &mut TypedValue, parts: &mut [TypedValue]) {
+    *place = TypedValue::tuple(take_all(parts));
 }
 fn keyword(keywords: &mut crate::VecMap<TypedValue>, name: &str, value: Arg) {
     keywords.insert(name.into(), value.get());
@@ -449,8 +369,8 @@ fn formal(place: &mut TypedValue, f: &Function, args: &[TypedValue], at: usize) 
     let (value, ty) = (&args[at].value, &f.parameter_types[at]);
     let accepted = value.matches(ty);
     if accepted {
-        let (value, ty) = (value.clone(), copy_type(ty));
-        set(place, TypedValue { value, ty });
+        let (value, ty) = (value.clone(), ty.clone());
+        *place = TypedValue { value, ty };
     }
     accepted
 }
@@ -477,7 +397,7 @@ fn str_formal(args: &[TypedValue], at: usize) -> Option<String> {
 fn callable(value: &Value, ty: &Type) -> TypedValue {
     let typed = matches!(value, Value::Location(_) | Value::String(_))
         || matches!(ty.unlabel(), Type::Value);
-    let ty = if typed { copy_type(ty) } else { Type::Void };
+    let ty = if typed { ty.clone() } else { Type::Void };
     let value = match value {
         Value::Function(alternatives) => Value::Function(alternatives.clone()),
         _ => value.clone(),
@@ -486,7 +406,7 @@ fn callable(value: &Value, ty: &Type) -> TypedValue {
 }
 /// The end of a function that does not accept the arguments.
 fn reject(out: &mut TypedValue) -> Done {
-    set(out, unset(Type::Void));
+    *out = unset(Type::Void);
     Ok(())
 }
 fn transfer(flow: Flow) -> ExecutionError {
@@ -572,9 +492,9 @@ impl Match {
         Ok(self.bound.is_some())
     }
     /// The value of a variable of the solution.
-    fn take(&mut self, k: &Ready, name: usize) -> Slot {
+    fn take(&mut self, k: &Ready, name: usize) -> TypedValue {
         let value = self.bound.as_mut().and_then(|b| b.find(k.name(name)));
-        Slot::of(value.expect("The pattern sets this variable."))
+        value.expect("The pattern sets this variable.")
     }
     /// Set the variables of the next solution in the current scope. False: there is none.
     fn set_next(&mut self, e: &mut Evaluator) -> Result<bool, ExecutionError> {
@@ -966,7 +886,7 @@ impl Collector {
         } else {
             (Value::List(items), Type::List(ty))
         };
-        set(place, TypedValue { value, ty });
+        *place = TypedValue { value, ty };
     }
 }
 struct MapCollector {
@@ -1023,7 +943,7 @@ impl MapCollector {
             value: Value::Map(entries.into()),
             ty: Type::Map(Shared::from(key), Shared::from(value)),
         };
-        set(place, value);
+        *place = value;
     }
 }
 
@@ -1065,8 +985,8 @@ impl Evaluator<'_> {
     /// The value of a name that is not a local variable.
     fn load(&self, place: &mut TypedValue, k: &Ready, name: usize, span: Span) -> Done {
         self.resolved(k.name(name), span, |value, ty| {
-            let (value, ty) = (value.clone(), copy_type(ty));
-            set(place, TypedValue { value, ty });
+            let (value, ty) = (value.clone(), ty.clone());
+            *place = TypedValue { value, ty };
         })
     }
     fn resolved(&self, name: Ident, span: Span, read: impl FnOnce(&Value, &Type)) -> Done {
@@ -1118,23 +1038,23 @@ impl Evaluator<'_> {
     }
     #[inline(always)]
     fn named_callee(&self, place: &mut TypedValue, name: Ident, span: Span) -> Done {
-        self.resolved(name, span, |value, ty| set(place, callable(value, ty)))?;
+        self.resolved(name, span, |value, ty| *place = callable(value, ty))?;
         Ok(self.check_callee(place, span)?)
     }
     fn value_callee(&self, place: &mut TypedValue, value: &TypedValue, span: Span) -> Done {
         self.check_callee(value, span)?;
-        set(place, callable(&value.value, &value.ty));
+        *place = callable(&value.value, &value.ty);
         Ok(())
     }
     /// Call the first value with the other values.
-    fn invoke(&mut self, place: &mut TypedValue, values: &mut [Slot], span: Span) -> Done {
+    fn invoke(&mut self, place: &mut TypedValue, values: &mut [TypedValue], span: Span) -> Done {
         let mut keywords = crate::VecMap::new();
         self.invoke_with(place, values, &mut keywords, None, span, span.end)
     }
     fn invoke_with(
         &mut self,
         place: &mut TypedValue,
-        values: &mut [Slot],
+        values: &mut [TypedValue],
         keywords: &mut crate::VecMap<TypedValue>,
         qualified: Option<&str>,
         span: Span,
@@ -1145,7 +1065,7 @@ impl Evaluator<'_> {
         let result = match &callee.value {
             Value::Function(alternatives)
                 if matches!(callee.ty, Type::Void)
-                    && matches!(&alternatives[..], [f] if self.is_direct(f, contents(args))) =>
+                    && matches!(&alternatives[..], [f] if self.is_direct(f, args)) =>
             {
                 self.call_direct(alternatives, args, keywords, qualified, span)
             }
@@ -1158,7 +1078,7 @@ impl Evaluator<'_> {
         self.at(span.start, end);
         match result {
             Ok(value) => {
-                set(place, value);
+                *place = value;
                 Ok(())
             }
             Err(mut error) => {
@@ -1183,14 +1103,14 @@ impl Evaluator<'_> {
     fn call_direct(
         &mut self,
         alternatives: &[FunctionCandidate],
-        args: &mut [Slot],
+        args: &mut [TypedValue],
         keywords: &mut crate::VecMap<TypedValue>,
         qualified: Option<&str>,
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
         self.check_stack(span)?;
         let f = &alternatives[0];
-        match self.call_alternative(f, contents(args), keywords, f.type_bindings.clone(), span) {
+        match self.call_alternative(f, args, keywords, f.type_bindings.clone(), span) {
             Ok(Some(value)) => return Ok(value),
             Ok(None) => {}
             Err(ExecutionError::Transfer(flow)) if matches!(&*flow, Flow::Fail(n) if n.is_none() || *n == f.name) =>
@@ -1294,10 +1214,7 @@ impl Evaluator<'_> {
         op: &str,
         rhs: Arg,
     ) -> Done {
-        set(
-            place,
-            self.assign(k.target(node), op, rhs.get(), self.current_span)?,
-        );
+        *place = self.assign(k.target(node), op, rhs.get(), self.current_span)?;
         Ok(())
     }
     /// Assign to a Rust variable. This is `assign` for a name, without the scope. After an
@@ -1800,11 +1717,11 @@ impl Evaluator<'_> {
             }
             if name.is_some() {
                 let ty = match expected.as_ref().or(ty) {
-                    Some(ty) => copy_type(ty),
+                    Some(ty) => ty.clone(),
                     None => value.ty(),
                 };
                 let value = value.clone();
-                set(place, TypedValue { value, ty });
+                *place = TypedValue { value, ty };
             }
             Ok(true)
         };
@@ -1858,7 +1775,7 @@ impl Evaluator<'_> {
     }
     /// `receiver[key]`
     fn select(&self, place: &mut TypedValue, receiver: &TypedValue, key: Arg, span: Span) -> Done {
-        set(place, self.subscript(receiver, &[Some(key.get())], span)?);
+        *place = self.subscript(receiver, &[Some(key.get())], span)?;
         Ok(())
     }
     fn field(
@@ -1868,11 +1785,11 @@ impl Evaluator<'_> {
         name: &str,
         span: Span,
     ) -> Done {
-        set(place, self.field_result(receiver, name, span)?);
+        *place = self.field_result(receiver, name, span)?;
         Ok(())
     }
     fn operate(&self, place: &mut TypedValue, op: &str, a: Arg, b: Arg, span: Span) -> Done {
-        set(place, self.binary_typed(op, a.get(), b.get(), span)?);
+        *place = self.binary_typed(op, a.get(), b.get(), span)?;
         Ok(())
     }
     /// An operator with a Boolean result.
@@ -1903,7 +1820,7 @@ impl Evaluator<'_> {
         )?))
     }
     fn unary(&self, place: &mut TypedValue, op: &str, operand: Arg, span: Span) -> Done {
-        set(place, self.unary_value(op, operand.get(), span)?);
+        *place = self.unary_value(op, operand.get(), span)?;
         Ok(())
     }
     /// See `truth`.
@@ -2132,7 +2049,7 @@ impl Evaluator<'_> {
             } else {
                 Type::Str
             };
-            *values[1] = TypedValue {
+            values[1] = TypedValue {
                 value: Value::List(items.collect::<Elements>().into()),
                 ty: Type::List(ty.into()),
             };
@@ -2201,11 +2118,11 @@ impl Evaluator<'_> {
             && out.ty.is_subtype_of(&f.result)
             && out.value.matches(&f.result)
         {
-            out.ty = copy_type(&f.result);
+            out.ty = f.result.clone();
             return Ok(());
         }
         let value = self.check_function_result(f, Take(out).get())?;
-        set(out, value);
+        *out = value;
         Ok(())
     }
     fn missing_return(&self, f: &Function) -> Done {
@@ -2243,16 +2160,16 @@ impl Evaluator<'_> {
             },
         );
     }
-    fn take(&mut self, frame: &Frame, k: &Ready, name: usize) -> Slot {
+    fn take(&mut self, frame: &Frame, k: &Ready, name: usize) -> TypedValue {
         let scope = self.session.scopes.get_mut(frame.scope);
         let binding = scope
             .bindings
             .get_mut(k.name(name))
             .expect("The code gave this variable.");
-        Slot::of(TypedValue {
+        TypedValue {
             value: std::mem::replace(&mut binding.value, Value::Uninitialized),
             ty: binding.ty.clone(),
-        })
+        }
     }
     fn leave(&mut self, frame: Frame) {
         self.scope = frame.parent;

@@ -33,13 +33,11 @@ removal of each variable for each exit of a function.
 
 1. An operation writes its value into a variable of the caller, and returns one word. An error
    is a pointer.
-2. `Slot` is a variable with a value. Its removal is one call. The arguments of a call are an
-   array of `Slot`, so a call needs no `Vec`.
+2. The arguments of a call are an array of variables, so a call needs no `Vec`.
 3. `without_unread_spans` removes a position that no operation can read.
 4. `Match` and `Generator` each keep their state in one variable.
 5. One operation reads and tests a parameter.
-6. The search for the function of a call is one operation. The removal and the copy skip a type
-   without parts.
+6. The search for the function of a call is one operation.
 7. `==` and `!=` compare ordinary values without copies.
 
 ## Results
@@ -84,6 +82,23 @@ processes. The other values are the best ones. State Studio stays 1 to 2 % slowe
 | Checker, next check of `Rich` / `Graph` | 423 / 764 | 428 / 756 |
 | Event of QL | 2.99 | 3.01 |
 | Event of State Studio | 7.79 | 7.89 |
+
+## After the merge with the smaller types
+
+The branch `compiler-values` made a copy of a type cheap. Then the special removal of values with
+`unsafe` code gave no speed and only 1.3 % of the size, so the code does not have it. Wasm `-Os`
+without names, in MB (gzip):
+
+| | Before | After |
+| --- | ---: | ---: |
+| Checker | 23.05 (6.15) | 15.39 (4.54) |
+| Counter | 3.57 (1.19) | 3.37 (1.15) |
+| QL | 3.84 (1.24) | 3.51 (1.18) |
+| State Studio | 4.57 (1.42) | 3.92 (1.29) |
+
+In Chromium, the first result of `Rich` came after 1,500 ms in place of 1,688, and of `Graph` after
+1,974 in place of 2,127. The next checks were equal. The median event of State Studio needs 7.32 ms
+in place of 7.18, and of QL 2.80 in place of 2.75.
 
 ## Rejected
 
