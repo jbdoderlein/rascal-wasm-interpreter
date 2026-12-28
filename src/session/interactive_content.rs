@@ -23,6 +23,8 @@ pub struct ContentResult {
     pub response: Option<ContentResponse>,
     pub output: String,
     pub diagnostic: Option<Diagnostic>,
+    /// The application can receive the next request, also after an error in its callback.
+    pub retained: bool,
 }
 
 pub(super) struct Attachment {
@@ -113,6 +115,7 @@ impl Session {
             response: None,
             output: String::new(),
             diagnostic: Some(diagnostic(kind, message)),
+            retained: kind == "PreviewPaused",
         };
         if !cfg!(feature = "browser-salix") {
             return failure(
@@ -157,6 +160,7 @@ impl Session {
             visits: Vec::new(),
         };
         let span = Span { start: 0, end: 0 };
+        let mut retained = false;
         let result = (|| {
             e.check(span)?;
             let callback = e.field_result(
@@ -182,7 +186,11 @@ impl Session {
                 )]),
                 span,
             )?;
-            let response = e.call(callback, vec![request], span)?;
+            let response = e.call(callback, vec![request], span);
+            // REPLContentServer.serve answers an error of the callback and keeps the application.
+            // After an error of the host, the browser has no reply for a completed event.
+            retained = response.is_err() && !super::exceptions::stops(&response);
+            let response = response?;
             e.source = Arc::new(Source::new("content:///request", ""));
             e.encode_content_response(&response, span)
         })();
@@ -195,13 +203,17 @@ impl Session {
                 response: Some(response),
                 output,
                 diagnostic: None,
+                retained: true,
             },
             Err(error) => {
-                e.session.dispose_current_content();
+                if !retained {
+                    e.session.dispose_current_content();
+                }
                 ContentResult {
                     response: None,
                     output,
                     diagnostic: Some(error.into_diagnostic(&error_source)),
+                    retained,
                 }
             }
         };

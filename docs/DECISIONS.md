@@ -493,6 +493,13 @@ D18 extension on 2026-11-17: plain QL uses table and input elements, value/check
 and targetValue decoding through the same worker, iframe, and Content operations.
 Queued values and stale handlers follow the pinned client. No new host interface or script permission is added.
 
+D18 change on 2026-12-28: an error in an event does not stop the application. The user requested this
+("Is there a way to just ignore these error and continue ?"). `REPLContentServer.serve` also keeps the
+application after an error of its callback. Salix stores the model, the view, and the event handlers only
+after a complete event, so the next event starts from the last valid state. The host shows the error, because
+an event without an effect and without a message is difficult to understand. An interruption, a resource
+limit, and a response that the host cannot encode still stop the application.
+
 ## D19. Project files and module loading on demand
 
 Status: confirmed on 2026-11-17.

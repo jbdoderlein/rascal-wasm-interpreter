@@ -124,8 +124,10 @@ These are host diagnostics. They are not new Rascal exception constructors.
 A successful callback returns this response envelope:
 
 ```json
-{"response":{"status":"ok","mimeType":"application/json","header":{},"body":"{\"commands\":[],\"subs\":[],\"patch\":{\"pos\":-1}}"},"output":"","diagnostic":null}
+{"response":{"status":"ok","mimeType":"application/json","header":{},"body":"{\"commands\":[],\"subs\":[],\"patch\":{\"pos\":-1}}"},"output":"","diagnostic":null,"retained":true}
 ```
+
+`retained` tells if the application can receive the next request. It is `true` after a callback failure.
 
 Use Content Status names. Do not introduce a partial HTTP status-code mapping.
 Ordinary Responses supply their text body directly.
@@ -190,7 +192,8 @@ Do not execute part of a reply and then discover an unsupported effect.
 | A failed module rebuild | Preserve the last valid application value and freeze its frame. Block events until a valid evaluation restores the group. |
 | Close or replacement | Revoke the handle, close the port, and discard queued events. |
 | Close during an active callback | Close the UI immediately. Request cooperative interruption, then dispose the retained value when the call returns. |
-| Callback failure, interruption, response validation failure, or patch failure | Revoke the attachment and keep a frozen view with its diagnostic. Preserve the REPL context and completed assignments. |
+| Callback failure in an event | Drop the event, report its diagnostic, and continue. The result has `retained: true`. |
+| Callback failure at the start, interruption, resource limit, response validation failure, or patch failure | Revoke the attachment and keep a frozen view with its diagnostic. Preserve the REPL context and completed assignments. |
 | Reset or worker failure | Close the preview and invalidate all its messages. Reset discards the session under D4. |
 
 Do not retry a failed callback automatically. Rascal assignments can already have changed the model.

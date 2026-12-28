@@ -353,39 +353,45 @@ mod enabled {
     }
 
     #[test]
-    fn callback_error_retains_its_original_source() {
+    fn callback_error_keeps_the_application_and_its_original_source() {
+        // REPLContentServer.serve answers with the error, and the next request calls the callback.
         let mut session = imported();
         success(&mut session, "int writes=0;");
         let handle = capture(
             &mut session,
-            r#"content("app",Response(Request r){writes+=1;return plain("<1/0>");});"#,
+            r#"content("app",Response(Request r){
+              writes+=1;return plain("<writes/(writes-1)>");
+            });"#,
         );
         success(&mut session, "42;");
         let result = request(&mut session, &handle, "/");
         assert!(result.response.is_none());
+        assert!(result.retained);
         let diagnostic = result.diagnostic.unwrap();
         assert_eq!(diagnostic.kind, "ArithmeticException");
         assert_eq!(diagnostic.location.source, SOURCE);
         assert!(diagnostic.location.length > 0);
-        assert!(session.content_preview().is_none());
-        assert_eq!(success(&mut session, "writes;").value.as_deref(), Some("1"));
+        assert!(session.content_preview().is_some());
+        assert_eq!(body(&mut session, &handle, "/"), "2");
+        assert_eq!(success(&mut session, "writes;").value.as_deref(), Some("2"));
     }
 
     #[test]
-    fn callback_with_an_unresolved_break_expires_the_preview() {
+    fn callback_with_an_unresolved_break_keeps_the_application() {
         let mut session = imported();
         let handle = capture(
             &mut session,
             r#"content("app",Response(Request r){return plain("<while(true) {break outside;>never<}>");});"#,
         );
-        let result = request(&mut session, &handle, "/");
-        assert!(result.response.is_none(), "{result:?}");
-        let diagnostic = result.diagnostic.expect("break has no target");
-        assert_eq!(diagnostic.kind, "UnexpectedControlFlow");
-        assert_eq!(diagnostic.location.source, SOURCE);
-        assert_eq!(diagnostic.location.offset, 0);
-        assert!(session.content_preview().is_none());
-        host_error(request(&mut session, &handle, "/"), "ExpiredPreview");
+        for _ in 0..2 {
+            let result = request(&mut session, &handle, "/");
+            assert!(result.response.is_none(), "{result:?}");
+            let diagnostic = result.diagnostic.expect("break has no target");
+            assert_eq!(diagnostic.kind, "UnexpectedControlFlow");
+            assert_eq!(diagnostic.location.source, SOURCE);
+            assert_eq!(diagnostic.location.offset, 0);
+            assert!(session.content_preview().is_some());
+        }
     }
 
     fn modules(count: i32) -> Vec<ModuleSource> {

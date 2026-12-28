@@ -5,8 +5,12 @@ import { RascalRuntime } from './runtime-client.js';
 const statusCodes = {ok:200,created:201,accepted:202,noContent:204,partialContent:206,redirect:302,
   notModified:304,badRequest:400,unauthorized:401,forbidden:403,notFound:404,rangeNotSatisfiable:416,internalError:500};
 
-/** Mount the application document. Its scripts use the Content fetch bridge. */
-export async function mountContent({ runtime, preview, target, onError, assetBaseURL = document.baseURI, assetRoots = {} }) {
+/**
+ * Mount the application document. Its scripts use the Content fetch bridge.
+ * An error in an event does not stop the application. `onEventError` receives the error,
+ * and `null` after the next event without an error. `onError` receives the error that stops the application.
+ */
+export async function mountContent({ runtime, preview, target, onError, onEventError, assetBaseURL = document.baseURI, assetRoots = {} }) {
   if (!(target instanceof Element)) throw new Error('The preview target must be a DOM element.');
   if (!(await runtime.ready).interactiveContent) throw new Error('Interactive Content is disabled in this runtime.');
   const frame = document.createElement('iframe');
@@ -15,7 +19,7 @@ export async function mountContent({ runtime, preview, target, onError, assetBas
   frame.title = preview.title || preview.applicationId;
   Object.assign(frame.style, { width:'100%', height:'100%', border:'0', display:'block' });
   const nonce = crypto.randomUUID().replaceAll('-', '');
-  let port, timer, closed = false, frozen = false, active = null, lastId = 0, disposePromise;
+  let port, timer, closed = false, frozen = false, started = false, eventFailed = false, active = null, lastId = 0, disposePromise;
   const queue = [];
   let resolveReady, rejectReady;
   const ready = new Promise((resolve,reject) => { resolveReady=resolve; rejectReady=reject; });
@@ -71,10 +75,13 @@ export async function mountContent({ runtime, preview, target, onError, assetBas
         queue.unshift(item); controller.freeze(result.diagnostic.message); return;
       }
       if (result.diagnostic) {
-        throw Object.assign(new Error(result.diagnostic.message),{kind:result.diagnostic.kind,diagnostic:result.diagnostic});
+        const error = Object.assign(new Error(result.diagnostic.message),{kind:result.diagnostic.kind,diagnostic:result.diagnostic});
+        if (!started || !result.retained) throw error;
+        eventFailed = true; send({type:'failed',id:item.id,message:error.message}); onEventError?.(error); return;
       }
       if (!result.response || typeof result.response.body !== 'string') throw new Error('The Content response is invalid.');
       response(item.id, result.response);
+      if (eventFailed) { eventFailed = false; onEventError?.(null); }
     } catch (error) {
       if (!closed) fail(error);
     } finally { active=null; pump(); }
@@ -84,7 +91,7 @@ export async function mountContent({ runtime, preview, target, onError, assetBas
     if (data.type === 'connected') {
       deadline(30000, 'The application did not become ready.');
       busyChange(); if (frozen) send({type:'freeze',message:frame.title});
-    } else if (data.type === 'ready') { clearInterval(timer); resolveReady(); }
+    } else if (data.type === 'ready') { clearInterval(timer); started = true; resolveReady(); }
     else if (data.type === 'request') {
       if (!Number.isSafeInteger(data.id) || data.id <= lastId || typeof data.path !== 'string'
           || !data.path.startsWith(`/${preview.applicationId}/`) || !data.parameters
@@ -147,17 +154,25 @@ export async function launchSalix({ target, wasmURL, workspace, entryModule, mod
   let preview;
   let controller;
   let errorBox;
+  let stopped = false;
   const previousLayout = { display: target.style.display, flexDirection: target.style.flexDirection };
-  function showError(error) {
-    if (!controller || errorBox) return;
+  function hideError() {
+    errorBox?.remove(); errorBox = null; Object.assign(target.style, previousLayout);
+    const frame = target.querySelector('iframe');
+    if (frame) Object.assign(frame.style, { flex: '', minHeight: '', height: '100%' });
+  }
+  function showError(message) {
+    if (!controller) return;
+    hideError();
     errorBox = document.createElement('pre');
     errorBox.setAttribute('role', 'alert');
-    errorBox.textContent = `Application stopped: ${error.message}`;
+    errorBox.textContent = message;
     Object.assign(errorBox.style, { whiteSpace: 'pre-wrap', flex: 'none', margin: '0', padding: '1rem' });
     Object.assign(target.style, { display: 'flex', flexDirection: 'column' });
     const frame = target.querySelector('iframe');
     if (frame) Object.assign(frame.style, { flex: '1', minHeight: '0', height: '0' });
-    target.prepend(errorBox);
+    // Below the frame, the box does not move the control that the user operates.
+    target.append(errorBox);
   }
   try {
     runtime = new RascalRuntime({ wasmURL, entryModule, moduleRoots, projectRoots });
@@ -167,10 +182,15 @@ export async function launchSalix({ target, wasmURL, workspace, entryModule, mod
     if (result.diagnostic) throw Object.assign(new Error(result.diagnostic.message), { diagnostic: result.diagnostic });
     preview = result.preview;
     if (!preview) throw new Error('The expression did not return interactive Content.');
-    controller = await mountContent({ runtime, preview, target, onError: showError, assetBaseURL, assetRoots });
+    controller = await mountContent({ runtime, preview, target, assetBaseURL, assetRoots,
+      onError(error) { stopped = true; showError(`Application stopped: ${error.message}`); },
+      onEventError(error) {
+        if (stopped) return;
+        if (error) showError(`This action failed and was ignored: ${error.message}`); else hideError();
+      } });
     await finishLoading();
     return { runtime, preview, controller, async close() {
-      try { await controller.close(); } finally { errorBox?.remove(); Object.assign(target.style, previousLayout); runtime.dispose(); }
+      try { await controller.close(); } finally { hideError(); runtime.dispose(); }
     } };
   } catch (error) {
     if (preview) await runtime.disposePreview(preview.handle).catch(() => {});

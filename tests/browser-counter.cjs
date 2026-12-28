@@ -44,6 +44,20 @@ async function main(){
     await frame.locator('span').filter({hasText:/^8$/}).waitFor({timeout:30000});
     await frame.locator('button').last().click();
     await frame.locator('span').filter({hasText:/^7$/}).waitFor({timeout:30000});
+    // An event with an error does not stop the application. The next event is not lost.
+    await frame.locator('body').evaluate(()=>{
+      $salix.queue.push({message:{type:'nothing',id:999999}});$salix.doSome();
+    });
+    await page.getByRole('alert').filter({hasText:'This action failed and was ignored'}).waitFor();
+    assert.equal(await frame.locator('span').textContent(),'7');
+    await frame.locator('body').evaluate(()=>{
+      $salix.queue.push({message:{type:'nothing',id:999999}});$salix.doSome();
+      document.querySelectorAll('button')[0].click();
+    });
+    await frame.locator('span').filter({hasText:/^8$/}).waitFor({timeout:30000});
+    await page.waitForFunction(()=>!document.querySelector('[role=alert]'));
+    await frame.locator('button').last().click();
+    await frame.locator('span').filter({hasText:/^7$/}).waitFor({timeout:30000});
     assert.deepEqual(errors,[]);
     const artifacts=path.join(__dirname,'artifacts');fs.mkdirSync(artifacts,{recursive:true});
     await page.screenshot({path:path.join(artifacts,'standalone-counter.png'),fullPage:true});
@@ -54,7 +68,7 @@ async function main(){
     assert.equal(await frame.locator('span').textContent(),'7');
     await page.evaluate(()=>application.close());assert.equal(await page.locator('iframe').count(),0);
     assert.equal(await page.getByRole('alert').count(),0);
-    const report={checks:22,browser:await browser.version(),errors,requests,counter:'0 -> 10 -> 7',standalone:true};
+    const report={checks:26,browser:await browser.version(),errors,requests,counter:'0 -> 10 -> 7',standalone:true};
     fs.writeFileSync(path.join(artifacts,'standalone-results.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));
   }finally{if(browser)await browser.close();server.kill();await once(server,'exit');}
 }

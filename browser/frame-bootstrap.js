@@ -115,6 +115,18 @@ export function frameBootstrap({ nonce, applicationId, callbackOrigin, assetRoot
         } catch (error) { item.reject(error); }
         pump(); reportReady(); break;
       }
+      case 'failed': {
+        const item = pending.get(data.id);
+        if (!item) return;
+        pending.delete(data.id); item.cleanup(); active = null;
+        if (window.$salix && item.path === `${prefix}msg`) {
+          // Salix keeps its last model and view. Its client replaces the document after an error
+          // reply. Leave the request without a reply, and let the client send the next event.
+          window.$salix.renderRequested = false;
+          requestAnimationFrame(() => window.$salix.doSome());
+        } else item.resolve(new Response(data.message, { status: 404 }));
+        pump(); break;
+      }
       case 'pause': paused = data.value; pump(); break;
       case 'freeze':
         frozen = true; if(document.body)document.body.title = data.message;

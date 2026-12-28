@@ -240,9 +240,25 @@ async function main() {
     await waitGraphChange(frame, kataBefore);
     await idle(frame);
     assert.equal(await rows.count(), rowCount + 1);
-    const kataGraph = await graphs(frame);
     await screenshot('kata');
     report.checks.push('Kata Add creates an object and a trace transition.');
+
+    stage = 'Kata type error';
+    const kataSource = frame.locator('textarea.st-code:not([readonly])').first();
+    const kataCode = await kataSource.inputValue();
+    const wrongCode = kataCode.replace('age + 2', 'age + unknown');
+    assert.notEqual(wrongCode, kataCode);
+    await kataSource.fill(wrongCode);
+    await frame.getByText('Type Checking Error').first().waitFor();
+    await kataSource.fill(kataCode);
+    await frame.getByText('Type Checking Error').first().waitFor({ state: 'detached' });
+    await idle(frame);
+    assert.equal(await page.locator('[role=alert]').count(), 0);
+    await frame.getByRole('button', { name: 'Add', exact: true }).click();
+    await rows.nth(rowCount + 1).waitFor();
+    await idle(frame);
+    const kataGraph = await graphs(frame);
+    report.checks.push('An unknown name in the Kata source shows a type error, and Kata continues.');
 
     stage = 'Logo slider';
     frame = await select(2);
@@ -327,7 +343,7 @@ async function main() {
       await isolation(page, slugs[index]);
       assert.deepEqual(await graphs(frame), saved[index]);
       if (index === 0) assert.equal(await frame.locator('input[type=checkbox]').first().isChecked(), qlChecked);
-      if (index === 1) assert.equal(await frame.locator('table tbody tr').count(), rowCount + 1);
+      if (index === 1) assert.equal(await frame.locator('table tbody tr').count(), rowCount + 2);
       if (index >= 2) {
         assert.equal(await frame.locator('.logo-app input[type=range]:enabled').first().inputValue(), [logoValue, ssValue, metaValue][index - 2]);
         assert.deepEqual(await lines(frame), [logoLines, ssLines, metaLines][index - 2]);

@@ -329,6 +329,7 @@ pub extern "C" fn content_request() -> usize {
                     "InvalidRequest",
                     format!("The Content request is invalid: {error}"),
                 )),
+                retained: true,
             }),
         };
         host.output = output.expect("The Content response can be encoded as JSON.");

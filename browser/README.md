@@ -45,7 +45,7 @@ Use a new runtime for Reset.
 `content-host.js` exports `mountContent` and `launchSalix`.
 
 ```js
-const controller = await mountContent({ runtime, preview: result.preview, target, onError,
+const controller = await mountContent({ runtime, preview: result.preview, target, onError, onEventError,
   assetRoots: { '/salix/': './libraries/salix/assets/salix/' } });
 controller.freeze('The module is invalid.');
 controller.resume();
@@ -58,9 +58,13 @@ The frame base points to the host page, so the frame bootstrap prevents their na
 The caller supplies preview controls and error display.
 `freeze` blocks events without disposing the attachment. `resume` enables events again.
 `close` removes the frame and returns the backend disposal promise.
-Callback and validation failures revoke the attachment and preserve its frozen frame.
+An error of the callback in an event does not stop the application. The host drops the event and continues.
+`onEventError` receives the Error, and `null` after the next event without an error.
+A Salix application keeps its last model and view, because Salix stores them after a complete event.
+An error at the start, an interruption, a resource limit, and a validation failure revoke the attachment
+and preserve its frozen frame.
 `closed` is then true. `close` can still remove that frame.
-`onError` receives the Error. Native diagnostics remain available as `error.diagnostic`.
+`onError` receives the Error that stopped the application. Native diagnostics remain available as `error.diagnostic`.
 A native `PreviewPaused` diagnostic freezes the frame until the caller resumes it.
 A call of `dispose()` on the runtime removes the frame. A fatal stop of the runtime preserves the frozen frame and calls `onError`.
 Runtime busy events pause callback dispatch.
