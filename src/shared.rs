@@ -77,6 +77,10 @@ impl<T: Clone> DerefMut for Shared<T> {
     }
 }
 impl<T: Clone> Shared<T> {
+    /// The payload if no other reference exists.
+    pub(crate) fn try_own(self) -> Result<T, Self> {
+        Arc::try_unwrap(self.0).map_err(Self)
+    }
     pub(crate) fn into_owned(self) -> T {
         Arc::unwrap_or_clone(self.0)
     }

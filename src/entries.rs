@@ -273,6 +273,26 @@ impl<T> IntoIterator for Indexed<T> {
         self.items.into_iter()
     }
 }
+impl<T: Clone> Indexed<T> {
+    /// Items with space for `extra` more. If no other value has the items, they do not move.
+    pub fn with_room(shared: Shared<Self>, extra: usize) -> Self {
+        match shared.try_own() {
+            Ok(mut own) => {
+                own.items.reserve(extra);
+                own
+            }
+            Err(shared) => {
+                let mut items = Vec::with_capacity(shared.items.len() + extra);
+                items.extend_from_slice(&shared.items);
+                Self {
+                    items,
+                    facts: shared.facts.clone(),
+                    summary: shared.summary.clone(),
+                }
+            }
+        }
+    }
+}
 impl<T: Keyed> Indexed<T> {
     /// The order of a set or a map does not affect its equality.
     fn hash(&self, ordered: bool) -> u64 {
@@ -344,7 +364,7 @@ impl<T: Keyed> Indexed<T> {
     pub fn holds(&self, key: &Value) -> Result<bool, &'static str> {
         Ok(self.find(key)?.is_some())
     }
-    /// Add an item whose key the collection does not hold.
+    /// Add an item to a list, or an item whose key the set or map does not hold.
     pub fn push_new(&mut self, item: T) {
         if let Some(facts) = self.facts.get_mut() {
             if let Some(index) = facts.index.get_mut() {

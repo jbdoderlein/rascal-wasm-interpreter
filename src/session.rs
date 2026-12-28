@@ -2196,6 +2196,8 @@ impl Evaluator<'_> {
         right: TypedValue,
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
+        // A comparison of bytes needs no function call.
+        let symbol = op.as_bytes();
         // Most operations have two small integers. Other results use the general path.
         if let (Type::Int, Type::Int, Value::Integer(a), Value::Integer(b)) =
             (&left.ty, &right.ty, &left.value, &right.value)
@@ -2205,27 +2207,29 @@ impl Evaluator<'_> {
             }
         }
         let (left, right) = (self.number_operand(left), self.number_operand(right));
-        if op == "o" {
+        if matches!(symbol, b"o") {
             if Self::function_operand(&left) && Self::function_operand(&right) {
                 return Ok(Self::function_composition(left, right));
             }
             return self.collection_composition(&left, &right, span);
         }
-        if op == "join" {
+        if matches!(symbol, b"join") {
             return self.collection_join(&left, &right, self.current_span);
         }
-        if matches!(op, "==" | "!=")
+        if matches!(symbol, b"==" | b"!=")
             && matches!(left.ty.unlabel(), Type::Syntax(_))
             && matches!(right.ty.unlabel(), Type::Syntax(_))
         {
             let equal = self.concrete_equal(&left.value, &right.value, span)?;
-            return Ok(TypedValue::plain(Value::Boolean(if op == "==" {
-                equal
-            } else {
-                !equal
-            })));
+            return Ok(TypedValue::plain(Value::Boolean(
+                if matches!(symbol, b"==") {
+                    equal
+                } else {
+                    !equal
+                },
+            )));
         }
-        if op == "+" {
+        if matches!(symbol, b"+") {
             if (matches!(left.value, Value::Composed(_))
                 || matches!(right.value, Value::Composed(_)))
                 && Self::function_operand(&left)
@@ -2265,15 +2269,15 @@ impl Evaluator<'_> {
                 &left.value,
                 &right.value,
             ) {
-                (Type::Set(ty), rhs, Value::Set(values), element)
+                (Type::Set(_), rhs, Value::Set(_), element)
                     if !matches!(
                         rhs,
                         Type::Set(_) | Type::Void | Type::Function(..) | Type::Overloaded(_)
                     ) && !matches!(element, Value::Void | Value::Uninitialized) =>
                 {
-                    return self.insert_set_element(values.clone(), ty, right, span);
+                    return self.insert_set_element(left, right, span);
                 }
-                (lhs, Type::Set(ty), element, Value::Set(values))
+                (lhs, Type::Set(_), element, Value::Set(_))
                     if !matches!(
                         lhs,
                         Type::List(_)
@@ -2283,7 +2287,7 @@ impl Evaluator<'_> {
                             | Type::Overloaded(_)
                     ) && !matches!(element, Value::Void | Value::Uninitialized) =>
                 {
-                    return self.insert_set_element(values.clone(), ty, left, span);
+                    return self.insert_set_element(right, left, span);
                 }
                 (Type::Tuple(a), Type::Tuple(b), Value::Tuple(xs), Value::Tuple(ys)) => {
                     let mut labels = BTreeSet::new();
@@ -2319,11 +2323,7 @@ impl Evaluator<'_> {
             let left_list = matches!(left.ty.unlabel(), Type::List(_));
             let right_list = matches!(right.ty.unlabel(), Type::List(_));
             if left_list != right_list {
-                let (list, element, append) = if left_list {
-                    (&left, &right, true)
-                } else {
-                    (&right, &left, false)
-                };
+                let element = if left_list { &right } else { &left };
                 let callable = matches!(
                     element.value,
                     Value::Function(_)
@@ -2339,20 +2339,21 @@ impl Evaluator<'_> {
                             "A list element must have a value.",
                         ));
                     }
-                    let (Value::List(values), Type::List(ty)) = (&list.value, list.ty.unlabel())
+                    self.check(span)?;
+                    let (list, element) = if left_list {
+                        (left, right)
+                    } else {
+                        (right, left)
+                    };
+                    let (Value::List(values), Type::List(ty)) = (list.value, list.ty.unlabel())
                     else {
                         unreachable!()
                     };
-                    let mut result = Vec::with_capacity(values.len() + 1);
-                    if !append {
-                        result.push(element.value.clone());
-                    }
-                    for value in values {
-                        self.check(span)?;
-                        result.push(value.clone());
-                    }
-                    if append {
-                        result.push(element.value.clone());
+                    let mut result = crate::entries::Elements::with_room(values, 1);
+                    if left_list {
+                        result.push_new(element.value);
+                    } else {
+                        result.insert(0, element.value);
                     }
                     return Ok(TypedValue {
                         value: Value::List(result.into()),
@@ -2361,7 +2362,7 @@ impl Evaluator<'_> {
                 }
             }
         }
-        if matches!(op, "==" | "!=") {
+        if matches!(symbol, b"==" | b"!=") {
             let left_value = matches!(left.ty.unlabel(), Type::Value);
             let right_value = matches!(right.ty.unlabel(), Type::Value);
             let left_callable = matches!(
@@ -2374,10 +2375,15 @@ impl Evaluator<'_> {
             );
             // Result.nonEquals returns true for function and constructor results.
             // A declared value uses ValueResult dispatch instead.
-            if op == "!=" && left_callable && !left_value {
+            if matches!(symbol, b"!=") && left_callable && !left_value {
                 return Ok(TypedValue::plain(Value::Boolean(true)));
             }
-            if op == "!=" && right_callable && !left_callable && !left_value && !right_value {
+            if matches!(symbol, b"!=")
+                && right_callable
+                && !left_callable
+                && !left_value
+                && !right_value
+            {
                 return Err(self.error(
                     self.current_span,
                     "UnsupportedOperation",
@@ -2385,10 +2391,10 @@ impl Evaluator<'_> {
                 ));
             }
             if (left_callable || right_callable) && left_value != right_value {
-                return Ok(TypedValue::plain(Value::Boolean(op == "!=")));
+                return Ok(TypedValue::plain(Value::Boolean(matches!(symbol, b"!="))));
             }
         }
-        if matches!(op, "in" | "notin")
+        if matches!(symbol, b"in" | b"notin")
             && matches!(left.ty.unlabel(), Type::Function(..) | Type::Overloaded(_))
             && matches!(right.ty.unlabel(), Type::List(_) | Type::Set(_))
         {
@@ -2399,7 +2405,9 @@ impl Evaluator<'_> {
             ));
         }
         // ListResult.removeElement deletes one occurrence and keeps the list type.
-        if let ("-", Type::List(element), Value::List(_)) = (op, left.ty.unlabel(), &left.value) {
+        if let (b"-", Type::List(element), Value::List(_)) =
+            (symbol, left.ty.unlabel(), &left.value)
+        {
             let same_shape = match (element.unlabel(), right.ty.unlabel()) {
                 (Type::Tuple(fields), Type::Tuple(removed)) => fields.len() == removed.len(),
                 (Type::Tuple(_), _) => false,
@@ -2413,37 +2421,40 @@ impl Evaluator<'_> {
                 && !matches!(right.value, Value::Void | Value::Uninitialized)
             {
                 let singleton = Value::List(vec![right.value].into());
-                let value =
-                    crate::collections::binary("-", &left.value, &singleton, self.interrupt)
-                        .map_err(|error| self.error(span, error.kind, error.message))?;
+                let value = crate::collections::binary("-", left.value, &singleton, self.interrupt)
+                    .map_err(|error| self.error(span, error.kind, error.message))?;
                 return Ok(TypedValue { value, ty: left.ty });
             }
         }
         // SetOrRelationResult.removeElement keeps the set's declared type.
-        if let ("-", Type::Set(_), Value::Set(values)) = (op, left.ty.unlabel(), &left.value) {
+        if let (b"-", Type::Set(_), Value::Set(values)) = (symbol, left.ty.unlabel(), &left.value) {
             if !matches!(
                 right.ty.unlabel(),
                 Type::Set(_) | Type::Function(..) | Type::Overloaded(_) | Type::Void
             ) {
-                let mut remaining = values.clone();
+                let mut found = None;
                 for (index, value) in values.iter().enumerate() {
                     self.check(span)?;
                     if value
                         .equal(&right.value)
                         .map_err(|m| self.semantic(m, span))?
                     {
-                        remaining.remove(index);
+                        found = Some(index);
                         break;
                     }
                 }
+                let mut remaining = left.value;
+                if let (Some(index), Value::Set(values)) = (found, &mut remaining) {
+                    values.remove(index);
+                }
                 return Ok(TypedValue {
-                    value: Value::Set(remaining),
+                    value: remaining,
                     ty: left.ty,
                 });
             }
         }
         if (matches!(left.ty.unlabel(), Type::Value) || matches!(right.ty.unlabel(), Type::Value))
-            && matches!(op, "+" | "-" | "*" | "/" | "%" | "mod" | "&")
+            && matches!(symbol, b"+" | b"-" | b"*" | b"/" | b"%" | b"mod" | b"&")
         {
             return Err(self.error(
                 span,
@@ -2451,7 +2462,7 @@ impl Evaluator<'_> {
                 "This operation is not available on the declared value type.",
             ));
         }
-        if matches!(op, "in" | "notin") && matches!(right.ty.unlabel(), Type::Value) {
+        if matches!(symbol, b"in" | b"notin") && matches!(right.ty.unlabel(), Type::Value) {
             return Err(self.error(
                 span,
                 "UnsupportedOperation",
@@ -2460,7 +2471,7 @@ impl Evaluator<'_> {
         }
         // ValueResult.lessThanOrEqual compares runtime types that are comparable. Other pairs
         // give false. A number lub compares as numbers.
-        if matches!(op, "<" | "<=" | ">" | ">=")
+        if matches!(symbol, b"<" | b"<=" | b">" | b">=")
             && (matches!(left.ty.unlabel(), Type::Value)
                 || matches!(right.ty.unlabel(), Type::Value))
             && !crate::ordering::comparable(&left.value, &right.value)
@@ -2473,13 +2484,13 @@ impl Evaluator<'_> {
         if let Some(result) = self.numeric_binary(op, &left, &right, span) {
             return result;
         }
-        if op == "*" {
+        if matches!(symbol, b"*") {
             if let Some(result) = self.collection_product(&left, &right, span) {
                 return result;
             }
         }
         if (matches!(left.ty.unlabel(), Type::Num) || matches!(right.ty.unlabel(), Type::Num))
-            && matches!(op, "/" | "%" | "mod")
+            && matches!(symbol, b"/" | b"%" | b"mod")
         {
             return Err(self.error(
                 span,
@@ -2506,11 +2517,13 @@ impl Evaluator<'_> {
     }
     fn insert_set_element(
         &self,
-        values: Shared<crate::entries::Elements>,
-        element_type: &Type,
+        set: TypedValue,
         element: TypedValue,
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
+        let (Value::Set(values), Type::Set(element_type)) = (set.value, set.ty.unlabel()) else {
+            unreachable!("The caller selects sets.")
+        };
         let value = crate::collections::set_insert(values, element.value, self.interrupt)
             .map_err(|error| self.error(span, error.kind, error.message))?;
         Ok(TypedValue {
@@ -2666,8 +2679,10 @@ impl Evaluator<'_> {
         })
     }
     fn binary(&self, op: &str, a: Value, b: Value, span: Span) -> Result<Value, ExecutionError> {
+        // A comparison of bytes needs no function call.
+        let symbol = op.as_bytes();
         if let (Value::DateTime(left), Value::DateTime(right)) = (&a, &b) {
-            if matches!(op, "==" | "!=" | "<" | "<=" | ">" | ">=") {
+            if matches!(symbol, b"==" | b"!=" | b"<" | b"<=" | b">" | b">=") {
                 let order = left
                     .compare(right)
                     .map_err(|e| self.error(span, e.kind, e.message))?;
@@ -2681,11 +2696,15 @@ impl Evaluator<'_> {
                 }));
             }
         }
-        if op == "==" || op == "!=" {
+        if matches!(symbol, b"==" | b"!=") {
             let same = a.language_equal(&b).map_err(|m| self.semantic(m, span))?;
-            return Ok(Value::Boolean(if op == "==" { same } else { !same }));
+            return Ok(Value::Boolean(if matches!(symbol, b"==") {
+                same
+            } else {
+                !same
+            }));
         }
-        if op == "in" || op == "notin" {
+        if matches!(symbol, b"in" | b"notin") {
             let found = match &b {
                 Value::List(xs) | Value::Set(xs) => {
                     xs.holds(&a).map_err(|m| self.semantic(m, span))?
@@ -2699,10 +2718,14 @@ impl Evaluator<'_> {
                     ));
                 }
             };
-            return Ok(Value::Boolean(if op == "in" { found } else { !found }));
+            return Ok(Value::Boolean(if matches!(symbol, b"in") {
+                found
+            } else {
+                !found
+            }));
         }
         // ListResult.lessThanOrEqualList: an ordered sublist test with element equality.
-        if matches!(op, "<" | "<=" | ">" | ">=")
+        if matches!(symbol, b"<" | b"<=" | b">" | b">=")
             && matches!((&a, &b), (Value::List(_), Value::List(_)))
         {
             return self
@@ -2715,12 +2738,12 @@ impl Evaluator<'_> {
                 | (Value::Set(_), Value::Set(_))
                 | (Value::Map(_), Value::Map(_))
         ) {
-            return crate::collections::binary(op, &a, &b, self.interrupt)
+            return crate::collections::binary(op, a, &b, self.interrupt)
                 .map_err(|e| self.error(span, e.kind, e.message));
         }
         {
             use crate::ordering::{kind, Kind};
-            if matches!(op, "<" | "<=" | ">" | ">=")
+            if matches!(symbol, b"<" | b"<=" | b">" | b">=")
                 && matches!(
                     (kind(&a), kind(&b)),
                     (Kind::Node, Kind::Node)
@@ -2770,7 +2793,11 @@ impl Evaluator<'_> {
                             vec![Value::String("/ by zero".into())],
                         ));
                     }
-                    Value::Integer(if op == "/" { &a / &b } else { &a % &b })
+                    Value::Integer(if matches!(symbol, b"/") {
+                        &a / &b
+                    } else {
+                        &a % &b
+                    })
                 }
                 "<" => Value::Boolean(a < b),
                 "<=" => Value::Boolean(a <= b),
@@ -2784,7 +2811,9 @@ impl Evaluator<'_> {
                     ));
                 }
             }),
-            (Value::Boolean(a), Value::Boolean(b)) if op == "<==>" => Ok(Value::Boolean(a == b)),
+            (Value::Boolean(a), Value::Boolean(b)) if matches!(symbol, b"<==>") => {
+                Ok(Value::Boolean(a == b))
+            }
             (Value::String(a), Value::String(b)) => match op {
                 "+" => Ok(Value::String(a + &b)),
                 "<" => Ok(Value::Boolean(a < b)),
