@@ -1786,6 +1786,34 @@ impl Evaluator<'_> {
     }
 
     // Operations
+    /// The element of a map, or of a list or a tuple with an index from 0. This is the usual
+    /// result of `subscript`, without copies. Some(None): the map does not have the key.
+    /// None: `subscript` finds the value or the error.
+    fn element_of<'a>(
+        receiver: &'a TypedValue,
+        key: &TypedValue,
+    ) -> Option<Option<(&'a Value, &'a Type)>> {
+        if let (Value::Map(entries), Type::Map(expected, element)) =
+            (&receiver.value, receiver.ty.unlabel())
+        {
+            if !expected.is_subtype_of(&key.ty) && !key.ty.is_subtype_of(expected) {
+                return None;
+            }
+            let at = entries.find(&key.value).ok()?;
+            return Some(at.map(|at| (&entries[at].1, &**element)));
+        }
+        let (Value::Integer(Integer::Small(at)), Type::Int) = (&key.value, key.ty.unlabel()) else {
+            return None;
+        };
+        let at = usize::try_from(*at).ok()?;
+        match (&receiver.value, receiver.ty.unlabel()) {
+            (Value::List(items), Type::List(element)) => Some(Some((items.get(at)?, element))),
+            (Value::Tuple(items), Type::Tuple(types)) => {
+                Some(Some((items.get(at)?, types.get(at)?.unlabel())))
+            }
+            _ => None,
+        }
+    }
     /// `receiver[key] ? otherwise`. False selects the other value.
     fn optional_element(
         &mut self,
@@ -1794,6 +1822,15 @@ impl Evaluator<'_> {
         key: Arg,
         span: Span,
     ) -> Test {
+        // A list relation of arity 1 has an error here.
+        let relation = self.relation_keys_defined(receiver, 1, span).is_some();
+        if let Some(element) = Self::element_of(receiver, key.view()).filter(|_| !relation) {
+            if let Some((value, ty)) = element {
+                let (value, ty) = (value.clone(), ty.clone());
+                *place = TypedValue { value, ty };
+            }
+            return Ok(element.is_some());
+        }
         let keys = [Some(key.get())];
         if !self.subscript_defined(receiver, &keys, span)? {
             return Ok(false);
@@ -1818,6 +1855,11 @@ impl Evaluator<'_> {
     }
     /// `receiver[key]`
     fn select(&self, place: &mut TypedValue, receiver: &TypedValue, key: Arg, span: Span) -> Done {
+        if let Some(Some((value, ty))) = Self::element_of(receiver, key.view()) {
+            let (value, ty) = (value.clone(), ty.clone());
+            *place = TypedValue { value, ty };
+            return Ok(());
+        }
         *place = self.subscript(receiver, &[Some(key.get())], span)?;
         Ok(())
     }
@@ -1854,6 +1896,22 @@ impl Evaluator<'_> {
         if matches!(op, "==" | "!=") && !special(x) && !special(y) {
             let same = x.value.language_equal(&y.value);
             return Ok(same.map_err(|m| self.semantic(m, span))? == (op == "=="));
+        }
+        if matches!(op, "in" | "notin")
+            && !matches!(x.ty.unlabel(), Type::Function(..) | Type::Overloaded(_))
+        {
+            let found = match (&y.value, y.ty.unlabel()) {
+                (Value::List(items), Type::List(_)) | (Value::Set(items), Type::Set(_)) => {
+                    Some(items.holds(&x.value))
+                }
+                (Value::Map(entries), Type::Map(..)) => {
+                    Some(entries.find(&x.value).map(|at| at.is_some()))
+                }
+                _ => None,
+            };
+            if let Some(found) = found {
+                return Ok(found.map_err(|m| self.semantic(m, span))? == (op == "in"));
+            }
         }
         Ok(to_bool(&mut self.binary_typed(
             op,
