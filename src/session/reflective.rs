@@ -57,12 +57,8 @@ impl Evaluator<'_> {
                 let text = self.resource_text(input, span, true, None)?;
                 let environment = self.fixed_rascal_grammar(span)?;
                 let root = SyntaxType::Start(Box::new(SyntaxType::Sort("Module".into())));
-                let grammar = crate::grammar_values::prepare(
-                    &root.symbol(),
-                    &Value::Map(environment.definitions.clone()),
-                    self.interrupt,
-                )
-                .map_err(|message| self.grammar_error(message, span))?;
+                let definitions = Value::Map(environment.definitions.clone());
+                let grammar = self.prepared_grammar(&root.symbol(), &definitions, span)?;
                 let value = grammar
                     .parse(&origin, &text, Default::default(), self.interrupt)
                     // Reflective parsing keeps an ambiguity as a diagnostic, as before forest support.

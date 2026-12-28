@@ -295,6 +295,9 @@ pub(crate) struct Resolutions {
     pub names: FastMap<(ScopeId, Ident), (Option<Imports>, crate::session::TypedValue)>,
     /// The assumptions of a compiled function, identified by its address.
     pub accepted: FastMap<(ScopeId, usize), bool>,
+    /// The possible alternatives of a function, identified by the address of its
+    /// alternatives and by the module of the call.
+    pub dispatch: FastMap<(usize, Option<ScopeId>), crate::session::dispatch::Dispatch>,
 }
 impl Resolutions {
     /// Remove the results of other declarations.
@@ -303,18 +306,32 @@ impl Resolutions {
             self.declarations = declarations;
             self.names.clear();
             self.accepted.clear();
+            self.dispatch.clear();
         }
         self
     }
 }
 /// Split a qualified name into its module and its member. Most names have no
 /// colon, and the search for one character is much cheaper than for two.
+#[inline]
 pub(crate) fn split_qualified(name: &str) -> Option<(&str, &str)> {
     if name.as_bytes().contains(&b':') {
-        name.rsplit_once("::")
+        split_at_colon(name)
     } else {
         None
     }
+}
+#[inline(never)]
+fn split_at_colon(name: &str) -> Option<(&str, &str)> {
+    let member = name.bytes().rposition(|byte| byte == b':')? + 1;
+    match name[..member].strip_suffix("::") {
+        Some(module) => Some((module, &name[member..])),
+        None => name.rsplit_once("::"),
+    }
+}
+/// The module, if the name has one, and the member.
+pub(crate) fn qualification(name: &str) -> (Option<&str>, &str) {
+    split_qualified(name).map_or((None, name), |(module, member)| (Some(module), member))
 }
 
 const SPARE_SCOPES: usize = 64;
@@ -664,6 +681,15 @@ mod tests {
         Source, Span,
     };
     use std::sync::Arc;
+    #[test]
+    fn a_name_is_split_at_the_last_separator() {
+        for name in [
+            "", ":", "::", ":::", "::::", "a", "a:b", "a::", "::a", "a::b", "a::b::c", "a::b:c",
+            "a:b::c", "é::ü",
+        ] {
+            assert_eq!(split_qualified(name), name.rsplit_once("::"), "{name}");
+        }
+    }
     #[test]
     fn content_root_keeps_its_callback_until_disposal() {
         let mut scopes = Scopes::new();

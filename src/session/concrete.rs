@@ -177,7 +177,16 @@ pub(super) struct PatternCache {
     // Fixed bundled grammar data is separate from visible user grammar data.
     pub(super) bootstrap: Option<Shared<super::runtime_grammar::GrammarEnvironment>>,
     grammars: GrammarCache,
+    parsers: Vec<KnownParser>,
 }
+/// The compiled grammar of a start symbol and definitions. It depends on nothing else. The
+/// weak reference keeps the address of the definitions, and a writer moves them.
+struct KnownParser {
+    definitions: std::sync::Weak<crate::entries::Entries>,
+    symbol: Value,
+    grammar: Arc<crate::grammar_values::PreparedGrammar>,
+}
+const PARSERS: usize = 16;
 type Definitions = Shared<crate::entries::Entries>;
 /// The compiled grammars of one grammar and of its extensions for syntax holes.
 #[derive(Default)]
@@ -228,6 +237,7 @@ struct CompiledGrammars {
 }
 /// The tables that decide what a type name means. Equal addresses are the same
 /// tables: a weak reference keeps the address, and a writer moves the payload.
+#[derive(Debug)]
 pub(super) struct TypeTables {
     grammar: std::sync::Weak<super::runtime_grammar::GrammarEnvironment>,
     datatypes: std::sync::Weak<crate::fields::Datatypes>,
@@ -307,6 +317,36 @@ impl PatternCache {
         self.length = 0;
         self.bootstrap = None;
         self.grammars = GrammarCache::default();
+        self.parsers.clear();
+    }
+    pub(super) fn parser(
+        &self,
+        symbol: &Value,
+        definitions: &Definitions,
+    ) -> Option<Arc<crate::grammar_values::PreparedGrammar>> {
+        self.parsers
+            .iter()
+            .find(|known| {
+                definitions.is(&known.definitions) && known.symbol.equal(symbol) == Ok(true)
+            })
+            .map(|known| known.grammar.clone())
+    }
+    pub(super) fn keep_parser(
+        &mut self,
+        symbol: &Value,
+        definitions: &Definitions,
+        grammar: Arc<crate::grammar_values::PreparedGrammar>,
+    ) {
+        self.parsers
+            .retain(|known| known.definitions.strong_count() > 0);
+        if self.parsers.len() == PARSERS {
+            self.parsers.remove(0);
+        }
+        self.parsers.push(KnownParser {
+            definitions: definitions.downgrade(),
+            symbol: symbol.clone(),
+            grammar,
+        });
     }
     fn key(source: &Arc<Source>, span: Span) -> (usize, usize) {
         (Arc::as_ptr(source) as usize, span.start)

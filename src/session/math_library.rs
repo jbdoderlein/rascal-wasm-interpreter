@@ -115,9 +115,9 @@ impl Evaluator<'_> {
         args: &[TypedValue],
         span: Span,
     ) -> Option<Result<TypedValue, ExecutionError>> {
-        if !self.session.imports.contains("util::Math")
+        if !exports(name)
+            || !self.session.imports.contains("util::Math")
             || qualification.is_some_and(|q| q != "util::Math")
-            || !exports(name)
         {
             return None;
         }

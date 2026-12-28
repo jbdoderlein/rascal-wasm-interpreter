@@ -540,13 +540,13 @@ impl Evaluator<'_> {
         keywords: &crate::VecMap<TypedValue>,
         span: Span,
     ) -> Option<Result<TypedValue, ExecutionError>> {
-        let (qualification, name) = callee
-            .rsplit_once("::")
-            .map_or((None, callee), |(m, n)| (Some(m), n));
+        let (qualification, name) = crate::scopes::qualification(callee);
         // Resolved native bindings carry their origin when a module re-exports them.
         let available = match qualification {
             Some(origin) => module(origin),
-            None => self.session.imports.iter().any(|name| module(name)),
+            None => ["Content", "util::Webserver"]
+                .iter()
+                .any(|name| self.session.imports.contains(*name)),
         };
         if !available {
             return None;

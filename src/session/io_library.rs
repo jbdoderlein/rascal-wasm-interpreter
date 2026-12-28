@@ -159,9 +159,7 @@ impl Evaluator<'_> {
         keywords: &crate::VecMap<TypedValue>,
         span: Span,
     ) -> Option<Result<TypedValue, ExecutionError>> {
-        let (qualification, member) = name
-            .rsplit_once("::")
-            .map_or((None, name), |(module, member)| (Some(module), member));
+        let (qualification, member) = crate::scopes::qualification(name);
         if !exports(member)
             || !super::library::module_available("IO", qualification, &self.session.imports)
         {
